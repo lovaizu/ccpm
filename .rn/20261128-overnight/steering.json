@@ -62,16 +62,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "006",
-      "task": "Make, by TDD with unit tests under dev/overnight/tests, the queue of any number as the README says: a night's worth of works, such as ten, added by `overnight` one after another, each run in the order added, none dropped or run twice, and those left waiting run once the queue goes on, filling the code's part marked `TODO:` for it, with the CHANGELOG saying so; the parts that a start time and how many run at once make stay marked `TODO:`.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",

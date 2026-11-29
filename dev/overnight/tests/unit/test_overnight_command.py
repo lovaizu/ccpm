@@ -221,38 +221,17 @@ def test_the_works_a_stopped_night_leaves_waiting_run_once_the_queue_goes_on(
 
     ran = overnight()
 
+    ends = [ended(record_dir) for record_dir in added]
     assert (
         ran.stdout,
-        [ended(record_dir)["runs"] for record_dir in added],
+        [(end["status"], end["runs"]) for end in ends],
         [call["cwd"] for call in double.calls()],
         double.calls()[0]["args"][-2:],
     ) == (
         "overnight: the queue goes on with 6 works\n",
-        [1, 1, 1, 1, 2, 1, 1, 1, 1, 1],
+        [("done", 1)] * 4 + [("done", 2)] + [("done", 1)] * 5,
         dirs[4:],
         ["--resume", claude_double.SESSION_ID],
-    )
-
-
-def test_overnight_with_no_work_given_runs_a_stopped_queue(
-    double: claude_double.Double, work_dir: str, api_dir: str
-) -> None:
-    """Given a queue stopped while its first work ran, after 1 run in a conversation, with a
-    second work waiting
-    When the user runs `overnight` with no work given
-    Then it prints that the queue goes on with 2 works, and each is done, as the runner's cases
-    show how the running one goes on."""
-    double.answer(claude_double.RESUMED, claude_double.DONE)
-    shop = add_to_queue(work_dir, PROMPT, 7)
-    record.write(shop, record.State("running", work_dir, claude_double.SESSION_ID, 1))
-    api = add_to_queue(api_dir, API, 7)
-
-    ran = overnight()
-
-    assert (ran.stdout, ended(shop)["status"], ended(api)["status"]) == (
-        "overnight: the queue goes on with 2 works\n",
-        "done",
-        "done",
     )
 
 
