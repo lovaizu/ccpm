@@ -1,8 +1,8 @@
 # overnight
 
 overnight is a Claude Code plugin with a command that takes the pieces of work, or works, that you
-give it in Claude Code, runs them one after another while you're away, and resumes each by itself
-after the usage limit or an error stops it.
+give it in Claude Code, runs them while you're away, up to three at once, and resumes each by
+itself after the usage limit or an error stops it.
 
 overnight is in development, at version 0.1.0. What it does may still change, and no work has yet
 run through a real night on this version.
@@ -25,9 +25,10 @@ its log, without getting up to type "continue" once the limit lifts or to start 
 
 ## Walkthrough
 
-At the end, you have your tests moved to pytest and type hints added to your API's code, each
-committed by morning, from two commands that you typed before you left, though the usage limit
-stopped the first work in the night.
+At the end, you have four works done and committed by morning: your tests moved to pytest, type
+hints added to your API's code, your docs updated to the API, and your command-line tool's
+dependencies updated. You typed the four commands before you left. Three works ran at once, and the
+fourth started at the time that you gave it, though the usage limit stopped the works in the night.
 
 This run shows what overnight aims to do, not a night that someone recorded.
 
@@ -42,36 +43,75 @@ overnight: work 20261128-230012 started in /home/you/work/shop
 overnight: state and log in /home/you/.local/state/overnight/20261128-230012/
 ```
 
-A minute later, you give overnight a second work, in `~/work/api`. It waits its turn while the first
-work runs:
+In the next few minutes, you give overnight two more works, in `~/work/api` and `~/work/docs`.
+overnight runs up to three works at once, so each starts right away:
 
 ```console
 ! overnight --dir ~/work/api \
     --allowed-tools "Read,Edit,Write,Bash(mypy:*),Bash(git add:*),Bash(git commit:*)" \
     "Add type hints to src/, run mypy until it passes, and commit"
-overnight: work 20261128-230131 waits its turn, to run in /home/you/work/api
+overnight: work 20261128-230131 started in /home/you/work/api
 overnight: state and log in /home/you/.local/state/overnight/20261128-230131/
+! overnight --dir ~/work/docs \
+    --allowed-tools "Read,Edit,Write,Bash(git add:*),Bash(git commit:*)" \
+    "Update docs/ to the names that the API uses now, and commit"
+overnight: work 20261128-230248 started in /home/you/work/docs
+overnight: state and log in /home/you/.local/state/overnight/20261128-230248/
+```
+
+You expect the three works to reach the usage limit in the night, so you have the fourth work, in
+`~/work/cli`, start at 04:30, once the limit has lifted:
+
+```console
+! overnight --dir ~/work/cli --at 04:30 \
+    --allowed-tools "Read,Edit,Write,Bash(uv:*),Bash(pytest:*),Bash(git add:*),Bash(git commit:*)" \
+    "Update the dependencies in pyproject.toml, run the tests until they pass, and commit"
+overnight: work 20261128-230405 waits to start at 04:30 on November 29, to run in /home/you/work/cli
+overnight: state and log in /home/you/.local/state/overnight/20261128-230405/
 ```
 
 You close Claude Code and leave.
 
-In the morning, the first work's log shows where the limit stopped the work, and that the work
-went on and ended as done:
+In the morning, the last line of each work's log shows that each work ended as done, and each
+folder holds the work's commit:
+
+```console
+$ tail -n 1 ~/.local/state/overnight/*/log
+==> /home/you/.local/state/overnight/20261128-230012/log <==
+work 20261128-230012 done after 6 runs
+
+==> /home/you/.local/state/overnight/20261128-230131/log <==
+work 20261128-230131 done after 1 run
+
+==> /home/you/.local/state/overnight/20261128-230248/log <==
+work 20261128-230248 done after 6 runs
+
+==> /home/you/.local/state/overnight/20261128-230405/log <==
+work 20261128-230405 done after 1 run
+$ for dir in shop api docs cli; do git -C ~/work/$dir log --oneline -1; done
+3f9c2a1 Move the tests in tests/unittest_old to pytest
+a72e4d0 Add type hints to src
+5be0c3d Update docs to the API's current names
+c18f7e2 Update the dependencies in pyproject.toml
+```
+
+The first work's log shows where the limit stopped the work, and that the work went on and ended
+as done:
 
 ```console
 $ cat ~/.local/state/overnight/20261128-230012/log
 23:00 run 1 started
-01:42 run 1 stopped: 5-hour limit reached ∙ resets 4am. Retry 1 of 7 at 01:47.
-01:47 run 2 started
-01:47 run 2 stopped: 5-hour limit reached ∙ resets 4am. Retry 2 of 7 at 01:57.
-01:57 run 3 started
-01:57 run 3 stopped: 5-hour limit reached ∙ resets 4am. Retry 3 of 7 at 02:57.
-02:57 run 4 started
-02:57 run 4 stopped: 5-hour limit reached ∙ resets 4am. Retry 4 of 7 at 03:57.
-03:57 run 5 started
-03:57 run 5 stopped: 5-hour limit reached ∙ resets 4am. Retry 5 of 7 at 04:57.
-04:57 run 6 started
-05:43 run 6 done
+01:12 run 1 stopped: 5-hour limit reached ∙ resets 4am. Retry 1 of 7 at 01:17.
+01:17 run 2 started
+01:17 run 2 stopped: 5-hour limit reached ∙ resets 4am. Retry 2 of 7 at 01:27.
+01:27 run 3 started
+01:27 run 3 stopped: 5-hour limit reached ∙ resets 4am. Retry 3 of 7 at 02:27.
+02:27 run 4 started
+02:27 run 4 stopped: 5-hour limit reached ∙ resets 4am. Retry 4 of 7 at 03:27.
+03:27 run 5 started
+03:27 run 5 stopped: 5-hour limit reached ∙ resets 4am. Retry 5 of 7 at 04:27.
+04:27 run 6 started
+05:31 run 6 done
 work 20261128-230012 done after 6 runs
 $ cat ~/.local/state/overnight/20261128-230012/state.json
 {
@@ -80,32 +120,27 @@ $ cat ~/.local/state/overnight/20261128-230012/state.json
   "session_id": "8d1e5b7a-2c4f-4e0b-9a63-5f1d2e7c9b40",
   "runs": 6
 }
-$ git -C ~/work/shop log --oneline -1
-3f9c2a1 Move the tests in tests/unittest_old to pytest
 ```
 
-The first work went on from where the limit stopped it, 57 minutes after the limit lifted.
+The first work went on from where the limit stopped it, 27 minutes after the limit lifted. The
+docs work stopped and went on at the same times, as the works that run at once share your usage
+limit. The API work ended at 00:48, before the limit.
 
-The second work's log shows that it started once the first ended, and ended as done:
+The fourth work's log shows that it started at the time that you gave it, as only two works ran
+then, and ended as done:
 
 ```console
-$ cat ~/.local/state/overnight/20261128-230131/log
-05:43 run 1 started
-07:06 run 1 done
-work 20261128-230131 done after 1 run
-$ git -C ~/work/api log --oneline -1
-a72e4d0 Add type hints to src
+$ cat ~/.local/state/overnight/20261128-230405/log
+04:30 run 1 started
+06:12 run 1 done
+work 20261128-230405 done after 1 run
 ```
-
-<!-- TODO: the queue, a start time, and how many run at once: the walkthrough puts the night's works
-in the queue with a start time, and three of them run at once, so the morning's logs show each work
-done. -->
 
 ## How it works
 
-overnight runs your works in Claude Code one at a time without you: each time a run stops short,
-overnight waits and asks Claude to go on in the same conversation, and once a work is done or its
-retries run out, overnight starts the next work.
+overnight runs your works in Claude Code without you, up to three at a time: each time a run stops
+short, overnight waits and asks Claude to go on in the same conversation, and once a work is done or
+its retries run out, overnight starts the next work.
 
 ### "Does the work go on after you close Claude Code?"
 
@@ -153,19 +188,21 @@ without asking, so no question waits for you.
 
 ### "When one work ends, does the next start without you?"
 
-Yes. A work that you give overnight while another runs waits its turn in overnight's queue.
-overnight keeps the queue in a file apart from the Claude Code session, so the work still waits
-after you close Claude Code. Once the work before it ends, overnight starts the waiting work, even
-when the work before failed after its retries ran out. No two works run at the same time.
+Yes. A work that you give overnight while the queue already runs as many works as it
+[runs at once](#can-several-works-run-at-once) waits its turn in overnight's queue. overnight keeps
+the queue in a file apart from the Claude Code session, so the work still waits after you close
+Claude Code. Once one of the running works ends, overnight starts the waiting work, even when the
+work that ended failed after its retries ran out. No more works run at the same time than the
+queue runs at once.
 
 ### "Can you give it more works than one night's limit lets run?"
 
 Yes. The queue keeps every work that you give overnight, with no limit on their number.
 overnight runs the works in the order that you gave them, each in its turn, and runs no work twice.
 Works that the night doesn't reach still wait in the queue in the morning. overnight goes on with
-them one after another, and each retries after a stop as any work does. These works use the same
-usage limit as your own work in Claude Code. To see how many works the queue still holds, run
-`! overnight` with no work given.
+them, as many at once as the queue runs, and each retries after a stop as any work does. These
+works use the same usage limit as your own work in Claude Code. To see how many works the queue
+still holds, run `! overnight` with no work given.
 
 ### "What if the computer restarts in the night, and works still wait in the morning?"
 
@@ -191,14 +228,30 @@ start time.
 
 A start time is the earliest time that a work starts, and the work can start later:
 
-- A work whose time comes while another work runs starts once the running work ends, as the queue
-  [runs one work at a time](#when-one-work-ends-does-the-next-start-without-you).
+- A work whose time comes while the queue already runs as many works as it
+  [runs at once](#can-several-works-run-at-once) starts once one of them ends, and a work whose time
+  comes while a work in its folder runs starts once that work ends.
 - A queue that goes on after a stop keeps each work's start time. A work whose time passed during
   the stop starts as soon as the queue goes on, not at that time the next day.
 
-<!-- TODO: how many run at once: a doubt such as "Do several works at once use up the limit
-sooner?", and how overnight runs three at once by default, or as many as you give; the start time's
-work whose time comes while another runs then starts once the queue has room for it. -->
+### "Can several works run at once?"
+
+Yes. overnight runs up to three works at once by default. To run another number, give
+`--jobs <count>`, such as `! overnight --jobs 1` to run one work at a time. The queue keeps that
+number for the works after it, so you give it once. Each waiting work whose turn and start time have
+come starts once fewer works run than that number, in the order that you gave them.
+
+Works in the same folder never run at once, as they would edit the same files and undo each
+other's changes. A work whose folder another running work uses waits until that work ends, and
+holds back no work after it in another folder.
+
+### "Do several works at once use up the limit sooner?"
+
+Yes. The works that run at once share your usage limit, so they reach it sooner than one work
+would. The limit stops each of them, and each retries and goes on once the limit lifts, as any work
+does. Running works at once gives you no more of the limit: it uses the limit you have in fewer
+hours, so when the night's hours, not the limit, hold your works back, you find more of them done
+by morning. To use the limit one work at a time, give `--jobs 1`.
 
 ## Requirements
 

@@ -90,7 +90,9 @@
       "id": "009",
       "task": "Fill the README's parts that how many run at once takes, marked `TODO:`: the walkthrough puts the night's works in the queue, one with a start time, three of them running at once, so the morning's logs show each work done; the doubt of whether several works at once use up the limit sooner, and how the queue runs 3 at once by default or as many as `--jobs <count>` gives, works in the same folder never at once; and every line that says no two works run at the same time, or that a work whose time comes waits for the running one to end, says it of the number at once. No part is left marked `TODO:`.",
       "kind": "readme",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "010",
