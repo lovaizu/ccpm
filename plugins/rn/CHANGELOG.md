@@ -12,10 +12,6 @@
 - A kind of part with no best practice gets one proposed and kept in your repository, and an architecture settles the decisions its kind commonly needs, each with why the other options lost, so your developers don't each go their own way.
 - Where AI evaluators still find something after two tries, rn mends it or leaves it itself, and asks you only where the mend would change something you decided.
 
-### Removed
-
-- The work's own best practices in `.rn/best-practices/`, which nothing let you reach.
-
 ## [0.12.0] - 2026-11-27
 
 ### Changed
