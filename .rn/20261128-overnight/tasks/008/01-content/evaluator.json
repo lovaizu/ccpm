@@ -1,0 +1,75 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "\"\"\"Which work of the queue runs when: one runner at a time carries the queue's works one after",
+        "another, each once the one before ends, done or failed, taking in the order added the first whose",
+        "start time has come, and waiting for the next start time where none has, until the queue holds no",
+        "order added and with no limit on their number, each with its start time, kept apart from the",
+        "session that adds them, so that a stopped queue picks up from it with each work's start time, and"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "    \"\"\"The moment that a work given `--at` `at`, a time of day in the computer's local time, at the",
+        "    moment `now` starts at: the next time the clock reads `at`, in hours and minutes. That is `at`",
+        "        \"\"\"Whether the work may start at `now`: it has no start time, or its start time is `now` or",
+        "    start time that starts_at gives for its `--at`, or none, and prints its ID and folder: that it",
+        "    waits to start at its start time and date, where that time hasn't come; else that it waits its",
+        "    turn, where a work before it that hasn't ended can start now; else that it started; then the"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "    today = datetime.combine(now.date(), at)",
+        "    if today < now.replace(second=0, microsecond=0):",
+        "        return today + timedelta(days=1)",
+        "            come = [entry for entry in entries if entry.has_come(now)]",
+        "            clock.sleep(min(min(starts) - now, _LOOK_AGAIN).total_seconds())",
+        "        when = f\"{start:%H:%M} on {start:%B} {start.day}\""
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "    assert command.starts_at(clock_time(1, 0), START) == datetime(2026, 11, 29, 1, 0)",
+        "    runner.run(Clock().of_work())",
+        "            added.append(overnight(\"--dir\", api_dir, \"--allowed-tools\", TOOLS, \"--at\", at, API))"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "    assert (cwds(double), first_line(api), first_line(shop), queued()) == (",
+        "    assert (cwds(double), status_runs(shop), first_line(api)) == (",
+        "    assert (first_line(shop), status_runs(shop)) == (\"23:00 run 1 started\", (\"done\", 1))"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "uv sync --locked",
+        "uv run sh dev/scripts/check.sh",
+        "    clock.time = datetime.now()"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "            f'must be a time of day as HH:MM, from 00:00 to 23:59, not \"{text}\"'",
+        "    [\"24:00\", \"04:60\", \"4:30\", \"noon\"],",
+        "    assert (ran.stdout, os.path.exists(os.path.join(home, \".local\", \"state\"))) == (\"\", False)"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes how the queue goes on after a stop finds, by its name, a test of the README's case that a queue that goes on after a stop keeps each work's start time for a time that hasn't come yet: a stopped queue gone on before a work's start time still has that work wait until its time and start then, not at once and not a day later. Today only the case of a time that passed during the stop has a test that says so, and the kept start time shows only inside the queue test named for the order of works added."
+    }
+  ]
+}

@@ -79,8 +79,8 @@
       "task": "Make, by TDD with unit tests under dev/overnight/tests and a test clock, the start time as the README says: `overnight --at <HH:MM>` adds a work that starts at that time in the computer's local time, the next time the clock reads it, a time already past today meaning that time tomorrow; without `--at` a work starts as soon as its turn comes; the queue runs, in the order added, each waiting work whose time has come, a later one holding back no work that can start now, and waits for the next time where none has; a wrong time is refused before the work is added; a queue that goes on after a stop keeps each work's start time; with `--help` and the CHANGELOG saying so, filling the code's parts marked `TODO:` for a start time; the parts that how many run at once makes stay marked `TODO:`.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -115,7 +115,8 @@
     "The README of a queue of any number goes on to its refactor as its first Round holds it. Left out: a Non-goal on pausing the queue or taking a waiting work out, as neither the user's words nor #105's requirements ask for it.",
     "The queue of any number is mended to one problem, then refactored: a run that the queue's stop cut short counts as a run, so that the work going on after the stop is the next run, as a retry, and its log shows no run started twice, as the README says it goes on as a retry and the morning's log is what the user reads. The refactor weighs the new test of a stopped night's works, which holds every check of `test_overnight_with_no_work_given_runs_a_stopped_queue`.",
     "The queue of any number is enough, as its tests show it works, and a start time is the next target, as #105's requirements give it: `--at <HH:MM>` in the computer's local time, the next time the clock reads it, or right away without it.",
-    "A work's start time is a moment, fixed when the work is added: a work whose time comes while another work runs starts once the queue has room for it, for now once the running work ends; a work whose time passed while the queue was stopped starts as soon as the queue goes on, as the outcome wants each work carried through by morning. The README of a start time is made again on its first Round's evaluation to say both."
+    "A work's start time is a moment, fixed when the work is added: a work whose time comes while another work runs starts once the queue has room for it, for now once the running work ends; a work whose time passed while the queue was stopped starts as soon as the queue goes on, as the outcome wants each work carried through by morning. The README of a start time is made again on its first Round's evaluation to say both.",
+    "The start time's first Round is made again on its evaluation to one problem: a test named for it shows that a queue going on after a stop, before a work's start time, keeps the work waiting until that time, as the target assumes it."
   ],
   "rn": "0.13.0-rc.4"
 }
