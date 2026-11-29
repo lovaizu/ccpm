@@ -38,7 +38,7 @@
       "what": "Does the vision describe only what the users do and get, not how the product works inside?",
       "why": "The vision must stay true while the inside of the product changes, so it describes only what the users do and get, and leaves how the product does it to where its insides are described.",
       "items": [
-       "For each sentence of the vision, ask whether it would change if the product's insides changed while the users saw the same. If it would, take it out, and where it carried something the users see, write that in its place, such as `answers within a second` in place of `keeps an index in memory`."
+       "For each sentence of the vision, ask whether it would change if the product's insides changed while the users saw the same. If it would, take it out, as its people read how the product works where its workings are described, and where it carried something the users see, write that in its place, such as `answers within a second` in place of `keeps an index in memory`."
       ]
      }
     ]
@@ -90,7 +90,7 @@
        "To find where the one way must hold, list the moments of the users' use, from the moment they first meet the product to the moment they reach the objective, as a [customer journey map](https://www.nngroup.com/articles/journey-mapping-101/) does, such as the request, the goal confirmed, the questions answered, the shape of each deliverable agreed, and each deliverable signed off.",
        "To keep the one way holding at every moment, ask at each moment whether it holds there as it stands. Only where it fails, derive the idea that keeps it holding from the user's words, the repository's precedents, such as how the product already handles that moment, or the field's practice, and write the idea with what it gives the role toward the objective.",
        "End with `point` on an idea only where those sources leave two ideas open that give the roles different results at that moment, or where the idea is hard to undo or changes what other people share, in the form that N6.3 asks in.",
-       "Keep only the ideas on which the one way stands, as the developers hold the concept in mind at every choice, and a list too long to hold leans no choice. Move an idea that carries out another, such as how a fix is made, out of the vision, as it's how the product works, which its people read where the product's workings are described. Drop each idea where taking it out leaves the one way holding at every moment.",
+       "Keep only the ideas on which the one way stands, as the developers hold the concept in mind at every choice, and a list too long to hold leans no choice. Drop each idea where taking it out leaves the one way holding at every moment.",
        "At each moment, take a design choice that no line of the vision names, such as whether to ask the user about a point the best practice settles, and decide it by the one way and its ideas. Where they don't decide it one way, rewrite the idea for that moment until they do."
       ]
      }

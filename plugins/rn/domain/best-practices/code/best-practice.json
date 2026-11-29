@@ -37,7 +37,8 @@
       "why": "Every behavior that no case asks for is code the maintainer must carry and keep working, while no test tells them whether it still holds.",
       "items": [
        "For each option, mode, parameter, and branch that you plan for a module, name the case that calls for it, and drop it from the plan where none does, such as a `--dry-run` flag that no case runs, or a second file format that no case reads.",
-       "Write the body one test at a time, once you see the test fail as N4.7 says: under the interface that the test calls, write the least code that makes it pass, such as `return []` for a test of an empty file before any code that reads an entry, and leave each other behavior to the test of its own case.",
+       "Where the code seems to need a case that no case of the part asks for, such as a mode that the part's tests never reach, end with `point` to take it back to whoever agreed the part's cases, and write it once a case asks for it, since until then it tests what no element asks for.",
+       "Write the body one test at a time, once you see the test fail as N4.6 says: under the interface that the test calls, write the least code that makes it pass, such as `return []` for a test of an empty file before any code that reads an entry, and leave each other behavior to the test of its own case.",
        "Run the tests once you write the code for a test, and take the next failing test only once all of them pass. Where a test that passed before fails, mend the body before you go on."
       ]
      }
@@ -53,7 +54,6 @@
       "why": "A maintainer whose test fails knows from its name which case of the specification broke, and so what to mend.",
       "items": [
        "For each module that N1.3 adds inside the part, design its cases before its code, each as a test's name with its Given, When, and Then, naming the case of the part that it supports where the agreed testing names traceability, one for each variation that its requirements name: one for each class of what it takes and gives that a requirement treats apart; for a bound, one at it and one just past it; for a collection or a pick among several, the cases of none, one, and several that the requirement treats apart, and one in which another pick gives another result; for a check of something from outside, one for each of no problem, a problem, and could not check; for a result that depends on what came before, one for each transition that the use brings about; each requirement tested at the interface that states it. For example, `test_reads_back_an_entry_whose_text_holds_a_newline` supports `test_add_then_check_accepts_the_record`.",
-       "Where the code seems to need a case that no case of the part asks for, such as a mode that the part's tests never reach, end with `point` to take it back to whoever agreed the part's cases, and write it once a case asks for it, since until then it tests what no element asks for.",
        "Write one test for each case that N4.1 designs, in the test code beside the part's unit tests, in the form that the note of Tests in the template gives. Where its name needs `and`, split it into two tests.",
        "Take each value that a test expects from its case's Then, since a value copied from what the code gives when run passes whatever the code does.",
        "Keep in each test's own body the values that its case turns on, and put in a shared helper only the setup that many tests share, such as building the object under test, so that a reader grasps the test without opening another.",

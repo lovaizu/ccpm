@@ -86,7 +86,7 @@
        "Give each decision to the one component that holds what it decides on, such as the form of the work's state to the component that writes the state. Where no component holds it, make a component for it.",
        "Where another component needs the same decision, leave it with the component that holds it, and draw an arrow by which the other asks it, such as a hook that asks a script whether a step is done instead of reading the state itself.",
        "Write under the figure each component with its expected role in one sentence: what it answers for toward the users' aim, not its tasks, such as `leads the work to the people's aim`, so that a developer knows what to build and what to leave to the others.",
-       "Draw the roles and how they act on one another and on the data, with no implementation's name, and label each arrow with what one does to another and the data it hands on, as a word such as `uses` names no act."
+       "Draw the roles and how they act on one another and on the data, and label each arrow with what one does to another and the data it hands on, as a word such as `uses` names no act."
       ]
      },
      {
@@ -146,7 +146,7 @@
       "why": "A developer setting up the product needs to know where each part runs, what it can reach, and how it starts. A [C4 deployment diagram](https://c4model.com/diagrams/deployment) shows this.",
       "items": [
        "List each environment the product runs in, such as the user's computer or CI, with its technology.",
-       "Place in its environment each component and each store of data by what runs there and where the data is kept, such as the work's folder in the user's repository. Name no process or other unit of the implementation.",
+       "Place in its environment each component and each store of data by what runs there and where the data is kept, such as the work's folder in the user's repository.",
        "Add each service outside the product that the components depend on, with what they use of it, so that the figure holds what a developer sets up for the components.",
        "Write in one sentence how the product starts.",
        "Check that a developer could set the product up from nothing by the figure and that sentence."
@@ -183,7 +183,7 @@
        "For each benchmark, name what it measures, such as a key result. Set no criterion, as a person judges from the results.",
        "Set how many times a benchmark runs each case by its first runs: add runs until one more no longer changes what the results show, such as the mean of a key result by a step of its measure, since the AI's variance shows only across runs. Where the product can't run yet, write this rule in place of the number, for the first run to set it.",
        "For the trace of the architecture, set as the criterion that every element of this document, each story, principle item, component, and data, has an integration test, and that every test names an element or a case one level up that exists. Where the product holds a prompt, pick no integration test and no trace, as the guide's rule of Prompts says.",
-       "Write one row for each check picked, in the guide's order, in the template's table, with its kind as the guide gives it, and name no tool and no means in it."
+       "Write one row for each check picked, in the guide's order, in the template's table, with its kind as the guide gives it, and name no means in it."
       ]
      },
      {
@@ -234,7 +234,7 @@
       "items": [
        "For each line, ask whether it would become untrue if a component's internals changed while the users' objectives, the one way, and Principles stayed.",
        "If it would, move it to where the developer builds the component.",
-       "Read each line for what stays out: a name of the implementation outside Directory structure, a means or a key result's ID in an intent, a negative where the positive says it, a list that the implementation already decides, a term that no decision needs, and a sentence that another section or best practice holds. Remove each."
+       "Read each line for what stays out: a name of the implementation outside Directory structure, a negative where the positive says it, a term that no decision needs, and a sentence that another section or best practice holds. Remove each."
       ]
      }
     ]

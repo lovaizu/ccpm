@@ -17,7 +17,7 @@
        "Open the product's manifest, such as plugin.json or pyproject.toml, which N3 and N9 take from too.",
        "Name the kind of thing the reader installs, as the manifest shows it, by the word they already use for things of that kind, such as a command-line tool or a Claude Code plugin, so that they have something to compare it with.",
        "Write the opening by the template from these, each sentence on the reader's work and what the product gives them in it, as the reader decides from these and How it works holds the parts.",
-       "Take out each sentence of the opening in turn, and ask whether the rest still says what the product is, who it's for, what they achieve with it, and, where the product isn't ready, what works now. Where it does, delete that sentence.",
+       "Take out each sentence of the opening in turn, and ask whether the rest still says what the product is, who it's for, and what they achieve with it. Where it does, delete that sentence.",
        "Read the opening as someone outside the role, such as, for a tool for those who publish libraries, a developer of an app who publishes none. If they couldn't tell that the product isn't for them, name the role's work more narrowly."
       ]
      },
