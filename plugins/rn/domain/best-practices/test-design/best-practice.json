@@ -37,8 +37,7 @@
               "Where a requirement holds a collection or picks one of several, such as the latest, write the cases of none, one, and several that the requirement treats apart, and one of several in which another pick gives another result.",
               "Where an interface reads something from outside to check it, such as a file or another program's reply, write one case for each of the check's three results: no problem, a problem, and could not check.",
               "Where an interface's result depends on what came before, write one case for each transition that the uses and the host's records show the use bringing about, with the state it moves to or the refusal it gives.",
-              "Test each requirement at the interface that states it, and leave out a case that checks another part's requirement again through this one.",
-              "Once the body is built and its coverage measured, remove each line that no case runs and no requirement asks for, add a case for each one that a requirement asks for, and merge the cases that run the same branch for the same requirement into one."
+              "Test each requirement at the interface that states it, and leave out a case that checks another part's requirement again through this one."
             ]
           },
           {
