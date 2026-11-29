@@ -111,6 +111,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
   `steering aim` as a decision, with what its task takes next. Where an assumption fails, a new
   solution with why is theirs to agree to, as what the work aims at is theirs, and each deliverable
   made on the old one is made anew.
+- The user's words that settle something of the work, such as the language you talk in: a decision
+  to `steering aim`, as a conversation that picks the work up holds only what the steering does.
 - A question that the user asks or wonders aloud: they have the answer at once with why, from the
   steering, the deliverables, the Rounds, and a search where those don't hold it, and nothing has
   changed, as a question isn't a correction.
