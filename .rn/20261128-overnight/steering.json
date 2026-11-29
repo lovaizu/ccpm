@@ -30,7 +30,6 @@
         "solutions": [
           {
             "solution": "The user adds each work by `overnight` from Claude Code as now, and a work added while another runs waits its turn in a queue kept in a file, apart from the session; once a work ends, done or failed, the next starts on its own, each retrying as now, so that by morning each work is done or recorded as failed, with its log.",
-            "target": true,
             "assumptions": [
               "A work whose retries run out lets the next start, so one failure doesn't stop the night.",
               "A work added while one runs joins the queue, and no second one runs beside it.",
@@ -42,7 +41,18 @@
         ]
       },
       {
-        "opportunity": "Put any number of works in the queue."
+        "opportunity": "Put any number of works in the queue.",
+        "solutions": [
+          {
+            "solution": "The user adds as many works by `overnight` as they like, more than one night's limit lets run, and the queue keeps each in the order added, with no limit on their number, so that each runs in its turn and by morning each is done, failed, or still waiting for the next `overnight` to go on with it.",
+            "target": true,
+            "assumptions": [
+              "A night's worth of works, such as ten, all run in the order added, none dropped or run twice.",
+              "Works the night leaves waiting stay in the queue and run once the queue goes on.",
+              "Unit tests with a stand-in for `claude` show that it works, so the user need not try it on a real night."
+            ]
+          }
+        ]
       },
       {
         "opportunity": "Start at a given time, or start right away."
@@ -52,7 +62,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "005",
+      "task": "Fill the README's part that a queue of any number takes, marked `TODO:`: the doubt of whether it takes more works than one night's limit lets run, and how the queue keeps any number of works in the order added, those the night leaves waiting running once the queue goes on; each part that a start time or how many run at once makes stays marked `TODO:`.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "006",
+      "task": "Make, by TDD with unit tests under dev/overnight/tests, the queue of any number as the README says: a night's worth of works, such as ten, added by `overnight` one after another, each run in the order added, none dropped or run twice, and those left waiting run once the queue goes on, filling the code's part marked `TODO:` for it, with the CHANGELOG saying so; the parts that a start time and how many run at once make stay marked `TODO:`.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",
@@ -80,7 +103,8 @@
     "The deliverables: plugins/overnight/README.md, LICENSE, CHANGELOG.md, .claude-plugin/plugin.json, bin/overnight, and scripts/overnight/; the unit tests under dev/overnight/tests; the overnight entry in .claude-plugin/marketplace.json; and overnight's line in the repository's README.md.",
     "The next work's start's first Round is made again on its evaluation to one problem: a test shows that a work added just as the runner finds the queue empty still runs, failing were the runner to let go of its lock after the queue, as the target assumes it. Left out: the two tests of a stopped queue's resuming that check the same case, which the refactor weighs.",
     "The next work's start's second Round is mended to two problems, one at a time. First, a work whose queue stopped in its first run, before Claude Code named its conversation, goes on in that conversation as a retry, as the README and the decision on a stopped queue promise: overnight names the conversation itself at the first run by `claude --session-id <uuid>`, which Claude Code offers, and resumes it by `--resume`, as a first run of hours is where a night's restart most often falls. Second, the tests leave no runner process behind once they end, as each run of them left one waiting out its retries for hours. Left out: the two tests of a stopped queue's resuming that check the same case, which the refactor weighs.",
-    "The naming of a work's conversation before its first run is mended to one more problem before the tests' leftover runner: a run that ended before Claude Code kept the conversation, such as one that couldn't start because `claude` was gone from the PATH, leaves every retry resuming a conversation that doesn't exist, so the work fails though the decisions have such a run retried; a retry goes on in the conversation where Claude Code kept it, and starts it under the same name where it didn't."
+    "The naming of a work's conversation before its first run is mended to one more problem before the tests' leftover runner: a run that ended before Claude Code kept the conversation, such as one that couldn't start because `claude` was gone from the PATH, leaves every retry resuming a conversation that doesn't exist, so the work fails though the decisions have such a run retried; a retry goes on in the conversation where Claude Code kept it, and starts it under the same name where it didn't.",
+    "A queue of any number is the next target, as #105's requirements give it: the queue takes as many works as the user adds, with no limit, each run in the order added, none dropped or run twice."
   ],
   "rn": "0.13.0-rc.4"
 }
