@@ -1,16 +1,26 @@
 # Changelog
 
+## [0.13.0] - 2026-11-29
+
+### Changed
+
+- rn settles your request with you one question at a time, each with its recommendation, starting from what you've already settled. It asks nothing that your request, issue, or repository already says, and looks each fact up itself, so a clear request takes few questions.
+- rn keeps each thing you settle as a decision of the work, the languages it talks and writes in among them, so no conversation asks it again.
+- You hold the least that runs early: rn first puts every part in the shape it ends in, marked `TODO:` where a later task fills it, and hands it over once nothing it added is left marked. Each report says what's left and why the plan changed, in your terms, never in how it's made.
+- You see each part you choose before anything rests on it, and a question to rn gets its answer with why, changing nothing.
+- rn works on the branch you start it on, commits and pushes at each step, and opens its draft pull request in your repository's shape. A stop keeps what's half made, and after you update rn, `/rn:up` catches the work up to the new version.
+- A kind of part with no best practice gets one proposed and kept in your repository, and an architecture settles the decisions its kind commonly needs, each with why the other options lost, so your developers don't each go their own way.
+- Where AI evaluators still find something after two tries, rn mends it or leaves it itself, and asks you only where the mend would change something you decided.
+
 ## [0.12.0] - 2026-11-27
 
 ### Changed
 
 - rn pushes its work to GitHub as it goes, so nothing stays only on your computer.
 - Where AI evaluators still find something after two tries, rn asks you whether to mend it now, so you decide what you'd live with.
-- Each deliverable is refactored by the best practice of its kind before you try it, and rn reviews its pull request as its author would before it proposes the merge, so reviewers meet a clean change.
-- Where the way to make what you asked for changes, rn makes each thing again from its start, so nothing made the old way holds up your work.
-- rn checks each way to make what you asked for, its license, upkeep, open issues, and standing, before it offers it, so you pick only among ways that hold.
-- rn asks you before it makes something without the best practice of its kind, so what you try holds the quality its kind needs.
-- rn works in a worktree you agree to, the one you started it in or one it makes as your repository's rules or your tools ask, so your own work stays as you left it.
+- rn refactors each deliverable and reviews its pull request before it proposes the merge, so reviewers meet a clean change.
+- rn offers only ways to make your request whose license, upkeep, and standing hold.
+- rn works in a worktree you agree to, so your own work stays as you left it.
 
 ## [0.11.0] - 2026-11-25
 

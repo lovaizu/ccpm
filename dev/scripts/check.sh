@@ -41,7 +41,7 @@ fi
 held design vulture
 
 # A function whose maintainer must hold more in mind at once than one reading gives, by how deep its
-# branches and loops nest, does more than one thing, as N5 of the refactor-code best practice says.
+# branches and loops nest, does more than one thing.
 # complexipy counts it as cognitive complexity, up to pyproject.toml's limit.
 if command -v complexipy >/dev/null 2>&1; then
   printf '%s\n' "$own_python" \
@@ -90,7 +90,7 @@ sh dev/scripts/mermaid.sh
 
 # Each plugin's unit tests run on each push, as pytest finds them where pyproject.toml points it. A
 # behavior that no test checks can break unseen, so the tests run every line and branch of what
-# pyproject.toml has coverage count, as the code best practice's N7 asks. The tests run once, on
+# pyproject.toml has coverage count. The tests run once, on
 # each core, as pyproject.toml has coverage start itself in each worker.
 COVERAGE_FILE="$scratch/.coverage" coverage run --rcfile=pyproject.toml -m pytest -q -n auto \
   -p no:cacheprovider

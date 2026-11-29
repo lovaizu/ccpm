@@ -491,7 +491,10 @@ A plugin is released only when whoever decides what reaches users says so. `plug
 `version` once, in semver. The largest change that users see decides which part of it rises. The
 CHANGELOG, in [Keep a Changelog](https://keepachangelog.com) form, gives each change that users
 notice one line, with why it helps them. `claude plugin tag --push` tags each release
-`<plugin>--v<version>`.
+`<plugin>--v<version>`, and `gh release create` makes the tag a GitHub Release, titled `<plugin>
+<version>`, with the version's CHANGELOG section as its notes.
 
 *Why*: users get an update only when the version rises. `plugin.json` wins over the marketplace
-entry. A dependency's version range resolves against these tags.
+entry. A dependency's version range resolves against these tags. A reader learns of a release and
+what changed in it from the repository's Releases page and its notifications, which only a GitHub
+Release reaches.

@@ -1,7 +1,8 @@
-"""The unit cases of steering/record.py, what each change makes of the work's steering: the pruner's
-first result, a later one that keeps each status the steering holds, one with no steps or issues,
-what the pruner says comes next, each result moving a deliverable on, each mark of a step, and
-the inspection's pass, with each refusal."""
+"""The unit cases of steering/record.py, what each change makes of the work's steering: the
+orchestrator's first aim, each new task given the next id, a later aim that keeps where each task
+is on its way and the target's stage as told, a task the aim leaves out canceled, what the aim says
+comes next, each result moving a task on or completing it, and each mark of the target's stage,
+with each refusal."""
 
 from __future__ import annotations
 
@@ -10,209 +11,174 @@ from typing import Any
 import pytest
 import rn_files
 from fault import Wrong
-from steering.record import LIMIT, inspected_marked, moved, step_marked, taken_in
-
-STEP = rn_files.WAY
+from steering.record import LIMIT, marked, moved, taken_in
 
 
-def result(**fields: Any) -> dict[str, Any]:
-    """A pruner's result of the walkthrough, with the fields given."""
-    return {"message": "the user picked printing", "ost": rn_files.ost(), **fields}
-
-
-def test_a_first_result_makes_the_steering_with_each_step_open() -> None:
-    """Given the work with no steering, and the pruner's result with its tree, issues, and steps.
-    When the result is taken in.
-    Then the steering holds the tree, the issues, and each step and deliverable open."""
-    made = taken_in(None, result(issues={"closes": [38], "refs": []}, steps=[STEP]))
-    assert made == rn_files.steering()
-
-
-def test_a_first_result_with_no_issues_or_steps_holds_none() -> None:
-    """Given the work with no steering, and a result with its tree alone, the need not picked.
-    When the result is taken in.
-    Then the steering holds the tree, no issue, and no step."""
-    made = taken_in(None, {"message": "m", "ost": rn_files.ost(target=None)})
-    assert made["state"] == {"issues": {"closes": [], "refs": []}, "steps": []}
-
-
-def test_a_later_result_keeps_each_status_the_steering_holds() -> None:
-    """Given a steering whose step is trying with its command done, and a result that names the
-    step again with a deliverable added.
-    When the result is taken in.
-    Then the step stays trying, the command done, and the new deliverable open."""
-    held = rn_files.steering([rn_files.step("trying", done=(rn_files.COMMAND,))])
-    added = {
-        **STEP,
-        "deliverables": [*STEP["deliverables"], {"path": "docs/rules.md", "kind": "readme"}],
-    }
-    made = taken_in(held, result(steps=[added]))
-    step = made["state"]["steps"][0]
-    assert (step["status"], [each["status"] for each in step["deliverables"]]) == (
-        "trying",
-        ["done", "open", "open"],
-    )
-
-
-def test_a_later_result_with_no_steps_keeps_those_the_steering_holds() -> None:
-    """Given a steering with its step trying, and a result with a new question and no steps.
-    When the result is taken in.
-    Then the steps and the issues stay, and the tree is the result's."""
-    held = rn_files.steering([rn_files.step("trying")])
-    made = taken_in(held, result(ost=rn_files.ost(questions=["Which printer?"])))
-    assert (made["state"], made["ost"]["questions"]) == (held["state"], ["Which printer?"])
-
-
-def test_a_later_result_keeps_the_final_checks_pass() -> None:
-    """Given a steering whose step is done, the inspection passed, and a result with a question
-    and its steps again.
-    When the result is taken in.
-    Then the inspection stays passed."""
-    held = rn_files.steering([rn_files.step("done")])
-    held["state"]["inspected"] = True
-    made = taken_in(held, result(ost=rn_files.ost(questions=["Keep 2?"]), steps=[STEP]))
-    assert made["state"]["inspected"] is True
-
-
-def test_a_result_that_adds_a_step_takes_the_final_check_again() -> None:
-    """Given a steering whose step is done and the inspection passed, and a result that keeps the
-    step and adds one for a need left.
-    When the result is taken in.
-    Then the inspection is no longer passed, as the pull request grows."""
-    held = rn_files.steering([rn_files.step("done")])
-    held["state"]["inspected"] = True
-    added = dict(STEP, settles="print a second page")
-    made = taken_in(held, result(steps=[STEP, added]))
-    assert "checked" not in made["state"]
-
-
-def test_a_step_with_each_deliverable_done_is_marked_trying() -> None:
-    """Given a steering whose step has each deliverable done.
-    When step 1 is marked trying.
-    Then it's trying, and its words are given."""
-    held = rn_files.steering([rn_files.step(done=(rn_files.COMMAND, rn_files.GUIDE))])
-    marked, words = step_marked(held, 1, "trying")
-    assert (marked["state"]["steps"][0]["status"], words) == ("trying", rn_files.SETTLES)
-
-
-@pytest.mark.parametrize(
-    ("number", "status", "says"),
-    [
-        (2, "done", "no step 2"),
-        (0, "done", "no step 0"),
-        (1, "waiting", "isn't a step's status"),
-        (1, "trying", "docs/guide.md not done"),
-    ],
-)
-def test_a_mark_of_a_step_that_can_not_be_is_refused(number: int, status: str, says: str) -> None:
-    """Given a steering of one step whose command alone is done.
-    When a step that isn't there, a status that isn't one, or trying is marked.
-    Then Wrong is raised, saying why."""
-    held = rn_files.steering([rn_files.step(done=(rn_files.COMMAND,))])
-    with pytest.raises(Wrong, match=says):
-        step_marked(held, number, status)
+def test_a_first_aim_makes_the_steering() -> None:
+    """Given the work with no steering and no closed task, and an aim with its tree, tasks, and
+    decision.
+    When the aim is taken in.
+    Then the steering holds each, the tasks with ids from 001 in their order, none started, and
+    no stage, its version for the command to mark, and no task is canceled."""
+    made, canceled = taken_in(None, rn_files.aim(), [])
+    assert ({**made, "rn": rn_files.VERSION}, canceled) == (rn_files.steering(), [])
 
 
 def command(steering: dict[str, Any]) -> dict[str, Any]:
-    """The command, the first deliverable of the steering's first step."""
-    return steering["state"]["steps"][0]["deliverables"][0]
+    """The command's task, the first of the steering's."""
+    return steering["tasks"][0]
 
 
-def holding(step_status: str = "open", **fields: Any) -> dict[str, Any]:
-    """The walkthrough's steering, its step at the status given, the guide done, and the command
-    with the fields given."""
-    held = rn_files.steering([rn_files.step(step_status, done=(rn_files.GUIDE,))])
+def holding(stage: str | None = None, **fields: Any) -> dict[str, Any]:
+    """The walkthrough's steering at the stage given, the command's task with the fields given."""
+    held = rn_files.steering(stage=stage)
     command(held).update(fields)
     return held
 
 
-def told(next_: str, **fields: Any) -> dict[str, Any]:
-    """A pruner's result that says what the command takes next."""
-    way = {
-        **STEP,
-        "deliverables": [{**STEP["deliverables"][0], "next": next_}, STEP["deliverables"][1]],
-    }
-    return result(steps=[way], **fields)
+def told(next_: str) -> dict[str, Any]:
+    """An aim that keeps each task by its id and says what the command takes next."""
+    held = rn_files.aim(rn_files.tasks())
+    command(held)["next"] = next_
+    return held
 
 
-def test_a_later_result_keeps_where_each_deliverable_is_on_its_way() -> None:
-    """Given a steering whose command is at its evaluator, once judged, in content-2.
-    When a result that says nothing of what it takes next is taken in.
-    Then the command keeps its next role, its judged Rounds, and its entry."""
-    held = holding(next="evaluator", judged=1, entry="content-2")
-    assert command(taken_in(held, result(steps=[STEP]))) == command(held)
+def test_a_new_task_takes_the_id_past_the_steering_and_the_closed_tasks() -> None:
+    """Given a steering holding 001 and 002, and a closed task 005.
+    When an aim that keeps both and adds a task is taken in.
+    Then the new task takes 006, as an id is never given again."""
+    aim = rn_files.aim(rn_files.tasks())
+    aim["tasks"].append({"task": "Print a second page.", "kind": "code"})
+    closed = [{**rn_files.tasks()[0], "id": "005", "closed": "canceled"}]
+    made, _ = taken_in(rn_files.steering(), aim, closed)
+    assert [each["id"] for each in made["tasks"]] == ["001", "002", "006"]
+
+
+def test_a_later_aim_keeps_where_each_task_is_and_the_stage() -> None:
+    """Given a steering in the user's hands whose command is at its evaluator, once evaluated, in
+    02-content, and an aim that keeps the target's stage, puts the guide first, and rewords the
+    command's task.
+    When the aim is taken in.
+    Then the command's task keeps its next role, its evaluated Rounds, and its entry, with the
+    aim's words, in the aim's order, and the target's stage stays."""
+    held = holding("trying", next="evaluator", evaluated=1, entry="02-content")
+    aim = rn_files.aim(rn_files.tasks())
+    rn_files.target_of(aim)["stage"] = "trying"
+    aim["tasks"].reverse()
+    aim["tasks"][1]["task"] = "Print one invoice."
+    made, canceled = taken_in(held, aim, [])
+    assert made["tasks"][1] == {**command(held), "task": "Print one invoice."}
+    stage = rn_files.target_of(made)["stage"]
+    assert (made["tasks"][0]["id"], stage, canceled) == (rn_files.GUIDE_ID, "trying", [])
+
+
+def test_a_task_the_aim_leaves_out_is_canceled() -> None:
+    """Given a steering whose command works in 01-content.
+    When an aim that keeps only the guide is taken in.
+    Then the steering holds the guide alone, and the command comes back as it was held, canceled."""
+    held = holding(entry="01-content")
+    made, canceled = taken_in(held, rn_files.aim(rn_files.tasks((rn_files.GUIDE_ID,))), [])
+    assert made["tasks"] == rn_files.tasks((rn_files.GUIDE_ID,))
+    assert canceled == [{**command(held), "closed": "canceled"}]
+
+
+def test_an_id_that_names_no_task_left_is_refused() -> None:
+    """Given a steering holding 001 and 002.
+    When an aim with a task of id 009 is taken in.
+    Then Wrong is raised, naming the id."""
+    aim = rn_files.aim([{**rn_files.TASKS[0], "id": "009"}])
+    with pytest.raises(Wrong, match="no task left has the id 009"):
+        taken_in(rn_files.steering(), aim, [])
+
+
+def test_an_aim_with_a_new_target_takes_it_to_its_own_hand_over() -> None:
+    """Given a steering whose target the user said is enough, and an aim that aims at the rules
+    with a solution of their own.
+    When the aim is taken in.
+    Then the new target holds no stage, as it's handed over anew."""
+    aim = rn_files.aim(target=False)
+    rn_files.target_of(aim)["stage"] = "enough"
+    aim["ost"]["opportunities"][1]["solutions"] = [
+        {"solution": "The command checks each rule.", "target": True, "assumptions": ["x"]}
+    ]
+    made, _ = taken_in(rn_files.steering(ids=(), stage="enough"), aim, [])
+    assert "stage" not in made["ost"]["opportunities"][1]["solutions"][0]
+
+
+@pytest.mark.parametrize(
+    ("held", "given"),
+    [(None, "trying"), ("trying", "enough"), ("trying", None)],
+    ids=["added", "changed", "removed"],
+)
+def test_an_aim_that_changes_a_stage_is_refused(held: str | None, given: str | None) -> None:
+    """Given a steering whose target is at the stage held, absent where None.
+    When an aim that gives the target the stage given is taken in.
+    Then Wrong is raised, naming the solution, as only a mark writes a stage."""
+    aim = rn_files.aim()
+    if given:
+        rn_files.target_of(aim)["stage"] = given
+    with pytest.raises(Wrong, match="changes the stage of the solution"):
+        taken_in(rn_files.steering(stage=held), aim, [])
+
+
+def test_a_first_aim_with_a_stage_is_refused() -> None:
+    """Given no steering yet.
+    When an aim whose target holds a stage is taken in.
+    Then Wrong is raised, as a target is handed over before it holds one."""
+    aim = rn_files.aim()
+    rn_files.target_of(aim)["stage"] = "trying"
+    with pytest.raises(Wrong, match="changes the stage of the solution"):
+        taken_in(None, aim, [])
 
 
 @pytest.mark.parametrize(
     ("next_", "fields", "kept"),
     [
-        ("generator", {"judged": 1}, {"next": "generator", "judged": 1, "status": "open"}),
-        ("anew", {"judged": 2}, {"next": "generator", "status": "open"}),
-        ("fixer", {"judged": 2}, {"next": "fixer", "judged": 2, "status": "open"}),
-        ("refactorer", {}, {"next": "refactorer", "status": "open"}),
-        ("done", {"judged": 1}, {"judged": 1, "status": "done"}),
+        ("generator", {"evaluated": 1}, {"next": "generator", "evaluated": 1}),
+        ("fixer", {"evaluated": 2}, {"next": "fixer", "evaluated": 2}),
+        ("refactorer", {}, {"next": "refactorer"}),
     ],
-    ids=["generator", "anew", "fixer", "refactorer", "done"],
+    ids=["generator", "fixer", "refactorer"],
 )
-def test_what_the_pruner_says_comes_next_is_taken_in(
+def test_what_the_aim_says_comes_next_is_taken_in(
     next_: str, fields: dict[str, Any], kept: dict[str, Any]
 ) -> None:
-    """Given a steering whose command waits on a pruner's weighing of content-2.
-    When a result that says what the command takes next is taken in.
-    Then the command holds it, with no entry, as its next role starts its own; anew makes it
-    again from its first Round, and done ends it."""
-    held = holding(next="weigh", entry="content-2", **fields)
-    assert command(taken_in(held, told(next_))) == {
-        "path": rn_files.COMMAND,
-        "kind": "code",
-        **kept,
-    }
-
-
-def test_a_deliverable_to_mend_opens_its_step_again() -> None:
-    """Given a steering whose step is trying with each deliverable done.
-    When a result that has the command mended is taken in.
-    Then the step is open again, as the user tries it once it's mended."""
-    held = rn_files.steering([rn_files.step("trying", done=(rn_files.COMMAND, rn_files.GUIDE))])
-    assert taken_in(held, told("fixer"))["state"]["steps"][0]["status"] == "open"
+    """Given a steering whose command waits on the orchestrator's weighing of 02-content.
+    When an aim that says what the command takes next is taken in.
+    Then the command holds it, with no entry, as its next role starts its own."""
+    held = holding(next="weigh", entry="02-content", **fields)
+    made, _ = taken_in(held, told(next_), [])
+    assert command(made) == {**rn_files.tasks()[0], **kept}
 
 
 def test_a_round_past_the_limit_is_refused() -> None:
-    """Given a steering whose command has its LIMIT Rounds judged.
-    When a result that has it made again on what was weighed is taken in.
-    Then Wrong is raised, saying that the user confirms what's left."""
-    held = holding(next="weigh", judged=LIMIT, entry="content-2")
-    with pytest.raises(Wrong, match="ask the user"):
-        taken_in(held, told("generator"))
+    """Given a steering whose command has its LIMIT Rounds evaluated.
+    When an aim that has it made again on what was weighed is taken in.
+    Then Wrong is raised, saying that a fixer mends what's left or a new task makes it again."""
+    held = holding(next="weigh", evaluated=LIMIT, entry="02-content")
+    with pytest.raises(Wrong, match="say fixer to mend what they left, or leave it out"):
+        taken_in(held, told("generator"), [])
 
 
-def test_a_weighing_that_leaves_its_deliverable_waiting_is_refused() -> None:
-    """Given a steering whose command waits on a pruner's weighing.
-    When a result that neither says what it takes next nor asks the user is taken in.
-    Then Wrong is raised, naming the command."""
-    held = holding(next="weigh", entry="content-1")
-    with pytest.raises(Wrong, match=rn_files.COMMAND):
-        taken_in(held, result(steps=[STEP]))
-
-
-def test_a_weighing_that_asks_the_user_leaves_its_deliverable_waiting() -> None:
-    """Given a steering whose command waits on a pruner's weighing.
-    When a result that asks the user a question is taken in.
-    Then the command still waits on the weighing of the user's answer."""
-    held = holding(next="weigh", entry="content-1")
-    answered = result(ost=rn_files.ost(questions=["Mend the totals now?"]))
-    assert command(taken_in(held, answered))["next"] == "weigh"
+def test_a_weighing_that_says_nothing_of_its_task_leaves_it_waiting() -> None:
+    """Given a steering whose command waits on the orchestrator's weighing.
+    When an aim that says nothing of what the command takes next is taken in.
+    Then the command still waits on the weighing, as `steering due` keeps showing it."""
+    held = holding(next="weigh", entry="01-content")
+    made, _ = taken_in(held, rn_files.aim(rn_files.tasks()), [])
+    assert command(made)["next"] == "weigh"
 
 
 def results(**by_role: Any) -> dict[str, dict[str, Any]]:
     """The results of the command's entry, by role."""
-    return {rn_files.COMMAND: by_role}
+    return {rn_files.COMMAND_ID: by_role}
 
 
 MADE = {"result": "made", "files": [rn_files.COMMAND]}
 POINT = {"result": "point", "point": "Which printer?"}
-GOOD = {"result": "judged", "good": [], "more": []}
-MORE = {"result": "judged", "good": [], "more": [{"condition": "N1", "good_when": "x"}]}
+GOOD = {"result": "evaluated", "good": [], "more": []}
+MORE = {"result": "evaluated", "good": [], "more": [{"condition": "N1", "good_when": "x"}]}
+FIXED = {"result": "made", "files": []}
 
 
 @pytest.mark.parametrize(
@@ -223,59 +189,79 @@ MORE = {"result": "judged", "good": [], "more": [{"condition": "N1", "good_when"
         (
             {"next": "evaluator"},
             {"generator": MADE, "evaluator": MORE},
-            {"next": "weigh", "judged": 1},
+            {"next": "weigh", "evaluated": 1},
         ),
         (
-            {"next": "evaluator", "judged": 1},
+            {"next": "evaluator", "evaluated": 1},
             {"generator": MADE, "evaluator": GOOD},
-            {"next": "refactorer", "judged": 2, "entry": None},
+            {"next": "refactorer", "evaluated": 2, "entry": None},
         ),
-        (
-            {"next": "fixer"},
-            {"fixer": {"result": "fixed", "files": []}},
-            {"next": "refactorer", "entry": None},
-        ),
-        ({"next": "refactorer"}, {"refactorer": MADE}, {"status": "done", "entry": None}),
+        ({"next": "fixer"}, {"fixer": FIXED}, {"next": "refactorer", "entry": None}),
         ({"next": "refactorer"}, {"refactorer": POINT}, {"next": "weigh"}),
+        ({"next": "fixer"}, {"fixer": POINT}, {"next": "weigh"}),
         ({"next": "evaluator"}, {"generator": MADE}, {}),
     ],
-    ids=["made", "point", "more", "good", "fixed", "refactored", "refactor-point", "no-result"],
+    ids=["made", "point", "more", "good", "fixed", "refactor-point", "fix-point", "no-result"],
 )
-def test_each_result_moves_its_deliverable_on(
+def test_each_result_moves_its_task_on(
     fields: dict[str, Any], by_role: dict[str, Any], kept: dict[str, Any]
 ) -> None:
-    """Given a steering whose command works in content-1, and the results its entry holds.
+    """Given a steering whose command works in 01-content, and the results its entry holds.
     When the steering is moved on by them.
     Then the command takes what follows its next role's result, and stays where that role has
-    none yet."""
-    held = holding(entry="content-1", **fields)
+    none yet, and no task is completed."""
+    held = holding(entry="01-content", **fields)
     want = {**command(held), **kept}
     want = {key: value for key, value in want.items() if value is not None}
-    if want.get("status") == "done":
-        want.pop("next", None)
-    assert command(moved(held, results(**by_role))) == want
+    made, completed = moved(held, results(**by_role))
+    assert (command(made), completed) == (want, [])
 
 
-def test_a_kind_with_no_refactoring_ends_once_it_is_good() -> None:
-    """Given a steering whose light deliverable's evaluator found each condition good.
+@pytest.mark.parametrize(
+    ("fields", "by_role"),
+    [
+        ({"next": "refactorer"}, {"refactorer": MADE}),
+        ({"next": "evaluator", "refactor": None}, {"generator": MADE, "evaluator": GOOD}),
+        ({"next": "fixer", "refactor": None}, {"fixer": FIXED}),
+    ],
+    ids=["refactored", "good-with-no-refactoring", "fixed-with-no-refactoring"],
+)
+def test_a_task_that_ends_is_completed(fields: dict[str, Any], by_role: dict[str, Any]) -> None:
+    """Given a steering whose command works in 01-content, refactored, or good or mended with no
+    refactoring to take.
     When the steering is moved on.
-    Then the deliverable is done, as no refactoring of its kind exists."""
-    held = holding(next="evaluator", entry="content-1")
-    command(held)["kind"] = "light"
-    assert command(moved(held, results(generator=MADE, evaluator=GOOD)))["status"] == "done"
+    Then the command's task goes, the guide's is left, and the command comes back completed."""
+    held = holding(entry="01-content", **fields)
+    if fields.get("refactor", "") is None:
+        del command(held)["refactor"]
+    made, completed = moved(held, results(**by_role))
+    assert made["tasks"] == rn_files.tasks((rn_files.GUIDE_ID,))
+    assert [(each["id"], each["closed"]) for each in completed] == [("001", "completed")]
 
 
-def test_the_final_check_is_marked_passed_once_each_step_is_done() -> None:
-    """Given a steering whose one step is done.
-    When the inspection is marked passed.
-    Then the steering holds it passed, and the step stays done."""
-    marked = inspected_marked(rn_files.steering([rn_files.step("done")]))
-    assert (marked["state"]["inspected"], marked["state"]["steps"][0]["status"]) == (True, "done")
+def test_each_stage_is_marked() -> None:
+    """Given a steering with no task left.
+    When the work is marked trying, then enough.
+    Then the target is at each stage in turn."""
+    trying = marked(rn_files.steering(ids=()), "trying")
+    enough = marked(trying, "enough")
+    assert (rn_files.target_of(trying)["stage"], rn_files.target_of(enough)["stage"]) == (
+        "trying",
+        "enough",
+    )
 
 
-def test_the_final_check_is_refused_while_a_step_is_not_done() -> None:
-    """Given a steering whose step is trying.
-    When the inspection is marked passed.
-    Then Wrong is raised, naming the step."""
-    with pytest.raises(Wrong, match="step 1 isn't done"):
-        inspected_marked(rn_files.steering([rn_files.step("trying")]))
+def test_a_mark_with_no_target_is_refused() -> None:
+    """Given a steering whose tree holds no target.
+    When the work is marked trying.
+    Then Wrong is raised, saying to give the target."""
+    with pytest.raises(Wrong, match="no target to mark"):
+        marked(rn_files.steering(ids=(), target=False), "trying")
+
+
+def test_a_stage_that_is_not_one_is_refused() -> None:
+    """Given a steering.
+    When the work is marked waiting.
+    Then Wrong is raised, naming the stages."""
+    with pytest.raises(Wrong, match="trying, enough, inspected"):
+        marked(rn_files.steering(), "waiting")

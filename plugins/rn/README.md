@@ -3,8 +3,8 @@
 rn is a Claude Code plugin that makes what you ask for, ready for the people you make it for.
 
 rn is for you when you have Claude Code make something in a GitHub repository for other people to
-use. With it, you see what you asked for work early, and you decide only what's yours: which
-need to meet first, and how it works for you once you try it.
+use. With it, you see what you asked for work early, and you decide only what's yours: you
+correct one proposal of what it makes, and say how it works for you once you try it.
 
 rn makes the first working slice of a request, and once you've tried it, grows it one addition
 at a time, for each need you choose to make now.
@@ -35,17 +35,17 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install rn@ccpm
 ```
 
-At your repository's root, or in a worktree of it, in Claude Code, `/rn:on` asks what it can help
-with.
+On the branch you want the work on, in Claude Code, `/rn:on` asks what it can help with. Where
+that branch isn't one for the work, such as the default branch, rn asks you what to do first.
 
 ## Walkthrough
 
 At the end, you hold a command that prints an invoice from your accounting team's statement, made
 before anything else of the request.
 
-This work is the one that rn's architecture draws, with its talk in Japanese. No end-to-end run of
-this version records it yet. Your accounting team asks a developer for each invoice, and you
-want them to print it themselves. At your repository's root in Claude Code, you type:
+This work is the one that rn's architecture draws. No end-to-end run of this version records it
+yet. Your accounting team asks a developer for each invoice, and you want them to print it
+themselves. At your repository's root in Claude Code, you type:
 
 ```text
 /rn:on
@@ -54,111 +54,129 @@ want them to print it themselves. At your repository's root in Claude Code, you 
 rn shows:
 
 ```text
-何をお手伝いしましょう？issueの番号でも、やりたいことの一言でも大丈夫です。
+What can I help with? An issue number or a line on what you want to do is enough.
 ```
 
 You type:
 
 ```text
-経理チームが、Pythonを書かずに、明細から請求書を印刷できるコマンドがほしい
+A command that lets our accounting team print an invoice from a statement, without writing Python
 ```
 
-rn reads your repository, then asks whom it's for, and then what for, one at a time:
+rn reads your repository, then settles the languages first:
 
 ```text
-誰が使いますか？
+I'll talk with you in English, as you wrote, and write the work in English, as your repository is.
 
-1. 経理チームの方（おすすめ）
-   依頼の「経理チームが」から読みました
-2. ほかの人
-   誰かを書いてください
+1. Both in English (recommended)
+   Your words and your repository's files are in English.
+2. Another language for either
+   Type which.
 ```
 
-You type `1`. rn asks:
+You type `1`. rn asks what you've already settled:
 
 ```text
-経理チームの方は、それで何をしたいですか？
-
-1. 月末に、開発者の手を借りずに請求書を出したい（おすすめ）
-   依頼の「Pythonを書かずに」から読みました
-2. ほかのこと
-   その点を書いてください
+What have you already settled of it, such as who uses it, what it reads, or how it's made?
 ```
 
-You type `1`. rn asks where it works, apart from your own work:
+You type:
 
 ```text
-どこで作業しますか？
-
-1. 新しい作業場所を .claude/worktrees/ に作る（おすすめ）
-   いまの場所はあなたの作業場所なので、そのままにします
-2. ほかの場所
-   使う作業場所を書いてください
+It reads the CSV that our accounting software exports
 ```
 
-You type `1`. rn asks which need to make first:
+rn settles the rest with you one question at a time, each recommending an answer with the reason
+for it. It looks up each fact itself, such as the items that the law requires of an invoice:
 
 ```text
-どれから作りますか？
+What should the first thing you try do?
 
-1. 明細ファイルから、請求書を1枚印刷できる（おすすめ）
-   印刷できれば、経理チームの方が月末に自分で請求書を出せます
-2. インボイス制度の記載事項を満たしている
-3. 発行者の情報を毎回入れなくて済む
-4. ガイドだけで使い始められる
+1. Print one invoice from one statement file (recommended)
+   Once it prints, your accounting team can try it on this month's statement, and the
+   law's items, the issuer's details, and the guide grow on it one at a time
+2. Print invoices with every item the law requires from the start
+   It takes longer before you hold anything that runs
 ```
 
-You type `1`. rn shows what it makes before you can try it:
+You type `1`. rn asks of the parts it takes:
 
 ```text
-試せるまでに、次の3つを作ります。
+It takes three parts, as this is new: the invoice's template, the invoice command, and the guide
+to its use. Which of them do you want to see once made?
 
-1. invoice コマンド
-2. 請求書の型
-3. 使い方の説明
+1. The template (recommended)
+   The invoice's look is your accounting team's call, so seeing it before the command saves
+   rework
+2. None, until the whole is ready to try
 ```
 
-Each time one is done, rn tells you, so you can say at once what's off:
+You type `1`. rn keeps each answer as a decision of the work, opens its draft pull request, and
+makes the invoice's template first. It shows the template to you before anything rests on it:
 
 ```text
-invoice コマンドができました（1/3）
+The invoice's template is made.
+
+Check its look on a sample invoice:
+
+  sample-invoice.pdf
+
+Type /rn:ty if it's enough, or /rn:gm followed by what to change.
+```
+
+You type `/rn:ty`. Each time a task is done, rn tells you what's left, and each change to the plan
+with why, so you can say at once what's off:
+
+```text
+The invoice command is made.
+
+Left:
+- Write the guide to its use
+
+Change to the plan: added a task for a statement with an empty column, as the sample statement
+has one.
+
+Nothing needs you now.
 ```
 
 Once AI evaluators have tried it as your accounting team would, rn hands it to you:
 
 ```text
-試せるようになりました（3/3）
+It's ready to try.
 
-できること：明細ファイル1つから、請求書を1枚印刷する
-まだしないこと：2から4
+What it does: prints one invoice from one statement file
+What it doesn't do yet: every item the law requires, the issuer's details kept, and a start
+with the guide alone
+What you check: with the guide alone, you print an invoice from a statement
 
-  cd .claude/worktrees/rn-20261126-invoice-from-statement
-  invoice 見本の明細.csv
+  invoice sample-statement.csv
 
-これで足りれば /rn:ty、変えたい点があれば /rn:gm に続けてその内容を入力してください。
+Type /rn:ty if it's enough, or /rn:gm followed by what to change.
 ```
 
 You run it, and the printer gives one invoice with the customer, the lines, and the total. You
-type `/rn:ty`. rn checks the pull request whole, then asks what happens to the needs you didn't
-pick:
+type `/rn:ty`. rn checks the pull request whole, then asks what happens to the needs not made
+yet:
 
 ```text
-PRの点検が通り、1ができました。
+The pull request passed its review, and one invoice prints from one statement file.
 
-選ばなかった2から4を、どうしますか？
+What happens to the rest: every item the law requires, the issuer's details kept, and a start with
+the guide alone?
 
-1. 2を今作り、3と4はissueに残す（おすすめ）
-   2がないと、経理チームの方は請求書を月末にそのまま出せません
-2. すべてissueに残す
+1. Make every item the law requires now, and keep the other two in issues (recommended)
+   Without them, your accounting team can't send its invoices at month end as they are
+2. Keep all three in issues
 ```
 
-You type `1`. rn grows the command to meet 2 the same way, one addition, and hands it to you
-to try. Once you type `/rn:ty` again, it asks of 3 and 4, and you keep both in issues. rn shows:
+You type `1`. rn grows the command to hold the law's items the same way, one addition, and hands it
+to you to try. You type `/rn:ty` again. rn shows:
 
 ```text
-3と4をissueに残しました：https://github.com/lovaizu/playground/issues/39 、https://github.com/lovaizu/playground/issues/40
+The issuer's details and the start with the guide alone are kept in issues:
+https://github.com/lovaizu/playground/issues/39, https://github.com/lovaizu/playground/issues/40
 
-PRを「レビュー可」にしてから、マージしてください：https://github.com/lovaizu/playground/pull/38
+Mark the pull request ready for review, then merge it: https://github.com/lovaizu/playground/pull/38
 ```
 
 You mark the pull request ready for review, and merge it.
@@ -169,8 +187,26 @@ rn puts in your hands, early, the least that runs for the one need you pick.
 
 ### "I can't spell out every detail up front, so it builds the wrong thing."
 
-You don't spell it out. rn lists the needs it found in your words and picks one with why, and
-you pick. You then try what runs, and say what's off.
+You don't spell it out. rn reads your words, your issue, and your repository, asks what you've
+already settled, and settles the rest with you one question at a time, recommending an answer to
+each. Then you try what runs, and say what's off there.
+
+### "Does it ask a lot of questions before anything starts?"
+
+No. rn asks nothing that your request, your issue, or your repository already says, and looks up
+each fact itself. A request that settles what you want takes few questions, and one that leaves
+more open takes more, the goal first.
+
+### "A question to it turns into a change."
+
+No. rn answers a question with why, from what it planned and what it made, and changes nothing
+until you ask for a change.
+
+### "I see the parts only at the end, and the rework piles up."
+
+No. rn names each thing it makes, the files where they exist, and asks which ones you want to see
+as soon as they're made, recommending those whose rework would cost most later. rn waits for your
+word on each before it makes what rests on it.
 
 ### "It builds the whole request before anything runs."
 
@@ -179,12 +215,13 @@ to you before it makes more.
 
 ### "Does it work in a language other than English?"
 
-Yes. rn talks in your language and writes in your repository's, asking only where they disagree.
+Yes. rn first settles with you the language it talks in and the one it writes the work in,
+recommending yours and your repository's, and keeps both for every conversation on the work.
 
 ### "Does it show how far it has come?"
 
-Yes. When making starts, rn lists what it makes before you can try it, and tells you each time
-one is done, such as `（1/3）`.
+Yes. Each time a task is done, rn tells you what's left before you can try it, and each change to
+the plan with why. It shows no count, as the tasks change while rn finds what the work takes.
 
 ### "Its output misses what this kind of work needs."
 
@@ -194,8 +231,8 @@ each of its necessary conditions, while what it makes stays the least.
 ### "It looks done, but the people it's for can't use it."
 
 Before you see it, AI evaluators try each deliverable with only what its people have, never what
-rn meant. Where they still find something after two tries, rn shows it to you in your terms and
-asks whether to mend it now. Then you try it yourself.
+rn meant. Where they still find something after two tries, rn mends it or leaves it on its own,
+and asks you only where the mend would change something you decided. Then you try it yourself.
 
 ### "Does it drop part of the request?"
 
@@ -206,17 +243,17 @@ proposes for each one left whether to make it now or keep it in an issue.
 
 Yes. rn pushes its work to GitHub as it goes, so nothing stays only on your computer. `/rn:dn`
 stops the work once what it's writing is whole, and `/rn:up` picks it up where it stopped, in any
-conversation.
+conversation. After you update rn, `/rn:up` first catches the work up to the new version.
 
 ### "Can rn's work be called off?"
 
-Yes. Say so, such as `中止して`. Once you confirm, rn removes the work's worktree, its branch, and its
-pull request.
+Yes. Say so, such as `Call it off`. rn asks what goes, such as its pull request and its branch, and
+removes only what you confirm.
 
 ### "Does it change the repository's files, or merge on its own?"
 
-No. rn works in a worktree apart from your own work, one you agree to, and leaves the ready mark
-and the merge to you.
+No. rn works on the branch you start it on, makes a branch or a worktree only when you ask for one,
+and leaves the ready mark and the merge to you.
 
 ## Documentation
 

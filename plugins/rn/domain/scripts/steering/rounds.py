@@ -1,19 +1,18 @@
-"""Decides where each Round and each Fix of a deliverable lies in the work's folder and what it
-holds: `rounds/<step>/<deliverable>/<stage>-<n>/`, `<step>` the number of the step that makes or
-adds to the deliverable, so that a later step that adds to it starts its own Rounds, the
-deliverable's path percent-encoded whole, so that no two paths share a folder, `<stage>`
-`content` or `refactor` for a Round and `fix` for a Fix, and
-`<n>` its number among the deliverable's Rounds and Fixes, from 1 in the order made; each holding
-the role's result, and a Fix its problem in `problem.md`."""
+"""Decides where each Round and each Fix of a task lies in the work's folder and what it holds:
+`tasks/<id>/<nn>-<stage>/`, `<id>` the task's, `<nn>` its number among the task's Rounds and Fixes,
+two digits from 01 in the order made, first so that they list in that order, and `<stage>`
+`content` or `refactor` for a Round and `fix` for a Fix; each holding the role's result, and a Fix
+its problem in `problem.md`."""
 
 from __future__ import annotations
 
+import glob
 import os
 import re
 from typing import Any, NamedTuple
-from urllib.parse import quote
 
 import form
+from fault import Wrong
 from place import WorkPlace
 
 # The stages of a deliverable's course, as each folder's name begins.
@@ -25,13 +24,13 @@ RESULTS = {
     "generator": ("generator.json", "generator-round.schema.json"),
     "evaluator": ("evaluator.json", "evaluator-round.schema.json"),
     "refactorer": ("refactorer.json", "generator-round.schema.json"),
-    "fixer": ("fixer.json", "fixer-fix.schema.json"),
+    "fixer": ("fixer.json", "generator-round.schema.json"),
 }
-_NAMED = re.compile(rf"({CONTENT}|{REFACTOR}|{FIX})-([1-9][0-9]*)")
+_NAMED = re.compile(rf"([0-9]{{2,}})-({CONTENT}|{REFACTOR}|{FIX})")
 
 
 class Entry(NamedTuple):
-    """One Round or Fix of a deliverable: its stage, its number, its folder, and each role's
+    """One Round or Fix of a task: its stage, its number, its folder, and each role's
     result that it holds, by the role."""
 
     stage: str
@@ -40,23 +39,40 @@ class Entry(NamedTuple):
     results: dict[str, dict[str, Any]]
 
 
-def folder_of(work: WorkPlace, step: int, deliverable: str) -> str:
-    """The folder of the deliverable's Rounds and Fixes in the step."""
-    return os.path.join(work.rounds, str(step), quote(deliverable, safe=""))
+def folder_of(work: WorkPlace, task: str) -> str:
+    """The folder of the Rounds and Fixes of the task of the id."""
+    return os.path.join(work.tasks, task)
+
+
+def named(number: int, stage: str) -> str:
+    """The name of the Round or Fix of the number and stage, as `entries` reads it."""
+    return f"{number:02d}-{stage}"
+
+
+def faults(work: WorkPlace, schemas: str) -> list[str]:
+    """Each result of the work that leaves its schema, in words, as `entries` names it; none
+    where each holds."""
+    found = []
+    for root in sorted(glob.glob(os.path.join(work.tasks, "*"))):
+        try:
+            entries(root, schemas)
+        except Wrong as why:
+            found.append(str(why))
+    return found
 
 
 def entries(root: str, schemas: str) -> list[Entry]:
-    """Each Round and Fix of the deliverable in the step, in the order made.
+    """Each Round and Fix of the task, in the order made.
 
-    Takes: the folder of the deliverable's Rounds and Fixes in the step, as `folder_of` gives it,
-    and the folder of rn's schemas.
+    Takes: the folder of the task's Rounds and Fixes, as `folder_of` gives it, and the folder of
+    rn's schemas.
     Gives: each, read from its folder, each result checked against its schema; none where the
-    deliverable has none yet.
+    task has none yet.
     Changes: nothing.
     Refuses: Wrong where a result leaves its form, as `form.held` names it.
     """
     names = os.listdir(root) if os.path.isdir(root) else []
-    found = sorted((int(m[2]), m[1], name) for name in names if (m := _NAMED.fullmatch(name)))
+    found = sorted((int(m[1]), m[2], name) for name in names if (m := _NAMED.fullmatch(name)))
     return [
         _read(os.path.join(root, name), stage, number, schemas) for number, stage, name in found
     ]

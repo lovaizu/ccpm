@@ -1,215 +1,179 @@
-"""Decides what each change makes of the work's steering: the pruner's result taken in, the tree
-whole and the way to the target, each step and deliverable that the steering already holds keeping
-its status and where it is on its way, unless the pruner says what it takes next; each deliverable
-moved on by the result of its next role, where nothing is to weigh; a step marked as the work moves
-on; and the inspection's pass."""
+"""Decides what each change makes of the work's steering: the orchestrator's aim taken in, the tree,
+the tasks, and the decisions whole, each task that the steering already holds by its id keeping
+where it is on its way, unless the aim says what it takes next, each new task given the next id,
+and each left out canceled; each task moved on by the result of its next role, where nothing is to
+weigh, and completed once it's done; and the stage that the target reaches once no task is left,
+which the target holds."""
 
 from __future__ import annotations
 
 import copy
 from typing import Any
 
-import practice
 from fault import Wrong
 
-# A steering, and the pruner's result, as `json.load` gives them, each in its schema's form.
+# A steering, and the orchestrator's aim, as `json.load` gives them, each in its schema's form.
 Steering = dict[str, Any]
-# Each status of a step, as the steering's schema names them.
-STEP = ("open", "trying", "done")
-# How many judged Rounds of content a deliverable takes at most, as remaking that brings no remedy
-# has a limit (the architecture's P3.3). What they leave goes to the user, with no exception for a
-# decision made since, so that no Round records how many decisions the work held.
+# Each stage of the target once no task is left, as the steering's schema names them.
+STAGE = ("trying", "enough", "inspected")
+# How many evaluated Rounds of content a task takes at most, as remaking that brings no remedy has a
+# limit (the architecture's P3.3). What they leave is weighed by the orchestrator.
 LIMIT = 2
-# What a deliverable keeps of where it is on its way, as the steering's schema names it.
-_WAY = ("next", "judged", "entry")
-# The work's issues while no pruner has named yet.
-_NO_ISSUES: dict[str, list[int]] = {"closes": [], "refs": []}
+# What a task keeps of where it is on its way, as the steering's schema names it.
+_WAY = ("next", "evaluated", "entry")
 
 
-def taken_in(steering: Steering | None, result: dict[str, Any]) -> Steering:
-    """The steering with the pruner's result taken in.
+def taken_in(
+    steering: Steering | None, aim: dict[str, Any], closed: list[dict[str, Any]]
+) -> tuple[Steering, list[dict[str, Any]]]:
+    """The steering with the orchestrator's aim taken in, and each task that it cancels.
 
-    Takes: the steering as it stands, or None where the work has none yet, and the pruner's result
-    in its schema's form.
-    Gives: a new steering: the result's tree whole; its issues, else the steering's, else none;
-    and its steps, else the steering's, each step that the steering holds for the same need with
-    the same words keeping its status, and each of its deliverables at the same path keeping its
-    own and where it is on its way, every other step and deliverable open; each deliverable whose
-    next the result says taking it with no entry, as its next role starts its own: generator and
-    the judged Rounds kept, anew as generator from its first Round, fixer, refactorer, or done,
-    and its step open again where it opens; and the inspection passed where the steering holds it
-    so and the result adds no step, as a step added grows the pull request.
+    Takes: the steering as it stands, or None where the work has none yet, the aim in its
+    schema's form, and the work's closed tasks.
+    Gives: a new steering: the aim's tree, tasks, and decisions; each task of the aim with an id
+    keeping where the steering holds it on its way; each new one with the next id, one past the
+    highest that the steering and the closed tasks hold, as an id is never given again; and each
+    task whose next the aim says taking it with no entry, as its next role starts its own. Then
+    each task that the steering holds and the aim leaves out, as the steering held it, with
+    `closed` canceled.
     Changes: nothing.
-    Refuses: Wrong where it would make a deliverable again past LIMIT judged Rounds, as the user
-    confirms what they leave, or would leave one waiting on a weighing with no question asked,
-    naming it.
+    Refuses: Wrong where the aim gives a solution a stage other than the one that the steering
+    holds on the solution of its words, none where it holds none, as only `marked` writes a stage,
+    naming the solution; where an aim's id names no task that the steering holds, naming the id;
+    or where it would make a task again past LIMIT evaluated Rounds, naming the task and what it
+    takes instead.
     """
-    state = steering["state"] if steering else {"issues": _NO_ISSUES, "steps": []}
-    steps = state["steps"]
-    if "steps" in result:
-        steps = [_kept(each, state["steps"]) for each in result["steps"]]
-    _settled(steps, result["ost"]["questions"])
-    issues = copy.deepcopy(result.get("issues", state["issues"]))
-    held = [(each["for"], each["settles"]) for each in state["steps"]]
-    added = any((each["for"], each["settles"]) not in held for each in steps)
-    inspected = {"inspected": True} if state.get("inspected") and not added else {}
-    return {
-        "ost": copy.deepcopy(result["ost"]),
-        "state": {"issues": issues, "steps": steps, **inspected},
-    }
+    held_stages = _stages(steering["ost"]["opportunities"]) if steering else {}
+    for words, stage in _stages(aim["ost"]["opportunities"]).items():
+        if stage != held_stages.get(words):
+            raise Wrong(
+                f"the aim changes the stage of the solution {words!r}; a stage is written by"
+                " `steering mark` alone, so give each solution's stage as the steering holds it"
+            )
+    held = {each["id"]: each for each in (steering["tasks"] if steering else [])}
+    last = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
+    tasks = []
+    for each in aim["tasks"]:
+        if "id" in each and each["id"] not in held:
+            raise Wrong(
+                f"no task left has the id {each['id']}; give a task that's left by its id, and a"
+                " new one with no id"
+            )
+        if "id" not in each:
+            last += 1
+        tasks.append(_task(each, held.get(each.get("id", "")), f"{last:03d}"))
+    kept = {each["id"] for each in tasks}
+    canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
+    told = {"ost": copy.deepcopy(aim["ost"]), "tasks": tasks, "decisions": list(aim["decisions"])}
+    return told, canceled
 
 
-def _kept(step: dict[str, Any], held: list[dict[str, Any]]) -> dict[str, Any]:
-    same = next(
-        (each for each in held if (each["for"], each["settles"]) == (step["for"], step["settles"])),
-        None,
-    )
-    had = {each["path"]: each for each in same["deliverables"]} if same else {}
-    deliverables = [_deliverable(each, had.get(each["path"])) for each in step["deliverables"]]
-    status = same["status"] if same else "open"
-    reopened = any(each["status"] == "open" for each in deliverables) and status != "open"
-    return {
-        "for": step["for"],
-        "settles": step["settles"],
-        "deliverables": deliverables,
-        "status": "open" if reopened and _told(step) else status,
-    }
+def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The solution that the work aims at, with its assumptions, found anywhere in the tree, else
+    None."""
+    for each in opportunities:
+        for solution in each.get("solutions", []):
+            if solution.get("target"):
+                return solution
+        found = aimed(each.get("children", []))
+        if found is not None:
+            return found
+    return None
 
 
-def _told(step: dict[str, Any]) -> bool:
-    """Whether the pruner says what a deliverable of the step takes next, other than its end."""
-    return any(each.get("next", "done") != "done" for each in step["deliverables"])
+def _stages(opportunities: list[dict[str, Any]]) -> dict[str, str | None]:
+    """The stage of each solution of the tree, by its words, None where it holds none."""
+    found: dict[str, str | None] = {}
+    for each in opportunities:
+        for solution in each.get("solutions", []):
+            found[solution["solution"]] = solution.get("stage")
+        found.update(_stages(each.get("children", [])))
+    return found
 
 
-def _deliverable(told: dict[str, Any], had: dict[str, Any] | None) -> dict[str, Any]:
-    """The deliverable as the pruner names it, keeping what the steering holds of it, and taking
-    what the pruner says it takes next."""
-    kept: dict[str, Any] = {"path": told["path"], "kind": told["kind"], "status": "open"}
+def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
+    """The task as the aim names it, with its id, or the new one, keeping where the steering
+    holds it on its way, and taking what the aim says it takes next."""
+    kept = {"id": told.get("id", new)}
+    kept.update({key: told[key] for key in ("task", "kind", "refactor") if key in told})
     if had:
-        kept.update({key: had[key] for key in ("status", *_WAY) if key in had})
+        kept.update({key: had[key] for key in _WAY if key in had})
     said = told.get("next")
     if said is None:
         return kept
     for key in ("next", "entry"):
         kept.pop(key, None)
-    if said == "done":
-        return {**kept, "status": "done"}
-    if said == "generator" and kept.get("judged", 0) >= LIMIT:
+    if said == "generator" and kept.get("evaluated", 0) >= LIMIT:
         raise Wrong(
-            f"{told['path']} has had its {LIMIT} judged Rounds; ask the user whether to mend what"
-            " they left, then say fixer or done"
+            f"task {kept['id']} has had its {LIMIT} evaluated Rounds; say fixer to mend what they"
+            " left, or leave it out and give a new task to make it again from its first Round"
         )
-    if said == "anew":
-        kept.pop("judged", None)
-        said = "generator"
-    return {**kept, "status": "open", "next": said}
+    return {**kept, "next": said}
 
 
-def _settled(steps: list[dict[str, Any]], questions: list[str]) -> None:
-    """Refuses a weighing that leaves a deliverable waiting on it with no question asked."""
-    if questions:
-        return
-    for step in steps:
-        for each in step["deliverables"]:
-            if each["status"] == "open" and each.get("next") == "weigh":
-                raise Wrong(
-                    f"{each['path']} waits on this weighing; say what it takes next, or ask the"
-                    " user"
-                )
+def moved(
+    steering: Steering, results: dict[str, dict[str, dict[str, Any]]]
+) -> tuple[Steering, list[dict[str, Any]]]:
+    """The steering with each task moved on by the result of its next role, and each task that
+    it completes.
 
-
-def step_marked(steering: Steering, number: int, status: str) -> tuple[Steering, str]:
-    """The steering with a step marked.
-
-    Takes: the steering, the step's number from 1 in the order of its steps, and its new status.
-    Gives: a new steering with the step at that status, and the step's words.
-    Changes: nothing.
-    Refuses: Wrong where no step has the number, where the status is none of the step's, or where
-    the step would be trying with a deliverable not done, as the user tries only what's made.
-    """
-    steps = steering["state"]["steps"]
-    if not 1 <= number <= len(steps):
-        raise Wrong(f"no step {number}; the steering holds {len(steps)}, numbered from 1")
-    if status not in STEP:
-        raise Wrong(f"{status!r} isn't a step's status; give one of {', '.join(STEP)}")
-    step = steps[number - 1]
-    left = [each["path"] for each in step["deliverables"] if each["status"] != "done"]
-    if status == "trying" and left:
-        raise Wrong(f"step {number} isn't made yet: {', '.join(left)} not done; make each first")
-    marked = copy.deepcopy(steering)
-    marked["state"]["steps"][number - 1]["status"] = status
-    return marked, step["settles"]
-
-
-def moved(steering: Steering, results: dict[str, dict[str, dict[str, Any]]]) -> Steering:
-    """The steering with each deliverable moved on by the result of its next role.
-
-    Takes: the steering, and for each open deliverable's path, the results that its entry holds,
-    by role.
-    Gives: a new steering in which each open deliverable whose next role's result is there takes
-    what follows it: a generator's made, its evaluator; a point, a generator's or a refactorer's,
-    a pruner's weighing; an evaluator's result, one more judged Round, then a pruner's weighing of
-    what it found, else what follows a deliverable made; a fixer's, what follows a deliverable
-    made; a refactorer's made, its end. What follows a deliverable made is its refactorer, where
-    its kind is refactored, else its end. Each other deliverable stays as it is.
+    Takes: the steering, and for each task's id, the results that its entry holds, by role.
+    Gives: a new steering in which each task whose next role's result is there takes what follows
+    it: a generator's made, its evaluator; a point, a generator's, a fixer's, or a refactorer's,
+    the orchestrator's weighing; an evaluator's result, one more evaluated Round, then its weighing
+    of what it found, else what follows a task made; a fixer's made, what follows a task made; a
+    refactorer's made, its end. What follows a task made is its refactorer, where the task gives
+    it a `refactor`, else its end. A task that ends goes, and comes after the steering as it last
+    stood, with `closed` completed. Each other task stays as it is.
     Changes: nothing.
     Refuses: nothing.
     """
     marked = copy.deepcopy(steering)
-    for step in marked["state"]["steps"]:
-        for each in step["deliverables"]:
-            role = each.get("next", "generator")
-            found = results.get(each["path"], {}).get(role)
-            if each["status"] == "open" and found is not None:
-                _on(each, role, found)
-    return marked
+    left, completed = [], []
+    for each in marked["tasks"]:
+        role = each.get("next", "generator")
+        found = results.get(each["id"], {}).get(role) if "entry" in each else None
+        if found is None or not _ended(each, role, found):
+            left.append(each)
+        else:
+            completed.append({**each, "closed": "completed"})
+    marked["tasks"] = left
+    return marked, completed
 
 
-def _on(each: dict[str, Any], role: str, found: dict[str, Any]) -> None:
-    """Moves the deliverable on by its next role's result."""
+def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
+    """Moves the task on by its next role's result, and says whether that ends it."""
     if found["result"] == "point":
         each["next"] = "weigh"
-    elif role == "generator":
+        return False
+    if role == "generator":
         each["next"] = "evaluator"
-    elif role == "evaluator":
-        each["judged"] = each.get("judged", 0) + 1
+        return False
+    if role == "evaluator":
+        each["evaluated"] = each.get("evaluated", 0) + 1
         if found["more"]:
             each["next"] = "weigh"
-        else:
-            _made(each)
-    elif role == "fixer":
-        _made(each)
-    else:
-        _ended(each)
+            return False
+    if role == "refactorer" or "refactor" not in each:
+        return True
+    each["next"] = "refactorer"
+    each.pop("entry", None)
+    return False
 
 
-def _made(each: dict[str, Any]) -> None:
-    """Takes a deliverable made on to its refactoring, where its kind has one, else to its end."""
-    if practice.refactoring(each["kind"]):
-        each["next"] = "refactorer"
-        each.pop("entry", None)
-    else:
-        _ended(each)
+def marked(steering: Steering, stage: str) -> Steering:
+    """The steering with the stage that its target reached.
 
-
-def _ended(each: dict[str, Any]) -> None:
-    each["status"] = "done"
-    for key in ("next", "entry"):
-        each.pop(key, None)
-
-
-def inspected_marked(steering: Steering) -> Steering:
-    """The steering with the pull request's inspection passed.
-
-    Takes: the steering.
-    Gives: a new steering that holds the inspection passed, so that it's due no more.
+    Takes: the steering, and the stage, one of STAGE.
+    Gives: a new steering whose target is at that stage.
     Changes: nothing.
-    Refuses: Wrong where a step isn't done, as the inspection comes once each is, naming the
-    first.
+    Refuses: Wrong where the stage is none of STAGE, or where the tree holds no target.
     """
-    for number, step in enumerate(steering["state"]["steps"], 1):
-        if step["status"] != "done":
-            raise Wrong(f"step {number} isn't done; check the pull request once each step is done")
-    marked = copy.deepcopy(steering)
-    marked["state"]["inspected"] = True
-    return marked
+    if stage not in STAGE:
+        raise Wrong(f"{stage!r} isn't a stage of the work; give one of {', '.join(STAGE)}")
+    held = copy.deepcopy(steering)
+    found = aimed(held["ost"]["opportunities"])
+    if found is None:
+        raise Wrong("the tree holds no target to mark; give the work's target by `steering aim`")
+    found["stage"] = stage
+    return held

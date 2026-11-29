@@ -1,46 +1,44 @@
 """Decides what rn's hook does once one of rn's roles ends, so that no instruction to a role or
-restart of it holds what must happen every time: it checks each result of the work against its
-schema and keeps the role going until each holds, takes a pruner's result into the steering, as
-the steering keeps one writer, and commits and pushes the work's changes at once."""
+restart of it holds what must happen every time: it finds the role's work by the result that the
+role names last, checks each result of that work against its schema and keeps the role going
+until each holds, moves each task on by its role's result, and removes the trials' folders that
+the role leaves."""
 
 from __future__ import annotations
 
-import glob
 import json
 import os
 from collections.abc import Sequence
 from typing import Any
 
 import form
-import push
-from fault import Answer, CantRun, Missing, Wrong
-from host import Host
-from place import WorkPlace
-from repository import worktree
-from steering import record, rounds
+from fault import Answer, Wrong
+from place import WorkPlace, of_folder
+from repository import trial
+from steering import closed, record, rounds
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
-# The roles of rn, as Claude Code names a plugin's agent in `agent_type`.
-_ROLES = {"pruner", "generator", "refactorer", "evaluator", "fixer", "inspector"}
+# The roles of rn that write a result, as Claude Code names a plugin's agent in `agent_type`.
+_ROLES = {"generator", "refactorer", "evaluator", "fixer"}
 
 
-def main(argv: Sequence[str], given: str, plugin_root: str, host: Host) -> Answer:
+def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     """The exit code, stdout, and stderr of `role ended`, with Claude Code's input of the
-    SubagentStop event, with rn's folder at `plugin_root`, and git and gh reached through `host`.
+    SubagentStop event, and with rn's folder at `plugin_root`.
 
-    - For an agent that isn't one of rn's roles, as `agent_type` names it, `rn:<role>` or
-      `<role>`: 0, doing nothing.
-    - For one of rn's roles, for each piece of work in the repository that the input's `cwd` lies
-      in, as `worktree.works` gives them: 2 with each result that leaves its schema, the pruner's or
-      a Round's or a Fix's, a line each as `form.held` names it, changing nothing, so that Claude
-      Code keeps the role going with those words until each holds. Otherwise it takes the pruner's
-      result, where there's one, into the steering as `record.taken_in` makes it and removes the
-      result, moves each deliverable on by its next role's result as `record.moved` does, then
-      commits and pushes each piece of work whose worktree holds a change as `push.kept` does, as
-      `rn: <the result's message>` for the pruner's and `rn: the <role> ended` for any other, and
-      gives 0.
-    - 1 with `role: <what's wrong>` where something `push.kept` needs is Missing, or 2 where it
-      CantRun, the commit kept where only the push failed, as the role can't mend either.
+    - For an agent that isn't one of rn's roles that write a result, as `agent_type` names it,
+      `rn:<role>` or `<role>`: 0, doing nothing.
+    - For one of those roles: its work is the one whose result the last line of its reply,
+      `last_assistant_message`, names by its absolute path, as
+      `<worktree>/.rn/<work>/tasks/<id>/<nn>-<stage>/<role>.json`, as Claude Code tells the hook
+      nothing else of which work the role served. 2 where that line names no such result that
+      lies there, saying to end the reply with it. Otherwise 2 with each result of the work that
+      leaves its schema, a Round's or a Fix's, a line each as `form.held` names it, and each entry
+      of a task that this role takes next with no result of the role yet, changing nothing, so
+      that Claude Code keeps the role going with those words until each holds. Otherwise it moves
+      each task on by its next role's result as `record.moved` does, writing the steering where it
+      changes and the closed tasks as `closed.added` does, removes the work's trials' folders as
+      `trial.removed` does, and gives 0.
     - 2 with the usage where the arguments are other than `ended`.
     """
     if list(argv) != ["ended"]:
@@ -49,73 +47,76 @@ def main(argv: Sequence[str], given: str, plugin_root: str, host: Host) -> Answe
     role = str(hook.get("agent_type") or "").split(":")[-1]
     if role not in _ROLES:
         return 0, "", ""
+    name = rounds.RESULTS[role][0]
+    work = _served(str(hook.get("last_assistant_message") or ""), name)
+    if work is None:
+        says = (
+            f"end your reply with the absolute path of the {name} you wrote, alone on its last line"
+        )
+        return 2, "", f"role: {says}, as your Output says\n"
     schemas = os.path.join(plugin_root, "domain", "schemas")
-    works = worktree.works(str(hook["cwd"]), host)
-    faults = [fault for work in works for fault in _faults(work, schemas)]
+    faults = rounds.faults(work, schemas) + _missing(work, role, schemas)
     if faults:
         return 2, "", "".join(f"role: {each}\n" for each in faults)
-    try:
-        for work in works:
-            _kept(work, role, schemas, host)
-    except (Missing, CantRun) as stopped:
-        return (1 if isinstance(stopped, Missing) else 2), "", f"role: {stopped}\n"
+    _moved(work, schemas)
+    trial.removed(work)
     return 0, "", ""
 
 
-def _faults(work: WorkPlace, schemas: str) -> list[str]:
-    """Each result of the work that leaves its schema, or that the steering refuses, in words."""
+def _served(reply: str, name: str) -> WorkPlace | None:
+    """The work whose result of the name the reply's last line names, as a file that lies at
+    `<worktree>/.rn/<work>/tasks/<id>/<entry>/<name>`, else None."""
+    lines = reply.strip().splitlines()
+    path = lines[-1].strip().strip("`") if lines else ""
+    tasks = os.path.dirname(os.path.dirname(os.path.dirname(path)))
+    named = os.path.isabs(path) and os.path.basename(path) == name
+    if not named or os.path.basename(tasks) != "tasks" or not os.path.isfile(path):
+        return None
+    try:
+        return of_folder(os.sep, os.path.dirname(tasks))
+    except Wrong:
+        return None
+
+
+def _missing(work: WorkPlace, role: str, schemas: str) -> list[str]:
+    """Each entry of a task that the role takes next and that holds no result of the role, in
+    words, as a role that ends without its result leaves its task where it was."""
+    held = _steering(work, schemas)
     found = []
-    if os.path.isfile(work.pruner):
-        try:
-            result = form.held(
-                work.pruner, os.path.join(schemas, "pruner.schema.json"), "the pruner's result"
-            )
-            record.taken_in(_steering(work, schemas), result)
-        except Wrong as why:
-            found.append(str(why))
-    for root in sorted(glob.glob(os.path.join(work.rounds, "*", "*"))):
-        try:
-            rounds.entries(root, schemas)
-        except Wrong as why:
-            found.append(str(why))
+    for each in held["tasks"] if held else []:
+        if each.get("next", "generator") != role or "entry" not in each:
+            continue
+        folder = os.path.join(rounds.folder_of(work, each["id"]), each["entry"])
+        name = rounds.RESULTS[role][0]
+        if not os.path.isfile(os.path.join(folder, name)):
+            found.append(f"{folder} holds no {name}; write it as your Output says")
     return found
 
 
-def _kept(work: WorkPlace, role: str, schemas: str, host: Host) -> None:
-    """Takes the pruner's result into the steering, where there's one, moves each deliverable on
-    by its next role's result, then commits and pushes the work where its worktree holds a change;
-    the work with no steering yet, before its first weighing, has nothing to keep."""
-    message = f"rn: the {role} ended"
+def _moved(work: WorkPlace, schemas: str) -> None:
+    """Moves each task on by its next role's result, writing the steering where it changes, and
+    adding each task it completes to the closed tasks; the work with no steering yet, before its
+    first aim, has nothing to move."""
     held = _steering(work, schemas)
-    steering = held
-    if os.path.isfile(work.pruner):
-        result = form.held(
-            work.pruner, os.path.join(schemas, "pruner.schema.json"), "the pruner's result"
-        )
-        steering = record.taken_in(steering, result)
-        os.remove(work.pruner)
-        message = f"rn: {result['message']}"
-    if steering is None:
+    if held is None:
         return
-    steering = record.moved(steering, _results(work, steering, schemas))
+    steering, completed = record.moved(held, _results(work, held, schemas))
+    closed.added(work, completed, schemas)
     if steering != held:
         with open(work.steering, "w", encoding="utf-8") as f:
             json.dump(steering, f, indent=2, ensure_ascii=False)
             f.write("\n")
-    if host(["git", "status", "--porcelain"], work.worktree).out.strip():
-        push.kept(work, steering, message, host)
 
 
 def _results(work: WorkPlace, steering: dict[str, Any], schemas: str) -> dict[str, Any]:
-    """For each open deliverable with an entry, the results that its entry holds, by role."""
-    found = {}
-    for number, step in enumerate(steering["state"]["steps"], 1):
-        for each in step["deliverables"]:
-            if each["status"] != "open" or "entry" not in each:
-                continue
-            folder = os.path.join(rounds.folder_of(work, number, each["path"]), each["entry"])
-            found[each["path"]] = rounds.results(folder, schemas)
-    return found
+    """For each task with an entry, the results that its entry holds, by role."""
+    return {
+        each["id"]: rounds.results(
+            os.path.join(rounds.folder_of(work, each["id"]), each["entry"]), schemas
+        )
+        for each in steering["tasks"]
+        if "entry" in each
+    }
 
 
 def _steering(work: WorkPlace, schemas: str) -> dict[str, Any] | None:

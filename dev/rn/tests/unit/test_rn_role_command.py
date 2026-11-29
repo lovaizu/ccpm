@@ -1,8 +1,9 @@
 """The unit cases of role/command.py, rn's hook once a role ends: an agent that isn't rn's left
-alone, the pruner's first result taken into the steering, committed, and pushed, a later one
-keeping the issues, a role's change committed and pushed, nothing committed where nothing
-changed, a folder outside rn's work passed over, a session outside git, each result out of its
-schema keeping the role going, a push with no origin or to a remote that isn't there, and
+alone, a role's result moving its task on with nothing committed, a task that ends completed
+into the closed tasks, the work found by the result that the role names last, a reply that names
+no such result keeping the role going, each result out of its schema keeping the role going, a
+role that ends with no result kept going, work in another worktree left alone, the work ended and
+the work of an earlier rn left alone, the trials' folders removed, the inspector left alone, and
 arguments of another form."""
 
 from __future__ import annotations
@@ -13,12 +14,13 @@ from typing import Any
 
 import pytest
 import rn_files
-from gh import gh_double
 from place import WorkPlace
 from repo_files import git, write_files
 from role.command import USAGE, main
 
 NAME = "20261126-invoice-from-statement"
+MADE = {"result": "made", "files": [rn_files.COMMAND]}
+GOOD = {"result": "evaluated", "good": [], "more": []}
 
 
 @pytest.fixture
@@ -33,33 +35,31 @@ def top(work: WorkPlace) -> str:
     return os.path.join(os.path.dirname(work.worktree), "accounting")
 
 
-def ended(work: WorkPlace, agent: str, cwd: str = "", host: Any = None) -> tuple[int, str, str]:
-    """What the hook gives once the agent ends in the session's folder, the repository's top
-    unless another is given."""
+def result(work: WorkPlace, role: str, task: str = rn_files.COMMAND_ID) -> str:
+    """The path of the role's result in the task's 01-content."""
+    return os.path.join(work.tasks, task, "01-content", f"{role}.json")
+
+
+def ended(agent: str, said: str) -> tuple[int, str, str]:
+    """What the hook gives once the agent ends with its reply's words."""
     given = json.dumps(
         {
             "session_id": "abc123",
-            "cwd": cwd or top(work),
+            "cwd": "/",
             "hook_event_name": "SubagentStop",
             "stop_hook_active": False,
             "agent_id": "a1",
             "agent_type": agent,
             "agent_transcript_path": "/t/a1.jsonl",
-            "last_assistant_message": "done",
+            "last_assistant_message": said,
         }
     )
-    gh = host or gh_double.host(os.path.join(os.path.dirname(top(work)), "gh"))
-    return main(["ended"], given, rn_files.RN, gh)
+    return main(["ended"], given, rn_files.RN)
 
 
-def subject(work: WorkPlace) -> str:
-    return git(work.worktree, "log", "-1", "--format=%s").strip()
-
-
-def pushed(work: WorkPlace) -> bool:
-    origin = os.path.join(os.path.dirname(top(work)), "origin.git")
-    remote = git(origin, "rev-parse", "invoices").strip()
-    return remote == git(work.worktree, "rev-parse", "HEAD").strip()
+def named(path: str) -> str:
+    """A role's reply, its result's path alone on its last line."""
+    return f"made\n`{path}`\n"
 
 
 def test_an_agent_that_isnt_rns_is_left_alone(made: WorkPlace) -> None:
@@ -68,171 +68,203 @@ def test_an_agent_that_isnt_rns_is_left_alone(made: WorkPlace) -> None:
     Then it gives 0, and commits nothing."""
     write_files(made.worktree, {rn_files.COMMAND: "print('invoice')\n"})
     before = git(made.worktree, "rev-parse", "HEAD")
-    assert ended(made, "Explore") == (0, "", "")
+    assert ended("Explore", "done") == (0, "", "")
     assert git(made.worktree, "rev-parse", "HEAD") == before
 
 
-def test_the_pruners_first_result_is_taken_into_the_steering_and_pushed(made: WorkPlace) -> None:
-    """Given the work with no steering, and the pruner's result with the pick still asked.
-    When the pruner ends.
-    Then the steering holds the result's tree and its question, committed as `rn: <message>` and
-    pushed, and the result is gone."""
-    rn_files.write_json(
-        made.pruner,
-        {
-            "message": "the needs, with the pick asked",
-            "ost": rn_files.ost(target=None, questions=["Which need first?"]),
-        },
-    )
-    assert ended(made, "rn:pruner") == (0, "", "")
-    assert subject(made) == "rn: the needs, with the pick asked"
-    assert pushed(made) and not os.path.exists(made.pruner)
+def test_a_roles_result_moves_its_task_on_in_the_steering(made: WorkPlace) -> None:
+    """Given a steering whose command works in 01-content, and the generator's result made there.
+    When the generator ends, naming its result last.
+    Then the steering has the command's evaluator next, not committed, as the orchestrator
+    commits, and no task is closed."""
+    value = rn_files.steering()
+    value["tasks"][0]["entry"] = "01-content"
+    rn_files.write_json(made.steering, value)
+    rn_files.write_json(result(made, "generator"), MADE)
+    assert ended("rn:generator", named(result(made, "generator"))) == (0, "", "")
     with open(made.steering, encoding="utf-8") as f:
-        assert json.load(f)["ost"]["questions"] == ["Which need first?"]
+        assert json.load(f)["tasks"][0]["next"] == "evaluator"
+    assert git(made.worktree, "log", "--format=%s") == "accounting\n"
+    assert not os.path.exists(made.closed)
 
 
-def test_a_later_result_takes_in_the_steps_and_keeps_the_issues(made: WorkPlace) -> None:
-    """Given a steering with its issues and no step, and a result with the pick and the steps.
-    When the pruner ends.
-    Then the steering holds the steps open and the issues kept."""
-    rn_files.write_json(made.steering, rn_files.steering([]))
-    rn_files.write_json(
-        made.pruner,
-        {"message": "the user picked printing", "ost": rn_files.ost(), "steps": [rn_files.WAY]},
-    )
-    assert ended(made, "pruner")[0] == 0
+def test_a_task_that_ends_is_completed_into_the_closed_tasks(made: WorkPlace) -> None:
+    """Given a steering whose command, with no refactoring to take, waits on its evaluator in
+    01-content, and the evaluator's result with nothing more to mend there.
+    When the evaluator ends.
+    Then the steering holds the guide alone, and closed.json holds the command, completed."""
+    value = rn_files.steering()
+    del value["tasks"][0]["refactor"]
+    value["tasks"][0].update(next="evaluator", entry="01-content")
+    rn_files.write_json(made.steering, value)
+    rn_files.write_json(result(made, "generator"), MADE)
+    rn_files.write_json(result(made, "evaluator"), GOOD)
+    assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f)["tasks"] == rn_files.tasks((rn_files.GUIDE_ID,))
+    with open(made.closed, encoding="utf-8") as f:
+        closed = json.load(f)["tasks"]
+    assert [(each["id"], each["closed"], each["evaluated"]) for each in closed] == [
+        (rn_files.COMMAND_ID, "completed", 1)
+    ]
+
+
+def test_nothing_is_committed_where_nothing_changed(made: WorkPlace) -> None:
+    """Given the work whose steering is committed, no task started, and an evaluator's result.
+    When the evaluator ends.
+    Then it gives 0, and commits nothing."""
+    rn_files.committed_steering(made.worktree, made.name, rn_files.steering())
+    rn_files.write_json(result(made, "evaluator"), GOOD)
+    before = git(made.worktree, "rev-parse", "HEAD")
+    assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
+    assert git(made.worktree, "rev-parse", "HEAD") == before
+
+
+def test_the_work_before_its_first_aim_keeps_nothing(made: WorkPlace) -> None:
+    """Given the work with no steering yet, and a generator's result in it.
+    When the generator ends.
+    Then it gives 0, and commits nothing, as the orchestrator's first aim makes the steering."""
+    rn_files.write_json(result(made, "generator"), MADE)
+    before = git(made.worktree, "rev-parse", "HEAD")
+    assert ended("rn:generator", named(result(made, "generator"))) == (0, "", "")
+    assert git(made.worktree, "rev-parse", "HEAD") == before
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["", "done", "relative", "missing", "another-role", "outside-tasks", "outside-work"],
+)
+def test_a_reply_that_names_no_result_keeps_the_role_going(
+    made: WorkPlace, tmp_path: Any, said: str
+) -> None:
+    """Given the work with its steering, and a generator's result in it.
+    When the generator ends with no words, with words but no path last, or naming last a relative
+    path, a result that isn't there, another role's result, a file of its name outside the
+    task's Rounds, or one outside rn's work.
+    Then it gives 2 saying to end the reply with its result's path, and the steering stays."""
+    rn_files.write_json(made.steering, rn_files.steering())
+    rn_files.write_json(result(made, "generator"), MADE)
+    rn_files.write_json(result(made, "evaluator"), GOOD)
+    rn_files.write_json(os.path.join(made.folder, "generator.json"), MADE)
+    stray = os.path.join(str(tmp_path), "tasks", "001", "01-content", "generator.json")
+    rn_files.write_json(stray, MADE)
+    reply = {
+        "": "",
+        "done": "done",
+        "relative": named(os.path.relpath(result(made, "generator"))),
+        "missing": named(result(made, "generator", rn_files.GUIDE_ID)),
+        "another-role": named(result(made, "evaluator")),
+        "outside-tasks": named(os.path.join(made.folder, "generator.json")),
+        "outside-work": named(stray),
+    }[said]
+    code, _, err = ended("rn:generator", reply)
+    assert (code, "absolute path of the generator.json" in err) == (2, True)
     with open(made.steering, encoding="utf-8") as f:
         assert json.load(f) == rn_files.steering()
 
 
-def test_a_roles_change_is_committed_and_pushed_from_inside_the_worktree_of_the_work(
-    made: WorkPlace,
-) -> None:
-    """Given the work with its steering, whose generator wrote the command, and a session in the
-    work's worktree.
-    When the generator ends.
-    Then the change is committed as `rn: the generator ended`, and pushed."""
-    rn_files.write_json(made.steering, rn_files.steering())
-    write_files(made.worktree, {rn_files.COMMAND: "print('invoice')\n"})
-    assert ended(made, "rn:generator", cwd=made.worktree) == (0, "", "")
-    assert subject(made) == "rn: the generator ended"
-    assert pushed(made)
-
-
-def test_a_roles_result_moves_its_deliverable_on_in_the_steering(made: WorkPlace) -> None:
-    """Given a steering whose command works in content-1, and the generator's result made there.
-    When the generator ends.
-    Then the steering has the command's evaluator next, committed and pushed."""
-    value = rn_files.steering()
-    value["state"]["steps"][0]["deliverables"][0]["entry"] = "content-1"
-    rn_files.write_json(made.steering, value)
-    folder = os.path.join(made.rounds, "1", "invoice%2F__main__.py", "content-1")
-    rn_files.write_json(
-        os.path.join(folder, "generator.json"), {"result": "made", "files": [rn_files.COMMAND]}
-    )
-    assert ended(made, "rn:generator") == (0, "", "")
-    with open(made.steering, encoding="utf-8") as f:
-        assert json.load(f)["state"]["steps"][0]["deliverables"][0]["next"] == "evaluator"
-    assert pushed(made)
-
-
-def test_a_pruners_result_the_steering_refuses_keeps_it_going(made: WorkPlace) -> None:
-    """Given a steering whose command waits on a weighing, and a pruner's result that neither says
-    what it takes next nor asks the user.
-    When the pruner ends.
-    Then it gives 2 naming the command, and commits nothing."""
-    value = rn_files.steering()
-    value["state"]["steps"][0]["deliverables"][0].update(next="weigh", entry="content-1")
-    rn_files.write_json(made.steering, value)
-    rn_files.write_json(
-        made.pruner, {"message": "m", "ost": rn_files.ost(), "steps": [rn_files.WAY]}
-    )
-    before = git(made.worktree, "rev-parse", "HEAD")
-    code, _, err = ended(made, "rn:pruner")
-    assert (code, rn_files.COMMAND in err) == (2, True)
-    assert git(made.worktree, "rev-parse", "HEAD") == before
-
-
-def test_nothing_is_committed_where_nothing_changed(made: WorkPlace) -> None:
-    """Given the work whose steering is committed, and nothing changed since.
-    When the evaluator ends.
-    Then it gives 0, and commits nothing."""
-    rn_files.committed_steering(made.worktree, made.name, rn_files.steering())
-    before = git(made.worktree, "rev-parse", "HEAD")
-    assert ended(made, "rn:evaluator") == (0, "", "")
-    assert git(made.worktree, "rev-parse", "HEAD") == before
-
-
-def test_the_work_before_its_first_weighing_keeps_nothing(made: WorkPlace) -> None:
-    """Given the work with no steering yet, its folder holding a note of the hearing.
-    When a role ends.
-    Then it gives 0, and commits nothing, as the pruner's first result makes the steering."""
-    write_files(made.folder, {"hearing.md": "for the accountants\n"})
-    before = git(made.worktree, "rev-parse", "HEAD")
-    assert ended(made, "rn:generator") == (0, "", "")
-    assert git(made.worktree, "rev-parse", "HEAD") == before
-
-
-def test_a_session_outside_git_is_left_alone(made: WorkPlace, tmp_path: Any) -> None:
-    """Given a session whose folder lies in no git repository.
-    When the fixer ends.
-    Then it gives 0."""
-    outside = tmp_path / "elsewhere"
-    outside.mkdir()
-    assert ended(made, "rn:fixer", cwd=str(outside)) == (0, "", "")
-
-
 @pytest.mark.parametrize(
-    ("path", "text", "says"),
+    ("text", "says"),
     [
-        ("pruner.json", json.dumps({"ost": {}}), "pruner.schema.json: /message: is required"),
-        ("pruner.json", "{", "the pruner's result isn't JSON"),
-        ("rounds/1/a/content-1/generator.json", '{"result": "x"}', "generator-round.schema.json"),
+        ('{"result": "x"}', "generator-round.schema.json"),
+        ("{", "the generator's result isn't JSON"),
     ],
-    ids=["pruner", "pruner-not-json", "round"],
+    ids=["schema", "not-json"],
 )
 def test_a_result_out_of_its_schema_keeps_the_role_going(
-    made: WorkPlace, path: str, text: str, says: str
+    made: WorkPlace, text: str, says: str
 ) -> None:
-    """Given the work whose pruner's result leaves its schema or isn't JSON, or a Round's result
-    leaves its schema.
-    When the role ends.
+    """Given the work whose Round's result leaves its schema or isn't JSON.
+    When the role ends, naming it.
     Then it gives 2 naming the place, so that the role goes on, and commits nothing."""
-    target = os.path.join(made.folder, path)
+    target = result(made, "generator")
     os.makedirs(os.path.dirname(target), exist_ok=True)
     with open(target, "w", encoding="utf-8") as f:
         f.write(text)
     before = git(made.worktree, "rev-parse", "HEAD")
-    code, _, err = ended(made, "rn:pruner")
+    code, _, err = ended("rn:generator", named(target))
     assert (code, says in err, err.startswith("role: ")) == (2, True, True)
     assert git(made.worktree, "rev-parse", "HEAD") == before
 
 
-@pytest.mark.parametrize(
-    ("origin", "code", "says"),
-    [(None, 1, "no remote origin"), ("gone.git", 2, "can't push the work")],
-    ids=["no-origin", "gone"],
-)
-def test_a_push_that_fails_is_said_after_the_commit(
-    made: WorkPlace, origin: str | None, code: int, says: str
+@pytest.mark.parametrize(("agent", "code"), [("generator", 2), ("evaluator", 0)])
+def test_a_role_that_ends_with_no_result_keeps_going(
+    made: WorkPlace, agent: str, code: int
 ) -> None:
-    """Given the work with its steering whose change can't be pushed, as it has no origin, or one
-    that isn't there.
-    When the generator ends.
-    Then it gives 1 or 2 saying why, and the commit is kept."""
-    git(top(made), "remote", "remove", "origin")
-    if origin:
-        gone = os.path.join(os.path.dirname(top(made)), origin)
-        git(top(made), "remote", "add", "origin", gone)
+    """Given a steering whose command's generator works in 01-content, which holds no result yet,
+    and the guide's 01-content holding the role's result.
+    When the generator ends, or another role, naming the guide's result.
+    Then the generator's end gives 2 naming the command's result to write, so that it goes on, and
+    the other role's gives 0, and the steering stays as it is."""
+    value = rn_files.steering()
+    value["tasks"][0]["entry"] = "01-content"
+    rn_files.write_json(made.steering, value)
+    os.makedirs(os.path.dirname(result(made, agent)))
+    guide = result(made, agent, rn_files.GUIDE_ID)
+    rn_files.write_json(guide, MADE if agent == "generator" else GOOD)
+    given, _, err = ended(f"rn:{agent}", named(guide))
+    assert (given, "holds no generator.json" in err) == (code, code == 2)
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f) == value
+
+
+def test_the_hook_leaves_work_in_another_worktree_alone(made: WorkPlace, tmp_path: Any) -> None:
+    """Given the work with its steering, and other work in another worktree whose role is still
+    writing its result.
+    When the generator ends, naming its result in the work.
+    Then it gives 0, leaving the other's result unchecked."""
     rn_files.write_json(made.steering, rn_files.steering())
-    write_files(made.worktree, {rn_files.COMMAND: "print('invoice')\n"})
-    given, _, err = ended(made, "rn:generator")
-    assert (given, says in err) == (code, True)
-    assert subject(made) == "rn: the generator ended"
+    rn_files.write_json(result(made, "generator"), MADE)
+    other = WorkPlace(
+        rn_files.worktree_of(top(made), str(tmp_path / "rules"), "rules"), "20261127-invoice-rules"
+    )
+    write_files(other.folder, {"tasks/001/01-content/generator.json": "{"})
+    assert ended("rn:generator", named(result(made, "generator"))) == (0, "", "")
+
+
+def test_the_hook_leaves_the_work_ended_and_an_earlier_rns_alone(made: WorkPlace) -> None:
+    """Given the work with its steering, and in the same `.rn/` a piece of work ended and one of an
+    earlier rn, whose steering is in another form, each with a result out of its schema.
+    When the generator ends, naming its result in the work.
+    Then it gives 0, leaving both unchecked and their steering as it was."""
+    rn_files.write_json(made.steering, rn_files.steering())
+    rn_files.write_json(result(made, "generator"), MADE)
+    done = WorkPlace(made.worktree, "20261125-print")
+    rn_files.write_json(done.steering, rn_files.steering(ids=(), stage="inspected"))
+    earlier = WorkPlace(made.worktree, "20261124-receipts")
+    old = {"ost": {"target": "O1"}, "state": {"steps": []}}
+    rn_files.write_json(earlier.steering, old)
+    for each in (done, earlier):
+        write_files(each.folder, {"tasks/001/01-content/generator.json": "{"})
+    assert ended("rn:generator", named(result(made, "generator"))) == (0, "", "")
+    with open(earlier.steering, encoding="utf-8") as f:
+        assert json.load(f) == old
+
+
+def test_the_trials_of_the_work_are_removed_once_its_role_ends(made: WorkPlace, temp: str) -> None:
+    """Given the work with its steering, and a trial's folder of it left in the temporary folder.
+    When the evaluator ends.
+    Then the trial's folder is gone."""
+    rn_files.committed_steering(made.worktree, made.name, rn_files.steering())
+    rn_files.write_json(result(made, "evaluator"), GOOD)
+    trials = os.path.join(temp, f"rn-trial-{made.name}")
+    write_files(os.path.join(trials, "001-01-content"), {"README.md": "# Accounting\n"})
+    assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
+    assert not os.path.exists(trials)
+
+
+def test_the_inspector_that_writes_no_result_is_left_alone(made: WorkPlace) -> None:
+    """Given the work whose worktree holds a change.
+    When the inspector ends.
+    Then it gives 0, and commits nothing, as it writes no result to move the work on."""
+    rn_files.write_json(made.steering, rn_files.steering())
+    before = git(made.worktree, "rev-parse", "HEAD")
+    assert ended("rn:inspector", "no findings") == (0, "", "")
+    assert git(made.worktree, "rev-parse", "HEAD") == before
 
 
 def test_arguments_of_another_form_give_the_usage() -> None:
     """Given no subcommand.
     When role runs.
     Then it gives 2 with the usage."""
-    assert main([], "{}", rn_files.RN, gh_double.host("/unused")) == (2, "", USAGE)
+    assert main([], "{}", rn_files.RN) == (2, "", USAGE)
