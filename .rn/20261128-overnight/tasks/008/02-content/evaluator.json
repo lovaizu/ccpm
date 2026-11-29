@@ -1,0 +1,95 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "\"\"\"The command line of `overnight`: the options it takes, how it checks them, and what it prints as",
+        "\"\"\"The queue's file and who may change it at a time: the works that wait their turn or run, in the",
+        "order added and with no limit on their number, each with its start time, kept apart from the",
+        "\"\"\"Which work of the queue runs when: one runner at a time carries the queue's works one after",
+        "another, each once the one before ends, done or failed, taking in the order added the first whose",
+        "start time has come, and waiting for the next start time where none has, until the queue holds no"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "def starts_at(at: time, now: datetime) -> datetime:",
+        "    \"\"\"The moment that a work given `--at` `at`, a time of day in the computer's local time, at the",
+        "    moment `now` starts at: the next time the clock reads `at`, in hours and minutes. That is `at`",
+        "    \"\"\"A work in the queue: its `record_dir`, the record folder that record.start made, the `work`",
+        "    to carry, and its `start`, the moment in the computer's local time from which it may start, or",
+        "        \"\"\"Whether the work may start at `now`: it has no start time, or its start time is `now` or",
+        "def run(clock: work.Clock, starting: Callable[[str], None] = lambda record_dir: None) -> None:",
+        "    by work.carry with `clock`, calling `starting` with its record folder first, the first work in"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "    if today < now.replace(second=0, microsecond=0):",
+        "        return today + timedelta(days=1)",
+        "            come = [entry for entry in entries if entry.has_come(now)]",
+        "            clock.sleep(min(min(starts) - now, _LOOK_AGAIN).total_seconds())",
+        "    start = None if entry.start is None else entry.start.isoformat()",
+        "        print(f\"overnight: work {work_id} waits to start at {when}, to run in {entry.work.dir}\")"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "def test_at_a_time_later_today_starts_today() -> None:",
+        "def test_at_a_time_already_past_today_starts_tomorrow() -> None:",
+        "def test_at_the_minute_that_the_clock_reads_starts_at_once() -> None:",
+        "def test_at_the_minute_before_the_clock_reads_starts_tomorrow() -> None:",
+        "def test_a_work_given_at_says_when_it_starts_and_starts_then(",
+        "def test_a_work_added_while_the_works_before_wait_for_their_start_time_starts(",
+        "def test_refuses_an_at_that_isnt_a_time_of_day(at: str, work_dir: str, home: str) -> None:",
+        "def test_a_work_set_to_start_later_holds_back_no_work_after_it_that_can_start_now(",
+        "def test_where_no_work_can_start_the_runner_waits_for_the_next_start_time(",
+        "def test_works_whose_start_time_comes_at_once_run_in_the_order_added(",
+        "def test_a_work_added_while_the_runner_waits_for_a_start_time_runs_within_a_minute(",
+        "def test_a_work_whose_start_time_passed_while_the_queue_was_stopped_runs_at_once(",
+        "def test_a_stopped_queue_that_goes_on_before_a_works_start_time_starts_it_at_that_time(",
+        "def test_a_work_whose_start_time_comes_while_another_runs_starts_once_that_ends(",
+        "def test_help_says_at_starts_a_work_at_a_time_and_defaults_to_its_turn() -> None:"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "    assert command.starts_at(clock_time(1, 0), START) == datetime(2026, 11, 29, 1, 0)",
+        "    runner.run(clock.of_work(), lambda record_dir: started.append(clock.now()))",
+        "            added.append(overnight(\"--dir\", api_dir, \"--allowed-tools\", TOOLS, \"--at\", at, API))",
+        "    ran = overnight(\"--dir\", work_dir, \"--allowed-tools\", TOOLS, \"--at\", at, PROMPT)"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "    assert (cwds(double), first_line(api), first_line(shop), queued()) == (",
+        "    assert (started, status_runs(shop)) == ([datetime(2026, 11, 29, 4, 30)], (\"done\", 1))",
+        "    assert (first_line(shop), status_runs(shop)) == (\"23:00 run 1 started\", (\"done\", 1))",
+        "fail_under = 100"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "uv sync --locked",
+        "    \"\"\"A clock that stands at 23:00:12 on 28 November 2026 and moves only by what overnight",
+        "    def sleep(self, seconds: float) -> None:"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "        raise argparse.ArgumentTypeError(",
+        "            f'must be a time of day as HH:MM, from 00:00 to 23:59, not \"{text}\"'",
+        "        if (args.dir, args.allowed_tools, args.retries, args.at) != (None,) * 4:"
+      ]
+    }
+  ],
+  "more": []
+}
