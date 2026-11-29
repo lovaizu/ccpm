@@ -15,7 +15,6 @@
         "solutions": [
           {
             "solution": "The user starts one work from Claude Code by `overnight`, with its folder, its prompt, and the tools it may use, and leaves; it runs apart from the session through `claude -p`, so closing Claude Code doesn't stop it, and on the usage limit or any error it is asked to go on in the same conversation after a wait of 5, 10, then 60 minutes, up to 7 retries by default or as many as the user says, so that by morning the work is done, or recorded as failed, with its log.",
-            "target": true,
             "assumptions": [
               "A run succeeded exactly when `claude -p --output-format json` exits 0 and its result has `is_error` false; the usage limit and other errors show as anything else.",
               "`claude -p --resume <session_id>` goes on from where the failed run stopped.",
@@ -27,7 +26,20 @@
         ]
       },
       {
-        "opportunity": "When a work ends, the next work starts."
+        "opportunity": "When a work ends, the next work starts.",
+        "solutions": [
+          {
+            "solution": "The user adds each work by `overnight` from Claude Code as now, and a work added while another runs waits its turn in a queue kept in a file, apart from the session; once a work ends, done or failed, the next starts on its own, each retrying as now, so that by morning each work is done or recorded as failed, with its log.",
+            "target": true,
+            "assumptions": [
+              "A work whose retries run out lets the next start, so one failure doesn't stop the night.",
+              "A work added while one runs joins the queue, and no second one runs beside it.",
+              "A work added just as the one before ends still runs.",
+              "Once stopped, the queue picks up from its file, and runs no work twice.",
+              "Unit tests with a stand-in for `claude` show that it works, so the user need not try it on a real night."
+            ]
+          }
+        ]
       },
       {
         "opportunity": "Put any number of works in the queue."
@@ -40,7 +52,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "003",
+      "task": "Fill the README's parts that the next work's start takes, marked `TODO:`: a work added while another runs waits its turn, and the next starts once one ends, done or failed; each part that the queue's own feature, a start time, or how many run at once makes stays marked `TODO:`.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "004",
+      "task": "Make, by TDD with unit tests under dev/overnight/tests, the next work's start as the README says: a work added by `overnight` while another runs waits in a queue kept in a file, and starts once the one before ends, done or failed, with no second one running beside it, a work added as the one before ends still run, and a stopped queue picking up from its file without running a work twice.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",
@@ -59,7 +84,9 @@
     "The README names one place for a work's state and log: the folder that the start prints, such as ~/.local/state/overnight/20261128-230012/, which holds state.json and the work's one log, apart from the folder the work runs in.",
     "`--dir` may be left out, for the folder that overnight is started in; `--allowed-tools` is required, as a work without tools does nothing all night.",
     "The command's first Round is made again on its evaluation: a run that can't start, such as a missing folder or `claude` gone from the PATH, is a failed run that is retried and, once the retries run out, recorded as failed, as the solution retries on any error; a second start in the same second gets its own folder, as a user starts several works; tests show that a run exiting 0 without `is_error` false isn't done, that state.json is written between runs, and that the background process's errors go to the work's log, as the README promises the morning's state and log. Left out: docstrings beyond what the mend changes, the stop reason's line joining, and merging tests that share a case, which the refactor weighs.",
-    "The command's second Round is mended to one problem: a prompt or `--allowed-tools` of blanks alone stops before the work starts, as an empty one does, so that a typo doesn't cost the night. Left out: a test that names the default of 7 retries, as the behavior holds and the refactor weighs the tests."
+    "The command's second Round is mended to one problem: a prompt or `--allowed-tools` of blanks alone stops before the work starts, as an empty one does, so that a typo doesn't cost the night. Left out: a test that names the default of 7 retries, as the behavior holds and the refactor weighs the tests.",
+    "The next work's start is the next target, as the closed pull request #105's requirements give it: works are added by `overnight` as now, wait in a queue kept in a file, and the next starts once one ends, done or failed, as the outcome wants the night carried through.",
+    "The user doesn't try any feature, as unit tests show each works: the work goes on to its end, asking the user only what they alone decide, such as the merge."
   ],
   "rn": "0.13.0-rc.1"
 }
