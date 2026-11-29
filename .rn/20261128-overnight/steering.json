@@ -86,15 +86,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "012",
-      "task": "Mend overnight's queue so that no one work stops the night: a work whose carrying fails in a way that no run's stop covers, such as an answer of claude in an unknown form or a record that can't be written, is recorded as failed with why in its log where it can be, and frees its place and its folder for the next works; and a work whose record folder is gone, as when the user deletes it to call the work off, is dropped from the queue without running, so that every later `overnight` still works.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",
