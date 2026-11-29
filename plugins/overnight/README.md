@@ -1,21 +1,15 @@
 # overnight
 
-overnight is a Claude Code plugin with a command that runs a piece of work, or a work, that you
-give it in Claude Code while you're away, and resumes it by itself after the usage limit or an
-error stops it.
-
-<!-- TODO: the queue and the next work's start: the first sentence says that overnight runs the
-works you give it one after another, starting the next work when one ends. -->
+overnight is a Claude Code plugin with a command that runs the pieces of work, or works, that you
+give it in Claude Code while you're away, one after another, and resumes each by itself after the
+usage limit or an error stops it.
 
 overnight is in development, at version 0.1.0. What it does may still change, and no work has yet
 run through a real night on this version.
 
 overnight is for you when you hand Claude Code work that runs for hours and leave it running at
-night. With it, you find the work done by morning, or recorded as failed with its log, without
-getting up to type "continue" once the limit lifts.
-
-<!-- TODO: the queue and the next work's start: the benefit says that you find each work that you
-gave overnight carried through by morning, not only the first. -->
+night. With it, you find each work that you gave it done by morning, or recorded as failed with
+its log, without getting up to type "continue" once the limit lifts or to start the next work.
 
 ## Non-goals
 
@@ -31,8 +25,9 @@ gave overnight carried through by morning, not only the first. -->
 
 ## Walkthrough
 
-At the end, you have your tests moved to pytest and committed by morning, from one command that you
-typed before you left, though the usage limit stopped the work in the night.
+At the end, you have your tests moved to pytest and your API's code typed, each committed by
+morning, from two commands that you typed before you left, though the usage limit stopped the first
+work in the night.
 
 This run shows what overnight aims to do, not a night that someone recorded.
 
@@ -47,10 +42,21 @@ overnight: work 20261128-230012 started in /home/you/work/shop
 overnight: state and log in /home/you/.local/state/overnight/20261128-230012/
 ```
 
+A minute later, you give overnight a second work, in `~/work/api`. It waits its turn, as the first
+work runs:
+
+```console
+! overnight --dir ~/work/api \
+    --allowed-tools "Read,Edit,Write,Bash(mypy:*),Bash(git add:*),Bash(git commit:*)" \
+    "Add type hints to src/, run mypy until it passes, and commit"
+overnight: work 20261128-230131 waits its turn, to run in /home/you/work/api
+overnight: state and log in /home/you/.local/state/overnight/20261128-230131/
+```
+
 You close Claude Code and leave.
 
-In the morning, the work's log shows where the limit stopped the work, and that the work went on
-and ended as done:
+In the morning, the first work's log shows where the limit stopped the work, and that the work
+went on and ended as done:
 
 ```console
 $ cat ~/.local/state/overnight/20261128-230012/log
@@ -80,18 +86,26 @@ $ git -C ~/work/shop log --oneline -1
 
 The work went on from where the limit stopped it, 57 minutes after the limit lifted.
 
-<!-- TODO: the queue, the next work's start, a start time, and how many run at once: the
-walkthrough puts the night's works in the queue with a start time, three of them run at once, and
-each next work starts when one ends, so the morning's log shows each work done. -->
+The second work's log shows that it started once the first ended, and ended as done:
+
+```console
+$ cat ~/.local/state/overnight/20261128-230131/log
+05:43 run 1 started
+07:06 run 1 done
+work 20261128-230131 done after 1 run
+$ git -C ~/work/api log --oneline -1
+a72e4d0 Add type hints to src
+```
+
+<!-- TODO: the queue, a start time, and how many run at once: the walkthrough puts the night's works
+in the queue with a start time, and three of them run at once, so the morning's logs show each work
+done. -->
 
 ## How it works
 
-overnight runs your work in Claude Code without you, and each time a run stops short, overnight
-waits and asks Claude to go on in the same conversation, until the work is done or the retries run
-out.
-
-<!-- TODO: the queue and the next work's start: the one way says too that once a work ends,
-overnight starts the next work in its queue. -->
+overnight runs your works in Claude Code without you, one at a time, and each time a run stops
+short, overnight waits and asks Claude to go on in the same conversation, until the work is done or
+the retries run out, then starts the next work.
 
 ### "Does the work go on after you close Claude Code?"
 
@@ -137,8 +151,12 @@ folder holds `state.json` and the work's one `log`, which shows where each run s
 No. Claude uses only the tools that `--allowed-tools` names. Claude Code refuses any other tool
 without asking, so no question waits for you.
 
-<!-- TODO: the next work's start: a doubt such as "When one work ends, does the next start without
-me?", and how overnight starts it. -->
+### "When one work ends, does the next start without you?"
+
+Yes. A work that you give overnight while another runs waits its turn in overnight's queue, which
+overnight keeps in a file apart from the Claude Code session, so the work still waits after you
+close Claude Code. Once the work before it ends, done or failed, overnight starts it. A work whose
+retries run out doesn't stop the night, and no work runs beside another.
 
 <!-- TODO: the queue: a doubt such as "Can I give it more works than one night's limit lets run?",
 and how the queue holds any number of works. -->

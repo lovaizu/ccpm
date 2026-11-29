@@ -57,7 +57,9 @@
       "id": "003",
       "task": "Fill the README's parts that the next work's start takes, marked `TODO:`: a work added while another runs waits its turn, and the next starts once one ends, done or failed; each part that the queue's own feature, a start time, or how many run at once makes stays marked `TODO:`.",
       "kind": "readme",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "004",
@@ -86,7 +88,8 @@
     "The command's first Round is made again on its evaluation: a run that can't start, such as a missing folder or `claude` gone from the PATH, is a failed run that is retried and, once the retries run out, recorded as failed, as the solution retries on any error; a second start in the same second gets its own folder, as a user starts several works; tests show that a run exiting 0 without `is_error` false isn't done, that state.json is written between runs, and that the background process's errors go to the work's log, as the README promises the morning's state and log. Left out: docstrings beyond what the mend changes, the stop reason's line joining, and merging tests that share a case, which the refactor weighs.",
     "The command's second Round is mended to one problem: a prompt or `--allowed-tools` of blanks alone stops before the work starts, as an empty one does, so that a typo doesn't cost the night. Left out: a test that names the default of 7 retries, as the behavior holds and the refactor weighs the tests.",
     "The next work's start is the next target, as the closed pull request #105's requirements give it: works are added by `overnight` as now, wait in a queue kept in a file, and the next starts once one ends, done or failed, as the outcome wants the night carried through.",
-    "The user doesn't try any feature, as unit tests show each works: the work goes on to its end, asking the user only what they alone decide, such as the merge."
+    "The user doesn't try any feature, as unit tests show each works: the work goes on to its end, asking the user only what they alone decide, such as the merge.",
+    "A stopped queue, such as after the computer restarts, goes on once the user runs `overnight` with no work given, or adds a work: the works still waiting run in their order, and one that was running when it stopped goes on in its conversation as a retry, as #105's requirements give it."
   ],
   "rn": "0.13.0-rc.1"
 }
