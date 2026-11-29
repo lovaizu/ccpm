@@ -187,16 +187,15 @@ rn puts in your hands, early, the least that runs for the one need you pick.
 
 ### "I can't spell out every detail up front, so it builds the wrong thing."
 
-You don't spell it out. rn reads your words, your issue and its earlier work, and your
-repository, and proposes the goal it reads you're after, with the words of yours it rests on, the
-way to it, and what it makes, marking what it had to assume. You correct only what's off, then try
-what runs, and say what's off there.
+You don't spell it out. rn reads your words, your issue, and your repository, asks what you've
+already settled, and settles the rest with you one question at a time, recommending an answer to
+each. Then you try what runs, and say what's off there.
 
 ### "Does it ask a lot of questions before anything starts?"
 
-No. rn asks nothing that your request, your issue, or your repository already says. Where your
-issue already says what you want, one proposal comes first, and once you agree, rn starts. A
-request that leaves more open takes a few proposals, the goal first.
+No. rn asks nothing that your request, your issue, or your repository already says, and looks up
+each fact itself. A request that settles what you want takes few questions, and one that leaves
+more open takes more, the goal first.
 
 ### "A question to it turns into a change."
 
@@ -216,7 +215,8 @@ to you before it makes more.
 
 ### "Does it work in a language other than English?"
 
-Yes. rn talks in your language and writes in your repository's, asking only where they disagree.
+Yes. rn first settles with you the language it talks in and the one it writes the work in,
+recommending yours and your repository's, and keeps both for every conversation on the work.
 
 ### "Does it show how far it has come?"
 
@@ -231,8 +231,8 @@ each of its necessary conditions, while what it makes stays the least.
 ### "It looks done, but the people it's for can't use it."
 
 Before you see it, AI evaluators try each deliverable with only what its people have, never what
-rn meant. Where they still find something after two tries, rn shows it to you in your terms and
-asks whether to mend it now. Then you try it yourself.
+rn meant. Where they still find something after two tries, rn mends it or leaves it on its own,
+and asks you only where the mend would change something you decided. Then you try it yourself.
 
 ### "Does it drop part of the request?"
 
@@ -243,7 +243,7 @@ proposes for each one left whether to make it now or keep it in an issue.
 
 Yes. rn pushes its work to GitHub as it goes, so nothing stays only on your computer. `/rn:dn`
 stops the work once what it's writing is whole, and `/rn:up` picks it up where it stopped, in any
-conversation.
+conversation. After you update rn, `/rn:up` first catches the work up to the new version.
 
 ### "Can rn's work be called off?"
 
