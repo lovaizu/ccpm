@@ -115,16 +115,6 @@
      },
      {
       "id": "N9",
-      "about": "the whole",
-      "what": "Do the figures, lists, and sentences agree with one another, and with the architecture that the product builds on, on what each part does?",
-      "why": "A developer who finds two places that say different things about a part must choose which to follow, and two developers choose differently.",
-      "items": [
-       "For each part, gather what every figure, list, and sentence says it does, and, where the steering names an architecture that the product builds on, what each of its rules asks of a part of that kind, such as a rule that every hook gives its result as JSON.",
-       "Where two disagree, decide by the values of Principles and of the architecture it builds on which is right, and change the other."
-      ]
-     },
-     {
-      "id": "N10",
       "about": "Components, Concept model, Sequences, Deployment, Directory structure",
       "what": "Does the document give each architectural decision that products of its kind commonly settle, found in widely accepted guides and real examples as decision-examples.md shows, that its purpose needs, with its intent?",
       "why": "A decision that the document leaves open, each developer makes in their own way, and the parts they build don't fit. No standard lists these decisions for every kind of product, so the maker finds them for the product's kind, as [decision-examples.md](decision-examples.md) does for a web frontend and a web API.",
@@ -132,6 +122,16 @@
        "Name the product's kind, such as a web frontend, a web API, a batch job, or a command-line tool, and research the decisions that products of that kind commonly settle, in widely accepted guides and real examples, as decision-examples.md does.",
        "For each decision found, ask whether the product's purpose needs it settled, from its user stories and Principles, and leave out each that it doesn't.",
        "Write each that stays under the Strategies of the view that it bears on, as N16 says."
+      ]
+     },
+     {
+      "id": "N10",
+      "about": "the whole",
+      "what": "Do the figures, lists, and sentences agree with one another, and with the architecture that the product builds on, on what each part does?",
+      "why": "A developer who finds two places that say different things about a part must choose which to follow, and two developers choose differently.",
+      "items": [
+       "For each part, gather what every figure, list, and sentence says it does, and, where the steering names an architecture that the product builds on, what each of its rules asks of a part of that kind, such as a rule that every hook gives its result as JSON.",
+       "Where two disagree, decide by the values of Principles and of the architecture it builds on which is right, and change the other."
       ]
      }
     ]
