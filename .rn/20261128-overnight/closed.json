@@ -16,6 +16,16 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Fill the README's parts that the next work's start takes, marked `TODO:`: a work added while another runs waits its turn, and the next starts once one ends, done or failed; each part that the queue's own feature, a start time, or how many run at once makes stays marked `TODO:`.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }
