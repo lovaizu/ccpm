@@ -43,9 +43,9 @@ that branch isn't one for the work, such as the default branch, rn asks you what
 At the end, you hold a command that prints an invoice from your accounting team's statement, made
 before anything else of the request.
 
-This work is the one that rn's architecture draws, with its talk in Japanese. No end-to-end run of
-this version records it yet. Your accounting team asks a developer for each invoice, and you
-want them to print it themselves. At your repository's root in Claude Code, you type:
+This work is the one that rn's architecture draws. No end-to-end run of this version records it
+yet. Your accounting team asks a developer for each invoice, and you want them to print it
+themselves. At your repository's root in Claude Code, you type:
 
 ```text
 /rn:on
@@ -54,84 +54,97 @@ want them to print it themselves. At your repository's root in Claude Code, you 
 rn shows:
 
 ```text
-何をお手伝いしましょう？issueの番号でも、やりたいことの一言でも大丈夫です。
+What can I help with? An issue number or a line on what you want to do is enough.
 ```
 
 You type:
 
 ```text
-経理チームが、Pythonを書かずに、明細から請求書を印刷できるコマンドがほしい
+A command that lets our accounting team print an invoice from a statement, without writing Python
 ```
 
-rn reads your repository, then shows what it would make, in one message:
+rn reads your repository, then settles the languages first:
 
 ```text
-こう進めます。違うところだけ直してください。
+I'll talk with you in English, as you wrote, and write the work in English, as your repository is.
 
-ゴール：経理チームの方が、開発者に頼まずに、月末に自分で請求書を出せる
-  ご依頼の「経理チームが、Pythonを書かずに、明細から請求書を印刷できるコマンドがほしい」から読みました
+1. Both in English (recommended)
+   Your words and your repository's files are in English.
+2. Another language for either
+   Type which.
+```
 
-進め方：まず1を作ります（おすすめ）
-  印刷できれば、経理チームの方が月末に自分で請求書を出せます
-  1. 明細ファイルから、請求書を1枚印刷できる
-  2. インボイス制度の記載事項を満たしている
-  3. 発行者の情報を毎回入れなくて済む
-  4. ガイドだけで使い始められる
-  2から4は、1を試したあとに、今作るかissueに残すかをご相談します
-  1の作り方：明細ファイルを渡すと、請求書を1枚印刷する invoice コマンド
-  試して確かめること：経理チームの方が、説明だけを見て、明細から請求書を印刷できる
+You type `1`. rn then shows what it would make, in one message:
 
-作るもの：新しく作るので、おおまかに次の3つです
-  1. 請求書の型
-  2. invoice コマンド
-  3. 使い方の説明
-  1はできた時点でお見せします（おすすめ）
-  請求書の見た目は経理チームの方が決めることなので、コマンドより先に見ると手戻りが少なくなります
+```text
+Here's how I'd go. Correct only what's off.
 
-※仮に決めた点：使うのは経理チームの方（ご依頼の「経理チームが」から）
+Goal: your accounting team prints its own invoices at month end, without asking a developer
+  Read from your request: "A command that lets our accounting team print an invoice from a
+  statement, without writing Python"
 
-これで進めてよければ「OK」、直すところがあればその内容を入力してください。
+Plan: make 1 first (recommended)
+  Once it prints, your accounting team can issue its invoices at month end on its own
+  1. Prints one invoice from a statement file
+  2. Holds every item that the law requires of an invoice
+  3. Needs no issuer details typed in each time
+  4. Starts with the guide alone
+  2 to 4: once you've tried 1, we decide whether to make each now or keep it in an issue
+  How 1 is made: an invoice command that prints one invoice from a statement file
+  What you check: your accounting team prints an invoice from a statement with the guide alone
+
+What gets made: three parts, as this is new
+  1. The invoice's template
+  2. The invoice command
+  3. The guide to its use
+  I'll show you 1 once it's made (recommended)
+  The invoice's look is your accounting team's call, so seeing it before the command saves rework
+
+Assumed: the users are your accounting team (from "our accounting team" in your request)
+
+Type "OK" to go on, or type what to change.
 ```
 
 You type `OK`. rn makes the invoice's template first, and shows it to you before anything rests
 on it:
 
 ```text
-請求書の型ができました。
+The invoice's template is made.
 
-見本の請求書で、見た目を確かめてください：
+Check its look on a sample invoice:
 
-  見本の請求書.pdf
+  sample-invoice.pdf
 
-これで足りれば /rn:ty、変えたい点があれば /rn:gm に続けてその内容を入力してください。
+Type /rn:ty if it's enough, or /rn:gm followed by what to change.
 ```
 
 You type `/rn:ty`. Each time a task is done, rn tells you what's left, and each change to the plan
 with why, so you can say at once what's off:
 
 ```text
-invoice コマンドができました。
+The invoice command is made.
 
-残り：
-- 使い方の説明を書く
+Left:
+- Write the guide to its use
 
-計画の変更：明細の列が空のときのタスクを足しました。見本の明細に空の列があったためです。
+Change to the plan: added a task for a statement with an empty column, as the sample statement
+has one.
 
-お願いすることはありません。
+Nothing needs you now.
 ```
 
 Once AI evaluators have tried it as your accounting team would, rn hands it to you:
 
 ```text
-試せるようになりました。
+It's ready to try.
 
-できること：明細ファイル1つから、請求書を1枚印刷する
-まだしないこと：2から4
-確かめること：説明だけを見て、明細から請求書を印刷できる
+What it does: prints one invoice from one statement file
+What it doesn't do yet: 2 to 4
+What you check: with the guide alone, you print an invoice from a statement
 
-  invoice 見本の明細.csv
+  invoice sample-statement.csv
 
-これで足りれば /rn:ty、変えたい点があれば /rn:gm に続けてその内容を入力してください。
+Type /rn:ty if it's enough, or /rn:gm followed by what to change.
 ```
 
 You run it, and the printer gives one invoice with the customer, the lines, and the total. You
@@ -139,22 +152,23 @@ type `/rn:ty`. rn checks the pull request whole, then asks what happens to the n
 yet:
 
 ```text
-PRの点検が通り、1ができました。
+The pull request passed its review, and 1 is made.
 
-選ばなかった2から4を、どうしますか？
+What happens to 2 to 4, which weren't chosen?
 
-1. 2を今作り、3と4はissueに残す（おすすめ）
-   2がないと、経理チームの方は請求書を月末にそのまま出せません
-2. すべてissueに残す
+1. Make 2 now, and keep 3 and 4 in issues (recommended)
+   Without 2, your accounting team can't send its invoices at month end as they are
+2. Keep all in issues
 ```
 
 You type `1`. rn grows the command to meet 2 the same way, one addition, and hands it to you
 to try. Once you type `/rn:ty` again, it asks of 3 and 4, and you keep both in issues. rn shows:
 
 ```text
-3と4をissueに残しました：https://github.com/lovaizu/playground/issues/39 、https://github.com/lovaizu/playground/issues/40
+3 and 4 are kept in issues: https://github.com/lovaizu/playground/issues/39,
+https://github.com/lovaizu/playground/issues/40
 
-PRを「レビュー可」にしてから、マージしてください：https://github.com/lovaizu/playground/pull/38
+Mark the pull request ready for review, then merge it: https://github.com/lovaizu/playground/pull/38
 ```
 
 You mark the pull request ready for review, and merge it.
@@ -225,7 +239,7 @@ conversation.
 
 ### "Can rn's work be called off?"
 
-Yes. Say so, such as `中止して`. rn asks what goes, such as its pull request and its branch, and
+Yes. Say so, such as `Call it off`. rn asks what goes, such as its pull request and its branch, and
 removes only what you confirm.
 
 ### "Does it change the repository's files, or merge on its own?"
