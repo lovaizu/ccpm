@@ -221,7 +221,7 @@
       "items": [
        "For each view, take each decision that a story or principle item rests on, such as a technology, a tool, or the form of a file that two parts share, and name the story or principle item that it carries out.",
        "Write each under its view's Strategies in one sentence, tagged in brackets with that story or principle item, such as `[P1.1]`, then `Intent:` with its purpose alone, with no means and no key result's ID.",
-       "Where the options of a decision were compared, such as those that N10 finds, add `Over:` with each option not chosen and the evidence that decided against it, such as a requirement it misses or a measure, never that the chosen one is widely used.",
+       "Where the options of a decision were compared, such as those that N9 finds, add `Over:` with each option not chosen and the evidence that decided against it, such as a requirement it misses or a measure, never that the chosen one is widely used.",
        "State a decision that the implementation spells out item by item as its policy, such as each step that has one right result done by a script, since a list goes untrue at the next change.",
        "Leave out Strategies where the view takes no decision."
       ]

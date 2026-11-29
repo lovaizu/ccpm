@@ -41,8 +41,6 @@
 ### Changed
 
 - rn pushes its work to GitHub as it goes, so nothing stays only on your computer.
-- rn takes nothing its AI roles hand back at face value, as each sees only its task: it reads every Round and what was made itself, and judges by your words.
-- `/rn:up` finds the work it goes on with from the branch and its pull request, and asks which only where more than one fits.
 - Where AI evaluators still find something after two tries, rn asks you whether to mend it now, so you decide what you'd live with.
 - Each deliverable is refactored by the best practice of its kind before you try it, and rn reviews its pull request as its author would before it proposes the merge, so reviewers meet a clean change.
 - Where the way to make what you asked for changes, rn makes each thing again from its start, so nothing made the old way holds up your work.
