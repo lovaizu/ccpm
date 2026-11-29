@@ -8,7 +8,7 @@ Claude Code plugin marketplace for lovaizu projects.
   plugin, so that the people it's for can use it for what they're after, and asks you only the
   points that are yours.
 - **[overnight](./plugins/overnight/README.md)**: overnight runs the pieces of work that you give it
-  in Claude Code one after another while you're away, and resumes each by itself after the usage
+  in Claude Code while you're away, up to three at once, and resumes each by itself after the usage
   limit or an error stops it.
 
 ## Install

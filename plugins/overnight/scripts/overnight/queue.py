@@ -1,7 +1,8 @@
 """The queue's file and who may change it at a time: the works that wait their turn or run, in the
-order added and with no limit on their number, each with its start time, kept apart from the
-session that adds them, so that a stopped queue picks up from it with each work's start time, and
-the works that a night doesn't reach still wait in it."""
+order added and with no limit on their number, each with its start time, and how many of them run
+at once, kept apart from the session that adds them, so that a stopped queue picks up from it with
+each work's start time and as many at once, and the works that a night doesn't reach still wait in
+it."""
 
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ import json
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from typing import Any
 
@@ -21,6 +22,9 @@ from overnight import record, work
 # the queue's file, as each change replaces that file whole.
 _QUEUE = "queue.json"
 _LOCK = "queue.lock"
+# How many works run at once where the user never gave `--jobs`: 3 carry more of a night's works
+# by morning than one, while few enough share one usage limit, as overnight's README says.
+JOBS = 3
 
 
 @dataclass(frozen=True)
@@ -39,27 +43,39 @@ class Entry:
         return self.start_time is None or self.start_time <= now
 
 
+@dataclass
+class Queue:
+    """The queue as a holder has it: its `entries`, the works, however many, in the order added, and
+    `jobs`, how many of them run at once, from 1: the count that the user gave last, kept for the
+    works after it, else JOBS."""
+
+    entries: list[Entry] = field(default_factory=list)
+    jobs: int = JOBS
+
+
 @contextmanager
-def held() -> Iterator[list[Entry]]:
-    """Holds the queue, waiting while another holder has it, and gives its works, however many, in
-    the order added, or [] where none was added, to read and change in place. Once the block ends,
-    the queue holds the list as the block left it, and the next holder gets it; where the block
-    raises, the queue stays as it was."""
+def held() -> Iterator[Queue]:
+    """Holds the queue, waiting while another holder has it, and gives it to read and change in
+    place, with no entries and JOBS where nothing was added. Once the block ends, the queue holds
+    what the block left, and the next holder gets it; where the block raises, the queue stays as
+    it was."""
     folder = record.folder()
     with open(os.path.join(folder, _LOCK), "a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         path = os.path.join(folder, _QUEUE)
-        entries = _read(path)
-        yield entries
-        record.write_whole(path, [_written(entry) for entry in entries])
+        queue = _read(path)
+        yield queue
+        works = [_written(entry) for entry in queue.entries]
+        record.write_whole(path, {"jobs": queue.jobs, "works": works})
 
 
-def _read(path: str) -> list[Entry]:
-    """The works that the queue's file at `path` holds, or [] where there's no file yet."""
+def _read(path: str) -> Queue:
+    """The queue that the file at `path` holds, or a new one where there's no file yet."""
     if not os.path.exists(path):
-        return []
+        return Queue()
     with open(path, encoding="utf-8") as f:
-        return [_entry(entry) for entry in json.load(f)]
+        written = json.load(f)
+    return Queue([_entry(entry) for entry in written["works"]], written["jobs"])
 
 
 def _written(entry: Entry) -> dict[str, Any]:

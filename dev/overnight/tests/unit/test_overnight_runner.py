@@ -1,6 +1,7 @@
-"""The cases of which work of the queue runs when: one at a time, in the order added, each once the
-one before ends, done or failed, and once its start time has come, which support the cases of the
-`overnight` command in test_overnight_command.py."""
+"""The cases of which works of the queue run when: up to the queue's count at once, in the order
+added, each once one of those running ends, done or failed, once its start time has come, and once
+no work runs in its folder, which support the cases of the `overnight` command in
+test_overnight_command.py."""
 
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import Clock, add_to_queue, cwds, first_line, folders, state_of
+from conftest import Clock, add_to_queue, cwds, first_line, folders, run_at_once, state_of
 from overnight import queue, record, runner, work
 
 SHOP = "Move the tests in tests/unittest_old/ to pytest"
@@ -22,14 +23,16 @@ AT_0100 = datetime(2026, 11, 29, 1, 0)
 AT_0430 = datetime(2026, 11, 29, 4, 30)
 
 
-def test_the_queues_works_run_one_after_another_in_the_order_added(
+def test_a_queue_that_runs_1_work_at_once_runs_its_works_one_after_another_in_the_order_added(
     double: claude_double.Double, work_dir: str, api_dir: str
 ) -> None:
-    """Given a queue of two works, each of whose first run ends with no error
+    """Given a queue that runs 1 work at once, of two works, each of whose first run ends with no
+    error
     When the runner runs the queue
     Then the first added runs, then the second, each done after 1 run, and the queue holds no
     work."""
     double.answer(claude_double.DONE, claude_double.DONE)
+    run_at_once(1)
     shop = add_to_queue(work_dir, SHOP, 7)
     api = add_to_queue(api_dir, API, 7)
 
@@ -46,16 +49,22 @@ def test_the_queues_works_run_one_after_another_in_the_order_added(
 def test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_order_added(
     double: claude_double.Double, tmp_path: Any
 ) -> None:
-    """Given a queue of one work, whose first run the usage limit stops, and nine more works added
-    one after another as it waits for its retry
+    """Given a queue that runs 1 work at once, of one work, whose first run the usage limit stops,
+    and nine more works added one after another as it waits for its retry
     When the runner runs the queue
     Then the first goes on and is done after 2 runs, and then each of the nine runs once, in the
     order added, and is done after 1 run, and the queue holds no work."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED, *[claude_double.DONE] * 9)
     dirs = folders(str(tmp_path), 10)
+    run_at_once(1)
     added = [add_to_queue(dirs[0], SHOP, 7)]
     clock = Clock()
-    clock.during_sleep = lambda: added.extend(add_to_queue(d, SHOP, 7) for d in dirs[1:])
+
+    def add_nine_once() -> None:
+        if len(added) == 1:
+            added.extend(add_to_queue(d, SHOP, 7) for d in dirs[1:])
+
+    clock.during_sleep = add_nine_once
 
     runner.run(clock.of_work())
 
@@ -69,11 +78,12 @@ def test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_ord
 def test_a_work_whose_retries_run_out_lets_the_next_run(
     double: claude_double.Double, work_dir: str, api_dir: str
 ) -> None:
-    """Given a queue of a work with no retries, whose first run the usage limit stops, and a second
-    work
+    """Given a queue that runs 1 work at once, of a work with no retries, whose first run the usage
+    limit stops, and a second work
     When the runner runs the queue
     Then the first work is failed after 1 run, and the second runs after it and is done."""
     double.answer(claude_double.LIMIT, claude_double.DONE)
+    run_at_once(1)
     shop = add_to_queue(work_dir, SHOP, 0)
     api = add_to_queue(api_dir, API, 7)
 
@@ -89,18 +99,22 @@ def test_a_work_whose_retries_run_out_lets_the_next_run(
 def test_a_runner_started_while_another_runs_runs_nothing(
     double: claude_double.Double, work_dir: str, api_dir: str
 ) -> None:
-    """Given a runner whose first work waits for its retry, with a second work behind it
+    """Given a runner of a queue that runs 1 work at once, whose first work waits for its retry,
+    with a second work behind it
     When another runner starts
     Then the other runs no work, and the second work still waits its turn."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
+    run_at_once(1)
     add_to_queue(work_dir, SHOP, 7)
     api = add_to_queue(api_dir, API, 7)
     clock = Clock()
     seen: list[tuple[int, str]] = []
 
     def another_runner() -> None:
-        runner.run(clock.of_work())
-        seen.append((len(double.calls()), state_of(api)["status"]))
+        # Once, as the first work waits for its retry, after its first run.
+        if double.calls() and not seen:
+            runner.run(clock.of_work())
+            seen.append((len(double.calls()), state_of(api)["status"]))
 
     clock.during_sleep = another_runner
 
@@ -127,12 +141,13 @@ def test_a_runner_that_found_the_queue_empty_lets_the_next_runner_run(
 def test_a_stopped_queue_goes_on_from_its_running_work_in_its_conversation(
     double: claude_double.Double, work_dir: str, api_dir: str
 ) -> None:
-    """Given a queue stopped while its first work ran, after 1 run in a conversation, with a
-    second work waiting
+    """Given a queue that runs 1 work at once, stopped while its first work ran, after 1 run in a
+    conversation, with a second work waiting
     When a runner runs the queue
     Then the first work goes on by --resume in its conversation and is done after 2 runs, and
     then the second runs its prompt and is done after 1 run."""
     double.answer(claude_double.RESUMED, claude_double.DONE)
+    run_at_once(1)
     shop = add_to_queue(work_dir, SHOP, 7)
     record.write(shop, record.State("running", work_dir, SESSION_ID, 1))
     api = add_to_queue(api_dir, API, 7)
@@ -179,10 +194,10 @@ def test_a_work_added_as_the_one_before_ends_runs(
     added: list[str] = []
 
     @contextmanager
-    def held_then_add() -> Iterator[list[queue.Entry]]:
+    def held_then_add() -> Iterator[queue.Queue]:
         monkeypatch.setattr(queue, "held", held)
-        with held() as entries:
-            yield entries
+        with held() as the_queue:
+            yield the_queue
         added.append(add_to_queue(work_dir, SHOP, 7))
         runner.run(Clock().of_work())
 
@@ -236,10 +251,11 @@ def test_where_no_work_can_start_the_runner_waits_for_the_next_start_time(
 def test_works_whose_start_time_comes_at_once_run_in_the_order_added(
     double: claude_double.Double, work_dir: str, api_dir: str
 ) -> None:
-    """Given a queue of two works, each set to start at 01:00
+    """Given a queue that runs 1 work at once, of two works, each set to start at 01:00
     When the runner runs the queue at 23:00
     Then the first added runs at 01:00, then the second, once the first ends, each done."""
     double.answer(claude_double.DONE, claude_double.DONE)
+    run_at_once(1)
     shop = add_to_queue(work_dir, SHOP, 7, AT_0100)
     api = add_to_queue(api_dir, API, 7, AT_0100)
 
@@ -302,21 +318,26 @@ def test_a_stopped_queue_that_goes_on_before_a_works_start_time_starts_it_at_tha
     shop = add_to_queue(work_dir, SHOP, 7, AT_0430)
     clock = Clock()
     clock.time = datetime(2026, 11, 29, 2, 0)
-    started: list[datetime] = []
 
-    runner.run(clock.of_work(), lambda record_dir: started.append(clock.now()))
+    carried: list[tuple[datetime, list[str]]] = []
 
-    assert (started, status_runs(shop)) == ([datetime(2026, 11, 29, 4, 30)], ("done", 1))
+    runner.run(clock.of_work(), lambda record_dirs: carried.append((clock.now(), record_dirs)))
+
+    assert (carried, status_runs(shop)) == (
+        [(datetime(2026, 11, 29, 4, 30), [shop]), (datetime(2026, 11, 29, 4, 30), [])],
+        ("done", 1),
+    )
 
 
-def test_a_work_whose_start_time_comes_while_another_runs_starts_once_that_ends(
+def test_a_work_whose_start_time_comes_while_its_count_of_works_run_starts_once_one_ends(
     double: claude_double.Double, work_dir: str, api_dir: str
 ) -> None:
-    """Given a queue of a work whose first run the usage limit stops at 23:00, and a work set to
-    start at 23:02
+    """Given a queue that runs 1 work at once, of a work whose first run the usage limit stops at
+    23:00, and a work set to start at 23:02
     When the runner runs the queue
     Then the first goes on at 23:05 and is done, and only then the second starts, at 23:05."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
+    run_at_once(1)
     shop = add_to_queue(work_dir, SHOP, 7)
     api = add_to_queue(api_dir, API, 7, datetime(2026, 11, 28, 23, 2))
 
@@ -329,11 +350,201 @@ def test_a_work_whose_start_time_comes_while_another_runs_starts_once_that_ends(
     )
 
 
+def test_up_to_3_works_run_at_once_where_no_count_was_given(
+    double: claude_double.Double, tmp_path: Any
+) -> None:
+    """Given a queue given no count, of four works in four folders, the first run of each of the
+    first three stopped by the usage limit at 23:00
+    When the runner runs the queue
+    Then the first three start at 23:00, and the fourth starts at 23:05, once they go on and are
+    done."""
+    dirs = folders(str(tmp_path), 4)
+    double.answer_in(dirs[0], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[1], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[2], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[3], claude_double.DONE)
+    one, two, three, four = [add_to_queue(d, SHOP, 7) for d in dirs]
+
+    runner.run(Clock().of_work())
+
+    assert (first_line(one), first_line(two), first_line(three), first_line(four)) == (
+        "23:00 run 1 started",
+        "23:00 run 1 started",
+        "23:00 run 1 started",
+        "23:05 run 1 started",
+    )
+
+
+def test_the_queue_runs_as_many_works_at_once_as_its_count(
+    double: claude_double.Double, tmp_path: Any
+) -> None:
+    """Given a queue that runs 2 works at once, of three works in three folders, the first run of
+    each of the first two stopped by the usage limit at 23:00
+    When the runner runs the queue
+    Then the first two start at 23:00, and the third starts at 23:05, once they go on and are
+    done."""
+    dirs = folders(str(tmp_path), 3)
+    double.answer_in(dirs[0], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[1], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[2], claude_double.DONE)
+    run_at_once(2)
+    one, two, three = [add_to_queue(d, SHOP, 7) for d in dirs]
+
+    runner.run(Clock().of_work())
+
+    assert (first_line(one), first_line(two), first_line(three)) == (
+        "23:00 run 1 started",
+        "23:00 run 1 started",
+        "23:05 run 1 started",
+    )
+
+
+def test_waiting_works_start_as_running_ones_end_in_the_order_added(
+    double: claude_double.Double, tmp_path: Any
+) -> None:
+    """Given a queue that runs 2 works at once, of four works in four folders: the first done at
+    23:05 after a stop, the second at 23:15 after two, the third at 23:05 after a stop, and the
+    fourth after 1 run
+    When the runner runs the queue
+    Then the first two start at 23:00, the third at 23:05 as the first ends, and the fourth at
+    23:10 as the third ends, each done."""
+    dirs = folders(str(tmp_path), 4)
+    double.answer_in(dirs[0], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[1], claude_double.LIMIT, claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[2], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[3], claude_double.DONE)
+    run_at_once(2)
+    one, two, three, four = [add_to_queue(d, SHOP, 7) for d in dirs]
+
+    runner.run(Clock().of_work())
+
+    assert (
+        (first_line(one), first_line(two), first_line(three), first_line(four)),
+        (status_runs(one), status_runs(two), status_runs(three), status_runs(four)),
+    ) == (
+        (
+            "23:00 run 1 started",
+            "23:00 run 1 started",
+            "23:05 run 1 started",
+            "23:10 run 1 started",
+        ),
+        (("done", 2), ("done", 3), ("done", 2), ("done", 1)),
+    )
+
+
+def test_a_work_in_the_folder_of_a_running_work_starts_once_that_ends(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a queue given no count, of a work whose first run the usage limit stops at 23:00, a
+    second work in its folder, and a third in another
+    When the runner runs the queue
+    Then the second starts at 23:05, once the first goes on and is done, and is done."""
+    double.answer_in(work_dir, claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
+    double.answer_in(api_dir, claude_double.DONE)
+    add_to_queue(work_dir, SHOP, 7)
+    second = add_to_queue(work_dir, SHOP, 7)
+    add_to_queue(api_dir, API, 7)
+
+    runner.run(Clock().of_work())
+
+    assert (first_line(second), status_runs(second)) == ("23:05 run 1 started", ("done", 1))
+
+
+def test_a_work_waiting_for_its_folder_holds_back_no_work_after_it_in_another_folder(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a queue given no count, of a work whose first run the usage limit stops at 23:00, a
+    second work in its folder, and a third in another
+    When the runner runs the queue
+    Then the third starts at 23:00, as the second waits, and is done."""
+    double.answer_in(work_dir, claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
+    double.answer_in(api_dir, claude_double.DONE)
+    add_to_queue(work_dir, SHOP, 7)
+    add_to_queue(work_dir, SHOP, 7)
+    third = add_to_queue(api_dir, API, 7)
+
+    runner.run(Clock().of_work())
+
+    assert (first_line(third), status_runs(third)) == ("23:00 run 1 started", ("done", 1))
+
+
+def test_a_work_whose_start_time_comes_while_fewer_than_its_count_run_starts_then(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a queue given no count, of a work whose first run the usage limit stops at 23:00, and
+    a work set to start at 23:02
+    When the runner runs the queue
+    Then the second starts at 23:02, as the first waits for its retry, and is done."""
+    double.answer_in(work_dir, claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(api_dir, claude_double.DONE)
+    add_to_queue(work_dir, SHOP, 7)
+    api = add_to_queue(api_dir, API, 7, datetime(2026, 11, 28, 23, 2))
+
+    runner.run(Clock().of_work())
+
+    assert (first_line(api), status_runs(api)) == ("23:02 run 1 started", ("done", 1))
+
+
+def test_a_count_given_while_the_queue_runs_holds_for_the_works_after_it(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a runner of a queue that runs 1 work at once, whose first work waits for its retry
+    after the usage limit at 23:00, with a second work behind it
+    When the queue is given a count of 2 at 23:00
+    Then the second starts within a minute, at 23:01, and is done."""
+    double.answer_in(work_dir, claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(api_dir, claude_double.DONE)
+    run_at_once(1)
+    add_to_queue(work_dir, SHOP, 7)
+    api = add_to_queue(api_dir, API, 7)
+    clock = Clock()
+    clock.during_sleep = lambda: run_at_once(2)
+
+    runner.run(clock.of_work())
+
+    assert (first_line(api), status_runs(api)) == ("23:01 run 1 started", ("done", 1))
+
+
+def test_a_stopped_queue_goes_on_with_as_many_works_at_once_as_it_was_given(
+    double: claude_double.Double, tmp_path: Any
+) -> None:
+    """Given a queue that runs 2 works at once, stopped while its first work ran, after 1 run in a
+    conversation, with two works waiting
+    When a runner runs the queue, and the usage limit stops the first two at 23:00
+    Then the first goes on by --resume in its conversation, beside the second, from 23:00, the
+    third starts at 23:05 as the second ends, and each runs no run twice and is done."""
+    dirs = folders(str(tmp_path), 3)
+    double.answer_in(dirs[0], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[1], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[2], claude_double.DONE)
+    run_at_once(2)
+    one, two, three = [add_to_queue(d, SHOP, 7) for d in dirs]
+    record.write(one, record.State("running", dirs[0], SESSION_ID, 1))
+
+    runner.run(Clock().of_work())
+
+    assert (
+        (first_line(one), first_line(two), first_line(three)),
+        (asked_in(double, dirs[0]), asked_in(double, dirs[1]), asked_in(double, dirs[2])),
+        (status_runs(one), status_runs(two), status_runs(three)),
+    ) == (
+        ("23:00 run 2 started", "23:00 run 1 started", "23:05 run 1 started"),
+        (["--resume", "--resume"], ["--session-id", "--resume"], ["--session-id"]),
+        (("done", 3), ("done", 2), ("done", 1)),
+    )
+
+
+def asked_in(double: claude_double.Double, work_dir: str) -> list[str]:
+    """How each run in `work_dir` was asked of claude, in order: by --session-id, a new
+    conversation, or --resume, one that goes on."""
+    return [call["args"][-2] for call in double.calls() if call["cwd"] == work_dir]
+
+
 def status_runs(record_dir: str) -> tuple[str, int]:
     state = state_of(record_dir)
     return state["status"], state["runs"]
 
 
 def queued() -> list[queue.Entry]:
-    with queue.held() as entries:
-        return list(entries)
+    with queue.held() as held:
+        return list(held.entries)

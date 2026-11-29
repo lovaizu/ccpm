@@ -3,6 +3,7 @@ before each, and what each run adds to the work's state and log."""
 
 from __future__ import annotations
 
+import threading
 import time
 import uuid
 from collections.abc import Callable
@@ -34,10 +35,13 @@ class Work:
 
 @dataclass(frozen=True)
 class Clock:
-    """What gives the time, `now`, and what waits, `sleep`, which takes seconds."""
+    """What gives the time, `now`; what waits, `sleep`, which takes seconds; and what waits until
+    an event is set or the seconds pass, whichever comes first, `wait`, which takes the event and
+    the seconds."""
 
     now: Callable[[], datetime] = datetime.now
     sleep: Callable[[float], None] = time.sleep
+    wait: Callable[[threading.Event, float], object] = threading.Event.wait
 
 
 def carry(record_dir: str, work: Work, clock: Clock) -> record.State:

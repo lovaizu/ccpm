@@ -24,7 +24,7 @@ from conftest import (
     log_of,
     state_of,
 )
-from overnight import command, record, runner
+from overnight import command, queue, record, runner
 
 OVERNIGHT = os.path.join(PLUGIN, "bin", "overnight")
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
@@ -54,14 +54,14 @@ def test_help_says_a_prompt_adds_a_work_and_none_resumes_a_stopped_queue() -> No
     )
 
 
-def test_help_says_works_run_one_after_another() -> None:
+def test_help_says_the_queues_works_run_up_to_its_count_at_once() -> None:
     """Given overnight, installed
     When the user runs `overnight --help`
-    Then it says that the queue's works run one after another, each retried after a stop."""
+    Then it says that the queue's works run up to its count at once, each retried after a stop."""
     assert (
-        "Adds a work to overnight's queue, whose works run through `claude -p` one after another"
-        " apart from Claude Code, each retried in the same conversation after the usage limit or"
-        " an error stops it." in help_text()
+        "Adds a work to overnight's queue, whose works run through `claude -p` apart from Claude"
+        " Code, up to the queue's count at once, each retried in the same conversation after the"
+        " usage limit or an error stops it." in help_text()
     )
 
 
@@ -102,6 +102,18 @@ def test_help_says_at_starts_a_work_at_a_time_and_defaults_to_its_turn() -> None
         "--at HH:MM the time the work starts at, in the computer's local time, the next time the"
         " clock reads it, so that a time already past today means that time tomorrow (default: as"
         " soon as its turn comes)" in help_text()
+    )
+
+
+def test_help_says_jobs_is_kept_for_the_works_after_it_and_defaults_to_3() -> None:
+    """Given overnight, installed
+    When the user runs `overnight --help`
+    Then it lists `--jobs`, how many works the queue runs at once, kept for the works after it,
+    never two in the same folder, whose default is 3."""
+    assert (
+        "--jobs COUNT how many works the queue runs at once, which it keeps for the works after"
+        " it, given with a work or with no prompt, while works in the same folder run one after"
+        " another (default: 3, or the count given before)" in help_text()
     )
 
 
@@ -273,15 +285,15 @@ def test_a_started_work_writes_its_errors_to_its_log(
     assert logged(record_dir, "KeyboardInterrupt").splitlines()[-1] == "KeyboardInterrupt"
 
 
-def test_a_work_added_while_another_runs_waits_its_turn(
+def test_a_work_added_while_the_queue_runs_as_many_as_its_count_waits_its_turn(
     double: claude_double.Double, work_dir: str, api_dir: str
 ) -> None:
-    """Given a started work that waits for its retry after the usage limit
-    When the user adds a second work by overnight
+    """Given a work started with `--jobs 1`, which waits for its retry after the usage limit
+    When the user adds a second work by overnight with no `--jobs`
     Then overnight prints that the second work waits its turn, and the folder of its state and
     log, and the second work is recorded as waiting, with no runs."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
-    started = overnight("--dir", work_dir, "--allowed-tools", TOOLS, PROMPT)
+    started = overnight("--dir", work_dir, "--allowed-tools", TOOLS, "--jobs", "1", PROMPT)
     logged(record_dir_of(started), "Retry 1 of 7")
 
     ran = overnight("--dir", api_dir, "--allowed-tools", TOOLS, API)
@@ -303,12 +315,12 @@ def test_a_work_added_while_another_runs_waits_its_turn(
     )
 
 
-def test_works_added_one_after_another_each_run_to_their_end_in_order(
+def test_a_work_added_as_the_one_before_may_be_ending_runs_to_its_end(
     double: claude_double.Double, work_dir: str, api_dir: str
 ) -> None:
     """Given a started work whose first run ends with no error
     When the user adds a second work at once, as the first may be ending
-    Then the first runs, then the second, and each is done after 1 run."""
+    Then each runs once in its folder, and is done after 1 run."""
     double.answer(claude_double.DONE, claude_double.DONE)
     shop = overnight("--dir", work_dir, "--allowed-tools", TOOLS, PROMPT)
 
@@ -317,8 +329,8 @@ def test_works_added_one_after_another_each_run_to_their_end_in_order(
     assert (
         ended(record_dir_of(shop))["runs"],
         ended(record_dir_of(api))["runs"],
-        cwds(double),
-    ) == (1, 1, [work_dir, api_dir])
+        sorted(cwds(double)),
+    ) == (1, 1, sorted([work_dir, api_dir]))
 
 
 def test_the_works_a_stopped_night_leaves_waiting_run_once_the_queue_goes_on(
@@ -327,10 +339,11 @@ def test_the_works_a_stopped_night_leaves_waiting_run_once_the_queue_goes_on(
     """Given a night's queue of ten works that stopped, as the computer does, with the first four
     done, the fifth running after 1 run in a conversation, and the five after it waiting
     When the user runs `overnight` with no work given
-    Then it prints that the queue goes on with 6 works, the fifth goes on in its conversation and
-    then the five after it run, each once in the order added, and each is done."""
-    double.answer(claude_double.RESUMED, *[claude_double.DONE] * 5)
+    Then it prints that the queue goes on with 6 works, the fifth goes on in its conversation, the
+    five after it each run once in their folders, and each is done."""
+    double.answer(*[claude_double.DONE] * 5)
     dirs = folders(str(tmp_path), 10)
+    double.answer_in(dirs[4], claude_double.RESUMED)
     added = [add_to_queue(d, PROMPT, 7) for d in dirs]
     record.write(added[0], record.State("done", dirs[0], claude_double.SESSION_ID, 1))
     record.write(added[1], record.State("done", dirs[1], claude_double.SESSION_ID, 1))
@@ -341,16 +354,17 @@ def test_the_works_a_stopped_night_leaves_waiting_run_once_the_queue_goes_on(
     ran = overnight()
 
     ends = [ended(record_dir) for record_dir in added]
+    fifth = [call["args"][-2:] for call in double.calls() if call["cwd"] == dirs[4]]
     assert (
         ran.stdout,
         [(end["status"], end["runs"]) for end in ends],
-        cwds(double),
-        double.calls()[0]["args"][-2:],
+        sorted(cwds(double)),
+        fifth,
     ) == (
         "overnight: the queue goes on with 6 works\n",
         [("done", 1)] * 4 + [("done", 2)] + [("done", 1)] * 5,
         dirs[4:],
-        ["--resume", claude_double.SESSION_ID],
+        [["--resume", claude_double.SESSION_ID]],
     )
 
 
@@ -387,17 +401,17 @@ def test_overnight_with_no_work_given_and_none_in_the_queue_says_so(
     )
 
 
-def test_a_work_added_to_a_stopped_queue_runs_after_the_works_waiting(
+def test_a_work_added_with_jobs_1_to_a_stopped_queue_runs_after_the_works_waiting(
     double: claude_double.Double, work_dir: str, api_dir: str
 ) -> None:
     """Given a stopped queue of one waiting work
-    When the user adds a second work by overnight
+    When the user adds a second work by overnight with `--jobs 1`
     Then overnight prints that the second waits its turn, the waiting work runs, then the second,
     and each is done."""
     double.answer(claude_double.DONE, claude_double.DONE)
     shop = add_to_queue(work_dir, PROMPT, 7)
 
-    ran = overnight("--dir", api_dir, "--allowed-tools", TOOLS, API)
+    ran = overnight("--dir", api_dir, "--allowed-tools", TOOLS, "--jobs", "1", API)
 
     api = record_dir_of(ran)
     assert (
@@ -410,6 +424,96 @@ def test_a_work_added_to_a_stopped_queue_runs_after_the_works_waiting(
         "done",
         "done",
         [work_dir, api_dir],
+    )
+
+
+def test_a_work_added_beside_fewer_works_than_the_count_starts(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a stopped queue, given no count, of one waiting work
+    When the user adds a second work in another folder by overnight
+    Then overnight prints that the second started, and each is done."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    shop = add_to_queue(work_dir, PROMPT, 7)
+
+    ran = overnight("--dir", api_dir, "--allowed-tools", TOOLS, API)
+
+    api = record_dir_of(ran)
+    assert (ran.stdout.splitlines()[0], ended(shop)["status"], ended(api)["status"]) == (
+        f"overnight: work {os.path.basename(api)} started in {api_dir}",
+        "done",
+        "done",
+    )
+
+
+def test_a_work_added_where_a_work_waits_to_run_in_its_folder_waits_its_turn(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a stopped queue, given no count, of one waiting work
+    When the user adds a second work in the same folder by overnight
+    Then overnight prints that the second waits its turn, and each is done."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    shop = add_to_queue(work_dir, PROMPT, 7)
+
+    ran = overnight("--dir", work_dir, "--allowed-tools", TOOLS, API)
+
+    second = record_dir_of(ran)
+    assert (ran.stdout.splitlines()[0], ended(shop)["status"], ended(second)["status"]) == (
+        f"overnight: work {os.path.basename(second)} waits its turn, to run in {work_dir}",
+        "done",
+        "done",
+    )
+
+
+def test_jobs_given_with_a_work_is_kept_for_the_works_after_it(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a work added by overnight with `--jobs 1`
+    When the user adds a second work with no `--jobs`
+    Then the queue still runs 1 work at once, and each work is done."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    shop = overnight("--dir", work_dir, "--allowed-tools", TOOLS, "--jobs", "1", PROMPT)
+
+    api = overnight("--dir", api_dir, "--allowed-tools", TOOLS, API)
+
+    assert (jobs(), ended(record_dir_of(shop))["status"], ended(record_dir_of(api))["status"]) == (
+        1,
+        "done",
+        "done",
+    )
+
+
+def test_jobs_with_no_work_given_keeps_the_count_and_resumes_the_queue(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a stopped queue of one waiting work
+    When the user runs `overnight --jobs 2` with no work given
+    Then it prints that the queue goes on with 1 work, the queue runs 2 works at once, and the
+    work is done."""
+    double.answer(claude_double.DONE)
+    shop = add_to_queue(work_dir, PROMPT, 7)
+
+    ran = overnight("--jobs", "2")
+
+    assert (ran.stdout, jobs(), ended(shop)["status"]) == (
+        "overnight: the queue goes on with 1 work\n",
+        2,
+        "done",
+    )
+
+
+@pytest.mark.parametrize("count", ["0", "-1", "two"], ids=["0", "below 0", "not a number"])
+def test_refuses_jobs_that_arent_a_whole_number_from_1(
+    count: str, work_dir: str, home: str
+) -> None:
+    """Given a work started with `--jobs 0`, `--jobs -1`, or `--jobs two`
+    When overnight reads its arguments
+    Then it says what `--jobs` takes, exits 2, and adds no work."""
+    ran = overnight("--dir", work_dir, "--allowed-tools", TOOLS, f"--jobs={count}", PROMPT)
+
+    assert refusal(ran, home) == (
+        2,
+        f'argument --jobs: must be a whole number from 1, not "{count}"',
     )
 
 
@@ -529,7 +633,10 @@ def test_refuses_an_option_of_a_work_with_no_prompt(option: list[str], home: str
 
     assert refusal(ran, home) == (
         2,
-        "the prompt is missing: say what the work is, or give no option to resume the queue",
+        (
+            "the prompt is missing: say what the work is, or give no option but --jobs to resume"
+            " the queue"
+        ),
     )
 
 
@@ -577,6 +684,12 @@ def test_refuses_to_resume_the_queue_where_no_claude_is_on_the_path(
 
 def overnight(*args: str, cwd: str | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run([OVERNIGHT, *args], capture_output=True, text=True, cwd=cwd, check=False)
+
+
+def jobs() -> int:
+    """How many works the queue runs at once."""
+    with queue.held() as held:
+        return held.jobs
 
 
 def help_text() -> str:

@@ -7,12 +7,14 @@ is_error; as the plugin guide's Each result of a double from a
 record says. A run past the answers it was given fails with exit 1, naming itself, so that a body
 that runs claude once too often shows it.
 
-A case makes it by `Double(folder)`, gives it the answers by `answer`, and reads each run it was
-asked by `calls`. It keeps its state in the folder, which the environment variable
+A case makes it by `Double(folder)`, gives it the answers by `answer`, and, for the runs in one
+folder, by `answer_in`, as works in other folders run at once in any order, and reads each run it
+was asked by `calls`. It keeps its state in the folder, which the environment variable
 OVERNIGHT_CLAUDE_DOUBLE names to each run."""
 
 from __future__ import annotations
 
+import fcntl
 import functools
 import json
 import os
@@ -41,6 +43,10 @@ NO_CONVERSATION_TEXT = "No conversation found with session ID: 00000000-0000-400
 FOLDER = "OVERNIGHT_CLAUDE_DOUBLE"
 _ANSWERS = "answers.json"
 _CALLS = "calls.jsonl"
+# The file whose lock lets one run at a time take its answer, as runs in other folders come at once.
+_LOCK = "lock"
+# The key of the answers of the runs in a folder that `answer_in` names none for.
+_ANY = ""
 
 
 @functools.cache
@@ -69,9 +75,21 @@ class Double:
         self.answer()
 
     def answer(self, *events: str) -> None:
-        """Has the next runs answer with `events`, one each, in order."""
+        """Has the next runs answer with `events`, one each, in order, and forgets the answers that
+        `answer_in` gave."""
+        self._write({_ANY: list(events)})
+
+    def answer_in(self, work_dir: str, *events: str) -> None:
+        """Has the runs in `work_dir` answer with `events`, one each, in order, apart from the runs
+        in other folders."""
+        with open(os.path.join(self.folder, _ANSWERS), encoding="utf-8") as f:
+            answers = json.load(f)
+        answers[work_dir] = list(events)
+        self._write(answers)
+
+    def _write(self, answers: dict[str, list[str]]) -> None:
         with open(os.path.join(self.folder, _ANSWERS), "w", encoding="utf-8") as f:
-            json.dump(list(events), f)
+            json.dump(answers, f)
 
     def calls(self) -> list[dict[str, Any]]:
         """Each run it was asked, in order: its `args`, its `stdin`, its `cwd`, and its `sid`, the
@@ -90,19 +108,23 @@ def _run(folder: str) -> int:
         "cwd": os.getcwd(),
         "sid": os.getsid(0),
     }
-    with open(os.path.join(folder, _ANSWERS), encoding="utf-8") as f:
-        answers = json.load(f)
-    calls = os.path.join(folder, _CALLS)
-    count = 0
-    if os.path.exists(calls):
-        with open(calls, encoding="utf-8") as f:
-            count = len(f.readlines())
-    with open(calls, "a", encoding="utf-8") as f:
-        f.write(json.dumps(call) + "\n")
-    if count >= len(answers):
+    with open(os.path.join(folder, _LOCK), "a", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with open(os.path.join(folder, _ANSWERS), encoding="utf-8") as f:
+            answers = json.load(f)
+        calls = os.path.join(folder, _CALLS)
+        before = []
+        if os.path.exists(calls):
+            with open(calls, encoding="utf-8") as f:
+                before = [json.loads(line)["cwd"] for line in f]
+        with open(calls, "a", encoding="utf-8") as f:
+            f.write(json.dumps(call) + "\n")
+    key = call["cwd"] if call["cwd"] in answers else _ANY
+    count = sum(1 for cwd in before if (cwd if cwd in answers else _ANY) == key)
+    if count >= len(answers[key]):
         sys.stderr.write(f"claude double: no answer for run {count + 1}\n")
         return 1
-    name = answers[count]
+    name = answers[key][count]
     if name == KILLED:
         os.kill(os.getpid(), signal.SIGKILL)
     event = _events()[name]
