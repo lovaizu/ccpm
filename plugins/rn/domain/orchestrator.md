@@ -122,9 +122,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
 - `/rn:up`: the work goes on from where it stopped, the one of those `repository works` lists that
   the branch and its pull request show, which work asked where more than one fits, each role that
   the stop left without a result started again on what it left half made, so that a stop costs the
-  work nothing it made. Where another version of rn made the work, as `steering` says, first bring
-  it up to this one, with the user where it's theirs, as the user updates rn for what the new one
-  does.
+  work nothing it made. Where the steering's `rn` names another version than this rn's, first read
+  this rn whole and bring the work up to it, with the user where it's theirs, as the user updates rn
+  for what the new one does, and no version's number shows what changed.
 - The user's words to call the work off, such as `中止して`: only what they confirm goes, such as the
   pull request, the branch, or the worktree, as a cancel can't be undone. Each role stops first.
 

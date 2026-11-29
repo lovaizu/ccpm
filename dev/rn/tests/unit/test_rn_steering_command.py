@@ -359,17 +359,13 @@ def test_a_steering_of_another_version_in_this_rns_form_keeps_its_version_until_
 ) -> None:
     """Given a steering that an rn before 0.13.0 wrote, naming no version, in this rn's form.
     When `steering due` runs, then `steering aim` takes an aim.
-    Then `due` says which rn the work is caught up to and leaves the steering as it was, and the
-    aim marks it with this rn's version."""
+    Then `due` is due to make and leaves the steering as it was, and the aim marks it with this
+    rn's version."""
     value = rn_files.steering()
     del value["rn"]
     steering(made, value)
     now = rn_files.steering()["rn"]
-    assert call(made, "due") == (
-        0,
-        f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n",
-        f"steering: the work is caught up to rn before 0.13.0, and this is rn {now}\n",
-    )
+    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n", "")
     assert held(made) == value
     assert call(made, "aim", words=json.dumps(rn_files.aim()))[0] == 0
     assert held(made)["rn"] == now
