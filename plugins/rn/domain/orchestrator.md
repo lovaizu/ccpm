@@ -121,9 +121,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
   the branch and its pull request show, which work asked where more than one fits, each role that
   the stop left without a result started again on what it left half made, so that a stop costs the
   work nothing it made. Where another version of rn made the work, as `steering` says, first bring
-  it up to this one: each change of rn's files between the two versions' tags, `rn--v<version>` in
-  the repository that rn's `plugin.json` names, that the work hasn't taken, taken now, with the user
-  where it's theirs, as the user updates rn for what the new one does.
+  it up to this one, with the user where it's theirs, as the user updates rn for what the new one
+  does.
 - The user's words to call the work off, such as `中止して`: only what they confirm goes, such as the
   pull request, the branch, or the worktree, as a cancel can't be undone. Each role stops first.
 
