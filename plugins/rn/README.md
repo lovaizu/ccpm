@@ -74,39 +74,45 @@ I'll talk with you in English, as you wrote, and write the work in English, as y
    Type which.
 ```
 
-You type `1`. rn then shows what it would make, in one message:
+You type `1`. rn asks what you've already settled:
 
 ```text
-Here's how I'd go. Correct only what's off.
-
-Goal: your accounting team prints its own invoices at month end, without asking a developer
-  Read from your request: "A command that lets our accounting team print an invoice from a
-  statement, without writing Python"
-
-Plan: make 1 first (recommended)
-  Once it prints, your accounting team can issue its invoices at month end on its own
-  1. Prints one invoice from a statement file
-  2. Holds every item that the law requires of an invoice
-  3. Needs no issuer details typed in each time
-  4. Starts with the guide alone
-  2 to 4: once you've tried 1, we decide whether to make each now or keep it in an issue
-  How 1 is made: an invoice command that prints one invoice from a statement file
-  What you check: your accounting team prints an invoice from a statement with the guide alone
-
-What gets made: three parts, as this is new
-  1. The invoice's template
-  2. The invoice command
-  3. The guide to its use
-  I'll show you 1 once it's made (recommended)
-  The invoice's look is your accounting team's call, so seeing it before the command saves rework
-
-Assumed: the users are your accounting team (from "our accounting team" in your request)
-
-Type "OK" to go on, or type what to change.
+What have you already settled of it, such as who uses it, what it reads, or how it's made?
 ```
 
-You type `OK`. rn makes the invoice's template first, and shows it to you before anything rests
-on it:
+You type:
+
+```text
+It reads the CSV that our accounting software exports
+```
+
+rn settles the rest with you one question at a time, each recommending an answer with the reason
+for it. It looks up each fact itself, such as the items that the law requires of an invoice:
+
+```text
+What should the first thing you try do?
+
+1. Print one invoice from one statement file (recommended)
+   Once it prints, your accounting team can try it on this month's statement, and the
+   law's items, the issuer's details, and the guide grow on it one at a time
+2. Print invoices with every item the law requires from the start
+   It takes longer before you hold anything that runs
+```
+
+You type `1`. rn asks of the parts it takes:
+
+```text
+It takes three parts, as this is new: the invoice's template, the invoice command, and the guide
+to its use. Which of them do you want to see once made?
+
+1. The template (recommended)
+   The invoice's look is your accounting team's call, so seeing it before the command saves
+   rework
+2. None, until the whole is ready to try
+```
+
+You type `1`. rn keeps each answer as a decision of the work, opens its draft pull request, and
+makes the invoice's template first. It shows the template to you before anything rests on it:
 
 ```text
 The invoice's template is made.
@@ -139,7 +145,8 @@ Once AI evaluators have tried it as your accounting team would, rn hands it to y
 It's ready to try.
 
 What it does: prints one invoice from one statement file
-What it doesn't do yet: 2 to 4
+What it doesn't do yet: every item the law requires, the issuer's details kept, and a start
+with the guide alone
 What you check: with the guide alone, you print an invoice from a statement
 
   invoice sample-statement.csv
@@ -152,21 +159,22 @@ type `/rn:ty`. rn checks the pull request whole, then asks what happens to the n
 yet:
 
 ```text
-The pull request passed its review, and 1 is made.
+The pull request passed its review, and one invoice prints from one statement file.
 
-What happens to 2 to 4, which weren't chosen?
+What happens to the rest: every item the law requires, the issuer's details kept, and a start with
+the guide alone?
 
-1. Make 2 now, and keep 3 and 4 in issues (recommended)
-   Without 2, your accounting team can't send its invoices at month end as they are
-2. Keep all in issues
+1. Make every item the law requires now, and keep the other two in issues (recommended)
+   Without them, your accounting team can't send its invoices at month end as they are
+2. Keep all three in issues
 ```
 
-You type `1`. rn grows the command to meet 2 the same way, one addition, and hands it to you
-to try. Once you type `/rn:ty` again, it asks of 3 and 4, and you keep both in issues. rn shows:
+You type `1`. rn grows the command to hold the law's items the same way, one addition, and hands it
+to you to try. You type `/rn:ty` again. rn shows:
 
 ```text
-3 and 4 are kept in issues: https://github.com/lovaizu/playground/issues/39,
-https://github.com/lovaizu/playground/issues/40
+The issuer's details and the start with the guide alone are kept in issues:
+https://github.com/lovaizu/playground/issues/39, https://github.com/lovaizu/playground/issues/40
 
 Mark the pull request ready for review, then merge it: https://github.com/lovaizu/playground/pull/38
 ```
