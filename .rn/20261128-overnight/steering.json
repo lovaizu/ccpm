@@ -58,7 +58,6 @@
         "solutions": [
           {
             "solution": "The user adds a work by `overnight` with `--at <HH:MM>`, in the computer's local time, for it to start at that time, the next time the clock reads it, or without `--at` for it to start as soon as its turn comes; the queue runs, in the order added, each waiting work whose time has come, and waits for the next time where none has, so that the user can give the night's works before going to bed and have them start once the limit has lifted.",
-            "target": true,
             "assumptions": [
               "A work set to start later doesn't hold back a work added after it that can start now.",
               "A time already past today means that time tomorrow, so `--at 01:00` given at 23:00 starts at 01:00 that night.",
@@ -69,11 +68,37 @@
         ]
       },
       {
-        "opportunity": "Say how many run at once; three by default."
+        "opportunity": "Say how many run at once; three by default.",
+        "solutions": [
+          {
+            "solution": "The queue runs up to 3 works at once by default, or as many as the user gives by `overnight --jobs <count>`, which the queue keeps for the works after it; each work whose turn and start time have come starts once fewer than that many run, in the order added, except that works in the same folder never run at once, as they would edit the same files; each retries as now, so that by morning more of the night's works are done.",
+            "target": true,
+            "assumptions": [
+              "Up to the given number of works run at the same time, and never more.",
+              "A work starts as soon as one of those running ends, in the order added, its start time come.",
+              "Works in the same folder run one after another, never at once.",
+              "A queue that goes on after a stop runs as many at once as it was given, and runs no work twice.",
+              "Unit tests with a stand-in for `claude` and a test clock show that it works, so the user need not try it on a real night."
+            ]
+          }
+        ]
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "009",
+      "task": "Fill the README's parts that how many run at once takes, marked `TODO:`: the walkthrough puts the night's works in the queue, one with a start time, three of them running at once, so the morning's logs show each work done; the doubt of whether several works at once use up the limit sooner, and how the queue runs 3 at once by default or as many as `--jobs <count>` gives, works in the same folder never at once; and every line that says no two works run at the same time, or that a work whose time comes waits for the running one to end, says it of the number at once. No part is left marked `TODO:`.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "010",
+      "task": "Make, by TDD with unit tests under dev/overnight/tests and a test clock, how many run at once as the README says: the queue runs up to 3 works at once by default, or as many as `overnight --jobs <count>` gives, kept in the queue for the works after it; each work whose turn and start time have come starts once fewer than that many run, in the order added, works in the same folder never at once; a wrong count is refused before anything is added; a queue that goes on after a stop runs as many at once and runs no work twice; with `--help`, the plugin's descriptions in plugin.json, the marketplace, and the repository's README where they say one after another, and the CHANGELOG saying so, filling the code's parts marked `TODO:`, so none is left.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",
@@ -107,7 +132,8 @@
     "The queue of any number is mended to one problem, then refactored: a run that the queue's stop cut short counts as a run, so that the work going on after the stop is the next run, as a retry, and its log shows no run started twice, as the README says it goes on as a retry and the morning's log is what the user reads. The refactor weighs the new test of a stopped night's works, which holds every check of `test_overnight_with_no_work_given_runs_a_stopped_queue`.",
     "The queue of any number is enough, as its tests show it works, and a start time is the next target, as #105's requirements give it: `--at <HH:MM>` in the computer's local time, the next time the clock reads it, or right away without it.",
     "A work's start time is a moment, fixed when the work is added: a work whose time comes while another work runs starts once the queue has room for it, for now once the running work ends; a work whose time passed while the queue was stopped starts as soon as the queue goes on, as the outcome wants each work carried through by morning. The README of a start time is made again on its first Round's evaluation to say both.",
-    "The start time's first Round is made again on its evaluation to one problem: a test named for it shows that a queue going on after a stop, before a work's start time, keeps the work waiting until that time, as the target assumes it."
+    "The start time's first Round is made again on its evaluation to one problem: a test named for it shows that a queue going on after a stop, before a work's start time, keeps the work waiting until that time, as the target assumes it.",
+    "The start time is enough, as its tests show it works, and how many run at once is the next and last target, as #105's requirements give it: 3 at once by default, the number changed by `--jobs <count>`, named as make and GNU parallel name it, and kept in the queue for the works after it; works in the same folder never run at once, as two works editing the same files at once would undo each other, which the outcome of each work carried through by morning rules out."
   ],
   "rn": "0.13.0-rc.4"
 }
