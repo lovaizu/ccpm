@@ -79,7 +79,8 @@
               "Works in the same folder run one after another, never at once.",
               "A queue that goes on after a stop runs as many at once as it was given, and runs no work twice.",
               "Unit tests with a stand-in for `claude` and a test clock show that it works, so the user need not try it on a real night."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
