@@ -1,0 +1,4 @@
+{
+  "description": "/spot, which starts spot's server and gives the page's address, and the routing of each command that the page sends to the session",
+  "modules": ["./register.ts"]
+}

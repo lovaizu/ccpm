@@ -1,0 +1,6 @@
+/* The page's styles: Tailwind's, with UI SDK's own look beneath Tailwind's utilities, as UI SDK's
+   installation says. */
+@layer ui-sdk;
+
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);

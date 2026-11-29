@@ -1,0 +1,151 @@
+// spot in the Claude Code session: /spot, which starts spot's server and gives the page's address,
+// and the pull of each command that the page sends, which commands.ts routes.
+import type { EngineInterface, PluginOptions, Register, Timer } from "claude-code";
+import { routeOf, type Params } from "./commands";
+
+// How often the mod asks the server for the page's commands.
+const PULL_MS = 250;
+// The host that the mod's requests name; the Unix socket, not the name, reaches the server.
+const SOCKET_URL = "http://spot";
+// What the server prints once it listens: `ready` and the page's address.
+const READY = /^ready (\S+)$/m;
+
+type Running = { url: string; pull: Timer };
+type Command = { id: string; command: string; params: Params };
+
+function tokenOf(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Starts the server, resolving with the page's address once it prints `ready` and the address, and
+ * rejecting with what it wrote on its standard error where it stops before that. `stopped` runs,
+ * with what it wrote there, once the server stops after it was ready.
+ */
+function serve(
+  $: EngineInterface,
+  env: Record<string, string>,
+  stopped: (said: string) => void,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let isReady = false;
+    let printed = "";
+    let said = "";
+    void (async () => {
+      const server = $.process.spawn({ argv: ["bun", `${$.plugin.root}/server/index.ts`], env });
+      for await (const { stream, text } of server) {
+        if (stream === "stderr") said += text;
+        else printed += text;
+        const page = isReady ? undefined : READY.exec(printed)?.[1];
+        if (page !== undefined) {
+          isReady = true;
+          resolve(page);
+        }
+      }
+      if (isReady) stopped(said.trim());
+      else reject(new Error(said.trim() || "the server stopped before it was ready"));
+    })().catch((error: unknown) => (isReady ? stopped(String(error)) : reject(error)));
+  });
+}
+
+async function resultOf($: EngineInterface, command: Command): Promise<unknown> {
+  const route = routeOf(command.command);
+  if (route === undefined) return { error: `spot: no command "${command.command}"` };
+  if (route.to === "prompt") {
+    await $.prompt.submit({ text: route.text(command.params) });
+    return { submitted: true };
+  }
+  if (route.to === "agent") {
+    const spawned = await $.agent.spawn({
+      subagentType: route.agent,
+      prompt: route.text(command.params),
+    });
+    return "deny" in spawned ? { error: spawned.deny } : { agentId: spawned.agentId };
+  }
+  const ran = await $.process.run(["bun", `${$.plugin.root}/scripts/${route.script}.ts`], {
+    stdin: JSON.stringify(command.params),
+  });
+  return ran.exitCode === 0 ? JSON.parse(ran.stdout) : { error: ran.stderr.trim() };
+}
+
+async function answer($: EngineInterface, socket: string, command: Command): Promise<void> {
+  let result: unknown;
+  try {
+    result = await resultOf($, command);
+  } catch (error) {
+    // The page that sent the command is the one to hear why it failed.
+    result = { error: `spot: ${command.command} failed: ${String(error)}` };
+  }
+  await $.http.fetch(`${SOCKET_URL}/results`, {
+    method: "POST",
+    body: JSON.stringify({ id: command.id, result }),
+    socketPath: socket,
+  });
+}
+
+/** The server this session runs, where /spot started one, and whether a pull is under way. */
+type State = { running?: Running; isPulling: boolean };
+
+async function pull($: EngineInterface, state: State, socket: string): Promise<void> {
+  if (state.isPulling) return;
+  state.isPulling = true;
+  try {
+    const taken = await $.http.fetch(`${SOCKET_URL}/commands`, { socketPath: socket });
+    for (const command of JSON.parse(taken.text) as Command[]) void answer($, socket, command);
+  } finally {
+    state.isPulling = false;
+  }
+}
+
+async function start($: EngineInterface, state: State, options: PluginOptions): Promise<string> {
+  const token = tokenOf();
+  const hooked = await $.process.hookEnv();
+  const socket = `${hooked.CLAUDE_PLUGIN_DATA}/${hooked.CLAUDE_CODE_SESSION_ID?.slice(0, 8)}.sock`;
+  const env = {
+    SPOT_TOKEN: token,
+    SPOT_ADDRESS: String(options.address ?? ""),
+    SPOT_PORT: String(options.port ?? ""),
+    SPOT_SOCKET: socket,
+  };
+  const page = await serve($, env, (said) => {
+    state.running?.pull.cancel();
+    state.running = undefined;
+    $.ui.toast(
+      `spot: the server stopped. Run /spot to start it again.${said === "" ? "" : ` It said: ${said}`}`,
+    );
+  });
+  const url = `${page}#token=${token}`;
+  state.running = { url, pull: $.clock.every(PULL_MS, () => void pull($, state, socket)) };
+  return url;
+}
+
+async function spot(
+  $: EngineInterface,
+  state: State,
+  options: PluginOptions,
+): Promise<{ text: string }> {
+  if (state.running !== undefined) return { text: `open ${state.running.url}` };
+  try {
+    return { text: `open ${await start($, state, options)}` };
+  } catch (error) {
+    return {
+      text: `the server didn't start: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+}
+
+/** Lists /spot in the session, and serves it. */
+export const register: Register = (on, options) => {
+  const state: State = { isPulling: false };
+
+  on("session.start", async ($, e, next) => {
+    await $.command.register({
+      name: "spot",
+      description: "Gives the address of the page where you comment on any file of this repository",
+    });
+    return next(e);
+  });
+
+  on("command.run", { command: "spot" }, ($) => spot($, state, options));
+};

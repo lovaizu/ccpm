@@ -1,0 +1,1 @@
+import{t as e}from"./virtual_solid-ssr-entry-client-D23Iurvh.js";var t=e(`<section class=p-4><h2 class=font-semibold>No such page</h2><p class="text-sm text-zinc-600 dark:text-zinc-400">spot has no page at this address. Open the address that /spot gives in Claude Code.`);function n(){return t()}export{n as default};

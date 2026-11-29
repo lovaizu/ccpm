@@ -9,6 +9,7 @@ work.
 
 - [rn](./rn/)
 - [overnight](./overnight/)
+- [spot](./spot/)
 
 ## The checks on every push
 
@@ -24,6 +25,13 @@ CI runs these checks on every push:
 - that each plugin works from its own folder, uses another plugin only through `dependencies`, and
   carries its LICENSE, by `dev/scripts/standalone.py`
 - each plugin's unit tests, and that they run every line and branch of the plugins' code
+- the checks of spot's TypeScript:
+  - the rules of Solid 2, import cycles, a function more complex than one reading can follow, and
+    each layer of the page importing only from the layers below it, by Oxlint
+  - the format, by oxfmt
+  - the types, by Bun
+  - the page's code that nothing uses, by knip
+  - copied code, by jscpd
 
 Each night, CI runs the checks again on the oldest Python and the newest, of `main` and of each
 branch an open pull request comes from.
@@ -33,6 +41,7 @@ Run the checks from the top of the repository:
 ```console
 uv sync --locked
 (cd dev/scripts && npm ci --ignore-scripts)
+(cd dev/spot && bun install --frozen-lockfile)
 uv run sh dev/scripts/check.sh
 ```
 
@@ -40,6 +49,9 @@ uv run sh dev/scripts/check.sh
 [uv](https://docs.astral.sh/uv/). Run the checks there. `npm ci` sets up
 Mermaid's parser in `dev/scripts/node_modules`. Without it, the check of the diagrams fails and
 says how to set it up, as a skipped check would pass a diagram that nobody parsed.
+`bun install --frozen-lockfile` sets up spot's tools in `dev/spot/node_modules`, from
+`dev/spot/bun.lock`, with [Bun](https://bun.sh). Without them, the checks of spot's TypeScript
+fail the same way.
 
 Each tool the checks install must match the hashes of the files in its lock, so a version
 replaced on PyPI or npm after the lock doesn't install. The Python tools come from `uv.lock`.

@@ -34,7 +34,8 @@
       "task": "Put each deliverable in place in its final shape, each part a later task makes marked TODO: the plugin plugins/spot (manifest, mod hooks/register.ts with /spot and the command table hooks/commands.ts, Bun server server/index.ts bound to a configurable address with token, Host and Origin checks and SSE, scripts/, built front in dist/), the Solid 2 project dev/spot (layouts/, routes/, features/, elements/, state/, api/ under src/, Vite with @solidjs/vite-plugin and Tailwind v4, UI SDK), the five static checks in dev/scripts/check.sh, the marketplace entry and the root README's plugin list, and plugins/spot/README.md.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content"
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "002",
@@ -61,7 +62,8 @@
     "Static analysis: Oxlint with eslint-plugin-solid's v2 rules, import/no-cycle and sonarjs cognitive complexity; oxfmt; bun check for types; knip for unused code; jscpd for duplicates; run by dev/scripts/check.sh.",
     "No tests at first, while the user improves spot by running it; a Playwright E2E test of the golden path comes at the end.",
     "The user tries spot in this session, its feedback entering this session's prompt, from the Mac's browser through a published port.",
-    "frontend-design (Anthropic, Apache-2.0) may guide the look, once its files are read and shown to the user before it's installed."
+    "frontend-design (Anthropic, Apache-2.0) may guide the look, once its files are read and shown to the user before it's installed.",
+    "vulture excludes dev/spot/node_modules/ in pyproject.toml, as it already excludes dev/scripts/node_modules/: the Python files there come with spot's installed tools and are third-party code."
   ],
   "rn": "0.13.0"
 }

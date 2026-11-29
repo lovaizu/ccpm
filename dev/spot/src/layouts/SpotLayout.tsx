@@ -1,0 +1,24 @@
+// Where each part of the page sits: the session in the header, the repository's files at the side,
+// and the page the address names in the middle.
+import { onSettled, type ParentProps } from "solid-js";
+import Notifications from "../elements/Notifications";
+import SessionStatus from "../features/session/SessionStatus";
+import { connect } from "../state/session";
+
+/** Lays the page out around `children`, the page the address names, and links it to the session. */
+export default function SpotLayout(props: ParentProps) {
+  onSettled(() => connect());
+  return (
+    <div class="grid h-full grid-cols-[16rem_1fr] grid-rows-[auto_1fr]">
+      <header class="col-span-2 flex items-center justify-between border-b border-zinc-200 px-4 py-2 dark:border-zinc-800">
+        <h1 class="font-semibold">spot</h1>
+        <SessionStatus />
+      </header>
+      <nav class="overflow-auto border-r border-zinc-200 dark:border-zinc-800" aria-label="Files">
+        {/* TODO: the repository's files as a tree, each file picked shown in the page. */}
+      </nav>
+      <main class="overflow-auto">{props.children}</main>
+      <Notifications />
+    </div>
+  );
+}

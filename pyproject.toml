@@ -62,7 +62,7 @@ max-statements = 50
 [tool.vulture]
 # Each plugin's code and its tests, and the checks' own code, wherever a plugin adds them.
 paths = ["plugins", "dev"]
-exclude = ["dev/scripts/node_modules/", "dev/rn/tests/invoicer/"]
+exclude = ["dev/scripts/node_modules/", "dev/spot/node_modules/", "dev/rn/tests/invoicer/"]
 ignore_decorators = ["@pytest.fixture"]
 ignore_names = ["whitespace_split"]
 min_confidence = 60

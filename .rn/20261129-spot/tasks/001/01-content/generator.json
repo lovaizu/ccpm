@@ -1,0 +1,4 @@
+{
+  "result": "point",
+  "point": "The repository's pre-push check runs vulture, which reads every Python file under dev/, so it now also reads the Python files that come inside spot's installed tools in dev/spot/node_modules (flatted's flatted.py) and fails on two names unused there. These files are third-party code, not the repository's. May I add \"dev/spot/node_modules/\" to the exclude list of [tool.vulture] in pyproject.toml, next to the \"dev/scripts/node_modules/\" entry that is already there for the same reason? I recommend adding it, as it is the same exception the repository already makes for dev/scripts' installed tools, and with only that line added the whole of dev/scripts/check.sh passes."
+}

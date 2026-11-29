@@ -73,6 +73,35 @@ print(" ".join("--search-path " + folder for folder in sys.path if folder not in
   held design pyrefly check $paths $code
 done
 
+# spot's TypeScript, the page's in dev/spot and the plugin's in plugins/spot, by the tools of
+# dev/spot/package.json, with the settings that dev/spot holds. Without the tools the checks fail,
+# as a skipped check would pass code that nobody checked.
+tools=dev/spot/node_modules/.bin
+spot="dev/spot/src dev/spot/vite.config.ts dev/spot/oxlint.config.ts dev/spot/knip.ts
+  plugins/spot/hooks plugins/spot/server plugins/spot/scripts"
+if ! command -v bun >/dev/null 2>&1 || [ ! -d "$tools" ]; then
+  echo "check.sh: can't check spot's TypeScript, as bun or $tools is missing. Fix: install Bun," \
+    "then run \`bun install --frozen-lockfile\` in dev/spot" >&2
+  exit 1
+fi
+# Solid 2's rules, import cycles, a function more complex than one reading can follow, and each
+# layer of the page importing only from the layers below it, by dev/spot/oxlint.config.ts.
+held design "$tools/oxlint" -c dev/spot/oxlint.config.ts --deny-warnings $spot
+"$tools/oxfmt" -c dev/spot/.oxfmtrc.json --check $spot
+# The types of the page, and of the server and the scripts, which run on Bun. The mod's types come
+# from Claude Code, which lays them in the plugin's folder as it loads the plugin from there, as
+# `claude --plugin-dir plugins/spot` does.
+(cd dev/spot && bun check && bun check -p tsconfig.server.json)
+if [ -d plugins/spot/.claude-plugin/types/claude-code ]; then
+  (cd dev/spot && bun check -p tsconfig.mod.json)
+else
+  echo "check.sh: the mod's types go unchecked, as Claude Code hasn't laid its declarations in"\
+    "plugins/spot/.claude-plugin/types. Run \`claude --plugin-dir plugins/spot\` once to lay them"
+fi
+# The page's code that nothing uses, by dev/spot/knip.ts, and code copied between any two files.
+(cd dev/spot && held design node_modules/.bin/knip --no-progress)
+held design "$tools/jscpd" --exit-code 1 --silent $spot
+
 # Each of rn's best practices holds to its schema, as every role reads it by that form.
 python3 dev/scripts/practices.py plugins/rn/domain/best-practices/*/best-practice.json
 
