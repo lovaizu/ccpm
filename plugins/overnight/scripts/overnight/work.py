@@ -41,13 +41,17 @@ class Clock:
 
 
 def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
-    """Runs `work` through Claude Code until a run is done or its retries run out, writing its state
-    in `record_dir`, the work's record folder that record.start made, after each run, and a line in
-    its log as each run starts and ends. A run that Claude Code can't start, such as when the
-    work's `dir` is gone, is a stop like any other, retried until the retries run out. Gives the
-    work's last state: done or failed."""
-    session_id: str | None = None
-    runs = 0
+    """Runs `work` through Claude Code until a run is done or its retries run out, going on from the
+    state in `record_dir`, the work's record folder that record.start made: a waiting work from its
+    first run, and a running one, as when its queue stopped, from the run after those it had, in
+    its conversation where it has one, as a retry. Writes the work's state as running as it starts
+    and after each run, and a line in its log as each run starts and ends. A run that Claude Code
+    can't start, such as when the work's `dir` is gone, is a stop like any other, retried until the
+    retries run out. Gives the work's last state: done or failed."""
+    begun = record.read(record_dir)
+    session_id = begun.session_id
+    runs = begun.runs
+    record.write(record_dir, record.State("running", work.dir, session_id, runs))
     while True:
         runs += 1
         record.log(record_dir, f"{_hhmm(clock.now())} run {runs} started")
@@ -68,13 +72,6 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
         at = _hhmm(clock.now() + wait)
         record.log(record_dir, f"{stop} Retry {runs} of {work.retries} at {at}.")
         clock.sleep(wait.total_seconds())
-
-
-def main(argv: list[str]) -> None:
-    """Carries the work that `argv` names, as the command passes it: the work's record folder, the
-    folder it runs in, its allowed tools, its retries as a whole number, and its prompt."""
-    record_dir, work_dir, allowed_tools, retries, prompt = argv
-    carry(record_dir, Work(work_dir, allowed_tools, prompt, int(retries)), Clock())
 
 
 def _wait_before(retry: int) -> timedelta:

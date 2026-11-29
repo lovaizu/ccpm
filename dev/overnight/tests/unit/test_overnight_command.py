@@ -6,15 +6,18 @@ import os
 import signal
 import subprocess
 import time
+from datetime import datetime
 from typing import Any
 
 import pytest
 from claude import claude_double
 from conftest import PLUGIN, log_of, state_of
+from overnight import queue, record, work
 
 OVERNIGHT = os.path.join(PLUGIN, "bin", "overnight")
 TOOLS = "Read,Edit,Bash(pytest:*)"
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
+API = "Add type hints to src/, run mypy until it passes"
 # How long a case waits for the work that it started to end, far past the moment that a work of
 # one run of the double takes.
 _END = 30
@@ -29,11 +32,26 @@ def test_version_names_the_plugin_and_its_version() -> None:
     assert (ran.returncode, ran.stdout, ran.stderr) == (0, "overnight 0.1.0\n", "")
 
 
-def test_help_says_the_prompt_is_required() -> None:
+def test_help_says_a_prompt_adds_a_work_and_none_resumes_a_stopped_queue() -> None:
     """Given overnight, installed
     When the user runs `overnight --help`
-    Then it lists the prompt as required."""
-    assert "prompt what the work is, as you would ask Claude (required)" in help_text()
+    Then it lists the prompt as what adds a work, and says that with none, overnight resumes a
+    stopped queue."""
+    assert (
+        "prompt what the work is, as you would ask Claude, which overnight adds to its queue; with"
+        " no prompt, overnight resumes a stopped queue" in help_text()
+    )
+
+
+def test_help_says_works_run_one_after_another() -> None:
+    """Given overnight, installed
+    When the user runs `overnight --help`
+    Then it says that the queue's works run one after another, each retried after a stop."""
+    assert (
+        "Adds a work to overnight's queue, whose works run through `claude -p` one after another"
+        " apart from Claude Code, each retried in the same conversation after the usage limit or"
+        " an error stops it." in help_text()
+    )
 
 
 def test_help_says_dir_defaults_to_the_folder_overnight_is_started_in() -> None:
@@ -49,10 +67,11 @@ def test_help_says_dir_defaults_to_the_folder_overnight_is_started_in() -> None:
 def test_help_says_allowed_tools_is_required() -> None:
     """Given overnight, installed
     When the user runs `overnight --help`
-    Then it lists `--allowed-tools` as required."""
+    Then it lists `--allowed-tools` as required with a prompt."""
     assert (
         "--allowed-tools TOOLS the tools that Claude may use for the work, as `claude"
-        ' --allowed-tools` takes them, such as "Read,Edit,Bash(pytest:*)" (required)' in help_text()
+        ' --allowed-tools` takes them, such as "Read,Edit,Bash(pytest:*)" (required with a'
+        " prompt)" in help_text()
     )
 
 
@@ -135,6 +154,136 @@ def test_a_started_work_writes_its_errors_to_its_log(
     os.kill(double.calls()[0]["sid"], signal.SIGINT)
 
     assert logged(record_dir, "KeyboardInterrupt").splitlines()[-1] == "KeyboardInterrupt"
+
+
+def test_a_work_added_while_another_runs_waits_its_turn(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a started work that waits for its retry after the usage limit
+    When the user adds a second work by overnight
+    Then overnight prints that the second work waits its turn, and the folder of its state and
+    log, and the second work is recorded as waiting, with no runs."""
+    double.answer(claude_double.LIMIT)
+    started = overnight("--dir", work_dir, "--allowed-tools", TOOLS, PROMPT)
+    logged(record_dir_of(started), "Retry 1 of 7")
+
+    ran = overnight("--dir", api_dir, "--allowed-tools", TOOLS, API)
+
+    os.kill(double.calls()[0]["sid"], signal.SIGINT)
+    record_dir = record_dir_of(ran)
+    assert (ran.returncode, ran.stdout, state_of(record_dir)) == (
+        0,
+        (
+            f"overnight: work {os.path.basename(record_dir)} waits its turn, to run in {api_dir}\n"
+            f"overnight: state and log in {record_dir}/\n"
+        ),
+        {"status": "waiting", "dir": api_dir, "session_id": None, "runs": 0},
+    )
+
+
+def test_works_added_one_after_another_each_run_to_their_end_in_order(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a started work whose first run ends with no error
+    When the user adds a second work at once, as the first may be ending
+    Then the first runs, then the second, and each is done after 1 run."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    shop = overnight("--dir", work_dir, "--allowed-tools", TOOLS, PROMPT)
+
+    api = overnight("--dir", api_dir, "--allowed-tools", TOOLS, API)
+
+    assert (
+        ended(record_dir_of(shop))["runs"],
+        ended(record_dir_of(api))["runs"],
+        [call["cwd"] for call in double.calls()],
+    ) == (1, 1, [work_dir, api_dir])
+
+
+def test_overnight_with_no_work_given_runs_a_stopped_queue(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a queue stopped while its first work ran, after 1 run in a conversation, with a
+    second work waiting
+    When the user runs `overnight` with no work given
+    Then it prints that the queue goes on with 2 works, the first goes on by --resume in its
+    conversation and is done after 2 runs, and the second is done after 1 run."""
+    double.answer(claude_double.RESUMED, claude_double.DONE)
+    shop = stopped(work_dir, PROMPT)
+    record.write(shop, record.State("running", work_dir, claude_double.SESSION_ID, 1))
+    api = stopped(api_dir, API)
+
+    ran = overnight()
+
+    assert (
+        ran.stdout,
+        ended(shop)["runs"],
+        ended(api)["runs"],
+        double.calls()[0]["args"][-2:],
+    ) == (
+        "overnight: the queue goes on with 2 works\n",
+        2,
+        1,
+        ["--resume", claude_double.SESSION_ID],
+    )
+
+
+def test_overnight_with_no_work_given_says_the_queue_of_one_work_goes_on(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a stopped queue of one waiting work
+    When the user runs `overnight` with no work given
+    Then it prints that the queue goes on with 1 work, and the work is done."""
+    double.answer(claude_double.DONE)
+    shop = stopped(work_dir, PROMPT)
+
+    ran = overnight()
+
+    assert (ran.stdout, ended(shop)["status"]) == (
+        "overnight: the queue goes on with 1 work\n",
+        "done",
+    )
+
+
+def test_overnight_with_no_work_given_and_none_in_the_queue_says_so(
+    double: claude_double.Double,
+) -> None:
+    """Given a queue that holds no work
+    When the user runs `overnight` with no work given
+    Then it prints that the queue holds no work, exits 0, and runs nothing."""
+    ran = overnight()
+
+    assert (ran.returncode, ran.stdout, ran.stderr, double.calls()) == (
+        0,
+        "overnight: the queue holds no work\n",
+        "",
+        [],
+    )
+
+
+def test_a_work_added_to_a_stopped_queue_runs_after_the_works_waiting(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a stopped queue of one waiting work
+    When the user adds a second work by overnight
+    Then overnight prints that the second waits its turn, the waiting work runs, then the second,
+    and each is done."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    shop = stopped(work_dir, PROMPT)
+
+    ran = overnight("--dir", api_dir, "--allowed-tools", TOOLS, API)
+
+    api = record_dir_of(ran)
+    assert (
+        ran.stdout.splitlines()[0],
+        ended(shop)["status"],
+        ended(api)["status"],
+        [call["cwd"] for call in double.calls()],
+    ) == (
+        f"overnight: work {os.path.basename(api)} waits its turn, to run in {api_dir}",
+        "done",
+        "done",
+        [work_dir, api_dir],
+    )
 
 
 def test_dir_defaults_to_the_folder_overnight_is_started_in(
@@ -222,6 +371,23 @@ def test_refuses_retries_below_0(work_dir: str, home: str) -> None:
     assert refusal(ran, home) == (2, 'argument --retries: must be a whole number from 0, not "-1"')
 
 
+@pytest.mark.parametrize(
+    "option",
+    [["--dir", "."], ["--allowed-tools", TOOLS], ["--retries", "3"]],
+    ids=["dir", "allowed tools", "retries"],
+)
+def test_refuses_an_option_of_a_work_with_no_prompt(option: list[str], home: str) -> None:
+    """Given an option of a work, `--dir`, `--allowed-tools`, or `--retries`, with no prompt
+    When overnight reads its arguments
+    Then it says the prompt is missing, exits 2, and starts nothing."""
+    ran = overnight(*option)
+
+    assert refusal(ran, home) == (
+        2,
+        "the prompt is missing: say what the work is, or give no option to resume the queue",
+    )
+
+
 @pytest.mark.parametrize("prompt", ["", "  "], ids=["empty", "blanks alone"])
 def test_refuses_an_empty_prompt(prompt: str, work_dir: str, home: str) -> None:
     """Given a work started with an empty prompt, or one of blanks alone
@@ -263,16 +429,30 @@ def help_text() -> str:
 def the_record_dir(home: str) -> str:
     """The record folder of the one work that the case started."""
     states = os.path.join(home, ".local", "state", "overnight")
-    (name,) = os.listdir(states)
+    (name,) = [name for name in os.listdir(states) if os.path.isdir(os.path.join(states, name))]
     return os.path.join(states, name)
 
 
+def record_dir_of(ran: subprocess.CompletedProcess[str]) -> str:
+    """The record folder that overnight printed as it added a work."""
+    return ran.stdout.splitlines()[-1].removeprefix("overnight: state and log in ").rstrip("/")
+
+
+def stopped(work_dir: str, prompt: str) -> str:
+    """Adds a work to the queue as the command does, but with no runner to run it, as in a queue
+    that stopped, and gives the work's record folder."""
+    record_dir = record.start(datetime(2026, 11, 28, 23, 0, 12), work_dir)
+    with queue.held() as entries:
+        entries.append(queue.Entry(record_dir, work.Work(work_dir, TOOLS, prompt, 7)))
+    return record_dir
+
+
 def ended(record_dir: str) -> dict[str, Any]:
-    """The state in `record_dir` once the work is no longer running."""
+    """The state in `record_dir` once the work has ended, done or failed."""
     deadline = time.monotonic() + _END
     while time.monotonic() < deadline:
         state = state_of(record_dir)
-        if state["status"] != "running":
+        if state["status"] in ("done", "failed"):
             return state
         time.sleep(0.05)
     raise AssertionError(f"the work of {record_dir} still runs after {_END} seconds")

@@ -1,5 +1,6 @@
-"""Where a work's state and log lie, and the form of each: the work's record folder, which the start
-prints and which holds state.json and the work's one log, as overnight's README says."""
+"""Where overnight keeps what outlasts its process, and the form of a work's state and log: the
+work's record folder, which the start prints and which holds state.json and the work's one log, as
+overnight's README says."""
 
 from __future__ import annotations
 
@@ -13,27 +14,41 @@ from datetime import datetime
 _STATES = os.path.join("~", ".local", "state", "overnight")
 STATE = "state.json"
 LOG = "log"
+# The statuses of a work that has ended, which overnight runs no more.
+_ENDED = ("done", "failed")
 
 
 @dataclass(frozen=True)
 class State:
-    """A work's state: its `status`, `running`, `done`, or `failed`; the `dir` it runs in; the
-    `session_id` of its conversation, or None before a run names one; and how many `runs` it has
-    had."""
+    """A work's state: its `status`, `waiting`, `running`, `done`, or `failed`; the `dir` it runs
+    in; the `session_id` of its conversation, or None before a run names one; and how many `runs`
+    it has had."""
 
     status: str
     dir: str
     session_id: str | None
     runs: int
 
+    @property
+    def ended(self) -> bool:
+        """Whether the work is done or failed, so that it runs no more."""
+        return self.status in _ENDED
 
-def start(now: datetime, work_dir: str) -> str:
-    """Makes the folder of the record of a new work that starts at `now` and runs in `work_dir`,
-    named ~/.local/state/overnight/<yyyymmdd-hhmmss>, with its state running with no runs, and gives
-    its path. A work that starts in the same second as others takes the name with the next number
-    from 2, such as <yyyymmdd-hhmmss>-2."""
+
+def folder() -> str:
+    """Gives the folder where overnight keeps what outlasts its process, its works' record folders
+    among them, ~/.local/state/overnight, made where it's missing."""
     states = os.path.expanduser(_STATES)
     os.makedirs(states, exist_ok=True)
+    return states
+
+
+def start(now: datetime, work_dir: str) -> str:
+    """Makes the folder of the record of a new work that is added at `now` and runs in `work_dir`,
+    named <folder()>/<yyyymmdd-hhmmss>, with its state waiting with no runs, and gives its path. A
+    work that is added in the same second as others takes the name with the next number from 2,
+    such as <yyyymmdd-hhmmss>-2."""
+    states = folder()
     name = now.strftime("%Y%m%d-%H%M%S")
     record_dir = os.path.join(states, name)
     number = 1
@@ -44,8 +59,14 @@ def start(now: datetime, work_dir: str) -> str:
         except FileExistsError:
             number += 1
             record_dir = os.path.join(states, f"{name}-{number}")
-    write(record_dir, State("running", work_dir, None, 0))
+    write(record_dir, State("waiting", work_dir, None, 0))
     return record_dir
+
+
+def read(record_dir: str) -> State:
+    """Gives the state that the state.json in the work's `record_dir` holds, as write wrote it."""
+    with open(os.path.join(record_dir, STATE), encoding="utf-8") as f:
+        return State(**json.load(f))
 
 
 def write(record_dir: str, state: State) -> None:

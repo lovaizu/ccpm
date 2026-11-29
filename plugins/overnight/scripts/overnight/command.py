@@ -1,5 +1,6 @@
 """The command line of `overnight`: the options it takes, how it checks them, and what it prints as
-it starts a work apart from the session that starts it."""
+it adds a work to the queue, or resumes the queue, and has the queue run apart from the session
+that starts it."""
 
 from __future__ import annotations
 
@@ -11,78 +12,139 @@ import subprocess
 import sys
 from datetime import datetime
 
-from overnight import record
+from overnight import queue, record, work
 
 # The retries of a work where the user gives no count: with the waits of the work module, 7 retries
 # wait 5 hours and 15 minutes in all, past the 5-hour limit after any stop.
 RETRIES = 7
-# What the work's own process runs: overnight's code from `scripts/`, the first argument, and the
-# work module's main with the rest, so that it finds the code wherever the plugin lies.
-_WORKER = (
-    "import sys; sys.path.insert(0, sys.argv.pop(1));"
-    " from overnight import work; work.main(sys.argv[1:])"
-)
+# What the queue's own process runs: overnight's code from `scripts/`, its one argument, and the
+# runner module's main, so that it finds the code wherever the plugin lies.
+_RUNNER = "import sys; sys.path.insert(0, sys.argv[1]); from overnight import runner; runner.main()"
 
 
 def main(argv: list[str], root: str) -> None:
     """Runs `overnight` with `argv`, the arguments after its name, for the plugin in the folder
-    `root`. Starts the work that the arguments give in a process of its own, in a session of its
-    own, so that closing Claude Code doesn't stop it; prints the work's ID, its folder, and the
-    record folder that holds its state and log; and returns at once. With `--version` or `--help`,
-    prints the plugin's version or every option, and exits 0 by SystemExit. Where an argument is
-    wrong, such as a prompt or `--allowed-tools` of blanks alone, or no `claude` is on the PATH,
-    prints what to fix on stderr and exits 2 by SystemExit before it starts anything."""
+    `root`. With a prompt, adds the work that the arguments give to the end of the queue, and
+    prints its ID and folder, that it started or that it waits its turn behind the works before it,
+    and the record folder that holds its state and log. With no argument, prints how many works
+    the queue holds, so that a stopped queue goes on. Either way, has the queue run in a process of
+    its own, in a session of its own, so that closing Claude Code doesn't stop it, where the queue
+    holds a work and no other runs it, and returns at once. With `--version` or `--help`, prints
+    the plugin's version or every option, and exits 0 by SystemExit. Where an argument is wrong,
+    such as a prompt or `--allowed-tools` of blanks alone, an option of a work with no prompt, or
+    no `claude` on the PATH, prints what to fix on stderr and exits 2 by SystemExit before it
+    changes anything."""
     parser = _parser(_version(root))
     args = parser.parse_args(argv)
-    work_dir = os.path.abspath(args.dir)
+    if args.prompt is None:
+        if (args.dir, args.allowed_tools, args.retries) != (None, None, None):
+            parser.error(
+                "the prompt is missing: say what the work is, or give no option to resume the queue"
+            )
+        _need_claude(parser)
+        _resume(root)
+        return
+    entry = _entry(parser, args)
+    with queue.held() as entries:
+        ahead = _unended(entries)
+        entries.append(entry)
+        _run_queue(root, entries)
+    name = os.path.basename(entry.record_dir)
+    # TODO: a start time: a work given a start time waits until it, which this line says.
+    if ahead:
+        print(f"overnight: work {name} waits its turn, to run in {entry.work.dir}")
+    else:
+        print(f"overnight: work {name} started in {entry.work.dir}")
+    print(f"overnight: state and log in {entry.record_dir}/")
+
+
+def _entry(parser: argparse.ArgumentParser, args: argparse.Namespace) -> queue.Entry:
+    """The work that `args` give, in a new record folder, once each argument is checked."""
+    work_dir = os.path.abspath(args.dir or ".")
     if not os.path.isdir(work_dir):
         parser.error(f"--dir {args.dir}: no such folder")
+    if args.allowed_tools is None:
+        parser.error("the following arguments are required: --allowed-tools")
     if not args.allowed_tools.strip():
         parser.error("--allowed-tools is empty: name the tools that Claude may use for the work")
     if not args.prompt.strip():
         parser.error("the prompt is empty: say what the work is")
+    _need_claude(parser)
+    retries = RETRIES if args.retries is None else args.retries
+    work_ = work.Work(work_dir, args.allowed_tools, args.prompt, retries)
+    return queue.Entry(record.start(datetime.now(), work_dir), work_)
+
+
+def _need_claude(parser: argparse.ArgumentParser) -> None:
     if shutil.which("claude") is None:
         parser.error("no claude is on the PATH: install Claude Code, or add its folder to the PATH")
-    record_dir = record.start(datetime.now(), work_dir)
-    with open(os.path.join(record_dir, record.LOG), "a", encoding="utf-8") as log:
+
+
+def _resume(root: str) -> None:
+    """Has the queue go on, and prints how many works it holds."""
+    with queue.held() as entries:
+        count = _unended(entries)
+        if count:
+            _run_queue(root, entries)
+    if count == 0:
+        print("overnight: the queue holds no work")
+    else:
+        print(f"overnight: the queue goes on with {count} work{'' if count == 1 else 's'}")
+
+
+def _unended(entries: list[queue.Entry]) -> int:
+    """How many of `entries` haven't ended."""
+    return sum(not record.read(entry.record_dir).ended for entry in entries)
+
+
+def _run_queue(root: str, entries: list[queue.Entry]) -> None:
+    """Starts the queue's runner in a process and a session of its own, its errors before it takes
+    a work going to the log of the queue's first work, `entries[0]`."""
+    with open(os.path.join(entries[0].record_dir, record.LOG), "a", encoding="utf-8") as log:
         subprocess.Popen(
-            [sys.executable, "-c", _WORKER, os.path.join(root, "scripts")]
-            + [record_dir, work_dir, args.allowed_tools, str(args.retries), args.prompt],
+            [sys.executable, "-c", _RUNNER, os.path.join(root, "scripts")],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=log,
             start_new_session=True,
         )
-    print(f"overnight: work {os.path.basename(record_dir)} started in {work_dir}")
-    print(f"overnight: state and log in {record_dir}/")
 
 
 def _parser(version: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="overnight",
-        description="Runs a work through `claude -p` apart from Claude Code, and retries it in the"
-        " same conversation after the usage limit or an error stops it.",
+        description="Adds a work to overnight's queue, whose works run through `claude -p` one"
+        " after another apart from Claude Code, each retried in the same conversation after the"
+        " usage limit or an error stops it.",
     )
-    parser.add_argument("prompt", help="what the work is, as you would ask Claude (required)")
+    parser.add_argument(
+        "prompt",
+        nargs="?",
+        help="what the work is, as you would ask Claude, which overnight adds to its queue; with no"
+        " prompt, overnight resumes a stopped queue",
+    )
+    # Each option of a work defaults to None, so that one given with no prompt is refused, and the
+    # help gives its default.
     parser.add_argument(
         "--dir",
-        default=".",
         help="the folder the work runs in (default: the folder overnight is started in)",
     )
     parser.add_argument(
         "--allowed-tools",
-        required=True,
         metavar="TOOLS",
         help="the tools that Claude may use for the work, as `claude --allowed-tools` takes them,"
-        ' such as "Read,Edit,Bash(pytest:*)" (required)',
+        ' such as "Read,Edit,Bash(pytest:*)" (required with a prompt)',
     )
     parser.add_argument(
         "--retries",
         type=_retries,
-        default=RETRIES,
         metavar="COUNT",
         help=f"how many times a stopped work is retried (default: {RETRIES})",
     )
+    # TODO: a start time: the option of the time a work starts at, in the computer's local time, or
+    # right away where it's left out.
+    # TODO: how many run at once: the option of how many works the queue runs at once, 3 by
+    # default.
     parser.add_argument("--version", action="version", version=f"overnight {version}")
     return parser
 

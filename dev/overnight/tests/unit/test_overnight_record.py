@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 from datetime import datetime
 
+import pytest
 from conftest import log_of, state_of
 from overnight import record
 
@@ -44,15 +45,15 @@ def test_a_third_work_started_in_the_same_second_gets_the_next_number(home: str)
     assert record_dir == os.path.join(home, ".local", "state", "overnight", "20261128-230012-3")
 
 
-def test_a_new_work_is_recorded_as_running_with_no_runs_yet(work_dir: str) -> None:
+def test_a_new_work_is_recorded_as_waiting_with_no_runs_yet(work_dir: str) -> None:
     """Given no work started yet
-    When overnight starts a work in a folder
-    Then the work's state.json says it's running in that folder, with no conversation and no
-    runs yet."""
+    When overnight adds a work in a folder
+    Then the work's state.json says it's waiting to run in that folder, with no conversation and
+    no runs yet."""
     record_dir = record.start(START, work_dir)
 
     assert state_of(record_dir) == {
-        "status": "running",
+        "status": "waiting",
         "dir": work_dir,
         "session_id": None,
         "runs": 0,
@@ -85,3 +86,24 @@ def test_a_line_logged_goes_after_the_lines_before_it(work_dir: str) -> None:
     record.log(record_dir, "23:00 run 1 done")
 
     assert log_of(record_dir) == "23:00 run 1 started\n23:00 run 1 done\n"
+
+
+def test_a_works_state_is_read_back_as_written(work_dir: str) -> None:
+    """Given a work recorded as running after 2 runs in a conversation
+    When overnight reads the work's state
+    Then it gets that state."""
+    record_dir = record.start(START, work_dir)
+    record.write(record_dir, record.State("running", work_dir, "8d1e5b7a", 2))
+
+    assert record.read(record_dir) == record.State("running", work_dir, "8d1e5b7a", 2)
+
+
+@pytest.mark.parametrize(
+    ("status", "ended"),
+    [("waiting", False), ("running", False), ("done", True), ("failed", True)],
+)
+def test_a_work_has_ended_once_done_or_failed(status: str, ended: bool) -> None:
+    """Given a work's state of each status
+    When overnight asks whether the work has ended
+    Then it has where the work is done or failed, and hasn't where it's waiting or running."""
+    assert record.State(status, "/home/you/work/shop", None, 0).ended is ended

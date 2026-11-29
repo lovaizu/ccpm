@@ -251,25 +251,49 @@ def test_a_retry_that_names_no_conversation_keeps_the_one_known(
     assert double.calls()[2]["args"][-2:] == ["--resume", SESSION_ID]
 
 
-def test_main_carries_the_work_that_its_arguments_name(
+def test_a_work_recorded_as_running_goes_on_in_its_conversation_as_a_retry(
     double: claude_double.Double, work_dir: str
 ) -> None:
-    """Given a work's folder, the folder it runs in, its tools, its retries, and its prompt, as the
-    command passes them
-    When the work's main runs
-    Then it carries that work to its end."""
-    double.answer(claude_double.DONE)
-    record_dir = record.start(Clock().now(), work_dir)
+    """Given a work recorded as running after 1 run in a conversation, as when its queue stopped
+    When overnight carries it
+    Then its next run is run 2, asking Claude Code to go on by --resume in that conversation, and
+    the work is done after 2 runs."""
+    double.answer(claude_double.RESUMED)
+    clock = Clock()
+    record_dir = record.start(clock.now(), work_dir)
+    record.write(record_dir, record.State("running", work_dir, SESSION_ID, 1))
 
-    work.main([record_dir, work_dir, TOOLS, "7", PROMPT])
+    work.carry(
+        record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(clock.now, clock.sleep)
+    )
 
     call = double.calls()[0]
-    assert (state_of(record_dir)["status"], call["args"][-1], call["stdin"], call["cwd"]) == (
-        "done",
-        TOOLS,
-        PROMPT,
-        work_dir,
+    assert (call["args"][-2:], call["stdin"], state_of(record_dir), log_of(record_dir)) == (
+        ["--resume", SESSION_ID],
+        work.GO_ON,
+        {"status": "done", "dir": work_dir, "session_id": SESSION_ID, "runs": 2},
+        "23:00 run 2 started\n23:00 run 2 done\nwork 20261128-230012 done after 2 runs\n",
     )
+
+
+def test_a_waiting_work_is_recorded_as_running_as_its_first_run_starts(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a work recorded as waiting
+    When overnight starts its first run
+    Then the work's state.json says it's running, with no conversation and no runs yet."""
+    double.answer(claude_double.DONE)
+    clock = Clock()
+    record_dir = record.start(clock.now(), work_dir)
+    seen: list[dict[str, object]] = []
+
+    def now() -> datetime:
+        seen.append(state_of(record_dir))
+        return clock.now()
+
+    work.carry(record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(now, clock.sleep))
+
+    assert seen[0] == {"status": "running", "dir": work_dir, "session_id": None, "runs": 0}
 
 
 def carry(work_dir: str, retries: int) -> str:

@@ -61,6 +61,14 @@ def work_dir(tmp_path: Any) -> str:
     return folder
 
 
+@pytest.fixture
+def api_dir(tmp_path: Any) -> str:
+    """The folder that the case's second work runs in, empty."""
+    folder = os.path.join(str(tmp_path), "api")
+    os.makedirs(folder)
+    return folder
+
+
 def state_of(record_dir: str) -> dict[str, Any]:
     """The state that the state.json in the work's `record_dir` holds, as the README names it."""
     with open(os.path.join(record_dir, "state.json"), encoding="utf-8") as f:
