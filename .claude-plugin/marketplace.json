@@ -14,7 +14,7 @@
     },
     {
       "name": "overnight",
-      "description": "overnight runs a piece of work in Claude Code while you're away, and resumes it by itself after the usage limit or an error stops it.",
+      "description": "overnight runs the pieces of work that you give it in Claude Code one after another while you're away, and resumes each by itself after the usage limit or an error stops it.",
       "source": "./plugins/overnight",
       "category": "productivity"
     }

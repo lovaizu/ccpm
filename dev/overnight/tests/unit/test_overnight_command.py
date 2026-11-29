@@ -414,6 +414,22 @@ def test_refuses_to_start_where_no_claude_is_on_the_path(
     )
 
 
+def test_refuses_to_resume_the_queue_where_no_claude_is_on_the_path(
+    home: str, monkeypatch: Any
+) -> None:
+    """Given a PATH that holds no claude
+    When the user runs `overnight` with no work given
+    Then it says no claude is on the PATH, exits 2, and runs nothing."""
+    monkeypatch.setenv("PATH", without_claude(os.environ["PATH"]))
+
+    ran = overnight()
+
+    assert refusal(ran, home) == (
+        2,
+        "no claude is on the PATH: install Claude Code, or add its folder to the PATH",
+    )
+
+
 def overnight(*args: str, cwd: str | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run([OVERNIGHT, *args], capture_output=True, text=True, cwd=cwd, check=False)
 
