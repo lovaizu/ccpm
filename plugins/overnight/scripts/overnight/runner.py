@@ -99,8 +99,8 @@ class _Carriers:
         self.ended = threading.Event()
 
     def start(self, entry: queue.Entry) -> None:
-        # A daemon thread, so that what stops the runner's process, such as a signal, stops it.
         self._carried[entry.record_dir] = entry
+        # A daemon thread, so that what stops the runner's process, such as a signal, stops it.
         threading.Thread(target=self._carry, args=(entry,), daemon=True).start()
 
     def drop_ended(self) -> None:

@@ -76,6 +76,9 @@ def _add(root: str, parser: argparse.ArgumentParser, args: argparse.Namespace) -
     with queue.held() as held:
         _keep(held, args.jobs)
         held.entries.append(entry)
+        # No work is given as running, as the works that run are among those that haven't ended,
+        # all before this one in the order added, so that they take the count and their folders
+        # first.
         starts = entry in runner.startable(_unended(held.entries), held.jobs, [], now)
         _run_queue(root, held.entries)
     work_id = record.work_id(entry.record_dir)

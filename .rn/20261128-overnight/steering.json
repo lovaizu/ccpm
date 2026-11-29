@@ -85,16 +85,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "010",
-      "task": "Make, by TDD with unit tests under dev/overnight/tests and a test clock, how many run at once as the README says: the queue runs up to 3 works at once by default, or as many as `overnight --jobs <count>` gives, kept in the queue for the works after it; each work whose turn and start time have come starts once fewer than that many run, in the order added, works in the same folder never at once; a wrong count is refused before anything is added; a queue that goes on after a stop runs as many at once and runs no work twice; with `--help`, the plugin's descriptions in plugin.json, the marketplace, and the repository's README where they say one after another, and the CHANGELOG saying so, filling the code's parts marked `TODO:`, so none is left.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",
