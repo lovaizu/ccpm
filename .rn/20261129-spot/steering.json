@@ -1,0 +1,66 @@
+{
+  "ost": {
+    "outcome": "A user working in Claude Code gives feedback on any file of the local repository at the very place it's about, from a page in the browser, talks it through in the same Claude Code session, and sees each fix on the page as soon as it's made, so that feedback on a deliverable is exact and quick, with no wait for a pull request review.",
+    "opportunities": [
+      {
+        "opportunity": "I want to pick any file of the repository, not a diff, point at a place in it, and chat about it.",
+        "solutions": [
+          {
+            "solution": "The user runs `/spot` in Claude Code and opens the URL it gives; the page lists the repository's files as a tree, shows the picked file, and lets the user select lines and write a comment there; the comment enters this Claude Code session as a prompt naming the file and lines, the talk goes on in the session, and each fix shows on the page as soon as the file changes, committed and pushed; only the user, on this machine, with the URL's token, reaches the page.",
+            "target": true,
+            "assumptions": [
+              "A command the page sends reaches the session as a prompt through the mod's pull from the Bun server, while the session is idle or once it is.",
+              "A change to a file shows on the page within about a second, through SSE.",
+              "In this sandbox, the page works from the Mac's browser once the port is published to the Mac's 127.0.0.1.",
+              "Pointing at a file and lines from the page is quicker and more exact for the user than naming them in the chat."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "Once I confirm a fix, its comment leaves the page, so the page shows only the feedback still open."
+      },
+      {
+        "opportunity": "I'd like the header to show the branch, the PR, how much context is used, and a clear."
+      },
+      {
+        "opportunity": "I want an E2E test of the golden path with Playwright, at the end."
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Put each deliverable in place in its final shape, each part a later task makes marked TODO: the plugin plugins/spot (manifest, mod hooks/register.ts with /spot and the command table hooks/commands.ts, Bun server server/index.ts bound to a configurable address with token, Host and Origin checks and SSE, scripts/, built front in dist/), the Solid 2 project dev/spot (layouts/, routes/, features/, elements/, state/, api/ under src/, Vite with @solidjs/vite-plugin and Tailwind v4, UI SDK), the five static checks in dev/scripts/check.sh, the marketplace entry and the root README's plugin list, and plugins/spot/README.md.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "002",
+      "task": "Make the target's flow: the file tree and the picked file's view, selecting lines and sending a comment that enters the session as a prompt naming the file and lines, and the page showing each change to the file at once through SSE.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "003",
+      "task": "Write plugins/spot/README.md: what spot does for its user, its install, starting it by /spot, and reaching the page from a sandbox.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese; the deliverables are written in English, the repository's language.",
+    "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
+    "All logic is TypeScript: the mod, the Bun server, the scripts the mod calls, and the front end.",
+    "The front end is Solid.js 2 with Tailwind CSS v4, @solidjs/router 2 and UI SDK (@ui-sdk/solid) for every part, notifications included; no Kobalte. It uses Solid's own features for routing, state, errors (Errored), loading (Loading), async calls and notifications, and is built with Vite and @solidjs/vite-plugin, run by Bun, as Bun's bundler has no Solid 2 plugin.",
+    "The UI is designed by OOUI, around the objects file, feedback and session, and every part is a component of one of four layers: Layout, Page, Feature, Element.",
+    "The front end follows the official Solid 2 template's structure and names (App.tsx, router.ts, routes/ as the router's file routes, components in PascalCase, routes in lowercase), with the layers as folders src/layouts/, src/routes/ (Page), src/features/<name>/ and src/elements/, each layer importing only from the layers below it, enforced by the linter.",
+    "The page sends the server JSON of a command and its parameters; the mod pulls each command from the server and routes it by its command table to a prompt to the session, a plugin's agent, or a script; results return to the page by SSE.",
+    "Security: the server listens on 127.0.0.1 by default, on an address set for the sandbox only where port publishing needs it; it accepts only an exact Host and Origin; the URL carries a random token in its hash, which the page sends as a header; the mod and the server talk over a Unix socket.",
+    "Static analysis: Oxlint with eslint-plugin-solid's v2 rules, import/no-cycle and sonarjs cognitive complexity; oxfmt; bun check for types; knip for unused code; jscpd for duplicates; run by dev/scripts/check.sh.",
+    "No tests at first, while the user improves spot by running it; a Playwright E2E test of the golden path comes at the end.",
+    "The user tries spot in this session, its feedback entering this session's prompt, from the Mac's browser through a published port.",
+    "frontend-design (Anthropic, Apache-2.0) may guide the look, once its files are read and shown to the user before it's installed."
+  ],
+  "rn": "0.13.0"
+}
