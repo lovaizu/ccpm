@@ -37,7 +37,7 @@
       "why": "Every behavior that no case asks for is code the maintainer must carry and keep working, while no test tells them whether it still holds.",
       "items": [
        "For each option, mode, parameter, and branch that you plan for a module, name the case that calls for it, and drop it from the plan where none does, such as a `--dry-run` flag that no case runs, or a second file format that no case reads.",
-       "Write the body one test at a time, once you see the test fail as N5.7 says: under the interface that the test calls, write the least code that makes it pass, such as `return []` for a test of an empty file before any code that reads an entry, and leave each other behavior to the test of its own case.",
+       "Write the body one test at a time, once you see the test fail as N4.7 says: under the interface that the test calls, write the least code that makes it pass, such as `return []` for a test of an empty file before any code that reads an entry, and leave each other behavior to the test of its own case.",
        "Run the tests once you write the code for a test, and take the next failing test only once all of them pass. Where a test that passed before fails, mend the body before you go on."
       ]
      }
@@ -48,26 +48,13 @@
     "necessary_conditions": [
      {
       "id": "N4",
-      "about": "Manifest, Tests",
-      "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?",
-      "why": "When a test fails, the maintainer finds the cause in the code, never in the machine or in the order the tests ran, and so can trust each failure.",
-      "items": [
-       "Write the code's setup, such as pyproject.toml with its lock file, as the note of Manifest in the template says.",
-       "Have each test make each file, folder, and setting it uses, such as in a temporary folder of its own, and remove them when it ends, so that no test reads what another test or the machine left.",
-       "For each real tool that the tests run, such as git, read its documentation for what it reads and starts on its own beyond the call, such as the machine's settings or maintenance in the background, and turn each off in the test's own settings, such as by pointing `GIT_CONFIG_GLOBAL` at an empty file and setting `gc.auto` to 0.",
-       "Once the tests pass, run them at least three times, each in a new shuffled order whose seed the run prints, such as by the test runner's option to shuffle. Where a run fails, run its seed again to see the failure, and have the failing test set up itself what it took from another test, as N4.2 says.",
-       "Last, set the code up in a fresh container or a throwaway copy with an empty home, by the setup's commands alone, and run the tests there. Add to the setup each thing that the setup or a test found missing, such as a runtime or a tool, and run again until the tests pass."
-      ]
-     },
-     {
-      "id": "N5",
       "about": "Tests",
       "what": "Does each case of the specification, its edges and refusals included, have one test whose name says the case?",
       "why": "A maintainer whose test fails knows from its name which case of the specification broke, and so what to mend.",
       "items": [
        "For each module that N1.3 adds inside the part, design its cases before its code, each as a test's name with its Given, When, and Then, naming the case of the part that it supports where the agreed testing names traceability, one for each variation that its requirements name: one for each class of what it takes and gives that a requirement treats apart; for a bound, one at it and one just past it; for a collection or a pick among several, the cases of none, one, and several that the requirement treats apart, and one in which another pick gives another result; for a check of something from outside, one for each of no problem, a problem, and could not check; for a result that depends on what came before, one for each transition that the use brings about; each requirement tested at the interface that states it. For example, `test_reads_back_an_entry_whose_text_holds_a_newline` supports `test_add_then_check_accepts_the_record`.",
        "Where the code seems to need a case that no case of the part asks for, such as a mode that the part's tests never reach, end with `point` to take it back to whoever agreed the part's cases, and write it once a case asks for it, since until then it tests what no element asks for.",
-       "Write one test for each case that N5.1 designs, in the test code beside the part's unit tests, in the form that the note of Tests in the template gives. Where its name needs `and`, split it into two tests.",
+       "Write one test for each case that N4.1 designs, in the test code beside the part's unit tests, in the form that the note of Tests in the template gives. Where its name needs `and`, split it into two tests.",
        "Take each value that a test expects from its case's Then, since a value copied from what the code gives when run passes whatever the code does.",
        "Keep in each test's own body the values that its case turns on, and put in a shared helper only the setup that many tests share, such as building the object under test, so that a reader grasps the test without opening another.",
        "Keep loops and branches out of each test, since a test that loops over inputs hides which one failed: write one test for each input instead, or a parametrized test that names each.",
@@ -75,7 +62,7 @@
       ]
      },
      {
-      "id": "N6",
+      "id": "N5",
       "about": "Interface, Tests",
       "what": "Do the tests call the code only as its callers do, through its interfaces?",
       "why": "A test that calls the code as its callers do fails only where a caller would break, so the maintainer can improve a body without rewriting a test.",
@@ -86,7 +73,7 @@
       ]
      },
      {
-      "id": "N7",
+      "id": "N6",
       "about": "Body, Tests",
       "what": "Does each test assert the whole result of its case, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?",
       "why": "The maintainer knows that every behavior still holds only where breaking any of them makes a test fail. The cases, designed before the code, catch each break where each test asserts its whole Then, and coverage shows each line that no test runs, which either lacks its case or does what no case asks.",
@@ -95,6 +82,19 @@
        "Once the tests pass, run them with line and branch coverage measured by the tool that the agreed testing names, such as coverage.py, and list each line and branch that no test runs.",
        "For each line or branch that no test runs, name the case that calls for it. Where none does, remove it, as N3 says. Where a case that the tests name does, make that case's test reach it through the interface. Where only a case that no test names would, take that case back to whoever designs the cases, such as with `point`, and write its test once they add it.",
        "Where two tests run the same branches for the same case, merge them into one."
+      ]
+     },
+     {
+      "id": "N7",
+      "about": "Manifest, Tests",
+      "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?",
+      "why": "When a test fails, the maintainer finds the cause in the code, never in the machine or in the order the tests ran, and so can trust each failure.",
+      "items": [
+       "Write the code's setup, such as pyproject.toml with its lock file, as the note of Manifest in the template says.",
+       "Have each test make each file, folder, and setting it uses, such as in a temporary folder of its own, and remove them when it ends, so that no test reads what another test or the machine left.",
+       "For each real tool that the tests run, such as git, read its documentation for what it reads and starts on its own beyond the call, such as the machine's settings or maintenance in the background, and turn each off in the test's own settings, such as by pointing `GIT_CONFIG_GLOBAL` at an empty file and setting `gc.auto` to 0.",
+       "Once the tests pass, run them at least three times, each in a new shuffled order whose seed the run prints, such as by the test runner's option to shuffle. Where a run fails, run its seed again to see the failure, and have the failing test set up itself what it took from another test, as N7.2 says.",
+       "Last, set the code up in a fresh container or a throwaway copy with an empty home, by the setup's commands alone, and run the tests there. Add to the setup each thing that the setup or a test found missing, such as a runtime or a tool, and run again until the tests pass."
       ]
      }
     ]

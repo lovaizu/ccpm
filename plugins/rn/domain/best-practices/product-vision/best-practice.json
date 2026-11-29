@@ -49,6 +49,19 @@
      {
       "id": "N4",
       "about": "Objectives and key results",
+      "what": "Are the objectives distinct, so that each piece of work serves one of them?",
+      "why": "The developers decide what to build by asking which objective a piece of work serves, which works only where each piece serves one objective.",
+      "items": [
+       "Once each role has its objectives, and before you write any key result, list each piece of work the product plans that the steering's decisions name. Where the repository already holds the product, add each of its open issues and each feature it already says it offers.",
+       "For each piece of work, name each objective it serves, such as `O1` for `ask the user only what the best practice doesn't settle`.",
+       "For each pair of objectives, ask whether a piece of work could serve one without the other. If no piece could, merge the two into one objective, and name it in place of either wherever a piece names one of them.",
+       "For each piece that still names more than one objective, split it into parts that each serve one, such as `search and checkout` into `search` for the guest's objective and `checkout` for the member's. Where it doesn't split, name only the objective whose role would miss it most, such as the guest's for a faster first page, which a guest meets on every visit and a member once before checkout.",
+       "To keep only the work that serves an end, read, for each piece that serves no objective, what the request, the decisions, and the issue that asks for the piece say it's for. Where they name an end that no objective names, add the objective. Where they leave it open, end with `point`, asking `Is <piece> not needed, or does it serve an end that no objective names?`, with the answer you'd give as your recommendation."
+      ]
+     },
+     {
+      "id": "N5",
+      "about": "Objectives and key results",
       "what": "Does each objective have a key result that measures how well its role achieves it, and one of how fast only where the time decides the objective, each with the direction that's better?",
       "why": "The developers keep a change only if it brings the users closer to their goals, so each objective needs measures that a developer reads after a change. Usability testers judge a change by the [success rate and the time on task](https://www.nngroup.com/articles/usability-metrics/) of each task the users do, and the key results take these, the time only where it decides whether the role reaches the objective, as a measure that decides nothing leans no change.",
       "items": [
@@ -58,19 +71,6 @@
        "Give each key result the direction that's better, such as `Lower is better.`, and no target, since developers who aim at a number improve the number in place of the users' result.",
        "Rank the key results, how well before how fast, so that a developer keeps a change that improves one only if none ranked before it gets worse.",
        "For each key result, write down what one end-to-end (E2E) run of the role's task would record that a developer counts the key result from, such as each deliverable that a judge marks unusable, or the times at which the task starts and ends. Where no record of such a run would show it, rewrite the key result."
-      ]
-     },
-     {
-      "id": "N5",
-      "about": "Objectives and key results",
-      "what": "Are the objectives distinct, so that each piece of work serves one of them?",
-      "why": "The developers decide what to build by asking which objective a piece of work serves, which works only where each piece serves one objective.",
-      "items": [
-       "Once each role has its objectives, and before you write any key result, list each piece of work the product plans that the steering's decisions name. Where the repository already holds the product, add each of its open issues and each feature it already says it offers.",
-       "For each piece of work, name each objective it serves, such as `O1` for `ask the user only what the best practice doesn't settle`.",
-       "For each pair of objectives, ask whether a piece of work could serve one without the other. If no piece could, merge the two into one objective, and name it in place of either wherever a piece names one of them.",
-       "For each piece that still names more than one objective, split it into parts that each serve one, such as `search and checkout` into `search` for the guest's objective and `checkout` for the member's. Where it doesn't split, name only the objective whose role would miss it most, such as the guest's for a faster first page, which a guest meets on every visit and a member once before checkout.",
-       "To keep only the work that serves an end, read, for each piece that serves no objective, what the request, the decisions, and the issue that asks for the piece say it's for. Where they name an end that no objective names, add the objective. Where they leave it open, end with `point`, asking `Is <piece> not needed, or does it serve an end that no objective names?`, with the answer you'd give as your recommendation."
       ]
      }
     ]

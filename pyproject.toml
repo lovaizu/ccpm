@@ -84,7 +84,7 @@ testpaths = ["dev"]
 norecursedirs = [".*", "__pycache__", "node_modules"]
 addopts = ["-p", "no:cacheprovider"]
 
-# How much of the plugins' code the tests run, as N7 of
+# How much of the plugins' code the tests run, as N6 of
 # plugins/rn/domain/best-practices/code/best-practice.json says: every line and branch.
 [tool.coverage.run]
 branch = true

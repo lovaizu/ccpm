@@ -27,25 +27,10 @@
     ]
    },
    {
-    "what": "The people can tell that the deliverable is right.",
-    "necessary_conditions": [
-     {
-      "id": "N3",
-      "about": "the whole",
-      "what": "Does the deliverable pass the check agreed for it, run as its people meet it?",
-      "why": "Its people get what they're after only where a concrete check, written before it's made, shows it: acceptance test-driven development writes the acceptance test before the work, and Gojko Adzic's [Specification by Example](https://gojko.net/books/specification-by-example/) states it as the key examples its people would check.",
-      "items": [
-       "Take the check agreed for the deliverable: the command to run or the record to read that shows it right, such as `claude plugin validate` on each plugin's folder. Where none is agreed and its people's use gives none, end with `point`, naming the one you'd take, since a check that shows nothing, such as `it works`, holds the deliverable to nothing.",
-       "Run the command or read the record as the deliverable's people meet it, such as in a fresh checkout, and mend the deliverable until it passes."
-      ]
-     }
-    ]
-   },
-   {
     "what": "The deliverable fits where it lies.",
     "necessary_conditions": [
      {
-      "id": "N4",
+      "id": "N3",
       "about": "the whole",
       "what": "Is the deliverable in the form that the program or the person who reads it takes?",
       "why": "A deliverable that its reader can't take in fails them whatever it holds, and one that differs from the others of its sort in the repository leaves its people to learn a second form.",
@@ -55,12 +40,27 @@
       ]
      },
      {
-      "id": "N5",
+      "id": "N4",
       "about": "the whole",
       "what": "Does the deliverable say what the repository already holds, wherever it carries it?",
       "why": "A deliverable that says otherwise than what the repository already holds leaves its people to find which one is right.",
       "items": [
        "For each place where the deliverable carries what the repository already holds, such as a walkthrough that it repeats, compare the two where they meet, and change the deliverable where they differ, since what the repository holds decides, unless an agreed decision changes it."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "The people can tell that the deliverable is right.",
+    "necessary_conditions": [
+     {
+      "id": "N5",
+      "about": "the whole",
+      "what": "Does the deliverable pass the check agreed for it, run as its people meet it?",
+      "why": "Its people get what they're after only where a concrete check, written before it's made, shows it: acceptance test-driven development writes the acceptance test before the work, and Gojko Adzic's [Specification by Example](https://gojko.net/books/specification-by-example/) states it as the key examples its people would check.",
+      "items": [
+       "Take the check agreed for the deliverable: the command to run or the record to read that shows it right, such as `claude plugin validate` on each plugin's folder. Where none is agreed and its people's use gives none, end with `point`, naming the one you'd take, since a check that shows nothing, such as `it works`, holds the deliverable to nothing.",
+       "Run the command or read the record as the deliverable's people meet it, such as in a fresh checkout, and mend the deliverable until it passes."
       ]
      }
     ]

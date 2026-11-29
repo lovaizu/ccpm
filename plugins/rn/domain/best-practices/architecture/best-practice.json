@@ -7,18 +7,6 @@
     "necessary_conditions": [
      {
       "id": "N1",
-      "about": "Solution strategy, Principles",
-      "what": "Does Principles state first, in one sentence, the one idea by which the product delivers what the product promises its users?",
-      "why": "Each view carries out one idea, and a developer who knows the idea builds a part that serves it. The [solution strategy](https://docs.arc42.org/section-4/) of arc42 sums up first the few decisions that shape the whole.",
-      "items": [
-       "Read to its end each decision agreed for the document and what the repository already holds of what the product promises its users, of their objectives, and of the one way by which it brings them there, and, where the product builds on another's rules, the architecture it builds on, such as a guide to building a plugin of the host it runs in.",
-       "Take the one idea by which the product brings its users to their objectives, such as piling up the vital few that bring a deliverable's people to their aim.",
-       "Write it in one sentence that a developer can hold in mind while building any part, and put it first in Principles, before the principles that follow from it.",
-       "After writing the rest, read each component's line as a developer who knows only the idea, and check that they can see which piece of the idea it carries out. Change the idea or the component where they can't."
-      ]
-     },
-     {
-      "id": "N2",
       "about": "User stories",
       "what": "Does each user story state a value that it brings its role on its own, in the role's words and without the product's means, and do the stories together cover each objective of the users and each promise that the product makes them?",
       "why": "The stories are the product's requirements: what each role wants, which the views then meet. A story that names a means, such as a command, states a design as a want, so no one asks whether the design serves the want. A [user story](https://www.mountaingoatsoftware.com/agile/user-stories) doesn't prescribe the solution, which the conversation and the acceptance criteria settle, and a want that brings no value on its own, such as answering a question, is a step toward one, which the views draw.",
@@ -30,12 +18,24 @@
       ]
      },
      {
+      "id": "N2",
+      "about": "Solution strategy, Principles",
+      "what": "Does Principles state first, in one sentence, the one idea by which the product delivers what the product promises its users?",
+      "why": "Each view carries out one idea, and a developer who knows the idea builds a part that serves it. The [solution strategy](https://docs.arc42.org/section-4/) of arc42 sums up first the few decisions that shape the whole.",
+      "items": [
+       "Read to its end each decision agreed for the document and what the repository already holds of what the product promises its users, of their objectives, and of the one way by which it brings them there, and, where the product builds on another's rules, the architecture it builds on, such as a guide to building a plugin of the host it runs in.",
+       "Take the one idea by which the product brings its users to their objectives, such as piling up the vital few that bring a deliverable's people to their aim.",
+       "Write it in one sentence that a developer can hold in mind while building any part, and put it first in Principles, before the principles that follow from it.",
+       "After writing the rest, read each component's line as a developer who knows only the idea, and check that they can see which piece of the idea it carries out. Change the idea or the component where they can't."
+      ]
+     },
+     {
       "id": "N3",
       "about": "Principles, User stories, Components, Concept model, Sequences",
       "what": "Does each principle item, user story, component, and concept trace to what the product promises its users, or to a need of the product's development or operation?",
       "why": "A part that nothing needs costs effort to build and to keep, and gives no one anything.",
       "items": [
-       "For each story, ask which activity, doubt, or need it carries, from three sources. What the users get carries the objectives and the promises that N2 lists, and the doubts that the users have of how the product works. Development adds what the developers need to build, test, and change the parts. Operation adds what keeps the product working across runs and updates, such as where its work outlives a run.",
+       "For each story, ask which activity, doubt, or need it carries, from three sources. What the users get carries the objectives and the promises that N1 lists, and the doubts that the users have of how the product works. Development adds what the developers need to build, test, and change the parts. Operation adds what keeps the product working across runs and updates, such as where its work outlives a run.",
        "Once you have written Principles, for each principle item, name the users' doubt of how the product works, or the need of development or operation, that it carries.",
        "Once you have written the views, for each component and each concept, find the strategy or the arrow of a sequence that reaches it.",
        "Remove each story or principle item that carries none, and each component or data that none reaches, from every figure, list, and sentence that names it.",
@@ -64,6 +64,19 @@
      },
      {
       "id": "N5",
+      "about": "Concept model",
+      "what": "Does Concept model say what each concept is for, and show how the concepts relate, without their fields or any role's name?",
+      "why": "Two developers who build the writer and the reader of the same concept must join it to the other concepts in the same way, while its fields stay free to change. A concept model in a class diagram of the Unified Modeling Language (UML), which most developers read, shows this. Concept model comes before Components, so it names no role, and each later view names only what came before it.",
+      "items": [
+       "Walk each story and each principle item, and list each concept that the product keeps or hands on, by the name the users know it by where they have one, such as the work's record.",
+       "For each pair that relates, name the relation, and give how many of each it joins at both ends, such as a piece of work that holds one or more rounds.",
+       "Draw each once, as a class by its name alone.",
+       "Leave the fields to where the developer builds the data.",
+       "Below the figure, say for each concept what it's for, in one or two sentences, with no role's name, such as `holds what to make, why, and how far the work got`."
+      ]
+     },
+     {
+      "id": "N6",
       "about": "User stories, Components",
       "what": "Does each component state its expected role, what it answers for toward the users' aim, and does each decision that the stories need belong to exactly one component?",
       "why": "Two components that make the same decision make it twice, and the two copies drift apart. David Parnas's information hiding gives each module one decision that's hard to make or likely to change, and hides it from the rest.",
@@ -77,7 +90,7 @@
       ]
      },
      {
-      "id": "N6",
+      "id": "N7",
       "about": "Components",
       "what": "Does each component state its type?",
       "why": "A developer who doesn't know what kind of thing a component is chooses alone, and the components stop fitting. The [C4 model](https://c4model.com/diagrams/container) gives each box its name and its type, such as a script.",
@@ -85,19 +98,6 @@
        "For each component, decide its type from the product's constraints and the kinds that the architecture the product builds on offers, such as a skill, a hook, or a script of a Claude Code plugin.",
        "Copy the template's skeleton of the figure to the deliverable's own.",
        "Give the figure a legend for every symbol."
-      ]
-     },
-     {
-      "id": "N7",
-      "about": "Concept model",
-      "what": "Does Concept model say what each concept is for, and show how the concepts relate, without their fields or any role's name?",
-      "why": "Two developers who build the writer and the reader of the same concept must join it to the other concepts in the same way, while its fields stay free to change. A concept model in a class diagram of the Unified Modeling Language (UML), which most developers read, shows this. Concept model comes before Components, so it names no role, and each later view names only what came before it.",
-      "items": [
-       "Walk each story and each principle item, and list each concept that the product keeps or hands on, by the name the users know it by where they have one, such as the work's record.",
-       "For each pair that relates, name the relation, and give how many of each it joins at both ends, such as a piece of work that holds one or more rounds.",
-       "Draw each once, as a class by its name alone.",
-       "Leave the fields to where the developer builds the data.",
-       "Below the figure, say for each concept what it's for, in one or two sentences, with no role's name, such as `holds what to make, why, and how far the work got`."
       ]
      },
      {
@@ -188,17 +188,6 @@
      },
      {
       "id": "N14",
-      "about": "the whole",
-      "what": "Is each gap that a skeleton of the parts and the test cases through it, made from the document, found mended in it, so that the two, made again from it, find none?",
-      "why": "A skeleton of the parts and test cases through it, made from the document before any body is built, show each gap between the parts while it's still cheap to mend: a case that no part can hold, or a handoff that no interface carries. Each gap mended in the document, not in the code around it, keeps the document true for each developer who builds on it.",
-      "items": [
-       "Once Test strategy is written, have a skeleton of the parts made from the document, each module with its interface and an empty body, and then the test cases through it, each with its list of gaps.",
-       "For each gap that the lists name, change the document: give a case a part, or a decision a component; remove a part that no case reaches, as N3 says; split a component by its decisions or its reasons to change; and give a handoff an arrow and a data.",
-       "Have the skeleton and the test cases follow the changed document, and mend each gap they list again, until they list none."
-      ]
-     },
-     {
-      "id": "N15",
       "about": "Components, Test strategy",
       "what": "Does each thing that the document says the product does rest on a part that a unit or integration test can check?",
       "why": "A test that runs the product whole is slow and few, and for a product that holds a prompt it's the user's E2E run that a developer watches, so only the lower levels show what each change does, and a thing that only a prompt holds shows only in that run. The [Humble Object](https://martinfowler.com/bliki/HumbleObject.html) pattern of Gerard Meszaros's *xUnit Test Patterns* moves the logic out of a part that's hard to test into a part that a test can run.",
@@ -206,6 +195,17 @@
        "For each thing the document says the product does, name the part that holds it.",
        "Where only a prompt holds a rule that must hold on every run, give the rule to a part that a test can run, such as a hook, and draw that part in Components.",
        "Leave a judgment that only an AI can make, such as whether a point is the user's, with the AI, and try it by the user's E2E run of the test strategy guide."
+      ]
+     },
+     {
+      "id": "N15",
+      "about": "the whole",
+      "what": "Is each gap that a skeleton of the parts and the test cases through it, made from the document, found mended in it, so that the two, made again from it, find none?",
+      "why": "A skeleton of the parts and test cases through it, made from the document before any body is built, show each gap between the parts while it's still cheap to mend: a case that no part can hold, or a handoff that no interface carries. Each gap mended in the document, not in the code around it, keeps the document true for each developer who builds on it.",
+      "items": [
+       "Once Test strategy is written, have a skeleton of the parts made from the document, each module with its interface and an empty body, and then the test cases through it, each with its list of gaps.",
+       "For each gap that the lists name, change the document: give a case a part, or a decision a component; remove a part that no case reaches, as N3 says; split a component by its decisions or its reasons to change; and give a handoff an arrow and a data.",
+       "Have the skeleton and the test cases follow the changed document, and mend each gap they list again, until they list none."
       ]
      }
     ]
