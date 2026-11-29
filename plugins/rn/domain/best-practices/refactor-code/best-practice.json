@@ -43,7 +43,7 @@
       "why": "A rule written in several places changes in some of them and not the others, so a maintainer's change works in one place and breaks in another. Practitioners find these places by the code smells of Fowler's [Refactoring](https://refactoring.com/catalog/), which name the shapes that make one change reach many places, and take first where the code changes most, as Adam Tornhill's hotspot analysis does from the version history.",
       "items": [
        "Run `git log --format= --name-only` on the deliverable's files, count the commits of each file, and list the files that change most, with each file that they call or that calls them, since a smell in them slows each change to come, and one in a file that never changes slows none. Where the files have no history of their own yet, as code just made, list every file, as each is new to its maintainers.",
-       "In the files that N3.1 lists, list each place of Duplicated Code, where two places write one rule; Shotgun Surgery, where one change of a rule reaches several modules; Divergent Change, where one module changes for unrelated reasons; Feature Envy, where a function works on another module's data more than its own; Data Clumps, where the same few values travel together through several calls; and Repeated Switches, where the same choice among kinds is written in several places.",
+       "In the files that change most, list each place of Duplicated Code, where two places write one rule; Shotgun Surgery, where one change of a rule reaches several modules; Divergent Change, where one module changes for unrelated reasons; Feature Envy, where a function works on another module's data more than its own; Data Clumps, where the same few values travel together through several calls; and Repeated Switches, where the same choice among kinds is written in several places.",
        "For each place, ask whether a change of the rule would have to change every one of its copies, and take apart those that wouldn't, such as two `30`s, of which one is a timeout in seconds and the other a page size.",
        "For each rule that several places write, choose the module that keeps it: the one whose job, as its opening or the part's agreed job says, the rule belongs to, else the one whose code reads or writes what the rule acts on, and of several, the one that the others already import, so that no two modules come to import each other.",
        "Move each rule into the module that keeps it, by Fowler's refactorings, such as Move Function, Extract Function, Combine Functions into Class, Introduce Parameter Object for a data clump, or Replace Conditional with Polymorphism for repeated switches, and have each other place use it from there.",
@@ -56,7 +56,7 @@
       "what": "Does the code do each kind of thing one way throughout, with a reason beside each difference?",
       "why": "When the code does each kind of thing one way, the maintainer who learned the way once reads it everywhere, and a difference tells them of a real difference.",
       "items": [
-       "In the files that N3.1 lists, list the kinds of thing that several places do, such as reporting an error, checking an input, reading a file, or laying out a module or a test, and for each, every way the code does it and where.",
+       "In the files that change most, list the kinds of thing that several places do, such as reporting an error, checking an input, reading a file, or laying out a module or a test, and for each, every way the code does it and where.",
        "For each kind, take the way that the project's style settings name, such as the rules of ruff in pyproject.toml, else the way that the code uses most, and where two are alike, the way nearest the place, the order of consistency that [Python's style guide](https://peps.python.org/pep-0008/#a-foolish-consistency-is-the-hobgoblin-of-little-minds) gives.",
        "Rewrite each place to the way chosen for its kind, and where the chosen way would break a caller or a limit at a place, such as a script that must exit with a code where the library raises, keep that place's way, and say why beside it."
       ]
@@ -72,9 +72,9 @@
       "what": "Does each module, class, function, parameter, and kind of data serve a behavior that a test or a design decision asks for, with none that only works around another or passes a call on?",
       "why": "Each element is one more thing that the maintainer holds in mind on each change, so the code is simplest with the fewest elements that pass the tests and reveal the intent, the last of Kent Beck's [rules of simple design](https://martinfowler.com/bliki/BeckDesignRules.html). An element that only works around another hides the design that the code could have, so the maintainer pays for both.",
       "items": [
-       "For each module of the files that N3.1 lists, write its job in one sentence from its opening and the part's agreed job, and for each element of it, ask which behavior that a test or a design decision asks for fails without it.",
+       "For each module of the files that change most, write its job in one sentence from its opening and the part's agreed job, and for each element of it, ask which behavior that a test or a design decision asks for fails without it.",
        "List each element for which none fails, and each place of Lazy Element, a function or class that adds nothing to what it calls; Middle Man, a module whose functions only pass calls on; Speculative Generality, a parameter, branch, or hook that no caller uses; Temporary Field, data set only on some paths; Message Chains, a caller that walks through several objects to reach one; and a kind of data or a mechanism that exists only to work around another, such as two records of one fact that the code keeps in step.",
-       "For each mechanism that only works around another, write the design without the cause, such as one record where the code keeps two in step, and plan the steps that reach it, as N2 holds each change within the design.",
+       "For each mechanism that only works around another, write the design without the cause, such as one record where the code keeps two in step, and plan the steps that reach it, as each change stays within the design.",
        "Remove each element that no behavior needs, and fold each lazy element and middle man into its callers, by Fowler's Remove Dead Code, Inline Function, Inline Class, Remove Middle Man, or Hide Delegate, unless an entry point in the manifest or a document that a person follows names it, since a caller outside the repository may call it.",
        "Take the planned steps toward each design without its workaround, the tests run after each, until the mechanism that it worked around is gone."
       ]
@@ -90,7 +90,7 @@
       "what": "Does each name say what it holds or does, without its definition?",
       "why": "A name that says what it holds or does lets the maintainer read each line where it stands, without opening a definition, which Fowler's smell Mysterious Name marks where it fails.",
       "items": [
-       "In the files that N3.1 lists, for each name that another module uses, or that the code uses far from its definition, read it at a place that uses it, and write in a few words what it holds or does from that place alone.",
+       "In the files that change most, for each name that another module uses, or that the code uses far from its definition, read it at a place that uses it, and write in a few words what it holds or does from that place alone.",
        "Open the definition and compare it with those words, and where the two differ, rename the name at every place to words that say what the definition holds or does, with as many words as a reader at its farthest use needs, such as `open_orders` in place of `data`."
       ]
      },
@@ -111,7 +111,7 @@
       "what": "Can the maintainer say in one sentence what each function does after one reading from the top?",
       "why": "A maintainer who can sum up a function after one reading can change it without reading what it calls or what calls it. Fowler's smells Long Function, Long Parameter List, and Loops mark where they can't.",
       "items": [
-       "Read each function of the files that N3.1 lists, and each function that your steps made or changed, once from the top, and write in one sentence what it does.",
+       "Read each function of the files that change most, and each function that your steps made or changed, once from the top, and write in one sentence what it does.",
        "Where the sentence needs `and` to join two tasks that a caller could want apart, such as `reads the file and checks each row`, extract each task into a function named for it. Fowler's Extract Function and Split Phase do this.",
        "Where a line stopped you in that reading, such as a nested comprehension or a chained conditional expression, or where a function mixes lines at two levels, such as a loop over the bytes of a record beside a call to `save_order`, rewrite it in a plain form or move the lower lines into a function named for what they do."
       ]
@@ -122,7 +122,7 @@
       "what": "Where code looks wrong or roundabout, does it say why right there?",
       "why": "A maintainer who doesn't know why odd code is there may straighten it and undo what it's there for, while a comment that says only what the code says is one more line to read past, as Fowler's smell Comments marks.",
       "items": [
-       "Read the files that N3.1 lists as a maintainer who knows the language but not the purpose, and mark code that looks wrong, roundabout, or more than it needs, such as a sleep before a retry or a copy of a list that nothing changes.",
+       "Read the files that change most as a maintainer who knows the language but not the purpose, and mark code that looks wrong, roundabout, or more than it needs, such as a sleep before a retry or a copy of a list that nothing changes.",
        "For each mark, where a name of a few words can say the reason, extract the code into a function or a constant of that name, else find the reason in the commit that brought the line, such as by `git log -L 40,42:sync.py`, or in the decisions agreed for the code, and write it in a comment right there.",
        "Where none of these gives the reason, leave the code unchanged, and name the line in the `point` you end with, since a guessed reason misleads the next maintainer.",
        "Remove each comment that says only what the code under it says plainly, or that holds code taken out of use, and correct each that says what the code no longer does."

@@ -14,7 +14,7 @@
        "Take from the decisions agreed for the README the people the product is for, named by the work they want done, narrowly enough that a reader outside the role can tell it isn't for them, such as `you keep a Python library that others install` in place of `you write Python`.",
        "Take from that role's objective what they achieve with the product, as an end they reach in their own work, not a feature, such as `release without breaking the code of those who use your library` in place of `checks for semantic versioning`.",
        "Take from the concept's one way the one thing the product gives the reader, in words the reader already uses, such as `finds each change in a release that breaks code that calls it`.",
-       "Open the product's manifest, such as plugin.json or pyproject.toml, which N3 and N9 take from too.",
+       "Open the product's manifest, such as plugin.json or pyproject.toml.",
        "Name the kind of thing the reader installs, as the manifest shows it, by the word they already use for things of that kind, such as a command-line tool or a Claude Code plugin, so that they have something to compare it with.",
        "Write the opening by the template from these, each sentence on the reader's work and what the product gives them in it, as the reader decides from these and How it works holds the parts.",
        "Take out each sentence of the opening in turn, and ask whether the rest still says what the product is, who it's for, and what they achieve with it. Where it does, delete that sentence.",
@@ -111,7 +111,7 @@
       "items": [
        "Take the one way by which the product brings its users to their objectives, as agreed, which is what the product values most.",
        "Say it in the reader's words, as what they see the product do in their work, in one sentence, such as `It copies each file the moment you save it` in place of `continuous data protection`.",
-       "Put that sentence first in How it works, before the figure and the answers, so that each part that N8 adds after it reads as following from it.",
+       "Put that sentence first in How it works, before the figure and the answers, so that each answer after it reads as following from it.",
        "Check that a newcomer who reads only that sentence can say the one way back in their own words."
       ]
      },

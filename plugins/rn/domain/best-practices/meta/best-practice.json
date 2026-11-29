@@ -43,7 +43,7 @@
        "Judge each condition by three tests, and rewrite or drop one that fails any. It's checkable: two readers of the deliverable give the same answer. It's about the deliverable, not about how someone made it, as `Did the maker interview users?` is. It's necessary: if the answer were no, its factor would fail.",
        "If a condition needs several states of its own, make it a factor.",
        "If a condition only says how to meet another condition, move it into that condition's practice.",
-       "So that the maker meets each condition once what it rests on stands, order the factors by the moments of the users' use that N2.5 writes down, and the conditions of each factor in the order the maker takes them on site, each after the conditions it rests on.",
+       "So that the maker meets each condition once what it rests on stands, order the factors by the moments of the users' use, from the moment they first meet the deliverable to the moment they reach the goal,, and the conditions of each factor in the order the maker takes them on site, each after the conditions it rests on.",
        "Open a deliverable of the kind that the product has, such as its README, or, where it has none, write one from the template for the product in the steering, and answer each condition yes or no about it.",
        "Read that deliverable from the top as its users would. Where they would stop or go wrong in a part that every condition passes, find the level that caused it, whether the goal, a factor, a condition, or a practice, and rebuild that level from the level it serves."
       ]

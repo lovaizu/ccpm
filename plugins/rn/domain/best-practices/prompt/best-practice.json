@@ -27,7 +27,7 @@
       "why": "The caller gets what the description promised, and the product gets the job agreed for the prompt's component, only if the body does that same task.",
       "items": [
        "Take the task from the decisions agreed for the prompt: the one job of the prompt's component, which says what it alone decides, and each handoff from or to it, which says each step it takes and the data it hands on.",
-       "Hold the description and the body each against the task that N2.1 took. Where the description says what the task holds and the body doesn't do it, add it to the body. Where the description says what lies outside the task, cut it from the description, and where the body does what lies outside the task, cut it from the body."
+       "Hold the description and the body each against the task agreed for the prompt. Where the description says what the task holds and the body doesn't do it, add it to the body. Where the description says what lies outside the task, cut it from the description, and where the body does what lies outside the task, cut it from the body."
       ]
      }
     ]
@@ -44,7 +44,7 @@
        "Take the one job of the prompt's component, as agreed, and write who the AI is and the one job it's accountable for in one sentence, such as `You're rn's evaluator, accountable for the deliverable as its people meet it.`",
        "Take the parts of the product that hand to or take from the prompt's component, as agreed, and write what lies on their side, so that the AI neither does their work nor leaves a gap, such as `Making or mending it is the generator's.`",
        "Take why the product gives the component its job, as agreed, and write what breaks without the role, so that the AI judges by it where a step doesn't fit, such as `Its maker can't see where the people would stumble, as it knows what was meant.`",
-       "Keep the role to these and to the intent of N5, and give each detail of the work to the steps."
+       "Keep the role to these and to the intent that the user gives the purpose and decides, and give each detail of the work to the steps."
       ]
      },
      {
@@ -72,7 +72,7 @@
        "To find what the task takes from the user, read each use of the product that the prompt's component takes part in, as agreed, and each question put to its role there, and write what the role gives the task, its purpose and intent, and what the AI judges from them, such as `The developer says what the change is for, and the AI chooses how to reach it`.",
        "To know what the AI hands back, decide from that intent what the purpose leaves open, such as options that serve it equally where the AI has no ground to pick one, and which actions of the task are hard to undo, touch what others share, or destroy something, as Anthropic's prompting best practices list them, such as a force push, a comment on a pull request, or deleting a branch.",
        "Write in the Role that intent with its reason, in place of a list of the user's choices, such as `The developer gives what the work is for, and decides it. Judge what follows from that yourself, and hand back only what it leaves open, or an action that's hard to undo or touches what others share, since the developer wants the work done without being asked what their purpose already says.`",
-       "Write how what's the user's reaches them. A prompt that runs as a subagent can't talk to the person, so it ends with the result agreed for a question to its caller, with the point, the options, and its recommendation. A prompt that runs in the main conversation asks the person in a message, as N14 says, one choice at a time, so that the person decides each from its first lines."
+       "Write how what's the user's reaches them. A prompt that runs as a subagent can't talk to the person, so it ends with the result agreed for a question to its caller, with the point, the options, and its recommendation. A prompt that runs in the main conversation asks the person in a message, one choice at a time, so that the person decides each from its first lines."
       ]
      },
      {
@@ -81,7 +81,7 @@
       "what": "Does each step give its purpose, what holds once it ends and for whom, and its intent, why that's needed, leaving to the AI how to reach it, and does the last step reach a result that a check shows done?",
       "why": "An AI that knows what each step makes hold and why chooses how to reach it, puts its effort where the people gain most, and follows the purpose in a case that the step doesn't fit, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance) say the AI generalizes from the reason. A step written as actions, or as the questions to think through, gives the AI the writer's way instead of the purpose, so it takes that way where the case calls for another. The AI stops when its work looks done, so the last step gives a check that separates done from looking done, as Claude Code's [best practices](https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run) give the AI something to run that comes back pass or fail.",
       "items": [
-       "Go through the steps that the handoffs of the prompt's component give it, and ask of each whether an AI that holds the job that the role names, as N3.1 wrote it, would know how to reach the step's result. Write a step only where it wouldn't, such as a check to run or a form to keep, and leave the rest to the AI.",
+       "Go through the steps that the handoffs of the prompt's component give it, and ask of each whether an AI that holds the job that the role names would know how to reach the step's result. Write a step only where it wouldn't, such as a check to run or a form to keep, and leave the rest to the AI.",
        "Give each step its purpose, what holds once it ends and for whom, and its intent, why that's needed, such as `The user can judge whether the target's assumptions hold, in the way they chose to check them, as the assumptions are theirs to judge, not how rn made it.` Leave out the actions that reach it and the questions to think through, as the AI chooses them from the purpose.",
        "List what holds once the AI has done the task: each thing it hands on at its last handoff, and each file or state it leaves, such as a plan written in its form.",
        "For each thing on the list that could look done while it isn't, decide the check that shows it holds: a command that comes back pass or fail where the product has one, such as a schema check or a test, since its result doesn't rest on the AI's reading, or else what to open and what to compare it with, such as the plan against the request.",
@@ -96,10 +96,10 @@
       "id": "N7",
       "about": "Steps",
       "what": "Does the prompt hold a rule only where its steps' purpose and intent can't hold it, with the reason from which the AI decides a case that the rule doesn't name?",
-      "why": "An AI that holds what each step is for judges each case from it, while a rule makes its move turn on whether a case is on the rule or not, so it acts by what the rule names instead of judging, and the rules pile up the trivial many. So a prompt carries purpose and intent, and holds a rule only where intent alone can't. A rule that a program or a hook can hold goes to the program of N9 or the hook of N12. A rule that stays says what it's for, so that the AI applies it where the writer meant it, and judges a case that no rule names, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance) say: the AI generalizes from the reason.",
+      "why": "An AI that holds what each step is for judges each case from it, while a rule makes its move turn on whether a case is on the rule or not, so it acts by what the rule names instead of judging, and the rules pile up the trivial many. So a prompt carries purpose and intent, and holds a rule only where intent alone can't. A rule that a program or a hook can hold goes to a program or a hook. A rule that stays says what it's for, so that the AI applies it where the writer meant it, and judges a case that no rule names, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance) say: the AI generalizes from the reason.",
       "items": [
-       "To keep the prompt to intent, go through each thing that the AI must do or keep in each step, and ask whether an AI that holds the step's result and what it's for, as N6.2 gives them, would do it on its own. Where it would, leave it to that intent.",
-       "To hold what must hold on every run, ask of each thing left whether a program or a hook can hold it, such as `state changes go through the scripts` or `the result's form is checked by its schema`. Where one can, give it to the program of N9 or the hook of N12, and write in the step only what the program or the hook is for.",
+       "To keep the prompt to intent, go through each thing that the AI must do or keep in each step, and ask whether an AI that holds the step's result and what it's for would do it on its own. Where it would, leave it to that intent.",
+       "To hold what must hold on every run, ask of each thing left whether a program or a hook can hold it, such as `state changes go through the scripts` or `the result's form is checked by its schema`. Where one can, give it to a program or a hook, and write in the step only what the program or the hook is for.",
        "Write each rule that's left as what to do, in plain words, with its reason, such as `Your response is read aloud by a text-to-speech engine, so never use ellipses, which it can't pronounce` in place of `NEVER use ellipses`.",
        "Where a rule says always or never, say what the AI does when it can't keep the rule, such as `Never push to main. Where a push is needed, hand it back as a question.`",
        "In place of a list of edge cases, give the way of judging and a few examples that are like the real requests and unlike one another, since a list makes the AI act on whether a case is on it.",
@@ -146,9 +146,9 @@
       "id": "N11",
       "about": "the whole",
       "what": "Does the host refuse each tool that the task doesn't need, by the entry's list of tools?",
-      "why": "A rule in words holds only while the AI follows it, so a slip of the AI can harm what lies outside the task unless the host refuses the tool. N12 holds each rule that a tool the task needs must keep.",
+      "why": "A rule in words holds only while the AI follows it, so a slip of the AI can harm what lies outside the task unless the host refuses the tool. A hook holds each rule that a tool the task needs must keep.",
       "items": [
-       "Allow only the tools that N10's list needs, in the list that the host reads, such as the `tools` field of an agent's frontmatter."
+       "Allow only the tools that the steps' actions need, in the list that the host reads, such as the `tools` field of an agent's frontmatter."
       ]
      },
      {
@@ -159,7 +159,7 @@
       "items": [
        "List each rule of the steps that has no exception, where a single break would fail the users, such as a file that the AI must not write, and for each, a call where the AI keeps it and a call where it breaks it. Leave a rule with exceptions, such as a preference for a style, to the prompt's words.",
        "Hold each such rule with a deny rule where it limits what the AI may read, write, or run, and a permission pattern names it, such as `Read(./.env)`, since a deny rule holds in every permission mode. Write it in `permissions.deny` of the host's settings file, where the repository keeps it, such as `.claude/settings.json`. Hold it with a command [hook](https://code.claude.com/docs/en/hooks) where it's a step that must happen, where it turns on more than a pattern names, such as a write allowed only into the run's own file, or where the prompt ships in a plugin, since a plugin's files carry no permission rules.",
-       "For each rule that a hook holds, look for a hook of the product that holds such rules, such as a guard, and add the rule to it by its path. Where the product holds none and the deliverable is a folder that holds a hooks file, such as a plugin's `hooks/hooks.json`, write the hook there. Where the deliverable can't hold it, end with `point`, naming the rule and the hook it needs, as for a program in N9.2.",
+       "For each rule that a hook holds, look for a hook of the product that holds such rules, such as a guard, and add the rule to it by its path. Where the product holds none and the deliverable is a folder that holds a hooks file, such as a plugin's `hooks/hooks.json`, write the hook there. Where the deliverable can't hold it, end with `point`, naming the rule and the hook it needs, as for a program that the deliverable can't hold.",
        "Test the hook on each case alone, with code in the AI's place: pipe the JSON that the host sends for the call into the hook's command, as the [hooks guide](https://code.claude.com/docs/en/hooks-guide) does, and check its exit code or the decision it prints, such as `echo '{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"src/gen/a.py\"}}' | ./guard.sh` giving 2, which blocks the call, and 0 for a path the AI may write. Such a test runs in seconds without the model."
       ]
      }
@@ -176,7 +176,7 @@
       "items": [
        "Open each sequence that the prompt's component takes part in, and name the caller: the one whose arrow starts the component and who gets its answer. Write what the caller does with the result at its next arrow.",
        "Take what comes back from the handoff where the component answers the caller, with the data by the product's own name for it.",
-       "List only what the caller needs for its next move at N13.1, such as the result, and what the AI didn't do and why.",
+       "List only what the caller needs for its next move, such as the result, and what the AI didn't do and why.",
        "Choose the form by who reads it: a fixed form, such as JSON, where a script reads it, and short plain words where a person does.",
        "Check that a step makes each thing that the output names."
       ]
@@ -187,10 +187,10 @@
       "what": "Can the person decide from the first lines of each message that the AI writes to them?",
       "why": "The person approves from the conclusion and its grounds, and reads further only where these leave them unsure. The [inverted pyramid](https://www.nngroup.com/articles/inverted-pyramid/) puts the conclusion first.",
       "items": [
-       "From N5.2 and N13.4, list each message that the prompt has its AI write to a person: each of the user's choices that it asks in the main conversation, and each result that a person reads. Where it writes none, such as a subagent whose result a script reads, leave the prompt as it is.",
+       "List each message that the prompt has its AI write to a person: each of the user's choices that it asks in the main conversation, and each result that a person reads. Where it writes none, such as a subagent whose result a script reads, leave the prompt as it is.",
        "In the prompt's Output section, write what each message is for and the intent from which the AI shapes it, such as `The developer decides from your first lines, so open with what you ask or report and why, then its grounds, in a few plain sentences, and give the rest once they ask.`",
-       "In the Output section, give the terms of the person's that the messages use, from the users' own words, as agreed, since the AI can't know them on its own, as N4 says.",
-       "Read the Output section as the AI would at a message that the writer didn't foresee, such as a blocker with two ways past it, and ask whether the intent alone leads to a message that the person decides from its first lines. Where it doesn't, fix the intent, and add a rule with its reason only where no wording of the intent leads there, as N7 says."
+       "In the Output section, give the terms of the person's that the messages use, from the users' own words, as agreed, since the AI can't know them on its own.",
+       "Read the Output section as the AI would at a message that the writer didn't foresee, such as a blocker with two ways past it, and ask whether the intent alone leads to a message that the person decides from its first lines. Where it doesn't, fix the intent, and add a rule with its reason only where no wording of the intent leads there."
       ]
      },
      {
@@ -200,7 +200,7 @@
       "why": "The caller can't tell a claim that the AI checked from one it guessed, and acts on both alike, so Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#minimizing-hallucinations-in-agentic-coding) have the AI open what a claim rests on before it makes the claim.",
       "items": [
        "In the Output section, write the intent from which the AI tells what it may claim, such as `The caller acts on each claim as checked, so claim only what you saw on the real thing in this run, such as a command's pass or fail, a file you opened, or a record you read, and say what you didn't check and why.`",
-       "Read the step and the Output section as the AI would where a report could go beyond its checks, such as a command judged by a few lines of its output, another agent's work judged by its summary, or many files judged by a sample, and ask whether the intent alone leads the AI to check the real thing. Where it doesn't, fix the intent, and add a rule with its reason only where no wording of the intent leads there, as N7 says."
+       "Read the step and the Output section as the AI would where a report could go beyond its checks, such as a command judged by a few lines of its output, another agent's work judged by its summary, or many files judged by a sample, and ask whether the intent alone leads the AI to check the real thing. Where it doesn't, fix the intent, and add a rule with its reason only where no wording of the intent leads there."
       ]
      }
     ]

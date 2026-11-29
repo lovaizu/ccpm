@@ -35,7 +35,7 @@
       "what": "Does each principle item, user story, component, and concept trace to what the product promises its users, or to a need of the product's development or operation?",
       "why": "A part that nothing needs costs effort to build and to keep, and gives no one anything.",
       "items": [
-       "For each story, ask which activity, doubt, or need it carries, from three sources. What the users get carries the objectives and the promises that N1 lists, and the doubts that the users have of how the product works. Development adds what the developers need to build, test, and change the parts. Operation adds what keeps the product working across runs and updates, such as where its work outlives a run.",
+       "For each story, ask which activity, doubt, or need it carries, from three sources. What the users get carries the users' objectives and the promises that the product makes them, and the doubts that the users have of how the product works. Development adds what the developers need to build, test, and change the parts. Operation adds what keeps the product working across runs and updates, such as where its work outlives a run.",
        "Once you have written Principles, for each principle item, name the users' doubt of how the product works, or the need of development or operation, that it carries.",
        "Once you have written the views, for each component and each concept, find the strategy or the arrow of a sequence that reaches it.",
        "Remove each story or principle item that carries none, and each component or data that none reaches, from every figure, list, and sentence that names it.",
@@ -121,7 +121,7 @@
       "items": [
        "Name the product's kind, such as a web frontend, a web API, a batch job, or a command-line tool, and research the decisions that products of that kind commonly settle, in widely accepted guides and real examples, as decision-examples.md does.",
        "For each decision found, ask whether the product's purpose needs it settled, from its user stories and Principles, and leave out each that it doesn't.",
-       "Write each that stays under the Strategies of the view that it bears on, as N16 says."
+       "Write each that stays under the Strategies of the view that it bears on."
       ]
      },
      {
@@ -204,7 +204,7 @@
       "why": "A skeleton of the parts and test cases through it, made from the document before any body is built, show each gap between the parts while it's still cheap to mend: a case that no part can hold, or a handoff that no interface carries. Each gap mended in the document, not in the code around it, keeps the document true for each developer who builds on it.",
       "items": [
        "Once Test strategy is written, have a skeleton of the parts made from the document, each module with its interface and an empty body, and then the test cases through it, each with its list of gaps.",
-       "For each gap that the lists name, change the document: give a case a part, or a decision a component; remove a part that no case reaches, as N3 says; split a component by its decisions or its reasons to change; and give a handoff an arrow and a data.",
+       "For each gap that the lists name, change the document: give a case a part, or a decision a component; remove a part that no case reaches; split a component by its decisions or its reasons to change; and give a handoff an arrow and a data.",
        "Have the skeleton and the test cases follow the changed document, and mend each gap they list again, until they list none."
       ]
      }
@@ -221,7 +221,7 @@
       "items": [
        "For each view, take each decision that a story or principle item rests on, such as a technology, a tool, or the form of a file that two parts share, and name the story or principle item that it carries out.",
        "Write each under its view's Strategies in one sentence, tagged in brackets with that story or principle item, such as `[P1.1]`, then `Intent:` with its purpose alone, with no means and no key result's ID.",
-       "Where the options of a decision were compared, such as those that N9 finds, add `Over:` with each option not chosen and the evidence that decided against it, such as a requirement it misses or a measure, never that the chosen one is widely used.",
+       "Where the options of a decision were compared, such as those of a decision that products of its kind commonly settle, add `Over:` with each option not chosen and the evidence that decided against it, such as a requirement it misses or a measure, never that the chosen one is widely used.",
        "State a decision that the implementation spells out item by item as its policy, such as each step that has one right result done by a script, since a list goes untrue at the next change.",
        "Leave out Strategies where the view takes no decision."
       ]
