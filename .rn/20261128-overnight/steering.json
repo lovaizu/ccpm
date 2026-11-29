@@ -93,5 +93,5 @@
     "A stopped queue, such as after the computer restarts, goes on once the user runs `overnight` with no work given, or adds a work: the works still waiting run in their order, and one that was running when it stopped goes on in its conversation as a retry, as #105's requirements give it.",
     "The README of the next work's start is mended to one problem: it says how a stopped queue goes on, as the decision on a stopped queue gives it, as a user whose computer restarted in the night is otherwise at a loss. The plugin's descriptions in plugin.json, the marketplace, and the repository's README, and its CHANGELOG, say that it runs works one after another, made with the command, as each names what the plugin does."
   ],
-  "rn": "0.13.0-rc.1"
+  "rn": "0.13.0-rc.2"
 }
