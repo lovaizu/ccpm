@@ -6,16 +6,14 @@ import os
 import signal
 import subprocess
 import time
-from datetime import datetime
 from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import PLUGIN, log_of, state_of
-from overnight import queue, record, work
+from conftest import PLUGIN, TOOLS, add_to_queue, log_of, state_of
+from overnight import record
 
 OVERNIGHT = os.path.join(PLUGIN, "bin", "overnight")
-TOOLS = "Read,Edit,Bash(pytest:*)"
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
 API = "Add type hints to src/, run mypy until it passes"
 # How long a case waits for the work that it started to end, far past the moment that a work of
@@ -210,25 +208,19 @@ def test_overnight_with_no_work_given_runs_a_stopped_queue(
     """Given a queue stopped while its first work ran, after 1 run in a conversation, with a
     second work waiting
     When the user runs `overnight` with no work given
-    Then it prints that the queue goes on with 2 works, the first goes on by --resume in its
-    conversation and is done after 2 runs, and the second is done after 1 run."""
+    Then it prints that the queue goes on with 2 works, and each is done, as the runner's cases
+    show how the running one goes on."""
     double.answer(claude_double.RESUMED, claude_double.DONE)
-    shop = stopped(work_dir, PROMPT)
+    shop = add_to_queue(work_dir, PROMPT, 7)
     record.write(shop, record.State("running", work_dir, claude_double.SESSION_ID, 1))
-    api = stopped(api_dir, API)
+    api = add_to_queue(api_dir, API, 7)
 
     ran = overnight()
 
-    assert (
-        ran.stdout,
-        ended(shop)["runs"],
-        ended(api)["runs"],
-        double.calls()[0]["args"][-2:],
-    ) == (
+    assert (ran.stdout, ended(shop)["status"], ended(api)["status"]) == (
         "overnight: the queue goes on with 2 works\n",
-        2,
-        1,
-        ["--resume", claude_double.SESSION_ID],
+        "done",
+        "done",
     )
 
 
@@ -239,7 +231,7 @@ def test_overnight_with_no_work_given_says_the_queue_of_one_work_goes_on(
     When the user runs `overnight` with no work given
     Then it prints that the queue goes on with 1 work, and the work is done."""
     double.answer(claude_double.DONE)
-    shop = stopped(work_dir, PROMPT)
+    shop = add_to_queue(work_dir, PROMPT, 7)
 
     ran = overnight()
 
@@ -273,7 +265,7 @@ def test_a_work_added_to_a_stopped_queue_runs_after_the_works_waiting(
     Then overnight prints that the second waits its turn, the waiting work runs, then the second,
     and each is done."""
     double.answer(claude_double.DONE, claude_double.DONE)
-    shop = stopped(work_dir, PROMPT)
+    shop = add_to_queue(work_dir, PROMPT, 7)
 
     ran = overnight("--dir", api_dir, "--allowed-tools", TOOLS, API)
 
@@ -457,15 +449,6 @@ def the_record_dir(home: str) -> str:
 def record_dir_of(ran: subprocess.CompletedProcess[str]) -> str:
     """The record folder that overnight printed as it added a work."""
     return ran.stdout.splitlines()[-1].removeprefix("overnight: state and log in ").rstrip("/")
-
-
-def stopped(work_dir: str, prompt: str) -> str:
-    """Adds a work to the queue as the command does, but with no runner to run it, as in a queue
-    that stopped, and gives the work's record folder."""
-    record_dir = record.start(datetime(2026, 11, 28, 23, 0, 12), work_dir)
-    with queue.held() as entries:
-        entries.append(queue.Entry(record_dir, work.Work(work_dir, TOOLS, prompt, 7)))
-    return record_dir
 
 
 def ended(record_dir: str) -> dict[str, Any]:

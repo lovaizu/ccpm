@@ -6,35 +6,20 @@ from __future__ import annotations
 
 import os
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import pytest
 from claude import claude_double
-from conftest import log_of, state_of
+from conftest import TOOLS, Clock, log_of, state_of
 from overnight import record, work
 
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
-TOOLS = "Read,Edit,Bash(pytest:*)"
 SESSION_ID = claude_double.SESSION_ID
 
 
 class Stopped(Exception):
     """What stops overnight's process in a case, as the system stops it when the computer
     restarts."""
-
-
-class Clock:
-    """A clock that stands at 23:00:12 on 28 November 2026 and moves only by what overnight
-    sleeps."""
-
-    def __init__(self) -> None:
-        self.time = datetime(2026, 11, 28, 23, 0, 12)
-
-    def now(self) -> datetime:
-        return self.time
-
-    def sleep(self, seconds: float) -> None:
-        self.time += timedelta(seconds=seconds)
 
 
 def test_a_work_whose_first_run_ends_with_no_error_is_done_after_one_run(
@@ -303,9 +288,7 @@ def test_a_work_recorded_as_running_goes_on_in_its_conversation_as_a_retry(
     record_dir = record.start(clock.now(), work_dir)
     record.write(record_dir, record.State("running", work_dir, SESSION_ID, 1))
 
-    work.carry(
-        record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(clock.now, clock.sleep)
-    )
+    work.carry(record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), clock.of_work())
 
     call = double.calls()[0]
     assert (call["args"][-2:], call["stdin"], state_of(record_dir), log_of(record_dir)) == (
@@ -338,9 +321,7 @@ def test_a_work_whose_carrying_stopped_in_its_first_run_goes_on_in_its_conversat
         work.carry(
             record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(stopping, clock.sleep)
         )
-    work.carry(
-        record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(clock.now, clock.sleep)
-    )
+    work.carry(record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), clock.of_work())
 
     retry = double.calls()[1]
     assert (retry["args"][-2:], retry["stdin"], state_of(record_dir), log_of(record_dir)) == (
@@ -392,6 +373,6 @@ def carry(work_dir: str, retries: int) -> str:
     work.carry(
         record_dir,
         work.Work(work_dir, TOOLS, PROMPT, retries),
-        work.Clock(clock.now, clock.sleep),
+        clock.of_work(),
     )
     return record_dir

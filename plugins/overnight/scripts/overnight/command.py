@@ -49,12 +49,12 @@ def main(argv: list[str], root: str) -> None:
         ahead = _unended(entries)
         entries.append(entry)
         _run_queue(root, entries)
-    name = os.path.basename(entry.record_dir)
+    work_id = record.work_id(entry.record_dir)
     # TODO: a start time: a work given a start time waits until it, which this line says.
     if ahead:
-        print(f"overnight: work {name} waits its turn, to run in {entry.work.dir}")
+        print(f"overnight: work {work_id} waits its turn, to run in {entry.work.dir}")
     else:
-        print(f"overnight: work {name} started in {entry.work.dir}")
+        print(f"overnight: work {work_id} started in {entry.work.dir}")
     print(f"overnight: state and log in {entry.record_dir}/")
 
 

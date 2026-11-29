@@ -6,36 +6,15 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime, timedelta
 
 import pytest
 from claude import claude_double
-from conftest import state_of
+from conftest import Clock, add_to_queue, state_of
 from overnight import queue, record, runner, work
 
 SHOP = "Move the tests in tests/unittest_old/ to pytest"
 API = "Add type hints to src/, run mypy until it passes"
-TOOLS = "Read,Edit,Bash(pytest:*)"
 SESSION_ID = claude_double.SESSION_ID
-
-
-class Clock:
-    """A clock that stands at 23:00:12 on 28 November 2026 and moves only by what overnight
-    sleeps, doing `during_sleep` first on each sleep."""
-
-    def __init__(self) -> None:
-        self.time = datetime(2026, 11, 28, 23, 0, 12)
-        self.during_sleep = lambda: None
-
-    def now(self) -> datetime:
-        return self.time
-
-    def sleep(self, seconds: float) -> None:
-        self.during_sleep()
-        self.time += timedelta(seconds=seconds)
-
-    def of_work(self) -> work.Clock:
-        return work.Clock(self.now, self.sleep)
 
 
 def test_the_queues_works_run_one_after_another_in_the_order_added(
@@ -46,8 +25,8 @@ def test_the_queues_works_run_one_after_another_in_the_order_added(
     Then the first added runs, then the second, each done after 1 run, and the queue holds no
     work."""
     double.answer(claude_double.DONE, claude_double.DONE)
-    shop = add(work_dir, SHOP, 7)
-    api = add(api_dir, API, 7)
+    shop = add_to_queue(work_dir, SHOP, 7)
+    api = add_to_queue(api_dir, API, 7)
 
     runner.run(Clock().of_work())
 
@@ -67,8 +46,8 @@ def test_a_work_whose_retries_run_out_lets_the_next_run(
     When the runner runs the queue
     Then the first work is failed after 1 run, and the second runs after it and is done."""
     double.answer(claude_double.LIMIT, claude_double.DONE)
-    shop = add(work_dir, SHOP, 0)
-    api = add(api_dir, API, 7)
+    shop = add_to_queue(work_dir, SHOP, 0)
+    api = add_to_queue(api_dir, API, 7)
 
     runner.run(Clock().of_work())
 
@@ -86,8 +65,8 @@ def test_a_runner_started_while_another_runs_runs_nothing(
     When another runner starts
     Then the other runs no work, and the second work still waits its turn."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
-    add(work_dir, SHOP, 7)
-    api = add(api_dir, API, 7)
+    add_to_queue(work_dir, SHOP, 7)
+    api = add_to_queue(api_dir, API, 7)
     clock = Clock()
     seen: list[tuple[int, str]] = []
 
@@ -110,7 +89,7 @@ def test_a_runner_that_found_the_queue_empty_lets_the_next_runner_run(
     Then the new runner runs the work, and it's done."""
     double.answer(claude_double.DONE)
     runner.run(Clock().of_work())
-    shop = add(work_dir, SHOP, 7)
+    shop = add_to_queue(work_dir, SHOP, 7)
 
     runner.run(Clock().of_work())
 
@@ -126,9 +105,9 @@ def test_a_stopped_queue_goes_on_from_its_running_work_in_its_conversation(
     Then the first work goes on by --resume in its conversation and is done after 2 runs, and
     then the second runs its prompt and is done after 1 run."""
     double.answer(claude_double.RESUMED, claude_double.DONE)
-    shop = add(work_dir, SHOP, 7)
+    shop = add_to_queue(work_dir, SHOP, 7)
     record.write(shop, record.State("running", work_dir, SESSION_ID, 1))
-    api = add(api_dir, API, 7)
+    api = add_to_queue(api_dir, API, 7)
 
     runner.run(Clock().of_work())
 
@@ -152,7 +131,7 @@ def test_an_ended_work_left_in_the_queue_runs_no_more(
     """Given a queue that stopped as its one work ended, leaving it recorded as done in the queue
     When a runner runs the queue
     Then no work runs, and the queue holds no work."""
-    shop = add(work_dir, SHOP, 7)
+    shop = add_to_queue(work_dir, SHOP, 7)
     record.write(shop, record.State("done", work_dir, SESSION_ID, 1))
 
     runner.run(Clock().of_work())
@@ -176,7 +155,7 @@ def test_a_work_added_as_the_one_before_ends_runs(
         monkeypatch.setattr(queue, "held", held)
         with held() as entries:
             yield entries
-        added.append(add(work_dir, SHOP, 7))
+        added.append(add_to_queue(work_dir, SHOP, 7))
         runner.run(Clock().of_work())
 
     monkeypatch.setattr(queue, "held", held_then_add)
@@ -184,14 +163,6 @@ def test_a_work_added_as_the_one_before_ends_runs(
     runner.run(Clock().of_work())
 
     assert (cwds(double), status_runs(added[0])) == ([work_dir], ("done", 1))
-
-
-def add(work_dir: str, prompt: str, retries: int) -> str:
-    """Adds a work to the queue, as the command does, and gives its record folder."""
-    record_dir = record.start(datetime(2026, 11, 28, 23, 0, 12), work_dir)
-    with queue.held() as entries:
-        entries.append(queue.Entry(record_dir, work.Work(work_dir, TOOLS, prompt, retries)))
-    return record_dir
 
 
 def cwds(double: claude_double.Double) -> list[str]:

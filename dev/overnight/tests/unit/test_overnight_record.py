@@ -4,13 +4,10 @@ the `overnight` command in test_overnight_command.py."""
 from __future__ import annotations
 
 import os
-from datetime import datetime
 
 import pytest
-from conftest import log_of, state_of
+from conftest import START, log_of, state_of
 from overnight import record
-
-START = datetime(2026, 11, 28, 23, 0, 12)
 
 
 def test_a_new_work_gets_a_folder_named_by_its_start_under_the_users_state(home: str) -> None:

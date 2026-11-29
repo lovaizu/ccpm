@@ -1,7 +1,8 @@
 """What overnight's cases share: the folder of overnight's code on the import path, as its command
 puts `scripts/` there, and this folder, where the double of claude lies, as the type checker finds
 each there; the system's temporary folder and the home of each case, empty; the double of claude
-first on the PATH; and the state and the log that a work's record folder holds."""
+first on the PATH; a clock that moves only as overnight sleeps; a work added to the queue as the
+command adds it; and the state and the log that a work's record folder holds."""
 
 from __future__ import annotations
 
@@ -9,7 +10,8 @@ import json
 import os
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
@@ -23,6 +25,12 @@ for folder in (SCRIPTS, HERE):
         sys.path.insert(0, folder)
 
 from claude import claude_double
+from overnight import queue, record, work
+
+# The tools that each case's works may use.
+TOOLS = "Read,Edit,Bash(pytest:*)"
+# The moment that each case's clock starts at, and that each work it adds to the queue is added at.
+START = datetime(2026, 11, 28, 23, 0, 12)
 
 
 @pytest.fixture(autouse=True)
@@ -67,6 +75,34 @@ def api_dir(tmp_path: Any) -> str:
     folder = os.path.join(str(tmp_path), "api")
     os.makedirs(folder)
     return folder
+
+
+class Clock:
+    """A clock that stands at 23:00:12 on 28 November 2026 and moves only by what overnight
+    sleeps, doing `during_sleep` first on each sleep."""
+
+    def __init__(self) -> None:
+        self.time = START
+        self.during_sleep: Callable[[], None] = lambda: None
+
+    def now(self) -> datetime:
+        return self.time
+
+    def sleep(self, seconds: float) -> None:
+        self.during_sleep()
+        self.time += timedelta(seconds=seconds)
+
+    def of_work(self) -> work.Clock:
+        return work.Clock(self.now, self.sleep)
+
+
+def add_to_queue(work_dir: str, prompt: str, retries: int) -> str:
+    """Adds a work to the queue as the command does, but with no runner to run it, and gives the
+    work's record folder."""
+    record_dir = record.start(START, work_dir)
+    with queue.held() as entries:
+        entries.append(queue.Entry(record_dir, work.Work(work_dir, TOOLS, prompt, retries)))
+    return record_dir
 
 
 def state_of(record_dir: str) -> dict[str, Any]:

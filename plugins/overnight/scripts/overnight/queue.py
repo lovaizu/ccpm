@@ -44,10 +44,7 @@ def held() -> Iterator[list[Entry]]:
         path = os.path.join(folder, _QUEUE)
         entries = _read(path)
         yield entries
-        with open(path + ".new", "w", encoding="utf-8") as f:
-            json.dump([asdict(entry) for entry in entries], f, indent=2)
-            f.write("\n")
-        os.replace(path + ".new", path)
+        record.write_whole(path, [asdict(entry) for entry in entries])
 
 
 def _read(path: str) -> list[Entry]:

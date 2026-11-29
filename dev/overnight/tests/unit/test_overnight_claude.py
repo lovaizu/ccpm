@@ -7,9 +7,8 @@ import os
 
 import pytest
 from claude import claude_double
+from conftest import TOOLS
 from overnight import claude
-
-TOOLS = "Read,Edit,Bash(pytest:*)"
 
 
 def test_asks_a_new_run_in_the_conversation_named_with_the_prompt_on_stdin(

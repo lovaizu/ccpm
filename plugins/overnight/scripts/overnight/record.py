@@ -12,7 +12,7 @@ from datetime import datetime
 # Where the user's tools keep their state, as the XDG Base Directory Specification's default of
 # $XDG_STATE_HOME says, apart from the folder that the work runs in.
 _STATES = os.path.join("~", ".local", "state", "overnight")
-STATE = "state.json"
+_STATE = "state.json"
 LOG = "log"
 # The statuses of a work that has ended, which overnight runs no more.
 _ENDED = ("done", "failed")
@@ -63,18 +63,30 @@ def start(now: datetime, work_dir: str) -> str:
     return record_dir
 
 
+def work_id(record_dir: str) -> str:
+    """The ID of the work whose record folder is `record_dir`, such as 20261128-230012, by which
+    the start and the log name the work."""
+    return os.path.basename(record_dir)
+
+
 def read(record_dir: str) -> State:
     """Gives the state that the state.json in the work's `record_dir` holds, as write wrote it."""
-    with open(os.path.join(record_dir, STATE), encoding="utf-8") as f:
+    with open(os.path.join(record_dir, _STATE), encoding="utf-8") as f:
         return State(**json.load(f))
 
 
 def write(record_dir: str, state: State) -> None:
-    """Has the state.json in the work's `record_dir` hold `state` alone. A reader at any
-    moment finds the old state or the new, never part of one."""
-    path = os.path.join(record_dir, STATE)
+    """Has the state.json in the work's `record_dir` hold `state` alone, as write_whole writes
+    it."""
+    write_whole(os.path.join(record_dir, _STATE), asdict(state))
+
+
+def write_whole(path: str, value: object) -> None:
+    """Has the file at `path` hold `value` alone, in JSON. A reader at any moment finds the file
+    as it was before or as it is after, never half written, as the new file is written beside it
+    and then takes its place."""
     with open(path + ".new", "w", encoding="utf-8") as f:
-        json.dump(asdict(state), f, indent=2)
+        json.dump(value, f, indent=2)
         f.write("\n")
     os.replace(path + ".new", path)
 

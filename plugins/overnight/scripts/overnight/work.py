@@ -3,7 +3,6 @@ before each, and what each run adds to the work's state and log."""
 
 from __future__ import annotations
 
-import os
 import time
 import uuid
 from collections.abc import Callable
@@ -52,12 +51,12 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
     conversation, as it starts and after each run, and a line in its log as each run starts and
     ends. A run that Claude Code can't start, such as when the work's `dir` is gone, is a stop like
     any other, retried until the retries run out. Gives the work's last state: done or failed."""
-    begun = record.read(record_dir)
+    recorded = record.read(record_dir)
     # overnight names the conversation itself before the first run, and keeps it in the state, as
     # Claude Code names it only in a run's reply, which a run stopped short may never give.
-    new = begun.session_id is None
-    session_id = begun.session_id or str(uuid.uuid4())
-    runs = begun.runs
+    new = recorded.session_id is None
+    session_id = recorded.session_id or str(uuid.uuid4())
+    runs = recorded.runs
     record.write(record_dir, record.State("running", work.dir, session_id, runs))
     while True:
         runs += 1
@@ -93,8 +92,8 @@ def _end(record_dir: str, state: record.State, last: str) -> record.State:
     end."""
     record.write(record_dir, state)
     record.log(record_dir, last)
-    runs = f"{state.runs} run" if state.runs == 1 else f"{state.runs} runs"
-    record.log(record_dir, f"work {os.path.basename(record_dir)} {state.status} after {runs}")
+    runs = f"{state.runs} run{'' if state.runs == 1 else 's'}"
+    record.log(record_dir, f"work {record.work_id(record_dir)} {state.status} after {runs}")
     return state
 
 

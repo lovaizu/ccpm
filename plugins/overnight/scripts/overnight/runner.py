@@ -23,6 +23,8 @@ def run(clock: work.Clock, starting: Callable[[str], None] = lambda record_dir: 
     as it ended, is dropped without running again. A work added at any moment before the runner
     finds the queue empty runs, and one added after it has a new runner run it, as the runner lets
     go of its lock before another holder can get the queue."""
+    # The lock is let go of by hand, not by a `with`, as the runner lets go of it inside the held
+    # queue, below.
     lock = open(os.path.join(record.folder(), _LOCK), "a", encoding="utf-8")  # noqa: SIM115
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -38,6 +40,8 @@ def run(clock: work.Clock, starting: Callable[[str], None] = lambda record_dir: 
             while entries and record.read(entries[0].record_dir).ended:
                 entries.pop(0)
             if not entries:
+                # The runner's lock goes before the queue's, so that a work added right after
+                # finds no runner, and the runner that its command starts runs it.
                 lock.close()
                 return
             entry = entries[0]
