@@ -102,15 +102,15 @@ as done:
 ```console
 $ cat ~/.local/state/overnight/20261128-230012/log
 23:00 run 1 started
-01:12 run 1 stopped: 5-hour limit reached ∙ resets 4am. Retry 1 of 7 at 01:17.
+01:12 run 1 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 1 of 7 at 01:17.
 01:17 run 2 started
-01:17 run 2 stopped: 5-hour limit reached ∙ resets 4am. Retry 2 of 7 at 01:27.
+01:17 run 2 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 2 of 7 at 01:27.
 01:27 run 3 started
-01:27 run 3 stopped: 5-hour limit reached ∙ resets 4am. Retry 3 of 7 at 02:27.
+01:27 run 3 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 3 of 7 at 02:27.
 02:27 run 4 started
-02:27 run 4 stopped: 5-hour limit reached ∙ resets 4am. Retry 4 of 7 at 03:27.
+02:27 run 4 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 4 of 7 at 03:27.
 03:27 run 5 started
-03:27 run 5 stopped: 5-hour limit reached ∙ resets 4am. Retry 5 of 7 at 04:27.
+03:27 run 5 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 5 of 7 at 04:27.
 04:27 run 6 started
 05:31 run 6 done
 work 20261128-230012 done after 6 runs

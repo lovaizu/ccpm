@@ -4,7 +4,8 @@
 # ccpm holds no Japanese, so the Japanese check is off. A template's links
 # are slots that a writer fills, so the links check leaves the templates out.
 # rn's records of the work in .rn/ quote the user's and the readers' words as
-# said, not prose for a reader, so the English check leaves them out.
+# said, links of the files they quote among them, not prose for a reader, so
+# the English and links checks leave them out.
 pre-commit:
   jobs:
     - name: japanese
@@ -15,6 +16,7 @@ pre-commit:
     - name: links
       exclude:
         - "plugins/rn/domain/best-practices/*/template.md"
+        - ".rn/**"
 
 # The checks of dev/scripts/check.sh, once before each push, in the working tree. git gives a hook
 # the repository it runs for, such as GIT_DIR, which the git repositories the tests make would take

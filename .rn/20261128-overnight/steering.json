@@ -86,7 +86,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "011",
+      "task": "Mend overnight's texts to what it ships, as the inspection found them apart: the README walkthrough's log shows the stop reason in Claude Code's own words, as the repository records them; the CHANGELOG names the version 0.1.0 with its date, as rn's CHANGELOG names each version that reaches users; and dev/README.md lists overnight's folder beside Rn's.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",
@@ -123,7 +131,8 @@
     "The start time's first Round is made again on its evaluation to one problem: a test named for it shows that a queue going on after a stop, before a work's start time, keeps the work waiting until that time, as the target assumes it.",
     "The start time is enough, as its tests show it works, and how many run at once is the next and last target, as #105's requirements give it: 3 at once by default, the number changed by `--jobs <count>`, named as make and GNU parallel name it, and kept in the queue for the works after it; works in the same folder never run at once, as two works editing the same files at once would undo each other, which the outcome of each work carried through by morning rules out.",
     "How many run at once is made again on its first Round's evaluation to two problems: a test shows that a count lowered below the works already running, such as `--jobs 1` while three run, starts no work until fewer than that many run, as the target assumes never more run at once than given; and the check in runner.startable that decides nothing the folder check doesn't is dropped, as no case calls for it. Left out: that a work added while the runner runs starts within a minute of the command's `started`, as a minute costs the night nothing.",
-    "How many run at once goes on to its refactor as its second Round holds it. Left out: a test of a work whose start time comes while a work in its folder runs, as the folder rule and the start time each have their tests and one check in runner.startable holds both."
+    "How many run at once goes on to its refactor as its second Round holds it. Left out: a test of a work whose start time comes while a work in its folder runs, as the folder rule and the start time each have their tests and one check in runner.startable holds both.",
+    "The inspection's findings are weighed: the walkthrough's stop reason, the CHANGELOG's version heading, and dev/README.md's list of the plugins' folders are mended, as each says other than what the work ships or the repository does; the pull request's title and description are brought to the shape of #91, naming overnight 0.1.0 and all it does; the hand-written answers of the double stay, as the plugin guide's rule on records is for plugins of roles, which overnight isn't."
   ],
   "rn": "0.13.0-rc.4"
 }

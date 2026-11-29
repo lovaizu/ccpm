@@ -8,6 +8,7 @@ Each plugin is built as [the rules of plugin development](../.claude/rules/dev.m
 work.
 
 - [Rn](./rn/)
+- [overnight](./overnight/)
 
 ## The checks on every push
 
