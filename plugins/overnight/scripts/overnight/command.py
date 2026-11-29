@@ -15,9 +15,10 @@ from datetime import datetime, time, timedelta
 
 from overnight import queue, record, runner, work
 
-# The retries of a work where the user gives no count: with the waits of the work module, 7 retries
-# wait 5 hours and 15 minutes in all, past the 5-hour limit after any stop.
-RETRIES = 7
+# The retries of a work where the user gives no count: with the waits of the work module, 14 retries
+# wait 12 hours and 15 minutes in all, a night after any stop, past the 5-hour limit and a weekly
+# limit that lifts within it.
+RETRIES = 14
 # What the queue's own process runs: overnight's code from `scripts/`, its one argument, and the
 # runner module's main, so that it finds the code wherever the plugin lies.
 _RUNNER = "import sys; sys.path.insert(0, sys.argv[1]); from overnight import runner; runner.main()"

@@ -86,11 +86,11 @@ def test_help_says_allowed_tools_is_required() -> None:
     )
 
 
-def test_help_says_retries_defaults_to_7() -> None:
+def test_help_says_retries_defaults_to_14() -> None:
     """Given overnight, installed
     When the user runs `overnight --help`
-    Then it lists `--retries`, whose default is 7."""
-    assert "--retries COUNT how many times a stopped work is retried (default: 7)" in help_text()
+    Then it lists `--retries`, whose default is 14."""
+    assert "--retries COUNT how many times a stopped work is retried (default: 14)" in help_text()
 
 
 def test_help_says_at_starts_a_work_at_a_time_and_defaults_to_its_turn() -> None:
@@ -278,7 +278,7 @@ def test_a_started_work_writes_its_errors_to_its_log(
     double.answer(claude_double.LIMIT)
     overnight("--dir", work_dir, "--allowed-tools", TOOLS, PROMPT)
     record_dir = the_record_dir(home)
-    logged(record_dir, "Retry 1 of 7")
+    logged(record_dir, "Retry 1 of 14")
 
     os.kill(double.calls()[0]["sid"], signal.SIGINT)
 
@@ -294,7 +294,7 @@ def test_a_work_added_while_the_queue_runs_as_many_as_its_count_waits_its_turn(
     log, and the second work is recorded as waiting, with no runs."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
     started = overnight("--dir", work_dir, "--allowed-tools", TOOLS, "--jobs", "1", PROMPT)
-    logged(record_dir_of(started), "Retry 1 of 7")
+    logged(record_dir_of(started), "Retry 1 of 14")
 
     ran = overnight("--dir", api_dir, "--allowed-tools", TOOLS, API)
 

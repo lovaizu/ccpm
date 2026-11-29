@@ -14,12 +14,12 @@
         ],
         "solutions": [
           {
-            "solution": "The user starts one work from Claude Code by `overnight`, with its folder, its prompt, and the tools it may use, and leaves; it runs apart from the session through `claude -p`, so closing Claude Code doesn't stop it, and on the usage limit or any error it is asked to go on in the same conversation after a wait of 5, 10, then 60 minutes, up to 7 retries by default or as many as the user says, so that by morning the work is done, or recorded as failed, with its log.",
+            "solution": "The user starts one work from Claude Code by `overnight`, with its folder, its prompt, and the tools it may use, and leaves; it runs apart from the session through `claude -p`, so closing Claude Code doesn't stop it, and on the usage limit or any error it is asked to go on in the same conversation after a wait of 5, 10, then 60 minutes, up to 14 retries by default or as many as the user says, so that by morning the work is done, or recorded as failed, with its log.",
             "assumptions": [
               "A run succeeded exactly when `claude -p --output-format json` exits 0 and its result has `is_error` false; the usage limit and other errors show as anything else.",
               "`claude -p --resume <session_id>` goes on from where the failed run stopped.",
               "Asking again while the limit holds only fails again, and does no harm.",
-              "Waits of 5, 10, then 60 minutes each, 7 times, wait 5 hours and 15 minutes in all, so they outlast the 5-hour limit after any stop, and resume within an hour of its lifting.",
+              "Waits of 5, 10, then 60 minutes each, 14 times, wait 12 hours and 15 minutes in all, so they outlast a night after any stop, the 5-hour limit and a weekly one that lifts within the night, and resume within an hour of its lifting.",
               "Unit tests with a stand-in for `claude` that answers as the real one does show that it works, so the user need not try it on a real night."
             ]
           }
@@ -86,7 +86,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "013",
+      "task": "Raise overnight's default count of retries from 7 to 14, so that its waits of 5, 10, then 60 minutes each span 12 hours and 15 minutes, a night after any stop: the default in the code and `--help`, and the README's waits, its sum, and the walkthrough's log.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",
@@ -125,7 +133,8 @@
     "How many run at once is made again on its first Round's evaluation to two problems: a test shows that a count lowered below the works already running, such as `--jobs 1` while three run, starts no work until fewer than that many run, as the target assumes never more run at once than given; and the check in runner.startable that decides nothing the folder check doesn't is dropped, as no case calls for it. Left out: that a work added while the runner runs starts within a minute of the command's `started`, as a minute costs the night nothing.",
     "How many run at once goes on to its refactor as its second Round holds it. Left out: a test of a work whose start time comes while a work in its folder runs, as the folder rule and the start time each have their tests and one check in runner.startable holds both.",
     "The inspection's findings are weighed: the walkthrough's stop reason, the CHANGELOG's version heading, and dev/README.md's list of the plugins' folders are mended, as each says other than what the work ships or the repository does; the pull request's title and description are brought to the shape of #91, naming overnight 0.1.0 and all it does; the hand-written answers of the double stay, as the plugin guide's rule on records is for plugins of roles, which overnight isn't.",
-    "The two findings of a work whose carrying fails unforeseen and of a deleted record folder are left as they were, as the user judged them trivial many, not the vital few; their mend is undone."
+    "The two findings of a work whose carrying fails unforeseen and of a deleted record folder are left as they were, as the user judged them trivial many, not the vital few; their mend is undone.",
+    "Waiting until the reset time that Claude Code reports, as `resetsAt` in stream-json, is left out, as the user chose the waits as they are: it's in no official document. 14 retries by default, as the user wants overnight to go on for about 12 hours, a night, so that a weekly limit that lifts within the night is outlasted too; this replaces the 7 retries spanning 5 hours."
   ],
   "rn": "0.13.0-rc.4"
 }

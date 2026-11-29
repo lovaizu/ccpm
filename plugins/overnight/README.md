@@ -102,15 +102,15 @@ as done:
 ```console
 $ cat ~/.local/state/overnight/20261128-230012/log
 23:00 run 1 started
-01:12 run 1 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 1 of 7 at 01:17.
+01:12 run 1 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 1 of 14 at 01:17.
 01:17 run 2 started
-01:17 run 2 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 2 of 7 at 01:27.
+01:17 run 2 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 2 of 14 at 01:27.
 01:27 run 3 started
-01:27 run 3 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 3 of 7 at 02:27.
+01:27 run 3 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 3 of 14 at 02:27.
 02:27 run 4 started
-02:27 run 4 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 4 of 7 at 03:27.
+02:27 run 4 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 4 of 14 at 03:27.
 03:27 run 5 started
-03:27 run 5 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 5 of 7 at 04:27.
+03:27 run 5 stopped: You've hit your limit · resets 4am (Asia/Tokyo). Retry 5 of 14 at 04:27.
 04:27 run 6 started
 05:31 run 6 done
 work 20261128-230012 done after 6 runs
@@ -173,9 +173,10 @@ few.
 
 ### "What if the limit lifts late, or an error keeps coming?"
 
-overnight retries 7 times by default, and those retries wait 5 hours and 15 minutes in all. The
-limit lifts at most 5 hours after a stop, so the 7 retries outlast it after any stop. To retry more
-or fewer times, give `--retries <count>`.
+overnight retries 14 times by default, and those retries wait 12 hours and 15 minutes in all, so
+they outlast a night after any stop. The 5-hour limit lifts at most 5 hours after a stop, so the
+retries outlast it, and they outlast a weekly limit that lifts within the night. To retry more or
+fewer times, give `--retries <count>`.
 
 Once the retries run out, overnight records the work as failed, with `"status": "failed"` in
 `state.json`. In the morning, open the folder that overnight printed when the work started, such
