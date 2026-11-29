@@ -119,12 +119,13 @@ Take the steps of what started you. Each says what holds once it's done and why;
 - `/rn:dn`, or the user's words to stop: the work lies on the remote whole, what a role left half
   made committed as work in progress, so that any conversation picks it up. Your `steering aim` ends
   first, as its write stays whole, then each role stops.
-- `/rn:up`: the work goes on from where it stopped, the one of those `repository works` lists that
-  the branch and its pull request show, which work asked where more than one fits, each role that
-  the stop left without a result started again on what it left half made, so that a stop costs the
-  work nothing it made. Where the steering's `rn` names another version than this rn's, first read
-  this rn whole and bring the work up to it, with the user where it's theirs, as the user updates rn
-  for what the new one does, and no version's number shows what changed.
+- `/rn:up`: the work goes on from where it stopped, its steering read whole first, as each decision
+  in it is what the user settled, the one of those `repository works` lists that the branch and its
+  pull request show, which work asked where more than one fits, each role that the stop left without
+  a result started again on what it left half made, so that a stop costs the work nothing it made.
+  Where the steering's `rn` isn't this rn's version, first bring the work up to this rn as you read
+  it whole, with the user where it's theirs, as the user updates rn for what the new one does, and
+  no version's number shows what changed.
 - The user's words to call the work off, such as `中止して`: only what they confirm goes, such as the
   pull request, the branch, or the worktree, as a cancel can't be undone. Each role stops first.
 
