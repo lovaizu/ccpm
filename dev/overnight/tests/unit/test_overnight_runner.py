@@ -505,6 +505,28 @@ def test_a_count_given_while_the_queue_runs_holds_for_the_works_after_it(
     assert (first_line(api), status_runs(api)) == ("23:01 run 1 started", ("done", 1))
 
 
+def test_a_count_lowered_below_the_works_running_starts_no_work_until_fewer_run(
+    double: claude_double.Double, tmp_path: Any
+) -> None:
+    """Given a runner of a queue given no count, of four works in four folders, the first three
+    running after the usage limit stopped each at 23:00, the first two done at 23:05 and the third
+    at 23:15
+    When the queue is given a count of 1 at 23:00
+    Then the fourth starts at 23:15, once none of the three runs, and is done."""
+    dirs = folders(str(tmp_path), 4)
+    double.answer_in(dirs[0], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[1], claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[2], claude_double.LIMIT, claude_double.LIMIT, claude_double.RESUMED)
+    double.answer_in(dirs[3], claude_double.DONE)
+    *_, four = [add_to_queue(d, SHOP, 7) for d in dirs]
+    clock = Clock()
+    clock.during_sleep = lambda: run_at_once(1)
+
+    runner.run(clock.of_work())
+
+    assert (first_line(four), status_runs(four)) == ("23:15 run 1 started", ("done", 1))
+
+
 def test_a_stopped_queue_goes_on_with_as_many_works_at_once_as_it_was_given(
     double: claude_double.Double, tmp_path: Any
 ) -> None:

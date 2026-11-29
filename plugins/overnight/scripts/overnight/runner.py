@@ -27,15 +27,15 @@ def startable(
     entries: list[queue.Entry], jobs: int, running: list[queue.Entry], now: datetime
 ) -> list[queue.Entry]:
     """The works of `entries` that start at `now` beside `running`, the works that run, in the
-    order added: each that isn't running, whose start time has come by `now`, and in whose folder
-    neither a running work nor one picked before it runs, until `jobs` works run. Gives [] where
-    `jobs` or more run."""
+    order added: each whose start time has come by `now`, and in whose folder neither a running
+    work nor one picked before it runs, so that no running work starts again, until `jobs` works
+    run. Gives [] where `jobs` or more run."""
     picked: list[queue.Entry] = []
     dirs = {entry.work.dir for entry in running}
     for entry in entries:
         if len(running) + len(picked) >= jobs:
             break
-        if entry not in running and entry.work.dir not in dirs and entry.has_come(now):
+        if entry.work.dir not in dirs and entry.has_come(now):
             picked.append(entry)
             dirs.add(entry.work.dir)
     return picked
