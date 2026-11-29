@@ -1,0 +1,1 @@
+import{t as e}from"./virtual_solid-ssr-entry-client-brSXjriV.js";var t=e(`<section class=p-4>`);function n(){return t()}export{n as default};

@@ -5,8 +5,8 @@ import { timingSafeEqual } from "node:crypto";
 /** What the guard compares each request with. */
 export type Expected = { host: string; token: string };
 
-/** The header that carries the token. */
-export const TOKEN_HEADER = "X-Spot-Token";
+// The header that carries the token.
+const TOKEN_HEADER = "X-Spot-Token";
 
 function same(a: string, b: string): boolean {
   const left = Buffer.from(a);
@@ -18,7 +18,7 @@ function same(a: string, b: string): boolean {
  * Gives the refusal of a request that the server must not answer, or undefined for one it may.
  * It refuses, with 403, a Host other than `expected.host`, an Origin other than the page's own, and
  * a request that changes something without an Origin; and, with 401, a request under /api/ without
- * the token in TOKEN_HEADER.
+ * the token in the header X-Spot-Token.
  */
 export function refusalOf(request: Request, expected: Expected): Response | undefined {
   const host = request.headers.get("Host");

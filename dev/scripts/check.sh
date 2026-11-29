@@ -73,34 +73,26 @@ print(" ".join("--search-path " + folder for folder in sys.path if folder not in
   held design pyrefly check $paths $code
 done
 
-# spot's TypeScript, the page's in dev/spot and the plugin's in plugins/spot, by the tools of
-# dev/spot/package.json, with the settings that dev/spot holds. Without the tools the checks fail,
-# as a skipped check would pass code that nobody checked.
-tools=dev/spot/node_modules/.bin
-spot="dev/spot/src dev/spot/vite.config.ts dev/spot/oxlint.config.ts dev/spot/knip.ts
-  plugins/spot/hooks plugins/spot/server plugins/spot/scripts"
+# The repository's TypeScript and JavaScript, in dev/, in plugins/, and in the checks' settings,
+# by the tools of package.json, with the settings of the files at the top of the repository.
+# Without the tools the checks fail, as a skipped check would pass code that nobody checked.
+tools=node_modules/.bin
 if ! command -v bun >/dev/null 2>&1 || [ ! -d "$tools" ]; then
-  echo "check.sh: can't check spot's TypeScript, as bun or $tools is missing. Fix: install Bun," \
-    "then run \`bun install --frozen-lockfile\` in dev/spot" >&2
+  echo "check.sh: can't check the TypeScript, as bun or $tools is missing. Fix: install Bun," \
+    "then run \`bun install --frozen-lockfile\` at the top of the repository" >&2
   exit 1
 fi
-# Solid 2's rules, import cycles, a function more complex than one reading can follow, and each
-# layer of the page importing only from the layers below it, by dev/spot/oxlint.config.ts.
-held design "$tools/oxlint" -c dev/spot/oxlint.config.ts --deny-warnings $spot
-"$tools/oxfmt" -c dev/spot/.oxfmtrc.json --check $spot
-# The types of the page, and of the server and the scripts, which run on Bun. The mod's types come
-# from Claude Code, which lays them in the plugin's folder as it loads the plugin from there, as
-# `claude --plugin-dir plugins/spot` does.
-(cd dev/spot && bun check && bun check -p tsconfig.server.json)
-if [ -d plugins/spot/.claude-plugin/types/claude-code ]; then
-  (cd dev/spot && bun check -p tsconfig.mod.json)
-else
-  echo "check.sh: the mod's types go unchecked, as Claude Code hasn't laid its declarations in"\
-    "plugins/spot/.claude-plugin/types. Run \`claude --plugin-dir plugins/spot\` once to lay them"
-fi
-# The page's code that nothing uses, by dev/spot/knip.ts, and code copied between any two files.
-(cd dev/spot && held design node_modules/.bin/knip --no-progress)
-held design "$tools/jscpd" --exit-code 1 --silent $spot
+# Import cycles, a function more complex than one reading can follow, and, in spot's page, Solid 2's
+# rules and each layer importing only from the layers below it, by oxlint.config.ts.
+held design "$tools/oxlint" --deny-warnings .
+# The format of the TypeScript and JavaScript alone, by .oxfmtrc.json.
+"$tools/oxfmt" --check .
+# The types of the code that runs on Bun and of the page, by the projects that tsconfig.json names.
+# The mod's types come from Claude Code, whose check of the plugins' manifests below checks them.
+bun check -b
+# Code that nothing uses, by knip.ts, and code copied between any two files, by .jscpd.json.
+held design "$tools/knip" --no-progress
+held design "$tools/jscpd" --silent
 
 # Each of rn's best practices holds to its schema, as every role reads it by that form.
 python3 dev/scripts/practices.py plugins/rn/domain/best-practices/*/best-practice.json
@@ -126,6 +118,14 @@ COVERAGE_FILE="$scratch/.coverage" coverage run --rcfile=pyproject.toml -m pytes
 COVERAGE_FILE="$scratch/.coverage" coverage combine -q
 COVERAGE_FILE="$scratch/.coverage" held tests coverage report
 
+# Each plugin's manifest, and the types of each mod, by the declarations of the Claude Code that
+# checks them.
+if ! command -v claude >/dev/null 2>&1; then
+  echo "check.sh: can't check the manifests and the mods' types, as claude is missing. Fix: run" \
+    "\`npm ci --ignore-scripts\` and \`node node_modules/@anthropic-ai/claude-code/install.cjs\`" \
+    "in dev/scripts, then put dev/scripts/node_modules/.bin on the PATH" >&2
+  exit 1
+fi
 for manifest in plugins/*/.claude-plugin/plugin.json; do
   claude plugin validate "${manifest%/.claude-plugin/plugin.json}" --strict
 done

@@ -1,0 +1,7 @@
+// The TypeScript projects of the repository, which `bun check -b` and editors follow: the code that
+// runs on Bun, and spot's page. The mods' types are Claude Code's to check, by `claude plugin
+// validate`.
+{
+  "files": [],
+  "references": [{ "path": "./tsconfig.bun.json" }, { "path": "./tsconfig.page.json" }]
+}

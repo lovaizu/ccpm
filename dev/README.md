@@ -25,12 +25,13 @@ CI runs these checks on every push:
 - that each plugin works from its own folder, uses another plugin only through `dependencies`, and
   carries its LICENSE, by `dev/scripts/standalone.py`
 - each plugin's unit tests, and that they run every line and branch of the plugins' code
-- the checks of spot's TypeScript:
-  - the rules of Solid 2, import cycles, a function more complex than one reading can follow, and
-    each layer of the page importing only from the layers below it, by Oxlint
+- the checks of the TypeScript and JavaScript in `dev/` and `plugins/`, set in the files at the top
+  of the repository:
+  - import cycles and a function more complex than one reading can follow, and, in spot's page, the
+    rules of Solid 2 and each layer importing only from the layers below it, by Oxlint
   - the format, by oxfmt
-  - the types, by Bun
-  - the page's code that nothing uses, by knip
+  - the types, by Bun, and the types of each mod, by Claude Code's check of the manifests
+  - code that nothing uses, by knip
   - copied code, by jscpd
 
 Each night, CI runs the checks again on the oldest Python and the newest, of `main` and of each
@@ -40,23 +41,24 @@ Run the checks from the top of the repository:
 
 ```console
 uv sync --locked
-(cd dev/scripts && npm ci --ignore-scripts)
-(cd dev/spot && bun install --frozen-lockfile)
-uv run sh dev/scripts/check.sh
+(cd dev/scripts && npm ci --ignore-scripts && node node_modules/@anthropic-ai/claude-code/install.cjs)
+bun install --frozen-lockfile
+PATH="$PWD/dev/scripts/node_modules/.bin:$PATH" uv run sh dev/scripts/check.sh
 ```
 
 `uv sync --locked` sets up the tools of `pyproject.toml`'s `dev` group in `.venv`, with
-[uv](https://docs.astral.sh/uv/). Run the checks there. `npm ci` sets up
-Mermaid's parser in `dev/scripts/node_modules`. Without it, the check of the diagrams fails and
-says how to set it up, as a skipped check would pass a diagram that nobody parsed.
-`bun install --frozen-lockfile` sets up spot's tools in `dev/spot/node_modules`, from
-`dev/spot/bun.lock`, with [Bun](https://bun.sh). Without them, the checks of spot's TypeScript
-fail the same way.
+[uv](https://docs.astral.sh/uv/). Run the checks there. `npm ci` sets up Claude Code and
+Mermaid's parser in `dev/scripts/node_modules`, and `install.cjs` links Claude Code's binary. Without
+them, the checks of the manifests and of the diagrams fail and say how to set them up, as a skipped
+check would pass what nobody checked. `bun install --frozen-lockfile` sets up the tools of the
+TypeScript checks and spot's page in `node_modules` and `dev/spot/node_modules`, from `bun.lock`,
+with [Bun](https://bun.sh). Without them, the checks of the TypeScript fail the same way.
 
 Each tool the checks install must match the hashes of the files in its lock, so a version
 replaced on PyPI or npm after the lock doesn't install. The Python tools come from `uv.lock`.
 `uv lock` makes that file from `pyproject.toml`, with each tool at the newest version that runs on
-each Python. Claude Code and Mermaid's parser come from `dev/scripts/package-lock.json`.
+each Python. Claude Code and Mermaid's parser come from `dev/scripts/package-lock.json`, and the
+TypeScript checks' tools from `bun.lock`.
 
 ## Before each commit and each push
 
@@ -68,8 +70,9 @@ or `gh pr` command, a hook of `.claude/settings.json` checks its title and body.
 lovaizu/repofiles puts these files, and `lefthook-repo.yml` and `.vale.ini` hold what ccpm
 changes.
 
-Before each push, lefthook runs `sh dev/scripts/check.sh` once in the working tree, and stops the
-push on a failure.
+Before each push, lefthook sets up the tools of `bun.lock`, runs `sh dev/scripts/check.sh` once
+in the working tree, and stops the push on a failure.
 
-Turn the hooks on once in a clone with `lefthook install`. They need uv on the PATH, and what
+Turn the hooks on once in a clone with `lefthook install`. They need uv, Bun, and Claude Code on
+the PATH, Mermaid's parser in `dev/scripts/node_modules`, and what
 [lovaizu/repofiles](https://github.com/lovaizu/repofiles#readme) says it needs.

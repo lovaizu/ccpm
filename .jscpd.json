@@ -1,0 +1,6 @@
+{
+  "path": ["."],
+  "format": ["typescript", "javascript", "tsx"],
+  "ignore": ["**/node_modules/**", "plugins/*/dist/**", "dev/spot/file-routes.d.ts"],
+  "exitCode": 1
+}

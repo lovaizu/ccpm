@@ -16,14 +16,7 @@
   "devDependencies": {
     "@solidjs/vite-plugin": "3.0.1",
     "@tailwindcss/vite": "4.3.5",
-    "@types/bun": "1.4.5",
-    "eslint-plugin-solid": "0.20.1",
-    "eslint-plugin-sonarjs": "4.2.3",
     "filesystem-routing": "0.5.0",
-    "jscpd": "5.4.3",
-    "knip": "6.49.0",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
     "tailwindcss": "4.3.5",
     "vite": "8.4.0"
   }

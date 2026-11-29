@@ -56,13 +56,6 @@ async function resultOf($: EngineInterface, command: Command): Promise<unknown> 
     await $.prompt.submit({ text: route.text(command.params) });
     return { submitted: true };
   }
-  if (route.to === "agent") {
-    const spawned = await $.agent.spawn({
-      subagentType: route.agent,
-      prompt: route.text(command.params),
-    });
-    return "deny" in spawned ? { error: spawned.deny } : { agentId: spawned.agentId };
-  }
   const ran = await $.process.run(["bun", `${$.plugin.root}/scripts/${route.script}.ts`], {
     stdin: JSON.stringify(command.params),
   });

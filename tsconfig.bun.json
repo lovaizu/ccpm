@@ -1,16 +1,14 @@
+// The code that runs on Bun: each plugin's server and scripts, and the checks' settings.
 {
   "compilerOptions": {
-    "jsx": "preserve",
-    "jsxImportSource": "@solidjs/web",
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "isolatedModules": true,
     "noEmit": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
-    "types": ["vite/client"]
+    "types": ["bun"]
   },
-  "include": ["src", "file-routes.d.ts", "vite.config.ts"]
+  "include": ["*.ts", "plugins/*/server", "plugins/*/scripts"]
 }

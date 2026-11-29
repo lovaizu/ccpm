@@ -14,5 +14,7 @@ bun install --frozen-lockfile
 bun run build
 ```
 
+`bun install` sets up the page's packages from the `bun.lock` at the top of the repository, which
+holds this folder as one of its workspaces.
 [The checks on every push](../README.md#the-checks-on-every-push) check the page's code and the
-plugin's.
+plugin's, by the settings at the top of the repository.

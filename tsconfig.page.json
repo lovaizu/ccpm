@@ -1,0 +1,17 @@
+// spot's page, whose JSX is Solid's, and its build settings.
+{
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["dev/spot/src", "dev/spot/file-routes.d.ts", "dev/spot/vite.config.ts"]
+}
