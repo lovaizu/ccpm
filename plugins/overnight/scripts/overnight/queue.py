@@ -56,10 +56,9 @@ class Queue:
 @contextmanager
 def held() -> Iterator[Queue]:
     """Holds the queue, waiting while another holder has it, and gives it to read and change in
-    place, with no entries and JOBS where nothing was added, and without each work whose record
-    folder is gone, as when the user deleted it to call the work off. Once the block ends, the
-    queue holds what the block left, and the next holder gets it; where the block raises, the
-    queue stays as it was."""
+    place, with no entries and JOBS where nothing was added. Once the block ends, the queue holds
+    what the block left, and the next holder gets it; where the block raises, the queue stays as
+    it was."""
     folder = record.folder()
     with open(os.path.join(folder, _LOCK), "a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -71,14 +70,12 @@ def held() -> Iterator[Queue]:
 
 
 def _read(path: str) -> Queue:
-    """The queue that the file at `path` holds, without each work whose record folder is gone, or
-    a new one where there's no file yet."""
+    """The queue that the file at `path` holds, or a new one where there's no file yet."""
     if not os.path.exists(path):
         return Queue()
     with open(path, encoding="utf-8") as f:
         written = json.load(f)
-    entries = [_entry(entry) for entry in written["works"]]
-    return Queue([entry for entry in entries if os.path.isdir(entry.record_dir)], written["jobs"])
+    return Queue([_entry(entry) for entry in written["works"]], written["jobs"])
 
 
 def _written(entry: Entry) -> dict[str, Any]:

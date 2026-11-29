@@ -360,28 +360,6 @@ def test_a_waiting_work_is_recorded_as_running_after_1_run_as_its_first_run_star
     assert seen[0] == {"status": "running", "dir": work_dir, "session_id": named(double), "runs": 1}
 
 
-def test_a_reply_of_claude_in_a_form_overnight_doesnt_know_fails_the_work_with_why(
-    double: claude_double.Double, work_dir: str
-) -> None:
-    """Given a work whose first run exits 0 and prints JSON that isn't an object
-    When overnight carries it
-    Then the work is failed after 1 run, in its conversation, and its log says why, and that it
-    failed."""
-    double.answer(claude_double.NOT_AN_OBJECT)
-
-    record_dir = carry(work_dir, 7)
-
-    assert (state_of(record_dir), log_of(record_dir)) == (
-        {"status": "failed", "dir": work_dir, "session_id": named(double), "runs": 1},
-        (
-            "23:00 run 1 started\n"
-            "23:00 overnight couldn't go on: AttributeError: 'list' object has no attribute"
-            " 'get'\n"
-            "work 20261128-230012 failed after 1 run\n"
-        ),
-    )
-
-
 def named(double: claude_double.Double) -> str:
     """The session ID that overnight gave Claude Code for the new conversation of the work's first
     run, by --session-id, which it makes anew for each work, as a version 4 UUID."""

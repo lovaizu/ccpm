@@ -5,7 +5,6 @@ test_overnight_command.py."""
 
 from __future__ import annotations
 
-import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime
@@ -13,16 +12,7 @@ from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import (
-    Clock,
-    add_to_queue,
-    cwds,
-    first_line,
-    folders,
-    log_of,
-    run_at_once,
-    state_of,
-)
+from conftest import Clock, add_to_queue, cwds, first_line, folders, run_at_once, state_of
 from overnight import queue, record, runner, work
 
 SHOP = "Move the tests in tests/unittest_old/ to pytest"
@@ -103,33 +93,6 @@ def test_a_work_whose_retries_run_out_lets_the_next_run(
         [work_dir, api_dir],
         ("failed", 1),
         ("done", 1),
-    )
-
-
-def test_a_work_whose_record_cant_be_written_lets_the_next_run_and_says_why_in_its_log(
-    double: claude_double.Double, work_dir: str, api_dir: str
-) -> None:
-    """Given a queue that runs 1 work at once, of a work whose state can't be written, as its
-    record folder holds a folder where the new state.json goes, and a second work
-    When the runner runs the queue
-    Then the first runs no run, its log says why, the second runs and is done, and the queue holds
-    no work."""
-    double.answer(claude_double.DONE)
-    run_at_once(1)
-    shop = add_to_queue(work_dir, SHOP, 7)
-    os.mkdir(os.path.join(shop, "state.json.new"))
-    api = add_to_queue(api_dir, API, 7)
-
-    runner.run(Clock().of_work())
-
-    assert (cwds(double), log_of(shop), status_runs(api), queued()) == (
-        [api_dir],
-        (
-            "23:00 overnight couldn't go on: IsADirectoryError: [Errno 21] Is a directory:"
-            f" '{shop}/state.json.new'\n"
-        ),
-        ("done", 1),
-        [],
     )
 
 

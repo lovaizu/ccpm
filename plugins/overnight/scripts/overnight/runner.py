@@ -5,7 +5,6 @@ next start time where none can start, until the queue holds no work."""
 
 from __future__ import annotations
 
-import contextlib
 import fcntl
 import io
 import os
@@ -48,15 +47,15 @@ def run(
     """Runs the queue where no other runner runs it, else returns at once and runs nothing: carries
     by work.carry with `clock`, each in a thread of its own, the works that startable gives, by the
     queue's count, as the queue holds it each time the runner looks, and drops each from the queue
-    once its carrying has returned, done or failed, even where its record couldn't be written,
-    until the queue holds no work. Looks at the queue again as soon as a work ends, at the next
-    start time, or a minute after it looked, whichever comes first, so that a work added meanwhile
-    that can start now starts within a minute. Calls `carrying` with the record folders of the
-    works it carries, in the order they started, each time one starts or ends. A work that has
-    ended already, as when the queue stopped as it ended, is dropped without running again. A work
-    added at any moment before the runner finds the queue empty runs, and one added after it has a
-    new runner run it, as the runner lets go of its lock before another holder can get the queue.
-    Returns once the carrying of each work has returned."""
+    once it has ended, done or failed, until the queue holds no work. Looks at the queue again as
+    soon as a work ends, at the next start time, or a minute after it looked, whichever comes
+    first, so that a work added meanwhile that can start now starts within a minute. Calls
+    `carrying` with the record folders of the works it carries, in the order they started, each
+    time one starts or ends. A work that has ended already, as when the queue stopped as it ended,
+    is dropped without running again. A work added at any moment before the runner finds the queue
+    empty runs, and one added after it has a new runner run it, as the runner lets go of its lock
+    before another holder can get the queue. Returns once the carrying of each work has
+    returned."""
     # The lock is let go of by hand, not by a `with`, as the runner lets go of it inside the held
     # queue, below.
     lock = open(os.path.join(record.folder(), _LOCK), "a", encoding="utf-8")  # noqa: SIM115
@@ -69,10 +68,8 @@ def run(
     while True:
         with queue.held() as held:
             before = carriers.record_dirs()
-            returned = carriers.drop_ended()
-            held.entries[:] = [
-                e for e in held.entries if e.record_dir not in returned and not carriers.over(e)
-            ]
+            carriers.drop_ended()
+            held.entries[:] = [e for e in held.entries if not carriers.over(e)]
             now = clock.now()
             for entry in startable(held.entries, held.jobs, carriers.running(), now):
                 carriers.start(entry)
@@ -106,15 +103,13 @@ class _Carriers:
         # A daemon thread, so that what stops the runner's process, such as a signal, stops it.
         threading.Thread(target=self._carry, args=(entry,), daemon=True).start()
 
-    def drop_ended(self) -> list[str]:
-        """Forgets each work whose carrying has returned, and gives their record folders, as each
-        has ended, whether or not its record could say so."""
+    def drop_ended(self) -> None:
+        """Forgets each work whose carrying has returned."""
         self.ended.clear()
         with self._lock:
             returned, self._returned = self._returned, []
         for record_dir in returned:
             del self._carried[record_dir]
-        return returned
 
     def running(self) -> list[queue.Entry]:
         return list(self._carried.values())
@@ -128,10 +123,7 @@ class _Carriers:
         return entry.record_dir not in self._carried and record.read(entry.record_dir).ended
 
     def _carry(self, entry: queue.Entry) -> None:
-        # Where even the work's failure can't be recorded, as on a full disk, nothing can say it,
-        # and the work's place and folder go to the next works all the same.
-        with contextlib.suppress(OSError):
-            work.carry(entry.record_dir, entry.work, self._clock)
+        work.carry(entry.record_dir, entry.work, self._clock)
         with self._lock:
             self._returned.append(entry.record_dir)
         self.ended.set()
