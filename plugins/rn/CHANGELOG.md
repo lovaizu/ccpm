@@ -5,7 +5,7 @@
 ### Changed
 
 - rn settles your request with you one question at a time, each with its recommendation, starting from what you've already settled. It asks nothing that your request, issue, or repository already says, and looks each fact up itself, so a clear request takes few questions.
-- rn keeps each thing you settle as a decision of the work, the languages it talks and writes in among them, so no conversation asks it again and every one talks in your language.
+- rn keeps each thing you settle as a decision of the work, the languages it talks and writes in among them, so no conversation asks it again.
 - You hold the least that runs early: rn first puts every part in the shape it ends in, marked `TODO:` where a later task fills it, and hands it over once nothing it added is left marked. Each report says what's left and why the plan changed, in your terms, never in how it's made.
 - You see each part you choose before anything rests on it, and a question to rn gets its answer with why, changing nothing.
 - rn works on the branch you start it on, commits and pushes at each step, and opens its draft pull request in your repository's shape. A stop keeps what's half made, and after you update rn, `/rn:up` catches the work up to the new version.

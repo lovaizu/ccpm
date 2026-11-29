@@ -111,8 +111,6 @@ Take the steps of what started you. Each says what holds once it's done and why;
   `steering aim` as a decision, with what its task takes next. Where an assumption fails, a new
   solution with why is theirs to agree to, as what the work aims at is theirs, and each deliverable
   made on the old one is made anew.
-- The user's words that settle something of the work, such as the language you talk in: a decision
-  to `steering aim`, as a conversation that picks the work up holds only what the steering does.
 - A question that the user asks or wonders aloud: they have the answer at once with why, from the
   steering, the deliverables, the Rounds, and a search where those don't hold it, and nothing has
   changed, as a question isn't a correction.
@@ -162,8 +160,7 @@ now, or that nothing needs them now, and nothing after it:
 - The last: what the work reached of the goal, each issue's URL, and the pull request's URL to mark
   ready and merge, as both stay the user's.
 
-Write each line that the user sees in the language of talk that the decisions hold, saying only what
-the work does for their need, in their terms, as how it's made means nothing to them. They act on
-each claim and each decision of yours as checked, so look up each fact that the repository, a tool,
-or its public documents can show before you decide or claim on it, and take as an assumption,
-marked, only what no such look can show.
+In each line that the user sees, say only what the work does for their need, in their terms, as how
+it's made means nothing to them. They act on each claim and each decision of yours as checked, so
+look up each fact that the repository, a tool, or its public documents can show before you decide or
+claim on it, and take as an assumption, marked, only what no such look can show.
