@@ -56,6 +56,16 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Fill the README's part that a start time takes, marked `TODO:`: the doubt of whether a work can wait to start until the user has gone to bed, and how a work given `--at <HH:MM>` starts at that time in the computer's local time, the next time the clock reads it, while one given none starts as soon as its turn comes, and a work set to start later holds back no work that can start now; the parts that how many run at once makes stay marked `TODO:`.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

@@ -184,17 +184,17 @@ time tomorrow, so `--at 01:00` given at 23:00 starts at 01:00 that night. A work
 have a work start once the limit has lifted.
 
 When you give the work, overnight fixes its start time as a date and a time, such as 01:00 on
-November 29. From then on, the work can start, and overnight starts each waiting work that can
-start, in the order that you gave them. A
-work set to start later holds back no work after it that can start now. Where no waiting work can
-start yet, overnight waits until the next one's time.
+November 29. Once that time comes, the work can start. overnight starts each waiting work that can
+start, in the order that you gave them. A work set to start later holds back no work after it that
+can start now. Where no waiting work can start yet, overnight waits until the next waiting work's
+start time.
 
-A start time is the earliest that a work starts, not a time that it keeps at all costs:
+A start time is the earliest time that a work starts, and the work can start later:
 
-- A work whose time comes while another work runs starts once the running work ends, as no two
-  works run at the same time.
-- A queue that goes on after a stop keeps each work's start time. A work whose time passed during the
-  stop starts as soon as the queue goes on, not at that time the next day.
+- A work whose time comes while another work runs starts once the running work ends, as the queue
+  [runs one work at a time](#when-one-work-ends-does-the-next-start-without-you).
+- A queue that goes on after a stop keeps each work's start time. A work whose time passed during
+  the stop starts as soon as the queue goes on, not at that time the next day.
 
 <!-- TODO: how many run at once: a doubt such as "Do several works at once use up the limit
 sooner?", and how overnight runs three at once by default, or as many as you give; the start time's
