@@ -1,12 +1,14 @@
 # Changelog
 
-## [0.13.0-rc.1] - 2026-11-29
+## [0.13.0-rc.2] - 2026-11-29
 
 ### Changed
 
 - rn first asks what you've already settled of what you want to do or try, and how, then settles the rest with you in talk, one question at a time with its recommendation: the goal, the parts it takes, and what each part's best practice leaves open, looking up each fact itself. It keeps only the decisions that the goal can't do without.
 - rn asks nothing that your request, your issue, or your repository already says: a request whose result is settled takes few questions.
 - rn names each file it changes with what changes in it, and asks which new things you want to see as soon as they're made, waiting for your word on each before it makes what rests on it.
+- rn first settles with you the language it talks in and the one it writes your work in, and keeps both as decisions, so every conversation that picks the work up talks in yours.
+- rn tells you only what the work does for what you need, never how it's made, so its reports hold no maker's words such as tests and errors.
 - rn answers your question with why, and changes nothing until you ask for a change.
 - rn keeps each decision of your talk in a line, so no conversation asks it again.
 - rn works on the branch you start it on, and asks you what to do where that branch isn't one for the work, such as the default branch. It makes a branch or a worktree only when you ask for one.
@@ -18,7 +20,7 @@
 - rn's first task puts each part of what you get in its place, in the shape it ends in, with each piece that a later task makes marked `TODO:`. Each task after it fills its pieces, so what you meet first, such as the README, leads what's built under it, each task's end passes your repository's checks, and the marks left show what's missing. rn hands nothing over while a `TODO:` that the work added is left.
 - On a stop, rn commits and pushes what a role left half made as work in progress, and goes on from it on `/rn:up`.
 - rn numbers each task in the order it plans them, and keeps each task's Rounds under `.rn/<work>/tasks/<id>/`, numbered in the order made, and each task completed or canceled in `closed.json`, so the folders read in order with no encoded path in their names.
-- After you update rn, `/rn:up` brings the work that an earlier version left into the new one before it goes on, so a stopped work never gets stuck on records the new version reads differently.
+- After you update rn, `/rn:up` brings the work that an earlier version left into the new one before it goes on: it takes anew each step of the new version whose result the work lacks, asking you what's yours, so the work goes on as the new rn would have made it and never gets stuck on records the new version reads differently.
 - rn plans the tasks back from the solution it aims at, and adds and drops them as the work shows what that solution takes. Each time a task is done, it tells you what's left and each change to the plan with why, in place of a count such as `（1/3）`.
 - rn takes nothing its AI roles hand back at face value, as each sees only its task: it reads every Round and what was made itself, and judges by your words.
 - `/rn:up` finds the work it goes on with from the branch and its pull request, and asks which only where more than one fits.
