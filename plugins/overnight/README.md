@@ -175,8 +175,18 @@ works still waiting, in the order that you gave them. A work that was running wh
 stopped goes on in its conversation as a retry, so Claude keeps what it has done, and no work runs
 twice.
 
-<!-- TODO: a start time: a doubt such as "Can it wait to start until I've gone to bed?", and how a
-work starts at the time you give, or right away. -->
+### "Can a work wait to start until you've gone to bed?"
+
+Yes. Give `--at <HH:MM>`, such as `--at 04:30`, and the work waits in the queue until that time in
+the computer's local time, the next time the clock reads it. A time already past today means that
+time tomorrow, so `--at 01:00` given at 23:00 starts at 01:00 that night. A work that you give no
+`--at` starts as soon as its turn comes. You can give the night's works before you go to bed, and
+have a work start once the limit has lifted.
+
+overnight runs each waiting work whose time has come, in the order that you gave them, so a work
+set to start later holds back no work after it that can start now. Where no waiting work's time has
+come, overnight waits until the next one's time. A queue that goes on after a stop keeps each work's
+start time.
 
 <!-- TODO: how many run at once: a doubt such as "Do several works at once use up the limit
 sooner?", and how overnight runs three at once by default, or as many as you give. -->
