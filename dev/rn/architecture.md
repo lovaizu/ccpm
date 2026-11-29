@@ -128,9 +128,11 @@ Strategies:
   record. [P5.2]\
   Intent: a task's words, its Rounds' folder, and its record name one task, as a deliverable that
   spans many files, or one that two tasks make in turn, has no one path to name it by.
-- The version of rn that wrote the work kept in the steering, and a work of another version
-  brought into this rn's form before any step. [P5.2]\
-  Intent: the user updates rn between conversations, and the work goes on from where it stopped.
+- The version of rn that the work is caught up to kept in the steering, written by the aim alone,
+  and a work of another version brought into this rn's form before any step, then caught up to
+  this rn whole on /rn:up. [P5.2]\
+  Intent: the user updates rn between conversations for what the new one does, and the work goes
+  on from where it stopped as this rn would have made it.
 - What the Rounds leave at the limit weighed by the orchestrator, mended by a fixer or left, the
   script refusing a Round past it. [P3.3]\
   Intent: the user is asked only what's theirs to decide.
@@ -400,7 +402,10 @@ sequenceDiagram
     O->>U: asks which piece of work to go on with [P2.1]
     U->>O: answers [S2]
   end
-  O->>S: lists what's due from the work's files, a task, the try, or the inspection (Steering, Round, Fix) [P6.1]
+  O->>S: reads the steering whole, and lists what's due from the work's files, a task, the try, or the inspection (Steering, Round, Fix) [P6.1]
+  opt the steering names another version of rn [P5.2]
+    O->>S: catches the work up to this rn whole, with the user where it's theirs, and takes it in by the aim (Steering) [P5.2]
+  end
   O->>U: where it picks up, and what waits for the user [P2.3]
   opt a Round or a Fix under way [P6.1]
     O->>W: starts a new one from its files [P6.1]
