@@ -11,9 +11,11 @@ const SOCKET_URL = "http://spot";
 const READY = /^ready (\S+)$/m;
 
 type Running = { url: string; pull: Timer };
+// Also in the server, as server/relay.ts's Command.
 type Command = { id: string; command: string; params: Params };
 
-function tokenOf(): string {
+// 64 hexadecimal digits, as server/settings.ts checks.
+function newToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -49,7 +51,8 @@ function serve(
   });
 }
 
-async function resultOf($: EngineInterface, command: Command): Promise<unknown> {
+/** Carries out the command by its route in commands.ts, and gives its result for the page. */
+async function dispatch($: EngineInterface, command: Command): Promise<unknown> {
   const route = routeOf(command.command);
   if (route === undefined) return { error: `spot: no command "${command.command}"` };
   if (route.to === "prompt") {
@@ -72,7 +75,7 @@ async function resultOf($: EngineInterface, command: Command): Promise<unknown> 
 async function answer($: EngineInterface, socket: string, command: Command): Promise<void> {
   let result: unknown;
   try {
-    result = await resultOf($, command);
+    result = await dispatch($, command);
   } catch (error) {
     // The page that sent the command is the one to hear why it failed.
     result = { error: `spot: ${command.command} failed: ${String(error)}` };
@@ -99,8 +102,10 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
 }
 
 async function start($: EngineInterface, state: State, options: PluginOptions): Promise<string> {
-  const token = tokenOf();
+  const token = newToken();
   const hooked = await $.process.hookEnv();
+  // The session's id in full would take the socket's path past the 103 bytes that
+  // server/settings.ts allows.
   const socket = `${hooked.CLAUDE_PLUGIN_DATA}/${hooked.CLAUDE_CODE_SESSION_ID?.slice(0, 8)}.sock`;
   const env = {
     SPOT_TOKEN: token,

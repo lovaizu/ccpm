@@ -28,6 +28,7 @@ async function follow(signal: AbortSignal): Promise<void> {
   } catch (error) {
     if (signal.aborted) return;
     if (error instanceof MissingToken || error instanceof Refused) return lose(error.message);
+    // fetch throws a TypeError where it can't reach the server.
     if (error instanceof TypeError) return lose(LOST);
     throw error;
   }

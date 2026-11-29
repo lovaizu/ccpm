@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileRoutes } from "filesystem-routing/vite";
 import { defineConfig } from "vite";
 
+// Where spot's server/index.ts reads the page from.
 const DIST = "../../plugins/spot/dist";
 
 export default defineConfig({

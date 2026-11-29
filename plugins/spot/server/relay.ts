@@ -1,7 +1,7 @@
 // What passes between the page and the mod: each command that the page sends, held until the mod
 // takes it, and each event that the page is sent on its stream.
 
-/** A command of the page, as the mod takes it. */
+/** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
 
 /** A command or a result whose JSON the server can't take, named with what it accepts. */
@@ -12,6 +12,15 @@ const NAME = /^[a-z][a-z-]*$/;
 // goes on it this often.
 const KEEP_ALIVE_MS = 10_000;
 
+// One server-sent event, as the page's api/server.ts reads it.
+function eventText(event: string, data: unknown): string {
+  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function objectOf(text: string, what: string): Record<string, unknown> {
   let value: unknown;
   try {
@@ -19,10 +28,8 @@ function objectOf(text: string, what: string): Record<string, unknown> {
   } catch {
     throw new WrongMessage(`${what} must be JSON`);
   }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new WrongMessage(`${what} must be a JSON object`);
-  }
-  return value as Record<string, unknown>;
+  if (!isObject(value)) throw new WrongMessage(`${what} must be a JSON object`);
+  return value;
 }
 
 /**
@@ -37,10 +44,8 @@ export function commandOf(text: string): Omit<Command, "id"> {
       'a command\'s "command" must be a name of lowercase letters and hyphens',
     );
   }
-  if (typeof params !== "object" || params === null || Array.isArray(params)) {
-    throw new WrongMessage('a command\'s "params" must be a JSON object');
-  }
-  return { command, params: params as Record<string, unknown> };
+  if (!isObject(params)) throw new WrongMessage('a command\'s "params" must be a JSON object');
+  return { command, params };
 }
 
 /**
@@ -72,7 +77,7 @@ export class Relay {
 
   /** Sends the event, its data as JSON, to each page that follows the stream. */
   tell(event: string, data: unknown): void {
-    const message = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+    const message = eventText(event, data);
     for (const page of this.#pages) page.enqueue(message);
   }
 
@@ -86,7 +91,7 @@ export class Relay {
     return new ReadableStream<string>({
       start(page) {
         pages.add(page);
-        page.enqueue("event: ready\ndata: {}\n\n");
+        page.enqueue(eventText("ready", {}));
         beat = setInterval(() => page.enqueue(": keep-alive\n\n"), KEEP_ALIVE_MS);
         signal.addEventListener("abort", () => {
           clearInterval(beat);

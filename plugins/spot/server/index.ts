@@ -8,6 +8,7 @@ import { refusalOf } from "./guard";
 import { commandOf, Relay, resultOf, WrongMessage } from "./relay";
 import { pageHostOf, settingsOf, WrongSetting, type Settings } from "./settings";
 
+// The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
 // The page loads its code and styles from the server alone, and no other site may frame it.
 const PAGE_HEADERS = {
@@ -31,7 +32,7 @@ async function file(pathname: string): Promise<Response> {
   return new Response(served, { headers: PAGE_HEADERS });
 }
 
-async function message<T>(
+async function answerMessage<T>(
   request: Request,
   read: (text: string) => T,
   answer: (value: T) => Response,
@@ -62,7 +63,7 @@ function servePage(settings: Settings, relay: Relay): void {
         });
       }
       if (pathname === "/api/commands" && request.method === "POST") {
-        return message(request, commandOf, (command) =>
+        return answerMessage(request, commandOf, (command) =>
           Response.json({ id: relay.hold(command) }, { status: 202 }),
         );
       }
@@ -81,7 +82,7 @@ function serveMod(settings: Settings, relay: Relay): void {
       const { pathname } = new URL(request.url);
       if (pathname === "/commands" && request.method === "GET") return Response.json(relay.take());
       if (pathname === "/results" && request.method === "POST") {
-        return message(request, resultOf, (result) => {
+        return answerMessage(request, resultOf, (result) => {
           relay.tell("result", result);
           return new Response(null, { status: 204 });
         });

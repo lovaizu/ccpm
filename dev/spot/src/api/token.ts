@@ -1,5 +1,6 @@
 // The token that admits this page to spot's server, as the address that /spot gives carries it.
 
+// As spot's hooks/register.ts makes the token.
 const TOKEN = /^#token=([0-9a-f]{64})$/;
 
 /** The address holds no token that spot's server could have given. */

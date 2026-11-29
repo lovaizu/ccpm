@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Put each deliverable in place in its final shape, each part a later task makes marked TODO: the plugin plugins/spot (manifest, mod hooks/register.ts with /spot and the command table hooks/commands.ts, Bun server server/index.ts bound to a configurable address with token, Host and Origin checks and SSE, scripts/, built front in dist/), the Solid 2 project dev/spot (layouts/, routes/, features/, elements/, state/, api/ under src/, Vite with @solidjs/vite-plugin and Tailwind v4, UI SDK), the five static checks in dev/scripts/check.sh, the marketplace entry and the root README's plugin list, and plugins/spot/README.md.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "05-refactor",
+      "closed": "completed"
+    }
+  ]
+}

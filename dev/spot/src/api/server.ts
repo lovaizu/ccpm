@@ -2,7 +2,8 @@
 // what the server tells the page comes back as server-sent events on one stream.
 import { tokenOf } from "./token";
 
-const HEADER = "X-Spot-Token";
+// Also in spot's server, as server/guard.ts's TOKEN_HEADER.
+const TOKEN_HEADER = "X-Spot-Token";
 
 /** One server-sent event: its name and its data, read from JSON. */
 export type ServerEvent = { event: string; data: unknown };
@@ -11,7 +12,7 @@ export type ServerEvent = { event: string; data: unknown };
 export class Refused extends Error {}
 
 function headers(): Record<string, string> {
-  return { [HEADER]: tokenOf(location.hash) };
+  return { [TOKEN_HEADER]: tokenOf(location.hash) };
 }
 
 async function checked(response: Response): Promise<Response> {
@@ -29,6 +30,7 @@ async function checked(response: Response): Promise<Response> {
 // TODO: `send(command, params)`, which posts a command and its parameters as JSON to
 // /api/commands with the token, for the page's comment on a file's lines.
 
+// One server-sent event, as spot's server/relay.ts writes it.
 function eventOf(block: string): ServerEvent | undefined {
   let event = "message";
   let data = "";

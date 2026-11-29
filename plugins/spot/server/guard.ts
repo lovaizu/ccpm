@@ -5,10 +5,11 @@ import { timingSafeEqual } from "node:crypto";
 /** What the guard compares each request with. */
 export type Expected = { host: string; token: string };
 
-// The header that carries the token.
+// The header that carries the token. Also in the page's api/server.ts.
 const TOKEN_HEADER = "X-Spot-Token";
 
-function same(a: string, b: string): boolean {
+// The time a refusal takes tells nothing of how much of the token a guess got right.
+function sameInConstantTime(a: string, b: string): boolean {
   const left = Buffer.from(a);
   const right = Buffer.from(b);
   return left.length === right.length && timingSafeEqual(left, right);
@@ -28,12 +29,14 @@ export function refusalOf(request: Request, expected: Expected): Response | unde
     });
   }
   const origin = request.headers.get("Origin");
+  // A browser may send no Origin on a GET or HEAD of the page's own, as when it opens the address,
+  // and sends one on each request that changes something.
   const changes = request.method !== "GET" && request.method !== "HEAD";
   if (origin === null ? changes : origin !== `http://${expected.host}`) {
     return new Response(`spot: refused a request from ${origin ?? "no page"}`, { status: 403 });
   }
   const api = new URL(request.url).pathname.startsWith("/api/");
-  if (api && !same(request.headers.get(TOKEN_HEADER) ?? "", expected.token)) {
+  if (api && !sameInConstantTime(request.headers.get(TOKEN_HEADER) ?? "", expected.token)) {
     return new Response("spot: refused a request without this session's token", { status: 401 });
   }
   return undefined;

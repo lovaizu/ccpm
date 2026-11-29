@@ -7,7 +7,10 @@ const SOCKET_BYTES = 103;
 
 /** The server's settings, each read and checked. */
 export type Settings = {
-  /** The token that admits the page: 64 hexadecimal digits. */
+  /**
+   * The token that admits the page: 64 hexadecimal digits, as hooks/register.ts makes it and the
+   * page's api/token.ts reads it.
+   */
   token: string;
   /** The address that the page's server listens on, an IPv4 or IPv6 address. */
   address: string;

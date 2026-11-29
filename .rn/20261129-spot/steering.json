@@ -30,15 +30,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Put each deliverable in place in its final shape, each part a later task makes marked TODO: the plugin plugins/spot (manifest, mod hooks/register.ts with /spot and the command table hooks/commands.ts, Bun server server/index.ts bound to a configurable address with token, Host and Origin checks and SSE, scripts/, built front in dist/), the Solid 2 project dev/spot (layouts/, routes/, features/, elements/, state/, api/ under src/, Vite with @solidjs/vite-plugin and Tailwind v4, UI SDK), the five static checks in dev/scripts/check.sh, the marketplace entry and the root README's plugin list, and plugins/spot/README.md.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "04-content"
-    },
-    {
       "id": "002",
       "task": "Make the target's flow: the file tree and the picked file's view, selecting lines and sending a comment that enters the session as a prompt naming the file and lines, and the page showing each change to the file at once through SSE.",
       "kind": "code",
