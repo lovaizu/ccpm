@@ -48,18 +48,19 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
     where its queue stopped in its first run. A retry goes on in the conversation where Claude Code
     kept it, and starts it under the same name with the work's prompt where Claude Code never did,
     as when the first run couldn't start. Writes the work's state as running, with its
-    conversation, as it starts and after each run, and a line in its log as each run starts and
-    ends. A run that Claude Code can't start, such as when the work's `dir` is gone, is a stop like
-    any other, retried until the retries run out. Gives the work's last state: done or failed."""
+    conversation and the run counted, as each run starts, so that a run that its queue's stop cut
+    short counts, and a line in its log as each run starts and ends. A run that Claude Code can't
+    start, such as when the work's `dir` is gone, is a stop like any other, retried until the
+    retries run out. Gives the work's last state: done or failed."""
     recorded = record.read(record_dir)
     # overnight names the conversation itself before the first run, and keeps it in the state, as
     # Claude Code names it only in a run's reply, which a run stopped short may never give.
     new = recorded.session_id is None
     session_id = recorded.session_id or str(uuid.uuid4())
     runs = recorded.runs
-    record.write(record_dir, record.State("running", work.dir, session_id, runs))
     while True:
         runs += 1
+        record.write(record_dir, record.State("running", work.dir, session_id, runs))
         record.log(record_dir, f"{_hhmm(clock.now())} run {runs} started")
         if new:
             reply = claude.ask(work.dir, work.allowed_tools, work.prompt, session_id, new=True)
@@ -73,7 +74,6 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
         if runs > work.retries:
             state = record.State("failed", work.dir, session_id, runs)
             return _end(record_dir, state, f"{stop} No retries left.")
-        record.write(record_dir, record.State("running", work.dir, session_id, runs))
         wait = _wait_before(runs)
         at = _hhmm(clock.now() + wait)
         record.log(record_dir, f"{stop} Retry {runs} of {work.retries} at {at}.")

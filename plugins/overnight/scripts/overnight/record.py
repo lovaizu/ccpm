@@ -22,7 +22,7 @@ _ENDED = ("done", "failed")
 class State:
     """A work's state: its `status`, `waiting`, `running`, `done`, or `failed`; the `dir` it runs
     in; the `session_id` of its conversation, or None before overnight names it as the work's first
-    run starts; and how many `runs` it has had."""
+    run starts; and how many `runs` it has started, the one going on among them."""
 
     status: str
     dir: str

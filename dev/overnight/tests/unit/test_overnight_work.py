@@ -304,8 +304,9 @@ def test_a_work_whose_carrying_stopped_in_its_first_run_goes_on_in_its_conversat
 ) -> None:
     """Given a work whose carrying stopped while its first run went on, as when its queue stopped
     When overnight carries it again
-    Then its run is run 1, asking Claude Code to go on by --resume in the conversation that
-    overnight named for the first run, and the work is done after 1 run."""
+    Then the stopped run counts as run 1, and the next is run 2, asking Claude Code to go on by
+    --resume in the conversation that overnight named for the first run, and the work is done
+    after 2 runs."""
     double.answer(claude_double.DONE, claude_double.RESUMED)
     clock = Clock()
     record_dir = record.start(clock.now(), work_dir)
@@ -327,23 +328,24 @@ def test_a_work_whose_carrying_stopped_in_its_first_run_goes_on_in_its_conversat
     assert (retry["args"][-2:], retry["stdin"], state_of(record_dir), log_of(record_dir)) == (
         ["--resume", named(double)],
         work.GO_ON,
-        {"status": "done", "dir": work_dir, "session_id": named(double), "runs": 1},
+        {"status": "done", "dir": work_dir, "session_id": named(double), "runs": 2},
         (
             "23:00 run 1 started\n"
-            "23:00 run 1 started\n"
-            "23:00 run 1 done\n"
-            "work 20261128-230012 done after 1 run\n"
+            "23:00 run 2 started\n"
+            "23:00 run 2 done\n"
+            "work 20261128-230012 done after 2 runs\n"
         ),
     )
 
 
-def test_a_waiting_work_is_recorded_as_running_as_its_first_run_starts(
+def test_a_waiting_work_is_recorded_as_running_after_1_run_as_its_first_run_starts(
     double: claude_double.Double, work_dir: str
 ) -> None:
     """Given a work recorded as waiting
     When overnight starts its first run
     Then the work's state.json says it's running, in the conversation that overnight names for it,
-    a new one, with no runs yet."""
+    a new one, after 1 run, which counts the run that starts, so that a stop cuts no run
+    uncounted."""
     double.answer(claude_double.DONE)
     clock = Clock()
     record_dir = record.start(clock.now(), work_dir)
@@ -355,7 +357,7 @@ def test_a_waiting_work_is_recorded_as_running_as_its_first_run_starts(
 
     work.carry(record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(now, clock.sleep))
 
-    assert seen[0] == {"status": "running", "dir": work_dir, "session_id": named(double), "runs": 0}
+    assert seen[0] == {"status": "running", "dir": work_dir, "session_id": named(double), "runs": 1}
 
 
 def named(double: claude_double.Double) -> str:
