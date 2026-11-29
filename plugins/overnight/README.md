@@ -158,6 +158,13 @@ overnight keeps in a file apart from the Claude Code session, so the work still 
 close Claude Code. Once the work before it ends, done or failed, overnight starts it. A work whose
 retries run out doesn't stop the night, and no work runs beside another.
 
+### "What if the computer restarts in the night, and works still wait in the morning?"
+
+The queue stops with the computer, and its works stay in overnight's file. To go on, run
+`! overnight` with no work given, or give a new work. overnight runs the works still waiting, in the
+order that you gave them. A work that was running when the queue stopped goes on in its
+conversation as a retry, so Claude keeps what it has done, and no work runs twice.
+
 <!-- TODO: the queue: a doubt such as "Can I give it more works than one night's limit lets run?",
 and how the queue holds any number of works. -->
 

@@ -59,7 +59,7 @@
       "kind": "readme",
       "refactor": "refactor-doc",
       "evaluated": 1,
-      "next": "fixer"
+      "next": "refactorer"
     },
     {
       "id": "004",
