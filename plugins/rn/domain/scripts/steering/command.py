@@ -84,9 +84,10 @@ def _run(
 def _aligned(work: WorkPlace, plugin_root: str) -> Answer:
     """0 where the work has no steering yet, or its steering names this rn's version. Where it
     names another, or none, as an rn before 0.13.0 wrote it: each record held to this rn's
-    schemas, the steering then marked with this rn's version, saying on stderr which rn made the
-    work, as the orchestrator brings a work of another rn to what this one would hold by now, or
-    Wrong naming each that leaves its form, for the orchestrator to bring into it."""
+    schemas, saying on stderr which rn the work is caught up to, as the orchestrator brings a work
+    of another rn up to this one, or Wrong naming each that leaves its form, for the orchestrator
+    to bring into it. The version stays as it is until `aim` takes the work's catch-up, so that
+    it names the rn the work is caught up to, not only the form of its records."""
     if not os.path.isfile(work.steering):
         return 0, "", ""
     schemas = os.path.join(plugin_root, "domain", "schemas")
@@ -112,8 +113,7 @@ def _aligned(work: WorkPlace, plugin_root: str) -> Answer:
             f" is rn {now}; bring each into this rn's form, then run steering again: "
             + "; ".join(found)
         )
-    _written(work, marked)
-    return 0, "", f"steering: rn {made_by} made this work, and this is rn {now}\n"
+    return 0, "", f"steering: the work is caught up to rn {made_by}, and this is rn {now}\n"
 
 
 def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
