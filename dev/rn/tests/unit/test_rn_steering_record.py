@@ -97,11 +97,38 @@ def test_an_aim_with_a_new_target_takes_it_to_its_own_hand_over() -> None:
     When the aim is taken in.
     Then the new target holds no stage, as it's handed over anew."""
     aim = rn_files.aim(target=False)
+    rn_files.target_of(aim)["stage"] = "enough"
     aim["ost"]["opportunities"][1]["solutions"] = [
         {"solution": "The command checks each rule.", "target": True, "assumptions": ["x"]}
     ]
     made, _ = taken_in(rn_files.steering(ids=(), stage="enough"), aim, [])
     assert "stage" not in made["ost"]["opportunities"][1]["solutions"][0]
+
+
+@pytest.mark.parametrize(
+    ("held", "given"),
+    [(None, "trying"), ("trying", "enough"), ("trying", None)],
+    ids=["added", "changed", "removed"],
+)
+def test_an_aim_that_changes_a_stage_is_refused(held: str | None, given: str | None) -> None:
+    """Given a steering whose target is at the stage held, absent where None.
+    When an aim that gives the target the stage given is taken in.
+    Then Wrong is raised, naming the solution, as only a mark writes a stage."""
+    aim = rn_files.aim()
+    if given:
+        rn_files.target_of(aim)["stage"] = given
+    with pytest.raises(Wrong, match="changes the stage of the solution"):
+        taken_in(rn_files.steering(stage=held), aim, [])
+
+
+def test_a_first_aim_with_a_stage_is_refused() -> None:
+    """Given no steering yet.
+    When an aim whose target holds a stage is taken in.
+    Then Wrong is raised, as a target is handed over before it holds one."""
+    aim = rn_files.aim()
+    rn_files.target_of(aim)["stage"] = "trying"
+    with pytest.raises(Wrong, match="changes the stage of the solution"):
+        taken_in(None, aim, [])
 
 
 @pytest.mark.parametrize(

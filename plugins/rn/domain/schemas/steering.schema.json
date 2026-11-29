@@ -102,7 +102,7 @@
      "const": true
     },
     "stage": {
-     "description": "Where the target stands once no task is left: trying, in the user's hands, waiting on their word; enough, once they say it is; inspected, once the inspector passed the pull request whole. Absent before its hand-over, so a new target is handed over anew. Written by `steering mark`, and kept by each aim as the steering holds it.",
+     "description": "Where the target stands once no task is left: trying, in the user's hands, waiting on their word; enough, once they say it is; inspected, once the inspector passed the pull request whole. Absent before its hand-over, so a new target is handed over anew. Written by `steering mark` alone: an aim gives each as the steering holds it, and one that changes a stage is refused.",
      "enum": [
       "trying",
       "enough",

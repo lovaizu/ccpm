@@ -33,14 +33,23 @@ def taken_in(
     Gives: a new steering: the aim's tree, tasks, and decisions; each task of the aim with an id
     keeping where the steering holds it on its way; each new one with the next id, one past the
     highest that the steering and the closed tasks hold, as an id is never given again; and each
-    task whose next the aim says taking it with no entry, as its next role starts its own; the
-    target's stage as the aim keeps it. Then each task that the steering holds and the aim leaves
-    out, as the steering held it, with `closed` canceled.
+    task whose next the aim says taking it with no entry, as its next role starts its own. Then
+    each task that the steering holds and the aim leaves out, as the steering held it, with
+    `closed` canceled.
     Changes: nothing.
-    Refuses: Wrong where an aim's id names no task that the steering holds, naming the id, or
-    where it would make a task again past LIMIT evaluated Rounds, naming the task and what it
+    Refuses: Wrong where the aim gives a solution a stage other than the one that the steering
+    holds on the solution of its words, none where it holds none, as only `marked` writes a stage,
+    naming the solution; where an aim's id names no task that the steering holds, naming the id;
+    or where it would make a task again past LIMIT evaluated Rounds, naming the task and what it
     takes instead.
     """
+    held_stages = _stages(steering["ost"]["opportunities"]) if steering else {}
+    for words, stage in _stages(aim["ost"]["opportunities"]).items():
+        if stage != held_stages.get(words):
+            raise Wrong(
+                f"the aim changes the stage of the solution {words!r}; a stage is written by"
+                " `steering mark` alone, so give each solution's stage as the steering holds it"
+            )
     held = {each["id"]: each for each in (steering["tasks"] if steering else [])}
     last = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
     tasks = []
@@ -70,6 +79,16 @@ def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
         if found is not None:
             return found
     return None
+
+
+def _stages(opportunities: list[dict[str, Any]]) -> dict[str, str | None]:
+    """The stage of each solution of the tree, by its words, None where it holds none."""
+    found: dict[str, str | None] = {}
+    for each in opportunities:
+        for solution in each.get("solutions", []):
+            found[solution["solution"]] = solution.get("stage")
+        found.update(_stages(each.get("children", [])))
+    return found
 
 
 def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
