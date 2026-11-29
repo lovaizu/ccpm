@@ -1,0 +1,11 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Mend the README to the waits of 5, 10, then 60 minutes each: the How it works answers and the walkthrough's log.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "closed": "completed"
+    }
+  ]
+}
