@@ -7,7 +7,7 @@ Each plugin is built as [the rules of plugin development](../.claude/rules/dev.m
 [the plugin guide](../.claude/rules/plugin-development.md) where its roles work together to make a
 work.
 
-- [Rn](./rn/)
+- [rn](./rn/)
 - [overnight](./overnight/)
 
 ## The checks on every push
