@@ -4,8 +4,11 @@ test_overnight_command.py."""
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 
+import pytest
 from claude import claude_double
 from conftest import state_of
 from overnight import queue, record, runner, work
@@ -158,19 +161,29 @@ def test_an_ended_work_left_in_the_queue_runs_no_more(
 
 
 def test_a_work_added_as_the_one_before_ends_runs(
-    double: claude_double.Double, work_dir: str, api_dir: str
+    double: claude_double.Double, work_dir: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Given a queue whose first work has just ended, as done, and a work added as it ended
-    When the runner looks at the queue
-    Then the added work runs, and is done after 1 run."""
+    """Given a runner that finds the queue empty, as the one work before has ended
+    When a work is added and a runner starts, as the command does, the moment the runner lets go
+    of the queue
+    Then the work runs, and is done after 1 run."""
     double.answer(claude_double.DONE)
-    shop = add(work_dir, SHOP, 7)
-    record.write(shop, record.State("done", work_dir, SESSION_ID, 1))
-    api = add(api_dir, API, 7)
+    held = queue.held
+    added: list[str] = []
+
+    @contextmanager
+    def held_then_add() -> Iterator[list[queue.Entry]]:
+        monkeypatch.setattr(queue, "held", held)
+        with held() as entries:
+            yield entries
+        added.append(add(work_dir, SHOP, 7))
+        runner.run(Clock().of_work())
+
+    monkeypatch.setattr(queue, "held", held_then_add)
 
     runner.run(Clock().of_work())
 
-    assert (cwds(double), status_runs(api)) == ([api_dir], ("done", 1))
+    assert (cwds(double), status_runs(added[0])) == ([work_dir], ("done", 1))
 
 
 def add(work_dir: str, prompt: str, retries: int) -> str:
