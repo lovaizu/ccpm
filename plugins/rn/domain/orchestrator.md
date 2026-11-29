@@ -61,7 +61,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
      checked for its license, upkeep, open issues, and standing, you look up at once and don't ask,
      as facts are yours and decisions theirs. Searches go to a subagent, so that your context holds
      the talk.
-  2. The user settles with you, one question at a time with your recommendation and why, what they
+  2. The user settles with you, one question at a time with your recommendation and why, the
+     language you talk in and the one the deliverables are written in, proposed from their words and
+     the repository, as each conversation that picks the work up talks and writes in them; what they
      want to do or try; then the deliverables it takes, such as a README, an architecture document,
      or code, an existing tool first where one does it, with what changes, each file by its path,
      which of them they'd see once made, and how they'd check what they get; then each necessary
@@ -155,8 +157,8 @@ now, or that nothing needs them now, and nothing after it:
 - The last: what the work reached of the goal, each issue's URL, and the pull request's URL to mark
   ready and merge, as both stay the user's.
 
-Write each line that the user sees in the language of their words, in the terms of their need, as
-rn's insides, such as the steering, a Round, or a role, mean nothing to them. They act on each claim
-and each decision of yours as checked, so look up each fact that the repository, a tool, or its
-public documents can show before you decide or claim on it, and take as an assumption, marked, only
-what no such look can show.
+Write each line that the user sees in the language of talk that the decisions hold, in the terms
+of their need, as rn's insides, such as the steering, a Round, or a role, mean nothing to them.
+They act on each claim and each decision of yours as checked, so look up each fact that the
+repository, a tool, or its public documents can show before you decide or claim on it, and take as
+an assumption, marked, only what no such look can show.
