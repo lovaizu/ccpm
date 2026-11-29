@@ -1,8 +1,8 @@
 # overnight
 
-overnight is a Claude Code plugin with a command that runs the pieces of work, or works, that you
-give it in Claude Code while you're away, one after another, and resumes each by itself after the
-usage limit or an error stops it.
+overnight is a Claude Code plugin with a command that takes the pieces of work, or works, that you
+give it in Claude Code, runs them one after another while you're away, and resumes each by itself
+after the usage limit or an error stops it.
 
 overnight is in development, at version 0.1.0. What it does may still change, and no work has yet
 run through a real night on this version.
@@ -25,8 +25,8 @@ its log, without getting up to type "continue" once the limit lifts or to start 
 
 ## Walkthrough
 
-At the end, you have your tests moved to pytest and your API's code typed, each committed by
-morning, from two commands that you typed before you left, though the usage limit stopped the first
+At the end, you have your tests moved to pytest and type hints added to your API's code, each
+committed by morning, from two commands that you typed before you left, though the usage limit stopped the first
 work in the night.
 
 This run shows what overnight aims to do, not a night that someone recorded.
@@ -42,7 +42,7 @@ overnight: work 20261128-230012 started in /home/you/work/shop
 overnight: state and log in /home/you/.local/state/overnight/20261128-230012/
 ```
 
-A minute later, you give overnight a second work, in `~/work/api`. It waits its turn, as the first
+A minute later, you give overnight a second work, in `~/work/api`. It waits its turn while the first
 work runs:
 
 ```console
@@ -84,7 +84,7 @@ $ git -C ~/work/shop log --oneline -1
 3f9c2a1 Move the tests in tests/unittest_old to pytest
 ```
 
-The work went on from where the limit stopped it, 57 minutes after the limit lifted.
+The first work went on from where the limit stopped it, 57 minutes after the limit lifted.
 
 The second work's log shows that it started once the first ended, and ended as done:
 
@@ -103,9 +103,9 @@ done. -->
 
 ## How it works
 
-overnight runs your works in Claude Code without you, one at a time, and each time a run stops
-short, overnight waits and asks Claude to go on in the same conversation, until the work is done or
-the retries run out, then starts the next work.
+overnight runs your works in Claude Code one at a time without you: each time a run stops short,
+overnight waits and asks Claude to go on in the same conversation, and once a work is done or its
+retries run out, overnight starts the next work.
 
 ### "Does the work go on after you close Claude Code?"
 
@@ -153,15 +153,15 @@ without asking, so no question waits for you.
 
 ### "When one work ends, does the next start without you?"
 
-Yes. A work that you give overnight while another runs waits its turn in overnight's queue, which
-overnight keeps in a file apart from the Claude Code session, so the work still waits after you
-close Claude Code. Once the work before it ends, done or failed, overnight starts it. A work whose
-retries run out doesn't stop the night, and no work runs beside another.
+Yes. A work that you give overnight while another runs waits its turn in overnight's queue.
+overnight keeps the queue in a file apart from the Claude Code session, so the work still waits
+after you close Claude Code. Once the work before it ends, overnight starts the waiting work, even
+when the work before failed after its retries ran out. No two works run at the same time.
 
 ### "What if the computer restarts in the night, and works still wait in the morning?"
 
-The queue stops with the computer, and its works stay in overnight's file. To go on, run
-`! overnight` with no work given, or give a new work. overnight runs the works still waiting, in the
+When the computer stops, the queue stops too, and its works stay in overnight's file. To resume
+the queue, run `! overnight` with no work given, or give overnight a new work. overnight runs the works still waiting, in the
 order that you gave them. A work that was running when the queue stopped goes on in its
 conversation as a retry, so Claude keeps what it has done, and no work runs twice.
 
