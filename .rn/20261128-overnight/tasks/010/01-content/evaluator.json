@@ -1,0 +1,64 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "\"\"\"Which works of the queue run when: one runner at a time carries up to the queue's count of works",
+        "\"\"\"The queue's file and who may change it at a time: the works that wait their turn or run, in the",
+        "\"\"\"The command line of `overnight`: the options it takes, how it checks them, and what it prints as"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "    \"\"\"The works of `entries` that start at `now` beside `running`, the works that run, in the",
+        "    order added: each that isn't running, whose start time has come by `now`, and in whose folder",
+        "    neither a running work nor one picked before it runs, until `jobs` works run. Gives [] where",
+        "    \"\"\"The queue as a holder has it: its `entries`, the works, however many, in the order added, and",
+        "    `jobs`, how many of them run at once, from 1: the count that the user gave last, kept for the"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "JOBS = 3",
+        "        if len(running) + len(picked) >= jobs:",
+        "        if entry not in running and entry.work.dir not in dirs and entry.has_come(now):",
+        "        held.jobs = jobs"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "    ran = overnight(\"--dir\", api_dir, \"--allowed-tools\", TOOLS, \"--jobs\", \"1\", API)",
+        "    runner.run(Clock().of_work())",
+        "    with queue.held() as held:"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "    monkeypatch.setenv(\"HOME\", folder)",
+        "    \"\"\"A clock that stands at 23:00:12 on 28 November 2026 and moves only as overnight sleeps,"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    if not text.isdigit() or int(text) < 1:",
+        "        raise argparse.ArgumentTypeError(f'must be a whole number from 1, not \"{text}\"')"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes how the queue counts its running works learns from a failing test when, after the count is lowered below the number of works already running, such as `overnight --jobs 1` while three run, the queue starts another work beside them. Today the runner's rule that no work starts while as many or more than the count run has no case of its own: with that rule loosened so that only exactly the count holds back, all 117 tests still pass, and the queue would run more works at once than the user gave."
+    },
+    {
+      "condition": "N6",
+      "good_when": "A maintainer who reads which works start finds only rules that some case calls for. Today `entry not in running` in runner.startable decides nothing that the folder rule beside it doesn't already decide, as a running work's folder is always among the folders already taken: with it removed, all 117 tests still pass, so the maintainer can't tell from the tests what it guards."
+    }
+  ]
+}

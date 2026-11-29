@@ -91,8 +91,8 @@
       "task": "Make, by TDD with unit tests under dev/overnight/tests and a test clock, how many run at once as the README says: the queue runs up to 3 works at once by default, or as many as `overnight --jobs <count>` gives, kept in the queue for the works after it; each work whose turn and start time have come starts once fewer than that many run, in the order added, works in the same folder never at once; a wrong count is refused before anything is added; a queue that goes on after a stop runs as many at once and runs no work twice; with `--help`, the plugin's descriptions in plugin.json, the marketplace, and the repository's README where they say one after another, and the CHANGELOG saying so, filling the code's parts marked `TODO:`, so none is left.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -129,7 +129,8 @@
     "The queue of any number is enough, as its tests show it works, and a start time is the next target, as #105's requirements give it: `--at <HH:MM>` in the computer's local time, the next time the clock reads it, or right away without it.",
     "A work's start time is a moment, fixed when the work is added: a work whose time comes while another work runs starts once the queue has room for it, for now once the running work ends; a work whose time passed while the queue was stopped starts as soon as the queue goes on, as the outcome wants each work carried through by morning. The README of a start time is made again on its first Round's evaluation to say both.",
     "The start time's first Round is made again on its evaluation to one problem: a test named for it shows that a queue going on after a stop, before a work's start time, keeps the work waiting until that time, as the target assumes it.",
-    "The start time is enough, as its tests show it works, and how many run at once is the next and last target, as #105's requirements give it: 3 at once by default, the number changed by `--jobs <count>`, named as make and GNU parallel name it, and kept in the queue for the works after it; works in the same folder never run at once, as two works editing the same files at once would undo each other, which the outcome of each work carried through by morning rules out."
+    "The start time is enough, as its tests show it works, and how many run at once is the next and last target, as #105's requirements give it: 3 at once by default, the number changed by `--jobs <count>`, named as make and GNU parallel name it, and kept in the queue for the works after it; works in the same folder never run at once, as two works editing the same files at once would undo each other, which the outcome of each work carried through by morning rules out.",
+    "How many run at once is made again on its first Round's evaluation to two problems: a test shows that a count lowered below the works already running, such as `--jobs 1` while three run, starts no work until fewer than that many run, as the target assumes never more run at once than given; and the check in runner.startable that decides nothing the folder check doesn't is dropped, as no case calls for it. Left out: that a work added while the runner runs starts within a minute of the command's `started`, as a minute costs the night nothing."
   ],
   "rn": "0.13.0-rc.4"
 }
