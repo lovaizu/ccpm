@@ -57,6 +57,13 @@ def main(
     aligned = answered("steering", lambda: _aligned(of_folder(cwd, argv[1]), plugin_root))
     if aligned[0] != 0:
         return aligned
+    code, printed, said = _run(argv, cwd, plugin_root, stdin, host)
+    return code, printed, aligned[2] + said
+
+
+def _run(
+    argv: Sequence[str], cwd: str, plugin_root: str, stdin: Callable[[], str], host: Host
+) -> Answer:
     if argv[0] == "start":
         return answered(
             "steering", lambda: _start(of_folder(cwd, argv[1]), argv[2], plugin_root, stdin)
@@ -77,8 +84,9 @@ def main(
 def _aligned(work: WorkPlace, plugin_root: str) -> Answer:
     """0 where the work has no steering yet, or its steering names this rn's version. Where it
     names another, or none, as an rn before 0.13.0 wrote it: each record held to this rn's
-    schemas, the steering then marked with this rn's version, or Wrong naming each that leaves
-    its form, for the orchestrator to bring into it."""
+    schemas, the steering then marked with this rn's version, saying on stderr which rn made the
+    work, as the orchestrator brings a work of another rn to what this one would hold by now, or
+    Wrong naming each that leaves its form, for the orchestrator to bring into it."""
     if not os.path.isfile(work.steering):
         return 0, "", ""
     schemas = os.path.join(plugin_root, "domain", "schemas")
@@ -97,14 +105,15 @@ def _aligned(work: WorkPlace, plugin_root: str) -> Answer:
         closed.held(work, schemas)
     except Wrong as why:
         found.append(str(why))
+    made_by = held.get("rn", "before 0.13.0")
     if found:
         raise Wrong(
-            f"the work's records were written by rn {held.get('rn', 'before 0.13.0')}, and this"
+            f"the work's records were written by rn {made_by}, and this"
             f" is rn {now}; bring each into this rn's form, then run steering again: "
             + "; ".join(found)
         )
     _written(work, marked)
-    return 0, "", ""
+    return 0, "", f"steering: rn {made_by} made this work, and this is rn {now}\n"
 
 
 def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
