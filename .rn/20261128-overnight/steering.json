@@ -46,9 +46,8 @@
       "task": "Make, by TDD with unit tests under dev/overnight/tests, the `overnight` command that runs one work through `claude -p` and retries it in the same conversation after growing waits, as the README says, with `--dir` defaulting to the folder it's started in, `--allowed-tools` required, and `overnight --help` listing every option, whether it's required, and its default.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "fixer"
     }
   ],
   "decisions": [
@@ -68,7 +67,8 @@
     "The README's Documentation points to `overnight --help` for every option, whether it's required, and its default, which the command task makes.",
     "The README names one place for a work's state and log: the folder that the start prints, such as ~/.local/state/overnight/20261128-230012/, which holds state.json and the work's one log, apart from the folder the work runs in.",
     "`--dir` may be left out, for the folder that overnight is started in; `--allowed-tools` is required, as a work without tools does nothing all night.",
-    "The command's first Round is made again on its evaluation: a run that can't start, such as a missing folder or `claude` gone from the PATH, is a failed run that is retried and, once the retries run out, recorded as failed, as the solution retries on any error; a second start in the same second gets its own folder, as a user starts several works; tests show that a run exiting 0 without `is_error` false isn't done, that state.json is written between runs, and that the background process's errors go to the work's log, as the README promises the morning's state and log. Left out: docstrings beyond what the mend changes, the stop reason's line joining, and merging tests that share a case, which the refactor weighs."
+    "The command's first Round is made again on its evaluation: a run that can't start, such as a missing folder or `claude` gone from the PATH, is a failed run that is retried and, once the retries run out, recorded as failed, as the solution retries on any error; a second start in the same second gets its own folder, as a user starts several works; tests show that a run exiting 0 without `is_error` false isn't done, that state.json is written between runs, and that the background process's errors go to the work's log, as the README promises the morning's state and log. Left out: docstrings beyond what the mend changes, the stop reason's line joining, and merging tests that share a case, which the refactor weighs.",
+    "The command's second Round is mended to one problem: a prompt or `--allowed-tools` of blanks alone stops before the work starts, as an empty one does, so that a typo doesn't cost the night. Left out: a test that names the default of 7 retries, as the behavior holds and the refactor weighs the tests."
   ],
   "rn": "0.13.0-rc.1"
 }
