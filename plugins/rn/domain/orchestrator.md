@@ -159,6 +159,7 @@ now, or that nothing needs them now, and nothing after it:
 
 Write each line that the user sees in the language of talk that the decisions hold, saying only
 what the work does for their need, in their terms, as the words of how it's made, rn's such as the
-steering, a Round, or a role, or a maker's, mean nothing to them. They act on each claim and each decision of yours as checked, so look up each fact that the
-repository, a tool, or its public documents can show before you decide or claim on it, and take as
-an assumption, marked, only what no such look can show.
+steering, a Round, or a role, or a maker's, mean nothing to them. They act on each claim and each
+decision of yours as checked, so look up each fact that the repository, a tool, or its public
+documents can show before you decide or claim on it, and take as an assumption, marked, only what no
+such look can show.
