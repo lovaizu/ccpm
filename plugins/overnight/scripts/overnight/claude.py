@@ -7,6 +7,10 @@ import subprocess
 from dataclasses import dataclass
 from typing import Any
 
+# How claude's reply begins where `--resume` names a conversation that Claude Code never kept, as
+# Claude Code 2.1.332 says it.
+_NO_CONVERSATION = "No conversation found with session ID"
+
 
 @dataclass(frozen=True)
 class Reply:
@@ -40,6 +44,20 @@ def ask(work_dir: str, allowed_tools: str, prompt: str, session_id: str, *, new:
     if not message:
         message = f"claude ended with code {ran.returncode} and no message"
     return Reply(done=False, reason=" ".join(message.split()))
+
+
+def go_on(
+    work_dir: str, allowed_tools: str, prompt: str, go_on_prompt: str, session_id: str
+) -> Reply:
+    """Runs a run that goes on in the conversation `session_id`, as ask does: by `--resume` with
+    `go_on_prompt` on stdin where Claude Code kept the conversation, or, where Claude Code never
+    kept it, as when the run before ended before it could, by `--session-id` under the same
+    `session_id` with `prompt`, the work's own, as its first run would have. Gives the reply of the
+    last of them."""
+    reply = ask(work_dir, allowed_tools, go_on_prompt, session_id, new=False)
+    if not reply.reason.startswith(_NO_CONVERSATION):
+        return reply
+    return ask(work_dir, allowed_tools, prompt, session_id, new=True)
 
 
 def _result(stdout: str) -> dict[str, Any]:

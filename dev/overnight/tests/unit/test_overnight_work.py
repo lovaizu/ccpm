@@ -248,6 +248,49 @@ def test_a_run_stopped_before_claude_code_names_its_conversation_is_retried_in_i
     assert (retry["args"][-2:], retry["stdin"]) == (["--resume", named(double)], work.GO_ON)
 
 
+def test_a_first_run_that_couldnt_start_is_retried_by_starting_its_conversation_once_claude_is_back(
+    double: claude_double.Double, work_dir: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Given a work whose first run couldn't start, as no claude was on the PATH, so that Claude
+    Code never kept its conversation
+    When overnight retries it once claude is back on the PATH
+    Then the retry starts the conversation under the name that overnight gave it, with the work's
+    prompt, by --session-id, and the work is done after 2 runs."""
+    double.answer(claude_double.NO_CONVERSATION, claude_double.DONE)
+    monkeypatch.setenv("PATH", "")
+    clock = Clock()
+    record_dir = record.start(clock.now(), work_dir)
+
+    def back(seconds: float) -> None:
+        clock.sleep(seconds)
+        monkeypatch.setenv("PATH", double.path)
+
+    work.carry(record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(clock.now, back))
+
+    resumed, started = double.calls()
+    session_id = state_of(record_dir)["session_id"]
+    stop = "claude couldn't start: No such file or directory: claude"
+    assert (
+        resumed["args"][-2:],
+        started["args"][-2:],
+        started["stdin"],
+        state_of(record_dir),
+        log_of(record_dir),
+    ) == (
+        ["--resume", session_id],
+        ["--session-id", session_id],
+        PROMPT,
+        {"status": "done", "dir": work_dir, "session_id": session_id, "runs": 2},
+        (
+            "23:00 run 1 started\n"
+            f"23:00 run 1 stopped: {stop}. Retry 1 of 7 at 23:05.\n"
+            "23:05 run 2 started\n"
+            "23:05 run 2 done\n"
+            "work 20261128-230012 done after 2 runs\n"
+        ),
+    )
+
+
 def test_a_work_recorded_as_running_goes_on_in_its_conversation_as_a_retry(
     double: claude_double.Double, work_dir: str
 ) -> None:

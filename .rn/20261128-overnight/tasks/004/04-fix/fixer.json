@@ -1,0 +1,9 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/overnight/scripts/overnight/claude.py",
+    "plugins/overnight/scripts/overnight/work.py",
+    "dev/overnight/tests/unit/test_overnight_claude.py",
+    "dev/overnight/tests/unit/test_overnight_work.py"
+  ]
+}

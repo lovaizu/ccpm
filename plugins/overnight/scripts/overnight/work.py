@@ -46,7 +46,9 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
     state in `record_dir`, the work's record folder that record.start made: a waiting work from its
     first run, in a new conversation that overnight names with a new UUID, and a running one, as
     when its queue stopped, from the run after those it had, in its conversation, as a retry, even
-    where its queue stopped in its first run. Writes the work's state as running, with its
+    where its queue stopped in its first run. A retry goes on in the conversation where Claude Code
+    kept it, and starts it under the same name with the work's prompt where Claude Code never did,
+    as when the first run couldn't start. Writes the work's state as running, with its
     conversation, as it starts and after each run, and a line in its log as each run starts and
     ends. A run that Claude Code can't start, such as when the work's `dir` is gone, is a stop like
     any other, retried until the retries run out. Gives the work's last state: done or failed."""
@@ -60,8 +62,10 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
     while True:
         runs += 1
         record.log(record_dir, f"{_hhmm(clock.now())} run {runs} started")
-        prompt = work.prompt if new else GO_ON
-        reply = claude.ask(work.dir, work.allowed_tools, prompt, session_id, new=new)
+        if new:
+            reply = claude.ask(work.dir, work.allowed_tools, work.prompt, session_id, new=True)
+        else:
+            reply = claude.go_on(work.dir, work.allowed_tools, work.prompt, GO_ON, session_id)
         new = False
         if reply.done:
             state = record.State("done", work.dir, session_id, runs)

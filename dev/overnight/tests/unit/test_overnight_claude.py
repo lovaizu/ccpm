@@ -186,5 +186,74 @@ def test_reads_a_run_with_no_claude_on_the_path_as_stopped_for_the_missing_claud
     )
 
 
+def test_goes_on_in_a_conversation_that_claude_code_kept_by_resume(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a work whose conversation Claude Code kept
+    When overnight asks Claude Code to go on in it
+    Then it runs `claude -p` once, by `--resume` in that conversation with the words to go on on
+    stdin, and the run is done."""
+    double.answer(claude_double.RESUMED)
+
+    reply = claude_go_on_of(work_dir)
+
+    calls = double.calls()
+    assert (len(calls), calls[0]["args"][-2:], calls[0]["stdin"], reply) == (
+        1,
+        ["--resume", claude_double.SESSION_ID],
+        "Go on",
+        claude.Reply(done=True, reason=""),
+    )
+
+
+def test_starts_a_conversation_that_claude_code_never_kept_under_its_name_with_the_prompt(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a work whose conversation Claude Code never kept, so that `--resume` finds none
+    When overnight asks Claude Code to go on in it
+    Then it starts the conversation by `--session-id` under the same name, the work's prompt on
+    stdin, and the run is done."""
+    double.answer(claude_double.NO_CONVERSATION, claude_double.DONE)
+
+    reply = claude_go_on_of(work_dir)
+
+    resumed, started = double.calls()
+    assert (
+        resumed["args"][-2:],
+        resumed["stdin"],
+        started["args"][-2:],
+        started["stdin"],
+        started["cwd"],
+        reply,
+    ) == (
+        ["--resume", claude_double.SESSION_ID],
+        "Go on",
+        ["--session-id", claude_double.SESSION_ID],
+        "Move the tests",
+        work_dir,
+        claude.Reply(done=True, reason=""),
+    )
+
+
+def test_a_run_that_goes_on_and_stops_for_another_reason_is_stopped_without_a_new_start(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a work whose conversation Claude Code kept
+    When the usage limit stops the run that goes on in it
+    Then overnight runs `claude -p` only once, and the run stopped for the limit."""
+    double.answer(claude_double.LIMIT, claude_double.DONE)
+
+    reply = claude_go_on_of(work_dir)
+
+    assert (len(double.calls()), reply) == (
+        1,
+        claude.Reply(done=False, reason=claude_double.LIMIT_TEXT),
+    )
+
+
+def claude_go_on_of(work_dir: str) -> claude.Reply:
+    return claude.go_on(work_dir, TOOLS, "Move the tests", "Go on", claude_double.SESSION_ID)
+
+
 def claude_reply_of(work_dir: str, *, new: bool) -> claude.Reply:
     return claude.ask(work_dir, TOOLS, "Move the tests", claude_double.SESSION_ID, new=new)
