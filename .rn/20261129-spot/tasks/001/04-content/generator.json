@@ -1,0 +1,7 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/hooks/commands.ts",
+    "plugins/spot/hooks/register.ts"
+  ]
+}

@@ -1,16 +1,17 @@
-// Which command of the page goes where in Claude Code: to the session as a prompt, or to a script
-// of scripts/, and what each is given.
+// Which command of the page goes where in Claude Code: to the session as a prompt, to a plugin's
+// agent, or to a script of scripts/, and what each is given.
 
 /** A command's parameters, as the page sent them. */
 export type Params = Record<string, unknown>;
 
 /**
- * Where a command goes: `prompt` submits `text(params)` to the session; `script` runs
- * `bun scripts/<script>.ts` with the parameters as JSON on its standard input, its standard output,
- * as JSON, being the result.
+ * Where a command goes: `prompt` submits `text(params)` to the session; `agent` spawns the agent
+ * `agent` on `text(params)`; `script` runs `bun scripts/<script>.ts` with the parameters as JSON on
+ * its standard input, its standard output, as JSON, being the result.
  */
 export type Route =
   | { to: "prompt"; text: (params: Params) => string }
+  | { to: "agent"; agent: string; text: (params: Params) => string }
   | { to: "script"; script: string };
 
 const TABLE: Readonly<Record<string, Route>> = {

@@ -36,7 +36,7 @@
       "refactor": "refactor-code",
       "evaluated": 1,
       "next": "evaluator",
-      "entry": "03-content"
+      "entry": "04-content"
     },
     {
       "id": "002",
@@ -65,8 +65,9 @@
     "The user tries spot in this session, its feedback entering this session's prompt, from the Mac's browser through a published port.",
     "frontend-design (Anthropic, Apache-2.0) may guide the look, once its files are read and shown to the user before it's installed.",
     "vulture excludes dev/spot/node_modules/ in pyproject.toml, as it already excludes dev/scripts/node_modules/: the Python files there come with spot's installed tools and are third-party code.",
-    "The TypeScript checks are the six kinds the Python checks are, by Oxlint, oxfmt, bun check, knip and jscpd: lint, format, types, unused code, copies and import cycles, and cognitive complexity. As the Python checks are, they're set in files at the top of the repository and run over all of dev/ and plugins/, never over one plugin's files; a rule for one part only, such as Solid 2's for the page, is set by path. A check whose tool or declarations are missing fails and says how to set them up, the mod's types included, from the Claude Code that CI installs; none goes unchecked. All of them run before each push and in CI on each push.",
-    "Coverage and mutation testing come once tests are decided on, not before."
+    "The TypeScript checks are the six kinds the Python checks are, by Oxlint, oxfmt, bun check, knip and jscpd: lint, format, types, unused code, copies and import cycles, and cognitive complexity. As the Python checks are, they're set in files at the top of the repository and run over all of dev/ and plugins/, never over one plugin's files; a rule for one part only, such as Solid 2's for the page, is set by path. A check whose tool or declarations are missing fails and says how to set them up, the mod's types included, from the Claude Code that CI installs; none goes unchecked. All of them run before each push, in CI on each push, and in the nightly run.",
+    "Coverage and mutation testing come once tests are decided on, not before.",
+    "The mod keeps its route to a plugin's agent, as the command table's three ways are the user's decision, though no command of the first target takes it yet."
   ],
   "rn": "0.13.0"
 }
