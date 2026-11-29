@@ -163,15 +163,20 @@ def test_a_work_added_while_another_runs_waits_its_turn(
     When the user adds a second work by overnight
     Then overnight prints that the second work waits its turn, and the folder of its state and
     log, and the second work is recorded as waiting, with no runs."""
-    double.answer(claude_double.LIMIT)
+    double.answer(claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
     started = overnight("--dir", work_dir, "--allowed-tools", TOOLS, PROMPT)
     logged(record_dir_of(started), "Retry 1 of 7")
 
     ran = overnight("--dir", api_dir, "--allowed-tools", TOOLS, API)
 
-    os.kill(double.calls()[0]["sid"], signal.SIGINT)
     record_dir = record_dir_of(ran)
-    assert (ran.returncode, ran.stdout, state_of(record_dir)) == (
+    seen = (ran.returncode, ran.stdout, state_of(record_dir))
+    # The runner that the second overnight started takes the queue once the first is stopped, so
+    # the case has the queue carried through, as a resumed queue does, for no runner to outlive it.
+    os.kill(double.calls()[0]["sid"], signal.SIGINT)
+    overnight()
+    ended(record_dir)
+    assert seen == (
         0,
         (
             f"overnight: work {os.path.basename(record_dir)} waits its turn, to run in {api_dir}\n"
