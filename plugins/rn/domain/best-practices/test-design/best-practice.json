@@ -42,7 +42,7 @@
             ]
           },
           {
-            "id": "N7",
+            "id": "N4",
             "about": "Properties",
             "what": "Where the agreed testing names property-based testing, does each invariant that the requirements state, each that must hold for every input the product's use can bring, have a property that names the element it rests on?",
             "why": "A case shows a part right for the inputs its maker foresaw, while a property states what must hold for every input the use can bring, such as each form in which an AI names a file, and a tool then searches for one that breaks it. John Hughes's [How to Specify It!](https://research.chalmers.se/publication/517894) gives five kinds of property: invariant, postcondition, metamorphic, inductive, and model-based. In his trial, model-based and metamorphic properties caught the most faults, and he warns that a test that copies the code keeps the code's faults. So the maker takes each property from the requirements alone, as agreed, before any body is written, and never from the skeleton or the code, since a property exists to check that the requirements hold, not that the code is robust.",
@@ -50,7 +50,7 @@
               "Take each key result, each step of the users' main use, each rule of the kinds of data, each principle, and each decision of a part. Ask of each whether it must hold for every input that the product's use can bring, and whether its break keeps the people from their aim, such as a steering that leaves its schema after a change, which stops the work. List each that meets both, with the element it rests on, since a property of an invariant that no person meets finds inputs whose mends bring them nothing.",
               "Write each listed invariant as a property of one kind of Hughes's. Take model-based where a model plainer than the part gives the same result, such as a list of the files a step names in place of the guard. Take metamorphic where related inputs must give related results, such as a file named from the top and named whole, which must give the same rules. Take a postcondition, an invariant, or an inductive property where neither fits.",
               "Write for each property a generator of the inputs that the product's use can bring, from the kinds of data and their rules and the forms that the users' main use names: the forms that an AI or a person writes, which no developer foresees, and the refused ones among them. Never shape a generator by the branches of the code, as it then reaches only what the code already treats.",
-              "Write each property as a test in the place that the design names for properties, with `Given any` and its inputs, When, and Then stated, naming the element it rests on, and see it fail at the empty bodies, as N4 says of a case."
+              "Write each property as a test in the place that the design names for properties, with `Given any` and its inputs, When, and Then stated, naming the element it rests on, and see it fail at the empty bodies, as N5 says of a case."
             ]
           }
         ]
@@ -59,7 +59,7 @@
         "what": "Each case checks the parts through their interfaces, and fails until the parts are built.",
         "necessary_conditions": [
           {
-            "id": "N4",
+            "id": "N5",
             "about": "E2E cases, Integration cases, Unit cases, Properties",
             "what": "Is each case a test in the test code, with its Given, When, and Then stated, that calls the skeleton only through its interfaces and fails on the empty bodies?",
             "why": "A case kept as a test is the one statement of what a part must do, and a case that passes on an empty body tests nothing. Dan North's [behaviour-driven development](https://dannorth.net/introducing-bdd/) writes each scenario as Given, When, and Then.",
@@ -67,7 +67,7 @@
               "Write each case as a test in the place that the design names for its level, in the form that the note of its section in the template gives, and keep the cases in the test code alone, since a list beside the code says each case twice.",
               "Write in each case's Then the whole of what the interface gives and each change it makes, as its contract states them, such as the whole entry that a record gains and whether a call is stopped, since a Then that names a part of the result passes a body that gets the rest wrong.",
               "Give each case what the interface takes in the form that its use reads it, such as a record read from the JSON of its file in place of a literal written in the test, since a literal of the test and one of the code can be one object, and a body that compares them by identity passes the case and fails in use.",
-              "Run the tests and the type checker that the agreed testing names, and see every case fail at an empty body, not at a fault of the test or a file that the skeleton lacks: a type that doesn't fit across a handoff is a gap that N6 lists, and a case that passes on an empty body tests nothing. Leave unrun a case that runs the real host or a model, which only the type checker reads at this point."
+              "Run the tests and the type checker that the agreed testing names, and see every case fail at an empty body, not at a fault of the test or a file that the skeleton lacks: a type that doesn't fit across a handoff is a gap that N7 lists, and a case that passes on an empty body tests nothing. Leave unrun a case that runs the real host or a model, which only the type checker reads at this point."
             ]
           }
         ]
@@ -76,10 +76,10 @@
         "what": "No element and no case is left without the other.",
         "necessary_conditions": [
           {
-            "id": "N5",
+            "id": "N6",
             "about": "Trace",
             "what": "Where the agreed testing names traceability, does the script that checks the trace give 0, finding that every element of the parts' design has an integration case and every case names something one level up that exists?",
-            "why": "Only a check by name finds each element that no case reaches among many, while the reading that N6 asks for judges whether the cases are enough.",
+            "why": "Only a check by name finds each element that no case reaches among many, while the reading that N7 asks for judges whether the cases are enough.",
             "items": [
               "Where the architecture the product builds on keeps a script that checks the trace, such as one that a guide to building plugins runs on every plugin, take that one, and add only the checks it lacks. Elsewhere, make the script where the design places it, so that it finds each element by where the design names it, such as each story by its `S<n>` and each key result by its `KR<n>.<m>`, and each case by the name it gives of what it supports.",
               "Run the script, and mend each case it names until it names none."
@@ -91,7 +91,7 @@
         "what": "Each place where the cases show the parts' design can't give a key result reaches whoever decided it before anyone builds around it.",
         "necessary_conditions": [
           {
-            "id": "N6",
+            "id": "N7",
             "about": "Gaps",
             "what": "Does the list of gaps name each place where the cases can't follow the parts' design, each with the element of the design that it bears on?",
             "why": "A gap that the cases show is mended in the design while nothing rests on it, and a case bent around it leaves the document wrong for every developer after.",
@@ -99,7 +99,7 @@
               "Read the cases against the parts' design and the skeleton, and list each gap: a case that no part can hold; a part that no case reaches; a part whose cases change for more than one reason, such as a file's form and a remote's commands; and a handoff that no interface carries.",
               "Where an interface's contract leaves open part of what the people see, such as how an amount shows, list it as a gap, and write no Then from what the code does now, since a Then copied from the code passes the code's faults.",
               "Write each gap in the form that the note of Gaps in the template gives, and write the case that meets the gap as the design draws it, with only the parts, interfaces, and behaviors that the design draws, since a case built on a part invented around the gap fixes that part in place before whoever decided the design decides the mend.",
-              "Where the design or the skeleton changes, change the cases to it as N1 to N4 say, and read them again for gaps, until you list none."
+              "Where the design or the skeleton changes, change the cases to it as N1 to N5 say, and read them again for gaps, until you list none."
             ]
           }
         ]

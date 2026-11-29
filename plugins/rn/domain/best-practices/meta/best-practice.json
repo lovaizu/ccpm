@@ -91,7 +91,7 @@
       ]
      },
      {
-      "id": "N7",
+      "id": "N6",
       "about": "the whole",
       "what": "Does following the best practice put into the deliverable only the vital few, the things without which its users fail their goal?",
       "why": "The vital few are the parts of a deliverable without which its people fail their aim or reach it later, and every other part is the trivial many. A maker finds them from the people, their aim, and the state they're in once they reach it, by asking of each part whether they still reach that state without it. A deliverable that holds only the vital few gives its people what they need at once, while each part of the trivial many buries it a little more and draws more in each round.",
@@ -109,7 +109,7 @@
     "what": "Each deliverable stays consistent with what it rests on and with what rests on it.",
     "necessary_conditions": [
      {
-      "id": "N6",
+      "id": "N7",
       "about": "necessary_conditions",
       "what": "Does a condition ask for each thing that the deliverable rests on and its users need, named as what it is, such as the users' objectives, and never as another kind's document or section that may hold it?",
       "why": "A deliverable must say what it rests on, and what rests on it must follow it, so that the users never meet two deliverables that disagree. What a deliverable rests on is its entry criteria, after the entry of a process kernel in [ETVX](https://msdbok.github.io/content/proc/basics/etvx.html). A condition that names the thing itself holds whether or not a document of it exists, while one that names a document leaves its maker nothing to start from where the document is missing.",
