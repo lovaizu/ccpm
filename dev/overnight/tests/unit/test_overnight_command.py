@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import PLUGIN, TOOLS, add_to_queue, log_of, state_of
+from conftest import PLUGIN, TOOLS, add_to_queue, folders, log_of, state_of
 from overnight import record
 
 OVERNIGHT = os.path.join(PLUGIN, "bin", "overnight")
@@ -200,6 +200,38 @@ def test_works_added_one_after_another_each_run_to_their_end_in_order(
         ended(record_dir_of(api))["runs"],
         [call["cwd"] for call in double.calls()],
     ) == (1, 1, [work_dir, api_dir])
+
+
+def test_the_works_a_stopped_night_leaves_waiting_run_once_the_queue_goes_on(
+    double: claude_double.Double, tmp_path: Any
+) -> None:
+    """Given a night's queue of ten works that stopped, as the computer does, with the first four
+    done, the fifth running after 1 run in a conversation, and the five after it waiting
+    When the user runs `overnight` with no work given
+    Then it prints that the queue goes on with 6 works, the fifth goes on in its conversation and
+    then the five after it run, each once in the order added, and each is done."""
+    double.answer(claude_double.RESUMED, *[claude_double.DONE] * 5)
+    dirs = folders(str(tmp_path), 10)
+    added = [add_to_queue(d, PROMPT, 7) for d in dirs]
+    record.write(added[0], record.State("done", dirs[0], claude_double.SESSION_ID, 1))
+    record.write(added[1], record.State("done", dirs[1], claude_double.SESSION_ID, 1))
+    record.write(added[2], record.State("done", dirs[2], claude_double.SESSION_ID, 1))
+    record.write(added[3], record.State("done", dirs[3], claude_double.SESSION_ID, 1))
+    record.write(added[4], record.State("running", dirs[4], claude_double.SESSION_ID, 1))
+
+    ran = overnight()
+
+    assert (
+        ran.stdout,
+        [ended(record_dir)["runs"] for record_dir in added],
+        [call["cwd"] for call in double.calls()],
+        double.calls()[0]["args"][-2:],
+    ) == (
+        "overnight: the queue goes on with 6 works\n",
+        [1, 1, 1, 1, 2, 1, 1, 1, 1, 1],
+        dirs[4:],
+        ["--resume", claude_double.SESSION_ID],
+    )
 
 
 def test_overnight_with_no_work_given_runs_a_stopped_queue(

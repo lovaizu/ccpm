@@ -6,10 +6,11 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import Clock, add_to_queue, state_of
+from conftest import Clock, add_to_queue, folders, state_of
 from overnight import queue, record, runner, work
 
 SHOP = "Move the tests in tests/unittest_old/ to pytest"
@@ -34,6 +35,29 @@ def test_the_queues_works_run_one_after_another_in_the_order_added(
         [work_dir, api_dir],
         ("done", 1),
         ("done", 1),
+        [],
+    )
+
+
+def test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_order_added(
+    double: claude_double.Double, tmp_path: Any
+) -> None:
+    """Given a queue of one work, whose first run the usage limit stops, and nine more works added
+    one after another as it waits for its retry
+    When the runner runs the queue
+    Then the first goes on and is done after 2 runs, and then each of the nine runs once, in the
+    order added, and is done after 1 run, and the queue holds no work."""
+    double.answer(claude_double.LIMIT, claude_double.RESUMED, *[claude_double.DONE] * 9)
+    dirs = folders(str(tmp_path), 10)
+    added = [add_to_queue(dirs[0], SHOP, 7)]
+    clock = Clock()
+    clock.during_sleep = lambda: added.extend(add_to_queue(d, SHOP, 7) for d in dirs[1:])
+
+    runner.run(clock.of_work())
+
+    assert (cwds(double), [status_runs(record_dir) for record_dir in added], queued()) == (
+        [dirs[0], *dirs],
+        [("done", 2)] + [("done", 1)] * 9,
         [],
     )
 

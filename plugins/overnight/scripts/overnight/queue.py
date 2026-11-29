@@ -1,6 +1,6 @@
 """The queue's file and who may change it at a time: the works that wait their turn or run, in the
-order added, kept apart from the session that adds them, so that a stopped queue picks up from
-it."""
+order added and with no limit on their number, kept apart from the session that adds them, so that
+a stopped queue picks up from it, and the works that a night doesn't reach still wait in it."""
 
 from __future__ import annotations
 
@@ -18,8 +18,6 @@ from overnight import record, work
 # the queue's file, as each change replaces that file whole.
 _QUEUE = "queue.json"
 _LOCK = "queue.lock"
-# TODO: a queue of any number: how the queue holds any number of works, more than one night's limit
-# lets run, as its own task makes it.
 
 
 @dataclass(frozen=True)
@@ -34,10 +32,10 @@ class Entry:
 
 @contextmanager
 def held() -> Iterator[list[Entry]]:
-    """Holds the queue, waiting while another holder has it, and gives its works in the order
-    added, or [] where none was added, to read and change in place. Once the block ends, the queue
-    holds the list as the block left it, and the next holder gets it; where the block raises, the
-    queue stays as it was."""
+    """Holds the queue, waiting while another holder has it, and gives its works, however many, in
+    the order added, or [] where none was added, to read and change in place. Once the block ends,
+    the queue holds the list as the block left it, and the next holder gets it; where the block
+    raises, the queue stays as it was."""
     folder = record.folder()
     with open(os.path.join(folder, _LOCK), "a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)

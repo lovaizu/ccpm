@@ -1,8 +1,9 @@
 """What overnight's cases share: the folder of overnight's code on the import path, as its command
 puts `scripts/` there, and this folder, where the double of claude lies, as the type checker finds
 each there; the system's temporary folder and the home of each case, empty; the double of claude
-first on the PATH; a clock that moves only as overnight sleeps; a work added to the queue as the
-command adds it; and the state and the log that a work's record folder holds."""
+first on the PATH; a clock that moves only as overnight sleeps; the folders of a case's works; a
+work added to the queue as the command adds it; and the state and the log that a work's record
+folder holds."""
 
 from __future__ import annotations
 
@@ -94,6 +95,14 @@ class Clock:
 
     def of_work(self) -> work.Clock:
         return work.Clock(self.now, self.sleep)
+
+
+def folders(top: str, count: int) -> list[str]:
+    """`count` empty folders in `top`, one for each work of a case, in the order of their names."""
+    made = [os.path.join(top, f"work-{number:02}") for number in range(1, count + 1)]
+    for folder in made:
+        os.makedirs(folder)
+    return made
 
 
 def add_to_queue(work_dir: str, prompt: str, retries: int) -> str:
