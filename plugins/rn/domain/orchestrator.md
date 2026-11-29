@@ -62,9 +62,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
      as facts are yours and decisions theirs. Searches go to a subagent, so that your context holds
      the talk.
   2. The user settles with you, one question at a time with your recommendation and why, what they
-     want to do or try; then the deliverables it takes, such as a README, an architecture
-     document, or code, with which of them they'd see once made and how they'd check what they get; then
-     each necessary condition of each deliverable's best practice that the goal leaves open, until
+     want to do or try; then the deliverables it takes, such as a README, an architecture document,
+     or code, with which of them they'd see once made and how they'd check what they get; then each
+     necessary condition of each deliverable's best practice that the goal leaves open, until
      what's settled delivers the goal, as they know what they're after once it's talked through.
      Keep each only where the goal can't be reached without it, and give the aim only what's
      settled, not each answer, as each line spends their attention. For a deliverable of a kind
