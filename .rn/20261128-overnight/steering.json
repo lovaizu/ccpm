@@ -86,15 +86,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "013",
-      "task": "Raise overnight's default count of retries from 7 to 14, so that its waits of 5, 10, then 60 minutes each span 12 hours and 15 minutes, a night after any stop: the default in the code and `--help`, and the README's waits, its sum, and the walkthrough's log.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",

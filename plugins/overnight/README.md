@@ -174,9 +174,9 @@ few.
 ### "What if the limit lifts late, or an error keeps coming?"
 
 overnight retries 14 times by default, and those retries wait 12 hours and 15 minutes in all, so
-they outlast a night after any stop. The 5-hour limit lifts at most 5 hours after a stop, so the
-retries outlast it, and they outlast a weekly limit that lifts within the night. To retry more or
-fewer times, give `--retries <count>`.
+they go on through a night after any stop. They outlast the 5-hour limit, which lifts at most 5
+hours after a stop, and a weekly limit that lifts within the night. To retry more or fewer times,
+give `--retries <count>`.
 
 Once the retries run out, overnight records the work as failed, with `"status": "failed"` in
 `state.json`. In the morning, open the folder that overnight printed when the work started, such

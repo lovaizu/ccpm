@@ -114,6 +114,15 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Raise overnight's default count of retries from 7 to 14, so that its waits of 5, 10, then 60 minutes each span 12 hours and 15 minutes, a night after any stop: the default in the code and `--help`, and the README's waits, its sum, and the walkthrough's log.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

@@ -17,7 +17,7 @@ from overnight import claude, record
 GO_ON = "Go on with the work from where it stopped."
 # The waits before the first retries, then before each after them: 5 and 10 minutes catch a short
 # error soon, and 60 minutes each go on within an hour of the limit's lifting, while the command's
-# default count of retries, RETRIES, has them outlast the limit after any stop.
+# default count of retries, RETRIES, says how long they go on in all.
 _FIRST_WAITS = (timedelta(minutes=5), timedelta(minutes=10))
 _LATER_WAIT = timedelta(minutes=60)
 
