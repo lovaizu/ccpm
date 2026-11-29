@@ -9,7 +9,7 @@ from datetime import date
 
 from fault import Answer, answered
 from host import Host
-from place import WorkPlace, named, of_folder, version
+from place import WorkPlace, named, of_folder
 
 from repository import trial, worktree
 
@@ -28,7 +28,7 @@ def main(argv: Sequence[str], cwd: str, plugin_root: str, host: Host) -> Answer:
     - `new <slug>`, a short English slug of what the work is for: 0 printing the new work's folder,
       absolute, as `worktree.new` makes it at the top of the worktree that `cwd` lies in, named by
       `place.named` from today and the slug.
-    - `works`: 0 printing the folder, absolute, of each piece of work that `worktree.left` gives,
+    - `works`: 0 printing the folder, absolute, of each piece of work that `worktree.works` gives,
       a line each, newest first, and nothing where there's none.
     - `trial <work> <round>`, the Round's folder from `cwd`: 0 printing the folder that
       `trial.starting_state` makes.
@@ -49,12 +49,8 @@ def _new(given: list[str], cwd: str, plugin_root: str, host: Host) -> Answer:
 
 
 def _works(given: list[str], cwd: str, plugin_root: str, host: Host) -> Answer:
-    found = worktree.left(cwd, host, _schema(plugin_root), version(plugin_root))
+    found = worktree.works(cwd, host)
     return 0, "".join(f"{each.folder}\n" for each in found), ""
-
-
-def _schema(plugin_root: str) -> str:
-    return os.path.join(plugin_root, "domain", "schemas", "steering.schema.json")
 
 
 def _trial(given: list[str], cwd: str, plugin_root: str, host: Host) -> Answer:

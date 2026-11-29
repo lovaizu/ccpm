@@ -18,8 +18,6 @@ from steering.record import Steering, aimed
 
 # The stage of the Round or Fix that each role starts, as its folder's name begins.
 _STAGE = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
-# The result the orchestrator weighs, by the role that gave it, the evaluator's findings first.
-_WEIGHED = ("evaluator", "refactorer", "fixer", "generator")
 
 
 def started(
@@ -29,10 +27,10 @@ def started(
 
     Takes: the work, its steering, the task's id as the steering names it, the problem's words
     for a Fix, and rn's folder.
-    Gives: the steering as it is, and for a weighing, `weigh\\t<result>`, the evaluator's result
-    of its entry where it holds one, else the refactorer's, the fixer's, or the generator's point;
-    else the role's name on a line, then a line `<name>: <value>` for each thing the role is given:
-    the worktree and the task's words; for its evaluator, the work's folder, its Round, and
+    Gives: the steering as it is, and for a weighing, `weigh\\t<folder>`, the folder of the task's
+    Rounds and Fixes, as the orchestrator weighs each fact of them and what was made itself; else
+    the role's name on a line, then a line `<name>: <value>` for each thing the role is given: the
+    worktree and the task's words; for its evaluator, the work's folder, its Round, and
     `judges-by.json` written there with what `practice.judged` gives and the outcome, the target
     solution, and its assumptions, word for word, as it meets only what the people would; for each
     other role, the steering with its entry, the steering's path, the task's kind, the folder
@@ -48,7 +46,7 @@ def started(
     root = rounds.folder_of(work, task)
     role = each.get("next", "generator")
     if role == "weigh":
-        return steering, f"weigh\t{_weighed(os.path.join(root, each['entry']))}\n"
+        return steering, f"weigh\t{root}{os.sep}\n"
     given = [("Worktree", work.worktree), ("Task", each["task"])]
     if role == "evaluator":
         if "entry" not in each:
@@ -86,14 +84,6 @@ def _task(steering: Steering, task: str) -> dict[str, Any]:
         if each["id"] == task:
             return each
     raise Wrong(f"no task has the id {task!r}; give it as `steering due` names it")
-
-
-def _weighed(folder: str) -> str:
-    for role in _WEIGHED:
-        result = os.path.join(folder, rounds.RESULTS[role][0])
-        if os.path.isfile(result):
-            return result
-    raise Wrong(f"{folder} holds no result to weigh")
 
 
 def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:

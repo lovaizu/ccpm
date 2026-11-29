@@ -1,7 +1,8 @@
 """The unit cases of steering/record.py, what each change makes of the work's steering: the
 orchestrator's first aim, each new task given the next id, a later aim that keeps where each task
-is on its way and the stage, a task the aim leaves out canceled, what the aim says comes next,
-each result moving a task on or completing it, and each mark of the stage, with each refusal."""
+is on its way and the target's stage as told, a task the aim leaves out canceled, what the aim says
+comes next, each result moving a task on or completing it, and each mark of the target's stage,
+with each refusal."""
 
 from __future__ import annotations
 
@@ -55,17 +56,20 @@ def test_a_new_task_takes_the_id_past_the_steering_and_the_closed_tasks() -> Non
 
 def test_a_later_aim_keeps_where_each_task_is_and_the_stage() -> None:
     """Given a steering in the user's hands whose command is at its evaluator, once evaluated, in
-    02-content, and an aim that puts the guide first and rewords the command's task.
+    02-content, and an aim that keeps the target's stage, puts the guide first, and rewords the
+    command's task.
     When the aim is taken in.
     Then the command's task keeps its next role, its evaluated Rounds, and its entry, with the
-    aim's words, in the aim's order, and the stage stays."""
+    aim's words, in the aim's order, and the target's stage stays."""
     held = holding("trying", next="evaluator", evaluated=1, entry="02-content")
     aim = rn_files.aim(rn_files.tasks())
+    rn_files.target_of(aim)["stage"] = "trying"
     aim["tasks"].reverse()
     aim["tasks"][1]["task"] = "Print one invoice."
     made, canceled = taken_in(held, aim, [])
     assert made["tasks"][1] == {**command(held), "task": "Print one invoice."}
-    assert (made["tasks"][0]["id"], made["stage"], canceled) == (rn_files.GUIDE_ID, "trying", [])
+    stage = rn_files.target_of(made)["stage"]
+    assert (made["tasks"][0]["id"], stage, canceled) == (rn_files.GUIDE_ID, "trying", [])
 
 
 def test_a_task_the_aim_leaves_out_is_canceled() -> None:
@@ -91,13 +95,13 @@ def test_an_aim_with_a_new_target_takes_it_to_its_own_hand_over() -> None:
     """Given a steering whose target the user said is enough, and an aim that aims at the rules
     with a solution of their own.
     When the aim is taken in.
-    Then the steering holds no stage, as the new target is handed over anew."""
+    Then the new target holds no stage, as it's handed over anew."""
     aim = rn_files.aim(target=False)
     aim["ost"]["opportunities"][1]["solutions"] = [
         {"solution": "The command checks each rule.", "target": True, "assumptions": ["x"]}
     ]
     made, _ = taken_in(rn_files.steering(ids=(), stage="enough"), aim, [])
-    assert "stage" not in made
+    assert "stage" not in made["ost"]["opportunities"][1]["solutions"][0]
 
 
 @pytest.mark.parametrize(
@@ -211,9 +215,21 @@ def test_a_task_that_ends_is_completed(fields: dict[str, Any], by_role: dict[str
 def test_each_stage_is_marked() -> None:
     """Given a steering with no task left.
     When the work is marked trying, then enough.
-    Then the steering is at each stage in turn."""
+    Then the target is at each stage in turn."""
     trying = marked(rn_files.steering(ids=()), "trying")
-    assert (trying["stage"], marked(trying, "enough")["stage"]) == ("trying", "enough")
+    enough = marked(trying, "enough")
+    assert (rn_files.target_of(trying)["stage"], rn_files.target_of(enough)["stage"]) == (
+        "trying",
+        "enough",
+    )
+
+
+def test_a_mark_with_no_target_is_refused() -> None:
+    """Given a steering whose tree holds no target.
+    When the work is marked trying.
+    Then Wrong is raised, saying to give the target."""
+    with pytest.raises(Wrong, match="no target to mark"):
+        marked(rn_files.steering(ids=(), target=False), "trying")
 
 
 def test_a_stage_that_is_not_one_is_refused() -> None:

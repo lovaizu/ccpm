@@ -72,9 +72,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
   - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as
     making, judging, mending, and refactoring apart lets each meet the deliverable on its own.
     `steering start <work> <id>` prints the role with all it's given, a fixer's problem given on
-    stdin word for word, or the result to weigh. A deliverable that the user chose to see is shown
-    once its task goes, and what rests on it starts on their word, as they correct it before more
-    rests on it.
+    stdin word for word, or the folder of the task's Rounds to weigh. A deliverable that the user
+    chose to see is shown once its task goes, and what rests on it starts on their word, as they
+    correct it before more rests on it.
   - `weigh`, no solution of the tree the target: the user agrees to the one the work aims at
     next, as what it aims at is theirs, and `steering aim` takes it with its tasks.
   - `hand-over`, the target made: the user can judge whether each assumption of the target holds, in
@@ -92,8 +92,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
     it, as every need named stays theirs to decide. One made now goes to `steering aim` as the
     target, with its tasks. Then propose the merge, which stays the user's.
 - A fact to weigh, which is a role's result, or a problem with what was made, such as the user's
-  words by `/rn:gm`, or an inspector's finding: what was made meets the user's purpose with the
-  least remedy that the vital few keeps, so that the deliverable doesn't grow. Give it to
+  words by `/rn:gm`, or an inspector's finding: take none at face value, as each role works with
+  only what its task needs and knows nothing of the user's words or the vital few. Read the Rounds'
+  facts and what was made yourself, and judge by the vital few, so that what was made meets the
+  user's purpose with the least remedy and the deliverable doesn't grow. Give it to
   `steering aim` as a decision, with what its task takes next. Where an assumption fails, a new
   solution with why is theirs to agree to, as what the work aims at is theirs, and each deliverable
   made on the old one is made anew.
@@ -103,9 +105,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
 - `/rn:dn`, or the user's words to stop: the work lies on the remote whole, what a role left half
   made committed as work in progress, so that any conversation picks it up. Your `steering aim` ends
   first, as its write stays whole, then each role stops.
-- `/rn:up`: the work that `repository works` gives goes on from where it stopped, which work asked
-  where it gives more than one, each role that the stop left without a result started again on what
-  it left half made, so that a stop costs the work nothing it made.
+- `/rn:up`: the work goes on from where it stopped, the one of those `repository works` lists that
+  the branch and its pull request show, which work asked where more than one fits, each role that
+  the stop left without a result started again on what it left half made, so that a stop costs the
+  work nothing it made.
 - The user's words to call the work off, such as `中止して`: only what they confirm goes, such as the
   pull request, the branch, or the worktree, as a cancel can't be undone. Each role stops first.
 

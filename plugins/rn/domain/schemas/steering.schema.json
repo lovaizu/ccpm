@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "steering",
- "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, the tasks to the solution it aims at, and the decisions that its talk settled, which rn's scripts alone write, as the orchestrator gives them to `steering aim`, and where the work stands once its tasks are gone. It lives for the work alone, and git keeps the history of each point.",
+ "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, the tasks to the solution it aims at, and the decisions that its talk settled, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
  "type": "object",
  "required": [
   "ost",
@@ -48,14 +48,6 @@
     "type": "string",
     "minLength": 1
    }
-  },
-  "stage": {
-   "description": "Where the work stands once no task is left: trying, in the user's hands, waiting on their word; enough, once they say it is; inspected, once the inspector passed the pull request whole. Absent before the hand-over. Kept in every version's form, as an rn of another version knows by `inspected` that the work ended.",
-   "enum": [
-    "trying",
-    "enough",
-    "inspected"
-   ]
   },
   "rn": {
    "description": "The version of rn whose form the work's records hold, as its plugin.json names it, so that an rn of another version knows to bring them into its own. Absent in a work that an rn before 0.13.0 wrote.",
@@ -108,6 +100,14 @@
     "target": {
      "description": "true on the one solution that the work aims at, absent on each other.",
      "const": true
+    },
+    "stage": {
+     "description": "Where the target stands once no task is left: trying, in the user's hands, waiting on their word; enough, once they say it is; inspected, once the inspector passed the pull request whole. Absent before its hand-over, so a new target is handed over anew. Written by `steering mark`, and kept by each aim as the steering holds it.",
+     "enum": [
+      "trying",
+      "enough",
+      "inspected"
+     ]
     },
     "assumptions": {
      "description": "What must hold for the solution to meet its opportunity, each one that its people test once it's in their hands.",

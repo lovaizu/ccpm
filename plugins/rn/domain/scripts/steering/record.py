@@ -2,8 +2,8 @@
 the tasks, and the decisions whole, each task that the steering already holds by its id keeping
 where it is on its way, unless the aim says what it takes next, each new task given the next id,
 and each left out canceled; each task moved on by the result of its next role, where nothing is to
-weigh, and completed once it's done; and the stage that the work reaches once no task is left,
-which belongs to the target."""
+weigh, and completed once it's done; and the stage that the target reaches once no task is left,
+which the target holds."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from fault import Wrong
 
 # A steering, and the orchestrator's aim, as `json.load` gives them, each in its schema's form.
 Steering = dict[str, Any]
-# Each stage of the work once no task is left, as the steering's schema names them.
+# Each stage of the target once no task is left, as the steering's schema names them.
 STAGE = ("trying", "enough", "inspected")
 # How many evaluated Rounds of content a task takes at most, as remaking that brings no remedy has a
 # limit (the architecture's P3.3). What they leave is weighed by the orchestrator.
@@ -32,11 +32,10 @@ def taken_in(
     schema's form, and the work's closed tasks.
     Gives: a new steering: the aim's tree, tasks, and decisions; each task of the aim with an id
     keeping where the steering holds it on its way; each new one with the next id, one past the
-    highest that the steering and the closed tasks hold, as an id is never given again; each
-    task whose next the aim says taking it with no entry, as its next role starts its own; and
-    the steering's stage kept where the aim keeps its target, as a new target is handed over anew.
-    Then each task that the steering holds and the aim leaves out, as the steering held it, with
-    `closed` canceled.
+    highest that the steering and the closed tasks hold, as an id is never given again; and each
+    task whose next the aim says taking it with no entry, as its next role starts its own; the
+    target's stage as the aim keeps it. Then each task that the steering holds and the aim leaves
+    out, as the steering held it, with `closed` canceled.
     Changes: nothing.
     Refuses: Wrong where an aim's id names no task that the steering holds, naming the id, or
     where it would make a task again past LIMIT evaluated Rounds, naming the task and what it
@@ -56,22 +55,8 @@ def taken_in(
         tasks.append(_task(each, held.get(each.get("id", "")), f"{last:03d}"))
     kept = {each["id"] for each in tasks}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
-    stage = {}
-    if steering and "stage" in steering and _same_target(steering["ost"], aim["ost"]):
-        stage = {"stage": steering["stage"]}
-    told = {
-        "ost": copy.deepcopy(aim["ost"]),
-        "tasks": tasks,
-        "decisions": list(aim["decisions"]),
-        **stage,
-    }
+    told = {"ost": copy.deepcopy(aim["ost"]), "tasks": tasks, "decisions": list(aim["decisions"])}
     return told, canceled
-
-
-def target(opportunities: list[dict[str, Any]]) -> str | None:
-    """The words of the solution that the work aims at, found anywhere in the tree, else None."""
-    found = aimed(opportunities)
-    return None if found is None else str(found["solution"])
 
 
 def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -85,10 +70,6 @@ def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
         if found is not None:
             return found
     return None
-
-
-def _same_target(held: dict[str, Any], told: dict[str, Any]) -> bool:
-    return target(held["opportunities"]) == target(told["opportunities"])
 
 
 def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
@@ -162,13 +143,18 @@ def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
 
 
 def marked(steering: Steering, stage: str) -> Steering:
-    """The steering with the stage that the work reached.
+    """The steering with the stage that its target reached.
 
     Takes: the steering, and the stage, one of STAGE.
-    Gives: a new steering at that stage.
+    Gives: a new steering whose target is at that stage.
     Changes: nothing.
-    Refuses: Wrong where the stage is none of STAGE.
+    Refuses: Wrong where the stage is none of STAGE, or where the tree holds no target.
     """
     if stage not in STAGE:
         raise Wrong(f"{stage!r} isn't a stage of the work; give one of {', '.join(STAGE)}")
-    return {**copy.deepcopy(steering), "stage": stage}
+    held = copy.deepcopy(steering)
+    found = aimed(held["ost"]["opportunities"])
+    if found is None:
+        raise Wrong("the tree holds no target to mark; give the work's target by `steering aim`")
+    found["stage"] = stage
+    return held

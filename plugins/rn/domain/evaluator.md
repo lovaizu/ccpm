@@ -43,4 +43,5 @@ rn's rules for these steps:
 Write `<round>/evaluator.json` in the form of
 `${CLAUDE_PLUGIN_ROOT}/domain/schemas/evaluator-round.schema.json`, with `result` `evaluated`. Your
 last message counts the conditions good and more, such as `2 good, 1 more`, then names what step 4
-leaves to name, each part of the people's use you couldn't try, and why.
+leaves to name, each part of the people's use you couldn't try, and why. End your last message with
+the result's absolute path alone on its last line, as rn finds the work you served by it.

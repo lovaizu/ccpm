@@ -1,10 +1,11 @@
 """The unit cases of steering/command.py, steering's command line as the orchestrator runs it: each
-aim taken in, a task it leaves out canceled into closed.json, each mark of the stage, each written
-to the steering alone, what's due read, each start of a task's next role by its id with what it's
-given, the records of another version of rn brought into this one, and each refusal: a steering
-missing or out of its schema, an aim that isn't JSON, leaves its schema, or that the steering
-refuses, a mark that the steering refuses, a hand-over or an end with a TODO left, a start that
-can't be, records of another version out of this rn's form, and arguments of another form."""
+aim taken in, a task it leaves out canceled into closed.json, each mark of the target's stage, each
+written to the steering alone, what's due read, each start of a task's next role by its id with
+what it's given, the weighing given the task's Rounds, the records of another version of rn brought
+into this one, and each refusal: a steering missing or out of its schema, an aim that isn't JSON,
+leaves its schema, or that the steering refuses, a mark that the steering refuses, a hand-over or
+an end with a TODO left, a start that can't be, records of another version out of this rn's form,
+and arguments of another form."""
 
 from __future__ import annotations
 
@@ -71,12 +72,15 @@ def test_the_first_aim_makes_the_steering_and_commits_nothing(made: WorkPlace) -
 
 
 def test_a_later_aim_keeps_the_stage(made: WorkPlace) -> None:
-    """Given a steering in the user's hands with no task left, and an aim with a task to mend.
+    """Given a steering in the user's hands with no task left, and an aim with a task to mend
+    that keeps the target's stage.
     When it's given to `steering aim`.
     Then the steering holds the task with the first id, and keeps the stage, so the try waits once
     it's mended."""
     steering(made, rn_files.steering(ids=(), stage="trying"))
-    code, _, _ = call(made, "aim", words=json.dumps(rn_files.aim(rn_files.TASKS[:1])))
+    aim = rn_files.aim(rn_files.TASKS[:1])
+    rn_files.target_of(aim)["stage"] = "trying"
+    code, _, _ = call(made, "aim", words=json.dumps(aim))
     assert (code, held(made)) == (0, rn_files.steering((rn_files.COMMAND_ID,), stage="trying"))
 
 
@@ -125,10 +129,10 @@ def test_an_aim_that_can_not_be_taken_in_is_refused_and_changes_nothing(
 def test_each_mark_is_written_and_gives_whats_due(made: WorkPlace, stage: str, line: str) -> None:
     """Given a steering with no task left.
     When the work is marked trying, or inspected.
-    Then the steering holds it, and the user's try, or the work's end, is due."""
+    Then the target holds it, and the user's try, or the work's end, is due."""
     steering(made, rn_files.steering(ids=()))
     assert call(made, "mark", stage) == (0, line, "")
-    assert held(made)["stage"] == stage
+    assert rn_files.target_of(held(made))["stage"] == stage
 
 
 @pytest.mark.parametrize("stage", ["trying", "inspected"])
@@ -273,30 +277,20 @@ def test_the_evaluator_judges_its_round_by_the_conditions_alone(made: WorkPlace)
         }
 
 
-@pytest.mark.parametrize(
-    ("results", "weighed"),
-    [
-        (("generator", "evaluator"), "evaluator"),
-        (("generator",), "generator"),
-        (("fixer",), "fixer"),
-    ],
-    ids=["findings", "point", "fix-point"],
-)
-def test_a_weighing_takes_the_result_to_weigh(
-    made: WorkPlace, results: Sequence[str], weighed: str
-) -> None:
-    """Given a command waiting on the orchestrator's weighing of 01-content, which holds an
-    evaluator's findings, or a generator's or a fixer's point alone.
+def test_a_weighing_takes_the_folder_of_the_tasks_rounds(made: WorkPlace) -> None:
+    """Given a command waiting on the orchestrator's weighing of 01-content, which holds a
+    generator's result and an evaluator's findings.
     When its next role is started.
-    Then it gives the weighing, with the result to weigh, and changes nothing."""
+    Then it gives the weighing, with the folder of all the task's Rounds, as the orchestrator
+    weighs each fact of them itself, and changes nothing."""
     at(made, next="weigh", entry="01-content")
     folder = os.path.join(rounds_of(made), "01-content")
-    for role in results:
+    for role in ("generator", "evaluator"):
         rn_files.write_json(os.path.join(folder, f"{role}.json"), {"result": "x"})
     before = held(made)
     assert call(made, "start", rn_files.COMMAND_ID) == (
         0,
-        f"weigh\t{os.path.join(folder, weighed + '.json')}\n",
+        f"weigh\t{rounds_of(made)}{os.sep}\n",
         "",
     )
     assert held(made) == before
@@ -345,16 +339,14 @@ def test_a_refactoring_takes_its_kinds_refactor_best_practice(made: WorkPlace) -
         ({"next": "fixer"}, rn_files.COMMAND_ID, " ", "the problem's words are empty"),
         ({"kind": "poster"}, rn_files.COMMAND_ID, "", "no best practice of the kind 'poster'"),
         ({"next": "evaluator"}, rn_files.COMMAND_ID, "", "no Round to evaluate"),
-        ({"next": "weigh", "entry": "01-content"}, rn_files.COMMAND_ID, "", "no result to weigh"),
     ],
-    ids=["unnamed", "no-words", "no-practice", "no-round", "nothing-to-weigh"],
+    ids=["unnamed", "no-words", "no-practice", "no-round"],
 )
 def test_a_start_that_can_not_be_is_refused(
     made: WorkPlace, fields: dict[str, Any], task: str, words: str, says: str
 ) -> None:
     """Given an id that no task has, mended with no words, of a kind rn has no best
-    practice of, with its evaluator next and no Round made, or waiting on a weighing of a Round
-    that holds no result.
+    practice of, or with its evaluator next and no Round made.
     When its next role is started.
     Then it gives 1 saying why."""
     at(made, **fields)

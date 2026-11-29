@@ -92,10 +92,17 @@ def tasks(ids: tuple[str, ...] = IDS) -> list[dict[str, Any]]:
 
 def steering(ids: tuple[str, ...] = IDS, stage: str | None = None, **fields: Any) -> dict[str, Any]:
     """A steering in its schema's form, written by this rn: the walkthrough's tree, with its fields
-    as given, its tasks left of the ids given, none started, and the stage given, absent where
-    none is."""
+    as given, its tasks left of the ids given, none started, and its target at the stage given,
+    absent where none is."""
     held = aim(tasks(ids), **fields)
-    return {**held, "rn": VERSION, **({"stage": stage} if stage else {})}
+    if stage:
+        target_of(held)["stage"] = stage
+    return {**held, "rn": VERSION}
+
+
+def target_of(value: dict[str, Any]) -> dict[str, Any]:
+    """The walkthrough's target solution in a steering or an aim, the one that `ost` marks."""
+    return value["ost"]["opportunities"][0]["solutions"][0]
 
 
 @functools.cache

@@ -39,6 +39,6 @@ rn's rules for these steps:
 Write `<fix>/fixer.json` in the form of
 `${CLAUDE_PLUGIN_ROOT}/domain/schemas/generator-round.schema.json`: `made` with each file you
 changed, or `point`. Your last message is its `result`, then how you confirmed that what was there
-still holds. Write a point as one question in the people's terms, then
-`I recommend <the option>, as <its ground>.`, so that the orchestrator settles it, or the user with
-a yes.
+still holds. Write a point as one question in the people's terms, then `I recommend <the option>, as
+<its ground>.`, so that the orchestrator settles it, or the user with a yes. End your last message
+with the result's absolute path alone on its last line, as rn finds the work you served by it.

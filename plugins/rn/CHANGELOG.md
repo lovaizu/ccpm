@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.13.0-rc.2] - 2026-11-28
+## [0.13.0-rc.3] - 2026-11-29
 
 ### Changed
 
@@ -20,14 +20,15 @@
 - rn numbers each task in the order it plans them, and keeps each task's Rounds under `.rn/<work>/tasks/<id>/`, numbered in the order made, and each task completed or canceled in `closed.json`, so the folders read in order with no encoded path in their names.
 - After you update rn, `/rn:up` brings the work that an earlier version left into the new one before it goes on, so a stopped work never gets stuck on records the new version reads differently.
 - rn plans the tasks back from the solution it aims at, and adds and drops them as the work shows what that solution takes. Each time a task is done, it tells you what's left and each change to the plan with why, in place of a count such as `（1/3）`.
+- rn takes nothing its AI roles hand back at face value, as each sees only its task: it reads every Round and what was made itself, and judges by your words.
+- `/rn:up` finds the work it goes on with from the branch and its pull request, and asks which only where more than one fits.
 - Where AI evaluators still find something after two tries, rn mends it or leaves it on its own, and asks you only where the mend would change something you decided.
 
 ### Fixed
 
 - Where a mend can't be made as asked, such as a problem that lies in another part, rn's fixer says so for rn to weigh, in place of ending as if it mended it.
 - rn's review of its pull request names each finding where it lies, a line, the title or description, or what's missing, and says what it couldn't read.
-- A role's end moves on only the work of its own worktree, so work in another worktree never stops it or gets committed half written.
-- A role's end moves on only the work with something left to do, so a work ended, or one an earlier rn left in the repository, never stops it.
+- A role's end moves on only the work that the role served, so work in another worktree, a work ended, or one an earlier rn left in the repository never stops it or gets committed half written.
 - rn removes the folders it tries a deliverable in once the try is over, and on a cancel.
 
 ### Removed
@@ -39,6 +40,8 @@
 ### Changed
 
 - rn pushes its work to GitHub as it goes, so nothing stays only on your computer.
+- rn takes nothing its AI roles hand back at face value, as each sees only its task: it reads every Round and what was made itself, and judges by your words.
+- `/rn:up` finds the work it goes on with from the branch and its pull request, and asks which only where more than one fits.
 - Where AI evaluators still find something after two tries, rn asks you whether to mend it now, so you decide what you'd live with.
 - Each deliverable is refactored by the best practice of its kind before you try it, and rn reviews its pull request as its author would before it proposes the merge, so reviewers meet a clean change.
 - Where the way to make what you asked for changes, rn makes each thing again from its start, so nothing made the old way holds up your work.

@@ -1,13 +1,14 @@
 """Decides what waits now in the work, from its steering alone: the orchestrator's weighing, where
 the tree holds no target; else the first task, as the tasks go in order, with the role it takes
 next; else, once no task is left, the hand-over of the target, the user's try, the inspection, or
-the work's end, by the stage that the work reached."""
+the work's end, by the stage that the target reached."""
 
 from __future__ import annotations
 
-from steering.record import Steering, target
+from steering.record import Steering, aimed
 
-# What's due once no task is left, by the stage that the work reached, absent before the hand-over.
+# What's due once no task is left, by the stage that the target reached, absent before its
+# hand-over.
 _AFTER = {None: "hand-over", "trying": "trying", "enough": "inspect", "inspected": "ended"}
 
 
@@ -23,11 +24,11 @@ def due(steering: Steering) -> list[str]:
     Changes: nothing.
     Refuses: nothing.
     """
-    aimed = target(steering["ost"]["opportunities"])
-    if aimed is None:
+    found = aimed(steering["ost"]["opportunities"])
+    if found is None:
         return ["weigh"]
     if steering["tasks"]:
         each = steering["tasks"][0]
         return [f"make\t{each['id']}\t{each['kind']}\t{each.get('next', 'generator')}"]
-    after = _AFTER[steering.get("stage")]
-    return [f"{after}\t{aimed}" if after in ("hand-over", "trying") else after]
+    after = _AFTER[found.get("stage")]
+    return [f"{after}\t{found['solution']}" if after in ("hand-over", "trying") else after]

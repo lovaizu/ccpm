@@ -1,7 +1,8 @@
 """Decides what rn's hook does once one of rn's roles ends, so that no instruction to a role or
-restart of it holds what must happen every time: it checks each result of the work against its
-schema and keeps the role going until each holds, moves each task on by its role's result,
-and removes the trials' folders that the role leaves."""
+restart of it holds what must happen every time: it finds the role's work by the result that the
+role names last, checks each result of that work against its schema and keeps the role going
+until each holds, moves each task on by its role's result, and removes the trials' folders that
+the role leaves."""
 
 from __future__ import annotations
 
@@ -11,10 +12,9 @@ from collections.abc import Sequence
 from typing import Any
 
 import form
-from fault import Answer
-from host import Host
-from place import WorkPlace, version
-from repository import trial, worktree
+from fault import Answer, Wrong
+from place import WorkPlace, of_folder
+from repository import trial
 from steering import closed, record, rounds
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
@@ -22,20 +22,23 @@ USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
 _ROLES = {"generator", "refactorer", "evaluator", "fixer"}
 
 
-def main(argv: Sequence[str], given: str, plugin_root: str, host: Host) -> Answer:
+def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     """The exit code, stdout, and stderr of `role ended`, with Claude Code's input of the
-    SubagentStop event, with rn's folder at `plugin_root`, and git reached through `host`.
+    SubagentStop event, and with rn's folder at `plugin_root`.
 
     - For an agent that isn't one of rn's roles that write a result, as `agent_type` names it,
       `rn:<role>` or `<role>`: 0, doing nothing.
-    - For one of those roles, for each piece of work with something left to do in the worktree
-      that the input's `cwd` lies in, the one rn runs in, as `worktree.left` gives them: 2 with
-      each result that leaves its schema, a Round's or a Fix's, a line each as `form.held` names
-      it, and each entry of a task that this role takes next with no result of the role yet,
-      changing nothing, so that Claude Code keeps the role going with those words until each
-      holds. Otherwise it moves each task on by its next role's result as `record.moved` does,
-      writing the steering where it changes and the closed tasks as `closed.added` does, removes
-      each of its trials' folders as `trial.removed` does, and gives 0.
+    - For one of those roles: its work is the one whose result the last line of its reply,
+      `last_assistant_message`, names by its absolute path, as
+      `<worktree>/.rn/<work>/tasks/<id>/<nn>-<stage>/<role>.json`, as Claude Code tells the hook
+      nothing else of which work the role served. 2 where that line names no such result that
+      lies there, saying to end the reply with it. Otherwise 2 with each result of the work that
+      leaves its schema, a Round's or a Fix's, a line each as `form.held` names it, and each entry
+      of a task that this role takes next with no result of the role yet, changing nothing, so
+      that Claude Code keeps the role going with those words until each holds. Otherwise it moves
+      each task on by its next role's result as `record.moved` does, writing the steering where it
+      changes and the closed tasks as `closed.added` does, removes the work's trials' folders as
+      `trial.removed` does, and gives 0.
     - 2 with the usage where the arguments are other than `ended`.
     """
     if list(argv) != ["ended"]:
@@ -44,18 +47,35 @@ def main(argv: Sequence[str], given: str, plugin_root: str, host: Host) -> Answe
     role = str(hook.get("agent_type") or "").split(":")[-1]
     if role not in _ROLES:
         return 0, "", ""
+    name = rounds.RESULTS[role][0]
+    work = _served(str(hook.get("last_assistant_message") or ""), name)
+    if work is None:
+        says = (
+            f"end your reply with the absolute path of the {name} you wrote, alone on its last line"
+        )
+        return 2, "", f"role: {says}, as your Output says\n"
     schemas = os.path.join(plugin_root, "domain", "schemas")
-    works = worktree.left(
-        str(hook["cwd"]), host, os.path.join(schemas, "steering.schema.json"), version(plugin_root)
-    )
-    faults = [fault for work in works for fault in rounds.faults(work, schemas)]
-    faults += [fault for work in works for fault in _missing(work, role, schemas)]
+    faults = rounds.faults(work, schemas) + _missing(work, role, schemas)
     if faults:
         return 2, "", "".join(f"role: {each}\n" for each in faults)
-    for work in works:
-        _moved(work, schemas)
-        trial.removed(work)
+    _moved(work, schemas)
+    trial.removed(work)
     return 0, "", ""
+
+
+def _served(reply: str, name: str) -> WorkPlace | None:
+    """The work whose result of the name the reply's last line names, as a file that lies at
+    `<worktree>/.rn/<work>/tasks/<id>/<entry>/<name>`, else None."""
+    lines = reply.strip().splitlines()
+    path = lines[-1].strip().strip("`") if lines else ""
+    tasks = os.path.dirname(os.path.dirname(os.path.dirname(path)))
+    named = os.path.isabs(path) and os.path.basename(path) == name
+    if not named or os.path.basename(tasks) != "tasks" or not os.path.isfile(path):
+        return None
+    try:
+        return of_folder(os.sep, os.path.dirname(tasks))
+    except Wrong:
+        return None
 
 
 def _missing(work: WorkPlace, role: str, schemas: str) -> list[str]:

@@ -110,11 +110,10 @@ Strategies:
 - Each deliverable that the user wants to see once it's made kept as a decision, and shown to them
   once its task goes, before the next starts. [P2.6]\
   Intent: what rests on it waits for their word, from any conversation.
-- The work's stage, once no task is left, kept as trying while it's in the user's hands, enough
-  once they say so, and inspected once the inspector passed it, and dropped where the target
-  changes. [P6.1]\
-  Intent: the work's files alone say what waits for the user, and a new target is handed over
-  anew.
+- The target's stage, once no task is left, kept on the target itself as trying while it's in the
+  user's hands, enough once they say so, and inspected once the inspector passed it. [P6.1]\
+  Intent: the work's files alone say what waits for the user, and a new target, holding no stage,
+  is handed over anew with nothing to compare.
 - Each decision of the work's talk kept in a line. [P2.1]\
   Intent: no conversation asks it again.
 - Each remedy that a Round's judgment brings kept as a decision of the work. [P3.3]\
@@ -255,8 +254,10 @@ Strategies:
   `TODO:` mark. [P6.1]\
   Intent: no part still to make reaches the user's try or the merge unseen.
 - Each role's result checked against its schema by the hook before the role ends, the role kept
-  going until it holds. [P5.3]\
-  Intent: the role mends its own result, and the orchestrator starts no role again.
+  going until it holds, and the work it served found by the result's path that the role names
+  last. [P5.3]\
+  Intent: the role mends its own result, the orchestrator starts no role again, and the hook
+  meets only that work, as Claude Code tells it nothing else of which work the role served.
 - The work committed and pushed by the orchestrator at the end of each purpose, such as the aim
   agreed, a task done, the hand-over, or a stop, in the repository's shape of commits.
   [P6.1]\
@@ -388,8 +389,8 @@ sequenceDiagram
   O->>U: where it stopped, and what waits for the user [P2.3]
   Note over U,O: Later, in any conversation
   U->>O: /rn:up [S2]
-  O->>S: lists each piece of work with something left to do where it's started (Steering) [P6.1]
-  opt more than one piece of work [S2]
+  O->>S: lists each piece of work in the worktree, and finds the one it's started for by the branch and its pull request (Steering) [P6.1]
+  opt more than one fits [S2]
     O->>U: asks which piece of work to go on with [P2.1]
     U->>O: answers [S2]
   end
