@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -43,23 +44,25 @@ class Clock:
 def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
     """Runs `work` through Claude Code until a run is done or its retries run out, going on from the
     state in `record_dir`, the work's record folder that record.start made: a waiting work from its
-    first run, and a running one, as when its queue stopped, from the run after those it had, in
-    its conversation where it has one, as a retry. Writes the work's state as running as it starts
-    and after each run, and a line in its log as each run starts and ends. A run that Claude Code
-    can't start, such as when the work's `dir` is gone, is a stop like any other, retried until the
-    retries run out. Gives the work's last state: done or failed."""
+    first run, in a new conversation that overnight names with a new UUID, and a running one, as
+    when its queue stopped, from the run after those it had, in its conversation, as a retry, even
+    where its queue stopped in its first run. Writes the work's state as running, with its
+    conversation, as it starts and after each run, and a line in its log as each run starts and
+    ends. A run that Claude Code can't start, such as when the work's `dir` is gone, is a stop like
+    any other, retried until the retries run out. Gives the work's last state: done or failed."""
     begun = record.read(record_dir)
-    session_id = begun.session_id
+    # overnight names the conversation itself before the first run, and keeps it in the state, as
+    # Claude Code names it only in a run's reply, which a run stopped short may never give.
+    new = begun.session_id is None
+    session_id = begun.session_id or str(uuid.uuid4())
     runs = begun.runs
     record.write(record_dir, record.State("running", work.dir, session_id, runs))
     while True:
         runs += 1
         record.log(record_dir, f"{_hhmm(clock.now())} run {runs} started")
-        prompt = work.prompt if session_id is None else GO_ON
-        reply = claude.ask(work.dir, work.allowed_tools, prompt, session_id)
-        # A run that names no conversation, such as one that couldn't start, leaves the work in the
-        # one it had, which the next retry goes on in.
-        session_id = reply.session_id or session_id
+        prompt = work.prompt if new else GO_ON
+        reply = claude.ask(work.dir, work.allowed_tools, prompt, session_id, new=new)
+        new = False
         if reply.done:
             state = record.State("done", work.dir, session_id, runs)
             return _end(record_dir, state, f"{_hhmm(clock.now())} run {runs} done")

@@ -5,8 +5,10 @@ test_overnight_command.py."""
 from __future__ import annotations
 
 import os
+import uuid
 from datetime import datetime, timedelta
 
+import pytest
 from claude import claude_double
 from conftest import log_of, state_of
 from overnight import record, work
@@ -14,6 +16,11 @@ from overnight import record, work
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
 TOOLS = "Read,Edit,Bash(pytest:*)"
 SESSION_ID = claude_double.SESSION_ID
+
+
+class Stopped(Exception):
+    """What stops overnight's process in a case, as the system stops it when the computer
+    restarts."""
 
 
 class Clock:
@@ -35,13 +42,14 @@ def test_a_work_whose_first_run_ends_with_no_error_is_done_after_one_run(
 ) -> None:
     """Given a work whose first run ends with no error
     When overnight carries it
-    Then the work is done after 1 run, in the run's conversation, and its log says so."""
+    Then the work is done after 1 run, in the conversation that overnight named for it, and its log
+    says so."""
     double.answer(claude_double.DONE)
 
     record_dir = carry(work_dir, 7)
 
     assert (state_of(record_dir), log_of(record_dir)) == (
-        {"status": "done", "dir": work_dir, "session_id": SESSION_ID, "runs": 1},
+        {"status": "done", "dir": work_dir, "session_id": named(double), "runs": 1},
         "23:00 run 1 started\n23:00 run 1 done\nwork 20261128-230012 done after 1 run\n",
     )
 
@@ -58,7 +66,7 @@ def test_a_stopped_run_is_retried_after_5_minutes_until_done(
     record_dir = carry(work_dir, 7)
 
     assert (state_of(record_dir), log_of(record_dir)) == (
-        {"status": "done", "dir": work_dir, "session_id": SESSION_ID, "runs": 2},
+        {"status": "done", "dir": work_dir, "session_id": named(double), "runs": 2},
         (
             "23:00 run 1 started\n"
             f"23:00 run 1 stopped: {claude_double.LIMIT_TEXT}. Retry 1 of 7 at 23:05.\n"
@@ -81,7 +89,7 @@ def test_a_retry_asks_claude_to_go_on_in_the_conversation_of_the_stop(
 
     retry = double.calls()[1]
     assert (retry["args"][-2:], retry["stdin"], retry["cwd"]) == (
-        ["--resume", SESSION_ID],
+        ["--resume", named(double)],
         work.GO_ON,
         work_dir,
     )
@@ -104,7 +112,7 @@ def test_a_work_waiting_for_its_retry_is_recorded_as_running_after_its_runs(
         work.Clock(clock.now, lambda seconds: seen.append(state_of(record_dir))),
     )
 
-    assert seen == [{"status": "running", "dir": work_dir, "session_id": SESSION_ID, "runs": 1}]
+    assert seen == [{"status": "running", "dir": work_dir, "session_id": named(double), "runs": 1}]
 
 
 def test_a_work_whose_folder_is_gone_is_retried_then_failed(
@@ -112,15 +120,19 @@ def test_a_work_whose_folder_is_gone_is_retried_then_failed(
 ) -> None:
     """Given a work with 1 retry, whose folder is gone before its first run
     When overnight carries it
-    Then each run stops because claude couldn't start, and the work is failed after 2 runs."""
+    Then each run stops because claude couldn't start, and the work is failed after 2 runs, in the
+    conversation that overnight named for it."""
     double.answer(claude_double.DONE, claude_double.DONE)
     os.rmdir(work_dir)
 
     record_dir = carry(work_dir, 1)
 
+    state = state_of(record_dir)
+    session_id = state.pop("session_id")
     stop = f"claude couldn't start: No such file or directory: {work_dir}"
-    assert (state_of(record_dir), log_of(record_dir)) == (
-        {"status": "failed", "dir": work_dir, "session_id": None, "runs": 2},
+    assert (state, uuid.UUID(session_id).version, log_of(record_dir)) == (
+        {"status": "failed", "dir": work_dir, "runs": 2},
+        4,
         (
             "23:00 run 1 started\n"
             f"23:00 run 1 stopped: {stop}. Retry 1 of 1 at 23:05.\n"
@@ -174,7 +186,7 @@ def test_a_work_done_on_its_last_retry_is_done(double: claude_double.Double, wor
     assert state_of(record_dir) == {
         "status": "done",
         "dir": work_dir,
-        "session_id": SESSION_ID,
+        "session_id": named(double),
         "runs": 2,
     }
 
@@ -190,7 +202,7 @@ def test_a_work_stopped_once_more_than_its_retries_is_failed(
     record_dir = carry(work_dir, 1)
 
     assert (state_of(record_dir), log_of(record_dir)) == (
-        {"status": "failed", "dir": work_dir, "session_id": SESSION_ID, "runs": 2},
+        {"status": "failed", "dir": work_dir, "session_id": named(double), "runs": 2},
         (
             "23:00 run 1 started\n"
             f"23:00 run 1 stopped: {claude_double.LIMIT_TEXT}. Retry 1 of 1 at 23:05.\n"
@@ -212,7 +224,7 @@ def test_a_work_with_no_retries_is_failed_at_its_first_stop(
     record_dir = carry(work_dir, 0)
 
     assert (state_of(record_dir), log_of(record_dir)) == (
-        {"status": "failed", "dir": work_dir, "session_id": SESSION_ID, "runs": 1},
+        {"status": "failed", "dir": work_dir, "session_id": named(double), "runs": 1},
         (
             "23:00 run 1 started\n"
             f"23:00 run 1 stopped: {claude_double.LIMIT_TEXT}. No retries left.\n"
@@ -221,34 +233,19 @@ def test_a_work_with_no_retries_is_failed_at_its_first_stop(
     )
 
 
-def test_a_run_stopped_before_its_conversation_is_known_is_asked_anew(
+def test_a_run_stopped_before_claude_code_names_its_conversation_is_retried_in_it(
     double: claude_double.Double, work_dir: str
 ) -> None:
-    """Given a work whose first run a signal kills before Claude Code names its conversation
+    """Given a work whose first run a signal kills before Claude Code says a word
     When overnight retries it
-    Then it asks Claude Code for the work's prompt in a new conversation."""
-    double.answer(claude_double.KILLED, claude_double.DONE)
+    Then it asks Claude Code to go on, by --resume in the conversation that overnight named for
+    the first run."""
+    double.answer(claude_double.KILLED, claude_double.RESUMED)
 
     carry(work_dir, 7)
 
     retry = double.calls()[1]
-    assert (retry["args"], retry["stdin"]) == (
-        ["-p", "--output-format", "json", "--allowed-tools", TOOLS],
-        PROMPT,
-    )
-
-
-def test_a_retry_that_names_no_conversation_keeps_the_one_known(
-    double: claude_double.Double, work_dir: str
-) -> None:
-    """Given a work whose first run stopped in a conversation, and whose retry stopped naming none
-    When overnight retries it again
-    Then it asks Claude Code to go on in the conversation of the first run."""
-    double.answer(claude_double.LIMIT, claude_double.NO_CONVERSATION, claude_double.RESUMED)
-
-    carry(work_dir, 7)
-
-    assert double.calls()[2]["args"][-2:] == ["--resume", SESSION_ID]
+    assert (retry["args"][-2:], retry["stdin"]) == (["--resume", named(double)], work.GO_ON)
 
 
 def test_a_work_recorded_as_running_goes_on_in_its_conversation_as_a_retry(
@@ -276,12 +273,53 @@ def test_a_work_recorded_as_running_goes_on_in_its_conversation_as_a_retry(
     )
 
 
+def test_a_work_whose_carrying_stopped_in_its_first_run_goes_on_in_its_conversation_as_a_retry(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a work whose carrying stopped while its first run went on, as when its queue stopped
+    When overnight carries it again
+    Then its run is run 1, asking Claude Code to go on by --resume in the conversation that
+    overnight named for the first run, and the work is done after 1 run."""
+    double.answer(claude_double.DONE, claude_double.RESUMED)
+    clock = Clock()
+    record_dir = record.start(clock.now(), work_dir)
+    times = iter([clock.now()])
+
+    def stopping() -> datetime:
+        try:
+            return next(times)
+        except StopIteration:
+            raise Stopped from None
+
+    with pytest.raises(Stopped):
+        work.carry(
+            record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(stopping, clock.sleep)
+        )
+    work.carry(
+        record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(clock.now, clock.sleep)
+    )
+
+    retry = double.calls()[1]
+    assert (retry["args"][-2:], retry["stdin"], state_of(record_dir), log_of(record_dir)) == (
+        ["--resume", named(double)],
+        work.GO_ON,
+        {"status": "done", "dir": work_dir, "session_id": named(double), "runs": 1},
+        (
+            "23:00 run 1 started\n"
+            "23:00 run 1 started\n"
+            "23:00 run 1 done\n"
+            "work 20261128-230012 done after 1 run\n"
+        ),
+    )
+
+
 def test_a_waiting_work_is_recorded_as_running_as_its_first_run_starts(
     double: claude_double.Double, work_dir: str
 ) -> None:
     """Given a work recorded as waiting
     When overnight starts its first run
-    Then the work's state.json says it's running, with no conversation and no runs yet."""
+    Then the work's state.json says it's running, in the conversation that overnight names for it,
+    a new one, with no runs yet."""
     double.answer(claude_double.DONE)
     clock = Clock()
     record_dir = record.start(clock.now(), work_dir)
@@ -293,7 +331,16 @@ def test_a_waiting_work_is_recorded_as_running_as_its_first_run_starts(
 
     work.carry(record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(now, clock.sleep))
 
-    assert seen[0] == {"status": "running", "dir": work_dir, "session_id": None, "runs": 0}
+    assert seen[0] == {"status": "running", "dir": work_dir, "session_id": named(double), "runs": 0}
+
+
+def named(double: claude_double.Double) -> str:
+    """The session ID that overnight gave Claude Code for the new conversation of the work's first
+    run, by --session-id, which it makes anew for each work, as a version 4 UUID."""
+    args = double.calls()[0]["args"]
+    session_id = args[args.index("--session-id") + 1]
+    assert uuid.UUID(session_id).version == 4
+    return session_id
 
 
 def carry(work_dir: str, retries: int) -> str:

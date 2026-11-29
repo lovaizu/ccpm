@@ -117,9 +117,9 @@ def test_a_started_work_is_carried_through_after_overnight_returns(
 
     state = ended(the_record_dir(home))
     call = double.calls()[0]
-    assert (state, call["args"], call["stdin"], call["cwd"]) == (
-        {"status": "done", "dir": work_dir, "session_id": claude_double.SESSION_ID, "runs": 1},
-        ["-p", "--output-format", "json", "--allowed-tools", TOOLS],
+    assert (state, call["args"][:-1], call["stdin"], call["cwd"]) == (
+        {"status": "done", "dir": work_dir, "session_id": call["args"][-1], "runs": 1},
+        ["-p", "--output-format", "json", "--allowed-tools", TOOLS, "--session-id"],
         PROMPT,
         work_dir,
     )
@@ -312,7 +312,7 @@ def test_retries_sets_how_many_times_a_stopped_work_is_retried(
     assert ended(the_record_dir(home)) == {
         "status": "failed",
         "dir": work_dir,
-        "session_id": claude_double.SESSION_ID,
+        "session_id": double.calls()[0]["args"][-1],
         "runs": 1,
     }
 

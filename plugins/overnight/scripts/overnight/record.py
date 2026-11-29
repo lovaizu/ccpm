@@ -21,8 +21,8 @@ _ENDED = ("done", "failed")
 @dataclass(frozen=True)
 class State:
     """A work's state: its `status`, `waiting`, `running`, `done`, or `failed`; the `dir` it runs
-    in; the `session_id` of its conversation, or None before a run names one; and how many `runs`
-    it has had."""
+    in; the `session_id` of its conversation, or None before overnight names it as the work's first
+    run starts; and how many `runs` it has had."""
 
     status: str
     dir: str
