@@ -3,10 +3,10 @@ the `overnight` command in test_overnight_command.py."""
 
 from __future__ import annotations
 
-import json
 import os
 from datetime import datetime
 
+from conftest import log_of, state_of
 from overnight import record
 
 START = datetime(2026, 11, 28, 23, 0, 12)
@@ -16,9 +16,9 @@ def test_a_new_work_gets_a_folder_named_by_its_start_under_the_users_state(home:
     """Given no work started yet
     When overnight starts a work at 23:00:12 on 28 November 2026
     Then the work's folder is ~/.local/state/overnight/20261128-230012."""
-    folder = record.start(START, "/home/you/work/shop")
+    record_dir = record.start(START, "/home/you/work/shop")
 
-    assert folder == os.path.join(home, ".local", "state", "overnight", "20261128-230012")
+    assert record_dir == os.path.join(home, ".local", "state", "overnight", "20261128-230012")
 
 
 def test_a_work_started_in_the_same_second_as_another_gets_a_folder_of_its_own(home: str) -> None:
@@ -27,9 +27,9 @@ def test_a_work_started_in_the_same_second_as_another_gets_a_folder_of_its_own(h
     Then the second work's folder is ~/.local/state/overnight/20261128-230012-2."""
     record.start(START, "/home/you/work/shop")
 
-    folder = record.start(START, "/home/you/work/shop")
+    record_dir = record.start(START, "/home/you/work/shop")
 
-    assert folder == os.path.join(home, ".local", "state", "overnight", "20261128-230012-2")
+    assert record_dir == os.path.join(home, ".local", "state", "overnight", "20261128-230012-2")
 
 
 def test_a_third_work_started_in_the_same_second_gets_the_next_number(home: str) -> None:
@@ -39,9 +39,9 @@ def test_a_third_work_started_in_the_same_second_gets_the_next_number(home: str)
     record.start(START, "/home/you/work/shop")
     record.start(START, "/home/you/work/shop")
 
-    folder = record.start(START, "/home/you/work/shop")
+    record_dir = record.start(START, "/home/you/work/shop")
 
-    assert folder == os.path.join(home, ".local", "state", "overnight", "20261128-230012-3")
+    assert record_dir == os.path.join(home, ".local", "state", "overnight", "20261128-230012-3")
 
 
 def test_a_new_work_is_recorded_as_running_with_no_runs_yet(work_dir: str) -> None:
@@ -49,9 +49,9 @@ def test_a_new_work_is_recorded_as_running_with_no_runs_yet(work_dir: str) -> No
     When overnight starts a work in a folder
     Then the work's state.json says it's running in that folder, with no conversation and no
     runs yet."""
-    folder = record.start(START, work_dir)
+    record_dir = record.start(START, work_dir)
 
-    assert state_of(folder) == {
+    assert state_of(record_dir) == {
         "status": "running",
         "dir": work_dir,
         "session_id": None,
@@ -63,11 +63,11 @@ def test_a_work_written_again_holds_only_its_new_state(work_dir: str) -> None:
     """Given a work recorded as running
     When overnight records it as done after 6 runs
     Then the work's state.json holds the new state alone."""
-    folder = record.start(START, work_dir)
+    record_dir = record.start(START, work_dir)
 
-    record.write(folder, record.State("done", work_dir, "8d1e5b7a", 6))
+    record.write(record_dir, record.State("done", work_dir, "8d1e5b7a", 6))
 
-    assert state_of(folder) == {
+    assert state_of(record_dir) == {
         "status": "done",
         "dir": work_dir,
         "session_id": "8d1e5b7a",
@@ -79,19 +79,9 @@ def test_a_line_logged_goes_after_the_lines_before_it(work_dir: str) -> None:
     """Given a work whose log holds a line
     When overnight logs another line
     Then the log holds both lines, in the order logged, each ending with a newline."""
-    folder = record.start(START, work_dir)
-    record.log(folder, "23:00 run 1 started")
+    record_dir = record.start(START, work_dir)
+    record.log(record_dir, "23:00 run 1 started")
 
-    record.log(folder, "23:00 run 1 done")
+    record.log(record_dir, "23:00 run 1 done")
 
-    assert log_of(folder) == "23:00 run 1 started\n23:00 run 1 done\n"
-
-
-def state_of(folder: str) -> object:
-    with open(os.path.join(folder, "state.json"), encoding="utf-8") as f:
-        return json.load(f)
-
-
-def log_of(folder: str) -> str:
-    with open(os.path.join(folder, "log"), encoding="utf-8") as f:
-        return f.read()
+    assert log_of(record_dir) == "23:00 run 1 started\n23:00 run 1 done\n"

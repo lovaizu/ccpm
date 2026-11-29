@@ -28,14 +28,14 @@ def main(argv: list[str], root: str) -> None:
     """Runs `overnight` with `argv`, the arguments after its name, for the plugin in the folder
     `root`. Starts the work that the arguments give in a process of its own, in a session of its
     own, so that closing Claude Code doesn't stop it; prints the work's ID, its folder, and the
-    folder that holds its state and log; and returns at once. With `--version` or `--help`, prints
-    the plugin's version or every option, and exits 0 by SystemExit. Where an argument is wrong,
-    such as a prompt or `--allowed-tools` of blanks alone, or no `claude` is on the PATH, prints
-    what to fix on stderr and exits 2 by SystemExit before it starts anything."""
+    record folder that holds its state and log; and returns at once. With `--version` or `--help`,
+    prints the plugin's version or every option, and exits 0 by SystemExit. Where an argument is
+    wrong, such as a prompt or `--allowed-tools` of blanks alone, or no `claude` is on the PATH,
+    prints what to fix on stderr and exits 2 by SystemExit before it starts anything."""
     parser = _parser(_version(root))
     args = parser.parse_args(argv)
-    folder = os.path.abspath(args.dir)
-    if not os.path.isdir(folder):
+    work_dir = os.path.abspath(args.dir)
+    if not os.path.isdir(work_dir):
         parser.error(f"--dir {args.dir}: no such folder")
     if not args.allowed_tools.strip():
         parser.error("--allowed-tools is empty: name the tools that Claude may use for the work")
@@ -43,18 +43,18 @@ def main(argv: list[str], root: str) -> None:
         parser.error("the prompt is empty: say what the work is")
     if shutil.which("claude") is None:
         parser.error("no claude is on the PATH: install Claude Code, or add its folder to the PATH")
-    work = record.start(datetime.now(), folder)
-    with open(os.path.join(work, record.LOG), "a", encoding="utf-8") as log:
+    record_dir = record.start(datetime.now(), work_dir)
+    with open(os.path.join(record_dir, record.LOG), "a", encoding="utf-8") as log:
         subprocess.Popen(
             [sys.executable, "-c", _WORKER, os.path.join(root, "scripts")]
-            + [work, folder, args.allowed_tools, str(args.retries), args.prompt],
+            + [record_dir, work_dir, args.allowed_tools, str(args.retries), args.prompt],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=log,
             start_new_session=True,
         )
-    print(f"overnight: work {os.path.basename(work)} started in {folder}")
-    print(f"overnight: state and log in {work}/")
+    print(f"overnight: work {os.path.basename(record_dir)} started in {work_dir}")
+    print(f"overnight: state and log in {record_dir}/")
 
 
 def _parser(version: str) -> argparse.ArgumentParser:

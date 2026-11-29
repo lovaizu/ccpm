@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import os
 import signal
 import subprocess
 import time
 from typing import Any
 
+import pytest
 from claude import claude_double
-from conftest import PLUGIN
+from conftest import PLUGIN, log_of, state_of
 
 OVERNIGHT = os.path.join(PLUGIN, "bin", "overnight")
 TOOLS = "Read,Edit,Bash(pytest:*)"
@@ -74,12 +74,12 @@ def test_start_prints_the_work_and_the_folder_of_its_state_and_log(
 
     ran = overnight("--dir", work_dir, "--allowed-tools", TOOLS, PROMPT)
 
-    work = the_work(home)
+    record_dir = the_record_dir(home)
     assert (ran.returncode, ran.stdout, ran.stderr) == (
         0,
         (
-            f"overnight: work {os.path.basename(work)} started in {work_dir}\n"
-            f"overnight: state and log in {work}/\n"
+            f"overnight: work {os.path.basename(record_dir)} started in {work_dir}\n"
+            f"overnight: state and log in {record_dir}/\n"
         ),
         "",
     )
@@ -96,7 +96,7 @@ def test_a_started_work_is_carried_through_after_overnight_returns(
 
     overnight("--dir", work_dir, "--allowed-tools", TOOLS, PROMPT)
 
-    state = ended(the_work(home))
+    state = ended(the_record_dir(home))
     call = double.calls()[0]
     assert (state, call["args"], call["stdin"], call["cwd"]) == (
         {"status": "done", "dir": work_dir, "session_id": claude_double.SESSION_ID, "runs": 1},
@@ -117,7 +117,7 @@ def test_a_started_work_runs_in_a_session_apart_from_the_one_that_starts_it(
 
     overnight("--dir", work_dir, "--allowed-tools", TOOLS, PROMPT)
 
-    ended(the_work(home))
+    ended(the_record_dir(home))
     assert double.calls()[0]["sid"] != os.getsid(0)
 
 
@@ -129,12 +129,12 @@ def test_a_started_work_writes_its_errors_to_its_log(
     Then its log ends with the error that stopped it."""
     double.answer(claude_double.LIMIT)
     overnight("--dir", work_dir, "--allowed-tools", TOOLS, PROMPT)
-    work = the_work(home)
-    logged(work, "Retry 1 of 7")
+    record_dir = the_record_dir(home)
+    logged(record_dir, "Retry 1 of 7")
 
     os.kill(double.calls()[0]["sid"], signal.SIGINT)
 
-    assert logged(work, "KeyboardInterrupt").splitlines()[-1] == "KeyboardInterrupt"
+    assert logged(record_dir, "KeyboardInterrupt").splitlines()[-1] == "KeyboardInterrupt"
 
 
 def test_dir_defaults_to_the_folder_overnight_is_started_in(
@@ -147,7 +147,7 @@ def test_dir_defaults_to_the_folder_overnight_is_started_in(
 
     overnight("--allowed-tools", TOOLS, PROMPT, cwd=work_dir)
 
-    assert (ended(the_work(home))["dir"], double.calls()[0]["cwd"]) == (work_dir, work_dir)
+    assert (ended(the_record_dir(home))["dir"], double.calls()[0]["cwd"]) == (work_dir, work_dir)
 
 
 def test_retries_sets_how_many_times_a_stopped_work_is_retried(
@@ -160,7 +160,7 @@ def test_retries_sets_how_many_times_a_stopped_work_is_retried(
 
     overnight("--dir", work_dir, "--allowed-tools", TOOLS, "--retries", "0", PROMPT)
 
-    assert ended(the_work(home)) == {
+    assert ended(the_record_dir(home)) == {
         "status": "failed",
         "dir": work_dir,
         "session_id": claude_double.SESSION_ID,
@@ -177,23 +177,12 @@ def test_refuses_a_work_with_no_allowed_tools(work_dir: str, home: str) -> None:
     assert refusal(ran, home) == (2, "the following arguments are required: --allowed-tools")
 
 
-def test_refuses_empty_allowed_tools(work_dir: str, home: str) -> None:
-    """Given a work started with `--allowed-tools ""`
+@pytest.mark.parametrize("tools", ["", " "], ids=["empty", "blanks alone"])
+def test_refuses_empty_allowed_tools(tools: str, work_dir: str, home: str) -> None:
+    """Given a work started with `--allowed-tools ""`, or of blanks alone
     When overnight reads its arguments
     Then it says `--allowed-tools` is empty, exits 2, and starts no work."""
-    ran = overnight("--dir", work_dir, "--allowed-tools", "", PROMPT)
-
-    assert refusal(ran, home) == (
-        2,
-        "--allowed-tools is empty: name the tools that Claude may use for the work",
-    )
-
-
-def test_refuses_allowed_tools_of_blanks_alone(work_dir: str, home: str) -> None:
-    """Given a work started with `--allowed-tools " "`
-    When overnight reads its arguments
-    Then it says `--allowed-tools` is empty, exits 2, and starts no work."""
-    ran = overnight("--dir", work_dir, "--allowed-tools", " ", PROMPT)
+    ran = overnight("--dir", work_dir, "--allowed-tools", tools, PROMPT)
 
     assert refusal(ran, home) == (
         2,
@@ -233,20 +222,12 @@ def test_refuses_retries_below_0(work_dir: str, home: str) -> None:
     assert refusal(ran, home) == (2, 'argument --retries: must be a whole number from 0, not "-1"')
 
 
-def test_refuses_an_empty_prompt(work_dir: str, home: str) -> None:
-    """Given a work started with an empty prompt
+@pytest.mark.parametrize("prompt", ["", "  "], ids=["empty", "blanks alone"])
+def test_refuses_an_empty_prompt(prompt: str, work_dir: str, home: str) -> None:
+    """Given a work started with an empty prompt, or one of blanks alone
     When overnight reads its arguments
     Then it says the prompt is empty, exits 2, and starts no work."""
-    ran = overnight("--dir", work_dir, "--allowed-tools", TOOLS, "")
-
-    assert refusal(ran, home) == (2, "the prompt is empty: say what the work is")
-
-
-def test_refuses_a_prompt_of_blanks_alone(work_dir: str, home: str) -> None:
-    """Given a work started with a prompt of blanks alone
-    When overnight reads its arguments
-    Then it says the prompt is empty, exits 2, and starts no work."""
-    ran = overnight("--dir", work_dir, "--allowed-tools", TOOLS, "  ")
+    ran = overnight("--dir", work_dir, "--allowed-tools", TOOLS, prompt)
 
     assert refusal(ran, home) == (2, "the prompt is empty: say what the work is")
 
@@ -279,35 +260,33 @@ def help_text() -> str:
     return " ".join(ran.stdout.split())
 
 
-def the_work(home: str) -> str:
-    """The folder of the one work that the case started."""
+def the_record_dir(home: str) -> str:
+    """The record folder of the one work that the case started."""
     states = os.path.join(home, ".local", "state", "overnight")
-    (work,) = os.listdir(states)
-    return os.path.join(states, work)
+    (name,) = os.listdir(states)
+    return os.path.join(states, name)
 
 
-def ended(work: str) -> dict[str, Any]:
-    """The state of `work` once it's no longer running."""
+def ended(record_dir: str) -> dict[str, Any]:
+    """The state in `record_dir` once the work is no longer running."""
     deadline = time.monotonic() + _END
     while time.monotonic() < deadline:
-        with open(os.path.join(work, "state.json"), encoding="utf-8") as f:
-            state = json.load(f)
+        state = state_of(record_dir)
         if state["status"] != "running":
             return state
         time.sleep(0.05)
-    raise AssertionError(f"{work} still runs after {_END} seconds")
+    raise AssertionError(f"the work of {record_dir} still runs after {_END} seconds")
 
 
-def logged(work: str, text: str) -> str:
-    """The log of `work` once it holds `text`."""
+def logged(record_dir: str, text: str) -> str:
+    """The log in `record_dir` once it holds `text`."""
     deadline = time.monotonic() + _END
     while time.monotonic() < deadline:
-        with open(os.path.join(work, "log"), encoding="utf-8") as f:
-            log = f.read()
+        log = log_of(record_dir)
         if text in log:
             return log
         time.sleep(0.05)
-    raise AssertionError(f"the log of {work} still lacks {text!r} after {_END} seconds")
+    raise AssertionError(f"the log in {record_dir} still lacks {text!r} after {_END} seconds")
 
 
 def refusal(ran: subprocess.CompletedProcess[str], home: str) -> tuple[int, str]:

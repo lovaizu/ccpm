@@ -4,11 +4,11 @@ test_overnight_command.py."""
 
 from __future__ import annotations
 
-import json
 import os
 from datetime import datetime, timedelta
 
 from claude import claude_double
+from conftest import log_of, state_of
 from overnight import record, work
 
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
@@ -38,9 +38,9 @@ def test_a_work_whose_first_run_ends_with_no_error_is_done_after_one_run(
     Then the work is done after 1 run, in the run's conversation, and its log says so."""
     double.answer(claude_double.DONE)
 
-    folder = carry(work_dir, 7)
+    record_dir = carry(work_dir, 7)
 
-    assert (state_of(folder), log_of(folder)) == (
+    assert (state_of(record_dir), log_of(record_dir)) == (
         {"status": "done", "dir": work_dir, "session_id": SESSION_ID, "runs": 1},
         "23:00 run 1 started\n23:00 run 1 done\nwork 20261128-230012 done after 1 run\n",
     )
@@ -55,9 +55,9 @@ def test_a_stopped_run_is_retried_after_5_minutes_until_done(
     the first stopped and when the retry is."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED)
 
-    folder = carry(work_dir, 7)
+    record_dir = carry(work_dir, 7)
 
-    assert (state_of(folder), log_of(folder)) == (
+    assert (state_of(record_dir), log_of(record_dir)) == (
         {"status": "done", "dir": work_dir, "session_id": SESSION_ID, "runs": 2},
         (
             "23:00 run 1 started\n"
@@ -95,13 +95,13 @@ def test_a_work_waiting_for_its_retry_is_recorded_as_running_after_its_runs(
     Then the work's state.json says it's running, in that conversation, after 1 run."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED)
     clock = Clock()
-    folder = record.start(clock.now(), work_dir)
+    record_dir = record.start(clock.now(), work_dir)
     seen: list[dict[str, object]] = []
 
     work.carry(
-        folder,
+        record_dir,
         work.Work(work_dir, TOOLS, PROMPT, 7),
-        work.Clock(clock.now, lambda seconds: seen.append(state_of(folder))),
+        work.Clock(clock.now, lambda seconds: seen.append(state_of(record_dir))),
     )
 
     assert seen == [{"status": "running", "dir": work_dir, "session_id": SESSION_ID, "runs": 1}]
@@ -116,10 +116,10 @@ def test_a_work_whose_folder_is_gone_is_retried_then_failed(
     double.answer(claude_double.DONE, claude_double.DONE)
     os.rmdir(work_dir)
 
-    folder = carry(work_dir, 1)
+    record_dir = carry(work_dir, 1)
 
     stop = f"claude couldn't start: No such file or directory: {work_dir}"
-    assert (state_of(folder), log_of(folder)) == (
+    assert (state_of(record_dir), log_of(record_dir)) == (
         {"status": "failed", "dir": work_dir, "session_id": None, "runs": 2},
         (
             "23:00 run 1 started\n"
@@ -146,9 +146,9 @@ def test_the_waits_are_5_then_10_then_60_minutes_each(
         claude_double.RESUMED,
     )
 
-    folder = carry(work_dir, 7)
+    record_dir = carry(work_dir, 7)
 
-    assert log_of(folder) == (
+    assert log_of(record_dir) == (
         "23:00 run 1 started\n"
         f"23:00 run 1 stopped: {claude_double.LIMIT_TEXT}. Retry 1 of 7 at 23:05.\n"
         "23:05 run 2 started\n"
@@ -169,9 +169,9 @@ def test_a_work_done_on_its_last_retry_is_done(double: claude_double.Double, wor
     Then the work is done after 2 runs."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED)
 
-    folder = carry(work_dir, 1)
+    record_dir = carry(work_dir, 1)
 
-    assert state_of(folder) == {
+    assert state_of(record_dir) == {
         "status": "done",
         "dir": work_dir,
         "session_id": SESSION_ID,
@@ -187,9 +187,9 @@ def test_a_work_stopped_once_more_than_its_retries_is_failed(
     Then the work is failed after 2 runs, and its log says no retries are left."""
     double.answer(claude_double.LIMIT, claude_double.LIMIT)
 
-    folder = carry(work_dir, 1)
+    record_dir = carry(work_dir, 1)
 
-    assert (state_of(folder), log_of(folder)) == (
+    assert (state_of(record_dir), log_of(record_dir)) == (
         {"status": "failed", "dir": work_dir, "session_id": SESSION_ID, "runs": 2},
         (
             "23:00 run 1 started\n"
@@ -209,9 +209,9 @@ def test_a_work_with_no_retries_is_failed_at_its_first_stop(
     Then the work is failed after 1 run, with no retry."""
     double.answer(claude_double.LIMIT)
 
-    folder = carry(work_dir, 0)
+    record_dir = carry(work_dir, 0)
 
-    assert (state_of(folder), log_of(folder)) == (
+    assert (state_of(record_dir), log_of(record_dir)) == (
         {"status": "failed", "dir": work_dir, "session_id": SESSION_ID, "runs": 1},
         (
             "23:00 run 1 started\n"
@@ -259,12 +259,12 @@ def test_main_carries_the_work_that_its_arguments_name(
     When the work's main runs
     Then it carries that work to its end."""
     double.answer(claude_double.DONE)
-    folder = record.start(Clock().now(), work_dir)
+    record_dir = record.start(Clock().now(), work_dir)
 
-    work.main([folder, work_dir, TOOLS, "7", PROMPT])
+    work.main([record_dir, work_dir, TOOLS, "7", PROMPT])
 
     call = double.calls()[0]
-    assert (state_of(folder)["status"], call["args"][-1], call["stdin"], call["cwd"]) == (
+    assert (state_of(record_dir)["status"], call["args"][-1], call["stdin"], call["cwd"]) == (
         "done",
         TOOLS,
         PROMPT,
@@ -274,20 +274,10 @@ def test_main_carries_the_work_that_its_arguments_name(
 
 def carry(work_dir: str, retries: int) -> str:
     clock = Clock()
-    folder = record.start(clock.now(), work_dir)
+    record_dir = record.start(clock.now(), work_dir)
     work.carry(
-        folder,
+        record_dir,
         work.Work(work_dir, TOOLS, PROMPT, retries),
         work.Clock(clock.now, clock.sleep),
     )
-    return folder
-
-
-def state_of(folder: str) -> dict[str, object]:
-    with open(os.path.join(folder, record.STATE), encoding="utf-8") as f:
-        return json.load(f)
-
-
-def log_of(folder: str) -> str:
-    with open(os.path.join(folder, record.LOG), encoding="utf-8") as f:
-        return f.read()
+    return record_dir

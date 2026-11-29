@@ -1,10 +1,11 @@
 """What overnight's cases share: the folder of overnight's code on the import path, as its command
 puts `scripts/` there, and this folder, where the double of claude lies, as the type checker finds
-each there; the system's temporary folder and the home of each case, empty; and the double of claude
-first on the PATH."""
+each there; the system's temporary folder and the home of each case, empty; the double of claude
+first on the PATH; and the state and the log that a work's record folder holds."""
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import tempfile
@@ -58,3 +59,15 @@ def work_dir(tmp_path: Any) -> str:
     folder = os.path.join(str(tmp_path), "shop")
     os.makedirs(folder)
     return folder
+
+
+def state_of(record_dir: str) -> dict[str, Any]:
+    """The state that the state.json in the work's `record_dir` holds, as the README names it."""
+    with open(os.path.join(record_dir, "state.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def log_of(record_dir: str) -> str:
+    """What the log in the work's `record_dir` holds, as the README names it."""
+    with open(os.path.join(record_dir, "log"), encoding="utf-8") as f:
+        return f.read()
