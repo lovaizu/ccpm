@@ -45,7 +45,6 @@
         "solutions": [
           {
             "solution": "The user adds as many works by `overnight` as they like, more than one night's limit lets run, and the queue keeps each in the order added, with no limit on their number, so that each runs in its turn and by morning each is done, failed, or still waiting for the next `overnight` to go on with it.",
-            "target": true,
             "assumptions": [
               "A night's worth of works, such as ten, all run in the order added, none dropped or run twice.",
               "Works the night leaves waiting stay in the queue and run once the queue goes on.",
@@ -55,14 +54,39 @@
         ]
       },
       {
-        "opportunity": "Start at a given time, or start right away."
+        "opportunity": "Start at a given time, or start right away.",
+        "solutions": [
+          {
+            "solution": "The user adds a work by `overnight` with `--at <HH:MM>`, in the computer's local time, for it to start at that time, the next time the clock reads it, or without `--at` for it to start as soon as its turn comes; the queue runs, in the order added, each waiting work whose time has come, and waits for the next time where none has, so that the user can give the night's works before going to bed and have them start once the limit has lifted.",
+            "target": true,
+            "assumptions": [
+              "A work set to start later doesn't hold back a work added after it that can start now.",
+              "A time already past today means that time tomorrow, so `--at 01:00` given at 23:00 starts at 01:00 that night.",
+              "A queue that goes on after a stop keeps each work's start time.",
+              "Unit tests with a stand-in for `claude` and a test clock show that it works, so the user need not try it on a real night."
+            ]
+          }
+        ]
       },
       {
         "opportunity": "Say how many run at once; three by default."
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "007",
+      "task": "Fill the README's part that a start time takes, marked `TODO:`: the doubt of whether a work can wait to start until the user has gone to bed, and how a work given `--at <HH:MM>` starts at that time in the computer's local time, the next time the clock reads it, while one given none starts as soon as its turn comes, and a work set to start later holds back no work that can start now; the parts that how many run at once makes stay marked `TODO:`.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "008",
+      "task": "Make, by TDD with unit tests under dev/overnight/tests and a test clock, the start time as the README says: `overnight --at <HH:MM>` adds a work that starts at that time in the computer's local time, the next time the clock reads it, a time already past today meaning that time tomorrow; without `--at` a work starts as soon as its turn comes; the queue runs, in the order added, each waiting work whose time has come, a later one holding back no work that can start now, and waits for the next time where none has; a wrong time is refused before the work is added; a queue that goes on after a stop keeps each work's start time; with `--help` and the CHANGELOG saying so, filling the code's parts marked `TODO:` for a start time; the parts that how many run at once makes stay marked `TODO:`.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",
@@ -93,7 +117,8 @@
     "The naming of a work's conversation before its first run is mended to one more problem before the tests' leftover runner: a run that ended before Claude Code kept the conversation, such as one that couldn't start because `claude` was gone from the PATH, leaves every retry resuming a conversation that doesn't exist, so the work fails though the decisions have such a run retried; a retry goes on in the conversation where Claude Code kept it, and starts it under the same name where it didn't.",
     "A queue of any number is the next target, as #105's requirements give it: the queue takes as many works as the user adds, with no limit, each run in the order added, none dropped or run twice.",
     "The README of a queue of any number goes on to its refactor as its first Round holds it. Left out: a Non-goal on pausing the queue or taking a waiting work out, as neither the user's words nor #105's requirements ask for it.",
-    "The queue of any number is mended to one problem, then refactored: a run that the queue's stop cut short counts as a run, so that the work going on after the stop is the next run, as a retry, and its log shows no run started twice, as the README says it goes on as a retry and the morning's log is what the user reads. The refactor weighs the new test of a stopped night's works, which holds every check of `test_overnight_with_no_work_given_runs_a_stopped_queue`."
+    "The queue of any number is mended to one problem, then refactored: a run that the queue's stop cut short counts as a run, so that the work going on after the stop is the next run, as a retry, and its log shows no run started twice, as the README says it goes on as a retry and the morning's log is what the user reads. The refactor weighs the new test of a stopped night's works, which holds every check of `test_overnight_with_no_work_given_runs_a_stopped_queue`.",
+    "The queue of any number is enough, as its tests show it works, and a start time is the next target, as #105's requirements give it: `--at <HH:MM>` in the computer's local time, the next time the clock reads it, or right away without it."
   ],
   "rn": "0.13.0-rc.4"
 }
