@@ -21,7 +21,7 @@ deliverable's people to their aim, and cuts the trivial many thoroughly.
     user before anything more is made, after only the deliverables they chose to see first.
   - P1.3: a mend of a problem, once weighed, starts at once, with no new Rounds.
   - P1.4: the hearing, the tree, and the questions grow with what the request leaves open: a
-    request whose state wanted is settled takes one proposal, and its tree is one branch.
+    request whose state wanted is settled takes few questions, and its tree is one branch.
 - P2: the user as one who uses it
   - P2.1: the user is asked only what the request and their words leave open, in plain words with
     a recommendation and why.
@@ -32,9 +32,9 @@ deliverable's people to their aim, and cuts the trivial many thoroughly.
     rn's insides, so that they see where the work is and give feedback at once.
   - P2.4: rn talks in the user's language and writes in the repository's, asking only where they
     disagree.
-  - P2.5: the user agrees to the work from proposals, and corrects only what's off: the goal they
-    are after behind their words, the way to it, and what changes, each file that exists with what
-    changes in it, and each deliverable roughly where none exists yet.
+  - P2.5: the user settles the work with rn in talk, starting from what they've already settled:
+    what they want to do or try, the deliverables it takes, and what each deliverable's best
+    practice leaves open, only the decisions settled kept.
   - P2.7: a question of the user's gets an answer with why, and changes nothing until their words
     ask for a change.
   - P2.6: the user sees each deliverable they choose as soon as it's made, before more rests on
@@ -184,11 +184,13 @@ Strategies:
 - Each problem with a deliverable whose Rounds are over weighed by the orchestrator, then handed to
   a new fixer. [P1.3]\
   Intent: the mend changes only what was weighed, and starts without new Rounds.
-- The hearing held as proposals from the outside in, the goal first, each as much as the request
-  settles, which the orchestrator fills from the request, the issue, and the repository, marking
-  what it had to assume. [P2.5, P1.4]\
-  Intent: the user corrects what's off instead of answering what they already said, a settled
-  request reaches the agreement in one proposal, and an open one in a few.
+- The hearing held as talk from what the user has already settled, then the goal, the
+  deliverables it takes, and each necessary condition of their best practices that the goal leaves
+  open, one question at a time with a recommendation, each fact looked up by the orchestrator, not
+  asked, and each decision kept only where the goal can't be reached without it. [P2.5, P1.4]\
+  Intent: a user who comes with much of the work decided gives it at once, and what they haven't
+  thought through is drawn out, so that the work's direction is fixed by the vital few decisions
+  before anything is made.
 - Each best practice naming no other kind as what it rests on. [P3.1]\
   Intent: each best practice serves alone.
 - Each question of the user's answered by the orchestrator from the steering, the deliverables,
@@ -207,10 +209,12 @@ Strategies:
 - The orchestrator putting the purpose before rn's steps and scripts, and having the writer of a
   part set right what stands in its way. [P2.1]\
   Intent: no detour that only rn's insides make reaches the user.
-- Each deliverable given the kind of its best practice, and the general kind where no best
-  practice of its kind exists, marked as an assumption in the proposal. [P3.1]\
-  Intent: what's made holds the quality its kind needs, and a deliverable of no known kind still
-  holds what every deliverable needs.
+- Each deliverable given the kind of its best practice, rn's or one that the repository keeps at
+  `.rn/best-practices/<kind>/`, the repository's first; where none exists, a best practice of its
+  kind made first by the meta kind, recommended, or the general kind. [P3.1]\
+  Intent: what's made holds the quality its kind needs, the repository's later work makes the
+  same kind the same way, and a deliverable of no known kind still holds what every deliverable
+  needs.
 - Each opportunity shown numbered in the user's words, and the first recommended with its
   grounds, where the tree has more than one. [P2.1]\
   Intent: the user judges only which need brings them closest to what they're after.
@@ -291,9 +295,11 @@ sequenceDiagram
   U->>O: what they want, in their own words [S1]
   O->>O: reads the issue it names, and has a subagent search the repository and the ways to make it [P5.1]
   O->>O: weighs the request by the measure of the vital few, the tree one branch where the request settles the state wanted [P1.4]
-  loop from the goal outward, until the user agrees [P2.5]
-    O->>U: a proposal of as much as the request settles: the goal they're after with their words it rests on, the way with the first opportunity recommended where there are more, its solution and the assumptions to test, what changes, which deliverable they'd see once made, each point assumed marked [P2.5]
-    U->>O: agrees, or corrects what's off [P2.5]
+  O->>U: asks what they've already settled of what they want to do or try, and how [P2.5]
+  U->>O: what they've settled, if any [P2.5]
+  loop the goal, then the deliverables, then what each best practice leaves open, until what's settled delivers the goal [P2.5]
+    O->>U: one question, with its recommendation and why, each fact looked up first [P2.5]
+    U->>O: decides [P2.5]
   end
   O->>S: makes the work's folder where it's started, and takes in the aim: the tree with its target, the tasks planned back from it, each deliverable the user would see before what rests on it, and the decisions (Steering, Opportunity, Solution, Task) [P5.2]
   O->>O: commits and pushes it, and opens the draft pull request in the repository's shape [P6.1, P7.2]

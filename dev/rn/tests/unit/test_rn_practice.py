@@ -1,5 +1,6 @@
 """The unit cases of practice.py, where each kind's best practice lies and what of it each role
-gets: `kinds` of rn's best practices, and of a folder with none; `read` of a best practice, one
+gets: `kinds` of rn's best practices, of a folder with none, and of a repository that keeps its
+own; `read` of a best practice, one
 missing, and one that isn't JSON; and `judged` without any practice.
 dev/scripts/practices.py holds each of rn's best practices to its schema."""
 
@@ -13,6 +14,8 @@ import pytest
 import rn_files
 from fault import Wrong
 from practice import judged, kinds, read
+
+_FILE = "best-practice.json"
 
 
 def rns_kinds() -> dict[str, str]:
@@ -48,6 +51,18 @@ def test_kinds_leave_out_a_folder_with_no_best_practice_json(tmp_path: Any) -> N
     with open(os.path.join(top, "readme", "template.md"), "w", encoding="utf-8") as f:
         f.write("# notes\n")
     assert normalized(kinds(str(tmp_path))) == {"general": os.path.join(top, "general")}
+
+
+def test_kinds_take_the_repositorys_own_before_rns(tmp_path: Any) -> None:
+    """Given a worktree whose .rn/best-practices holds general, and batch, a kind rn hasn't
+    When the kinds are asked with the worktree
+    Then batch is a kind, and general is the repository's, beside each other kind of rn's"""
+    top = os.path.join(str(tmp_path), ".rn", "best-practices")
+    for kind in ("general", "batch"):
+        rn_files.write_json(os.path.join(top, kind, _FILE), rn_files.practice("general"))
+    expected = {**rns_kinds(), "general": os.path.join(top, "general")}
+    expected["batch"] = os.path.join(top, "batch")
+    assert normalized(kinds(rn_files.RN, str(tmp_path))) == normalized(expected)
 
 
 def test_read_gives_the_best_practice_json():

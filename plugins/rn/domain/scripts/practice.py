@@ -1,6 +1,6 @@
 """Decides where the best practice of each kind lies and what of it each role gets: rn's best
-practices, each read from its `best-practice.json`, the goal and conditions alone that an
-evaluator judges by."""
+practices and those that the user's repository keeps, each read from its `best-practice.json`,
+the goal and conditions alone that an evaluator judges by."""
 
 from __future__ import annotations
 
@@ -18,17 +18,28 @@ _FILE = "best-practice.json"
 Practice = dict[str, Any]
 
 
-def kinds(plugin_root: str) -> dict[str, str]:
+def kinds(plugin_root: str, worktree: str | None = None) -> dict[str, str]:
     """The folder of each kind's best practice.
 
-    Takes: rn's folder.
-    Gives: each kind by its folder's name, to rn's `domain/best-practices/<kind>/`.
+    Takes: rn's folder, and the worktree rn runs in, where the user's repository may keep best
+    practices of its own.
+    Gives: each kind by its folder's name, to rn's `domain/best-practices/<kind>/`, or to the
+    worktree's `.rn/best-practices/<kind>/` where it holds one, as a project's own rules come
+    before any other's.
     Changes: nothing.
     Refuses: nothing; a folder with no `best-practice.json` is no kind.
     """
-    top = os.path.join(plugin_root, "domain", "best-practices")
+    found = _found(os.path.join(plugin_root, "domain", "best-practices"))
+    if worktree is not None:
+        found.update(_found(os.path.join(worktree, ".rn", "best-practices")))
+    return found
+
+
+def _found(top: str) -> dict[str, str]:
+    """Each kind whose folder in `top` holds a best-practice.json, by the folder's name; none
+    where `top` isn't there."""
     found: dict[str, str] = {}
-    for kind in os.listdir(top):
+    for kind in os.listdir(top) if os.path.isdir(top) else []:
         folder = os.path.join(top, kind)
         if os.path.isfile(os.path.join(folder, _FILE)):
             found[kind] = folder

@@ -100,10 +100,11 @@ def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
 
 
 def _practice(work: WorkPlace, plugin_root: str, kind: str | None) -> str:
-    found = practice.kinds(plugin_root)
+    found = practice.kinds(plugin_root, work.worktree)
     if kind not in found:
         raise Wrong(
-            f"rn has no best practice of the kind {kind!r}; give the deliverable a kind it has"
+            f"rn has no best practice of the kind {kind!r}; give the deliverable a kind it has,"
+            " or make its best practice at .rn/best-practices/<kind>/ first"
         )
     return found[kind]
 

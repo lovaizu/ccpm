@@ -4,14 +4,14 @@
 
 ### Changed
 
-- rn proposes the goal it reads you're after, with the words of yours it rests on, the way to it, and what it makes, marking what it assumed, so you correct only what's off instead of answering one question at a time.
-- rn asks nothing that your request, your issue, or your repository already says: a request whose result is settled takes one proposal, and one that leaves more open takes a few, the goal first.
+- rn first asks what you've already settled of what you want to do or try, and how, then settles the rest with you in talk, one question at a time with its recommendation: the goal, the parts it takes, and what each part's best practice leaves open, looking up each fact itself. It keeps only the decisions that the goal can't do without.
+- rn asks nothing that your request, your issue, or your repository already says: a request whose result is settled takes few questions.
 - rn names each file it changes with what changes in it, and asks which new things you want to see as soon as they're made, waiting for your word on each before it makes what rests on it.
 - rn answers your question with why, and changes nothing until you ask for a change.
 - rn keeps each decision of your talk in a line, so no conversation asks it again.
 - rn works on the branch you start it on, and asks you what to do where that branch isn't one for the work, such as the default branch. It makes a branch or a worktree only when you ask for one.
 - On a cancel, rn asks what goes, and removes only what you confirm.
-- A part that no best practice fits is made by the general kind, which holds what every part needs: who uses it and for what, nothing more than that needs, a check agreed before it's made, the form its reader takes, and no disagreement with your repository. It takes the place of the light kind.
+- A part that no best practice fits is made by the general kind, which holds what every part needs: who uses it and for what, nothing more than that needs, a check agreed before it's made, the form its reader takes, and no disagreement with your repository. It takes the place of the light kind. For a part of a kind with no best practice, rn first proposes making one, kept in your repository at `.rn/best-practices/<kind>/`, which rn reads before its own.
 - rn makes each part from what you agreed to at the start, without asking you about each part's shape. Each best practice names what a part rests on as what it is, such as who it's for, never as another document, so a one-line fix needs no design document first.
 - rn commits and pushes once each purpose ends, such as a part made or a try handed over, each commit in the shape of your repository's, and opens its draft pull request in the shape of your recent ones.
 - rn keeps what you're after as an opportunity solution tree, a small request one branch and a large one many, with no means in it. The solution it aims at carries the assumptions that you test once it's in your hands, and rn names each one at the hand-over.
