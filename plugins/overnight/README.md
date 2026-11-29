@@ -26,8 +26,8 @@ its log, without getting up to type "continue" once the limit lifts or to start 
 ## Walkthrough
 
 At the end, you have your tests moved to pytest and type hints added to your API's code, each
-committed by morning, from two commands that you typed before you left, though the usage limit stopped the first
-work in the night.
+committed by morning, from two commands that you typed before you left, though the usage limit
+stopped the first work in the night.
 
 This run shows what overnight aims to do, not a night that someone recorded.
 
@@ -160,10 +160,11 @@ when the work before failed after its retries ran out. No two works run at the s
 
 ### "What if the computer restarts in the night, and works still wait in the morning?"
 
-When the computer stops, the queue stops too, and its works stay in overnight's file. To resume
-the queue, run `! overnight` with no work given, or give overnight a new work. overnight runs the works still waiting, in the
-order that you gave them. A work that was running when the queue stopped goes on in its
-conversation as a retry, so Claude keeps what it has done, and no work runs twice.
+When the computer stops, the queue stops too, and its works stay in the queue's file. To resume
+the queue, run `! overnight` with no work given, or give overnight a new work. overnight runs the
+works still waiting, in the order that you gave them. A work that was running when the queue
+stopped goes on in its conversation as a retry, so Claude keeps what it has done, and no work runs
+twice.
 
 <!-- TODO: the queue: a doubt such as "Can I give it more works than one night's limit lets run?",
 and how the queue holds any number of works. -->
