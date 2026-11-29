@@ -160,11 +160,12 @@ when the work before failed after its retries ran out. No two works run at the s
 
 ### "Can you give it more works than one night's limit lets run?"
 
-Yes. The queue keeps every work that you give overnight, however many you give, in the order that
-you gave them, and runs each once in its turn. Works that the night doesn't reach still wait in the
-queue in the morning, and overnight goes on with them one after another, each retrying after a stop
-as any work does. These works use the same usage limit as your own work in Claude Code. To see how
-many works the queue still holds, run `! overnight` with no work given.
+Yes. The queue keeps every work that you give overnight, with no limit on their number.
+overnight runs the works in the order that you gave them, each in its turn, and runs no work twice.
+Works that the night doesn't reach still wait in the queue in the morning. overnight goes on with
+them one after another, and each retries after a stop as any work does. These works use the same
+usage limit as your own work in Claude Code. To see how many works the queue still holds, run
+`! overnight` with no work given.
 
 ### "What if the computer restarts in the night, and works still wait in the morning?"
 
