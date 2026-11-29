@@ -96,6 +96,15 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Mend overnight's texts to what it ships, as the inspection found them apart: the README walkthrough's log shows the stop reason in Claude Code's own words, as the repository records them; the CHANGELOG names the version 0.1.0 with its date, as rn's CHANGELOG names each version that reaches users; and dev/README.md lists overnight's folder beside Rn's.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

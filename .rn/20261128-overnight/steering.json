@@ -86,15 +86,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "011",
-      "task": "Mend overnight's texts to what it ships, as the inspection found them apart: the README walkthrough's log shows the stop reason in Claude Code's own words, as the repository records them; the CHANGELOG names the version 0.1.0 with its date, as rn's CHANGELOG names each version that reaches users; and dev/README.md lists overnight's folder beside Rn's.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",
