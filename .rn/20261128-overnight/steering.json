@@ -58,12 +58,12 @@
       "task": "Fill the README's parts that the next work's start takes, marked `TODO:`: a work added while another runs waits its turn, and the next starts once one ends, done or failed; each part that the queue's own feature, a start time, or how many run at once makes stays marked `TODO:`.",
       "kind": "readme",
       "refactor": "refactor-doc",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "fixer"
     },
     {
       "id": "004",
-      "task": "Make, by TDD with unit tests under dev/overnight/tests, the next work's start as the README says: a work added by `overnight` while another runs waits in a queue kept in a file, and starts once the one before ends, done or failed, with no second one running beside it, a work added as the one before ends still run, and a stopped queue picking up from its file without running a work twice.",
+      "task": "Make, by TDD with unit tests under dev/overnight/tests, the next work's start as the README says: a work added by `overnight` while another runs waits in a queue kept in a file, and starts once the one before ends, done or failed, with no second one running beside it, a work added as the one before ends still run, and a stopped queue picking up from its file without running a work twice, with `--help`, the plugin's descriptions in plugin.json, the marketplace, and the repository's README, and its CHANGELOG saying that it runs works one after another.",
       "kind": "code",
       "refactor": "refactor-code"
     }
@@ -89,7 +89,8 @@
     "The command's second Round is mended to one problem: a prompt or `--allowed-tools` of blanks alone stops before the work starts, as an empty one does, so that a typo doesn't cost the night. Left out: a test that names the default of 7 retries, as the behavior holds and the refactor weighs the tests.",
     "The next work's start is the next target, as the closed pull request #105's requirements give it: works are added by `overnight` as now, wait in a queue kept in a file, and the next starts once one ends, done or failed, as the outcome wants the night carried through.",
     "The user doesn't try any feature, as unit tests show each works: the work goes on to its end, asking the user only what they alone decide, such as the merge.",
-    "A stopped queue, such as after the computer restarts, goes on once the user runs `overnight` with no work given, or adds a work: the works still waiting run in their order, and one that was running when it stopped goes on in its conversation as a retry, as #105's requirements give it."
+    "A stopped queue, such as after the computer restarts, goes on once the user runs `overnight` with no work given, or adds a work: the works still waiting run in their order, and one that was running when it stopped goes on in its conversation as a retry, as #105's requirements give it.",
+    "The README of the next work's start is mended to one problem: it says how a stopped queue goes on, as the decision on a stopped queue gives it, as a user whose computer restarted in the night is otherwise at a loss. The plugin's descriptions in plugin.json, the marketplace, and the repository's README, and its CHANGELOG, say that it runs works one after another, made with the command, as each names what the plugin does."
   ],
   "rn": "0.13.0-rc.1"
 }

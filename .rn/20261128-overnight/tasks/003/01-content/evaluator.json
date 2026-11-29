@@ -1,0 +1,96 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "overnight is a Claude Code plugin with a command that runs the pieces of work, or works, that you",
+        "give it in Claude Code while you're away, one after another, and resumes each by itself after the",
+        "overnight is for you when you hand Claude Code work that runs for hours and leave it running at",
+        "night. With it, you find each work that you gave it done by morning, or recorded as failed with",
+        "its log, without getting up to type \"continue\" once the limit lifts or to start the next work."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "- overnight doesn't resume a conversation that you have open in Claude Code: it runs work that it",
+        "- overnight doesn't run from a terminal outside Claude Code: Claude Code puts the command on the",
+        "- overnight doesn't keep your computer awake. Before you leave, set the computer not to sleep while"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "overnight is in development, at version 0.1.0. What it does may still change, and no work has yet",
+        "run through a real night on this version."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "[MIT](LICENSE)"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "## Non-goals",
+        "## Walkthrough",
+        "## How it works",
+        "## Requirements",
+        "## Installation",
+        "## Documentation",
+        "## License"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "A minute later, you give overnight a second work, in `~/work/api`. It waits its turn, as the first",
+        "overnight: work 20261128-230131 waits its turn, to run in /home/you/work/api",
+        "01:42 run 1 stopped: 5-hour limit reached ∙ resets 4am. Retry 1 of 7 at 01:47.",
+        "work 20261128-230012 done after 6 runs",
+        "The second work's log shows that it started once the first ended, and ended as done:",
+        "05:43 run 1 started",
+        "work 20261128-230131 done after 1 run"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "overnight runs your works in Claude Code without you, one at a time, and each time a run stops",
+        "short, overnight waits and asks Claude to go on in the same conversation, until the work is done or",
+        "the retries run out, then starts the next work."
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "### \"When one work ends, does the next start without you?\"",
+        "Yes. A work that you give overnight while another runs waits its turn in overnight's queue, which",
+        "overnight keeps in a file apart from the Claude Code session, so the work still waits after you",
+        "close Claude Code. Once the work before it ends, done or failed, overnight starts it. A work whose",
+        "retries run out doesn't stop the night, and no work runs beside another."
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "- Python 3.9 or later, run as `python3`: `python3 --version` shows it.",
+        "- Claude Code, logged in: `claude auth status` shows `\"loggedIn\": true`.",
+        "claude plugin install overnight@ccpm",
+        "In Claude Code, `! overnight --version` shows `overnight 0.1.0`."
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- `! overnight --help`, in Claude Code: for you when you start a work, every option of the command,",
+        "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+        "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+      ]
+    }
+  ],
+  "more": []
+}
