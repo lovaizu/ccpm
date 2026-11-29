@@ -1,21 +1,25 @@
 """The cases of which work of the queue runs when: one at a time, in the order added, each once the
-one before ends, done or failed, which support the cases of the `overnight` command in
-test_overnight_command.py."""
+one before ends, done or failed, and once its start time has come, which support the cases of the
+`overnight` command in test_overnight_command.py."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import datetime
 from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import Clock, add_to_queue, folders, state_of
+from conftest import Clock, add_to_queue, folders, log_of, state_of
 from overnight import queue, record, runner, work
 
 SHOP = "Move the tests in tests/unittest_old/ to pytest"
 API = "Add type hints to src/, run mypy until it passes"
 SESSION_ID = claude_double.SESSION_ID
+# Start times of the night that each case's clock starts at 23:00:12 on 28 November 2026.
+AT_0100 = datetime(2026, 11, 29, 1, 0)
+AT_0430 = datetime(2026, 11, 29, 4, 30)
 
 
 def test_the_queues_works_run_one_after_another_in_the_order_added(
@@ -187,6 +191,131 @@ def test_a_work_added_as_the_one_before_ends_runs(
     runner.run(Clock().of_work())
 
     assert (cwds(double), status_runs(added[0])) == ([work_dir], ("done", 1))
+
+
+def test_a_work_set_to_start_later_holds_back_no_work_after_it_that_can_start_now(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a queue of a work set to start at 04:30, and a work after it with no start time
+    When the runner runs the queue at 23:00
+    Then the second runs first, at 23:00, then the first at 04:30, each done, and the queue holds
+    no work."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    shop = add_to_queue(work_dir, SHOP, 7, AT_0430)
+    api = add_to_queue(api_dir, API, 7)
+
+    runner.run(Clock().of_work())
+
+    assert (cwds(double), first_line(api), first_line(shop), queued()) == (
+        [api_dir, work_dir],
+        "23:00 run 1 started",
+        "04:30 run 1 started",
+        [],
+    )
+
+
+def test_where_no_work_can_start_the_runner_waits_for_the_next_start_time(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a queue of a work set to start at 04:30, and a work after it set to start at 01:00
+    When the runner runs the queue at 23:00
+    Then the second runs at 01:00, then the first at 04:30, each done."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    shop = add_to_queue(work_dir, SHOP, 7, AT_0430)
+    api = add_to_queue(api_dir, API, 7, AT_0100)
+
+    runner.run(Clock().of_work())
+
+    assert (cwds(double), first_line(api), first_line(shop)) == (
+        [api_dir, work_dir],
+        "01:00 run 1 started",
+        "04:30 run 1 started",
+    )
+
+
+def test_works_whose_start_time_comes_at_once_run_in_the_order_added(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a queue of two works, each set to start at 01:00
+    When the runner runs the queue at 23:00
+    Then the first added runs at 01:00, then the second, once the first ends, each done."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    shop = add_to_queue(work_dir, SHOP, 7, AT_0100)
+    api = add_to_queue(api_dir, API, 7, AT_0100)
+
+    runner.run(Clock().of_work())
+
+    assert (cwds(double), first_line(shop), first_line(api)) == (
+        [work_dir, api_dir],
+        "01:00 run 1 started",
+        "01:00 run 1 started",
+    )
+
+
+def test_a_work_added_while_the_runner_waits_for_a_start_time_runs_within_a_minute(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a runner that waits for the 04:30 start time of the one work in the queue
+    When a work with no start time is added at 23:00
+    Then the added work runs within a minute, at 23:01, then the first at 04:30, each done."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    shop = add_to_queue(work_dir, SHOP, 7, AT_0430)
+    added: list[str] = []
+    clock = Clock()
+
+    def add_once() -> None:
+        if not added:
+            added.append(add_to_queue(api_dir, API, 7))
+
+    clock.during_sleep = add_once
+
+    runner.run(clock.of_work())
+
+    assert (cwds(double), first_line(added[0]), first_line(shop)) == (
+        [api_dir, work_dir],
+        "23:01 run 1 started",
+        "04:30 run 1 started",
+    )
+
+
+def test_a_work_whose_start_time_passed_while_the_queue_was_stopped_runs_at_once(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a stopped queue of a work set to start at 22:00 on 28 November
+    When a runner runs the queue at 23:00 that day
+    Then the work runs at once, at 23:00, not at 22:00 the next day, and is done."""
+    double.answer(claude_double.DONE)
+    shop = add_to_queue(work_dir, SHOP, 7, datetime(2026, 11, 28, 22, 0))
+
+    runner.run(Clock().of_work())
+
+    assert (first_line(shop), status_runs(shop)) == ("23:00 run 1 started", ("done", 1))
+
+
+def test_a_work_whose_start_time_comes_while_another_runs_starts_once_that_ends(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a queue of a work whose first run the usage limit stops at 23:00, and a work set to
+    start at 23:02
+    When the runner runs the queue
+    Then the first goes on at 23:05 and is done, and only then the second starts, at 23:05."""
+    double.answer(claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
+    shop = add_to_queue(work_dir, SHOP, 7)
+    api = add_to_queue(api_dir, API, 7, datetime(2026, 11, 28, 23, 2))
+
+    runner.run(Clock().of_work())
+
+    assert (cwds(double), status_runs(shop), first_line(api)) == (
+        [work_dir, work_dir, api_dir],
+        ("done", 2),
+        "23:05 run 1 started",
+    )
+
+
+def first_line(record_dir: str) -> str:
+    """The first line of the log in the work's `record_dir`, which says when its first run
+    started."""
+    return log_of(record_dir).splitlines()[0]
 
 
 def cwds(double: claude_double.Double) -> list[str]:

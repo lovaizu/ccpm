@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import threading
 import time
+from datetime import datetime
 
 from overnight import queue, work
 
@@ -16,6 +17,7 @@ SHOP = queue.Entry(
 API = queue.Entry(
     "/home/you/.local/state/overnight/20261128-230131",
     work.Work("/home/you/work/api", "Read,Edit,Bash(mypy:*)", "Add type hints to src/", 3),
+    datetime(2026, 11, 29, 4, 30),
 )
 
 
@@ -30,8 +32,8 @@ def test_a_queue_that_no_work_was_added_to_holds_no_work() -> None:
 def test_works_added_are_held_in_the_order_added() -> None:
     """Given a work added to the queue, and then another
     When overnight holds the queue again
-    Then it holds both works, each with its record folder, folder, tools, prompt, and retries, in
-    the order added."""
+    Then it holds both works, each with its record folder, folder, tools, prompt, retries, and start
+    time or none, in the order added."""
     with queue.held() as entries:
         entries.append(SHOP)
     with queue.held() as entries:

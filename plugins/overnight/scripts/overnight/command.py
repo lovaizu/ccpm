@@ -7,10 +7,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, time, timedelta
 
 from overnight import queue, record, work
 
@@ -20,13 +21,17 @@ RETRIES = 7
 # What the queue's own process runs: overnight's code from `scripts/`, its one argument, and the
 # runner module's main, so that it finds the code wherever the plugin lies.
 _RUNNER = "import sys; sys.path.insert(0, sys.argv[1]); from overnight import runner; runner.main()"
+# A time of day as `--at` takes it: HH:MM, from 00:00 to 23:59, each part of two digits.
+_AT = re.compile(r"([01][0-9]|2[0-3]):([0-5][0-9])")
 
 
 def main(argv: list[str], root: str) -> None:
     """Runs `overnight` with `argv`, the arguments after its name, for the plugin in the folder
-    `root`. With a prompt, adds the work that the arguments give to the end of the queue, and
-    prints its ID and folder, that it started or that it waits its turn behind the works before it,
-    and the record folder that holds its state and log. With no argument, prints how many works
+    `root`. With a prompt, adds the work that the arguments give to the end of the queue, with the
+    start time that starts_at gives for its `--at`, or none, and prints its ID and folder: that it
+    waits to start at its start time and date, where that time hasn't come; else that it waits its
+    turn, where a work before it that hasn't ended can start now; else that it started; then the
+    record folder that holds its state and log. With no argument, prints how many works
     the queue holds, so that a stopped queue goes on. Either way, has the queue run in a process of
     its own, in a session of its own, so that closing Claude Code doesn't stop it, where the queue
     holds a work and no other runs it, and returns at once. With `--version` or `--help`, prints
@@ -37,29 +42,45 @@ def main(argv: list[str], root: str) -> None:
     parser = _parser(_version(root))
     args = parser.parse_args(argv)
     if args.prompt is None:
-        if (args.dir, args.allowed_tools, args.retries) != (None, None, None):
+        if (args.dir, args.allowed_tools, args.retries, args.at) != (None,) * 4:
             parser.error(
                 "the prompt is missing: say what the work is, or give no option to resume the queue"
             )
         _need_claude(parser)
         _resume(root)
         return
-    entry = _entry(parser, args)
+    now = datetime.now()
+    entry = _entry(parser, args, now)
     with queue.held() as entries:
-        ahead = _unended(entries)
+        ahead = any(e.has_come(now) and not record.read(e.record_dir).ended for e in entries)
         entries.append(entry)
         _run_queue(root, entries)
     work_id = record.work_id(entry.record_dir)
-    # TODO: a start time: a work given a start time waits until it, which this line says.
-    if ahead:
+    start = entry.start
+    if start is not None and not entry.has_come(now):
+        when = f"{start:%H:%M} on {start:%B} {start.day}"
+        print(f"overnight: work {work_id} waits to start at {when}, to run in {entry.work.dir}")
+    elif ahead:
         print(f"overnight: work {work_id} waits its turn, to run in {entry.work.dir}")
     else:
         print(f"overnight: work {work_id} started in {entry.work.dir}")
     print(f"overnight: state and log in {entry.record_dir}/")
 
 
-def _entry(parser: argparse.ArgumentParser, args: argparse.Namespace) -> queue.Entry:
-    """The work that `args` give, in a new record folder, once each argument is checked."""
+def starts_at(at: time, now: datetime) -> datetime:
+    """The moment that a work given `--at` `at`, a time of day in the computer's local time, at the
+    moment `now` starts at: the next time the clock reads `at`, in hours and minutes. That is `at`
+    on the day of `now` where the clock reads `at` now or later that day, so that `at` of the
+    minute that the clock reads has come, else `at` on the day after."""
+    today = datetime.combine(now.date(), at)
+    if today < now.replace(second=0, microsecond=0):
+        return today + timedelta(days=1)
+    return today
+
+
+def _entry(parser: argparse.ArgumentParser, args: argparse.Namespace, now: datetime) -> queue.Entry:
+    """The work that `args` give at `now`, in a new record folder, once each argument is
+    checked."""
     work_dir = os.path.abspath(args.dir or ".")
     if not os.path.isdir(work_dir):
         parser.error(f"--dir {args.dir}: no such folder")
@@ -72,7 +93,8 @@ def _entry(parser: argparse.ArgumentParser, args: argparse.Namespace) -> queue.E
     _need_claude(parser)
     retries = RETRIES if args.retries is None else args.retries
     work_ = work.Work(work_dir, args.allowed_tools, args.prompt, retries)
-    return queue.Entry(record.start(datetime.now(), work_dir), work_)
+    start = None if args.at is None else starts_at(args.at, now)
+    return queue.Entry(record.start(now, work_dir), work_, start)
 
 
 def _need_claude(parser: argparse.ArgumentParser) -> None:
@@ -141,8 +163,14 @@ def _parser(version: str) -> argparse.ArgumentParser:
         metavar="COUNT",
         help=f"how many times a stopped work is retried (default: {RETRIES})",
     )
-    # TODO: a start time: the option of the time a work starts at, in the computer's local time, or
-    # right away where it's left out.
+    parser.add_argument(
+        "--at",
+        type=_at,
+        metavar="HH:MM",
+        help="the time the work starts at, in the computer's local time, the next time the clock"
+        " reads it, so that a time already past today means that time tomorrow (default: as soon as"
+        " its turn comes)",
+    )
     # TODO: how many run at once: the option of how many works the queue runs at once, 3 by
     # default.
     parser.add_argument("--version", action="version", version=f"overnight {version}")
@@ -153,6 +181,15 @@ def _retries(text: str) -> int:
     if not text.isdigit():
         raise argparse.ArgumentTypeError(f'must be a whole number from 0, not "{text}"')
     return int(text)
+
+
+def _at(text: str) -> time:
+    matched = _AT.fullmatch(text)
+    if matched is None:
+        raise argparse.ArgumentTypeError(
+            f'must be a time of day as HH:MM, from 00:00 to 23:59, not "{text}"'
+        )
+    return time(int(matched[1]), int(matched[2]))
 
 
 def _version(root: str) -> str:

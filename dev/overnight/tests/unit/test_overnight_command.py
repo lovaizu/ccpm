@@ -6,12 +6,14 @@ import os
 import signal
 import subprocess
 import time
+from datetime import datetime, timedelta
+from datetime import time as clock_time
 from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import PLUGIN, TOOLS, add_to_queue, folders, log_of, state_of
-from overnight import record
+from conftest import PLUGIN, START, TOOLS, Clock, add_to_queue, folders, log_of, state_of
+from overnight import command, record, runner
 
 OVERNIGHT = os.path.join(PLUGIN, "bin", "overnight")
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
@@ -78,6 +80,112 @@ def test_help_says_retries_defaults_to_7() -> None:
     When the user runs `overnight --help`
     Then it lists `--retries`, whose default is 7."""
     assert "--retries COUNT how many times a stopped work is retried (default: 7)" in help_text()
+
+
+def test_help_says_at_starts_a_work_at_a_time_and_defaults_to_its_turn() -> None:
+    """Given overnight, installed
+    When the user runs `overnight --help`
+    Then it lists `--at`, the time the work starts at in the computer's local time, whose default
+    is as soon as the work's turn comes."""
+    assert (
+        "--at HH:MM the time the work starts at, in the computer's local time, the next time the"
+        " clock reads it, so that a time already past today means that time tomorrow (default: as"
+        " soon as its turn comes)" in help_text()
+    )
+
+
+def test_at_a_time_later_today_starts_today() -> None:
+    """Given the clock at 23:00:12 on 28 November
+    When a work is given `--at 23:30`
+    Then it starts at 23:30 on 28 November."""
+    assert command.starts_at(clock_time(23, 30), START) == datetime(2026, 11, 28, 23, 30)
+
+
+def test_at_a_time_already_past_today_starts_tomorrow() -> None:
+    """Given the clock at 23:00:12 on 28 November
+    When a work is given `--at 01:00`
+    Then it starts at 01:00 on 29 November, that night."""
+    assert command.starts_at(clock_time(1, 0), START) == datetime(2026, 11, 29, 1, 0)
+
+
+def test_at_the_minute_that_the_clock_reads_starts_at_once() -> None:
+    """Given the clock at 23:00:12 on 28 November
+    When a work is given `--at 23:00`
+    Then it starts at 23:00 on 28 November, a time that has come, as the clock reads it now."""
+    assert command.starts_at(clock_time(23, 0), START) == datetime(2026, 11, 28, 23, 0)
+
+
+def test_at_the_minute_before_the_clock_reads_starts_tomorrow() -> None:
+    """Given the clock at 23:00:12 on 28 November
+    When a work is given `--at 22:59`
+    Then it starts at 22:59 on 29 November."""
+    assert command.starts_at(clock_time(22, 59), START) == datetime(2026, 11, 29, 22, 59)
+
+
+def test_a_work_given_at_says_when_it_starts_and_starts_then(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a runner that waits for the start time of a work set to start in three hours
+    When the user adds a second work by overnight with `--at` two hours from now
+    Then overnight prints that the second work waits to start at that time and date, and the
+    second runs at that time, before the first."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    clock = Clock()
+    clock.time = datetime.now()
+    in_two_hours = clock.time + timedelta(hours=2)
+    at = in_two_hours.strftime("%H:%M")
+    when = f"{at} on {in_two_hours:%B} {in_two_hours.day}"
+    add_to_queue(work_dir, PROMPT, 7, clock.time + timedelta(hours=3))
+    added: list[subprocess.CompletedProcess[str]] = []
+
+    def add_once() -> None:
+        if not added:
+            added.append(overnight("--dir", api_dir, "--allowed-tools", TOOLS, "--at", at, API))
+
+    clock.during_sleep = add_once
+
+    runner.run(clock.of_work())
+
+    api = record_dir_of(added[0])
+    assert (
+        added[0].stdout,
+        [call["cwd"] for call in double.calls()],
+        log_of(api).splitlines()[0],
+    ) == (
+        (
+            f"overnight: work {os.path.basename(api)} waits to start at {when}, to run in"
+            f" {api_dir}\n"
+            f"overnight: state and log in {api}/\n"
+        ),
+        [api_dir, work_dir],
+        f"{at} run 1 started",
+    )
+
+
+def test_a_work_added_while_the_works_before_wait_for_their_start_time_starts(
+    double: claude_double.Double, work_dir: str, api_dir: str
+) -> None:
+    """Given a runner that waits for the start time, in five hours, of the one work in the queue
+    When the user adds a second work by overnight with no `--at`
+    Then overnight prints that the second work started, and it runs before the first."""
+    double.answer(claude_double.DONE, claude_double.DONE)
+    clock = Clock()
+    clock.time = datetime.now()
+    add_to_queue(work_dir, PROMPT, 7, clock.time + timedelta(hours=5))
+    added: list[subprocess.CompletedProcess[str]] = []
+
+    def add_once() -> None:
+        if not added:
+            added.append(overnight("--dir", api_dir, "--allowed-tools", TOOLS, API))
+
+    clock.during_sleep = add_once
+
+    runner.run(clock.of_work())
+
+    assert (added[0].stdout.splitlines()[0], [call["cwd"] for call in double.calls()]) == (
+        f"overnight: work {os.path.basename(record_dir_of(added[0]))} started in {api_dir}",
+        [api_dir, work_dir],
+    )
 
 
 def test_start_prints_the_work_and_the_folder_of_its_state_and_log(
@@ -380,12 +488,30 @@ def test_refuses_retries_below_0(work_dir: str, home: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "at",
+    ["24:00", "04:60", "4:30", "noon"],
+    ids=["hour past 23", "minute past 59", "hour of one digit", "not a time"],
+)
+def test_refuses_an_at_that_isnt_a_time_of_day(at: str, work_dir: str, home: str) -> None:
+    """Given a work started with `--at 24:00`, `--at 04:60`, `--at 4:30`, or `--at noon`
+    When overnight reads its arguments
+    Then it says what `--at` takes, exits 2, and starts no work."""
+    ran = overnight("--dir", work_dir, "--allowed-tools", TOOLS, "--at", at, PROMPT)
+
+    assert refusal(ran, home) == (
+        2,
+        f'argument --at: must be a time of day as HH:MM, from 00:00 to 23:59, not "{at}"',
+    )
+
+
+@pytest.mark.parametrize(
     "option",
-    [["--dir", "."], ["--allowed-tools", TOOLS], ["--retries", "3"]],
-    ids=["dir", "allowed tools", "retries"],
+    [["--dir", "."], ["--allowed-tools", TOOLS], ["--retries", "3"], ["--at", "04:30"]],
+    ids=["dir", "allowed tools", "retries", "at"],
 )
 def test_refuses_an_option_of_a_work_with_no_prompt(option: list[str], home: str) -> None:
-    """Given an option of a work, `--dir`, `--allowed-tools`, or `--retries`, with no prompt
+    """Given an option of a work, `--dir`, `--allowed-tools`, `--retries`, or `--at`, with no
+    prompt
     When overnight reads its arguments
     Then it says the prompt is missing, exits 2, and starts nothing."""
     ran = overnight(*option)

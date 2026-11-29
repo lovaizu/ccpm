@@ -1,6 +1,7 @@
 """The queue's file and who may change it at a time: the works that wait their turn or run, in the
-order added and with no limit on their number, kept apart from the session that adds them, so that
-a stopped queue picks up from it, and the works that a night doesn't reach still wait in it."""
+order added and with no limit on their number, each with its start time, kept apart from the
+session that adds them, so that a stopped queue picks up from it with each work's start time, and
+the works that a night doesn't reach still wait in it."""
 
 from __future__ import annotations
 
@@ -10,6 +11,8 @@ import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
+from datetime import datetime
+from typing import Any
 
 from overnight import record, work
 
@@ -22,12 +25,18 @@ _LOCK = "queue.lock"
 
 @dataclass(frozen=True)
 class Entry:
-    """A work in the queue: its `record_dir`, the record folder that record.start made, and the
-    `work` to carry."""
+    """A work in the queue: its `record_dir`, the record folder that record.start made, the `work`
+    to carry, and its `start`, the moment in the computer's local time from which it may start, or
+    None where it may start as soon as its turn comes."""
 
-    # TODO: a start time: the time the work starts at, or right away where the user gives none.
     record_dir: str
     work: work.Work
+    start: datetime | None = None
+
+    def has_come(self, now: datetime) -> bool:
+        """Whether the work may start at `now`: it has no start time, or its start time is `now` or
+        before."""
+        return self.start is None or self.start <= now
 
 
 @contextmanager
@@ -42,7 +51,7 @@ def held() -> Iterator[list[Entry]]:
         path = os.path.join(folder, _QUEUE)
         entries = _read(path)
         yield entries
-        record.write_whole(path, [asdict(entry) for entry in entries])
+        record.write_whole(path, [_written(entry) for entry in entries])
 
 
 def _read(path: str) -> list[Entry]:
@@ -50,4 +59,16 @@ def _read(path: str) -> list[Entry]:
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8") as f:
-        return [Entry(entry["record_dir"], work.Work(**entry["work"])) for entry in json.load(f)]
+        return [_entry(entry) for entry in json.load(f)]
+
+
+def _written(entry: Entry) -> dict[str, Any]:
+    """`entry` as the queue's file holds it, its start time as ISO 8601 text, or null."""
+    start = None if entry.start is None else entry.start.isoformat()
+    return {"record_dir": entry.record_dir, "work": asdict(entry.work), "start": start}
+
+
+def _entry(written: dict[str, Any]) -> Entry:
+    """The entry that `written`, as _written gave it, holds."""
+    start = None if written["start"] is None else datetime.fromisoformat(written["start"])
+    return Entry(written["record_dir"], work.Work(**written["work"]), start)

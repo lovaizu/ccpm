@@ -105,12 +105,13 @@ def folders(top: str, count: int) -> list[str]:
     return made
 
 
-def add_to_queue(work_dir: str, prompt: str, retries: int) -> str:
-    """Adds a work to the queue as the command does, but with no runner to run it, and gives the
-    work's record folder."""
+def add_to_queue(work_dir: str, prompt: str, retries: int, start: datetime | None = None) -> str:
+    """Adds a work to the queue as the command does, with the start time `start`, or none, but with
+    no runner to run it, and gives the work's record folder."""
     record_dir = record.start(START, work_dir)
     with queue.held() as entries:
-        entries.append(queue.Entry(record_dir, work.Work(work_dir, TOOLS, prompt, retries)))
+        entry = queue.Entry(record_dir, work.Work(work_dir, TOOLS, prompt, retries), start)
+        entries.append(entry)
     return record_dir
 
 
