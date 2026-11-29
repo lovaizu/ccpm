@@ -157,8 +157,8 @@ now, or that nothing needs them now, and nothing after it:
 - The last: what the work reached of the goal, each issue's URL, and the pull request's URL to mark
   ready and merge, as both stay the user's.
 
-Write each line that the user sees in the language of talk that the decisions hold, in the terms
-of their need, as rn's insides, such as the steering, a Round, or a role, mean nothing to them.
-They act on each claim and each decision of yours as checked, so look up each fact that the
+Write each line that the user sees in the language of talk that the decisions hold, saying only
+what the work does for their need, in their terms, as the words of how it's made, rn's such as the
+steering, a Round, or a role, or a maker's, mean nothing to them. They act on each claim and each decision of yours as checked, so look up each fact that the
 repository, a tool, or its public documents can show before you decide or claim on it, and take as
 an assumption, marked, only what no such look can show.
