@@ -58,8 +58,8 @@
       "task": "Make, by TDD with unit tests under dev/overnight/tests, the next work's start as the README says: a work added by `overnight` while another runs waits in a queue kept in a file, and starts once the one before ends, done or failed, with no second one running beside it, a work added as the one before ends still run, and a stopped queue picking up from its file without running a work twice, with `--help`, the plugin's descriptions in plugin.json, the marketplace, and the repository's README, and its CHANGELOG saying that it runs works one after another. The code and `--help` hold, marked `TODO:` where each goes, the parts that a queue of any number, a start time, and how many run at once make, so the code is in the shape it ends in.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -86,7 +86,8 @@
     "A stopped queue, such as after the computer restarts, goes on once the user runs `overnight` with no work given, or adds a work: the works still waiting run in their order, and one that was running when it stopped goes on in its conversation as a retry, as #105's requirements give it.",
     "The README of the next work's start is mended to one problem: it says how a stopped queue goes on, as the decision on a stopped queue gives it, as a user whose computer restarted in the night is otherwise at a loss. The plugin's descriptions in plugin.json, the marketplace, and the repository's README, and its CHANGELOG, say that it runs works one after another, made with the command, as each names what the plugin does.",
     "rn talks with the user in Japanese, as the user asked, and writes the deliverables in English, as the repository is written.",
-    "The deliverables: plugins/overnight/README.md, LICENSE, CHANGELOG.md, .claude-plugin/plugin.json, bin/overnight, and scripts/overnight/; the unit tests under dev/overnight/tests; the overnight entry in .claude-plugin/marketplace.json; and overnight's line in the repository's README.md."
+    "The deliverables: plugins/overnight/README.md, LICENSE, CHANGELOG.md, .claude-plugin/plugin.json, bin/overnight, and scripts/overnight/; the unit tests under dev/overnight/tests; the overnight entry in .claude-plugin/marketplace.json; and overnight's line in the repository's README.md.",
+    "The next work's start's first Round is made again on its evaluation to one problem: a test shows that a work added just as the runner finds the queue empty still runs, failing were the runner to let go of its lock after the queue, as the target assumes it. Left out: the two tests of a stopped queue's resuming that check the same case, which the refactor weighs."
   ],
-  "rn": "0.13.0-rc.3"
+  "rn": "0.13.0-rc.4"
 }

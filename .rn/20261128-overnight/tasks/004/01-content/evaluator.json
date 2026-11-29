@@ -1,0 +1,76 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "\"\"\"The queue's file and who may change it at a time: the works that wait their turn or run, in the",
+        "\"\"\"Which work of the queue runs when: one runner at a time carries the queue's works one after",
+        "\"\"\"The command line of `overnight`: the options it takes, how it checks them, and what it prints as",
+        "\"\"\"When one work's runs are asked of Claude Code: the retries in the same conversation, the waits",
+        "\"\"\"Where overnight keeps what outlasts its process, and the form of a work's state and log: the"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "    \"\"\"Holds the queue, waiting while another holder has it, and gives its works in the order",
+        "    added, or [] where none was added, to read and change in place. Once the block ends, the queue",
+        "    holds the list as the block left it, and the next holder gets it; where the block raises, the",
+        "    \"\"\"Runs the queue where no other runner runs it, else returns at once and runs nothing: carries",
+        "    the work at the queue's head by work.carry with `clock`, calling `starting` with its record",
+        "    \"\"\"A work in the queue: its `record_dir`, the record folder that record.start made, and the",
+        "    \"\"\"Runs `overnight` with `argv`, the arguments after its name, for the plugin in the folder"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "Yes. A work that you give overnight while another runs waits its turn in overnight's queue.",
+        "after you close Claude Code. Once the work before it ends, overnight starts the waiting work, even",
+        "When the computer stops, the queue stops too, and its works stay in the queue's file. To resume",
+        "            while entries and record.read(entries[0].record_dir).ended:",
+        "                entries.pop(0)",
+        "        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "    runner.run(Clock().of_work())",
+        "    with queue.held() as entries:",
+        "OVERNIGHT = os.path.join(PLUGIN, \"bin\", \"overnight\")",
+        "    return subprocess.run([OVERNIGHT, *args], capture_output=True, text=True, cwd=cwd, check=False)"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "uv sync --locked",
+        "uv run sh dev/scripts/check.sh",
+        "def temp(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:",
+        "def home(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> str:"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "                \"the prompt is missing: say what the work is, or give no option to resume the queue\"",
+        "        parser.error(f\"--dir {args.dir}: no such folder\")",
+        "        parser.error(\"--allowed-tools is empty: name the tools that Claude may use for the work\")",
+        "        parser.error(\"no claude is on the PATH: install Claude Code, or add its folder to the PATH\")",
+        "        raise argparse.ArgumentTypeError(f'must be a whole number from 0, not \"{text}\"')"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes the runner's ending learns from a failing test whenever a work added at the very moment the runner finds the queue empty would be left with no runner. In the trial, letting go of the runner's lock after the queue instead of before it leaves such a work stranded until the next `overnight`, yet all 75 tests pass on five runs. test_a_work_added_as_the_one_before_ends_runs is named for that moment, but it only adds a work behind one already recorded as done, before any runner starts. So the assumption \"A work added just as the one before ends still runs\" rests on timing alone."
+    },
+    {
+      "condition": "N6",
+      "good_when": "A maintainer who changes how a stopped queue goes on fixes one test for that case. Today test_overnight_with_no_work_given_runs_a_stopped_queue in test_overnight_command.py and test_a_stopped_queue_goes_on_from_its_running_work_in_its_conversation in test_overnight_runner.py set up the same queue, a first work running after 1 run in its conversation and a second waiting. Both assert the same results on the same branches of the runner and the work: --resume in that conversation, 2 runs, then 1 run. A change to that behavior breaks both tests, and neither one marks which case it owns."
+    }
+  ]
+}
