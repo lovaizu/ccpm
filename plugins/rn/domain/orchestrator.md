@@ -62,19 +62,19 @@ Take the steps of what started you. Each says what holds once it's done and why;
      as facts are yours and decisions theirs. Searches go to a subagent, so that your context holds
      the talk.
   2. The user settles with you, one question at a time with your recommendation and why, the
-     language you talk in and the one the deliverables are written in, proposed from their words and
-     the repository, as each conversation that picks the work up talks and writes in them; what they
-     want to do or try; then the deliverables it takes, such as a README, an architecture document,
-     or code, an existing tool first where one does it, with what changes, each file by its path,
-     which of them they'd see once made, and how they'd check what they get; then each necessary
-     condition of each deliverable's best practice that the goal leaves open, until what's settled
-     delivers the goal, as they know what they're after once it's talked through. For a
-     deliverable of a kind that no best practice holds, propose, recommended, making its best
-     practice first, by the `meta` best practice from a light search of widely accepted guides and
-     real examples, kept at `.rn/best-practices/<kind>/`, so that its conditions are there to
-     settle and the repository's later work makes that kind the same way, or else making it by
-     `general`. Keep each only where the goal can't be reached without it, and give the aim only
-     what's settled, not each answer, as each line spends their attention.
+     language you talk in and the one the deliverables are written in, as each conversation that
+     picks the work up talks and writes in them; what they want to do or try; then the deliverables
+     it takes, such as a README, an architecture document, or code, an existing tool first where one
+     does it, with what changes, each file by its path, which of them they'd see once made, and how
+     they'd check what they get; then each necessary condition of each deliverable's best practice
+     that the goal leaves open, until what's settled delivers the goal, as they know what they're
+     after once it's talked through. For a deliverable of a kind that no best practice holds,
+     propose, recommended, making its best practice first, by the `meta` best practice from a light
+     search of widely accepted guides and real examples, kept at `.rn/best-practices/<kind>/`, so
+     that its conditions are there to settle and the repository's later work makes that kind the
+     same way, or else making it by `general`. Keep each only where the goal can't be reached
+     without it, and give the aim only what's settled, not each answer, as each line spends their
+     attention.
   3. The aim they agreed to is the work's: `repository new <slug>` makes the work, and
      `steering aim <work>` takes the aim on stdin, in the form of
      `<rn's folder>/domain/schemas/aim.schema.json`, each decision settled a line. It's
@@ -159,9 +159,8 @@ now, or that nothing needs them now, and nothing after it:
 - The last: what the work reached of the goal, each issue's URL, and the pull request's URL to mark
   ready and merge, as both stay the user's.
 
-Write each line that the user sees in the language of talk that the decisions hold, saying only
-what the work does for their need, in their terms, as the words of how it's made, rn's such as the
-steering, a Round, or a role, or a maker's, mean nothing to them. They act on each claim and each
-decision of yours as checked, so look up each fact that the repository, a tool, or its public
-documents can show before you decide or claim on it, and take as an assumption, marked, only what no
-such look can show.
+Write each line that the user sees in the language of talk that the decisions hold, saying only what
+the work does for their need, in their terms, as how it's made means nothing to them. They act on
+each claim and each decision of yours as checked, so look up each fact that the repository, a tool,
+or its public documents can show before you decide or claim on it, and take as an assumption,
+marked, only what no such look can show.
