@@ -189,6 +189,18 @@ def test_refuses_empty_allowed_tools(work_dir: str, home: str) -> None:
     )
 
 
+def test_refuses_allowed_tools_of_blanks_alone(work_dir: str, home: str) -> None:
+    """Given a work started with `--allowed-tools " "`
+    When overnight reads its arguments
+    Then it says `--allowed-tools` is empty, exits 2, and starts no work."""
+    ran = overnight("--dir", work_dir, "--allowed-tools", " ", PROMPT)
+
+    assert refusal(ran, home) == (
+        2,
+        "--allowed-tools is empty: name the tools that Claude may use for the work",
+    )
+
+
 def test_refuses_a_dir_that_isnt_a_folder(work_dir: str, home: str) -> None:
     """Given a work started with `--dir` naming no folder
     When overnight reads its arguments
@@ -226,6 +238,15 @@ def test_refuses_an_empty_prompt(work_dir: str, home: str) -> None:
     When overnight reads its arguments
     Then it says the prompt is empty, exits 2, and starts no work."""
     ran = overnight("--dir", work_dir, "--allowed-tools", TOOLS, "")
+
+    assert refusal(ran, home) == (2, "the prompt is empty: say what the work is")
+
+
+def test_refuses_a_prompt_of_blanks_alone(work_dir: str, home: str) -> None:
+    """Given a work started with a prompt of blanks alone
+    When overnight reads its arguments
+    Then it says the prompt is empty, exits 2, and starts no work."""
+    ran = overnight("--dir", work_dir, "--allowed-tools", TOOLS, "  ")
 
     assert refusal(ran, home) == (2, "the prompt is empty: say what the work is")
 

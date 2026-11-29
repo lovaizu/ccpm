@@ -29,17 +29,17 @@ def main(argv: list[str], root: str) -> None:
     `root`. Starts the work that the arguments give in a process of its own, in a session of its
     own, so that closing Claude Code doesn't stop it; prints the work's ID, its folder, and the
     folder that holds its state and log; and returns at once. With `--version` or `--help`, prints
-    the plugin's version or every option, and exits 0 by SystemExit. Where an argument is wrong, or
-    no `claude` is on the PATH, prints what to fix on stderr and exits 2 by SystemExit before it
-    starts anything."""
+    the plugin's version or every option, and exits 0 by SystemExit. Where an argument is wrong,
+    such as a prompt or `--allowed-tools` of blanks alone, or no `claude` is on the PATH, prints
+    what to fix on stderr and exits 2 by SystemExit before it starts anything."""
     parser = _parser(_version(root))
     args = parser.parse_args(argv)
     folder = os.path.abspath(args.dir)
     if not os.path.isdir(folder):
         parser.error(f"--dir {args.dir}: no such folder")
-    if not args.allowed_tools:
+    if not args.allowed_tools.strip():
         parser.error("--allowed-tools is empty: name the tools that Claude may use for the work")
-    if not args.prompt:
+    if not args.prompt.strip():
         parser.error("the prompt is empty: say what the work is")
     if shutil.which("claude") is None:
         parser.error("no claude is on the PATH: install Claude Code, or add its folder to the PATH")
