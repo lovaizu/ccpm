@@ -27,8 +27,9 @@ its log, without getting up to type "continue" once the limit lifts or to start 
 
 At the end, you have four works done and committed by morning: your tests moved to pytest, type
 hints added to your API's code, your docs updated to the API, and your command-line tool's
-dependencies updated. You typed the four commands before you left. Three works ran at once, and the
-fourth started at the time that you gave it, though the usage limit stopped the works in the night.
+dependencies updated. You typed the four commands before you left. Three works ran at once, and
+the fourth started at the time that you gave it, though the usage limit stopped two of them in the
+night.
 
 This run shows what overnight aims to do, not a night that someone recorded.
 
@@ -124,7 +125,7 @@ $ cat ~/.local/state/overnight/20261128-230012/state.json
 
 The first work went on from where the limit stopped it, 27 minutes after the limit lifted. The
 docs work stopped and went on at the same times, as the works that run at once share your usage
-limit. The API work ended at 00:48, before the limit.
+limit. The API work ended at 00:48, before the works reached the limit.
 
 The fourth work's log shows that it started at the time that you gave it, as only two works ran
 then, and ended as done:
@@ -138,7 +139,7 @@ work 20261128-230405 done after 1 run
 
 ## How it works
 
-overnight runs your works in Claude Code without you, up to three at a time: each time a run stops
+overnight runs your works in Claude Code without you, up to three at once: each time a run stops
 short, overnight waits and asks Claude to go on in the same conversation, and once a work is done or
 its retries run out, overnight starts the next work.
 
@@ -192,8 +193,8 @@ Yes. A work that you give overnight while the queue already runs as many works a
 [runs at once](#can-several-works-run-at-once) waits its turn in overnight's queue. overnight keeps
 the queue in a file apart from the Claude Code session, so the work still waits after you close
 Claude Code. Once one of the running works ends, overnight starts the waiting work, even when the
-work that ended failed after its retries ran out. No more works run at the same time than the
-queue runs at once.
+work that ended failed after its retries ran out. overnight never runs more works at the same time
+than the queue runs at once.
 
 ### "Can you give it more works than one night's limit lets run?"
 
@@ -229,7 +230,7 @@ start time.
 A start time is the earliest time that a work starts, and the work can start later:
 
 - A work whose time comes while the queue already runs as many works as it
-  [runs at once](#can-several-works-run-at-once) starts once one of them ends, and a work whose time
+  [runs at once](#can-several-works-run-at-once) starts once one of them ends. A work whose time
   comes while a work in its folder runs starts once that work ends.
 - A queue that goes on after a stop keeps each work's start time. A work whose time passed during
   the stop starts as soon as the queue goes on, not at that time the next day.
@@ -238,20 +239,20 @@ A start time is the earliest time that a work starts, and the work can start lat
 
 Yes. overnight runs up to three works at once by default. To run another number, give
 `--jobs <count>`, such as `! overnight --jobs 1` to run one work at a time. The queue keeps that
-number for the works after it, so you give it once. Each waiting work whose turn and start time have
-come starts once fewer works run than that number, in the order that you gave them.
+number for the works after it, so you give the number once. Each waiting work whose turn and start
+time have come starts once fewer works run than that number, in the order that you gave them.
 
 Works in the same folder never run at once, as they would edit the same files and undo each
-other's changes. A work whose folder another running work uses waits until that work ends, and
-holds back no work after it in another folder.
+other's changes. While a work runs in a folder, a waiting work in the same folder waits until the
+running work ends. The waiting work holds back no work after it in another folder.
 
 ### "Do several works at once use up the limit sooner?"
 
 Yes. The works that run at once share your usage limit, so they reach it sooner than one work
 would. The limit stops each of them, and each retries and goes on once the limit lifts, as any work
-does. Running works at once gives you no more of the limit: it uses the limit you have in fewer
-hours, so when the night's hours, not the limit, hold your works back, you find more of them done
-by morning. To use the limit one work at a time, give `--jobs 1`.
+does. Running works at once gives you no more of the limit, and uses the limit that you have in
+fewer hours. When the night's hours, not the limit, hold your works back, you find more of them
+done by morning. To use the limit one work at a time, give `--jobs 1`.
 
 ## Requirements
 

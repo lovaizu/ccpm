@@ -87,14 +87,6 @@
   },
   "tasks": [
     {
-      "id": "009",
-      "task": "Fill the README's parts that how many run at once takes, marked `TODO:`: the walkthrough puts the night's works in the queue, one with a start time, three of them running at once, so the morning's logs show each work done; the doubt of whether several works at once use up the limit sooner, and how the queue runs 3 at once by default or as many as `--jobs <count>` gives, works in the same folder never at once; and every line that says no two works run at the same time, or that a work whose time comes waits for the running one to end, says it of the number at once. No part is left marked `TODO:`.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "next": "refactorer",
-      "evaluated": 1
-    },
-    {
       "id": "010",
       "task": "Make, by TDD with unit tests under dev/overnight/tests and a test clock, how many run at once as the README says: the queue runs up to 3 works at once by default, or as many as `overnight --jobs <count>` gives, kept in the queue for the works after it; each work whose turn and start time have come starts once fewer than that many run, in the order added, works in the same folder never at once; a wrong count is refused before anything is added; a queue that goes on after a stop runs as many at once and runs no work twice; with `--help`, the plugin's descriptions in plugin.json, the marketplace, and the repository's README where they say one after another, and the CHANGELOG saying so, filling the code's parts marked `TODO:`, so none is left.",
       "kind": "code",
