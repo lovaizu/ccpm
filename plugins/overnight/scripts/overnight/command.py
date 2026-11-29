@@ -49,22 +49,7 @@ def main(argv: list[str], root: str) -> None:
         _need_claude(parser)
         _resume(root)
         return
-    now = datetime.now()
-    entry = _entry(parser, args, now)
-    with queue.held() as entries:
-        ahead = any(e.has_come(now) and not record.read(e.record_dir).ended for e in entries)
-        entries.append(entry)
-        _run_queue(root, entries)
-    work_id = record.work_id(entry.record_dir)
-    start = entry.start
-    if start is not None and not entry.has_come(now):
-        when = f"{start:%H:%M} on {start:%B} {start.day}"
-        print(f"overnight: work {work_id} waits to start at {when}, to run in {entry.work.dir}")
-    elif ahead:
-        print(f"overnight: work {work_id} waits its turn, to run in {entry.work.dir}")
-    else:
-        print(f"overnight: work {work_id} started in {entry.work.dir}")
-    print(f"overnight: state and log in {entry.record_dir}/")
+    _add(root, parser, args)
 
 
 def starts_at(at: time, now: datetime) -> datetime:
@@ -76,6 +61,28 @@ def starts_at(at: time, now: datetime) -> datetime:
     if today < now.replace(second=0, microsecond=0):
         return today + timedelta(days=1)
     return today
+
+
+def _add(root: str, parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+    """Adds the work that `args` give to the end of the queue, has the queue run, and prints
+    whether the work waits for its start time, waits its turn, or started, and where its state and
+    log are."""
+    now = datetime.now()
+    entry = _entry(parser, args, now)
+    with queue.held() as entries:
+        ahead = any(unended.has_come(now) for unended in _unended(entries))
+        entries.append(entry)
+        _run_queue(root, entries)
+    work_id = record.work_id(entry.record_dir)
+    start_time = entry.start_time
+    if start_time is not None and not entry.has_come(now):
+        when = f"{start_time:%H:%M} on {start_time:%B} {start_time.day}"
+        print(f"overnight: work {work_id} waits to start at {when}, to run in {entry.work.dir}")
+    elif ahead:
+        print(f"overnight: work {work_id} waits its turn, to run in {entry.work.dir}")
+    else:
+        print(f"overnight: work {work_id} started in {entry.work.dir}")
+    print(f"overnight: state and log in {entry.record_dir}/")
 
 
 def _entry(parser: argparse.ArgumentParser, args: argparse.Namespace, now: datetime) -> queue.Entry:
@@ -93,8 +100,8 @@ def _entry(parser: argparse.ArgumentParser, args: argparse.Namespace, now: datet
     _need_claude(parser)
     retries = RETRIES if args.retries is None else args.retries
     work_ = work.Work(work_dir, args.allowed_tools, args.prompt, retries)
-    start = None if args.at is None else starts_at(args.at, now)
-    return queue.Entry(record.start(now, work_dir), work_, start)
+    start_time = None if args.at is None else starts_at(args.at, now)
+    return queue.Entry(record.start(now, work_dir), work_, start_time)
 
 
 def _need_claude(parser: argparse.ArgumentParser) -> None:
@@ -105,7 +112,7 @@ def _need_claude(parser: argparse.ArgumentParser) -> None:
 def _resume(root: str) -> None:
     """Has the queue go on, and prints how many works it holds."""
     with queue.held() as entries:
-        count = _unended(entries)
+        count = len(_unended(entries))
         if count:
             _run_queue(root, entries)
     if count == 0:
@@ -114,9 +121,9 @@ def _resume(root: str) -> None:
         print(f"overnight: the queue goes on with {count} work{'' if count == 1 else 's'}")
 
 
-def _unended(entries: list[queue.Entry]) -> int:
-    """How many of `entries` haven't ended."""
-    return sum(not record.read(entry.record_dir).ended for entry in entries)
+def _unended(entries: list[queue.Entry]) -> list[queue.Entry]:
+    """The works of `entries` that haven't ended, in their order."""
+    return [entry for entry in entries if not record.read(entry.record_dir).ended]
 
 
 def _run_queue(root: str, entries: list[queue.Entry]) -> None:

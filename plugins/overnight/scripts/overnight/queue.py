@@ -26,17 +26,17 @@ _LOCK = "queue.lock"
 @dataclass(frozen=True)
 class Entry:
     """A work in the queue: its `record_dir`, the record folder that record.start made, the `work`
-    to carry, and its `start`, the moment in the computer's local time from which it may start, or
-    None where it may start as soon as its turn comes."""
+    to carry, and its `start_time`, the moment in the computer's local time from which it may
+    start, or None where it may start as soon as its turn comes."""
 
     record_dir: str
     work: work.Work
-    start: datetime | None = None
+    start_time: datetime | None = None
 
     def has_come(self, now: datetime) -> bool:
         """Whether the work may start at `now`: it has no start time, or its start time is `now` or
         before."""
-        return self.start is None or self.start <= now
+        return self.start_time is None or self.start_time <= now
 
 
 @contextmanager
@@ -64,11 +64,12 @@ def _read(path: str) -> list[Entry]:
 
 def _written(entry: Entry) -> dict[str, Any]:
     """`entry` as the queue's file holds it, its start time as ISO 8601 text, or null."""
-    start = None if entry.start is None else entry.start.isoformat()
-    return {"record_dir": entry.record_dir, "work": asdict(entry.work), "start": start}
+    start_time = None if entry.start_time is None else entry.start_time.isoformat()
+    return {"record_dir": entry.record_dir, "work": asdict(entry.work), "start_time": start_time}
 
 
 def _entry(written: dict[str, Any]) -> Entry:
     """The entry that `written`, as _written gave it, holds."""
-    start = None if written["start"] is None else datetime.fromisoformat(written["start"])
-    return Entry(written["record_dir"], work.Work(**written["work"]), start)
+    text = written["start_time"]
+    start_time = None if text is None else datetime.fromisoformat(text)
+    return Entry(written["record_dir"], work.Work(**written["work"]), start_time)

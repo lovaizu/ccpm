@@ -73,16 +73,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "008",
-      "task": "Make, by TDD with unit tests under dev/overnight/tests and a test clock, the start time as the README says: `overnight --at <HH:MM>` adds a work that starts at that time in the computer's local time, the next time the clock reads it, a time already past today meaning that time tomorrow; without `--at` a work starts as soon as its turn comes; the queue runs, in the order added, each waiting work whose time has come, a later one holding back no work that can start now, and waits for the next time where none has; a wrong time is refused before the work is added; a queue that goes on after a stop keeps each work's start time; with `--help` and the CHANGELOG saying so, filling the code's parts marked `TODO:` for a start time; the parts that how many run at once makes stay marked `TODO:`.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
     "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",

@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import Clock, add_to_queue, folders, log_of, state_of
+from conftest import Clock, add_to_queue, cwds, first_line, folders, state_of
 from overnight import queue, record, runner, work
 
 SHOP = "Move the tests in tests/unittest_old/ to pytest"
@@ -327,17 +327,6 @@ def test_a_work_whose_start_time_comes_while_another_runs_starts_once_that_ends(
         ("done", 2),
         "23:05 run 1 started",
     )
-
-
-def first_line(record_dir: str) -> str:
-    """The first line of the log in the work's `record_dir`, which says when its first run
-    started."""
-    return log_of(record_dir).splitlines()[0]
-
-
-def cwds(double: claude_double.Double) -> list[str]:
-    """The folder of each run that claude was asked, in order."""
-    return [call["cwd"] for call in double.calls()]
 
 
 def status_runs(record_dir: str) -> tuple[str, int]:

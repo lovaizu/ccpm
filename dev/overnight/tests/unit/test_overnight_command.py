@@ -12,7 +12,18 @@ from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import PLUGIN, START, TOOLS, Clock, add_to_queue, folders, log_of, state_of
+from conftest import (
+    PLUGIN,
+    START,
+    TOOLS,
+    Clock,
+    add_to_queue,
+    cwds,
+    first_line,
+    folders,
+    log_of,
+    state_of,
+)
 from overnight import command, record, runner
 
 OVERNIGHT = os.path.join(PLUGIN, "bin", "overnight")
@@ -149,8 +160,8 @@ def test_a_work_given_at_says_when_it_starts_and_starts_then(
     api = record_dir_of(added[0])
     assert (
         added[0].stdout,
-        [call["cwd"] for call in double.calls()],
-        log_of(api).splitlines()[0],
+        cwds(double),
+        first_line(api),
     ) == (
         (
             f"overnight: work {os.path.basename(api)} waits to start at {when}, to run in"
@@ -182,7 +193,7 @@ def test_a_work_added_while_the_works_before_wait_for_their_start_time_starts(
 
     runner.run(clock.of_work())
 
-    assert (added[0].stdout.splitlines()[0], [call["cwd"] for call in double.calls()]) == (
+    assert (added[0].stdout.splitlines()[0], cwds(double)) == (
         f"overnight: work {os.path.basename(record_dir_of(added[0]))} started in {api_dir}",
         [api_dir, work_dir],
     )
@@ -306,7 +317,7 @@ def test_works_added_one_after_another_each_run_to_their_end_in_order(
     assert (
         ended(record_dir_of(shop))["runs"],
         ended(record_dir_of(api))["runs"],
-        [call["cwd"] for call in double.calls()],
+        cwds(double),
     ) == (1, 1, [work_dir, api_dir])
 
 
@@ -333,7 +344,7 @@ def test_the_works_a_stopped_night_leaves_waiting_run_once_the_queue_goes_on(
     assert (
         ran.stdout,
         [(end["status"], end["runs"]) for end in ends],
-        [call["cwd"] for call in double.calls()],
+        cwds(double),
         double.calls()[0]["args"][-2:],
     ) == (
         "overnight: the queue goes on with 6 works\n",
@@ -393,7 +404,7 @@ def test_a_work_added_to_a_stopped_queue_runs_after_the_works_waiting(
         ran.stdout.splitlines()[0],
         ended(shop)["status"],
         ended(api)["status"],
-        [call["cwd"] for call in double.calls()],
+        cwds(double),
     ) == (
         f"overnight: work {os.path.basename(api)} waits its turn, to run in {api_dir}",
         "done",

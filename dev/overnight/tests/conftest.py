@@ -2,8 +2,8 @@
 puts `scripts/` there, and this folder, where the double of claude lies, as the type checker finds
 each there; the system's temporary folder and the home of each case, empty; the double of claude
 first on the PATH; a clock that moves only as overnight sleeps; the folders of a case's works; a
-work added to the queue as the command adds it; and the state and the log that a work's record
-folder holds."""
+work added to the queue as the command adds it; the folder of each run that claude was asked; and
+the state and the log that a work's record folder holds."""
 
 from __future__ import annotations
 
@@ -119,6 +119,17 @@ def state_of(record_dir: str) -> dict[str, Any]:
     """The state that the state.json in the work's `record_dir` holds, as the README names it."""
     with open(os.path.join(record_dir, "state.json"), encoding="utf-8") as f:
         return json.load(f)
+
+
+def cwds(double: claude_double.Double) -> list[str]:
+    """The folder of each run that claude was asked, in order."""
+    return [call["cwd"] for call in double.calls()]
+
+
+def first_line(record_dir: str) -> str:
+    """The first line of the log in the work's `record_dir`, which says when its first run
+    started."""
+    return log_of(record_dir).splitlines()[0]
 
 
 def log_of(record_dir: str) -> str:

@@ -51,9 +51,9 @@ def run(clock: work.Clock, starting: Callable[[str], None] = lambda record_dir: 
                 return
             now = clock.now()
             come = [entry for entry in entries if entry.has_come(now)]
-            starts = [entry.start for entry in entries if entry.start is not None]
+            start_times = [e.start_time for e in entries if e.start_time is not None]
         if not come:
-            clock.sleep(min(min(starts) - now, _LOOK_AGAIN).total_seconds())
+            clock.sleep(min(min(start_times) - now, _LOOK_AGAIN).total_seconds())
             continue
         starting(come[0].record_dir)
         work.carry(come[0].record_dir, come[0].work, clock)
