@@ -79,8 +79,8 @@
       "task": "Fill the README's part that a start time takes, marked `TODO:`: the doubt of whether a work can wait to start until the user has gone to bed, and how a work given `--at <HH:MM>` starts at that time in the computer's local time, the next time the clock reads it, while one given none starts as soon as its turn comes, and a work set to start later holds back no work that can start now; the parts that how many run at once makes stay marked `TODO:`.",
       "kind": "readme",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "008",
@@ -120,7 +120,8 @@
     "A queue of any number is the next target, as #105's requirements give it: the queue takes as many works as the user adds, with no limit, each run in the order added, none dropped or run twice.",
     "The README of a queue of any number goes on to its refactor as its first Round holds it. Left out: a Non-goal on pausing the queue or taking a waiting work out, as neither the user's words nor #105's requirements ask for it.",
     "The queue of any number is mended to one problem, then refactored: a run that the queue's stop cut short counts as a run, so that the work going on after the stop is the next run, as a retry, and its log shows no run started twice, as the README says it goes on as a retry and the morning's log is what the user reads. The refactor weighs the new test of a stopped night's works, which holds every check of `test_overnight_with_no_work_given_runs_a_stopped_queue`.",
-    "The queue of any number is enough, as its tests show it works, and a start time is the next target, as #105's requirements give it: `--at <HH:MM>` in the computer's local time, the next time the clock reads it, or right away without it."
+    "The queue of any number is enough, as its tests show it works, and a start time is the next target, as #105's requirements give it: `--at <HH:MM>` in the computer's local time, the next time the clock reads it, or right away without it.",
+    "A work's start time is a moment, fixed when the work is added: a work whose time comes while another work runs starts once the queue has room for it, for now once the running work ends; a work whose time passed while the queue was stopped starts as soon as the queue goes on, as the outcome wants each work carried through by morning. The README of a start time is made again on its first Round's evaluation to say both."
   ],
   "rn": "0.13.0-rc.4"
 }
