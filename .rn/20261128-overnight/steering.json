@@ -80,7 +80,8 @@
       "kind": "code",
       "refactor": "refactor-code",
       "evaluated": 1,
-      "next": "generator"
+      "next": "generator",
+      "entry": "02-content"
     }
   ],
   "decisions": [

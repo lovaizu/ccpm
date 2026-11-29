@@ -292,6 +292,23 @@ def test_a_work_whose_start_time_passed_while_the_queue_was_stopped_runs_at_once
     assert (first_line(shop), status_runs(shop)) == ("23:00 run 1 started", ("done", 1))
 
 
+def test_a_stopped_queue_that_goes_on_before_a_works_start_time_starts_it_at_that_time(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a queue of a work set to start at 04:30 on 29 November, which stopped before then
+    When a runner runs the queue at 02:00 that day, as the queue goes on
+    Then the work starts at 04:30 that day, not at once and not a day later, and is done."""
+    double.answer(claude_double.DONE)
+    shop = add_to_queue(work_dir, SHOP, 7, AT_0430)
+    clock = Clock()
+    clock.time = datetime(2026, 11, 29, 2, 0)
+    started: list[datetime] = []
+
+    runner.run(clock.of_work(), lambda record_dir: started.append(clock.now()))
+
+    assert (started, status_runs(shop)) == ([datetime(2026, 11, 29, 4, 30)], ("done", 1))
+
+
 def test_a_work_whose_start_time_comes_while_another_runs_starts_once_that_ends(
     double: claude_double.Double, work_dir: str, api_dir: str
 ) -> None:
