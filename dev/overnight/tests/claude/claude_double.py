@@ -34,6 +34,9 @@ NO_IS_ERROR = "stopped: exit 0 with a result that doesn't say is_error"
 # Not a record: the run is killed by a signal, as the system does to a process it stops, so that
 # claude gives no word.
 KILLED = "killed"
+# Not a record: the run exits 0 and prints JSON that isn't an object, a form of answer that
+# overnight doesn't know.
+NOT_AN_OBJECT = "not an object"
 # The conversation that every record's run went on in.
 SESSION_ID = "6b538ff6-84dd-497c-9d36-7d705fb56125"
 # The result that the records of the usage limit hold.
@@ -127,6 +130,9 @@ def _run(folder: str) -> int:
     name = answers[key][count]
     if name == KILLED:
         os.kill(os.getpid(), signal.SIGKILL)
+    if name == NOT_AN_OBJECT:
+        sys.stdout.write("[]\n")
+        return 0
     event = _events()[name]
     sys.stdout.write(event["stdout"])
     sys.stderr.write(event["stderr"])
