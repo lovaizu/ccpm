@@ -1,0 +1,133 @@
+{
+  "ost": {
+    "outcome": "A user who leaves AI work running at night finds it carried through by morning, as work stopped at the usage limit or by an error resumes on its own once it can, and the next work starts when one ends.",
+    "opportunities": [
+      {
+        "opportunity": "Once the usage limit lifts, the work resumes on its own.",
+        "children": [
+          {
+            "opportunity": "Not only at the usage limit: when an error happens, retry."
+          },
+          {
+            "opportunity": "Change how many times it retries."
+          }
+        ],
+        "solutions": [
+          {
+            "solution": "The user starts one work from Claude Code by `overnight`, with its folder, its prompt, and the tools it may use, and leaves; it runs apart from the session through `claude -p`, so closing Claude Code doesn't stop it, and on the usage limit or any error it is asked to go on in the same conversation after a wait of 5, 10, then 60 minutes, up to 14 retries by default or as many as the user says, so that by morning the work is done, or recorded as failed, with its log.",
+            "assumptions": [
+              "A run succeeded exactly when `claude -p --output-format json` exits 0 and its result has `is_error` false; the usage limit and other errors show as anything else.",
+              "`claude -p --resume <session_id>` goes on from where the failed run stopped.",
+              "Asking again while the limit holds only fails again, and does no harm.",
+              "Waits of 5, 10, then 60 minutes each, 14 times, wait 12 hours and 15 minutes in all, so they outlast a night after any stop, the 5-hour limit and a weekly one that lifts within the night, and resume within an hour of its lifting.",
+              "Unit tests with a stand-in for `claude` that answers as the real one does show that it works, so the user need not try it on a real night."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "When a work ends, the next work starts.",
+        "solutions": [
+          {
+            "solution": "The user adds each work by `overnight` from Claude Code as now, and a work added while another runs waits its turn in a queue kept in a file, apart from the session; once a work ends, done or failed, the next starts on its own, each retrying as now, so that by morning each work is done or recorded as failed, with its log.",
+            "assumptions": [
+              "A work whose retries run out lets the next start, so one failure doesn't stop the night.",
+              "A work added while one runs joins the queue, and no second one runs beside it.",
+              "A work added just as the one before ends still runs.",
+              "Once stopped, the queue picks up from its file, and runs no work twice.",
+              "Unit tests with a stand-in for `claude` show that it works, so the user need not try it on a real night."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "Put any number of works in the queue.",
+        "solutions": [
+          {
+            "solution": "The user adds as many works by `overnight` as they like, more than one night's limit lets run, and the queue keeps each in the order added, with no limit on their number, so that each runs in its turn and by morning each is done, failed, or still waiting for the next `overnight` to go on with it.",
+            "assumptions": [
+              "A night's worth of works, such as ten, all run in the order added, none dropped or run twice.",
+              "Works the night leaves waiting stay in the queue and run once the queue goes on.",
+              "Unit tests with a stand-in for `claude` show that it works, so the user need not try it on a real night."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "Start at a given time, or start right away.",
+        "solutions": [
+          {
+            "solution": "The user adds a work by `overnight` with `--at <HH:MM>`, in the computer's local time, for it to start at that time, the next time the clock reads it, or without `--at` for it to start as soon as its turn comes; the queue runs, in the order added, each waiting work whose time has come, and waits for the next time where none has, so that the user can give the night's works before going to bed and have them start once the limit has lifted.",
+            "assumptions": [
+              "A work set to start later doesn't hold back a work added after it that can start now.",
+              "A time already past today means that time tomorrow, so `--at 01:00` given at 23:00 starts at 01:00 that night.",
+              "A queue that goes on after a stop keeps each work's start time.",
+              "Unit tests with a stand-in for `claude` and a test clock show that it works, so the user need not try it on a real night."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "Say how many run at once; three by default.",
+        "solutions": [
+          {
+            "solution": "The queue runs up to 3 works at once by default, or as many as the user gives by `overnight --jobs <count>`, which the queue keeps for the works after it; each work whose turn and start time have come starts once fewer than that many run, in the order added, except that works in the same folder never run at once, as they would edit the same files; each retries as now, so that by morning more of the night's works are done.",
+            "target": true,
+            "assumptions": [
+              "Up to the given number of works run at the same time, and never more.",
+              "A work starts as soon as one of those running ends, in the order added, its start time come.",
+              "Works in the same folder run one after another, never at once.",
+              "A queue that goes on after a stop runs as many at once as it was given, and runs no work twice.",
+              "Unit tests with a stand-in for `claude` and a test clock show that it works, so the user need not try it on a real night."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The work starts from issue #62 and takes from the closed pull request #105 its requirements alone; its code and tests are made anew.",
+    "The work makes every opportunity of the tree, one feature at a time in the tree's order: one work that retries, the next work's start, a queue of any number, a start time, and how many run at once.",
+    "Each feature is logic shown by unit tests, so once one's tests pass, the next opportunity's solution becomes the target without asking the user to try it.",
+    "A new plugin, overnight, built as simply as Claude Code's plugin documentation lets its kind be, with README, LICENSE, CHANGELOG, unit tests, a marketplace entry, and a line in the repository's README.",
+    "The code is Python with its standard library alone.",
+    "It retries on any error, not only the usage limit, in the same conversation by `--resume <session_id>`.",
+    "Waits between retries: 5, 10 minutes, then 60 minutes each, so that the 7 retries of the default wait 5 hours and 15 minutes and outlast the limit after any stop, as the user wants 7 retries to span 5 hours or more; 7 retries by default; the count can be changed; a work whose retries run out is recorded as failed, with its log.",
+    "The README of one work that retries says what the plugin does and that it's in development, how to install it, how to start a work with `overnight` and leave, what happens when it stops (the waits, the count, how to change it, and a work whose retries run out), and where each work's state and log are found in the morning; each later feature adds its part to the README when its turn comes.",
+    "The user doesn't see the README once it's made; the work goes on, and the user gets the whole once every feature is made.",
+    "The README is written anew in its own words from the requirements: no text of #105's README or its other files is copied, as the user chose to take from #105 its requirements alone.",
+    "The README is in the shape it ends in once every feature is made, the parts of the later features marked `TODO:`, rather than listing them as what doesn't work yet.",
+    "The README puts what a reader needs to decide it fits, the walkthrough and how it works, before its requirements and installation, as a reader decides before installing.",
+    "The README says the waits' sum as it is: 7 retries wait 5 hours and 15 minutes in all, which outlasts the 5-hour limit after any stop, and the walkthrough's log shows those waits.",
+    "The README's Documentation points to `overnight --help` for every option, whether it's required, and its default, which the command task makes.",
+    "The README names one place for a work's state and log: the folder that the start prints, such as ~/.local/state/overnight/20261128-230012/, which holds state.json and the work's one log, apart from the folder the work runs in.",
+    "`--dir` may be left out, for the folder that overnight is started in; `--allowed-tools` is required, as a work without tools does nothing all night.",
+    "The command's first Round is made again on its evaluation: a run that can't start, such as a missing folder or `claude` gone from the PATH, is a failed run that is retried and, once the retries run out, recorded as failed, as the solution retries on any error; a second start in the same second gets its own folder, as a user starts several works; tests show that a run exiting 0 without `is_error` false isn't done, that state.json is written between runs, and that the background process's errors go to the work's log, as the README promises the morning's state and log. Left out: docstrings beyond what the mend changes, the stop reason's line joining, and merging tests that share a case, which the refactor weighs.",
+    "The command's second Round is mended to one problem: a prompt or `--allowed-tools` of blanks alone stops before the work starts, as an empty one does, so that a typo doesn't cost the night. Left out: a test that names the default of 7 retries, as the behavior holds and the refactor weighs the tests.",
+    "The next work's start is the next target, as the closed pull request #105's requirements give it: works are added by `overnight` as now, wait in a queue kept in a file, and the next starts once one ends, done or failed, as the outcome wants the night carried through.",
+    "The user doesn't try any feature, as unit tests show each works: the work goes on to its end, asking the user only what they alone decide, such as the merge.",
+    "A stopped queue, such as after the computer restarts, goes on once the user runs `overnight` with no work given, or adds a work: the works still waiting run in their order, and one that was running when it stopped goes on in its conversation as a retry, as #105's requirements give it.",
+    "The README of the next work's start is mended to one problem: it says how a stopped queue goes on, as the decision on a stopped queue gives it, as a user whose computer restarted in the night is otherwise at a loss. The plugin's descriptions in plugin.json, the marketplace, and the repository's README, and its CHANGELOG, say that it runs works one after another, made with the command, as each names what the plugin does.",
+    "rn talks with the user in Japanese, as the user asked, and writes the deliverables in English, as the repository is written.",
+    "The deliverables: plugins/overnight/README.md, LICENSE, CHANGELOG.md, .claude-plugin/plugin.json, bin/overnight, and scripts/overnight/; the unit tests under dev/overnight/tests; the overnight entry in .claude-plugin/marketplace.json; and overnight's line in the repository's README.md.",
+    "The next work's start's first Round is made again on its evaluation to one problem: a test shows that a work added just as the runner finds the queue empty still runs, failing were the runner to let go of its lock after the queue, as the target assumes it. Left out: the two tests of a stopped queue's resuming that check the same case, which the refactor weighs.",
+    "The next work's start's second Round is mended to two problems, one at a time. First, a work whose queue stopped in its first run, before Claude Code named its conversation, goes on in that conversation as a retry, as the README and the decision on a stopped queue promise: overnight names the conversation itself at the first run by `claude --session-id <uuid>`, which Claude Code offers, and resumes it by `--resume`, as a first run of hours is where a night's restart most often falls. Second, the tests leave no runner process behind once they end, as each run of them left one waiting out its retries for hours. Left out: the two tests of a stopped queue's resuming that check the same case, which the refactor weighs.",
+    "The naming of a work's conversation before its first run is mended to one more problem before the tests' leftover runner: a run that ended before Claude Code kept the conversation, such as one that couldn't start because `claude` was gone from the PATH, leaves every retry resuming a conversation that doesn't exist, so the work fails though the decisions have such a run retried; a retry goes on in the conversation where Claude Code kept it, and starts it under the same name where it didn't.",
+    "A queue of any number is the next target, as #105's requirements give it: the queue takes as many works as the user adds, with no limit, each run in the order added, none dropped or run twice.",
+    "The README of a queue of any number goes on to its refactor as its first Round holds it. Left out: a Non-goal on pausing the queue or taking a waiting work out, as neither the user's words nor #105's requirements ask for it.",
+    "The queue of any number is mended to one problem, then refactored: a run that the queue's stop cut short counts as a run, so that the work going on after the stop is the next run, as a retry, and its log shows no run started twice, as the README says it goes on as a retry and the morning's log is what the user reads. The refactor weighs the new test of a stopped night's works, which holds every check of `test_overnight_with_no_work_given_runs_a_stopped_queue`.",
+    "The queue of any number is enough, as its tests show it works, and a start time is the next target, as #105's requirements give it: `--at <HH:MM>` in the computer's local time, the next time the clock reads it, or right away without it.",
+    "A work's start time is a moment, fixed when the work is added: a work whose time comes while another work runs starts once the queue has room for it, for now once the running work ends; a work whose time passed while the queue was stopped starts as soon as the queue goes on, as the outcome wants each work carried through by morning. The README of a start time is made again on its first Round's evaluation to say both.",
+    "The start time's first Round is made again on its evaluation to one problem: a test named for it shows that a queue going on after a stop, before a work's start time, keeps the work waiting until that time, as the target assumes it.",
+    "The start time is enough, as its tests show it works, and how many run at once is the next and last target, as #105's requirements give it: 3 at once by default, the number changed by `--jobs <count>`, named as make and GNU parallel name it, and kept in the queue for the works after it; works in the same folder never run at once, as two works editing the same files at once would undo each other, which the outcome of each work carried through by morning rules out.",
+    "How many run at once is made again on its first Round's evaluation to two problems: a test shows that a count lowered below the works already running, such as `--jobs 1` while three run, starts no work until fewer than that many run, as the target assumes never more run at once than given; and the check in runner.startable that decides nothing the folder check doesn't is dropped, as no case calls for it. Left out: that a work added while the runner runs starts within a minute of the command's `started`, as a minute costs the night nothing.",
+    "How many run at once goes on to its refactor as its second Round holds it. Left out: a test of a work whose start time comes while a work in its folder runs, as the folder rule and the start time each have their tests and one check in runner.startable holds both.",
+    "The inspection's findings are weighed: the walkthrough's stop reason, the CHANGELOG's version heading, and dev/README.md's list of the plugins' folders are mended, as each says other than what the work ships or the repository does; the pull request's title and description are brought to the shape of #91, naming overnight 0.1.0 and all it does; the hand-written answers of the double stay, as the plugin guide's rule on records is for plugins of roles, which overnight isn't.",
+    "The two findings of a work whose carrying fails unforeseen and of a deleted record folder are left as they were, as the user judged them trivial many, not the vital few; their mend is undone.",
+    "Waiting until the reset time that Claude Code reports, as `resetsAt` in stream-json, is left out, as the user chose the waits as they are: it's in no official document. 14 retries by default, as the user wants overnight to go on for about 12 hours, a night, so that a weekly limit that lifts within the night is outlasted too; this replaces the 7 retries spanning 5 hours.",
+    "Plugin names are written in lower case everywhere, at a sentence's start and in headings too, as the commands and the plugins' names are spelled, so dev/README.md's list writes rn as rn, beside overnight, as the user asked."
+  ],
+  "rn": "0.13.0-rc.4"
+}

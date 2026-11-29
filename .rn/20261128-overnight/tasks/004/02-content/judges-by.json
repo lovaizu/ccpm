@@ -1,0 +1,69 @@
+{
+ "what": "Maintainers, people or AI agents, change what the code does and know that every behavior its specification asks for still holds, as the code holds only those behaviors, and whoever runs the code can fix a wrong input from outside.",
+ "critical_success_factors": [
+  {
+   "what": "The maintainer finds the one place where a change belongs.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Module opening",
+     "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?"
+    },
+    {
+     "id": "N2",
+     "about": "Interface",
+     "what": "Does each name that a module offers state everything a caller needs to call it without reading its body?"
+    },
+    {
+     "id": "N3",
+     "about": "Interface, Body",
+     "what": "Does each behavior of the code trace to a case of its specification, which is what was agreed for the part?"
+    }
+   ]
+  },
+  {
+   "what": "The tests show whether every behavior still holds.",
+   "necessary_conditions": [
+    {
+     "id": "N4",
+     "about": "Tests",
+     "what": "Does each case of the specification, its edges and refusals included, have one test whose name says the case?"
+    },
+    {
+     "id": "N5",
+     "about": "Interface, Tests",
+     "what": "Do the tests call the code only as its callers do, through its interfaces?"
+    },
+    {
+     "id": "N6",
+     "about": "Body, Tests",
+     "what": "Does each test assert the whole result of its case, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?"
+    },
+    {
+     "id": "N7",
+     "about": "Manifest, Tests",
+     "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?"
+    }
+   ]
+  },
+  {
+   "what": "Whoever runs the code can fix a wrong input from outside.",
+   "necessary_conditions": [
+    {
+     "id": "N8",
+     "about": "Body",
+     "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A user who leaves AI work running at night finds it carried through by morning, as work stopped at the usage limit or by an error resumes on its own once it can, and the next work starts when one ends.",
+ "solution": "The user adds each work by `overnight` from Claude Code as now, and a work added while another runs waits its turn in a queue kept in a file, apart from the session; once a work ends, done or failed, the next starts on its own, each retrying as now, so that by morning each work is done or recorded as failed, with its log.",
+ "assumptions": [
+  "A work whose retries run out lets the next start, so one failure doesn't stop the night.",
+  "A work added while one runs joins the queue, and no second one runs beside it.",
+  "A work added just as the one before ends still runs.",
+  "Once stopped, the queue picks up from its file, and runs no work twice.",
+  "Unit tests with a stand-in for `claude` show that it works, so the user need not try it on a real night."
+ ]
+}

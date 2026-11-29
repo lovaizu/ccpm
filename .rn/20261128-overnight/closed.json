@@ -1,0 +1,128 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Mend the README to the waits of 5, 10, then 60 minutes each: the How it works answers and the walkthrough's log.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make, by TDD with unit tests under dev/overnight/tests, the `overnight` command that runs one work through `claude -p` and retries it in the same conversation after growing waits, as the README says, with `--dir` defaulting to the folder it's started in, `--allowed-tools` required, and `overnight --help` listing every option, whether it's required, and its default.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Fill the README's parts that the next work's start takes, marked `TODO:`: a work added while another runs waits its turn, and the next starts once one ends, done or failed; each part that the queue's own feature, a start time, or how many run at once makes stays marked `TODO:`.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make, by TDD with unit tests under dev/overnight/tests, the next work's start as the README says: a work added by `overnight` while another runs waits in a queue kept in a file, and starts once the one before ends, done or failed, with no second one running beside it, a work added as the one before ends still run, and a stopped queue picking up from its file without running a work twice, with `--help`, the plugin's descriptions in plugin.json, the marketplace, and the repository's README, and its CHANGELOG saying that it runs works one after another. The code and `--help` hold, marked `TODO:` where each goes, the parts that a queue of any number, a start time, and how many run at once make, so the code is in the shape it ends in.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "07-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Fill the README's part that a queue of any number takes, marked `TODO:`: the doubt of whether it takes more works than one night's limit lets run, and how the queue keeps any number of works in the order added, those the night leaves waiting running once the queue goes on; each part that a start time or how many run at once makes stays marked `TODO:`.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Make, by TDD with unit tests under dev/overnight/tests, the queue of any number as the README says: a night's worth of works, such as ten, added by `overnight` one after another, each run in the order added, none dropped or run twice, and those left waiting run once the queue goes on, filling the code's part marked `TODO:` for it, with the CHANGELOG saying so; the parts that a start time and how many run at once make stay marked `TODO:`.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Fill the README's part that a start time takes, marked `TODO:`: the doubt of whether a work can wait to start until the user has gone to bed, and how a work given `--at <HH:MM>` starts at that time in the computer's local time, the next time the clock reads it, while one given none starts as soon as its turn comes, and a work set to start later holds back no work that can start now; the parts that how many run at once makes stay marked `TODO:`.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Make, by TDD with unit tests under dev/overnight/tests and a test clock, the start time as the README says: `overnight --at <HH:MM>` adds a work that starts at that time in the computer's local time, the next time the clock reads it, a time already past today meaning that time tomorrow; without `--at` a work starts as soon as its turn comes; the queue runs, in the order added, each waiting work whose time has come, a later one holding back no work that can start now, and waits for the next time where none has; a wrong time is refused before the work is added; a queue that goes on after a stop keeps each work's start time; with `--help` and the CHANGELOG saying so, filling the code's parts marked `TODO:` for a start time; the parts that how many run at once makes stay marked `TODO:`.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Fill the README's parts that how many run at once takes, marked `TODO:`: the walkthrough puts the night's works in the queue, one with a start time, three of them running at once, so the morning's logs show each work done; the doubt of whether several works at once use up the limit sooner, and how the queue runs 3 at once by default or as many as `--jobs <count>` gives, works in the same folder never at once; and every line that says no two works run at the same time, or that a work whose time comes waits for the running one to end, says it of the number at once. No part is left marked `TODO:`.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Make, by TDD with unit tests under dev/overnight/tests and a test clock, how many run at once as the README says: the queue runs up to 3 works at once by default, or as many as `overnight --jobs <count>` gives, kept in the queue for the works after it; each work whose turn and start time have come starts once fewer than that many run, in the order added, works in the same folder never at once; a wrong count is refused before anything is added; a queue that goes on after a stop runs as many at once and runs no work twice; with `--help`, the plugin's descriptions in plugin.json, the marketplace, and the repository's README where they say one after another, and the CHANGELOG saying so, filling the code's parts marked `TODO:`, so none is left.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Mend overnight's texts to what it ships, as the inspection found them apart: the README walkthrough's log shows the stop reason in Claude Code's own words, as the repository records them; the CHANGELOG names the version 0.1.0 with its date, as rn's CHANGELOG names each version that reaches users; and dev/README.md lists overnight's folder beside Rn's.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Mend overnight's queue so that no one work stops the night: a work whose carrying fails in a way that no run's stop covers, such as an answer of claude in an unknown form or a record that can't be written, is recorded as failed with why in its log where it can be, and frees its place and its folder for the next works; and a work whose record folder is gone, as when the user deletes it to call the work off, is dropped from the queue without running, so that every later `overnight` still works.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Raise overnight's default count of retries from 7 to 14, so that its waits of 5, 10, then 60 minutes each span 12 hours and 15 minutes, a night after any stop: the default in the code and `--help`, and the README's waits, its sum, and the walkthrough's log.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}

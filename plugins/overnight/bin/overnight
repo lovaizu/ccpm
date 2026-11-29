@@ -1,0 +1,4 @@
+#!/bin/sh
+# The `overnight` command, which Claude Code puts on the PATH of its own shell from the plugin's
+# bin/. It runs overnight's code, whose `command` module says what the command takes and gives.
+exec python3 "$(dirname "$0")/../scripts/overnight" "$@"

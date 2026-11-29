@@ -1,0 +1,77 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "\"\"\"The queue's file and who may change it at a time: the works that wait their turn or run, in the",
+        "\"\"\"Which work of the queue runs when: one runner at a time carries the queue's works one after",
+        "\"\"\"The command line of `overnight`: the options it takes, how it checks them, and what it prints as",
+        "\"\"\"When one work's runs are asked of Claude Code: the retries in the same conversation, the waits"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "    \"\"\"Runs the queue where no other runner runs it, else returns at once and runs nothing: carries",
+        "    the work at the queue's head by work.carry with `clock`, calling `starting` with its record",
+        "    \"\"\"Holds the queue, waiting while another holder has it, and gives its works in the order",
+        "    added, or [] where none was added, to read and change in place. Once the block ends, the queue",
+        "    holds the list as the block left it, and the next holder gets it; where the block raises, the",
+        "    queue stays as it was.\"\"\""
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "def test_the_queues_works_run_one_after_another_in_the_order_added(",
+        "def test_a_work_whose_retries_run_out_lets_the_next_run(",
+        "def test_a_runner_started_while_another_runs_runs_nothing(",
+        "def test_a_work_added_as_the_one_before_ends_runs(",
+        "def test_a_stopped_queue_goes_on_from_its_running_work_in_its_conversation(",
+        "def test_an_ended_work_left_in_the_queue_runs_no_more(",
+        "def test_a_work_added_while_another_runs_waits_its_turn(",
+        "def test_help_says_works_run_one_after_another() -> None:"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "OVERNIGHT = os.path.join(PLUGIN, \"bin\", \"overnight\")",
+        "    return subprocess.run([OVERNIGHT, *args], capture_output=True, text=True, cwd=cwd, check=False)",
+        "    runner.run(Clock().of_work())"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "    assert (cwds(double), status_runs(shop), status_runs(api), queued()) == (",
+        "    assert (ran.returncode, ran.stdout, state_of(record_dir)) == (",
+        "fail_under = 100"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "uv sync --locked",
+        "    \"\"\"The home of the case, empty, which `~` names.\"\"\"",
+        "    monkeypatch.setenv(\"HOME\", folder)"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "                \"the prompt is missing: say what the work is, or give no option to resume the queue\"",
+        "        parser.error(f\"--dir {args.dir}: no such folder\")",
+        "        parser.error(\"--allowed-tools is empty: name the tools that Claude may use for the work\")",
+        "        parser.error(\"no claude is on the PATH: install Claude Code, or add its folder to the PATH\")"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "A work that is still in its first run when the queue stops, such as when the computer restarts at 01:00 during a first run that began at 23:00, behaves as the README's \"What if the computer restarts in the night\" says: \"A work that was running when the queue stopped goes on in its conversation as a retry, so Claude keeps what it has done, and no work runs twice.\" Right now that work's prompt is asked again in a new conversation, without --resume, so Claude loses what it did in the first run, and the log says \"run 1 started\" a second time and ends with \"done after 1 run\". A maintainer who changes the code finds a test that names this case and shows the behavior that the README promises, or the README and the code's docstrings say the same thing about this case."
+    }
+  ]
+}
