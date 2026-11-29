@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.13.0-rc.4] - 2026-11-29
+## [0.13.0-rc.5] - 2026-11-29
 
 ### Changed
 
@@ -22,6 +22,7 @@
 - rn plans the tasks back from the solution it aims at, and adds and drops them as the work shows what that solution takes. Each time a task is done, it tells you what's left and each change to the plan with why, in place of a count such as `（1/3）`.
 - rn takes nothing its AI roles hand back at face value, as each sees only its task: it reads every Round and what was made itself, and judges by your words.
 - `/rn:up` finds the work it goes on with from the branch and its pull request, and asks which only where more than one fits.
+- An architecture that rn makes settles each decision that the product's kind commonly settles and its purpose needs, such as state management for a web frontend or database migrations for a web API, as rn finds them in widely accepted guides and real examples, and keeps with each decision whose options it compared why each other option lost, so the developers don't each go their own way.
 - Where AI evaluators still find something after two tries, rn mends it or leaves it on its own, and asks you only where the mend would change something you decided.
 
 ### Fixed

@@ -122,6 +122,17 @@
        "For each part, gather what every figure, list, and sentence says it does, and, where the steering names an architecture that the product builds on, what each of its rules asks of a part of that kind, such as a rule that every hook gives its result as JSON.",
        "Where two disagree, decide by the values of Principles and of the architecture it builds on which is right, and change the other."
       ]
+     },
+     {
+      "id": "N10",
+      "about": "Components, Concept model, Sequences, Deployment, Directory structure",
+      "what": "Does the document give each architectural decision that products of its kind commonly settle, found in widely accepted guides and real examples as decision-examples.md shows, that its purpose needs, with its intent?",
+      "why": "A decision that the document leaves open, each developer makes in their own way, and the parts they build don't fit. No standard lists these decisions for every kind of product, so the maker finds them for the product's kind, as [decision-examples.md](decision-examples.md) does for a web frontend and a web API.",
+      "items": [
+       "Name the product's kind, such as a web frontend, a web API, a batch job, or a command-line tool, and research the decisions that products of that kind commonly settle, in widely accepted guides and real examples, as decision-examples.md does.",
+       "For each decision found, ask whether the product's purpose needs it settled, from its user stories and Principles, and leave out each that it doesn't.",
+       "Write each that stays under the Strategies of the view that it bears on, as N16 says."
+      ]
      }
     ]
    },
@@ -129,7 +140,7 @@
     "what": "The developers can place, set up, and start every part without asking anyone.",
     "necessary_conditions": [
      {
-      "id": "N10",
+      "id": "N11",
       "about": "Components, Concept model, Deployment",
       "what": "Does Deployment show each environment the product runs in, what runs in it, each store of data, each service outside the product, and how the product starts?",
       "why": "A developer setting up the product needs to know where each part runs, what it can reach, and how it starts. A [C4 deployment diagram](https://c4model.com/diagrams/deployment) shows this.",
@@ -142,7 +153,7 @@
       ]
      },
      {
-      "id": "N11",
+      "id": "N12",
       "about": "Components, Concept model, Directory structure",
       "what": "Does Directory structure show the folders, with only the vital few files, and beside each top folder its purpose?",
       "why": "A developer making a change must find the one place it belongs. Simon Brown's package by component, in Robert C. Martin's *Clean Architecture*, lays out the code by the components that the architecture draws.",
@@ -159,7 +170,7 @@
     "what": "The developers find each gap between the parts before they build any part, and know, as they build, that the product does what the document says and what it promises its users.",
     "necessary_conditions": [
      {
-      "id": "N12",
+      "id": "N13",
       "about": "Test strategy",
       "what": "Does Test strategy give, in its table alone, only the checks that the product's purpose needs, picked from the test strategy guide, each with its test target, its kind, when it runs, and for a quality its criterion or for a benchmark what it measures?",
       "why": "A failure that no test looks for reaches the users unseen, and a case's pass or fail decides the work only where its criterion is set before anyone writes it. Where a result varies from run to run, as a prompt's does, a criterion passes or fails by chance, so a benchmark measures it and a person decides. A row for every check of the guide decides nothing for most of them, so Test strategy holds only the types the product's purpose needs.",
@@ -176,7 +187,7 @@
       ]
      },
      {
-      "id": "N13",
+      "id": "N14",
       "about": "the whole",
       "what": "Is each gap that a skeleton of the parts and the test cases through it, made from the document, found mended in it, so that the two, made again from it, find none?",
       "why": "A skeleton of the parts and test cases through it, made from the document before any body is built, show each gap between the parts while it's still cheap to mend: a case that no part can hold, or a handoff that no interface carries. Each gap mended in the document, not in the code around it, keeps the document true for each developer who builds on it.",
@@ -187,7 +198,7 @@
       ]
      },
      {
-      "id": "N14",
+      "id": "N15",
       "about": "Components, Test strategy",
       "what": "Does each thing that the document says the product does rest on a part that a unit or integration test can check?",
       "why": "A test that runs the product whole is slow and few, and for a product that holds a prompt it's the user's E2E run that a developer watches, so only the lower levels show what each change does, and a thing that only a prompt holds shows only in that run. The [Humble Object](https://martinfowler.com/bliki/HumbleObject.html) pattern of Gerard Meszaros's *xUnit Test Patterns* moves the logic out of a part that's hard to test into a part that a test can run.",
@@ -203,19 +214,20 @@
     "what": "The developers can change the product without making the document wrong.",
     "necessary_conditions": [
      {
-      "id": "N15",
+      "id": "N16",
       "about": "Components, Concept model, Sequences, Deployment, Directory structure",
-      "what": "Does each view's Strategies give each decision of the view, tagged with the story or principle item that it carries out, with its intent?",
-      "why": "A developer who doubts a decision and can't see what it was for may undo it and bring back the problem it solved. An [architecture decision record](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions), by Michael Nygard, keeps a decision with its context, and its intent is what a developer needs to keep it.",
+      "what": "Does each view's Strategies give each decision of the view, tagged with the story or principle item that it carries out, with its intent, and for a decision whose options were compared, each option not chosen with the evidence against it?",
+      "why": "A developer who doubts a decision and can't see what it was for may undo it and bring back the problem it solved. An [architecture decision record](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions), by Michael Nygard, keeps a decision with its context, and its intent is what a developer needs to keep it. A developer who sees the intent but not why another option lost may bring that option back, so a decision whose options were compared keeps each one not chosen with its evidence, as Olaf Zimmermann's [architectural decision making](https://www.ozimmer.ch/practices/2020/04/27/ArchitectureDecisionMaking.html) advises against pseudo rationale.",
       "items": [
        "For each view, take each decision that a story or principle item rests on, such as a technology, a tool, or the form of a file that two parts share, and name the story or principle item that it carries out.",
        "Write each under its view's Strategies in one sentence, tagged in brackets with that story or principle item, such as `[P1.1]`, then `Intent:` with its purpose alone, with no means and no key result's ID.",
+       "Where the options of a decision were compared, such as those that N10 finds, add `Over:` with each option not chosen and the evidence that decided against it, such as a requirement it misses or a measure, never that the chosen one is widely used.",
        "State a decision that the implementation spells out item by item as its policy, such as each step that has one right result done by a script, since a list goes untrue at the next change.",
        "Leave out Strategies where the view takes no decision."
       ]
      },
      {
-      "id": "N16",
+      "id": "N17",
       "about": "the whole",
       "what": "Does the document hold only what stays true while the users' objectives, the one way, and Principles stay, with no name of the implementation outside Directory structure?",
       "why": "A line about how a component works inside becomes untrue at the next change to that component, and the developer then can't trust the document. David Parnas's [information hiding](https://doi.org/10.1145/361598.361623) keeps such details inside the module.",

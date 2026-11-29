@@ -40,7 +40,8 @@
 Strategies:
 
 - `<strategy>`. [`<tag>`]\
-  Intent: `<intent>`.
+  Intent: `<intent>`.\
+  Over: `<option>`, as `<evidence>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
@@ -54,6 +55,9 @@ Strategies:
 >   the implementation spells out item by item stated as its policy; the story or principle item
 >   that it carries out, such as P1.1; and its purpose alone, in one sentence. An intent names no
 >   means and no key result's ID. Leave out Strategies where the view takes no decision.
+> - `<option>`, `<evidence>`: for a decision whose options were compared, each option not chosen,
+>   and the evidence that decided against it, such as a requirement it misses or a measure, never
+>   that the chosen one is widely used. Leave out `Over:` where no options were compared.
 
 ### Components
 
@@ -65,7 +69,8 @@ Strategies:
 Strategies:
 
 - `<strategy>`. [`<tag>`]\
-  Intent: `<intent>`.
+  Intent: `<intent>`.\
+  Over: `<option>`, as `<evidence>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
@@ -75,7 +80,7 @@ Strategies:
 >   data it hands on, named as in Concept model. A legend explains every symbol.
 > - `<component>`, `<type>`, `<role>`: each component, by its name in the figure; its type, such as
 >   prompt or script; and its expected role, what it answers for, not its tasks, in one sentence.
-> - `<strategy>`, `<tag>`, `<intent>`: as in Concept model.
+> - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
 
 ### Sequences
 
@@ -91,7 +96,8 @@ sequenceDiagram
 Strategies:
 
 - `<strategy>`. [`<tag>`]\
-  Intent: `<intent>`.
+  Intent: `<intent>`.\
+  Over: `<option>`, as `<evidence>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
@@ -103,7 +109,7 @@ Strategies:
 > - `<action>`, `<Data>`, `<tag>`: one action on each arrow; the data it hands on, in parentheses;
 >   and the story or principle item that it carries out, in brackets, on each arrow and each branch
 >   condition.
-> - `<strategy>`, `<tag>`, `<intent>`: as in Concept model.
+> - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
 
 ### Deployment
 
@@ -114,7 +120,8 @@ Strategies:
 Strategies:
 
 - `<strategy>`. [`<tag>`]\
-  Intent: `<intent>`.
+  Intent: `<intent>`.\
+  Over: `<option>`, as `<evidence>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
@@ -123,7 +130,7 @@ Strategies:
 >   it, each store of data, and each service outside the product, with no process or other unit of
 >   the implementation.
 > - `<start>`: how the product starts, in one sentence.
-> - `<strategy>`, `<tag>`, `<intent>`: as in Concept model.
+> - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
 
 ### Directory structure
 
@@ -134,13 +141,14 @@ Strategies:
 Strategies:
 
 - `<strategy>`. [`<tag>`]\
-  Intent: `<intent>`.
+  Intent: `<intent>`.\
+  Over: `<option>`, as `<evidence>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
 > - `<path>`, `<holds>`: each folder, by its real name, nested as on disk, with only the vital few
 >   files; and beside each top folder, its purpose, such as what Claude Code installs for the user.
-> - `<strategy>`, `<tag>`, `<intent>`: as in Concept model.
+> - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
 
 ## Test strategy
 
