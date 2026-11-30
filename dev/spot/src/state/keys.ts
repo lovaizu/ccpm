@@ -61,7 +61,7 @@ export function actionOf(event: KeyboardEvent): KeyAction | undefined {
  * `readKeys()` has read the keys, where they can't be read, and where the user's Claude Code binds
  * no key to that action. It tracks the keys, so a reader that shows them shows them once read.
  */
-export function keysShown(): { send: string[]; newline: string[] } {
+export function keysShown(): Record<KeyAction, string[]> {
   return {
     send: keys().submit.map((keystroke) => formatShortcut(keystroke)),
     newline: keys().newline.map((keystroke) => formatShortcut(keystroke)),

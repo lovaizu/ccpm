@@ -31,17 +31,24 @@ function KeyList(props: { keys: string[] }) {
 // A quiet line under the field naming the keys that send and those that break a line, as
 // `actionOf()` takes them, and nothing of an action that no key does.
 function KeysHint(props: { id: string }) {
-  const keys = keysShown;
+  const phrases = () => {
+    const keys = keysShown();
+    return [
+      { keys: keys.send, does: "to send" },
+      { keys: keys.newline, does: "to break a line" },
+    ].filter((phrase) => phrase.keys.length > 0);
+  };
   return (
-    <Show when={keys().send.length > 0 || keys().newline.length > 0}>
+    <Show when={phrases().length > 0}>
       <p id={props.id} class="mt-1 text-ink-muted">
-        <Show when={keys().send.length > 0}>
-          <KeyList keys={keys().send} /> to send
-        </Show>
-        <Show when={keys().send.length > 0 && keys().newline.length > 0}>{" · "}</Show>
-        <Show when={keys().newline.length > 0}>
-          <KeyList keys={keys().newline} /> to break a line
-        </Show>
+        <For each={phrases()}>
+          {(phrase, index) => (
+            <>
+              <Show when={index() > 0}>{" · "}</Show>
+              <KeyList keys={phrase.keys} /> {phrase.does}
+            </>
+          )}
+        </For>
       </p>
     </Show>
   );

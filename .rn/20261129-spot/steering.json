@@ -85,17 +85,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "027",
-      "task": "Show under the comment form and under each thread's reply field the key that sends and the keys that break a line, as the form already takes them from ~/.claude/keybindings.json or Claude Code's defaults, quiet beside the input, and plugins/spot/README.md says so.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer",
-      "evaluated": 1,
-      "entry": "02-refactor"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
