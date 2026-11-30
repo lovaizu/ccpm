@@ -75,7 +75,8 @@
       "kind": "code",
       "refactor": "refactor-code",
       "evaluated": 1,
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "02-refactor"
     },
     {
       "id": "026",
