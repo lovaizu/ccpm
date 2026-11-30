@@ -1,7 +1,9 @@
-// spot in the Claude Code session: /spot, which starts spot's server and gives the page's address,
-// and the pull of each command that the page sends, which commands.ts routes.
+// spot in the Claude Code session: the tool that /spot's skill calls, which starts spot's server
+// and gives /spot's answer, and the pull of each command that the page sends, which commands.ts
+// routes.
 import type { EngineInterface, PluginOptions, Register, Timer } from "claude-code";
 import { routeOf, type Params } from "./commands";
+import { addressOf, answerOf, INPUT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
 
 // How often the mod asks the server for the page's commands.
 const PULL_MS = 250;
@@ -101,7 +103,12 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
   }
 }
 
-async function start($: EngineInterface, state: State, options: PluginOptions): Promise<string> {
+async function start(
+  $: EngineInterface,
+  state: State,
+  options: PluginOptions,
+  judgment: Judgment,
+): Promise<string> {
   const token = newToken();
   const hooked = await $.process.hookEnv();
   // The session's id in full would take the socket's path past the 103 bytes that
@@ -109,7 +116,7 @@ async function start($: EngineInterface, state: State, options: PluginOptions): 
   const socket = `${hooked.CLAUDE_PLUGIN_DATA}/${hooked.CLAUDE_CODE_SESSION_ID?.slice(0, 8)}.sock`;
   const env = {
     SPOT_TOKEN: token,
-    SPOT_ADDRESS: String(options.address ?? ""),
+    SPOT_ADDRESS: addressOf(judgment, String(options.address ?? "")),
     SPOT_PORT: String(options.port ?? ""),
     SPOT_SOCKET: socket,
   };
@@ -125,32 +132,44 @@ async function start($: EngineInterface, state: State, options: PluginOptions): 
   return url;
 }
 
+// The tool's input, Claude's judgment, comes from outside the mod, so a wrong one is refused with
+// what the tool accepts, for Claude to call it again.
 async function spot(
   $: EngineInterface,
   state: State,
   options: PluginOptions,
-): Promise<{ text: string }> {
-  if (state.running !== undefined) return { text: `open ${state.running.url}` };
+  input: Record<string, unknown>,
+): Promise<{ result: string } | { deny: string }> {
+  let judgment: Judgment;
   try {
-    return { text: `open ${await start($, state, options)}` };
+    judgment = judgmentOf(input);
+  } catch (error) {
+    return { deny: (error as Error).message };
+  }
+  // A server this session already runs keeps the address it started on.
+  if (state.running !== undefined) return { result: answerOf(judgment, state.running.url) };
+  try {
+    return { result: answerOf(judgment, await start($, state, options, judgment)) };
   } catch (error) {
     return {
-      text: `the server didn't start: ${error instanceof Error ? error.message : String(error)}`,
+      deny: `spot: the server didn't start: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
 }
 
-/** Lists /spot in the session, and serves it. */
+/** Gives the session the tool mcp__spot__start, which /spot's skill calls, and serves it. */
 export const register: Register = (on, options) => {
   const state: State = { isPulling: false };
 
   on("session.start", async ($, e, next) => {
-    await $.command.register({
-      name: "spot",
-      description: "Gives the address of the page where you comment on any file of this repository",
+    await $.tool.register({
+      name: "start",
+      description:
+        "Starts spot's server for /spot, or finds the one this session runs, and gives /spot's answer to the user. Call it only as /spot says.",
+      inputSchema: INPUT_SCHEMA,
     });
     return next(e);
   });
 
-  on("command.run", { command: "spot" }, ($) => spot($, state, options));
+  on("tool.run", { tool: "mcp__spot__start" }, ($, e) => spot($, state, options, e));
 };

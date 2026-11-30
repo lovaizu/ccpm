@@ -11,8 +11,7 @@
     "address": {
       "type": "string",
       "title": "Address",
-      "description": "The IP address that spot's page listens on. 127.0.0.1 lets only this machine reach it; set 0.0.0.0 in a sandbox whose port you publish to the host.",
-      "default": "127.0.0.1"
+      "description": "The IP address that spot's page listens on, in place of the one /spot picks: 0.0.0.0 where Claude judges that the session runs inside a Docker Sandbox (sbx), and 127.0.0.1 elsewhere. Leave it empty to let /spot pick."
     },
     "port": {
       "type": "number",

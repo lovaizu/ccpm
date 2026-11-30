@@ -29,7 +29,22 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "005",
+      "task": "Make /spot have the session's Claude judge whether it runs inside sbx, start spot's server on 0.0.0.0 for that run inside sbx and on 127.0.0.1 outside, with the Address setting overriding the judgment where set, and answer with the judgment, the sbx port publish command with the sandbox's name and the port inside sbx, and the page's URL.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
+    },
+    {
+      "id": "006",
+      "task": "Bring plugins/spot/README.md and plugins/spot/CHANGELOG.md to how /spot now reaches the page from a sandbox: no setting to change, /spot's answer giving the sbx port publish command to run on the host.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -49,7 +64,8 @@
     "The mod keeps its route to a plugin's agent, as the command table's three ways are the user's decision, though no command of the first target takes it yet.",
     "The file tree is read once, as the page opens; only the open file follows each change at once. Each module's doc says what it does, so scripts/tree.ts doesn't claim that a file made since shows in the tree.",
     "A command asked before the page's link to the server is up fails as one asked after the link went down does, so a page opened without a token or with a stale one shows what to do in place of loading for ever.",
-    "spot's README says at its start that spot runs only where Claude Code has plugins' function hooks on, says that a comment sent while the session is busy waits until it's idle, links where to get Bun, and shows /spot's answer exactly as Claude Code prints it."
+    "spot's README says at its start that spot runs only where Claude Code has plugins' function hooks on, says that a comment sent while the session is busy waits until it's idle, links where to get Bun, and shows /spot's answer exactly as Claude Code prints it.",
+    "Each /spot, the session's Claude judges from what it sees whether it runs inside a Docker Sandbox (sbx), as Docker's FAQ says to ask the agent; nothing of that judgment is saved. Inside sbx, spot's server listens on 0.0.0.0 for that run, and /spot's answer gives the command to run on the host, sbx port publish <sandbox-name> <port>:<port>, whose omitted host address binds the host's loopback alone, then the page's URL; outside, it listens on 127.0.0.1 and gives the URL alone. The judgment shows in the answer, so a user outside sbx who is told of sbx sees the mistake. The Address setting stays only to override the judgment."
   ],
   "rn": "0.13.0"
 }
