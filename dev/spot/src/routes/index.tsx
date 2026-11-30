@@ -69,10 +69,10 @@ function PickedFile(props: { path: string }) {
     setOpen(undefined);
     setDraft("");
   };
-  // Whether a form or a thread is open, which widens the lane from its speech bubbles to its cards.
-  const isWide = () => open()?.kind === "form" || openThread() !== undefined;
-  // Whether what is open is on the file as a whole, which marks the file's header.
-  const isOnFile = () => isWide() && selected() === undefined;
+  // Whether what is open, a form or a thread, is on the file as a whole, which marks the file's
+  // header.
+  const isOnFile = () =>
+    (open()?.kind === "form" || openThread() !== undefined) && selected() === undefined;
   // The comment form's card in the lane, beside the last line it's on, or 0 for the whole file, made
   // again only as what it's on changes, so a draft in it stays as threads change.
   const form = createMemo(() => {
@@ -130,14 +130,8 @@ function PickedFile(props: { path: string }) {
               </div>
             </Loading>
           </Pane>
-          <PaneBorder label="Resize the threads" disabled={!isWide()} />
-          {/* As wide as a speech bubble while nothing is open, so the file takes the width. */}
-          <Pane
-            size={35}
-            min="18rem"
-            class="bg-canvas"
-            fold={{ folded: !isWide(), size: "4rem", onFold: close }}
-          >
+          <PaneBorder label="Resize the threads" />
+          <Pane size={35} min="18rem" class="bg-canvas">
             {/* The lane lays its threads out once the file's lines are there to lie beside. */}
             <Loading>
               <ThreadLane

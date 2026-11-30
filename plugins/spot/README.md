@@ -190,7 +190,7 @@ Claude Code's answer under your reply:
 You press **Resolve** at the bottom left of the thread. The thread leaves the lane, and the README
 shows as it now stands:
 
-![spot's page showing the fixed README.md with no thread and no speech bubble](images/resolved.png)
+![spot's page showing the fixed README.md with no thread left in the lane](images/resolved.png)
 
 ## How it works
 
@@ -229,30 +229,24 @@ its own for the fix: what you ask is a reply like any other.
 
 ### "Where does a thread show, and how do you tell that Claude Code answered?"
 
-While no thread is open, the lane at the right of the file is narrow, and each line that has
-threads shows a speech bubble beside it with their count, as Medium shows the responses beside a
-paragraph, so the file takes the width. The bubble of the threads on the whole file lies at the top
-of the lane, beside the file's path. Press a bubble, and the lane widens with that line's thread
-open, the newest one with an answer you haven't read, or else the newest.
-
-While the lane is wide, each thread is a card in it, beside the last line it's on, as Google Docs
-keeps its comments beside the text. The threads on the whole file lie at the top of the lane. The
-lane scrolls with the file, so a long talk never hides the lines that it's about.
+Each thread is a card in the lane at the right of the file, beside the last line it's on, as Google
+Docs keeps its comments beside the text. The threads on the whole file lie at the top of the lane,
+beside the file's path. The lane stays as wide as you make it, whether a thread is open or not, and
+scrolls with the file, so a long talk never hides the lines that it's about.
 
 Only one thread is open at a time, as the card where you read Claude Code's answers and reply. Each
 of the others folds to one row beside its line: its lines and the start of its comment. Press a
-row to open its thread, and the one that was open folds to its row. The open thread of a line comes
-first among its threads, with the others folded under it. The open card pushes the cards below it
-down, and its messages scroll inside it once they run long. While a thread is open, the file marks
-its lines, or the file's header for a thread on the whole file. Press the open thread's row, or its
-**Close**, and the lane narrows to its bubbles again.
+row to open its thread, and the one that was open folds to its row. Press the open thread's row to
+fold it too. The open thread of a line comes first among its threads, with the others folded under
+it. The open card pushes the cards below it down, and its messages scroll inside it once they run
+long. While a thread is open, the file marks its lines, or the file's header for a thread on the
+whole file.
 
 A new comment's form opens in the lane too, as a card beside the last line you selected, or at the
 lane's top for the whole file.
 
-Where a thread holds an answer that you haven't read yet, its row says **New answer**, and its
-line's bubble carries a pink dot. Both go once you open the thread. The page remembers which
-answers you've read, a reload included.
+Where a thread holds an answer that you haven't read yet, its row says **New answer**, and the mark
+goes once you open the thread. The page remembers which answers you've read, a reload included.
 
 Claude Code's answers show their Markdown rendered: headings, lists, emphasis, code, quotes,
 tables, and links to other sites, which open in a new tab. A link to a path or an image shows as its
@@ -260,14 +254,12 @@ text, as the page loads nothing from other sites.
 
 ### "Can you give the file more room?"
 
-Yes. Drag the border between the file list and the file. While a card is open in the lane, drag the
-border between the file and the lane too, and the lane widens again to that width the next time. Drag the
-lane's border far to the right, and the lane snaps narrow and closes its card. Each border also
-moves by the arrow keys once you focus it by Tab.
+Yes. Drag the border between the file list and the file, or the one between the file and the lane
+of threads. Each border also moves by the arrow keys once you focus it by Tab.
 
 ### "What happens to a thread once you're done, or reload the page?"
 
-**Close**, at the bottom left of the thread, closes it, and a press on its line's bubble opens it
+**Close**, at the bottom left of the thread, folds it to its row, and a press on the row opens it
 again. **Resolve**, beside it, takes the thread off the page for good. spot's server keeps
 each thread that you haven't resolved while it runs, so a reload of the page shows them again.
 

@@ -18,18 +18,14 @@ skill, says why the page looks as it does. The values are in the tokens of
   room, on a sheet lighter than the chrome around it, and the header and the file tree stay quiet.
 - **One pink spot marks what the developer points at.** The page's name is a spot, and one hot
   pink, the color `spot`, marks the selected lines, the open file, the action that sends a comment,
-  the speech bubbles of the threads, and a new answer, and nothing else, so the eye goes straight to
-  the place the feedback is about. The pink dot beside the page's name in the header is its
+  and a new answer, and nothing else, so the eye goes straight to the place the feedback is about. The pink dot beside the page's name in the header is its
   logo.
 - **The developer points at an element, whatever the file.** The element under the mouse cursor, a
   line of a text file, shows a faint glow of the pink on its frame, so that the developer knows
-  which element a press picks. While no thread is open, each element that has threads keeps a round
-  sticker of a speech bubble with their count in a narrow lane at the right of the file, as Medium
-  shows the responses beside a paragraph, so the file takes the width. Once the developer opens a
-  thread or writes a comment, the lane widens, and each thread is a card in it beside its element,
-  as Google Docs keeps its comments beside the text, so the talk stays at its place. The lane lies
-  beside the file, not over it, so a long talk never hides the element it's about, which stays
-  marked while its thread is open.
+  which element a press picks. Each thread is a card in a lane at the right of the file, beside
+  its element, as Google Docs keeps its comments beside the text, so the talk stays at its place.
+  The lane lies beside the file, not over it, so a long talk never hides the element it's about,
+  which stays marked while its thread is open.
 - **The code reads as it does in the developer's editor.** The page sets the code in the
   system's monospace face, at the size and line height of a terminal, with no colors of its own.
 - **The page starts in the system's light or dark.** The terminal beside it does, so the page
@@ -71,13 +67,13 @@ kept apart from the pink so that focus never reads as a mark.
 | `rule`             | The lines between the regions of the page, the borders dragged between the panes, and the edges of folded cards |
 | `input`            | The edges of controls                                                                           |
 | `hover`            | What a pointer rests on, and the track of the switch                                            |
-| `spot`, `on-spot`  | What the developer points at, the logo, the threads' speech bubbles, and a new answer among them, and the text on them |
+| `spot`, `on-spot`  | What the developer points at, the logo, and a new answer among them, and the text on them      |
 | `mark`             | The selected lines, the element of the open thread, and the open file in the tree               |
 | `focus`            | The keyboard focus                                                                              |
 | `danger`           | What failed                                                                                     |
 
 Text has a contrast ratio of at least 4.5:1 against its background. The edges of controls, the
-pink of the speech bubbles and of a new answer, and focus rings have at least 3:1 against what lies beside them. Both hold in light and
+pink of a new answer, and focus rings have at least 3:1 against what lies beside them. Both hold in light and
 in dark. The `rule`s and the pale `mark` need no such contrast, as they only group what something
 else shows: the selected lines' numbers carry the selection, and the pink name carries the open
 file.
@@ -103,40 +99,19 @@ pink.
 
 The scale has three sizes: `body` for the chrome and the comments, `code` for the file, with the
 taller line height of a terminal, and `title` for the name of the page, in the heaviest weight and
-set tight, as a comic's logo. The speech bubbles' counts take a bold weight, as a comic's lettering
-does, and buttons, a thread's place on its row, and a new answer a semibold one.
+set tight, as a comic's logo. Buttons, a thread's place on its row, and a new answer take a
+semibold weight.
 
 ## Layout
 
 The page is a frame of the header, the file tree at the left, the file in the middle, and the lane
-of threads at the right. The lane is as narrow as a speech bubble while nothing in it's open, and
-as wide as the developer last made it while a card is open. The developer drags the border between
-each two to share the width, which turns pink under the pointer, and drags the lane's border
-closed to close its open card. The lane's border stays put while the lane is narrow, as the bubbles
-take no more room. The file and the lane scroll as one, so each bubble and card stays beside its
-element. All text starts at the left edge, and the code keeps its own indentation. The header
-holds the page's name at the left, and the session's state and the switch between Light and Dark
-at the right. The file's own header holds its path and the button that comments on the whole file,
-and the threads on the whole file lie at the top of the lane, beside the path.
-
-While nothing is open:
-
-```text
-+---------------------------------------------------------------------------------+
-| (o) spot                                             Connected  ((Light) Dark ) |
-+---------------+---------------------------------------------------------+-------+
-| > dev         | plugins/spot/README.md                     (Comment...) | ([]1) |
-| v plugins     |---------------------------------------------------------|       |
-|   v spot      |  1  # spot                                              |       |
-|     README.md |  2                                                      |       |
-|               |  3  spot lets you give feedback...                      |       |
-|               |  4  at the very place it's                              |([]2o) |
-|               |  5                                                      |       |
-|               | 11  More text                                           | ([]1) |
-+---------------+---------------------------------------------------------+-------+
-```
-
-While a thread is open:
+of threads at the right. The lane keeps the same width with a card open or with every card
+folded. The developer drags the border between each two to share the width, which turns pink
+under the pointer. The file and the lane scroll as one, so each card stays beside its element. All text
+starts at the left edge, and the code keeps its own indentation. The header holds the page's name
+at the left, and the session's state and the switch between Light and Dark at the right. The
+file's own header holds its path and the button that comments on the whole file, and the threads
+on the whole file lie at the top of the lane, beside the path.
 
 ```text
 +---------------------------------------------------------------------------------+
@@ -165,12 +140,11 @@ takes the `mark`, so the comment sits where it's about. Once sent, its thread op
 place, and the file marks its lines in the same way while it's open.
 The open card pushes the cards after it down the lane, and the cards before it move up where they
 have room, so that the open card stays beside its element. The open thread of an element comes
-first among its threads, with the others folded under it. A folded card is one row, with a dot and
-**New answer** while its thread holds an answer that the developer hasn't read, as the speech
-bubble carries the dot at its corner. A press on a bubble opens the newest of its element's threads
-that holds such an answer, or else the newest. A thread's Close and Resolve sit at its bottom left,
-apart from Reply at the right, so the action that sends stays where the comment form keeps it.
-Buttons, the switch, and the speech bubbles are pills, as round as a spot.
+first among its threads, with the others folded under it. A folded card is one row, with the
+start of its comment, and a dot and **New answer** while its thread holds an answer that the
+developer hasn't read. A press on a row opens its thread. A thread's Close and Resolve sit at its
+bottom left, apart from Reply at the right, so the action that sends stays where the comment form
+keeps it. Buttons and the switch are pills, as round as a spot.
 
 ## Review against the brief
 
@@ -197,7 +171,11 @@ elements by round stickers of a speech bubble, as Medium marks the responses bes
 The developer pictured instead a lane of cards beside the file, as Google Docs keeps its comments,
 with the one they read open beside its element, so the plan drops the pane and the stickers, and
 the cards themselves stand beside what they're about. A lane as wide as the cards then stood mostly
-empty while the developer kept every card closed, and the developer missed the stickers, so the lane narrows to
-the stickers while nothing is open, and widens to the cards once the developer presses one. The
-comment form, which first lay over the lines below the selection, now opens in the lane too, so
+empty while the developer kept every card closed, and the developer missed the stickers, so the lane
+narrowed to the stickers while nothing was open, and widened to the cards once the developer
+pressed one. The developer, though, comments on one place after another and reads each answer as
+it comes, and a sticker hides both behind a press. The lane now keeps its width, and each closed
+thread's row shows the start of its comment and a new answer at a glance, so the plan drops the
+stickers again.
+The comment form, which first lay over the lines below the selection, now opens in the lane too, so
 every comment lies where the threads do.

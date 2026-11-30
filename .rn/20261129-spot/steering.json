@@ -46,6 +46,9 @@
         "opportunity": "When the AI is busy with other work, another AI answers at once with what it's busy with and that it answers once done, and the real answer comes later."
       },
       {
+        "opportunity": "When I ask one question after another, the answers come back side by side, not one after another; the main session takes each and hands the questions to subagents, while it makes the fixes itself one at a time."
+      },
+      {
         "opportunity": "I can stop a long piece of work, and asking again makes it from where it stopped."
       },
       {
@@ -74,8 +77,9 @@
       "task": "Bring spot's threads to the lane that the user pictured in their try: a lane at the right of the file from the start, each thread a card beside its element and the file's own threads at the lane's top beside its path; only one card open at a time, as the panel where the user reads Claude Code's answers and replies, the others folded to a line beside their elements, of an element's several threads the focused one open and the rest folded under it; an open panel pushes the cards below it down and stays within the lane's width, so the file stays in view; a thread with an answer the user hasn't seen shows it on its card; the lane stays open at its width all the time, with no speech bubbles; a new comment's form opens as a card in the lane beside its lines, or at the lane's top for the whole file; the cards keep clear room from the page's right edge; the lane takes the place of the conversation pane; no file's lines wrap, and a line wider than the file pane scrolls sideways; the borders between the file tree, the file and the lane are still dragged to resize them; and plugins/spot/README.md's text, the images' alt text included, says so, its images retaken by task 026.",
       "kind": "code",
       "refactor": "refactor-code",
+      "next": "fixer",
       "evaluated": 2,
-      "next": "fixer"
+      "entry": "06-fix"
     },
     {
       "id": "026",
