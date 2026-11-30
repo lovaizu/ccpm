@@ -1,0 +1,31 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Where each part of the page sits: the session and the switch between light and dark in the header,",
+        "// the repository's files at the side, and the page the address names in the rest, with a border",
+        "// between them that the user drags."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * Lays the page out around `children`, the page the address names, links it to the session, and",
+        " * reads the keys of its Claude Code for the comment form. The switch in the header shows the",
+        " * scheme that the page shows, the system's until the user picks one."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "A maintainer who changes the page's frame reads in DESIGN.md's Layout, where they look for what the frame must do, that a long line in a pane, such as a line of code in an answer, scrolls or wraps inside that pane, and that the page never grows wider than the window or moves sideways as a thread scrolls to its newest message. They then see `min-w-0` in SpotLayout.tsx as serving that agreed case, not as a class they may drop."
+    },
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes the layout, the panes, or the thread runs a test named for this case, and it fails when an answer with a long line of code pushes the conversation pane past the page's right edge, or when a thread's scroll to its newest message moves the page sideways. Today the only way to learn that the case still holds is to open the page in a browser and try a long answer, which is how the README's screens caught the spill."
+    }
+  ]
+}

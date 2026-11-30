@@ -73,8 +73,8 @@
       "task": "Keep spot's conversation pane within its width and the page still as a thread scrolls: a long line in Claude Code's answer, such as in a code block, scrolls or wraps inside the thread in place of pushing the pane past the page's right edge, and a thread scrolling to its newest message moves only the thread, never the page sideways.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer"
     },
     {
       "id": "023",
@@ -127,7 +127,8 @@
     "A thread opens in a conversation pane at the right of the page, not over the file, with its element marked in the file while it is open, as a long thread hid the file it was about; the speech bubble marks stay beside their elements. The border between the file tree and the file, and the one between the file and the conversation pane, are dragged to resize them, as the user asked. This replaces laying a thread over its element.",
     "Of an element's threads in the conversation pane, only the one the user focuses is open, the others folded; a thread with an answer that the user hasn't seen shows it, folded or closed, on its row and on its speech bubble mark, as the user asked to notice Claude Code's replies.",
     "dev/spot/DESIGN.md says of the stickers and the buttons what the page shows, a pink outline with no shadow on a sticker and a semibold weight on a button, as the trial found DESIGN.md claiming ink outlines, hard shadows and a bold weight that the page lacks, and the page is what the user tried.",
-    "The README's answer.png and fixed.png are taken again once the conversation pane keeps a long line of an answer within its width, as taking them showed the pane pushed past the page's edge and the page shifted sideways as a thread scrolled; these are mended first, as they break the pane the user tries."
+    "The README's answer.png and fixed.png are taken again once the conversation pane keeps a long line of an answer within its width, as taking them showed the pane pushed past the page's edge and the page shifted sideways as a thread scrolled; these are mended first, as they break the pane the user tries.",
+    "How a pane keeps a long line within it stays in the comment at the line of SpotLayout.tsx that sets it, not in DESIGN.md as well, as the comment is where whoever changes the layout reads it; tests still wait until they are decided on."
   ],
   "rn": "0.13.0"
 }
