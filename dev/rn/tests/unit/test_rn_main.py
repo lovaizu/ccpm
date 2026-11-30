@@ -10,6 +10,7 @@ import sys
 
 import pytest
 import rn_files
+from prompt.command import USAGE as PROMPT
 from repository.command import USAGE as REPOSITORY
 from role.command import USAGE as ROLE
 from steering.command import USAGE as STEERING
@@ -19,10 +20,10 @@ SCRIPTS = os.path.join(rn_files.RN, "domain", "scripts")
 
 @pytest.mark.parametrize(
     ("script", "usage"),
-    [("repository", REPOSITORY), ("role", ROLE), ("steering", STEERING)],
+    [("prompt", PROMPT), ("repository", REPOSITORY), ("role", ROLE), ("steering", STEERING)],
 )
 def test_each_script_run_with_no_arguments_exits_2_with_its_usage(script: str, usage: str):
-    """Given one of rn's scripts, repository, role, or steering
+    """Given one of rn's scripts, prompt, repository, role, or steering
     When python3 runs its folder from the repository's top, as the checks run each test, with no
     arguments and nothing on stdin
     Then it exits 2, having written nothing on stdout and its command module's usage on stderr"""

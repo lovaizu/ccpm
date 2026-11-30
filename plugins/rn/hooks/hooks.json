@@ -1,5 +1,5 @@
 {
-  "description": "Once one of rn's roles ends, checks its result against its schema and keeps the role going until it holds, and moves the work on by it. When Claude Code, in bypassPermissions, would ask the user to approve an act of one of rn's roles, or of a conversation that runs rn or any agent in it, turns the prompt down and tells it to write the same act so that it meets what the prompt guards against, such as an rm with each path written literally or each variable guarded as \"${VAR:?}\", and run it again, never reaching the act by another tool or route; where it can't, not to run the act, to ask for it saying what it would do and why, and to go on with the rest.",
+  "description": "Once one of rn's roles ends, checks its result against its schema and keeps the role going until it holds, and moves the work on by it. When Claude Code, in bypassPermissions, would ask the user to approve an act of one of rn's roles, or of a conversation that runs rn or any agent in it, turns the prompt down and tells the agent how to go on without it.",
   "hooks": {
     "SubagentStop": [
       {
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/role\" asked",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/prompt\" asked",
             "onFailure": "block"
           }
         ]
