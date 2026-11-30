@@ -24,8 +24,7 @@ export default function Choice<T extends string>(props: {
       class="rounded-full border-rule bg-hover"
       value={props.value ?? null}
       onValueChange={(value) => {
-        const chosen = props.options.find((option) => option.value === value);
-        if (chosen !== undefined) props.onChoose(chosen.value);
+        if (value !== null) props.onChoose(value);
       }}
     >
       <SegmentedControlIndicator class="rounded-full border-2 border-ink bg-raised transition-[left,width] duration-200 data-[activation-direction=none]:transition-none motion-reduce:transition-none" />

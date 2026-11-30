@@ -1,0 +1,16 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/state/scheme.ts",
+    "dev/spot/src/layouts/SpotLayout.tsx",
+    "dev/spot/src/elements/Choice.tsx",
+    "dev/spot/src/elements/Bubble.tsx",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-C_lkd2Xf.js",
+    "plugins/spot/dist/assets/index-DIPHyLQw.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CqdA4Q8L.js",
+    "plugins/spot/dist/assets/_.404_-B4CHisZV.js",
+    "plugins/spot/dist/assets/index-CupWdY4j.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-BuMhqBY-.js"
+  ]
+}

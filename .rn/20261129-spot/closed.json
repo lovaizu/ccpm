@@ -200,6 +200,16 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Make spot's page fun and pop, as the user asked of its design, by the frontend-design skill: dev/spot/DESIGN.md's direction, its tokens in dev/spot/src/App.css and its Elements brought to that look, keeping every role, the contrast DESIGN.md gives and the Element for each part; and a switch in the page's header between Light and Dark, which starts from the system's setting and keeps the user's choice across reloads.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

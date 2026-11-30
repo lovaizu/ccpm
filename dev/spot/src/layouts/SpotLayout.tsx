@@ -1,7 +1,7 @@
 // Where each part of the page sits: the session and the switch between light and dark in the header,
 // the repository's files at the side, and the page the address names in the rest, with a border
 // between them that the user drags.
-import { Preferences, usePreference } from "@ui-sdk/solid/preferences";
+import { Preferences } from "@ui-sdk/solid/preferences";
 import { Errored, Loading, onSettled, type ParentProps } from "solid-js";
 import Choice from "../elements/Choice";
 import Failure from "../elements/Failure";
@@ -12,7 +12,7 @@ import FileTree from "../features/file/FileTree";
 import SessionStatus from "../features/session/SessionStatus";
 import { readKeys } from "../state/keys";
 import { usePicked } from "../state/picked";
-import { scheme } from "../state/scheme";
+import { scheme, useScheme } from "../state/scheme";
 import { connect } from "../state/session";
 
 // The schemes that the switch in the header offers, as the page has a light and a dark value of
@@ -29,12 +29,7 @@ const SCHEMES = [
  */
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();
-  const state = usePreference(scheme);
-  // The scheme that the page shows, or undefined before the browser tells the system's.
-  const shown = () => {
-    const now = state().resolved;
-    return now === "unknown" ? undefined : now;
-  };
+  const [shownScheme, pickScheme] = useScheme();
   onSettled(() => {
     const disconnect = connect();
     void readKeys();
@@ -52,8 +47,8 @@ export default function SpotLayout(props: ParentProps) {
           <Choice
             label="Color scheme"
             options={SCHEMES}
-            value={shown()}
-            onChoose={(value) => scheme.set(value)}
+            value={shownScheme()}
+            onChoose={pickScheme}
           />
         </header>
         <div class="min-h-0">
