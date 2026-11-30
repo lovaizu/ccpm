@@ -48,8 +48,8 @@
       "task": "Say in dev/rn/architecture.md, in the hook's strategy and S1's sequence, that the agent writes the same act so that it meets what the prompt guards and never reaches it by another tool or route, and where it can't, asks for it and goes on with the rest, as .claude/rules/plugin-development.md (Asking for what lies outside the work) asks, and why; and move the label \"or a prompt comes up\" in dev/rn/images/components.svg clear of the \"starts each\" line.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "refactorer",
+      "evaluated": 1
     },
     {
       "id": "012",
