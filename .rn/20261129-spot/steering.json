@@ -61,7 +61,17 @@
         ]
       },
       {
-        "opportunity": "When the AI is busy with other work, another AI answers at once with what it's busy with and that it answers once done, and the real answer comes later."
+        "opportunity": "When the AI is busy with other work, another AI answers at once with what it's busy with and that it answers once done, and the real answer comes later.",
+        "solutions": [
+          {
+            "solution": "When the user sends a comment or a reply on spot's page while Claude Code is busy with other work, its thread shows within seconds a short answer from another AI, marked as not Claude Code's answer, saying in a sentence what Claude Code is busy with and that it answers once done; Claude Code's own answer follows in the same thread once it's done.",
+            "target": true,
+            "assumptions": [
+              "Hearing at once what Claude Code is busy with and that the answer comes keeps the user on the page, without resending or going to the terminal to check.",
+              "A tool-less completion over the session's own transcript, as Claude Code's mod API gives it, names the work in progress in a sentence within seconds and at little cost."
+            ]
+          }
+        ]
       },
       {
         "opportunity": "When I ask one question after another, the answers come back side by side, not one after another; the main session takes each and hands the questions to subagents, while it makes the fixes itself one at a time."
@@ -80,11 +90,11 @@
         "solutions": [
           {
             "solution": "spot's header shows the branch checked out, the pull request of the branch with a link to it where there is one, and how much of the session's context is used, in another color past 85% with a word to compact; a Compact button and a Clear button there do what /compact and /clear do, Compact once Claude Code is idle; the page goes on working after a clear, a compact, or claude --resume, with its threads as they were.",
-            "target": true,
             "assumptions": [
               "Seeing the context used on the page, and compacting or clearing from it, keeps the user from leaving the page for the terminal to look after the session.",
               "spot's page keeps working after a /clear, a /compact or claude --resume, as the mod and the server carry on or start again with the state kept."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       },
@@ -125,7 +135,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "031",
+      "task": "When a comment or a reply comes from spot's page while Claude Code is busy with a turn, post at once in its thread a short answer, made by a quick tool-less completion over the session's own transcript, saying what Claude Code is busy with and that it answers once done, shown on the page apart from Claude Code's own answers; Claude Code's answer follows in that thread as now; where the completion fails or Claude Code is idle, nothing extra is posted; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -186,7 +203,8 @@
     "The header's branch, pull request, context used, compact and clear are made as one target, as both wishes are about the header and the session's upkeep from the page.",
     "spot's command table takes a fourth route, slash, that runs Claude Code's /compact and /clear through the mod's command run once the session is idle, as the mod has no clear of its own and its compact refuses while a turn runs; how spot is built is the orchestrator's to decide, keeping its UI as components, its UI apart from its logic, and each responsibility in its place, as the user said.",
     "Task 030 is made again in a second Round so that one module alone decides the header's session form and its check, which the page and the mod take from it, so that a change in one place reaches the others; tests stay deferred as decided.",
-    "Task 030's second Round meets the one form of the header's session; what's left, N4 to N7, is tests, which stay deferred as decided, so it goes on to its refactor."
+    "Task 030's second Round meets the one form of the header's session; what's left, N4 to N7, is tests, which stay deferred as decided, so it goes on to its refactor.",
+    "The header's target is in the user's hands as trying, to be tried with the rest before the E2E test, and the work aims next at opportunity 6, another AI answering at once while Claude Code is busy, as the chosen order says."
   ],
   "rn": "0.14.0"
 }
