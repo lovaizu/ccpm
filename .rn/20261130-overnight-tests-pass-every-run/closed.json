@@ -8,6 +8,15 @@
       "entry": "02-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make the hook another_runner of the case at dev/overnight/tests/unit/test_overnight_runner.py:113 start the other runner exactly once, when the first work sleeps for its retry, in the shape of the first case's add_nine_then_sleep, and never from the runner's own wait.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
