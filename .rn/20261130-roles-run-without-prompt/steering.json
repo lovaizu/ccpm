@@ -47,9 +47,9 @@
       "task": "Make rn's PermissionRequest hook, `role asked` in plugins/rn/hooks/hooks.json and plugins/rn/domain/scripts/role/command.py, turn down the approval prompt of any tool where permission_mode is bypassPermissions and either the agent is one of rn's or the conversation runs rn, as now, with a message telling the agent to do the act another way that needs no approval, such as an rm with each path written literally or each variable guarded as \"${VAR:?}\", and run it again, or, where no such way does it, not to run it and to say what it would do and why; leave AskUserQuestion and ExitPlanMode, every other mode, and every conversation that doesn't run rn as they are; drop the reading of whether a command runs rm; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "weigh",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "008",
@@ -87,7 +87,8 @@
     "The third inspection's findings: the docstring of _runs_rn that named only the user's command is mended; the README stays without the hook, as the deliverables the user agreed to leave it out, and the hook's message says why it turned a prompt down where anyone meets it.",
     "The user said that, at heart, rn avoids an approval prompt where it can, and stops at one only where nothing else does it; the hook turns down every prompt in a conversation that runs rn, not only an rm's, and tells the agent to do the act another way or, where none does it, not to run it and say what it would do and why, as a hook can't count the tries of an agent, and a question in the conversation reaches the user where a prompt would wait unseen.",
     "The user said the hook acts in bypassPermissions alone: in auto, default, or any other mode, the prompt is how the user decides, so each stays as it is.",
-    "The hook no longer reads whether a command runs rm, as it turns down each prompt alike; the rm forms it couldn't read, such as sudo rm, xargs rm, or find -exec, need nothing of their own."
+    "The hook no longer reads whether a command runs rm, as it turns down each prompt alike; the rm forms it couldn't read, such as sudo rm, xargs rm, or find -exec, need nothing of their own.",
+    "Round 1 of task 007 holds but for one point: the description at the top of plugins/rn/domain/scripts/role/__main__.py says `role asked` runs where Claude Code would approve a Bash command, while the hook now runs for every tool's prompt; Round 2 says so. The evaluator's other notes, input that isn't Claude Code's shape, need nothing, as Claude Code always sends a JSON object."
   ],
   "rn": "0.13.0"
 }

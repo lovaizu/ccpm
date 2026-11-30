@@ -1,8 +1,8 @@
 """role, as Claude Code runs it by rn's hooks: once one of rn's roles ends,
 `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/role ended`, and when Claude Code would ask the user
-to approve a Bash command, `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/role asked`, each with the
-hook's input on stdin. It runs the code of this folder, whose `command` module says what it takes
-and gives."""
+to approve the call of any tool, `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/role asked`, each
+with the hook's input on stdin. It runs the code of this folder, whose `command` module says what
+it takes and gives."""
 
 from __future__ import annotations
 
