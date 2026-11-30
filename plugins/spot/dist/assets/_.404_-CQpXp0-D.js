@@ -1,1 +1,0 @@
-import{at as e,d as t,dt as n}from"./virtual_solid-ssr-entry-client-7HnI8Mvt.js";var r=n(`<section class=p-4><h2 class=font-semibold>No such page</h2><p class=text-ink-muted>spot has no page at this address. `);function i(){var n=r(),i=n.firstChild.nextSibling;return e(i,t,null),n}export{i as default};

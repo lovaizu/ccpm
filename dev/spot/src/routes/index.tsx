@@ -19,12 +19,6 @@ import { usePicked } from "../state/picked";
  */
 type Open = { kind: "form"; range: LineRange | undefined } | { kind: "thread"; id: string };
 
-// The element that a thread shows on: its last line, or the file's last where the file has grown
-// shorter since, or 0, the file's header, for a thread on the whole file or on a file now empty.
-function lineOf(thread: Thread, count: number): number {
-  return thread.lines === undefined ? 0 : Math.min(thread.lines.end, count);
-}
-
 function PickedFile(props: { path: string }) {
   // Read again on each change to the file that the server tells, as Claude Code edits it.
   const lines = createMemo(() => {
@@ -32,7 +26,10 @@ function PickedFile(props: { path: string }) {
     return linesOf(props.path);
   });
   const threads = () => threadsOn(props.path);
-  const elementOf = (thread: Thread) => lineOf(thread, lines().length);
+  // The element that a thread shows on: its last line, or the file's last where the file has grown
+  // shorter since, or 0, the file's header, for a thread on the whole file or on a file now empty.
+  const elementOf = (thread: Thread): number =>
+    thread.lines === undefined ? 0 : Math.min(thread.lines.end, lines().length);
   const [open, setOpen] = createSignal<Open>();
   const [draft, setDraft] = createSignal("");
   // The open thread, while it's still on the page.
@@ -58,8 +55,9 @@ function PickedFile(props: { path: string }) {
   const topOf = (element: number): number => {
     resized();
     lines();
-    const line = sheet?.querySelector<HTMLElement>(`[data-line="${element}"]`);
-    if (sheet === undefined || line === null || line === undefined) return 0;
+    if (sheet === undefined) return 0;
+    const line = sheet.querySelector<HTMLElement>(`[data-line="${element}"]`);
+    if (line === null) return 0;
     // The file's header sticks at the top of the sheet as the file scrolls, so its path lies where
     // it does in the header, which starts at the sheet's top.
     if (element === 0) return line.offsetTop;

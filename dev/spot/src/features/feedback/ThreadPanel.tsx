@@ -36,10 +36,10 @@ function Answer(props: { answer: string | undefined; interrupted: boolean }) {
  * While `open` is true, as the user sees it, its messages scroll within it, no taller than half the
  * window, to the newest, as it opens and as each message comes, and it counts each answer in it as
  * seen. As it opens, the page scrolls as little as it takes to show it, as for a thread on the whole
- * file, whose card lies at the lane's top. A reply, sent as MessageForm sends, goes
- * to the session as the thread's next prompt, and the field empties once the server holds it; the
- * user is notified of why where the session didn't take it. Resolve takes the thread off the page,
- * and notifies the user of why where it couldn't; Close calls `onClose`.
+ * file, whose card lies at the lane's top. A reply, sent as MessageForm sends, goes to the session
+ * as the thread's next prompt, and the field empties once the server holds it; the user is notified
+ * of why where the session didn't take it. Resolve takes the thread off the page, and notifies the
+ * user of why where it couldn't; Close calls `onClose`.
  */
 export default function ThreadPanel(props: { thread: Thread; open: boolean; onClose: () => void }) {
   const [draft, setDraft] = createSignal("");

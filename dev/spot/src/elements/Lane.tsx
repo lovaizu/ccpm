@@ -18,28 +18,21 @@ function stack(
   height: (key: string) => number,
   anchor: string | undefined,
 ): { tops: Map<string, number>; bottom: number } {
-  const at = cards.findIndex((card) => card.key === anchor);
+  const raised = cards.map((card) => card.top);
   // Above the anchored card, from it upward, each ends no lower than the room above the next.
-  let below = Number.POSITIVE_INFINITY;
-  const raised = cards
-    .toReversed()
-    .map((card, fromEnd) => {
-      const top =
-        cards.length - 1 - fromEnd < at
-          ? Math.min(card.top, below - GAP - height(card.key))
-          : card.top;
-      below = top;
-      return { key: card.key, top };
-    })
-    .toReversed();
+  const at = cards.findIndex((card) => card.key === anchor);
+  for (let index = at - 1; index >= 0; index--) {
+    const card = cards[index] as Card;
+    raised[index] = Math.min(card.top, (raised[index + 1] as number) - GAP - height(card.key));
+  }
   // From the top down, none starts above the lane's top or over the one before.
   let bottom = -GAP;
   const placed = new Map<string, number>();
-  for (const card of raised) {
-    const top = Math.max(card.top, bottom + GAP);
+  cards.forEach((card, index) => {
+    const top = Math.max(raised[index] as number, bottom + GAP);
     placed.set(card.key, top);
     bottom = top + height(card.key);
-  }
+  });
   return { tops: placed, bottom: Math.max(bottom, 0) };
 }
 
