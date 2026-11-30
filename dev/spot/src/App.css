@@ -46,6 +46,9 @@
   --shadow-*: initial;
   --shadow-raised:
     0 1px 2px light-dark(#1c243014, #00000066), 0 8px 24px -8px light-dark(#1c243029, #00000099);
+  /* The faint glow on the frame of the element under the mouse cursor: the pencil's blue, thin. */
+  --shadow-glow:
+    0 0 0 1px light-dark(#1d5bc433, #7cb0f233), 0 0 6px 1px light-dark(#1d5bc426, #7cb0f226);
 }
 
 :root {

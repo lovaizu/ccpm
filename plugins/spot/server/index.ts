@@ -7,8 +7,9 @@ import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { PROBE_PATH, proofOf } from "./probe";
-import { commandOf, Relay, resultOf, WrongMessage } from "./relay";
+import { answerOf, commandOf, isRefusal, Relay, resultOf, WrongMessage } from "./relay";
 import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
+import { Threads } from "./threads";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
@@ -48,7 +49,10 @@ async function answerMessage<T>(
   }
 }
 
-function servePage(settings: Settings, relay: Relay): void {
+// The path of a thread's own address, `/api/threads/<id>`.
+const THREAD_PATH = /^\/api\/threads\/([^/]+)$/;
+
+function servePage(settings: Settings, relay: Relay, threads: Threads): void {
   const expected = { host: pageHostOf(settings), token: settings.token };
   const server = Bun.serve({
     hostname: settings.address,
@@ -64,14 +68,22 @@ function servePage(settings: Settings, relay: Relay): void {
       if (pathname === "/api/events" && request.method === "GET") {
         // The stream stays open for as long as the page follows it.
         server.timeout(request, 0);
-        return new Response(relay.stream(request.signal), {
+        return new Response(relay.stream(request.signal, { threads: threads.all() }), {
           headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
         });
       }
       if (pathname === "/api/commands" && request.method === "POST") {
-        return answerMessage(request, commandOf, (command) =>
-          Response.json({ id: relay.hold(command) }, { status: 202 }),
-        );
+        return answerMessage(request, commandOf, (command) => {
+          const id = crypto.randomUUID();
+          relay.hold({ id, ...threads.take(id, command) });
+          return Response.json({ id }, { status: 202 });
+        });
+      }
+      const thread = THREAD_PATH.exec(pathname)?.[1];
+      if (thread !== undefined && request.method === "DELETE") {
+        return threads.resolve(decodeURIComponent(thread))
+          ? new Response(null, { status: 204 })
+          : new Response("spot: no such thread on the page", { status: 404 });
       }
       if (pathname.startsWith("/api/")) return new Response("spot: no such API", { status: 404 });
       return file(pathname);
@@ -79,7 +91,7 @@ function servePage(settings: Settings, relay: Relay): void {
   });
 }
 
-function serveMod(settings: Settings, relay: Relay): void {
+function serveMod(settings: Settings, relay: Relay, threads: Threads): void {
   rmSync(settings.socket, { force: true });
   Bun.serve({
     unix: settings.socket,
@@ -88,7 +100,15 @@ function serveMod(settings: Settings, relay: Relay): void {
       if (pathname === "/commands" && request.method === "GET") return Response.json(relay.take());
       if (pathname === "/results" && request.method === "POST") {
         return answerMessage(request, resultOf, (result) => {
+          // A comment or reply that never reached the session leaves no trace in its thread.
+          if (isRefusal(result.result)) threads.withdraw(result.id);
           relay.tell("result", result);
+          return new Response(null, { status: 204 });
+        });
+      }
+      if (pathname === "/answers" && request.method === "POST") {
+        return answerMessage(request, answerOf, ({ id, answer }) => {
+          threads.answer(id, answer);
           return new Response(null, { status: 204 });
         });
       }
@@ -107,15 +127,16 @@ try {
   throw error;
 }
 const relay = new Relay();
+const threads = new Threads((event, data) => relay.tell(event, data));
 try {
-  servePage(settings, relay);
+  servePage(settings, relay, threads);
 } catch (error) {
   if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
   fail(
     `port ${settings.port} of ${settings.address} is in use; set another port by ${SETTINGS_PLACE}`,
   );
 }
-serveMod(settings, relay);
+serveMod(settings, relay, threads);
 // The page reads a file again once it's told that the file changed.
 watchFiles(process.cwd(), (path) => relay.tell("changed", { path }));
 console.log(`ready http://${pageHostOf(settings)}/`);

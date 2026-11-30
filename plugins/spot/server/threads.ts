@@ -1,0 +1,151 @@
+// Which threads of feedback the page shows while the server runs: each opened by a comment on a
+// file's lines or on the file as a whole, the comments and replies in it each with Claude Code's
+// answer once it comes, until the user resolves the thread.
+import { WrongMessage } from "./relay";
+
+/** The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later. */
+type Lines = { start: number; end: number };
+
+/**
+ * One comment or reply of a thread, under the id of the command that took it to the session, with
+ * Claude Code's answer once the turn that it started ends.
+ */
+type Exchange = { id: string; comment: string; answer?: string };
+
+/**
+ * A thread as the page's state/feedback.ts reads it: on the lines `lines` of the file at `path`,
+ * from the working folder, or on the whole file where `lines` is absent. Its id is the id of the
+ * command of the comment that opened it.
+ */
+export type Thread = { id: string; path: string; lines?: Lines; exchanges: Exchange[] };
+
+/** A command of the page, without the id that the relay gives it. */
+type Asked = { command: string; params: Record<string, unknown> };
+
+function isLine(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1;
+}
+
+function commentOf(params: Record<string, unknown>): string {
+  const { comment } = params;
+  if (typeof comment !== "string" || comment.trim() === "") {
+    throw new WrongMessage('a comment\'s "comment" must be the text that the user wrote');
+  }
+  return comment.trim();
+}
+
+function linesOf(params: Record<string, unknown>): Lines | undefined {
+  const { start, end } = params;
+  if (start === undefined && end === undefined) return undefined;
+  if (!isLine(start) || !isLine(end)) {
+    throw new WrongMessage(
+      'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file',
+    );
+  }
+  if (end < start) throw new WrongMessage('a comment\'s "end" must be no line before its "start"');
+  return { start, end };
+}
+
+// The parameters that the mod's hooks/commands.ts names the place by.
+function placeOf(thread: Thread): Record<string, unknown> {
+  return { path: thread.path, ...thread.lines };
+}
+
+/** The threads that the page shows, each told to the pages as it changes. */
+export class Threads {
+  #threads = new Map<string, Thread>();
+  #tell: (event: string, data: unknown) => void;
+
+  /**
+   * Tells `tell` each change: the event `thread` with a thread opened or changed, and `resolved`
+   * with `{ id }` of a thread that left the page.
+   */
+  constructor(tell: (event: string, data: unknown) => void) {
+    this.#tell = tell;
+  }
+
+  /** Gives each thread, in the order they were opened. */
+  all(): Thread[] {
+    return [...this.#threads.values()];
+  }
+
+  /**
+   * Takes the page's command `id` before the mod does, and gives what the mod is to take. A
+   * `comment`, `{ path, start?, end?, comment }`, opens a thread under `id`; a `reply`, `{ thread,
+   * comment }`, adds to the thread of that id, and the mod takes it as `{ path, start?, end?,
+   * comment }` of that thread. Any other command passes as it came. Throws WrongMessage, naming
+   * what it accepts, for parameters of neither shape and for a reply to no thread on the page.
+   */
+  take(id: string, asked: Asked): Asked {
+    if (asked.command === "comment") return this.#open(id, asked.params);
+    if (asked.command === "reply") return this.#reply(id, asked.params);
+    return asked;
+  }
+
+  #open(id: string, params: Record<string, unknown>): Asked {
+    const { path } = params;
+    if (typeof path !== "string" || path === "") {
+      throw new WrongMessage(
+        'a comment\'s "path" must be the path of a file from the working folder',
+      );
+    }
+    const lines = linesOf(params);
+    const comment = commentOf(params);
+    const thread: Thread = { id, path, ...(lines && { lines }), exchanges: [{ id, comment }] };
+    this.#threads.set(id, thread);
+    this.#tell("thread", thread);
+    return { command: "comment", params: { ...placeOf(thread), comment } };
+  }
+
+  #reply(id: string, params: Record<string, unknown>): Asked {
+    const thread = this.#threads.get(String(params.thread));
+    if (thread === undefined) {
+      throw new WrongMessage('a reply\'s "thread" must be the id of a thread on the page');
+    }
+    const comment = commentOf(params);
+    thread.exchanges.push({ id, comment });
+    this.#tell("thread", thread);
+    return { command: "reply", params: { ...placeOf(thread), comment } };
+  }
+
+  #holding(id: string): Thread | undefined {
+    for (const thread of this.#threads.values()) {
+      if (thread.exchanges.some((exchange) => exchange.id === id)) return thread;
+    }
+    return undefined;
+  }
+
+  /**
+   * Puts `answer` with the comment or reply `id`. Leaves the threads alone where none holds it, as
+   * once its thread was resolved.
+   */
+  answer(id: string, answer: string): void {
+    const thread = this.#holding(id);
+    if (thread === undefined) return;
+    const exchange = thread.exchanges.find((each) => each.id === id)!;
+    exchange.answer = answer;
+    this.#tell("thread", thread);
+  }
+
+  /**
+   * Takes the comment or reply `id` back, as it never reached the session, and with it the thread
+   * that it opened. Leaves the threads alone where none holds it.
+   */
+  withdraw(id: string): void {
+    const thread = this.#holding(id);
+    if (thread === undefined) return;
+    if (thread.id === id) {
+      this.resolve(id);
+      return;
+    }
+    thread.exchanges = thread.exchanges.filter((exchange) => exchange.id !== id);
+    this.#tell("thread", thread);
+  }
+
+  /** Takes the thread `id` off the page. Gives false where no thread has that id. */
+  resolve(id: string): boolean {
+    if (!this.#threads.delete(id)) return false;
+    this.#tell("resolved", { id });
+    return true;
+  }
+}

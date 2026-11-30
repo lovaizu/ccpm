@@ -1,11 +1,12 @@
 // What the page knows of the Claude Code session that spot serves: whether its link to the session
-// stands, as the stream of the server's events says, which also brings each command's result and
-// each change to a file.
+// stands, as the stream of the server's events says, which also brings each command's result, each
+// change to a file, and the threads of feedback with each change to them.
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { events, Refused } from "../api/server";
 import { MissingToken, REOPEN } from "../api/token";
 import { abandon, open, settle } from "./commands";
+import { drop, put, setAll } from "./feedback";
 import { markChanged } from "./files";
 
 /** The link to the session: being made, standing, or ended. */
@@ -30,9 +31,12 @@ function fieldOf(data: unknown, field: string, event: string): string {
 
 function hear(event: string, data: unknown): void {
   if (event === "ready") {
+    setAll((data as { threads?: unknown } | null)?.threads);
     setLink("open");
     open();
   }
+  if (event === "thread") put(data);
+  if (event === "resolved") drop(fieldOf(data, "id", event));
   if (event === "result") settle(fieldOf(data, "id", event), (data as { result?: unknown }).result);
   if (event === "changed") markChanged(fieldOf(data, "path", event));
 }
@@ -55,9 +59,9 @@ export { link };
 
 /**
  * Opens the stream of the server's events, keeping `link()` up to date, handing each command's
- * result to commands.ts and each change to a file to files.ts, and notifying the user, with what to
- * do, where the address has no token, the server refuses it, or the link ends.
- * Gives the function that closes the stream.
+ * result to commands.ts, each change to a file to files.ts and each thread to feedback.ts, and
+ * notifying the user, with what to do, where the address has no token, the server refuses it, or
+ * the link ends. Gives the function that closes the stream.
  */
 export function connect(): () => void {
   const stop = new AbortController();

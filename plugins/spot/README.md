@@ -3,17 +3,15 @@
 spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from
 a page in your browser, and sends each comment to your Claude Code session.
 
-TODO: the thread that each comment, on lines or on the whole file, starts at its place on the page,
-where Claude Code's answer shows, you reply and ask for the fix, and Resolve takes it off the page
-once you're done.
+Each comment, on lines or on the whole file, stays on the page as a thread at its place. Claude
+Code's answer shows in the thread, you reply there and ask for the fix, and **Resolve** takes the
+thread off the page once you're done.
 
 spot is in development, at version 0.1.0. It runs only where Claude Code has turned on plugins'
 function hooks for your account, which you can't turn on yourself. Where it runs, you can pick a
-file, comment on its lines, and see each change to it at once. The page doesn't keep the comments
-that you've sent yet: once sent, each one lives in your session's conversation.
-
-TODO: in place of the sentence that the page doesn't keep the comments yet, what it keeps of the
-threads: each one stays while spot's server runs, a reload of the page included.
+file, comment on its lines or on the whole file, talk in each comment's thread, and see each change
+to the file at once. The page keeps each thread while spot's server runs, a reload of the page
+included.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. With it, you point at the exact lines that your feedback is about, talk the fix
@@ -27,8 +25,8 @@ for a pull request review.
 - spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.
 - spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'
   reviews, use the pull request.
-- TODO: that spot doesn't keep a thread once its server stops, such as when the session ends, and
-  that what you and Claude Code said in it stays in the session's conversation.
+- spot doesn't keep a thread once its server stops, such as when the session ends. What you and
+  Claude Code said in it stays in the session's conversation.
 - spot doesn't add to its file list the files made after the page opened. Reload the page to see
   them.
 
@@ -149,7 +147,7 @@ session as a prompt that names the file and the lines, and Claude Code fixes the
 
 ```console
 › Prompt from the spot plugin
-❯ A comment from spot on README.md, lines 5-9:
+❯ A comment from spot on README.md, lines 5-9 (2f1c9a4e-7b3d-4e8a-9c61-5d0e8b7a3f12):
 
   Say which Python tidy needs before the command, as pyproject.toml gives it.
 
@@ -185,26 +183,42 @@ taking the thread off the page.
 spot sends your comment on the lines that you picked into your Claude Code session as a prompt that
 names the file and the lines, and shows the file again each time it changes.
 
-TODO: in place of the sentence on what spot sends and shows, the one way with the threads: spot
-keeps your talk with Claude Code at its place in the file, as a thread whose every message also goes
-through your session.
+spot keeps your talk with Claude Code at its place in the file, as a thread whose every message
+also goes through your session.
 
-TODO: a heading of its own and its answer for each of these doubts:
+### "Can you comment on a whole file, not only on its lines?"
 
-- "Can you comment on a whole file, not only on its lines?": the comment on the file as a whole,
-  and the prompt that names the file alone.
-- "Does Claude Code's answer land in the right thread?": the answer of the turn that each prompt
-  from spot started, shown in that prompt's thread alone.
-- "Does what you say in a thread stay in the terminal's conversation?": each reply entering the
-  session as the next prompt that names the file and the lines, beside Claude Code's answer.
-- "How do you ask for the fix?": a reply in the thread, with no button of its own.
-- "What happens to a thread once you're done, or reload the page?": how Resolve takes it off the
-  page, and how the threads stay while spot's server runs.
+Yes. **Comment on the file**, beside the file's path, opens the comment form for the whole file.
+The prompt then names the file alone, as `A comment from spot on README.md (<id>):`, and the thread
+lies under the file's path.
+
+### "Does Claude Code's answer land in the right thread?"
+
+Yes. Each prompt that spot sends names an id of its own, the `<id>` in its first line. Once the turn
+that the prompt started ends, spot takes Claude Code's last answer of that turn and shows it under
+that prompt in its thread alone. A turn that you start in the terminal shows in no thread.
+
+### "Does what you say in a thread stay in the terminal's conversation?"
+
+Yes. Each reply enters the session as your next prompt, which names the file and the lines, as
+`A reply from spot on README.md, lines 5-9 (<id>):`. The session's conversation holds your comment,
+each reply, and Claude Code's answers, as if you had typed them there.
+
+### "How do you ask for the fix?"
+
+Reply in the thread, as you would in the terminal, such as `Fix it so.` The thread has no button of
+its own for the fix: what you ask is a reply like any other.
+
+### "What happens to a thread once you're done, or reload the page?"
+
+**Close** lays the thread down, and a tag at the end of its last line, which counts its messages,
+opens it again. **Resolve** takes the thread off the page for good. spot's server keeps each thread
+that you haven't resolved while it runs, so a reload of the page shows them again.
 
 ### "Telling Claude Code which lines you mean takes long, and it still guesses wrong."
 
 You select the lines on the page, and spot writes the file's path and the line numbers into the
-prompt, as `A comment from spot on README.md, lines 5-9:`. Claude Code reads exactly the lines that
+prompt, as `A comment from spot on README.md, lines 5-9 (<id>):`. Claude Code reads exactly the lines that
 you mean, and you write only what's wrong with them.
 
 ### "Does the comment start a conversation of its own?"
@@ -223,7 +237,7 @@ spot can't read `keybindings.json`, as when it isn't JSON, the page says why, an
 Claude Code** button sends the comment. When you type Japanese, the Enter that confirms your input
 method's conversion sends nothing.
 
-TODO: that a reply in a thread sends and breaks a line by the same keys.
+A reply in a thread sends and starts a new line by the same keys.
 
 ### "What if Claude Code is still at work when you send a comment?"
 

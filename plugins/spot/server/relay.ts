@@ -58,16 +58,31 @@ export function resultOf(text: string): { id: string; result: unknown } {
   return { id, result };
 }
 
+/**
+ * Gives the id and the answer of the mod's JSON, `{ "id": <a command's id>, "answer": <text> }`,
+ * Claude Code's answer to the prompt of that command. Throws WrongMessage, naming what it accepts,
+ * for any other text.
+ */
+export function answerOf(text: string): { id: string; answer: string } {
+  const { id, answer } = objectOf(text, "an answer");
+  if (typeof id !== "string") throw new WrongMessage("an answer's \"id\" must be a command's id");
+  if (typeof answer !== "string") throw new WrongMessage('an answer\'s "answer" must be text');
+  return { id, answer };
+}
+
+/** Gives whether a command's result is a refusal, `{ "error": <why> }`, as the mod writes one. */
+export function isRefusal(result: unknown): boolean {
+  return isObject(result) && typeof result.error === "string";
+}
+
 /** The commands held for the mod and the pages that follow the stream of events. */
 export class Relay {
   #held: Command[] = [];
   #pages = new Set<ReadableStreamDefaultController<string>>();
 
-  /** Holds the command for the mod, and gives the id that its result comes back under. */
-  hold(command: Omit<Command, "id">): string {
-    const id = crypto.randomUUID();
-    this.#held.push({ id, ...command });
-    return id;
+  /** Holds the command for the mod, its result coming back under its id. */
+  hold(command: Command): void {
+    this.#held.push(command);
   }
 
   /** Gives each command held, in the order the page sent them, and holds none after. */
@@ -82,16 +97,16 @@ export class Relay {
   }
 
   /**
-   * Gives a page's stream of server-sent events, which starts with the event `ready` and ends when
-   * `signal` aborts.
+   * Gives a page's stream of server-sent events, which starts with the event `ready`, its data
+   * `ready`, and ends when `signal` aborts.
    */
-  stream(signal: AbortSignal): ReadableStream<string> {
+  stream(signal: AbortSignal, ready: unknown): ReadableStream<string> {
     const pages = this.#pages;
     let beat: ReturnType<typeof setInterval>;
     return new ReadableStream<string>({
       start(page) {
         pages.add(page);
-        page.enqueue(eventText("ready", {}));
+        page.enqueue(eventText("ready", ready));
         beat = setInterval(() => page.enqueue(": keep-alive\n\n"), KEEP_ALIVE_MS);
         signal.addEventListener("abort", () => {
           clearInterval(beat);

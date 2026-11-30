@@ -1,23 +1,24 @@
-// How the page shows a file: its lines, each with its number, which picks the lines a comment is
-// on, and the selected lines marked.
-import type { ParentProps } from "solid-js";
+// How the page shows a file: its lines, each with its number, each an element that the user points
+// at and picks for a comment, the selected lines marked, and what lies on each line or over it.
+import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import type { LineRange } from "../../state/feedback";
 
 /**
- * Shows `lines`, numbered from 1, with `selected` marked and `children`, such as the comment's
- * form, under the last selected line, aligned with the code. A press on a line's number calls
- * `onSelect` with that line alone; with Shift held, with the lines from the one pressed before to
- * this one.
+ * Shows `lines`, numbered from 1, with `selected` marked and a faint glow on the frame of the line
+ * under the mouse cursor. A press on a line, its number or its text where no text is selected,
+ * calls `onSelect` with that line alone; with Shift held, with the lines from the one pressed
+ * before to this one. `marks(line)` shows at the end of each line, and `over(line)` lies over the
+ * lines below it, aligned with the code.
  */
-export default function FileLines(
-  props: ParentProps<{
-    lines: string[];
-    selected: LineRange | undefined;
-    onSelect: (range: LineRange) => void;
-  }>,
-) {
+export default function FileLines(props: {
+  lines: string[];
+  selected: LineRange | undefined;
+  onSelect: (range: LineRange) => void;
+  marks: (line: number) => JSX.Element;
+  over: (line: number) => JSX.Element;
+}) {
   // The line that a press with Shift extends the selection from.
   let anchor = 1;
   const select = (line: number, extending: boolean) => {
@@ -34,8 +35,14 @@ export default function FileLines(
             // Lines are counted from 1, as the comment names them.
             const number = index + 1;
             return (
-              <li>
-                <div class={["flex", { "bg-mark": isSelected(number) }]}>
+              <li class="relative">
+                {/* The glow reaches over the lines beside it, so the line lies above them. */}
+                <div
+                  class={[
+                    "flex hover:relative hover:z-1 hover:shadow-glow",
+                    { "bg-mark": isSelected(number) },
+                  ]}
+                >
                   {/* The numbers touch each other, so the focus ring lies inside the number, where
                       none beside it covers it, and on the pencil it takes on-pencil, as DESIGN.md
                       says. */}
@@ -53,13 +60,20 @@ export default function FileLines(
                   >
                     {number}
                   </button>
-                  <span class="flex-1 pr-4 break-all whitespace-pre-wrap">{line()}</span>
+                  {/* A press that ends a drag over the text leaves its selection for copying. */}
+                  <span
+                    class="flex-1 cursor-pointer pr-4 break-all whitespace-pre-wrap"
+                    onClick={(event) => {
+                      if (getSelection()?.isCollapsed !== false) select(number, event.shiftKey);
+                    }}
+                  >
+                    {line()}
+                  </span>
+                  <span class="flex shrink-0 items-start gap-1 pr-4">{props.marks(number)}</span>
                 </div>
                 {/* Its margins are the numbers' w-14 and the code's pr-4, so it starts and ends where
                     the code does. */}
-                <Show when={props.selected?.end === number}>
-                  <div class="my-1 mr-4 ml-14">{props.children}</div>
-                </Show>
+                <div class="absolute top-full right-4 left-14 z-10 mt-1">{props.over(number)}</div>
               </li>
             );
           }}

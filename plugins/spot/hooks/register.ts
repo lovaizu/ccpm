@@ -1,8 +1,9 @@
 // spot in the Claude Code session: the tool that /spot:up's skill calls, which starts spot's server
-// and gives what /spot:up tells the user, and the pull of each command that the page sends, which
-// commands.ts routes.
+// and gives what /spot:up tells the user, the pull of each command that the page sends, which
+// commands.ts routes, and the answer of each turn that a prompt of the page started, which goes
+// back to the server under that prompt's id.
 import type { EngineInterface, PluginOptions, Register, Timer } from "claude-code";
-import { routeOf, type Params } from "./commands";
+import { idOfPrompt, routeOf, type Params } from "./commands";
 import { isPublished } from "./published";
 import { addressOf, startResultOf, JUDGMENT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
 
@@ -13,7 +14,7 @@ const SOCKET_URL = "http://spot";
 // What the server prints once it listens: `ready` and the page's address.
 const READY = /^ready (\S+)$/m;
 
-type Running = { url: string; pull: Timer };
+type Running = { url: string; socket: string; pull: Timer };
 // Also in the server, as server/relay.ts's Command.
 type Command = { id: string; command: string; params: Params };
 
@@ -58,18 +59,35 @@ function serve(
   });
 }
 
+/**
+ * The server this session runs, where /spot:up started one, whether a pull is under way, the id of
+ * each prompt of the page submitted whose turn hasn't started, and the id of the prompt that each
+ * turn under way started, by the turn's id.
+ */
+type State = {
+  running?: Running;
+  isPulling: boolean;
+  submitted: Set<string>;
+  turns: Map<string, string>;
+};
+
 /** Carries out the command by its route in commands.ts, and gives its result for the page. */
-async function dispatch($: EngineInterface, command: Command): Promise<unknown> {
+async function dispatch($: EngineInterface, state: State, command: Command): Promise<unknown> {
   const route = routeOf(command.command);
   if (route === undefined) return { error: `spot: no command "${command.command}"` };
   if (route.to === "prompt") {
-    await $.prompt.submit({ text: route.text(command.params) });
-    return { submitted: true };
+    const text = route.text(command.params, command.id);
+    // The turn may start before the submission resolves.
+    state.submitted.add(command.id);
+    const submitted = await $.prompt.submit({ text });
+    if (submitted.drop === undefined) return { submitted: true };
+    state.submitted.delete(command.id);
+    return { error: `spot: Claude Code didn't take the ${command.command}: ${submitted.drop}` };
   }
   if (route.to === "agent") {
     const spawned = await $.agent.spawn({
       subagentType: route.agent,
-      prompt: route.text(command.params),
+      prompt: route.text(command.params, command.id),
     });
     return "deny" in spawned ? { error: spawned.deny } : { agentId: spawned.agentId };
   }
@@ -80,10 +98,15 @@ async function dispatch($: EngineInterface, command: Command): Promise<unknown> 
 }
 
 /** Carries out a command of the page, and posts its result to the server for the page. */
-async function runCommand($: EngineInterface, socket: string, command: Command): Promise<void> {
+async function runCommand(
+  $: EngineInterface,
+  state: State,
+  socket: string,
+  command: Command,
+): Promise<void> {
   let result: unknown;
   try {
-    result = await dispatch($, command);
+    result = await dispatch($, state, command);
   } catch (error) {
     // The page that sent the command is the one to hear why it failed.
     result = { error: `spot: ${command.command} failed: ${String(error)}` };
@@ -95,15 +118,13 @@ async function runCommand($: EngineInterface, socket: string, command: Command):
   });
 }
 
-/** The server this session runs, where /spot:up started one, and whether a pull is under way. */
-type State = { running?: Running; isPulling: boolean };
-
 async function pull($: EngineInterface, state: State, socket: string): Promise<void> {
   if (state.isPulling) return;
   state.isPulling = true;
   try {
     const taken = await $.http.fetch(`${SOCKET_URL}/commands`, { socketPath: socket });
-    for (const command of JSON.parse(taken.text) as Command[]) void runCommand($, socket, command);
+    for (const command of JSON.parse(taken.text) as Command[])
+      void runCommand($, state, socket, command);
   } finally {
     state.isPulling = false;
   }
@@ -134,7 +155,11 @@ async function start(
     );
   });
   const url = `${page}#token=${token}`;
-  state.running = { url, pull: $.clock.every(PULL_MS, () => void pull($, state, socket)) };
+  state.running = {
+    url,
+    socket,
+    pull: $.clock.every(PULL_MS, () => void pull($, state, socket)),
+  };
   return url;
 }
 
@@ -166,9 +191,46 @@ async function runStart(
   return { result: startResultOf(judgment, url, isPortPublished) };
 }
 
-/** Gives the session the tool mcp__spot__start, which /spot:up's skill calls, and serves it. */
+// The answer that the page shows of a turn: Claude Code's last text, or why the turn ended without.
+function answerText(answer: string, reason: string): string {
+  if (answer !== "") return answer;
+  return reason === "aborted"
+    ? "spot: the turn was interrupted before Claude Code answered."
+    : `spot: the turn ended without an answer, by ${reason}.`;
+}
+
+/**
+ * Posts the answer of the turn `turnId` to the server, where a prompt of the page started the turn,
+ * and tells the user where the server can't take it.
+ */
+async function answer(
+  $: EngineInterface,
+  state: State,
+  turnId: string,
+  text: string,
+): Promise<void> {
+  const id = state.turns.get(turnId);
+  if (id === undefined) return;
+  state.turns.delete(turnId);
+  if (state.running === undefined) return;
+  try {
+    await $.http.fetch(`${SOCKET_URL}/answers`, {
+      method: "POST",
+      body: JSON.stringify({ id, answer: text }),
+      socketPath: state.running.socket,
+    });
+  } catch (error) {
+    $.ui.toast(`spot: Claude Code's answer didn't reach its thread on the page: ${String(error)}`);
+  }
+}
+
+/**
+ * Gives the session the tool mcp__spot__start, which /spot:up's skill calls, and serves it; and,
+ * once the server runs, posts the answer of each turn of the main loop that a prompt of the page
+ * started to the server under the prompt's id.
+ */
 export const register: Register = (on, options) => {
-  const state: State = { isPulling: false };
+  const state: State = { isPulling: false, submitted: new Set(), turns: new Map() };
 
   on("session.start", async ($, e, next) => {
     await $.tool.register({
@@ -181,4 +243,16 @@ export const register: Register = (on, options) => {
   });
 
   on("tool.run", { tool: "mcp__spot__start" }, ($, e) => runStart($, state, options, e));
+
+  // A turn of the main loop that a prompt of the page started names the prompt's id in its text.
+  on("turn.start", ($, e, next) => {
+    const id = e.agentId === undefined ? idOfPrompt(e.text) : undefined;
+    if (id !== undefined && state.submitted.delete(id)) state.turns.set(e.turnId, id);
+    return next(e);
+  });
+
+  on("turn.complete", async ($, e, next) => {
+    if (e.agentId === undefined) await answer($, state, e.turnId, answerText(e.answer, e.reason));
+    return next(e);
+  });
 };

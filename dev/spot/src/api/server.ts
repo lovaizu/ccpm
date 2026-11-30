@@ -43,6 +43,17 @@ export async function send(command: string, params: Record<string, unknown>): Pr
   return id;
 }
 
+/**
+ * Has the server take the thread `id` off the page, which it then tells as the event `resolved`.
+ * Throws Refused where the server refuses the page's token, and Error, naming the status and the
+ * server's answer, where it has no thread of that id or refuses for another reason.
+ */
+export async function resolveThread(id: string): Promise<void> {
+  await checked(
+    await fetch(`/api/threads/${encodeURIComponent(id)}`, { method: "DELETE", headers: headers() }),
+  );
+}
+
 // One server-sent event, as spot's server/relay.ts writes it.
 function eventOf(block: string): ServerEvent | undefined {
   let event = "message";

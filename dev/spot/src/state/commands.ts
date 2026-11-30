@@ -21,15 +21,21 @@ function isRefusal(result: unknown): result is { error: string } {
 }
 
 /**
- * Sends the command with its parameters, once the stream stands, and gives its result. Throws
- * Error, with spot's message, where the command was refused, its route failed, or the link to the
- * session ended before its result came, the stream having stood or not, and what `send()` of
- * api/server.ts throws.
+ * Sends the command with its parameters, once the stream stands, and gives its result, calling
+ * `onSent`, where given, with the id that the server gave the command once it has. Throws Error,
+ * with spot's message, where the command was refused, its route failed, or the link to the session
+ * ended before its result came, the stream having stood or not, and what `send()` of api/server.ts
+ * throws.
  */
-export async function ask(command: string, params: Record<string, unknown>): Promise<unknown> {
+export async function ask(
+  command: string,
+  params: Record<string, unknown>,
+  onSent?: (id: string) => void,
+): Promise<unknown> {
   if (lost !== undefined) throw new Error(lost);
   await opened.promise;
   const id = await send(command, params);
+  onSent?.(id);
   return new Promise((resolve, reject) => {
     // The link may have ended while the command went to the server.
     if (lost === undefined) waiting.set(id, { resolve, reject });
