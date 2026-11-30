@@ -38,6 +38,16 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make /spot have the session's Claude judge whether it runs inside sbx, start spot's server on 0.0.0.0 for that run inside sbx and on 127.0.0.1 outside, with the Address setting overriding the judgment where set, and answer with the judgment, the sbx port publish command with the sandbox's name and the port inside sbx, and the page's URL.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

@@ -1,14 +1,17 @@
 // What Claude's judgment of whether the session runs inside a Docker Sandbox (sbx) changes: the
 // address that spot's server listens on, and what /spot tells the user to do to open the page.
 
-/** Claude's judgment of where the session runs: inside the sbx sandbox `name`, or outside sbx. */
-export type Judgment = { isInsideSbx: true; name: string } | { isInsideSbx: false };
+/**
+ * Claude's judgment of where the session runs: inside the sbx sandbox `sandboxName`, or outside
+ * sbx.
+ */
+export type Judgment = { isInsideSbx: true; sandboxName: string } | { isInsideSbx: false };
 
 /**
  * The input of the tool start, as Claude gives it after /spot's skill: `isInsideSbx`, and with it
  * `sandboxName`, the sandbox's name, where it's true.
  */
-export const INPUT_SCHEMA = {
+export const JUDGMENT_SCHEMA = {
   type: "object",
   properties: {
     isInsideSbx: {
@@ -42,7 +45,7 @@ export function judgmentOf(input: Record<string, unknown>): Judgment {
       `spot: inside sbx, "sandboxName" must be the sandbox's name, of letters, digits, "_", ".", and "-", not ${JSON.stringify(sandboxName ?? null)}`,
     );
   }
-  return { isInsideSbx, name: sandboxName };
+  return { isInsideSbx, sandboxName };
 }
 
 /**
@@ -64,9 +67,9 @@ export function answerOf(judgment: Judgment, url: string): string {
   }
   const port = new URL(url).port;
   return [
-    `Claude judged that this session runs inside the Docker Sandbox (sbx) ${judgment.name}. On the host, run:`,
+    `Claude judged that this session runs inside the Docker Sandbox (sbx) ${judgment.sandboxName}. On the host, run:`,
     "",
-    `sbx port publish ${judgment.name} ${port}:${port}`,
+    `sbx port publish ${judgment.sandboxName} ${port}:${port}`,
     "",
     `Then open ${url}`,
   ].join("\n");

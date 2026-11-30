@@ -3,7 +3,7 @@
 // routes.
 import type { EngineInterface, PluginOptions, Register, Timer } from "claude-code";
 import { routeOf, type Params } from "./commands";
-import { addressOf, answerOf, INPUT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
+import { addressOf, answerOf, JUDGMENT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
 
 // How often the mod asks the server for the page's commands.
 const PULL_MS = 250;
@@ -74,7 +74,8 @@ async function dispatch($: EngineInterface, command: Command): Promise<unknown> 
   return ran.exitCode === 0 ? JSON.parse(ran.stdout) : { error: ran.stderr.trim() };
 }
 
-async function answer($: EngineInterface, socket: string, command: Command): Promise<void> {
+/** Carries out a command of the page, and posts its result to the server for the page. */
+async function runCommand($: EngineInterface, socket: string, command: Command): Promise<void> {
   let result: unknown;
   try {
     result = await dispatch($, command);
@@ -97,7 +98,7 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
   state.isPulling = true;
   try {
     const taken = await $.http.fetch(`${SOCKET_URL}/commands`, { socketPath: socket });
-    for (const command of JSON.parse(taken.text) as Command[]) void answer($, socket, command);
+    for (const command of JSON.parse(taken.text) as Command[]) void runCommand($, socket, command);
   } finally {
     state.isPulling = false;
   }
@@ -134,7 +135,7 @@ async function start(
 
 // The tool's input, Claude's judgment, comes from outside the mod, so a wrong one is refused with
 // what the tool accepts, for Claude to call it again.
-async function spot(
+async function runStart(
   $: EngineInterface,
   state: State,
   options: PluginOptions,
@@ -166,10 +167,10 @@ export const register: Register = (on, options) => {
       name: "start",
       description:
         "Starts spot's server for /spot, or finds the one this session runs, and gives /spot's answer to the user. Call it only as /spot says.",
-      inputSchema: INPUT_SCHEMA,
+      inputSchema: JUDGMENT_SCHEMA,
     });
     return next(e);
   });
 
-  on("tool.run", { tool: "mcp__spot__start" }, ($, e) => spot($, state, options, e));
+  on("tool.run", { tool: "mcp__spot__start" }, ($, e) => runStart($, state, options, e));
 };
