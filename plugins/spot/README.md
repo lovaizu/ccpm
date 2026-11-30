@@ -149,11 +149,11 @@ session as a prompt that names the file and the lines, as
 `pyproject.toml`. Its answer shows in the comment's thread, open in the lane at the right of the
 file, beside line 9:
 
-![spot's conversation pane with Claude Code's answer, which proposes a line on Python 3.10 and asks whether to make the edit](images/answer.png)
+![spot's lane with the comment's thread open beside line 9, showing Claude Code's answer, which proposes a line on Python 3.10 and asks whether to make the edit](images/answer.png)
 
 You agree with what Claude Code proposes, so you reply in the thread:
 
-![spot's conversation pane with the reply "Fix it so." written under Claude Code's answer](images/reply.png)
+![spot's lane with the comment's thread open beside line 9, showing the reply "Fix it so." written under Claude Code's answer](images/reply.png)
 
 You press **Reply**, or Enter. The reply enters your session as your next prompt, which names the
 same lines. Claude Code fixes the README. Your session's conversation holds the reply and the

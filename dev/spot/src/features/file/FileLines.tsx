@@ -8,7 +8,8 @@ import type { LineRange } from "../../state/feedback";
  * Shows `lines`, numbered from 1, with `selected` marked and a faint glow on the frame of the line
  * under the mouse cursor. A press on a line, its number or its text where no text is selected,
  * calls `onSelect` with that line alone; with Shift held, with the lines from the one pressed
- * before to this one. Each line's item carries `data-line` with its number, so what lies beside
+ * before to this one. No line wraps: where one is wider than the place given, the lines scroll
+ * sideways together. Each line's item carries `data-line` with its number, so what lies beside
  * the file finds where the line is.
  */
 export default function FileLines(props: {
@@ -26,52 +27,56 @@ export default function FileLines(props: {
     props.selected !== undefined && line >= props.selected.start && line <= props.selected.end;
   return (
     <Show when={props.lines.length > 0} fallback={<Hint>This file is empty.</Hint>}>
-      <ol class="py-2 font-mono text-code">
-        <For each={props.lines} keyed={false}>
-          {(line, index) => {
-            // Lines are counted from 1, as the comment names them.
-            const number = index + 1;
-            return (
-              <li class="relative" data-line={number}>
-                {/* The glow reaches over the lines beside it, so the line lies above them. */}
-                <div
-                  class={[
-                    "flex hover:relative hover:z-1 hover:shadow-glow",
-                    { "bg-mark": isSelected(number) },
-                  ]}
-                >
-                  {/* The numbers touch each other, so the focus ring lies inside the number, where
-                      none beside it covers it, and on the spot's pink it takes on-spot, as DESIGN.md
-                      says. */}
-                  <button
-                    type="button"
+      {/* No line wraps, so a line wider than the pane scrolls sideways, and all the lines with it,
+          each as wide as the widest, so its mark and glow reach across what scrolls into view. */}
+      <div class="overflow-x-auto">
+        <ol class="w-max min-w-full py-2 font-mono text-code">
+          <For each={props.lines} keyed={false}>
+            {(line, index) => {
+              // Lines are counted from 1, as the comment names them.
+              const number = index + 1;
+              return (
+                <li class="relative" data-line={number}>
+                  {/* The glow reaches over the lines beside it, so the line lies above them. */}
+                  <div
                     class={[
-                      "w-14 shrink-0 pr-3 text-right select-none focus-visible:outline-2 focus-visible:-outline-offset-2",
-                      isSelected(number)
-                        ? "bg-spot font-semibold text-on-spot focus-visible:outline-on-spot"
-                        : "text-ink-muted hover:text-ink focus-visible:outline-focus",
+                      "flex hover:relative hover:z-1 hover:shadow-glow",
+                      { "bg-mark": isSelected(number) },
                     ]}
-                    aria-label={`Line ${number}`}
-                    aria-pressed={isSelected(number) ? "true" : "false"}
-                    onClick={(event) => select(number, event.shiftKey)}
                   >
-                    {number}
-                  </button>
-                  {/* A press that ends a drag over the text leaves its selection for copying. */}
-                  <span
-                    class="flex-1 cursor-pointer pr-4 break-all whitespace-pre-wrap"
-                    onClick={(event) => {
-                      if (getSelection()?.isCollapsed !== false) select(number, event.shiftKey);
-                    }}
-                  >
-                    {line()}
-                  </span>
-                </div>
-              </li>
-            );
-          }}
-        </For>
-      </ol>
+                    {/* The numbers touch each other, so the focus ring lies inside the number, where
+                        none beside it covers it, and on the spot's pink it takes on-spot, as DESIGN.md
+                        says. */}
+                    <button
+                      type="button"
+                      class={[
+                        "w-14 shrink-0 pr-3 text-right select-none focus-visible:outline-2 focus-visible:-outline-offset-2",
+                        isSelected(number)
+                          ? "bg-spot font-semibold text-on-spot focus-visible:outline-on-spot"
+                          : "text-ink-muted hover:text-ink focus-visible:outline-focus",
+                      ]}
+                      aria-label={`Line ${number}`}
+                      aria-pressed={isSelected(number) ? "true" : "false"}
+                      onClick={(event) => select(number, event.shiftKey)}
+                    >
+                      {number}
+                    </button>
+                    {/* A press that ends a drag over the text leaves its selection for copying. */}
+                    <span
+                      class="flex-1 cursor-pointer pr-4 whitespace-pre"
+                      onClick={(event) => {
+                        if (getSelection()?.isCollapsed !== false) select(number, event.shiftKey);
+                      }}
+                    >
+                      {line()}
+                    </span>
+                  </div>
+                </li>
+              );
+            }}
+          </For>
+        </ol>
+      </div>
     </Show>
   );
 }
