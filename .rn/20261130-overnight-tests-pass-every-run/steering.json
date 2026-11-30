@@ -18,15 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Make test_a_work_added_while_the_queue_runs_as_many_as_its_count_waits_its_turn in dev/overnight/tests/unit/test_overnight_command.py run overnight() only once the runner stopped by SIGINT has let go of runner.lock, with a bounded wait that fails the case, not hangs it, where the runner never lets go.",
-      "kind": "test-implementation",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk with the user in Japanese; write the deliverables in English.",
     "The work is issue #121.",
