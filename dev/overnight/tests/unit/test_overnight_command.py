@@ -301,8 +301,10 @@ def test_a_work_added_while_the_queue_runs_as_many_as_its_count_waits_its_turn(
 
     record_dir = record_dir_of(ran)
     seen = (ran.returncode, ran.stdout, state_of(record_dir))
-    # The runner that the second overnight started takes the queue once the first is stopped, so
-    # the case has the queue carried through, as a resumed queue does, for no runner to outlive it.
+    # The runner that the second overnight started returned at once, as the first held the queue.
+    # So the case stops the first, waits for it to let go of the queue, and runs overnight again,
+    # whose runner carries the queue through, as a resumed queue does, for no runner to outlive
+    # the case.
     os.kill(double.calls()[0]["sid"], signal.SIGINT)
     runner_let_go()
     overnight()
