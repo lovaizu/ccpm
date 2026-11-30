@@ -44,10 +44,17 @@
   },
   "tasks": [
     {
+      "id": "015",
+      "task": "Rename the script plugins/rn/domain/scripts/prompt/ to plugins/rn/domain/scripts/permission/, its subcommand `asked` to `requested`, and its tests to dev/rn/tests/unit/test_rn_permission_command.py, with the hook's command in plugins/rn/hooks/hooks.json, its usage, the message's first word, and each test and other file that names it, as Claude Code names the event PermissionRequest and rn names each script by what it acts on and what happened, as `role ended`. Keep what the hook does for each input as it is.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
       "id": "014",
-      "task": "Say in dev/rn/architecture.md, where it names the hook's script and in its directory structure, that the decision on an approval prompt is the script `prompt`, apart from `role`, keeping the why of the hook's strategy in its one place there.",
+      "task": "Say in dev/rn/architecture.md, where it names the hook's script and in its directory structure, that the decision on an approval prompt is the script `permission`, run as `permission requested`, apart from `role`, keeping the why of the hook's strategy in its one place there.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -81,7 +88,8 @@
     "The inspector found that the hook's message, `Do the act another way that needs no approval`, and the architecture that says so, go against `.claude/rules/plugin-development.md` (Asking for what lies outside the work): a role asks for what stops it and never looks for a way round, as a way round leaves the work checked on other terms than its purpose set. The two meet where the agent writes the same act so that it meets what the prompt guards, such as an rm whose variables are guarded as \"${VAR:?}\", which answers the empty path its prompt guards against, and never reaches the act by another tool or route that the prompt doesn't see; where it can't, it doesn't run the act, asks for it saying what and why, and goes on with the rest. That keeps the user's words, as a prompt is avoided wherever the act can be made to need none, and the rule's. Tasks 010 to 012 say so; 011 also moves the figure's label \"or a prompt comes up\" clear of the \"starts each\" line it lies across.",
     "Round 1 of task 010 holds; the evaluator found the description in plugins/rn/hooks/hooks.json still telling the agent to do the act another way, which is the hook's own file, so task 010 takes it in and Round 2 says the same there. The architecture and the CHANGELOG are tasks 011 and 012.",
     "The inspector found the pull request in conflict with main, which took #124 and #123. The branch takes main in: the hook's strategy stays before main's line of the work committed and pushed at each role's end, and S1's step for an act left undone reads as before beside #124's dropping of a done task's Rounds. The CHANGELOG keeps main's entries under Unreleased beside the fix, and the repository's checks pass. The rest of the pull request holds.",
-    "The user asked whether the decision on an approval prompt lies in the right place, and whether the comments repeat the code: role/command.py held two decisions that change for different reasons, what happens once a role ends and whether a prompt is turned down, against the code best practice's Module opening and the rule of one responsibility for a script, and the message's content was written in six places, the message, its comment, the module's and main's docstrings, hooks.json's description, and the architecture, so that each change of it took six edits. The user agreed to move the decision into a script of its own, `prompt`, to keep in comments only what the code can't show, and to keep the why in the architecture alone; the user asked that nothing degrade, so each test case is carried over unchanged and the checks stay whole."
+    "The user asked whether the decision on an approval prompt lies in the right place, and whether the comments repeat the code: role/command.py held two decisions that change for different reasons, what happens once a role ends and whether a prompt is turned down, against the code best practice's Module opening and the rule of one responsibility for a script, and the message's content was written in six places, the message, its comment, the module's and main's docstrings, hooks.json's description, and the architecture, so that each change of it took six edits. The user agreed to move the decision into a script of its own, `prompt`, to keep in comments only what the code can't show, and to keep the why in the architecture alone; the user asked that nothing degrade, so each test case is carried over unchanged and the checks stay whole.",
+    "The user asked what `prompt` means and how it fits the names around it: rn's scripts are named by what they act on, then the operation or what happened, as `repository new`, `steering aim`, and `role ended` on SubagentStop, while `prompt` reads as an instruction to an AI, the sense rn itself uses. Claude Code names the event PermissionRequest, the mode permission_mode, and the settings permissions, and the repository keeps the terms in use; the user chose `permission requested`."
   ],
   "rn": "0.13.0"
 }
