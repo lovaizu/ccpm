@@ -76,22 +76,41 @@
         "opportunity": "What the AI wants me to choose, it asks on a card on the page, showing every option, none chosen at first, its recommendation marked by a tag, with \"write another answer\" and \"I don't know\"; with no answer, the question goes back to the terminal's dialog."
       },
       {
-        "opportunity": "I'd like the header to show the branch, the PR, how much context is used, and a clear."
+        "opportunity": "I'd like the header to show the branch, the PR, how much context is used, and a clear.",
+        "solutions": [
+          {
+            "solution": "spot's header shows the branch checked out, the pull request of the branch with a link to it where there is one, and how much of the session's context is used, in another color past 85% with a word to compact; a Compact button and a Clear button there do what /compact and /clear do, Compact once Claude Code is idle; the page goes on working after a clear, a compact, or claude --resume, with its threads as they were.",
+            "target": true,
+            "assumptions": [
+              "Seeing the context used on the page, and compacting or clearing from it, keeps the user from leaving the page for the terminal to look after the session.",
+              "spot's page keeps working after a /clear, a /compact or claude --resume, as the mod and the server carry on or start again with the state kept."
+            ]
+          }
+        ]
       },
       {
-        "opportunity": "The header shows how much context is used, in another color past 85% with a suggestion to compact; I can compact and clear from the page, and go on using the page after a clear or claude --resume."
+        "opportunity": "The header shows how much context is used, in another color past 85% with a suggestion to compact; I can compact and clear from the page, and go on using the page after a clear or claude --resume.",
+        "solutions": [
+          {
+            "solution": "spot's header shows the branch checked out, the pull request of the branch with a link to it where there is one, and how much of the session's context is used, in another color past 85% with a word to compact; a Compact button and a Clear button there do what /compact and /clear do, Compact once Claude Code is idle; the page goes on working after a clear, a compact, or claude --resume, with its threads as they were.",
+            "assumptions": [
+              "Seeing the context used on the page, and compacting or clearing from it, keeps the user from leaving the page for the terminal to look after the session.",
+              "spot's page keeps working after a /clear, a /compact or claude --resume, as the mod and the server carry on or start again with the state kept."
+            ]
+          }
+        ]
       },
       {
         "opportunity": "When I'm done, I stop spot by /spot:dn, and the next /spot:up opens where I left off: the work's state, its threads, the answers I've seen, the file I picked, the card I opened and the mode, stays in the worktree's .spot/, gone with the worktree; my preferences, Light or Dark and the widths of the file tree and the lane, stay in spot's data folder, CLAUDE_PLUGIN_DATA, the same in every repository.",
         "solutions": [
           {
             "solution": "The user runs /spot:dn in Claude Code when they're done, and spot's server stops, its port freed; the next /spot:up, in this session or a later one, opens the page where they left off: the threads with their answers, the answers already seen, the file picked and the card open, as kept in the worktree's .spot/, which git ignores by a .gitignore of its own; and Light or Dark and the widths of the file tree and the lane, as kept in spot's data folder, CLAUDE_PLUGIN_DATA, the same in every repository.",
-            "target": true,
             "assumptions": [
               "After /spot:dn and a later /spot:up, even in a new session, the user goes on with their feedback where they left off, with nothing lost.",
               "Light or Dark and the panes' widths chosen in one repository hold in every other.",
               "spot's state in .spot/ never shows in git status."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       },
@@ -108,12 +127,10 @@
   },
   "tasks": [
     {
-      "id": "029",
-      "task": "Keep spot's state so that it outlives its server: the work's state, the threads with their answers, the answers seen, the file picked and the card open, in the worktree's .spot/, with a .gitignore there that ignores all of it, and the user's preferences, Light or Dark and the widths of the file tree and the lane, in CLAUDE_PLUGIN_DATA; the server reads them as it starts and writes each change; add /spot:dn, which stops the session's spot server and frees its port; and plugins/spot/README.md says how to stop spot and that the next /spot:up goes on where it left off, in place of saying that a thread is lost once the server stops.",
+      "id": "030",
+      "task": "Show in spot's header the branch checked out, the branch's pull request with a link to it where there is one, and the session's context used as a percentage, in another color past 85% with a word to compact; add Compact and Clear buttons there that do what /compact and /clear do, Compact once Claude Code is idle and saying so while it waits; keep the page working after a clear, a compact, or claude --resume, with its threads as they were; and plugins/spot/README.md says so.",
       "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "refactorer"
+      "refactor": "refactor-code"
     }
   ],
   "decisions": [
@@ -172,7 +189,8 @@
     "The chosen opportunities are made in this order: a fix's comment leaving the page, the keys under the input, the taken mark and spinner, /spot:dn with the state kept, the header's branch, PR, context used, compact and clear together, another AI's answer at once, answers side by side, then the E2E test. The user tries them all once, before the E2E test, and is told when that comes; until then each target goes on to the next without a try of its own, as the user chose.",
     "The README's screens are retaken once, after the chosen opportunities are made and before the user's try, not now, as each of them changes the page again; until then the README's text, alt text included, follows the page.",
     "Resolve, which takes a thread off the page once the user is convinced, already meets the wish that a confirmed fix's comment leaves the page so that only open feedback shows; nothing more is made for it unless the user's try shows otherwise.",
-    "Once the chosen opportunities are made, the user looks over spot's design again with the orchestrator, and the README's screens are retaken after that, so that they show the page as it ends, as the user asked."
+    "Once the chosen opportunities are made, the user looks over spot's design again with the orchestrator, and the README's screens are retaken after that, so that they show the page as it ends, as the user asked.",
+    "The header's branch, pull request, context used, compact and clear are made as one target, as both wishes are about the header and the session's upkeep from the page."
   ],
   "rn": "0.14.0"
 }
