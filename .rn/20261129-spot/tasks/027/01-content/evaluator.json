@@ -1,0 +1,53 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// How the user writes a message to the Claude Code session, a comment or a reply, and sends it, by",
+    "// the keys of their Claude Code's prompt.",
+    "// Which key press in the comment form sends the comment and which breaks its line: those of the",
+    "// user's Claude Code, as spot's scripts/keys.ts reads them once the page opens."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * Gives the keys with which the user's Claude Code submits a prompt, as `send`, and inserts a",
+    " * newline, as `newline`, each named as the user's platform names it, such as \"⇧↩\" on a Mac and",
+    " * \"Shift+Enter\" elsewhere, in the order that `actionOf()` tries them. Each list is empty until",
+    " * `readKeys()` has read the keys, where they can't be read, and where the user's Claude Code binds",
+    " * no key to that action. It tracks the keys, so a reader that shows them shows them once read.",
+    "export function keysShown(): { send: string[]; newline: string[] } {",
+    " * A field of many lines holding `value`, named by `label`, which shows in it while it's empty, and",
+    " * described by the element whose id is `describedBy`, where given. It calls `onValueChange` with",
+    " * inserts a newline breaks the line. A quiet line under the field names these keys once the page",
+    " * has read them. Where `onCancel` is given, a Cancel button calls it. `start` shows at the left of"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "The keys of your Claude Code's prompt, which a line under the comment field names, such as",
+    "`Enter to send · Shift+Enter or Ctrl+J to break a line`. On a Mac, the line shows the keys by",
+    "their symbols, such as `↩` for Enter. Enter sends the comment, and Shift+Enter or Ctrl+J starts",
+    "does, and the line names them. spot reads `keybindings.json` as the page opens, so reload the page",
+    "why, shows no line of keys, and only the **Send to Claude Code** button sends the comment. When you",
+    "A reply in a thread sends and starts a new line by the same keys, which a line under the reply",
+    "field names too.",
+    "          <KeyList keys={keys().send} /> to send",
+    "          <KeyList keys={keys().newline} /> to break a line"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "why, shows no line of keys, and only the **Send to Claude Code** button sends the comment. When you",
+    " * `actionOf()` and `keysShown()`. Where they can't be read, as from a keybindings.json that isn't",
+    " * JSON, it notifies the user of why, and that the comment form sends by its button alone until the",
+    " * page reloads."
+   ]
+  }
+ ],
+ "more": []
+}
