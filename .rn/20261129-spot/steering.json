@@ -69,6 +69,12 @@
   },
   "tasks": [
     {
+      "id": "020",
+      "task": "Make spot's page fun and pop, as the user asked of its design, by the frontend-design skill: dev/spot/DESIGN.md's direction, its tokens in dev/spot/src/App.css and its Elements brought to that look, keeping every role, the contrast DESIGN.md gives and the Element for each part; and a switch in the page's header between Light and Dark, which starts from the system's setting and keeps the user's choice across reloads.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
       "id": "015",
       "task": "Make the threads on spot's page: a comment on lines of a file or on the file as a whole stays as a thread at its place; the mod takes the answer of the turn that each prompt from spot started and the page shows it in that prompt's thread alone, with prompts and answers paired by id so that none goes to another thread; the user replies in a thread, by the same keys as the comment form, each reply submitted to the session as the next prompt naming the file and the lines; Resolve takes a thread off the page; the threads stay while spot's server runs, a reload of the page included.",
       "kind": "code",
@@ -106,7 +112,8 @@
     "The floating surface that the comment form sits on, its edge, background, shadow and radius, is an Element of its own, as the threads sit on the same surface.",
     "spot's command is /spot:up, as the user asked, in step with rn's /rn:up, in place of the doubled /spot:spot.",
     "/spot:up answers in the language that the user talks in, saying all that its tool's result says, its URL and command as they stand, as the user asked it in Japanese.",
-    "The token is 128 random bits in URL-safe Base64, 22 characters, as the user asked for a shorter URL and 128 bits keeps a guess out of reach."
+    "The token is 128 random bits in URL-safe Base64, 22 characters, as the user asked for a shorter URL and 128 bits keeps a guess out of reach.",
+    "spot's page looks fun and pop, as the user asked once they saw the blue-pencil design, and its header switches between Light and Dark, starting from the system's setting and keeping the choice across reloads."
   ],
   "rn": "0.13.0"
 }
