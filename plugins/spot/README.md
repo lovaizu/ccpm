@@ -277,15 +277,18 @@ go on talking there.
 
 ### "Which keys send the comment?"
 
-The keys of your Claude Code's prompt. Enter sends the comment, and Shift+Enter or Ctrl+J starts
+The keys of your Claude Code's prompt, which a line under the comment field names, such as
+`Enter to send · Shift+Enter or Ctrl+J to break a line`. On a Mac, the line shows the keys by
+their symbols, such as `↩` for Enter. Enter sends the comment, and Shift+Enter or Ctrl+J starts
 a new line, as in Claude Code. Where your `~/.claude/keybindings.json` binds other keys to
 `chat:submit` or `chat:newline` in its `Chat` context, the page takes those keys as Claude Code
-does. spot reads `keybindings.json` as the page opens, so reload the page once you change it. Where
-spot can't read `keybindings.json`, as when it isn't JSON, the page says why, and only the **Send to
-Claude Code** button sends the comment. When you type Japanese, the Enter that confirms your input
-method's conversion sends nothing.
+does, and the line names them. spot reads `keybindings.json` as the page opens, so reload the page
+once you change it. Where spot can't read `keybindings.json`, as when it isn't JSON, the page says
+why, shows no line of keys, and only the **Send to Claude Code** button sends the comment. When you
+type Japanese, the Enter that confirms your input method's conversion sends nothing.
 
-A reply in a thread sends and starts a new line by the same keys.
+A reply in a thread sends and starts a new line by the same keys, which a line under the reply
+field names too.
 
 ### "What if Claude Code is still at work when you send a comment?"
 

@@ -90,7 +90,9 @@
       "id": "027",
       "task": "Show under the comment form and under each thread's reply field the key that sends and the keys that break a line, as the form already takes them from ~/.claude/keybindings.json or Claude Code's defaults, quiet beside the input, and plugins/spot/README.md says so.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

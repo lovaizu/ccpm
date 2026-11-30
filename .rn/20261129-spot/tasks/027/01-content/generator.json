@@ -1,0 +1,19 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/elements/TextField.tsx",
+    "dev/spot/src/features/feedback/MessageForm.tsx",
+    "dev/spot/src/state/keys.ts",
+    "plugins/spot/CHANGELOG.md",
+    "plugins/spot/README.md",
+    "plugins/spot/dist/assets/_.404_-B-yjHREv.js",
+    "plugins/spot/dist/assets/index-BuirButm.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-BAXCzOwn.css",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-YeJit0FT.js",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-BaJBjiMg.js",
+    "plugins/spot/dist/assets/index-lcC2AMap.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-B1ZjZlzb.css",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-B8EbZZvb.js"
+  ]
+}
