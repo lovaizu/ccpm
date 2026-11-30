@@ -240,6 +240,14 @@
       "evaluated": 2,
       "entry": "07-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Retake the screens of plugins/spot/README.md's walkthrough, kept in plugins/spot/images/, on spot's page with the lane, and bring the walkthrough's words to what they show.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "closed": "canceled"
     }
   ]
 }
