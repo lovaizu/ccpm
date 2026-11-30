@@ -48,32 +48,28 @@
       "task": "Review the comments and docstrings of rn's Python, in plugins/rn/domain/scripts/ and dev/rn/tests/. Each comment and docstring says only what the code can't show, such as why the code is as it is, the form of what lies outside it, or what a caller of an offered name relies on; remove or rewrite each one that repeats the code under it, and keep what each program does as it is. Each test's Given, When, and Then stay, as the repository's rule asks.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "fixer",
-      "entry": "01-fix"
+      "next": "refactorer"
     },
     {
       "id": "017",
       "task": "Review the comments and docstrings of overnight's Python, in plugins/overnight/scripts/ and dev/overnight/tests/. Each comment and docstring says only what the code can't show, such as why the code is as it is, the form of what lies outside it, or what a caller of an offered name relies on; remove or rewrite each one that repeats the code under it, and keep what each program does as it is. Each test's Given, When, and Then stay, as the repository's rule asks.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "fixer",
-      "entry": "01-fix"
+      "next": "refactorer"
     },
     {
       "id": "018",
       "task": "Review the comments of the repository's checks and hook, in dev/scripts/ and .claude/hooks/. Each comment and docstring says only what the code can't show, such as why the code is as it is, the form of what lies outside it, or what a caller of an offered name relies on; remove or rewrite each one that repeats the code under it, and keep what each program does as it is. Each test's Given, When, and Then stay, as the repository's rule asks.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "fixer",
-      "entry": "01-fix"
+      "next": "refactorer"
     },
     {
       "id": "019",
       "task": "Say in dev/rn/architecture.md, where it names the hook's script and in its directory structure, that the decision on an approval prompt is the script `permission`, run as `permission requested`, apart from `role`, keeping the why of the hook's strategy in its one place there.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "next": "fixer",
-      "entry": "01-fix"
+      "next": "refactorer"
     }
   ],
   "decisions": [

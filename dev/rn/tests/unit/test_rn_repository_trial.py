@@ -23,9 +23,6 @@ NAME = "20261126-invoice-from-statement"
 
 @pytest.fixture
 def made(tmp_path: Any) -> WorkPlace:
-    """The work whose worktree holds its steering and the command committed, and since then a
-    draft written, the README changed, a note deleted, and a log that git ignores, none
-    committed."""
     repo = rn_files.repository(str(tmp_path / "accounting"))
     held = WorkPlace(rn_files.worktree_of(repo, str(tmp_path / "invoices"), "invoices"), NAME)
     rn_files.committed_steering(held.worktree, NAME, rn_files.steering())

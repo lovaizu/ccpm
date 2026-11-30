@@ -50,7 +50,6 @@ def _base(worktree: str, host: Host) -> str:
 
 
 def _added(diff: str) -> list[tuple[str, int, str]]:
-    """Each line that the diff adds, with its path and its line in the new file."""
     found = []
     path, line = "", 0
     for each in diff.splitlines():

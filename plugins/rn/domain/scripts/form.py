@@ -13,8 +13,7 @@ from typing import Any
 
 from fault import Wrong
 
-# Each JSON type by its name in a schema, and the Python types that `json.load` gives for it. A
-# bool is an int in Python, so `integer` takes int alone, and a bool is held apart below.
+# A bool is an int in Python, so `_is` holds a bool apart from each type but `boolean`.
 _TYPES: dict[str, tuple[type, ...]] = {
     "object": (dict,),
     "array": (list,),

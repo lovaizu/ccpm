@@ -82,7 +82,6 @@ def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 
 def _stages(opportunities: list[dict[str, Any]]) -> dict[str, str | None]:
-    """The stage of each solution of the tree, by its words, None where it holds none."""
     found: dict[str, str | None] = {}
     for each in opportunities:
         for solution in each.get("solutions", []):
@@ -92,8 +91,6 @@ def _stages(opportunities: list[dict[str, Any]]) -> dict[str, str | None]:
 
 
 def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
-    """The task as the aim names it, with its id, or the new one, keeping where the steering
-    holds it on its way, and taking what the aim says it takes next."""
     kept = {"id": told.get("id", new)}
     kept.update({key: told[key] for key in ("task", "kind", "refactor") if key in told})
     if had:

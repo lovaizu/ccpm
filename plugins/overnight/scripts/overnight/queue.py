@@ -70,7 +70,6 @@ def held() -> Iterator[Queue]:
 
 
 def _read(path: str) -> Queue:
-    """The queue that the file at `path` holds, or a new one where there's no file yet."""
     if not os.path.exists(path):
         return Queue()
     with open(path, encoding="utf-8") as f:
@@ -79,13 +78,11 @@ def _read(path: str) -> Queue:
 
 
 def _written(entry: Entry) -> dict[str, Any]:
-    """`entry` as the queue's file holds it, its start time as ISO 8601 text, or null."""
     start_time = None if entry.start_time is None else entry.start_time.isoformat()
     return {"record_dir": entry.record_dir, "work": asdict(entry.work), "start_time": start_time}
 
 
 def _entry(written: dict[str, Any]) -> Entry:
-    """The entry that `written`, as _written gave it, holds."""
     text = written["start_time"]
     start_time = None if text is None else datetime.fromisoformat(text)
     return Entry(written["record_dir"], work.Work(**written["work"]), start_time)

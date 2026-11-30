@@ -39,7 +39,6 @@ SESSION_ID = "6b538ff6-84dd-497c-9d36-7d705fb56125"
 # The result that the records of the usage limit hold.
 LIMIT_TEXT = "You've hit your limit · resets 4am (Asia/Tokyo)"
 NO_CONVERSATION_TEXT = "No conversation found with session ID: 00000000-0000-4000-8000-000000000000"
-# The variable that names the double's folder to each run.
 FOLDER = "OVERNIGHT_CLAUDE_DOUBLE"
 _ANSWERS = "answers.json"
 _CALLS = "calls.jsonl"

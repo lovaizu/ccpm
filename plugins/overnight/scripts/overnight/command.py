@@ -69,9 +69,6 @@ def starts_at(at: time, now: datetime) -> datetime:
 
 
 def _add(root: str, parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
-    """Adds the work that `args` give to the end of the queue, has the queue run, and prints
-    whether the work waits for its start time, waits its turn, or started, and where its state and
-    log are."""
     now = datetime.now()
     entry = _entry(parser, args, now)
     with queue.held() as held:
@@ -95,8 +92,6 @@ def _add(root: str, parser: argparse.ArgumentParser, args: argparse.Namespace) -
 
 
 def _entry(parser: argparse.ArgumentParser, args: argparse.Namespace, now: datetime) -> queue.Entry:
-    """The work that `args` give at `now`, in a new record folder, once each argument is
-    checked."""
     work_dir = os.path.abspath(args.dir or ".")
     if not os.path.isdir(work_dir):
         parser.error(f"--dir {args.dir}: no such folder")
@@ -119,8 +114,6 @@ def _need_claude(parser: argparse.ArgumentParser) -> None:
 
 
 def _resume(root: str, jobs: int | None) -> None:
-    """Has the queue keep `jobs`, where it isn't None, and go on, and prints how many works it
-    holds."""
     with queue.held() as held:
         _keep(held, jobs)
         count = len(_unended(held.entries))
@@ -133,19 +126,18 @@ def _resume(root: str, jobs: int | None) -> None:
 
 
 def _keep(held: queue.Queue, jobs: int | None) -> None:
-    """Has `held` run `jobs` works at once, where it isn't None, for the works after it."""
     if jobs is not None:
         held.jobs = jobs
 
 
 def _unended(entries: list[queue.Entry]) -> list[queue.Entry]:
-    """The works of `entries` that haven't ended, in their order."""
     return [entry for entry in entries if not record.read(entry.record_dir).ended]
 
 
 def _run_queue(root: str, entries: list[queue.Entry]) -> None:
-    """Starts the queue's runner in a process and a session of its own, its errors before it takes
-    a work going to the log of the queue's first work, `entries[0]`."""
+    # The runner's errors before runner.main sends them to the logs of the works it takes go to the
+    # log of the queue's first work, as no one reads the stderr of a process in a session of its
+    # own.
     with open(os.path.join(entries[0].record_dir, record.LOG), "a", encoding="utf-8") as log:
         subprocess.Popen(
             [sys.executable, "-c", _RUNNER, os.path.join(root, "scripts")],

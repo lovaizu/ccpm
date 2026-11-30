@@ -1,10 +1,4 @@
-"""What overnight's cases share: the folder of overnight's code on the import path, as its command
-puts `scripts/` there, and this folder, where the double of claude lies, as the type checker finds
-each there; the system's temporary folder and the home of each case, empty; the double of claude
-first on the PATH; a clock that moves only as overnight sleeps; the folders of a case's works; a
-work added to the queue as the command adds it, and the count of works that the queue runs at once;
-the folder of each run that claude was asked; and the state and the log that a work's record folder
-holds."""
+"""What overnight's cases share."""
 
 from __future__ import annotations
 
@@ -23,6 +17,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 PLUGIN = os.path.join(TOP, "plugins", "overnight")
 SCRIPTS = os.path.join(PLUGIN, "scripts")
+# overnight's code imports its package from `scripts/`, as its command puts that folder on the
+# import path, and the cases import the double of claude from this folder; the type checker finds
+# each where the import path holds it.
 for folder in (SCRIPTS, HERE):
     if folder not in sys.path:
         sys.path.insert(0, folder)
@@ -162,7 +159,6 @@ def state_of(record_dir: str) -> dict[str, Any]:
 
 
 def cwds(double: claude_double.Double) -> list[str]:
-    """The folder of each run that claude was asked, in order."""
     return [call["cwd"] for call in double.calls()]
 
 

@@ -104,7 +104,6 @@ class _Carriers:
         threading.Thread(target=self._carry, args=(entry,), daemon=True).start()
 
     def drop_ended(self) -> None:
-        """Forgets each work whose carrying has returned."""
         self.ended.clear()
         with self._lock:
             returned, self._returned = self._returned, []
@@ -132,8 +131,6 @@ class _Carriers:
 def _until_next_look(
     entries: list[queue.Entry], running: list[queue.Entry], now: datetime
 ) -> timedelta:
-    """How long the runner waits, unless a work ends first: until the next start time of a work
-    that doesn't run yet, a minute at most."""
     start_times = [entry.start_time for entry in entries if entry not in running]
     later = [start - now for start in start_times if start is not None and start > now]
     return min([*later, _LOOK_AGAIN])
@@ -147,15 +144,10 @@ def main() -> None:
 
 
 def _errors_to_logs(record_dirs: list[str]) -> None:
-    """Has the process's errors go to the end of the log in each of the works' `record_dirs`, or,
-    where there are none, where the process's stderr goes."""
     sys.stderr = _Logs(record_dirs) if record_dirs else sys.__stderr__
 
 
 class _Logs(io.TextIOBase):
-    """A stream that writes the text it's given at the end of the log in each of `record_dirs`, at
-    once."""
-
     def __init__(self, record_dirs: list[str]) -> None:
         super().__init__()
         self._record_dirs = record_dirs

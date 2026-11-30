@@ -691,7 +691,6 @@ def overnight(*args: str, cwd: str | None = None) -> subprocess.CompletedProcess
 
 
 def jobs() -> int:
-    """How many works the queue runs at once."""
     with queue.held() as held:
         return held.jobs
 
@@ -763,6 +762,5 @@ def refusal(ran: subprocess.CompletedProcess[str], home: str) -> tuple[int, str]
 
 
 def without_claude(path: str) -> str:
-    """`path` with each folder that holds a claude left out."""
     folders = path.split(os.pathsep)
     return os.pathsep.join(f for f in folders if not os.path.exists(os.path.join(f, "claude")))

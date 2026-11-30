@@ -169,7 +169,8 @@ Strategies:
   Holds what must hold every time. Once a role ends, checks the role's result and moves each task
   on by that result. Where Claude Code, in bypassPermissions, would ask the user to approve an act
   in a conversation that runs rn, turns the prompt down with a message for the agent: write the
-  same act so that it meets what the prompt guards against, or ask for it.
+  same act so that it meets what the prompt guards against, or ask for it. Each of the two runs a
+  script of its own, as each changes for its own reasons.
 
 Strategies:
 
@@ -513,6 +514,8 @@ plugins/rn/                        what Claude Code installs for the user
     ├── schemas/                   the form of the steering and of each role's result
     ├── best-practices/            rn's best practice of each kind
     └── scripts/                   each step with one right result, as a role runs it
+        ├── role                   once a role ends, checks its result and moves its task on, run by the hook as `role ended`
+        └── permission             the decision on an approval prompt, run by the hook as `permission requested`
 
 dev/rn/                            what only rn's developers use
 └── tests/unit/                    the unit tests of rn's code
