@@ -76,6 +76,14 @@
       "refactor": "refactor-code",
       "next": "refactorer",
       "closed": "canceled"
+    },
+    {
+      "id": "009",
+      "task": "Make dev/spot/scripts/try.sh take no argument: it finds the sandbox from sbx ls, the one whose workspace is the current folder or the nearest folder above it, and stops, naming the sandboxes it saw, where none or more than one fits.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "canceled"
     }
   ]
 }
