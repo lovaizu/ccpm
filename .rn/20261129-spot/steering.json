@@ -28,17 +28,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Write plugins/spot/README.md: what spot does for its user, its install, starting it by /spot, and reaching the page from a sandbox; and the first entry of plugins/spot/CHANGELOG.md.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",

@@ -1,0 +1,63 @@
+{
+  "result": "evaluated",
+  "good": [
+    {"condition": "N1", "lines": [
+      "spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from",
+      "a page in your browser, and sends each comment to your Claude Code session.",
+      "spot is for you when you have Claude Code make a document or code in your repository and you review",
+      "what it made. With it, you point at the exact lines that your feedback is about, talk the fix",
+      "through in the same session, and see the fix on the page once Claude Code makes it, without waiting",
+      "for a pull request review."]},
+    {"condition": "N2", "lines": [
+      "- spot doesn't show a diff or review a pull request: it shows each file as it stands. Review the",
+      "- spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.",
+      "- spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'",
+      "- spot doesn't add to its file list the files made after the page opened. Reload the page to see"]},
+    {"condition": "N3", "lines": [
+      "spot is in development, at version 0.1.0. It runs only where Claude Code has turned on plugins'",
+      "function hooks for your account, which you can't turn on yourself. Where it runs, you can pick a",
+      "file, comment on its lines, and see each change to it at once. The page doesn't keep the comments",
+      "that you've sent yet: once sent, each one lives in your session's conversation."]},
+    {"condition": "N4", "lines": [
+      "[MIT](LICENSE)",
+      "  [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)."]},
+    {"condition": "N5", "lines": [
+      "## Non-goals",
+      "## Requirements",
+      "## Installation",
+      "### Reaching the page from a sandbox",
+      "## Walkthrough",
+      "## How it works",
+      "## Documentation",
+      "## License"]},
+    {"condition": "N6", "lines": [
+      "At the end, you have the README of your project fixed where you pointed, and you see the fix on the",
+      "page, from one comment on five of its lines.",
+      "![spot's page with lines 5 to 9 of README.md selected and a comment on them](images/comment.png)",
+      "❯ A comment from spot on README.md, lines 5-9:",
+      "The page shows the fixed README once Claude Code writes it, with no reload:",
+      "![spot's page showing README.md with the new lines 7 and 8 on the Python that tidy needs](images/fixed.png)"]},
+    {"condition": "N7", "lines": [
+      "spot sends your comment on the lines that you picked into your Claude Code session as a prompt that",
+      "names the file and the lines, and shows the file again each time it changes."]},
+    {"condition": "N8", "lines": [
+      "### \"Telling Claude Code which lines you mean takes long, and it still guesses wrong.\"",
+      "### \"Does the comment start a conversation of its own?\"",
+      "### \"What if Claude Code is still at work when you send a comment?\"",
+      "### \"Do you have to reload the page to see the fix?\"",
+      "### \"Can someone else read your code through the page?\"",
+      "The page answers only at the address that `/spot` gives, `127.0.0.1` with the port that you set, so"]},
+    {"condition": "N9", "lines": [
+      "- Claude Code 2.1.332 or later: `claude --version` shows it.",
+      "- Plugins' function hooks turned on for your account, which `/spot` runs on: once you install spot,",
+      "- [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:",
+      "claude plugin marketplace add lovaizu/ccpm",
+      "claude plugin install spot@ccpm",
+      "Start Claude Code in your repository, and run `/spot`. It answers with the page's address:",
+      "  ⎿  spot: open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541"]},
+    {"condition": "N10", "lines": [
+      "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+      "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."]}
+  ],
+  "more": []
+}

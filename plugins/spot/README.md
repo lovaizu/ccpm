@@ -27,8 +27,8 @@ for a pull request review.
 
 - macOS or Linux: `uname` shows it.
 - Claude Code 2.1.332 or later: `claude --version` shows it.
-- Plugins' function hooks turned on for your account, which `/spot` runs on: once you install spot,
-  typing `/spot` in Claude Code lists spot's command.
+- Plugins' function hooks, which `/spot` runs on, turned on for your account: once you install
+  spot, typing `/spot` in Claude Code lists spot's command.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
   `bun --version` shows it.
 - Git, as spot lists your repository's files with it: `git --version` shows it.
@@ -40,29 +40,29 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install spot@ccpm
 ```
 
-Start Claude Code in your repository, and run `/spot`. It answers with the page's address:
+Start Claude Code in your repository and run `/spot`. It answers with the page's address:
 
 ```console
 ❯ /spot
   ⎿  spot: open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
 ```
 
-### Reaching the page from a sandbox
+### Reach the page from a sandbox
 
 Where Claude Code runs in a sandbox, such as a container, open the page from your host's browser:
 
 1. In Claude Code, run `/plugin`, choose spot, then **Configure options**, and set **Address** to
-   `0.0.0.0`, so that the page listens beyond the sandbox's own `127.0.0.1`.
+   `0.0.0.0`, so that spot's server listens beyond the sandbox's own `127.0.0.1`.
 2. On the host, publish the sandbox's port 7531 to the host's `127.0.0.1:7531`, such as by
    `sbx port publish <sandbox-name> 127.0.0.1:7531:7531` for Docker Sandboxes, or
    `-p 127.0.0.1:7531:7531` for `docker run`.
 3. Start a new Claude Code session, run `/spot`, and open the address it gives in the host's
    browser.
 
-The page answers only at the address that `/spot` gives, `127.0.0.1` with the port that you set, so
-publish the port to the same number on the host, and open `127.0.0.1`, not `localhost`. Where port
-7531 is in use by another program, set **Port** to a free number, and publish that number in place
-of 7531.
+spot's server answers only at the address that `/spot` gives, which is `127.0.0.1` with the port
+that you set. So publish the port to the same number on the host, and open `127.0.0.1`, not
+`localhost`. If another program uses port 7531, set **Port** to a free number, and publish that
+number in place of 7531.
 
 ## Walkthrough
 
@@ -111,7 +111,8 @@ The page shows the fixed README once Claude Code writes it, with no reload:
 
 ![spot's page showing README.md with the new lines 7 and 8 on the Python that tidy needs](images/fixed.png)
 
-To take the talk further, such as asking for other words, write in the session as you always do.
+To take the talk further, such as to ask for different wording, write in the session as you always
+do.
 
 ## How it works
 
@@ -144,11 +145,11 @@ the fix within a moment of Claude Code writing it.
 
 ### "Can someone else read your code through the page?"
 
-No one on another machine can. The page listens on your machine's `127.0.0.1` alone, unless you set
-another address for a sandbox. It answers only a browser that names the exact address that `/spot`
-gave, from a page of that address, with the random token that the address carries after `#`. The
-token stays in your browser, never in a request's address, so it doesn't reach a server's log or
-another site. The page loads nothing from other sites.
+No one on another machine can. spot's server listens on your machine's `127.0.0.1` alone, unless
+you set another address for a sandbox. The server answers a request only when the request names the
+exact address that `/spot` gave, comes from a page of that address, and carries the random token
+that the address holds after `#`. The token stays in your browser, never in a request's address, so
+it doesn't reach a server's log or another site. The page loads nothing from other sites.
 
 ## Documentation
 
