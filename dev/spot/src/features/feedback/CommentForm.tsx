@@ -1,6 +1,7 @@
 // How the user writes a comment on a file's lines and sends it to the Claude Code session.
 import { toast } from "@ui-sdk/solid/toast";
 import Button from "../../elements/Button";
+import Panel from "../../elements/Panel";
 import TextField from "../../elements/TextField";
 import { comment, type LineRange } from "../../state/feedback";
 import { actionOf } from "../../state/keys";
@@ -45,7 +46,7 @@ export default function CommentForm(props: {
     props.onSent();
   };
   return (
-    <div class="my-1 mr-4 ml-14 rounded-panel border border-rule bg-raised p-2 font-sans text-body shadow-raised">
+    <Panel>
       <TextField
         label={`Comment on ${nameOf(props.range)}`}
         value={props.draft}
@@ -70,6 +71,6 @@ export default function CommentForm(props: {
           Send to Claude Code
         </Button>
       </div>
-    </div>
+    </Panel>
   );
 }

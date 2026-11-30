@@ -7,8 +7,9 @@ import type { LineRange } from "../../state/feedback";
 
 /**
  * Shows `lines`, numbered from 1, with `selected` marked and `children`, such as the comment's
- * form, under the last selected line. A press on a line's number calls `onSelect` with that line
- * alone; with Shift held, with the lines from the one pressed before to this one.
+ * form, under the last selected line, aligned with the code. A press on a line's number calls
+ * `onSelect` with that line alone; with Shift held, with the lines from the one pressed before to
+ * this one.
  */
 export default function FileLines(
   props: ParentProps<{
@@ -54,7 +55,11 @@ export default function FileLines(
                   </button>
                   <span class="flex-1 pr-4 break-all whitespace-pre-wrap">{line()}</span>
                 </div>
-                <Show when={props.selected?.end === number}>{props.children}</Show>
+                {/* Its margins are the numbers' w-14 and the code's pr-4, so it starts and ends where
+                    the code does. */}
+                <Show when={props.selected?.end === number}>
+                  <div class="my-1 mr-4 ml-14">{props.children}</div>
+                </Show>
               </li>
             );
           }}

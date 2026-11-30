@@ -1,0 +1,12 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/elements/Panel.tsx",
+    "dev/spot/src/features/feedback/CommentForm.tsx",
+    "dev/spot/src/features/file/FileLines.tsx",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-1VdDeCtb.js",
+    "plugins/spot/dist/assets/index-BD6_TbHn.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CowejwtH.js"
+  ]
+}
