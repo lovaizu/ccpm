@@ -17,7 +17,8 @@ type Running = { url: string; pull: Timer };
 // Also in the server, as server/relay.ts's Command.
 type Command = { id: string; command: string; params: Params };
 
-// 128 random bits in URL-safe Base64 without padding, 22 characters, as server/settings.ts checks.
+// 128 random bits in URL-safe Base64 without padding, 22 characters, as server/settings.ts checks
+// and the page's api/token.ts reads.
 function newToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return btoa(String.fromCharCode(...bytes))
