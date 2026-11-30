@@ -36,7 +36,7 @@
               "Told to do the act another way, the agent finds one that needs no approval and does what it meant to do, or, where none does it, doesn't run it and says what it would do and why, and the work goes on.",
               "The hook's input names the conversation's record in transcript_path, which holds the user's /rn:up or the assistant's call of the skill rn:up."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
