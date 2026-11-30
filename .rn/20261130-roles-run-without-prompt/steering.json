@@ -48,8 +48,8 @@
       "task": "Move the decision on an approval prompt out of plugins/rn/domain/scripts/role/command.py into a script of its own, plugins/rn/domain/scripts/prompt/, run as `prompt asked` by the PermissionRequest hook in plugins/rn/hooks/hooks.json, with its unit tests moved to dev/rn/tests/unit/test_rn_prompt_command.py, so that role/command.py holds again only what happens once a role ends, as on main. Keep what the hook does for each input as it is: carry over each test case of `role asked` with the same input and the same expected result, and keep every line and branch covered. Each comment and docstring says only what the code can't show, such as the form in which Claude Code writes an agent's name or a command in a conversation's record, why the hook acts in bypassPermissions alone, or what a caller of an offered name relies on; none repeats the code or the message, and the hook's description in hooks.json names what the hook decides, not the message's words.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "refactorer",
+      "evaluated": 1
     },
     {
       "id": "014",
