@@ -1,0 +1,55 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// How a part of the page shows that work goes on whose end it can't foresee: a ring that turns, with",
+    "// no percentage, which stands still where the user's system asks for less motion.",
+    "// file's lines or on the file as a whole, the comments and replies in it each with where it stands",
+    "// until Claude Code's answer comes, then with the answer, until the user resolves the thread.",
+    "// where each prompt of the page stands, waiting while Claude Code is busy or in the turn that it",
+    "// started, and how that turn ended, which go back to the server under that prompt's id."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * Shows a turning ring with `label` beside it, as a progress bar with no value, which screen",
+    " * Where a comment or reply stands before the turn that it started ends: `taken`, held by the server;",
+    " * Gives the id and where it stands of the mod's JSON, `{ \"id\": <a command's id>, \"progress\":",
+    "   * Moves the comment or reply `id` on to `progress`. Leaves the threads alone where none holds it,",
+    "   * as once its thread was resolved, where its turn has ended, and where it already stands at",
+    "   * `progress` or later, as the mod's word of a later step may come first.",
+    " * Posts to the server that the prompt `id` of the page stands at `progress`, and tells the user"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "1. Once you send it, the thread says **Taken. It goes to Claude Code next.**",
+    "2. While Claude Code is busy with another turn, the thread says **Waiting while Claude Code is busy.",
+    "3. Once the turn that it started runs, a turning ring shows beside **Claude Code is working on it**,",
+    "   with no percentage, as no one can tell how long a turn takes. Where your system asks for less",
+    "   motion, the ring stands still.",
+    "Claude Code's answer then takes that place, or the line that says you interrupted the turn.",
+    "      <ProgressTrack class=\"size-4 shrink-0 rounded-full border-2 border-rule border-t-ink-muted border-r-ink-muted motion-safe:animate-spin\" />"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "  const { id, progress } = objectOf(text, \"a step\");",
+    "  if (typeof id !== \"string\") throw new WrongMessage(\"a step's \\\"id\\\" must be a command's id\");",
+    "    throw new WrongMessage('a step\\'s \"progress\" must be \"waiting\" or \"running\"');",
+    "    (value.progress === undefined || PROGRESS.includes(value.progress)) &&"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "A maintainer who changes how a comment moves from taken to waiting to running, or how the mod's word of it reaches the server, runs the tests and sees by each test's name that each case still holds: a new comment or reply stands as taken; it waits where another prompt is in the session or the session queues it behind a turn under way; it runs once its own turn starts; a word of an earlier step after a later one, or after the answer, changes nothing; the answer or the interruption takes the step's place; and the mod's step with a wrong id, a step other than waiting or running, or text that isn't JSON is refused with its message."
+  }
+ ]
+}
