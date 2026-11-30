@@ -12,6 +12,12 @@
 set -e
 
 usage="Usage, on the host from the top of the worktree: dev/spot/scripts/try.sh"
+# A sandbox has no sbx, so where sbx isn't found, try.sh runs somewhere other than the host.
+if ! command -v sbx >/dev/null 2>&1; then
+  echo "try.sh: sbx isn't found here, as try.sh runs on the host, where sbx is, not in a" \
+    "sandbox. $usage" >&2
+  exit 2
+fi
 if [ "$#" -ne 0 ]; then
   echo "try.sh: give no argument, as try.sh finds the sandbox whose workspace holds this folder." \
     "$usage" >&2
