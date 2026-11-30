@@ -269,21 +269,22 @@ Strategies:
   meets only that work, as Claude Code tells it nothing else of which work the role served.
 - Each approval prompt in bypassPermissions turned down by the hook, with a message for the
   agent to do the act another way that needs no approval, such as an rm with each path written out
-  or each variable in the path guarded so that the shell stops on an empty one, and where no such
-  way does it, not to do it and to say what it would do and why. The hook turns it down where one
-  of rn's roles meets it, and where any agent in a conversation that runs rn meets it, the main
-  conversation among them. A conversation runs rn once the user or an AI started rn in it by
-  /rn:up, as its record shows. Claude Code shows the prompt as before in any other mode, for a
-  question to the user by design, such as one that asks them to pick an option or to approve a
-  plan, and in a conversation that doesn't run rn. [P2.1, P5.3]\
+  or each variable in the path guarded so that the shell stops on an empty one. Where no such way
+  does the act, the message tells the agent not to do it, and to say what it would do and why. The
+  hook turns down the prompt of each of rn's roles, and of each agent in a conversation that runs
+  rn, the main conversation among them. A conversation runs rn once the user or an AI started rn
+  in it by /rn:up, as its record shows. Claude Code shows the prompt as before in any mode other
+  than bypassPermissions, and in a conversation that doesn't run rn. It shows as before a question
+  to the user by design too, such as one that asks them to pick an option or to approve a plan.
+  [P2.1, P5.3]\
   Intent: the work runs on while the user is away, and stops for the user only where nothing else
   does the act. Any agent of the work that waits on a prompt holds the work up until the user comes
-  back: a role, the orchestrator, or a subagent that the orchestrator starts, such as one for a
-  search. Each agent still does what it meant to, by another way, or says in the conversation
-  what it would do, where the user reads it, while a prompt waits unseen. In bypassPermissions the
-  user chose to let each act run unasked, while in any other mode the prompt is how the user
-  decides. A conversation that doesn't run rn keeps its prompts, as rn's hook runs in every
-  conversation of each user who installs rn, and rn answers only for its own work.\
+  back, whether a role, the orchestrator, or a subagent that the orchestrator starts, such as one
+  for a search. Each agent still does what it meant to do another way, or says in the conversation
+  what it would do. The user reads the conversation, while a prompt waits unseen. In
+  bypassPermissions the user chose to let each act run unasked, while in any other mode the prompt
+  is how the user decides. A conversation that doesn't run rn keeps its prompts, as rn's hook runs
+  in every conversation of each user who installs rn, and rn answers only for its own work.\
   Over: the hook turning down only an rm's prompt, as a prompt of any other act holds the work up
   the same way; the hook letting the agent try a set number of times before it asks, as a hook
   can't count an agent's tries; the hook allowing the act itself, as it reads a command before the
@@ -343,12 +344,12 @@ sequenceDiagram
         G-->>O: the point, for the orchestrator to weigh or leave to the user (Round) [P4.1]
       else
         G->>G: makes it by every necessary condition of its kind's best practice, by the work's decisions [P3.1]
-        opt Claude Code would ask the user to approve an act in bypassPermissions, here the generator's [P2.1]
+        opt in bypassPermissions, Claude Code would ask the user to approve an act of the generator, as of any agent of the work [P2.1]
           H->>G: turns the prompt down, telling it to do the act another way that needs no approval, or to say what it would do and why [P5.3]
           alt another way does the act [P2.1]
             G->>G: does the act that way, and goes on [P2.1]
           else no other way does it [P2.1]
-            G->>G: leaves the act undone, to say in its reply what it would do and why, and goes on [P2.1]
+            G->>G: leaves the act undone, goes on, and says in its reply what it would do and why [P2.1]
           end
         end
         G-->>O: ends, with the Round written (Round) [P5.2]

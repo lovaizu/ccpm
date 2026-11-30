@@ -43,14 +43,6 @@
   },
   "tasks": [
     {
-      "id": "008",
-      "task": "Say in dev/rn/architecture.md, where it describes the hook turning down an rm's approval prompt, that it turns down every approval prompt in bypassPermissions in a conversation that runs rn, telling the agent to do the act another way or to say what it would do and why, and leaves every prompt in another mode, and why; with the figure dev/rn/images/components.svg where its words change.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "009",
       "task": "Say in the entry under Unreleased of plugins/rn/CHANGELOG.md, in the user's terms, that in bypassPermissions a conversation that runs rn no longer stops at an approval prompt that it can do without, and that it asks in the conversation where it can't, while other modes keep their prompts.",
       "kind": "general"
