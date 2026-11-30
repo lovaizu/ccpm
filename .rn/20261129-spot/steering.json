@@ -68,7 +68,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "025",
+      "task": "Bring spot's threads to the lane that the user pictured in their try: a lane at the right of the file from the start, each thread a card beside its element and the file's own threads at the lane's top beside its path; only one card open at a time, as the panel where the user reads Claude Code's answers and replies, the others folded to a line beside their elements, of an element's several threads the focused one open and the rest folded under it; an open panel pushes the cards below it down and stays within the lane's width, so the file stays in view; a thread with an answer the user hasn't seen shows it on its card; the lane takes the place of the conversation pane and of the speech bubble marks; the borders between the file tree, the file and the lane are still dragged to resize them; and plugins/spot/README.md's text says so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "026",
+      "task": "Retake the screens of plugins/spot/README.md's walkthrough, kept in plugins/spot/images/, on spot's page with the lane, and bring the walkthrough's words to what they show.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -113,7 +126,8 @@
     "Of an element's threads in the conversation pane, only the one the user focuses is open, the others folded; a thread with an answer that the user hasn't seen shows it, folded or closed, on its row and on its speech bubble mark, as the user asked to notice Claude Code's replies.",
     "dev/spot/DESIGN.md says of the stickers and the buttons what the page shows, a pink outline with no shadow on a sticker and a semibold weight on a button, as the trial found DESIGN.md claiming ink outlines, hard shadows and a bold weight that the page lacks, and the page is what the user tried.",
     "The README's answer.png and fixed.png are taken again once the conversation pane keeps a long line of an answer within its width, as taking them showed the pane pushed past the page's edge and the page shifted sideways as a thread scrolled; these are mended first, as they break the pane the user tries.",
-    "How a pane keeps a long line within it stays in the comment at the line of SpotLayout.tsx that sets it, not in DESIGN.md as well, as the comment is where whoever changes the layout reads it; tests still wait until they are decided on."
+    "How a pane keeps a long line within it stays in the comment at the line of SpotLayout.tsx that sets it, not in DESIGN.md as well, as the comment is where whoever changes the layout reads it; tests still wait until they are decided on.",
+    "spot's threads sit in a lane at the right of the file from the start, as Google Docs keeps its comments: each thread a card beside its element, the file's own threads at the lane's top beside its path, one card open at a time as the panel to read and reply in, the others folded beside their elements, an open panel pushing the cards below it down within the lane's width, so the file stays in view. The lane replaces the conversation pane and the speech bubble marks, as the user pictured a lane with a panel beside the chosen element, not a chat across the page."
   ],
   "rn": "0.13.0"
 }
