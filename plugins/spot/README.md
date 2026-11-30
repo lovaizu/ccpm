@@ -50,7 +50,8 @@ claude plugin install spot@ccpm
 ```
 
 Start Claude Code in your repository and run `/spot:up`. Claude judges whether the session runs
-inside a Docker Sandbox, and answers with the page's address:
+inside a Docker Sandbox, and answers in the language of your conversation with it, with the page's
+address exactly as spot gives it. In a conversation in English, the answer reads:
 
 ```console
 ❯ /spot:up

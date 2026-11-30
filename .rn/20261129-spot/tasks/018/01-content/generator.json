@@ -1,0 +1,10 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/skills/up/SKILL.md",
+    "plugins/spot/README.md",
+    "plugins/spot/CHANGELOG.md",
+    "plugins/spot/hooks/register.ts",
+    "plugins/spot/hooks/sandbox.ts"
+  ]
+}

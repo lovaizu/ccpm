@@ -59,10 +59,10 @@ export function addressOf(judgment: Judgment, setting: string): string {
 }
 
 /**
- * Gives /spot:up's answer for the page at `url`: the judgment, then, inside sbx, the page's URL
- * alone where `isPortPublished` says that the page's port is already published to the host, and
- * else the command that publishes it to the host's loopback alone, and the page's URL. Outside sbx,
- * `isPortPublished` changes nothing.
+ * Gives what /spot:up tells the user for the page at `url`: the judgment, then, inside sbx, the
+ * page's URL alone where `isPortPublished` says that the page's port is already published to the
+ * host, and else the command that publishes it to the host's loopback alone, and the page's URL.
+ * Outside sbx, `isPortPublished` changes nothing.
  */
 export function answerOf(judgment: Judgment, url: string, isPortPublished: boolean): string {
   if (!judgment.isInsideSbx) {

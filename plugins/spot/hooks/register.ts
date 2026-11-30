@@ -1,6 +1,6 @@
 // spot in the Claude Code session: the tool that /spot:up's skill calls, which starts spot's server
-// and gives /spot:up's answer, and the pull of each command that the page sends, which commands.ts
-// routes.
+// and gives what /spot:up tells the user, and the pull of each command that the page sends, which
+// commands.ts routes.
 import type { EngineInterface, PluginOptions, Register, Timer } from "claude-code";
 import { routeOf, type Params } from "./commands";
 import { isPublished } from "./published";
@@ -170,7 +170,7 @@ export const register: Register = (on, options) => {
     await $.tool.register({
       name: "start",
       description:
-        "Starts spot's server for /spot:up, or finds the one this session runs, and gives /spot:up's answer to the user. Call it only as /spot:up says.",
+        "Starts spot's server for /spot:up, or finds the one this session runs, and gives what /spot:up tells the user, for /spot:up to say in the user's language. Call it only as /spot:up says.",
       inputSchema: JUDGMENT_SCHEMA,
     });
     return next(e);
