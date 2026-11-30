@@ -34,13 +34,17 @@
       "id": "007",
       "task": "Make dev/spot/scripts/try.sh, which a developer runs on the host from the worktree's root with the sandbox's name: it publishes the sandbox's port 7531 to the host where sbx port ls doesn't list it yet, then starts Claude Code in the sandbox by sbx exec -it, in the worktree, with --continue and --plugin-dir plugins/spot, so that trying spot takes one command.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "006",
       "task": "Bring plugins/spot/README.md and plugins/spot/CHANGELOG.md to how /spot now reaches the page from a sandbox: no setting to change, /spot's answer giving the sbx port publish command to run on the host.",
       "kind": "readme",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

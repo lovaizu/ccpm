@@ -40,29 +40,54 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install spot@ccpm
 ```
 
-Start Claude Code in your repository and run `/spot`. It answers with the page's address:
+Start Claude Code in your repository and run `/spot`. Claude judges whether the session runs
+inside a Docker Sandbox, and answers with the page's address:
 
 ```console
-❯ /spot
-  ⎿  spot: open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+❯ /spot:spot
+
+● spot - start (MCP)(isInsideSbx: false)
+  ⎿  Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+
+● Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
 ```
 
 ### Reach the page from a sandbox
 
-Where Claude Code runs in a sandbox, such as a container, open the page from your host's browser:
+Where Claude Code runs inside a Docker Sandbox (sbx), run `/spot` as you would elsewhere, with no
+setting to change. Its answer gives the command to run on the host, then the page's address:
 
-1. In Claude Code, run `/plugin`, choose spot, then **Configure options**, and set **Address** to
-   `0.0.0.0`, so that spot's server listens beyond the sandbox's own `127.0.0.1`.
-2. On the host, publish the sandbox's port 7531 to the host's `127.0.0.1:7531`, such as by
-   `sbx port publish <sandbox-name> 127.0.0.1:7531:7531` for Docker Sandboxes, or
-   `-p 127.0.0.1:7531:7531` for `docker run`.
-3. Start a new Claude Code session, run `/spot`, and open the address it gives in the host's
-   browser.
+```console
+❯ /spot:spot
 
-spot's server answers only at the address that `/spot` gives, which is `127.0.0.1` with the port
-that you set. So publish the port to the same number on the host, and open `127.0.0.1`, not
-`localhost`. If another program uses port 7531, set **Port** to a free number, and publish that
-number in place of 7531.
+  Ran 1 shell command
+
+● spot - start (MCP)(isInsideSbx: true, sandboxName: "my-sandbox")
+  ⎿  Claude judged that this session runs inside the Docker Sandbox (sbx) my-sandbox. On the host, run:
+
+     sbx port publish my-sandbox 7531:7531
+     … +3 lines
+
+● Claude judged that this session runs inside the Docker Sandbox (sbx) my-sandbox. On the host, run:
+
+  sbx port publish my-sandbox 7531:7531
+
+  Then open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+```
+
+Run the command in a terminal on the host, then open the address in the host's browser. The command
+publishes the sandbox's port to the host's `127.0.0.1` alone, and spot's server answers only at the
+address that `/spot` gives, so open `127.0.0.1`, not `localhost`.
+
+Where Claude's judgment is wrong, as the answer's first sentence shows, or Claude Code runs in
+another kind of container, set the address yourself. Run `/plugin`, choose spot, then **Configure
+options**, and set **Address**: `0.0.0.0` in a container, so that a port published to the host
+reaches spot's server, or `127.0.0.1` outside one. In a container that `docker run` starts, publish
+the port by `-p 127.0.0.1:7531:7531`. Then start a new Claude Code session and run `/spot`, as a
+session keeps the address that its first `/spot` started the server on.
+
+If another program uses port 7531, set **Port** to a free number in the same place. `/spot`'s
+answer then gives that number.
 
 ## Walkthrough
 
@@ -73,8 +98,12 @@ Your project, tidy, is a small Python tool. Its README gives the command that in
 not the Python it needs. In Claude Code, in the project's folder, you run `/spot`:
 
 ```console
-❯ /spot
-  ⎿  spot: open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+❯ /spot:spot
+
+● spot - start (MCP)(isInsideSbx: false)
+  ⎿  Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+
+● Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
 ```
 
 You open the address in your browser and pick `README.md` at the side. You press the number of line
@@ -145,8 +174,9 @@ the fix within a moment of Claude Code writing it.
 
 ### "Can someone else read your code through the page?"
 
-No one on another machine can. spot's server listens on your machine's `127.0.0.1` alone, unless
-you set another address for a sandbox. The server answers a request only when the request names the
+No one on another machine can. spot's server listens on your machine's `127.0.0.1` alone. Inside a
+Docker Sandbox, it listens on the sandbox's own addresses, and the command that `/spot` gives
+publishes its port on the host's `127.0.0.1` alone. The server answers a request only when the request names the
 exact address that `/spot` gave, comes from a page of that address, and carries the random token
 that the address holds after `#`. The token stays in your browser, never in a request's address, so
 it doesn't reach a server's log or another site. The page loads nothing from other sites.
