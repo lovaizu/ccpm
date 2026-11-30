@@ -73,8 +73,15 @@
       "task": "Make /spot:up answer the user in the language of the conversation, saying all that mcp__spot__start's result says, with its URL and its sbx port publish command exactly as they stand, and bring plugins/spot/README.md's examples of the answer to it.",
       "kind": "code",
       "refactor": "refactor-code",
+      "next": "refactorer",
       "evaluated": 1,
-      "next": "refactorer"
+      "entry": "02-refactor"
+    },
+    {
+      "id": "019",
+      "task": "Make the token in the page's URL 128 random bits written in URL-safe Base64 without padding, 22 characters, in place of 256 bits in 64 hexadecimal digits, wherever spot makes, checks or shows it: the mod, the server, the page and plugins/spot/README.md's examples.",
+      "kind": "code",
+      "refactor": "refactor-code"
     },
     {
       "id": "015",
@@ -113,7 +120,8 @@
     "The focus ring keeps the 3:1 that DESIGN.md gives it wherever it shows, a selected line's number included, and is not hidden by the numbers beside it; DESIGN.md claims 3:1 only of what needs it, not of the pale highlight of the selected lines, as a claim the page breaks misleads whoever builds on it. Tests still wait until they're decided on.",
     "The floating surface that the comment form sits on, its edge, background, shadow and radius, is an Element of its own, as the threads sit on the same surface.",
     "spot's command is /spot:up, as the user asked, in step with rn's /rn:up, in place of the doubled /spot:spot.",
-    "/spot:up answers in the language that the user talks in, saying all that its tool's result says, its URL and command as they stand, as the user asked it in Japanese."
+    "/spot:up answers in the language that the user talks in, saying all that its tool's result says, its URL and command as they stand, as the user asked it in Japanese.",
+    "The token is 128 random bits in URL-safe Base64, 22 characters, as the user asked for a shorter URL and 128 bits keeps a guess out of reach."
   ],
   "rn": "0.13.0"
 }
