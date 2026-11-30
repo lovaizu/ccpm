@@ -25,7 +25,8 @@
               "An rm with each variable guarded as \"${VAR:?}\", or with a literal path, runs without a prompt in bypassPermissions.",
               "The hook's input names the conversation's record in transcript_path, and the record holds each command the user typed, /rn:on and /rn:up among them, as `<command-name>/rn:on</command-name>` in a user entry.",
               "Where the hook turns the prompt down in the conversation itself, it rewrites the rm and goes on, as a role does."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
@@ -48,7 +49,8 @@
     "The user said that the conversation that runs rn is within the work's purpose, as issue #117 asks that work started through rn runs on without them; the hook turns its rm prompts down too, and a conversation that doesn't run rn keeps its prompts, as rn is a plugin that others install and its hook runs in each of their conversations.",
     "A trial in this conversation showed that the hook's input in the conversation itself holds transcript_path, with no agent_type, and that the record there holds `<command-name>/rn:on</command-name>` in a user entry.",
     "Every agent in a conversation that runs rn, not only rn's roles and the conversation itself, has its rm prompt turned down, as the outcome says nothing in that conversation waits, and the orchestrator starts other agents too, such as one for a search, which would wait as a role does; a trial in this conversation showed a general-purpose subagent's hook input holding agent_type general-purpose and the conversation's own record as transcript_path. An agent of rn's, with agent_type starting rn:, still has its prompt turned down without the record.",
-    "Round 1 of task 004 left the prompt of an agent that isn't rn's as it is in a conversation that runs rn; Round 2 turns it down too, by the record at transcript_path, which holds the conversation's record for each of its agents."
+    "Round 1 of task 004 left the prompt of an agent that isn't rn's as it is in a conversation that runs rn; Round 2 turns it down too, by the record at transcript_path, which holds the conversation's record for each of its agents.",
+    "A trial in this conversation, with the hook of tasks 001 and 004 in place, held the new target: in the main conversation and in a general-purpose subagent, `rm -- \"$S/$n.png\"` was turned down with the hook's message, rewritten as `rm -- \"${S:?}/${n:?}.png\"`, and ran without a prompt, deleting its file."
   ],
   "rn": "0.13.0"
 }
