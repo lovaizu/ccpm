@@ -1,13 +1,36 @@
 # spot
 
-TODO: what spot does for its user: feedback given on any file of the repository at its place, from
-a page in the browser, talked through in the same Claude Code session, each fix seen on the page as
-Claude Code makes it.
+spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from
+a page in your browser, and sends each comment to your Claude Code session.
+
+spot is in development, at version 0.1.0. You can pick a file, comment on its lines, and see each
+change to it at once. The page doesn't keep the comments that you've sent yet: once sent, each one
+lives in your session's conversation.
+
+spot is for you when you have Claude Code make a document or code in your repository and you review
+what it made. With it, you point at the exact lines that your feedback is about, talk the fix
+through in the same session, and see the fix on the page once Claude Code makes it, without waiting
+for a pull request review.
+
+## Non-goals
+
+- spot doesn't show a diff or review a pull request: it shows each file as it stands. Review the
+  diff in the pull request.
+- spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.
+- spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'
+  reviews, use the pull request.
+- spot doesn't add to its file list the files made after the page opened. Reload the page to see
+  them.
 
 ## Requirements
 
-TODO: the Claude Code version, function hooks turned on, and Bun, each with the command that shows
-it.
+- macOS or Linux: `uname` shows it.
+- Claude Code 2.1.332 or later: `claude --version` shows it.
+- Claude Code loading the function hooks of installed plugins, which spot's `/spot` runs on: once
+  you install spot, typing `/spot` in Claude Code lists spot's command. Claude Code turns these
+  hooks on account by account, and you can't turn them on yourself.
+- Bun 1.4.5 or later, on the `PATH` of Claude Code: `bun --version` shows it.
+- Git, as spot lists your repository's files with it: `git --version` shows it.
 
 ## Installation
 
@@ -16,13 +39,105 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install spot@ccpm
 ```
 
-## Starting spot
+Start Claude Code in your repository, and run `/spot`. It answers with the page's address, such as
+`spot: open http://127.0.0.1:7531/#token=...`.
 
-TODO: `/spot`, the address it gives, and what the page shows once it's open.
+### Reaching the page from a sandbox
 
-## Reaching the page from a sandbox
+Where Claude Code runs in a sandbox, such as a container, open the page from your host's browser:
 
-TODO: the address and port settings, and publishing the port to the host's 127.0.0.1.
+1. In Claude Code, run `/plugin`, choose spot, then **Configure options**, and set **Address** to
+   `0.0.0.0`, so that the page listens beyond the sandbox's own `127.0.0.1`.
+2. On the host, publish the sandbox's port 7531 to the host's `127.0.0.1:7531`, such as by
+   `sbx port publish <sandbox-name> 127.0.0.1:7531:7531` for Docker Sandboxes, or
+   `-p 127.0.0.1:7531:7531` for `docker run`.
+3. Start a new Claude Code session, run `/spot`, and open the address it gives in the host's
+   browser.
+
+The page answers only at the address that `/spot` gives, `127.0.0.1` with the port that you set, so
+publish the port to the same number on the host, and open `127.0.0.1`, not `localhost`. Where port
+7531 is in use by another program, set **Port** to a free number, and publish that number in place
+of 7531.
+
+## Walkthrough
+
+At the end, you have the README of your project fixed where you pointed, and you see the fix on the
+page, from one comment on five of its lines.
+
+Your project, tidy, is a small Python tool. Its README gives the command that installs it, but
+not the Python it needs. In Claude Code, in the project's folder, you run `/spot`:
+
+```console
+❯ /spot
+  ⎿  spot: open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+```
+
+You open the address in your browser and pick `README.md` at the side. You press the number of line
+5, then the number of line 9 with Shift held, which selects the Installation section. You write
+your comment under it:
+
+![spot's page with lines 5 to 9 of README.md selected and a comment on them](images/comment.png)
+
+You press **Send to Claude Code**. The comment enters your session as a prompt that names the file
+and the lines, and Claude Code fixes the README:
+
+```console
+› Prompt from the spot plugin
+❯ A comment from spot on README.md, lines 5-9:
+
+  Say which Python tidy needs before the command, as pyproject.toml gives it.
+
+  Ran 1 shell command
+
+● Update(README.md)
+  ⎿  Added 3 lines
+       4
+       5  ## Installation
+       6
+       7 +tidy needs Python 3.10 or later.
+       8 +Install it with pip:
+       9 +
+      10  ```console
+      11  pip install tidy
+      12  ```
+```
+
+The page shows the fixed README once Claude Code writes it, with no reload:
+
+![spot's page showing README.md with the new lines 7 and 8 on the Python that tidy needs](images/fixed.png)
+
+To take the talk further, such as asking for other words, write in the session as you always do.
+
+## How it works
+
+spot sends your comment on the lines that you picked into your Claude Code session as a prompt that
+names the file and the lines, and shows the file again each time it changes.
+
+### "Telling Claude Code which lines you mean takes long, and it still guesses wrong."
+
+You select the lines on the page, and spot writes the file's path and the line numbers into the
+prompt, as `A comment from spot on README.md, lines 5-9:`. Claude Code reads exactly the lines that
+you mean, and you write only what's wrong with them.
+
+### "Does the comment start a conversation of its own?"
+
+No. `/spot` starts spot's server from your session, and spot hands each comment to that same
+session as your next prompt. Claude Code knows everything that you've talked through so far, and you
+go on talking there.
+
+### "Do you have to reload the page to see the fix?"
+
+No. spot's server watches the files of your repository, and sends the page the path of each file
+that changes, once its writes pause. The page reads the file that you have open again, so you see
+the fix within a moment of Claude Code writing it.
+
+### "Can someone else read your code through the page?"
+
+No one on another machine can. The page listens on your machine's `127.0.0.1` alone, unless you set
+another address for a sandbox. It answers only a browser that names the exact address that `/spot`
+gave, from a page of that address, with the random token that the address carries after `#`. The
+token stays in your browser, never in a request's address, so it doesn't reach a server's log or
+another site. The page loads nothing from other sites.
 
 ## Documentation
 
@@ -32,3 +147,6 @@ TODO: the address and port settings, and publishing the port to the host's 127.0
 ## License
 
 [MIT](LICENSE)
+
+- The code of UI SDK that the page in `dist/` holds is under
+  [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
