@@ -44,8 +44,16 @@ second accent.
 | `focus`              | The keyboard focus                                                |
 | `danger`             | What failed                                                       |
 
-Text has a contrast ratio of at least 4.5:1 against its background. Edges, focus rings, and marks
-have at least 3:1. Both hold in light and in dark.
+Text has a contrast ratio of at least 4.5:1 against its background. The edges of controls, the
+blue pencil's marks, and focus rings have at least 3:1 against what lies beside them. Both hold in
+light and in dark. The `rule`s and the pale `mark` need no such contrast, as they only group what
+something else shows: the selected lines' numbers carry the selection, and the pencil-blue name
+carries the open file.
+
+A focus ring lies outside its control, except in the file's margin. There the lines' numbers touch
+each other, so a ring outside one would lie under its neighbors. The ring lies inside the number
+instead, in `focus`, or in `on-pencil` on a selected number, since `focus` would barely show on the
+pencil.
 
 ## Type
 

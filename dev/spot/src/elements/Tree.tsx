@@ -17,7 +17,9 @@ function Rows(props: { items: TreeItemData[] }) {
     <For each={props.items}>
       {(item) => (
         <TreeItem value={item.value}>
-          <TreeItemLabel class="data-current:bg-mark data-current:font-semibold data-current:text-pencil">
+          {/* The focused row's ring reaches over the rows beside it, so the row lies above them,
+              where none covers its ring. */}
+          <TreeItemLabel class="data-current:bg-mark data-current:font-semibold data-current:text-pencil [[data-slot=tree-item]:focus-visible>&]:relative [[data-slot=tree-item]:focus-visible>&]:z-1">
             <Show when={item.children}>
               <TreeItemIndicator />
             </Show>

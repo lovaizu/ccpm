@@ -20,7 +20,7 @@
   --color-pencil: light-dark(#1d5bc4, #7cb0f2);
   --color-on-pencil: light-dark(#ffffff, #0f1b2d);
   --color-mark: light-dark(#dce9fa, #1f3350);
-  --color-focus: light-dark(#5a8ad8, #4f7fc4);
+  --color-focus: light-dark(#4c7fd0, #4f7fc4);
   --color-danger: light-dark(#b3261e, #f2817a);
 
   /* Japanese comes in the comments, so each stack ends with faces that hold kana and kanji. */
