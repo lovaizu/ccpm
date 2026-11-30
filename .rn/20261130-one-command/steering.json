@@ -1,0 +1,45 @@
+{
+  "ost": {
+    "outcome": "A user who wants rn's work to run types one command, `/rn:up`, whether the work is new or stopped, so they never pick between two commands that lead to the same.",
+    "opportunities": [
+      {
+        "opportunity": "I type one command and rn goes on with the work the branch holds, or starts a new one.",
+        "solutions": [
+          {
+            "solution": "`/rn:on` is gone and `/rn:up` does what both did: on a branch that holds no work it asks what to start, and on one that holds stopped work it goes on with it, asking which only where the branch leaves it open, as rn already does.",
+            "target": true,
+            "assumptions": [
+              "Only the command changes: what rn does once started is as it was.",
+              "On a branch that holds no work of its own, `/rn:up` starts a new work, as `/rn:on` did.",
+              "On a branch whose work stopped, `/rn:up` goes on with it, as before.",
+              "No text the user reads, nor any message rn prints, still sends them to `/rn:on`."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make rn's prompts take one command: remove `plugins/rn/skills/on/`, give `plugins/rn/skills/up/SKILL.md` a description that starts rn's work or goes on with it as the branch holds it, and merge the orchestrator's steps for `/rn:on` and `/rn:up` in `plugins/rn/domain/orchestrator.md` into those of `/rn:up`, with no change to what rn does once started.",
+      "kind": "prompt",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "002",
+      "task": "Mend the message of `plugins/rn/domain/scripts/repository/worktree.py` that sends the user to `/rn:up` so that it no longer names a second command, with its test under `dev/rn/tests/unit/`, and say `/rn:up` alone in `plugins/rn/README.md`, `dev/rn/architecture.md`, and a `plugins/rn/CHANGELOG.md` entry marked Breaking.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    }
+  ],
+  "decisions": [
+    "The work starts from issue #118.",
+    "rn talks with the user in Japanese and writes the deliverables in English, as the repository is written.",
+    "`/rn:on` is removed and `/rn:up` alone starts rn's work or goes on with it, as the user decided.",
+    "Only the command changes; rn's behavior once started stays as it is, as the user said.",
+    "The user settles nothing more: rn judges the rest from the purpose and reports once done, as the user asked, so no deliverable is shown before the end.",
+    "The user's check: `/rn:up` tried by rn itself on several real cases, such as a branch with no work and a branch with stopped work, before the report."
+  ],
+  "rn": "0.13.0"
+}
