@@ -6,6 +6,7 @@ import { chmodSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
+import { PROBE_PATH, proofOf } from "./probe";
 import { commandOf, Relay, resultOf, WrongMessage } from "./relay";
 import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
 
@@ -53,9 +54,13 @@ function servePage(settings: Settings, relay: Relay): void {
     hostname: settings.address,
     port: settings.port,
     async fetch(request) {
+      const { pathname } = new URL(request.url);
+      // The mod's probe from inside a sandbox names no host that the guard expects.
+      if (pathname === PROBE_PATH && request.method === "GET") {
+        return new Response(await proofOf(settings.token));
+      }
       const refusal = refusalOf(request, expected);
       if (refusal !== undefined) return refusal;
-      const { pathname } = new URL(request.url);
       if (pathname === "/api/events" && request.method === "GET") {
         // The stream stays open for as long as the page follows it.
         server.timeout(request, 0);

@@ -3,6 +3,7 @@
 // routes.
 import type { EngineInterface, PluginOptions, Register, Timer } from "claude-code";
 import { routeOf, type Params } from "./commands";
+import { isPublished } from "./published";
 import { addressOf, answerOf, JUDGMENT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
 
 // How often the mod asks the server for the page's commands.
@@ -147,15 +148,18 @@ async function runStart(
   } catch (error) {
     return { deny: (error as Error).message };
   }
-  // A server this session already runs keeps the address it started on.
-  if (state.running !== undefined) return { result: answerOf(judgment, state.running.url) };
+  let url: string;
   try {
-    return { result: answerOf(judgment, await start($, state, options, judgment)) };
+    // A server this session already runs keeps the address it started on.
+    url = state.running?.url ?? (await start($, state, options, judgment));
   } catch (error) {
     return {
       deny: `spot: the server didn't start: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
+  // Each /spot asks again, as the user publishes the port once an earlier answer said to.
+  const published = judgment.isInsideSbx && (await isPublished($, url));
+  return { result: answerOf(judgment, url, published) };
 }
 
 /** Gives the session the tool mcp__spot__start, which /spot's skill calls, and serves it. */

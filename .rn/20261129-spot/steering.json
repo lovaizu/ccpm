@@ -33,9 +33,11 @@
   "tasks": [
     {
       "id": "011",
-      "task": "Make /spot, inside sbx, give the page's URL alone where its port is already published to the host, and the host's sbx port publish command with the URL where it isn't, telling the two apart by reaching its own server through host.docker.internal at that port; confirm first, with the user's port published, that the sandbox reaches it so, and bring the point to the user where it doesn't. The README shows both answers.",
+      "task": "Make /spot, inside sbx, give the page's URL alone where its port is already published to the host, and the host's sbx port publish command with the URL where it isn't, telling the two apart by reaching its own server through host.docker.internal at that port. The user publishes the port only once /spot gives the command, so whether the sandbox reaches its server so is checked by the user's try, not before. The README shows both answers.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1
     },
     {
       "id": "012",
@@ -65,7 +67,8 @@
     "A command asked before the page's link to the server is up fails as one asked after the link went down does, so a page opened without a token or with a stale one shows what to do in place of loading for ever.",
     "spot's README says at its start that spot runs only where Claude Code has plugins' function hooks on, says that a comment sent while the session is busy waits until it's idle, links where to get Bun, and shows /spot's answer exactly as Claude Code prints it.",
     "Each /spot, the session's Claude judges from what it sees whether it runs inside a Docker Sandbox (sbx), as Docker's FAQ says to ask the agent; nothing of that judgment is saved. Inside sbx, spot's server listens on 0.0.0.0 for that run, and /spot's answer gives the command to run on the host, sbx port publish <sandbox-name> <port>:<port>, whose omitted host address binds the host's loopback alone, then the page's URL; outside, it listens on 127.0.0.1 and gives the URL alone. The judgment shows in the answer, so a user outside sbx who is told of sbx sees the mistake. The Address setting stays only to override the judgment.",
-    "The user publishes spot's port on the host by hand. Inside sbx, /spot, which knows the port and that it runs in sbx, gives the URL alone where the port is already published and the publish command with the URL where it isn't. try.sh runs in the sandbox and only starts Claude Code with spot loaded from plugins/spot, in a new session where rn's work goes on by /rn:up."
+    "The user publishes spot's port on the host by hand. Inside sbx, /spot, which knows the port and that it runs in sbx, gives the URL alone where the port is already published and the publish command with the URL where it isn't. try.sh runs in the sandbox and only starts Claude Code with spot loaded from plugins/spot, in a new session where rn's work goes on by /rn:up.",
+    "The user publishes the port only when /spot's answer gives the command, not before, so the assumption that /spot tells a published port apart is tested by the user's try."
   ],
   "rn": "0.13.0"
 }

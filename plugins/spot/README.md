@@ -55,7 +55,9 @@ inside a Docker Sandbox, and answers with the page's address:
 ### Reach the page from a Docker Sandbox
 
 Where Claude Code runs inside a Docker Sandbox (sbx), run `/spot` as you would elsewhere, with no
-setting to change. Its answer gives the command to run on the host, then the page's address:
+setting to change. `/spot` asks its server through the host's port. Where the port isn't
+published to the host yet, the answer gives the command to run on the host, then the page's
+address:
 
 ```console
 ❯ /spot:spot
@@ -75,8 +77,23 @@ setting to change. Its answer gives the command to run on the host, then the pag
   Then open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
 ```
 
-Run the command in a terminal on the host, then open the address in the host's browser. spot's
-server answers only at the address that `/spot` gives, so open `127.0.0.1`, not `localhost`. For
+Run the command in a terminal on the host, then open the address in the host's browser. Where the
+port is already published, as after you ran the command for an earlier `/spot`, the answer gives
+the page's address alone:
+
+```console
+❯ /spot:spot
+
+  Ran 1 shell command
+
+● spot - start (MCP)(isInsideSbx: true, sandboxName: "my-sandbox")
+  ⎿  Claude judged that this session runs inside the Docker Sandbox (sbx) my-sandbox, whose port 7531 is published to the host. Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+
+● Claude judged that this session runs inside the Docker Sandbox (sbx) my-sandbox, whose port 7531 is published to the host. Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+```
+
+spot's server answers only at the address that `/spot` gives, so open `127.0.0.1`, not
+`localhost`. For
 who can reach the port that the command publishes, see
 [Can someone else read your code through the page?](#can-someone-else-read-your-code-through-the-page).
 
@@ -182,9 +199,12 @@ the fix within a moment of Claude Code writing it.
 
 No one on another machine can. spot's server listens on your machine's `127.0.0.1` alone. Inside a
 Docker Sandbox, the server listens on the sandbox's own addresses. There, the command that `/spot`
-gives publishes the server's port to the host's `127.0.0.1` alone. The server answers a request only
-when the request names the exact address that `/spot` gave, comes from a page of that address, and
-carries the random token that the address holds after `#`. The token stays in your browser, never
+gives publishes the server's port to the host's `127.0.0.1` alone. The server shows your files only
+for a request that names the exact address that `/spot` gave, comes from a page of that address, and
+carries the random token that the address holds after `#`. Any other request gets a refusal, but
+for the one by which `/spot` checks that the port reaches its own server: that request gets the
+token's SHA-256 digest, which `/spot` compares with the digest of its own token, and from which no
+one can work out the token. The token stays in your browser, never
 in a request's address, so it doesn't reach a server's log or another site. The page loads nothing
 from other sites.
 
