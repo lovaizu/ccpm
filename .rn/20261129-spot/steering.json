@@ -23,7 +23,6 @@
         "solutions": [
           {
             "solution": "On spot's page, each comment that the user sends on lines of a file, or on the file as a whole, stays there as a thread; Claude Code's answer to it shows in that thread, and the user replies in the thread, each reply entering this Claude Code session as the next prompt that names the file and the lines, so that the exchange also stays in the terminal's conversation; once the user is convinced, they ask for the fix in the thread, and Resolve takes the thread off the page.",
-            "target": true,
             "assumptions": [
               "The mod hears, at the end of the turn that a prompt from spot started, Claude Code's answer to it, and puts it in that prompt's thread, never in another's.",
               "Talking in a thread at the place on the page is easier for the user than writing in the terminal.",
@@ -37,7 +36,16 @@
         "opportunity": "Once I confirm a fix, its comment leaves the page, so the page shows only the feedback still open."
       },
       {
-        "opportunity": "Under the input, I see which keys send and which break a line."
+        "opportunity": "Under the input, I see which keys send and which break a line.",
+        "solutions": [
+          {
+            "solution": "Under the comment form and each thread's reply field, a quiet line names the key that sends and the keys that break a line, as spot already reads them from ~/.claude/keybindings.json or Claude Code's defaults, such as \"Enter to send · Shift+Enter to break a line\".",
+            "target": true,
+            "assumptions": [
+              "The user reads under the input which key sends and which breaks a line, and no longer sends a comment half written."
+            ]
+          }
+        ]
       },
       {
         "opportunity": "Once I ask, I see at once that it was taken, and a spinner while it's being made, with no percentage."
@@ -77,7 +85,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "027",
+      "task": "Show under the comment form and under each thread's reply field the key that sends and the keys that break a line, as the form already takes them from ~/.claude/keybindings.json or Claude Code's defaults, quiet beside the input, and plugins/spot/README.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -132,7 +147,8 @@
     "The lane stays open at its width all the time, each thread not open folded to its row with the start of its comment and New answer where it holds one, and a press on a row opens its card; no speech bubbles and no narrowing, as spot is for feedback: the user comments on one place after another and reads each answer as it comes, which the open lane shows at a glance, faster than the CLI. This replaces the speech bubbles and the lane that narrowed to them.",
     "This pull request makes, after the threads, the opportunities of a fix's comment leaving the page, the keys under the input, the taken mark and spinner, another AI's answer at once while the AI is busy, answers side by side, the header with the branch, the PR, the context used and a clear, the context past 85% with compact and clear from the page, /spot:dn with the state kept, and the E2E test of the golden path; stopping and going on, the grounds lit up, the choices on a card, the Local and PR modes, and slides and diagrams in HTML are kept in issues, as the user chose.",
     "The chosen opportunities are made in this order: a fix's comment leaving the page, the keys under the input, the taken mark and spinner, /spot:dn with the state kept, the header's branch, PR, context used, compact and clear together, another AI's answer at once, answers side by side, then the E2E test. The user tries them all once, before the E2E test, and is told when that comes; until then each target goes on to the next without a try of its own, as the user chose.",
-    "The README's screens are retaken once, after the chosen opportunities are made and before the user's try, not now, as each of them changes the page again; until then the README's text, alt text included, follows the page."
+    "The README's screens are retaken once, after the chosen opportunities are made and before the user's try, not now, as each of them changes the page again; until then the README's text, alt text included, follows the page.",
+    "Resolve, which takes a thread off the page once the user is convinced, already meets the wish that a confirmed fix's comment leaves the page so that only open feedback shows; nothing more is made for it unless the user's try shows otherwise."
   ],
   "rn": "0.14.0"
 }
