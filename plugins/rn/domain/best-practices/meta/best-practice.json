@@ -1,9 +1,9 @@
 {
  "goal": {
-  "what": "A maker who follows a best practice piles up in each deliverable the vital few that bring its people to their aim, and cuts the trivial many.",
+  "what": "A maker who follows a best practice puts in each deliverable only what its people can't reach their aim without, and cuts everything else.",
   "critical_success_factors": [
    {
-    "what": "The best practice names the vital few: the few states of the deliverable that bring its people to their aim.",
+    "what": "The best practice names the states of the deliverable that its people can't reach their aim without.",
     "necessary_conditions": [
      {
       "id": "N1",
@@ -78,7 +78,7 @@
       "id": "N5",
       "about": "why, items",
       "what": "Does each practice lead its maker toward its condition's state from what the people are after, by the steps that practitioners of the kind take on site, each stating what it's for before its act on something at hand, with the question to think through, and, where there are options, the criterion that picks the one bringing the people closer?",
-      "why": "A practice is where the maker learns how to bring the people to a condition's state. A maker who sees that state thinks each step toward it, while a list of acts, rules, or a standard alone gets carried out in full and piles up the trivial many. So a practice writes the acts that practitioners of the kind take, in the way the procedures page of the Google developer documentation style guide writes a procedure: one action for each step, and the step's place and goal stated before its action. A form that the schema of a best practice or its check holds stays with that check, out of the items.",
+      "why": "A practice is where the maker learns how to bring the people to a condition's state. A maker who sees that state thinks each step toward it, while a list of acts, rules, or a standard alone gets carried out in full and piles up parts that the people could do without. So a practice writes the acts that practitioners of the kind take, in the way the procedures page of the Google developer documentation style guide writes a procedure: one action for each step, and the step's place and goal stated before its action. A form that the schema of a best practice or its check holds stays with that check, out of the items.",
       "items": [
        "Search the field's guides, handbooks, and worked examples of the deliverable's kind for how practitioners who make it do the work, and write down the acts they take in the order they take them, such as a test lead who lists the key results, asks of each which failure would stop the users, and picks a type of testing for each failure. Take an act only where the source says what the practitioner opens and what they do there, since a method's name or a model alone doesn't tell the generator what to do.",
        "For each theory, model, standard, or list that the research turned up, such as the quality characteristics of ISO/IEC 25010, ask which act walks through it. Keep it only as the list that act uses, such as the types of testing that the act of picking a type for each failure chooses from, and drop it where no act uses it, since a step that starts from an abstract list leaves the reader to work out what to do.",
@@ -94,13 +94,13 @@
      {
       "id": "N6",
       "about": "the whole",
-      "what": "Does following the best practice put into the deliverable only the vital few, the things without which its users fail their goal?",
-      "why": "The vital few are the parts of a deliverable without which its people fail their aim or reach it later, and every other part is the trivial many. A maker finds them from the people, their aim, and the state they're in once they reach it, by asking of each part whether they still reach that state without it. A deliverable that holds only the vital few gives its people what they need at once, while each part of the trivial many buries it a little more and draws more in each round.",
+      "what": "Does following the best practice put into the deliverable only what its users can't reach their goal without?",
+      "why": "A part belongs in a deliverable when its people fail their aim or reach it later without it. A maker finds such parts from the people, their aim, and the state they're in once they reach it, by asking of each part whether they still reach that state as soon without it. A deliverable that holds only such parts gives its people what they need at once, while each other part buries it a little more and draws more in each round.",
       "items": [
        "Read each item by which the generator finds the content it writes, such as the item by which a README's generator finds the problems it names, and ask what the item starts from. Where it gathers every thing of a kind and then keeps some, such as every problem that readers have, rewrite it to take the things from the part of what the deliverable rests on or of the goal that its condition serves, such as the problems from the users' objectives and their key results, since gathering first fills the deliverable with the many.",
        "Read the best practice from its goal down, and for each item, name what it makes true in the condition it serves. Drop each that makes nothing there true.",
        "Read the conditions and the items for each that asks for each, every, or any part of a kind with no end in the people's aim, such as `each step` of a story or `every behavior` of the code, and rewrite it to the parts that the people fail their aim without, such as the steps where a developer would otherwise pick the wrong component, since such a demand has its maker, and each evaluator, add parts round after round.",
-       "Read each item that has the maker draw a figure, a diagram, or a table, and rewrite it to show only the vital few for the figure's reader, such as the parts and the arrows that a developer would otherwise get wrong, and to say in sentences beside it what more the reader needs, since a figure that draws every part makes its reader search it for the few.",
+       "Read each item that has the maker draw a figure, a diagram, or a table, and rewrite it to show only what the figure's reader can't do without, such as the parts and the arrows that a developer would otherwise get wrong, and to say in sentences beside it what more the reader needs, since a figure that draws every part makes its reader search it for what they need.",
        "Read the conditions and the items for any that counts or caps the parts, such as `at most five sections`, and remove it, since the few follow from the build, and such a check adds findings of its own."
       ]
      }
@@ -116,9 +116,9 @@
       "why": "A deliverable must say what it rests on, and what rests on it must follow it, so that the users never meet two deliverables that disagree. What a deliverable rests on is its entry criteria, after the entry of a process kernel in [ETVX](https://msdbok.github.io/content/proc/basics/etvx.html). A condition that names the thing itself holds whether or not a document of it exists, while one that names a document leaves its maker nothing to start from where the document is missing.",
       "items": [
        "Go through each section of the template and ask what must be known or decided before it's written, such as who the users are and what they're after for a README's opening. Each such thing is one that the deliverable rests on, and so is each that a deliverable of this kind runs, such as the product that an E2E test runs.",
-       "Go the other way, from each thing the deliverable rests on to the deliverable, since a deliverable that drops what it rests on fails its users while every part it holds is sound: take its vital few, such as the one way and the key results of the users' objectives, and ask which of them the deliverable's users need.",
-       "For each of those vital few that the users need, decide which part of the deliverable carries it.",
-       "Make sure a condition asks for each of those vital few, as one thing to decide in terms of what the users get, such as a README showing what the key results promise.",
+       "Go the other way, from each thing the deliverable rests on to the deliverable, since a deliverable that drops what it rests on fails its users while every part it holds is sound: take what it can't do without, such as the one way and the key results of the users' objectives, and ask which of them the deliverable's users need.",
+       "For each of those parts that the users need, decide which part of the deliverable carries it.",
+       "Make sure a condition asks for each of those parts, as one thing to decide in terms of what the users get, such as a README showing what the key results promise.",
        "Name each thing the deliverable rests on by what it is, such as the users' objectives, and never by the document or the section that may hold it, such as a product vision's Roles, since a deliverable is made where that document doesn't exist, and the thing is agreed before it's made.",
        "Where you change a best practice that exists, search the other best practices for each condition that carries the same thing, and, in the same change, update each that carries what you changed, such as a README's condition on the key results when the key results' form changes."
       ]

@@ -20,8 +20,8 @@ law. They show whether a change brought its objective closer.
 
 ## Concept
 
-rn piles up the [vital few](https://en.wikipedia.org/wiki/Pareto_principle) that bring a
-deliverable's people to their aim, and cuts the trivial many thoroughly.
+rn puts in each deliverable only what its people can't reach their aim without, and cuts everything
+else.
 
 - The goal reached earliest, for O1\
   Each piece of work aims at one opportunity that the user picks, and puts in the user's hands

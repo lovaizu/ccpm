@@ -146,8 +146,8 @@ Strategies:
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<path>`, `<holds>`: each folder, by its real name, nested as on disk, with only the vital few
->   files; and beside each top folder, its purpose, such as what Claude Code installs for the user.
+> - `<path>`, `<holds>`: each folder, by its real name, nested as on disk, with only the files that
+>   a developer needs to find their way; and beside each top folder, its purpose, such as what Claude Code installs for the user.
 > - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
 
 ## Test strategy

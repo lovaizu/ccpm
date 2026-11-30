@@ -16,14 +16,15 @@ another work. A plugin takes from it what its requirements call for.
 
 ![A plugin's components](../../dev/images/components.svg)
 
-- **caller**: the person, or the orchestrator of another plugin, that calls the plugin. The caller
-  decides what is theirs.
-- **orchestrator**: the AI that runs the work from the call to the result: the main conversation,
-  the Claude Code conversation the person talks in, following the plugin's skill. Only it can ask
-  the person.
-- **generator**: a subagent that makes the work. A subagent started for one job, such as the
+- The **caller** is the person, or the orchestrator of another plugin, that calls the plugin. The
+  caller decides what is theirs.
+- The **orchestrator** is the AI that runs the work from the call to the result. It's the main
+  conversation, the Claude Code conversation the person talks in, following the plugin's skill.
+  Only it can ask the person.
+- The **generator** is a subagent that makes the work. A subagent started for one job, such as the
   generator or the evaluator, is a role.
-- **evaluator**: a subagent that checks the work in its user's place. It did not make the work.
+- The **evaluator** is a subagent that checks the work in its user's place. It did not make the
+  work.
 
 ### Sequence
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- rn keeps a part in a deliverable only when the people it's for can't reach their aim without it, as each of rn's roles now asks that of every part, rather than keeping the parts that seem to bring the most.
+
 ## [0.14.0] - 2026-11-30
 
 ### Changed
