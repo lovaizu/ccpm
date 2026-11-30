@@ -124,7 +124,8 @@
     "The threads of an element are grouped in a lane at the right of the file, one mark for each element that has threads, with their count, not a tag for each thread at the end of the line; the mark opens that element's threads over it. One send makes one comment, as the user once got two of the same from one send.",
     "The mark in the right lane is a speech bubble icon with the count of the element's threads, as Medium shows its responses beside a paragraph, as the user asked.",
     "Claude Code's answers in a thread show their Markdown rendered, headings, lists, emphasis and code, as the user found the raw Markdown hard to read; a thread's Close and Resolve sit at its bottom left, as the user asked.",
-    "A thread opens in a conversation pane at the right of the page, not over the file, with its element marked in the file while it is open, as a long thread hid the file it was about; the speech bubble marks stay beside their elements. The border between the file tree and the file, and the one between the file and the conversation pane, are dragged to resize them, as the user asked. This replaces laying a thread over its element."
+    "A thread opens in a conversation pane at the right of the page, not over the file, with its element marked in the file while it is open, as a long thread hid the file it was about; the speech bubble marks stay beside their elements. The border between the file tree and the file, and the one between the file and the conversation pane, are dragged to resize them, as the user asked. This replaces laying a thread over its element.",
+    "Of an element's threads in the conversation pane, only the one the user focuses is open, the others folded; a thread with an answer that the user hasn't seen shows it, folded or closed, on its row and on its speech bubble mark, as the user asked to notice Claude Code's replies."
   ],
   "rn": "0.13.0"
 }
