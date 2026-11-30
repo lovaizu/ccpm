@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- In `bypassPermissions` mode, a conversation that you or an AI start rn in with `/rn:up` no longer stops at an approval prompt of Claude Code that it can do without. Where the conversation, one of rn's roles, or another agent in it would wait for your approval, it does the act another way that needs none, so a run goes on to its end without you. Where no other way does the act, it leaves the act undone and asks you in the conversation, saying what it would do and why. In any other mode, and in your other conversations, each prompt stays as it was.
+- In `bypassPermissions` mode, a conversation that you or an AI start rn in with `/rn:up` no longer stops at an approval prompt of Claude Code that it can do without. Where the conversation, one of rn's roles, or another agent in it would wait for your approval, it writes the same step so that it needs none, such as an `rm` whose paths can't be empty, and never gets round the prompt another way, so a run goes on to its end without you. Where it can't write the step so, it leaves the step undone, asks you for it in the conversation, saying what it would do and why, and goes on with the rest. In any other mode, and in your other conversations, each prompt stays as it was.
 
 ## [0.13.0] - 2026-11-29
 
