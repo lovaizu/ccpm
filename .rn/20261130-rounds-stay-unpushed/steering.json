@@ -22,7 +22,9 @@
     {
       "id": "005",
       "task": "Bring the description of plugins/rn/domain/schemas/closed.schema.json in step: closed.json keeps each closed task so that no id is given again, as tasks/ no longer holds a closed task.",
-      "kind": "general"
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "004",
