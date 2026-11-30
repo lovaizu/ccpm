@@ -1,9 +1,9 @@
 {
   "ost": {
-    "outcome": "A user who starts work through rn finds it running on without them, as nothing in a conversation that runs rn, its roles or the conversation itself, waits on an approval prompt for an rm it runs, and each deletes the files it meant to delete.",
+    "outcome": "A user who starts work through rn finds it running on without them, as nothing in a conversation that runs rn in bypassPermissions, its roles or the conversation itself, waits on an approval prompt that it can do without, and each still does what it meant to do.",
     "opportunities": [
       {
-        "opportunity": "The work that rn runs goes on to its end without waiting on an approval prompt for rm.",
+        "opportunity": "The work that rn runs goes on to its end without waiting on an approval prompt that it can do without.",
         "solutions": [
           {
             "solution": "When one of rn's roles runs an rm that Claude Code would hold for the user's approval, such as one on a possibly empty variable path, rn's hook turns the prompt down and tells the role to write the path literally or guard each variable as \"${VAR:?}\"; the role rewrites the rm, which then runs without a prompt, and goes on. No other prompt, and nothing outside rn's roles, changes.",
@@ -17,7 +17,6 @@
           },
           {
             "solution": "When an rm in a conversation that runs rn, in one of rn's roles or in the conversation itself, would be held for the user's approval, rn's hook turns the prompt down and tells it to write the path literally or guard each variable as \"${VAR:?}\"; it rewrites the rm, which then runs without a prompt, and goes on. A conversation runs rn once the user started rn in it by /rn:on or /rn:up, as its record shows. Every other prompt, and every conversation that doesn't run rn, stays as it is.",
-            "target": true,
             "assumptions": [
               "Claude Code runs a plugin's PermissionRequest hook for an rm prompt of a background subagent, in bypassPermissions too.",
               "The hook's input names the role in agent_type as rn:<role>, and the command in tool_input.command.",
@@ -27,12 +26,40 @@
               "Where the hook turns the prompt down in the conversation itself, it rewrites the rm and goes on, as a role does."
             ],
             "stage": "inspected"
+          },
+          {
+            "solution": "When Claude Code would ask the user to approve any act in a conversation that runs rn in bypassPermissions, in one of rn's roles, the conversation itself, or another agent in it, rn's hook turns the prompt down and tells it to do the act another way that needs no approval, such as an rm with each path written literally or each variable guarded as \"${VAR:?}\", and run it again; where no such way does it, it doesn't run it and says what it would do and why, so the user decides by the conversation. A conversation runs rn once the user typed /rn:up in it or an AI called the skill rn:up, as its record shows. In any other mode, such as auto or default, and in every conversation that doesn't run rn, each prompt stays as it is, as there the prompt is how the user decides. AskUserQuestion and ExitPlanMode keep theirs, as each is a question to the user by design.",
+            "target": true,
+            "assumptions": [
+              "The hook's input holds permission_mode, bypassPermissions where the user runs Claude Code in it, in the conversation itself and in each agent in it.",
+              "A deny with a message from PermissionRequest shows the user no prompt, and the agent reads the message.",
+              "Told to do the act another way, the agent finds one that needs no approval and does what it meant to do, or, where none does it, doesn't run it and says what it would do and why, and the work goes on.",
+              "The hook's input names the conversation's record in transcript_path, which holds the user's /rn:up or the assistant's call of the skill rn:up."
+            ]
           }
         ]
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "007",
+      "task": "Make rn's PermissionRequest hook, `role asked` in plugins/rn/hooks/hooks.json and plugins/rn/domain/scripts/role/command.py, turn down the approval prompt of any tool where permission_mode is bypassPermissions and either the agent is one of rn's or the conversation runs rn, as now, with a message telling the agent to do the act another way that needs no approval, such as an rm with each path written literally or each variable guarded as \"${VAR:?}\", and run it again, or, where no such way does it, not to run it and to say what it would do and why; leave AskUserQuestion and ExitPlanMode, every other mode, and every conversation that doesn't run rn as they are; drop the reading of whether a command runs rm; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "008",
+      "task": "Say in dev/rn/architecture.md, where it describes the hook turning down an rm's approval prompt, that it turns down every approval prompt in bypassPermissions in a conversation that runs rn, telling the agent to do the act another way or to say what it would do and why, and leaves every prompt in another mode, and why; with the figure dev/rn/images/components.svg where its words change.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "009",
+      "task": "Say in the entry under Unreleased of plugins/rn/CHANGELOG.md, in the user's terms, that in bypassPermissions a conversation that runs rn no longer stops at an approval prompt that it can do without, and that it asks in the conversation where it can't, while other modes keep their prompts.",
+      "kind": "general"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #117.",
@@ -54,7 +81,10 @@
     "main took #120, which removed /rn:on and left /rn:up to start rn; the branch takes main in, so the hook knows a conversation that runs rn by /rn:up alone, as a conversation that this rn's hook runs in is started by this rn's commands, and the CHANGELOG entry goes under main's Unreleased with no version of its own.",
     "The inspector's findings hold: the conflict and the /rn:on that #120 left stale, decision 4 that the later decisions changed, the opening of command.py's docstring that named only rn's roles, and the pull request that didn't say how the change was tried; each is mended, and the rest of what the inspector read holds.",
     "The second inspection's findings: an AI starts rn by calling the skill rn:up, as an earlier conversation's record shows an overnight run that did, so the hook also reads the assistant's call of that skill by the Skill tool as the start of rn, and the hook turned down an rm with that record, which holds no command typed. The target solution's text still names /rn:on, as a solution's text is its name in the tree and stays as the user agreed to it; the decisions above say what it is now.",
-    "The third inspection's findings: the docstring of _runs_rn that named only the user's command is mended; the README stays without the hook, as the deliverables the user agreed to leave it out, and the hook's message says why it turned a prompt down where anyone meets it."
+    "The third inspection's findings: the docstring of _runs_rn that named only the user's command is mended; the README stays without the hook, as the deliverables the user agreed to leave it out, and the hook's message says why it turned a prompt down where anyone meets it.",
+    "The user said that, at heart, rn avoids an approval prompt where it can, and stops at one only where nothing else does it; the hook turns down every prompt in a conversation that runs rn, not only an rm's, and tells the agent to do the act another way or, where none does it, not to run it and say what it would do and why, as a hook can't count the tries of an agent, and a question in the conversation reaches the user where a prompt would wait unseen.",
+    "The user said the hook acts in bypassPermissions alone: in auto, default, or any other mode, the prompt is how the user decides, so each stays as it is.",
+    "The hook no longer reads whether a command runs rm, as it turns down each prompt alike; the rm forms it couldn't read, such as sudo rm, xargs rm, or find -exec, need nothing of their own."
   ],
   "rn": "0.13.0"
 }
