@@ -4,6 +4,7 @@
 // bottom left.
 import { toast } from "@ui-sdk/solid/toast";
 import { createEffect, createSignal, For, Show } from "solid-js";
+import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
 import Markdown from "../../elements/Markdown";
 import { reply, resolve, seeAnswers, type Thread } from "../../state/feedback";
@@ -72,9 +73,7 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
         <For each={props.thread.exchanges}>
           {(exchange) => (
             <li class="flex flex-col gap-3">
-              <p class="max-w-[80%] self-end rounded-bubble bg-bubble px-3 py-2 break-words whitespace-pre-wrap">
-                {exchange.comment}
-              </p>
+              <Bubble>{exchange.comment}</Bubble>
               <Answer answer={exchange.answer} interrupted={exchange.interrupted === true} />
             </li>
           )}

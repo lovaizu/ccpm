@@ -2,6 +2,7 @@
 // for each thread, in the order they were opened, the one that the user focuses open and the others
 // folded, each row marked where its thread holds an answer that the user hasn't seen.
 import { For, Show } from "solid-js";
+import Dot from "../../elements/Dot";
 import { Fold, Folds } from "../../elements/Folds";
 import { hasUnseenAnswer, type Thread } from "../../state/feedback";
 import { nameOf } from "./place";
@@ -17,8 +18,8 @@ function Row(props: { thread: Thread }) {
         {props.thread.exchanges[0]?.comment}
       </span>
       <Show when={hasUnseenAnswer(props.thread)}>
-        <span class="flex shrink-0 items-center gap-1 font-semibold text-pencil">
-          <span class="size-2 rounded-full bg-pencil" aria-hidden="true" />
+        <span class="flex shrink-0 items-center gap-1 font-semibold text-spot">
+          <Dot />
           New answer
         </span>
       </Show>

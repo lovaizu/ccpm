@@ -1,11 +1,13 @@
-// How the mark beside an element that has threads looks: a speech bubble with the count of the
-// element's threads, in the blue pencil, as Medium shows the responses beside a paragraph, which
-// opens the element's threads, and a dot where one of them has an answer that the user hasn't seen.
+// How the mark beside an element that has threads looks: a round sticker of a speech bubble with the
+// count of the element's threads, in the spot's pink, as Medium shows the responses beside a
+// paragraph, which opens the element's threads, and a dot where one of them has an answer that the
+// user hasn't seen.
 import { Show } from "solid-js";
+import Dot from "./Dot";
 
 /**
  * A button showing a speech bubble and `count`, named by `label` to screen readers, filled with the
- * blue pencil while `pressed` is true and drawn in it otherwise, with a dot at its corner while
+ * spot's pink while `pressed` is true and outlined in it otherwise, with a dot at its corner while
  * `unseen` is true. `onClick` runs on a press.
  */
 export default function Mark(props: {
@@ -19,8 +21,8 @@ export default function Mark(props: {
     <button
       type="button"
       class={[
-        "relative flex items-center gap-1 rounded-control px-1 font-sans text-body leading-6 font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus",
-        props.pressed ? "bg-pencil text-on-pencil" : "text-pencil hover:bg-mark",
+        "relative flex items-center gap-1 rounded-full border-2 border-spot px-1.5 font-sans text-body leading-5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-y-px",
+        props.pressed ? "bg-spot text-on-spot" : "bg-sheet text-spot hover:bg-mark",
       ]}
       aria-label={props.label}
       aria-pressed={props.pressed ? "true" : "false"}
@@ -31,7 +33,7 @@ export default function Mark(props: {
         class="size-4"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.5"
+        stroke-width="1.75"
         stroke-linejoin="round"
         aria-hidden="true"
       >
@@ -39,13 +41,10 @@ export default function Mark(props: {
       </svg>
       {props.count}
       <Show when={props.unseen}>
-        <span
-          class={[
-            "absolute -top-0.5 -right-0.5 size-2 rounded-full",
-            props.pressed ? "bg-on-pencil" : "bg-pencil",
-          ]}
-          aria-hidden="true"
-        />
+        {/* The dot sits on the sticker's corner, ringed in the sheet so it stands apart from it. */}
+        <span class="absolute -top-1 -right-1 rounded-full border-2 border-sheet">
+          <Dot />
+        </span>
       </Show>
     </button>
   );

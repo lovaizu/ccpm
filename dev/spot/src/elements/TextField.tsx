@@ -1,5 +1,5 @@
 // How a field for text of many lines looks: it grows with its text, in the page's sans-serif face,
-// with a thin edge that turns the pencil's blue while it has focus.
+// with a thin edge that turns the spot's pink while it has focus.
 import { Textarea } from "@ui-sdk/solid/textarea";
 import type { ComponentProps } from "solid-js";
 
@@ -21,7 +21,7 @@ export default function TextField(props: {
     <Textarea
       aria-label={props.label}
       placeholder={props.label}
-      class="w-full font-sans focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-pencil"
+      class="w-full font-sans focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-spot"
       autoResize
       value={props.value}
       onValueChange={(value) => props.onValueChange(value)}

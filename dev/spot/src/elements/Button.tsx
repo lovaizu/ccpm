@@ -1,5 +1,5 @@
-// How a button looks: outlined, or filled with the blue pencil for the one action that a part of the
-// page leads to.
+// How a button looks: a pill, outlined, or filled with the spot's pink for the one action that a
+// part of the page leads to, which gives a little as it's pressed.
 import { Button as UiButton } from "@ui-sdk/solid/button";
 import type { ComponentProps, ParentProps } from "solid-js";
 
@@ -18,7 +18,7 @@ export default function Button(
 ) {
   return (
     <UiButton
-      class="data-[pending]:opacity-50"
+      class="rounded-full px-4 font-semibold active:translate-y-px data-[pending]:opacity-50"
       data-variant={props.primary === true ? "solid" : undefined}
       disabled={props.disabled}
       onClick={props.onClick}

@@ -1,7 +1,8 @@
 /* The page's tokens, as dev/spot/DESIGN.md plans them: its colors by role, each with its light and
-   dark value, its type, spacing, radius and shadow. They replace Tailwind's own, so a class names
-   only a token, and UI SDK's look takes them too, beneath Tailwind's utilities, as UI SDK's
-   installation says. */
+   dark value, its type, spacing, radius, shadow and motion. They replace Tailwind's own, so a class
+   names only a token, and UI SDK's look takes them too, beneath Tailwind's utilities, as UI SDK's
+   installation says. Which of the two values shows follows the scheme that src/state/scheme.ts
+   puts on the page. */
 @layer ui-sdk;
 
 @import "tailwindcss";
@@ -9,21 +10,21 @@
 
 @theme static {
   --color-*: initial;
-  --color-canvas: light-dark(#f3f5f8, #15181d);
-  --color-sheet: light-dark(#ffffff, #1b1f25);
-  --color-raised: light-dark(#ffffff, #242931);
-  --color-float: light-dark(#eef1f6, #242931);
-  --color-bubble: light-dark(#ffffff, #323a46);
-  --color-ink: light-dark(#1c2430, #e2e6ec);
-  --color-ink-muted: light-dark(#566070, #9aa4b2);
-  --color-rule: light-dark(#d7dce3, #30363f);
-  --color-input: light-dark(#7e8897, #6f7989);
-  --color-hover: light-dark(#e6eaf0, #2c323b);
-  --color-pencil: light-dark(#1d5bc4, #7cb0f2);
-  --color-on-pencil: light-dark(#ffffff, #0f1b2d);
-  --color-mark: light-dark(#dce9fa, #1f3350);
-  --color-focus: light-dark(#4c7fd0, #4f7fc4);
-  --color-danger: light-dark(#b3261e, #f2817a);
+  --color-canvas: light-dark(#e6f6fa, #161126);
+  --color-sheet: light-dark(#ffffff, #1d1731);
+  --color-raised: light-dark(#ffffff, #2a2243);
+  --color-float: light-dark(#fff6cc, #2b2438);
+  --color-bubble: light-dark(#ffffff, #3a3058);
+  --color-ink: light-dark(#22183a, #f3eefc);
+  --color-ink-muted: light-dark(#5d5373, #b2a8c8);
+  --color-rule: light-dark(#d6cfe3, #3a3152);
+  --color-input: light-dark(#8a7f9e, #857aa3);
+  --color-hover: light-dark(#f1eafb, #342b50);
+  --color-spot: light-dark(#bf0f66, #ff6db3);
+  --color-on-spot: light-dark(#ffffff, #2b0718);
+  --color-mark: light-dark(#ffe0ef, #4d1d3d);
+  --color-focus: light-dark(#0b76a3, #3fc1ec);
+  --color-danger: light-dark(#b3261e, #ff8a80);
 
   /* Japanese comes in the comments, so each stack ends with faces that hold kana and kanji. */
   --font-sans:
@@ -36,37 +37,60 @@
   --text-body--line-height: 1.25rem;
   --text-code: 0.8125rem;
   --text-code--line-height: 1.5rem;
-  --text-title: 1rem;
+  --text-title: 1.125rem;
   --text-title--line-height: 1.5rem;
 
   --spacing: 0.25rem;
 
   --radius-*: initial;
-  --radius-control: 0.25rem;
-  --radius-panel: 0.375rem;
-  --radius-bubble: 0.75rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 1rem;
+  --radius-bubble: 1.25rem;
 
   --shadow-*: initial;
-  --shadow-raised:
-    0 1px 2px light-dark(#1c243014, #00000066), 0 8px 24px -8px light-dark(#1c243029, #00000099);
-  /* The faint glow on the frame of the element under the mouse cursor: the pencil's blue, thin. */
+  /* A floating surface casts the hard, flat shadow of a comic's panel, in ink, or in black on dark. */
+  --shadow-raised: 3px 3px 0 0 light-dark(#22183a, #000000);
+  /* The faint glow on the frame of the element under the mouse cursor: the spot's pink, thin. */
   --shadow-glow:
-    0 0 0 1px light-dark(#1d5bc433, #7cb0f233), 0 0 6px 1px light-dark(#1d5bc426, #7cb0f226);
+    0 0 0 1px light-dark(#bf0f6633, #ff6db333), 0 0 8px 1px light-dark(#bf0f6626, #ff6db326);
+
+  --animate-*: initial;
+  /* The one motion that comes unasked: the dot of an answer not yet read pops in once. */
+  --animate-pop: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  @keyframes pop {
+    from {
+      transform: scale(0);
+    }
+  }
+}
+
+/* The scheme that the page shows: the system's until the user picks one in the header. */
+:root,
+[data-color-scheme="system"] {
+  color-scheme: light dark;
+}
+
+[data-color-scheme="light"] {
+  color-scheme: light;
+}
+
+[data-color-scheme="dark"] {
+  color-scheme: dark;
 }
 
 :root {
-  color-scheme: light dark;
   --ui-background: var(--color-raised);
   --ui-foreground: var(--color-ink);
   --ui-muted: var(--color-hover);
   --ui-muted-foreground: var(--color-ink-muted);
   --ui-border: var(--color-rule);
   --ui-input: var(--color-input);
-  --ui-primary: var(--color-pencil);
-  --ui-primary-foreground: var(--color-on-pencil);
+  --ui-primary: var(--color-spot);
+  --ui-primary-foreground: var(--color-on-spot);
   --ui-destructive: var(--color-danger);
   --ui-ring: var(--color-focus);
-  --ui-ring-border: var(--color-pencil);
+  --ui-ring-border: var(--color-spot);
   --ui-shadow: var(--shadow-raised);
   --ui-radius: var(--radius-control);
   --ui-spacing: var(--spacing);

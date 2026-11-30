@@ -1,5 +1,5 @@
 // How a tree of paths looks: folders first, each with the indicator of whether it's open, and the
-// current item marked with the blue pencil.
+// current item marked with the spot's pink.
 import {
   Tree as UiTree,
   TreeGroup,
@@ -19,7 +19,7 @@ function Rows(props: { items: TreeItemData[] }) {
         <TreeItem value={item.value}>
           {/* The focused row's ring reaches over the rows beside it, so the row lies above them,
               where none covers its ring. */}
-          <TreeItemLabel class="data-current:bg-mark data-current:font-semibold data-current:text-pencil [[data-slot=tree-item]:focus-visible>&]:relative [[data-slot=tree-item]:focus-visible>&]:z-1">
+          <TreeItemLabel class="rounded-control data-current:bg-mark data-current:font-semibold data-current:text-spot [[data-slot=tree-item]:focus-visible>&]:relative [[data-slot=tree-item]:focus-visible>&]:z-1">
             <Show when={item.children}>
               <TreeItemIndicator />
             </Show>

@@ -45,14 +45,14 @@ export default function FileLines(props: {
                   ]}
                 >
                   {/* The numbers touch each other, so the focus ring lies inside the number, where
-                      none beside it covers it, and on the pencil it takes on-pencil, as DESIGN.md
+                      none beside it covers it, and on the spot's pink it takes on-spot, as DESIGN.md
                       says. */}
                   <button
                     type="button"
                     class={[
                       "w-14 shrink-0 pr-3 text-right select-none focus-visible:outline-2 focus-visible:-outline-offset-2",
                       isSelected(number)
-                        ? "bg-pencil font-semibold text-on-pencil focus-visible:outline-on-pencil"
+                        ? "bg-spot font-semibold text-on-spot focus-visible:outline-on-spot"
                         : "text-ink-muted hover:text-ink focus-visible:outline-focus",
                     ]}
                     aria-label={`Line ${number}`}

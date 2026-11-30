@@ -1,0 +1,37 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Which color scheme the page shows: the system's light or dark until the user picks one, and the",
+        "// How a choice of one of a few options looks: the options side by side in a pill, the chosen one",
+        "// How the dot of an answer that the user hasn't seen looks: a round spot of pink that pops in once as",
+        "// How a message of the user's own looks in a thread: a comic's balloon at the right, outlined in ink,",
+        "// Where each part of the page sits: the session and the switch between light and dark in the header,"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * in the storage other than `system`, `light` or `dark` counts as none, so the system's shows.",
+        " * value is `value` chosen, or none where it's undefined. A press on another option, or an arrow key",
+        " * on the focused one, calls `onChoose` with its value; `value` changes only as the caller changes it.",
+        "/** Shows `children`, its lines broken as written, in a balloon at the right of its column. */",
+        "/** A dot in the spot's pink. */"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        " * in the storage other than `system`, `light` or `dark` counts as none, so the system's shows."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "A maintainer who reads DESIGN.md before changing the threads' stickers finds the look the page actually gives them. Today, DESIGN.md:160 says \"The ink outlines and hard shadows go only on what floats, the balloons, and the stickers\", but on the page each sticker has a pink outline and no shadow, as Mark.tsx and its opening comment (\"a round sticker ... in the spot's pink\") say. Also, DESIGN.md:102 says \"Buttons and the marks take a bold weight\", but buttons render semibold and only the marks render bold. Once the plan and the page agree, the maintainer can tell which of the two to keep."
+    }
+  ]
+}

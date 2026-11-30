@@ -72,7 +72,9 @@
       "id": "021",
       "task": "Make spot's page fun and pop, as the user asked of its design, by the frontend-design skill: dev/spot/DESIGN.md's direction, its tokens in dev/spot/src/App.css and its Elements brought to that look, keeping every role, the contrast DESIGN.md gives and the Element for each part; and a switch in the page's header between Light and Dark, which starts from the system's setting and keeps the user's choice across reloads.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "fixer"
     }
   ],
   "decisions": [
@@ -116,7 +118,8 @@
     "The mark in the right lane is a speech bubble icon with the count of the element's threads, as Medium shows its responses beside a paragraph, as the user asked.",
     "Claude Code's answers in a thread show their Markdown rendered, headings, lists, emphasis and code, as the user found the raw Markdown hard to read; a thread's Close and Resolve sit at its bottom left, as the user asked.",
     "A thread opens in a conversation pane at the right of the page, not over the file, with its element marked in the file while it is open, as a long thread hid the file it was about; the speech bubble marks stay beside their elements. The border between the file tree and the file, and the one between the file and the conversation pane, are dragged to resize them, as the user asked. This replaces laying a thread over its element.",
-    "Of an element's threads in the conversation pane, only the one the user focuses is open, the others folded; a thread with an answer that the user hasn't seen shows it, folded or closed, on its row and on its speech bubble mark, as the user asked to notice Claude Code's replies."
+    "Of an element's threads in the conversation pane, only the one the user focuses is open, the others folded; a thread with an answer that the user hasn't seen shows it, folded or closed, on its row and on its speech bubble mark, as the user asked to notice Claude Code's replies.",
+    "dev/spot/DESIGN.md says of the stickers and the buttons what the page shows, a pink outline with no shadow on a sticker and a semibold weight on a button, as the trial found DESIGN.md claiming ink outlines, hard shadows and a bold weight that the page lacks, and the page is what the user tried."
   ],
   "rn": "0.13.0"
 }
