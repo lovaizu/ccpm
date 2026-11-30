@@ -23,7 +23,6 @@ USAGE = "usage: python3 dev/scripts/practices.py <best practice json>..."
 
 
 def main(paths: list[str]) -> int:
-    """Checks each file given, as the module says."""
     if not paths:
         print(USAGE, file=sys.stderr)
         return 2

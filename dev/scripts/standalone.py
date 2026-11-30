@@ -30,7 +30,6 @@ OTHER = re.compile(r"(?:^|/)plugins/([a-z0-9-]+)/")
 
 
 def texts(value: Any) -> list[str]:
-    """Each string in the value at any depth."""
     if isinstance(value, str):
         return [value]
     if isinstance(value, list):
@@ -41,7 +40,6 @@ def texts(value: Any) -> list[str]:
 
 
 def held(folder: str) -> list[str]:
-    """Each file git holds under the folder."""
     listed = subprocess.run(
         ["git", "ls-files", folder], capture_output=True, text=True, check=True
     ).stdout
@@ -56,15 +54,12 @@ def outside(plugin: str, start: str, target: str) -> str | None:
 
 
 def dependencies(plugin: str) -> list[str]:
-    """The names of the plugins the plugin's plugin.json names in `dependencies`."""
     with open(os.path.join(plugin, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
         named = json.load(f).get("dependencies", [])
     return [(each["name"] if isinstance(each, dict) else each).split("@")[0] for each in named]
 
 
 def faults_of(plugin: str, uses: list[str]) -> list[str]:
-    """Each place in the plugin's folder that needs a file outside it or a plugin it doesn't
-    depend on, and each fault of its LICENSE."""
     found = []
     for path in held(plugin):
         if os.path.islink(path):
@@ -78,9 +73,6 @@ def faults_of(plugin: str, uses: list[str]) -> list[str]:
 
 
 def link_faults(plugin: str, path: str, uses: list[str]) -> list[str]:
-    """The fault of a symbolic link that leads out of the plugin, unless into a plugin it depends
-    on, which comes with the install, as Code kept once of .claude/rules/plugin-development.md
-    says."""
     gone = outside(plugin, path, os.readlink(path))
     into = OTHER.match(gone + "/") if gone else None
     if gone and not (into and into.group(1) in uses):
@@ -89,7 +81,6 @@ def link_faults(plugin: str, path: str, uses: list[str]) -> list[str]:
 
 
 def json_faults(plugin: str, path: str) -> list[str]:
-    """Each string of the JSON file that names a relative path out of the plugin."""
     with open(path, encoding="utf-8") as f:
         named = [value for value in texts(json.load(f)) if value.startswith(".")]
     gone = [outside(plugin, path, value) for value in named]
@@ -97,8 +88,6 @@ def json_faults(plugin: str, path: str) -> list[str]:
 
 
 def text_faults(plugin: str, path: str, uses: list[str]) -> list[str]:
-    """Each line of the file, outside its code blocks, that links out of the plugin, where the file
-    is Markdown, or names a plugin that it doesn't depend on."""
     with open(path, encoding="utf-8") as f:
         text = f.read()
     # The code blocks, at the odd places, link nothing.
@@ -123,7 +112,6 @@ def text_faults(plugin: str, path: str, uses: list[str]) -> list[str]:
 
 
 def license_faults(plugin: str) -> list[str]:
-    """The fault of the plugin's LICENSE, where it's missing or differs from the repository's."""
     licensed = os.path.join(plugin, "LICENSE")
     if not os.path.isfile(licensed):
         return [f"{licensed}: missing; copy the repository's LICENSE there"]

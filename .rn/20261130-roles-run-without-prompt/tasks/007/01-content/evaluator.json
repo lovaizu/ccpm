@@ -1,0 +1,81 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "\"\"\"Decides what rn's hooks do in rn's roles and in the conversation that runs rn, so that no",
+        "result, and removes the trials' folders that the role leaves. When Claude Code, in",
+        "bypassPermissions, would ask the user to approve an act of a role, or of a conversation that runs",
+        "rn or any agent in it, the hook turns the prompt down and tells it to do the act another way that",
+        "needs no approval, or else to say what it would do and why, as a prompt that waits stops the work"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "_UNASKED = \"bypassPermissions\"",
+        "_QUESTIONS = {\"AskUserQuestion\", \"ExitPlanMode\"}",
+        "asks = hook.get(\"permission_mode\") != _UNASKED or hook.get(\"tool_name\") in _QUESTIONS",
+        "if asks or not _in_rn(hook):",
+        "return agent.startswith(_RN) or _runs_rn(hook.get(\"transcript_path\"))",
+        "\" user. Do the act another way that needs no approval, such as an rm with each path written\"",
+        "\" variable is empty, and run it again. Where no such way does it, don't run it, and say what\""
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "def test_the_prompt_of_any_tool_by_rns_role_is_turned_down(",
+        "def test_the_message_tells_the_agent_another_way_or_to_say_what_it_would_do() -> None:",
+        "def test_the_prompt_in_a_conversation_that_runs_rn_is_turned_down(",
+        "def test_a_conversation_whose_record_shows_no_start_of_rn_keeps_its_prompt(",
+        "def test_a_conversation_with_no_record_keeps_its_prompt(tmp_path: Any) -> None:",
+        "def test_a_conversation_that_names_no_record_keeps_its_prompt() -> None:",
+        "def test_an_agent_that_isnt_rns_outside_rn_keeps_its_prompt(agent: str) -> None:",
+        "def test_a_prompt_in_another_mode_is_left_as_it_is(tmp_path: Any, mode: str | None) -> None:",
+        "def test_a_question_to_the_user_keeps_its_prompt("
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "from role.command import TURNED_DOWN, USAGE, main",
+        "    return main([\"asked\"], json.dumps(hook), rn_files.RN)"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "    assert asked(agent, tool, tool_input) == (0, json.dumps(DENIED) + \"\\n\", \"\")",
+        "    assert asked(agent, \"Write\", write, record) == (0, json.dumps(DENIED) + \"\\n\", \"\")",
+        "    assert asked(None, transcript=recorded(tmp_path, line)) == (0, \"\", \"\")",
+        "    assert asked(\"rn:generator\", transcript=record, mode=mode) == (0, \"\", \"\")",
+        "    assert asked(\"rn:generator\", tool, tool_input, record) == (0, \"\", \"\")"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "# The tools that build and check the plugins, set up by `uv sync --locked` from uv.lock, which holds",
+        "def recorded(tmp_path: Any, *lines: str) -> str:",
+        "    path = os.path.join(str(tmp_path), \"abc123.jsonl\")"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    if not isinstance(transcript, str) or not os.path.isfile(transcript):",
+        "    except ValueError:",
+        "        return False",
+        "        return 2, \"\", USAGE"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N2",
+      "good_when": "A maintainer who opens the role folder's entry, the file Claude Code runs as `role asked`, reads there that it runs whenever Claude Code would ask the user to approve the call of any tool, as hooks.json now runs it with no matcher, rather than only for a Bash command, so they don't take the hook for one that sees Bash alone and look for another place that turns down the prompts of Write, WebFetch, or an MCP tool."
+    }
+  ]
+}

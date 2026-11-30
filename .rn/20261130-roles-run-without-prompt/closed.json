@@ -1,0 +1,178 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Add to rn's hooks a PermissionRequest hook, run as `role asked`, that turns down the approval prompt of an rm or rmdir run by one of rn's roles, with a message telling the role to write the path literally or guard each variable as \"${VAR:?}\" and run it again, and leaves every other prompt as it is; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Say in dev/rn/architecture.md, where it describes the hook, that the hook also turns down an rm's approval prompt in rn's roles, and why.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Raise rn to 0.13.1 in plugins/rn/.claude-plugin/plugin.json and add its entry to plugins/rn/CHANGELOG.md, saying in the user's terms that rn's roles no longer wait on an approval prompt for rm.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make rn's PermissionRequest hook, `role asked`, also turn down the approval prompt of an rm or rmdir in the conversation itself where that conversation runs rn, as its record at transcript_path shows a user entry of /rn:on or /rn:up, with the same message; leave every other prompt and every conversation that doesn't run rn as it is; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Say in dev/rn/architecture.md, where it describes the hook turning down an rm's approval prompt, that it does so in the conversation that runs rn too, not only in its roles, and why.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Say in rn 0.13.1's entry of plugins/rn/CHANGELOG.md, in the user's terms, that a conversation that runs rn, not only rn's roles, no longer stops at the approval prompt of an rm.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make rn's PermissionRequest hook, `role asked` in plugins/rn/hooks/hooks.json and plugins/rn/domain/scripts/role/command.py, turn down the approval prompt of any tool where permission_mode is bypassPermissions and either the agent is one of rn's or the conversation runs rn, as now, with a message telling the agent to do the act another way that needs no approval, such as an rm with each path written literally or each variable guarded as \"${VAR:?}\", and run it again, or, where no such way does it, not to run it and to say what it would do and why; leave AskUserQuestion and ExitPlanMode, every other mode, and every conversation that doesn't run rn as they are; drop the reading of whether a command runs rm; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Say in dev/rn/architecture.md, where it describes the hook turning down an rm's approval prompt, that it turns down every approval prompt in bypassPermissions in a conversation that runs rn, telling the agent to do the act another way or to say what it would do and why, and leaves every prompt in another mode, and why; with the figure dev/rn/images/components.svg where its words change.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Say in the entry under Unreleased of plugins/rn/CHANGELOG.md, in the user's terms, that in bypassPermissions a conversation that runs rn no longer stops at an approval prompt that it can do without, and that it asks in the conversation where it can't, while other modes keep their prompts.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Make the message of rn's hook, TURNED_DOWN in plugins/rn/domain/scripts/role/command.py, tell the agent to write the same act so that it meets what the prompt guards, such as an rm with each path written literally or each variable guarded as \"${VAR:?}\", and run it again, and never to reach the act by another tool or route; where it can't, not to run the act, to ask for it saying what it would do and why, and to go on with the rest, as .claude/rules/plugin-development.md (Asking for what lies outside the work) asks; with the comment above it and its unit tests in dev/rn/tests/unit/test_rn_role_command.py. The description of the hook in plugins/rn/hooks/hooks.json says the same.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Say in dev/rn/architecture.md, in the hook's strategy and S1's sequence, that the agent writes the same act so that it meets what the prompt guards and never reaches it by another tool or route, and where it can't, asks for it and goes on with the rest, as .claude/rules/plugin-development.md (Asking for what lies outside the work) asks, and why; and move the label \"or a prompt comes up\" in dev/rn/images/components.svg clear of the \"starts each\" line.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Say in the Unreleased entry of plugins/rn/CHANGELOG.md, in the user's terms, that where a step would wait for approval, it's written so that it needs none, never done another way round, and where it can't be, rn asks you in the conversation.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Move the decision on an approval prompt out of plugins/rn/domain/scripts/role/command.py into a script of its own, plugins/rn/domain/scripts/prompt/, run as `prompt asked` by the PermissionRequest hook in plugins/rn/hooks/hooks.json, with its unit tests moved to dev/rn/tests/unit/test_rn_prompt_command.py, so that role/command.py holds again only what happens once a role ends, as on main. Keep what the hook does for each input as it is: carry over each test case of `role asked` with the same input and the same expected result, and keep every line and branch covered. Each comment and docstring says only what the code can't show, such as the form in which Claude Code writes an agent's name or a command in a conversation's record, why the hook acts in bypassPermissions alone, or what a caller of an offered name relies on; none repeats the code or the message, and the hook's description in hooks.json names what the hook decides, not the message's words.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Rename the script plugins/rn/domain/scripts/prompt/ to plugins/rn/domain/scripts/permission/, its subcommand `asked` to `requested`, and its tests to dev/rn/tests/unit/test_rn_permission_command.py, with the hook's command in plugins/rn/hooks/hooks.json, its usage, the message's first word, and each test and other file that names it, as Claude Code names the event PermissionRequest and rn names each script by what it acts on and what happened, as `role ended`. Keep what the hook does for each input as it is.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "closed": "canceled"
+    },
+    {
+      "id": "014",
+      "task": "Say in dev/rn/architecture.md, where it names the hook's script and in its directory structure, that the decision on an approval prompt is the script `permission`, run as `permission requested`, apart from `role`, keeping the why of the hook's strategy in its one place there.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "closed": "canceled"
+    },
+    {
+      "id": "016",
+      "task": "Review the comments and docstrings of rn's Python, in plugins/rn/domain/scripts/ and dev/rn/tests/. Each comment and docstring says only what the code can't show, such as why the code is as it is, the form of what lies outside it, or what a caller of an offered name relies on; remove or rewrite each one that repeats the code under it, and keep what each program does as it is. Each test's Given, When, and Then stay, as the repository's rule asks.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "017",
+      "task": "Review the comments and docstrings of overnight's Python, in plugins/overnight/scripts/ and dev/overnight/tests/. Each comment and docstring says only what the code can't show, such as why the code is as it is, the form of what lies outside it, or what a caller of an offered name relies on; remove or rewrite each one that repeats the code under it, and keep what each program does as it is. Each test's Given, When, and Then stay, as the repository's rule asks.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "018",
+      "task": "Review the comments of the repository's checks and hook, in dev/scripts/ and .claude/hooks/. Each comment and docstring says only what the code can't show, such as why the code is as it is, the form of what lies outside it, or what a caller of an offered name relies on; remove or rewrite each one that repeats the code under it, and keep what each program does as it is. Each test's Given, When, and Then stay, as the repository's rule asks.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "019",
+      "task": "Say in dev/rn/architecture.md, where it names the hook's script and in its directory structure, that the decision on an approval prompt is the script `permission`, run as `permission requested`, apart from `role`, keeping the why of the hook's strategy in its one place there.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "closed": "canceled"
+    }
+  ]
+}

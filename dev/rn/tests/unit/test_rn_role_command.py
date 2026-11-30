@@ -25,8 +25,6 @@ GOOD = {"result": "evaluated", "good": [], "more": []}
 
 @pytest.fixture
 def made(tmp_path: Any) -> WorkPlace:
-    """The work in the user's repository with origin, in its own worktree on the work's branch, its
-    folder empty."""
     return rn_files.work_with_origin(str(tmp_path), NAME)
 
 
@@ -36,7 +34,6 @@ def top(work: WorkPlace) -> str:
 
 
 def result(work: WorkPlace, role: str, task: str = rn_files.COMMAND_ID) -> str:
-    """The path of the role's result in the task's 01-content."""
     return os.path.join(work.tasks, task, "01-content", f"{role}.json")
 
 

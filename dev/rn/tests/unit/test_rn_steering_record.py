@@ -25,12 +25,10 @@ def test_a_first_aim_makes_the_steering() -> None:
 
 
 def command(steering: dict[str, Any]) -> dict[str, Any]:
-    """The command's task, the first of the steering's."""
     return steering["tasks"][0]
 
 
 def holding(stage: str | None = None, **fields: Any) -> dict[str, Any]:
-    """The walkthrough's steering at the stage given, the command's task with the fields given."""
     held = rn_files.steering(stage=stage)
     command(held).update(fields)
     return held
@@ -170,7 +168,6 @@ def test_a_weighing_that_says_nothing_of_its_task_leaves_it_waiting() -> None:
 
 
 def results(**by_role: Any) -> dict[str, dict[str, Any]]:
-    """The results of the command's entry, by role."""
     return {rn_files.COMMAND_ID: by_role}
 
 

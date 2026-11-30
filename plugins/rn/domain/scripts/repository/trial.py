@@ -83,5 +83,4 @@ def removed(work: WorkPlace) -> None:
 
 
 def _trials(work: WorkPlace) -> str:
-    """The folder of the work's trials, in the system's temporary folder."""
     return os.path.join(tempfile.gettempdir(), f"rn-trial-{work.name}")

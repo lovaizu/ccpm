@@ -17,7 +17,6 @@ MADE = {"result": "made", "files": [rn_files.COMMAND]}
 
 
 def started(work: WorkPlace, task: str) -> None:
-    """Writes the task's first Round, holding the generator's result."""
     rn_files.write_json(os.path.join(folder_of(work, task), "01-content", "generator.json"), MADE)
 
 

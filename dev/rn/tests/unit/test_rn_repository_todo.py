@@ -21,7 +21,6 @@ NAME = "20261126-invoice-from-statement"
 
 @pytest.fixture
 def made(tmp_path: Any) -> WorkPlace:
-    """The work in the user's repository with origin, in its own worktree on the work's branch."""
     return rn_files.work_with_origin(str(tmp_path), NAME)
 
 

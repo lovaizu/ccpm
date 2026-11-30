@@ -1,0 +1,53 @@
+{
+ "what": "The people that a deliverable is made for use it toward their aim, where no best practice of its kind exists, as it holds what their aim needs and nothing more.",
+ "critical_success_factors": [
+  {
+   "what": "The people get from the deliverable what their aim needs, and nothing more.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "the whole",
+     "what": "Does the deliverable give each of its people what they need for their aim, as agreed?"
+    },
+    {
+     "id": "N2",
+     "about": "the whole",
+     "what": "Does each part of the deliverable give its people something they need for their aim?"
+    }
+   ]
+  },
+  {
+   "what": "The deliverable fits where it lies.",
+   "necessary_conditions": [
+    {
+     "id": "N3",
+     "about": "the whole",
+     "what": "Is the deliverable in the form that the program or the person who reads it takes?"
+    },
+    {
+     "id": "N4",
+     "about": "the whole",
+     "what": "Does the deliverable say what the repository already holds, wherever it carries it?"
+    }
+   ]
+  },
+  {
+   "what": "The people can tell that the deliverable is right.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "the whole",
+     "what": "Does the deliverable pass the check agreed for it, run as its people meet it?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A user who starts work through rn finds it running on without them, as none of rn's roles waits on an approval prompt for an rm it runs, and each role deletes the files it meant to delete.",
+ "solution": "When one of rn's roles runs an rm that Claude Code would hold for the user's approval, such as one on a possibly empty variable path, rn's hook turns the prompt down and tells the role to write the path literally or guard each variable as \"${VAR:?}\"; the role rewrites the rm, which then runs without a prompt, and goes on. No other prompt, and nothing outside rn's roles, changes.",
+ "assumptions": [
+  "Claude Code runs a plugin's PermissionRequest hook for an rm prompt of a background subagent, in bypassPermissions too.",
+  "The hook's input names the role in agent_type as rn:<role>, and the command in tool_input.command.",
+  "A deny with a message from PermissionRequest shows the user no prompt, and the role reads the message, rewrites the rm, and deletes the files it meant to delete.",
+  "An rm with each variable guarded as \"${VAR:?}\", or with a literal path, runs without a prompt in bypassPermissions."
+ ]
+}

@@ -12,8 +12,7 @@ from datetime import date
 
 from fault import Wrong
 
-# The work's slug: one to five words of lower-case English letters and digits, joined by `-`, short
-# enough to read in a folder's name.
+# The work's slug, at most five words, so that its folder's name stays short enough to read.
 _SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+){0,4}")
 # The work's folder, `<worktree>/.rn/<name>`.
 _FOLDER = re.compile(r"(.+)/\.rn/([0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+){0,4})")

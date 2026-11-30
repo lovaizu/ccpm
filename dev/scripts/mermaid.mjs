@@ -1,8 +1,5 @@
-// Every Mermaid diagram drawn as GitHub draws it, run from the top of the repository by
-// dev/scripts/mermaid.sh. GitHub shows a diagram it can't parse as an error in its place, which
-// stays unseen until someone opens the page, so Mermaid's own parser parses each ```mermaid block
-// of each Markdown file git holds, and each block that doesn't parse fails with its file, its line
-// and the parser's message.
+// Each Mermaid diagram that GitHub can't draw, found by Mermaid's own parser, run from the top of
+// the repository by dev/scripts/mermaid.sh.
 //
 // The check leaves out the session records in .rn/, as they hold what people said, not what a page
 // shows.

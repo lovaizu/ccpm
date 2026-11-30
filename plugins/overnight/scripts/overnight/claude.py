@@ -61,7 +61,6 @@ def go_on(
 
 
 def _result(stdout: str) -> dict[str, Any]:
-    """The result object that claude printed in JSON, or {} where it printed none."""
     try:
         return json.loads(stdout)
     except json.JSONDecodeError:

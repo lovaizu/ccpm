@@ -28,13 +28,10 @@ MADE = {"result": "made", "files": [rn_files.COMMAND]}
 
 @pytest.fixture
 def made(tmp_path: Any) -> WorkPlace:
-    """The work in the user's repository with origin, in its own worktree on the work's branch, its
-    folder empty."""
     return rn_files.work_with_origin(str(tmp_path), NAME)
 
 
 def steering(work: WorkPlace, value: Any) -> None:
-    """Writes the steering, and commits it on the work's branch."""
     rn_files.write_json(work.steering, value)
     git(work.worktree, "add", "-A")
     git(work.worktree, "commit", "-q", "-m", "steering")
@@ -192,12 +189,10 @@ def test_arguments_of_another_form_give_the_usage(argv: Sequence[str]) -> None:
 
 
 def rounds_of(work: WorkPlace) -> str:
-    """The folder of the command's task's Rounds and Fixes."""
     return os.path.join(work.tasks, rn_files.COMMAND_ID)
 
 
 def at(work: WorkPlace, **fields: Any) -> None:
-    """Writes the walkthrough's steering, its command with the fields given."""
     value = rn_files.steering()
     value["tasks"][0].update(fields)
     steering(work, value)
@@ -212,7 +207,7 @@ def practice_of(kind: str) -> str:
 
 
 def given(made: WorkPlace, role: str, *things: tuple[str, str]) -> str:
-    """What starting the command's role gives: its name, then each thing it's given."""
+    """What starting the command's role gives."""
     lines = [("Worktree", made.worktree), ("Task", rn_files.TASKS[0]["task"]), *things]
     return role + "\n" + "".join(f"{name}: {value}\n" for name, value in lines)
 

@@ -1,0 +1,9 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/rn/hooks/hooks.json",
+    "plugins/rn/domain/scripts/role/command.py",
+    "plugins/rn/domain/scripts/role/__main__.py",
+    "dev/rn/tests/unit/test_rn_role_command.py"
+  ]
+}

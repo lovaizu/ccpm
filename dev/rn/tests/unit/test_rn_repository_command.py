@@ -19,15 +19,12 @@ SLUG = "invoice-from-statement"
 
 @pytest.fixture
 def repo(tmp_path: Any) -> str:
-    """The user's repository, with origin holding its default branch."""
     made = rn_files.repository(str(tmp_path / "accounting"))
     rn_files.with_origin(made, str(tmp_path / "origin.git"))
     return made
 
 
 def started(repo: str, host: Any) -> str:
-    """Makes the work by `new` in a worktree beside the repository, from a folder inside it,
-    commits its steering, writes the command, and gives its folder."""
     worktree = rn_files.worktree_of(
         repo, os.path.join(os.path.dirname(repo), "invoices"), "invoices"
     )
