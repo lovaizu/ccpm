@@ -18,13 +18,19 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "006",
+      "task": "Bring the docstrings of plugins/rn/domain/scripts/steering/command.py and plugins/rn/domain/scripts/repository/trial.py in step: the orchestrator commits and pushes the work at each role's end too.",
+      "kind": "code"
+    }
+  ],
   "decisions": [
     "rn talks with the user in Japanese, and writes the deliverables in English.",
     "The branch keeps tasks/<id>/ of each task under way, however many run at once, and removes it for good once the task is completed or canceled, keeping it nowhere.",
     "The orchestrator commits and pushes the work at each role's end, so the branch holds the latest Round of each task under way.",
     "The records under .rn/20261128-overnight/tasks/ go after this change is released, outside this pull request, as other changes to rn are under way.",
-    "The work changes plugins/rn/CHANGELOG.md, plugins/rn/domain/orchestrator.md, plugins/rn/domain/scripts/steering/closed.py with its unit tests, dev/rn/architecture.md, and the description of plugins/rn/domain/schemas/closed.schema.json, which said tasks/ holds each closed task; the user sees none of them first.",
+    "The work changes plugins/rn/CHANGELOG.md, plugins/rn/domain/orchestrator.md, plugins/rn/domain/scripts/steering/closed.py with its unit tests, dev/rn/architecture.md, and the description of plugins/rn/domain/schemas/closed.schema.json, which said tasks/ holds each closed task, and the docstrings of plugins/rn/domain/scripts/steering/command.py and plugins/rn/domain/scripts/repository/trial.py, which said the work is committed only at the end of a purpose; the user sees none of them first.",
     "Unit tests check the work; the user doesn't try it."
   ],
   "rn": "0.13.0"
