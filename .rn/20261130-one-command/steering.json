@@ -13,7 +13,8 @@
               "On a branch that holds no work of its own, `/rn:up` starts a new work, as `/rn:on` did.",
               "On a branch whose work stopped, `/rn:up` goes on with it, as before.",
               "No text the user reads, nor any message rn prints, still sends them to `/rn:on`."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
