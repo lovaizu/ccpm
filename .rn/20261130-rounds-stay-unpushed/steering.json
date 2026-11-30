@@ -20,13 +20,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Add to plugins/rn/CHANGELOG.md the line that rn's pull request holds only the work's changes, and that work that stopped halfway goes on from its branch.",
-      "kind": "general",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "002",
       "task": "Make plugins/rn/domain/orchestrator.md commit and push the work at each role's end, and read the Rounds of the task under way where it reads Rounds.",
       "kind": "prompt"
