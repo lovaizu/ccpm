@@ -34,8 +34,9 @@
       "task": "Write plugins/spot/README.md: what spot does for its user, its install, starting it by /spot, and reaching the page from a sandbox; and the first entry of plugins/spot/CHANGELOG.md.",
       "kind": "readme",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -56,7 +57,8 @@
     "Coverage and mutation testing come once tests are decided on, not before.",
     "The mod keeps its route to a plugin's agent, as the command table's three ways are the user's decision, though no command of the first target takes it yet.",
     "The file tree is read once, as the page opens; only the open file follows each change at once. Each module's doc says what it does, so scripts/tree.ts doesn't claim that a file made since shows in the tree.",
-    "A command asked before the page's link to the server is up fails as one asked after the link went down does, so a page opened without a token or with a stale one shows what to do in place of loading for ever."
+    "A command asked before the page's link to the server is up fails as one asked after the link went down does, so a page opened without a token or with a stale one shows what to do in place of loading for ever.",
+    "spot's README says at its start that spot runs only where Claude Code has plugins' function hooks on, says that a comment sent while the session is busy waits until it's idle, links where to get Bun, and shows /spot's answer exactly as Claude Code prints it."
   ],
   "rn": "0.13.0"
 }
