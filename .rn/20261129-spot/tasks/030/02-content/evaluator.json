@@ -1,0 +1,70 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Where the mod reads what the page's header shows of the session: the branch checked out from git,",
+        "// What the mod keeps, in its store, of the server that ran as a session ended, so that `claude",
+        "// The form of what the page's header shows of the Claude Code session, and its check: whether a turn",
+        "// When a JSON message that comes into spot is refused: where it isn't the object its reader takes,",
+        "// How the header shows where the session's work stands in git: the branch checked out, and its pull",
+        "// How the user looks after the session from the page: how much of its context is used, with a word",
+        "// that prompt's id; and when the session that the page's header shows is told to the server: as the"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * Gives what the header shows of the session but whether a turn runs: the branch checked out, its",
+        " * pull request, and the percentage of the context used, each left out where there's none to show.",
+        " * Gives the session of a JSON value, `{ \"isBusy\": <boolean>, \"branch\"?: <name>, \"pullRequest\"?:",
+        " * accepts, for any other.",
+        " * Gives the server that ran as the session `sessionId` ended, and keeps it no longer, or undefined",
+        " * where none ran then. Throws Error, saying so, where what's kept isn't one.",
+        " * Has Claude Code run `/compact` or `/clear` in the session, as the user would type it, once the",
+        " * session is idle, and resolves once it has run. Throws what `ask()` of commands.ts throws."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "  compact: { to: \"slash\", name: \"compact\" },",
+        "  clear: { to: \"slash\", name: \"clear\" },",
+        "const COMPACT_PAST = 85;",
+        "        Context used: {context()}%<Show when={isFull()}>, time to compact</Show>",
+        "          <Show when={pullRequest()?.state !== \"open\"}> ({pullRequest()?.state})</Show>",
+        "    if (e.source === \"resume\" && state.running === undefined) {",
+        "      await keepServed($, e.resume.id, running.served).catch(() => undefined);"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    throw new WrongMessage('a session must be a JSON object whose \"isBusy\" is true or false');",
+        "    throw new WrongMessage('a session\\'s \"branch\" must be the name of a branch, or left out');",
+        "      'a session\\'s \"context\" must be a whole percentage from 0 to 100, or left out',",
+        "      \"what spot kept of its server for this session isn't a token, an address and a port\",",
+        "      `spot: the server didn't start again as the session resumed: ${error instanceof Error ? error.message : String(error)}. Run /spot:up to start it.`,"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes the header finds a test named for each case that the README and the docstrings promise, and runs it: the branch shown, none on a detached HEAD, the pull request linked with its merged or closed state, none where gh is missing, fails or has no pull request, the context used with its word to compact past 85% and not yet known after a clear or a compaction, Compact and Clear waiting while Claude Code is busy, the server kept as the session ends and started again on the same address and token by claude --resume, and each refusal of a wrong session, such as a context of \"87\" or a missing isBusy. Today spot's TypeScript has no test at all, so the only way to know these still hold is to start Claude Code and try each by hand."
+    },
+    {
+      "condition": "N5",
+      "good_when": "The maintainer sees each behavior checked through the names that callers use: headerOf, sessionOf and isPullRequest, keepServed and takeServed, the register hooks as Claude Code calls them, the server's POST /session, and the header as the page shows it. So a change inside a module that keeps those names working leaves every test passing."
+    },
+    {
+      "condition": "N6",
+      "good_when": "Each test checks the whole session or answer that its case gives, such as the full header object and the exact refusal message, and the push checks show any line of the header, the resume and the session's form that no case calls for. Today check.sh counts coverage only for the Python, so no line of spot's code is measured."
+    },
+    {
+      "condition": "N7",
+      "good_when": "On a fresh machine set up as dev/README.md says, the maintainer runs spot's tests by the documented command, and they pass on every run and in any order, like the Python tests do in check.sh. In this trial the setup itself worked: bun install --frozen-lockfile, oxlint, oxfmt, bun check, knip and jscpd all passed, and bun run build wrote dist/ byte for byte as committed. But there were no spot tests for it to run."
+    }
+  ]
+}
