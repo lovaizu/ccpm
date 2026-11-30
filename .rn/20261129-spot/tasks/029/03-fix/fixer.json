@@ -1,0 +1,14 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/state/view.ts",
+    "dev/spot/src/state/seen.ts",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-B1GvCIsR.js",
+    "plugins/spot/dist/assets/index-CkFIVdw4.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-B0UaTxU2.js",
+    "plugins/spot/dist/assets/_.404_-BaAZVzEW.js",
+    "plugins/spot/dist/assets/index-Buyvr1lu.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-fgNtfsuG.js"
+  ]
+}

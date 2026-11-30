@@ -1,7 +1,7 @@
 // Which of Claude Code's answers the user has seen, by the id of the comment or reply that each
 // answers, kept with where the user stands in the work, so that a reload, or the page of the
 // server's next run, shows as new only the answers that the user hasn't seen.
-import { keepView, keptView } from "./view";
+import { keepView, keptView, viewNow } from "./view";
 
 /** Gives whether the user has seen the answer to the comment or reply `id`. */
 export function isSeen(id: string): boolean {
@@ -10,7 +10,7 @@ export function isSeen(id: string): boolean {
 
 /** Counts the answers to the comments and replies `ids` as seen. */
 export function see(ids: string[]): void {
-  const seen = keptView().seen;
+  const seen = viewNow().seen;
   if (ids.every((id) => seen.includes(id))) return;
   keepView({ seen: [...new Set([...seen, ...ids])] });
 }
@@ -20,7 +20,7 @@ export function see(ids: string[]): void {
  * from the server for good, so that the server keeps no more than the page shows.
  */
 export function keepOnly(ids: string[]): void {
-  const seen = keptView().seen;
+  const seen = viewNow().seen;
   const present = seen.filter((id) => ids.includes(id));
   if (present.length < seen.length) keepView({ seen: present });
 }

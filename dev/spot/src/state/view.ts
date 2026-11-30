@@ -19,6 +19,12 @@ const [keptView, setView] = createSignal<View>({ seen: [] });
 // Nothing goes to the server before the page has what it kept, so that the page never writes over
 // it with what it starts with.
 const [isRestored, setRestored] = createSignal(false);
+// Where the user stands as the server is to keep it, and whether the page has what the server kept,
+// which each change starts from, as a signal gives its value before a change until Solid flushes
+// it, so that a change in the same moment as another, or as the page takes what the server kept,
+// would start from the start of that moment and undo it.
+let current: View = { seen: [] };
+let restored = false;
 
 // Where the user stands, as spot's server/work.ts checks it before it keeps it.
 function viewOf(value: unknown): View {
@@ -39,7 +45,9 @@ function viewOf(value: unknown): View {
  * and from then on has the server keep each change. Throws Error where it isn't one.
  */
 export function restoreView(value: unknown): void {
-  setView(viewOf(value));
+  current = viewOf(value);
+  restored = true;
+  setView(current);
   setRestored(true);
 }
 
@@ -48,6 +56,14 @@ export { isRestored };
 
 /** Gives where the user stands as the page knows it now, tracked. */
 export { keptView };
+
+/**
+ * Gives where the user stands with each change made so far, `keepView()`'s of this moment among
+ * them, untracked, for a change that starts from it.
+ */
+export function viewNow(): View {
+  return current;
+}
 
 /**
  * Changes where the user stands by `change`, a field set to undefined leaving it out, and has the
@@ -59,8 +75,8 @@ export function keepView(change: {
   picked?: string | undefined;
   open?: Open | undefined;
 }): void {
-  const next = { ...keptView(), ...change };
-  setView(next);
-  if (!isRestored()) return;
-  keep("/api/view", next).catch((error: Error) => toast.error(error.message));
+  current = { ...current, ...change };
+  setView(current);
+  if (!restored) return;
+  keep("/api/view", current).catch((error: Error) => toast.error(error.message));
 }
