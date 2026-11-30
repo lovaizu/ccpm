@@ -7,11 +7,10 @@
 #   dev/spot/scripts/try.sh
 set -e
 
-usage="Usage, in the sandbox from the top of the worktree: dev/spot/scripts/try.sh"
 # Claude Code loads spot from plugins/spot of the folder it starts in.
 if [ ! -f plugins/spot/.claude-plugin/plugin.json ]; then
   echo "try.sh: $(pwd) holds no plugins/spot/.claude-plugin/plugin.json, as it isn't the top of" \
-    "the worktree. $usage" >&2
+    "the worktree. Usage, in the sandbox from the top of the worktree: dev/spot/scripts/try.sh" >&2
   exit 2
 fi
 

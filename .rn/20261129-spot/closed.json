@@ -103,6 +103,16 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Make dev/spot/scripts/try.sh run in the sandbox, from the top of the worktree, and only start Claude Code there with spot loaded, by exec claude --plugin-dir plugins/spot, after checking that plugins/spot/.claude-plugin/plugin.json is there; it no longer looks for the sandbox, publishes the port or checks for sbx, and the docs that say it runs on the host change with it.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }
