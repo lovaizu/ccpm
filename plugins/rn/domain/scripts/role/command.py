@@ -1,11 +1,11 @@
-"""Decides what rn's hooks do in rn's roles, so that no instruction to a role or restart of it
-holds what must happen every time. Once a role ends, the hook finds the role's work by the result
-that the role names last, checks each result of that work against its schema and keeps the role
-going until each holds, moves each task on by its role's result, and removes the trials' folders
-that the role leaves. When Claude Code would ask the user to approve an rm or rmdir that a role
-runs, or that a conversation that runs rn or any agent in it runs, the hook turns the prompt down
-and tells it how to write the rm so that it runs without one, as a prompt that waits stops the
-work until the user comes back."""
+"""Decides what rn's hooks do in rn's roles and in the conversation that runs rn, so that no
+instruction to a role or restart of it holds what must happen every time. Once a role ends, the hook
+finds the role's work by the result that the role names last, checks each result of that work
+against its schema and keeps the role going until each holds, moves each task on by its role's
+result, and removes the trials' folders that the role leaves. When Claude Code would ask the user to
+approve an rm or rmdir that a role runs, or that a conversation that runs rn or any agent in it
+runs, the hook turns the prompt down and tells it how to write the rm so that it runs without one,
+as a prompt that waits stops the work until the user comes back."""
 
 from __future__ import annotations
 
@@ -32,9 +32,9 @@ _RN = "rn:"
 # The commands that delete a file or a folder, which Claude Code holds for approval where it can't
 # be sure of the path, such as one on a variable that may be empty.
 _REMOVERS = {"rm", "rmdir"}
-# What the record of a conversation holds in the user's entry of each command of rn's that starts
+# What the record of a conversation holds in the user's entry of the command of rn's that starts
 # rn in it, as Claude Code writes the command that the user typed.
-_RN_STARTS = ("<command-name>/rn:on</command-name>", "<command-name>/rn:up</command-name>")
+_RN_START = "<command-name>/rn:up</command-name>"
 # The shell's operators that end one command and start the next, as one token of these characters,
 # such as `&&`, `|`, or the `(` of `$(`. A newline ends a command as `;` does.
 _SEPARATORS = ";&|("
@@ -78,7 +78,7 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
       `git rm x`, and either the agent is one of rn's, its `agent_type` starting `rn:`, or the
       conversation runs rn: its record, the JSON Lines file at `transcript_path`, which Claude
       Code gives the conversation itself and each agent in it, holds a user entry whose text is
-      the command /rn:on or /rn:up that the user typed, as `<command-name>/rn:on</command-name>`,
+      the command /rn:up that the user typed, as `<command-name>/rn:up</command-name>`,
       not those words in a tool's output or the assistant's. A line of the record that isn't
       JSON, such as the last one while Claude Code still writes it, holds no entry. Otherwise 0
       with nothing on stdout, which leaves the prompt as it is, as it does for a command whose
@@ -158,7 +158,7 @@ def _starts_rn(line: str) -> bool:
     """Whether the record's line is the user's entry of a command that starts rn."""
     # A record holds every entry of the conversation, so only a line that names the command is
     # read as JSON.
-    if not any(each in line for each in _RN_STARTS):
+    if _RN_START not in line:
         return False
     try:
         entry = json.loads(line)
@@ -167,7 +167,7 @@ def _starts_rn(line: str) -> bool:
     if entry.get("type") != "user":
         return False
     said = entry.get("message", {}).get("content")
-    return isinstance(said, str) and any(each in said for each in _RN_STARTS)
+    return isinstance(said, str) and _RN_START in said
 
 
 def _served(reply: str, name: str) -> WorkPlace | None:

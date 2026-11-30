@@ -345,21 +345,19 @@ def test_the_prompt_of_an_rm_by_rns_role_is_turned_down(agent: str, command: str
 
 
 @pytest.mark.parametrize(
-    ("agent", "command"),
-    [(None, "/rn:on"), (None, "/rn:up"), ("general-purpose", "/rn:on")],
-    ids=["started-by-on", "started-by-up", "another-agent"],
+    "agent", [None, "general-purpose"], ids=["the-conversation", "another-agent"]
 )
 def test_the_prompt_of_an_rm_in_a_conversation_that_runs_rn_is_turned_down(
-    tmp_path: Any, agent: str | None, command: str
+    tmp_path: Any, agent: str | None
 ) -> None:
-    """Given a conversation whose record shows that the user typed /rn:on, or /rn:up, among other
+    """Given a conversation whose record shows that the user typed /rn:up, among other
     entries, and an rm that the conversation itself runs, or an agent in it that isn't rn's.
     When Claude Code would ask the user to approve it.
     Then the hook denies the prompt, with the message that a role reads."""
     record = recorded(
         tmp_path,
         json.dumps({"type": "user", "message": {"role": "user", "content": "hello"}}),
-        json.dumps(typed(command)),
+        json.dumps(typed("/rn:up")),
         json.dumps({"type": "assistant", "message": {"role": "assistant", "content": []}}),
     )
     code, out, err = asked(agent, 'rm -rf "$folder"', record)
@@ -368,8 +366,8 @@ def test_the_prompt_of_an_rm_in_a_conversation_that_runs_rn_is_turned_down(
 
 NO_START_OF_RN = [
     json.dumps(typed("/rn:dn")),
-    json.dumps(typed("/rn:on"))[:-2],
-    json.dumps({"type": "user", "message": {"role": "user", "content": "run /rn:on later"}}),
+    json.dumps(typed("/rn:up"))[:-2],
+    json.dumps({"type": "user", "message": {"role": "user", "content": "run /rn:up later"}}),
     json.dumps(
         {
             "type": "user",
@@ -379,7 +377,7 @@ NO_START_OF_RN = [
                     {
                         "type": "tool_result",
                         "tool_use_id": "t1",
-                        "content": "<command-name>/rn:on</command-name>",
+                        "content": "<command-name>/rn:up</command-name>",
                     }
                 ],
             },
@@ -411,7 +409,7 @@ NO_START_OF_RN = [
 def test_a_conversation_whose_record_shows_no_start_of_rn_keeps_its_prompt(
     tmp_path: Any, line: str
 ) -> None:
-    """Given a conversation whose record holds /rn:on or /rn:up only where the user didn't type it
+    """Given a conversation whose record holds /rn:up only where the user didn't type it
     as a command: another command typed, a line cut short that isn't JSON, as the last one while
     Claude Code still writes it, the user's words that name it, a tool's output, or the assistant's
     words; and an rm that the conversation runs.
@@ -438,11 +436,11 @@ def test_a_conversation_that_names_no_record_keeps_its_prompt() -> None:
 def test_a_command_that_runs_no_rm_in_a_conversation_that_runs_rn_keeps_its_prompt(
     tmp_path: Any,
 ) -> None:
-    """Given a conversation whose record shows that the user typed /rn:on, and a command of the
+    """Given a conversation whose record shows that the user typed /rn:up, and a command of the
     conversation that runs no rm.
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
-    record = recorded(tmp_path, json.dumps(typed("/rn:on")))
+    record = recorded(tmp_path, json.dumps(typed("/rn:up")))
     assert asked(None, "git rm notes.md", record) == (0, "", "")
 
 
