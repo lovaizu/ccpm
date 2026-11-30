@@ -47,9 +47,8 @@
       "task": "Say in dev/rn/architecture.md, where it describes the hook turning down an rm's approval prompt, that it turns down every approval prompt in bypassPermissions in a conversation that runs rn, telling the agent to do the act another way or to say what it would do and why, and leaves every prompt in another mode, and why; with the figure dev/rn/images/components.svg where its words change.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "refactorer"
     },
     {
       "id": "009",
