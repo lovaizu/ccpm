@@ -40,15 +40,25 @@
         "solutions": [
           {
             "solution": "Under the comment form and each thread's reply field, a quiet line names the key that sends and the keys that break a line, as spot already reads them from ~/.claude/keybindings.json or Claude Code's defaults, such as \"Enter to send · Shift+Enter to break a line\".",
-            "target": true,
             "assumptions": [
               "The user reads under the input which key sends and which breaks a line, and no longer sends a comment half written."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       },
       {
-        "opportunity": "Once I ask, I see at once that it was taken, and a spinner while it's being made, with no percentage."
+        "opportunity": "Once I ask, I see at once that it was taken, and a spinner while it's being made, with no percentage.",
+        "solutions": [
+          {
+            "solution": "As soon as the user sends a comment or a reply, its thread shows it under the message as taken, waiting while Claude Code is busy with something else, then a spinner with no percentage while Claude Code works on it, until the answer takes the spinner's place, or the thread shows the turn interrupted.",
+            "target": true,
+            "assumptions": [
+              "Seeing at once that a comment was taken, and whether Claude Code is on it or still busy, keeps the user from sending it again or going to the terminal to check.",
+              "spot tells a prompt it sent waiting apart from its turn running, by the turn that starts with that prompt."
+            ]
+          }
+        ]
       },
       {
         "opportunity": "When the AI is busy with other work, another AI answers at once with what it's busy with and that it answers once done, and the real answer comes later."
@@ -85,7 +95,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "028",
+      "task": "Show under each comment or reply that the user sends, in its thread, at once that it was taken, then that it waits while Claude Code is busy, then a spinner with no percentage once the turn that the prompt started runs, until the answer, or the turn interrupted, takes its place; the server tells the page each change of the prompt's state, from what the mod hears; and plugins/spot/README.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
