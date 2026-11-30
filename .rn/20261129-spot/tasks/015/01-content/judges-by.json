@@ -1,0 +1,67 @@
+{
+ "what": "Maintainers, people or AI agents, change what the code does and know that every behavior its specification asks for still holds, as the code holds only those behaviors, and whoever runs the code can fix a wrong input from outside.",
+ "critical_success_factors": [
+  {
+   "what": "The maintainer finds the one place where a change belongs.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Module opening",
+     "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?"
+    },
+    {
+     "id": "N2",
+     "about": "Interface",
+     "what": "Does each name that a module offers state everything a caller needs to call it without reading its body?"
+    },
+    {
+     "id": "N3",
+     "about": "Interface, Body",
+     "what": "Does each behavior of the code trace to a case of its specification, which is what was agreed for the part?"
+    }
+   ]
+  },
+  {
+   "what": "The tests show whether every behavior still holds.",
+   "necessary_conditions": [
+    {
+     "id": "N4",
+     "about": "Tests",
+     "what": "Does each case of the specification, its edges and refusals included, have one test whose name says the case?"
+    },
+    {
+     "id": "N5",
+     "about": "Interface, Tests",
+     "what": "Do the tests call the code only as its callers do, through its interfaces?"
+    },
+    {
+     "id": "N6",
+     "about": "Body, Tests",
+     "what": "Does each test assert the whole result of its case, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?"
+    },
+    {
+     "id": "N7",
+     "about": "Manifest, Tests",
+     "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?"
+    }
+   ]
+  },
+  {
+   "what": "Whoever runs the code can fix a wrong input from outside.",
+   "necessary_conditions": [
+    {
+     "id": "N8",
+     "about": "Body",
+     "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A user working in Claude Code gives feedback on any file of the local repository at the very place it's about, from a page in the browser, talks it through in the same Claude Code session, and sees each fix on the page as soon as it's made, so that feedback on a deliverable is exact and quick, with no wait for a pull request review.",
+ "solution": "On spot's page, each comment that the user sends on lines of a file, or on the file as a whole, stays there as a thread; Claude Code's answer to it shows in that thread, and the user replies in the thread, each reply entering this Claude Code session as the next prompt that names the file and the lines, so that the exchange also stays in the terminal's conversation; once the user is convinced, they ask for the fix in the thread, and Resolve takes the thread off the page.",
+ "assumptions": [
+  "The mod hears, at the end of the turn that a prompt from spot started, Claude Code's answer to it, and puts it in that prompt's thread, never in another's.",
+  "Talking in a thread at the place on the page is easier for the user than writing in the terminal.",
+  "What the user asks in a thread and Claude Code's answer stay in the terminal's conversation as well."
+ ]
+}

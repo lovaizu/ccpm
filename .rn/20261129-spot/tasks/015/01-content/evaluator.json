@@ -1,0 +1,55 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Which threads of feedback the page shows while the server runs: each opened by a comment on a",
+        "// spot in the Claude Code session: the tool that /spot:up's skill calls, which starts spot's server",
+        "// Which command of the page goes where in Claude Code: to the session as a prompt, to a plugin's",
+        "// What the page knows of the threads of feedback, as spot's server keeps them while it runs: each",
+        "// How a thread shows over the element it's about: each comment and reply with Claude Code's answer",
+        "// How the page names the place that a comment or a thread is on, as the prompt to the session names",
+        "// How the mark of a closed thread looks on the element it's about: a small tag of the blue pencil,"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "   * Takes the page's command `id` before the mod does, and gives what the mod is to take. A",
+        "   * `comment`, `{ path, start?, end?, comment }`, opens a thread under `id`; a `reply`, `{ thread,",
+        "   * Puts `answer` with the comment or reply `id`. Leaves the threads alone where none holds it, as",
+        "   * Takes the comment or reply `id` back, as it never reached the session, and with it the thread",
+        "  /** Takes the thread `id` off the page. Gives false where no thread has that id. */",
+        " * Gives the id of the command whose comment or reply the prompt `text` is, as a turn's start",
+        " * Sends `text` to the session as the next prompt in the thread `thread`, naming its file and lines,",
+        " * Has the server take the thread `id` off the page, which it then tells as the event `resolved`."
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    throw new WrongMessage('a comment\\'s \"comment\" must be the text that the user wrote');",
+        "      'a comment\\'s \"start\" and \"end\" must be line numbers, counted from 1, or both left out for the whole file',",
+        "  if (end < start) throw new WrongMessage('a comment\\'s \"end\" must be no line before its \"start\"');",
+        "      throw new WrongMessage('a reply\\'s \"thread\" must be the id of a thread on the page');",
+        "          : new Response(\"spot: no such thread on the page\", { status: 404 });",
+        "  if (typeof answer !== \"string\") throw new WrongMessage('an answer\\'s \"answer\" must be text');"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "A maintainer who meets a behavior of the threads finds the case it serves in what spot promises: today two behaviors that a user meets have no such case. A comment or reply that Claude Code refuses vanishes from its thread, or takes its whole thread off the page when it was the opening comment (server/index.ts: \"A comment or reply that never reached the session leaves no trace in its thread.\"), and an interrupted or empty turn puts a message of spot's in the thread as Claude Code's answer (hooks/register.ts: \"spot: the turn was interrupted before Claude Code answered.\"). Neither appears in plugins/spot/README.md's How it works, so a maintainer can't tell whether changing either breaks something agreed."
+    },
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes spot's threads learns from one run of the tests whether each promised case still holds: a comment on lines and on the whole file opening its thread, a reply naming that thread's file and lines in its prompt, each answer landing only in the thread of the prompt whose turn it ends, also when the answers come out of order or several comments are sent while Claude Code is busy, a refused prompt, Resolve, and the threads that a reload brings back, each with a test named for its case, along with the refusals of wrong comments, replies, answers, and Resolve of a thread not on the page. Today spot has no tests at all: nothing under dev/spot holds one, and check.sh runs only pytest, so a change that sends an answer to the wrong thread passes every check."
+    },
+    {
+      "condition": "N6",
+      "good_when": "A maintainer can trust dev/README.md's promise that the checks run \"each plugin's unit tests, and that they run every line and branch of the plugins' code\" for spot too: today no test runs a line of plugins/spot/server, plugins/spot/hooks, or dev/spot/src, and coverage counts only Python, so every line of the threads, the answer routing, and the page is a line that no case calls for."
+    }
+  ]
+}
