@@ -12,7 +12,7 @@
               "The case failed because two threads both added the nine works, as test_overnight_runner.py:64 checks `len(added) == 1` before conftest.py:111 takes the clock's lock, and not because of a fault in the runner.",
               "No other case of overnight's tests fails on a slow machine for the same reason."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
