@@ -1,0 +1,55 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Which keys of the user's Claude Code submit a prompt and insert a newline, which the page's comment",
+        "// form takes as its own. The command table runs it as `bun scripts/keys.ts` in the session's working",
+        "// Which key press in the comment form sends the comment and which breaks its line: those of the",
+        "// user's Claude Code, as spot's scripts/keys.ts reads them once the page opens."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "// It writes `{ \"submit\": [...], \"newline\": [...] }`, each a keystroke such as \"ctrl+j\" whose",
+        "// modifiers are among ctrl, shift, alt, and cmd, in that order, and whose key is in lowercase.",
+        " * Reads the keys with which the user's Claude Code submits a prompt and inserts a newline, for",
+        " * `actionOf()`. Where they can't be read, as from a keybindings.json that isn't JSON, it notifies",
+        " * Gives what the key press does in the comment form: `send` for a key that submits a prompt in the",
+        " * user's Claude Code, `newline` for one that inserts a newline there, or undefined for any other",
+        "  keys: { to: \"script\", script: \"keys\" },"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "// They're Claude Code's defaults, Enter to submit and Shift+Enter or Ctrl+J for a newline, as",
+        "// ~/.claude/keybindings.json changes them in its Chat context, where it does. Where the file isn't",
+        "  [\"enter\", SUBMIT],",
+        "  [\"shift+enter\", NEWLINE],",
+        "  [\"ctrl+j\", NEWLINE],",
+        "    if (block.context !== \"Chat\") return;",
+        "  // A key bound to any other action, or to null, no longer submits or inserts a newline.",
+        "  if (isComposing(event)) return undefined;",
+        "The keys of your Claude Code's prompt. Enter sends the comment, and Shift+Enter or Ctrl+J starts"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    throw new Refusal(`${PLACE} isn't JSON: ${(error as Error).message}`);",
+        "    throw new Refusal(`${PLACE} must be a JSON object whose \"bindings\" is an array of blocks`);",
+        "        throw new Refusal(`${where}.bindings[\"${written}\"] must be an action's name or null`);",
+        "      `${error.message}. Until you fix it and reload the page, send a comment by its button.`,"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes how spot reads the keys, or how the comment form takes a key press, runs the tests and sees by each test's name that every case still holds: no keybindings file gives Enter to send and Shift+Enter or Ctrl+J for a new line; a Chat binding to chat:submit or chat:newline adds its key; a key bound to null or to another action no longer sends or breaks the line; another context, a chord, and an unknown modifier change nothing; each spelling of a modifier, such as meta or option for alt, gives one key; a file that isn't JSON, or isn't in Claude Code's form, is refused with its message; and in the form, a key that sends sends, a newline key breaks the line, and the Enter that confirms an input method's conversion does neither."
+    }
+  ]
+}
