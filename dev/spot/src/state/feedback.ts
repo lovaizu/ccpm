@@ -101,6 +101,12 @@ function answered(thread: Thread): Exchange[] {
   return thread.exchanges.filter((exchange) => exchange.answer !== undefined);
 }
 
+/** Gives whether `thread` waits for Claude Code's answer to its last comment or reply. */
+export function waitsForAnswer(thread: Thread): boolean {
+  const last = thread.exchanges.at(-1);
+  return last?.answer === undefined && last?.interrupted === undefined;
+}
+
 /** Gives whether `thread` holds an answer of Claude Code's that the user hasn't seen. */
 export function hasUnseenAnswer(thread: Thread): boolean {
   return answered(thread).some((exchange) => !isSeen(exchange.id));

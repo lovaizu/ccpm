@@ -9,8 +9,15 @@ import Mark from "../elements/Mark";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import CommentForm from "../features/feedback/CommentForm";
 import Conversation from "../features/feedback/Conversation";
+import { nameOfElement } from "../features/feedback/place";
 import FileLines from "../features/file/FileLines";
-import { hasUnseenAnswer, threadsOn, type LineRange, type Thread } from "../state/feedback";
+import {
+  hasUnseenAnswer,
+  threadsOn,
+  waitsForAnswer,
+  type LineRange,
+  type Thread,
+} from "../state/feedback";
 import { changesOf, linesOf } from "../state/files";
 import { usePicked } from "../state/picked";
 
@@ -28,17 +35,6 @@ function lineOf(thread: Thread, count: number): number {
   return thread.lines === undefined ? 0 : Math.min(thread.lines.end, count);
 }
 
-// Whether the thread waits for the answer to its last comment or reply.
-function isWaiting(thread: Thread): boolean {
-  const last = thread.exchanges.at(-1);
-  return last?.answer === undefined && last?.interrupted === undefined;
-}
-
-// How the page names the element on `line`, 0 for the file.
-function elementName(line: number): string {
-  return line === 0 ? "the file" : `line ${line}`;
-}
-
 // The thread of `threads` that opens as the user opens them by their mark: the newest with an
 // answer they haven't seen, or else the newest.
 function firstFocus(threads: Thread[]): Thread | undefined {
@@ -54,11 +50,11 @@ function ElementMark(props: {
   onClick: () => void;
 }) {
   const count = () => props.threads.length;
-  const waiting = () => props.threads.filter(isWaiting).length;
+  const waiting = () => props.threads.filter(waitsForAnswer).length;
   const unseen = () => props.threads.filter(hasUnseenAnswer).length;
   const label = () =>
     [
-      `${count()} ${count() === 1 ? "thread" : "threads"} on ${elementName(props.line)}`,
+      `${count()} ${count() === 1 ? "thread" : "threads"} on ${nameOfElement(props.line)}`,
       ...(waiting() > 0 ? [`${waiting()} waiting for an answer`] : []),
       ...(unseen() > 0 ? [`${unseen()} with an answer you haven't seen`] : []),
     ].join(", ");
@@ -182,7 +178,7 @@ function PickedFile(props: { path: string }) {
                   <PaneBorder label="Resize the conversation" />
                   <Pane size={35} min="18rem" class="bg-float">
                     <Conversation
-                      element={elementName(openLine() ?? 0)}
+                      element={nameOfElement(openLine() ?? 0)}
                       threads={threadsAt(openLine() ?? 0)}
                       focused={thread().id}
                       onFocus={(id) =>

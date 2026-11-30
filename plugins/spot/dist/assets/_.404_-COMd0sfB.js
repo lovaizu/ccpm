@@ -1,0 +1,1 @@
+import{f as e,lt as t,rt as n}from"./virtual_solid-ssr-entry-client-ClmtAptR.js";var r=t(`<section class=p-4><h2 class=font-semibold>No such page</h2><p class=text-ink-muted>spot has no page at this address. `);function i(){var t=r(),i=t.firstChild.nextSibling;return n(i,e,null),t}export{i as default};

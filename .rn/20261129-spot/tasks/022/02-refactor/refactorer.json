@@ -1,0 +1,15 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/features/feedback/place.ts",
+    "dev/spot/src/routes/index.tsx",
+    "dev/spot/src/state/feedback.ts",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-COMd0sfB.js",
+    "plugins/spot/dist/assets/index-Bztv2K8X.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-ClmtAptR.js",
+    "plugins/spot/dist/assets/_.404_-Dt3ANUcY.js",
+    "plugins/spot/dist/assets/index-Dz3egL26.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CxUzNlHH.js"
+  ]
+}
