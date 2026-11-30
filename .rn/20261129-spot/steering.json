@@ -73,8 +73,8 @@
       "task": "Make /spot:up answer the user in the language of the conversation, saying all that mcp__spot__start's result says, with its URL and its sbx port publish command exactly as they stand, and bring plugins/spot/README.md's examples of the answer to it.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer"
     },
     {
       "id": "015",

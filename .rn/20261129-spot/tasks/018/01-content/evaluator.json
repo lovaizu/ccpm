@@ -1,0 +1,42 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// spot in the Claude Code session: the tool that /spot:up's skill calls, which starts spot's server",
+        "// and gives what /spot:up tells the user, and the pull of each command that the page sends, which",
+        "// What Claude's judgment of whether the session runs inside a Docker Sandbox (sbx) changes: the",
+        "// address that spot's server listens on, and what /spot:up tells the user to do to open the page,"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "\"Starts spot's server for /spot:up, or finds the one this session runs, and gives what /spot:up tells the user, for /spot:up to say in the user's language. Call it only as /spot:up says.\",",
+        " * Gives what /spot:up tells the user for the page at `url`: the judgment, then, inside sbx, the",
+        " * page's URL alone where `isPortPublished` says that the page's port is already published to the",
+        " * host, and else the command that publishes it to the host's loopback alone, and the page's URL."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "Call `mcp__spot__start` with your judgment, and answer the user in the language of your",
+        "conversation with them, saying all that its result says, in its order, as the user acts on each",
+        "part of it. Give its URL and its `sbx port publish` command exactly as they stand, each on a line",
+        "of its own where the result puts it on one, as the user opens the one and runs the other as",
+        "inside a Docker Sandbox, and answers in the language of your conversation with it, with the page's",
+        "address exactly as spot gives it. In a conversation in English, the answer reads:"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "written. Where the tool refuses the call, tell the user all that its refusal says, in the same",
+        "language, with each name and value that it quotes as it stands."
+      ]
+    }
+  ],
+  "more": []
+}
