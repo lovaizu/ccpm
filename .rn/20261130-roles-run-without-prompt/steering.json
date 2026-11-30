@@ -26,7 +26,7 @@
               "The hook's input names the conversation's record in transcript_path, and the record holds each command the user typed, /rn:on and /rn:up among them, as `<command-name>/rn:on</command-name>` in a user entry.",
               "Where the hook turns the prompt down in the conversation itself, it rewrites the rm and goes on, as a role does."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
