@@ -13,7 +13,8 @@
               "A change to a file shows on the page within about a second, through SSE.",
               "In this sandbox, the page works from the Mac's browser once the port is published to the Mac's 127.0.0.1.",
               "Pointing at a file and lines from the page is quicker and more exact for the user than naming them in the chat."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       },
