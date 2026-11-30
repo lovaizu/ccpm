@@ -69,6 +69,12 @@
   },
   "tasks": [
     {
+      "id": "018",
+      "task": "Make /spot:up answer the user in the language of the conversation, saying all that mcp__spot__start's result says, with its URL and its sbx port publish command exactly as they stand, and bring plugins/spot/README.md's examples of the answer to it.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
       "id": "015",
       "task": "Make the threads on spot's page: a comment on lines of a file or on the file as a whole stays as a thread at its place; the mod takes the answer of the turn that each prompt from spot started and the page shows it in that prompt's thread alone, with prompts and answers paired by id so that none goes to another thread; the user replies in a thread, by the same keys as the comment form, each reply submitted to the session as the next prompt naming the file and the lines; Resolve takes a thread off the page; the threads stay while spot's server runs, a reload of the page included.",
       "kind": "code",
@@ -104,7 +110,8 @@
     "Before the threads, spot's page gets a design system made by frontend-design: tokens by role in Tailwind's @theme and an Element for each part, as the user said the start is what counts; the user installs frontend-design themselves, and sees the design before the threads are built on it.",
     "The focus ring keeps the 3:1 that DESIGN.md gives it wherever it shows, a selected line's number included, and is not hidden by the numbers beside it; DESIGN.md claims 3:1 only of what needs it, not of the pale highlight of the selected lines, as a claim the page breaks misleads whoever builds on it. Tests still wait until they're decided on.",
     "The floating surface that the comment form sits on, its edge, background, shadow and radius, is an Element of its own, as the threads sit on the same surface.",
-    "spot's command is /spot:up, as the user asked, in step with rn's /rn:up, in place of the doubled /spot:spot."
+    "spot's command is /spot:up, as the user asked, in step with rn's /rn:up, in place of the doubled /spot:spot.",
+    "/spot:up answers in the language that the user talks in, saying all that its tool's result says, its URL and command as they stand, as the user asked it in Japanese."
   ],
   "rn": "0.13.0"
 }
