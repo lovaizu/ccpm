@@ -42,7 +42,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "013",
+      "task": "Move the decision on an approval prompt out of plugins/rn/domain/scripts/role/command.py into a script of its own, plugins/rn/domain/scripts/prompt/, run as `prompt asked` by the PermissionRequest hook in plugins/rn/hooks/hooks.json, with its unit tests moved to dev/rn/tests/unit/test_rn_prompt_command.py, so that role/command.py holds again only what happens once a role ends, as on main. Keep what the hook does for each input as it is: carry over each test case of `role asked` with the same input and the same expected result, and keep every line and branch covered. Each comment and docstring says only what the code can't show, such as the form in which Claude Code writes an agent's name or a command in a conversation's record, why the hook acts in bypassPermissions alone, or what a caller of an offered name relies on; none repeats the code or the message, and the hook's description in hooks.json names what the hook decides, not the message's words.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "014",
+      "task": "Say in dev/rn/architecture.md, where it names the hook's script and in its directory structure, that the decision on an approval prompt is the script `prompt`, apart from `role`, keeping the why of the hook's strategy in its one place there.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #117.",
@@ -73,7 +86,8 @@
     "A trial in this conversation, with the new hook in place and its input pointed at a record that holds /rn:up, held the target in the conversation itself: the hook's input held permission_mode bypassPermissions, `rm -- \"$S/$n.png\"` was turned down with the new message, and `rm -- \"${S:?}/${n:?}.png\"` ran without a prompt and deleted the file. A general-purpose subagent's Write into .claude/ met no prompt in bypassPermissions, so the hook wasn't run; no prompt other than an rm's came up in the trial, as none did in the earlier conversations' records, so the hook's turning down of another tool's prompt and an agent's saying what it would do where no other way does it are shown by the unit tests alone.",
     "The inspector found that the hook's message, `Do the act another way that needs no approval`, and the architecture that says so, go against `.claude/rules/plugin-development.md` (Asking for what lies outside the work): a role asks for what stops it and never looks for a way round, as a way round leaves the work checked on other terms than its purpose set. The two meet where the agent writes the same act so that it meets what the prompt guards, such as an rm whose variables are guarded as \"${VAR:?}\", which answers the empty path its prompt guards against, and never reaches the act by another tool or route that the prompt doesn't see; where it can't, it doesn't run the act, asks for it saying what and why, and goes on with the rest. That keeps the user's words, as a prompt is avoided wherever the act can be made to need none, and the rule's. Tasks 010 to 012 say so; 011 also moves the figure's label \"or a prompt comes up\" clear of the \"starts each\" line it lies across.",
     "Round 1 of task 010 holds; the evaluator found the description in plugins/rn/hooks/hooks.json still telling the agent to do the act another way, which is the hook's own file, so task 010 takes it in and Round 2 says the same there. The architecture and the CHANGELOG are tasks 011 and 012.",
-    "The inspector found the pull request in conflict with main, which took #124 and #123. The branch takes main in: the hook's strategy stays before main's line of the work committed and pushed at each role's end, and S1's step for an act left undone reads as before beside #124's dropping of a done task's Rounds. The CHANGELOG keeps main's entries under Unreleased beside the fix, and the repository's checks pass. The rest of the pull request holds."
+    "The inspector found the pull request in conflict with main, which took #124 and #123. The branch takes main in: the hook's strategy stays before main's line of the work committed and pushed at each role's end, and S1's step for an act left undone reads as before beside #124's dropping of a done task's Rounds. The CHANGELOG keeps main's entries under Unreleased beside the fix, and the repository's checks pass. The rest of the pull request holds.",
+    "The user asked whether the decision on an approval prompt lies in the right place, and whether the comments repeat the code: role/command.py held two decisions that change for different reasons, what happens once a role ends and whether a prompt is turned down, against the code best practice's Module opening and the rule of one responsibility for a script, and the message's content was written in six places, the message, its comment, the module's and main's docstrings, hooks.json's description, and the architecture, so that each change of it took six edits. The user agreed to move the decision into a script of its own, `prompt`, to keep in comments only what the code can't show, and to keep the why in the architecture alone; the user asked that nothing degrade, so each test case is carried over unchanged and the checks stay whole."
   ],
   "rn": "0.13.0"
 }
