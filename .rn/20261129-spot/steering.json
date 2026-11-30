@@ -132,8 +132,7 @@
       "kind": "code",
       "refactor": "refactor-code",
       "evaluated": 2,
-      "next": "weigh",
-      "entry": "02-content"
+      "next": "refactorer"
     }
   ],
   "decisions": [
@@ -195,7 +194,8 @@
     "Once the chosen opportunities are made, the user looks over spot's design again with the orchestrator, and the README's screens are retaken after that, so that they show the page as it ends, as the user asked.",
     "The header's branch, pull request, context used, compact and clear are made as one target, as both wishes are about the header and the session's upkeep from the page.",
     "spot's command table takes a fourth route, slash, that runs Claude Code's /compact and /clear through the mod's command run once the session is idle, as the mod has no clear of its own and its compact refuses while a turn runs; how spot is built is the orchestrator's to decide, keeping its UI as components, its UI apart from its logic, and each responsibility in its place, as the user said.",
-    "Task 030 is made again in a second Round so that one module alone decides the header's session form and its check, which the page and the mod take from it, so that a change in one place reaches the others; tests stay deferred as decided."
+    "Task 030 is made again in a second Round so that one module alone decides the header's session form and its check, which the page and the mod take from it, so that a change in one place reaches the others; tests stay deferred as decided.",
+    "Task 030's second Round meets the one form of the header's session; what's left, N4 to N7, is tests, which stay deferred as decided, so it goes on to its refactor."
   ],
   "rn": "0.14.0"
 }
