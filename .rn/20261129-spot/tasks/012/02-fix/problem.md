@@ -1,0 +1,1 @@
+dev/spot/scripts/try.sh refuses any argument with its own check and message, though it now takes nothing an argument could change, and the user asked that nothing unneeded stays. Drop that check, and the words "with no argument" from the header, so that try.sh only checks that it runs from the top of the worktree and starts Claude Code with spot loaded.
