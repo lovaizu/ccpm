@@ -35,7 +35,7 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install rn@ccpm
 ```
 
-On the branch you want the work on, in Claude Code, `/rn:on` asks what it can help with. Where
+On the branch you want the work on, in Claude Code, `/rn:up` asks what it can help with. Where
 that branch isn't one for the work, such as the default branch, rn asks you what to do first.
 
 ## Walkthrough
@@ -48,7 +48,7 @@ yet. Your accounting team asks a developer for each invoice, and you want them t
 themselves. At your repository's root in Claude Code, you type:
 
 ```text
-/rn:on
+/rn:up
 ```
 
 rn shows:

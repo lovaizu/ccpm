@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** `/rn:on` is gone. `/rn:up` alone starts rn's work on a branch that holds none, and goes on with the work that the branch holds, so you never pick between two commands.
+
 ## [0.13.0] - 2026-11-29
 
 ### Changed

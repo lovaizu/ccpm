@@ -1,0 +1,47 @@
+{
+  "result": "evaluated",
+  "good": [
+    {"condition": "N1", "lines": [
+      "rn is a Claude Code plugin that makes what you ask for, ready for the people you make it for.",
+      "rn is for you when you have Claude Code make something in a GitHub repository for other people to",
+      "use. With it, you see what you asked for work early, and you decide only what's yours: you"
+    ]},
+    {"condition": "N2", "lines": [
+      "- rn doesn't put the deliverable in front of real people: you try it as they would, and its AI",
+      "- rn doesn't make all of your request at once: it makes the least that runs for the need you pick.",
+      "- rn doesn't make a small change faster than Claude Code alone: for a one-line fix, ask Claude Code.",
+      "- rn doesn't mark its pull request ready or merge it: it proposes the merge, and leaves both to"
+    ]},
+    {"condition": "N4", "lines": ["[MIT](LICENSE)"]},
+    {"condition": "N5", "lines": [
+      "## Non-goals",
+      "## Requirements",
+      "## Installation",
+      "## Walkthrough",
+      "## How it works",
+      "## Documentation",
+      "## License"
+    ]},
+    {"condition": "N7", "lines": ["rn puts in your hands, early, the least that runs for the one need you pick."]},
+    {"condition": "N8", "lines": [
+      "### \"Can rn's work stop and go on later?\"",
+      "stops the work once what it's writing is whole, and `/rn:up` picks it up where it stopped, in any",
+      "conversation. After you update rn, `/rn:up` first catches the work up to the new version.",
+      "### \"It builds the whole request before anything runs.\""
+    ]},
+    {"condition": "N9", "lines": [
+      "claude plugin marketplace add lovaizu/ccpm",
+      "claude plugin install rn@ccpm",
+      "On the branch you want the work on, in Claude Code, `/rn:up` asks what it can help with. Where",
+      "that branch isn't one for the work, such as the default branch, rn asks you what to do first."
+    ]},
+    {"condition": "N10", "lines": [
+      "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+      "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+    ]}
+  ],
+  "more": [
+    {"condition": "N3", "good_when": "A newcomer reading the opening learns there, before deciding, that this version's run hasn't yet been recorded end to end, instead of first meeting it in the Walkthrough."},
+    {"condition": "N6", "good_when": "The newcomer sees a run that really happened on this version, from `/rn:up` to the merge, so what rn shows them in their own run matches what they read."}
+  ]
+}

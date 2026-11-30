@@ -1,0 +1,24 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make rn's prompts take one command: remove `plugins/rn/skills/on/`, give `plugins/rn/skills/up/SKILL.md` a description that starts rn's work or goes on with it as the branch holds it, and merge the orchestrator's steps for `/rn:on` and `/rn:up` in `plugins/rn/domain/orchestrator.md` into those of `/rn:up`, with no change to what rn does once started.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Mend the message of `plugins/rn/domain/scripts/repository/worktree.py` that sends the user to `/rn:up` so that it no longer names a second command, with its test under `dev/rn/tests/unit/`, and say `/rn:up` alone in `plugins/rn/README.md`, `dev/rn/architecture.md`, and a `plugins/rn/CHANGELOG.md` entry marked Breaking.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}
