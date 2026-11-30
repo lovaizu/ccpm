@@ -17,9 +17,9 @@ function breakLine(textarea: HTMLTextAreaElement): void {
  * Shows the message `draft` in a field named by `label`, calling `onDraft` with each change the
  * user makes to it, and focuses the field once shown. Sending it, by the button `sendLabel` or by a
  * key with which the user's Claude Code submits a prompt, calls `onSend` where the draft holds more
- * than spaces, and notifies the user of the message of an Error that `onSend` throws. A key with
- * which Claude Code inserts a newline breaks the line. Where `onCancel` is given, a Cancel button
- * calls it.
+ * than spaces and no call of `onSend` is under way, so that one send makes one message, and
+ * notifies the user of the message of an Error that `onSend` throws. A key with which Claude Code
+ * inserts a newline breaks the line. Where `onCancel` is given, a Cancel button calls it.
  */
 export default function MessageForm(props: {
   label: string;
@@ -29,13 +29,18 @@ export default function MessageForm(props: {
   onSend: () => Promise<void>;
   onCancel?: () => void;
 }) {
+  // A key pressed again before the server holds the message would send it twice.
+  let isSending = false;
   const send = async () => {
-    if (props.draft.trim() === "") return;
+    if (isSending || props.draft.trim() === "") return;
+    isSending = true;
     try {
       await props.onSend();
     } catch (error) {
       if (!(error instanceof Error)) throw error;
       toast.error(error.message);
+    } finally {
+      isSending = false;
     }
   };
   return (

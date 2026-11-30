@@ -198,6 +198,9 @@ Yes. Each prompt that spot sends names an id of its own, the `<id>` in its first
 that the prompt started ends, spot takes Claude Code's last answer of that turn and shows it under
 that prompt in its thread alone. A turn that you start in the terminal shows in no thread.
 
+Where you interrupt the turn, the thread says that you interrupted it, in place of an answer, even
+where Claude Code had written part of one.
+
 ### "Does what you say in a thread stay in the terminal's conversation?"
 
 Yes. Each reply enters the session as your next prompt, which names the file and the lines, as
@@ -211,8 +214,10 @@ its own for the fix: what you ask is a reply like any other.
 
 ### "What happens to a thread once you're done, or reload the page?"
 
-**Close** lays the thread down, and a tag at the end of its last line, which counts its messages,
-opens it again. **Resolve** takes the thread off the page for good. spot's server keeps each thread
+**Close** lays the thread down. A line that has threads, or the file's header for threads on the
+whole file, shows a speech bubble in the lane at the right, with the count of its threads, as Medium
+shows the responses beside a paragraph. The bubble opens that line's threads again. **Resolve**
+takes the thread off the page for good. spot's server keeps each thread
 that you haven't resolved while it runs, so a reload of the page shows them again.
 
 ### "Telling Claude Code which lines you mean takes long, and it still guesses wrong."
@@ -244,6 +249,14 @@ A reply in a thread sends and starts a new line by the same keys.
 The comment waits. spot hands it to the session as your next prompt, and Claude Code takes it once
 it's done with what it's doing. You can comment on several places in a row without watching the
 session.
+
+spot hands the session one comment or reply at a time, and the next once the turn of the one before
+ends. Each comment and reply then gets its own answer in its own thread.
+
+### "What if Claude Code doesn't take a comment?"
+
+The page shows why Claude Code didn't take it, and the comment leaves its thread, as the session never got it. A comment
+that opened its thread takes the thread off the page with it.
 
 ### "Do you have to reload the page to see the fix?"
 

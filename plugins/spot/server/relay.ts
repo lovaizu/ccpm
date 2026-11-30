@@ -4,6 +4,9 @@
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
 
+/** How the turn that a comment or reply started ended: with Claude Code's answer, or interrupted. */
+export type Ending = { answer: string } | { interrupted: true };
+
 /** A command or a result whose JSON the server can't take, named with what it accepts. */
 export class WrongMessage extends Error {}
 
@@ -59,15 +62,21 @@ export function resultOf(text: string): { id: string; result: unknown } {
 }
 
 /**
- * Gives the id and the answer of the mod's JSON, `{ "id": <a command's id>, "answer": <text> }`,
- * Claude Code's answer to the prompt of that command. Throws WrongMessage, naming what it accepts,
- * for any other text.
+ * Gives the id and how the turn ended of the mod's JSON, `{ "id": <a command's id>, "answer": <text>
+ * }` with Claude Code's answer to the prompt of that command, or `{ "id": <a command's id>,
+ * "interrupted": true }` where the user interrupted the turn. Throws WrongMessage, naming what it
+ * accepts, for any other text.
  */
-export function answerOf(text: string): { id: string; answer: string } {
-  const { id, answer } = objectOf(text, "an answer");
+export function endingOf(text: string): { id: string; ending: Ending } {
+  const { id, answer, interrupted } = objectOf(text, "an answer");
   if (typeof id !== "string") throw new WrongMessage("an answer's \"id\" must be a command's id");
-  if (typeof answer !== "string") throw new WrongMessage('an answer\'s "answer" must be text');
-  return { id, answer };
+  if (interrupted === true && answer === undefined) return { id, ending: { interrupted } };
+  if (typeof answer !== "string" || interrupted !== undefined) {
+    throw new WrongMessage(
+      'an answer must hold either "answer", the text of Claude Code\'s answer, or "interrupted": true',
+    );
+  }
+  return { id, ending: { answer } };
 }
 
 /** Gives whether a command's result is a refusal, `{ "error": <why> }`, as the mod writes one. */

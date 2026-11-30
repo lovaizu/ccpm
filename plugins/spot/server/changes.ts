@@ -18,7 +18,8 @@ function isGits(path: string): boolean {
 export function watchFiles(folder: string, changed: (path: string) => void): void {
   const waiting = new Map<string, ReturnType<typeof setTimeout>>();
   watch(folder, { recursive: true }, (_event, path) => {
-    if (path === null || isGits(path)) return;
+    // Bun names no path, undefined, for some events, such as a file removed from the folder's top.
+    if (typeof path !== "string" || isGits(path)) return;
     clearTimeout(waiting.get(path));
     waiting.set(
       path,

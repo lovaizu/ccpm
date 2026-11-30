@@ -1,32 +1,52 @@
-// How a thread shows over the element it's about: each comment and reply with Claude Code's answer
-// to it, the field to reply in, and Resolve.
+// How a thread shows over the element it's about: a chat, the user's comment and replies in bubbles
+// at the right and Claude Code's answer to each at the left across the thread's width, scrolled to
+// the newest message; the field to reply in, and Resolve.
 import { toast } from "@ui-sdk/solid/toast";
-import { createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import Button from "../../elements/Button";
 import Panel from "../../elements/Panel";
 import { reply, resolve, type Thread } from "../../state/feedback";
 import MessageForm from "./MessageForm";
 import { nameOf } from "./place";
 
-// One message of the thread: who wrote it, and what.
-function Message(props: { from: string; text: string }) {
+// What follows a comment or reply in the thread: Claude Code's answer, that the user interrupted
+// the turn, or that the answer is awaited.
+function Answer(props: { answer: string | undefined; interrupted: boolean }) {
   return (
-    <div>
-      <p class="font-semibold text-ink-muted">{props.from}</p>
-      <p class="break-words whitespace-pre-wrap">{props.text}</p>
-    </div>
+    <Show
+      when={props.answer}
+      fallback={
+        <p class="text-ink-muted italic">
+          {props.interrupted
+            ? "You interrupted Claude Code's turn."
+            : "Waiting for Claude Code's answer"}
+        </p>
+      }
+    >
+      {(answer) => <p class="break-words whitespace-pre-wrap">{answer()}</p>}
+    </Show>
   );
 }
 
 /**
  * Shows `thread`: each comment and reply in the order sent, each followed by Claude Code's answer,
- * or by a line that says the answer is awaited. A reply, sent as MessageForm sends, goes to the
- * session as the thread's next prompt. Resolve takes the thread off the page, and notifies the user
- * of why where it couldn't; Close calls `onClose`, which leaves the thread marked on its element.
+ * by a line that says the user interrupted its turn, or by a line that says the answer is awaited,
+ * scrolled to the newest as it opens and as each message comes. A reply, sent as MessageForm sends,
+ * goes to the session as the thread's next prompt, and the field empties once the server holds it;
+ * the user is notified of why where the session didn't take it. Resolve takes the thread off the
+ * page, and notifies the user of why where it couldn't; Close calls `onClose`, which leaves the
+ * thread's mark beside its element.
  */
 export default function ThreadPanel(props: { thread: Thread; onClose: () => void }) {
   const [draft, setDraft] = createSignal("");
   const place = () => nameOf(props.thread.lines);
+  let messages: HTMLOListElement | undefined;
+  // What's shown of the thread: each message sent, and each answer or interruption that came.
+  const shown = () =>
+    props.thread.exchanges.map((each) => `${each.id}:${each.answer ?? ""}:${each.interrupted}`);
+  createEffect(shown, () => {
+    if (messages !== undefined) messages.scrollTop = messages.scrollHeight;
+  });
   const resolveThread = async () => {
     try {
       await resolve(props.thread.id);
@@ -36,8 +56,9 @@ export default function ThreadPanel(props: { thread: Thread; onClose: () => void
     }
   };
   const send = async () => {
-    await reply(props.thread.id, draft());
+    const { taken } = await reply(props.thread.id, draft());
     setDraft("");
+    void taken.catch((error: Error) => toast.error(error.message));
   };
   return (
     <Panel>
@@ -51,17 +72,14 @@ export default function ThreadPanel(props: { thread: Thread; onClose: () => void
             </Button>
           </div>
         </div>
-        <ol class="flex max-h-[50vh] flex-col gap-3 overflow-auto">
+        <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-auto">
           <For each={props.thread.exchanges}>
             {(exchange) => (
-              <li class="flex flex-col gap-2">
-                <Message from="You" text={exchange.comment} />
-                <Show
-                  when={exchange.answer}
-                  fallback={<p class="text-ink-muted">Waiting for Claude Code's answer</p>}
-                >
-                  {(answer) => <Message from="Claude Code" text={answer()} />}
-                </Show>
+              <li class="flex flex-col gap-3">
+                <p class="max-w-[80%] self-end rounded-bubble bg-bubble px-3 py-2 break-words whitespace-pre-wrap">
+                  {exchange.comment}
+                </p>
+                <Answer answer={exchange.answer} interrupted={exchange.interrupted === true} />
               </li>
             )}
           </For>

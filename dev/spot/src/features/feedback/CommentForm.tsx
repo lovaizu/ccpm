@@ -9,8 +9,9 @@ import { nameOf } from "./place";
 /**
  * Shows the comment `draft` on the lines in `range` of the file at `path`, or on the whole file
  * where `range` is undefined, calling `onDraft` with each change the user makes to it. Sending it,
- * as MessageForm sends, calls `onSent` with the id of the thread it opened once the session has
- * taken it, and notifies the user of why where it couldn't. Cancel calls `onCancel`.
+ * as MessageForm sends, calls `onSent` with the id of the thread it opened once the server holds
+ * it, and notifies the user once the session has taken it, or of why where it didn't. Cancel calls
+ * `onCancel`.
  */
 export default function CommentForm(props: {
   path: string;
@@ -21,9 +22,13 @@ export default function CommentForm(props: {
   onCancel: () => void;
 }) {
   const send = async () => {
-    const thread = await comment(props.path, props.range, props.draft);
-    toast.success(`Sent your comment on ${nameOf(props.range)} to Claude Code`);
-    props.onSent(thread);
+    const place = nameOf(props.range);
+    const { id, taken } = await comment(props.path, props.range, props.draft);
+    props.onSent(id);
+    void taken.then(
+      () => toast.success(`Sent your comment on ${place} to Claude Code`),
+      (error: Error) => toast.error(error.message),
+    );
   };
   return (
     <Panel>

@@ -7,7 +7,7 @@ import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { PROBE_PATH, proofOf } from "./probe";
-import { answerOf, commandOf, isRefusal, Relay, resultOf, WrongMessage } from "./relay";
+import { commandOf, endingOf, isRefusal, Relay, resultOf, WrongMessage } from "./relay";
 import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
 
@@ -107,8 +107,8 @@ function serveMod(settings: Settings, relay: Relay, threads: Threads): void {
         });
       }
       if (pathname === "/answers" && request.method === "POST") {
-        return answerMessage(request, answerOf, ({ id, answer }) => {
-          threads.answer(id, answer);
+        return answerMessage(request, endingOf, ({ id, ending }) => {
+          threads.end(id, ending);
           return new Response(null, { status: 204 });
         });
       }

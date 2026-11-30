@@ -1,16 +1,17 @@
 // Which threads of feedback the page shows while the server runs: each opened by a comment on a
 // file's lines or on the file as a whole, the comments and replies in it each with Claude Code's
 // answer once it comes, until the user resolves the thread.
-import { WrongMessage } from "./relay";
+import { WrongMessage, type Ending } from "./relay";
 
 /** The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later. */
 type Lines = { start: number; end: number };
 
 /**
  * One comment or reply of a thread, under the id of the command that took it to the session, with
- * Claude Code's answer once the turn that it started ends.
+ * Claude Code's answer once the turn that it started ends, or `interrupted` where the user
+ * interrupted that turn.
  */
-type Exchange = { id: string; comment: string; answer?: string };
+type Exchange = { id: string; comment: string; answer?: string; interrupted?: true };
 
 /**
  * A thread as the page's state/feedback.ts reads it: on the lines `lines` of the file at `path`,
@@ -116,14 +117,15 @@ export class Threads {
   }
 
   /**
-   * Puts `answer` with the comment or reply `id`. Leaves the threads alone where none holds it, as
-   * once its thread was resolved.
+   * Puts how the turn of the comment or reply `id` ended with it: Claude Code's answer, or that the
+   * user interrupted the turn. Leaves the threads alone where none holds it, as once its thread was
+   * resolved.
    */
-  answer(id: string, answer: string): void {
+  end(id: string, ending: Ending): void {
     const thread = this.#holding(id);
     if (thread === undefined) return;
     const exchange = thread.exchanges.find((each) => each.id === id)!;
-    exchange.answer = answer;
+    Object.assign(exchange, ending);
     this.#tell("thread", thread);
   }
 

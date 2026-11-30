@@ -5,14 +5,20 @@ import { createStore } from "solid-js";
 import { resolveThread } from "../api/server";
 import { ask } from "./commands";
 
-/** The lines a comment is on, from `start` to `end`, both counted from 1 and `start` no later. */
-export type LineRange = { start: number; end: number };
-
-/** A comment or a reply, with Claude Code's answer to it once the turn it started has ended. */
-type Exchange = { id: string; comment: string; answer?: string };
+// A thread as spot's server tells it, the server's type alone, as it holds the one form of a thread.
+import type { Thread } from "../../../../plugins/spot/server/threads";
 
 /** A thread on the lines `lines` of the file at `path`, or on the whole file where it has none. */
-export type Thread = { id: string; path: string; lines?: LineRange; exchanges: Exchange[] };
+export type { Thread };
+
+/** The lines a comment is on, from `start` to `end`, both counted from 1 and `start` no later. */
+export type LineRange = NonNullable<Thread["lines"]>;
+
+/**
+ * A comment or a reply, with Claude Code's answer to it once the turn it started has ended, or
+ * `interrupted` where the user interrupted that turn.
+ */
+type Exchange = Thread["exchanges"][number];
 
 const [threads, setThreads] = createStore<Record<string, Thread>>({});
 
@@ -29,7 +35,8 @@ function isExchange(value: unknown): value is Exchange {
     isObject(value) &&
     typeof value.id === "string" &&
     typeof value.comment === "string" &&
-    (value.answer === undefined || typeof value.answer === "string")
+    (value.answer === undefined || typeof value.answer === "string") &&
+    (value.interrupted === undefined || value.interrupted === true)
   );
 }
 
@@ -86,28 +93,42 @@ export function threadsOn(path: string): Thread[] {
 }
 
 /**
+ * A comment or reply that the server holds: its id, and whether the session took it, which
+ * rejects, with spot's message, where it didn't, and the server has taken it back.
+ */
+export type Sent = { id: string; taken: Promise<void> };
+
+// Resolves with the command's id once the server holds it, or rejects where it doesn't.
+async function sent(command: string, params: Record<string, unknown>): Promise<Sent> {
+  const held = Promise.withResolvers<string>();
+  const taken = ask(command, params, held.resolve).then(() => undefined);
+  // A command that the server never held rejects before it gets an id.
+  taken.catch(held.reject);
+  return { id: await held.promise, taken };
+}
+
+/**
  * Sends `text` to the session as a prompt that names the file at `path`, from the working folder,
- * and its lines in `range`, or the file alone where `range` is undefined, and opens a thread of it.
- * Resolves with the thread's id once the session has taken it. Throws what `ask()` of commands.ts
- * throws, and the server takes the thread back.
+ * and its lines in `range`, or the file alone where `range` is undefined, and opens a thread of it,
+ * whose id is the comment's. Resolves once the server holds it, as the session may take it only
+ * once it's done with what it's doing. Throws what `ask()` of commands.ts throws where the server
+ * never held it.
  */
 export async function comment(
   path: string,
   range: LineRange | undefined,
   text: string,
-): Promise<string> {
-  let id = "";
-  await ask("comment", { path, ...range, comment: text }, (sent) => (id = sent));
-  return id;
+): Promise<Sent> {
+  return sent("comment", { path, ...range, comment: text });
 }
 
 /**
- * Sends `text` to the session as the next prompt in the thread `thread`, naming its file and lines,
- * and resolves once the session has taken it. Throws what `ask()` of commands.ts throws, and the
- * server takes the reply back.
+ * Sends `text` to the session as the next prompt in the thread `thread`, naming its file and lines.
+ * Resolves once the server holds it. Throws what `ask()` of commands.ts throws where the server
+ * never held it.
  */
-export async function reply(thread: string, text: string): Promise<void> {
-  await ask("reply", { thread, comment: text });
+export async function reply(thread: string, text: string): Promise<Sent> {
+  return sent("reply", { thread, comment: text });
 }
 
 /** Takes the thread `id` off the page. Throws what `resolveThread()` of api/server.ts throws. */
