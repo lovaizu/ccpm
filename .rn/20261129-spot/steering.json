@@ -71,12 +71,11 @@
   "tasks": [
     {
       "id": "025",
-      "task": "Bring spot's threads to the lane that the user pictured in their try: a lane at the right of the file from the start, each thread a card beside its element and the file's own threads at the lane's top beside its path; only one card open at a time, as the panel where the user reads Claude Code's answers and replies, the others folded to a line beside their elements, of an element's several threads the focused one open and the rest folded under it; an open panel pushes the cards below it down and stays within the lane's width, so the file stays in view; a thread with an answer the user hasn't seen shows it on its card; while no card is open, the lane narrows to a column of speech bubbles with each element's count of threads, as Medium shows them, and a press on one widens the lane with that element's card open; a new comment's form opens as a card in the lane beside its lines, or at the lane's top for the whole file; the cards keep clear room from the page's right edge; the lane takes the place of the conversation pane; the borders between the file tree, the file and the lane are still dragged to resize them; and plugins/spot/README.md's text says so.",
+      "task": "Bring spot's threads to the lane that the user pictured in their try: a lane at the right of the file from the start, each thread a card beside its element and the file's own threads at the lane's top beside its path; only one card open at a time, as the panel where the user reads Claude Code's answers and replies, the others folded to a line beside their elements, of an element's several threads the focused one open and the rest folded under it; an open panel pushes the cards below it down and stays within the lane's width, so the file stays in view; a thread with an answer the user hasn't seen shows it on its card; while no card is open, the lane narrows to a column of speech bubbles with each element's count of threads, as Medium shows them, and a press on one widens the lane with that element's card open; a new comment's form opens as a card in the lane beside its lines, or at the lane's top for the whole file; the cards keep clear room from the page's right edge; the lane takes the place of the conversation pane; no file's lines wrap, and a line wider than the file pane scrolls sideways; the borders between the file tree, the file and the lane are still dragged to resize them; and plugins/spot/README.md's text, the images' alt text included, says so, its images retaken by task 026.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "weigh",
       "evaluated": 2,
-      "entry": "03-content"
+      "next": "fixer"
     },
     {
       "id": "026",
@@ -136,7 +135,8 @@
     "The lane's cards keep clear room from the page's right edge, as the user found them stuck to it.",
     "While no thread is open, the lane is only as wide as a column of the speech bubbles, each beside its element, so the file takes the width; a press on a bubble widens the lane to its cards' width with the card open beside its element, and closing it narrows the lane again, as the user found a lane of the cards' width mostly empty while all are closed; the user judges it once they see it.",
     "A thread's card gives its contents room inside it in step with the rest of the page's spacing, as the user found the comments alone cramped.",
-    "No file's lines wrap on spot's page, prose such as Markdown included: a line wider than the file pane scrolls sideways, as the user asked for one look and to scroll sideways."
+    "No file's lines wrap on spot's page, prose such as Markdown included: a line wider than the file pane scrolls sideways, as the user asked for one look and to scroll sideways.",
+    "The README's screens wait for task 026 to retake them once the lane is refactored; until then only its text, alt text included, follows the lane. Tests of the lane still wait until they are decided on, as the trial found none and the steering keeps them for later."
   ],
   "rn": "0.14.0"
 }
