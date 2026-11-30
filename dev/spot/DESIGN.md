@@ -99,8 +99,8 @@ pink.
 
 The scale has three sizes: `body` for the chrome and the comments, `code` for the file, with the
 taller line height of a terminal, and `title` for the name of the page, in the heaviest weight and
-set tight, as a comic's logo. Buttons and the marks take a bold weight, as a comic's lettering
-does.
+set tight, as a comic's logo. The marks take a bold weight, as a comic's lettering does, and
+buttons a semibold one.
 
 ## Layout
 
@@ -157,5 +157,5 @@ as a careful office tool, so the plan now takes its look from pop comics, as the
 is a dialog in balloons. A first pass at it put a halftone of dots behind the header, as comic
 print has. That decorated the chrome without telling the developer anything, and it took the eye
 from the file, so the plan drops it, and the pink spot beside the name carries the page's identity
-alone. The ink outlines and hard shadows go only on what floats, the balloons, and the stickers,
-so the sheet of code stays as plain as an editor's.
+alone. The ink outlines and hard shadows go only on what floats and on the balloons, so the sheet
+of code stays as plain as an editor's. The stickers take the pink outline of the spot instead.

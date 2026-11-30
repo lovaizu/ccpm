@@ -74,7 +74,7 @@
       "kind": "code",
       "refactor": "refactor-code",
       "evaluated": 1,
-      "next": "fixer"
+      "next": "refactorer"
     }
   ],
   "decisions": [
