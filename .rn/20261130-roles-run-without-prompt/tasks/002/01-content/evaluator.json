@@ -1,0 +1,69 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N3",
+      "lines": [
+        "  stays as it is. [P2.1, P5.3]\\",
+        "  Intent: the work runs on while the user is away, as a role that waits on a prompt holds it up"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "- hook (hook)\\",
+        "  Once a role ends, checks its result, and moves each task on by its role's result, and where a",
+        "  role's rm would wait on the user's approval, turns the prompt down with how to write the rm so",
+        "  that it runs without one, every time."
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "        opt a role's rm would wait on the user's approval, here the generator's [P2.1]",
+        "          H->>G: turns the prompt down, with how to write the rm so that it runs without one [P5.3]",
+        "          G->>G: writes the rm so, and goes on [P2.1]"
+      ]
+    },
+    {
+      "condition": "N12",
+      "lines": [
+        "├── hooks/                         the hook that checks each role's result once it ends, and turns down a role's rm prompt"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "- Each approval prompt of an rm that one of rn's roles runs turned down by the hook, with how to",
+        "  write the rm so that it runs without one: each path written out, or each variable in it guarded",
+        "  so that the shell stops where it's empty. Every other prompt, and each prompt outside rn's roles,"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "- Each approval prompt of an rm that one of rn's roles runs turned down by the hook, with how to",
+        "  stays as it is. [P2.1, P5.3]\\",
+        "  Intent: the work runs on while the user is away, as a role that waits on a prompt holds it up",
+        "  until they come back, and each role still deletes what it meant to.\\",
+        "  Over: the hook allowing the rm itself, as it reads the command before the shell expands its",
+        "  variables and can't tell one that's empty; a script of rn's that deletes in the role's place, as",
+        "  it gets the path after the shell expands it, which brings back the danger that the prompt guards",
+        "  against."
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "  write the rm so that it runs without one: each path written out, or each variable in it guarded",
+        "  so that the shell stops where it's empty. Every other prompt, and each prompt outside rn's roles,"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N10",
+      "good_when": "A developer who reads the components figure sees the same path for an rm prompt as the S1 sequence and the hook's description show: the hook turns the prompt down and answers the role directly. As the figure stands, the label \"or asks for an rm\" sits on the arrow from the hook to the scripts, so it reads as if the hook runs the scripts when a role asks for an rm. The sequence shows no script in that step (H->>G alone), so the developer can't tell whether the rm check belongs to the hook or to the scripts."
+    }
+  ]
+}

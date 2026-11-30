@@ -162,7 +162,9 @@ Strategies:
 - scripts (script)\
   Does each step that has one right result, and alone writes where the work stands.
 - hook (hook)\
-  Once a role ends, checks its result, and moves each task on by its role's result, every time.
+  Holds what must hold every time. Once a role ends, checks the role's result and moves each task
+  on by that result. Where a role's rm would wait on the user's approval, turns the prompt down
+  with how to write the rm so that it runs without one.
 
 Strategies:
 
@@ -264,6 +266,16 @@ Strategies:
   last. [P5.3]\
   Intent: the role mends its own result, the orchestrator starts no role again, and the hook
   meets only that work, as Claude Code tells it nothing else of which work the role served.
+- Each approval prompt of an rm that one of rn's roles runs turned down by the hook, with how to
+  write the rm so that it runs without one: each path written out, or each variable in the path
+  guarded so that the shell stops on an empty one. Every other prompt, and each prompt outside
+  rn's roles, stays as it is. [P2.1, P5.3]\
+  Intent: the work runs on while the user is away, as a role that waits on a prompt holds it up
+  until they come back, and each role still deletes what it meant to.\
+  Over: the hook allowing the rm itself, as the hook reads the command before the shell expands
+  its variables, and can't tell an empty one; a script of rn's that deletes in the role's place,
+  as the script gets the path after the shell expands it, and so brings back the danger that the
+  prompt guards against.
 - The work committed and pushed by the orchestrator at the end of each purpose, such as the aim
   agreed, a task done, the hand-over, or a stop, in the repository's shape of commits.
   [P6.1]\
@@ -317,6 +329,10 @@ sequenceDiagram
         G-->>O: the point, for the orchestrator to weigh or leave to the user (Round) [P4.1]
       else
         G->>G: makes it by every necessary condition of its kind's best practice, by the work's decisions [P3.1]
+        opt a role's rm would wait on the user's approval, here the generator's [P2.1]
+          H->>G: turns the prompt down, with how to write the rm so that it runs without one [P5.3]
+          G->>G: rewrites the rm that way, and goes on [P2.1]
+        end
         G-->>O: ends, with the Round written (Round) [P5.2]
         H->>S: checks the result against its schema, and moves the task on to its evaluator (Round, Steering) [P5.3]
         O->>E: starts one with the deliverable and what it judges by, the outcome and the target solution among it (Round, Best practice) [P3.2]
@@ -449,7 +465,7 @@ Strategies:
 plugins/rn/                        what Claude Code installs for the user
 ├── skills/                        /rn:on, /rn:up, /rn:dn, /rn:ty, and /rn:gm, each pointing to the orchestrator
 ├── agents/                        each role's start
-├── hooks/                         the hook that checks each role's result once it ends
+├── hooks/                         the hook that checks each role's result once it ends, and turns down the approval prompt of a role's rm
 └── domain/
     ├── orchestrator.md            each event's own steps, then those that every event shares
     ├── generator.md               what the generator does
