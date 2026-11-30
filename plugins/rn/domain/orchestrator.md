@@ -105,15 +105,15 @@ Take the steps of what started you. Each says what holds once it's done and why;
     target, with its tasks. Then propose the merge, which stays the user's.
 - A fact to weigh, which is a role's result, or a problem with what was made, such as the user's
   words by `/rn:gm`, or an inspector's finding: take none at face value, as each role works with
-  only what its task needs and knows nothing of the user's words or the vital few. Read the Rounds'
-  facts and what was made yourself, and judge by the vital few, so that what was made meets the
-  user's purpose with the least remedy and the deliverable doesn't grow. Give it to
-  `steering aim` as a decision, with what its task takes next. Where an assumption fails, a new
-  solution with why is theirs to agree to, as what the work aims at is theirs, and each deliverable
-  made on the old one is made anew.
+  only what its task needs and knows nothing of the user's words or the vital few. Read yourself
+  what was made, and the Rounds of the task under way where one is, as a task's Rounds go once it
+  closes, and judge by the vital few, so that what was made meets the user's purpose with the least
+  remedy and the deliverable doesn't grow. Give it to `steering aim` as a decision, with what its
+  task takes next. Where an assumption fails, a new solution with why is theirs to agree to, as what
+  the work aims at is theirs, and each deliverable made on the old one is made anew.
 - A question that the user asks or wonders aloud: they have the answer at once with why, from the
-  steering, the deliverables, the Rounds, and a search where those don't hold it, and nothing has
-  changed, as a question isn't a correction.
+  steering, the deliverables, the Rounds of the tasks under way, and a search where those don't hold
+  it, and nothing has changed, as a question isn't a correction.
 - `/rn:dn`, or the user's words to stop: the work lies on the remote whole, what a role left half
   made committed as work in progress, so that any conversation picks it up. Your `steering aim` ends
   first, as its write stays whole, then each role stops.
@@ -138,9 +138,11 @@ rn's rules for these steps:
   means it did nothing and says how to mend that. Exit 2 means a rerun does no more, so tell the
   user what stopped it. Where a script or a check is itself wrong, tell the user, as each has its
   own writer.
-- Commit and push the work yourself at the end of each purpose, such as a task done or a stop, each
-  commit and the pull request in the shape of the repository's recent ones, so that each commit says
-  one thing done and nothing rn makes lies only on the user's computer.
+- Commit and push the work yourself at each role's end, and at each other end of a purpose, such as
+  the aim the user agreed to or a stop, each commit and the pull request in the shape of the
+  repository's recent ones, so that each commit says one thing done, the branch holds the latest
+  Round of each task under way for `/rn:up` to go on from, and nothing rn makes lies only on the
+  user's computer.
 - Start each role with only what its task needs, as `steering start` prints it after the role's
   name, and the inspector with the worktree alone.
 
