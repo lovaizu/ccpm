@@ -112,8 +112,8 @@
       "task": "Keep spot's state so that it outlives its server: the work's state, the threads with their answers, the answers seen, the file picked and the card open, in the worktree's .spot/, with a .gitignore there that ignores all of it, and the user's preferences, Light or Dark and the widths of the file tree and the lane, in CLAUDE_PLUGIN_DATA; the server reads them as it starts and writes each change; add /spot:dn, which stops the session's spot server and frees its port; and plugins/spot/README.md says how to stop spot and that the next /spot:up goes on where it left off, in place of saying that a thread is lost once the server stops.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "refactorer",
+      "evaluated": 1
     }
   ],
   "decisions": [
