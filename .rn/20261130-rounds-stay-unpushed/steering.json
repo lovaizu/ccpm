@@ -20,13 +20,6 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "Bring the description of plugins/rn/domain/schemas/closed.schema.json in step: closed.json keeps each closed task so that no id is given again, as tasks/ no longer holds a closed task.",
-      "kind": "general",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "004",
       "task": "Bring dev/rn/architecture.md in step: tasks/<id>/ holds the tasks under way alone, and the work is committed and pushed at each role's end.",
       "kind": "general"
