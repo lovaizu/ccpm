@@ -22,7 +22,9 @@
     {
       "id": "004",
       "task": "Bring dev/rn/architecture.md in step: tasks/<id>/ holds the tasks under way alone, and the work is committed and pushed at each role's end.",
-      "kind": "general"
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
