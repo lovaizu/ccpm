@@ -7,7 +7,7 @@ import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { commandOf, Relay, resultOf, WrongMessage } from "./relay";
-import { pageHostOf, settingsOf, WrongSetting, type Settings } from "./settings";
+import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
@@ -106,7 +106,9 @@ try {
   servePage(settings, relay);
 } catch (error) {
   if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
-  fail(`port ${settings.port} of ${settings.address} is in use; set another port in /config`);
+  fail(
+    `port ${settings.port} of ${settings.address} is in use; set another port by ${SETTINGS_PLACE}`,
+  );
 }
 serveMod(settings, relay);
 // The page reads a file again once it's told that the file changed.
