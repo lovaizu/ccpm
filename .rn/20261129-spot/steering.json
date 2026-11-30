@@ -12,7 +12,8 @@
               "A command the page sends reaches the session as a prompt through the mod's pull from the Bun server, while the session is idle or once it is.",
               "A change to a file shows on the page within about a second, through SSE.",
               "In this sandbox, the page works from the Mac's browser once the port is published to the Mac's 127.0.0.1.",
-              "Pointing at a file and lines from the page is quicker and more exact for the user than naming them in the chat."
+              "Pointing at a file and lines from the page is quicker and more exact for the user than naming them in the chat.",
+              "Inside sbx, /spot tells whether the page's port is published to the host by reaching its own server through host.docker.internal at that port."
             ],
             "stage": "trying"
           }
@@ -29,7 +30,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "011",
+      "task": "Make /spot, inside sbx, give the page's URL alone where its port is already published to the host, and the host's sbx port publish command with the URL where it isn't, telling the two apart by reaching its own server through host.docker.internal at that port; confirm first, with the user's port published, that the sandbox reaches it so, and bring the point to the user where it doesn't. The README shows both answers.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "012",
+      "task": "Make dev/spot/scripts/try.sh run in the sandbox, from the top of the worktree, and only start Claude Code there with spot loaded, by exec claude --plugin-dir plugins/spot, after checking that plugins/spot/.claude-plugin/plugin.json is there; it no longer looks for the sandbox, publishes the port or checks for sbx, and the docs that say it runs on the host change with it.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -51,8 +65,7 @@
     "A command asked before the page's link to the server is up fails as one asked after the link went down does, so a page opened without a token or with a stale one shows what to do in place of loading for ever.",
     "spot's README says at its start that spot runs only where Claude Code has plugins' function hooks on, says that a comment sent while the session is busy waits until it's idle, links where to get Bun, and shows /spot's answer exactly as Claude Code prints it.",
     "Each /spot, the session's Claude judges from what it sees whether it runs inside a Docker Sandbox (sbx), as Docker's FAQ says to ask the agent; nothing of that judgment is saved. Inside sbx, spot's server listens on 0.0.0.0 for that run, and /spot's answer gives the command to run on the host, sbx port publish <sandbox-name> <port>:<port>, whose omitted host address binds the host's loopback alone, then the page's URL; outside, it listens on 127.0.0.1 and gives the URL alone. The judgment shows in the answer, so a user outside sbx who is told of sbx sees the mistake. The Address setting stays only to override the judgment.",
-    "Trying spot while it's developed takes one command on the host, dev/spot/scripts/try.sh, which finds the sandbox whose workspace holds the worktree, written in sh as the host may lack Bun. It starts a new session, without --continue, as rn's work goes on in it by /rn:up from its commits.",
-    "try.sh, run where sbx isn't found, such as in the sandbox, stops at once and says to run it on the host, as the user ran it in the sandbox's terminal and got only the shell's sbx: not found."
+    "The user publishes spot's port on the host by hand. Inside sbx, /spot, which knows the port and that it runs in sbx, gives the URL alone where the port is already published and the publish command with the URL where it isn't. try.sh runs in the sandbox and only starts Claude Code with spot loaded from plugins/spot, in a new session where rn's work goes on by /rn:up."
   ],
   "rn": "0.13.0"
 }
