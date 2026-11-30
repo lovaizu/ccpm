@@ -21,7 +21,8 @@ function breakLine(textarea: HTMLTextAreaElement): void {
  * than spaces and no call of `onSend` is under way, so that one send makes one message, and
  * notifies the user of the message of an Error that `onSend` throws. A key with which Claude Code
  * inserts a newline breaks the line. Where `onCancel` is given, a Cancel button calls it. `start`
- * shows at the left of the buttons, which lie at the right, under the field.
+ * shows at the left of the buttons, which lie at the right, under the field, and wrap to a row
+ * below where the width they're given holds no more of them, so none passes its right edge.
  */
 export default function MessageForm(props: {
   label: string;
@@ -61,7 +62,8 @@ export default function MessageForm(props: {
         }}
         ref={(element) => queueMicrotask(() => element.focus())}
       />
-      <div class="mt-2 flex gap-2">
+      {/* A button that the row has no room for wraps to the row below, still at the right. */}
+      <div class="mt-2 flex flex-wrap justify-end gap-2">
         {props.start}
         <span class="flex-1" />
         <Show when={props.onCancel}>
