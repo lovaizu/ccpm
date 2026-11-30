@@ -110,12 +110,12 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
 
 def _asked(hook: dict[str, Any]) -> str:
     """The decision on the prompt, as JSON, or "" to leave it as it is."""
-    asks = hook.get("permission_mode") != _UNASKED or hook.get("tool_name") in _QUESTIONS
-    if asks or not _in_rn(hook):
+    left_to_user = hook.get("permission_mode") != _UNASKED or hook.get("tool_name") in _QUESTIONS
+    if left_to_user or not _in_rn(hook):
         return ""
     decision = {"behavior": "deny", "message": TURNED_DOWN}
-    said = {"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": decision}}
-    return json.dumps(said) + "\n"
+    output = {"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": decision}}
+    return json.dumps(output) + "\n"
 
 
 def _in_rn(hook: dict[str, Any]) -> bool:
@@ -129,8 +129,8 @@ def _runs_rn(transcript: object) -> bool:
     starts rn, or the assistant's call of its skill, where the record lies there."""
     if not isinstance(transcript, str) or not os.path.isfile(transcript):
         return False
-    with open(transcript, encoding="utf-8", errors="replace") as record:
-        return any(_starts_rn(line) for line in record)
+    with open(transcript, encoding="utf-8", errors="replace") as f:
+        return any(_starts_rn(line) for line in f)
 
 
 def _starts_rn(line: str) -> bool:

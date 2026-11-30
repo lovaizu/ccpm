@@ -57,6 +57,16 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make rn's PermissionRequest hook, `role asked` in plugins/rn/hooks/hooks.json and plugins/rn/domain/scripts/role/command.py, turn down the approval prompt of any tool where permission_mode is bypassPermissions and either the agent is one of rn's or the conversation runs rn, as now, with a message telling the agent to do the act another way that needs no approval, such as an rm with each path written literally or each variable guarded as \"${VAR:?}\", and run it again, or, where no such way does it, not to run it and to say what it would do and why; leave AskUserQuestion and ExitPlanMode, every other mode, and every conversation that doesn't run rn as they are; drop the reading of whether a command runs rm; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }
