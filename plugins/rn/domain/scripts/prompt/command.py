@@ -12,7 +12,7 @@ from fault import Answer
 
 USAGE = "usage: prompt asked   (Claude Code's input of PermissionRequest on stdin)\n"
 # Claude Code names a plugin's agent in `agent_type` as `<plugin>:<agent>`.
-_RN = "rn:"
+_RN_AGENT = "rn:"
 # In any other mode the prompt is how the user decides, so the hook acts in this one alone.
 _UNASKED = "bypassPermissions"
 # The tools whose prompt is itself a question to the user.
@@ -43,8 +43,8 @@ def main(argv: Sequence[str], given: str) -> Answer:
       itself and each agent in it, holds the user's /rn:up typed as a command, or the assistant's
       call of the skill rn:up by the Skill tool. Those words anywhere else, such as in a tool's
       output, in the assistant's text, or on a line that isn't JSON, don't count.
-    - Otherwise 0 with nothing on stdout, which leaves the prompt as it is, as with no record at
-      `transcript_path`.
+    - Otherwise 0 with nothing on stdout, which leaves the prompt as it is, such as where no record
+      lies at `transcript_path`.
     - 2 with the usage where the arguments are other than `asked`.
     """
     if list(argv) != ["asked"]:
@@ -60,7 +60,7 @@ def main(argv: Sequence[str], given: str) -> Answer:
 
 def _in_rn(hook: dict[str, Any]) -> bool:
     agent = str(hook.get("agent_type") or "")
-    return agent.startswith(_RN) or _runs_rn(hook.get("transcript_path"))
+    return agent.startswith(_RN_AGENT) or _runs_rn(hook.get("transcript_path"))
 
 
 def _runs_rn(transcript: object) -> bool:
