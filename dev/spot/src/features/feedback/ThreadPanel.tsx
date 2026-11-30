@@ -79,7 +79,7 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
     void taken.catch((error: Error) => toast.error(error.message));
   };
   return (
-    <section ref={thread} aria-label={`Thread on ${place()}`} class="scroll-mt-12 pb-1">
+    <section ref={thread} aria-label={`Thread on ${place()}`} class="scroll-mt-12">
       <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
         <For each={props.thread.exchanges}>
           {(exchange) => (
@@ -90,7 +90,7 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
           )}
         </For>
       </ol>
-      <div class="mt-3">
+      <div class="mt-4">
         <MessageForm
           label={`Reply on ${place()}`}
           draft={draft()}

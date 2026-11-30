@@ -1,6 +1,6 @@
 // The page of a file: the file the user picked, shown again on each change to it, where they pick
 // lines or the whole file and comment there, and the lane at the right of the file, which holds
-// each thread on the file beside its element.
+// each thread on the file, and the comment being written, beside its element.
 import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "solid-js";
 import Button from "../elements/Button";
 import Failure from "../elements/Failure";
@@ -14,8 +14,8 @@ import { changesOf, linesOf } from "../state/files";
 import { usePicked } from "../state/picked";
 
 /**
- * What is open: the comment form over the file, on lines or on the whole file, or a thread's card
- * in the lane.
+ * What is open in the lane: the comment form's card, on lines or on the whole file, or a thread's
+ * card.
  */
 type Open = { kind: "form"; range: LineRange | undefined } | { kind: "thread"; id: string };
 
@@ -58,35 +58,43 @@ function PickedFile(props: { path: string }) {
   const topOf = (element: number): number => {
     resized();
     lines();
-    const line = sheet?.querySelector(`[data-line="${element}"]`);
+    const line = sheet?.querySelector<HTMLElement>(`[data-line="${element}"]`);
     if (sheet === undefined || line === null || line === undefined) return 0;
+    // The file's header sticks at the top of the sheet as the file scrolls, so its path lies where
+    // it does in the header, which starts at the sheet's top.
+    if (element === 0) return line.offsetTop;
     return line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
   };
   const close = () => {
     setOpen(undefined);
     setDraft("");
   };
-  // The line that the comment form lies under, where it's open.
-  const formLine = () => {
+  // Whether a form or a thread is open, which widens the lane from its speech bubbles to its cards.
+  const isWide = () => open()?.kind === "form" || openThread() !== undefined;
+  // Whether what is open is on the file as a whole, which marks the file's header.
+  const isOnFile = () => isWide() && selected() === undefined;
+  // The comment form's card in the lane, beside the last line it's on, or 0 for the whole file, made
+  // again only as what it's on changes, so a draft in it stays as threads change.
+  const form = createMemo(() => {
     const now = open();
-    return now?.kind === "form" ? (now.range?.end ?? 0) : undefined;
-  };
-  // Made again only as what it shows changes, so a draft in it stays as threads change.
-  const over = (line: number) => (
-    <Show when={formLine() === line}>
-      <CommentForm
-        path={props.path}
-        range={selected()}
-        draft={draft()}
-        onDraft={setDraft}
-        onSent={(id) => {
-          setDraft("");
-          setOpen({ kind: "thread", id });
-        }}
-        onCancel={close}
-      />
-    </Show>
-  );
+    if (now?.kind !== "form") return undefined;
+    return {
+      element: now.range?.end ?? 0,
+      view: (
+        <CommentForm
+          path={props.path}
+          range={now.range}
+          draft={draft()}
+          onDraft={setDraft}
+          onSent={(id) => {
+            setDraft("");
+            setOpen({ kind: "thread", id });
+          }}
+          onCancel={close}
+        />
+      ),
+    };
+  });
   return (
     <section class="h-full">
       <Errored fallback={(error) => <Failure error={error} />}>
@@ -101,31 +109,35 @@ function PickedFile(props: { path: string }) {
               >
                 <div
                   class={[
-                    "sticky top-0 z-20 border-b border-rule",
-                    openThread() !== undefined && openThread()?.lines === undefined
-                      ? "bg-mark"
-                      : "bg-sheet",
+                    "sticky top-0 z-20 flex items-center gap-2 border-b border-rule px-4 py-2",
+                    isOnFile() ? "bg-mark" : "bg-sheet",
                   ]}
                 >
-                  <div class="flex items-center gap-2 px-4 py-2">
-                    <h2 class="flex-1 font-mono text-code">{props.path}</h2>
-                    <Button onClick={() => setOpen({ kind: "form", range: undefined })}>
-                      Comment on the file
-                    </Button>
-                  </div>
-                  <div class="absolute top-full right-4 left-14 mt-1">{over(0)}</div>
+                  {/* The file's own element, 0, which its threads lie beside, as the lines carry
+                      theirs. */}
+                  <h2 class="flex-1 font-mono text-code" data-line={0}>
+                    {props.path}
+                  </h2>
+                  <Button onClick={() => setOpen({ kind: "form", range: undefined })}>
+                    Comment on the file
+                  </Button>
                 </div>
                 <FileLines
                   lines={lines()}
                   selected={selected()}
                   onSelect={(range) => setOpen({ kind: "form", range })}
-                  over={over}
                 />
               </div>
             </Loading>
           </Pane>
-          <PaneBorder label="Resize the threads" />
-          <Pane size={35} min="18rem" class="bg-canvas">
+          <PaneBorder label="Resize the threads" disabled={!isWide()} />
+          {/* As wide as a speech bubble while nothing is open, so the file takes the width. */}
+          <Pane
+            size={35}
+            min="18rem"
+            class="bg-canvas"
+            fold={{ folded: !isWide(), size: "4rem", onFold: close }}
+          >
             {/* The lane lays its threads out once the file's lines are there to lie beside. */}
             <Loading>
               <ThreadLane
@@ -134,6 +146,7 @@ function PickedFile(props: { path: string }) {
                 topOf={topOf}
                 open={openThread()?.id}
                 onOpen={(id) => (id === undefined ? close() : setOpen({ kind: "thread", id }))}
+                form={form()}
               />
             </Loading>
           </Pane>

@@ -40,7 +40,7 @@ export function Fold(props: ParentProps<{ value: string; title: JSX.Element }>) 
       value={props.value}
     >
       <AccordionHeader>
-        <AccordionTrigger class="rounded-panel px-3 hover:bg-hover data-open:hover:bg-transparent [&>svg]:-rotate-90 data-open:[&>svg]:rotate-0">
+        <AccordionTrigger class="rounded-panel px-4 hover:bg-hover data-open:hover:bg-transparent [&>svg]:-rotate-90 data-open:[&>svg]:rotate-0">
           {props.title}
           <svg
             viewBox="0 0 24 24"
@@ -55,7 +55,7 @@ export function Fold(props: ParentProps<{ value: string; title: JSX.Element }>) 
           </svg>
         </AccordionTrigger>
       </AccordionHeader>
-      <AccordionPanel class="px-3 text-ink">{props.children}</AccordionPanel>
+      <AccordionPanel class="px-4 text-ink">{props.children}</AccordionPanel>
     </AccordionItem>
   );
 }

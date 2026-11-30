@@ -1,6 +1,5 @@
 // How the page shows a file: its lines, each with its number, each an element that the user points
-// at and picks for a comment, the selected lines marked, and what lies over the lines below it.
-import type { JSX } from "@solidjs/web";
+// at and picks for a comment, and the selected lines marked.
 import { For, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import type { LineRange } from "../../state/feedback";
@@ -9,15 +8,13 @@ import type { LineRange } from "../../state/feedback";
  * Shows `lines`, numbered from 1, with `selected` marked and a faint glow on the frame of the line
  * under the mouse cursor. A press on a line, its number or its text where no text is selected,
  * calls `onSelect` with that line alone; with Shift held, with the lines from the one pressed
- * before to this one. `over(line)` lies over the lines below it, aligned with the code. Each
- * line's item carries `data-line` with its number, so what lies beside the file finds where the
- * line is.
+ * before to this one. Each line's item carries `data-line` with its number, so what lies beside
+ * the file finds where the line is.
  */
 export default function FileLines(props: {
   lines: string[];
   selected: LineRange | undefined;
   onSelect: (range: LineRange) => void;
-  over: (line: number) => JSX.Element;
 }) {
   // The line that a press with Shift extends the selection from.
   let anchor = 1;
@@ -70,9 +67,6 @@ export default function FileLines(props: {
                     {line()}
                   </span>
                 </div>
-                {/* Its margins are the numbers' w-14 and the code's pr-4, so it starts and ends
-                    where the code does. */}
-                <div class="absolute top-full right-4 left-14 z-10 mt-1">{props.over(number)}</div>
               </li>
             );
           }}

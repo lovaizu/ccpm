@@ -138,7 +138,8 @@ not the Python it needs. In Claude Code, in the project's folder, you run `/spot
 
 You open the address in your browser and pick `README.md` in the file list at the left. You press
 the number of line 5, then the number of line 9 with Shift held, which selects the Installation
-section. You write your comment under it:
+section. The comment form opens as a card in the lane at the right of the file, beside line 9, and
+you write your comment there:
 
 ![spot's page with lines 5 to 9 of README.md selected and a comment on them](images/comment.png)
 
@@ -201,7 +202,8 @@ also goes through your session.
 
 ### "Can you comment on a whole file, not only on its lines?"
 
-Yes. **Comment on the file**, beside the file's path, opens the comment form for the whole file.
+Yes. **Comment on the file**, beside the file's path, opens the comment form for the whole file,
+at the top of the lane.
 The prompt then names the file alone, as `A comment from spot on README.md (<id>):`, and the
 file's threads lie at the top of the lane, beside the file's path.
 
@@ -227,21 +229,30 @@ its own for the fix: what you ask is a reply like any other.
 
 ### "Where does a thread show, and how do you tell that Claude Code answered?"
 
-Each thread is a card in the lane at the right of the file, beside the last line it's on, as Google
-Docs keeps its comments beside the text. The threads on the whole file lie at the top of the lane,
-beside the file's path. The lane stays as wide as you make it, and scrolls with the file, so a long
-talk never hides the lines that it's about.
+While no thread is open, the lane at the right of the file is narrow, and each line that has
+threads shows a speech bubble beside it with their count, as Medium shows the responses beside a
+paragraph, so the file takes the width. The bubble of the threads on the whole file lies at the top
+of the lane, beside the file's path. Press a bubble, and the lane widens with that line's thread
+open, the newest one with an answer you haven't read, or else the newest.
+
+While the lane is wide, each thread is a card in it, beside the last line it's on, as Google Docs
+keeps its comments beside the text. The threads on the whole file lie at the top of the lane. The
+lane scrolls with the file, so a long talk never hides the lines that it's about.
 
 Only one thread is open at a time, as the card where you read Claude Code's answers and reply. Each
 of the others folds to one row beside its line: its lines and the start of its comment. Press a
-row to open its thread, and the one that was open folds to its row. Press the open thread's row to
-fold it too. The open thread of a line comes first among its threads, with the others folded under it. The
-open card pushes the cards below it down, and its messages scroll inside it once they run long.
-While a thread is open, the file marks its lines, or the file's header for a thread on the whole
-file.
+row to open its thread, and the one that was open folds to its row. The open thread of a line comes
+first among its threads, with the others folded under it. The open card pushes the cards below it
+down, and its messages scroll inside it once they run long. While a thread is open, the file marks
+its lines, or the file's header for a thread on the whole file. Press the open thread's row, or its
+**Close**, and the lane narrows to its bubbles again.
 
-Where a thread holds an answer that you haven't read yet, its row says **New answer**, and the mark
-goes once you open the thread. The page remembers which answers you've read, a reload included.
+A new comment's form opens in the lane too, as a card beside the last line you selected, or at the
+lane's top for the whole file.
+
+Where a thread holds an answer that you haven't read yet, its row says **New answer**, and its
+line's bubble carries a pink dot. Both go once you open the thread. The page remembers which
+answers you've read, a reload included.
 
 Claude Code's answers show their Markdown rendered: headings, lists, emphasis, code, quotes,
 tables, and links to other sites, which open in a new tab. A link to a path or an image shows as its
@@ -249,12 +260,14 @@ text, as the page loads nothing from other sites.
 
 ### "Can you give the file more room?"
 
-Yes. Drag the border between the file list and the file, or the one between the file and the lane
-of threads. Each border also moves by the arrow keys once you focus it by Tab.
+Yes. Drag the border between the file list and the file. While a card is open in the lane, drag the
+border between the file and the lane too, and the lane widens again to that width the next time. Drag the
+lane's border far to the right, and the lane snaps narrow and closes its card. Each border also
+moves by the arrow keys once you focus it by Tab.
 
 ### "What happens to a thread once you're done, or reload the page?"
 
-**Close**, at the bottom left of the thread, folds it to its row, and a press on the row opens it
+**Close**, at the bottom left of the thread, closes it, and a press on its line's bubble opens it
 again. **Resolve**, beside it, takes the thread off the page for good. spot's server keeps
 each thread that you haven't resolved while it runs, so a reload of the page shows them again.
 
