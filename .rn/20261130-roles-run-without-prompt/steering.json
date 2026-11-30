@@ -42,7 +42,25 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "010",
+      "task": "Make the message of rn's hook, TURNED_DOWN in plugins/rn/domain/scripts/role/command.py, tell the agent to write the same act so that it meets what the prompt guards, such as an rm with each path written literally or each variable guarded as \"${VAR:?}\", and run it again, and never to reach the act by another tool or route; where it can't, not to run the act, to ask for it saying what it would do and why, and to go on with the rest, as .claude/rules/plugin-development.md (Asking for what lies outside the work) asks; with the comment above it and its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "011",
+      "task": "Say in dev/rn/architecture.md, in the hook's strategy and S1's sequence, that the agent writes the same act so that it meets what the prompt guards and never reaches it by another tool or route, and where it can't, asks for it and goes on with the rest, as .claude/rules/plugin-development.md (Asking for what lies outside the work) asks, and why; and move the label \"or a prompt comes up\" in dev/rn/images/components.svg clear of the \"starts each\" line.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "012",
+      "task": "Say in the Unreleased entry of plugins/rn/CHANGELOG.md, in the user's terms, that where a step would wait for approval, it's written so that it needs none, never done another way round, and where it can't be, rn asks you in the conversation.",
+      "kind": "general"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #117.",
@@ -70,7 +88,8 @@
     "The hook no longer reads whether a command runs rm, as it turns down each prompt alike; the rm forms it couldn't read, such as sudo rm, xargs rm, or find -exec, need nothing of their own.",
     "Round 1 of task 007 holds but for one point: the description at the top of plugins/rn/domain/scripts/role/__main__.py says `role asked` runs where Claude Code would approve a Bash command, while the hook now runs for every tool's prompt; Round 2 says so. The evaluator's other notes, input that isn't Claude Code's shape, need nothing, as Claude Code always sends a JSON object.",
     "Round 1 of task 008 holds but for one point: the `else` of S1's sequence where no other way does the act carries no tag of story or principle, and stops at the role's reply; Round 2 tags it and carries the reply on to the orchestrator, which asks the user in the conversation, as the strategy says the user reads it there. Line 290's prose runs past the 100 characters its neighbors wrap at; Round 2 wraps it.",
-    "A trial in this conversation, with the new hook in place and its input pointed at a record that holds /rn:up, held the target in the conversation itself: the hook's input held permission_mode bypassPermissions, `rm -- \"$S/$n.png\"` was turned down with the new message, and `rm -- \"${S:?}/${n:?}.png\"` ran without a prompt and deleted the file. A general-purpose subagent's Write into .claude/ met no prompt in bypassPermissions, so the hook wasn't run; no prompt other than an rm's came up in the trial, as none did in the earlier conversations' records, so the hook's turning down of another tool's prompt and an agent's saying what it would do where no other way does it are shown by the unit tests alone."
+    "A trial in this conversation, with the new hook in place and its input pointed at a record that holds /rn:up, held the target in the conversation itself: the hook's input held permission_mode bypassPermissions, `rm -- \"$S/$n.png\"` was turned down with the new message, and `rm -- \"${S:?}/${n:?}.png\"` ran without a prompt and deleted the file. A general-purpose subagent's Write into .claude/ met no prompt in bypassPermissions, so the hook wasn't run; no prompt other than an rm's came up in the trial, as none did in the earlier conversations' records, so the hook's turning down of another tool's prompt and an agent's saying what it would do where no other way does it are shown by the unit tests alone.",
+    "The inspector found that the hook's message, `Do the act another way that needs no approval`, and the architecture that says so, go against `.claude/rules/plugin-development.md` (Asking for what lies outside the work): a role asks for what stops it and never looks for a way round, as a way round leaves the work checked on other terms than its purpose set. The two meet where the agent writes the same act so that it meets what the prompt guards, such as an rm whose variables are guarded as \"${VAR:?}\", which answers the empty path its prompt guards against, and never reaches the act by another tool or route that the prompt doesn't see; where it can't, it doesn't run the act, asks for it saying what and why, and goes on with the rest. That keeps the user's words, as a prompt is avoided wherever the act can be made to need none, and the rule's. Tasks 010 to 012 say so; 011 also moves the figure's label \"or a prompt comes up\" clear of the \"starts each\" line it lies across."
   ],
   "rn": "0.13.0"
 }
