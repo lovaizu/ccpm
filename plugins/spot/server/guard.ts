@@ -1,4 +1,4 @@
-// Which requests of a browser the page's server lets in: only those to the exact host that /spot
+// Which requests of a browser the page's server lets in: only those to the exact host that /spot:up
 // gave, from a page of that host, and, for the API, with the token.
 import { timingSafeEqual } from "node:crypto";
 

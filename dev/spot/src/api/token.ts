@@ -1,10 +1,10 @@
-// The token that admits this page to spot's server, as the address that /spot gives carries it.
+// The token that admits this page to spot's server, as the address that /spot:up gives carries it.
 
 // As spot's hooks/register.ts makes the token.
 const TOKEN = /^#token=([0-9a-f]{64})$/;
 
 /** What the user does to reach spot's server again, by an address with a token that it gave. */
-export const REOPEN = "Run /spot in Claude Code and open the address it gives.";
+export const REOPEN = "Run /spot:up in Claude Code and open the address it gives.";
 
 /** The address holds no token that spot's server could have given. */
 export class MissingToken extends Error {}

@@ -1,5 +1,5 @@
 ---
-name: spot
+name: up
 description: Starts spot's server and gives the address of the page where the user comments on any file of this repository.
 disable-model-invocation: true
 allowed-tools: mcp__spot__start

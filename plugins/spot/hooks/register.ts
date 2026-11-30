@@ -1,5 +1,5 @@
-// spot in the Claude Code session: the tool that /spot's skill calls, which starts spot's server
-// and gives /spot's answer, and the pull of each command that the page sends, which commands.ts
+// spot in the Claude Code session: the tool that /spot:up's skill calls, which starts spot's server
+// and gives /spot:up's answer, and the pull of each command that the page sends, which commands.ts
 // routes.
 import type { EngineInterface, PluginOptions, Register, Timer } from "claude-code";
 import { routeOf, type Params } from "./commands";
@@ -91,7 +91,7 @@ async function runCommand($: EngineInterface, socket: string, command: Command):
   });
 }
 
-/** The server this session runs, where /spot started one, and whether a pull is under way. */
+/** The server this session runs, where /spot:up started one, and whether a pull is under way. */
 type State = { running?: Running; isPulling: boolean };
 
 async function pull($: EngineInterface, state: State, socket: string): Promise<void> {
@@ -126,7 +126,7 @@ async function start(
     state.running?.pull.cancel();
     state.running = undefined;
     $.ui.toast(
-      `spot: the server stopped. Run /spot to start it again.${said === "" ? "" : ` It said: ${said}`}`,
+      `spot: the server stopped. Run /spot:up to start it again.${said === "" ? "" : ` It said: ${said}`}`,
     );
   });
   const url = `${page}#token=${token}`;
@@ -157,12 +157,12 @@ async function runStart(
       deny: `spot: the server didn't start: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
-  // Each /spot asks again, as the user publishes the port once an earlier answer said to.
+  // Each /spot:up asks again, as the user publishes the port once an earlier answer said to.
   const isPortPublished = judgment.isInsideSbx && (await isPublished($, url));
   return { result: answerOf(judgment, url, isPortPublished) };
 }
 
-/** Gives the session the tool mcp__spot__start, which /spot's skill calls, and serves it. */
+/** Gives the session the tool mcp__spot__start, which /spot:up's skill calls, and serves it. */
 export const register: Register = (on, options) => {
   const state: State = { isPulling: false };
 
@@ -170,7 +170,7 @@ export const register: Register = (on, options) => {
     await $.tool.register({
       name: "start",
       description:
-        "Starts spot's server for /spot, or finds the one this session runs, and gives /spot's answer to the user. Call it only as /spot says.",
+        "Starts spot's server for /spot:up, or finds the one this session runs, and gives /spot:up's answer to the user. Call it only as /spot:up says.",
       inputSchema: JUDGMENT_SCHEMA,
     });
     return next(e);

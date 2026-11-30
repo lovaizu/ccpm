@@ -1,5 +1,5 @@
 // What Claude's judgment of whether the session runs inside a Docker Sandbox (sbx) changes: the
-// address that spot's server listens on, and what /spot tells the user to do to open the page,
+// address that spot's server listens on, and what /spot:up tells the user to do to open the page,
 // which inside sbx also turns on whether the page's port is published to the host.
 
 /**
@@ -9,8 +9,8 @@
 export type Judgment = { isInsideSbx: true; sandboxName: string } | { isInsideSbx: false };
 
 /**
- * The input of the tool start, as Claude gives it after /spot's skill: `isInsideSbx`, and with it
- * `sandboxName`, the sandbox's name, where it's true.
+ * The input of the tool start, as Claude gives it after /spot:up's skill: `isInsideSbx`, and with
+ * it `sandboxName`, the sandbox's name, where it's true.
  */
 export const JUDGMENT_SCHEMA = {
   type: "object",
@@ -59,9 +59,9 @@ export function addressOf(judgment: Judgment, setting: string): string {
 }
 
 /**
- * Gives /spot's answer for the page at `url`: the judgment, then, inside sbx, the page's URL alone
- * where `isPortPublished` says that the page's port is already published to the host, and else
- * the command that publishes it to the host's loopback alone, and the page's URL. Outside sbx,
+ * Gives /spot:up's answer for the page at `url`: the judgment, then, inside sbx, the page's URL
+ * alone where `isPortPublished` says that the page's port is already published to the host, and
+ * else the command that publishes it to the host's loopback alone, and the page's URL. Outside sbx,
  * `isPortPublished` changes nothing.
  */
 export function answerOf(judgment: Judgment, url: string, isPortPublished: boolean): string {

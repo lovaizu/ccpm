@@ -36,8 +36,8 @@ for a pull request review.
 
 - macOS or Linux: `uname` shows it.
 - Claude Code 2.1.332 or later: `claude --version` shows it.
-- Plugins' function hooks, which `/spot` runs on, turned on for your account: once you install
-  spot, typing `/spot` in Claude Code lists spot's command.
+- Plugins' function hooks, which `/spot:up` runs on, turned on for your account: once you install
+  spot, typing `/spot:up` in Claude Code lists spot's command.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
   `bun --version` shows it.
 - Git, as spot lists your repository's files with it: `git --version` shows it.
@@ -49,11 +49,11 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install spot@ccpm
 ```
 
-Start Claude Code in your repository and run `/spot`. Claude judges whether the session runs
+Start Claude Code in your repository and run `/spot:up`. Claude judges whether the session runs
 inside a Docker Sandbox, and answers with the page's address:
 
 ```console
-❯ /spot:spot
+❯ /spot:up
 
 ● spot - start (MCP)(isInsideSbx: false)
   ⎿  Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
@@ -63,12 +63,13 @@ inside a Docker Sandbox, and answers with the page's address:
 
 ### Reach the page from a Docker Sandbox
 
-Where Claude Code runs inside a Docker Sandbox (sbx), run `/spot` as you would elsewhere, with no
-setting to change. `/spot` checks whether the host's port reaches its server. Where the port isn't
-published to the host yet, the answer gives the command to run on the host, then the page's address:
+Where Claude Code runs inside a Docker Sandbox (sbx), run `/spot:up` as you would elsewhere, with no
+setting to change. `/spot:up` checks whether the host's port reaches its server. Where the port
+isn't published to the host yet, the answer gives the command to run on the host, then the page's
+address:
 
 ```console
-❯ /spot:spot
+❯ /spot:up
 
   Ran 1 shell command
 
@@ -86,11 +87,11 @@ published to the host yet, the answer gives the command to run on the host, then
 ```
 
 Run the command in a terminal on the host, then open the address in the host's browser. Where the
-port is already published, as after you ran the command for an earlier `/spot`, the answer gives
+port is already published, as after you ran the command for an earlier `/spot:up`, the answer gives
 the page's address alone:
 
 ```console
-❯ /spot:spot
+❯ /spot:up
 
   Ran 1 shell command
 
@@ -100,23 +101,23 @@ the page's address alone:
 ● Claude judged that this session runs inside the Docker Sandbox (sbx) my-sandbox, whose port 7531 is published to the host. Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
 ```
 
-spot's server answers only at the address that `/spot` gives, so open `127.0.0.1`, not
+spot's server answers only at the address that `/spot:up` gives, so open `127.0.0.1`, not
 `localhost`. For who can reach the port that the command publishes, see
 [Can someone else read your code through the page?](#can-someone-else-read-your-code-through-the-page).
 
 ### Set the address or the port yourself
 
-Where Claude's judgment is wrong, as the first sentence of `/spot`'s answer shows, or Claude Code
+Where Claude's judgment is wrong, as the first sentence of `/spot:up`'s answer shows, or Claude Code
 runs in another kind of container, set the address yourself:
 
 1. Run `/plugin`, choose spot, then **Configure options**, and set **Address**: `0.0.0.0` in a
    container, so that a port published to the host reaches spot's server, or `127.0.0.1` outside
    one.
 2. In a container that `docker run` starts, publish the port by `-p 127.0.0.1:7531:7531`.
-3. Start a new Claude Code session and run `/spot`. A session keeps the address that its first
-   `/spot` started the server on.
+3. Start a new Claude Code session and run `/spot:up`. A session keeps the address that its first
+   `/spot:up` started the server on.
 
-If another program uses port 7531, set **Port** to a free number in the same place. `/spot`'s
+If another program uses port 7531, set **Port** to a free number in the same place. `/spot:up`'s
 answer then gives that number.
 
 ## Walkthrough
@@ -125,10 +126,10 @@ At the end, you have the README of your project fixed where you pointed, and you
 page, from one comment on five of its lines.
 
 Your project, tidy, is a small Python tool. Its README gives the command that installs it, but
-not the Python it needs. In Claude Code, in the project's folder, you run `/spot`:
+not the Python it needs. In Claude Code, in the project's folder, you run `/spot:up`:
 
 ```console
-❯ /spot:spot
+❯ /spot:up
 
 ● spot - start (MCP)(isInsideSbx: false)
   ⎿  Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
@@ -207,7 +208,7 @@ you mean, and you write only what's wrong with them.
 
 ### "Does the comment start a conversation of its own?"
 
-No. `/spot` starts spot's server from your session, and spot hands each comment to that same
+No. `/spot:up` starts spot's server from your session, and spot hands each comment to that same
 session as your next prompt. Claude Code knows everything that you've talked through so far, and you
 go on talking there.
 
@@ -238,14 +239,15 @@ the fix within a moment of Claude Code writing it.
 ### "Can someone else read your code through the page?"
 
 No one on another machine can. spot's server listens on your machine's `127.0.0.1` alone. Inside a
-Docker Sandbox, the server listens on the sandbox's own addresses. There, the command that `/spot`
-gives publishes the server's port to the host's `127.0.0.1` alone. The server shows your files only
-for a request that names the exact address that `/spot` gave, comes from a page of that address, and
-carries the random token that the address holds after `#`. The server refuses each other request,
-except the one by which `/spot` checks that the port reaches its own server. That request gets the
-token's SHA-256 digest, which `/spot` compares with the digest of its own token. No one can work out
-the token from its digest. The token stays in your browser, never in a request's address, so it
-doesn't reach a server's log or another site. The page loads nothing from other sites.
+Docker Sandbox, the server listens on the sandbox's own addresses. There, the command that
+`/spot:up` gives publishes the server's port to the host's `127.0.0.1` alone. The server shows your
+files only for a request that names the exact address that `/spot:up` gave, comes from a page of
+that address, and carries the random token that the address holds after `#`. The server refuses each
+other request, except the one by which `/spot:up` checks that the port reaches its own server. That
+request gets the token's SHA-256 digest, which `/spot:up` compares with the digest of its own token.
+No one can work out the token from its digest. The token stays in your browser, never in a request's
+address, so it doesn't reach a server's log or another site. The page loads nothing from other
+sites.
 
 ## Documentation
 
