@@ -123,7 +123,8 @@
     "Each comment or reply sent while Claude Code is busy gets its own answer in its own thread, even where Claude Code takes several queued prompts in one turn, as the README tells the user to comment on several places in a row; a turn the user interrupts shows in its thread as interrupted, never as Claude Code's answer. Tests still wait until they're decided on.",
     "The threads of an element are grouped in a lane at the right of the file, one mark for each element that has threads, with their count, not a tag for each thread at the end of the line; the mark opens that element's threads over it. One send makes one comment, as the user once got two of the same from one send.",
     "The mark in the right lane is a speech bubble icon with the count of the element's threads, as Medium shows its responses beside a paragraph, as the user asked.",
-    "Claude Code's answers in a thread show their Markdown rendered, headings, lists, emphasis and code, as the user found the raw Markdown hard to read; a thread's Close and Resolve sit at its bottom left, as the user asked."
+    "Claude Code's answers in a thread show their Markdown rendered, headings, lists, emphasis and code, as the user found the raw Markdown hard to read; a thread's Close and Resolve sit at its bottom left, as the user asked.",
+    "A thread opens in a conversation pane at the right of the page, not over the file, with its element marked in the file while it is open, as a long thread hid the file it was about; the speech bubble marks stay beside their elements. The border between the file tree and the file, and the one between the file and the conversation pane, are dragged to resize them, as the user asked. This replaces laying a thread over its element."
   ],
   "rn": "0.13.0"
 }
