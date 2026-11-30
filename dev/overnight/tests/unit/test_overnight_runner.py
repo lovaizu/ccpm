@@ -110,15 +110,14 @@ def test_a_runner_started_while_another_runs_runs_nothing(
     clock = Clock()
     seen: list[tuple[int, str]] = []
 
-    def another_runner() -> None:
-        # Once, as the first work waits for its retry, after its first run.
-        if double.calls() and not seen:
-            runner.run(clock.of_work())
-            seen.append((len(double.calls()), state_of(api)["status"]))
+    def another_runner_then_sleep(seconds: float) -> None:
+        # Only a work sleeps, for its retry, as the runner waits instead, and only the first work's
+        # run is stopped, so the other runner starts once, after its first run and before its retry.
+        runner.run(clock.of_work())
+        seen.append((len(double.calls()), state_of(api)["status"]))
+        clock.sleep(seconds)
 
-    clock.during_sleep = another_runner
-
-    runner.run(clock.of_work())
+    runner.run(work.Clock(clock.now, another_runner_then_sleep, clock.wait))
 
     assert seen == [(1, "waiting")]
 
