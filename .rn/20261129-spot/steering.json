@@ -30,7 +30,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "013",
+      "task": "Make the comment form send by the key that the user's Claude Code submits a prompt with and break a line by the keys it inserts a newline with: those that ~/.claude/keybindings.json binds to chat:submit and chat:newline in its Chat context where it binds them, else Claude Code's defaults, Enter to send and Shift+Enter or Ctrl+J for a new line; an Enter that confirms the IME's conversion sends nothing; plugins/spot/README.md says which keys send.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -54,7 +61,8 @@
     "Each /spot, the session's Claude judges from what it sees whether it runs inside a Docker Sandbox (sbx), as Docker's FAQ says to ask the agent; nothing of that judgment is saved. Inside sbx, spot's server listens on 0.0.0.0 for that run, and /spot's answer gives the command to run on the host, sbx port publish <sandbox-name> <port>:<port>, whose omitted host address binds the host's loopback alone, then the page's URL; outside, it listens on 127.0.0.1 and gives the URL alone. The judgment shows in the answer, so a user outside sbx who is told of sbx sees the mistake. The Address setting stays only to override the judgment.",
     "The user publishes spot's port on the host by hand. Inside sbx, /spot, which knows the port and that it runs in sbx, gives the URL alone where the port is already published and the publish command with the URL where it isn't. try.sh runs in the sandbox and only starts Claude Code with spot loaded from plugins/spot, in a new session where rn's work goes on by /rn:up.",
     "The user publishes the port only when /spot's answer gives the command, not before, so the assumption that /spot tells a published port apart is tested by the user's try.",
-    "try.sh keeps only the check that it runs from the top of the worktree, as the user asked that nothing unneeded stays, and an argument changes nothing it does."
+    "try.sh keeps only the check that it runs from the top of the worktree, as the user asked that nothing unneeded stays, and an argument changes nothing it does.",
+    "The comment form sends by the key that ~/.claude/keybindings.json binds to chat:submit in its Chat context, and breaks a line by those it binds to chat:newline, where it binds them, and by Claude Code's defaults where it doesn't: Enter sends, and Shift+Enter or Ctrl+J breaks a line, as the user asked that its keys be Claude Code's. An Enter that confirms the IME's conversion sends nothing, as the user writes Japanese."
   ],
   "rn": "0.13.0"
 }
