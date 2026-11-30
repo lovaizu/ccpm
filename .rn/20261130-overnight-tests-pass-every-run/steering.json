@@ -12,21 +12,13 @@
               "The case failed because two threads both added the nine works, as test_overnight_runner.py:64 checks `len(added) == 1` before conftest.py:111 takes the clock's lock, and not because of a fault in the runner.",
               "No other case of overnight's tests fails on a slow machine for the same kind of reason, once another_runner and the case of a work waiting its turn are mended too."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "004",
-      "task": "Make the comment at dev/overnight/tests/unit/test_overnight_command.py:304, above os.kill, runner_let_go() and overnight(), say why the case does these steps as they now are: the runner that the second overnight started returned at once, as the first held the queue, so the case stops the first, waits for it to let go of the queue, and runs overnight again, whose runner carries the queue through, as a resumed queue does, for no runner to outlive the case.",
-      "kind": "test-implementation",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk with the user in Japanese; write the deliverables in English.",
     "The work is issue #121.",

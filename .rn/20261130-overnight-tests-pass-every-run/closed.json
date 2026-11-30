@@ -26,6 +26,15 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make the comment at dev/overnight/tests/unit/test_overnight_command.py:304, above os.kill, runner_let_go() and overnight(), say why the case does these steps as they now are: the runner that the second overnight started returned at once, as the first held the queue, so the case stops the first, waits for it to let go of the queue, and runs overnight again, whose runner carries the queue through, as a resumed queue does, for no runner to outlive the case.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

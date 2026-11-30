@@ -1,0 +1,51 @@
+{
+ "what": "The developers learn from a test that runs the product whole, such as an E2E test or a performance test, what the product does, as each run ran as they meant and measured what their decision takes.",
+ "critical_success_factors": [
+  {
+   "what": "The test is built back from the decision that its report serves.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Report",
+     "what": "Does the report state the decision it serves, and give each value for it with the runs it's counted from and the place in each run's records?"
+    },
+    {
+     "id": "N2",
+     "about": "Records",
+     "what": "Does each run keep, in a form a program reads, every record that a value of the report is counted or checked from, with what the run took?"
+    }
+   ]
+  },
+  {
+   "what": "Each value counts only runs that ran as meant, by checks that are themselves shown right.",
+   "necessary_conditions": [
+    {
+     "id": "N3",
+     "about": "Checks of a run",
+     "what": "Does a check by code show, for each run from its records, that it ran as the case means, and does the report count a value only from the runs that pass it?"
+    },
+    {
+     "id": "N4",
+     "about": "Checks and judges",
+     "what": "Does each check by code, each judge, and each stand-in give the right result on kept records whose answer is known, before any run relies on it?"
+    }
+   ]
+  },
+  {
+   "what": "The test grows to its full size only on stages that held.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "Stages",
+     "what": "Did each stage, from one pilot run to the size that the agreed testing sets, start only once the stage before showed each run running as meant and each value matching its records?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A developer whose change touches nothing of overnight sees overnight's tests pass on every run of the workflow, so that they can take each failure there for a real fault.",
+ "solution": "The case adds its nine works once, however slow the machine, so that it passes on every run of the same code.",
+ "assumptions": [
+  "The case failed because two threads both added the nine works, as test_overnight_runner.py:64 checks `len(added) == 1` before conftest.py:111 takes the clock's lock, and not because of a fault in the runner.",
+  "No other case of overnight's tests fails on a slow machine for the same kind of reason, once another_runner and the case of a work waiting its turn are mended too."
+ ]
+}
