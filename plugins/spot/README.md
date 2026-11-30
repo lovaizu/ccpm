@@ -64,8 +64,8 @@ inside a Docker Sandbox, and answers with the page's address:
 ### Reach the page from a Docker Sandbox
 
 Where Claude Code runs inside a Docker Sandbox (sbx), run `/spot` as you would elsewhere, with no
-setting to change. `/spot` asks its server through the host's port. Where the port isn't published
-to the host yet, the answer gives the command to run on the host, then the page's address:
+setting to change. `/spot` checks whether the host's port reaches its server. Where the port isn't
+published to the host yet, the answer gives the command to run on the host, then the page's address:
 
 ```console
 ❯ /spot:spot
@@ -216,10 +216,10 @@ go on talking there.
 The keys of your Claude Code's prompt. Enter sends the comment, and Shift+Enter or Ctrl+J starts
 a new line, as in Claude Code. Where your `~/.claude/keybindings.json` binds other keys to
 `chat:submit` or `chat:newline` in its `Chat` context, the page takes those keys as Claude Code
-does. spot reads the file as the page opens, so reload the page once you change it.
-The Enter with which you confirm a conversion of your input method, as you type Japanese, sends
-nothing. Where spot can't read the file, as when it isn't JSON, the page says why, and only the
-**Send to Claude Code** button sends the comment.
+does. spot reads `keybindings.json` as the page opens, so reload the page once you change it. Where
+spot can't read `keybindings.json`, as when it isn't JSON, the page says why, and only the **Send to
+Claude Code** button sends the comment. When you type Japanese, the Enter that confirms your input
+method's conversion sends nothing.
 
 TODO: that a reply in a thread sends and breaks a line by the same keys.
 
@@ -241,10 +241,10 @@ No one on another machine can. spot's server listens on your machine's `127.0.0.
 Docker Sandbox, the server listens on the sandbox's own addresses. There, the command that `/spot`
 gives publishes the server's port to the host's `127.0.0.1` alone. The server shows your files only
 for a request that names the exact address that `/spot` gave, comes from a page of that address, and
-carries the random token that the address holds after `#`. Any other request gets a refusal, but
-for the one by which `/spot` checks that the port reaches its own server: that request gets the
-token's SHA-256 digest, which `/spot` compares with the digest of its own token, and from which no
-one can work out the token. The token stays in your browser, never in a request's address, so it
+carries the random token that the address holds after `#`. The server refuses each other request,
+except the one by which `/spot` checks that the port reaches its own server. That request gets the
+token's SHA-256 digest, which `/spot` compares with the digest of its own token. No one can work out
+the token from its digest. The token stays in your browser, never in a request's address, so it
 doesn't reach a server's log or another site. The page loads nothing from other sites.
 
 ## Documentation

@@ -69,14 +69,6 @@
   },
   "tasks": [
     {
-      "id": "014",
-      "task": "Bring plugins/spot/README.md and plugins/spot/CHANGELOG.md to the threads: a comment on lines or on the whole file stays on the page as a thread, Claude Code's answer shows in it, the user replies and asks for the fix there, each reply also entering the session's conversation, and Resolve takes the thread off the page.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "refactorer"
-    },
-    {
       "id": "016",
       "task": "Make spot's page stand on a design system before the threads are built on it: a design plan for spot made by the frontend-design skill (its color, type, layout and principles, for a developer reviewing their own repository's files beside Claude Code), kept in dev/spot/; its tokens in dev/spot/src/App.css's Tailwind @theme, colors named by role with their dark-mode values, type, spacing and radius; an Element component in dev/spot/src/elements/ for each part the page uses, such as the button and the text field over UI SDK's; and every existing component built from those Elements and tokens, with no Tailwind palette color written outside the tokens.",
       "kind": "code",
