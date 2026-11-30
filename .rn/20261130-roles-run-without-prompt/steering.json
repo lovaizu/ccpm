@@ -31,13 +31,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "006",
-      "task": "Say in rn 0.13.1's entry of plugins/rn/CHANGELOG.md, in the user's terms, that a conversation that runs rn, not only rn's roles, no longer stops at the approval prompt of an rm.",
-      "kind": "general"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #117.",

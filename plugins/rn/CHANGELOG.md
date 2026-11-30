@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- rn's roles no longer stop at Claude Code's approval prompt when they delete files, so a run goes on to its end without you, and the files they meant to delete are still deleted.
+- A conversation that you start rn in with `/rn:on` or `/rn:up` no longer stops at Claude Code's approval prompt when the conversation, one of rn's roles, or another agent in it deletes files. A run goes on to its end without you, and each still deletes the files it meant to delete. Your other conversations keep the prompt.
 
 ## [0.13.0] - 2026-11-29
 

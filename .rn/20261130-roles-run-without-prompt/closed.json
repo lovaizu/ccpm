@@ -48,6 +48,15 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Say in rn 0.13.1's entry of plugins/rn/CHANGELOG.md, in the user's terms, that a conversation that runs rn, not only rn's roles, no longer stops at the approval prompt of an rm.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
