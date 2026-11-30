@@ -73,8 +73,9 @@
       "task": "Make the threads on spot's page, on the element that the user points at, the same way for text now as for rendered slides and HTML later: the element under the mouse cursor, a line of a text file now, shows a faint glow on its frame; the user picks one element or a run of them and comments there, or comments on the file as a whole; each comment stays as a thread laid over its element, marked there once closed; the mod takes the answer of the turn that each prompt from spot started and the page shows it in that prompt's thread alone, with prompts and answers paired by id so that none goes to another thread; the user replies in a thread, by the same keys as the comment form, each reply submitted to the session as the next prompt naming the file and the lines; Resolve takes a thread off the page; the threads stay while spot's server runs, a reload of the page included.",
       "kind": "code",
       "refactor": "refactor-code",
+      "next": "generator",
       "evaluated": 1,
-      "next": "generator"
+      "entry": "02-content"
     },
     {
       "id": "021",
@@ -119,7 +120,8 @@
     "A thread lies over the element it is about, and the element under the mouse cursor shows a faint glow on its frame, for text, a line, as for slides and HTML later, so that the user points and talks the same way on every kind of file.",
     "In a thread, the user's messages show as bubbles on the right, as in a chat app such as LINE, and Claude Code's answers on the left without a bubble, across the thread's width, as its answers run long; no name labels such as You or Claude Code.",
     "A thread scrolls to its newest message as one comes in or as it opens; the thread has a background of its own that sets it apart from the file beneath it; the input area has a thin border, not a thick one, as the user found the threads hard to read and the thick border clumsy.",
-    "Each comment or reply sent while Claude Code is busy gets its own answer in its own thread, even where Claude Code takes several queued prompts in one turn, as the README tells the user to comment on several places in a row; a turn the user interrupts shows in its thread as interrupted, never as Claude Code's answer. Tests still wait until they're decided on."
+    "Each comment or reply sent while Claude Code is busy gets its own answer in its own thread, even where Claude Code takes several queued prompts in one turn, as the README tells the user to comment on several places in a row; a turn the user interrupts shows in its thread as interrupted, never as Claude Code's answer. Tests still wait until they're decided on.",
+    "The threads of an element are grouped in a lane at the right of the file, one mark for each element that has threads, with their count, not a tag for each thread at the end of the line; the mark opens that element's threads over it. One send makes one comment, as the user once got two of the same from one send."
   ],
   "rn": "0.13.0"
 }
