@@ -22,7 +22,9 @@
     {
       "id": "006",
       "task": "Bring the docstrings of plugins/rn/domain/scripts/steering/command.py and plugins/rn/domain/scripts/repository/trial.py in step: the orchestrator commits and pushes the work at each role's end too.",
-      "kind": "code"
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

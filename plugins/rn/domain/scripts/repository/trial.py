@@ -37,8 +37,8 @@ def starting_state(work: WorkPlace, round_: str, host: Host) -> str:
     Takes: the work, the Round's folder, absolute, and the host.
     Gives: the folder's absolute path, as `folder` gives it.
     Changes: makes the folder anew, removing one left there, holding a clone of the work's
-    worktree with each change in it not yet committed, as the orchestrator commits only at the end
-    of a purpose, and without `.rn/`.
+    worktree with each change in it not yet committed, as the orchestrator commits only at each
+    role's end and at each other end of a purpose, and without `.rn/`.
     Refuses: CantRun where git can't clone or list the changes, with what it said.
     """
     made = folder(work, round_)

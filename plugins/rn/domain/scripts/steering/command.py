@@ -30,7 +30,8 @@ def main(
     """The exit code, stdout, and stderr of `steering` with the arguments, from the folder `cwd`,
     with rn's folder at `plugin_root`, what it's given on stdin read by `stdin`, which `aim`
     and `start` of a Fix read, and git reached through `host`. Each writes the steering alone, as
-    the orchestrator commits and pushes the work at each end of a purpose.
+    the orchestrator commits and pushes the work at each role's end and at each other end of a
+    purpose.
 
     - `aim <work>`: takes the aim on stdin, in the form of `aim.schema.json`, into the steering
       as `record.taken_in` makes it, the steering made where the work has none yet, adds each
