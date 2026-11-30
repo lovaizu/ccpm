@@ -74,8 +74,8 @@
       "task": "Bring spot's threads to the lane that the user pictured in their try: a lane at the right of the file from the start, each thread a card beside its element and the file's own threads at the lane's top beside its path; only one card open at a time, as the panel where the user reads Claude Code's answers and replies, the others folded to a line beside their elements, of an element's several threads the focused one open and the rest folded under it; an open panel pushes the cards below it down and stays within the lane's width, so the file stays in view; a thread with an answer the user hasn't seen shows it on its card; while no card is open, the lane narrows to a column of speech bubbles with each element's count of threads, as Medium shows them, and a press on one widens the lane with that element's card open; a new comment's form opens as a card in the lane beside its lines, or at the lane's top for the whole file; the cards keep clear room from the page's right edge; the lane takes the place of the conversation pane; the borders between the file tree, the file and the lane are still dragged to resize them; and plugins/spot/README.md's text says so.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "evaluator",
-      "evaluated": 1,
+      "next": "weigh",
+      "evaluated": 2,
       "entry": "03-content"
     },
     {
