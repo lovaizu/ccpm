@@ -73,8 +73,8 @@
       "task": "Make spot's page stand on a design system before the threads are built on it: a design plan for spot made by the frontend-design skill (its color, type, layout and principles, for a developer reviewing their own repository's files beside Claude Code), kept in dev/spot/; its tokens in dev/spot/src/App.css's Tailwind @theme, colors named by role with their dark-mode values, type, spacing and radius; an Element component in dev/spot/src/elements/ for each part the page uses, such as the button and the text field over UI SDK's; and every existing component built from those Elements and tokens, with no Tailwind palette color written outside the tokens.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "015",
@@ -109,7 +109,8 @@
     "try.sh keeps only the check that it runs from the top of the worktree, as the user asked that nothing unneeded stays, and an argument changes nothing it does.",
     "The comment form sends by the key that ~/.claude/keybindings.json binds to chat:submit in its Chat context, and breaks a line by those it binds to chat:newline, where it binds them, and by Claude Code's defaults where it doesn't: Enter sends, and Shift+Enter or Ctrl+J breaks a line, as the user asked that its keys be Claude Code's. An Enter that confirms the IME's conversion sends nothing, as the user writes Japanese.",
     "The next target is the threads on the page, Resolve included, as the user finds writing in the terminal tiresome; the fix is asked for by a reply in the thread, with no button of its own.",
-    "Before the threads, spot's page gets a design system made by frontend-design: tokens by role in Tailwind's @theme and an Element for each part, as the user said the start is what counts; the user installs frontend-design themselves, and sees the design before the threads are built on it."
+    "Before the threads, spot's page gets a design system made by frontend-design: tokens by role in Tailwind's @theme and an Element for each part, as the user said the start is what counts; the user installs frontend-design themselves, and sees the design before the threads are built on it.",
+    "The focus ring keeps the 3:1 that DESIGN.md gives it wherever it shows, a selected line's number included, and is not hidden by the numbers beside it; DESIGN.md claims 3:1 only of what needs it, not of the pale highlight of the selected lines, as a claim the page breaks misleads whoever builds on it. Tests still wait until they're decided on."
   ],
   "rn": "0.13.0"
 }

@@ -1,0 +1,36 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "/* The page's tokens, as dev/spot/DESIGN.md plans them: its colors by role, each with its light and",
+        "// How a button looks: outlined, or filled with the blue pencil for the one action that a part of the",
+        "// How a field for text of many lines looks: it grows with its text, in the page's sans-serif face.",
+        "// How a tree of paths looks: folders first, each with the indicator of whether it's open, and the",
+        "// How a notification looks: each in its own card at the corner of the page, newest first.",
+        "The page's look follows [DESIGN.md](DESIGN.md): its tokens lie in `src/App.css`, and each part"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * A button showing `children`, filled where `primary` is true. It's disabled while `disabled` is",
+        " * true. `onClick` runs on a press, and a Promise it returns keeps the button pending, ignoring",
+        " * presses, until it settles, with `pendingAnnouncement` told to screen readers after a second.",
+        " * A field of many lines holding `value`, named by `label`, which shows in it while it's empty. It",
+        " * calls `onValueChange` with each change the user makes and `onKeyDown` with each key pressed in",
+        " * it, and gives its `<textarea>` to `ref` once it's made.",
+        " * Shows `paths` as a tree named by `label`, each folder a branch that opens and closes, marking the",
+        " * path at `current` and opening its folders. `onAction` gets the path of each item the user opens,",
+        "/** Shows each notification that `toast()` raises anywhere on the page. Place it once. */"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "A keyboard user who moves to a line's number after selecting it, or Tabs through the selected lines' numbers, sees where the focus is as clearly as on any other line, in light and in dark, as DESIGN.md's Color section promises when it says focus rings have at least 3:1 in both. Now the ring on a selected number is the pale focus blue on the solid blue pencil (1.81:1) and on the pale mark (2.82:1 in light), and the neighbouring numbers cover most of it, so the focus all but vanishes there. A maintainer who checks the tokens against that section also finds every claim in it holds for the page, or learns which mark it means, as the `mark` token itself has 1.23:1 against `sheet`."
+    }
+  ]
+}
