@@ -1,15 +1,28 @@
 // spot's server: which answer each request gets, on the address the page is reached at and on the
-// Unix socket that the mod reaches it on. Run it with Bun in the session's working folder, as the
-// mod does, with the settings that settings.ts reads from the environment; it prints `ready` and
-// the page's address once both listen.
+// Unix socket that the mod reaches it on, and when what it keeps is read and written: read as it
+// starts, and written at each change. Run it with Bun in the session's working folder, as the mod
+// does, with the settings that settings.ts reads from the environment; it prints `ready` and the
+// page's address once both listen, and ends once the mod asks it to stop.
 import { chmodSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { PROBE_PATH, proofOf } from "./probe";
-import { commandOf, endingOf, isRefusal, progressOf, Relay, resultOf, WrongMessage } from "./relay";
+import { Unreadable } from "./kept";
+import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
+import {
+  commandOf,
+  endingOf,
+  isRefusal,
+  objectOf,
+  progressOf,
+  Relay,
+  resultOf,
+  WrongMessage,
+} from "./relay";
 import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
+import { readWork, viewOf, writeWork, type View } from "./work";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
@@ -52,7 +65,52 @@ async function answerMessage<T>(
 // The path of a thread's own address, `/api/threads/<id>`.
 const THREAD_PATH = /^\/api\/threads\/([^/]+)$/;
 
-function servePage(settings: Settings, relay: Relay, threads: Threads): void {
+/**
+ * What the server keeps across its runs besides the threads, as it stands now: where the user
+ * stands in the work, kept with the threads by `keepWork`, and the user's preferences, kept by
+ * `keepPreferences`.
+ */
+type Kept = {
+  view: View;
+  preferences: Preferences;
+  keepWork: () => void;
+  keepPreferences: () => void;
+};
+
+const NO_CONTENT = () => new Response(null, { status: 204 });
+
+/**
+ * Keeps what the page sends to `pathname` by PUT, where it's a value that the server keeps: where
+ * the user stands in the work, at /api/view, or their preferences, at /api/preferences. Gives
+ * undefined for any other path.
+ */
+function keep(request: Request, pathname: string, kept: Kept): Promise<Response> | undefined {
+  if (pathname === "/api/view") {
+    return answerMessage(
+      request,
+      (text) => viewOf(objectOf(text, "a view")),
+      (view) => {
+        kept.view = view;
+        kept.keepWork();
+        return NO_CONTENT();
+      },
+    );
+  }
+  if (pathname === "/api/preferences") {
+    return answerMessage(
+      request,
+      (text) => preferencesOf(objectOf(text, "preferences")),
+      (preferences) => {
+        kept.preferences = preferences;
+        kept.keepPreferences();
+        return NO_CONTENT();
+      },
+    );
+  }
+  return undefined;
+}
+
+function servePage(settings: Settings, relay: Relay, threads: Threads, kept: Kept): void {
   const expected = { host: pageHostOf(settings), token: settings.token };
   const server = Bun.serve({
     hostname: settings.address,
@@ -68,7 +126,8 @@ function servePage(settings: Settings, relay: Relay, threads: Threads): void {
       if (pathname === "/api/events" && request.method === "GET") {
         // The stream stays open for as long as the page follows it.
         server.timeout(request, 0);
-        return new Response(relay.stream(request.signal, { threads: threads.all() }), {
+        const ready = { threads: threads.all(), view: kept.view, preferences: kept.preferences };
+        return new Response(relay.stream(request.signal, ready), {
           headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
         });
       }
@@ -79,10 +138,14 @@ function servePage(settings: Settings, relay: Relay, threads: Threads): void {
           return Response.json({ id }, { status: 202 });
         });
       }
+      if (request.method === "PUT") {
+        const answer = keep(request, pathname, kept);
+        if (answer !== undefined) return answer;
+      }
       const thread = THREAD_PATH.exec(pathname)?.[1];
       if (thread !== undefined && request.method === "DELETE") {
         return threads.resolve(decodeURIComponent(thread))
-          ? new Response(null, { status: 204 })
+          ? NO_CONTENT()
           : new Response("spot: no such thread on the page", { status: 404 });
       }
       if (pathname.startsWith("/api/")) return new Response("spot: no such API", { status: 404 });
@@ -103,20 +166,28 @@ function serveMod(settings: Settings, relay: Relay, threads: Threads): void {
           // A comment or reply that never reached the session leaves no trace in its thread.
           if (isRefusal(result.result)) threads.withdraw(result.id);
           relay.tell("result", result);
-          return new Response(null, { status: 204 });
+          return NO_CONTENT();
         });
       }
       if (pathname === "/progress" && request.method === "POST") {
         return answerMessage(request, progressOf, ({ id, progress }) => {
           threads.advance(id, progress);
-          return new Response(null, { status: 204 });
+          return NO_CONTENT();
         });
       }
       if (pathname === "/answers" && request.method === "POST") {
         return answerMessage(request, endingOf, ({ id, ending }) => {
           threads.end(id, ending);
-          return new Response(null, { status: 204 });
+          return NO_CONTENT();
         });
+      }
+      if (pathname === "/stop" && request.method === "POST") {
+        // Once the answer has gone, so that the mod hears it; the port is free once the server ends.
+        setTimeout(() => {
+          rmSync(settings.socket, { force: true });
+          process.exit(0);
+        });
+        return NO_CONTENT();
       }
       return new Response("spot: no such request", { status: 404 });
     },
@@ -132,10 +203,30 @@ try {
   if (error instanceof WrongSetting) fail(error.message);
   throw error;
 }
+// The work is kept in the working folder that the page shows, and the preferences in spot's data
+// folder, the same in every repository.
+const folder = process.cwd();
+let kept: Kept;
+let threads: Threads;
 const relay = new Relay();
-const threads = new Threads((event, data) => relay.tell(event, data));
 try {
-  servePage(settings, relay, threads);
+  const work = readWork(folder);
+  threads = new Threads(work.threads, (event, data) => {
+    relay.tell(event, data);
+    kept.keepWork();
+  });
+  kept = {
+    view: work.view,
+    preferences: readPreferences(settings.data),
+    keepWork: () => writeWork(folder, { threads: threads.all(), view: kept.view }),
+    keepPreferences: () => writePreferences(settings.data, kept.preferences),
+  };
+} catch (error) {
+  if (error instanceof Unreadable) fail(error.message);
+  throw error;
+}
+try {
+  servePage(settings, relay, threads, kept);
 } catch (error) {
   if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
   fail(

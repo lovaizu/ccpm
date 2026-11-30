@@ -1,47 +1,26 @@
 // Which of Claude Code's answers the user has seen, by the id of the comment or reply that each
-// answers, kept in the browser's storage for the page's address, so that a reload shows as new only
-// the answers that the user hasn't seen.
-import { createSignal } from "solid-js";
-
-// The key under which the browser keeps the ids, for the page's address alone.
-const KEY = "spot:seen";
-
-// The ids as the browser keeps them: a JSON list of strings, which this module alone writes. A value
-// of another form, as one written by hand, counts as no answer seen, as the worst it costs is
-// answers shown as new once more.
-function stored(): Set<string> {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    if (Array.isArray(value) && value.every((id) => typeof id === "string")) return new Set(value);
-  } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
-  }
-  return new Set();
-}
-
-const [seen, setSeen] = createSignal<ReadonlySet<string>>(stored());
-
-function keep(ids: ReadonlySet<string>): void {
-  setSeen(ids);
-  localStorage.setItem(KEY, JSON.stringify([...ids]));
-}
+// answers, kept with where the user stands in the work, so that a reload, or the page of the
+// server's next run, shows as new only the answers that the user hasn't seen.
+import { keepView, keptView } from "./view";
 
 /** Gives whether the user has seen the answer to the comment or reply `id`. */
 export function isSeen(id: string): boolean {
-  return seen().has(id);
+  return keptView().seen.includes(id);
 }
 
 /** Counts the answers to the comments and replies `ids` as seen. */
 export function see(ids: string[]): void {
-  if (ids.every((id) => seen().has(id))) return;
-  keep(new Set([...seen(), ...ids]));
+  const seen = keptView().seen;
+  if (ids.every((id) => seen.includes(id))) return;
+  keepView({ seen: [...new Set([...seen, ...ids])] });
 }
 
 /**
  * Forgets each answer but those to the comments and replies `ids`, as the others' threads are gone
- * from the server for good, so that the browser keeps no more than the page shows.
+ * from the server for good, so that the server keeps no more than the page shows.
  */
 export function keepOnly(ids: string[]): void {
-  const present = new Set(ids);
-  keep(new Set([...seen()].filter((id) => present.has(id))));
+  const seen = keptView().seen;
+  const present = seen.filter((id) => ids.includes(id));
+  if (present.length < seen.length) keepView({ seen: present });
 }

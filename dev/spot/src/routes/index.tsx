@@ -1,6 +1,7 @@
 // The page of a file: the file the user picked, shown again on each change to it, where they pick
-// lines or the whole file and comment there, and the lane at the right of the file, which holds
-// each thread on the file, and the comment being written, beside its element.
+// lines or the whole file and comment there, and the lane at the right of the file, at the width
+// the user picked, which holds each thread on the file, and the comment being written, beside its
+// element, the card open kept with where the user stands in the work.
 import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "solid-js";
 import Button from "../elements/Button";
 import Failure from "../elements/Failure";
@@ -12,12 +13,8 @@ import FileLines from "../features/file/FileLines";
 import { threadsOn, type LineRange, type Thread } from "../state/feedback";
 import { changesOf, linesOf } from "../state/files";
 import { usePicked } from "../state/picked";
-
-/**
- * What is open in the lane: the comment form's card, on lines or on the whole file, or a thread's
- * card.
- */
-type Open = { kind: "form"; range: LineRange | undefined } | { kind: "thread"; id: string };
+import { keepWidth, widthOf } from "../state/preferences";
+import { keepView, keptView, type Open } from "../state/view";
 
 function PickedFile(props: { path: string }) {
   // Read again on each change to the file that the server tells, as Claude Code edits it.
@@ -30,7 +27,10 @@ function PickedFile(props: { path: string }) {
   // shorter since, or 0, the file's header, for a thread on the whole file or on a file now empty.
   const elementOf = (thread: Thread): number =>
     thread.lines === undefined ? 0 : Math.min(thread.lines.end, lines().length);
-  const [open, setOpen] = createSignal<Open>();
+  // The card open in the lane, as kept, so that the page of the server's next run opens it again.
+  // A memo, so that what reads it runs again only as the card changes, not as each answer is seen.
+  const open = createMemo(() => keptView().open);
+  const setOpen = (card: Open | undefined) => keepView({ open: card });
   const [draft, setDraft] = createSignal("");
   // The open thread, while it's still on the page.
   const openThread = (): Thread | undefined => {
@@ -96,7 +96,11 @@ function PickedFile(props: { path: string }) {
   return (
     <section class="h-full">
       <Errored fallback={(error) => <Failure error={error} />}>
-        <Panes together>
+        <Panes
+          together
+          widths={{ lane: widthOf("lane") }}
+          onWidth={(_, width) => keepWidth("lane", width)}
+        >
           <Pane min="20rem">
             <Loading fallback={<Hint>Loading the file</Hint>}>
               <div
@@ -116,9 +120,7 @@ function PickedFile(props: { path: string }) {
                   <h2 class="flex-1 font-mono text-code" data-line={0}>
                     {props.path}
                   </h2>
-                  <Button onClick={() => setOpen({ kind: "form", range: undefined })}>
-                    Comment on the file
-                  </Button>
+                  <Button onClick={() => setOpen({ kind: "form" })}>Comment on the file</Button>
                 </div>
                 <FileLines
                   lines={lines()}
@@ -129,7 +131,13 @@ function PickedFile(props: { path: string }) {
             </Loading>
           </Pane>
           <PaneBorder label="Resize the threads" />
-          <Pane size={35} min="18rem" class="bg-canvas">
+          {/* At the width the user picked, where the page already has it as the lane opens. */}
+          <Pane
+            id="lane"
+            size={widthOf("lane") === undefined ? 35 : (`${widthOf("lane") ?? 0}px` as const)}
+            min="18rem"
+            class="bg-canvas"
+          >
             {/* The lane lays its threads out once the file's lines are there to lie beside. */}
             <Loading>
               <ThreadLane

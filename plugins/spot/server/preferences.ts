@@ -1,0 +1,59 @@
+// What spot keeps of the user's preferences in its data folder, the same in every repository: Light
+// or Dark, and the widths of the file tree and of the lane; and its form on disk,
+// preferences.json.
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { readKept, writeKept } from "./kept";
+import { isObject, WrongMessage } from "./relay";
+
+/**
+ * The user's preferences, each left out until they choose it: the color scheme, and the widths of
+ * the file tree, `files`, and of the lane, `lane`, in CSS pixels. Also in the page, as
+ * state/preferences.ts's Preferences.
+ */
+export type Preferences = { scheme?: "light" | "dark"; files?: number; lane?: number };
+
+function isWidth(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+/**
+ * Gives the preferences of a JSON value, `{ "scheme"?: "light" | "dark", "files"?: <pixels>,
+ * "lane"?: <pixels> }`, as the page sends them. Throws WrongMessage, naming what it accepts, for
+ * any other.
+ */
+export function preferencesOf(value: unknown): Preferences {
+  if (!isObject(value)) throw new WrongMessage("preferences must be a JSON object");
+  const { scheme, files, lane } = value;
+  if (scheme !== undefined && scheme !== "light" && scheme !== "dark") {
+    throw new WrongMessage('the preference "scheme" must be "light" or "dark", or left out');
+  }
+  if ((files !== undefined && !isWidth(files)) || (lane !== undefined && !isWidth(lane))) {
+    throw new WrongMessage(
+      'the preferences "files" and "lane" must each be a width in pixels above 0, or left out',
+    );
+  }
+  return {
+    ...(scheme !== undefined && { scheme }),
+    ...(files !== undefined && { files }),
+    ...(lane !== undefined && { lane }),
+  };
+}
+
+function fileOf(data: string): string {
+  return join(data, "preferences.json");
+}
+
+/**
+ * Gives the preferences kept in spot's data folder `data`, or none where none are kept. Throws
+ * Unreadable of kept.ts, naming the file and what to do, where they can't be read.
+ */
+export function readPreferences(data: string): Preferences {
+  return readKept(fileOf(data), preferencesOf) ?? {};
+}
+
+/** Keeps `preferences` in spot's data folder `data`, in place of what it held. */
+export function writePreferences(data: string, preferences: Preferences): void {
+  mkdirSync(data, { recursive: true });
+  writeKept(fileOf(data), preferences);
+}

@@ -1,7 +1,7 @@
 /* The page's tokens, as dev/spot/DESIGN.md plans them: its colors by role, each with its light and
    dark value, its type, spacing, radius, shadow and motion. They replace Tailwind's own, so a class
    names only a token, and UI SDK's look takes them too, beneath Tailwind's utilities, as UI SDK's
-   installation says. Which of the two values shows follows the scheme that src/state/scheme.ts
+   installation says. Which of the two values shows follows the scheme that src/state/preferences.ts
    puts on the page. */
 @layer ui-sdk;
 

@@ -10,8 +10,8 @@ and ask for the fix, and **Resolve** takes the thread off the page once you're d
 spot is in development, at version 0.1.0. It runs only where Claude Code has turned on plugins'
 function hooks for your account, which you can't turn on yourself. Where it runs, you can pick a
 file, comment on its lines or on the whole file, talk in each comment's thread, and see each change
-to the file at once. The page keeps each thread while spot's server runs, a reload of the page
-included.
+to the file at once. Once you stop spot by `/spot:dn`, the next `/spot:up` goes on where you left
+off, in this session or a later one.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. With it, you point at the exact lines that your feedback is about, talk the fix
@@ -25,8 +25,6 @@ for a pull request review.
 - spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.
 - spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'
   reviews, use the pull request.
-- spot doesn't keep a thread once its server stops, such as when the session ends. What you and
-  Claude Code said in it stays in the session's conversation.
 - spot doesn't add to its file list the files made after the page opened. Reload the page to see
   them.
 
@@ -118,6 +116,21 @@ runs in another kind of container, set the address yourself:
 
 If another program uses port 7531, set **Port** to a free number in the same place. `/spot:up`'s
 answer then gives that number.
+
+### Stop spot
+
+When you're done, run `/spot:dn` in the same session. spot's server stops and frees its port, and
+Claude answers in the language of your conversation with it. In English, the answer reads:
+`spot's server stopped, and port 7531 is free. The next /spot:up goes on where you left off.`
+
+The next `/spot:up`, in this session or a later one in the same folder, opens the page where you
+left off: each thread that you haven't resolved, with its answers, which answers you've read, the
+file that you picked, and the card open in the lane. The page also keeps Light or Dark and the
+widths that you gave the file list and the lane. For where spot keeps them, see
+[Where does spot keep what you leave?](#where-does-spot-keep-what-you-leave)
+
+The server also stops when the session ends. The next `/spot:up` goes on where you left off then
+too.
 
 ## Walkthrough
 
@@ -246,7 +259,8 @@ A new comment's form opens in the lane too, as a card beside the last line you s
 lane's top for the whole file.
 
 Where a thread holds an answer that you haven't read yet, its row says **New answer**, and the mark
-goes once you open the thread. The page remembers which answers you've read, a reload included.
+goes once you open the thread. spot remembers which answers you've read, both when you reload the
+page and when you next run `/spot:up`.
 
 Claude Code's answers show their Markdown rendered: headings, lists, emphasis, code, quotes,
 tables, and links to other sites, which open in a new tab. A link to a path or an image shows as its
@@ -255,13 +269,35 @@ text, as the page loads nothing from other sites.
 ### "Can you give the file more room?"
 
 Yes. Drag the border between the file list and the file, or the one between the file and the lane
-of threads. Each border also moves by the arrow keys once you focus it by Tab.
+of threads. Each border also moves by the arrow keys once you focus it by Tab. spot keeps the widths
+that you give the file list and the lane, in every repository, so the page opens at them next time.
 
 ### "What happens to a thread once you're done, or reload the page?"
 
 **Close**, at the bottom left of the thread, folds it to its row, and a press on the row opens it
-again. **Resolve**, beside it, takes the thread off the page for good. spot's server keeps
-each thread that you haven't resolved while it runs, so a reload of the page shows them again.
+again. **Resolve**, beside it, takes the thread off the page for good. spot keeps each thread
+that you haven't resolved, so a reload of the page, or the next `/spot:up` after `/spot:dn`, shows
+them again.
+
+### "Where does spot keep what you leave?"
+
+spot keeps the work in the folder `.spot/` of the folder that you started Claude Code in: each
+thread that you haven't resolved, with its answers, which answers you've read, the file that you
+picked, and the card open in the lane. The folder holds a `.gitignore` of its own that leaves all of
+`.spot/` out of git, so `git status` never shows it, and you add no line to your own `.gitignore`.
+The work goes when you remove the folder, as when you remove a worktree with it.
+
+spot keeps your preferences, Light or Dark and the widths of the file list and the lane, in the
+data folder that Claude Code gives spot, which an update of spot keeps. They hold in every
+repository.
+
+spot writes each change as it happens, so a session that ends without `/spot:dn` loses nothing.
+Where Claude Code answers a comment or reply while spot's server doesn't run, its thread shows no
+answer to it, as no server hears the answer. The answer stays in the session's conversation.
+
+Where spot can't read what it kept, as after you edit `.spot/state.json` by hand, `/spot:up` names
+the file and what's wrong in it. Fix the file, or remove it to start afresh, and run `/spot:up`
+again.
 
 ### "Telling Claude Code which lines you mean takes long, and it still guesses wrong."
 

@@ -28,11 +28,16 @@ function eventText(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
+/** Gives whether `value` is a JSON object, not a list. */
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function objectOf(text: string, what: string): Record<string, unknown> {
+/**
+ * Gives the JSON object of `text`. Throws WrongMessage, saying that `what` must be one, for any
+ * other text.
+ */
+export function objectOf(text: string, what: string): Record<string, unknown> {
   let value: unknown;
   try {
     value = JSON.parse(text);

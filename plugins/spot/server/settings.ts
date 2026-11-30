@@ -24,6 +24,8 @@ export type Settings = {
   port: number;
   /** The absolute path, of at most 103 bytes, of the Unix socket that the mod reaches the server on. */
   socket: string;
+  /** The absolute path of spot's data folder, where the user's preferences are kept. */
+  data: string;
 };
 
 /**
@@ -39,7 +41,8 @@ function required(env: Record<string, string | undefined>, name: string): string
 }
 
 /**
- * Gives the settings of SPOT_TOKEN, SPOT_ADDRESS, SPOT_PORT, and SPOT_SOCKET in `env`.
+ * Gives the settings of SPOT_TOKEN, SPOT_ADDRESS, SPOT_PORT, SPOT_SOCKET, and SPOT_DATA in
+ * `env`.
  * Throws WrongSetting, naming the setting or the variable and what it accepts, where one is
  * missing or wrong.
  */
@@ -66,7 +69,10 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
       `SPOT_SOCKET must be an absolute path of at most ${SOCKET_BYTES} bytes, not "${socket}"`,
     );
   }
-  return { token, address, port, socket };
+  const data = required(env, "SPOT_DATA");
+  if (!isAbsolute(data))
+    throw new WrongSetting(`SPOT_DATA must be an absolute path, not "${data}"`);
+  return { token, address, port, socket, data };
 }
 
 /**

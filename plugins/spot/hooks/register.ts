@@ -1,8 +1,9 @@
 // spot in the Claude Code session: the tool that /spot:up's skill calls, which starts spot's server
-// and gives what /spot:up tells the user, the pull of each command that the page sends, which
-// commands.ts routes, the order in which the page's prompts go to the session, one at a time, and
-// where each prompt of the page stands, waiting while Claude Code is busy or in the turn that it
-// started, and how that turn ended, which go back to the server under that prompt's id.
+// and gives what /spot:up tells the user, the tool that /spot:dn's skill calls, which stops it, the
+// pull of each command that the page sends, which commands.ts routes, the order in which the page's
+// prompts go to the session, one at a time, and where each prompt of the page stands, waiting while
+// Claude Code is busy or in the turn that it started, and how that turn ended, which go back to the
+// server under that prompt's id.
 import type {
   EngineInterface,
   PluginOptions,
@@ -22,7 +23,17 @@ const SOCKET_URL = "http://spot";
 // What the server prints once it listens: `ready` and the page's address.
 const READY = /^ready (\S+)$/m;
 
-type Running = { url: string; socket: string; pull: Timer };
+/**
+ * The server this session runs: the page's address, the mod's socket, the pull of the page's
+ * commands, whether /spot:dn asked it to stop, and what settles once it has ended.
+ */
+type Running = {
+  url: string;
+  socket: string;
+  pull: Timer;
+  isStopping: boolean;
+  ended: Promise<void>;
+};
 // Also in the server, as server/relay.ts's Command.
 type Command = { id: string; command: string; params: Params };
 // Where a prompt of the page stands once the mod has it: of server/relay.ts's Progress, the steps
@@ -222,10 +233,18 @@ async function start(
     SPOT_ADDRESS: addressOf(judgment, String(options.address ?? "")),
     SPOT_PORT: String(options.port ?? ""),
     SPOT_SOCKET: socket,
+    SPOT_DATA: hooked.CLAUDE_PLUGIN_DATA ?? "",
   };
+  // Settles once the server has ended, which /spot:dn waits for.
+  let hasEnded = () => {};
+  const ended = new Promise<void>((resolve) => (hasEnded = resolve));
   const page = await serve($, env, (said) => {
-    state.running?.pull.cancel();
+    const stopped = state.running;
+    stopped?.pull.cancel();
     state.running = undefined;
+    hasEnded();
+    // The user who ran /spot:dn hears of the stop from its answer.
+    if (stopped?.isStopping === true) return;
     $.ui.toast(
       `spot: the server stopped. Run /spot:up to start it again.${said === "" ? "" : ` It said: ${said}`}`,
     );
@@ -235,6 +254,8 @@ async function start(
     url,
     socket,
     pull: $.clock.every(PULL_MS, () => void pull($, state, socket)),
+    isStopping: false,
+    ended,
   };
   return url;
 }
@@ -268,6 +289,28 @@ async function runStart(
 }
 
 /**
+ * Stops the server this session runs, where it runs one, and gives what /spot:dn tells the user
+ * once it has ended and its port is free.
+ */
+async function runStop($: EngineInterface, state: State): Promise<{ result: string }> {
+  const running = state.running;
+  if (running === undefined) {
+    return { result: "spot's server doesn't run in this session, so there was nothing to stop." };
+  }
+  running.isStopping = true;
+  try {
+    await $.http.fetch(`${SOCKET_URL}/stop`, { method: "POST", socketPath: running.socket });
+  } catch {
+    // The server may end before its answer reaches the mod; its end below is what counts.
+  }
+  await running.ended;
+  const { port } = new URL(running.url);
+  return {
+    result: `spot's server stopped, and port ${port} is free. The next /spot:up goes on where you left off.`,
+  };
+}
+
+/**
  * How the page shows the end of a turn: interrupted, where the user interrupted it, whatever
  * Claude Code wrote before; else Claude Code's last text, or why the turn ended without one.
  */
@@ -287,10 +330,10 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
 }
 
 /**
- * Gives the session the tool mcp__spot__start, which /spot:up's skill calls, and serves it; and,
- * once the server runs, submits the page's prompts one at a time, and posts to the server under
- * each prompt's id whether it waits while Claude Code is busy, once the turn of the main loop that
- * it started runs, and how that turn ended.
+ * Gives the session the tools mcp__spot__start, which /spot:up's skill calls, and mcp__spot__stop,
+ * which /spot:dn's calls, and serves them; and, once the server runs, submits the page's prompts
+ * one at a time, and posts to the server under each prompt's id whether it waits while Claude Code
+ * is busy, once the turn of the main loop that it started runs, and how that turn ended.
  */
 export const register: Register = (on, options) => {
   const state: State = { isPulling: false, waiting: [], turns: new Map() };
@@ -302,10 +345,17 @@ export const register: Register = (on, options) => {
         "Starts spot's server for /spot:up, or finds the one this session runs, and gives what /spot:up tells the user, for /spot:up to say in the user's language. Call it only as /spot:up says.",
       inputSchema: JUDGMENT_SCHEMA,
     });
+    await $.tool.register({
+      name: "stop",
+      description:
+        "Stops spot's server that this session runs, for /spot:dn, and gives what /spot:dn tells the user, for /spot:dn to say in the user's language. Call it only as /spot:dn says.",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    });
     return next(e);
   });
 
   on("tool.run", { tool: "mcp__spot__start" }, ($, e) => runStart($, state, options, e));
+  on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
 
   // A turn of the main loop that a prompt of the page started names the prompt's id in its text.
   on("turn.start", ($, e, next) => {

@@ -1,4 +1,4 @@
-// What the page knows of the threads of feedback, as spot's server keeps them while it runs: each
+// What the page knows of the threads of feedback, as spot's server keeps them across its runs: each
 // on a file's lines or on the file as a whole, its comment and replies each with where it stands
 // until Claude Code's answer comes, then with the answer, and whether the user has seen each
 // answer; and how the user opens one, replies in it, and resolves it.

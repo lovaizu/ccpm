@@ -1,6 +1,6 @@
-// Which threads of feedback the page shows while the server runs: each opened by a comment on a
-// file's lines or on the file as a whole, the comments and replies in it each with where it stands
-// until Claude Code's answer comes, then with the answer, until the user resolves the thread.
+// Which threads of feedback the page shows: each opened by a comment on a file's lines or on the
+// file as a whole, the comments and replies in it each with where it stands until Claude Code's
+// answer comes, then with the answer, until the user resolves the thread.
 import { PROGRESS, WrongMessage, type Ending, type Progress } from "./relay";
 
 /** The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later. */
@@ -64,10 +64,16 @@ export class Threads {
   #tell: (event: string, data: unknown) => void;
 
   /**
-   * Tells `tell` each change: the event `thread` with a thread opened or changed, and `resolved`
-   * with `{ id }` of a thread that left the page.
+   * Starts with `kept`, the threads that the server's last run left, in the order they were
+   * opened, each comment or reply that still stood where it was without an answer, as the end of
+   * its turn never reaches this run. Tells `tell` each change: the event `thread` with a thread
+   * opened or changed, and `resolved` with `{ id }` of a thread that left the page.
    */
-  constructor(tell: (event: string, data: unknown) => void) {
+  constructor(kept: Thread[], tell: (event: string, data: unknown) => void) {
+    for (const thread of kept) {
+      for (const exchange of thread.exchanges) delete exchange.progress;
+      this.#threads.set(thread.id, thread);
+    }
     this.#tell = tell;
   }
 

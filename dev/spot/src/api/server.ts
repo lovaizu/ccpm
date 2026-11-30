@@ -54,6 +54,34 @@ export async function resolveThread(id: string): Promise<void> {
   );
 }
 
+// The last value sent to each path that the server keeps a value at, settled once it's answered.
+const keeping = new Map<string, Promise<void>>();
+
+/**
+ * Has the server keep `value` as JSON at `path`, `/api/view` for where the user stands in the work
+ * or `/api/preferences` for the user's preferences, in place of what it kept. It goes once the
+ * value sent before to the same path is answered, so that the server keeps the last one sent.
+ * Throws Refused where the server refuses the page's token, and Error, naming the status and the
+ * server's answer, where it refuses the value.
+ */
+export function keep(path: "/api/view" | "/api/preferences", value: unknown): Promise<void> {
+  const sent = (keeping.get(path) ?? Promise.resolve())
+    .catch(() => undefined)
+    .then(() => put(path, value));
+  keeping.set(path, sent);
+  return sent;
+}
+
+async function put(path: string, value: unknown): Promise<void> {
+  await checked(
+    await fetch(path, {
+      method: "PUT",
+      headers: { ...headers(), "Content-Type": "application/json" },
+      body: JSON.stringify(value),
+    }),
+  );
+}
+
 // One server-sent event, as spot's server/relay.ts writes it.
 function eventOf(block: string): ServerEvent | undefined {
   let event = "message";
