@@ -1,13 +1,16 @@
-"""Decides what rn's hook does once one of rn's roles ends, so that no instruction to a role or
-restart of it holds what must happen every time: it finds the role's work by the result that the
-role names last, checks each result of that work against its schema and keeps the role going
-until each holds, moves each task on by its role's result, and removes the trials' folders that
-the role leaves."""
+"""Decides what rn's hooks do in rn's roles, so that no instruction to a role or restart of it
+holds what must happen every time. Once a role ends, the hook finds the role's work by the result
+that the role names last, checks each result of that work against its schema and keeps the role
+going until each holds, moves each task on by its role's result, and removes the trials' folders
+that the role leaves. When Claude Code would ask the user to approve an rm or rmdir that a role
+runs, the hook turns the prompt down and tells the role how to write the rm so that it runs
+without one, as a role that waits on a prompt stops the work until the user comes back."""
 
 from __future__ import annotations
 
 import json
 import os
+import shlex
 from collections.abc import Sequence
 from typing import Any
 
@@ -17,19 +20,44 @@ from place import WorkPlace, of_folder
 from repository import trial
 from steering import closed, record, rounds
 
-USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
+USAGE = (
+    "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
+    "       role asked   (Claude Code's input of PermissionRequest on stdin)\n"
+)
 # The roles of rn that write a result, as Claude Code names a plugin's agent in `agent_type`.
 _ROLES = {"generator", "refactorer", "evaluator", "fixer"}
+# What Claude Code names each of rn's agents in `agent_type`: the plugin's name, then the agent's.
+_RN = "rn:"
+# The commands that delete a file or a folder, which Claude Code holds for approval where it can't
+# be sure of the path, such as one on a variable that may be empty.
+_REMOVERS = {"rm", "rmdir"}
+# The shell's operators that end one command and start the next, as one token of these characters,
+# such as `&&`, `|`, or the `(` of `$(`. A newline ends a command as `;` does.
+_SEPARATORS = ";&|("
+# The characters of a redirection, read as tokens of their own so that the `&` of one, such as
+# `>&` or `2>&1`, stays in it and doesn't read as the `&` that starts the next command.
+_REDIRECTIONS = "<>"
+# The shell's reserved words after which the next word is a command, as in `do rm "$f"; done`.
+_OPENERS = {"then", "do", "else"}
+# What the role reads where its rm's prompt is turned down: the way to write an rm that runs
+# without a prompt, as the hook sees the command before its variables expand and can't tell an
+# empty one, so it lets no rm through itself.
+TURNED_DOWN = (
+    "role: rn turns down the approval prompt of this rm, so that the work runs on without waiting"
+    ' for the user. Write each path literally, or guard each variable in it as "${VAR:?}", which'
+    " stops the shell where the variable is empty, and run it again."
+)
 
 
 def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     """The exit code, stdout, and stderr of `role ended`, with Claude Code's input of the
-    SubagentStop event, and with rn's folder at `plugin_root`.
+    SubagentStop event, or of `role asked`, with its input of the PermissionRequest event, and
+    with rn's folder at `plugin_root`.
 
-    - For an agent that isn't one of rn's roles that write a result, as `agent_type` names it,
-      `rn:<role>` or `<role>`: 0, doing nothing.
-    - For one of those roles: its work is the one whose result the last line of its reply,
-      `last_assistant_message`, names by its absolute path, as
+    - For `ended`, with an agent that isn't one of rn's roles that write a result, as
+      `agent_type` names it, `rn:<role>` or `<role>`: 0, doing nothing.
+    - For `ended`, with one of those roles: its work is the one whose result the last line of its
+      reply, `last_assistant_message`, names by its absolute path, as
       `<worktree>/.rn/<work>/tasks/<id>/<nn>-<stage>/<role>.json`, as Claude Code tells the hook
       nothing else of which work the role served. 2 where that line names no such result that
       lies there, saying to end the reply with it. Otherwise 2 with each result of the work that
@@ -39,8 +67,17 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
       each task on by its next role's result as `record.moved` does, writing the steering where it
       changes and the closed tasks as `closed.added` does, removes the work's trials' folders as
       `trial.removed` does, and gives 0.
-    - 2 with the usage where the arguments are other than `ended`.
+    - For `asked`, with Claude Code's input of the PermissionRequest event of the Bash tool: 0,
+      and on stdout the decision that denies the prompt with TURNED_DOWN as its message, where
+      the agent is one of rn's roles, its `agent_type` starting `rn:`, and the command in
+      `tool_input.command` runs rm or rmdir as a command, such as `cd x && rm -r "$d"` or
+      `for f in a; do rmdir "$f"; done`, not as another's word, such as `git rm x`. Otherwise 0
+      with nothing on stdout, which leaves the prompt as it is, as it does for a command whose
+      quotes don't close, which it can't read.
+    - 2 with the usage where the arguments are other than `ended` or `asked`.
     """
+    if list(argv) == ["asked"]:
+        return 0, _asked(json.loads(given)), ""
     if list(argv) != ["ended"]:
         return 2, "", USAGE
     hook = json.loads(given)
@@ -61,6 +98,36 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     _moved(work, schemas)
     trial.removed(work)
     return 0, "", ""
+
+
+def _asked(hook: dict[str, Any]) -> str:
+    """The decision on the prompt, as JSON, or "" to leave it as it is."""
+    agent = str(hook.get("agent_type") or "")
+    if not agent.startswith(_RN) or not _removes(hook["tool_input"]["command"]):
+        return ""
+    decision = {"behavior": "deny", "message": TURNED_DOWN}
+    said = {"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": decision}}
+    return json.dumps(said) + "\n"
+
+
+def _removes(command: str) -> bool:
+    """Whether the command runs rm or rmdir as a command, where its quotes close."""
+    on_one_line = command.replace("\n", ";")
+    lexer = shlex.shlex(on_one_line, posix=True, punctuation_chars=_SEPARATORS + _REDIRECTIONS)
+    lexer.whitespace_split = True
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        return False
+    starts = True
+    for token in tokens:
+        if starts and token in _REMOVERS:
+            return True
+        # An empty word, such as `""`, separates nothing, though `all` holds for a word of no
+        # characters.
+        separates = bool(token) and all(each in _SEPARATORS for each in token)
+        starts = separates or (starts and token in _OPENERS)
+    return False
 
 
 def _served(reply: str, name: str) -> WorkPlace | None:

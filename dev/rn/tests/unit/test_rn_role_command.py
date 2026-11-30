@@ -3,8 +3,8 @@ alone, a role's result moving its task on with nothing committed, a task that en
 into the closed tasks, the work found by the result that the role names last, a reply that names
 no such result keeping the role going, each result out of its schema keeping the role going, a
 role that ends with no result kept going, work in another worktree left alone, the work ended and
-the work of an earlier rn left alone, the trials' folders removed, the inspector left alone, and
-arguments of another form."""
+the work of an earlier rn left alone, the trials' folders removed, the inspector left alone, a
+role's rm prompt turned down, every other prompt left as it is, and arguments of another form."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import pytest
 import rn_files
 from place import WorkPlace
 from repo_files import git, write_files
-from role.command import USAGE, main
+from role.command import TURNED_DOWN, USAGE, main
 
 NAME = "20261126-invoice-from-statement"
 MADE = {"result": "made", "files": [rn_files.COMMAND]}
@@ -261,6 +261,101 @@ def test_the_inspector_that_writes_no_result_is_left_alone(made: WorkPlace) -> N
     before = git(made.worktree, "rev-parse", "HEAD")
     assert ended("rn:inspector", "no findings") == (0, "", "")
     assert git(made.worktree, "rev-parse", "HEAD") == before
+
+
+def asked(agent: str | None, command: str) -> tuple[int, str, str]:
+    """What the hook gives where Claude Code would ask the user to approve the agent's command,
+    with no agent where the main conversation runs it."""
+    hook: dict[str, Any] = {
+        "session_id": "abc123",
+        "transcript_path": "/t/abc123.jsonl",
+        "cwd": "/",
+        "permission_mode": "bypassPermissions",
+        "hook_event_name": "PermissionRequest",
+        "tool_name": "Bash",
+        "tool_input": {"command": command, "description": "Remove the folder"},
+    }
+    if agent is not None:
+        hook.update(agent_id="a1", agent_type=agent)
+    return main(["asked"], json.dumps(hook), rn_files.RN)
+
+
+DENIED = {
+    "hookSpecificOutput": {
+        "hookEventName": "PermissionRequest",
+        "decision": {"behavior": "deny", "message": TURNED_DOWN},
+    }
+}
+
+
+@pytest.mark.parametrize(
+    ("agent", "command"),
+    [
+        ("rn:generator", 'rm -rf "$folder/build"'),
+        ("rn:inspector", 'rmdir "$folder"'),
+        ("rn:evaluator", 'cd "$work" && rm -r "$trial"'),
+        ("rn:fixer", 'ls "$work"\nrm -f "$work/old.json"'),
+        ("rn:refactorer", 'gone=$(rm -rv "$trial")'),
+        ("rn:generator", 'for f in "$a" "$b"; do rm "$f"; done'),
+        ("rn:generator", 'if [ -d "$d" ]; then rm -r "$d"; fi'),
+        ("rn:generator", 'if [ -f "$f" ]; then :; else rm -r "$d"; fi'),
+    ],
+    ids=[
+        "rm",
+        "rmdir",
+        "after-and",
+        "after-newline",
+        "in-substitution",
+        "in-loop",
+        "in-then",
+        "in-else",
+    ],
+)
+def test_the_prompt_of_an_rm_by_rns_role_is_turned_down(agent: str, command: str) -> None:
+    """Given one of rn's roles whose command runs rm or rmdir as a command, alone, after another
+    command, inside a substitution, in a loop, or in either branch of an if.
+    When Claude Code would ask the user to approve it.
+    Then the hook denies the prompt, telling the role to write the path literally or guard each
+    variable as "${VAR:?}" and run it again."""
+    code, out, err = asked(agent, command)
+    assert (code, json.loads(out), err) == (0, DENIED, "")
+    assert 'guard each variable in it as "${VAR:?}"' in TURNED_DOWN
+    assert "run it again" in TURNED_DOWN
+
+
+@pytest.mark.parametrize(
+    ("agent", "command"),
+    [
+        (None, 'rm -rf "$folder"'),
+        ("Explore", 'rm -rf "$folder"'),
+        ("other:generator", 'rm -rf "$folder"'),
+        ("rn:generator", "curl https://example.com"),
+        ("rn:generator", "git rm notes.md"),
+        ("rn:generator", "echo rm; ls # rm x"),
+        ("rn:generator", "echo done >&rm"),
+        ("rn:generator", 'echo "" rm'),
+        ("rn:generator", 'echo "it is not closed; rm x'),
+    ],
+    ids=[
+        "main-conversation",
+        "another-agent",
+        "another-plugins-agent",
+        "another-command",
+        "rm-as-a-word-of-git",
+        "rm-as-a-word-or-comment",
+        "rm-as-a-redirections-file",
+        "rm-after-an-empty-word",
+        "quotes-unclosed",
+    ],
+)
+def test_every_other_prompt_is_left_as_it_is(agent: str | None, command: str) -> None:
+    """Given an rm by the main conversation, by an agent that isn't rn's, or by another plugin's
+    agent of a role's name; or a role's command that runs no rm, or holds rm only as another
+    command's word, even after an empty one, as the file of a redirection, or in a comment, or whose
+    quotes don't close, so it can't be read.
+    When Claude Code would ask the user to approve it.
+    Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
+    assert asked(agent, command) == (0, "", "")
 
 
 def test_arguments_of_another_form_give_the_usage() -> None:

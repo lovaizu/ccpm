@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Add to rn's hooks a PermissionRequest hook, run as `role asked`, that turns down the approval prompt of an rm or rmdir run by one of rn's roles, with a message telling the role to write the path literally or guard each variable as \"${VAR:?}\" and run it again, and leaves every other prompt as it is; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
-      "kind": "code",
-      "refactor": "refactor-code"
-    },
-    {
       "id": "002",
       "task": "Say in dev/rn/architecture.md, where it describes the hook, that the hook also turns down an rm's approval prompt in rn's roles, and why.",
       "kind": "architecture",
@@ -45,7 +39,9 @@
     "No script of rn's own deletes files: a script gets the path after the shell expands it, so it would bring back the danger the check guards against.",
     "The hook turns down only an rm or rmdir prompt of one of rn's roles; every other prompt, and every prompt outside rn's roles, stays as it is.",
     "The deliverables: the hook in plugins/rn/hooks/hooks.json, its code in plugins/rn/domain/scripts/role/command.py, its tests in dev/rn/tests/unit/test_rn_role_command.py, the hook's part of dev/rn/architecture.md, and rn 0.13.1 in plugin.json and CHANGELOG.md.",
-    "The user judges the work by the orchestrator's report of the tests and a trial, and sees no deliverable before the hand-over."
+    "The user judges the work by the orchestrator's report of the tests and a trial, and sees no deliverable before the hand-over.",
+    "Round 1 of task 001 holds but for one point: the opening of `main`'s docstring names only `role ended` and SubagentStop, and its first item reads as if `asked` too did nothing for an agent outside the roles that write a result, though `asked` turns down the inspector's rm too; the docstring says each subcommand on its own.",
+    "An rm that the hook doesn't read as one, such as after sudo, xargs, or find -exec, or inside backticks or bash -c, keeps its prompt as before, as rn's roles seldom write those forms."
   ],
   "rn": "0.13.0"
 }

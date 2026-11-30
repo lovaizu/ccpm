@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Add to rn's hooks a PermissionRequest hook, run as `role asked`, that turns down the approval prompt of an rm or rmdir run by one of rn's roles, with a message telling the role to write the path literally or guard each variable as \"${VAR:?}\" and run it again, and leaves every other prompt as it is; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    }
+  ]
+}
