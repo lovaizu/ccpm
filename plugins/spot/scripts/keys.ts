@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const PLACE = join(homedir(), ".claude", "keybindings.json");
+const KEYBINDINGS = join(homedir(), ".claude", "keybindings.json");
 const SUBMIT = "chat:submit";
 const NEWLINE = "chat:newline";
 // Claude Code's own bindings of the two actions in the Chat context. Shift+Enter, which its
@@ -49,9 +49,10 @@ function isObject(value: unknown): value is Record<string, unknown> {
 // ignores a binding whose modifier it doesn't know, and a chord, of keystrokes apart by spaces,
 // takes more than one key press, so neither gives a keystroke.
 function keystrokeOf(written: string): string | undefined {
+  if (/\s/.test(written)) return undefined;
   const parts = written.toLowerCase().split("+");
   const key = parts.pop() ?? "";
-  if (key === "" || /\s/.test(written)) return undefined;
+  if (key === "") return undefined;
   const modifiers = new Set<string>();
   for (const part of parts) {
     const modifier = Object.hasOwn(MODIFIERS, part) ? MODIFIERS[part] : undefined;
@@ -69,15 +70,18 @@ function chatBindingsOf(text: string): Array<[string, string | null]> {
   try {
     file = JSON.parse(text);
   } catch (error) {
-    throw new Refusal(`${PLACE} isn't JSON: ${(error as Error).message}`);
+    throw new Refusal(`${KEYBINDINGS} isn't JSON: ${(error as Error).message}`);
   }
+  // A file with no "bindings", as the "{}" that stands for no file, changes no key.
   const blocks = isObject(file) ? (file.bindings ?? []) : undefined;
   if (!Array.isArray(blocks)) {
-    throw new Refusal(`${PLACE} must be a JSON object whose "bindings" is an array of blocks`);
+    throw new Refusal(
+      `${KEYBINDINGS} must be a JSON object whose "bindings" is an array of blocks`,
+    );
   }
   const found: Array<[string, string | null]> = [];
   blocks.forEach((block: unknown, index) => {
-    const where = `${PLACE}: bindings[${index}]`;
+    const where = `${KEYBINDINGS}: bindings[${index}]`;
     if (!isObject(block) || !isObject(block.bindings)) {
       throw new Refusal(`${where} must be an object whose "bindings" maps keystrokes to actions`);
     }
@@ -93,9 +97,9 @@ function chatBindingsOf(text: string): Array<[string, string | null]> {
   return found;
 }
 
-function textOfFile(): string {
+function textOfKeybindings(): string {
   try {
-    return readFileSync(PLACE, "utf8");
+    return readFileSync(KEYBINDINGS, "utf8");
   } catch (error) {
     // Claude Code takes its defaults where the user has made no keybindings file.
     if ((error as { code?: string }).code === "ENOENT") return "{}";
@@ -112,7 +116,7 @@ function keysOf(text: string): { submit: string[]; newline: string[] } {
 }
 
 try {
-  console.log(JSON.stringify(keysOf(textOfFile())));
+  console.log(JSON.stringify(keysOf(textOfKeybindings())));
 } catch (error) {
   if (!(error instanceof Refusal)) throw error;
   console.error(`spot: keys: ${error.message}`);
