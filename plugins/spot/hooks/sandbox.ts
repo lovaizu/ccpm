@@ -60,17 +60,17 @@ export function addressOf(judgment: Judgment, setting: string): string {
 
 /**
  * Gives /spot's answer for the page at `url`: the judgment, then, inside sbx, the page's URL alone
- * where `isPublished` says that the page's port is already published to the host, and else the
- * command that publishes it to the host's loopback alone, and the page's URL. Outside sbx,
- * `isPublished` changes nothing.
+ * where `isPortPublished` says that the page's port is already published to the host, and else
+ * the command that publishes it to the host's loopback alone, and the page's URL. Outside sbx,
+ * `isPortPublished` changes nothing.
  */
-export function answerOf(judgment: Judgment, url: string, isPublished: boolean): string {
+export function answerOf(judgment: Judgment, url: string, isPortPublished: boolean): string {
   if (!judgment.isInsideSbx) {
     return `Claude judged that this session runs outside a Docker Sandbox (sbx). Open ${url}`;
   }
   const port = new URL(url).port;
   const inside = `Claude judged that this session runs inside the Docker Sandbox (sbx) ${judgment.sandboxName}`;
-  if (isPublished) {
+  if (isPortPublished) {
     return `${inside}, whose port ${port} is published to the host. Open ${url}`;
   }
   return [

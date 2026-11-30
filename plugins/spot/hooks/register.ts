@@ -158,8 +158,8 @@ async function runStart(
     };
   }
   // Each /spot asks again, as the user publishes the port once an earlier answer said to.
-  const published = judgment.isInsideSbx && (await isPublished($, url));
-  return { result: answerOf(judgment, url, published) };
+  const isPortPublished = judgment.isInsideSbx && (await isPublished($, url));
+  return { result: answerOf(judgment, url, isPortPublished) };
 }
 
 /** Gives the session the tool mcp__spot__start, which /spot's skill calls, and serves it. */

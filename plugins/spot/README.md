@@ -55,9 +55,8 @@ inside a Docker Sandbox, and answers with the page's address:
 ### Reach the page from a Docker Sandbox
 
 Where Claude Code runs inside a Docker Sandbox (sbx), run `/spot` as you would elsewhere, with no
-setting to change. `/spot` asks its server through the host's port. Where the port isn't
-published to the host yet, the answer gives the command to run on the host, then the page's
-address:
+setting to change. `/spot` asks its server through the host's port. Where the port isn't published
+to the host yet, the answer gives the command to run on the host, then the page's address:
 
 ```console
 ❯ /spot:spot
@@ -93,8 +92,7 @@ the page's address alone:
 ```
 
 spot's server answers only at the address that `/spot` gives, so open `127.0.0.1`, not
-`localhost`. For
-who can reach the port that the command publishes, see
+`localhost`. For who can reach the port that the command publishes, see
 [Can someone else read your code through the page?](#can-someone-else-read-your-code-through-the-page).
 
 ### Set the address or the port yourself
@@ -204,9 +202,8 @@ for a request that names the exact address that `/spot` gave, comes from a page 
 carries the random token that the address holds after `#`. Any other request gets a refusal, but
 for the one by which `/spot` checks that the port reaches its own server: that request gets the
 token's SHA-256 digest, which `/spot` compares with the digest of its own token, and from which no
-one can work out the token. The token stays in your browser, never
-in a request's address, so it doesn't reach a server's log or another site. The page loads nothing
-from other sites.
+one can work out the token. The token stays in your browser, never in a request's address, so it
+doesn't reach a server's log or another site. The page loads nothing from other sites.
 
 ## Documentation
 

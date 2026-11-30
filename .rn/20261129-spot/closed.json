@@ -93,6 +93,16 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Make /spot, inside sbx, give the page's URL alone where its port is already published to the host, and the host's sbx port publish command with the URL where it isn't, telling the two apart by reaching its own server through host.docker.internal at that port. The user publishes the port only once /spot gives the command, so whether the sandbox reaches its server so is checked by the user's try, not before. The README shows both answers.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }
