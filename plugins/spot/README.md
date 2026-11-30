@@ -137,17 +137,17 @@ not the Python it needs. In Claude Code, in the project's folder, you run `/spot
 ● Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
 ```
 
-You open the address in your browser and pick `README.md` at the side. You press the number of line
-5, then the number of line 9 with Shift held, which selects the Installation section. You write
-your comment under it:
+You open the address in your browser and pick `README.md` in the file list at the left. You press
+the number of line 5, then the number of line 9 with Shift held, which selects the Installation
+section. You write your comment under it:
 
 ![spot's page with lines 5 to 9 of README.md selected and a comment on them](images/comment.png)
 
 You press **Send to Claude Code**, or Enter, as in Claude Code's prompt. The comment enters your
 session as a prompt that names the file and the lines, as
 `A comment from spot on README.md, lines 5-9 (<id>):`. Claude Code reads the README and
-pyproject.toml, and its answer shows in the comment's thread, in the conversation pane at the right
-of the file. A speech bubble beside line 9 marks the thread:
+`pyproject.toml`. Its answer shows in the comment's thread, in the conversation pane at the right of
+the file. A speech bubble beside line 9 marks the thread:
 
 ![spot's conversation pane with Claude Code's answer, which proposes a line on Python 3.10 and asks whether to make the edit](images/answer.png)
 
@@ -156,7 +156,7 @@ You agree with what Claude Code proposes, so you reply in the thread:
 ![spot's conversation pane with the reply "Fix it so." written under Claude Code's answer](images/reply.png)
 
 You press **Reply**, or Enter. The reply enters your session as your next prompt, which names the
-same lines, and Claude Code fixes the README. Your session's conversation holds the reply and the
+same lines. Claude Code fixes the README. Your session's conversation holds the reply and the
 fix, after your comment and Claude Code's answer:
 
 ```console
@@ -182,8 +182,8 @@ fix, after your comment and Claude Code's answer:
   README.md and committed it as f46d0d8. I didn't push, because the repo has no remote.
 ```
 
-The page shows the fixed README once Claude Code writes it, with no reload, and Claude Code's answer
-to your reply in the thread:
+Once Claude Code writes the README, the page shows the fixed file with no reload. The thread shows
+Claude Code's answer under your reply:
 
 ![spot's page showing README.md with the new line 7 on the Python that tidy needs, and Claude Code's answer under the reply in the thread](images/fixed.png)
 

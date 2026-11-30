@@ -67,16 +67,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "023",
-      "task": "Fill the TODO: at plugins/spot/README.md:177 with the rest of the example run as screens of spot's page as it now looks, kept in plugins/spot/images/: Claude Code's answer in the comment's thread in the conversation pane, the user's reply there that asks for the fix, the same reply in the session's conversation, the fixed README, and Resolve taking the thread off the page; comment.png and fixed.png retaken in the page's new look.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "next": "refactorer",
-      "evaluated": 1
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
