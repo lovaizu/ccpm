@@ -1,13 +1,12 @@
 {
   "ost": {
-    "outcome": "A user who starts work through rn finds it running on without them, as none of rn's roles waits on an approval prompt for an rm it runs, and each role deletes the files it meant to delete.",
+    "outcome": "A user who starts work through rn finds it running on without them, as nothing in a conversation that runs rn, its roles or the conversation itself, waits on an approval prompt for an rm it runs, and each deletes the files it meant to delete.",
     "opportunities": [
       {
-        "opportunity": "rn's roles run to their end without waiting on an approval prompt for rm.",
+        "opportunity": "The work that rn runs goes on to its end without waiting on an approval prompt for rm.",
         "solutions": [
           {
             "solution": "When one of rn's roles runs an rm that Claude Code would hold for the user's approval, such as one on a possibly empty variable path, rn's hook turns the prompt down and tells the role to write the path literally or guard each variable as \"${VAR:?}\"; the role rewrites the rm, which then runs without a prompt, and goes on. No other prompt, and nothing outside rn's roles, changes.",
-            "target": true,
             "assumptions": [
               "Claude Code runs a plugin's PermissionRequest hook for an rm prompt of a background subagent, in bypassPermissions too.",
               "The hook's input names the role in agent_type as rn:<role>, and the command in tool_input.command.",
@@ -15,12 +14,42 @@
               "An rm with each variable guarded as \"${VAR:?}\", or with a literal path, runs without a prompt in bypassPermissions."
             ],
             "stage": "trying"
+          },
+          {
+            "solution": "When an rm in a conversation that runs rn, in one of rn's roles or in the conversation itself, would be held for the user's approval, rn's hook turns the prompt down and tells it to write the path literally or guard each variable as \"${VAR:?}\"; it rewrites the rm, which then runs without a prompt, and goes on. A conversation runs rn once the user started rn in it by /rn:on or /rn:up, as its record shows. Every other prompt, and every conversation that doesn't run rn, stays as it is.",
+            "target": true,
+            "assumptions": [
+              "Claude Code runs a plugin's PermissionRequest hook for an rm prompt of a background subagent, in bypassPermissions too.",
+              "The hook's input names the role in agent_type as rn:<role>, and the command in tool_input.command.",
+              "A deny with a message from PermissionRequest shows the user no prompt, and the role reads the message, rewrites the rm, and deletes the files it meant to delete.",
+              "An rm with each variable guarded as \"${VAR:?}\", or with a literal path, runs without a prompt in bypassPermissions.",
+              "The hook's input names the conversation's record in transcript_path, and the record holds each command the user typed, /rn:on and /rn:up among them, as `<command-name>/rn:on</command-name>` in a user entry.",
+              "Where the hook turns the prompt down in the conversation itself, it rewrites the rm and goes on, as a role does."
+            ]
           }
         ]
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Make rn's PermissionRequest hook, `role asked`, also turn down the approval prompt of an rm or rmdir in the conversation itself where that conversation runs rn, as its record at transcript_path shows a user entry of /rn:on or /rn:up, with the same message; leave every other prompt and every conversation that doesn't run rn as it is; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "005",
+      "task": "Say in dev/rn/architecture.md, where it describes the hook turning down an rm's approval prompt, that it does so in the conversation that runs rn too, not only in its roles, and why.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "006",
+      "task": "Say in rn 0.13.1's entry of plugins/rn/CHANGELOG.md, in the user's terms, that a conversation that runs rn, not only rn's roles, no longer stops at the approval prompt of an rm.",
+      "kind": "general"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #117.",
@@ -32,7 +61,10 @@
     "Round 1 of task 001 holds but for one point: the opening of `main`'s docstring names only `role ended` and SubagentStop, and its first item reads as if `asked` too did nothing for an agent outside the roles that write a result, though `asked` turns down the inspector's rm too; the docstring says each subcommand on its own.",
     "An rm that the hook doesn't read as one, such as after sudo, xargs, or find -exec, or inside backticks or bash -c, keeps its prompt as before, as rn's roles seldom write those forms.",
     "A trial in this conversation held each assumption of the target: with the hook in place, a background rn:inspector in bypassPermissions ran `rm -- \"$S/$n.png\"`; the hook got agent_type rn:inspector and turned the prompt down, the role rewrote it as `rm -- \"${S:?}/${n:?}.png\"`, which ran without a prompt, and both files were gone, with no prompt shown to the user.",
-    "Round 1 of task 002 holds: the figure's label that the hook runs the scripts where a role asks for an rm is true, as the hook runs `role asked`, and the sequence's step where the hook answers the role is true too, so neither changes."
+    "Round 1 of task 002 holds: the figure's label that the hook runs the scripts where a role asks for an rm is true, as the hook runs `role asked`, and the sequence's step where the hook answers the role is true too, so neither changes.",
+    "Of the three rm prompts that the transcripts of earlier conversations show, two came in rn's roles (an evaluator's, waiting 57 minutes, and a generator's, waiting 6 hours 49 minutes overnight), and the hook turns both down; the third came in the conversation that ran rn, which the user had to break into after 75 seconds.",
+    "The user said that the conversation that runs rn is within the work's purpose, as issue #117 asks that work started through rn runs on without them; the hook turns its rm prompts down too, and a conversation that doesn't run rn keeps its prompts, as rn is a plugin that others install and its hook runs in each of their conversations.",
+    "A trial in this conversation showed that the hook's input in the conversation itself holds transcript_path, with no agent_type, and that the record there holds `<command-name>/rn:on</command-name>` in a user entry."
   ],
   "rn": "0.13.0"
 }
