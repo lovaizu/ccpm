@@ -72,7 +72,14 @@
       "id": "014",
       "task": "Bring plugins/spot/README.md and plugins/spot/CHANGELOG.md to the threads: a comment on lines or on the whole file stays on the page as a thread, Claude Code's answer shows in it, the user replies and asks for the fix there, each reply also entering the session's conversation, and Resolve takes the thread off the page.",
       "kind": "readme",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content"
+    },
+    {
+      "id": "016",
+      "task": "Make spot's page stand on a design system before the threads are built on it: a design plan for spot made by the frontend-design skill (its color, type, layout and principles, for a developer reviewing their own repository's files beside Claude Code), kept in dev/spot/; its tokens in dev/spot/src/App.css's Tailwind @theme, colors named by role with their dark-mode values, type, spacing and radius; an Element component in dev/spot/src/elements/ for each part the page uses, such as the button and the text field over UI SDK's; and every existing component built from those Elements and tokens, with no Tailwind palette color written outside the tokens.",
+      "kind": "code",
+      "refactor": "refactor-code"
     },
     {
       "id": "015",
@@ -106,7 +113,8 @@
     "The user publishes the port only when /spot's answer gives the command, not before, so the assumption that /spot tells a published port apart is tested by the user's try.",
     "try.sh keeps only the check that it runs from the top of the worktree, as the user asked that nothing unneeded stays, and an argument changes nothing it does.",
     "The comment form sends by the key that ~/.claude/keybindings.json binds to chat:submit in its Chat context, and breaks a line by those it binds to chat:newline, where it binds them, and by Claude Code's defaults where it doesn't: Enter sends, and Shift+Enter or Ctrl+J breaks a line, as the user asked that its keys be Claude Code's. An Enter that confirms the IME's conversion sends nothing, as the user writes Japanese.",
-    "The next target is the threads on the page, Resolve included, as the user finds writing in the terminal tiresome; the fix is asked for by a reply in the thread, with no button of its own."
+    "The next target is the threads on the page, Resolve included, as the user finds writing in the terminal tiresome; the fix is asked for by a reply in the thread, with no button of its own.",
+    "Before the threads, spot's page gets a design system made by frontend-design: tokens by role in Tailwind's @theme and an Element for each part, as the user said the start is what counts; the user installs frontend-design themselves, and sees the design before the threads are built on it."
   ],
   "rn": "0.13.0"
 }
