@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- rn's pull request holds only the changes of your work, as rn keeps its records of a task on the branch only while the task is under way, so your reviewers read only what the work changed. Work that stopped halfway goes on from its branch with `/rn:up`, as the branch holds the records of each task under way as of the last step.
+
 ## [0.13.0] - 2026-11-29
 
 ### Changed
