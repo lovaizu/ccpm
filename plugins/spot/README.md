@@ -296,6 +296,18 @@ The comment waits. spot hands it to the session as your next prompt, and Claude 
 it's done with what it's doing. You can comment on several places in a row without watching the
 session.
 
+The thread shows under each comment and reply where it stands, so you need not send it again or
+check the terminal:
+
+1. Once you send it, the thread says **Taken. It goes to Claude Code next.**
+2. While Claude Code is busy with another turn, the thread says **Waiting while Claude Code is busy.
+   It goes to Claude Code once it's done.**
+3. Once the turn that it started runs, a turning ring shows beside **Claude Code is working on it**,
+   with no percentage, as no one can tell how long a turn takes. Where your system asks for less
+   motion, the ring stands still.
+
+Claude Code's answer then takes that place, or the line that says you interrupted the turn.
+
 spot hands the session one comment or reply at a time, and the next once the turn of the one before
 ends. Each comment and reply then gets its own answer in its own thread.
 

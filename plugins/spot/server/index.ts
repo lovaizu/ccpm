@@ -7,7 +7,7 @@ import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { PROBE_PATH, proofOf } from "./probe";
-import { commandOf, endingOf, isRefusal, Relay, resultOf, WrongMessage } from "./relay";
+import { commandOf, endingOf, isRefusal, progressOf, Relay, resultOf, WrongMessage } from "./relay";
 import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
 
@@ -103,6 +103,12 @@ function serveMod(settings: Settings, relay: Relay, threads: Threads): void {
           // A comment or reply that never reached the session leaves no trace in its thread.
           if (isRefusal(result.result)) threads.withdraw(result.id);
           relay.tell("result", result);
+          return new Response(null, { status: 204 });
+        });
+      }
+      if (pathname === "/progress" && request.method === "POST") {
+        return answerMessage(request, progressOf, ({ id, progress }) => {
+          threads.advance(id, progress);
           return new Response(null, { status: 204 });
         });
       }

@@ -1,0 +1,25 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/DESIGN.md",
+  "dev/spot/src/App.css",
+  "dev/spot/src/elements/Spinner.tsx",
+  "dev/spot/src/features/feedback/ThreadPanel.tsx",
+  "dev/spot/src/state/feedback.ts",
+  "plugins/spot/CHANGELOG.md",
+  "plugins/spot/README.md",
+  "plugins/spot/dist/assets/_.404_-CKdfKDaf.js",
+  "plugins/spot/dist/assets/_.404_-CZYMfjRP.js",
+  "plugins/spot/dist/assets/index-B6fH1XtI.js",
+  "plugins/spot/dist/assets/index-BmZWEoLA.js",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-B1ZjZlzb.css",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CsQb-Ta6.js",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-DGQ0u6kb.css",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-TrYSCSCb.js",
+  "plugins/spot/dist/index.html",
+  "plugins/spot/hooks/register.ts",
+  "plugins/spot/server/index.ts",
+  "plugins/spot/server/relay.ts",
+  "plugins/spot/server/threads.ts"
+ ]
+}

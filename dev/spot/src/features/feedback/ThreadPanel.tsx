@@ -1,38 +1,54 @@
 // How a thread shows in its open card in the lane: a chat, the user's comment and replies in bubbles
-// at the right and Claude Code's answer to each at the left across the card's width, its Markdown
-// rendered, scrolled within the card to the newest message; the field to reply in, with Close and
-// Resolve at its bottom left.
+// at the right and, under each, where it stands until Claude Code's answer to it takes that place at
+// the left across the card's width, its Markdown rendered, scrolled within the card to the newest
+// message; the field to reply in, with Close and Resolve at its bottom left.
 import { toast } from "@ui-sdk/solid/toast";
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, Match, Switch } from "solid-js";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
 import Markdown from "../../elements/Markdown";
-import { reply, resolve, seeAnswers, type Thread } from "../../state/feedback";
+import Spinner from "../../elements/Spinner";
+import { reply, resolve, seeAnswers, type Progress, type Thread } from "../../state/feedback";
 import MessageForm from "./MessageForm";
 import { nameOf } from "./place";
 
-// What follows a comment or reply in the thread: Claude Code's answer, that the user interrupted
-// the turn, or that the answer is awaited.
-function Answer(props: { answer: string | undefined; interrupted: boolean }) {
+// A quiet line under a comment or reply, in the place of its answer.
+function Note(props: { text: string }) {
+  return <p class="text-ink-muted italic">{props.text}</p>;
+}
+
+// What follows a comment or reply in the thread: Claude Code's answer, or that the user interrupted
+// the turn, once the turn has ended; before that, that the server took it, that it waits while
+// Claude Code is busy, or a spinner while the turn that it started runs.
+function Answer(props: {
+  answer: string | undefined;
+  interrupted: boolean;
+  progress: Progress | undefined;
+}) {
   return (
-    <Show
-      when={props.answer}
-      fallback={
-        <p class="text-ink-muted italic">
-          {props.interrupted
-            ? "You interrupted Claude Code's turn."
-            : "Waiting for Claude Code's answer"}
-        </p>
-      }
-    >
-      {(answer) => <Markdown text={answer()} />}
-    </Show>
+    <Switch>
+      <Match when={props.answer}>{(answer) => <Markdown text={answer()} />}</Match>
+      <Match when={props.interrupted}>
+        <Note text="You interrupted Claude Code's turn." />
+      </Match>
+      <Match when={props.progress === "running"}>
+        <Spinner label="Claude Code is working on it" />
+      </Match>
+      <Match when={props.progress === "waiting"}>
+        <Note text="Waiting while Claude Code is busy. It goes to Claude Code once it's done." />
+      </Match>
+      <Match when={props.progress === "taken"}>
+        <Note text="Taken. It goes to Claude Code next." />
+      </Match>
+    </Switch>
   );
 }
 
 /**
  * Shows `thread`: each comment and reply in the order sent, each followed by Claude Code's answer,
- * by a line that says the user interrupted its turn, or by a line that says the answer is awaited.
+ * or by a line that says the user interrupted its turn; before that, by a line that says the server
+ * took it, then one that says it waits while Claude Code is busy, where it does, then by a spinner
+ * with no percentage while the turn that it started runs.
  * While `open` is true, as the user sees it, its messages scroll within it, no taller than half the
  * window, to the newest, as it opens and as each message comes, and it counts each answer in it as
  * seen. As it opens, the page scrolls as little as it takes to show it, as for a thread on the whole
@@ -46,11 +62,13 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
   const place = () => nameOf(props.thread.lines);
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
-  // What's shown of the thread while it's open: each message sent, and each answer or interruption
-  // that came.
+  // What's shown of the thread while it's open: each message sent, where each stands, and each
+  // answer or interruption that came.
   const shown = () =>
     props.open
-      ? props.thread.exchanges.map((each) => `${each.id}:${each.answer ?? ""}:${each.interrupted}`)
+      ? props.thread.exchanges.map(
+          (each) => `${each.id}:${each.progress}:${each.answer ?? ""}:${each.interrupted}`,
+        )
       : [];
   createEffect(shown, (now) => {
     if (now.length === 0) return;
@@ -85,7 +103,11 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
           {(exchange) => (
             <li class="flex flex-col gap-3">
               <Bubble>{exchange.comment}</Bubble>
-              <Answer answer={exchange.answer} interrupted={exchange.interrupted === true} />
+              <Answer
+                answer={exchange.answer}
+                interrupted={exchange.interrupted === true}
+                progress={exchange.progress}
+              />
             </li>
           )}
         </For>

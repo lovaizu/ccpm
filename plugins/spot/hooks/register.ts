@@ -1,8 +1,8 @@
 // spot in the Claude Code session: the tool that /spot:up's skill calls, which starts spot's server
 // and gives what /spot:up tells the user, the pull of each command that the page sends, which
 // commands.ts routes, the order in which the page's prompts go to the session, one at a time, and
-// how each turn that a prompt of the page started ended, which goes back to the server under that
-// prompt's id.
+// where each prompt of the page stands, waiting while Claude Code is busy or in the turn that it
+// started, and how that turn ended, which go back to the server under that prompt's id.
 import type {
   EngineInterface,
   PluginOptions,
@@ -25,6 +25,9 @@ const READY = /^ready (\S+)$/m;
 type Running = { url: string; socket: string; pull: Timer };
 // Also in the server, as server/relay.ts's Command.
 type Command = { id: string; command: string; params: Params };
+// Where a prompt of the page stands once the mod has it: of server/relay.ts's Progress, the steps
+// that the mod hears.
+type Progress = "waiting" | "running";
 
 // 128 random bits in URL-safe Base64 without padding, 22 characters, as server/settings.ts checks
 // and the page's api/token.ts reads.
@@ -84,10 +87,34 @@ type State = {
 };
 
 /**
+ * Posts to the server that the prompt `id` of the page stands at `progress`, and tells the user
+ * where the server can't take it.
+ */
+async function tell(
+  $: EngineInterface,
+  state: State,
+  id: string,
+  progress: Progress,
+): Promise<void> {
+  if (state.running === undefined) return;
+  try {
+    await $.http.fetch(`${SOCKET_URL}/progress`, {
+      method: "POST",
+      body: JSON.stringify({ id, progress }),
+      socketPath: state.running.socket,
+    });
+  } catch (error) {
+    $.ui.toast(
+      `spot: where a comment stands didn't reach its thread on the page: ${String(error)}`,
+    );
+  }
+}
+
+/**
  * Submits the first prompt of the page that waits, where none of the page's is in the session, so
  * that each one has a turn of its own, as Claude Code may take prompts queued together in one turn,
  * and its turn's answer is its own. The next goes once that turn ends, or once the session refuses
- * the prompt.
+ * the prompt. A prompt that the session queues behind a turn under way waits, as the server is told.
  */
 async function submitNext($: EngineInterface, state: State): Promise<void> {
   if (state.inSession !== undefined) return;
@@ -105,6 +132,8 @@ async function submitNext($: EngineInterface, state: State): Promise<void> {
   }
   if (submitted.drop === undefined) {
     next.taken({ submitted: true });
+    // The submission resolves once the prompt's turn started, or once it was queued.
+    if (![...state.turns.values()].includes(next.id)) void tell($, state, next.id, "waiting");
     return;
   }
   state.inSession = undefined;
@@ -122,6 +151,8 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
       state.waiting.push({ id: command.id, text, command: command.command, taken: resolve });
     });
     void submitNext($, state);
+    // Another prompt of the page is in the session, whose turn ends before this one goes.
+    if (state.inSession !== command.id) void tell($, state, command.id, "waiting");
     return taken;
   }
   if (route.to === "agent") {
@@ -264,8 +295,9 @@ async function end($: EngineInterface, state: State, e: TurnCompleteInput): Prom
 
 /**
  * Gives the session the tool mcp__spot__start, which /spot:up's skill calls, and serves it; and,
- * once the server runs, submits the page's prompts one at a time and posts how each turn of the
- * main loop that one of them started ended to the server under the prompt's id.
+ * once the server runs, submits the page's prompts one at a time, and posts to the server under
+ * each prompt's id whether it waits while Claude Code is busy, once the turn of the main loop that
+ * it started runs, and how that turn ended.
  */
 export const register: Register = (on, options) => {
   const state: State = { isPulling: false, waiting: [], turns: new Map() };
@@ -285,7 +317,10 @@ export const register: Register = (on, options) => {
   // A turn of the main loop that a prompt of the page started names the prompt's id in its text.
   on("turn.start", ($, e, next) => {
     const id = e.agentId === undefined ? idOfPrompt(e.text) : undefined;
-    if (id !== undefined && id === state.inSession) state.turns.set(e.turnId, id);
+    if (id !== undefined && id === state.inSession) {
+      state.turns.set(e.turnId, id);
+      void tell($, state, id, "running");
+    }
     return next(e);
   });
 

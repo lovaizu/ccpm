@@ -1,17 +1,26 @@
 // Which threads of feedback the page shows while the server runs: each opened by a comment on a
-// file's lines or on the file as a whole, the comments and replies in it each with Claude Code's
-// answer once it comes, until the user resolves the thread.
-import { WrongMessage, type Ending } from "./relay";
+// file's lines or on the file as a whole, the comments and replies in it each with where it stands
+// until Claude Code's answer comes, then with the answer, until the user resolves the thread.
+import { WrongMessage, type Ending, type Progress } from "./relay";
 
 /** The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later. */
 type Lines = { start: number; end: number };
 
 /**
- * One comment or reply of a thread, under the id of the command that took it to the session, with
- * Claude Code's answer once the turn that it started ends, or `interrupted` where the user
- * interrupted that turn.
+ * One comment or reply of a thread, under the id of the command that took it to the session: with
+ * `progress`, where it stands, until the turn that it started ends; then with Claude Code's answer,
+ * or `interrupted` where the user interrupted that turn.
  */
-type Exchange = { id: string; comment: string; answer?: string; interrupted?: true };
+type Exchange = {
+  id: string;
+  comment: string;
+  progress?: Progress;
+  answer?: string;
+  interrupted?: true;
+};
+
+// The order in which a comment or reply goes on, each step later than the one before.
+const STEPS: readonly Progress[] = ["taken", "waiting", "running"];
 
 /**
  * A thread as the page's state/feedback.ts reads it: on the lines `lines` of the file at `path`,
@@ -92,7 +101,12 @@ export class Threads {
     }
     const lines = linesOf(params);
     const comment = commentOf(params);
-    const thread: Thread = { id, path, ...(lines && { lines }), exchanges: [{ id, comment }] };
+    const thread: Thread = {
+      id,
+      path,
+      ...(lines && { lines }),
+      exchanges: [{ id, comment, progress: "taken" }],
+    };
     this.#threads.set(id, thread);
     this.#tell("thread", thread);
     return { command: "comment", params: { ...placeOf(thread), comment } };
@@ -104,7 +118,7 @@ export class Threads {
       throw new WrongMessage('a reply\'s "thread" must be the id of a thread on the page');
     }
     const comment = commentOf(params);
-    thread.exchanges.push({ id, comment });
+    thread.exchanges.push({ id, comment, progress: "taken" });
     this.#tell("thread", thread);
     return { command: "reply", params: { ...placeOf(thread), comment } };
   }
@@ -117,14 +131,30 @@ export class Threads {
   }
 
   /**
-   * Puts how the turn of the comment or reply `id` ended with it: Claude Code's answer, or that the
-   * user interrupted the turn. Leaves the threads alone where none holds it, as once its thread was
-   * resolved.
+   * Moves the comment or reply `id` on to `progress`. Leaves the threads alone where none holds it,
+   * as once its thread was resolved, where its turn has ended, and where it already stands at
+   * `progress` or later, as the mod's word of a later step may come first.
+   */
+  advance(id: string, progress: Progress): void {
+    const thread = this.#holding(id);
+    if (thread === undefined) return;
+    const exchange = thread.exchanges.find((each) => each.id === id)!;
+    if (exchange.progress === undefined) return;
+    if (STEPS.indexOf(progress) <= STEPS.indexOf(exchange.progress)) return;
+    exchange.progress = progress;
+    this.#tell("thread", thread);
+  }
+
+  /**
+   * Puts how the turn of the comment or reply `id` ended with it, in place of where it stood:
+   * Claude Code's answer, or that the user interrupted the turn. Leaves the threads alone where
+   * none holds it, as once its thread was resolved.
    */
   end(id: string, ending: Ending): void {
     const thread = this.#holding(id);
     if (thread === undefined) return;
     const exchange = thread.exchanges.find((each) => each.id === id)!;
+    delete exchange.progress;
     Object.assign(exchange, ending);
     this.#tell("thread", thread);
   }

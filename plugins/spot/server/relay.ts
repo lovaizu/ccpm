@@ -7,6 +7,13 @@ export type Command = { id: string; command: string; params: Record<string, unkn
 /** How the turn that a comment or reply started ended: with Claude Code's answer, or interrupted. */
 export type Ending = { answer: string } | { interrupted: true };
 
+/**
+ * Where a comment or reply stands before the turn that it started ends: `taken`, held by the server;
+ * `waiting`, with the mod while Claude Code is busy with another turn; `running`, in the turn that
+ * it started.
+ */
+export type Progress = "taken" | "waiting" | "running";
+
 /** A command or a result whose JSON the server can't take, named with what it accepts. */
 export class WrongMessage extends Error {}
 
@@ -77,6 +84,21 @@ export function endingOf(text: string): { id: string; ending: Ending } {
     );
   }
   return { id, ending: { answer } };
+}
+
+/**
+ * Gives the id and where it stands of the mod's JSON, `{ "id": <a command's id>, "progress":
+ * "waiting" }` while Claude Code is busy with another turn, or `{ "id": <a command's id>,
+ * "progress": "running" }` once the turn that its prompt started runs. Throws WrongMessage, naming
+ * what it accepts, for any other text.
+ */
+export function progressOf(text: string): { id: string; progress: Progress } {
+  const { id, progress } = objectOf(text, "a step");
+  if (typeof id !== "string") throw new WrongMessage("a step's \"id\" must be a command's id");
+  if (progress !== "waiting" && progress !== "running") {
+    throw new WrongMessage('a step\'s "progress" must be "waiting" or "running"');
+  }
+  return { id, progress };
 }
 
 /** Gives whether a command's result is a refusal, `{ "error": <why> }`, as the mod writes one. */

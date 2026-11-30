@@ -1,0 +1,1 @@
+import{_t as e,dt as t,f as n}from"./virtual_solid-ssr-entry-client-TrYSCSCb.js";var r=e(`<section class=p-4><h2 class=font-semibold>No such page</h2><p class=text-ink-muted>spot has no page at this address. `);function i(){var e=r(),i=e.firstChild.nextSibling;return t(i,n,null),e}export{i as default};

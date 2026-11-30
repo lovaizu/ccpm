@@ -44,10 +44,11 @@ skill, says why the page looks as it does. The values are in the tokens of
   Markdown rendered in the chrome's type. Neither carries a name, as the side shows who wrote it.
   Only the thread the developer reads is open, the others folded to a row each, so the talk at
   hand reads without the rest.
-- **Motion answers the developer, with one exception.** A button gives a little as it's pressed,
-  and the switch's outline slides to the new choice. The only motion that comes unasked is the dot
-  of a new answer, which pops in once, as it's news the developer waits for. None of it moves
-  where the system asks for reduced motion.
+- **Motion answers the developer, with two exceptions.** A button gives a little as it's pressed,
+  and the switch's outline slides to the new choice. The only motions that come unasked are the dot
+  of a new answer, which pops in once, and the ring under a comment that turns while Claude Code
+  works on it, as both tell the developer of the answer they wait for. None of it moves where the
+  system asks for reduced motion.
 
 ## Color
 

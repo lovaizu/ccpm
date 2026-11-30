@@ -1,6 +1,6 @@
 // What the page knows of the threads of feedback, as spot's server keeps them while it runs: each
-// on a file's lines or on the file as a whole, its comment and replies each with Claude Code's
-// answer once it comes, and whether the user has seen each answer; and how the user opens one,
+// on a file's lines or on the file as a whole, its comment and replies each with where it stands
+// until Claude Code's answer comes, then with the answer, and whether the user has seen each answer; and how the user opens one,
 // replies in it, and resolves it.
 import { createStore } from "solid-js";
 import { resolveThread } from "../api/server";
@@ -17,10 +17,15 @@ export type { Thread };
 export type LineRange = NonNullable<Thread["lines"]>;
 
 /**
- * A comment or a reply, with Claude Code's answer to it once the turn it started has ended, or
- * `interrupted` where the user interrupted that turn.
+ * A comment or a reply, with where it stands until the turn it started has ended, then with Claude
+ * Code's answer to it, or `interrupted` where the user interrupted that turn.
  */
 type Exchange = Thread["exchanges"][number];
+
+/** Where a comment or reply stands until the turn that it started ends. */
+export type Progress = NonNullable<Exchange["progress"]>;
+
+const PROGRESS: readonly unknown[] = ["taken", "waiting", "running"] satisfies Progress[];
 
 const [threads, setThreads] = createStore<Record<string, Thread>>({});
 
@@ -37,6 +42,7 @@ function isExchange(value: unknown): value is Exchange {
     isObject(value) &&
     typeof value.id === "string" &&
     typeof value.comment === "string" &&
+    (value.progress === undefined || PROGRESS.includes(value.progress)) &&
     (value.answer === undefined || typeof value.answer === "string") &&
     (value.interrupted === undefined || value.interrupted === true)
   );
