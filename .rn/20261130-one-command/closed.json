@@ -9,6 +9,16 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Mend the message of `plugins/rn/domain/scripts/repository/worktree.py` that sends the user to `/rn:up` so that it no longer names a second command, with its test under `dev/rn/tests/unit/`, and say `/rn:up` alone in `plugins/rn/README.md`, `dev/rn/architecture.md`, and a `plugins/rn/CHANGELOG.md` entry marked Breaking.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

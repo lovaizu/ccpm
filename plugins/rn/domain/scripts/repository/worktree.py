@@ -37,7 +37,7 @@ def new(work: WorkPlace) -> WorkPlace:
     Refuses: Wrong where work of the name already lies there.
     """
     if os.path.exists(work.folder):
-        raise Wrong(f"the work {work.name} already lies at {work.folder}; pick it up with /rn:up")
+        raise Wrong(f"the work {work.name} already lies at {work.folder}; go on with it")
     os.makedirs(work.folder)
     return work
 

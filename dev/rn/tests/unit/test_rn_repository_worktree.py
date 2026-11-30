@@ -54,9 +54,9 @@ def test_the_work_is_made_at_the_top_of_the_worktree(worktree: str) -> None:
 def test_work_of_a_name_already_taken_is_refused(worktree: str) -> None:
     """Given the work made in the worktree.
     When work of the same name is made there again.
-    Then Wrong is raised, saying to pick it up."""
+    Then Wrong is raised, saying to go on with it."""
     new(WorkPlace(worktree, NAME))
-    with pytest.raises(Wrong, match="pick it up with /rn:up"):
+    with pytest.raises(Wrong, match="go on with it"):
         new(WorkPlace(worktree, NAME))
 
 
