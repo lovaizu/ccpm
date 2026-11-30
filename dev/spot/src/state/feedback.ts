@@ -3,7 +3,7 @@
 // until Claude Code's answer comes, then with the answer, and whether the user has seen each
 // answer; and how the user opens one, replies in it, and resolves it.
 import { createStore } from "solid-js";
-import { resolveThread } from "../api/server";
+import { isObject, resolveThread } from "../api/server";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
 
@@ -29,10 +29,6 @@ type Progress = NonNullable<Exchange["progress"]>;
 const PROGRESS: readonly unknown[] = ["taken", "waiting", "running"] satisfies Progress[];
 
 const [threads, setThreads] = createStore<Record<string, Thread>>({});
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function isLine(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1;

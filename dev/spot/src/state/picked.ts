@@ -5,13 +5,18 @@ import { useSearchParams } from "@solidjs/router";
 import { createEffect } from "solid-js";
 import { isRestored, keepView, keptView } from "./view";
 
+// The path of the file that the address's search parameters name, or undefined where they name none.
+function namedIn(search: { path?: string | string[] }): string | undefined {
+  return typeof search.path === "string" ? search.path : undefined;
+}
+
 /**
  * Gives, under the router, the path of the file that the address names, or undefined where it
  * names none, and the function that has the address name another, keeping its token.
  */
 export function usePicked(): [picked: () => string | undefined, pick: (path: string) => void] {
   const [search, setSearch] = useSearchParams();
-  const picked = () => (typeof search.path === "string" ? search.path : undefined);
+  const picked = () => namedIn(search);
   return [picked, (path) => setSearch({ path })];
 }
 
@@ -25,7 +30,7 @@ export function useKeptPick(): void {
   createEffect(
     () => ({
       restored: isRestored(),
-      named: typeof search.path === "string" ? search.path : undefined,
+      named: namedIn(search),
       kept: keptView().picked,
     }),
     ({ restored, named, kept }) => {

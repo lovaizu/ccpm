@@ -1,0 +1,22 @@
+{
+  "result": "point",
+  "point": "When spot's page starts, it should forget the answers you've seen in threads that are gone, as dev/spot/src/state/seen.ts:20 \"Forgets each answer but those to the comments and replies `ids`, as the others' threads are gone\" and dev/spot/src/state/session.ts:24 \"as the threads forget the answers seen of threads now gone\" both say. It doesn't. Each resolved thread's ids stay in .spot/state.json's \"seen\" for good. In a trial, a seen id of a gone thread was still there after the page loaded and a card was opened. The cause is keepView in dev/spot/src/state/view.ts, which builds each change from the signal. Solid 2 hands back a signal's value from before a set until it flushes, so keepOnly, which runs right after restoreView, reads the empty view the page started with. Nothing shows on the page, and the file only grows. Should the fixer make view.ts start each change from a plain record, the way dev/spot/src/state/preferences.ts does, so that the page forgets them as it says? I recommend yes, as the code's own docs promise it, and preferences.ts already has the way that works under Solid 2.",
+  "files": [
+    "dev/spot/src/api/server.ts",
+    "dev/spot/src/state/feedback.ts",
+    "dev/spot/src/state/picked.ts",
+    "dev/spot/src/state/preferences.ts",
+    "dev/spot/src/state/view.ts",
+    "plugins/spot/server/index.ts",
+    "plugins/spot/server/preferences.ts",
+    "plugins/spot/server/threads.ts",
+    "plugins/spot/server/work.ts",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-CwO0XFSw.js",
+    "plugins/spot/dist/assets/index-D_1mpxrU.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CrqMxP6H.js",
+    "plugins/spot/dist/assets/_.404_-B1GvCIsR.js",
+    "plugins/spot/dist/assets/index-CkFIVdw4.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-B0UaTxU2.js"
+  ]
+}

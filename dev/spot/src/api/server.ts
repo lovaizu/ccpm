@@ -82,6 +82,11 @@ async function put(path: string, value: unknown): Promise<void> {
   );
 }
 
+/** Gives whether `value`, read from the JSON that the server sent, is an object, not a list. */
+export function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 // One server-sent event, as spot's server/relay.ts writes it.
 function eventOf(block: string): ServerEvent | undefined {
   let event = "message";

@@ -5,21 +5,19 @@ import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
-import { keep } from "../api/server";
+import { isObject, keep } from "../api/server";
 
-/**
- * Each preference, left out until the user picks it: the color scheme, and the widths of the file
- * tree, `files`, and of the lane, `lane`, in CSS pixels. Also in spot's server, as
- * server/preferences.ts's Preferences.
- */
-type Preferences = { scheme?: "light" | "dark"; files?: number; lane?: number };
+// Each preference as spot's server keeps it, the server's type alone, as it holds the one form of
+// them.
+import type { Preferences } from "../../../../plugins/spot/server/preferences";
 
 /** A pane whose width the user picks: the file tree, or the lane of threads. */
 export type PaneName = "files" | "lane";
 
 const [preferences, setPreferences] = createSignal<Preferences>({});
-// The preferences as the server is to keep them, which each change starts from, read by no
-// computation.
+// The preferences as the server is to keep them, which each change starts from, as the signal gives
+// its value before a change until Solid flushes it, so that a second change in the same moment
+// would start from the first one's start and undo it.
 let current: Preferences = {};
 // Nothing goes to the server before the page has what it kept, so that the page never writes over
 // it with what it starts with.
@@ -30,10 +28,6 @@ let isRestored = false;
  * `data-color-scheme` on `<html>`, by which App.css picks each token's light or dark value.
  */
 export const scheme = createColorScheme({ global: true });
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 // The preferences, as spot's server/preferences.ts checks them before it keeps them.
 function preferencesOf(value: unknown): Preferences {
@@ -51,10 +45,9 @@ function preferencesOf(value: unknown): Preferences {
 
 function prefer(change: Preferences): void {
   current = { ...current, ...change };
-  const next = current;
-  setPreferences(next);
+  setPreferences(current);
   if (!isRestored) return;
-  keep("/api/preferences", next).catch((error: Error) => toast.error(error.message));
+  keep("/api/preferences", current).catch((error: Error) => toast.error(error.message));
 }
 
 /**

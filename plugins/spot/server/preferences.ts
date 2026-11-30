@@ -8,8 +8,7 @@ import { isObject, WrongMessage } from "./relay";
 
 /**
  * The user's preferences, each left out until they choose it: the color scheme, and the widths of
- * the file tree, `files`, and of the lane, `lane`, in CSS pixels. Also in the page, as
- * state/preferences.ts's Preferences.
+ * the file tree, `files`, and of the lane, `lane`, in CSS pixels.
  */
 export type Preferences = { scheme?: "light" | "dark"; files?: number; lane?: number };
 

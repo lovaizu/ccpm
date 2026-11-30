@@ -6,19 +6,16 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";
 import { isObject, PROGRESS, WrongMessage } from "./relay";
-import type { Thread } from "./threads";
+import { isLine, type Lines, type Thread } from "./threads";
 
 /** The folder of the working folder that spot keeps the work in. */
 export const WORK_FOLDER = ".spot";
 
-/** The lines a card is on, from `start` to `end`, both counted from 1 and `start` no later. */
-type Lines = { start: number; end: number };
-
 /**
  * The card open in the lane: the comment form's, on `range` or on the whole file where `range` is
- * absent, or the thread `id`'s. Also in the page, as routes/index.tsx's Open.
+ * absent, or the thread `id`'s.
  */
-type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: string };
+export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: string };
 
 /**
  * Where the user stands in the work, as the page tells it: the ids of the comments and replies
@@ -29,10 +26,6 @@ export type View = { seen: string[]; picked?: string; open?: Open };
 
 /** The work as kept: the threads, in the order they were opened, and where the user stands. */
 export type Work = { threads: Thread[]; view: View };
-
-function isLine(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1;
-}
 
 function isLines(value: unknown): value is Lines {
   return isObject(value) && isLine(value.start) && isLine(value.end) && value.end >= value.start;

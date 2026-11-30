@@ -4,7 +4,7 @@
 import { PROGRESS, WrongMessage, type Ending, type Progress } from "./relay";
 
 /** The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later. */
-type Lines = { start: number; end: number };
+export type Lines = { start: number; end: number };
 
 /**
  * One comment or reply of a thread, under the id of the command that took it to the session: with
@@ -29,7 +29,8 @@ export type Thread = { id: string; path: string; lines?: Lines; exchanges: Excha
 /** A command of the page, without the id that the relay gives it. */
 type Asked = { command: string; params: Record<string, unknown> };
 
-function isLine(value: unknown): value is number {
+/** Gives whether `value` is a line's number, counted from 1. */
+export function isLine(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1;
 }
 

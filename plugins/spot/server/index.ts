@@ -22,7 +22,7 @@ import {
 } from "./relay";
 import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
-import { readWork, viewOf, writeWork, type View } from "./work";
+import { readWork, viewOf, writeWork, type View, type Work } from "./work";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
@@ -206,25 +206,26 @@ try {
 // The work is kept in the working folder that the page shows, and the preferences in spot's data
 // folder, the same in every repository.
 const folder = process.cwd();
-let kept: Kept;
-let threads: Threads;
-const relay = new Relay();
+let work: Work;
+let preferences: Preferences;
 try {
-  const work = readWork(folder);
-  threads = new Threads(work.threads, (event, data) => {
-    relay.tell(event, data);
-    kept.keepWork();
-  });
-  kept = {
-    view: work.view,
-    preferences: readPreferences(settings.data),
-    keepWork: () => writeWork(folder, { threads: threads.all(), view: kept.view }),
-    keepPreferences: () => writePreferences(settings.data, kept.preferences),
-  };
+  work = readWork(folder);
+  preferences = readPreferences(settings.data);
 } catch (error) {
   if (error instanceof Unreadable) fail(error.message);
   throw error;
 }
+const relay = new Relay();
+const kept: Kept = {
+  view: work.view,
+  preferences,
+  keepWork: () => writeWork(folder, { threads: threads.all(), view: kept.view }),
+  keepPreferences: () => writePreferences(settings.data, kept.preferences),
+};
+const threads = new Threads(work.threads, (event, data) => {
+  relay.tell(event, data);
+  kept.keepWork();
+});
 try {
   servePage(settings, relay, threads, kept);
 } catch (error) {
@@ -235,5 +236,5 @@ try {
 }
 serveMod(settings, relay, threads);
 // The page reads a file again once it's told that the file changed.
-watchFiles(process.cwd(), (path) => relay.tell("changed", { path }));
+watchFiles(folder, (path) => relay.tell("changed", { path }));
 console.log(`ready http://${pageHostOf(settings)}/`);

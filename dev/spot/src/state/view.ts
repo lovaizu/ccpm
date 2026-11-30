@@ -3,31 +3,22 @@
 // reload, or the page of the server's next run, goes on where the user left off.
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
-import { keep } from "../api/server";
+import { isObject, keep } from "../api/server";
 
-/** The lines a card is on, from `start` to `end`, both counted from 1 and `start` no later. */
-type Lines = { start: number; end: number };
+// Where the user stands as spot's server keeps it, the server's types alone, as it holds the one
+// form of it.
+import type { Open, View } from "../../../../plugins/spot/server/work";
 
 /**
  * The card open in the lane: the comment form's, on `range` or on the whole file where it has none,
- * or the thread `id`'s. Also in spot's server, as server/work.ts's Open.
+ * or the thread `id`'s.
  */
-export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: string };
+export type { Open };
 
-/**
- * The ids of the comments and replies whose answers the user has seen, the path of the file picked,
- * and the card open in its lane. Also in spot's server, as server/work.ts's View.
- */
-type View = { seen: string[]; picked?: string; open?: Open };
-
-const [view, setView] = createSignal<View>({ seen: [] });
+const [keptView, setView] = createSignal<View>({ seen: [] });
 // Nothing goes to the server before the page has what it kept, so that the page never writes over
 // it with what it starts with.
 const [isRestored, setRestored] = createSignal(false);
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 // Where the user stands, as spot's server/work.ts checks it before it keeps it.
 function viewOf(value: unknown): View {
@@ -56,9 +47,7 @@ export function restoreView(value: unknown): void {
 export { isRestored };
 
 /** Gives where the user stands as the page knows it now, tracked. */
-export function keptView(): View {
-  return view();
-}
+export { keptView };
 
 /**
  * Changes where the user stands by `change`, a field set to undefined leaving it out, and has the
@@ -70,7 +59,7 @@ export function keepView(change: {
   picked?: string | undefined;
   open?: Open | undefined;
 }): void {
-  const next = { ...view(), ...change };
+  const next = { ...keptView(), ...change };
   setView(next);
   if (!isRestored()) return;
   keep("/api/view", next).catch((error: Error) => toast.error(error.message));
