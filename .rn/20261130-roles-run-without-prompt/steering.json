@@ -26,7 +26,7 @@
               "The hook's input names the conversation's record in transcript_path, and the record holds each command the user typed, /rn:on and /rn:up among them, as `<command-name>/rn:on</command-name>` in a user entry.",
               "Where the hook turns the prompt down in the conversation itself, it rewrites the rm and goes on, as a role does."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
@@ -53,7 +53,8 @@
     "A trial in this conversation, with the hook of tasks 001 and 004 in place, held the new target: in the main conversation and in a general-purpose subagent, `rm -- \"$S/$n.png\"` was turned down with the hook's message, rewritten as `rm -- \"${S:?}/${n:?}.png\"`, and ran without a prompt, deleting its file.",
     "main took #120, which removed /rn:on and left /rn:up to start rn; the branch takes main in, so the hook knows a conversation that runs rn by /rn:up alone, as a conversation that this rn's hook runs in is started by this rn's commands, and the CHANGELOG entry goes under main's Unreleased with no version of its own.",
     "The inspector's findings hold: the conflict and the /rn:on that #120 left stale, decision 4 that the later decisions changed, the opening of command.py's docstring that named only rn's roles, and the pull request that didn't say how the change was tried; each is mended, and the rest of what the inspector read holds.",
-    "The second inspection's findings: an AI starts rn by calling the skill rn:up, as an earlier conversation's record shows an overnight run that did, so the hook also reads the assistant's call of that skill by the Skill tool as the start of rn, and the hook turned down an rm with that record, which holds no command typed. The target solution's text still names /rn:on, as a solution's text is its name in the tree and stays as the user agreed to it; the decisions above say what it is now."
+    "The second inspection's findings: an AI starts rn by calling the skill rn:up, as an earlier conversation's record shows an overnight run that did, so the hook also reads the assistant's call of that skill by the Skill tool as the start of rn, and the hook turned down an rm with that record, which holds no command typed. The target solution's text still names /rn:on, as a solution's text is its name in the tree and stays as the user agreed to it; the decisions above say what it is now.",
+    "The third inspection's findings: the docstring of _runs_rn that named only the user's command is mended; the README stays without the hook, as the deliverables the user agreed to leave it out, and the hook's message says why it turned a prompt down where anyone meets it."
   ],
   "rn": "0.13.0"
 }

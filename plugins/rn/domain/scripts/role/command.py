@@ -150,8 +150,8 @@ def _in_rn(hook: dict[str, Any]) -> bool:
 
 
 def _runs_rn(transcript: object) -> bool:
-    """Whether the conversation's record at the path holds a user entry of a command that starts
-    rn, where the record lies there."""
+    """Whether the conversation's record at the path holds the user's entry of the command that
+    starts rn, or the assistant's call of its skill, where the record lies there."""
     if not isinstance(transcript, str) or not os.path.isfile(transcript):
         return False
     with open(transcript, encoding="utf-8", errors="replace") as record:
