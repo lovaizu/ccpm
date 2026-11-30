@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import os
 import signal
 import subprocess
@@ -300,9 +301,12 @@ def test_a_work_added_while_the_queue_runs_as_many_as_its_count_waits_its_turn(
 
     record_dir = record_dir_of(ran)
     seen = (ran.returncode, ran.stdout, state_of(record_dir))
-    # The runner that the second overnight started takes the queue once the first is stopped, so
-    # the case has the queue carried through, as a resumed queue does, for no runner to outlive it.
+    # The runner that the second overnight started returned at once, as the first held the queue.
+    # So the case stops the first, waits for it to let go of the queue, and runs overnight again,
+    # whose runner carries the queue through, as a resumed queue does, for no runner to outlive
+    # the case.
     os.kill(double.calls()[0]["sid"], signal.SIGINT)
+    runner_let_go()
     overnight()
     ended(record_dir)
     assert seen == (
@@ -721,6 +725,23 @@ def ended(record_dir: str) -> dict[str, Any]:
             return state
         time.sleep(0.05)
     raise AssertionError(f"the work of {record_dir} still runs after {_END} seconds")
+
+
+def runner_let_go() -> None:
+    """Returns once no runner holds the queue, as a stopped runner lets go of its lock only as its
+    process ends, so that the runner that a command starts next runs the queue instead of finding
+    the stopped one still there."""
+    deadline = time.monotonic() + _END
+    with open(os.path.join(record.folder(), "runner.lock"), "a", encoding="utf-8") as lock:
+        while time.monotonic() < deadline:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                time.sleep(0.05)
+                continue
+            fcntl.flock(lock, fcntl.LOCK_UN)
+            return
+    raise AssertionError(f"a runner still holds the queue after {_END} seconds")
 
 
 def logged(record_dir: str, text: str) -> str:

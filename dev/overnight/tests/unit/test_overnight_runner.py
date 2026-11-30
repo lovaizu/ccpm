@@ -60,13 +60,13 @@ def test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_ord
     added = [add_to_queue(dirs[0], SHOP, 7)]
     clock = Clock()
 
-    def add_nine_once() -> None:
-        if len(added) == 1:
-            added.extend(add_to_queue(d, SHOP, 7) for d in dirs[1:])
+    def add_nine_then_sleep(seconds: float) -> None:
+        # Only a work sleeps, for its retry, as the runner waits instead, and only the first work's
+        # run is stopped, so the nine are added once, after its first run and before its retry.
+        added.extend(add_to_queue(d, SHOP, 7) for d in dirs[1:])
+        clock.sleep(seconds)
 
-    clock.during_sleep = add_nine_once
-
-    runner.run(clock.of_work())
+    runner.run(work.Clock(clock.now, add_nine_then_sleep, clock.wait))
 
     assert (cwds(double), [status_runs(record_dir) for record_dir in added], queued()) == (
         [dirs[0], *dirs],
@@ -110,15 +110,14 @@ def test_a_runner_started_while_another_runs_runs_nothing(
     clock = Clock()
     seen: list[tuple[int, str]] = []
 
-    def another_runner() -> None:
-        # Once, as the first work waits for its retry, after its first run.
-        if double.calls() and not seen:
-            runner.run(clock.of_work())
-            seen.append((len(double.calls()), state_of(api)["status"]))
+    def another_runner_then_sleep(seconds: float) -> None:
+        # Only a work sleeps, for its retry, as the runner waits instead, and only the first work's
+        # run is stopped, so the other runner starts once, after its first run and before its retry.
+        runner.run(clock.of_work())
+        seen.append((len(double.calls()), state_of(api)["status"]))
+        clock.sleep(seconds)
 
-    clock.during_sleep = another_runner
-
-    runner.run(clock.of_work())
+    runner.run(work.Clock(clock.now, another_runner_then_sleep, clock.wait))
 
     assert seen == [(1, "waiting")]
 
