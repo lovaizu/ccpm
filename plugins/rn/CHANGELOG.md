@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.13.1] - 2026-11-30
+
+### Fixed
+
+- rn's roles no longer stop at Claude Code's approval prompt when they delete files, so a run goes on to its end without you, and the files they meant to delete are still deleted.
+
 ## [0.13.0] - 2026-11-29
 
 ### Changed

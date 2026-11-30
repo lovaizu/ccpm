@@ -19,13 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Raise rn to 0.13.1 in plugins/rn/.claude-plugin/plugin.json and add its entry to plugins/rn/CHANGELOG.md, saying in the user's terms that rn's roles no longer wait on an approval prompt for rm.",
-      "kind": "general"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #117.",

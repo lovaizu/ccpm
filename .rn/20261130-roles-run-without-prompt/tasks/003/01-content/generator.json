@@ -1,0 +1,7 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/.claude-plugin/plugin.json",
+  "plugins/rn/CHANGELOG.md"
+ ]
+}
