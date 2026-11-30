@@ -73,8 +73,8 @@
       "task": "Make the token in the page's URL 128 random bits written in URL-safe Base64 without padding, 22 characters, in place of 256 bits in 64 hexadecimal digits, wherever spot makes, checks or shows it: the mod, the server, the page and plugins/spot/README.md's examples.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer"
     },
     {
       "id": "015",
