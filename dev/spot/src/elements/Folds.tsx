@@ -1,5 +1,6 @@
-// How a list of sections that fold looks: one open at a time, the others folded to their title
-// rows, each row a heading with a chevron that turns as it opens, as UI SDK's accordion does.
+// How cards that fold look: at most one open at a time, raised as a comic's panel, the others folded
+// to their title rows, each row a heading with a chevron that turns as it opens, as UI SDK's
+// accordion does.
 import type { JSX } from "@solidjs/web";
 import {
   Accordion,
@@ -11,20 +12,19 @@ import {
 import type { ParentProps } from "solid-js";
 
 /**
- * Shows its `Fold`s with the one whose value is `open` open and the others folded. A press on a
- * folded one's row calls `onOpen` with its value. A folded section stays in the page, hidden, so a
- * draft in it stays too.
+ * Shows its `Fold`s, wherever they lie inside it, with the one whose value is `open` open and the
+ * others folded, or all folded where `open` is undefined. A press on a folded one's row calls
+ * `onOpen` with its value, and a press on the open one's row calls it with undefined. A folded
+ * card stays in the page, hidden, so a draft in it stays too.
  */
-export function Folds(props: ParentProps<{ open: string; onOpen: (value: string) => void }>) {
+export function Folds(
+  props: ParentProps<{ open: string | undefined; onOpen: (value: string | undefined) => void }>,
+) {
   return (
     <Accordion
-      class="max-w-none border-rule"
-      value={[props.open]}
-      onValueChange={(value) => {
-        const next = value[0];
-        if (next !== undefined) props.onOpen(next);
-      }}
-      collapsible={false}
+      class="max-w-none border-0"
+      value={props.open === undefined ? [] : [props.open]}
+      onValueChange={(value) => props.onOpen(value[0])}
       keepMounted
     >
       {props.children}
@@ -32,12 +32,15 @@ export function Folds(props: ParentProps<{ open: string; onOpen: (value: string)
   );
 }
 
-/** A section under the value `value` of its `Folds`, with `title` on its row and `children` in it. */
+/** A card under the value `value` of its `Folds`, with `title` on its row and `children` in it. */
 export function Fold(props: ParentProps<{ value: string; title: JSX.Element }>) {
   return (
-    <AccordionItem class="border-rule" value={props.value}>
+    <AccordionItem
+      class="min-w-0 rounded-panel border-2 border-rule bg-float data-open:border-ink data-open:shadow-raised"
+      value={props.value}
+    >
       <AccordionHeader>
-        <AccordionTrigger class="px-3 hover:bg-hover data-open:cursor-default data-open:hover:bg-transparent [&>svg]:-rotate-90 data-open:[&>svg]:rotate-0">
+        <AccordionTrigger class="rounded-panel px-3 hover:bg-hover data-open:hover:bg-transparent [&>svg]:-rotate-90 data-open:[&>svg]:rotate-0">
           {props.title}
           <svg
             viewBox="0 0 24 24"

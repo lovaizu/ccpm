@@ -1,7 +1,7 @@
-// How a thread shows in the conversation pane: a chat, the user's comment and replies in bubbles at
-// the right and Claude Code's answer to each at the left across the thread's width, its Markdown
-// rendered, scrolled to the newest message; the field to reply in, with Close and Resolve at its
-// bottom left.
+// How a thread shows in its open card in the lane: a chat, the user's comment and replies in bubbles
+// at the right and Claude Code's answer to each at the left across the card's width, its Markdown
+// rendered, scrolled within the card to the newest message; the field to reply in, with Close and
+// Resolve at its bottom left.
 import { toast } from "@ui-sdk/solid/toast";
 import { createEffect, createSignal, For, Show } from "solid-js";
 import Bubble from "../../elements/Bubble";
@@ -33,8 +33,10 @@ function Answer(props: { answer: string | undefined; interrupted: boolean }) {
 /**
  * Shows `thread`: each comment and reply in the order sent, each followed by Claude Code's answer,
  * by a line that says the user interrupted its turn, or by a line that says the answer is awaited.
- * While `open` is true, as the user sees it, it scrolls to the newest message, as it opens and as
- * each message comes, and counts each answer in it as seen. A reply, sent as MessageForm sends, goes
+ * While `open` is true, as the user sees it, its messages scroll within it, no taller than half the
+ * window, to the newest, as it opens and as each message comes, and it counts each answer in it as
+ * seen. As it opens, the page scrolls as little as it takes to show it, as for a thread on the whole
+ * file, whose card lies at the lane's top. A reply, sent as MessageForm sends, goes
  * to the session as the thread's next prompt, and the field empties once the server holds it; the
  * user is notified of why where the session didn't take it. Resolve takes the thread off the page,
  * and notifies the user of why where it couldn't; Close calls `onClose`.
@@ -42,7 +44,8 @@ function Answer(props: { answer: string | undefined; interrupted: boolean }) {
 export default function ThreadPanel(props: { thread: Thread; open: boolean; onClose: () => void }) {
   const [draft, setDraft] = createSignal("");
   const place = () => nameOf(props.thread.lines);
-  let end: HTMLDivElement | undefined;
+  let messages: HTMLOListElement | undefined;
+  let thread: HTMLElement | undefined;
   // What's shown of the thread while it's open: each message sent, and each answer or interruption
   // that came.
   const shown = () =>
@@ -52,8 +55,16 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
   createEffect(shown, (now) => {
     if (now.length === 0) return;
     seeAnswers(props.thread);
-    end?.scrollIntoView({ block: "end" });
+    // Within the card alone, so the file beside it stays where the user left it.
+    messages?.scrollTo({ top: messages.scrollHeight });
   });
+  createEffect(
+    () => props.open,
+    (open) => {
+      // Once the card has opened, as the lane lays it out where it's open.
+      if (open) requestAnimationFrame(() => thread?.scrollIntoView({ block: "nearest" }));
+    },
+  );
   const resolveThread = async () => {
     try {
       await resolve(props.thread.id);
@@ -68,8 +79,8 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
     void taken.catch((error: Error) => toast.error(error.message));
   };
   return (
-    <section aria-label={`Thread on ${place()}`} class="pb-1">
-      <ol class="flex flex-col gap-3">
+    <section ref={thread} aria-label={`Thread on ${place()}`} class="scroll-mt-12 pb-1">
+      <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
         <For each={props.thread.exchanges}>
           {(exchange) => (
             <li class="flex flex-col gap-3">
@@ -79,7 +90,7 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
           )}
         </For>
       </ol>
-      <div ref={end} class="mt-3">
+      <div class="mt-3">
         <MessageForm
           label={`Reply on ${place()}`}
           draft={draft()}

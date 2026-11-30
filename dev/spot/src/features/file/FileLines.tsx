@@ -1,6 +1,5 @@
 // How the page shows a file: its lines, each with its number, each an element that the user points
-// at and picks for a comment, the selected lines marked, a lane at the right for what lies beside
-// each line, and what lies over the lines below it.
+// at and picks for a comment, the selected lines marked, and what lies over the lines below it.
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import Hint from "../../elements/Hint";
@@ -10,14 +9,14 @@ import type { LineRange } from "../../state/feedback";
  * Shows `lines`, numbered from 1, with `selected` marked and a faint glow on the frame of the line
  * under the mouse cursor. A press on a line, its number or its text where no text is selected,
  * calls `onSelect` with that line alone; with Shift held, with the lines from the one pressed
- * before to this one. `lane(line)` shows in the lane at the right of each line, and `over(line)`
- * lies over the lines below it, aligned with the code.
+ * before to this one. `over(line)` lies over the lines below it, aligned with the code. Each
+ * line's item carries `data-line` with its number, so what lies beside the file finds where the
+ * line is.
  */
 export default function FileLines(props: {
   lines: string[];
   selected: LineRange | undefined;
   onSelect: (range: LineRange) => void;
-  lane: (line: number) => JSX.Element;
   over: (line: number) => JSX.Element;
 }) {
   // The line that a press with Shift extends the selection from.
@@ -36,7 +35,7 @@ export default function FileLines(props: {
             // Lines are counted from 1, as the comment names them.
             const number = index + 1;
             return (
-              <li class="relative">
+              <li class="relative" data-line={number}>
                 {/* The glow reaches over the lines beside it, so the line lies above them. */}
                 <div
                   class={[
@@ -70,13 +69,10 @@ export default function FileLines(props: {
                   >
                     {line()}
                   </span>
-                  <span class="flex w-14 shrink-0 items-start justify-center">
-                    {props.lane(number)}
-                  </span>
                 </div>
-                {/* Its margins are the numbers' w-14 and the lane's, so it starts and ends where the
-                    code does. */}
-                <div class="absolute top-full right-14 left-14 z-10 mt-1">{props.over(number)}</div>
+                {/* Its margins are the numbers' w-14 and the code's pr-4, so it starts and ends
+                    where the code does. */}
+                <div class="absolute top-full right-4 left-14 z-10 mt-1">{props.over(number)}</div>
               </li>
             );
           }}

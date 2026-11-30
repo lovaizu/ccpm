@@ -3,10 +3,9 @@
 spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from
 a page in your browser, and sends each comment to your Claude Code session.
 
-Each comment, on lines or on the whole file, stays on the page as a thread, marked beside the place
-it's about, and opens in a conversation pane at the right of the file. Claude Code's answer shows
-in the thread, you reply there and ask for the fix, and **Resolve** takes the thread off the page
-once you're done.
+Each comment, on lines or on the whole file, stays on the page as a thread, in a lane at the right
+of the file, beside the place it's about. Claude Code's answer shows in the thread, you reply there
+and ask for the fix, and **Resolve** takes the thread off the page once you're done.
 
 spot is in development, at version 0.1.0. It runs only where Claude Code has turned on plugins'
 function hooks for your account, which you can't turn on yourself. Where it runs, you can pick a
@@ -146,8 +145,8 @@ section. You write your comment under it:
 You press **Send to Claude Code**, or Enter, as in Claude Code's prompt. The comment enters your
 session as a prompt that names the file and the lines, as
 `A comment from spot on README.md, lines 5-9 (<id>):`. Claude Code reads the README and
-`pyproject.toml`. Its answer shows in the comment's thread, in the conversation pane at the right of
-the file. A speech bubble beside line 9 marks the thread:
+`pyproject.toml`. Its answer shows in the comment's thread, open in the lane at the right of the
+file, beside line 9:
 
 ![spot's conversation pane with Claude Code's answer, which proposes a line on Python 3.10 and asks whether to make the edit](images/answer.png)
 
@@ -187,8 +186,8 @@ Claude Code's answer under your reply:
 
 ![spot's page showing README.md with the new line 7 on the Python that tidy needs, and Claude Code's answer under the reply in the thread](images/fixed.png)
 
-You press **Resolve** at the bottom left of the thread. The thread leaves the page, with its speech
-bubble, and the README shows as it now stands:
+You press **Resolve** at the bottom left of the thread. The thread leaves the lane, and the README
+shows as it now stands:
 
 ![spot's page showing the fixed README.md with no thread and no speech bubble](images/resolved.png)
 
@@ -204,7 +203,7 @@ also goes through your session.
 
 Yes. **Comment on the file**, beside the file's path, opens the comment form for the whole file.
 The prompt then names the file alone, as `A comment from spot on README.md (<id>):`, and the
-speech bubble of the file's threads stands beside the file's path.
+file's threads lie at the top of the lane, beside the file's path.
 
 ### "Does Claude Code's answer land in the right thread?"
 
@@ -228,20 +227,21 @@ its own for the fix: what you ask is a reply like any other.
 
 ### "Where does a thread show, and how do you tell that Claude Code answered?"
 
-A thread opens in the conversation pane at the right of the file, so a long talk never hides the
-lines that it's about. While the pane is open, the file marks the lines of the thread you're
-reading, or the file's header for a thread on the whole file.
+Each thread is a card in the lane at the right of the file, beside the last line it's on, as Google
+Docs keeps its comments beside the text. The threads on the whole file lie at the top of the lane,
+beside the file's path. The lane stays as wide as you make it, and scrolls with the file, so a long
+talk never hides the lines that it's about.
 
-A line that has threads, or the file's header for threads on the whole file, shows a speech bubble
-in the lane at the right, with the count of its threads, as Medium shows the responses beside a
-paragraph. The bubble opens that line's threads in the pane. Only one of them is open at a time:
-the newest with an answer that you haven't read, or else the newest. Each of the others shows as
-one row: its lines and the start of its comment. Press a row to open its thread, and the one that
-was open folds to its row.
+Only one thread is open at a time, as the card where you read Claude Code's answers and reply. Each
+of the others folds to one row beside its line: its lines and the start of its comment. Press a
+row to open its thread, and the one that was open folds to its row. Press the open thread's row to
+fold it too. The open thread of a line comes first among its threads, with the others folded under it. The
+open card pushes the cards below it down, and its messages scroll inside it once they run long.
+While a thread is open, the file marks its lines, or the file's header for a thread on the whole
+file.
 
-Where a thread holds an answer that you haven't read yet, its row says **New answer**, and the
-speech bubble of its line shows a dot. Both go once you open the thread. The page remembers which
-answers you've read, a reload included.
+Where a thread holds an answer that you haven't read yet, its row says **New answer**, and the mark
+goes once you open the thread. The page remembers which answers you've read, a reload included.
 
 Claude Code's answers show their Markdown rendered: headings, lists, emphasis, code, quotes,
 tables, and links to other sites, which open in a new tab. A link to a path or an image shows as its
@@ -249,13 +249,13 @@ text, as the page loads nothing from other sites.
 
 ### "Can you give the file more room?"
 
-Yes. Drag the border between the file list and the file, or the one between the file and the
-conversation pane. Each border also moves by the arrow keys once you focus it by Tab.
+Yes. Drag the border between the file list and the file, or the one between the file and the lane
+of threads. Each border also moves by the arrow keys once you focus it by Tab.
 
 ### "What happens to a thread once you're done, or reload the page?"
 
-**Close**, at the bottom left of the thread, closes the conversation pane, and the speech bubble
-opens it again. **Resolve**, beside it, takes the thread off the page for good. spot's server keeps
+**Close**, at the bottom left of the thread, folds it to its row, and a press on the row opens it
+again. **Resolve**, beside it, takes the thread off the page for good. spot's server keeps
 each thread that you haven't resolved while it runs, so a reload of the page shows them again.
 
 ### "Telling Claude Code which lines you mean takes long, and it still guesses wrong."

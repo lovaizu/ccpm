@@ -1,0 +1,22 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/DESIGN.md",
+    "dev/spot/src/elements/Folds.tsx",
+    "dev/spot/src/elements/Lane.tsx",
+    "dev/spot/src/elements/Panes.tsx",
+    "dev/spot/src/features/feedback/ThreadLane.tsx",
+    "dev/spot/src/features/feedback/ThreadPanel.tsx",
+    "dev/spot/src/features/feedback/place.ts",
+    "dev/spot/src/features/file/FileLines.tsx",
+    "dev/spot/src/routes/index.tsx",
+    "dev/spot/src/state/feedback.ts",
+    "plugins/spot/CHANGELOG.md",
+    "plugins/spot/README.md",
+    "plugins/spot/dist/assets/_.404_-JISs61TG.js",
+    "plugins/spot/dist/assets/index-BI8sQwa5.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-DKddY6bj.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-E_FSpx3Q.css",
+    "plugins/spot/dist/index.html"
+  ]
+}
