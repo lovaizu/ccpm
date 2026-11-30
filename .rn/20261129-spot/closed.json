@@ -68,6 +68,14 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Make dev/spot/scripts/try.sh start Claude Code in a new session, without --continue, as rn's work goes on there by /rn:up from its commits.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "canceled"
     }
   ]
 }
