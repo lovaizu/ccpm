@@ -18,20 +18,24 @@ skill, says why the page looks as it does. The values are in the tokens of
   nothing else, so the eye goes straight to the place the feedback is about.
 - **The developer points at an element, whatever the file.** The element under the mouse cursor, a
   line of a text file, shows a faint glow of the pencil's blue on its frame, so that the developer
-  knows which element a press picks. An element's threads lie over it, and once closed leave one
-  mark in the lane at the right of the element, a speech bubble with the count of its threads, as
-  Medium shows the responses beside a paragraph, so the talk stays at its place.
+  knows which element a press picks. Each element that has threads keeps one mark in the lane at
+  the right of the element, a speech bubble with the count of its threads, as Medium shows the
+  responses beside a paragraph, so the talk stays at its place. The threads open in a conversation
+  pane at the right of the file, not over it, so a long talk never hides the element it's about,
+  which stays marked while they're open.
 - **The code reads as it does in the developer's editor.** The page sets the code in the
   system's monospace face, at the size and line height of a terminal, with no colors of its own.
 - **The page follows the system's light or dark.** The terminal beside it does, so the page
   matches it with no setting.
-- **Each surface shows its depth.** The file's sheet lies flat on the page. The comment form, the
-  threads, and the notifications float over the sheet, so they cast a shadow and have rounder
-  corners than the controls inside them. The comment form and the threads also take a background
-  of their own, so the talk doesn't blend into the file that shows beneath it.
+- **Each surface shows its depth.** The file's sheet lies flat on the page. The comment form and
+  the notifications float over the sheet, so they cast a shadow and have rounder corners than the
+  controls inside them. The comment form and the conversation pane also take a background of their
+  own, so the talk doesn't blend into the file beside or beneath it.
 - **A thread reads as a chat.** The developer's own messages lie in bubbles at the right, as in a
   chat app such as LINE, and Claude Code's answers lie at the left across the thread's width, with
-  no bubble, as they run long. Neither carries a name, as the side shows who wrote it.
+  no bubble, as they run long, with their Markdown rendered in the chrome's type. Neither carries a
+  name, as the side shows who wrote it. Of an element's threads, only the one the developer reads is
+  open, the others folded to a row each, so the talk at hand reads without the rest.
 
 ## Color
 
@@ -44,14 +48,14 @@ second accent.
 | `canvas`             | The chrome: the header and the file tree                          |
 | `sheet`              | The file that the developer reviews                               |
 | `raised`             | The notifications, and every field and button, a thread's among them |
-| `float`              | The comment form and the threads, which float over the sheet      |
+| `float`              | The comment form, which floats over the sheet, and the conversation pane |
 | `bubble`             | The developer's own messages in a thread                          |
 | `ink`, `ink-muted`   | Text, and the text that only helps: line numbers and hints        |
-| `rule`               | The lines between the regions of the page                         |
+| `rule`               | The lines between the regions of the page, and the borders dragged between the panes |
 | `input`              | The edges of controls                                             |
 | `hover`              | What a pointer rests on                                           |
-| `pencil`, `on-pencil` | The marks of the blue pencil, the threads' marks among them, and the text on them |
-| `mark`               | The selected lines, and the open file in the tree                 |
+| `pencil`, `on-pencil` | The marks of the blue pencil, the threads' marks and the dot of an answer not yet read among them, and the text on them |
+| `mark`               | The selected lines, the element of the open thread, and the open file in the tree |
 | `focus`              | The keyboard focus                                                |
 | `danger`             | What failed                                                       |
 
@@ -84,37 +88,39 @@ taller line height of a terminal, and `title` for the name of the page.
 
 ## Layout
 
-The page is a frame of the header, the file tree at the left, and the file in the rest of the
-width. All text starts at the left edge, and the code keeps its own indentation. The file's own
-header holds its path, the button that comments on the whole file, and the mark of the threads on
-the whole file. A lane at the right of the file holds the mark of each line that has threads.
+The page is a frame of the header, the file tree at the left, the file in the middle, and the
+conversation pane at the right while threads are open. The developer drags the border between
+each two to share the width, which turns the pencil's blue under the pointer. All text starts at
+the left edge, and the code keeps its own indentation. The file's own header holds its path, the
+button that comments on the whole file, and the mark of the threads on the whole file. A lane at
+the right of the file holds the mark of each line that has threads.
 
 ```text
-+--------------------------------------------------------------+
-| spot                                               Connected |
-+---------------+----------------------------------------------+
-| > dev         | plugins/spot/README.md [Comment on the file] |
-| v plugins     |----------------------------------------------|
-|   v spot      |  1  # spot                                   |
-|     README.md |  2                                           |
-|               |##3##spot lets you give feedback...           |
-|               |##4##at the very place it's about.      [=]2  |
-|               |     +--------------------------------------+ |
-|               |  5  | Thread on lines 3-4 [Close][Resolve] | |
-|               |  6  |                       (Your comment) | |
-|               |  7  | Claude Code's answer, across         | |
-|               |  8  | the thread's width.                  | |
-|               |  9  | Reply on lines 3-4         [Reply]   | |
-|               | 10  +--------------------------------------+ |
-+---------------+----------------------------------------------+
++---------------------------------------------------------------------------------+
+| spot                                                                  Connected |
++---------------+-------------------------------------+---------------------------+
+| > dev         | plugins/spot/README.md [Comment...] | Threads on line 4         |
+| v plugins     |-------------------------------------|---------------------------|
+|   v spot      |  1  # spot                          | lines 3-4 Why... (o) New >|
+|     README.md |  2                                  |---------------------------|
+|               |##3##spot lets you give feedback...  | lines 3-4 Say which...  v |
+|               |##4##at the very place it's   [=]2   |           (Your comment)  |
+|               |  5                                  | Claude Code's answer,     |
+|               |  6                                  | across the thread's width.|
+|               |  7                                  | Reply on lines 3-4        |
+|               |  8                                  | [Close][Resolve]  [Reply] |
++---------------+-------------------------------------+---------------------------+
 ```
 
 The selected lines' numbers turn into one solid blue stroke down the margin, as a pencil marks the
 lines of a manuscript, and the lines beside them take the pale `mark`. The comment form lies
 over the lines below the last selected line, aligned with the code, so the comment sits where it's
-about. Once sent, its thread lies in the same place, under the line's other threads. Once closed,
-the line's threads leave a speech bubble in the lane at the right, which counts them and opens them
-again.
+about. Once sent, its thread opens in the conversation pane, and the file marks its lines in the
+same way while it's open. The line's speech bubble in the lane at the right counts its threads,
+opens them again once closed, and carries a dot while one holds an answer that the developer
+hasn't read, as the thread's row says **New answer**. A thread's Close and Resolve sit at its
+bottom left, apart from Reply at the right, so the action that sends stays where the comment form
+keeps it.
 
 ## Review against the brief
 

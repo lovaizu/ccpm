@@ -1,9 +1,11 @@
 // What the page knows of the threads of feedback, as spot's server keeps them while it runs: each
 // on a file's lines or on the file as a whole, its comment and replies each with Claude Code's
-// answer once it comes; and how the user opens one, replies in it, and resolves it.
+// answer once it comes, and whether the user has seen each answer; and how the user opens one,
+// replies in it, and resolves it.
 import { createStore } from "solid-js";
 import { resolveThread } from "../api/server";
 import { ask } from "./commands";
+import { isSeen, keepOnly, see } from "./seen";
 
 // A thread as spot's server tells it, the server's type alone, as it holds the one form of a thread.
 import type { Thread } from "../../../../plugins/spot/server/threads";
@@ -60,12 +62,14 @@ function threadOf(value: unknown): Thread {
 }
 
 /**
- * Takes `list`, as the server tells it once the page's stream stands, for every thread on the page.
- * Throws Error where it isn't a list of threads.
+ * Takes `list`, as the server tells it once the page's stream stands, for every thread on the page,
+ * and forgets whether the user saw the answers of every other thread. Throws Error where it isn't a
+ * list of threads.
  */
 export function setAll(list: unknown): void {
   if (!Array.isArray(list)) throw new Error("spot: the server told of no list of threads");
   const read = list.map(threadOf);
+  keepOnly(read.flatMap((thread) => thread.exchanges.map((exchange) => exchange.id)));
   setThreads((draft) => {
     for (const id of Object.keys(draft)) delete draft[id];
     for (const thread of read) draft[thread.id] = thread;
@@ -90,6 +94,21 @@ export function drop(id: string): void {
 /** Gives the threads on the file at `path`, in the order they were opened. */
 export function threadsOn(path: string): Thread[] {
   return Object.values(threads).filter((thread) => thread.path === path);
+}
+
+// The comments and replies of `thread` that Claude Code has answered.
+function answered(thread: Thread): Exchange[] {
+  return thread.exchanges.filter((exchange) => exchange.answer !== undefined);
+}
+
+/** Gives whether `thread` holds an answer of Claude Code's that the user hasn't seen. */
+export function hasUnseenAnswer(thread: Thread): boolean {
+  return answered(thread).some((exchange) => !isSeen(exchange.id));
+}
+
+/** Counts each answer that `thread` holds now as seen by the user. */
+export function seeAnswers(thread: Thread): void {
+  see(answered(thread).map((exchange) => exchange.id));
 }
 
 /**

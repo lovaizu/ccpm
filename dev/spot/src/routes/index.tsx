@@ -1,23 +1,26 @@
 // The page of a file: the file the user picked, shown again on each change to it, where they pick
-// lines or the whole file and comment there, and where an element's threads lie over it, or show as
-// one mark in the lane beside it once closed.
-import { createMemo, createSignal, Errored, For, Loading, Show } from "solid-js";
+// lines or the whole file and comment there, each element that has threads marked in the lane beside
+// it, and the conversation pane at the right, where an element's threads open.
+import { createMemo, createSignal, Errored, Loading, Show } from "solid-js";
 import Button from "../elements/Button";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
 import Mark from "../elements/Mark";
+import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import CommentForm from "../features/feedback/CommentForm";
-import ThreadPanel from "../features/feedback/ThreadPanel";
+import Conversation from "../features/feedback/Conversation";
 import FileLines from "../features/file/FileLines";
-import { threadsOn, type LineRange, type Thread } from "../state/feedback";
+import { hasUnseenAnswer, threadsOn, type LineRange, type Thread } from "../state/feedback";
 import { changesOf, linesOf } from "../state/files";
 import { usePicked } from "../state/picked";
 
 /**
- * What lies open over the file: the comment form, on lines or on the whole file, or the threads of
- * one element, the line that they show on.
+ * What is open: the comment form over the file, on lines or on the whole file, or in the
+ * conversation pane the threads of one element, the line that they show on, with the one focused.
  */
-type Open = { kind: "form"; range: LineRange | undefined } | { kind: "threads"; line: number };
+type Open =
+  | { kind: "form"; range: LineRange | undefined }
+  | { kind: "threads"; line: number; focused: string | undefined };
 
 // The element that a thread shows on: its last line, or the file's last where the file has grown
 // shorter since, or 0, the file's header, for a thread on the whole file or on a file now empty.
@@ -31,8 +34,19 @@ function isWaiting(thread: Thread): boolean {
   return last?.answer === undefined && last?.interrupted === undefined;
 }
 
+// How the page names the element on `line`, 0 for the file.
+function elementName(line: number): string {
+  return line === 0 ? "the file" : `line ${line}`;
+}
+
+// The thread of `threads` that opens as the user opens them by their mark: the newest with an
+// answer they haven't seen, or else the newest.
+function firstFocus(threads: Thread[]): Thread | undefined {
+  return threads.findLast(hasUnseenAnswer) ?? threads.at(-1);
+}
+
 // The mark of the element on `line`, 0 for the file, which has `threads`, with their count, and
-// for screen readers how many wait for an answer.
+// for screen readers how many wait for an answer and how many hold one the user hasn't seen.
 function ElementMark(props: {
   line: number;
   threads: Thread[];
@@ -41,10 +55,21 @@ function ElementMark(props: {
 }) {
   const count = () => props.threads.length;
   const waiting = () => props.threads.filter(isWaiting).length;
+  const unseen = () => props.threads.filter(hasUnseenAnswer).length;
   const label = () =>
-    `${count()} ${count() === 1 ? "thread" : "threads"} on ${props.line === 0 ? "the file" : `line ${props.line}`}${waiting() > 0 ? `, ${waiting()} waiting for an answer` : ""}`;
+    [
+      `${count()} ${count() === 1 ? "thread" : "threads"} on ${elementName(props.line)}`,
+      ...(waiting() > 0 ? [`${waiting()} waiting for an answer`] : []),
+      ...(unseen() > 0 ? [`${unseen()} with an answer you haven't seen`] : []),
+    ].join(", ");
   return (
-    <Mark count={count()} label={label()} pressed={props.pressed} onClick={() => props.onClick()} />
+    <Mark
+      count={count()}
+      label={label()}
+      pressed={props.pressed}
+      unseen={unseen() > 0}
+      onClick={() => props.onClick()}
+    />
   );
 }
 
@@ -59,21 +84,27 @@ function PickedFile(props: { path: string }) {
     threads().filter((thread) => lineOf(thread, lines().length) === line);
   const [open, setOpen] = createSignal<Open>();
   const [draft, setDraft] = createSignal("");
-  // The element whose threads lie open, where some do.
+  // The element whose threads are open, where some are.
   const openLine = () => {
     const now = open();
     return now?.kind === "threads" ? now.line : undefined;
   };
-  // The lines that the open form or the open threads are on, from the first that any of them takes
-  // in to the element.
+  // The open thread of the open element: the one focused while it's still there, or else the
+  // newest, as once the focused one was resolved.
+  const focused = (): Thread | undefined => {
+    const now = open();
+    if (now?.kind !== "threads") return undefined;
+    const here = threadsAt(now.line);
+    return here.find((thread) => thread.id === now.focused) ?? here.at(-1);
+  };
+  // The lines that the open form or the open thread is on, up to its element.
   const selected = (): LineRange | undefined => {
     const now = open();
     if (now?.kind === "form") return now.range;
-    const line = openLine();
-    // None is selected where the element's threads left the page, as when the session refused them.
-    const starts = line === undefined ? [] : threadsAt(line).map((thread) => thread.lines?.start);
-    if (line === undefined || line === 0 || starts.length === 0) return undefined;
-    return { start: Math.min(line, ...starts.map((start) => start ?? line)), end: line };
+    const thread = focused();
+    if (thread?.lines === undefined) return undefined;
+    const line = lineOf(thread, lines().length);
+    return { start: Math.min(thread.lines.start, line), end: line };
   };
   const close = () => {
     setOpen(undefined);
@@ -85,7 +116,13 @@ function PickedFile(props: { path: string }) {
         line={line}
         threads={threadsAt(line)}
         pressed={openLine() === line}
-        onClick={() => setOpen(openLine() === line ? undefined : { kind: "threads", line })}
+        onClick={() =>
+          setOpen(
+            openLine() === line
+              ? undefined
+              : { kind: "threads", line, focused: firstFocus(threadsAt(line))?.id },
+          )
+        }
       />
     </Show>
   );
@@ -94,53 +131,70 @@ function PickedFile(props: { path: string }) {
     const now = open();
     return now?.kind === "form" ? (now.range?.end ?? 0) : undefined;
   };
-  // Each part is made again only as what it shows changes, so a draft in it stays as threads change.
+  // Made again only as what it shows changes, so a draft in it stays as threads change.
   const over = (line: number) => (
-    <>
-      <Show when={formLine() === line}>
-        <CommentForm
-          path={props.path}
-          range={selected()}
-          draft={draft()}
-          onDraft={setDraft}
-          onSent={() => {
-            setDraft("");
-            setOpen({ kind: "threads", line });
-          }}
-          onCancel={close}
-        />
-      </Show>
-      <Show when={openLine() === line}>
-        <div class="flex flex-col gap-2">
-          {/* Keyed by id, so a thread stays, with a draft in it, as the server tells a change. */}
-          <For each={threadsAt(line)} keyed={(thread) => thread.id}>
-            {(thread) => <ThreadPanel thread={thread()} onClose={close} />}
-          </For>
-        </div>
-      </Show>
-    </>
+    <Show when={formLine() === line}>
+      <CommentForm
+        path={props.path}
+        range={selected()}
+        draft={draft()}
+        onDraft={setDraft}
+        onSent={(id) => {
+          setDraft("");
+          setOpen({ kind: "threads", line, focused: id });
+        }}
+        onCancel={close}
+      />
+    </Show>
   );
   return (
-    <section>
+    <section class="h-full">
       <Errored fallback={(error) => <Failure error={error} />}>
         <Loading fallback={<Hint>Loading the file</Hint>}>
-          <div class="sticky top-0 z-20 border-b border-rule bg-sheet">
-            <div class="flex items-center gap-2 py-2 pl-4">
-              <h2 class="flex-1 font-mono text-code">{props.path}</h2>
-              <Button onClick={() => setOpen({ kind: "form", range: undefined })}>
-                Comment on the file
-              </Button>
-              <span class="flex w-14 shrink-0 justify-center">{lane(0)}</span>
-            </div>
-            <div class="absolute top-full right-14 left-14 mt-1">{over(0)}</div>
-          </div>
-          <FileLines
-            lines={lines()}
-            selected={selected()}
-            onSelect={(range) => setOpen({ kind: "form", range })}
-            lane={lane}
-            over={over}
-          />
+          <Panes>
+            <Pane min="20rem">
+              <div
+                class={[
+                  "sticky top-0 z-20 border-b border-rule",
+                  openLine() === 0 ? "bg-mark" : "bg-sheet",
+                ]}
+              >
+                <div class="flex items-center gap-2 py-2 pl-4">
+                  <h2 class="flex-1 font-mono text-code">{props.path}</h2>
+                  <Button onClick={() => setOpen({ kind: "form", range: undefined })}>
+                    Comment on the file
+                  </Button>
+                  <span class="flex w-14 shrink-0 justify-center">{lane(0)}</span>
+                </div>
+                <div class="absolute top-full right-14 left-14 mt-1">{over(0)}</div>
+              </div>
+              <FileLines
+                lines={lines()}
+                selected={selected()}
+                onSelect={(range) => setOpen({ kind: "form", range })}
+                lane={lane}
+                over={over}
+              />
+            </Pane>
+            <Show when={focused()}>
+              {(thread) => (
+                <>
+                  <PaneBorder label="Resize the conversation" />
+                  <Pane size={35} min="18rem" class="bg-float">
+                    <Conversation
+                      element={elementName(openLine() ?? 0)}
+                      threads={threadsAt(openLine() ?? 0)}
+                      focused={thread().id}
+                      onFocus={(id) =>
+                        setOpen({ kind: "threads", line: openLine() ?? 0, focused: id })
+                      }
+                      onClose={close}
+                    />
+                  </Pane>
+                </>
+              )}
+            </Show>
+          </Panes>
         </Loading>
       </Errored>
     </section>

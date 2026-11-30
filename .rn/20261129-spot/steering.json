@@ -72,7 +72,9 @@
       "id": "022",
       "task": "Bring spot's threads, as task 015 made them, to what the user found in their try: a thread opens in a conversation pane at the right of the page, not over the file, its element marked in the file while it is open, the speech bubble marks staying beside their elements; of an element's threads only the focused one is open, the others folded; a thread with an answer the user hasn't seen shows it on its row and on its speech bubble mark; Claude Code's answers show their Markdown rendered; Close and Resolve sit at a thread's bottom left; the borders between the file tree, the file and the conversation pane are dragged to resize them; and plugins/spot/README.md says so.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "021",

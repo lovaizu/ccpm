@@ -1,5 +1,6 @@
 // How the user writes a message to the Claude Code session, a comment or a reply, and sends it, by
 // the keys of their Claude Code's prompt.
+import type { JSX } from "@solidjs/web";
 import { toast } from "@ui-sdk/solid/toast";
 import { Show } from "solid-js";
 import Button from "../../elements/Button";
@@ -19,7 +20,8 @@ function breakLine(textarea: HTMLTextAreaElement): void {
  * key with which the user's Claude Code submits a prompt, calls `onSend` where the draft holds more
  * than spaces and no call of `onSend` is under way, so that one send makes one message, and
  * notifies the user of the message of an Error that `onSend` throws. A key with which Claude Code
- * inserts a newline breaks the line. Where `onCancel` is given, a Cancel button calls it.
+ * inserts a newline breaks the line. Where `onCancel` is given, a Cancel button calls it. `start`
+ * shows at the left of the buttons, which lie at the right, under the field.
  */
 export default function MessageForm(props: {
   label: string;
@@ -28,6 +30,7 @@ export default function MessageForm(props: {
   sendLabel: string;
   onSend: () => Promise<void>;
   onCancel?: () => void;
+  start?: JSX.Element;
 }) {
   // A key pressed again before the server holds the message would send it twice.
   let isSending = false;
@@ -58,7 +61,9 @@ export default function MessageForm(props: {
         }}
         ref={(element) => queueMicrotask(() => element.focus())}
       />
-      <div class="mt-2 flex justify-end gap-2">
+      <div class="mt-2 flex gap-2">
+        {props.start}
+        <span class="flex-1" />
         <Show when={props.onCancel}>
           {(cancel) => <Button onClick={() => cancel()()}>Cancel</Button>}
         </Show>
