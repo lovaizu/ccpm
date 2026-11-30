@@ -17,6 +17,16 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make plugins/rn/domain/scripts/steering/closed.py remove tasks/<id>/ of each task it closes, completed or canceled, with its unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }
