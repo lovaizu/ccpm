@@ -1,0 +1,54 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N2",
+      "lines": [
+        " * Gives the session of a JSON value, `{ \"isBusy\": <boolean>, \"branch\"?: <name>, \"pullRequest\"?:",
+        " * { \"number\": <number>, \"url\": \"https://...\", \"state\": \"open\" | \"closed\" | \"merged\" }, \"context\"?:",
+        " * <percentage> }`, as the mod tells it and the page reads it. Throws WrongMessage, naming what it",
+        " * Gives the server that ran as the session `sessionId` ended, and keeps it no longer, or undefined",
+        " * where none ran then. Throws Error, saying so, where what's kept isn't one.",
+        " * Gives what the header shows of the session but whether a turn runs: the branch checked out, its",
+        " * Has Claude Code run `/compact` or `/clear` in the session, as the user would type it, once the",
+        " * session is idle, and resolves once it has run. Throws what `ask()` of commands.ts throws.",
+        " * command's; `agent` spawns the agent `agent` on `text(params, id)`; `slash` runs Claude Code's",
+        " * slash command `/<name>` with no arguments, as the user would type it, once the session is idle;"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "number, such as **PR #12**, which opens the pull request in a new tab. A pull request that's merged",
+        "context in use, such as `Context used: 42%`. Past 85%, the figure turns orange and adds",
+        "`time to compact`, before Claude Code compacts the conversation by itself. Just after a clear or a",
+        "compaction, the header says `Context used: not yet known` until Claude Code's next answer.",
+        "runs once Claude Code is idle: while Claude Code is busy with a turn, the header says",
+        "**Compacts once Claude Code is idle**, or **Clears once Claude Code is idle**, then shows a turning",
+        "too. Where you resume that session by `claude --resume`, spot's server starts again by itself, on the",
+        "| `warn`             | The context used past 85%, with its word to compact                                             |"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    throw new WrongMessage('a session must be a JSON object whose \"isBusy\" is true or false');",
+        "    throw new WrongMessage('a session\\'s \"branch\" must be the name of a branch, or left out');",
+        "      'a session\\'s \"pullRequest\" must be { \"number\": <from 1>, \"url\": \"https://...\", \"state\": \"open\", \"closed\" or \"merged\" }, or left out',",
+        "      'a session\\'s \"context\" must be a whole percentage from 0 to 100, or left out',",
+        "      \"what spot kept of its server for this session isn't a token, an address and a port\",",
+        "      `spot: the server didn't start again as the session resumed: ${error instanceof Error ? error.message : String(error)}. Run /spot:up to start it.`,"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N1",
+      "good_when": "A maintainer who changes what the header is told of the session, such as a new state of a pull request or a new field, finds one module that alone decides its form and its check. Now plugins/spot/server/session.ts decides it, plugins/spot/hooks/header.ts declares the same Session, PullRequest and states again, and the page's dev/spot/src/state/session.ts checks it a second time with a looser rule (a context of 42.5 or an empty branch passes the page but the server refuses it), so a change made in one place leaves the other two behind unseen."
+    },
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes the header's code runs one command and sees, case by case under names that say the case, that each behavior the README now promises still holds: the session's form and each refusal of /session, the 85% edge of the word to compact, the pull request shown with its state or left out where gh fails, times out or gives no pull request, the server kept as the session ends and started again on the same address and token as it resumes, Compact and Clear routed to /compact and /clear, and the page linking again once the server comes back. Now none of these has a test."
+    }
+  ]
+}
