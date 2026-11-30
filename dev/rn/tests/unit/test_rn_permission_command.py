@@ -1,7 +1,7 @@
-"""The unit cases of prompt/command.py, rn's hook where Claude Code would ask the user to approve an
-act: in bypassPermissions the prompt of any tool by a role, or by a conversation that runs rn or any
-agent in it, turned down, every other conversation's prompt, every prompt in another mode, and each
-question to the user left as it is, and arguments of another form."""
+"""The unit cases of permission/command.py, rn's hook where Claude Code would ask the user to
+approve an act: in bypassPermissions the prompt of any tool by a role, or by a conversation that
+runs rn or any agent in it, turned down, every other conversation's prompt, every prompt in another
+mode, and each question to the user left as it is, and arguments of another form."""
 
 from __future__ import annotations
 
@@ -10,12 +10,12 @@ import os
 from typing import Any
 
 import pytest
-from prompt.command import TURNED_DOWN, USAGE, main
+from permission.command import TURNED_DOWN, USAGE, main
 
 RM = {"command": 'rm -rf "$folder"', "description": "Remove the folder"}
 
 
-def asked(
+def requested(
     agent: str | None,
     tool: str = "Bash",
     tool_input: dict[str, Any] = RM,
@@ -38,7 +38,7 @@ def asked(
         hook.update(transcript_path=transcript)
     if agent is not None:
         hook.update(agent_id="a1", agent_type=agent)
-    return main(["asked"], json.dumps(hook))
+    return main(["requested"], json.dumps(hook))
 
 
 def typed(command: str) -> dict[str, Any]:
@@ -89,7 +89,7 @@ def test_the_prompt_of_any_tool_by_rns_role_is_turned_down(
     start, that calls a tool: Bash with an rm or with another command, or another tool.
     When Claude Code would ask the user to approve it.
     Then the hook denies the prompt with TURNED_DOWN."""
-    assert asked(agent, tool, tool_input) == (0, json.dumps(DENIED) + "\n", "")
+    assert requested(agent, tool, tool_input) == (0, json.dumps(DENIED) + "\n", "")
 
 
 def test_the_message_tells_the_agent_to_write_the_same_act_so_or_else_ask_for_it() -> None:
@@ -129,7 +129,7 @@ def test_the_prompt_in_a_conversation_that_runs_rn_is_turned_down(
         json.dumps({"type": "assistant", "message": {"role": "assistant", "content": []}}),
     )
     write = {"file_path": "/etc/hosts", "content": "x"}
-    assert asked(agent, "Write", write, record) == (0, json.dumps(DENIED) + "\n", "")
+    assert requested(agent, "Write", write, record) == (0, json.dumps(DENIED) + "\n", "")
 
 
 NO_START_OF_RN = [
@@ -188,7 +188,7 @@ def test_a_conversation_whose_record_shows_no_start_of_rn_keeps_its_prompt(
     assistant's words; and an rm that the conversation runs.
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
-    assert asked(None, transcript=recorded(tmp_path, line)) == (0, "", "")
+    assert requested(None, transcript=recorded(tmp_path, line)) == (0, "", "")
 
 
 def test_a_conversation_with_no_record_keeps_its_prompt(tmp_path: Any) -> None:
@@ -197,7 +197,7 @@ def test_a_conversation_with_no_record_keeps_its_prompt(tmp_path: Any) -> None:
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
     missing = os.path.join(str(tmp_path), "gone.jsonl")
-    assert asked(None, transcript=missing) == (0, "", "")
+    assert requested(None, transcript=missing) == (0, "", "")
 
 
 def test_a_conversation_that_names_no_record_keeps_its_prompt() -> None:
@@ -205,7 +205,7 @@ def test_a_conversation_that_names_no_record_keeps_its_prompt() -> None:
     rm that it runs.
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
-    assert asked(None, transcript=None) == (0, "", "")
+    assert requested(None, transcript=None) == (0, "", "")
 
 
 @pytest.mark.parametrize(
@@ -216,7 +216,7 @@ def test_an_agent_that_isnt_rns_outside_rn_keeps_its_prompt(agent: str) -> None:
     agent that isn't rn's, or by another plugin's agent of a role's name.
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
-    assert asked(agent) == (0, "", "")
+    assert requested(agent) == (0, "", "")
 
 
 @pytest.mark.parametrize(
@@ -231,7 +231,7 @@ def test_a_prompt_in_another_mode_is_left_as_it_is(tmp_path: Any, mode: str | No
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user, as it's how the
     user decides there."""
     record = recorded(tmp_path, json.dumps(typed("/rn:up")))
-    assert asked("rn:generator", transcript=record, mode=mode) == (0, "", "")
+    assert requested("rn:generator", transcript=record, mode=mode) == (0, "", "")
 
 
 @pytest.mark.parametrize(
@@ -251,11 +251,11 @@ def test_a_question_to_the_user_keeps_its_prompt(
     Then the hook gives 0 with nothing on stdout, leaving the question to the user, as each asks
     the user by design."""
     record = recorded(tmp_path, json.dumps(typed("/rn:up")))
-    assert asked("rn:generator", tool, tool_input, record) == (0, "", "")
+    assert requested("rn:generator", tool, tool_input, record) == (0, "", "")
 
 
 def test_arguments_of_another_form_give_the_usage() -> None:
     """Given no subcommand.
-    When prompt runs.
+    When permission runs.
     Then it gives 2 with the usage."""
     assert main([], "{}") == (2, "", USAGE)

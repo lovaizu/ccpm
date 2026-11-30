@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/prompt\" asked",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/permission\" requested",
             "onFailure": "block"
           }
         ]

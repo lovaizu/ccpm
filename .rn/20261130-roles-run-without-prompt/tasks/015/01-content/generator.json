@@ -1,0 +1,11 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/domain/scripts/permission/__init__.py",
+  "plugins/rn/domain/scripts/permission/__main__.py",
+  "plugins/rn/domain/scripts/permission/command.py",
+  "plugins/rn/hooks/hooks.json",
+  "dev/rn/tests/unit/test_rn_permission_command.py",
+  "dev/rn/tests/unit/test_rn_main.py"
+ ]
+}
