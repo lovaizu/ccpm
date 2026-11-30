@@ -134,7 +134,8 @@
     "A new comment's form opens as a card in the lane beside the lines it is on, or at the lane's top for the file as a whole, not over the file, as the user found it over the file in their try and pictured every comment in the lane, as Google Docs opens a new comment in its margin.",
     "An element's threads show, while none of them is open, as a speech bubble with their count, as Medium shows its responses, and a press on it opens the card beside the element as the panel to read and reply in, as the user found Medium's bubbles good and still wants to talk beside the element.",
     "The lane's cards keep clear room from the page's right edge, as the user found them stuck to it.",
-    "While no thread is open, the lane is only as wide as a column of the speech bubbles, each beside its element, so the file takes the width; a press on a bubble widens the lane to its cards' width with the card open beside its element, and closing it narrows the lane again, as the user found a lane of the cards' width mostly empty while all are closed; the user judges it once they see it."
+    "While no thread is open, the lane is only as wide as a column of the speech bubbles, each beside its element, so the file takes the width; a press on a bubble widens the lane to its cards' width with the card open beside its element, and closing it narrows the lane again, as the user found a lane of the cards' width mostly empty while all are closed; the user judges it once they see it.",
+    "A thread's card gives its contents room inside it in step with the rest of the page's spacing, as the user found the comments alone cramped."
   ],
   "rn": "0.14.0"
 }
