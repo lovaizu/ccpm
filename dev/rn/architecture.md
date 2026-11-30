@@ -163,8 +163,9 @@ Strategies:
   Does each step that has one right result, and alone writes where the work stands.
 - hook (hook)\
   Holds what must hold every time. Once a role ends, checks the role's result and moves each task
-  on by that result. Where an rm in a conversation that runs rn would wait on the user's approval,
-  turns the prompt down with how to write the rm so that it runs without one.
+  on by that result. Where Claude Code, in bypassPermissions, would ask the user to approve an act
+  in a conversation that runs rn, turns the prompt down with a message for the agent: do the act
+  another way, or say what it would do and why.
 
 Strategies:
 
@@ -266,21 +267,29 @@ Strategies:
   last. [P5.3]\
   Intent: the role mends its own result, the orchestrator starts no role again, and the hook
   meets only that work, as Claude Code tells it nothing else of which work the role served.
-- The approval prompt of an rm turned down by the hook, with how to write the rm so that it runs
-  without one: each path written out, or each variable in the path guarded so that the shell stops
-  on an empty one. The hook turns it down where one of rn's roles runs the rm, and where any agent
-  in a conversation that runs rn runs it, the main conversation among them. A conversation runs rn
-  once the user or an AI started rn in it by /rn:up, as its record shows. Every other prompt, and
-  each prompt of a conversation that doesn't run rn, stays as it is. [P2.1, P5.3]\
-  Intent: the work runs on while the user is away. Any agent of the work that waits on a prompt
-  holds the work up until the user comes back: a role, the orchestrator, or a subagent that the
-  orchestrator starts, such as one for a search. Each agent still deletes what it meant to. A
-  conversation that doesn't run rn keeps its prompts, as rn's hook runs in every conversation of
-  each user who installs rn, and rn answers only for its own work.\
-  Over: the hook allowing the rm itself, as the hook reads the command before the shell expands
-  its variables, and can't tell an empty one; a script of rn's that deletes in the agent's place,
-  as the script gets the path after the shell expands it, and so brings back the danger that the
-  prompt guards against.
+- Each approval prompt in bypassPermissions turned down by the hook, with a message for the
+  agent to do the act another way that needs no approval, such as an rm with each path written out
+  or each variable in the path guarded so that the shell stops on an empty one, and where no such
+  way does it, not to do it and to say what it would do and why. The hook turns it down where one
+  of rn's roles meets it, and where any agent in a conversation that runs rn meets it, the main
+  conversation among them. A conversation runs rn once the user or an AI started rn in it by
+  /rn:up, as its record shows. Claude Code shows the prompt as before in any other mode, for a
+  question to the user by design, such as one that asks them to pick an option or to approve a
+  plan, and in a conversation that doesn't run rn. [P2.1, P5.3]\
+  Intent: the work runs on while the user is away, and stops for the user only where nothing else
+  does the act. Any agent of the work that waits on a prompt holds the work up until the user comes
+  back: a role, the orchestrator, or a subagent that the orchestrator starts, such as one for a
+  search. Each agent still does what it meant to, by another way, or says in the conversation
+  what it would do, where the user reads it, while a prompt waits unseen. In bypassPermissions the
+  user chose to let each act run unasked, while in any other mode the prompt is how the user
+  decides. A conversation that doesn't run rn keeps its prompts, as rn's hook runs in every
+  conversation of each user who installs rn, and rn answers only for its own work.\
+  Over: the hook turning down only an rm's prompt, as a prompt of any other act holds the work up
+  the same way; the hook letting the agent try a set number of times before it asks, as a hook
+  can't count an agent's tries; the hook allowing the act itself, as it reads a command before the
+  shell expands its variables, and can't tell whether one in an rm is empty; a script of rn's that deletes
+  in the agent's place, as the script gets the path after the shell expands it, and so brings back
+  the danger that the prompt guards against.
 - The work committed and pushed by the orchestrator at the end of each purpose, such as the aim
   agreed, a task done, the hand-over, or a stop, in the repository's shape of commits.
   [P6.1]\
@@ -334,9 +343,13 @@ sequenceDiagram
         G-->>O: the point, for the orchestrator to weigh or leave to the user (Round) [P4.1]
       else
         G->>G: makes it by every necessary condition of its kind's best practice, by the work's decisions [P3.1]
-        opt an rm would wait on the user's approval, here the generator's [P2.1]
-          H->>G: turns the prompt down, with how to write the rm so that it runs without one [P5.3]
-          G->>G: rewrites the rm that way, and goes on [P2.1]
+        opt Claude Code would ask the user to approve an act in bypassPermissions, here the generator's [P2.1]
+          H->>G: turns the prompt down, telling it to do the act another way that needs no approval, or to say what it would do and why [P5.3]
+          alt another way does the act [P2.1]
+            G->>G: does the act that way, and goes on [P2.1]
+          else no other way does it
+            G->>G: leaves the act undone, to say in its reply what it would do and why, and goes on [P2.1]
+          end
         end
         G-->>O: ends, with the Round written (Round) [P5.2]
         H->>S: checks the result against its schema, and moves the task on to its evaluator (Round, Steering) [P5.3]
@@ -470,7 +483,7 @@ Strategies:
 plugins/rn/                        what Claude Code installs for the user
 ├── skills/                        /rn:up, /rn:dn, /rn:ty, and /rn:gm, each pointing to the orchestrator
 ├── agents/                        each role's start
-├── hooks/                         the hook that checks each role's result once it ends, and turns down the approval prompt of an rm in a conversation that runs rn
+├── hooks/                         the hook that checks each role's result once it ends, and turns down each approval prompt in bypassPermissions in a conversation that runs rn
 └── domain/
     ├── orchestrator.md            each event's own steps, then those that every event shares
     ├── generator.md               what the generator does
