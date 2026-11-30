@@ -5,7 +5,6 @@ test_overnight_command.py."""
 
 from __future__ import annotations
 
-import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime
@@ -60,18 +59,14 @@ def test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_ord
     run_at_once(1)
     added = [add_to_queue(dirs[0], SHOP, 7)]
     clock = Clock()
-    adding = threading.Lock()
 
-    def add_nine_once() -> None:
-        # The runner's thread and the first work's both sleep or wait, so the lock lets only the
-        # first of them add the nine, and has the other find them added once it gets the lock.
-        with adding:
-            if len(added) == 1:
-                added.extend(add_to_queue(d, SHOP, 7) for d in dirs[1:])
+    def add_nine_then_sleep(seconds: float) -> None:
+        # Only a work sleeps, for its retry, as the runner waits instead, and only the first work's
+        # run is stopped, so the nine are added once, after its first run and before its retry.
+        added.extend(add_to_queue(d, SHOP, 7) for d in dirs[1:])
+        clock.sleep(seconds)
 
-    clock.during_sleep = add_nine_once
-
-    runner.run(clock.of_work())
+    runner.run(work.Clock(clock.now, add_nine_then_sleep, clock.wait))
 
     assert (cwds(double), [status_runs(record_dir) for record_dir in added], queued()) == (
         [dirs[0], *dirs],
