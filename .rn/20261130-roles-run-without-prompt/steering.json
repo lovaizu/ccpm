@@ -44,18 +44,36 @@
   },
   "tasks": [
     {
-      "id": "015",
-      "task": "Rename the script plugins/rn/domain/scripts/prompt/ to plugins/rn/domain/scripts/permission/, its subcommand `asked` to `requested`, and its tests to dev/rn/tests/unit/test_rn_permission_command.py, with the hook's command in plugins/rn/hooks/hooks.json, its usage, the message's first word, and each test and other file that names it, as Claude Code names the event PermissionRequest and rn names each script by what it acts on and what happened, as `role ended`. Keep what the hook does for each input as it is.",
+      "id": "016",
+      "task": "Review the comments and docstrings of rn's Python, in plugins/rn/domain/scripts/ and dev/rn/tests/. Each comment and docstring says only what the code can't show, such as why the code is as it is, the form of what lies outside it, or what a caller of an offered name relies on; remove or rewrite each one that repeats the code under it, and keep what each program does as it is. Each test's Given, When, and Then stay, as the repository's rule asks.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content"
+      "next": "fixer",
+      "entry": "01-fix"
     },
     {
-      "id": "014",
+      "id": "017",
+      "task": "Review the comments and docstrings of overnight's Python, in plugins/overnight/scripts/ and dev/overnight/tests/. Each comment and docstring says only what the code can't show, such as why the code is as it is, the form of what lies outside it, or what a caller of an offered name relies on; remove or rewrite each one that repeats the code under it, and keep what each program does as it is. Each test's Given, When, and Then stay, as the repository's rule asks.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "018",
+      "task": "Review the comments of the repository's checks and hook, in dev/scripts/ and .claude/hooks/. Each comment and docstring says only what the code can't show, such as why the code is as it is, the form of what lies outside it, or what a caller of an offered name relies on; remove or rewrite each one that repeats the code under it, and keep what each program does as it is. Each test's Given, When, and Then stay, as the repository's rule asks.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "019",
       "task": "Say in dev/rn/architecture.md, where it names the hook's script and in its directory structure, that the decision on an approval prompt is the script `permission`, run as `permission requested`, apart from `role`, keeping the why of the hook's strategy in its one place there.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content"
+      "next": "fixer",
+      "entry": "01-fix"
     }
   ],
   "decisions": [
@@ -90,7 +108,8 @@
     "Round 1 of task 010 holds; the evaluator found the description in plugins/rn/hooks/hooks.json still telling the agent to do the act another way, which is the hook's own file, so task 010 takes it in and Round 2 says the same there. The architecture and the CHANGELOG are tasks 011 and 012.",
     "The inspector found the pull request in conflict with main, which took #124 and #123. The branch takes main in: the hook's strategy stays before main's line of the work committed and pushed at each role's end, and S1's step for an act left undone reads as before beside #124's dropping of a done task's Rounds. The CHANGELOG keeps main's entries under Unreleased beside the fix, and the repository's checks pass. The rest of the pull request holds.",
     "The user asked whether the decision on an approval prompt lies in the right place, and whether the comments repeat the code: role/command.py held two decisions that change for different reasons, what happens once a role ends and whether a prompt is turned down, against the code best practice's Module opening and the rule of one responsibility for a script, and the message's content was written in six places, the message, its comment, the module's and main's docstrings, hooks.json's description, and the architecture, so that each change of it took six edits. The user agreed to move the decision into a script of its own, `prompt`, to keep in comments only what the code can't show, and to keep the why in the architecture alone; the user asked that nothing degrade, so each test case is carried over unchanged and the checks stay whole.",
-    "The user asked what `prompt` means and how it fits the names around it: rn's scripts are named by what they act on, then the operation or what happened, as `repository new`, `steering aim`, and `role ended` on SubagentStop, while `prompt` reads as an instruction to an AI, the sense rn itself uses. Claude Code names the event PermissionRequest, the mode permission_mode, and the settings permissions, and the repository keeps the terms in use; the user chose `permission requested`."
+    "The user asked what `prompt` means and how it fits the names around it: rn's scripts are named by what they act on, then the operation or what happened, as `repository new`, `steering aim`, and `role ended` on SubagentStop, while `prompt` reads as an instruction to an AI, the sense rn itself uses. Claude Code names the event PermissionRequest, the mode permission_mode, and the settings permissions, and the repository keeps the terms in use; the user chose `permission requested`.",
+    "The user asked that the rest go to fixers, checked by the orchestrator, as each is a mend of what's made and the tests show any change of what a program does: task 014, started early and left with an empty Round, which held the rename's generator 483 times at its end, and task 015, the rename, whose answers on the 900 inputs held, close as canceled, and four fixers mend at once, as each touches files apart from the others'. The user also asked that every program's comments be reviewed in this pull request, rn's, overnight's, and the repository's checks and hook, with no issue, as the tests catch a regression."
   ],
   "rn": "0.13.0"
 }
