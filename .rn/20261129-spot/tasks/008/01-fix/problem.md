@@ -1,1 +1,0 @@
-dev/spot/scripts/try.sh starts Claude Code with --continue, which resumes the worktree's last conversation. The user doesn't want that: they stop rn's work by /rn:dn, start a fresh session by the script, and go on by /rn:up, which picks the work up from its commits. Drop --continue, and any comment or doc line that says the script continues the conversation.

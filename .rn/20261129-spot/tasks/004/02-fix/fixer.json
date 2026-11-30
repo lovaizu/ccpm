@@ -1,8 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "dev/spot/vite.config.ts",
-    "plugins/spot/dist/LICENSES.md",
-    "lefthook-repo.yml"
-  ]
-}

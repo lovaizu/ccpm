@@ -1,7 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "plugins/spot/hooks/sandbox.ts",
-    "plugins/spot/hooks/register.ts"
-  ]
-}

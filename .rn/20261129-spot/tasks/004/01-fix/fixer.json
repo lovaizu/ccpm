@@ -1,7 +1,0 @@
-{
- "result": "made",
- "files": [
-  "plugins/spot/server/settings.ts",
-  "plugins/spot/server/index.ts"
- ]
-}
