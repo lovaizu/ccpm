@@ -32,9 +32,12 @@ _RN = "rn:"
 # The commands that delete a file or a folder, which Claude Code holds for approval where it can't
 # be sure of the path, such as one on a variable that may be empty.
 _REMOVERS = {"rm", "rmdir"}
-# What the record of a conversation holds in the user's entry of the command of rn's that starts
-# rn in it, as Claude Code writes the command that the user typed.
-_RN_START = "<command-name>/rn:up</command-name>"
+# The skill of rn's that starts rn in a conversation, which the user types as /rn:up and an AI
+# calls by the Skill tool.
+_RN_SKILL = "rn:up"
+# What the record of a conversation holds in the user's entry of that skill, as Claude Code writes
+# the command that the user typed.
+_RN_START = f"<command-name>/{_RN_SKILL}</command-name>"
 # The shell's operators that end one command and start the next, as one token of these characters,
 # such as `&&`, `|`, or the `(` of `$(`. A newline ends a command as `;` does.
 _SEPARATORS = ";&|("
@@ -78,8 +81,9 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
       `git rm x`, and either the agent is one of rn's, its `agent_type` starting `rn:`, or the
       conversation runs rn: its record, the JSON Lines file at `transcript_path`, which Claude
       Code gives the conversation itself and each agent in it, holds a user entry whose text is
-      the command /rn:up that the user typed, as `<command-name>/rn:up</command-name>`,
-      not those words in a tool's output or the assistant's. A line of the record that isn't
+      the command /rn:up that the user typed, as `<command-name>/rn:up</command-name>`, or an
+      assistant entry that calls the skill rn:up by the Skill tool, as an AI starts rn, not those
+      words in a tool's output or the assistant's text. A line of the record that isn't
       JSON, such as the last one while Claude Code still writes it, holds no entry. Otherwise 0
       with nothing on stdout, which leaves the prompt as it is, as it does for a command whose
       quotes don't close, which it can't read, and for a conversation with no record at
@@ -155,19 +159,29 @@ def _runs_rn(transcript: object) -> bool:
 
 
 def _starts_rn(line: str) -> bool:
-    """Whether the record's line is the user's entry of a command that starts rn."""
-    # A record holds every entry of the conversation, so only a line that names the command is
-    # read as JSON.
-    if _RN_START not in line:
+    """Whether the record's line is the user's entry of the command that starts rn, or the
+    assistant's call of its skill."""
+    # A record holds every entry of the conversation, so only a line that names the skill is read
+    # as JSON.
+    if _RN_SKILL not in line:
         return False
     try:
         entry = json.loads(line)
     except ValueError:
         return False
-    if entry.get("type") != "user":
-        return False
     said = entry.get("message", {}).get("content")
-    return isinstance(said, str) and _RN_START in said
+    if entry.get("type") == "user":
+        return isinstance(said, str) and _RN_START in said
+    return entry.get("type") == "assistant" and isinstance(said, list) and any(map(_calls_rn, said))
+
+
+def _calls_rn(part: object) -> bool:
+    """Whether the part of the assistant's entry calls the skill that starts rn by the Skill
+    tool."""
+    if not isinstance(part, dict) or part.get("type") != "tool_use" or part.get("name") != "Skill":
+        return False
+    called = part.get("input")
+    return isinstance(called, dict) and called.get("skill") == _RN_SKILL
 
 
 def _served(reply: str, name: str) -> WorkPlace | None:

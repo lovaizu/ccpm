@@ -293,6 +293,13 @@ def typed(command: str) -> dict[str, Any]:
     return {"type": "user", "message": {"role": "user", "content": said}}
 
 
+def called(skill: str) -> dict[str, Any]:
+    """The record's entry of the assistant's call of a skill by the Skill tool, as Claude Code
+    writes it."""
+    call = {"type": "tool_use", "id": "t1", "name": "Skill", "input": {"skill": skill}}
+    return {"type": "assistant", "message": {"role": "assistant", "content": [call]}}
+
+
 def recorded(tmp_path: Any, *lines: str) -> str:
     """The path of a conversation's record that holds the lines, one entry each."""
     path = os.path.join(str(tmp_path), "abc123.jsonl")
@@ -345,19 +352,22 @@ def test_the_prompt_of_an_rm_by_rns_role_is_turned_down(agent: str, command: str
 
 
 @pytest.mark.parametrize(
-    "agent", [None, "general-purpose"], ids=["the-conversation", "another-agent"]
+    ("agent", "start"),
+    [(None, typed("/rn:up")), ("general-purpose", typed("/rn:up")), (None, called("rn:up"))],
+    ids=["the-conversation", "another-agent", "started-by-an-ai"],
 )
 def test_the_prompt_of_an_rm_in_a_conversation_that_runs_rn_is_turned_down(
-    tmp_path: Any, agent: str | None
+    tmp_path: Any, agent: str | None, start: dict[str, Any]
 ) -> None:
-    """Given a conversation whose record shows that the user typed /rn:up, among other
-    entries, and an rm that the conversation itself runs, or an agent in it that isn't rn's.
+    """Given a conversation whose record shows that the user typed /rn:up, or that an AI called
+    the skill rn:up, among other entries, and an rm that the conversation itself runs, or an agent
+    in it that isn't rn's.
     When Claude Code would ask the user to approve it.
     Then the hook denies the prompt, with the message that a role reads."""
     record = recorded(
         tmp_path,
         json.dumps({"type": "user", "message": {"role": "user", "content": "hello"}}),
-        json.dumps(typed("/rn:up")),
+        json.dumps(start),
         json.dumps({"type": "assistant", "message": {"role": "assistant", "content": []}}),
     )
     code, out, err = asked(agent, 'rm -rf "$folder"', record)
@@ -366,6 +376,8 @@ def test_the_prompt_of_an_rm_in_a_conversation_that_runs_rn_is_turned_down(
 
 NO_START_OF_RN = [
     json.dumps(typed("/rn:dn")),
+    json.dumps(called("rn:dn")),
+    json.dumps({"type": "attachment", "attachment": {"content": "rn:up"}}),
     json.dumps(typed("/rn:up"))[:-2],
     json.dumps({"type": "user", "message": {"role": "user", "content": "run /rn:up later"}}),
     json.dumps(
@@ -400,6 +412,8 @@ NO_START_OF_RN = [
     NO_START_OF_RN,
     ids=[
         "another-command",
+        "another-skill-called",
+        "another-kind-of-entry",
         "a-line-cut-short",
         "words-that-name-it",
         "a-tools-output",
@@ -409,10 +423,11 @@ NO_START_OF_RN = [
 def test_a_conversation_whose_record_shows_no_start_of_rn_keeps_its_prompt(
     tmp_path: Any, line: str
 ) -> None:
-    """Given a conversation whose record holds /rn:up only where the user didn't type it
-    as a command: another command typed, a line cut short that isn't JSON, as the last one while
-    Claude Code still writes it, the user's words that name it, a tool's output, or the assistant's
-    words; and an rm that the conversation runs.
+    """Given a conversation whose record holds rn:up only where neither the user typed it as a
+    command nor an AI called its skill: another command typed, another skill called, an entry of
+    another kind, a line cut short that isn't JSON, as the last one while Claude Code still writes
+    it, the user's words that name it, a tool's output, or the assistant's words; and an rm that
+    the conversation runs.
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
     assert asked(None, 'rm -rf "$folder"', recorded(tmp_path, line)) == (0, "", "")

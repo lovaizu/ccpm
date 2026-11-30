@@ -270,7 +270,7 @@ Strategies:
   without one: each path written out, or each variable in the path guarded so that the shell stops
   on an empty one. The hook turns it down where one of rn's roles runs the rm, and where any agent
   in a conversation that runs rn runs it, the main conversation among them. A conversation runs rn
-  once the user started rn in it by /rn:up, as its record shows. Every other prompt, and
+  once the user or an AI started rn in it by /rn:up, as its record shows. Every other prompt, and
   each prompt of a conversation that doesn't run rn, stays as it is. [P2.1, P5.3]\
   Intent: the work runs on while the user is away. Any agent of the work that waits on a prompt
   holds the work up until the user comes back: a role, the orchestrator, or a subagent that the
