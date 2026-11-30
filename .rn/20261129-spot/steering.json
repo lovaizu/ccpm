@@ -73,8 +73,8 @@
       "task": "Make spot's command /spot:up in place of /spot:spot, by naming its skill up, and bring each word of the repository that names the command, in plugins/spot/, dev/spot/ and the top README, to /spot:up.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer"
     },
     {
       "id": "015",
