@@ -14,8 +14,8 @@ export const SETTINGS_PLACE = "running /plugin, choosing spot, then Configure op
 /** The server's settings, each read and checked. */
 export type Settings = {
   /**
-   * The token that admits the page: 64 hexadecimal digits, as hooks/register.ts makes it and the
-   * page's api/token.ts reads it.
+   * The token that admits the page: 22 characters of URL-safe Base64, as hooks/register.ts makes
+   * it and the page's api/token.ts reads it.
    */
   token: string;
   /** The address that the page's server listens on, an IPv4 or IPv6 address. */
@@ -45,8 +45,8 @@ function required(env: Record<string, string | undefined>, name: string): string
  */
 export function settingsOf(env: Record<string, string | undefined>): Settings {
   const token = required(env, "SPOT_TOKEN");
-  if (!/^[0-9a-f]{64}$/.test(token)) {
-    throw new WrongSetting("SPOT_TOKEN must be 64 hexadecimal digits in lowercase");
+  if (!/^[A-Za-z0-9_-]{22}$/.test(token)) {
+    throw new WrongSetting("SPOT_TOKEN must be 22 characters of URL-safe Base64 without padding");
   }
   const address = env.SPOT_ADDRESS ?? "";
   if (isIP(address) === 0) {

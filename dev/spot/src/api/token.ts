@@ -1,7 +1,7 @@
 // The token that admits this page to spot's server, as the address that /spot:up gives carries it.
 
 // As spot's hooks/register.ts makes the token.
-const TOKEN = /^#token=([0-9a-f]{64})$/;
+const TOKEN = /^#token=([A-Za-z0-9_-]{22})$/;
 
 /** What the user does to reach spot's server again, by an address with a token that it gave. */
 export const REOPEN = "Run /spot:up in Claude Code and open the address it gives.";
@@ -10,7 +10,7 @@ export const REOPEN = "Run /spot:up in Claude Code and open the address it gives
 export class MissingToken extends Error {}
 
 /**
- * Gives the token of the address's hash, such as `#token=` and 64 hexadecimal digits.
+ * Gives the token of the address's hash, `#token=` and 22 characters of URL-safe Base64.
  * Throws MissingToken, naming what the address must hold, where the hash holds anything else.
  */
 export function tokenOf(hash: string): string {

@@ -1,0 +1,13 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/hooks/register.ts",
+    "plugins/spot/server/settings.ts",
+    "dev/spot/src/api/token.ts",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-DcQtN_on.js",
+    "plugins/spot/dist/assets/index-D6DGtdxM.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-DVwCGa67.js",
+    "plugins/spot/README.md"
+  ]
+}

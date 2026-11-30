@@ -57,9 +57,9 @@ address exactly as spot gives it. In a conversation in English, the answer reads
 ❯ /spot:up
 
 ● spot - start (MCP)(isInsideSbx: false)
-  ⎿  Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+  ⎿  Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
 
-● Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+● Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
 ```
 
 ### Reach the page from a Docker Sandbox
@@ -84,7 +84,7 @@ address:
 
   sbx port publish my-sandbox 7531:7531
 
-  Then open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+  Then open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
 ```
 
 Run the command in a terminal on the host, then open the address in the host's browser. Where the
@@ -97,9 +97,9 @@ the page's address alone:
   Ran 1 shell command
 
 ● spot - start (MCP)(isInsideSbx: true, sandboxName: "my-sandbox")
-  ⎿  Claude judged that this session runs inside the Docker Sandbox (sbx) my-sandbox, whose port 7531 is published to the host. Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+  ⎿  Claude judged that this session runs inside the Docker Sandbox (sbx) my-sandbox, whose port 7531 is published to the host. Open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
 
-● Claude judged that this session runs inside the Docker Sandbox (sbx) my-sandbox, whose port 7531 is published to the host. Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+● Claude judged that this session runs inside the Docker Sandbox (sbx) my-sandbox, whose port 7531 is published to the host. Open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
 ```
 
 spot's server answers only at the address that `/spot:up` gives, so open `127.0.0.1`, not
@@ -133,9 +133,9 @@ not the Python it needs. In Claude Code, in the project's folder, you run `/spot
 ❯ /spot:up
 
 ● spot - start (MCP)(isInsideSbx: false)
-  ⎿  Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+  ⎿  Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
 
-● Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+● Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
 ```
 
 You open the address in your browser and pick `README.md` at the side. You press the number of line
