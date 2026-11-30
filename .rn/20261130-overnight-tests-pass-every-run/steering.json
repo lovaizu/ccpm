@@ -20,10 +20,9 @@
   "tasks": [
     {
       "id": "001",
-      "task": "Make the hook of test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_order_added in dev/overnight/tests/unit/test_overnight_runner.py add the nine works exactly once, whichever thread of the runner sleeps or waits first and however slow adding them is.",
+      "task": "Make the hook of test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_order_added in dev/overnight/tests/unit/test_overnight_runner.py add the nine works exactly once, when the first work, stopped by the usage limit, sleeps for its retry, as the case's name and docstring say, and never from the runner's own wait.",
       "kind": "test-implementation",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -32,7 +31,8 @@
     "The fault is in the test's hook, not in the runner: the runner runs two works of one folder one after the other, as it should.",
     "Mend only the case that failed; the other check-then-act hooks have no window where two threads meet, or a far smaller one, and none has failed.",
     "Leave the clock in conftest.py as it is, as calling during_sleep inside its lock risks a deadlock for the case that runs another runner from it.",
-    "The user checks the work by the Tests workflow passing on the pull request."
+    "The user checks the work by the Tests workflow passing on the pull request.",
+    "The case adds the nine works when the first work sleeps for its retry, as its name says, not from whichever thread sleeps or waits first: Round 01's lock stopped the race but left the nine added before the first run ended, so the case didn't test what it says."
   ],
   "rn": "0.13.0"
 }
