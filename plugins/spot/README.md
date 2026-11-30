@@ -3,9 +3,10 @@
 spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from
 a page in your browser, and sends each comment to your Claude Code session.
 
-spot is in development, at version 0.1.0. You can pick a file, comment on its lines, and see each
-change to it at once. The page doesn't keep the comments that you've sent yet: once sent, each one
-lives in your session's conversation.
+spot is in development, at version 0.1.0. It runs only where Claude Code has turned on plugins'
+function hooks for your account, which you can't turn on yourself. Where it runs, you can pick a
+file, comment on its lines, and see each change to it at once. The page doesn't keep the comments
+that you've sent yet: once sent, each one lives in your session's conversation.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. With it, you point at the exact lines that your feedback is about, talk the fix
@@ -26,10 +27,10 @@ for a pull request review.
 
 - macOS or Linux: `uname` shows it.
 - Claude Code 2.1.332 or later: `claude --version` shows it.
-- Claude Code loading the function hooks of installed plugins, which spot's `/spot` runs on: once
-  you install spot, typing `/spot` in Claude Code lists spot's command. Claude Code turns these
-  hooks on account by account, and you can't turn them on yourself.
-- Bun 1.4.5 or later, on the `PATH` of Claude Code: `bun --version` shows it.
+- Plugins' function hooks turned on for your account, which `/spot` runs on: once you install spot,
+  typing `/spot` in Claude Code lists spot's command.
+- [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
+  `bun --version` shows it.
 - Git, as spot lists your repository's files with it: `git --version` shows it.
 
 ## Installation
@@ -39,8 +40,12 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install spot@ccpm
 ```
 
-Start Claude Code in your repository, and run `/spot`. It answers with the page's address, such as
-`spot: open http://127.0.0.1:7531/#token=...`.
+Start Claude Code in your repository, and run `/spot`. It answers with the page's address:
+
+```console
+❯ /spot
+  ⎿  spot: open http://127.0.0.1:7531/#token=ad53b285aa5a716c6fbb281db9ed6f8ceca4ac465374ee78f58a30d1d891d541
+```
 
 ### Reaching the page from a sandbox
 
@@ -124,6 +129,12 @@ you mean, and you write only what's wrong with them.
 No. `/spot` starts spot's server from your session, and spot hands each comment to that same
 session as your next prompt. Claude Code knows everything that you've talked through so far, and you
 go on talking there.
+
+### "What if Claude Code is still at work when you send a comment?"
+
+The comment waits. spot hands it to the session as your next prompt, and Claude Code takes it once
+it's done with what it's doing. You can comment on several places in a row without watching the
+session.
 
 ### "Do you have to reload the page to see the fix?"
 
