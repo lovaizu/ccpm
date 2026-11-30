@@ -29,7 +29,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "009",
+      "task": "Make dev/spot/scripts/try.sh take no argument: it finds the sandbox from sbx ls, the one whose workspace is the current folder or the nearest folder above it, and stops, naming the sandboxes it saw, where none or more than one fits.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -51,7 +59,7 @@
     "A command asked before the page's link to the server is up fails as one asked after the link went down does, so a page opened without a token or with a stale one shows what to do in place of loading for ever.",
     "spot's README says at its start that spot runs only where Claude Code has plugins' function hooks on, says that a comment sent while the session is busy waits until it's idle, links where to get Bun, and shows /spot's answer exactly as Claude Code prints it.",
     "Each /spot, the session's Claude judges from what it sees whether it runs inside a Docker Sandbox (sbx), as Docker's FAQ says to ask the agent; nothing of that judgment is saved. Inside sbx, spot's server listens on 0.0.0.0 for that run, and /spot's answer gives the command to run on the host, sbx port publish <sandbox-name> <port>:<port>, whose omitted host address binds the host's loopback alone, then the page's URL; outside, it listens on 127.0.0.1 and gives the URL alone. The judgment shows in the answer, so a user outside sbx who is told of sbx sees the mistake. The Address setting stays only to override the judgment.",
-    "Trying spot while it's developed takes one command on the host, dev/spot/scripts/try.sh <sandbox>, written in sh as the host may lack Bun. It starts a new session, without --continue, as rn's work goes on in it by /rn:up from its commits."
+    "Trying spot while it's developed takes one command on the host, dev/spot/scripts/try.sh, which finds the sandbox whose workspace holds the worktree, written in sh as the host may lack Bun. It starts a new session, without --continue, as rn's work goes on in it by /rn:up from its commits."
   ],
   "rn": "0.13.0"
 }
