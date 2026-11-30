@@ -29,6 +29,15 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend what writing the README found in spot's code: each message that sends the user to /config to change spot's address or port sends them where Claude Code 2.1.332 changes a plugin's options, /plugin, spot, Configure options; the built page in plugins/spot/dist carries the license texts and notices of the third-party code bundled in it, such as UI SDK's Apache-2.0; and the tsconfig.json that Claude Code lays in a plugin's folder as it loads the plugin from there stays out of git, for every plugin of plugins/.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
     }
   ]
 }
