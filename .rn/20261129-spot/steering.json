@@ -73,8 +73,8 @@
       "task": "Bring plugins/spot/README.md and plugins/spot/CHANGELOG.md to the threads: a comment on lines or on the whole file stays on the page as a thread, Claude Code's answer shows in it, the user replies and asks for the fix there, each reply also entering the session's conversation, and Resolve takes the thread off the page.",
       "kind": "readme",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer"
     },
     {
       "id": "016",
