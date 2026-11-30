@@ -1,0 +1,53 @@
+{
+  "ost": {
+    "outcome": "Whoever reviews a pull request that rn made reads only what the work changed, and the user goes on with work that stopped halfway from its branch.",
+    "opportunities": [
+      {
+        "opportunity": "The pull request lists rn's records of each Round and Fix beside the work's changes, so its reviewer has to look past them.",
+        "solutions": [
+          {
+            "solution": "The branch holds the records of the tasks under way alone, each pushed as each role ends, and a task's records go once it's completed or canceled.",
+            "target": true,
+            "assumptions": [
+              "At review, the pull request holds no record of a Round or a Fix.",
+              "Once each role ends, the branch holds the records of the task under way, so /rn:up from the branch goes on from them.",
+              "No step of rn needs the records of a task that has closed."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Add to plugins/rn/CHANGELOG.md the line that rn's pull request holds only the work's changes, and that work that stopped halfway goes on from its branch.",
+      "kind": "general"
+    },
+    {
+      "id": "002",
+      "task": "Make plugins/rn/domain/orchestrator.md commit and push the work at each role's end, and read the Rounds of the task under way where it reads Rounds.",
+      "kind": "prompt"
+    },
+    {
+      "id": "003",
+      "task": "Make plugins/rn/domain/scripts/steering/closed.py remove tasks/<id>/ of each task it closes, completed or canceled, with its unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "004",
+      "task": "Bring dev/rn/architecture.md in step: tasks/<id>/ holds the tasks under way alone, and the work is committed and pushed at each role's end.",
+      "kind": "general"
+    }
+  ],
+  "decisions": [
+    "rn talks with the user in Japanese, and writes the deliverables in English.",
+    "The branch keeps tasks/<id>/ of each task under way, however many run at once, and removes it for good once the task is completed or canceled, keeping it nowhere.",
+    "The orchestrator commits and pushes the work at each role's end, so the branch holds the latest Round of each task under way.",
+    "The records under .rn/20261128-overnight/tasks/ go after this change is released, outside this pull request, as other changes to rn are under way.",
+    "The work changes plugins/rn/CHANGELOG.md, plugins/rn/domain/orchestrator.md, plugins/rn/domain/scripts/steering/closed.py with its unit tests, and dev/rn/architecture.md; the user sees none of them first.",
+    "Unit tests check the work; the user doesn't try it."
+  ],
+  "rn": "0.13.0"
+}
