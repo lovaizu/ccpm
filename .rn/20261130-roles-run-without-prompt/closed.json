@@ -106,6 +106,15 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Say in the Unreleased entry of plugins/rn/CHANGELOG.md, in the user's terms, that where a step would wait for approval, it's written so that it needs none, never done another way round, and where it can't be, rn asks you in the conversation.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

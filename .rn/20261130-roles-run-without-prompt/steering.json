@@ -42,15 +42,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "012",
-      "task": "Say in the Unreleased entry of plugins/rn/CHANGELOG.md, in the user's terms, that where a step would wait for approval, it's written so that it needs none, never done another way round, and where it can't be, rn asks you in the conversation.",
-      "kind": "general",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #117.",
