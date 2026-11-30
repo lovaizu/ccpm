@@ -8,7 +8,7 @@ export default function Failure(props: { error: Accessor<unknown> }) {
     return error instanceof Error ? error.message : String(error);
   };
   return (
-    <p class="p-4 text-sm text-red-700 dark:text-red-400" role="alert">
+    <p class="p-4 text-danger" role="alert">
       {message()}
     </p>
   );

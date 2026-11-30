@@ -1,0 +1,97 @@
+# The design of spot's page
+
+spot's page is where a developer reviews their own repository's files beside Claude Code: they
+read a file, point at its lines, and write what should change there, as an editor marks a
+manuscript in its margin. This plan, made with Anthropic's
+[frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design)
+skill, says why the page looks as it does. The values are in the tokens of
+[src/App.css](src/App.css), and each part of the page is an Element of
+[src/elements/](src/elements/) built from them.
+
+## Principles
+
+- **The file is the page.** The developer came to read their own code, so the file takes the
+  room, on a sheet lighter than the chrome around it, and the header and the file tree stay quiet.
+- **Blue pencil marks only what the developer points at.** An editor's blue pencil marks a
+  manuscript, and no reader takes its marks for the text. On the page, the blue marks the selected lines,
+  the open file, the action that sends a comment, and focus, and nothing else, so the eye goes
+  straight to the place the feedback is about.
+- **The code reads as it does in the developer's editor.** The page sets the code in the
+  system's monospace face, at the size and line height of a terminal, with no colors of its own.
+- **The page follows the system's light or dark.** The terminal beside it does, so the page
+  matches it with no setting.
+- **Each surface shows its depth.** The file's sheet lies flat on the page. The comment form and
+  the notifications float over the sheet, so they cast a shadow and have rounder corners than the
+  controls inside them.
+
+## Color
+
+Each color takes the name of its role and has two values: one for light and one for dark. The
+greys lean toward a cool slate, so the blue pencil stands out against them, and the page needs no
+second accent.
+
+| Role                 | What it colors                                                    |
+| -------------------- | ----------------------------------------------------------------- |
+| `canvas`             | The chrome: the header and the file tree                          |
+| `sheet`              | The file that the developer reviews                               |
+| `raised`             | What floats over the sheet: the comment form and the notifications |
+| `ink`, `ink-muted`   | Text, and the text that only helps: line numbers and hints        |
+| `rule`               | The lines between the regions of the page                         |
+| `input`              | The edges of controls                                             |
+| `hover`              | What a pointer rests on                                           |
+| `pencil`, `on-pencil` | The marks of the blue pencil, and the text on them               |
+| `mark`               | The selected lines, and the open file in the tree                 |
+| `focus`              | The keyboard focus                                                |
+| `danger`             | What failed                                                       |
+
+Text has a contrast ratio of at least 4.5:1 against its background. Edges, focus rings, and marks
+have at least 3:1. Both hold in light and in dark.
+
+## Type
+
+- **System sans-serif** sets the chrome and the comments. The developer writes comments in their
+  own language, often Japanese, and the system's face holds its kana and kanji.
+- **System monospace** sets the code and its path, as the developer's editor does.
+
+The scale has three sizes: `body` for the chrome and the comments, `code` for the file, with the
+taller line height of a terminal, and `title` for the name of the page.
+
+## Layout
+
+The page is a frame of the header, the file tree at the left, and the file in the rest of the
+width. All text starts at the left edge, and the code keeps its own indentation.
+
+```text
++--------------------------------------------------------------+
+| spot                                               Connected |
++---------------+----------------------------------------------+
+| > dev         | plugins/spot/README.md                       |
+| v plugins     |----------------------------------------------|
+|   v spot      |  1  # spot                                   |
+|     README.md |  2                                           |
+|               |##3##spot lets you give feedback...  (mark)   |
+|               |##4##at the very place it's about.            |
+|               |     +--------------------------------------+ |
+|               |     | Comment on lines 3-4                 | |
+|               |     |                                      | |
+|               |     |          [Cancel] [Send to Claude Code]| |
+|               |     +--------------------------------------+ |
+|               |  5                                           |
++---------------+----------------------------------------------+
+```
+
+The selected lines' numbers turn into one solid blue stroke down the margin, as a pencil marks the
+lines of a manuscript, and the lines beside them take the pale `mark`. The comment form opens
+under the last selected line, aligned with the code, so the comment sits where it's about.
+
+## Review against the brief
+
+The first plan kept the page's former look: neutral greys, a near-black primary button, and a
+highlighter yellow on the selected lines. That's the look any code tool gets by default, and
+nothing in it came from reviewing a manuscript. The plan now takes the editor's blue pencil as its
+one accent and spends it only on what the developer points at.
+
+The first plan also marked the selected lines with a stripe down their left edge. A stripe is the
+default mark of a selected row, and a faint stripe alone doesn't stand out enough to read as a
+state. The plan now fills the selected lines' numbers solid, so that the selection reads as one
+stroke in the margin.

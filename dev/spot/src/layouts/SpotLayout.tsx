@@ -1,7 +1,8 @@
 // Where each part of the page sits: the session in the header, the repository's files at the side,
 // and the page the address names in the middle.
-import Failure from "../elements/Failure";
 import { Errored, Loading, onSettled, type ParentProps } from "solid-js";
+import Failure from "../elements/Failure";
+import Hint from "../elements/Hint";
 import Notifications from "../elements/Notifications";
 import FileTree from "../features/file/FileTree";
 import SessionStatus from "../features/session/SessionStatus";
@@ -22,18 +23,18 @@ export default function SpotLayout(props: ParentProps) {
   });
   return (
     <div class="grid h-full grid-cols-[16rem_1fr] grid-rows-[auto_1fr]">
-      <header class="col-span-2 flex items-center justify-between border-b border-zinc-200 px-4 py-2 dark:border-zinc-800">
-        <h1 class="font-semibold">spot</h1>
+      <header class="col-span-2 flex items-center justify-between border-b border-rule px-4 py-2">
+        <h1 class="text-title font-semibold">spot</h1>
         <SessionStatus />
       </header>
-      <nav class="overflow-auto border-r border-zinc-200 dark:border-zinc-800" aria-label="Files">
+      <nav class="overflow-auto border-r border-rule" aria-label="Files">
         <Errored fallback={(error) => <Failure error={error} />}>
-          <Loading fallback={<p class="p-4 text-sm text-zinc-500">Loading the files</p>}>
+          <Loading fallback={<Hint>Loading the files</Hint>}>
             <FileTree picked={picked()} onPick={pick} />
           </Loading>
         </Errored>
       </nav>
-      <main class="overflow-auto">{props.children}</main>
+      <main class="overflow-auto bg-sheet">{props.children}</main>
       <Notifications />
     </div>
   );

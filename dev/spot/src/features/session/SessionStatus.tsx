@@ -5,7 +5,7 @@ import { link } from "../../state/session";
 /** Shows, in a word, whether the page reaches the session. */
 export default function SessionStatus() {
   return (
-    <span class="text-sm text-zinc-500" role="status">
+    <span class="text-ink-muted" role="status">
       <Switch>
         <Match when={link() === "connecting"}>Connecting</Match>
         <Match when={link() === "open"}>Connected</Match>

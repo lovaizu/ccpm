@@ -10,9 +10,7 @@ export default function Document(props: ParentProps) {
         <meta name="referrer" content="no-referrer" />
         <title>spot</title>
       </head>
-      <body class="h-screen bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-        {props.children}
-      </body>
+      <body class="h-screen bg-canvas font-sans text-body text-ink">{props.children}</body>
     </html>
   );
 }

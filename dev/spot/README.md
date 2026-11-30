@@ -6,6 +6,10 @@ of the page is a component of one layer, a folder of `src/`: `layouts/`, `routes
 `features/`, and `elements/`, each importing only from the layers below it. `state/` holds what the
 page knows, and `api/` how it talks to the server.
 
+The page's look follows [DESIGN.md](DESIGN.md): its tokens lie in `src/App.css`, and each part
+built from them is an Element of `src/elements/`, so a component names a token and never a color of
+its own.
+
 Build the page after each change to it, from this folder, and commit what it writes in
 `plugins/spot/dist`:
 

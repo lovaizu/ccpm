@@ -2,6 +2,7 @@
 // lines and comment on them.
 import { createMemo, createSignal, Errored, Loading, Show } from "solid-js";
 import Failure from "../elements/Failure";
+import Hint from "../elements/Hint";
 import CommentForm from "../features/feedback/CommentForm";
 import FileLines from "../features/file/FileLines";
 import type { LineRange } from "../state/feedback";
@@ -22,11 +23,11 @@ function PickedFile(props: { path: string }) {
   };
   return (
     <section>
-      <h2 class="sticky top-0 border-b border-zinc-200 bg-white px-4 py-2 font-mono text-sm dark:border-zinc-800 dark:bg-zinc-950">
+      <h2 class="sticky top-0 border-b border-rule bg-sheet px-4 py-2 font-mono text-code">
         {props.path}
       </h2>
       <Errored fallback={(error) => <Failure error={error} />}>
-        <Loading fallback={<p class="p-4 text-sm text-zinc-500">Loading the file</p>}>
+        <Loading fallback={<Hint>Loading the file</Hint>}>
           <FileLines lines={lines()} selected={selected()} onSelect={setSelected}>
             <Show when={selected()}>
               {(range) => (
@@ -54,10 +55,10 @@ export default function FilePage() {
       when={picked()}
       keyed
       fallback={
-        <p class="p-4 text-sm text-zinc-500">
+        <Hint>
           Pick a file at the side, then press a line's number to comment on it. Hold Shift to take
           in the lines up to another.
-        </p>
+        </Hint>
       }
     >
       {(path) => <PickedFile path={path} />}

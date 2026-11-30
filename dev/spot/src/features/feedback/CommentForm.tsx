@@ -1,7 +1,7 @@
 // How the user writes a comment on a file's lines and sends it to the Claude Code session.
-import { Button } from "@ui-sdk/solid/button";
-import { Textarea } from "@ui-sdk/solid/textarea";
 import { toast } from "@ui-sdk/solid/toast";
+import Button from "../../elements/Button";
+import TextField from "../../elements/TextField";
 import { comment, type LineRange } from "../../state/feedback";
 import { actionOf } from "../../state/keys";
 
@@ -45,12 +45,9 @@ export default function CommentForm(props: {
     props.onSent();
   };
   return (
-    <div class="my-1 mr-4 ml-14 rounded-md border border-zinc-200 bg-white p-2 font-sans dark:border-zinc-800 dark:bg-zinc-900">
-      <Textarea
-        aria-label={`Comment on ${nameOf(props.range)}`}
-        placeholder={`Comment on ${nameOf(props.range)}`}
-        class="min-h-16 w-full"
-        autoResize
+    <div class="my-1 mr-4 ml-14 rounded-panel border border-rule bg-raised p-2 font-sans text-body shadow-raised">
+      <TextField
+        label={`Comment on ${nameOf(props.range)}`}
         value={props.draft}
         onValueChange={(value) => props.onDraft(value)}
         onKeyDown={(event) => {
@@ -63,14 +60,9 @@ export default function CommentForm(props: {
         ref={(element) => queueMicrotask(() => element.focus())}
       />
       <div class="mt-2 flex justify-end gap-2">
+        <Button onClick={() => props.onCancel()}>Cancel</Button>
         <Button
-          class="rounded px-3 py-1 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-          onClick={() => props.onCancel()}
-        >
-          Cancel
-        </Button>
-        <Button
-          class="rounded bg-zinc-900 px-3 py-1 text-sm text-white disabled:opacity-50 data-[pending]:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+          primary
           disabled={props.draft.trim() === ""}
           onClick={send}
           pendingAnnouncement="Sending"

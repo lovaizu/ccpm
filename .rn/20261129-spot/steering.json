@@ -72,7 +72,9 @@
       "id": "016",
       "task": "Make spot's page stand on a design system before the threads are built on it: a design plan for spot made by the frontend-design skill (its color, type, layout and principles, for a developer reviewing their own repository's files beside Claude Code), kept in dev/spot/; its tokens in dev/spot/src/App.css's Tailwind @theme, colors named by role with their dark-mode values, type, spacing and radius; an Element component in dev/spot/src/elements/ for each part the page uses, such as the button and the text field over UI SDK's; and every existing component built from those Elements and tokens, with no Tailwind palette color written outside the tokens.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "015",

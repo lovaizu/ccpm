@@ -1,0 +1,27 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/DESIGN.md",
+    "dev/spot/README.md",
+    "dev/spot/src/App.css",
+    "dev/spot/src/Document.tsx",
+    "dev/spot/src/elements/Button.tsx",
+    "dev/spot/src/elements/TextField.tsx",
+    "dev/spot/src/elements/Tree.tsx",
+    "dev/spot/src/elements/Hint.tsx",
+    "dev/spot/src/elements/Failure.tsx",
+    "dev/spot/src/elements/Notifications.tsx",
+    "dev/spot/src/layouts/SpotLayout.tsx",
+    "dev/spot/src/routes/index.tsx",
+    "dev/spot/src/routes/[...404].tsx",
+    "dev/spot/src/features/feedback/CommentForm.tsx",
+    "dev/spot/src/features/file/FileLines.tsx",
+    "dev/spot/src/features/file/FileTree.tsx",
+    "dev/spot/src/features/session/SessionStatus.tsx",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-DlAa1Lrm.js",
+    "plugins/spot/dist/assets/index-RHefO34z.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CzwKuPLo.css",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-D09ee65a.js"
+  ]
+}

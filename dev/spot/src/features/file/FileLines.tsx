@@ -2,6 +2,7 @@
 // on, and the selected lines marked.
 import type { ParentProps } from "solid-js";
 import { For, Show } from "solid-js";
+import Hint from "../../elements/Hint";
 import type { LineRange } from "../../state/feedback";
 
 /**
@@ -25,21 +26,23 @@ export default function FileLines(
   const isSelected = (line: number) =>
     props.selected !== undefined && line >= props.selected.start && line <= props.selected.end;
   return (
-    <Show
-      when={props.lines.length > 0}
-      fallback={<p class="p-4 text-sm text-zinc-500">This file is empty.</p>}
-    >
-      <ol class="py-2 font-mono text-sm leading-6">
+    <Show when={props.lines.length > 0} fallback={<Hint>This file is empty.</Hint>}>
+      <ol class="py-2 font-mono text-code">
         <For each={props.lines} keyed={false}>
           {(line, index) => {
             // Lines are counted from 1, as the comment names them.
             const number = index + 1;
             return (
               <li>
-                <div class={["flex", { "bg-amber-100 dark:bg-amber-900/40": isSelected(number) }]}>
+                <div class={["flex", { "bg-mark": isSelected(number) }]}>
                   <button
                     type="button"
-                    class="w-14 shrink-0 pr-3 text-right text-zinc-400 select-none hover:text-zinc-900 dark:hover:text-zinc-100"
+                    class={[
+                      "w-14 shrink-0 pr-3 text-right select-none focus-visible:outline-4 focus-visible:outline-focus",
+                      isSelected(number)
+                        ? "bg-pencil font-semibold text-on-pencil"
+                        : "text-ink-muted hover:text-ink",
+                    ]}
                     aria-label={`Line ${number}`}
                     aria-pressed={isSelected(number) ? "true" : "false"}
                     onClick={(event) => select(number, event.shiftKey)}
