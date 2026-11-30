@@ -34,12 +34,13 @@
       "task": "Make the target's flow: the file tree and the picked file's view, selecting lines and sending a comment that enters the session as a prompt naming the file and lines, and the page showing each change to the file at once through SSE.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "003",
-      "task": "Write plugins/spot/README.md: what spot does for its user, its install, starting it by /spot, and reaching the page from a sandbox.",
+      "task": "Write plugins/spot/README.md: what spot does for its user, its install, starting it by /spot, and reaching the page from a sandbox; and the first entry of plugins/spot/CHANGELOG.md.",
       "kind": "readme",
       "refactor": "refactor-doc"
     }
@@ -60,7 +61,9 @@
     "vulture excludes dev/spot/node_modules/ in pyproject.toml, as it already excludes dev/scripts/node_modules/: the Python files there come with spot's installed tools and are third-party code.",
     "The TypeScript checks are the six kinds the Python checks are, by Oxlint, oxfmt, bun check, knip and jscpd: lint, format, types, unused code, copies and import cycles, and cognitive complexity. As the Python checks are, they're set in files at the top of the repository and run over all of dev/ and plugins/, never over one plugin's files; a rule for one part only, such as Solid 2's for the page, is set by path. A check whose tool or declarations are missing fails and says how to set them up, the mod's types included, from the Claude Code that CI installs; none goes unchecked. All of them run before each push, in CI on each push, and in the nightly run.",
     "Coverage and mutation testing come once tests are decided on, not before.",
-    "The mod keeps its route to a plugin's agent, as the command table's three ways are the user's decision, though no command of the first target takes it yet."
+    "The mod keeps its route to a plugin's agent, as the command table's three ways are the user's decision, though no command of the first target takes it yet.",
+    "The file tree is read once, as the page opens; only the open file follows each change at once. Each module's doc says what it does, so scripts/tree.ts doesn't claim that a file made since shows in the tree.",
+    "A command asked before the page's link to the server is up fails as one asked after the link went down does, so a page opened without a token or with a stale one shows what to do in place of loading for ever."
   ],
   "rn": "0.13.0"
 }

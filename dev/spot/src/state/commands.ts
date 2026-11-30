@@ -6,7 +6,11 @@ type Waiter = { resolve: (result: unknown) => void; reject: (error: Error) => vo
 
 const waiting = new Map<string, Waiter>();
 // The server tells a result only to the pages that follow the stream when it comes.
-let opened = Promise.withResolvers<void>();
+const opened = Promise.withResolvers<void>();
+// A page that sends no command leaves the refusal unheard, and the browser would log it.
+opened.promise.catch(() => undefined);
+// Why the link to the session ended, once it has, as no result comes after.
+let lost: string | undefined;
 
 function isRefusal(result: unknown): result is { error: string } {
   return (
@@ -19,12 +23,18 @@ function isRefusal(result: unknown): result is { error: string } {
 /**
  * Sends the command with its parameters, once the stream stands, and gives its result. Throws
  * Error, with spot's message, where the command was refused, its route failed, or the link to the
- * session ended first, and what `send()` of api/server.ts throws.
+ * session ended before its result came, the stream having stood or not, and what `send()` of
+ * api/server.ts throws.
  */
 export async function ask(command: string, params: Record<string, unknown>): Promise<unknown> {
+  if (lost !== undefined) throw new Error(lost);
   await opened.promise;
   const id = await send(command, params);
-  return new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
+  return new Promise((resolve, reject) => {
+    // The link may have ended while the command went to the server.
+    if (lost === undefined) waiting.set(id, { resolve, reject });
+    else reject(new Error(lost));
+  });
 }
 
 /** Lets each command go to the server, as the stream now stands. */
@@ -45,14 +55,13 @@ export function settle(id: string, result: unknown): void {
 }
 
 /**
- * Ends each call of `ask()` that waits, and each later one, with Error of `message`, as the link
- * to the session ended and no result comes.
+ * Ends each call of `ask()` that waits, whether the stream stood or not yet, and each later one,
+ * with Error of `message`, as the link to the session ended and no result comes.
  */
 export function abandon(message: string): void {
-  opened = Promise.withResolvers<void>();
+  lost = message;
+  // Ends each call that waits for a stream that never stood.
   opened.reject(new Error(message));
-  // A page that sends no command later leaves the refusal unheard, and the browser would log it.
-  opened.promise.catch(() => undefined);
   for (const waiter of waiting.values()) waiter.reject(new Error(message));
   waiting.clear();
 }

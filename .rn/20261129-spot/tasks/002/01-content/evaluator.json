@@ -1,0 +1,67 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Which command of the page goes where in Claude Code: to the session as a prompt, to a plugin's",
+        "// Which changes to the files of the working folder the page is told of: each file's, once its",
+        "// Which requests of a browser the page's server lets in: only those to the exact host that /spot",
+        "// What passes between the page and the mod: each command that the page sends, held until the mod",
+        "// The lines of one file of the repository, which the page shows. The command table runs it as",
+        "// The repository's files, which the page shows as a tree. The command table runs it as",
+        "// How each command that the page sends gets its result: sent once the stream of the server's events",
+        "// What a comment on a file's lines carries to the Claude Code session, which takes it as a prompt.",
+        "// Which file the page shows: the one that the address names by its search parameter `path`, so that",
+        "// How the page shows a file: its lines, each with its number, which picks the lines a comment is"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * Where a command goes: `prompt` submits `text(params)` to the session; `agent` spawns the agent",
+        "/** Gives the route of the command, or undefined where the table has none of that name. */",
+        " * Calls `changed` with the path, from `folder`, of each file or folder under it that's written,",
+        " * Gives the command and its parameters of a page's JSON, `{ \"command\": <name>, \"params\": {...} }`,",
+        " * Sends `text` to the session as a prompt that names the file at `path`, from the working folder,",
+        " * Shows `lines`, numbered from 1, with `selected` marked and `children`, such as the comment's",
+        " * Gives, under the router, the path of the file that the address names, or undefined where it"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "      `the setting address must be an IPv4 or IPv6 address, such as 127.0.0.1, not \"${address}\"; change it in /config`,",
+        "  fail(`port ${settings.port} of ${settings.address} is in use; set another port in /config`);",
+        "    return new Response(`spot: refused the host ${host}; open http://${expected.host}/`, {",
+        "      \"spot: this address has no token. Open the address that /spot gives in Claude Code.\",",
+        "      \"spot: the server refused this page's token. Run /spot in Claude Code and open the address it gives.\",",
+        "  if (!real.startsWith(folder + sep)) throw new Refusal(`${path} lies outside ${folder}`);",
+        "    throw new Refusal(`${path} is a binary file; spot shows text files only`);",
+        "  if (end < start) throw new Error('a comment\\'s \"end\" must be no line before its \"start\"');"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "What the page does matches what its own modules say it does, in the two places a user meets it. First, scripts/tree.ts says it lists a file not yet added, \"such as a file Claude Code has just made\", but the page asks for the tree once, when it opens: in the trial, a file made while the page was open never appeared in the tree until a reload, so a fix that adds a file doesn't show on the page. Once good, a file that Claude Code makes, moves, or removes shows in, or leaves, the tree as soon as it changes, the way the open file's lines already do. Second, state/commands.ts's ask() says it throws where \"the link to the session ended first\", but a call made before the stream opened waits forever when the link fails: in the trial, an address without its token, or with an old token, left the side reading \"Loading the files\" for good, beside the notice that said what to do. Once good, every part of the page that waits on the session says why it stopped waiting when the link fails, instead of loading for ever."
+    },
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes spot sees, from the test names alone, each case of the flow and its refusals: the tree listing the files git holds or would add; a file's lines, and the refusals of a path outside the working folder, a link out of it, a folder, a binary file, a file over 1 MiB, and parameters that aren't JSON; a comment's prompt for one line and for a range, and its refusals; the guard's refusals of a wrong Host, a wrong or missing Origin, and a missing token; a command or result that isn't JSON; each wrong setting; a change event for a written file and none under .git/; and, on the page, picking a file, selecting lines with Shift, sending, and the open file redrawn on a change. Spot holds no tests now, and check.sh runs only pytest, so none of these cases is checked on a push."
+    },
+    {
+      "condition": "N5",
+      "good_when": "Spot's tests reach it only as its callers do: the server through its HTTP address and its Unix socket, each script through its standard input and output, the command table through routeOf(), and the page through what the user presses and reads. A maintainer can then rework any module's insides without a test breaking. Spot has no tests, so nothing shows this now."
+    },
+    {
+      "condition": "N6",
+      "good_when": "Each test of spot checks the whole answer of its case, such as the full prompt text, the status and the message of a refusal, or the whole event, and the push reports any line of spot's TypeScript or of its page that no case runs. The coverage check of check.sh now counts only the Python of pyproject.toml, so spot's code could hold a line that no case calls for, and nobody would see it."
+    },
+    {
+      "condition": "N7",
+      "good_when": "A maintainer on a fresh clone sets up spot's tests with the commands that dev/README.md and dev/spot/README.md already give, `bun install --frozen-lockfile` and the check script. The tests then pass in any order and on every run, with no port, socket, or file left over from an earlier run. Spot holds no tests now, so a clean setup proves nothing about the flow."
+    }
+  ]
+}

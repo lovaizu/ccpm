@@ -7,8 +7,7 @@
 // to its standard error and exits with 1.
 
 // -z keeps each path as it is, where git would quote one with an unusual character. --others with
-// --exclude-standard adds the files not yet added that .gitignore doesn't leave out, such as a file
-// Claude Code has just made.
+// --exclude-standard adds the files that git doesn't hold yet and that .gitignore doesn't leave out.
 const listed = Bun.spawnSync([
   "git",
   "ls-files",
