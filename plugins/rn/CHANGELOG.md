@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- A conversation that you or an AI start rn in with `/rn:up` no longer stops at Claude Code's approval prompt when the conversation, one of rn's roles, or another agent in it deletes files. A run goes on to its end without you, and each still deletes the files it meant to delete. Your other conversations keep the prompt.
+- In `bypassPermissions` mode, a conversation that you or an AI start rn in with `/rn:up` no longer stops at an approval prompt of Claude Code that it can do without. Where the conversation, one of rn's roles, or another agent in it would wait for your approval, it does the act another way that needs none, so a run goes on to its end without you. Where no other way does the act, it leaves the act undone and asks you in the conversation, saying what it would do and why. In any other mode, and in your other conversations, each prompt stays as it was.
 
 ## [0.13.0] - 2026-11-29
 

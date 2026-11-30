@@ -45,7 +45,9 @@
     {
       "id": "009",
       "task": "Say in the entry under Unreleased of plugins/rn/CHANGELOG.md, in the user's terms, that in bypassPermissions a conversation that runs rn no longer stops at an approval prompt that it can do without, and that it asks in the conversation where it can't, while other modes keep their prompts.",
-      "kind": "general"
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
