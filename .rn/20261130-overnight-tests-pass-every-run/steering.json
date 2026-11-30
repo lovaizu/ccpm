@@ -1,0 +1,32 @@
+{
+  "ost": {
+    "outcome": "A developer whose change touches nothing of overnight sees overnight's tests pass on every run of the workflow, so that they can take each failure there for a real fault.",
+    "opportunities": [
+      {
+        "opportunity": "The case of ten works added while the first waits failed on a change that touched nothing of overnight, though the same code passed before.",
+        "solutions": [
+          {
+            "solution": "The case adds its nine works once, however slow the machine, so that it passes on every run of the same code.",
+            "target": true,
+            "assumptions": [
+              "The case failed because two threads both added the nine works, as test_overnight_runner.py:64 checks `len(added) == 1` before conftest.py:111 takes the clock's lock, and not because of a fault in the runner.",
+              "No other case of overnight's tests fails on a slow machine for the same kind of reason, once another_runner and the case of a work waiting its turn are mended too."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "Talk with the user in Japanese; write the deliverables in English.",
+    "The work is issue #121.",
+    "The fault is in the test's hook, not in the runner: the runner runs two works of one folder one after the other, as it should.",
+    "Leave the clock in conftest.py as it is, as calling during_sleep inside its lock risks a deadlock for the case that runs another runner from it.",
+    "The user checks the work by the Tests workflow passing on the pull request.",
+    "The case adds the nine works when the first work sleeps for its retry, as its name says, not from whichever thread sleeps or waits first: Round 01's lock stopped the race but left the nine added before the first run ended, so the case didn't test what it says.",
+    "On the user's word, the rest of the tests were checked for the same kind of fault: two overnight cases can fail on a slow machine, another_runner (test_overnight_runner.py:113, both threads can pass its check) and the SIGINT case (test_overnight_command.py:305, the new runner can find the stopped one still holding runner.lock); both are mended, as the issue wants overnight's tests to pass on every run. rn's tests use no thread or sleep, and the other candidates were cleared."
+  ],
+  "rn": "0.13.0"
+}
