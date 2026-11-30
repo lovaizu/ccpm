@@ -5,7 +5,7 @@
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { events, Refused } from "../api/server";
-import { MissingToken } from "../api/token";
+import { MissingToken, REOPEN } from "../api/token";
 import { abandon, ask, open, settle } from "./commands";
 import { drop, put, setAll } from "./feedback";
 import { markChanged } from "./files";
@@ -14,7 +14,7 @@ import { restoreView } from "./view";
 
 // The session's form and its check, which spot's server and mod take too.
 import { WrongMessage } from "../../../../plugins/spot/server/message";
-import { sessionOf as checked, type Session } from "../../../../plugins/spot/server/session";
+import { sessionOf, type Session } from "../../../../plugins/spot/server/session";
 
 /** The link to the session: being made, standing, or ended. */
 type Link = "connecting" | "open" | "lost";
@@ -25,8 +25,7 @@ const [session, setSession] = createSignal<Session>();
 // How long the page waits before it tries the link again, once it has ended.
 const RETRY_MS = 2000;
 
-const LOST =
-  "spot: the link to Claude Code ended. The page links again by itself once spot's server runs again, as when you resume the session by claude --resume, or run /spot:up in Claude Code and open the address it gives.";
+const LOST = `spot: the link to Claude Code ended. The page links again by itself once spot's server runs again, as when you resume the session by claude --resume. To start it now: ${REOPEN}`;
 
 // Tells the user once, as the link ends, and not again at each try that fails after.
 function lose(message: string): void {
@@ -37,9 +36,9 @@ function lose(message: string): void {
 }
 
 // The session as spot's server tells it, checked as the server checks it before it tells it.
-function sessionOf(value: unknown): Session {
+function readSession(value: unknown): Session {
   try {
-    return checked(value);
+    return sessionOf(value);
   } catch (error) {
     if (!(error instanceof WrongMessage)) throw error;
     throw new Error(
@@ -67,11 +66,11 @@ function hear(event: string, data: unknown): void {
     restoreView(kept?.view);
     restorePreferences(kept?.preferences);
     setAll(kept?.threads);
-    setSession(sessionOf(kept?.session));
+    setSession(readSession(kept?.session));
     setLink("open");
     open();
   }
-  if (event === "session") setSession(sessionOf(data));
+  if (event === "session") setSession(readSession(data));
   if (event === "thread") put(data);
   if (event === "resolved") drop(fieldOf(data, "id", event));
   if (event === "result") settle(fieldOf(data, "id", event), (data as { result?: unknown }).result);

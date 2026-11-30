@@ -2,6 +2,7 @@
 // --resume` of that session starts it again on the same address and port with the same token, and
 // the page left open at its address links to it again.
 import type { EngineInterface } from "claude-code";
+import { isObject } from "../server/message";
 
 /** Where a server listened, and its token, as the mod gives them to it in its environment. */
 export type Served = { token: string; address: string; port: string };
@@ -32,13 +33,15 @@ export async function takeServed(
   const kept = await $.store.get(key);
   if (kept === undefined) return undefined;
   await $.store.delete(key);
-  const { token, address, port } = (typeof kept === "object" && kept !== null ? kept : {}) as {
-    [field in keyof Served]?: unknown;
-  };
-  if (typeof token !== "string" || typeof address !== "string" || typeof port !== "string") {
+  if (
+    !isObject(kept) ||
+    typeof kept.token !== "string" ||
+    typeof kept.address !== "string" ||
+    typeof kept.port !== "string"
+  ) {
     throw new Error(
       "what spot kept of its server for this session isn't a token, an address and a port",
     );
   }
-  return { token, address, port };
+  return { token: kept.token, address: kept.address, port: kept.port };
 }

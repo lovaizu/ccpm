@@ -125,16 +125,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "030",
-      "task": "Show in spot's header the branch checked out, the branch's pull request with a link to it where there is one, and the session's context used as a percentage, in another color past 85% with a word to compact; add Compact and Clear buttons there that do what /compact and /clear do, Compact once Claude Code is idle and saying so while it waits; keep the page working after a clear, a compact, or claude --resume, with its threads as they were; and plugins/spot/README.md says so.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",

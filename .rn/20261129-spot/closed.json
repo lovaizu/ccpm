@@ -277,6 +277,16 @@
       "evaluated": 1,
       "next": "refactorer",
       "closed": "canceled"
+    },
+    {
+      "id": "030",
+      "task": "Show in spot's header the branch checked out, the branch's pull request with a link to it where there is one, and the session's context used as a percentage, in another color past 85% with a word to compact; add Compact and Clear buttons there that do what /compact and /clear do, Compact once Claude Code is idle and saying so while it waits; keep the page working after a clear, a compact, or claude --resume, with its threads as they were; and plugins/spot/README.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

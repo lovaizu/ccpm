@@ -7,7 +7,7 @@ import { isPullRequest, type PullRequest, type Session } from "../server/session
 const GH_TIMEOUT_MS = 10_000;
 
 // The state of a pull request as `gh pr view --json state` writes it, and as the header names it.
-const STATES: Readonly<Record<string, PullRequest["state"]>> = {
+const GH_STATES: Readonly<Record<string, PullRequest["state"]>> = {
   OPEN: "open",
   CLOSED: "closed",
   MERGED: "merged",
@@ -40,7 +40,7 @@ async function pullRequestOf($: EngineInterface): Promise<PullRequest | undefine
   } catch {
     return undefined;
   }
-  const state = typeof given.state === "string" ? STATES[given.state] : undefined;
+  const state = typeof given.state === "string" ? GH_STATES[given.state] : undefined;
   const pullRequest = { number: given.number, url: given.url, state };
   return isPullRequest(pullRequest) ? pullRequest : undefined;
 }

@@ -459,7 +459,9 @@ export const register: Register = (on, options) => {
   on("classic.SessionStart", ($, e, next) => {
     if (e.source === "resume" && state.running === undefined) {
       void startAgain($, state, e.session_id);
-    } else void refresh($, state);
+    } else {
+      void refresh($, state);
+    }
     return next(e);
   });
 
