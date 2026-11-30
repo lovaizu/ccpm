@@ -1,0 +1,16 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/scripts/keys.ts",
+    "plugins/spot/hooks/commands.ts",
+    "dev/spot/src/state/keys.ts",
+    "dev/spot/src/features/feedback/CommentForm.tsx",
+    "dev/spot/src/layouts/SpotLayout.tsx",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-DdSAliWg.js",
+    "plugins/spot/dist/assets/index-CIEnT5Sp.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-BBGiiCsb.js",
+    "plugins/spot/README.md",
+    "plugins/spot/CHANGELOG.md"
+  ]
+}

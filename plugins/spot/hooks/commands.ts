@@ -40,6 +40,7 @@ function commentText(params: Params): string {
 const TABLE: Readonly<Record<string, Route>> = {
   tree: { to: "script", script: "tree" },
   file: { to: "script", script: "file" },
+  keys: { to: "script", script: "keys" },
   comment: { to: "prompt", text: commentText },
 };
 

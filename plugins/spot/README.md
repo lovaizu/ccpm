@@ -133,8 +133,8 @@ your comment under it:
 
 ![spot's page with lines 5 to 9 of README.md selected and a comment on them](images/comment.png)
 
-You press **Send to Claude Code**. The comment enters your session as a prompt that names the file
-and the lines, and Claude Code fixes the README:
+You press **Send to Claude Code**, or Enter, as in Claude Code's prompt. The comment enters your
+session as a prompt that names the file and the lines, and Claude Code fixes the README:
 
 ```console
 › Prompt from the spot plugin
@@ -180,6 +180,16 @@ you mean, and you write only what's wrong with them.
 No. `/spot` starts spot's server from your session, and spot hands each comment to that same
 session as your next prompt. Claude Code knows everything that you've talked through so far, and you
 go on talking there.
+
+### "Which keys send the comment?"
+
+The keys of your Claude Code's prompt. Enter sends the comment, and Shift+Enter or Ctrl+J starts
+a new line, as in Claude Code. Where your `~/.claude/keybindings.json` binds other keys to
+`chat:submit` or `chat:newline` in its `Chat` context, the page takes those keys as Claude Code
+does. spot reads the file as the page opens, so reload the page once you change it.
+The Enter with which you confirm a conversion of your input method, as you type Japanese, sends
+nothing. Where spot can't read the file, as when it isn't JSON, the page says why, and only the
+**Send to Claude Code** button sends the comment.
 
 ### "What if Claude Code is still at work when you send a comment?"
 

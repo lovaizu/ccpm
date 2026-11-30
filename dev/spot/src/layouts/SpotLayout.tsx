@@ -5,13 +5,21 @@ import { Errored, Loading, onSettled, type ParentProps } from "solid-js";
 import Notifications from "../elements/Notifications";
 import FileTree from "../features/file/FileTree";
 import SessionStatus from "../features/session/SessionStatus";
+import { readKeys } from "../state/keys";
 import { usePicked } from "../state/picked";
 import { connect } from "../state/session";
 
-/** Lays the page out around `children`, the page the address names, and links it to the session. */
+/**
+ * Lays the page out around `children`, the page the address names, links it to the session, and
+ * reads the keys of its Claude Code for the comment form.
+ */
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();
-  onSettled(() => connect());
+  onSettled(() => {
+    const disconnect = connect();
+    void readKeys();
+    return disconnect;
+  });
   return (
     <div class="grid h-full grid-cols-[16rem_1fr] grid-rows-[auto_1fr]">
       <header class="col-span-2 flex items-center justify-between border-b border-zinc-200 px-4 py-2 dark:border-zinc-800">
