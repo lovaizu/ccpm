@@ -13,7 +13,7 @@
               "Once each role ends, the branch holds the records of the task under way, so /rn:up from the branch goes on from them.",
               "No step of rn needs the records of a task that has closed."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
