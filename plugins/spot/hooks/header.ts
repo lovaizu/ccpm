@@ -1,22 +1,7 @@
 // Where the mod reads what the page's header shows of the session: the branch checked out from git,
 // its pull request from GitHub CLI, and the context used from Claude Code.
 import type { EngineInterface } from "claude-code";
-
-// Also in the server, as server/session.ts's PullRequest and Session, which the mod can't import,
-// as the server's code takes in Bun's types, which the mod runs without.
-type PullRequest = { number: number; url: string; state: "open" | "closed" | "merged" };
-
-/**
- * The session as the page's header shows it: whether a turn of the main conversation runs, the
- * branch checked out, its pull request, and the percentage of the context used, each of the last
- * three left out where there's none to show.
- */
-export type Session = {
-  isBusy: boolean;
-  branch?: string;
-  pullRequest?: PullRequest;
-  context?: number;
-};
+import { isPullRequest, type PullRequest, type Session } from "../server/session";
 
 // GitHub CLI asks GitHub over the network, which may hang; the header waits no longer for it.
 const GH_TIMEOUT_MS = 10_000;
@@ -36,7 +21,8 @@ async function branchOf($: EngineInterface): Promise<string | undefined> {
 }
 
 // The pull request of the branch checked out, as GitHub CLI finds it, or undefined where the branch
-// has none, GitHub CLI isn't installed or can't reach GitHub, or what it gives isn't a pull request.
+// has none, GitHub CLI isn't installed or can't reach GitHub, or what it gives isn't a pull request
+// as server/session.ts checks one.
 async function pullRequestOf($: EngineInterface): Promise<PullRequest | undefined> {
   let ran: { exitCode: number; stdout: string };
   try {
@@ -55,11 +41,8 @@ async function pullRequestOf($: EngineInterface): Promise<PullRequest | undefine
     return undefined;
   }
   const state = typeof given.state === "string" ? STATES[given.state] : undefined;
-  const { number, url } = given;
-  if (state === undefined || typeof number !== "number" || typeof url !== "string") {
-    return undefined;
-  }
-  return url.startsWith("https://") ? { number, url, state } : undefined;
+  const pullRequest = { number: given.number, url: given.url, state };
+  return isPullRequest(pullRequest) ? pullRequest : undefined;
 }
 
 /**

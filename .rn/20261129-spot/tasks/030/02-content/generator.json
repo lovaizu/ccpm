@@ -1,0 +1,23 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/server/message.ts",
+    "plugins/spot/server/session.ts",
+    "plugins/spot/server/relay.ts",
+    "plugins/spot/server/index.ts",
+    "plugins/spot/server/kept.ts",
+    "plugins/spot/server/preferences.ts",
+    "plugins/spot/server/threads.ts",
+    "plugins/spot/server/work.ts",
+    "plugins/spot/hooks/header.ts",
+    "plugins/spot/hooks/register.ts",
+    "dev/spot/src/state/session.ts",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-CR2saS1r.js",
+    "plugins/spot/dist/assets/index-DFpKZT50.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CdXJnstM.js",
+    "plugins/spot/dist/assets/_.404_-59jBfcMZ.js",
+    "plugins/spot/dist/assets/index-7wUIPLIL.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-Dm9_B4Dx.js"
+  ]
+}

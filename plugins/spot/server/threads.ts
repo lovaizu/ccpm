@@ -1,7 +1,8 @@
 // Which threads of feedback the page shows: each opened by a comment on a file's lines or on the
 // file as a whole, the comments and replies in it each with where it stands until Claude Code's
 // answer comes, then with the answer, until the user resolves the thread.
-import { PROGRESS, WrongMessage, type Ending, type Progress } from "./relay";
+import { WrongMessage } from "./message";
+import { PROGRESS, type Ending, type Progress } from "./relay";
 
 /** The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later. */
 export type Lines = { start: number; end: number };

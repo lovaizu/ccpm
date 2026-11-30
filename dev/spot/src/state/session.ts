@@ -4,7 +4,7 @@
 // file, and the threads of feedback with each change to them.
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
-import { events, isObject, Refused } from "../api/server";
+import { events, Refused } from "../api/server";
 import { MissingToken } from "../api/token";
 import { abandon, ask, open, settle } from "./commands";
 import { drop, put, setAll } from "./feedback";
@@ -12,8 +12,9 @@ import { markChanged } from "./files";
 import { restorePreferences } from "./preferences";
 import { restoreView } from "./view";
 
-// The session as spot's server tells it, the server's type alone, as it holds the one form of it.
-import type { Session } from "../../../../plugins/spot/server/session";
+// The session's form and its check, which spot's server and mod take too.
+import { WrongMessage } from "../../../../plugins/spot/server/message";
+import { sessionOf as checked, type Session } from "../../../../plugins/spot/server/session";
 
 /** The link to the session: being made, standing, or ended. */
 type Link = "connecting" | "open" | "lost";
@@ -35,28 +36,16 @@ function lose(message: string): void {
   toast.error(message);
 }
 
-const STATES: readonly unknown[] = ["open", "closed", "merged"];
-
-// The session, as spot's server/session.ts checks it before it tells it.
+// The session as spot's server tells it, checked as the server checks it before it tells it.
 function sessionOf(value: unknown): Session {
-  const { pullRequest, branch, context } = isObject(value) ? value : {};
-  if (
-    !isObject(value) ||
-    typeof value.isBusy !== "boolean" ||
-    (branch !== undefined && typeof branch !== "string") ||
-    (context !== undefined && typeof context !== "number") ||
-    (pullRequest !== undefined &&
-      !(
-        isObject(pullRequest) &&
-        typeof pullRequest.number === "number" &&
-        typeof pullRequest.url === "string" &&
-        pullRequest.url.startsWith("https://") &&
-        STATES.includes(pullRequest.state)
-      ))
-  ) {
-    throw new Error("spot: the server told of the session in a form that the page can't read");
+  try {
+    return checked(value);
+  } catch (error) {
+    if (!(error instanceof WrongMessage)) throw error;
+    throw new Error(
+      `spot: the server told of the session in a form that the page can't read: ${error.message}`,
+    );
   }
-  return value as Session;
 }
 
 // The data of an event, as spot's server/index.ts tells it, with the field that the page reads.

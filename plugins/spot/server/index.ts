@@ -9,17 +9,9 @@ import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
+import { WrongMessage } from "./message";
 import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
-import {
-  commandOf,
-  endingOf,
-  isRefusal,
-  objectOf,
-  progressOf,
-  Relay,
-  resultOf,
-  WrongMessage,
-} from "./relay";
+import { commandOf, endingOf, isRefusal, objectOf, progressOf, Relay, resultOf } from "./relay";
 import { sessionOf, type Session } from "./session";
 import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";

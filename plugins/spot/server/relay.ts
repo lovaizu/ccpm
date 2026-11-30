@@ -1,5 +1,6 @@
 // What passes between the page and the mod: each command that the page sends, held until the mod
 // takes it, and each event that the page is sent on its stream.
+import { isObject, WrongMessage } from "./message";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
@@ -15,9 +16,6 @@ export type Ending = { answer: string } | { interrupted: true };
 export const PROGRESS = ["taken", "waiting", "running"] as const;
 export type Progress = (typeof PROGRESS)[number];
 
-/** A command or a result whose JSON the server can't take, named with what it accepts. */
-export class WrongMessage extends Error {}
-
 const NAME = /^[a-z][a-z-]*$/;
 // A stream with nothing to send is cut by proxies and browsers that wait too long, so a comment
 // goes on it this often.
@@ -26,11 +24,6 @@ const KEEP_ALIVE_MS = 10_000;
 // One server-sent event, as the page's api/server.ts reads it.
 function eventText(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-}
-
-/** Gives whether `value` is a JSON object, not a list. */
-export function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /**

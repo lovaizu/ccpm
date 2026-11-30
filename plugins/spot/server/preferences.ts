@@ -4,7 +4,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";
-import { isObject, WrongMessage } from "./relay";
+import { isObject, WrongMessage } from "./message";
 
 /**
  * The user's preferences, each left out until they choose it: the color scheme, and the widths of

@@ -5,7 +5,8 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";
-import { isObject, PROGRESS, WrongMessage } from "./relay";
+import { isObject, WrongMessage } from "./message";
+import { PROGRESS } from "./relay";
 import { isLine, type Lines, type Thread } from "./threads";
 
 /** The folder of the working folder that spot keeps the work in. */

@@ -14,8 +14,9 @@ import type {
   Timer,
   TurnCompleteInput,
 } from "claude-code";
+import type { Session } from "../server/session";
 import { idOfPrompt, routeOf, type Params } from "./commands";
-import { headerOf, type Session } from "./header";
+import { headerOf } from "./header";
 import { isPublished } from "./published";
 import { keepServed, takeServed, type Served } from "./resume";
 import { addressOf, startResultOf, JUDGMENT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
