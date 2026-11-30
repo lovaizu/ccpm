@@ -28,6 +28,16 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make rn's PermissionRequest hook, `role asked`, also turn down the approval prompt of an rm or rmdir in the conversation itself where that conversation runs rn, as its record at transcript_path shows a user entry of /rn:on or /rn:up, with the same message; leave every other prompt and every conversation that doesn't run rn as it is; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

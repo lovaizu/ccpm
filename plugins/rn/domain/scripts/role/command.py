@@ -3,8 +3,9 @@ holds what must happen every time. Once a role ends, the hook finds the role's w
 that the role names last, checks each result of that work against its schema and keeps the role
 going until each holds, moves each task on by its role's result, and removes the trials' folders
 that the role leaves. When Claude Code would ask the user to approve an rm or rmdir that a role
-runs, the hook turns the prompt down and tells the role how to write the rm so that it runs
-without one, as a role that waits on a prompt stops the work until the user comes back."""
+runs, or that a conversation that runs rn or any agent in it runs, the hook turns the prompt down
+and tells it how to write the rm so that it runs without one, as a prompt that waits stops the
+work until the user comes back."""
 
 from __future__ import annotations
 
@@ -31,6 +32,9 @@ _RN = "rn:"
 # The commands that delete a file or a folder, which Claude Code holds for approval where it can't
 # be sure of the path, such as one on a variable that may be empty.
 _REMOVERS = {"rm", "rmdir"}
+# What the record of a conversation holds in the user's entry of each command of rn's that starts
+# rn in it, as Claude Code writes the command that the user typed.
+_RN_STARTS = ("<command-name>/rn:on</command-name>", "<command-name>/rn:up</command-name>")
 # The shell's operators that end one command and start the next, as one token of these characters,
 # such as `&&`, `|`, or the `(` of `$(`. A newline ends a command as `;` does.
 _SEPARATORS = ";&|("
@@ -39,9 +43,9 @@ _SEPARATORS = ";&|("
 _REDIRECTIONS = "<>"
 # The shell's reserved words after which the next word is a command, as in `do rm "$f"; done`.
 _OPENERS = {"then", "do", "else"}
-# What the role reads where its rm's prompt is turned down: the way to write an rm that runs
-# without a prompt, as the hook sees the command before its variables expand and can't tell an
-# empty one, so it lets no rm through itself.
+# What the role, or the conversation, reads where its rm's prompt is turned down: the way to write
+# an rm that runs without a prompt, as the hook sees the command before its variables expand and
+# can't tell an empty one, so it lets no rm through itself.
 TURNED_DOWN = (
     "role: rn turns down the approval prompt of this rm, so that the work runs on without waiting"
     ' for the user. Write each path literally, or guard each variable in it as "${VAR:?}", which'
@@ -69,11 +73,17 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
       `trial.removed` does, and gives 0.
     - For `asked`, with Claude Code's input of the PermissionRequest event of the Bash tool: 0,
       and on stdout the decision that denies the prompt with TURNED_DOWN as its message, where
-      the agent is one of rn's roles, its `agent_type` starting `rn:`, and the command in
-      `tool_input.command` runs rm or rmdir as a command, such as `cd x && rm -r "$d"` or
-      `for f in a; do rmdir "$f"; done`, not as another's word, such as `git rm x`. Otherwise 0
+      the command in `tool_input.command` runs rm or rmdir as a command, such as
+      `cd x && rm -r "$d"` or `for f in a; do rmdir "$f"; done`, not as another's word, such as
+      `git rm x`, and either the agent is one of rn's, its `agent_type` starting `rn:`, or the
+      conversation runs rn: its record, the JSON Lines file at `transcript_path`, which Claude
+      Code gives the conversation itself and each agent in it, holds a user entry whose text is
+      the command /rn:on or /rn:up that the user typed, as `<command-name>/rn:on</command-name>`,
+      not those words in a tool's output or the assistant's. A line of the record that isn't
+      JSON, such as the last one while Claude Code still writes it, holds no entry. Otherwise 0
       with nothing on stdout, which leaves the prompt as it is, as it does for a command whose
-      quotes don't close, which it can't read.
+      quotes don't close, which it can't read, and for a conversation with no record at
+      `transcript_path`.
     - 2 with the usage where the arguments are other than `ended` or `asked`.
     """
     if list(argv) == ["asked"]:
@@ -102,8 +112,7 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
 
 def _asked(hook: dict[str, Any]) -> str:
     """The decision on the prompt, as JSON, or "" to leave it as it is."""
-    agent = str(hook.get("agent_type") or "")
-    if not agent.startswith(_RN) or not _removes(hook["tool_input"]["command"]):
+    if not _removes(hook["tool_input"]["command"]) or not _in_rn(hook):
         return ""
     decision = {"behavior": "deny", "message": TURNED_DOWN}
     said = {"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": decision}}
@@ -128,6 +137,37 @@ def _removes(command: str) -> bool:
         separates = bool(token) and all(each in _SEPARATORS for each in token)
         starts = separates or (starts and token in _OPENERS)
     return False
+
+
+def _in_rn(hook: dict[str, Any]) -> bool:
+    """Whether the hook's agent is one of rn's, or its conversation runs rn."""
+    agent = str(hook.get("agent_type") or "")
+    return agent.startswith(_RN) or _runs_rn(hook.get("transcript_path"))
+
+
+def _runs_rn(transcript: object) -> bool:
+    """Whether the conversation's record at the path holds a user entry of a command that starts
+    rn, where the record lies there."""
+    if not isinstance(transcript, str) or not os.path.isfile(transcript):
+        return False
+    with open(transcript, encoding="utf-8", errors="replace") as record:
+        return any(_starts_rn(line) for line in record)
+
+
+def _starts_rn(line: str) -> bool:
+    """Whether the record's line is the user's entry of a command that starts rn."""
+    # A record holds every entry of the conversation, so only a line that names the command is
+    # read as JSON.
+    if not any(each in line for each in _RN_STARTS):
+        return False
+    try:
+        entry = json.loads(line)
+    except ValueError:
+        return False
+    if entry.get("type") != "user":
+        return False
+    said = entry.get("message", {}).get("content")
+    return isinstance(said, str) and any(each in said for each in _RN_STARTS)
 
 
 def _served(reply: str, name: str) -> WorkPlace | None:

@@ -4,7 +4,8 @@ into the closed tasks, the work found by the result that the role names last, a 
 no such result keeping the role going, each result out of its schema keeping the role going, a
 role that ends with no result kept going, work in another worktree left alone, the work ended and
 the work of an earlier rn left alone, the trials' folders removed, the inspector left alone, a
-role's rm prompt turned down, every other prompt left as it is, and arguments of another form."""
+role's rm prompt turned down, the rm prompt of a conversation that runs rn, and of each agent in
+it, turned down, every other prompt left as it is, and arguments of another form."""
 
 from __future__ import annotations
 
@@ -263,21 +264,41 @@ def test_the_inspector_that_writes_no_result_is_left_alone(made: WorkPlace) -> N
     assert git(made.worktree, "rev-parse", "HEAD") == before
 
 
-def asked(agent: str | None, command: str) -> tuple[int, str, str]:
+def asked(
+    agent: str | None, command: str, transcript: str | None = "/t/abc123.jsonl"
+) -> tuple[int, str, str]:
     """What the hook gives where Claude Code would ask the user to approve the agent's command,
-    with no agent where the main conversation runs it."""
+    with no agent where the conversation itself runs it, and the conversation's record at
+    `transcript`, with none where it's None."""
     hook: dict[str, Any] = {
         "session_id": "abc123",
-        "transcript_path": "/t/abc123.jsonl",
         "cwd": "/",
         "permission_mode": "bypassPermissions",
         "hook_event_name": "PermissionRequest",
         "tool_name": "Bash",
         "tool_input": {"command": command, "description": "Remove the folder"},
     }
+    if transcript is not None:
+        hook.update(transcript_path=transcript)
     if agent is not None:
         hook.update(agent_id="a1", agent_type=agent)
     return main(["asked"], json.dumps(hook), rn_files.RN)
+
+
+def typed(command: str) -> dict[str, Any]:
+    """The record's entry of a command that the user typed, as Claude Code writes it."""
+    said = (
+        f"<command-message>{command[1:]}</command-message>\n<command-name>{command}</command-name>"
+    )
+    return {"type": "user", "message": {"role": "user", "content": said}}
+
+
+def recorded(tmp_path: Any, *lines: str) -> str:
+    """The path of a conversation's record that holds the lines, one entry each."""
+    path = os.path.join(str(tmp_path), "abc123.jsonl")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("".join(f"{line}\n" for line in lines))
+    return path
 
 
 DENIED = {
@@ -325,8 +346,109 @@ def test_the_prompt_of_an_rm_by_rns_role_is_turned_down(agent: str, command: str
 
 @pytest.mark.parametrize(
     ("agent", "command"),
+    [(None, "/rn:on"), (None, "/rn:up"), ("general-purpose", "/rn:on")],
+    ids=["started-by-on", "started-by-up", "another-agent"],
+)
+def test_the_prompt_of_an_rm_in_a_conversation_that_runs_rn_is_turned_down(
+    tmp_path: Any, agent: str | None, command: str
+) -> None:
+    """Given a conversation whose record shows that the user typed /rn:on, or /rn:up, among other
+    entries, and an rm that the conversation itself runs, or an agent in it that isn't rn's.
+    When Claude Code would ask the user to approve it.
+    Then the hook denies the prompt, with the message that a role reads."""
+    record = recorded(
+        tmp_path,
+        json.dumps({"type": "user", "message": {"role": "user", "content": "hello"}}),
+        json.dumps(typed(command)),
+        json.dumps({"type": "assistant", "message": {"role": "assistant", "content": []}}),
+    )
+    code, out, err = asked(agent, 'rm -rf "$folder"', record)
+    assert (code, json.loads(out), err) == (0, DENIED, "")
+
+
+NO_START_OF_RN = [
+    json.dumps(typed("/rn:dn")),
+    json.dumps(typed("/rn:on"))[:-2],
+    json.dumps({"type": "user", "message": {"role": "user", "content": "run /rn:on later"}}),
+    json.dumps(
+        {
+            "type": "user",
+            "message": {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": "t1",
+                        "content": "<command-name>/rn:on</command-name>",
+                    }
+                ],
+            },
+        }
+    ),
+    json.dumps(
+        {
+            "type": "assistant",
+            "message": {
+                "role": "assistant",
+                "content": [{"type": "text", "text": "<command-name>/rn:up</command-name>"}],
+            },
+        }
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "line",
+    NO_START_OF_RN,
+    ids=[
+        "another-command",
+        "a-line-cut-short",
+        "words-that-name-it",
+        "a-tools-output",
+        "the-assistants-words",
+    ],
+)
+def test_a_conversation_whose_record_shows_no_start_of_rn_keeps_its_prompt(
+    tmp_path: Any, line: str
+) -> None:
+    """Given a conversation whose record holds /rn:on or /rn:up only where the user didn't type it
+    as a command: another command typed, a line cut short that isn't JSON, as the last one while
+    Claude Code still writes it, the user's words that name it, a tool's output, or the assistant's
+    words; and an rm that the conversation runs.
+    When Claude Code would ask the user to approve it.
+    Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
+    assert asked(None, 'rm -rf "$folder"', recorded(tmp_path, line)) == (0, "", "")
+
+
+def test_a_conversation_with_no_record_keeps_its_prompt(tmp_path: Any) -> None:
+    """Given a conversation whose record isn't at its transcript_path, and an rm that it runs.
+    When Claude Code would ask the user to approve it.
+    Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
+    missing = os.path.join(str(tmp_path), "gone.jsonl")
+    assert asked(None, 'rm -rf "$folder"', missing) == (0, "", "")
+
+
+def test_a_conversation_that_names_no_record_keeps_its_prompt() -> None:
+    """Given a conversation whose hook input holds no transcript_path, and an rm that it runs.
+    When Claude Code would ask the user to approve it.
+    Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
+    assert asked(None, 'rm -rf "$folder"', None) == (0, "", "")
+
+
+def test_a_command_that_runs_no_rm_in_a_conversation_that_runs_rn_keeps_its_prompt(
+    tmp_path: Any,
+) -> None:
+    """Given a conversation whose record shows that the user typed /rn:on, and a command of the
+    conversation that runs no rm.
+    When Claude Code would ask the user to approve it.
+    Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
+    record = recorded(tmp_path, json.dumps(typed("/rn:on")))
+    assert asked(None, "git rm notes.md", record) == (0, "", "")
+
+
+@pytest.mark.parametrize(
+    ("agent", "command"),
     [
-        (None, 'rm -rf "$folder"'),
         ("Explore", 'rm -rf "$folder"'),
         ("other:generator", 'rm -rf "$folder"'),
         ("rn:generator", "curl https://example.com"),
@@ -337,7 +459,6 @@ def test_the_prompt_of_an_rm_by_rns_role_is_turned_down(agent: str, command: str
         ("rn:generator", 'echo "it is not closed; rm x'),
     ],
     ids=[
-        "main-conversation",
         "another-agent",
         "another-plugins-agent",
         "another-command",
@@ -349,10 +470,10 @@ def test_the_prompt_of_an_rm_by_rns_role_is_turned_down(agent: str, command: str
     ],
 )
 def test_every_other_prompt_is_left_as_it_is(agent: str | None, command: str) -> None:
-    """Given an rm by the main conversation, by an agent that isn't rn's, or by another plugin's
-    agent of a role's name; or a role's command that runs no rm, or holds rm only as another
-    command's word, even after an empty one, as the file of a redirection, or in a comment, or whose
-    quotes don't close, so it can't be read.
+    """Given, in a conversation with no record of rn's start, an rm by an agent that isn't rn's,
+    or by another plugin's agent of a role's name; or a role's command that runs no rm, or holds rm
+    only as another command's word, even after an empty one, as the file of a redirection, or in a
+    comment, or whose quotes don't close, so it can't be read.
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
     assert asked(agent, command) == (0, "", "")

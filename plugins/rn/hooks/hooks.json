@@ -1,5 +1,5 @@
 {
-  "description": "Once one of rn's roles ends, checks its result against its schema and keeps the role going until it holds, and moves the work on by it. When Claude Code would ask the user to approve an rm that one of rn's roles runs, turns the prompt down and tells the role how to write the rm so that it runs without one.",
+  "description": "Once one of rn's roles ends, checks its result against its schema and keeps the role going until it holds, and moves the work on by it. When Claude Code would ask the user to approve an rm that one of rn's roles runs, or that a conversation that runs rn or any agent in it runs, turns the prompt down and tells it how to write the rm so that it runs without one.",
   "hooks": {
     "SubagentStop": [
       {

@@ -33,12 +33,6 @@
   },
   "tasks": [
     {
-      "id": "004",
-      "task": "Make rn's PermissionRequest hook, `role asked`, also turn down the approval prompt of an rm or rmdir in the conversation itself where that conversation runs rn, as its record at transcript_path shows a user entry of /rn:on or /rn:up, with the same message; leave every other prompt and every conversation that doesn't run rn as it is; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
-      "kind": "code",
-      "refactor": "refactor-code"
-    },
-    {
       "id": "005",
       "task": "Say in dev/rn/architecture.md, where it describes the hook turning down an rm's approval prompt, that it does so in the conversation that runs rn too, not only in its roles, and why.",
       "kind": "architecture",
@@ -64,7 +58,9 @@
     "Round 1 of task 002 holds: the figure's label that the hook runs the scripts where a role asks for an rm is true, as the hook runs `role asked`, and the sequence's step where the hook answers the role is true too, so neither changes.",
     "Of the three rm prompts that the transcripts of earlier conversations show, two came in rn's roles (an evaluator's, waiting 57 minutes, and a generator's, waiting 6 hours 49 minutes overnight), and the hook turns both down; the third came in the conversation that ran rn, which the user had to break into after 75 seconds.",
     "The user said that the conversation that runs rn is within the work's purpose, as issue #117 asks that work started through rn runs on without them; the hook turns its rm prompts down too, and a conversation that doesn't run rn keeps its prompts, as rn is a plugin that others install and its hook runs in each of their conversations.",
-    "A trial in this conversation showed that the hook's input in the conversation itself holds transcript_path, with no agent_type, and that the record there holds `<command-name>/rn:on</command-name>` in a user entry."
+    "A trial in this conversation showed that the hook's input in the conversation itself holds transcript_path, with no agent_type, and that the record there holds `<command-name>/rn:on</command-name>` in a user entry.",
+    "Every agent in a conversation that runs rn, not only rn's roles and the conversation itself, has its rm prompt turned down, as the outcome says nothing in that conversation waits, and the orchestrator starts other agents too, such as one for a search, which would wait as a role does; a trial in this conversation showed a general-purpose subagent's hook input holding agent_type general-purpose and the conversation's own record as transcript_path. An agent of rn's, with agent_type starting rn:, still has its prompt turned down without the record.",
+    "Round 1 of task 004 left the prompt of an agent that isn't rn's as it is in a conversation that runs rn; Round 2 turns it down too, by the record at transcript_path, which holds the conversation's record for each of its agents."
   ],
   "rn": "0.13.0"
 }
