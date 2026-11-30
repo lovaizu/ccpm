@@ -69,15 +69,6 @@
   },
   "tasks": [
     {
-      "id": "018",
-      "task": "Make /spot:up answer the user in the language of the conversation, saying all that mcp__spot__start's result says, with its URL and its sbx port publish command exactly as they stand, and bring plugins/spot/README.md's examples of the answer to it.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer",
-      "evaluated": 1,
-      "entry": "02-refactor"
-    },
-    {
       "id": "019",
       "task": "Make the token in the page's URL 128 random bits written in URL-safe Base64 without padding, 22 characters, in place of 256 bits in 64 hexadecimal digits, wherever spot makes, checks or shows it: the mod, the server, the page and plugins/spot/README.md's examples.",
       "kind": "code",

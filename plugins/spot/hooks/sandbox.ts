@@ -27,7 +27,7 @@ export const JUDGMENT_SCHEMA = {
   required: ["isInsideSbx"],
 };
 
-// A name that the answer's command holds as one word of the host's shell.
+// A name that the command in the tool start's result holds as one word of the host's shell.
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 
 /**
@@ -59,12 +59,12 @@ export function addressOf(judgment: Judgment, setting: string): string {
 }
 
 /**
- * Gives what /spot:up tells the user for the page at `url`: the judgment, then, inside sbx, the
- * page's URL alone where `isPortPublished` says that the page's port is already published to the
- * host, and else the command that publishes it to the host's loopback alone, and the page's URL.
- * Outside sbx, `isPortPublished` changes nothing.
+ * Gives the result of the tool start, what /spot:up tells the user, for the page at `url`: the
+ * judgment, then, inside sbx, the page's URL alone where `isPortPublished` says that the page's
+ * port is already published to the host, and else the command that publishes it to the host's
+ * loopback alone, and the page's URL. Outside sbx, `isPortPublished` changes nothing.
  */
-export function answerOf(judgment: Judgment, url: string, isPortPublished: boolean): string {
+export function startResultOf(judgment: Judgment, url: string, isPortPublished: boolean): string {
   if (!judgment.isInsideSbx) {
     return `Claude judged that this session runs outside a Docker Sandbox (sbx). Open ${url}`;
   }

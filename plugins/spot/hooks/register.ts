@@ -4,7 +4,7 @@
 import type { EngineInterface, PluginOptions, Register, Timer } from "claude-code";
 import { routeOf, type Params } from "./commands";
 import { isPublished } from "./published";
-import { addressOf, answerOf, JUDGMENT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
+import { addressOf, startResultOf, JUDGMENT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
 
 // How often the mod asks the server for the page's commands.
 const PULL_MS = 250;
@@ -159,7 +159,7 @@ async function runStart(
   }
   // Each /spot:up asks again, as the user publishes the port once an earlier answer said to.
   const isPortPublished = judgment.isInsideSbx && (await isPublished($, url));
-  return { result: answerOf(judgment, url, isPortPublished) };
+  return { result: startResultOf(judgment, url, isPortPublished) };
 }
 
 /** Gives the session the tool mcp__spot__start, which /spot:up's skill calls, and serves it. */
