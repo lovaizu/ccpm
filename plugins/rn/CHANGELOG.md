@@ -1,10 +1,14 @@
 # Changelog
 
-## [0.13.1] - 2026-11-30
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** `/rn:on` is gone. `/rn:up` alone starts rn's work on a branch that holds none, and goes on with the work that the branch holds, so you never pick between two commands.
 
 ### Fixed
 
-- A conversation that you start rn in with `/rn:on` or `/rn:up` no longer stops at Claude Code's approval prompt when the conversation, one of rn's roles, or another agent in it deletes files. A run goes on to its end without you, and each still deletes the files it meant to delete. Your other conversations keep the prompt.
+- A conversation that you start rn in with `/rn:up` no longer stops at Claude Code's approval prompt when the conversation, one of rn's roles, or another agent in it deletes files. A run goes on to its end without you, and each still deletes the files it meant to delete. Your other conversations keep the prompt.
 
 ## [0.13.0] - 2026-11-29
 
