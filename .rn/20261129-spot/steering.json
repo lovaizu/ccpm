@@ -27,6 +27,9 @@
       },
       {
         "opportunity": "I want an E2E test of the golden path with Playwright, at the end."
+      },
+      {
+        "opportunity": "In the future, I want to give feedback on slides and diagrams made in HTML too, not only on text."
       }
     ]
   },
@@ -35,7 +38,8 @@
       "id": "013",
       "task": "Make the comment form send by the key that the user's Claude Code submits a prompt with and break a line by the keys it inserts a newline with: those that ~/.claude/keybindings.json binds to chat:submit and chat:newline in its Chat context where it binds them, else Claude Code's defaults, Enter to send and Shift+Enter or Ctrl+J for a new line; an Enter that confirms the IME's conversion sends nothing; plugins/spot/README.md says which keys send.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content"
     }
   ],
   "decisions": [
