@@ -1,0 +1,66 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// Which of Claude Code's answers the user has seen, by the id of the comment or reply that each",
+    "// How the threads of one element show in the conversation pane at the right of the file: one row",
+    "// How a thread shows in the conversation pane: a chat, the user's comment and replies in bubbles at",
+    "// How Markdown reads on the page, as Claude Code writes its answers in GitHub's Markdown: headings,",
+    "// How panes side by side look: each filling the height it's given and scrolling its own content,",
+    "// How a list of sections that fold looks: one open at a time, the others folded to their title",
+    "// How the mark beside an element that has threads looks: a speech bubble with the count of the",
+    "// The page of a file: the file the user picked, shown again on each change to it, where they pick"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "/** Counts the answers to the comments and replies `ids` as seen. */",
+    "/** Gives whether `thread` holds an answer of Claude Code's that the user hasn't seen. */",
+    " * Shows `threads`, all on the element named `element`, such as `line 9` or `the file`, the thread",
+    " * `focused` open and the others folded to their rows. A press on a folded row calls `onFocus` with",
+    " * While `open` is true, as the user sees it, it scrolls to the newest message, as it opens and as",
+    " * each message comes, and counts each answer in it as seen.",
+    "/** Shows `text`, Markdown as GitHub reads it, rendered, its raw HTML shown as the text it is. */",
+    " * A pane showing `children`, scrolled on its own, that starts at `size`, a percentage of the row's",
+    " * Shows its `Fold`s with the one whose value is `open` open and the others folded. A press on a",
+    " * blue pencil while `pressed` is true and drawn in it otherwise, with a dot at its corner while"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "    throw new WrongSetting(\"SPOT_TOKEN must be 22 characters of URL-safe Base64 without padding\");",
+    "      `the setting port must be a whole number from 1 to 65535, not \"${env.SPOT_PORT ?? \"\"}\"; change it by ${SETTINGS_PLACE}`,",
+    "      `SPOT_SOCKET must be an absolute path of at most ${SOCKET_BYTES} bytes, not \"${socket}\"`,",
+    "    `port ${settings.port} of ${settings.address} is in use; set another port by ${SETTINGS_PLACE}`,",
+    "// The ids as the browser keeps them: a JSON list of strings, which this module alone writes. A value",
+    "// of another form, as one written by hand, counts as no answer seen, as the worst it costs is"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N3",
+   "good_when": "A maintainer who changes how the conversation pane opens, closes, or shows an answer finds each thing it does now as an agreed case in spot's README or DESIGN.md, so they know which to keep. Today four behaviors of the page have none: a second press on a pressed speech bubble closes the pane (routes/index.tsx, `openLine() === line ? undefined`), the README saying only that the bubble opens the threads and opens the pane again after Close; once the open thread is resolved, the pane goes on with the element's newest remaining thread (\"or else the newest, as once the focused one was resolved\"); raw HTML in an answer shows as its own text, such as `<b>raw</b>` on the page; and a heading of an answer shows as bold text rather than as a heading."
+  },
+  {
+   "condition": "N4",
+   "good_when": "A maintainer finds one test named for each case that spot's README gives of the conversation pane: which thread opens first (the newest with an unread answer, else the newest), a press on a row folding the open one, New answer on the row and the dot on the bubble and both going once the thread opens, read answers remembered across a reload, the Markdown that renders and the links that open in a new tab while a path or an image shows as text, Close at the bottom left closing the pane, Resolve taking the thread off, and the borders that drag or move by the arrow keys. Today dev/spot holds no test at all, and the only way to know these still hold is to start the server with a stand-in for the mod and drive a browser by hand, as this trial had to."
+  },
+  {
+   "condition": "N5",
+   "good_when": "The maintainer's tests reach the page as the user and the server do, by what it shows and the events it takes, so a refactor of state/seen.ts, state/feedback.ts or routes/index.tsx that keeps every behavior passes them. Today no test calls the page in any way."
+  },
+  {
+   "condition": "N6",
+   "good_when": "A maintainer who removes or breaks a line of the page's code, such as the call of seeAnswers in ThreadPanel.tsx or the LEADS check in Markdown.tsx, sees a test fail on it, as every line of dev/spot/src is run by a case that calls for it. Today the coverage that the push's checks require counts only Python, so `fail_under = 100` holds while no line of the page runs under a test."
+  },
+  {
+   "condition": "N7",
+   "good_when": "A maintainer on a fresh machine, set up by dev/README.md's commands alone, runs the page's tests with the other checks and sees them pass in any order on every run. Today the checks on every push (dev/scripts/check.sh) run lint, format, types, knip, and jscpd on the page and no test of it, so nothing tells the maintainer whether a behavior still holds."
+  }
+ ]
+}
