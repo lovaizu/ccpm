@@ -1,0 +1,52 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "- Each task's Rounds and Fixes kept on the branch while the task is under way, however many tasks",
+        "  run at once, and removed for good once the task is completed or canceled. [P7]\\",
+        "  Intent: whoever reviews the pull request reads only what the work changed, as no step reads the",
+        "  Rounds and Fixes of a task that has closed.",
+        "- The work committed and pushed by the orchestrator at each role's end, and at each other end of a",
+        "  Intent: each commit says one thing done, the branch holds the latest Round of each task under",
+        "  way for a pick-up to go on from, and nothing the work makes lies only on the user's computer.",
+        "    └── tasks/<id>/                each Round and each Fix of a task under way, in the order made"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "    Note over O,R: at each role's end, the orchestrator commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P6.1]",
+        "    H->>S: drops the task, as it's done, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]",
+        "  and the Rounds of the tasks under way, before anything is weighed. [P2.7]\\",
+        "  Intent: the evaluator tries what the worktree holds as its people would get it, with nothing",
+        "  that hangs on when the orchestrator commits."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "    Note over O,R: at each role's end, the orchestrator commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P6.1]",
+        "- Each task's Rounds and Fixes kept on the branch while the task is under way, however many tasks"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "- The work committed and pushed by the orchestrator at each role's end, and at each other end of a",
+        "  purpose, such as the aim agreed, the hand-over, or a stop, in the repository's shape of commits.",
+        "    ├── closed.json                each task closed, completed or canceled, in the order it closed",
+        "    └── tasks/<id>/                each Round and each Fix of a task under way, in the order made"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "- Each task's Rounds and Fixes kept on the branch while the task is under way, however many tasks",
+        "  run at once, and removed for good once the task is completed or canceled. [P7]\\"
+      ]
+    }
+  ],
+  "more": []
+}

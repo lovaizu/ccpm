@@ -1,0 +1,59 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Add to plugins/rn/CHANGELOG.md the line that rn's pull request holds only the work's changes, and that work that stopped halfway goes on from its branch.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make plugins/rn/domain/orchestrator.md commit and push the work at each role's end, and read the Rounds of the task under way where it reads Rounds.",
+      "kind": "prompt",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make plugins/rn/domain/scripts/steering/closed.py remove tasks/<id>/ of each task it closes, completed or canceled, with its unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Bring the description of plugins/rn/domain/schemas/closed.schema.json in step: closed.json keeps each closed task so that no id is given again, as tasks/ no longer holds a closed task.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Bring dev/rn/architecture.md in step: tasks/<id>/ holds the tasks under way alone, and the work is committed and pushed at each role's end.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Bring the docstrings of plugins/rn/domain/scripts/steering/command.py and plugins/rn/domain/scripts/repository/trial.py in step: the orchestrator commits and pushes the work at each role's end too.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

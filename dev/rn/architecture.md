@@ -128,6 +128,10 @@ Strategies:
   record. [P5.2]\
   Intent: a task's words, its Rounds' folder, and its record name one task, as a deliverable that
   spans many files, or one that two tasks make in turn, has no one path to name it by.
+- Each task's Rounds and Fixes kept on the branch while the task is under way, however many tasks
+  run at once, and removed for good once the task is completed or canceled. [P7]\
+  Intent: whoever reviews the pull request reads only what the work changed, as no step reads the
+  Rounds and Fixes of a task that has closed.
 - The version of rn that the work is caught up to kept in the steering, written by the aim alone,
   and a work of another version brought into this rn's form before any step, then caught up to
   this rn whole on /rn:up. [P5.2]\
@@ -196,7 +200,7 @@ Strategies:
 - Each best practice naming no other kind as what it rests on. [P3.1]\
   Intent: each best practice serves alone.
 - Each question of the user's answered by the orchestrator from the steering, the deliverables,
-  and the Rounds, before anything is weighed. [P2.7]\
+  and the Rounds of the tasks under way, before anything is weighed. [P2.7]\
   Intent: the user talks a point through with the one who can answer why, and nothing is remade
   on a question they only asked.
 - What changes named as the files where they exist, and as the rough deliverables where they don't
@@ -264,14 +268,14 @@ Strategies:
   last. [P5.3]\
   Intent: the role mends its own result, the orchestrator starts no role again, and the hook
   meets only that work, as Claude Code tells it nothing else of which work the role served.
-- The work committed and pushed by the orchestrator at the end of each purpose, such as the aim
-  agreed, a task done, the hand-over, or a stop, in the repository's shape of commits.
+- The work committed and pushed by the orchestrator at each role's end, and at each other end of a
+  purpose, such as the aim agreed, the hand-over, or a stop, in the repository's shape of commits.
   [P6.1]\
-  Intent: each commit says one thing done, and nothing the work makes lies only on the user's
-  computer.
+  Intent: each commit says one thing done, the branch holds the latest Round of each task under
+  way for a pick-up to go on from, and nothing the work makes lies only on the user's computer.
 - A trial of the worktree as it stands, its changes not yet committed with it. [P3.2]\
-  Intent: the evaluator tries what was made, though the orchestrator commits only at the end of a
-  purpose.
+  Intent: the evaluator tries what the worktree holds as its people would get it, with nothing
+  that hangs on when the orchestrator commits.
 
 ### Sequences
 
@@ -307,9 +311,10 @@ sequenceDiagram
   O->>O: commits and pushes it, and opens the draft pull request in the repository's shape [P6.1, P7.2]
   opt the user asks a question, at any point [P2.7]
     U->>O: the question, in their own words [P2.7]
-    O->>U: the answer with why, from the steering, the deliverables, and the Rounds, changing nothing [P2.7]
+    O->>U: the answer with why, from the steering, the deliverables, and the Rounds of the tasks under way, changing nothing [P2.7]
   end
   loop each task, first to last, the orchestrator adding and dropping tasks as the work shows what the solution takes [P1.2]
+    Note over O,R: at each role's end, the orchestrator commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P6.1]
     loop each Round, until each condition is good or the limit is reached [P3.1]
       O->>S: starts the task's next role, as the steering names it, in a new Round (Task, Deliverable, Round) [P5.3]
       O->>G: starts one with the steering, the deliverable, and its best practice (Deliverable, Best practice) [P5.1]
@@ -339,7 +344,7 @@ sequenceDiagram
     O->>R: starts one with the refactor best practice of its kind (Best practice) [P3.1]
     R->>R: refactors the whole, keeping what it does for its people [P3.1]
     R-->>O: ends, which ends the deliverable's Rounds (Round) [P5.2]
-    H->>S: drops the task, as it's done (Steering, Task) [P5.3]
+    H->>S: drops the task, as it's done, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]
     O->>O: commits and pushes it in the draft pull request [P6.1]
     O->>U: what was done, the tasks left, and each change to them with why [P2.3]
     opt a deliverable the user chose to see [P2.6]
@@ -469,7 +474,7 @@ dev/rn/                            what only rn's developers use
 └── <yyyymmdd>-<slug>/             the folder of one piece of work
     ├── steering.json              the steering
     ├── closed.json                each task closed, completed or canceled, in the order it closed
-    └── tasks/<id>/                each Round and each Fix of the task, in the order made
+    └── tasks/<id>/                each Round and each Fix of a task under way, in the order made
 ```
 
 ## Test strategy
