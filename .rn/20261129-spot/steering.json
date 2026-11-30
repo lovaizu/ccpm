@@ -20,16 +20,40 @@
         ]
       },
       {
+        "opportunity": "I want the questions and answers on each line gathered in a thread, and to ask about the whole too; what I ask on the page and its answer stay in the terminal's conversation as well, and once I'm convinced, I ask for the fix right from the page."
+      },
+      {
         "opportunity": "Once I confirm a fix, its comment leaves the page, so the page shows only the feedback still open."
+      },
+      {
+        "opportunity": "Under the input, I see which keys send and which break a line."
+      },
+      {
+        "opportunity": "Once I ask, I see at once that it was taken, and a spinner while it's being made, with no percentage."
+      },
+      {
+        "opportunity": "When the AI is busy with other work, another AI answers at once with what it's busy with and that it answers once done, and the real answer comes later."
+      },
+      {
+        "opportunity": "I can stop a long piece of work, and asking again makes it from where it stopped."
+      },
+      {
+        "opportunity": "The AI lights up on the page the places it based its answer on, and lists them as its grounds."
+      },
+      {
+        "opportunity": "What the AI wants me to choose, it asks on a card on the page, showing every option, none chosen at first, its recommendation marked by a tag, with \"write another answer\" and \"I don't know\"; with no answer, the question goes back to the terminal's dialog."
       },
       {
         "opportunity": "I'd like the header to show the branch, the PR, how much context is used, and a clear."
       },
       {
-        "opportunity": "I want an E2E test of the golden path with Playwright, at the end."
+        "opportunity": "The header shows how much context is used, in another color past 85% with a suggestion to compact; I can compact and clear from the page, and go on using the page after a clear or claude --resume."
       },
       {
         "opportunity": "In the future, I want to give feedback on slides and diagrams made in HTML too, not only on text."
+      },
+      {
+        "opportunity": "I want an E2E test of the golden path with Playwright, at the end."
       }
     ]
   },
