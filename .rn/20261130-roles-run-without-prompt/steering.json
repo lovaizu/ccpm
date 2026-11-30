@@ -1,0 +1,51 @@
+{
+  "ost": {
+    "outcome": "A user who starts work through rn finds it running on without them, as none of rn's roles waits on an approval prompt for an rm it runs, and each role deletes the files it meant to delete.",
+    "opportunities": [
+      {
+        "opportunity": "rn's roles run to their end without waiting on an approval prompt for rm.",
+        "solutions": [
+          {
+            "solution": "When one of rn's roles runs an rm that Claude Code would hold for the user's approval, such as one on a possibly empty variable path, rn's hook turns the prompt down and tells the role to write the path literally or guard each variable as \"${VAR:?}\"; the role rewrites the rm, which then runs without a prompt, and goes on. No other prompt, and nothing outside rn's roles, changes.",
+            "target": true,
+            "assumptions": [
+              "Claude Code runs a plugin's PermissionRequest hook for an rm prompt of a background subagent, in bypassPermissions too.",
+              "The hook's input names the role in agent_type as rn:<role>, and the command in tool_input.command.",
+              "A deny with a message from PermissionRequest shows the user no prompt, and the role reads the message, rewrites the rm, and deletes the files it meant to delete.",
+              "An rm with each variable guarded as \"${VAR:?}\", or with a literal path, runs without a prompt in bypassPermissions."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Add to rn's hooks a PermissionRequest hook, run as `role asked`, that turns down the approval prompt of an rm or rmdir run by one of rn's roles, with a message telling the role to write the path literally or guard each variable as \"${VAR:?}\" and run it again, and leaves every other prompt as it is; with its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "002",
+      "task": "Say in dev/rn/architecture.md, where it describes the hook, that the hook also turns down an rm's approval prompt in rn's roles, and why.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "003",
+      "task": "Raise rn to 0.13.1 in plugins/rn/.claude-plugin/plugin.json and add its entry to plugins/rn/CHANGELOG.md, saying in the user's terms that rn's roles no longer wait on an approval prompt for rm.",
+      "kind": "general"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #117.",
+    "rn turns down the prompt by a PermissionRequest hook and lets the role rewrite the rm; it allows no rm by the hook, as the hook sees the command before its variables expand and can't tell an empty one.",
+    "No script of rn's own deletes files: a script gets the path after the shell expands it, so it would bring back the danger the check guards against.",
+    "The hook turns down only an rm or rmdir prompt of one of rn's roles; every other prompt, and every prompt outside rn's roles, stays as it is.",
+    "The deliverables: the hook in plugins/rn/hooks/hooks.json, its code in plugins/rn/domain/scripts/role/command.py, its tests in dev/rn/tests/unit/test_rn_role_command.py, the hook's part of dev/rn/architecture.md, and rn 0.13.1 in plugin.json and CHANGELOG.md.",
+    "The user judges the work by the orchestrator's report of the tests and a trial, and sees no deliverable before the hand-over."
+  ],
+  "rn": "0.13.0"
+}
