@@ -64,6 +64,9 @@
         "opportunity": "The header shows how much context is used, in another color past 85% with a suggestion to compact; I can compact and clear from the page, and go on using the page after a clear or claude --resume."
       },
       {
+        "opportunity": "I switch the page between a Local mode, as now, on the files of the repository, and a PR mode, on the pull request's changed files and their diff, where I comment on the diff's lines and talk it through in this session, each fix reaching the pull request by a commit and a push, as a review that needs no wait for a person."
+      },
+      {
         "opportunity": "In the future, I want to give feedback on slides and diagrams made in HTML too, not only on text."
       },
       {
