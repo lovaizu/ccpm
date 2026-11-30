@@ -52,11 +52,11 @@
         "solutions": [
           {
             "solution": "As soon as the user sends a comment or a reply, its thread shows it under the message as taken, waiting while Claude Code is busy with something else, then a spinner with no percentage while Claude Code works on it, until the answer takes the spinner's place, or the thread shows the turn interrupted.",
-            "target": true,
             "assumptions": [
               "Seeing at once that a comment was taken, and whether Claude Code is on it or still busy, keeps the user from sending it again or going to the terminal to check.",
               "spot tells a prompt it sent waiting apart from its turn running, by the turn that starts with that prompt."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       },
@@ -82,7 +82,18 @@
         "opportunity": "The header shows how much context is used, in another color past 85% with a suggestion to compact; I can compact and clear from the page, and go on using the page after a clear or claude --resume."
       },
       {
-        "opportunity": "When I'm done, I stop spot by /spot:dn, and the next /spot:up opens where I left off: the work's state, its threads, the answers I've seen, the file I picked, the card I opened and the mode, stays in the worktree's .spot/, gone with the worktree; my preferences, Light or Dark and the widths of the file tree and the lane, stay in spot's data folder, CLAUDE_PLUGIN_DATA, the same in every repository."
+        "opportunity": "When I'm done, I stop spot by /spot:dn, and the next /spot:up opens where I left off: the work's state, its threads, the answers I've seen, the file I picked, the card I opened and the mode, stays in the worktree's .spot/, gone with the worktree; my preferences, Light or Dark and the widths of the file tree and the lane, stay in spot's data folder, CLAUDE_PLUGIN_DATA, the same in every repository.",
+        "solutions": [
+          {
+            "solution": "The user runs /spot:dn in Claude Code when they're done, and spot's server stops, its port freed; the next /spot:up, in this session or a later one, opens the page where they left off: the threads with their answers, the answers already seen, the file picked and the card open, as kept in the worktree's .spot/, which git ignores by a .gitignore of its own; and Light or Dark and the widths of the file tree and the lane, as kept in spot's data folder, CLAUDE_PLUGIN_DATA, the same in every repository.",
+            "target": true,
+            "assumptions": [
+              "After /spot:dn and a later /spot:up, even in a new session, the user goes on with their feedback where they left off, with nothing lost.",
+              "Light or Dark and the panes' widths chosen in one repository hold in every other.",
+              "spot's state in .spot/ never shows in git status."
+            ]
+          }
+        ]
       },
       {
         "opportunity": "I switch the page between a Local mode, as now, on the files of the repository, and a PR mode, on the pull request's changed files and their diff, where I comment on the diff's lines and talk it through in this session, each fix reaching the pull request by a commit and a push, as a review that needs no wait for a person."
@@ -95,7 +106,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "029",
+      "task": "Keep spot's state so that it outlives its server: the work's state, the threads with their answers, the answers seen, the file picked and the card open, in the worktree's .spot/, with a .gitignore there that ignores all of it, and the user's preferences, Light or Dark and the widths of the file tree and the lane, in CLAUDE_PLUGIN_DATA; the server reads them as it starts and writes each change; add /spot:dn, which stops the session's spot server and frees its port; and plugins/spot/README.md says how to stop spot and that the next /spot:up goes on where it left off, in place of saying that a thread is lost once the server stops.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
