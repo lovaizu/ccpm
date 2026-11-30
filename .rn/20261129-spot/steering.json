@@ -92,7 +92,8 @@
       "kind": "code",
       "refactor": "refactor-code",
       "next": "refactorer",
-      "evaluated": 1
+      "evaluated": 1,
+      "entry": "02-refactor"
     }
   ],
   "decisions": [
@@ -150,7 +151,8 @@
     "This pull request makes, after the threads, the opportunities of a fix's comment leaving the page, the keys under the input, the taken mark and spinner, another AI's answer at once while the AI is busy, answers side by side, the header with the branch, the PR, the context used and a clear, the context past 85% with compact and clear from the page, /spot:dn with the state kept, and the E2E test of the golden path; stopping and going on, the grounds lit up, the choices on a card, the Local and PR modes, and slides and diagrams in HTML are kept in issues, as the user chose.",
     "The chosen opportunities are made in this order: a fix's comment leaving the page, the keys under the input, the taken mark and spinner, /spot:dn with the state kept, the header's branch, PR, context used, compact and clear together, another AI's answer at once, answers side by side, then the E2E test. The user tries them all once, before the E2E test, and is told when that comes; until then each target goes on to the next without a try of its own, as the user chose.",
     "The README's screens are retaken once, after the chosen opportunities are made and before the user's try, not now, as each of them changes the page again; until then the README's text, alt text included, follows the page.",
-    "Resolve, which takes a thread off the page once the user is convinced, already meets the wish that a confirmed fix's comment leaves the page so that only open feedback shows; nothing more is made for it unless the user's try shows otherwise."
+    "Resolve, which takes a thread off the page once the user is convinced, already meets the wish that a confirmed fix's comment leaves the page so that only open feedback shows; nothing more is made for it unless the user's try shows otherwise.",
+    "Once the chosen opportunities are made, the user looks over spot's design again with the orchestrator, and the README's screens are retaken after that, so that they show the page as it ends, as the user asked."
   ],
   "rn": "0.14.0"
 }
