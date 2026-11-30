@@ -72,7 +72,9 @@
       "id": "024",
       "task": "Keep spot's conversation pane within its width and the page still as a thread scrolls: a long line in Claude Code's answer, such as in a code block, scrolls or wraps inside the thread in place of pushing the pane past the page's right edge, and a thread scrolling to its newest message moves only the thread, never the page sideways.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "023",

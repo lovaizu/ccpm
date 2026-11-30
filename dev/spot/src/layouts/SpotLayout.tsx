@@ -51,7 +51,9 @@ export default function SpotLayout(props: ParentProps) {
             onChoose={pickScheme}
           />
         </header>
-        <div class="min-h-0">
+        {/* No wider or taller than the page, so a long line in a pane, such as of code in an
+            answer, scrolls in that pane in place of widening the page. */}
+        <div class="min-h-0 min-w-0">
           <Panes>
             <Pane size="16rem" min="10rem" max="50%">
               <nav aria-label="Files">
