@@ -3,9 +3,10 @@ alone, a role's result moving its task on with nothing committed, a task that en
 into the closed tasks, the work found by the result that the role names last, a reply that names
 no such result keeping the role going, each result out of its schema keeping the role going, a
 role that ends with no result kept going, work in another worktree left alone, the work ended and
-the work of an earlier rn left alone, the trials' folders removed, the inspector left alone, a
-role's rm prompt turned down, the rm prompt of a conversation that runs rn, and of each agent in
-it, turned down, every other prompt left as it is, and arguments of another form."""
+the work of an earlier rn left alone, the trials' folders removed, the inspector left alone, in
+bypassPermissions the prompt of any tool by a role, or by a conversation that runs rn or any agent
+in it, turned down, every other conversation's prompt, every prompt in another mode, and each
+question to the user left as it is, and arguments of another form."""
 
 from __future__ import annotations
 
@@ -264,20 +265,28 @@ def test_the_inspector_that_writes_no_result_is_left_alone(made: WorkPlace) -> N
     assert git(made.worktree, "rev-parse", "HEAD") == before
 
 
+RM = {"command": 'rm -rf "$folder"', "description": "Remove the folder"}
+
+
 def asked(
-    agent: str | None, command: str, transcript: str | None = "/t/abc123.jsonl"
+    agent: str | None,
+    tool: str = "Bash",
+    tool_input: dict[str, Any] = RM,
+    transcript: str | None = "/t/abc123.jsonl",
+    mode: str | None = "bypassPermissions",
 ) -> tuple[int, str, str]:
-    """What the hook gives where Claude Code would ask the user to approve the agent's command,
-    with no agent where the conversation itself runs it, and the conversation's record at
-    `transcript`, with none where it's None."""
+    """What the hook gives where Claude Code would ask the user to approve the agent's call of the
+    tool with its input, with no agent where the conversation itself calls it, the conversation's
+    record at `transcript`, and the permission mode `mode`, with none of either where it's None."""
     hook: dict[str, Any] = {
         "session_id": "abc123",
         "cwd": "/",
-        "permission_mode": "bypassPermissions",
         "hook_event_name": "PermissionRequest",
-        "tool_name": "Bash",
-        "tool_input": {"command": command, "description": "Remove the folder"},
+        "tool_name": tool,
+        "tool_input": tool_input,
     }
+    if mode is not None:
+        hook.update(permission_mode=mode)
     if transcript is not None:
         hook.update(transcript_path=transcript)
     if agent is not None:
@@ -317,38 +326,36 @@ DENIED = {
 
 
 @pytest.mark.parametrize(
-    ("agent", "command"),
+    ("agent", "tool", "tool_input"),
     [
-        ("rn:generator", 'rm -rf "$folder/build"'),
-        ("rn:inspector", 'rmdir "$folder"'),
-        ("rn:evaluator", 'cd "$work" && rm -r "$trial"'),
-        ("rn:fixer", 'ls "$work"\nrm -f "$work/old.json"'),
-        ("rn:refactorer", 'gone=$(rm -rv "$trial")'),
-        ("rn:generator", 'for f in "$a" "$b"; do rm "$f"; done'),
-        ("rn:generator", 'if [ -d "$d" ]; then rm -r "$d"; fi'),
-        ("rn:generator", 'if [ -f "$f" ]; then :; else rm -r "$d"; fi'),
+        ("rn:generator", "Bash", {"command": 'rm -rf "$folder/build"'}),
+        ("rn:evaluator", "Bash", {"command": "curl https://example.com"}),
+        ("rn:inspector", "WebFetch", {"url": "https://example.com", "prompt": "Read it"}),
+        ("rn:fixer", "Write", {"file_path": "/etc/hosts", "content": "x"}),
     ],
-    ids=[
-        "rm",
-        "rmdir",
-        "after-and",
-        "after-newline",
-        "in-substitution",
-        "in-loop",
-        "in-then",
-        "in-else",
-    ],
+    ids=["an-rm", "another-command", "another-tool", "a-write"],
 )
-def test_the_prompt_of_an_rm_by_rns_role_is_turned_down(agent: str, command: str) -> None:
-    """Given one of rn's roles whose command runs rm or rmdir as a command, alone, after another
-    command, inside a substitution, in a loop, or in either branch of an if.
+def test_the_prompt_of_any_tool_by_rns_role_is_turned_down(
+    agent: str, tool: str, tool_input: dict[str, Any]
+) -> None:
+    """Given one of rn's roles in bypassPermissions, in a conversation with no record of rn's
+    start, that calls a tool: Bash with an rm or with another command, or another tool.
     When Claude Code would ask the user to approve it.
-    Then the hook denies the prompt, telling the role to write the path literally or guard each
-    variable as "${VAR:?}" and run it again."""
-    code, out, err = asked(agent, command)
-    assert (code, json.loads(out), err) == (0, DENIED, "")
-    assert 'guard each variable in it as "${VAR:?}"' in TURNED_DOWN
+    Then the hook denies the prompt with TURNED_DOWN."""
+    assert asked(agent, tool, tool_input) == (0, json.dumps(DENIED) + "\n", "")
+
+
+def test_the_message_tells_the_agent_another_way_or_to_say_what_it_would_do() -> None:
+    """Given the message that the hook denies a prompt with.
+    When the agent reads it.
+    Then it says to do the act another way that needs no approval, such as an rm with each path
+    written literally or each variable guarded as "${VAR:?}", and run it again, or, where no such
+    way does it, not to run it and to say what it would do and why."""
+    assert "another way that needs no approval" in TURNED_DOWN
+    assert 'guarded as "${VAR:?}"' in TURNED_DOWN
+    assert "each path written literally" in TURNED_DOWN
     assert "run it again" in TURNED_DOWN
+    assert "don't run it, and say what it would do and why" in TURNED_DOWN
 
 
 @pytest.mark.parametrize(
@@ -356,22 +363,22 @@ def test_the_prompt_of_an_rm_by_rns_role_is_turned_down(agent: str, command: str
     [(None, typed("/rn:up")), ("general-purpose", typed("/rn:up")), (None, called("rn:up"))],
     ids=["the-conversation", "another-agent", "started-by-an-ai"],
 )
-def test_the_prompt_of_an_rm_in_a_conversation_that_runs_rn_is_turned_down(
+def test_the_prompt_in_a_conversation_that_runs_rn_is_turned_down(
     tmp_path: Any, agent: str | None, start: dict[str, Any]
 ) -> None:
-    """Given a conversation whose record shows that the user typed /rn:up, or that an AI called
-    the skill rn:up, among other entries, and an rm that the conversation itself runs, or an agent
-    in it that isn't rn's.
+    """Given a conversation in bypassPermissions whose record shows that the user typed /rn:up, or
+    that an AI called the skill rn:up, among other entries, and a call of Write by the
+    conversation itself, or by an agent in it that isn't rn's.
     When Claude Code would ask the user to approve it.
-    Then the hook denies the prompt, with the message that a role reads."""
+    Then the hook denies the prompt with TURNED_DOWN."""
     record = recorded(
         tmp_path,
         json.dumps({"type": "user", "message": {"role": "user", "content": "hello"}}),
         json.dumps(start),
         json.dumps({"type": "assistant", "message": {"role": "assistant", "content": []}}),
     )
-    code, out, err = asked(agent, 'rm -rf "$folder"', record)
-    assert (code, json.loads(out), err) == (0, DENIED, "")
+    write = {"file_path": "/etc/hosts", "content": "x"}
+    assert asked(agent, "Write", write, record) == (0, json.dumps(DENIED) + "\n", "")
 
 
 NO_START_OF_RN = [
@@ -423,73 +430,77 @@ NO_START_OF_RN = [
 def test_a_conversation_whose_record_shows_no_start_of_rn_keeps_its_prompt(
     tmp_path: Any, line: str
 ) -> None:
-    """Given a conversation whose record holds rn:up only where neither the user typed it as a
-    command nor an AI called its skill: another command typed, another skill called, an entry of
-    another kind, a line cut short that isn't JSON, as the last one while Claude Code still writes
-    it, the user's words that name it, a tool's output, or the assistant's words; and an rm that
-    the conversation runs.
+    """Given a conversation in bypassPermissions whose record holds rn:up only where neither the
+    user typed it as a command nor an AI called its skill: another command typed, another skill
+    called, an entry of another kind, a line cut short that isn't JSON, as the last one while
+    Claude Code still writes it, the user's words that name it, a tool's output, or the
+    assistant's words; and an rm that the conversation runs.
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
-    assert asked(None, 'rm -rf "$folder"', recorded(tmp_path, line)) == (0, "", "")
+    assert asked(None, transcript=recorded(tmp_path, line)) == (0, "", "")
 
 
 def test_a_conversation_with_no_record_keeps_its_prompt(tmp_path: Any) -> None:
-    """Given a conversation whose record isn't at its transcript_path, and an rm that it runs.
+    """Given a conversation in bypassPermissions whose record isn't at its transcript_path, and an
+    rm that it runs.
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
     missing = os.path.join(str(tmp_path), "gone.jsonl")
-    assert asked(None, 'rm -rf "$folder"', missing) == (0, "", "")
+    assert asked(None, transcript=missing) == (0, "", "")
 
 
 def test_a_conversation_that_names_no_record_keeps_its_prompt() -> None:
-    """Given a conversation whose hook input holds no transcript_path, and an rm that it runs.
+    """Given a conversation in bypassPermissions whose hook input holds no transcript_path, and an
+    rm that it runs.
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
-    assert asked(None, 'rm -rf "$folder"', None) == (0, "", "")
-
-
-def test_a_command_that_runs_no_rm_in_a_conversation_that_runs_rn_keeps_its_prompt(
-    tmp_path: Any,
-) -> None:
-    """Given a conversation whose record shows that the user typed /rn:up, and a command of the
-    conversation that runs no rm.
-    When Claude Code would ask the user to approve it.
-    Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
-    record = recorded(tmp_path, json.dumps(typed("/rn:up")))
-    assert asked(None, "git rm notes.md", record) == (0, "", "")
+    assert asked(None, transcript=None) == (0, "", "")
 
 
 @pytest.mark.parametrize(
-    ("agent", "command"),
-    [
-        ("Explore", 'rm -rf "$folder"'),
-        ("other:generator", 'rm -rf "$folder"'),
-        ("rn:generator", "curl https://example.com"),
-        ("rn:generator", "git rm notes.md"),
-        ("rn:generator", "echo rm; ls # rm x"),
-        ("rn:generator", "echo done >&rm"),
-        ("rn:generator", 'echo "" rm'),
-        ("rn:generator", 'echo "it is not closed; rm x'),
-    ],
-    ids=[
-        "another-agent",
-        "another-plugins-agent",
-        "another-command",
-        "rm-as-a-word-of-git",
-        "rm-as-a-word-or-comment",
-        "rm-as-a-redirections-file",
-        "rm-after-an-empty-word",
-        "quotes-unclosed",
-    ],
+    "agent", ["Explore", "other:generator"], ids=["another-agent", "another-plugins-agent"]
 )
-def test_every_other_prompt_is_left_as_it_is(agent: str | None, command: str) -> None:
-    """Given, in a conversation with no record of rn's start, an rm by an agent that isn't rn's,
-    or by another plugin's agent of a role's name; or a role's command that runs no rm, or holds rm
-    only as another command's word, even after an empty one, as the file of a redirection, or in a
-    comment, or whose quotes don't close, so it can't be read.
+def test_an_agent_that_isnt_rns_outside_rn_keeps_its_prompt(agent: str) -> None:
+    """Given, in bypassPermissions and in a conversation with no record of rn's start, an rm by an
+    agent that isn't rn's, or by another plugin's agent of a role's name.
     When Claude Code would ask the user to approve it.
     Then the hook gives 0 with nothing on stdout, leaving the prompt to the user."""
-    assert asked(agent, command) == (0, "", "")
+    assert asked(agent) == (0, "", "")
+
+
+@pytest.mark.parametrize(
+    "mode",
+    ["default", "acceptEdits", "auto", "plan", "dontAsk", None],
+    ids=["default", "acceptEdits", "auto", "plan", "dontAsk", "none-named"],
+)
+def test_a_prompt_in_another_mode_is_left_as_it_is(tmp_path: Any, mode: str | None) -> None:
+    """Given a conversation whose record shows that the user typed /rn:up, in a permission mode
+    other than bypassPermissions or with none named, and an rm by one of rn's roles.
+    When Claude Code would ask the user to approve it.
+    Then the hook gives 0 with nothing on stdout, leaving the prompt to the user, as it's how the
+    user decides there."""
+    record = recorded(tmp_path, json.dumps(typed("/rn:up")))
+    assert asked("rn:generator", transcript=record, mode=mode) == (0, "", "")
+
+
+@pytest.mark.parametrize(
+    ("tool", "tool_input"),
+    [
+        ("AskUserQuestion", {"questions": [{"question": "Which?", "options": []}]}),
+        ("ExitPlanMode", {"plan": "Make the hook"}),
+    ],
+    ids=["AskUserQuestion", "ExitPlanMode"],
+)
+def test_a_question_to_the_user_keeps_its_prompt(
+    tmp_path: Any, tool: str, tool_input: dict[str, Any]
+) -> None:
+    """Given a conversation in bypassPermissions whose record shows that the user typed /rn:up, and
+    a call of AskUserQuestion or ExitPlanMode by one of rn's roles.
+    When Claude Code would ask the user to approve it.
+    Then the hook gives 0 with nothing on stdout, leaving the question to the user, as each asks
+    the user by design."""
+    record = recorded(tmp_path, json.dumps(typed("/rn:up")))
+    assert asked("rn:generator", tool, tool_input, record) == (0, "", "")
 
 
 def test_arguments_of_another_form_give_the_usage() -> None:

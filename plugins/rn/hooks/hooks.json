@@ -1,5 +1,5 @@
 {
-  "description": "Once one of rn's roles ends, checks its result against its schema and keeps the role going until it holds, and moves the work on by it. When Claude Code would ask the user to approve an rm that one of rn's roles runs, or that a conversation that runs rn or any agent in it runs, turns the prompt down and tells it how to write the rm so that it runs without one.",
+  "description": "Once one of rn's roles ends, checks its result against its schema and keeps the role going until it holds, and moves the work on by it. When Claude Code, in bypassPermissions, would ask the user to approve an act of one of rn's roles, or of a conversation that runs rn or any agent in it, turns the prompt down and tells it to do the act another way that needs no approval, or else to say what it would do and why.",
   "hooks": {
     "SubagentStop": [
       {
@@ -14,7 +14,6 @@
     ],
     "PermissionRequest": [
       {
-        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
