@@ -163,8 +163,8 @@ Strategies:
   Does each step that has one right result, and alone writes where the work stands.
 - hook (hook)\
   Holds what must hold every time. Once a role ends, checks the role's result and moves each task
-  on by that result. Where a role's rm would wait on the user's approval, turns the prompt down
-  with how to write the rm so that it runs without one.
+  on by that result. Where an rm in a conversation that runs rn would wait on the user's approval,
+  turns the prompt down with how to write the rm so that it runs without one.
 
 Strategies:
 
@@ -266,14 +266,19 @@ Strategies:
   last. [P5.3]\
   Intent: the role mends its own result, the orchestrator starts no role again, and the hook
   meets only that work, as Claude Code tells it nothing else of which work the role served.
-- Each approval prompt of an rm that one of rn's roles runs turned down by the hook, with how to
-  write the rm so that it runs without one: each path written out, or each variable in the path
-  guarded so that the shell stops on an empty one. Every other prompt, and each prompt outside
-  rn's roles, stays as it is. [P2.1, P5.3]\
-  Intent: the work runs on while the user is away, as a role that waits on a prompt holds it up
-  until they come back, and each role still deletes what it meant to.\
+- The approval prompt of an rm turned down by the hook, with how to write the rm so that it runs
+  without one: each path written out, or each variable in the path guarded so that the shell stops
+  on an empty one. The hook turns it down where one of rn's roles runs the rm, and where any agent
+  in a conversation that runs rn runs it, the main conversation among them. A conversation runs rn
+  once the user started rn in it by /rn:on or /rn:up, as its record shows. Every other prompt, and
+  each prompt of a conversation that doesn't run rn, stays as it is. [P2.1, P5.3]\
+  Intent: the work runs on while the user is away. Any agent of the work that waits on a prompt
+  holds the work up until the user comes back: a role, the orchestrator, or a subagent that the
+  orchestrator starts, such as one for a search. Each agent still deletes what it meant to. A
+  conversation that doesn't run rn keeps its prompts, as rn's hook runs in every conversation of
+  each user who installs rn, and rn answers only for its own work.\
   Over: the hook allowing the rm itself, as the hook reads the command before the shell expands
-  its variables, and can't tell an empty one; a script of rn's that deletes in the role's place,
+  its variables, and can't tell an empty one; a script of rn's that deletes in the agent's place,
   as the script gets the path after the shell expands it, and so brings back the danger that the
   prompt guards against.
 - The work committed and pushed by the orchestrator at the end of each purpose, such as the aim
@@ -329,7 +334,7 @@ sequenceDiagram
         G-->>O: the point, for the orchestrator to weigh or leave to the user (Round) [P4.1]
       else
         G->>G: makes it by every necessary condition of its kind's best practice, by the work's decisions [P3.1]
-        opt a role's rm would wait on the user's approval, here the generator's [P2.1]
+        opt an rm would wait on the user's approval, here the generator's [P2.1]
           H->>G: turns the prompt down, with how to write the rm so that it runs without one [P5.3]
           G->>G: rewrites the rm that way, and goes on [P2.1]
         end
@@ -465,7 +470,7 @@ Strategies:
 plugins/rn/                        what Claude Code installs for the user
 ├── skills/                        /rn:on, /rn:up, /rn:dn, /rn:ty, and /rn:gm, each pointing to the orchestrator
 ├── agents/                        each role's start
-├── hooks/                         the hook that checks each role's result once it ends, and turns down the approval prompt of a role's rm
+├── hooks/                         the hook that checks each role's result once it ends, and turns down the approval prompt of an rm in a conversation that runs rn
 └── domain/
     ├── orchestrator.md            each event's own steps, then those that every event shares
     ├── generator.md               what the generator does

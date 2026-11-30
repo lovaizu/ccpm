@@ -33,12 +33,6 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "Say in dev/rn/architecture.md, where it describes the hook turning down an rm's approval prompt, that it does so in the conversation that runs rn too, not only in its roles, and why.",
-      "kind": "architecture",
-      "refactor": "refactor-doc"
-    },
-    {
       "id": "006",
       "task": "Say in rn 0.13.1's entry of plugins/rn/CHANGELOG.md, in the user's terms, that a conversation that runs rn, not only rn's roles, no longer stops at the approval prompt of an rm.",
       "kind": "general"

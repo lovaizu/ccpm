@@ -38,6 +38,16 @@
       "evaluated": 1,
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Say in dev/rn/architecture.md, where it describes the hook turning down an rm's approval prompt, that it does so in the conversation that runs rn too, not only in its roles, and why.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }
