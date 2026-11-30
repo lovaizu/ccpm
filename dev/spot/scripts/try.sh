@@ -25,8 +25,10 @@ if [ ! -f plugins/spot/.claude-plugin/plugin.json ]; then
   exit 2
 fi
 
+# Also the default of Port in plugins/spot/.claude-plugin/plugin.json.
 port=7531
-# sbx refuses a sandbox it doesn't know with a message naming it, and set -e stops the script there.
+# sbx refuses a sandbox it doesn't know with a message naming it. The list is taken apart from
+# grep, as set -e stops the script at that refusal here and wouldn't inside a pipe.
 published=$(sbx port ls "$sandbox" --format json)
 # The JSON lists each published port with its sandbox_port as a number. The host may lack jq, so
 # grep finds the field. A port published a second time would fail, so it's published only once.

@@ -1,0 +1,48 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "# How a developer tries spot while it's developed, in one command on the host: the sandbox's port",
+        "# 7531, where spot's page listens by default, published to the host's loopback, and Claude Code",
+        "# started in the sandbox on this worktree, its last conversation continued, with spot loaded from",
+        "# plugins/spot."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "# Run it on the host, from the top of the worktree, with the sandbox's name as `sbx ls` lists it:",
+        "#   dev/spot/scripts/try.sh <sandbox-name>",
+        "# The script is sh, as the host may lack Bun."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "published=$(sbx port ls \"$sandbox\" --format json)",
+        "  grep -Eq \"\\\"sandbox_port\\\"[[:space:]]*:[[:space:]]*$port([^0-9]|\\$)\"; then",
+        "  sbx port publish \"$sandbox\" \"$port:$port\"",
+        "exec sbx exec -it -w \"$(pwd)\" \"$sandbox\" \\",
+        "  bash -lc 'exec claude --continue --plugin-dir plugins/spot'"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "if [ \"$#\" -ne 1 ] || [ -z \"$1\" ]; then",
+        "  echo \"try.sh: give the sandbox's name alone, as \\`sbx ls\\` lists it. $usage\" >&2",
+        "if [ ! -f plugins/spot/.claude-plugin/plugin.json ]; then",
+        "  echo \"try.sh: $(pwd) holds no plugins/spot/.claude-plugin/plugin.json, as it isn't the top of\" \\",
+        "# sbx refuses a sandbox it doesn't know with a message naming it, and set -e stops the script there."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes try.sh runs the repository's tests and sees, each under a name that says its case, that the script publishes port 7531 when sbx port ls doesn't list it, publishes nothing when it does, starts Claude Code in the sandbox in the worktree with --continue and --plugin-dir plugins/spot, and refuses a missing or extra name and a folder other than the worktree's top, all without a real sandbox."
+    }
+  ]
+}
