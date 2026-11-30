@@ -1,8 +1,7 @@
 #!/bin/sh
 # How a developer tries spot while it's developed, in one command on the host: the sandbox's port
 # 7531, where spot's page listens by default, published to the host's loopback, and Claude Code
-# started in the sandbox on this worktree, its last conversation continued, with spot loaded from
-# plugins/spot.
+# started in the sandbox on this worktree in a new session, with spot loaded from plugins/spot.
 #
 # Run it on the host, from the top of the worktree, with the sandbox's name as `sbx ls` lists it:
 #
@@ -41,4 +40,4 @@ fi
 # A command that sbx exec runs directly starts no shell, so a login shell sets up the PATH that the
 # sandbox's tools need, such as the ones Git's hooks run on a push.
 exec sbx exec -it -w "$(pwd)" "$sandbox" \
-  bash -lc 'exec claude --continue --plugin-dir plugins/spot'
+  bash -lc 'exec claude --plugin-dir plugins/spot'
