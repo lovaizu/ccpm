@@ -28,7 +28,8 @@
               "The mod hears, at the end of the turn that a prompt from spot started, Claude Code's answer to it, and puts it in that prompt's thread, never in another's.",
               "Talking in a thread at the place on the page is easier for the user than writing in the terminal.",
               "What the user asks in a thread and Claude Code's answer stay in the terminal's conversation as well."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       },
