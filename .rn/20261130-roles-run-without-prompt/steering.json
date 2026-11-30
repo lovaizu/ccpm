@@ -13,7 +13,8 @@
               "The hook's input names the role in agent_type as rn:<role>, and the command in tool_input.command.",
               "A deny with a message from PermissionRequest shows the user no prompt, and the role reads the message, rewrites the rm, and deletes the files it meant to delete.",
               "An rm with each variable guarded as \"${VAR:?}\", or with a literal path, runs without a prompt in bypassPermissions."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
