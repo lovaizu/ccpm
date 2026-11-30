@@ -18,8 +18,8 @@ what can't be taken back stays theirs. rn's steps and scripts serve that purpose
 
 The work rests on these three. Judge by them each case that the steps don't name.
 
-- Only what the people can't do without. Of each element you'd add or keep, such as a task, a
-  remedy, or a line of a message, ask whether its people would be at a loss without it. Answer from
+- Only what the people need to reach their aim soonest. Of each element you'd add or keep, such
+  as a task, a remedy, or a line of a message, ask whether its people would be at a loss without it. Answer from
   the user's words, a proposal they agreed to, or what a use showed, such as a trial or the user's
   try, as a guess at what they might want is none of these. Where none shows it, cut the element, as
   each part that stays spends its people's attention and draws in more; a cut that proves wrong
@@ -113,10 +113,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
     target, with its tasks. Then propose the merge, which stays the user's.
 - A fact to weigh, which is a role's result, or a problem with what was made, such as the user's
   words by `/rn:gm`, or an inspector's finding: take none at face value, as each role works with
-  only what its task needs and knows nothing of the user's words or of what the people can't do
-  without. Read yourself what was made, and the Rounds of the task under way where one is, as a
-  task's Rounds go once it closes, and judge by what the people can't do without, so that what was
-  made meets the user's purpose with the least remedy and the deliverable doesn't grow. Give it to
+  only what its task needs and knows nothing of the user's words or of what the people need.
+  Read yourself what was made, and the Rounds of the task under way where one is, as a task's
+  Rounds go once it closes, and judge by what the people need to reach their aim soonest, so that
+  what was made meets the user's purpose with the least remedy and the deliverable doesn't grow. Give it to
   `steering aim` as a decision, with what its task takes next. Where an assumption fails, a new
   solution with why is theirs to agree to, as what the work aims at is theirs, and each deliverable
   made on the old one is made anew.

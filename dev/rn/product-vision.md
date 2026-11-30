@@ -20,8 +20,8 @@ law. They show whether a change brought its objective closer.
 
 ## Concept
 
-rn puts in each deliverable only what its people can't reach their aim without, and cuts everything
-else.
+rn builds each deliverable up from only what its people need to reach their aim soonest, and cuts
+everything else thoroughly.
 
 - The goal reached earliest, for O1\
   Each piece of work aims at one opportunity that the user picks, and puts in the user's hands

@@ -1,9 +1,9 @@
 {
  "goal": {
-  "what": "A maker who follows a best practice puts in each deliverable only what its people can't reach their aim without, and cuts everything else.",
+  "what": "A maker who follows a best practice builds each deliverable up from only what its people need to reach their aim soonest, and cuts everything else.",
   "critical_success_factors": [
    {
-    "what": "The best practice names the states of the deliverable that its people can't reach their aim without.",
+    "what": "The best practice names the few states of the deliverable that its people need to reach their aim soonest.",
     "necessary_conditions": [
      {
       "id": "N1",
@@ -94,7 +94,7 @@
      {
       "id": "N6",
       "about": "the whole",
-      "what": "Does following the best practice put into the deliverable only what its users can't reach their goal without?",
+      "what": "Does following the best practice put into the deliverable only what its users need to reach their goal soonest?",
       "why": "A part belongs in a deliverable when its people fail their aim or reach it later without it. A maker finds such parts from the people, their aim, and the state they're in once they reach it, by asking of each part whether they still reach that state as soon without it. A deliverable that holds only such parts gives its people what they need at once, while each other part buries it a little more and draws more in each round.",
       "items": [
        "Read each item by which the generator finds the content it writes, such as the item by which a README's generator finds the problems it names, and ask what the item starts from. Where it gathers every thing of a kind and then keeps some, such as every problem that readers have, rewrite it to take the things from the part of what the deliverable rests on or of the goal that its condition serves, such as the problems from the users' objectives and their key results, since gathering first fills the deliverable with the many.",
@@ -116,9 +116,9 @@
       "why": "A deliverable must say what it rests on, and what rests on it must follow it, so that the users never meet two deliverables that disagree. What a deliverable rests on is its entry criteria, after the entry of a process kernel in [ETVX](https://msdbok.github.io/content/proc/basics/etvx.html). A condition that names the thing itself holds whether or not a document of it exists, while one that names a document leaves its maker nothing to start from where the document is missing.",
       "items": [
        "Go through each section of the template and ask what must be known or decided before it's written, such as who the users are and what they're after for a README's opening. Each such thing is one that the deliverable rests on, and so is each that a deliverable of this kind runs, such as the product that an E2E test runs.",
-       "Go the other way, from each thing the deliverable rests on to the deliverable, since a deliverable that drops what it rests on fails its users while every part it holds is sound: take what it can't do without, such as the one way and the key results of the users' objectives, and ask which of them the deliverable's users need.",
-       "For each of those parts that the users need, decide which part of the deliverable carries it.",
-       "Make sure a condition asks for each of those parts, as one thing to decide in terms of what the users get, such as a README showing what the key results promise.",
+       "Go the other way, from each thing the deliverable rests on to the deliverable, since a deliverable that drops what it rests on fails its users while every part it holds is sound: take the few things it turns on, such as the one way and the key results of the users' objectives, and ask which of them the deliverable's users need.",
+       "For each of those things that the users need, decide which part of the deliverable carries it.",
+       "Make sure a condition asks for each of those things, as one thing to decide in terms of what the users get, such as a README showing what the key results promise.",
        "Name each thing the deliverable rests on by what it is, such as the users' objectives, and never by the document or the section that may hold it, such as a product vision's Roles, since a deliverable is made where that document doesn't exist, and the thing is agreed before it's made.",
        "Where you change a best practice that exists, search the other best practices for each condition that carries the same thing, and, in the same change, update each that carries what you changed, such as a README's condition on the key results when the key results' form changes."
       ]
