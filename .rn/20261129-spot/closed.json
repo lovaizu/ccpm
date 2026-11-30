@@ -84,6 +84,15 @@
       "refactor": "refactor-code",
       "next": "refactorer",
       "closed": "canceled"
+    },
+    {
+      "id": "010",
+      "task": "Make dev/spot/scripts/try.sh stop before anything, saying to run it on the host, where sbx isn't found, as it is in the sandbox.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

@@ -29,15 +29,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "010",
-      "task": "Make dev/spot/scripts/try.sh stop before anything, saying to run it on the host, where sbx isn't found, as it is in the sandbox.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
