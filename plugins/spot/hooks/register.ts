@@ -87,27 +87,32 @@ type State = {
 };
 
 /**
- * Posts to the server that the prompt `id` of the page stands at `progress`, and tells the user
- * where the server can't take it.
+ * Posts `message`, of a prompt of the page, to the server at `path`, for the prompt's thread, where
+ * the server runs, and tells the user, with `lost`, what didn't reach the thread where the server
+ * can't take it.
  */
-async function tell(
+async function postToThread(
   $: EngineInterface,
   state: State,
-  id: string,
-  progress: Progress,
+  path: string,
+  message: Record<string, unknown>,
+  lost: string,
 ): Promise<void> {
   if (state.running === undefined) return;
   try {
-    await $.http.fetch(`${SOCKET_URL}/progress`, {
+    await $.http.fetch(`${SOCKET_URL}${path}`, {
       method: "POST",
-      body: JSON.stringify({ id, progress }),
+      body: JSON.stringify(message),
       socketPath: state.running.socket,
     });
   } catch (error) {
-    $.ui.toast(
-      `spot: where a comment stands didn't reach its thread on the page: ${String(error)}`,
-    );
+    $.ui.toast(`spot: ${lost} didn't reach its thread on the page: ${String(error)}`);
   }
+}
+
+/** Posts to the server that the prompt `id` of the page stands at `progress`. */
+function postProgress($: EngineInterface, state: State, id: string, progress: Progress): void {
+  void postToThread($, state, "/progress", { id, progress }, "where a comment stands");
 }
 
 /**
@@ -133,7 +138,7 @@ async function submitNext($: EngineInterface, state: State): Promise<void> {
   if (submitted.drop === undefined) {
     next.taken({ submitted: true });
     // The submission resolves once the prompt's turn started, or once it was queued.
-    if (![...state.turns.values()].includes(next.id)) void tell($, state, next.id, "waiting");
+    if (![...state.turns.values()].includes(next.id)) postProgress($, state, next.id, "waiting");
     return;
   }
   state.inSession = undefined;
@@ -152,7 +157,7 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
     });
     void submitNext($, state);
     // Another prompt of the page is in the session, whose turn ends before this one goes.
-    if (state.inSession !== command.id) void tell($, state, command.id, "waiting");
+    if (state.inSession !== command.id) postProgress($, state, command.id, "waiting");
     return taken;
   }
   if (route.to === "agent") {
@@ -273,24 +278,12 @@ function endingOf(e: TurnCompleteInput): { interrupted: true } | { answer: strin
   };
 }
 
-/**
- * Posts how the turn `e` ended to the server, where a prompt of the page started the turn, and
- * tells the user where the server can't take it.
- */
-async function end($: EngineInterface, state: State, e: TurnCompleteInput): Promise<void> {
+/** Posts how the turn `e` ended to the server, where a prompt of the page started the turn. */
+async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput): Promise<void> {
   const id = state.turns.get(e.turnId);
   if (id === undefined) return;
   state.turns.delete(e.turnId);
-  if (state.running === undefined) return;
-  try {
-    await $.http.fetch(`${SOCKET_URL}/answers`, {
-      method: "POST",
-      body: JSON.stringify({ id, ...endingOf(e) }),
-      socketPath: state.running.socket,
-    });
-  } catch (error) {
-    $.ui.toast(`spot: Claude Code's answer didn't reach its thread on the page: ${String(error)}`);
-  }
+  await postToThread($, state, "/answers", { id, ...endingOf(e) }, "Claude Code's answer");
 }
 
 /**
@@ -319,7 +312,7 @@ export const register: Register = (on, options) => {
     const id = e.agentId === undefined ? idOfPrompt(e.text) : undefined;
     if (id !== undefined && id === state.inSession) {
       state.turns.set(e.turnId, id);
-      void tell($, state, id, "running");
+      postProgress($, state, id, "running");
     }
     return next(e);
   });
@@ -327,7 +320,7 @@ export const register: Register = (on, options) => {
   on("turn.complete", async ($, e, next) => {
     if (e.agentId !== undefined) return next(e);
     const id = state.turns.get(e.turnId);
-    await end($, state, e);
+    await postEnding($, state, e);
     if (id !== undefined && id === state.inSession) {
       state.inSession = undefined;
       void submitNext($, state);

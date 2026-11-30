@@ -258,6 +258,16 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "Show under each comment or reply that the user sends, in its thread, at once that it was taken, then that it waits while Claude Code is busy, then a spinner with no percentage once the turn that the prompt started runs, until the answer, or the turn interrupted, takes its place; the server tells the page each change of the prompt's state, from what the mod hears; and plugins/spot/README.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

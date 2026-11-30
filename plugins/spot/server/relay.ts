@@ -8,11 +8,12 @@ export type Command = { id: string; command: string; params: Record<string, unkn
 export type Ending = { answer: string } | { interrupted: true };
 
 /**
- * Where a comment or reply stands before the turn that it started ends: `taken`, held by the server;
- * `waiting`, with the mod while Claude Code is busy with another turn; `running`, in the turn that
- * it started.
+ * Where a comment or reply stands before the turn that it started ends, in the order it goes on:
+ * `taken`, held by the server; `waiting`, with the mod while Claude Code is busy with another turn;
+ * `running`, in the turn that it started.
  */
-export type Progress = "taken" | "waiting" | "running";
+export const PROGRESS = ["taken", "waiting", "running"] as const;
+export type Progress = (typeof PROGRESS)[number];
 
 /** A command or a result whose JSON the server can't take, named with what it accepts. */
 export class WrongMessage extends Error {}

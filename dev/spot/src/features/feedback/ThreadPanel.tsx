@@ -8,7 +8,7 @@ import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
 import Markdown from "../../elements/Markdown";
 import Spinner from "../../elements/Spinner";
-import { reply, resolve, seeAnswers, type Progress, type Thread } from "../../state/feedback";
+import { reply, resolve, seeAnswers, type Exchange, type Thread } from "../../state/feedback";
 import MessageForm from "./MessageForm";
 import { nameOf } from "./place";
 
@@ -17,27 +17,23 @@ function Note(props: { text: string }) {
   return <p class="text-ink-muted italic">{props.text}</p>;
 }
 
-// What follows a comment or reply in the thread: Claude Code's answer, or that the user interrupted
-// the turn, once the turn has ended; before that, that the server took it, that it waits while
-// Claude Code is busy, or a spinner while the turn that it started runs.
-function Answer(props: {
-  answer: string | undefined;
-  interrupted: boolean;
-  progress: Progress | undefined;
-}) {
+// What follows the comment or reply `exchange` in the thread: Claude Code's answer, or that the
+// user interrupted the turn, once the turn has ended; before that, that the server took it, that it
+// waits while Claude Code is busy, or a spinner while the turn that it started runs.
+function Answer(props: { exchange: Exchange }) {
   return (
     <Switch>
-      <Match when={props.answer}>{(answer) => <Markdown text={answer()} />}</Match>
-      <Match when={props.interrupted}>
+      <Match when={props.exchange.answer}>{(answer) => <Markdown text={answer()} />}</Match>
+      <Match when={props.exchange.interrupted}>
         <Note text="You interrupted Claude Code's turn." />
       </Match>
-      <Match when={props.progress === "running"}>
+      <Match when={props.exchange.progress === "running"}>
         <Spinner label="Claude Code is working on it" />
       </Match>
-      <Match when={props.progress === "waiting"}>
+      <Match when={props.exchange.progress === "waiting"}>
         <Note text="Waiting while Claude Code is busy. It goes to Claude Code once it's done." />
       </Match>
-      <Match when={props.progress === "taken"}>
+      <Match when={props.exchange.progress === "taken"}>
         <Note text="Taken. It goes to Claude Code next." />
       </Match>
     </Switch>
@@ -103,11 +99,7 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
           {(exchange) => (
             <li class="flex flex-col gap-3">
               <Bubble>{exchange.comment}</Bubble>
-              <Answer
-                answer={exchange.answer}
-                interrupted={exchange.interrupted === true}
-                progress={exchange.progress}
-              />
+              <Answer exchange={exchange} />
             </li>
           )}
         </For>

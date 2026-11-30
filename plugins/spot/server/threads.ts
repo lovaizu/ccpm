@@ -1,7 +1,7 @@
 // Which threads of feedback the page shows while the server runs: each opened by a comment on a
 // file's lines or on the file as a whole, the comments and replies in it each with where it stands
 // until Claude Code's answer comes, then with the answer, until the user resolves the thread.
-import { WrongMessage, type Ending, type Progress } from "./relay";
+import { PROGRESS, WrongMessage, type Ending, type Progress } from "./relay";
 
 /** The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later. */
 type Lines = { start: number; end: number };
@@ -18,9 +18,6 @@ type Exchange = {
   answer?: string;
   interrupted?: true;
 };
-
-// The order in which a comment or reply goes on, each step later than the one before.
-const STEPS: readonly Progress[] = ["taken", "waiting", "running"];
 
 /**
  * A thread as the page's state/feedback.ts reads it: on the lines `lines` of the file at `path`,
@@ -123,9 +120,11 @@ export class Threads {
     return { command: "reply", params: { ...placeOf(thread), comment } };
   }
 
-  #holding(id: string): Thread | undefined {
+  // The comment or reply `id`, with the thread that holds it, where a thread on the page does.
+  #exchange(id: string): { thread: Thread; exchange: Exchange } | undefined {
     for (const thread of this.#threads.values()) {
-      if (thread.exchanges.some((exchange) => exchange.id === id)) return thread;
+      const exchange = thread.exchanges.find((each) => each.id === id);
+      if (exchange !== undefined) return { thread, exchange };
     }
     return undefined;
   }
@@ -136,11 +135,11 @@ export class Threads {
    * `progress` or later, as the mod's word of a later step may come first.
    */
   advance(id: string, progress: Progress): void {
-    const thread = this.#holding(id);
-    if (thread === undefined) return;
-    const exchange = thread.exchanges.find((each) => each.id === id)!;
+    const held = this.#exchange(id);
+    if (held === undefined) return;
+    const { thread, exchange } = held;
     if (exchange.progress === undefined) return;
-    if (STEPS.indexOf(progress) <= STEPS.indexOf(exchange.progress)) return;
+    if (PROGRESS.indexOf(progress) <= PROGRESS.indexOf(exchange.progress)) return;
     exchange.progress = progress;
     this.#tell("thread", thread);
   }
@@ -151,9 +150,9 @@ export class Threads {
    * none holds it, as once its thread was resolved.
    */
   end(id: string, ending: Ending): void {
-    const thread = this.#holding(id);
-    if (thread === undefined) return;
-    const exchange = thread.exchanges.find((each) => each.id === id)!;
+    const held = this.#exchange(id);
+    if (held === undefined) return;
+    const { thread, exchange } = held;
     delete exchange.progress;
     Object.assign(exchange, ending);
     this.#tell("thread", thread);
@@ -164,7 +163,7 @@ export class Threads {
    * that it opened. Leaves the threads alone where none holds it.
    */
   withdraw(id: string): void {
-    const thread = this.#holding(id);
+    const thread = this.#exchange(id)?.thread;
     if (thread === undefined) return;
     if (thread.id === id) {
       this.resolve(id);
