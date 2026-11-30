@@ -131,9 +131,8 @@
       "task": "Show in spot's header the branch checked out, the branch's pull request with a link to it where there is one, and the session's context used as a percentage, in another color past 85% with a word to compact; add Compact and Clear buttons there that do what /compact and /clear do, Compact once Claude Code is idle and saying so while it waits; keep the page working after a clear, a compact, or claude --resume, with its threads as they were; and plugins/spot/README.md says so.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "weigh",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -193,7 +192,9 @@
     "The README's screens are retaken once, after the chosen opportunities are made and before the user's try, not now, as each of them changes the page again; until then the README's text, alt text included, follows the page.",
     "Resolve, which takes a thread off the page once the user is convinced, already meets the wish that a confirmed fix's comment leaves the page so that only open feedback shows; nothing more is made for it unless the user's try shows otherwise.",
     "Once the chosen opportunities are made, the user looks over spot's design again with the orchestrator, and the README's screens are retaken after that, so that they show the page as it ends, as the user asked.",
-    "The header's branch, pull request, context used, compact and clear are made as one target, as both wishes are about the header and the session's upkeep from the page."
+    "The header's branch, pull request, context used, compact and clear are made as one target, as both wishes are about the header and the session's upkeep from the page.",
+    "spot's command table takes a fourth route, slash, that runs Claude Code's /compact and /clear through the mod's command run once the session is idle, as the mod has no clear of its own and its compact refuses while a turn runs; how spot is built is the orchestrator's to decide, keeping its UI as components, its UI apart from its logic, and each responsibility in its place, as the user said.",
+    "Task 030 is made again in a second Round so that one module alone decides the header's session form and its check, which the page and the mod take from it, so that a change in one place reaches the others; tests stay deferred as decided."
   ],
   "rn": "0.14.0"
 }
