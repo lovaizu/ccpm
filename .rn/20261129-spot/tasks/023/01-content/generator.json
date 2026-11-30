@@ -1,0 +1,11 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/README.md",
+    "plugins/spot/images/comment.png",
+    "plugins/spot/images/answer.png",
+    "plugins/spot/images/reply.png",
+    "plugins/spot/images/fixed.png",
+    "plugins/spot/images/resolved.png"
+  ]
+}

@@ -69,10 +69,17 @@
   },
   "tasks": [
     {
+      "id": "024",
+      "task": "Keep spot's conversation pane within its width and the page still as a thread scrolls: a long line in Claude Code's answer, such as in a code block, scrolls or wraps inside the thread in place of pushing the pane past the page's right edge, and a thread scrolling to its newest message moves only the thread, never the page sideways.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
       "id": "023",
       "task": "Fill the TODO: at plugins/spot/README.md:177 with the rest of the example run as screens of spot's page as it now looks, kept in plugins/spot/images/: Claude Code's answer in the comment's thread in the conversation pane, the user's reply there that asks for the fix, the same reply in the session's conversation, the fixed README, and Resolve taking the thread off the page; comment.png and fixed.png retaken in the page's new look.",
       "kind": "readme",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -117,7 +124,8 @@
     "Claude Code's answers in a thread show their Markdown rendered, headings, lists, emphasis and code, as the user found the raw Markdown hard to read; a thread's Close and Resolve sit at its bottom left, as the user asked.",
     "A thread opens in a conversation pane at the right of the page, not over the file, with its element marked in the file while it is open, as a long thread hid the file it was about; the speech bubble marks stay beside their elements. The border between the file tree and the file, and the one between the file and the conversation pane, are dragged to resize them, as the user asked. This replaces laying a thread over its element.",
     "Of an element's threads in the conversation pane, only the one the user focuses is open, the others folded; a thread with an answer that the user hasn't seen shows it, folded or closed, on its row and on its speech bubble mark, as the user asked to notice Claude Code's replies.",
-    "dev/spot/DESIGN.md says of the stickers and the buttons what the page shows, a pink outline with no shadow on a sticker and a semibold weight on a button, as the trial found DESIGN.md claiming ink outlines, hard shadows and a bold weight that the page lacks, and the page is what the user tried."
+    "dev/spot/DESIGN.md says of the stickers and the buttons what the page shows, a pink outline with no shadow on a sticker and a semibold weight on a button, as the trial found DESIGN.md claiming ink outlines, hard shadows and a bold weight that the page lacks, and the page is what the user tried.",
+    "The README's answer.png and fixed.png are taken again once the conversation pane keeps a long line of an answer within its width, as taking them showed the pane pushed past the page's edge and the page shifted sideways as a thread scrolled; these are mended first, as they break the pane the user tries."
   ],
   "rn": "0.13.0"
 }

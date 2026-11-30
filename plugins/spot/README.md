@@ -122,8 +122,8 @@ answer then gives that number.
 
 ## Walkthrough
 
-At the end, you have the README of your project fixed where you pointed, and you see the fix on the
-page, from one comment on five of its lines.
+At the end, you have the README of your project fixed where you pointed, after one comment on five
+of its lines and one reply in its thread, and the page holds no thread left open.
 
 Your project, tidy, is a small Python tool. Its README gives the command that installs it, but
 not the Python it needs. In Claude Code, in the project's folder, you run `/spot:up`:
@@ -144,40 +144,53 @@ your comment under it:
 ![spot's page with lines 5 to 9 of README.md selected and a comment on them](images/comment.png)
 
 You press **Send to Claude Code**, or Enter, as in Claude Code's prompt. The comment enters your
-session as a prompt that names the file and the lines, and Claude Code fixes the README:
+session as a prompt that names the file and the lines, as
+`A comment from spot on README.md, lines 5-9 (<id>):`. Claude Code reads the README and
+pyproject.toml, and its answer shows in the comment's thread, in the conversation pane at the right
+of the file. A speech bubble beside line 9 marks the thread:
+
+![spot's conversation pane with Claude Code's answer, which proposes a line on Python 3.10 and asks whether to make the edit](images/answer.png)
+
+You agree with what Claude Code proposes, so you reply in the thread:
+
+![spot's conversation pane with the reply "Fix it so." written under Claude Code's answer](images/reply.png)
+
+You press **Reply**, or Enter. The reply enters your session as your next prompt, which names the
+same lines, and Claude Code fixes the README. Your session's conversation holds the reply and the
+fix, after your comment and Claude Code's answer:
 
 ```console
 › Prompt from the spot plugin
-❯ A comment from spot on README.md, lines 5-9 (2f1c9a4e-7b3d-4e8a-9c61-5d0e8b7a3f12):
+❯ A reply from spot on README.md, lines 5-9 (b02c72ae-4762-490e-bb60-e05907edeb5e):
 
-  Say which Python tidy needs before the command, as pyproject.toml gives it.
-
-  Ran 1 shell command
+  Fix it so.
 
 ● Update(README.md)
-  ⎿  Added 3 lines
+  ⎿  Added 2 lines
        4
        5  ## Installation
        6
-       7 +tidy needs Python 3.10 or later.
-       8 +Install it with pip:
-       9 +
-      10  ```console
-      11  pip install tidy
-      12  ```
+       7 +tidy needs Python 3.10 or later. Install it with pip:
+       8 +
+       9  ```console
+      10  pip install tidy
+      11  ```
+
+  Ran 2 shell commands
+
+● I added "tidy needs Python 3.10 or later. Install it with pip:" to the Installation section of
+  README.md and committed it as f46d0d8. I didn't push, because the repo has no remote.
 ```
 
-The page shows the fixed README once Claude Code writes it, with no reload:
+The page shows the fixed README once Claude Code writes it, with no reload, and Claude Code's answer
+to your reply in the thread:
 
-![spot's page showing README.md with the new lines 7 and 8 on the Python that tidy needs](images/fixed.png)
+![spot's page showing README.md with the new line 7 on the Python that tidy needs, and Claude Code's answer under the reply in the thread](images/fixed.png)
 
-To take the talk further, such as to ask for different wording, write in the session as you always
-do.
+You press **Resolve** at the bottom left of the thread. The thread leaves the page, with its speech
+bubble, and the README shows as it now stands:
 
-TODO: in place of the paragraph on writing in the session, the rest of the run as screens from it,
-kept in images/: Claude Code's answer in the comment's thread on the page, your reply there that
-asks for the fix, the same reply in the session's conversation, the fixed README, and Resolve
-taking the thread off the page.
+![spot's page showing the fixed README.md with no thread and no speech bubble](images/resolved.png)
 
 ## How it works
 
