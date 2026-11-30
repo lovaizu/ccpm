@@ -3,8 +3,8 @@
 // its standard input, and takes what it writes to its standard output, as JSON, as the result.
 //
 // It writes `{ "paths": [...] }`: each file that git holds or would add in the working folder, by
-// its path from there, once each, in order. Where git can't list them, as outside a repository, it writes why
-// to its standard error and exits with 1.
+// its path from there, once each, in order. Where git can't list them, as outside a repository, it
+// writes why to its standard error and exits with 1.
 
 // -z keeps each path as it is, where git would quote one with an unusual character. --others with
 // --exclude-standard adds the files that git doesn't hold yet and that .gitignore doesn't leave out.

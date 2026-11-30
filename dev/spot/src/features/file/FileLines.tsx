@@ -2,7 +2,7 @@
 // on, and the selected lines marked.
 import type { ParentProps } from "solid-js";
 import { For, Show } from "solid-js";
-import type { Lines } from "../../state/feedback";
+import type { LineRange } from "../../state/feedback";
 
 /**
  * Shows `lines`, numbered from 1, with `selected` marked and `children`, such as the comment's
@@ -12,8 +12,8 @@ import type { Lines } from "../../state/feedback";
 export default function FileLines(
   props: ParentProps<{
     lines: string[];
-    selected: Lines | undefined;
-    onSelect: (lines: Lines) => void;
+    selected: LineRange | undefined;
+    onSelect: (range: LineRange) => void;
   }>,
 ) {
   // The line that a press with Shift extends the selection from.
@@ -31,23 +31,27 @@ export default function FileLines(
     >
       <ol class="py-2 font-mono text-sm leading-6">
         <For each={props.lines} keyed={false}>
-          {(line, index) => (
-            <li>
-              <div class={["flex", { "bg-amber-100 dark:bg-amber-900/40": isSelected(index + 1) }]}>
-                <button
-                  type="button"
-                  class="w-14 shrink-0 pr-3 text-right text-zinc-400 select-none hover:text-zinc-900 dark:hover:text-zinc-100"
-                  aria-label={`Line ${index + 1}`}
-                  aria-pressed={isSelected(index + 1) ? "true" : "false"}
-                  onClick={(event) => select(index + 1, event.shiftKey)}
-                >
-                  {index + 1}
-                </button>
-                <span class="flex-1 pr-4 break-all whitespace-pre-wrap">{line()}</span>
-              </div>
-              <Show when={props.selected?.end === index + 1}>{props.children}</Show>
-            </li>
-          )}
+          {(line, index) => {
+            // Lines are counted from 1, as the comment names them.
+            const number = index + 1;
+            return (
+              <li>
+                <div class={["flex", { "bg-amber-100 dark:bg-amber-900/40": isSelected(number) }]}>
+                  <button
+                    type="button"
+                    class="w-14 shrink-0 pr-3 text-right text-zinc-400 select-none hover:text-zinc-900 dark:hover:text-zinc-100"
+                    aria-label={`Line ${number}`}
+                    aria-pressed={isSelected(number) ? "true" : "false"}
+                    onClick={(event) => select(number, event.shiftKey)}
+                  >
+                    {number}
+                  </button>
+                  <span class="flex-1 pr-4 break-all whitespace-pre-wrap">{line()}</span>
+                </div>
+                <Show when={props.selected?.end === number}>{props.children}</Show>
+              </li>
+            );
+          }}
         </For>
       </ol>
     </Show>

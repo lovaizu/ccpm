@@ -30,15 +30,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Make the target's flow: the file tree and the picked file's view, selecting lines and sending a comment that enters the session as a prompt naming the file and lines, and the page showing each change to the file at once through SSE.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "003",
       "task": "Write plugins/spot/README.md: what spot does for its user, its install, starting it by /spot, and reaching the page from a sandbox; and the first entry of plugins/spot/CHANGELOG.md.",
       "kind": "readme",

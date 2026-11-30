@@ -1,6 +1,6 @@
 // How the page talks to spot's server: each command goes as JSON with the token in a header, and
 // what the server tells the page comes back as server-sent events on one stream.
-import { tokenOf } from "./token";
+import { REOPEN, tokenOf } from "./token";
 
 // Also in spot's server, as server/guard.ts's TOKEN_HEADER.
 const TOKEN_HEADER = "X-Spot-Token";
@@ -17,9 +17,7 @@ function headers(): Record<string, string> {
 
 async function checked(response: Response): Promise<Response> {
   if (response.status === 401) {
-    throw new Refused(
-      "spot: the server refused this page's token. Run /spot in Claude Code and open the address it gives.",
-    );
+    throw new Refused(`spot: the server refused this page's token. ${REOPEN}`);
   }
   if (!response.ok) {
     throw new Error(`spot: the server answered ${response.status}: ${await response.text()}`);

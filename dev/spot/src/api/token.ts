@@ -3,6 +3,9 @@
 // As spot's hooks/register.ts makes the token.
 const TOKEN = /^#token=([0-9a-f]{64})$/;
 
+/** What the user does to reach spot's server again, by an address with a token that it gave. */
+export const REOPEN = "Run /spot in Claude Code and open the address it gives.";
+
 /** The address holds no token that spot's server could have given. */
 export class MissingToken extends Error {}
 
@@ -13,9 +16,7 @@ export class MissingToken extends Error {}
 export function tokenOf(hash: string): string {
   const token = TOKEN.exec(hash)?.[1];
   if (token === undefined) {
-    throw new MissingToken(
-      "spot: this address has no token. Open the address that /spot gives in Claude Code.",
-    );
+    throw new MissingToken(`spot: this address has no token. ${REOPEN}`);
   }
   return token;
 }

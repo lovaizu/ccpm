@@ -4,7 +4,7 @@ import { createMemo, createSignal, Errored, Loading, Show } from "solid-js";
 import Failure from "../elements/Failure";
 import CommentForm from "../features/feedback/CommentForm";
 import FileLines from "../features/file/FileLines";
-import type { Lines } from "../state/feedback";
+import type { LineRange } from "../state/feedback";
 import { changesOf, linesOf } from "../state/files";
 import { usePicked } from "../state/picked";
 
@@ -14,7 +14,7 @@ function PickedFile(props: { path: string }) {
     changesOf(props.path);
     return linesOf(props.path);
   });
-  const [selected, setSelected] = createSignal<Lines>();
+  const [selected, setSelected] = createSignal<LineRange>();
   const [draft, setDraft] = createSignal("");
   const close = () => {
     setSelected(undefined);
@@ -29,10 +29,10 @@ function PickedFile(props: { path: string }) {
         <Loading fallback={<p class="p-4 text-sm text-zinc-500">Loading the file</p>}>
           <FileLines lines={lines()} selected={selected()} onSelect={setSelected}>
             <Show when={selected()}>
-              {(chosen) => (
+              {(range) => (
                 <CommentForm
                   path={props.path}
-                  lines={chosen()}
+                  range={range()}
                   draft={draft()}
                   onDraft={setDraft}
                   onSent={close}

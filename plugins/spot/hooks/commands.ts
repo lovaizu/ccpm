@@ -32,6 +32,7 @@ function commentText(params: Params): string {
   if (typeof comment !== "string" || comment.trim() === "") {
     throw new Error('a comment\'s "comment" must be the text that the user wrote');
   }
+  // Also in the page's features/feedback/CommentForm.tsx, as it names the lines to the user.
   const lines = start === end ? `line ${start}` : `lines ${start}-${end}`;
   return `A comment from spot on ${path}, ${lines}:\n\n${comment.trim()}`;
 }

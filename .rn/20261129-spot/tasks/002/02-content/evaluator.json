@@ -1,0 +1,75 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// Which command of the page goes where in Claude Code: to the session as a prompt, to a plugin's",
+    "// The lines of one file of the repository, which the page shows. The command table runs it as",
+    "// The repository's files, which the page shows as a tree. The command table runs it as",
+    "// Which changes to the files of the working folder the page is told of: each file's, once its",
+    "// How each command that the page sends gets its result: sent once the stream of the server's events",
+    "// What a comment on a file's lines carries to the Claude Code session, which takes it as a prompt.",
+    "// How the page shows a file: its lines, each with its number, which picks the lines a comment is",
+    "// How the page shows the files of the session's working folder: as a tree of folders, folders"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "// It takes `{ \"path\": <a file's path from the working folder> }` and writes `{ \"lines\": [...] }`,",
+    "// each line without its line ending, and none for an empty file. It refuses, writing why to its",
+    " * Calls `changed` with the path, from `folder`, of each file or folder under it that's written,",
+    " * Sends the command with its parameters, once the stream stands, and gives its result. Throws",
+    " * Error, with spot's message, where the command was refused, its route failed, or the link to the",
+    " * Sends `text` to the session as a prompt that names the file at `path`, from the working folder,",
+    " * Gives the lines of the file at `path`, from the working folder, each without its line ending, or",
+    " * form, under the last selected line. A press on a line's number calls `onSelect` with that line"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "  return `A comment from spot on ${path}, ${lines}:\\n\\n${comment.trim()}`;",
+    "  tree: { to: \"script\", script: \"tree\" },",
+    "  file: { to: \"script\", script: \"file\" },",
+    "  comment: { to: \"prompt\", text: commentText },",
+    "watchFiles(process.cwd(), (path) => relay.tell(\"changed\", { path }));",
+    "    changesOf(props.path);",
+    "                  onClick={(event) => select(index + 1, event.shiftKey)}"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "      `\"path\" must be the path of a file from the working folder, such as \"README.md\", not ${JSON.stringify(path)}`,",
+    "  if (!real.startsWith(folder + sep)) throw new Refusal(`${path} lies outside ${folder}`);",
+    "    throw new Refusal(`${path} holds ${size} bytes; spot shows files of at most ${MOST_BYTES}`);",
+    "    throw new Refusal(`${path} is a binary file; spot shows text files only`);",
+    "    throw new Error('a comment\\'s \"start\" and \"end\" must be line numbers, counted from 1');",
+    "  if (end < start) throw new Error('a comment\\'s \"end\" must be no line before its \"start\"');",
+    "      'a command\\'s \"command\" must be a name of lowercase letters and hyphens',",
+    "  fail(`port ${settings.port} of ${settings.address} is in use; set another port in /config`);",
+    "      \"spot: this address has no token. Open the address that /spot gives in Claude Code.\","
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "A maintainer who changes how spot routes a comment, reads a file, lists the tree, relays a command, or guards a request finds one test for each case the page and the session agreed on, such as a comment on one line and on several, a comment whose end comes before its start or whose text is blank, a path outside the working folder, a folder, a missing file, a binary file and one over 1 MiB, a folder outside a repository, a command of no route, a wrong host, origin, or token, and a file change under .git/ left out, each named for its case, so that a run of the tests says which case broke. Today spot's code has no test at all, so the only way to know these still hold is to run the server and the page by hand, as this trial did."
+  },
+  {
+   "condition": "N5",
+   "good_when": "Each of those tests reaches spot's code the way its callers do: a script through its standard input, output, and exit code; the server through its HTTP requests, its Unix socket, and its event stream; the command table through routeOf; and the page's state through its exported functions, so that a maintainer can change a body freely and the tests still hold."
+  },
+  {
+   "condition": "N6",
+   "good_when": "Each test checks the whole result of its case, such as the full prompt text that a comment becomes, the full lines of a file, or the status and message of a refusal, and a coverage report shows each line and branch of spot's server, scripts, mod, and page state run by some case and by no two tests for one case, so a maintainer sees both a behavior that changed and code that no case asks for."
+  },
+  {
+   "condition": "N7",
+   "good_when": "A maintainer on a fresh clone sets up with the repository's documented setup, runs spot's tests by one command that the checks on each push also run, and sees them pass in any order and on every run, with no server, port, or socket left from another run."
+  }
+ ]
+}

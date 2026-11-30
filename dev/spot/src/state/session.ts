@@ -4,7 +4,7 @@
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { events, Refused } from "../api/server";
-import { MissingToken } from "../api/token";
+import { MissingToken, REOPEN } from "../api/token";
 import { abandon, open, settle } from "./commands";
 import { markChanged } from "./files";
 
@@ -13,8 +13,7 @@ type Link = "connecting" | "open" | "lost";
 
 const [link, setLink] = createSignal<Link>("connecting");
 
-const LOST =
-  "spot: the link to Claude Code ended. Run /spot in Claude Code and open the address it gives.";
+const LOST = `spot: the link to Claude Code ended. ${REOPEN}`;
 
 function lose(message: string): void {
   setLink("lost");

@@ -9,6 +9,16 @@
       "next": "refactorer",
       "entry": "05-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make the target's flow: the file tree and the picked file's view, selecting lines and sending a comment that enters the session as a prompt naming the file and lines, and the page showing each change to the file at once through SSE.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }
