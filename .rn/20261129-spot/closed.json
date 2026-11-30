@@ -143,6 +143,16 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Make spot's command /spot:up in place of /spot:spot, by naming its skill up, and bring each word of the repository that names the command, in plugins/spot/, dev/spot/ and the top README, to /spot:up.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

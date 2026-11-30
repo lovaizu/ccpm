@@ -17,8 +17,8 @@ export async function isPublished($: EngineInterface, url: string): Promise<bool
   try {
     answer = await $.http.fetch(`http://host.docker.internal:${page.port}${PROBE_PATH}`);
   } catch {
-    // Whatever stops the request, the port doesn't reach this server, and /spot:up says to publish
-    // it.
+    // Whatever stops the request, the port doesn't reach this server,
+    // and /spot:up says to publish it.
     return false;
   }
   return answer.ok && answer.text.trim() === (await proofOf(token));
