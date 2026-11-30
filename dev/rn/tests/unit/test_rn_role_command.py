@@ -345,17 +345,21 @@ def test_the_prompt_of_any_tool_by_rns_role_is_turned_down(
     assert asked(agent, tool, tool_input) == (0, json.dumps(DENIED) + "\n", "")
 
 
-def test_the_message_tells_the_agent_another_way_or_to_say_what_it_would_do() -> None:
+def test_the_message_tells_the_agent_to_write_the_same_act_so_or_else_ask_for_it() -> None:
     """Given the message that the hook denies a prompt with.
     When the agent reads it.
-    Then it says to do the act another way that needs no approval, such as an rm with each path
-    written literally or each variable guarded as "${VAR:?}", and run it again, or, where no such
-    way does it, not to run it and to say what it would do and why."""
-    assert "another way that needs no approval" in TURNED_DOWN
-    assert 'guarded as "${VAR:?}"' in TURNED_DOWN
+    Then it says to write the same act so that it meets what the prompt guards against, such as an
+    rm with each path written literally or each variable guarded as "${VAR:?}", and run it again,
+    and never to reach the act by another tool or route; and, where it can't, not to run the act,
+    to ask for it saying what it would do and why, and to go on with the rest of the work."""
+    assert "Write the same act so that it meets what the prompt guards against" in TURNED_DOWN
     assert "each path written literally" in TURNED_DOWN
+    assert 'guarded as "${VAR:?}"' in TURNED_DOWN
     assert "run it again" in TURNED_DOWN
-    assert "don't run it, and say what it would do and why" in TURNED_DOWN
+    assert "Never reach the act by another tool or route" in TURNED_DOWN
+    assert "don't run it: ask for it, saying what it would do and why" in TURNED_DOWN
+    assert "go on with the rest of the work" in TURNED_DOWN
+    assert "another way" not in TURNED_DOWN
 
 
 @pytest.mark.parametrize(

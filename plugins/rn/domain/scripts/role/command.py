@@ -4,9 +4,10 @@ finds the role's work by the result that the role names last, checks each result
 against its schema and keeps the role going until each holds, moves each task on by its role's
 result, and removes the trials' folders that the role leaves. When Claude Code, in
 bypassPermissions, would ask the user to approve an act of a role, or of a conversation that runs
-rn or any agent in it, the hook turns the prompt down and tells it to do the act another way that
-needs no approval, or else to say what it would do and why, as a prompt that waits stops the work
-until the user comes back, while a word in the conversation reaches them."""
+rn or any agent in it, the hook turns the prompt down and tells it to write the same act so that it
+meets what the prompt guards against, or else to ask for it and go on with the rest, as a prompt
+that waits stops the work until the user comes back, while a word in the conversation reaches
+them."""
 
 from __future__ import annotations
 
@@ -40,15 +41,18 @@ _RN_SKILL = "rn:up"
 # What the record of a conversation holds in the user's entry of that skill, as Claude Code writes
 # the command that the user typed.
 _RN_START = f"<command-name>/{_RN_SKILL}</command-name>"
-# What the agent reads where its prompt is turned down: to do the act another way, as the hook lets
-# no act through itself, or, where none does it, to say what it would do, as the hook can't count
-# an agent's tries and the conversation reaches the user where a prompt would wait unseen.
+# What the agent reads where its prompt is turned down: to write the same act so that it meets what
+# the prompt guards against, as the hook lets no act through itself, and never to reach it by
+# another tool or route, as one the prompt doesn't see leaves the work checked on other terms than
+# its purpose set; where it can't, to ask for it and go on with the rest, as the hook can't count an
+# agent's tries and the conversation reaches the user where a prompt would wait unseen.
 TURNED_DOWN = (
     "role: rn turns down this approval prompt, so that the work runs on without waiting for the"
-    " user. Do the act another way that needs no approval, such as an rm with each path written"
-    ' literally or each variable in it guarded as "${VAR:?}", which stops the shell where the'
-    " variable is empty, and run it again. Where no such way does it, don't run it, and say what"
-    " it would do and why."
+    " user. Write the same act so that it meets what the prompt guards against, such as an rm with"
+    ' each path written literally or each variable in it guarded as "${VAR:?}", which stops the'
+    " shell where the variable is empty, and run it again. Never reach the act by another tool or"
+    " route, which the prompt wouldn't see. Where you can't write it so, don't run it: ask for it,"
+    " saying what it would do and why, and go on with the rest of the work."
 )
 
 

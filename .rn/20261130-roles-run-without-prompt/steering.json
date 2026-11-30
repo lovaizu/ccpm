@@ -47,7 +47,9 @@
       "id": "010",
       "task": "Make the message of rn's hook, TURNED_DOWN in plugins/rn/domain/scripts/role/command.py, tell the agent to write the same act so that it meets what the prompt guards, such as an rm with each path written literally or each variable guarded as \"${VAR:?}\", and run it again, and never to reach the act by another tool or route; where it can't, not to run the act, to ask for it saying what it would do and why, and to go on with the rest, as .claude/rules/plugin-development.md (Asking for what lies outside the work) asks; with the comment above it and its unit tests in dev/rn/tests/unit/test_rn_role_command.py.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "011",
