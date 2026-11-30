@@ -21,7 +21,9 @@
     {
       "id": "001",
       "task": "Make the hook of test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_order_added in dev/overnight/tests/unit/test_overnight_runner.py add the nine works exactly once, whichever thread of the runner sleeps or waits first and however slow adding them is.",
-      "kind": "test-implementation"
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
