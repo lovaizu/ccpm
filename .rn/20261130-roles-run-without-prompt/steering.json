@@ -47,9 +47,9 @@
       "task": "Say in dev/rn/architecture.md, where it describes the hook turning down an rm's approval prompt, that it turns down every approval prompt in bypassPermissions in a conversation that runs rn, telling the agent to do the act another way or to say what it would do and why, and leaves every prompt in another mode, and why; with the figure dev/rn/images/components.svg where its words change.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "weigh",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "009",
@@ -82,7 +82,8 @@
     "The user said that, at heart, rn avoids an approval prompt where it can, and stops at one only where nothing else does it; the hook turns down every prompt in a conversation that runs rn, not only an rm's, and tells the agent to do the act another way or, where none does it, not to run it and say what it would do and why, as a hook can't count the tries of an agent, and a question in the conversation reaches the user where a prompt would wait unseen.",
     "The user said the hook acts in bypassPermissions alone: in auto, default, or any other mode, the prompt is how the user decides, so each stays as it is.",
     "The hook no longer reads whether a command runs rm, as it turns down each prompt alike; the rm forms it couldn't read, such as sudo rm, xargs rm, or find -exec, need nothing of their own.",
-    "Round 1 of task 007 holds but for one point: the description at the top of plugins/rn/domain/scripts/role/__main__.py says `role asked` runs where Claude Code would approve a Bash command, while the hook now runs for every tool's prompt; Round 2 says so. The evaluator's other notes, input that isn't Claude Code's shape, need nothing, as Claude Code always sends a JSON object."
+    "Round 1 of task 007 holds but for one point: the description at the top of plugins/rn/domain/scripts/role/__main__.py says `role asked` runs where Claude Code would approve a Bash command, while the hook now runs for every tool's prompt; Round 2 says so. The evaluator's other notes, input that isn't Claude Code's shape, need nothing, as Claude Code always sends a JSON object.",
+    "Round 1 of task 008 holds but for one point: the `else` of S1's sequence where no other way does the act carries no tag of story or principle, and stops at the role's reply; Round 2 tags it and carries the reply on to the orchestrator, which asks the user in the conversation, as the strategy says the user reads it there. Line 290's prose runs past the 100 characters its neighbors wrap at; Round 2 wraps it."
   ],
   "rn": "0.13.0"
 }

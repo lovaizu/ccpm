@@ -287,9 +287,9 @@ Strategies:
   Over: the hook turning down only an rm's prompt, as a prompt of any other act holds the work up
   the same way; the hook letting the agent try a set number of times before it asks, as a hook
   can't count an agent's tries; the hook allowing the act itself, as it reads a command before the
-  shell expands its variables, and can't tell whether one in an rm is empty; a script of rn's that deletes
-  in the agent's place, as the script gets the path after the shell expands it, and so brings back
-  the danger that the prompt guards against.
+  shell expands its variables, and can't tell whether one in an rm is empty; a script of rn's that
+  deletes in the agent's place, as the script gets the path after the shell expands it, and so
+  brings back the danger that the prompt guards against.
 - The work committed and pushed by the orchestrator at the end of each purpose, such as the aim
   agreed, a task done, the hand-over, or a stop, in the repository's shape of commits.
   [P6.1]\
@@ -347,12 +347,16 @@ sequenceDiagram
           H->>G: turns the prompt down, telling it to do the act another way that needs no approval, or to say what it would do and why [P5.3]
           alt another way does the act [P2.1]
             G->>G: does the act that way, and goes on [P2.1]
-          else no other way does it
+          else no other way does it [P2.1]
             G->>G: leaves the act undone, to say in its reply what it would do and why, and goes on [P2.1]
           end
         end
         G-->>O: ends, with the Round written (Round) [P5.2]
         H->>S: checks the result against its schema, and moves the task on to its evaluator (Round, Steering) [P5.3]
+        opt the generator's reply names an act left undone [P2.1]
+          O->>U: what the act would do and why, weighed first, for the user to decide in the conversation [P4.1]
+          U->>O: decides [P2.1]
+        end
         O->>E: starts one with the deliverable and what it judges by, the outcome and the target solution among it (Round, Best practice) [P3.2]
         E->>S: makes a folder of the people's starting state, a clone of the worktree as it stands [P3.2]
         E->>E: tries it there as its people would, and names for each condition what's good or what would make it good [P3.2]
