@@ -1,18 +1,20 @@
 // Which command of the page goes where in Claude Code: to the session as a prompt, to a plugin's
-// agent, or to a script of scripts/, and what each is given.
+// agent, to one of Claude Code's slash commands, or to a script of scripts/, and what each is given.
 
 /** A command's parameters, as the page sent them. */
 export type Params = Record<string, unknown>;
 
 /**
  * Where a command goes: `prompt` submits `text(params, id)` to the session, `id` being the
- * command's; `agent` spawns the agent `agent` on `text(params, id)`; `script` runs
- * `bun scripts/<script>.ts` with the parameters as JSON on its standard input, its standard output,
- * as JSON, being the result.
+ * command's; `agent` spawns the agent `agent` on `text(params, id)`; `slash` runs Claude Code's
+ * slash command `/<name>` with no arguments, as the user would type it, once the session is idle;
+ * `script` runs `bun scripts/<script>.ts` with the parameters as JSON on its standard input, its
+ * standard output, as JSON, being the result.
  */
 export type Route =
   | { to: "prompt"; text: (params: Params, id: string) => string }
   | { to: "agent"; agent: string; text: (params: Params, id: string) => string }
+  | { to: "slash"; name: string }
   | { to: "script"; script: string };
 
 function isLine(value: unknown): value is number {
@@ -58,6 +60,8 @@ const TABLE: Readonly<Record<string, Route>> = {
   keys: { to: "script", script: "keys" },
   comment: { to: "prompt", text: promptText("comment") },
   reply: { to: "prompt", text: promptText("reply") },
+  compact: { to: "slash", name: "compact" },
+  clear: { to: "slash", name: "clear" },
 };
 
 /** Gives the route of the command, or undefined where the table has none of that name. */

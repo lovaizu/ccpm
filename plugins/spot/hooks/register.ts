@@ -1,9 +1,11 @@
 // spot in the Claude Code session: the tool that /spot:up's skill calls, which starts spot's server
 // and gives what /spot:up tells the user, the tool that /spot:dn's skill calls, which stops it, the
-// pull of each command that the page sends, which commands.ts routes, the order in which the page's
-// prompts go to the session, one at a time, and where each prompt of the page stands, waiting while
-// Claude Code is busy or in the turn that it started, and how that turn ended, which go back to the
-// server under that prompt's id.
+// start of the server again as the session that it ran in resumes, the pull of each command that
+// the page sends, which commands.ts routes, the order in which the page's prompts go to the
+// session, one at a time, and where each prompt of the page stands, waiting while Claude Code is
+// busy or in the turn that it started, and how that turn ended, which go back to the server under
+// that prompt's id; and when the session that the page's header shows is told to the server: as the
+// server starts, as each turn starts and ends, and once the conversation is cleared or compacted.
 import type {
   EngineInterface,
   PluginOptions,
@@ -13,7 +15,9 @@ import type {
   TurnCompleteInput,
 } from "claude-code";
 import { idOfPrompt, routeOf, type Params } from "./commands";
+import { headerOf, type Session } from "./header";
 import { isPublished } from "./published";
+import { keepServed, takeServed, type Served } from "./resume";
 import { addressOf, startResultOf, JUDGMENT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
 
 // How often the mod asks the server for the page's commands.
@@ -24,10 +28,12 @@ const SOCKET_URL = "http://spot";
 const READY = /^ready (\S+)$/m;
 
 /**
- * The server this session runs: the page's address, the mod's socket, the pull of the page's
- * commands, whether /spot:dn asked it to stop, and what settles once it has ended.
+ * The server this session runs: where it listens and its token, the page's address, the mod's
+ * socket, the pull of the page's commands, whether /spot:dn asked it to stop, and what settles once
+ * it has ended.
  */
 type Running = {
+  served: Served;
   url: string;
   socket: string;
   pull: Timer;
@@ -85,12 +91,14 @@ function serve(
 type Waiting = { id: string; text: string; command: string; taken: (result: unknown) => void };
 
 /**
- * The server this session runs, where /spot:up started one, whether a pull is under way, the
- * prompts of the page waiting to go to the session, the id of the one in the session whose turn
- * hasn't ended, and the id of the prompt that each turn under way started, by the turn's id.
+ * The server this session runs, where /spot:up started one, the session as the page's header shows
+ * it, whether a pull is under way, the prompts of the page waiting to go to the session, the id of
+ * the one in the session whose turn hasn't ended, and the id of the prompt that each turn under way
+ * started, by the turn's id.
  */
 type State = {
   running?: Running;
+  session: Session;
   isPulling: boolean;
   waiting: Waiting[];
   inSession?: string;
@@ -98,11 +106,10 @@ type State = {
 };
 
 /**
- * Posts `message`, of a prompt of the page, to the server at `path`, for the prompt's thread, where
- * the server runs, and tells the user, with `lost`, what didn't reach the thread where the server
- * can't take it.
+ * Posts `message` to the server at `path`, for the page, where the server runs, and tells the user,
+ * with `lost`, what didn't reach the page where the server can't take it.
  */
-async function postToThread(
+async function postToPage(
   $: EngineInterface,
   state: State,
   path: string,
@@ -117,13 +124,42 @@ async function postToThread(
       socketPath: state.running.socket,
     });
   } catch (error) {
-    $.ui.toast(`spot: ${lost} didn't reach its thread on the page: ${String(error)}`);
+    $.ui.toast(`spot: ${lost} didn't reach the page: ${String(error)}`);
   }
 }
 
 /** Posts to the server that the prompt `id` of the page stands at `progress`. */
 function postProgress($: EngineInterface, state: State, id: string, progress: Progress): void {
-  void postToThread($, state, "/progress", { id, progress }, "where a comment stands");
+  void postToPage($, state, "/progress", { id, progress }, "where a comment stands");
+}
+
+/** Posts the session, as the page's header shows it, to the server. */
+function postSession($: EngineInterface, state: State): void {
+  void postToPage($, state, "/session", state.session, "the state of the session");
+}
+
+/** Has the page's header show that a turn of the main conversation runs, or none does. */
+function setBusy($: EngineInterface, state: State, isBusy: boolean): void {
+  state.session = { ...state.session, isBusy };
+  postSession($, state);
+}
+
+/**
+ * Reads again the branch, its pull request and the context used, where the server runs, for the
+ * page's header, telling the user why where they can't be read.
+ */
+async function refresh($: EngineInterface, state: State): Promise<void> {
+  if (state.running === undefined) return;
+  let header: Omit<Session, "isBusy">;
+  try {
+    header = await headerOf($);
+  } catch (error) {
+    $.ui.toast(`spot: the page's header can't show the session: ${String(error)}`);
+    return;
+  }
+  // Whether a turn runs as it stands now, as one may have started or ended during the read.
+  state.session = { isBusy: state.session.isBusy, ...header };
+  postSession($, state);
 }
 
 /**
@@ -171,6 +207,11 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
     if (state.inSession !== command.id) postProgress($, state, command.id, "waiting");
     return taken;
   }
+  if (route.to === "slash") {
+    // Claude Code holds the command until the session is idle, as the page shows the user.
+    const ran = await $.command.run({ command: route.name });
+    return { text: ran.text ?? "" };
+  }
   if (route.to === "agent") {
     const spawned = await $.agent.spawn({
       subagentType: route.agent,
@@ -217,21 +258,19 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
   }
 }
 
-async function start(
-  $: EngineInterface,
-  state: State,
-  options: PluginOptions,
-  judgment: Judgment,
-): Promise<string> {
-  const token = newToken();
+/**
+ * Starts the server on the address and port of `served`, admitting the page by its token, and gives
+ * the page's address. Rejects with what the server said where it doesn't start.
+ */
+async function start($: EngineInterface, state: State, served: Served): Promise<string> {
   const hooked = await $.process.hookEnv();
   // The session's id in full would take the socket's path past the 103 bytes that
   // server/settings.ts allows.
   const socket = `${hooked.CLAUDE_PLUGIN_DATA}/${hooked.CLAUDE_CODE_SESSION_ID?.slice(0, 8)}.sock`;
   const env = {
-    SPOT_TOKEN: token,
-    SPOT_ADDRESS: addressOf(judgment, String(options.address ?? "")),
-    SPOT_PORT: String(options.port ?? ""),
+    SPOT_TOKEN: served.token,
+    SPOT_ADDRESS: served.address,
+    SPOT_PORT: served.port,
     SPOT_SOCKET: socket,
     SPOT_DATA: hooked.CLAUDE_PLUGIN_DATA ?? "",
   };
@@ -249,15 +288,33 @@ async function start(
       `spot: the server stopped. Run /spot:up to start it again.${said === "" ? "" : ` It said: ${said}`}`,
     );
   });
-  const url = `${page}#token=${token}`;
+  const url = `${page}#token=${served.token}`;
   state.running = {
+    served,
     url,
     socket,
     pull: $.clock.every(PULL_MS, () => void pull($, state, socket)),
     isStopping: false,
     ended,
   };
+  void refresh($, state);
   return url;
+}
+
+/**
+ * Starts the server again as the session `sessionId` resumes, where one ran as it ended, on the
+ * same address and port with the same token, so that the page left open links to it again. Tells
+ * the user why where it doesn't start.
+ */
+async function startAgain($: EngineInterface, state: State, sessionId: string): Promise<void> {
+  try {
+    const served = await takeServed($, sessionId);
+    if (served !== undefined) await start($, state, served);
+  } catch (error) {
+    $.ui.toast(
+      `spot: the server didn't start again as the session resumed: ${error instanceof Error ? error.message : String(error)}. Run /spot:up to start it.`,
+    );
+  }
 }
 
 // The tool's input, Claude's judgment, comes from outside the mod, so a wrong one is refused with
@@ -277,7 +334,13 @@ async function runStart(
   let url: string;
   try {
     // A server this session already runs keeps the address it started on.
-    url = state.running?.url ?? (await start($, state, options, judgment));
+    url =
+      state.running?.url ??
+      (await start($, state, {
+        token: newToken(),
+        address: addressOf(judgment, String(options.address ?? "")),
+        port: String(options.port ?? ""),
+      }));
   } catch (error) {
     return {
       deny: `spot: the server didn't start: ${error instanceof Error ? error.message : String(error)}`,
@@ -326,17 +389,24 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
   const id = state.turns.get(e.turnId);
   if (id === undefined) return;
   state.turns.delete(e.turnId);
-  await postToThread($, state, "/answers", { id, ...endingOf(e) }, "Claude Code's answer");
+  await postToPage($, state, "/answers", { id, ...endingOf(e) }, "Claude Code's answer");
 }
 
 /**
  * Gives the session the tools mcp__spot__start, which /spot:up's skill calls, and mcp__spot__stop,
- * which /spot:dn's calls, and serves them; and, once the server runs, submits the page's prompts
- * one at a time, and posts to the server under each prompt's id whether it waits while Claude Code
- * is busy, once the turn of the main loop that it started runs, and how that turn ended.
+ * which /spot:dn's calls, and serves them; once the server runs, submits the page's prompts one at
+ * a time, and posts to the server under each prompt's id whether it waits while Claude Code is
+ * busy, once the turn of the main loop that it started runs, and how that turn ended, and the
+ * session as the page's header shows it; keeps the server as the session ends, and starts it again
+ * as `claude --resume` resumes that session.
  */
 export const register: Register = (on, options) => {
-  const state: State = { isPulling: false, waiting: [], turns: new Map() };
+  const state: State = {
+    session: { isBusy: false },
+    isPulling: false,
+    waiting: [],
+    turns: new Map(),
+  };
 
   on("session.start", async ($, e, next) => {
     await $.tool.register({
@@ -359,6 +429,7 @@ export const register: Register = (on, options) => {
 
   // A turn of the main loop that a prompt of the page started names the prompt's id in its text.
   on("turn.start", ($, e, next) => {
+    if (e.agentId === undefined) setBusy($, state, true);
     const id = e.agentId === undefined ? idOfPrompt(e.text) : undefined;
     if (id !== undefined && id === state.inSession) {
       state.turns.set(e.turnId, id);
@@ -369,11 +440,35 @@ export const register: Register = (on, options) => {
 
   on("turn.complete", async ($, e, next) => {
     if (e.agentId !== undefined) return next(e);
+    setBusy($, state, false);
+    // The turn may have checked out a branch, opened a pull request, and filled the context.
+    void refresh($, state);
     const id = state.turns.get(e.turnId);
     await postEnding($, state, e);
     if (id !== undefined && id === state.inSession) {
       state.inSession = undefined;
       void submitNext($, state);
+    }
+    return next(e);
+  });
+
+  // In a new process, `claude --resume` of a session that ran the server starts it again. A /clear,
+  // a compaction, or a /resume in this process leaves the server running, and the conversation's
+  // context then stands otherwise.
+  on("classic.SessionStart", ($, e, next) => {
+    if (e.source === "resume" && state.running === undefined) {
+      void startAgain($, state, e.session_id);
+    } else void refresh($, state);
+    return next(e);
+  });
+
+  on("session.end", async ($, e, next) => {
+    const running = state.running;
+    // A /clear or a /resume goes on in this process, with the server; else the process ends, and
+    // the server with it.
+    if (running !== undefined && e.reason !== "clear" && e.reason !== "resume") {
+      // The session ends whatever happens; `claude --resume` then leaves the start to /spot:up.
+      await keepServed($, e.resume.id, running.served).catch(() => undefined);
     }
     return next(e);
   });

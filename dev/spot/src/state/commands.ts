@@ -1,16 +1,21 @@
-// How each command that the page sends gets its result: sent once the stream of the server's events
-// stands, and paired, by the id the server gave it, with the result that the stream brings.
+// How each command that the page sends gets its result: sent while the stream of the server's
+// events stands, and paired, by the id the server gave it, with the result that the stream brings.
 import { send } from "../api/server";
 
 type Waiter = { resolve: (result: unknown) => void; reject: (error: Error) => void };
 
 const waiting = new Map<string, Waiter>();
 // The server tells a result only to the pages that follow the stream when it comes.
-const opened = Promise.withResolvers<void>();
-// A page that sends no command leaves the refusal unheard, and the browser would log it.
-opened.promise.catch(() => undefined);
-// Why the link to the session ended, once it has, as no result comes after.
+let opened = untilOpen();
+// Why the link to the session ended, while it stays ended, as no result comes then.
 let lost: string | undefined;
+
+function untilOpen(): PromiseWithResolvers<void> {
+  const until = Promise.withResolvers<void>();
+  // A page that sends no command leaves the refusal unheard, and the browser would log it.
+  until.promise.catch(() => undefined);
+  return until;
+}
 
 function isRefusal(result: unknown): result is { error: string } {
   return (
@@ -23,9 +28,9 @@ function isRefusal(result: unknown): result is { error: string } {
 /**
  * Sends the command with its parameters, once the stream stands, and gives its result, calling
  * `onSent`, where given, with the id that the server gave the command once it has. Throws Error,
- * with spot's message, where the command was refused, its route failed, or the link to the session
- * ended before its result came, the stream having stood or not, and what `send()` of api/server.ts
- * throws.
+ * with spot's message, where the command was refused, its route failed, the link to the session
+ * ended before its result came, the stream having stood or not, or the link stays ended, and what
+ * `send()` of api/server.ts throws.
  */
 export async function ask(
   command: string,
@@ -43,8 +48,9 @@ export async function ask(
   });
 }
 
-/** Lets each command go to the server, as the stream now stands. */
+/** Lets each command go to the server, as the stream now stands, again where it had ended. */
 export function open(): void {
+  lost = undefined;
   opened.resolve();
 }
 
@@ -61,13 +67,14 @@ export function settle(id: string, result: unknown): void {
 }
 
 /**
- * Ends each call of `ask()` that waits, whether the stream stood or not yet, and each later one,
- * with Error of `message`, as the link to the session ended and no result comes.
+ * Ends each call of `ask()` that waits, whether the stream stood or not yet, and each later one
+ * until `open()`, with Error of `message`, as the link to the session ended and no result comes.
  */
 export function abandon(message: string): void {
   lost = message;
   // Ends each call that waits for a stream that never stood.
   opened.reject(new Error(message));
+  opened = untilOpen();
   for (const waiter of waiting.values()) waiter.reject(new Error(message));
   waiting.clear();
 }

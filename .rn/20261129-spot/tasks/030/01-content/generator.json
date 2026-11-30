@@ -1,0 +1,30 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/DESIGN.md",
+    "dev/spot/src/App.css",
+    "dev/spot/src/layouts/SpotLayout.tsx",
+    "dev/spot/src/state/commands.ts",
+    "dev/spot/src/state/session.ts",
+    "plugins/spot/CHANGELOG.md",
+    "plugins/spot/README.md",
+    "plugins/spot/dist/assets/_.404_-BaAZVzEW.js",
+    "plugins/spot/dist/assets/index-Buyvr1lu.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-DGQ0u6kb.css",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-fgNtfsuG.js",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/hooks/commands.ts",
+    "plugins/spot/hooks/hooks.json",
+    "plugins/spot/hooks/register.ts",
+    "plugins/spot/server/index.ts",
+    "dev/spot/src/features/session/SessionBranch.tsx",
+    "dev/spot/src/features/session/SessionUpkeep.tsx",
+    "plugins/spot/dist/assets/_.404_-59jBfcMZ.js",
+    "plugins/spot/dist/assets/index-7wUIPLIL.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-Bj3bAJaE.css",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-Dm9_B4Dx.js",
+    "plugins/spot/hooks/header.ts",
+    "plugins/spot/hooks/resume.ts",
+    "plugins/spot/server/session.ts"
+  ]
+}

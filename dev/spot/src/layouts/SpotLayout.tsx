@@ -1,6 +1,7 @@
-// Where each part of the page sits: the session and the switch between light and dark in the header,
-// the repository's files at the side, at the width the user picked, and the page the address names
-// in the rest, with a border between them that the user drags.
+// Where each part of the page sits: in the header, the session's branch and pull request, its
+// context used with Compact and Clear, its link, and the switch between light and dark; the
+// repository's files at the side, at the width the user picked; and the page the address names in
+// the rest, with a border between them that the user drags.
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { Errored, Loading, onSettled, type ParentProps } from "solid-js";
 import Choice from "../elements/Choice";
@@ -9,7 +10,9 @@ import Hint from "../elements/Hint";
 import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import FileTree from "../features/file/FileTree";
+import SessionBranch from "../features/session/SessionBranch";
 import SessionStatus from "../features/session/SessionStatus";
+import SessionUpkeep from "../features/session/SessionUpkeep";
 import { readKeys } from "../state/keys";
 import { useKeptPick, usePicked } from "../state/picked";
 import { keepWidth, scheme, useScheme, widthOf } from "../state/preferences";
@@ -40,11 +43,15 @@ export default function SpotLayout(props: ParentProps) {
   return (
     <Preferences preferences={[scheme]}>
       <div class="grid h-full grid-rows-[auto_1fr]">
-        <header class="flex items-center gap-4 border-b border-rule px-4 py-2">
-          <h1 class="flex flex-1 items-center gap-2 text-title font-black tracking-tight">
+        <header class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule px-4 py-2">
+          <h1 class="flex items-center gap-2 text-title font-black tracking-tight">
             <span class="size-3.5 rounded-full bg-spot" aria-hidden="true" />
             spot
           </h1>
+          <div class="flex min-w-0 flex-1">
+            <SessionBranch />
+          </div>
+          <SessionUpkeep />
           <SessionStatus />
           <Choice
             label="Color scheme"

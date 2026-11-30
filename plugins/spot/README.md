@@ -10,8 +10,9 @@ and ask for the fix, and **Resolve** takes the thread off the page once you're d
 spot is in development, at version 0.1.0. It runs only where Claude Code has turned on plugins'
 function hooks for your account, which you can't turn on yourself. Where it runs, you can pick a
 file, comment on its lines or on the whole file, talk in each comment's thread, and see each change
-to the file at once. Once you stop spot by `/spot:dn`, the next `/spot:up` goes on where you left
-off, in this session or a later one.
+to the file at once. The page's header shows the branch, its pull request, and the share of the
+session's context in use, and compacts or clears the session. Once you stop spot by `/spot:dn`, the
+next `/spot:up` goes on where you left off, in this session or a later one.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. With it, you point at the exact lines that your feedback is about, talk the fix
@@ -37,6 +38,9 @@ for a pull request review.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
   `bun --version` shows it.
 - Git, as spot lists your repository's files with it: `git --version` shows it.
+- Optionally, [`gh`](https://cli.github.com/), GitHub's own command, for the page's header to show
+  the pull request of your branch: `gh pr view` in your repository shows the pull request. Without
+  it, the header shows the branch alone.
 
 ## Installation
 
@@ -130,7 +134,9 @@ widths that you gave the file list and the lane. For where spot keeps them, see
 [Where does spot keep what you leave?](#where-does-spot-keep-what-you-leave)
 
 The server also stops when the session ends. The next `/spot:up` goes on where you left off then
-too.
+too. Where you resume that session by `claude --resume`, spot's server starts again by itself, on the
+same address, so the page that you left open links to it again, with its threads as they were. A
+`/clear` or a `/compact` leaves the server running, and the page goes on as it was.
 
 ## Walkthrough
 
@@ -346,6 +352,24 @@ Claude Code's answer then takes that place, or the line that says you interrupte
 
 spot hands the session one comment or reply at a time, and the next once the turn of the one before
 ends. Each comment and reply then gets its own answer in its own thread.
+
+### "Can you look after the session from the page?"
+
+Yes. The page's header shows the branch checked out and, where the branch has a pull request, its
+number, such as **PR #12**, which opens the pull request in a new tab. A pull request that's merged
+or closed says so beside its number. Beside them, the header shows the share of the session's
+context in use, such as `Context used: 42%`. Past 85%, the figure turns orange and adds
+`time to compact`, before Claude Code compacts the conversation by itself. Just after a clear or a
+compaction, the header says `Context used: not yet known` until Claude Code's next answer.
+
+**Compact** and **Clear**, in the header, do what `/compact` and `/clear` do in the terminal. Each
+runs once Claude Code is idle: while Claude Code is busy with a turn, the header says
+**Compacts once Claude Code is idle**, or **Clears once Claude Code is idle**, then shows a turning
+ring while it runs. The threads on the page stay as they were. After a clear, each reply enters
+the new conversation and names its file and lines, as every reply does.
+
+The header reads the branch, the pull request, and the context used again once each turn ends, and
+once a clear or a compaction ends.
 
 ### "What if Claude Code doesn't take a comment?"
 

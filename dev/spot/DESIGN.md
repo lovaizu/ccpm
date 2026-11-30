@@ -71,6 +71,7 @@ kept apart from the pink so that focus never reads as a mark.
 | `spot`, `on-spot`  | What the developer points at, the logo, and a new answer among them, and the text on them      |
 | `mark`             | The selected lines, the element of the open thread, and the open file in the tree               |
 | `focus`            | The keyboard focus                                                                              |
+| `warn`             | The context used past 85%, with its word to compact                                             |
 | `danger`           | What failed                                                                                     |
 
 Text has a contrast ratio of at least 4.5:1 against its background. The edges of controls, the
@@ -110,13 +111,14 @@ of threads at the right. The lane keeps the same width with a card open or with 
 folded. The developer drags the border between each two to share the width, which turns pink
 under the pointer. The file and the lane scroll as one, so each card stays beside its element. All text
 starts at the left edge, and the code keeps its own indentation. The header holds the page's name
-at the left, and the session's state and the switch between Light and Dark at the right. The
+at the left, with the branch and its pull request, and at the right the context used, Compact and
+Clear, the session's state, and the switch between Light and Dark. The
 file's own header holds its path and the button that comments on the whole file, and the threads
 on the whole file lie at the top of the lane, beside the path.
 
 ```text
 +---------------------------------------------------------------------------------+
-| (o) spot                                             Connected  ((Light) Dark ) |
+| (o) spot main PR #12 Context used: 42% (Compact)(Clear) Connected ((Light)Dark) |
 +---------------+-------------------------------------+---------------------------+
 | > dev         | plugins/spot/README.md (Comment...) | (the file  Overall...   >)|
 | v plugins     |-------------------------------------|                           |

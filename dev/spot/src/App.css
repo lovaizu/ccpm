@@ -24,6 +24,7 @@
   --color-on-spot: light-dark(#ffffff, #2b0718);
   --color-mark: light-dark(#ffe0ef, #4d1d3d);
   --color-focus: light-dark(#0b76a3, #3fc1ec);
+  --color-warn: light-dark(#a34f00, #ffb547);
   --color-danger: light-dark(#b3261e, #ff8a80);
 
   /* Japanese comes in the comments, so each stack ends with faces that hold kana and kanji. */

@@ -20,6 +20,7 @@ import {
   resultOf,
   WrongMessage,
 } from "./relay";
+import { sessionOf, type Session } from "./session";
 import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
 import { readWork, viewOf, writeWork, type View, type Work } from "./work";
@@ -66,11 +67,12 @@ async function answerMessage<T>(
 const THREAD_PATH = /^\/api\/threads\/([^/]+)$/;
 
 /**
- * What the server keeps across its runs besides the threads, as it stands now: where the user
- * stands in the work, kept with the threads by `keepWork`, and the user's preferences, kept by
- * `keepPreferences`.
+ * What the server holds besides the threads, as it stands now: the session as the mod last told it,
+ * held for this run alone; where the user stands in the work, kept with the threads by `keepWork`;
+ * and the user's preferences, kept by `keepPreferences`.
  */
 type Kept = {
+  session: Session;
   view: View;
   preferences: Preferences;
   keepWork: () => void;
@@ -126,7 +128,12 @@ function servePage(settings: Settings, relay: Relay, threads: Threads, kept: Kep
       if (pathname === "/api/events" && request.method === "GET") {
         // The stream stays open for as long as the page follows it.
         server.timeout(request, 0);
-        const ready = { threads: threads.all(), view: kept.view, preferences: kept.preferences };
+        const ready = {
+          threads: threads.all(),
+          view: kept.view,
+          preferences: kept.preferences,
+          session: kept.session,
+        };
         return new Response(relay.stream(request.signal, ready), {
           headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
         });
@@ -154,7 +161,7 @@ function servePage(settings: Settings, relay: Relay, threads: Threads, kept: Kep
   });
 }
 
-function serveMod(settings: Settings, relay: Relay, threads: Threads): void {
+function serveMod(settings: Settings, relay: Relay, threads: Threads, kept: Kept): void {
   rmSync(settings.socket, { force: true });
   Bun.serve({
     unix: settings.socket,
@@ -180,6 +187,17 @@ function serveMod(settings: Settings, relay: Relay, threads: Threads): void {
           threads.end(id, ending);
           return NO_CONTENT();
         });
+      }
+      if (pathname === "/session" && request.method === "POST") {
+        return answerMessage(
+          request,
+          (text) => sessionOf(objectOf(text, "a session")),
+          (session) => {
+            kept.session = session;
+            relay.tell("session", session);
+            return NO_CONTENT();
+          },
+        );
       }
       if (pathname === "/stop" && request.method === "POST") {
         // Once the answer has gone, so that the mod hears it; the port is free once the server ends.
@@ -217,6 +235,8 @@ try {
 }
 const relay = new Relay();
 const kept: Kept = {
+  // Until the mod tells it, as it does once the server is ready.
+  session: { isBusy: false },
   view: work.view,
   preferences,
   keepWork: () => writeWork(folder, { threads: threads.all(), view: kept.view }),
@@ -234,7 +254,7 @@ try {
     `port ${settings.port} of ${settings.address} is in use; set another port by ${SETTINGS_PLACE}`,
   );
 }
-serveMod(settings, relay, threads);
+serveMod(settings, relay, threads, kept);
 // The page reads a file again once it's told that the file changed.
 watchFiles(folder, (path) => relay.tell("changed", { path }));
 console.log(`ready http://${pageHostOf(settings)}/`);
