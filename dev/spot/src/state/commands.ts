@@ -1,0 +1,58 @@
+// How each command that the page sends gets its result: sent once the stream of the server's events
+// stands, and paired, by the id the server gave it, with the result that the stream brings.
+import { send } from "../api/server";
+
+type Waiter = { resolve: (result: unknown) => void; reject: (error: Error) => void };
+
+const waiting = new Map<string, Waiter>();
+// The server tells a result only to the pages that follow the stream when it comes.
+let opened = Promise.withResolvers<void>();
+
+function isRefusal(result: unknown): result is { error: string } {
+  return (
+    typeof result === "object" &&
+    result !== null &&
+    typeof (result as { error?: unknown }).error === "string"
+  );
+}
+
+/**
+ * Sends the command with its parameters, once the stream stands, and gives its result. Throws
+ * Error, with spot's message, where the command was refused, its route failed, or the link to the
+ * session ended first, and what `send()` of api/server.ts throws.
+ */
+export async function ask(command: string, params: Record<string, unknown>): Promise<unknown> {
+  await opened.promise;
+  const id = await send(command, params);
+  return new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
+}
+
+/** Lets each command go to the server, as the stream now stands. */
+export function open(): void {
+  opened.resolve();
+}
+
+/**
+ * Hands the result to the call of `ask()` that sent its command. Leaves alone a result of an id
+ * that this page didn't send, as each page that follows the stream is told every result.
+ */
+export function settle(id: string, result: unknown): void {
+  const waiter = waiting.get(id);
+  if (waiter === undefined) return;
+  waiting.delete(id);
+  if (isRefusal(result)) waiter.reject(new Error(result.error));
+  else waiter.resolve(result);
+}
+
+/**
+ * Ends each call of `ask()` that waits, and each later one, with Error of `message`, as the link
+ * to the session ended and no result comes.
+ */
+export function abandon(message: string): void {
+  opened = Promise.withResolvers<void>();
+  opened.reject(new Error(message));
+  // A page that sends no command later leaves the refusal unheard, and the browser would log it.
+  opened.promise.catch(() => undefined);
+  for (const waiter of waiting.values()) waiter.reject(new Error(message));
+  waiting.clear();
+}

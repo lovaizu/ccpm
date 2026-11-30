@@ -1,12 +1,16 @@
 // Where each part of the page sits: the session in the header, the repository's files at the side,
 // and the page the address names in the middle.
-import { onSettled, type ParentProps } from "solid-js";
+import Failure from "../elements/Failure";
+import { Errored, Loading, onSettled, type ParentProps } from "solid-js";
 import Notifications from "../elements/Notifications";
+import FileTree from "../features/file/FileTree";
 import SessionStatus from "../features/session/SessionStatus";
+import { usePicked } from "../state/picked";
 import { connect } from "../state/session";
 
 /** Lays the page out around `children`, the page the address names, and links it to the session. */
 export default function SpotLayout(props: ParentProps) {
+  const [picked, pick] = usePicked();
   onSettled(() => connect());
   return (
     <div class="grid h-full grid-cols-[16rem_1fr] grid-rows-[auto_1fr]">
@@ -15,7 +19,11 @@ export default function SpotLayout(props: ParentProps) {
         <SessionStatus />
       </header>
       <nav class="overflow-auto border-r border-zinc-200 dark:border-zinc-800" aria-label="Files">
-        {/* TODO: the repository's files as a tree, each file picked shown in the page. */}
+        <Errored fallback={(error) => <Failure error={error} />}>
+          <Loading fallback={<p class="p-4 text-sm text-zinc-500">Loading the files</p>}>
+            <FileTree picked={picked()} onPick={pick} />
+          </Loading>
+        </Errored>
       </nav>
       <main class="overflow-auto">{props.children}</main>
       <Notifications />

@@ -14,10 +14,32 @@ export type Route =
   | { to: "agent"; agent: string; text: (params: Params) => string }
   | { to: "script"; script: string };
 
+function isLine(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1;
+}
+
+// The parameters of a comment, as the page's state/feedback.ts sends them: the file's path from the
+// working folder, its lines from `start` to `end`, counted from 1, and what the user wrote.
+function commentText(params: Params): string {
+  const { path, start, end, comment } = params;
+  if (typeof path !== "string" || path === "") {
+    throw new Error('a comment\'s "path" must be the path of a file from the working folder');
+  }
+  if (!isLine(start) || !isLine(end)) {
+    throw new Error('a comment\'s "start" and "end" must be line numbers, counted from 1');
+  }
+  if (end < start) throw new Error('a comment\'s "end" must be no line before its "start"');
+  if (typeof comment !== "string" || comment.trim() === "") {
+    throw new Error('a comment\'s "comment" must be the text that the user wrote');
+  }
+  const lines = start === end ? `line ${start}` : `lines ${start}-${end}`;
+  return `A comment from spot on ${path}, ${lines}:\n\n${comment.trim()}`;
+}
+
 const TABLE: Readonly<Record<string, Route>> = {
-  // TODO: "tree", the script tree.ts, which gives the repository's files.
-  // TODO: "file", the script file.ts, which gives the lines of one file of the repository.
-  // TODO: "comment", a prompt to the session that names the file, its lines, and the comment.
+  tree: { to: "script", script: "tree" },
+  file: { to: "script", script: "file" },
+  comment: { to: "prompt", text: commentText },
 };
 
 /** Gives the route of the command, or undefined where the table has none of that name. */

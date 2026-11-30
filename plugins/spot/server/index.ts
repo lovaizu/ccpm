@@ -1,9 +1,10 @@
 // spot's server: which answer each request gets, on the address the page is reached at and on the
-// Unix socket that the mod reaches it on. Run it with Bun, as the mod does, with the settings that
-// settings.ts reads from the environment; it prints `ready` and the page's address once both
-// listen.
+// Unix socket that the mod reaches it on. Run it with Bun in the session's working folder, as the
+// mod does, with the settings that settings.ts reads from the environment; it prints `ready` and
+// the page's address once both listen.
 import { chmodSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
+import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { commandOf, Relay, resultOf, WrongMessage } from "./relay";
 import { pageHostOf, settingsOf, WrongSetting, type Settings } from "./settings";
@@ -67,7 +68,6 @@ function servePage(settings: Settings, relay: Relay): void {
           Response.json({ id: relay.hold(command) }, { status: 202 }),
         );
       }
-      // TODO: tell the page each change to a file of the repository, as the event `changed`.
       if (pathname.startsWith("/api/")) return new Response("spot: no such API", { status: 404 });
       return file(pathname);
     },
@@ -109,4 +109,6 @@ try {
   fail(`port ${settings.port} of ${settings.address} is in use; set another port in /config`);
 }
 serveMod(settings, relay);
+// The page reads a file again once it's told that the file changed.
+watchFiles(process.cwd(), (path) => relay.tell("changed", { path }));
 console.log(`ready http://${pageHostOf(settings)}/`);

@@ -27,8 +27,23 @@ async function checked(response: Response): Promise<Response> {
   return response;
 }
 
-// TODO: `send(command, params)`, which posts a command and its parameters as JSON to
-// /api/commands with the token, for the page's comment on a file's lines.
+/**
+ * Sends the command with its parameters to the server, and gives the id that its result comes back
+ * under, as the event `result` on the stream of `events()`. Throws Refused where the server refuses
+ * the page's token, and Error, naming the status and the server's answer, where it refuses the
+ * command for another reason.
+ */
+export async function send(command: string, params: Record<string, unknown>): Promise<string> {
+  const response = await checked(
+    await fetch("/api/commands", {
+      method: "POST",
+      headers: { ...headers(), "Content-Type": "application/json" },
+      body: JSON.stringify({ command, params }),
+    }),
+  );
+  const { id } = (await response.json()) as { id: string };
+  return id;
+}
 
 // One server-sent event, as spot's server/relay.ts writes it.
 function eventOf(block: string): ServerEvent | undefined {
