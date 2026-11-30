@@ -117,7 +117,8 @@
     "The token is 128 random bits in URL-safe Base64, 22 characters, as the user asked for a shorter URL and 128 bits keeps a guess out of reach.",
     "The threads come first, as the user wants to talk on the page and not in the terminal; then spot's page looks fun and pop, as the user asked once they saw the blue-pencil design, and its header switches between Light and Dark, starting from the system's setting and keeping the choice across reloads.",
     "A thread lies over the element it is about, and the element under the mouse cursor shows a faint glow on its frame, for text, a line, as for slides and HTML later, so that the user points and talks the same way on every kind of file.",
-    "In a thread, the user's messages show as bubbles on the right, as in a chat app such as LINE, and Claude Code's answers on the left without a bubble, across the thread's width, as its answers run long; no name labels such as You or Claude Code."
+    "In a thread, the user's messages show as bubbles on the right, as in a chat app such as LINE, and Claude Code's answers on the left without a bubble, across the thread's width, as its answers run long; no name labels such as You or Claude Code.",
+    "A thread scrolls to its newest message as one comes in or as it opens; the thread has a background of its own that sets it apart from the file beneath it; the input area has a thin border, not a thick one, as the user found the threads hard to read and the thick border clumsy."
   ],
   "rn": "0.13.0"
 }
