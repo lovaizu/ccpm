@@ -292,7 +292,7 @@ sequenceDiagram
   participant F as fixer
   participant R as refactorer
   participant I as inspector
-  U->>O: /rn:on [S1]
+  U->>O: /rn:up on a branch that holds no work of its own [S1]
   opt the branch it's started on isn't one for the work, such as the default branch [P7.1]
     O->>U: what to do, with a recommendation [P2.1]
     U->>O: answers, and rn makes a branch or a worktree only where they ask for one [P7.1]
@@ -401,7 +401,7 @@ sequenceDiagram
   O->>O: commits and pushes what the work has made (Steering, Round, Fix) [P6.2]
   O->>U: where it stopped, and what waits for the user [P2.3]
   Note over U,O: Later, in any conversation
-  U->>O: /rn:up [S2]
+  U->>O: /rn:up on the branch that holds the work [S2]
   O->>S: lists each piece of work in the worktree, and finds the one it's started for by the branch and its pull request (Steering) [P6.1]
   opt more than one fits [S2]
     O->>U: asks which piece of work to go on with [P2.1]
@@ -437,7 +437,7 @@ sequenceDiagram
 ![rn's deployment](images/deployment.svg)
 
 The user installs rn as [the README](../../plugins/rn/README.md#installation) says, and types
-`/rn:on` on the branch they want the work on.
+`/rn:up` on the branch they want the work on.
 
 Strategies:
 
@@ -452,7 +452,7 @@ Strategies:
 
 ```text
 plugins/rn/                        what Claude Code installs for the user
-├── skills/                        /rn:on, /rn:up, /rn:dn, /rn:ty, and /rn:gm, each pointing to the orchestrator
+├── skills/                        /rn:up, /rn:dn, /rn:ty, and /rn:gm, each pointing to the orchestrator
 ├── agents/                        each role's start
 ├── hooks/                         the hook that checks each role's result once it ends
 └── domain/
