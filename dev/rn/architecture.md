@@ -353,7 +353,7 @@ sequenceDiagram
       else
         G->>G: makes it by every necessary condition of its kind's best practice, by the work's decisions [P3.1]
         opt in bypassPermissions, Claude Code would ask the user to approve an act of the generator, as of any agent of the work [P2.1]
-          H->>G: turns the prompt down, telling it to write the same act so that it meets what the prompt guards against, never by another tool or route, or else to ask for it and go on [P5.3]
+          H->>G: turns the prompt down, telling it to write the same act so that it meets what the prompt guards against, and never to reach the act by another tool or route, and where it can't, to ask for it and go on [P5.3]
           alt the same act can be written so [P2.1]
             G->>G: writes it so, does it, and goes on [P2.1]
           else it can't [P2.1]
