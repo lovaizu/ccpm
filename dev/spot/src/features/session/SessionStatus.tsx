@@ -1,14 +1,14 @@
-// How the page shows the Claude Code session it serves: whether its link to the session stands.
+// How the page shows the Claude Code session it serves: whether its link to the session is being
+// made or ended, and nothing while it stands, as the page then shows the session itself.
 import { Match, Switch } from "solid-js";
 import { link } from "../../state/session";
 
-/** Shows, in a word, whether the page reaches the session. */
+/** Shows, in a word, that the page is reaching the session or has lost it, and nothing once it stands. */
 export default function SessionStatus() {
   return (
-    <span class="text-ink-muted" role="status">
+    <span class="text-small text-ink-muted empty:hidden" role="status">
       <Switch>
         <Match when={link() === "connecting"}>Connecting</Match>
-        <Match when={link() === "open"}>Connected</Match>
         <Match when={link() === "lost"}>Disconnected</Match>
       </Switch>
     </span>

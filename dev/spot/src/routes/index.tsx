@@ -3,7 +3,6 @@
 // the user picked, which holds each thread on the file, and the comment being written, beside its
 // element, the card open kept with where the user stands in the work.
 import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "solid-js";
-import Button from "../elements/Button";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
@@ -15,6 +14,9 @@ import { changesOf, linesOf } from "../state/files";
 import { usePicked } from "../state/picked";
 import { keepWidth, widthOf } from "../state/preferences";
 import { keepView, keptView, type Open } from "../state/view";
+
+// The room in pixels between the lane's header and the card below it, as between two cards.
+const CARD_GAP = 8;
 
 function PickedFile(props: { path: string }) {
   // Read again on each change to the file that the server tells, as Claude Code edits it.
@@ -58,9 +60,9 @@ function PickedFile(props: { path: string }) {
     if (sheet === undefined) return 0;
     const line = sheet.querySelector<HTMLElement>(`[data-line="${element}"]`);
     if (line === null) return 0;
-    // The file's header sticks at the top of the sheet as the file scrolls, so its path lies where
-    // it does in the header, which starts at the sheet's top.
-    if (element === 0) return line.offsetTop;
+    // The file's header sticks at the top of the sheet as the file scrolls, and the lane's header
+    // beside it as tall, so the threads on the file start below both, by the room between cards.
+    if (element === 0) return line.offsetHeight + CARD_GAP;
     return line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
   };
   const close = () => {
@@ -109,18 +111,16 @@ function PickedFile(props: { path: string }) {
                   observer.observe(element);
                 }}
               >
+                {/* The file's own element, 0, which its threads lie beside, as the lines carry
+                    theirs; as tall as the lane's header, so the two read as one strip. */}
                 <div
                   class={[
-                    "sticky top-0 z-20 flex items-center gap-2 border-b border-rule px-4 py-2",
+                    "sticky top-0 z-20 flex h-10 items-center border-b border-rule px-4",
                     isOnFile() ? "bg-mark" : "bg-sheet",
                   ]}
+                  data-line={0}
                 >
-                  {/* The file's own element, 0, which its threads lie beside, as the lines carry
-                      theirs. */}
-                  <h2 class="flex-1 font-mono text-code" data-line={0}>
-                    {props.path}
-                  </h2>
-                  <Button onClick={() => setOpen({ kind: "form" })}>Comment on the file</Button>
+                  <h2 class="min-w-0 truncate font-mono text-code">{props.path}</h2>
                 </div>
                 <FileLines
                   lines={lines()}
@@ -146,6 +146,7 @@ function PickedFile(props: { path: string }) {
                 topOf={topOf}
                 open={openThread()?.id}
                 onOpen={(id) => (id === undefined ? close() : setOpen({ kind: "thread", id }))}
+                onCommentOnFile={() => setOpen({ kind: "form" })}
                 form={form()}
               />
             </Loading>
@@ -165,7 +166,7 @@ export default function FilePage() {
       fallback={
         <Hint>
           Pick a file at the side, then press a line to comment on it. Hold Shift to take in the
-          lines up to another. Or comment on the file as a whole.
+          lines up to another. Or press the plus beside the file to comment on it as a whole.
         </Hint>
       }
     >

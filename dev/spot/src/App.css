@@ -1,5 +1,5 @@
 /* The page's tokens, as dev/spot/DESIGN.md plans them: its colors by role, each with its light and
-   dark value, its type, spacing, radius, shadow and motion. They replace Tailwind's own, so a class
+   dark value, its type, spacing, radius, glow and motion. They replace Tailwind's own, so a class
    names only a token, and UI SDK's look takes them too, beneath Tailwind's utilities, as UI SDK's
    installation says. Which of the two values shows follows the scheme that src/state/preferences.ts
    puts on the page. */
@@ -10,20 +10,22 @@
 
 @theme static {
   --color-*: initial;
-  --color-canvas: light-dark(#e6f6fa, #161126);
-  --color-sheet: light-dark(#ffffff, #1d1731);
-  --color-raised: light-dark(#ffffff, #2a2243);
-  --color-float: light-dark(#fff6cc, #2b2438);
-  --color-bubble: light-dark(#ffffff, #3a3058);
-  --color-ink: light-dark(#22183a, #f3eefc);
-  --color-ink-muted: light-dark(#5d5373, #b2a8c8);
-  --color-rule: light-dark(#d6cfe3, #3a3152);
-  --color-input: light-dark(#8a7f9e, #857aa3);
-  --color-hover: light-dark(#f1eafb, #342b50);
-  --color-spot: light-dark(#bf0f66, #ff6db3);
-  --color-on-spot: light-dark(#ffffff, #2b0718);
-  --color-mark: light-dark(#ffe0ef, #4d1d3d);
-  --color-focus: light-dark(#0b76a3, #3fc1ec);
+  /* One gray family, tinted faintly toward the pink, its steps running the other way on dark. */
+  --color-canvas: light-dark(#f6f4f5, #18151a);
+  --color-sheet: light-dark(#ffffff, #1e1b1f);
+  --color-raised: light-dark(#ffffff, #262226);
+  --color-float: light-dark(#ffffff, #232024);
+  --color-bubble: light-dark(#efebed, #2f2a2f);
+  --color-ink: light-dark(#211c1f, #ede8eb);
+  --color-ink-muted: light-dark(#685f64, #a89fa5);
+  --color-rule: light-dark(#e3dde0, #36303a);
+  --color-input: light-dark(#857c81, #7f767c);
+  --color-hover: light-dark(#ebe6e9, #2d282c);
+  --color-focus: light-dark(#211c1f, #ede8eb);
+  /* The one accent, and the colors that only say a state. */
+  --color-spot: light-dark(#c21f63, #f06ba0);
+  --color-on-spot: light-dark(#ffffff, #2a0716);
+  --color-mark: light-dark(#fbe8ef, #45202f);
   --color-warn: light-dark(#a34f00, #ffb547);
   --color-danger: light-dark(#b3261e, #ff8a80);
 
@@ -34,26 +36,27 @@
     ui-monospace, "SF Mono", Menlo, Consolas, "Hiragino Sans", "Noto Sans Mono CJK JP", monospace;
 
   --text-*: initial;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1rem;
   --text-body: 0.875rem;
   --text-body--line-height: 1.25rem;
   --text-code: 0.8125rem;
   --text-code--line-height: 1.5rem;
-  --text-title: 1.125rem;
+  --text-title: 1rem;
   --text-title--line-height: 1.5rem;
 
   --spacing: 0.25rem;
 
+  /* Small corners, each a step rounder than the shape inside it. */
   --radius-*: initial;
-  --radius-control: 0.5rem;
-  --radius-panel: 1rem;
-  --radius-bubble: 1.25rem;
+  --radius-control: 0.25rem;
+  --radius-panel: 0.375rem;
+  --radius-bubble: 0.625rem;
 
   --shadow-*: initial;
-  /* A floating surface casts the hard, flat shadow of a comic's panel, in ink, or in black on dark. */
-  --shadow-raised: 3px 3px 0 0 light-dark(#22183a, #000000);
-  /* The faint glow on the frame of the element under the mouse cursor: the spot's pink, thin. */
+  /* The faint glow on the frame of the element under the mouse cursor: the muted gray, thin. */
   --shadow-glow:
-    0 0 0 1px light-dark(#bf0f6633, #ff6db333), 0 0 8px 1px light-dark(#bf0f6626, #ff6db326);
+    0 0 0 1px light-dark(#685f6633, #a89fa533), 0 0 6px 1px light-dark(#685f6622, #a89fa522);
 
   --animate-*: initial;
   /* The two motions that come unasked: the dot of an answer not yet read pops in once, and the
@@ -99,11 +102,21 @@
   --ui-primary-foreground: var(--color-on-spot);
   --ui-destructive: var(--color-danger);
   --ui-ring: var(--color-focus);
-  --ui-ring-border: var(--color-spot);
-  --ui-shadow: var(--shadow-raised);
+  --ui-ring-border: var(--color-focus);
+  /* Lines draw the structure, so nothing of UI SDK casts a shadow. */
+  --ui-shadow: none;
   --ui-radius: var(--radius-control);
   --ui-spacing: var(--spacing);
   --ui-font-size: var(--text-body);
   --ui-font-sans: var(--font-sans);
   --ui-font-mono: var(--font-mono);
+}
+
+/* A focus ring 2px wide, outside its control, in place of UI SDK's 4px one; a class of a control
+   still sets its own, as Tailwind's utilities come after this layer. */
+@layer components {
+  :where([data-slot]):focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
 }

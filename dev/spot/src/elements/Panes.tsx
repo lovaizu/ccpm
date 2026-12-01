@@ -95,7 +95,7 @@ export function Pane(
 export function PaneBorder(props: { label: string }) {
   return (
     <ResizableHandle
-      class="bg-rule data-dragging:bg-spot data-hovering:bg-spot hover:bg-spot focus-visible:bg-spot"
+      class="bg-rule data-dragging:bg-input data-hovering:bg-input hover:bg-input focus-visible:bg-input"
       aria-label={props.label}
     />
   );

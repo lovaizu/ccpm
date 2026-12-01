@@ -221,8 +221,8 @@ also goes through your session.
 
 ### "Can you comment on a whole file, not only on its lines?"
 
-Yes. **Comment on the file**, beside the file's path, opens the comment form for the whole file,
-at the top of the lane.
+Yes. The plus at the top of the lane, beside the file's path, opens the comment form for the whole
+file there. Rest the pointer on it, and it shows its name, **Comment on the file**.
 The prompt then names the file alone, as `A comment from spot on README.md (<id>):`, and the
 file's threads lie at the top of the lane, beside the file's path.
 
@@ -281,6 +281,12 @@ text, as the page loads nothing from other sites.
 Yes. Drag the border between the file list and the file, or the one between the file and the lane
 of threads. Each border also moves by the arrow keys once you focus it by Tab. spot keeps the widths
 that you give the file list and the lane, in every repository, so the page opens at them next time.
+
+### "Does the page follow your system's light or dark?"
+
+Yes. The page starts in your system's light or dark. The moon at the right of the header turns the
+page dark, and on a dark page the sun in its place turns it light. spot keeps your choice in every
+repository, so the page opens in it next time.
 
 ### "What happens to a thread once you're done, or reload the page?"
 
@@ -391,13 +397,15 @@ foreground.
 
 Yes. The page's header shows the branch checked out and, where the branch has a pull request, its
 number, such as **PR #12**, which opens the pull request in a new tab. A pull request that's merged
-or closed says so beside its number. Beside them, the header shows the share of the session's
-context in use, such as `Context used: 42%`. Past 85%, the figure turns orange and adds
-`time to compact`, before Claude Code compacts the conversation by itself. Just after a clear or a
-compaction, the header says `Context used: not yet known` until Claude Code's next answer.
+or closed says so beside its number. At the right, the header shows the session's context in use
+as a thin bar against the model's context window, with its tokens beside it, such as `420K / 1M`.
+Past 85%, the bar and the tokens turn orange, before Claude Code compacts the conversation by
+itself, and resting the pointer on them shows the share in use, with `time to compact`. Just after
+a clear or a compaction, the header says `Context not yet known` until Claude Code's next answer.
 
-**Compact** and **Clear**, in the header, do what `/compact` and `/clear` do in the terminal. Each
-runs once Claude Code is idle: while Claude Code is busy with a turn, the header says
+**Compact** and **Clear**, the two small icons beside the bar, do what `/compact` and `/clear` do
+in the terminal. Rest the pointer on one, and it shows its name. Each runs once Claude Code is
+idle: while Claude Code is busy with a turn, the header says
 **Compacts once Claude Code is idle**, or **Clears once Claude Code is idle**, then shows a turning
 ring while it runs. The threads on the page stay as they were. After a clear, each reply enters
 the new conversation and names its file and lines, as every reply does.

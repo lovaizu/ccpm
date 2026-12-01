@@ -1,5 +1,5 @@
-// How cards that fold look: at most one open at a time, raised as a comic's panel, the others folded
-// to their title rows, each row a heading with a chevron that turns as it opens, as UI SDK's
+// How cards that fold look: at most one open at a time, each card set apart by a 1px edge and its
+// own background, the others folded to their title rows, each row a heading with a chevron that turns as it opens, as UI SDK's
 // accordion does.
 import type { JSX } from "@solidjs/web";
 import {
@@ -35,10 +35,7 @@ export function Folds(
 /** A card under the value `value` of its `Folds`, with `title` on its row and `children` in it. */
 export function Fold(props: ParentProps<{ value: string; title: JSX.Element }>) {
   return (
-    <AccordionItem
-      class="min-w-0 rounded-panel border-2 border-rule bg-float data-open:border-ink data-open:shadow-raised"
-      value={props.value}
-    >
+    <AccordionItem class="min-w-0 rounded-panel border border-rule bg-float" value={props.value}>
       <AccordionHeader>
         <AccordionTrigger class="rounded-panel px-4 hover:bg-hover data-open:hover:bg-transparent [&>svg]:-rotate-90 data-open:[&>svg]:rotate-0">
           {props.title}

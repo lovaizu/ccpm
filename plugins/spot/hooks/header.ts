@@ -47,7 +47,8 @@ async function pullRequestOf($: EngineInterface): Promise<PullRequest | undefine
 
 /**
  * Gives what the header shows of the session but whether a turn runs: the branch checked out, its
- * pull request, and the percentage of the context used, each left out where there's none to show.
+ * pull request, and the context used against the model's window, each left out where there's none
+ * to show.
  */
 export async function headerOf($: EngineInterface): Promise<Omit<Session, "isBusy">> {
   const branch = await branchOf($);
@@ -55,7 +56,9 @@ export async function headerOf($: EngineInterface): Promise<Omit<Session, "isBus
     branch === undefined ? undefined : pullRequestOf($),
     $.session.usage(),
   ]);
-  const context = usage.context.percent;
+  const { tokens, window, percent } = usage.context;
+  const context =
+    tokens === undefined || percent === undefined ? undefined : { tokens, window, percent };
   return {
     ...(branch !== undefined && { branch }),
     ...(pullRequest !== undefined && { pullRequest }),

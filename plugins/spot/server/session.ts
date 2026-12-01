@@ -8,17 +8,23 @@ import { isObject, WrongMessage } from "./message";
 export type PullRequest = { number: number; url: string; state: "open" | "closed" | "merged" };
 
 /**
+ * How much of the context window is used: the `tokens` that the last answer was given, the
+ * `window` of the session's model in tokens, and `percent`, the tokens over the window as Claude
+ * Code's status line gives it, a whole number from 0 to 100.
+ */
+type ContextUsed = { tokens: number; window: number; percent: number };
+
+/**
  * The session as the header shows it: `isBusy` while a turn of the main conversation runs; the
  * `branch` checked out, absent where none is, as on a detached HEAD; its `pullRequest`, absent where
- * it has none or GitHub CLI can't tell; and `context`, the percentage of the context window used,
- * from 0 to 100, absent until Claude Code's first answer since the session started, cleared or
- * compacted.
+ * it has none or GitHub CLI can't tell; and `context`, how much of the context window is used,
+ * absent until Claude Code's first answer since the session started, cleared or compacted.
  */
 export type Session = {
   isBusy: boolean;
   branch?: string;
   pullRequest?: PullRequest;
-  context?: number;
+  context?: ContextUsed;
 };
 
 const STATES: readonly unknown[] = ["open", "closed", "merged"] satisfies PullRequest["state"][];
@@ -39,14 +45,24 @@ export function isPullRequest(value: unknown): value is PullRequest {
   );
 }
 
-function isPercent(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 100;
+function isWhole(value: unknown, from: number): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= from;
+}
+
+function isContextUsed(value: unknown): value is ContextUsed {
+  return (
+    isObject(value) &&
+    isWhole(value.tokens, 0) &&
+    isWhole(value.window, 1) &&
+    isWhole(value.percent, 0) &&
+    value.percent <= 100
+  );
 }
 
 /**
  * Gives the session of a JSON value, `{ "isBusy": <boolean>, "branch"?: <name>, "pullRequest"?:
  * { "number": <number>, "url": "https://...", "state": "open" | "closed" | "merged" }, "context"?:
- * <percentage> }`, as the mod tells it and the page reads it. Throws WrongMessage, naming what it
+ * { "tokens": <number>, "window": <number>, "percent": <percentage> } }`, as the mod tells it and the page reads it. Throws WrongMessage, naming what it
  * accepts, for any other.
  */
 export function sessionOf(value: unknown): Session {
@@ -62,9 +78,9 @@ export function sessionOf(value: unknown): Session {
       'a session\'s "pullRequest" must be { "number": <from 1>, "url": "https://...", "state": "open", "closed" or "merged" }, or left out',
     );
   }
-  if (context !== undefined && !isPercent(context)) {
+  if (context !== undefined && !isContextUsed(context)) {
     throw new WrongMessage(
-      'a session\'s "context" must be a whole percentage from 0 to 100, or left out',
+      'a session\'s "context" must be { "tokens": <whole number from 0>, "window": <whole number from 1>, "percent": <whole number from 0 to 100> }, or left out',
     );
   }
   return {

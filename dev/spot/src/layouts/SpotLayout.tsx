@@ -1,12 +1,14 @@
 // Where each part of the page sits: in the header, the session's branch and pull request, its
-// context used with Compact and Clear, its link, and the switch between light and dark; the
+// context used with Compact and Clear, its link while it isn't up, and the button between light and
+// dark; the
 // repository's files at the side, at the width the user picked; and the page the address names in
 // the rest, with a border between them that the user drags.
 import { Preferences } from "@ui-sdk/solid/preferences";
-import { Errored, Loading, onSettled, type ParentProps } from "solid-js";
-import Choice from "../elements/Choice";
+import { Errored, Loading, onSettled, type ParentProps, Show } from "solid-js";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
+import IconButton from "../elements/IconButton";
+import { Moon, Sun } from "../elements/Icons";
 import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import FileTree from "../features/file/FileTree";
@@ -18,17 +20,11 @@ import { useKeptPick, usePicked } from "../state/picked";
 import { keepWidth, scheme, useScheme, widthOf } from "../state/preferences";
 import { connect } from "../state/session";
 
-// The schemes that the switch in the header offers, as the page has a light and a dark value of
-// each color.
-const SCHEMES = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-] as const;
-
 /**
  * Lays the page out around `children`, the page the address names, links it to the session, and
- * reads the keys of its Claude Code for the comment form. The switch in the header shows the
- * scheme that the page shows, the system's until the user picks one. An address that names no file
+ * reads the keys of its Claude Code for the comment form. The button between light and dark in the
+ * header turns the page from the scheme that it shows, the system's until the user picks one, to
+ * the other, and shows a moon on a light page and a sun on a dark one. An address that names no file
  * shows the file that the user picked last.
  */
 export default function SpotLayout(props: ParentProps) {
@@ -43,22 +39,28 @@ export default function SpotLayout(props: ParentProps) {
   return (
     <Preferences preferences={[scheme]}>
       <div class="grid h-full grid-rows-[auto_1fr]">
-        <header class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule px-4 py-2">
-          <h1 class="flex items-center gap-2 text-title font-black tracking-tight">
-            <span class="size-3.5 rounded-full bg-spot" aria-hidden="true" />
+        <header class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule bg-canvas px-4 py-2">
+          <h1 class="flex items-center gap-2 text-title font-semibold">
+            <span class="size-2.5 rounded-full bg-ink" aria-hidden="true" />
             spot
           </h1>
           <div class="flex min-w-0 flex-1">
             <SessionBranch />
           </div>
-          <SessionUpkeep />
           <SessionStatus />
-          <Choice
-            label="Color scheme"
-            options={SCHEMES}
-            value={shownScheme()}
-            onChoose={pickScheme}
-          />
+          <SessionUpkeep />
+          <Show
+            when={shownScheme() === "dark"}
+            fallback={
+              <IconButton label="Switch to dark" onClick={() => pickScheme("dark")}>
+                <Moon />
+              </IconButton>
+            }
+          >
+            <IconButton label="Switch to light" onClick={() => pickScheme("light")}>
+              <Sun />
+            </IconButton>
+          </Show>
         </header>
         {/* No wider or taller than the page, so a long line in a pane, such as of code in an
             answer, scrolls in that pane in place of widening the page. */}
