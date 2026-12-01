@@ -166,8 +166,7 @@
       "kind": "code",
       "refactor": "refactor-code",
       "evaluated": 2,
-      "next": "weigh",
-      "entry": "02-content"
+      "next": "fixer"
     },
     {
       "id": "043",
@@ -295,7 +294,8 @@
     "Task 042's first Round meets what the user asked, each addition included; what's left, N4, is tests, which stay deferred as decided; the README's screenshots are retaken by task 045; resolveAll in state/feedback.ts, named apart from Clear comments, is the refactor's; it goes on to its refactor.",
     "Task 044's first Round leaves N3: dev/spot/DESIGN.md:241 still names the fold mark Close, which the page now names Collapse thread; the generator mends it; tests stay deferred as decided.",
     "Task 044's second Round leaves N8, notices of server input the page can't read that say no next step, which needs no remedy, as spot's own server sends that input and a user meets it hardly ever; and the evaluator noted Japanese that reads unnatural, which the user asked to be natural throughout: a fixer mends it.",
-    "Task 041's first Round leaves N1, the header strip's 40px also written in ThreadLane.tsx's -mb-10 and pt-10, so a change in PaneHeader.tsx alone shifts the lane's forms off their lines; and N2, Fold's onFold and ThreadLane's file.onCommentOnFile against DESIGN.md's verbs, onOpen and onPick: the generator mends both, as the task asks each written once and one verb for each kind; tests stay deferred as decided."
+    "Task 041's first Round leaves N1, the header strip's 40px also written in ThreadLane.tsx's -mb-10 and pt-10, so a change in PaneHeader.tsx alone shifts the lane's forms off their lines; and N2, Fold's onFold and ThreadLane's file.onCommentOnFile against DESIGN.md's verbs, onOpen and onPick: the generator mends both, as the task asks each written once and one verb for each kind; tests stay deferred as decided.",
+    "Task 041's second Round leaves N1: state/session.ts's lose and state/keys.ts raise their toasts themselves, not through showError, so a change of how errors show in notices.ts misses them; a fixer mends it, as the task asks the toast written once; N4, tests, stays deferred as decided; Lane.tsx's stack(), pure logic in a .tsx, goes to the refactor."
   ],
   "rn": "0.14.0"
 }
