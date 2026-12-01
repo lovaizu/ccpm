@@ -1,7 +1,7 @@
 // The form of a thread of feedback, and its check: the lines it's on, with the cell of a table where
 // it's on one, and each comment and reply in it with where it stands, Claude Code's quick word,
-// what Claude Code said as it handed it to a subagent, and how its turn ended. The server, which keeps it, and the page, which reads it,
-// import it, so it uses only what JavaScript itself has.
+// what Claude Code said as it handed it to a subagent, and how its turn ended. The server, which
+// keeps it, and the page, which reads it, import it, so it uses only what JavaScript itself has.
 import { isObject, isText, WrongMessage } from "./message";
 
 /**
@@ -27,9 +27,9 @@ export type Lines = { start: number; end: number; cell?: Cell };
 /**
  * One comment or reply of a thread, under the id of the command that took it to the session: with
  * `progress`, where it stands, until the turn that it started ends; then with Claude Code's answer,
- * or `interrupted` where the user interrupted that turn. `interim` is what Claude Code said at once,
- * while it waited, of what Claude Code was busy with, where it did; it stays once Claude Code's
- * answer comes, and is never that answer. `handoff` is the sentence that
+ * or `interrupted` where the user interrupted that turn. `interim` is Claude Code's quick word of
+ * what it was busy with, said at once while the comment or reply waited, where it said one; it
+ * stays once Claude Code's answer comes, and is never that answer. `handoff` is the sentence that
  * Claude Code ended its turn with, where it handed the comment or reply to a subagent, whose report
  * is then `answer`; it stays once the report comes.
  */

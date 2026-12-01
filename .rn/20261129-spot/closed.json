@@ -466,6 +466,16 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "049",
+      "task": "Show the quick word that a fork of the session gives while Claude Code is busy as Claude Code's own on spot's page: no label naming another AI, in the muted text of the note a handed-on question shows, the fork asked to speak as Claude Code in the first person, saying what it's busy with and that it answers once done; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

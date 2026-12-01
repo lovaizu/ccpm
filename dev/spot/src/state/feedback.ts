@@ -25,9 +25,9 @@ export type LineRange = NonNullable<Thread["lines"]>;
 /**
  * A comment or a reply, with where it stands until the turn it started has ended, then with Claude
  * Code's answer to it, or `interrupted` where the user interrupted that turn; with `interim`, Claude
- * Code's quick word of what it was busy with, where one came while it waited; with
- * `handoff`, the sentence that Claude Code ended its turn with as it handed it to a subagent, whose
- * report is then the answer.
+ * Code's quick word of what it was busy with, where one came while it waited; with `handoff`, the
+ * sentence that Claude Code ended its turn with as it handed it to a subagent, whose report is then
+ * the answer.
  */
 export type Exchange = Thread["exchanges"][number];
 

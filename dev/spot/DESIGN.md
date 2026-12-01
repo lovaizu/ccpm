@@ -92,9 +92,9 @@ skill, says why the page looks as it does. The values are in the tokens of
   their Markdown rendered in the chrome's type. Neither carries a name, as the side shows who wrote
   it. Claude Code's quick word, in which it says at once what it's busy with while a comment
   waits, and the sentence with which it hands a question to a subagent are its own, so they lie at
-  the left with no label, in muted text, as they only say that the answer follows. Only the thread the
-  developer reads is open, the others folded to a row each, so the talk at hand reads without the
-  rest.
+  the left with no label, in muted text, as they only say that the answer follows. Only the thread
+  the developer reads is open, the others folded to a row each, so the talk at hand reads without
+  the rest.
 - **Motion answers the developer, with two exceptions.** A button gives a little as it's pressed.
   The only motions that come unasked are the dot of a new answer, which pops in once, and the ring
   under a comment that turns while Claude Code works on it, as both tell the developer of the

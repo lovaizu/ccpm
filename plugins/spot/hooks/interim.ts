@@ -6,8 +6,8 @@ import type { ModelForkResult } from "claude-code";
 /**
  * Gives what the fork is asked of the page's prompt `prompt`, as hooks/commands.ts writes it: one
  * or two sentences to the user, in the language of the comment, in which Claude Code says in the
- * first person what it's busy with and that it answers once done. The prompt is quoted, so that no line of the question reads as a prompt of
- * the page, whose first line names the command's id.
+ * first person what it's busy with and that it answers once done. The prompt is quoted, so that no
+ * line of the question reads as a prompt of the page, whose first line names the command's id.
  */
 export function interimAsk(prompt: string): string {
   const quoted = prompt

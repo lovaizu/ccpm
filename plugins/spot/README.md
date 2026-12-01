@@ -511,8 +511,8 @@ Claude Code's answer then takes that place, or the line that says you interrupte
 Where Claude Code is busy with a turn when you send a comment or a reply, a quick word from Claude
 Code shows under it within seconds, with what it's busy with. spot gets the quick word from a quick
 completion over your session's own conversation, with no tools, through your session's own account,
-so Claude Code speaks in it as itself. The quick word comes in the language you wrote in, in muted text at the
-left, as the sentence with which Claude Code hands a question on does, such as
+so Claude Code speaks in it as itself. The quick word comes in the language you wrote in, in muted
+text at the left, as the sentence with which Claude Code hands a question on does, such as
 `I'm fixing the parser's tests, and I'll answer your comment once that's done.` Claude Code's full
 answer follows it in the same thread once Claude Code finishes that work, and both stay there.
 The thread shows no quick word where Claude Code was idle when you sent the comment, where the

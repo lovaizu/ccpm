@@ -55,10 +55,11 @@ function Answer(props: { exchange: Exchange }) {
 /**
  * Shows `thread`: each comment and reply in the order sent, each followed by Claude Code's quick
  * word of what it's busy with, where one came, then by the sentence that Claude Code handed it to a
- * subagent with, where it did, both in muted text with no label, then by Claude Code's answer, the subagent's report where it handed it on, or by a line that
- * says the user interrupted its turn; before that, by a line that says the server took it, then one
- * that says it waits while Claude Code is busy, where it does, then by a spinner with no percentage
- * while the turn that it started runs.
+ * subagent with, where it did, both in muted text with no label, then by Claude Code's answer, the
+ * subagent's report where it handed it on, or by a line that says the user interrupted its turn;
+ * before that, by a line that says the server took it, then one that says it waits while Claude
+ * Code is busy, where it does, then by a spinner with no percentage while the turn that it started
+ * runs.
  * While `open` is true, as the user sees it, its messages scroll within it, no taller than half the
  * window, to the newest, as it opens and as each message comes, and it counts each answer in it as
  * seen. As it opens, the page scrolls as little as it takes to show it, as for a thread on the whole
