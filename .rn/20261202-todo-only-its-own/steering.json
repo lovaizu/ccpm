@@ -18,16 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Say the mark `TODO(rn@ccpm):` in `dev/rn/architecture.md` where it names rn's `TODO:` mark, and add to `plugins/rn/CHANGELOG.md` under Unreleased that only rn's own mark stops the hand-over, so a `TODO:` that someone else wrote, such as one in a library that a build brings in, no longer does.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "next": "refactorer",
-      "evaluated": 1
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The work starts from issue #128.",
     "rn talks with the user in Japanese and writes the deliverables in English, as the repository is written.",
