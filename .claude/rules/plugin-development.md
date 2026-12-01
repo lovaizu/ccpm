@@ -491,11 +491,13 @@ Each plugin and the marketplace pass `claude plugin validate --strict`.
 A plugin is released only when whoever decides what reaches users says so. `plugin.json` holds
 `version` once, in semver. The largest change that users see decides which part of it rises. The
 CHANGELOG, in [Keep a Changelog](https://keepachangelog.com) form, gives each change that users
-notice one line, with why it helps them. `claude plugin tag --push` tags each release
-`<plugin>--v<version>`, and `gh release create` makes the tag a GitHub Release, titled `<plugin>
-<version>`, with the version's CHANGELOG section as its notes.
+notice one short sentence that says what changed for them, and leaves how it works to the README.
+A first release lists only the main things that it lets users do. `claude plugin tag --push` tags
+each release `<plugin>--v<version>`, and `gh release create` makes the tag a GitHub Release,
+titled `<plugin> <version>`, with the version's CHANGELOG section as its notes.
 
 *Why*: users get an update only when the version rises. `plugin.json` wins over the marketplace
 entry. A dependency's version range resolves against these tags. A reader learns of a release and
 what changed in it from the repository's Releases page and its notifications, which only a GitHub
-Release reaches.
+Release reaches. A reader scans the notes to decide whether to update and what to try, so each
+line is read at a glance, and the README keeps the details in one place.
