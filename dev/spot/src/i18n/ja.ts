@@ -1,4 +1,7 @@
-// The words that spot's page shows in Japanese, under the keys of the English, en.ts.
+// The words that spot's page shows in Japanese, under the keys of the English, en.ts. A space sets
+// off each Latin word or number from the Japanese beside it, and none comes between two Japanese
+// words, so `header.language` spaces its `next`, such as English, and `header.scheme` doesn't, as
+// its `next` is Japanese, such as ライト.
 import type { Messages } from "./en";
 
 /** The words of the page in Japanese. */

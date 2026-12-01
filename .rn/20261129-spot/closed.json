@@ -387,6 +387,16 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "044",
+      "task": "Make every word of spot's page short and plain, in English first and then in Japanese, as a tool's UI says it: a label or a hover name a few words, a hint or a confirmation one or two short sentences, a notice what happened and what to do; in dev/spot/src/i18n/en.ts by the Google developer documentation style's UI text, and in dev/spot/src/i18n/ja.ts as natural Japanese that a Japanese developer would write, with the terms that GitHub's and VS Code's Japanese UI use for the same things, such as 解決 and コメント, the same term for the same thing throughout, keeping what each says.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
     }
   ]
 }
