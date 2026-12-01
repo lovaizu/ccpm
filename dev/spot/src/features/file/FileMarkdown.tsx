@@ -20,6 +20,7 @@ import { isDiagram } from "./element";
 import FileImage from "./FileImage";
 import { useRuns } from "./highlight";
 import { imagePathOf } from "./image";
+import { linePicker } from "./linePick";
 
 // The lines of a code block, the first on the line `first` of the file, colored by its language, as a
 // file of that language is, by the name of a file in it, each picked as a line of the source view:
@@ -33,14 +34,7 @@ function CodeLines(props: {
 }) {
   const lines = () => props.code.split("\n");
   const runsAt = useRuns(() => `block.${props.language}`, lines);
-  // The line that a pick with Shift extends the selection from, the block's first until one is
-  // picked.
-  let anchor: number | undefined;
-  const pick = (line: number, extending: boolean) => {
-    const from = extending ? (anchor ?? props.first) : line;
-    anchor = from;
-    props.onPick({ start: Math.min(from, line), end: Math.max(from, line) });
-  };
+  const linesOf = linePicker();
   return (
     <CodeBlock>
       <For each={lines()} keyed={false}>
@@ -51,7 +45,7 @@ function CodeLines(props: {
               kind="code"
               lines={{ start: number(), end: number() }}
               selected={props.isSelected(number())}
-              onPick={(event) => pick(number(), event.shiftKey)}
+              onPick={(event) => props.onPick(linesOf(number(), event.shiftKey, props.first))}
             >
               <ColoredLine line={line()} runs={runsAt(index, line())} />
             </Pickable>

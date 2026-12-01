@@ -7,6 +7,7 @@ import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
 import ColoredLine from "./ColoredLine";
 import { useRuns } from "./highlight";
+import { linePicker } from "./linePick";
 
 /**
  * Shows `lines`, numbered from 1, each picked as Pickable picks an element, with `selected`
@@ -22,12 +23,7 @@ export default function FileLines(props: {
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
 }) {
-  // The line that a pick with Shift extends the selection from.
-  let anchor = 1;
-  const pick = (line: number, extending: boolean) => {
-    if (!extending) anchor = line;
-    props.onPick({ start: Math.min(anchor, line), end: Math.max(anchor, line) });
-  };
+  const linesOf = linePicker();
   const runsAt = useRuns(
     () => props.path,
     () => props.lines,
@@ -49,7 +45,7 @@ export default function FileLines(props: {
                   <Pickable
                     lines={{ start: number, end: number }}
                     selected={isSelected(number)}
-                    onPick={(event) => pick(number, event.shiftKey)}
+                    onPick={(event) => props.onPick(linesOf(number, event.shiftKey, 1))}
                   >
                     <ColoredLine line={line()} runs={runsAt(index, line())} />
                   </Pickable>

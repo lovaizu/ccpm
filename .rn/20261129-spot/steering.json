@@ -161,14 +161,6 @@
   },
   "tasks": [
     {
-      "id": "047",
-      "task": "Let the user pick finer than a block in a rendered Markdown file on spot's page: a single cell of a table, whose comment names the source line of the cell's row and the cell, by its column's header and its text, so that Claude Code knows the very cell; and the lines of a code block, one or a range with Shift as in the source view, such as a line of a directory tree, whose comment names those source lines; each thread shows beside what it's on as a block's thread does; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "048",
       "task": "Show at the lane's top and bottom edge on spot's page where threads of the open file lie out of view: an arrow up or down with how many threads lie that way, such as ↓ 3, shown only while some do, named on hover; a press scrolls the file to the nearest such thread and opens it, folding the one before, so that from a file just opened at its top the user reaches its threads at once; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
