@@ -55,6 +55,17 @@ export async function resolveThread(id: string): Promise<void> {
   );
 }
 
+/**
+ * Asks the server for the image at `path`, from the repository's top, and gives its answer as it
+ * comes: the image, with its type, or, by its status, why the server refused it, as spot's
+ * server/image.ts and server/guard.ts say. Throws MissingToken of token.ts where the address holds
+ * no token, and TypeError where the server can't be reached.
+ */
+export function fetchImage(path: string): Promise<Response> {
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
+  return fetch(`/api/images/${encoded}`, { headers: headers() });
+}
+
 // The last value sent to each path that the server keeps a value at, settled once it's answered.
 const keeping = new Map<string, Promise<void>>();
 

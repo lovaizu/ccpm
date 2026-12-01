@@ -1,6 +1,8 @@
 // What the page knows of the files of the session's repository: their paths, the lines of
-// each, and how often each has changed since the page opened, as the server tells it.
+// each, an image's picture, and how often each has changed since the page opened, as the server
+// tells it.
 import { createStore } from "solid-js";
+import { fetchImage } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 
@@ -30,6 +32,46 @@ export async function pathsOfFiles(): Promise<string[]> {
  */
 export async function linesOf(path: string): Promise<string[]> {
   return stringsOf(await ask("file", { path }), "lines", "file");
+}
+
+/**
+ * The page can't show an image. `why` gives the reason in the language in use, so that it follows
+ * a switch of the language.
+ */
+export class Unshown extends Error {
+  readonly why: () => string;
+  constructor(why: () => string) {
+    super(why());
+    this.why = why;
+  }
+}
+
+// Why the server didn't give an image, by the status it answered with, as spot's server/image.ts
+// and server/guard.ts give each.
+function whyRefused(status: number): () => string {
+  if (status === 401) return () => t("image.refused");
+  if (status === 403) return () => t("image.outside");
+  if (status === 404) return () => t("image.missing");
+  if (status === 415) return () => t("image.notImage");
+  return () => t("image.answered", status);
+}
+
+/**
+ * Gives the image at `path`, from the repository's top, with its type: an SVG, PNG, JPEG, GIF or
+ * WebP file of the repository. Throws Unshown, saying why, where the server refuses it, as for no
+ * such file, a file outside the repository or one of another kind, or can't be reached, and
+ * MissingToken of api/token.ts where the address holds no token.
+ */
+export async function imageOf(path: string): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetchImage(path);
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    throw new Unshown(() => t("image.unreachable"));
+  }
+  if (!response.ok) throw new Unshown(whyRefused(response.status));
+  return response.blob();
 }
 
 /** Counts a change to the file or folder at `path`, as the server told it. */

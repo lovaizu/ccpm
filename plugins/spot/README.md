@@ -348,9 +348,17 @@ moment, until the page has colored it again.
 
 Yes. A Markdown file, one whose name ends in `.md` or `.markdown`, opens rendered, as GitHub
 renders it: its headings, lists, emphasis, quotes, tables, and code, each code block colored by its
-language as a file of that language is. Links and images show as they do in Claude Code's answers.
-The switch at the right of its path turns it to **Source**, which shows its lines as any other file
-shows, and back to **Rendered**.
+language as a file of that language is. Links show as they do in Claude Code's answers. The switch
+at the right of its path turns it to **Source**, which shows its lines as any other file shows, and
+back to **Rendered**.
+
+An image that names a file of your repository shows, as GitHub shows it: an SVG, PNG, JPEG, GIF,
+or WebP file, named by a path from the Markdown file's folder, such as `images/overview.svg`, or
+from the repository's top, such as `/docs/images/overview.svg`. The image changes as its file
+changes. An image of another site shows its alt text alone, as the page loads nothing from other
+sites. Where the page can't show an image, it shows the alt text and the reason, such as a file
+that isn't in the repository or lies outside it through a link, or a file that isn't one of those
+five kinds, so you see what to fix.
 
 A code block of the language `mermaid` shows as its diagram, in the page's colors, and changes with
 the page's light or dark scheme. Where Mermaid can't draw a diagram, such as one with a mistake in
@@ -563,7 +571,8 @@ other request, except the one by which `/spot:up` checks that the port reaches i
 request gets the token's SHA-256 digest, which `/spot:up` compares with the digest of its own token.
 No one can work out the token from its digest. The token stays in your browser, never in a request's
 address, so it doesn't reach a server's log or another site. The page loads nothing from other
-sites.
+sites. An image of a Markdown file comes from your repository alone, with the token, and an SVG
+image runs none of the script that it may hold.
 
 ## Documentation
 

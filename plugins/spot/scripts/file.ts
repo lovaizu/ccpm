@@ -6,9 +6,9 @@
 // each line without its line ending, and none for an empty file, whatever folder of the repository
 // the session is in. It refuses, writing why to its standard error and exiting with 1, a path that
 // isn't a text file of at most 1 MiB inside the repository.
-import { readFileSync, realpathSync, statSync } from "node:fs";
-import { isAbsolute, join, sep } from "node:path";
-import { rootOf } from "../server/root";
+import { readFileSync, statSync } from "node:fs";
+import { isAbsolute } from "node:path";
+import { NoSuchFile, Outside, realPathOf, rootOf } from "../server/root";
 
 // A larger file would make the page slow to draw, and the mod reads at most 4 MiB of what a script
 // writes, which a file's lines as JSON may pass.
@@ -34,25 +34,9 @@ function pathOf(text: string): string {
   return path;
 }
 
-// The file's real path, through any link, so that a link can't lead outside the repository.
-function realPathOf(path: string): string {
-  const folder = realpathSync(rootOf());
-  let real: string;
-  try {
-    real = realpathSync(join(folder, path));
-  } catch (error) {
-    if ((error as { code?: string }).code !== "ENOENT") throw error;
-    throw new Refusal(`${path} is no file of ${folder}`);
-  }
-  if (!real.startsWith(folder + sep)) throw new Refusal(`${path} lies outside ${folder}`);
-  return real;
-}
-
 function linesOf(path: string): string[] {
-  const real = realPathOf(path);
-  const stat = statSync(real);
-  const { size } = stat;
-  if (!stat.isFile()) throw new Refusal(`${path} is a folder, not a file`);
+  const real = realPathOf(path, rootOf());
+  const { size } = statSync(real);
   if (size > MOST_BYTES) {
     throw new Refusal(`${path} holds ${size} bytes; spot shows files of at most ${MOST_BYTES}`);
   }
@@ -69,7 +53,9 @@ function linesOf(path: string): string[] {
 try {
   console.log(JSON.stringify({ lines: linesOf(pathOf(await Bun.stdin.text())) }));
 } catch (error) {
-  if (!(error instanceof Refusal)) throw error;
+  if (!(error instanceof Refusal || error instanceof NoSuchFile || error instanceof Outside)) {
+    throw error;
+  }
   console.error(`spot: file: ${error.message}`);
   process.exit(1);
 }

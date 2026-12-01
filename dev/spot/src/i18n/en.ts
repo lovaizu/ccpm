@@ -58,6 +58,16 @@ const en = {
     diagram: (path: string) => `Mermaid diagram in ${path}`,
     diagramFailed: "Can't draw this Mermaid diagram:",
   },
+  image: {
+    unshown: (why: string) => `Image not shown: ${why}`,
+    missing: "no such file in the repository",
+    outside: "the file is outside the repository",
+    notImage: "not an SVG, PNG, JPEG, GIF, or WebP file",
+    unreadable: "the file isn't a readable image",
+    unreachable: "can't reach spot's server",
+    refused: "the server rejected this page's token",
+    answered: (status: number) => `the server returned ${status}`,
+  },
   place: {
     file: "the file",
     line: (line: number) => `line ${line}`,

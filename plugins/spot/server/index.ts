@@ -7,6 +7,7 @@ import { chmodSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
+import { IMAGE_PATH, imageOf } from "./image";
 import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
 import { WrongMessage } from "./message";
@@ -30,10 +31,12 @@ import { readWork, viewOf, writeWork, type View, type Work } from "./work";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
-// The page loads its code and styles from the server alone, and no other site may frame it.
+// The page loads its code and styles from the server alone, and no other site may frame it. It
+// shows a diagram as a `data:` image, and an image of the repository as a `blob:` one, which it
+// makes of what it fetched with its token, as an image's own request carries no token.
 const PAGE_HEADERS = {
   "Content-Security-Policy":
-    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+    "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 };
@@ -115,7 +118,30 @@ function keep(request: Request, pathname: string, kept: Kept): Promise<Response>
   return undefined;
 }
 
-function servePage(settings: Settings, relay: Relay, threads: Threads, kept: Kept): void {
+/**
+ * Answers a request for a file at `pathname`: an image of the repository `folder` under IMAGE_PATH,
+ * as image.ts answers it, or a file of the page as built; and refuses, with 404, any other path of
+ * the API.
+ */
+function serveFile(
+  request: Request,
+  pathname: string,
+  folder: string,
+): Response | Promise<Response> {
+  if (pathname.startsWith(IMAGE_PATH) && request.method === "GET") {
+    return imageOf(pathname, folder);
+  }
+  if (pathname.startsWith("/api/")) return new Response("spot: no such API", { status: 404 });
+  return file(pathname);
+}
+
+function servePage(
+  settings: Settings,
+  relay: Relay,
+  threads: Threads,
+  kept: Kept,
+  folder: string,
+): void {
   const expected = { host: pageHostOf(settings), token: settings.token };
   const server = Bun.serve({
     hostname: settings.address,
@@ -158,8 +184,7 @@ function servePage(settings: Settings, relay: Relay, threads: Threads, kept: Kep
           ? NO_CONTENT()
           : new Response("spot: no such thread on the page", { status: 404 });
       }
-      if (pathname.startsWith("/api/")) return new Response("spot: no such API", { status: 404 });
-      return file(pathname);
+      return serveFile(request, pathname, folder);
     },
   });
 }
@@ -279,7 +304,7 @@ const threads = new Threads(work.threads, (event, data) => {
   kept.keepWork();
 });
 try {
-  servePage(settings, relay, threads, kept);
+  servePage(settings, relay, threads, kept, folder);
 } catch (error) {
   if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
   fail(

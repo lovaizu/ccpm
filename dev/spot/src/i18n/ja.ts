@@ -57,6 +57,16 @@ const ja: Messages = {
     diagram: (path) => `${path} の Mermaid 図`,
     diagramFailed: "この Mermaid 図を描画できません:",
   },
+  image: {
+    unshown: (why) => `画像を表示できません: ${why}`,
+    missing: "リポジトリにこのファイルがありません",
+    outside: "リポジトリの外のファイルです",
+    notImage: "SVG・PNG・JPEG・GIF・WebP のファイルではありません",
+    unreadable: "画像として読み込めないファイルです",
+    unreachable: "spot のサーバーに接続できません",
+    refused: "サーバーがこのページのトークンを拒否しました",
+    answered: (status) => `サーバーが ${status} を返しました`,
+  },
   place: {
     file: "ファイル全体",
     line: (line) => `${line} 行目`,
