@@ -178,6 +178,18 @@
       "task": "Show in the file tree on the left of spot's page where threads are: a file with threads not yet resolved carries a badge with their count, and a folder that holds such a file a mark, so that a folded folder shows it too, each kept up as threads come and go; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code"
+    },
+    {
+      "id": "040",
+      "task": "Where Claude Code hands a question of spot's page to a subagent, show at once in its thread the sentence that Claude Code ends that turn with, saying it handed the question on, as a note beside the answer to come, and the subagent's report as the answer once it comes; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "041",
+      "task": "Give spot's page components their one place, one look and a name that says what each is, keeping what the page does: the file view of routes/index.tsx in features/file, the route only picking the path; pure logic, such as the lane's grouping of cards and Markdown's leaf lines, in .ts modules beside their components; the chevron from Icons, the card's look, the 40px header strip, picking a line or a block, and showing an error as a toast each written once; names that say what each is, such as Card for Panel, and one verb for each kind of callback; dev/spot/DESIGN.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code"
     }
   ],
   "decisions": [
@@ -267,7 +279,9 @@
     "Task 036's first Round meets what the user asked, Resolve all and the conversation menu included as recorded; what's left, N4, is tests, which stay deferred as decided, so it goes on to its refactor, held while the user looks at the page, as a rebuild drops its link.",
     "On trying the page the user asked for English and Japanese on the page, with an icon in the header to switch them, in this pull request: the page's own words come from a message file for each language by @solid-primitives/i18n, MIT licensed, the page starting in the browser's language and the choice kept as the scheme's is.",
     "On trying the page the user asked that a Markdown file open in its rendered view by default; a view the user switched to stays kept as before.",
-    "On trying the page the user found no way to tell, once they moved to another file, where comments stand, and asked for badges in the file tree: a file shows the count of its threads not yet resolved, and a folder holding such a file a mark, so that a folded folder shows it too."
+    "On trying the page the user found no way to tell, once they moved to another file, where comments stand, and asked for badges in the file tree: a file shows the count of its threads not yet resolved, and a folder holding such a file a mark, so that a folded folder shows it too.",
+    "On trying the page the user expected a first word in the thread when a question goes to a subagent; the sentence Claude Code ends that turn with shows at once as a note, and the subagent's report stays the answer.",
+    "The user asked whether the page's components hold a sound structure, reuse and names; a review found the layers held, and found a feature inside routes/index.tsx, logic inside components, five looks or acts written more than once and names that mislead, which a task mends, as the user keeps the architecture."
   ],
   "rn": "0.14.0"
 }
