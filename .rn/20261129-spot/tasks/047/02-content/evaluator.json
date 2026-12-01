@@ -1,0 +1,40 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N2",
+   "lines": [
+    " * Gives the lines that a comment's parameters `start`, `end` and `cell` name, as the page sends",
+    " * them, in the form of Lines, or undefined where all three are left out, as for the whole file.",
+    " * Throws WrongMessage, naming what it accepts, where they name no lines as isLines takes them.",
+    " * Gives the line of `text`, counted from 1, that the code of `code`, a code block of `text` as",
+    " * treeOf() gives it, starts on: the line after its opening fence, or its own first line where it's",
+    " * indented; each line of its `value` then lies on the next line of `text`.",
+    " * What shows in a table's cell in place of its content: given the cell, by the line of the text that",
+    " * its row comes from, counted from 1, its column, counted from 1, and the plain text of its column's",
+    " * header and its own, and a function that gives its content as Markdown renders it."
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "  if (end < start) throw new WrongMessage('a comment\\'s \"end\" must be no line before its \"start\"');",
+    "      'a comment\\'s \"cell\" must be { \"column\": <column, counted from 1>, \"header\": <text>, \"text\": <text> } on one line, \"start\" and \"end\" the same, or left out',"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N1",
+   "good_when": "A maintainer who changes how a press with Shift extends a selection changes it in one place, and the lines of a code block in the rendered view follow the source view, which the README promises they do (\"you pick its lines as you pick lines in the source view\"). Now the rule lies twice, as `pick` with its own `anchor` in dev/spot/src/features/file/FileLines.tsx and again in CodeLines of dev/spot/src/features/file/FileMarkdown.tsx, and neither module's opening says it holds the rule, so a change to one leaves the other picking another way."
+  },
+  {
+   "condition": "N3",
+   "good_when": "A thread on a table's cell stays beside the file's content once the line it names holds no element of the rendered view, as after Claude Code deletes the very row that the comment asked to delete, or rows above it move: it lies beside the element that holds that line, or the last one before it, as a block's thread does. Now elementOf in dev/spot/src/features/file/element.ts gives the cell's line itself (\"but the line itself where `lines` is on a cell\"), and where no element carries that `data-line`, such as a blank line after the table or a paragraph's second line, topOf of FileView.tsx gives 0, so the card jumps to the lane's top, beside nothing it's about, a case that neither the README nor DESIGN.md names."
+  },
+  {
+   "condition": "N4",
+   "good_when": "Each case that this work adds has a test whose name says it, so a maintainer who changes it learns at once what broke: a cell named by its header, by its column's number where the header is empty, and as an empty cell; a cell on more than one line or with a column of 0 refused with linesIn's message; each line of a fenced, an indented, a quoted, and a list's code block numbered by its source line, the fences going with its first and last line; a Mermaid block kept whole; a cell's thread beside its row and a code line's thread beside its line. Now spot's TypeScript has no test at all, and the work's cases rest on no check that runs on a push."
+  }
+ ]
+}
