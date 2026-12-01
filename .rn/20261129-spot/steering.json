@@ -164,6 +164,13 @@
       "id": "037",
       "task": "Show spot's page in English or Japanese: the words the page itself shows, such as its buttons, labels, hover names, confirmations and notices, come from one message file for each language, the Japanese one held to the English one's keys by its type so that a missing word fails the type check, by @solid-primitives/i18n; the page starts in the browser's language, English where it's neither, and an icon button in the header, beside the scheme's, switches the language, the choice kept where the scheme's is kept; Claude Code's own answers stay in the conversation's language; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
+      "refactor": "refactor-code",
+      "entry": "01-content"
+    },
+    {
+      "id": "038",
+      "task": "Open a Markdown file on spot's page in its rendered view by default, its source lines a switch away, the user's switch kept as the view is kept; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
       "refactor": "refactor-code"
     }
   ],
@@ -252,7 +259,8 @@
     "On trying the page the user found Close and Resolve hard to tell apart and the Reply button not needed: Close becomes a fold mark at the card's top right, named on hover, that folds the card and keeps the thread; Resolve keeps its word with a check mark, saying on hover that it takes the thread off the page; a reply is sent by its key alone, as the line under the field names it.",
     "Added to task 036 on the user's try: the lane keeps its cards clear of the scrollbar; Resolve all on the lane's header, opposite the plus, takes the open file's threads off the page after a confirmation naming how many, the scope the user chose; and the context bar opens a menu of Compact conversation and Clear conversation in place of the two header buttons, as the user found them hard to tell from Resolve and agreed to the menu.",
     "Task 036's first Round meets what the user asked, Resolve all and the conversation menu included as recorded; what's left, N4, is tests, which stay deferred as decided, so it goes on to its refactor, held while the user looks at the page, as a rebuild drops its link.",
-    "On trying the page the user asked for English and Japanese on the page, with an icon in the header to switch them, in this pull request: the page's own words come from a message file for each language by @solid-primitives/i18n, MIT licensed, the page starting in the browser's language and the choice kept as the scheme's is."
+    "On trying the page the user asked for English and Japanese on the page, with an icon in the header to switch them, in this pull request: the page's own words come from a message file for each language by @solid-primitives/i18n, MIT licensed, the page starting in the browser's language and the choice kept as the scheme's is.",
+    "On trying the page the user asked that a Markdown file open in its rendered view by default; a view the user switched to stays kept as before."
   ],
   "rn": "0.14.0"
 }
