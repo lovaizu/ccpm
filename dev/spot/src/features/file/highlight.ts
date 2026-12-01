@@ -30,8 +30,7 @@ type Language = {
 // documents, data, and builds. Every installed copy of spot carries each grammar listed here, and
 // all of Shiki's grew the page from about 0.56 MB to 8.9 MB, so a file in another language shows
 // plain. The aliases are Shiki's own. Each grammar's import names its module in full, not by the
-// id, as the bundler makes a grammar a file of the page only from an import that names it. The
-// table of colored languages in plugins/spot/README.md lists these with their names too.
+// id, as the bundler makes a grammar a file of the page only from an import that names it.
 const BUNDLED: Language[] = [
   { id: "python", aliases: ["py"], grammar: () => import("shiki/langs/python.mjs") },
   {
