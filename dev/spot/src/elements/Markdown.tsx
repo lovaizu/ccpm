@@ -3,45 +3,34 @@
 // in the chrome's type, each built as an element of its own, so that no text of the Markdown reaches
 // the page as HTML; and which of its blocks are leaves, those that hold no other block.
 import type { JSX } from "@solidjs/web";
-import type {
-  Code,
-  Heading,
-  Html,
-  List,
-  ListItem,
-  Nodes,
-  Paragraph,
-  Root,
-  Table,
-  ThematicBreak,
-} from "mdast";
+import type { List, ListItem, Nodes, Root, Table } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 import { createMemo, For } from "solid-js";
 import CodeBlock from "./CodeBlock";
 
+// The kinds of leaf block, as mdast names them.
+const LEAF_KINDS = ["paragraph", "heading", "code", "thematicBreak", "html", "table"] as const;
+
 /**
  * A leaf block, as CommonMark names a block that holds no other block, a table of GitHub's counted
  * among them: a paragraph, a heading, a code block, a thematic break, a block of raw HTML, or a
  * table. A list's items and a quote hold leaves, so each text of the Markdown lies in one leaf.
  */
-export type Leaf = Paragraph | Heading | Code | ThematicBreak | Html | Table;
+export type Leaf = Extract<Nodes, { type: (typeof LEAF_KINDS)[number] }>;
+
+const LEAVES: ReadonlySet<string> = new Set(LEAF_KINDS);
+
+function isLeaf(node: Nodes): node is Leaf {
+  return LEAVES.has(node.type);
+}
 
 /**
  * What shows in place of a leaf block: given the leaf and a function that gives it as Markdown
  * renders it.
  */
 export type ShowLeaf = (leaf: Leaf, rendered: () => JSX.Element) => JSX.Element;
-
-const LEAVES: ReadonlySet<string> = new Set([
-  "paragraph",
-  "heading",
-  "code",
-  "thematicBreak",
-  "html",
-  "table",
-]);
 
 // The addresses a link may lead to: another site's page, which opens in a tab of its own, or mail.
 // A link to a path, such as a file of the repository, would load it in place of spot's page, so it
@@ -65,9 +54,7 @@ function blocks(nodes: Nodes[], show: ShowLeaf | undefined): JSX.Element {
   if (show === undefined) return all(nodes, show);
   return (
     <For each={nodes}>
-      {(node) =>
-        LEAVES.has(node.type) ? show(node as Leaf, () => one(node, show)) : one(node, show)
-      }
+      {(node) => (isLeaf(node) ? show(node, () => one(node, show)) : one(node, show))}
     </For>
   );
 }
@@ -199,7 +186,7 @@ function treeOf(text: string): Root {
 
 // The leaves within `node`, in their order down the text.
 function leavesIn(node: Nodes): Leaf[] {
-  if (LEAVES.has(node.type)) return [node as Leaf];
+  if (isLeaf(node)) return [node];
   return "children" in node ? node.children.flatMap(leavesIn) : [];
 }
 

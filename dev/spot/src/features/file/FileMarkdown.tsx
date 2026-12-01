@@ -7,8 +7,10 @@ import { For, Show } from "solid-js";
 import CodeBlock from "../../elements/CodeBlock";
 import Diagram from "../../elements/Diagram";
 import Hint from "../../elements/Hint";
+import LineNumber from "../../elements/LineNumber";
 import Markdown, { type Leaf } from "../../elements/Markdown";
 import type { LineRange } from "../../state/feedback";
+import ColoredLine from "./ColoredLine";
 import { useRuns } from "./highlight";
 
 // A code block colored by its language, as a file of that language is, by the name of a file in it.
@@ -21,11 +23,7 @@ function ColoredCode(props: { language: string; code: string }) {
         {(line, index) => (
           <>
             {index() > 0 ? "\n" : undefined}
-            <Show when={runsAt(index(), line)} fallback={line}>
-              {(read) => (
-                <For each={read()}>{(run) => <span style={run.style}>{run.text}</span>}</For>
-              )}
-            </Show>
+            <ColoredLine line={line} runs={runsAt(index(), line)} />
           </>
         )}
       </For>
@@ -68,22 +66,12 @@ export default function FileMarkdown(props: {
         data-line={range.end}
       >
         {/* Only `left` set, it lies at the margin of the file, level with the block's top. */}
-        <button
-          type="button"
-          class={[
-            "absolute left-0 w-14 pr-3 text-right font-mono text-code select-none focus-visible:outline-2 focus-visible:-outline-offset-2",
-            isSelected(range)
-              ? "bg-spot font-semibold text-on-spot focus-visible:outline-on-spot"
-              : "text-ink-muted hover:text-ink focus-visible:outline-focus",
-          ]}
-          aria-label={
-            range.start === range.end ? `Line ${range.start}` : `Lines ${range.start}-${range.end}`
-          }
-          aria-pressed={isSelected(range) ? "true" : "false"}
-          onClick={() => props.onSelect(range)}
-        >
-          {range.start}
-        </button>
+        <LineNumber
+          class="absolute left-0"
+          lines={range}
+          selected={isSelected(range)}
+          onPress={() => props.onSelect(range)}
+        />
         {/* A press that ends a drag over the text leaves its selection for copying. */}
         <div
           class="cursor-pointer"

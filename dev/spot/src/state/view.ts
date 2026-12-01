@@ -72,12 +72,7 @@ export function viewNow(): View {
  * server keep it, once the page has what the server kept. Notifies the user of why where the server
  * didn't keep it.
  */
-export function keepView(change: {
-  seen?: string[];
-  picked?: string | undefined;
-  open?: Open | undefined;
-  rendered?: boolean;
-}): void {
+export function keepView(change: Partial<View>): void {
   current = { ...current, ...change };
   setView(current);
   if (!restored) return;

@@ -2,7 +2,9 @@
 // at and picks for a comment, its code colored by its language, and the selected lines marked.
 import { For, Show } from "solid-js";
 import Hint from "../../elements/Hint";
+import LineNumber from "../../elements/LineNumber";
 import type { LineRange } from "../../state/feedback";
+import ColoredLine from "./ColoredLine";
 import { useRuns } from "./highlight";
 
 /**
@@ -51,23 +53,12 @@ export default function FileLines(props: {
                       { "bg-mark": isSelected(number) },
                     ]}
                   >
-                    {/* The numbers touch each other, so the focus ring lies inside the number, where
-                        none beside it covers it, and on the spot's pink it takes on-spot, as DESIGN.md
-                        says. */}
-                    <button
-                      type="button"
-                      class={[
-                        "w-14 shrink-0 pr-3 text-right select-none focus-visible:outline-2 focus-visible:-outline-offset-2",
-                        isSelected(number)
-                          ? "bg-spot font-semibold text-on-spot focus-visible:outline-on-spot"
-                          : "text-ink-muted hover:text-ink focus-visible:outline-focus",
-                      ]}
-                      aria-label={`Line ${number}`}
-                      aria-pressed={isSelected(number) ? "true" : "false"}
-                      onClick={(event) => select(number, event.shiftKey)}
-                    >
-                      {number}
-                    </button>
+                    <LineNumber
+                      class="shrink-0"
+                      lines={{ start: number, end: number }}
+                      selected={isSelected(number)}
+                      onPress={(event) => select(number, event.shiftKey)}
+                    />
                     {/* A press that ends a drag over the text leaves its selection for copying. */}
                     <span
                       class="flex-1 cursor-pointer pr-4 whitespace-pre"
@@ -75,13 +66,7 @@ export default function FileLines(props: {
                         if (getSelection()?.isCollapsed !== false) select(number, event.shiftKey);
                       }}
                     >
-                      <Show when={runsAt(index, line())} fallback={line()}>
-                        {(read) => (
-                          <For each={read()}>
-                            {(run) => <span style={run.style}>{run.text}</span>}
-                          </For>
-                        )}
-                      </Show>
+                      <ColoredLine line={line()} runs={runsAt(index, line())} />
                     </span>
                   </div>
                 </li>

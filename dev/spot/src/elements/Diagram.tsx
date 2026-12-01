@@ -37,6 +37,7 @@ function configOf(host: HTMLElement): MermaidConfig {
   const color = (name: string) => colorOf(host, name);
   const ink = color("ink");
   const sheet = color("sheet");
+  const font = getComputedStyle(host).fontFamily;
   return {
     startOnLoad: false,
     securityLevel: "strict",
@@ -46,11 +47,11 @@ function configOf(host: HTMLElement): MermaidConfig {
     // Mermaid's classic look, in place of the neo look it takes by default, whose shapes cast a
     // shadow.
     look: "classic",
-    fontFamily: getComputedStyle(host).fontFamily,
+    fontFamily: font,
     themeVariables: {
       darkMode: lightness(ink) > lightness(sheet),
       background: sheet,
-      fontFamily: getComputedStyle(host).fontFamily,
+      fontFamily: font,
       primaryColor: color("raised"),
       primaryTextColor: ink,
       primaryBorderColor: color("input"),

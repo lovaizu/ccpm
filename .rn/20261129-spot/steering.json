@@ -159,16 +159,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "035",
-      "task": "Give a Markdown file on spot's page a switch between its source lines and its rendered view, kept as the view is kept; a Mermaid block in the rendered view shows as its diagram, in the page's palette for light and dark, a block it can't draw shown as its source with why; in the rendered view, the user picks a block, such as a paragraph, a list item, a heading or a code block, and comments on the source lines it comes from, its threads shown beside the block as they are beside lines; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
