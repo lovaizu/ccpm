@@ -1,9 +1,10 @@
-// How the user looks after the session from the page: how much of its context is used, as a bar
-// against the model's window with its tokens, in `warn` once it runs past 85%, and Compact and
-// Clear, small buttons with their words, which do what /compact and /clear do.
+// How the user looks after Claude Code's conversation from the page: how much of its context is
+// used, as a bar against the model's window with its tokens, in `warn` once it runs past 85%, and,
+// in a menu that the bar opens, Compact conversation and Clear conversation, which do what /compact
+// and /clear do.
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal, Show } from "solid-js";
-import Button from "../../elements/Button";
+import ActionMenu, { type Action } from "../../elements/ActionMenu";
 import Gauge from "../../elements/Gauge";
 import Spinner from "../../elements/Spinner";
 import { session, upkeep } from "../../state/session";
@@ -43,69 +44,74 @@ function ContextUsed() {
   );
 }
 
-/**
- * A small button, saying `label`, that has Claude Code run `/<command>` once the session is
- * idle, saying beside it that the command `waits` while a turn runs, and with a turning ring that it
- * `runs` after.
- */
-function UpkeepButton(props: {
-  command: "compact" | "clear";
-  label: string;
-  waits: string;
-  runs: string;
-}) {
-  const [isAsked, setAsked] = createSignal(false);
-  const run = async () => {
-    setAsked(true);
-    try {
-      await upkeep(props.command);
-    } catch (error) {
-      toast.error((error as Error).message);
-    } finally {
-      setAsked(false);
-    }
-  };
-  return (
-    <span class="flex items-center gap-2">
-      <Button small onClick={run}>
-        {props.label}
-      </Button>
-      <Show when={isAsked()}>
-        <Show when={session()?.isBusy} fallback={<Spinner label={props.runs} />}>
-          <span class="text-small text-ink-muted" role="status">
-            {props.waits}
-          </span>
-        </Show>
-      </Show>
-    </span>
-  );
-}
+// What each command does to Claude Code's conversation, as its action in the menu says it, and what
+// shows beside the bar while it waits for Claude Code to be idle and while it runs.
+const COMMANDS = {
+  compact: {
+    name: "Compact conversation",
+    description: "Summarizes Claude Code's conversation so far, to free its context.",
+    waits: "Compacts once Claude Code is idle",
+    runs: "Compacting",
+  },
+  clear: {
+    name: "Clear conversation",
+    description: "Starts Claude Code's conversation anew. The threads on this page stay.",
+    waits: "Clears once Claude Code is idle",
+    runs: "Clearing",
+  },
+} as const;
+
+type Command = keyof typeof COMMANDS;
+
+const ACTIONS: Action[] = (Object.keys(COMMANDS) as Command[]).map((command) => ({
+  value: command,
+  name: COMMANDS[command].name,
+  description: COMMANDS[command].description,
+}));
 
 /**
  * Shows how much of the session's context is used, as a bar against the model's window with its
  * tokens, such as 420K / 1M, in `warn` past 85%, saying to compact to screen readers and while the
  * pointer rests on it; or that it isn't known yet, as after a clear or a compaction until Claude
- * Code's next answer. Beside it, Compact and Clear, small buttons with their words, each running
- * its command once Claude Code is idle, saying so while it waits.
+ * Code's next answer. The bar is a button that opens a menu under it of Compact conversation and
+ * Clear conversation, each with a line on what it does to Claude Code's conversation, which has
+ * Claude Code run `/compact` or `/clear` once the session is idle, saying beside the bar that it
+ * waits while a turn runs, and with a turning ring there while it runs after. While one is asked,
+ * the menu runs neither.
  */
 export default function SessionUpkeep() {
+  const [asked, setAsked] = createSignal<Command | undefined>(undefined);
+  const run = async (command: Command) => {
+    if (asked() !== undefined) return;
+    setAsked(command);
+    try {
+      await upkeep(command);
+    } catch (error) {
+      if (!(error instanceof Error)) throw error;
+      toast.error(error.message);
+    } finally {
+      setAsked(undefined);
+    }
+  };
   return (
-    <span class="flex items-center gap-3">
-      <ContextUsed />
-      <span class="flex items-center gap-2">
-        <UpkeepButton
-          command="compact"
-          label="Compact"
-          waits="Compacts once Claude Code is idle"
-          runs="Compacting"
-        />
-        <UpkeepButton
-          command="clear"
-          label="Clear"
-          waits="Clears once Claude Code is idle"
-          runs="Clearing"
-        />
-      </span>
+    <span class="flex items-center gap-2">
+      <ActionMenu
+        label="Context used, and Claude Code's conversation: compact or clear it"
+        actions={ACTIONS}
+        disabled={asked() !== undefined}
+        onAction={(value) => void run(value as Command)}
+      >
+        <ContextUsed />
+      </ActionMenu>
+      <Show when={asked()}>
+        {(command) => (
+          <Show when={session()?.isBusy} fallback={<Spinner label={COMMANDS[command()].runs} />}>
+            <span class="text-small text-ink-muted" role="status">
+              {COMMANDS[command()].waits}
+            </span>
+          </Show>
+        )}
+      </Show>
     </span>
   );
 }

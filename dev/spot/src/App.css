@@ -22,6 +22,8 @@
   --color-rule: light-dark(#e5d8de, #4f454c);
   --color-input: light-dark(#8c7884, #968893);
   --color-hover: light-dark(#ebdfe5, #40373e);
+  /* A step past hover, for a quiet button, which rests on hover's gray, under the pointer. */
+  --color-hover-deep: light-dark(#dfd0d7, #4d434a);
   --color-focus: light-dark(#2b1f27, #e3d8de);
   /* The one accent, a peony, and the colors that only say a state. */
   --color-spot: light-dark(#c4185f, #f574aa);

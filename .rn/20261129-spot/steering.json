@@ -164,7 +164,9 @@
       "id": "036",
       "task": "Show the lane at the right of spot's page from the start, before a file is picked, so that the page keeps one layout; draw the quieter buttons, such as Compact, Clear and Cancel, with no edge, on a light gray ground that darkens on hover, the send button keeping its pink; in a thread's card, Close as a fold mark at its top right, named on hover, that folds the card and keeps the thread, Resolve with its word and a check mark, saying on hover that it takes the thread off the page, and no Reply button, a reply sent by its key as the line under the field names it; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

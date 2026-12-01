@@ -2,7 +2,7 @@
 // on a file's lines or on the file as a whole, its comment and replies each with where it stands
 // until Claude Code's answer comes, then with the answer, another AI's quick answer where one came
 // while it waited, and whether the user has seen each answer; and how the user opens one, replies
-// in it, and resolves it.
+// in it, and resolves it, or all on a file at once.
 import { createStore } from "solid-js";
 import { resolveThread } from "../api/server";
 import { ask } from "./commands";
@@ -126,4 +126,17 @@ export async function reply(thread: string, text: string): Promise<Sent> {
 /** Takes the thread `id` off the page. Throws what `resolveThread()` of api/server.ts throws. */
 export async function resolve(id: string): Promise<void> {
   await resolveThread(id);
+}
+
+/**
+ * Takes each thread of `ids` off the page, all at once. Throws an Error that says how many of them
+ * stay, and why the first of those failed, where any of them does, the rest taken off still.
+ */
+export async function resolveAll(ids: string[]): Promise<void> {
+  const results = await Promise.allSettled(ids.map((id) => resolveThread(id)));
+  const failed = results.filter((result) => result.status === "rejected");
+  const first = failed[0];
+  if (first === undefined) return;
+  const reason = first.reason instanceof Error ? first.reason.message : String(first.reason);
+  throw new Error(`spot: ${failed.length} of ${ids.length} threads stay on the page: ${reason}`);
 }

@@ -15,9 +15,9 @@ skill, says why the page looks as it does. The values are in the tokens of
   tinted toward the pink enough to read as a hue of their own, with a plum ink for the text in place
   of a near-black, so the page reads as one palette that someone chose. One pink, a peony, the color
   `spot`, is its only accent, and it marks only what the developer acts on: the lines that they
-  picked, the button that sends a comment or a reply, and a new answer. With nothing else in the
-  peony, the eye goes straight to the place that the feedback is about and to the answer that
-  waits.
+  picked, the button that sends a comment or a reply or agrees to what a question asks, and a new
+  answer. With nothing else in the peony, the eye goes straight to the place that the feedback is
+  about and to the answer that waits.
 - **The file is the page.** The developer came to read their own code, so the file takes the
   room, on a sheet lighter than the chrome around it, and the header and the file tree stay quiet.
 - **Lines draw the structure, not shadows.** A 1px line in the grays and a background of its own
@@ -51,13 +51,15 @@ skill, says why the page looks as it does. The values are in the tokens of
   page keeps that choice across reloads, for a developer who wants another than the system's. The
   dark page is a dimmed one, about as light as GitHub's dark dimmed, as a page kept open for hours
   reads easier on a lifted dark than on a near-black.
-- **The header shows the session at a glance and acts in few words.** Compact and Clear are small
-  buttons with their words, as they change the session and an icon alone gets pressed by mistake.
-  The scheme's button is an icon, named when the pointer rests on it or focus reaches it, as a
-  press on it costs nothing. An icon button is 32px square with a 16px icon, as GitHub's are, so it
-  lines up with a button with words. The header keeps the rest of its room for the branch, the pull
-  request, and the context used. The context used is a thin bar against the model's window, with
-  the tokens beside it, so its share reads at once and its figure on a second look.
+- **The header shows the session at a glance and acts in few words.** The context used is a button
+  that opens a menu under it of Compact conversation and Clear conversation, each with a line on
+  what it does to Claude Code's conversation, as a word alone, such as Clear, reads like the
+  threads' Resolve. The scheme's button is an icon, named when the pointer rests on it or focus
+  reaches it, as a press on it costs nothing. An icon button is 32px square with a 16px icon, as
+  GitHub's are, so it lines up with a button with words. The header keeps the rest of its room for
+  the branch, the pull request, and the context used. The context used is a thin bar against the
+  model's window, with the tokens beside it, so its share reads at once and its figure on a second
+  look.
 - **A thread reads as a chat.** The developer's own messages lie in bubbles at the right, as in a
   chat app such as LINE, their corner at the bottom right squared as the bubble's tail, and Claude
   Code's answers lie at the left across the thread's width, with no bubble, as they run long, with
@@ -86,14 +88,15 @@ to the cards a step lighter still.
 | ------------------ | ----------------------------------------------------------------------------------------------- |
 | `canvas`           | The chrome: the header, the file tree, and the lane of threads                                  |
 | `sheet`            | The file that the developer reviews                                                             |
-| `raised`           | The notifications, and every field and button                                                   |
+| `raised`           | The notifications, the menus, the dialogs, and every field                                      |
 | `float`            | The comment form's card and the threads' cards                                                  |
 | `bubble`           | The developer's own messages in a thread                                                        |
 | `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, the context used, and another AI's quick answer |
 | `rule`             | The 1px lines between the regions of the page, the borders dragged between the panes, the edges of the cards, and the dashed edge of another AI's quick answer |
-| `input`            | The edges of controls, and the border under the pointer as the developer drags it              |
-| `hover`            | What a pointer rests on, the file open in the tree, and the track of the context used          |
-| `spot`, `on-spot`  | The selected lines' and blocks' numbers, the button that sends, and a new answer, and the text on them |
+| `input`            | The edges of fields, and the border under the pointer as the developer drags it                |
+| `hover`            | What a pointer rests on, the file open in the tree, the track of the context used, and the ground of a quiet button |
+| `hover-deep`       | A quiet button that the pointer rests on                                                        |
+| `spot`, `on-spot`  | The selected lines' and blocks' numbers, the button that sends or agrees, and a new answer, and the text on them |
 | `mark`             | The selected lines and blocks, the element of the open thread, the file's header while a comment on the whole file is open, and a diagram's notes |
 | `focus`            | The keyboard focus                                                                              |
 | `warn`             | The bar of the context used past 85%, and its tokens                                            |
@@ -112,7 +115,7 @@ removed lines stay in `ink` too, as the palette holds no pair of hues that reads
 removed, and `danger` says what failed.
 
 Text has a contrast ratio of at least 4.5:1 against its background, the code's colors against
-the sheet and the selected lines' `mark` alike. The edges of controls, the
+the sheet and the selected lines' `mark` alike. The edges of fields, the
 pink of a new answer, the fill of the context used against its track, and focus rings have at
 least 3:1 against what lies beside them. Both hold in light and in dark. The `rule`s and the pale
 `mark` need no such contrast, as they only group what something else shows: the selected lines'
@@ -126,6 +129,11 @@ A diagram takes the roles that the page gives what it draws: its shapes take `ra
 edge of `input`, its lines `ink-muted` with their labels on `sheet`, its text `ink`, and its notes
 `mark`, with no shadow, as nothing on the page casts one. The page draws it again in the other scheme's values as the scheme
 changes.
+
+A button with a word is quiet, but for the one that sends or agrees: it has no edge, and rests on
+`hover`, a light gray, that turns `hover-deep` while the pointer rests on it, so that the buttons
+step back from the talk and only the pink one stands out. The word on it marks it as a button, so
+it needs no edge.
 
 A field for text has a 1px edge in `input`, which turns `focus` while it has focus, in place of a
 thick ring, so that the talk in a thread draws the eye before the field to reply in.
@@ -145,41 +153,46 @@ ring outside one would lie under its neighbors. The ring lies inside the number 
   heading and strong text of Markdown in bold, its emphasis in italic, and its links underlined, so
   that a Markdown file shows its structure in its source lines as well.
 
-The scale has four sizes: `body` for the chrome and the comments, `small` for the context used,
-the words of Compact and Clear, and the names that show on hover, `code` for the file, with the taller line height of a terminal,
-and `title` for the name of the page, in a semibold weight. Buttons take a medium weight, and a
-thread's place on its row and a new answer a semibold one, so the weight alone sets a label apart
-from the text.
+The scale has four sizes: `body` for the chrome and the comments, `small` for the context used, the
+line under each action of a menu, the word of a button in the lane's header, and the names that show
+on hover, `code` for the file, with the taller line height of a terminal, and `title` for the name
+of the page, in a semibold weight. Buttons take a medium weight, and a thread's place on its row and
+a new answer a semibold one, so the weight alone sets a label apart from the text.
 
 ## Layout
 
 The page is a frame of the header, the file tree at the left, the file in the middle, and the lane
-of threads at the right. The lane keeps the same width with a card open or with every card
-folded. The developer drags the border between each two to share the width. The file and the lane
-scroll as one, so each card stays beside its element. All text starts at the left edge, and the
+of threads at the right. The lane shows from the start, before the developer picks a file, so the
+page keeps one layout. It keeps the same width with a card open or with every card folded. Its cards
+keep 8 of the spacing scale from its right edge, the 4 kept from the page's edge and as much again
+for a scrollbar that lies over the lane, as a Mac's does, so that the scrollbar never covers a
+card's edge. The developer drags the border between each two to share the width. The file and the
+lane scroll as one, so each card stays beside its element. All text starts at the left edge, and the
 code keeps its own indentation.
 
-The header holds the page's name at the left, with the branch and its pull request, and at the
-right the context used, Compact and Clear, and the button of the scheme. The file's own
-header holds its path, and, for a Markdown file, the switch of Source and Rendered at its right,
-small, as it changes only how the file reads. The lane's header beside it, as tall, holds the
-plus that comments on the whole file, so the two read as one strip across the page and stick at
-its top as the file scrolls. The threads on the whole file lie at the top of the lane, under the plus.
+The header holds the page's name at the left, with the branch and its pull request, and at the right
+the context used, which opens the menu of the conversation, and the button of the scheme. The file's
+own header holds its path, and, for a Markdown file, the switch of Source and Rendered at its right,
+small, as it changes only how the file reads. The lane's header beside it, as tall, holds the plus
+that comments on the whole file at its left and Resolve all at its right, so the two read as one
+strip across the page and stick at its top as the file scrolls. Resolve all asks first, in a dialog
+over the dimmed page, saying how many threads of the file it takes off. The threads on the whole
+file lie at the top of the lane, under the plus.
 
 ```text
 +---------------------------------------------------------------------------------+
-| o spot  main  PR #12            [=====-----] 420K / 1M  [Compact] [Clear]  [s]  |
+| o spot  main  PR #12                            [=====-----  420K / 1M]    [s]  |
 +---------------+-------------------------------------+---------------------------+
-| > dev         | plugins/spot/README.md              | [+]                       |
+| > dev         | plugins/spot/README.md              | [+]         [Resolve all] |
 | v plugins     |-------------------------------------|---------------------------|
 |   v spot      |  1  # spot                          |                           |
 |     README.md |  2                                  |                           |
 |               |##3##spot lets you give feedback...  |                           |
-|               |##4##at the very place it's          |+lines 3-4 Say which...  v+|
+|               |##4##at the very place it's          |+lines 3-4 Say which...  ^+|
 |               |  5                                  ||         (Your comment)  ||
 |               |  6                                  || Claude Code's answer,   ||
 |               |  7                                  || Reply on lines 3-4      ||
-|               |  8                                  || [Close][Resolve][Reply] ||
+|               |  8                                  || [✓ Resolve]             ||
 |               |  9                                  |+-------------------------+|
 |               | 10                                  |(line 4  Why... o New    >)|
 |               | 11  More text                       |(line 11 And here...     >)|
@@ -187,22 +200,25 @@ its top as the file scrolls. The threads on the whole file lie at the top of the
 ```
 
 In the header, `[s]` is the scheme in use: a screen for System, a sun for Light, or a moon for
-Dark.
+Dark. In the open card, `^` is its fold mark.
 
 The selected lines' numbers turn into one solid pink stroke down the margin, and the lines beside
 them take the pale `mark`. The comment form opens as a card in the lane beside the last selected
 line, before the threads already there, or at the lane's top for the whole file, whose header then
-takes the `mark`, so the comment sits where it's about. In the rendered view, a selected block
-takes the `mark` and its number the pink, as lines do, and its comment form and threads lie beside
-the block's top. Once sent, its thread opens as a card in its
-place, and the file marks its lines in the same way while it's open.
-The open card pushes the cards after it down the lane, and the cards before it move up where they
-have room, so that the open card stays beside its element. The open thread of an element comes
-first among its threads, with the others folded under it. A folded card is one row, with the
-start of its comment, and a dot and **New answer** while its thread holds an answer that the
-developer hasn't read. A press on a row opens its thread. A thread's Close and Resolve sit at its
-bottom left, apart from Reply at the right, so the action that sends stays where the comment form
-keeps it.
+takes the `mark`, so the comment sits where it's about. In the rendered view, a selected block takes
+the `mark` and its number the pink, as lines do, and its comment form and threads lie beside the
+block's top. Once sent, its thread opens as a card in its place, and the file marks its lines in the
+same way while it's open. The open card pushes the cards after it down the lane, and the cards
+before it move up where they have room, so that the open card stays beside its element. The open
+thread of an element comes first among its threads, with the others folded under it. A folded card
+is one row, with the start of its comment, and a dot and **New answer** while its thread holds an
+answer that the developer hasn't read. A press on a row opens its thread. In the open card, its fold
+mark, a chevron pointing up at its top right, takes the place of the row's chevron, and folds the
+card, keeping the thread, as a press on its row does. It's named Close as the pointer rests on it.
+Resolve lies at the card's other end, at its bottom left, with a check mark, and says as the pointer
+rests on it that it takes the thread off the page, so the two read apart. The reply field has no
+button: the line under it names the key that sends, and a Reply button shows there only where no key
+sends.
 
 The corners stay small and keep a hierarchy: a card's are a step rounder than those of the
 controls inside it, and a bubble's a step rounder than a card's, as it's the softest shape on the
@@ -267,3 +283,11 @@ and reads each answer as it comes, which a sticker hides behind a press, so the 
 width, and each closed thread's row shows the start of its comment and a new answer at a glance.
 The comment form, which first lay over the lines below the selection, now opens in the lane too, so
 every comment lies where the threads do.
+
+On trying the lane, the developer found Close and Resolve, two buttons side by side, hard to tell
+apart, and the Reply button needless beside the line that names the key that sends. Close turns
+into the fold mark, at the other end of the card, and Resolve takes a check mark and a tooltip. The
+quieter buttons lost their edge too, as an edge on each drew the eye from the talk. Compact and
+Clear, beside Resolve and Resolve all, all read as taking something away, so the two move into the
+menu of the context used, named as actions on Claude Code's conversation, each with a line on what
+it does.

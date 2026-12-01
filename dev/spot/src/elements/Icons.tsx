@@ -56,3 +56,21 @@ export function Plus() {
     </Icon>
   );
 }
+
+/** A check mark, as something is done. */
+export function Check() {
+  return (
+    <Icon>
+      <path d="M20 6 9 17l-5-5" />
+    </Icon>
+  );
+}
+
+/** A chevron pointing up, as something folds away. */
+export function FoldUp() {
+  return (
+    <Icon>
+      <path d="m18 15-6-6-6 6" />
+    </Icon>
+  );
+}

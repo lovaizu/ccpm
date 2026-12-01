@@ -175,8 +175,8 @@ You agree with what Claude Code proposes, so you reply in the thread:
 
 ![spot's lane with the comment's thread open beside line 9, showing the reply "Fix it so." written under Claude Code's answer](images/reply.png)
 
-You press **Reply**, or Enter. The reply enters your session as your next prompt, which names the
-same lines. Claude Code fixes the README. Your session's conversation holds the reply and the
+You press Enter, as the line under the reply field says. The reply enters your session as your
+next prompt, which names the same lines. Claude Code fixes the README. Your session's conversation holds the reply and the
 fix, after your comment and Claude Code's answer:
 
 ```console
@@ -207,8 +207,8 @@ Claude Code's answer under your reply:
 
 ![spot's page showing README.md with the new line 7 on the Python that tidy needs, and Claude Code's answer under the reply in the thread](images/fixed.png)
 
-You press **Resolve** at the bottom left of the thread. The thread leaves the lane, and the README
-shows as it now stands:
+You press **Resolve**, with its check mark, at the bottom left of the thread. The thread leaves the
+lane, and the README shows as it now stands:
 
 ![spot's page showing the fixed README.md with no thread left in the lane](images/resolved.png)
 
@@ -255,13 +255,15 @@ its own for the fix: what you ask is a reply like any other.
 
 Each thread is a card in the lane at the right of the file, beside the last line it's on, as Google
 Docs keeps its comments beside the text. The threads on the whole file lie at the top of the lane,
-beside the file's path. The lane stays as wide as you make it, whether a thread is open or not, and
-scrolls with the file, so a long talk never hides the lines that it's about.
+beside the file's path. The lane shows from the moment the page opens, before you pick a file, so
+the page keeps one layout. It stays as wide as you make it, whether a thread is open or not, and
+scrolls with the file, so a long talk never hides the lines that it's about. Its cards keep clear
+of the scrollbar at its right, even where the scrollbar lies over the page, as on a Mac.
 
 Only one thread is open at a time, as the card where you read Claude Code's answers and reply. Each
 of the others folds to one row beside its line: its lines and the start of its comment. Press a
-row to open its thread, and the one that was open folds to its row. Press the open thread's row to
-fold it too. The open thread of a line comes first among its threads, with the others folded under
+row to open its thread, and the one that was open folds to its row. Press the open thread's row, or
+the fold mark at its top right, to fold it too. The open thread of a line comes first among its threads, with the others folded under
 it. The open card pushes the cards below it down, and its messages scroll inside it once they run
 long. While a thread is open, the file marks its lines, or the file's header for a thread on the
 whole file.
@@ -368,10 +370,15 @@ in every repository, so the page opens in it next time.
 
 ### "What happens to a thread once you're done, or reload the page?"
 
-**Close**, at the bottom left of the thread, folds it to its row, and a press on the row opens it
-again. **Resolve**, beside it, takes the thread off the page for good. spot keeps each thread
-that you haven't resolved, so a reload of the page, or the next `/spot:up` after `/spot:dn`, shows
-them again.
+The fold mark at the top right of the open thread, which shows **Close, keeping the thread** when
+you rest the pointer on it, folds the thread to its row and keeps it, and a press on the row opens
+it again. **Resolve**, with a check mark at the bottom left of the thread, takes the thread off the
+page for good, as it says when you rest the pointer on it. spot keeps each thread that you haven't
+resolved, so a reload of the page, or the next `/spot:up` after `/spot:dn`, shows them again.
+
+**Resolve all**, at the right of the lane's header, takes every thread of the file that you have
+open off the page at once. It first asks, such as **Take 5 threads off the page?**, and does
+nothing where you press **Cancel** or Escape. The threads of other files stay.
 
 ### "Where does spot keep what you leave?"
 
@@ -421,7 +428,8 @@ why, shows no line of keys, and only the **Send to Claude Code** button sends th
 type Japanese, the Enter that confirms your input method's conversion sends nothing.
 
 A reply in a thread sends and starts a new line by the same keys, which a line under the reply
-field names too.
+field names too. The reply field has no button to send, as the key does it. Where no key sends, as
+where spot can't read `keybindings.json`, a **Reply** button shows under the field in its place.
 
 ### "What if Claude Code is still at work when you send a comment?"
 
@@ -484,10 +492,12 @@ Past 85%, the bar and the tokens turn orange, before Claude Code compacts the co
 itself, and resting the pointer on them shows the share in use, with `time to compact`. Just after
 a clear or a compaction, the header says `Context not yet known` until Claude Code's next answer.
 
-**Compact** and **Clear**, the two small buttons beside the bar, do what `/compact` and `/clear` do
-in the terminal. Each runs once Claude Code is idle: while Claude Code is busy with a turn, the header says
-**Compacts once Claude Code is idle**, or **Clears once Claude Code is idle**, then shows a turning
-ring while it runs. The threads on the page stay as they were. After a clear, each reply enters
+Press the bar to open a menu under it of two actions on Claude Code's conversation, each with a
+line on what it does. **Compact conversation** summarizes the conversation so far, to free its
+context, as `/compact` does in the terminal. **Clear conversation** starts the conversation anew,
+as `/clear` does, and the threads on the page stay. Each runs once Claude Code is idle: while
+Claude Code is busy with a turn, the header says **Compacts once Claude Code is idle**, or **Clears
+once Claude Code is idle**, beside the bar, then shows a turning ring there while it runs. The threads on the page stay as they were. After a clear, each reply enters
 the new conversation and names its file and lines, as every reply does.
 
 The header reads the branch, the pull request, and the context used again once each turn ends, and

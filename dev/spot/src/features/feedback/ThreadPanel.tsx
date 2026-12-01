@@ -2,12 +2,13 @@
 // at the right and, under each, another AI's quick answer where one came, marked as not Claude
 // Code's, then where it stands until Claude Code's answer to it takes that place at the left across
 // the card's width, its Markdown rendered, scrolled within the card to the newest message; the field
-// to reply in, with Close and Resolve at its bottom left.
+// to reply in, which sends by its key, and Resolve with a check mark at its bottom left.
 import { toast } from "@ui-sdk/solid/toast";
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import Aside from "../../elements/Aside";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
+import { Check } from "../../elements/Icons";
 import Markdown from "../../elements/Markdown";
 import Spinner from "../../elements/Spinner";
 import { reply, resolve, seeAnswers, type Exchange, type Thread } from "../../state/feedback";
@@ -56,10 +57,11 @@ const INTERIM_LABEL = "Another AI's quick answer, not Claude Code's";
  * seen. As it opens, the page scrolls as little as it takes to show it, as for a thread on the whole
  * file, whose card lies at the lane's top. A reply, sent as MessageForm sends, goes to the session
  * as the thread's next prompt, and the field empties once the server holds it; the user is notified
- * of why where the session didn't take it. Resolve takes the thread off the page, and notifies the
- * user of why where it couldn't; Close calls `onClose`.
+ * of why where the session didn't take it. The reply sends by its key, with no button, but where no
+ * key sends, as MessageForm's `byKey` says. Resolve, with a check mark, says in a tooltip that it
+ * takes the thread off the page, takes it off, and notifies the user of why where it couldn't.
  */
-export default function ThreadPanel(props: { thread: Thread; open: boolean; onClose: () => void }) {
+export default function ThreadPanel(props: { thread: Thread; open: boolean }) {
   const [draft, setDraft] = createSignal("");
   const place = () => nameOf(props.thread.lines);
   let messages: HTMLOListElement | undefined;
@@ -120,14 +122,17 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
           draft={draft()}
           onDraft={setDraft}
           sendLabel="Reply"
+          byKey
           onSend={send}
           start={
-            <>
-              <Button onClick={() => props.onClose()}>Close</Button>
-              <Button onClick={resolveThread} pendingAnnouncement="Resolving">
-                Resolve
-              </Button>
-            </>
+            <Button
+              onClick={resolveThread}
+              pendingAnnouncement="Resolving"
+              hint="Takes the thread off the page"
+            >
+              <Check />
+              Resolve
+            </Button>
           }
         />
       </div>

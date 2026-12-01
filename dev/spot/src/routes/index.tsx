@@ -3,7 +3,9 @@
 // as the user switches it, its blocks picked in place of lines; and the lane at the right of the
 // file, at the width the user picked, which holds each thread on the file, and the comment being
 // written, beside its element; the card open and the switch kept with where the user stands in the
-// work.
+// work. Before a file is picked, the page lays out the same, saying what to do where the file goes
+// and where the threads go in the lane.
+import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "solid-js";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
@@ -37,6 +39,30 @@ const VIEWS = [
 function blockOf(blocks: LineRange[], line: number): number {
   const before = blocks.findLast((block) => block.start <= line) ?? blocks[0];
   return before?.end ?? 0;
+}
+
+// The file at the left and the lane at the right, at the width the user picked, with the border
+// between them that the user drags, scrolling as one, so each card stays beside its element.
+function Sheet(props: { file: JSX.Element; lane: JSX.Element }) {
+  return (
+    <Panes
+      together
+      widths={{ lane: widthOf("lane") }}
+      onWidth={(_, width) => keepWidth("lane", width)}
+    >
+      <Pane min="20rem">{props.file}</Pane>
+      <PaneBorder label="Resize the threads" />
+      {/* At the width the user picked, where the page already has it as the lane opens. */}
+      <Pane
+        id="lane"
+        size={widthOf("lane") === undefined ? 35 : (`${widthOf("lane") ?? 0}px` as const)}
+        min="18rem"
+        class="bg-canvas"
+      >
+        {props.lane}
+      </Pane>
+    </Panes>
+  );
 }
 
 function PickedFile(props: { path: string }) {
@@ -129,12 +155,8 @@ function PickedFile(props: { path: string }) {
   return (
     <section class="h-full">
       <Errored fallback={(error) => <Failure error={error} />}>
-        <Panes
-          together
-          widths={{ lane: widthOf("lane") }}
-          onWidth={(_, width) => keepWidth("lane", width)}
-        >
-          <Pane min="20rem">
+        <Sheet
+          file={
             <Loading fallback={<Hint>Loading the file</Hint>}>
               <div
                 ref={(element) => {
@@ -181,29 +203,22 @@ function PickedFile(props: { path: string }) {
                 </Show>
               </div>
             </Loading>
-          </Pane>
-          <PaneBorder label="Resize the threads" />
-          {/* At the width the user picked, where the page already has it as the lane opens. */}
-          <Pane
-            id="lane"
-            size={widthOf("lane") === undefined ? 35 : (`${widthOf("lane") ?? 0}px` as const)}
-            min="18rem"
-            class="bg-canvas"
-          >
-            {/* The lane lays its threads out once the file's lines are there to lie beside. */}
+          }
+          // The lane lays its threads out once the file's lines are there to lie beside.
+          lane={
             <Loading>
               <ThreadLane
+                file={{ path: props.path, onCommentOnFile: () => setOpen({ kind: "form" }) }}
                 threads={threads()}
                 elementOf={elementOf}
                 topOf={topOf}
                 open={openThread()?.id}
                 onOpen={(id) => (id === undefined ? close() : setOpen({ kind: "thread", id }))}
-                onCommentOnFile={() => setOpen({ kind: "form" })}
                 form={form()}
               />
             </Loading>
-          </Pane>
-        </Panes>
+          }
+        />
       </Errored>
     </section>
   );
@@ -216,12 +231,30 @@ export default function FilePage() {
       when={picked()}
       keyed
       fallback={
-        <Hint>
-          Pick a file at the side, then press a line to comment on it. Hold Shift to take in the
-          lines up to another. Or press the plus beside the file to comment on it as a whole. A
-          Markdown file switches to Rendered at its top, where you press a block to comment on the
-          lines it comes from.
-        </Hint>
+        <Sheet
+          file={
+            <>
+              {/* As tall as the lane's header, so the two read as one strip, as with a file. */}
+              <div class="h-10 border-b border-rule" />
+              <Hint>
+                Pick a file at the side, then press a line to comment on it. Hold Shift to take in
+                the lines up to another. Or press the plus beside the file to comment on it as a
+                whole. A Markdown file switches to Rendered at its top, where you press a block to
+                comment on the lines it comes from.
+              </Hint>
+            </>
+          }
+          lane={
+            <ThreadLane
+              threads={[]}
+              elementOf={() => 0}
+              topOf={() => 0}
+              open={undefined}
+              onOpen={() => undefined}
+              form={undefined}
+            />
+          }
+        />
       }
     >
       {(path) => <PickedFile path={path} />}
