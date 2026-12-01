@@ -147,7 +147,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "033",
+      "task": "Redesign spot's page as 'quiet pink' by the frontend-design skill, rewriting dev/spot/DESIGN.md first and the page's tokens and elements after it, so that the whole page follows one set of rules: one tinted neutral gray family, 1px lines in place of ink outlines and offset shadows, small radii, and pink, the one accent, only on the lines picked, the send button and new answers; in the header, no Connected, Light and Dark as one sun and moon icon button, the context used as a thin bar against the model's window with its tokens, such as 420K / 1M, in the warning color past 85%, and Compact and Clear as small icon buttons named on hover; a plus icon on the lane in place of Comment on the file, opening the whole-file comment in the lane; plugins/spot/README.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -213,7 +220,9 @@
     "Task 031's first Round meets the quick answer; what's left, N4, is tests, which stay deferred as decided, so it goes on to its refactor.",
     "The quick answer's target is in the user's hands as trying, to be tried with the rest before the E2E test, and the work aims next at opportunity 7, answers side by side through subagents while the main session makes the fixes itself, as the chosen order says.",
     "Task 032 is made again in a second Round so that the mod ties a subagent to the comment it answers by the id of the comment whose turn starts it, which the mod already holds, not by Claude Code copying the comment's first line into the subagent's prompt, as the user asked why the comment's id doesn't tie them; the note beside the prompt then asks for one subagent for a question and none for a change, and no longer for the line copied; tests stay deferred as decided.",
-    "Task 032's second Round ties each subagent by the comment's id; what's left, N4, is tests, which stay deferred as decided, so it goes on to its refactor; whether Claude Code keeps subagents to questions shows in the user's try."
+    "Task 032's second Round ties each subagent by the comment's id; what's left, N4, is tests, which stay deferred as decided, so it goes on to its refactor; whether Claude Code keeps subagents to questions shows in the user's try.",
+    "In the design review the user asked: no Connected in the header, as the link shows itself; Light and Dark as one common sun and moon icon; Compact and Clear as small icons, as they took too much room; the context used as a thin bar against the model's window with its tokens, such as 420K / 1M, past 85% in the warning color; and a plus icon on the lane in place of Comment on the file, opening the whole-file comment in the lane.",
+    "spot's page is redesigned as 'quiet pink', recommended and taken when the user said to go on with the feedback: modern, not pop, keeping the pink they like as its one accent; one tinted neutral gray family, 1px lines in place of ink outlines and offset shadows, small radii, pink only on the lines picked, the send button and new answers; made with the frontend-design skill, dev/spot/DESIGN.md rewritten first so that the whole page follows one set of rules."
   ],
   "rn": "0.14.0"
 }
