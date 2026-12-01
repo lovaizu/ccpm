@@ -174,7 +174,7 @@
     },
     {
       "id": "047",
-      "task": "Let the user pick a single cell of a table in a rendered Markdown file on spot's page, and comment on it: the comment names the source line of the cell's row and the cell, by its column's header and its text, so that Claude Code knows the very cell; its thread shows beside the cell as a block's thread does beside its block; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "task": "Let the user pick finer than a block in a rendered Markdown file on spot's page: a single cell of a table, whose comment names the source line of the cell's row and the cell, by its column's header and its text, so that Claude Code knows the very cell; and the lines of a code block, one or a range with Shift as in the source view, such as a line of a directory tree, whose comment names those source lines; each thread shows beside what it's on as a block's thread does; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code"
     }
@@ -296,7 +296,8 @@
     "Task 041's first Round leaves N1, the header strip's 40px also written in ThreadLane.tsx's -mb-10 and pt-10, so a change in PaneHeader.tsx alone shifts the lane's forms off their lines; and N2, Fold's onFold and ThreadLane's file.onCommentOnFile against DESIGN.md's verbs, onOpen and onPick: the generator mends both, as the task asks each written once and one verb for each kind; tests stay deferred as decided.",
     "Task 041's second Round leaves N1: state/session.ts's lose and state/keys.ts raise their toasts themselves, not through showError, so a change of how errors show in notices.ts misses them; a fixer mends it, as the task asks the toast written once; N4, tests, stays deferred as decided; Lane.tsx's stack(), pure logic in a .tsx, goes to the refactor.",
     "On trying the page the user found dev/rn/architecture.md's diagram, an SVG of the repository, unshown in the rendered view, where the page shows an image's alt text alone; images of the repository show, served by spot's server under its token, while images of other sites keep their alt text, as the page loads nothing from other sites.",
-    "On trying the page the user asked to pick a table's cell, not only the whole table, in the rendered view; a cell's source is a part of its row's line, so its comment names that line and the cell by its column's header and text."
+    "On trying the page the user asked to pick a table's cell, not only the whole table, in the rendered view; a cell's source is a part of its row's line, so its comment names that line and the cell by its column's header and text.",
+    "On trying the page the user asked to pick the lines of a code block, such as a directory tree, in the rendered view, as in the source view; added to task 047 with the table's cells, as both pick finer than a block."
   ],
   "rn": "0.14.0"
 }
