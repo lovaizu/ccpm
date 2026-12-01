@@ -29,6 +29,13 @@
   --color-mark: light-dark(#fbe3ed, #552a40);
   --color-warn: light-dark(#9a4a00, #eba640);
   --color-danger: light-dark(#b3261e, #ff9488);
+  /* The colors of code, each drawn from the palette by mixing in OKLab: the keyword's berry and the
+     function's plum are spot mixed into ink, 60% and 30%, the string's amber warn mixed into ink,
+     85%, and the constant's brick danger mixed into ink, 90%. */
+  --color-code-keyword: light-dark(#842648, #f29ebf);
+  --color-code-function: light-dark(#572537, #ecbcce);
+  --color-code-string: light-dark(#884414, #eaae5f);
+  --color-code-constant: light-dark(#a52822, #fd9b91);
 
   /* Japanese comes in the comments, so each stack ends with faces that hold kana and kanji. */
   --font-sans:
@@ -111,6 +118,22 @@
   --ui-font-size: var(--text-body);
   --ui-font-sans: var(--font-sans);
   --ui-font-mono: var(--font-mono);
+  /* The colors of code, in the variables of Shiki's css-variables theme, which
+     src/features/file/highlight.ts colors each token by. A comment takes the muted ink, and the
+     rest of the code, a diff's added and removed lines included, the ink. */
+  --shiki-foreground: var(--color-ink);
+  --shiki-token-keyword: var(--color-code-keyword);
+  --shiki-token-link: var(--color-code-keyword);
+  --shiki-token-function: var(--color-code-function);
+  --shiki-token-string: var(--color-code-string);
+  --shiki-token-string-expression: var(--color-code-string);
+  --shiki-token-constant: var(--color-code-constant);
+  --shiki-token-comment: var(--color-ink-muted);
+  --shiki-token-parameter: var(--color-ink);
+  --shiki-token-punctuation: var(--color-ink);
+  --shiki-token-inserted: var(--color-ink);
+  --shiki-token-deleted: var(--color-ink);
+  --shiki-token-changed: var(--color-ink);
 }
 
 /* A focus ring 2px wide, outside its control, in place of UI SDK's 4px one; a class of a control

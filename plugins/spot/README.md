@@ -9,8 +9,8 @@ and ask for the fix, and **Resolve** takes the thread off the page once you're d
 
 spot is in development, at version 0.1.0. It runs only where Claude Code has turned on plugins'
 function hooks for your account, which you can't turn on yourself. Where it runs, you can pick a
-file, comment on its lines or on the whole file, talk in each comment's thread, and see each change
-to the file at once. The page's header shows the branch, its pull request, and the share of the
+file, read its code colored by its language, comment on its lines or on the whole file, talk in
+each comment's thread, and see each change to the file at once. The page's header shows the branch, its pull request, and the share of the
 session's context in use, and compacts or clears the session. Once you stop spot by `/spot:dn`, the
 next `/spot:up` goes on where you left off, in this session or a later one.
 
@@ -275,6 +275,20 @@ page and when you next run `/spot:up`.
 Claude Code's answers show their Markdown rendered: headings, lists, emphasis, code, quotes,
 tables, and links to other sites, which open in a new tab. A link to a path or an image shows as its
 text, as the page loads nothing from other sites.
+
+### "Does the page color the code as your editor does?"
+
+Yes. The page colors the keywords, strings, constants, functions, and comments of each file by its
+language. The colors come from the page's own palette and follow its light or dark scheme. The
+page finds the language from the file's extension, such as `.ts`, `.py`, or `.md`, or from its
+whole name, such as `Dockerfile`, by the names that [Shiki](https://shiki.style/languages), the
+highlighter that the page uses, gives its languages. A file in no language that Shiki knows shows
+in plain text. You pick lines, and the
+threads lie beside them, the same in a colored file as in a plain one.
+
+A line longer than 1000 characters, such as one of a minified bundle, shows in plain text, as
+coloring it would hold up the page. A line that Claude Code changes shows in plain text for a
+moment, until the page has colored it again.
 
 ### "Can you give the file more room?"
 

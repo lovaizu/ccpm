@@ -121,6 +121,7 @@ function PickedFile(props: { path: string }) {
                   <h2 class="min-w-0 truncate font-mono text-code">{props.path}</h2>
                 </div>
                 <FileLines
+                  path={props.path}
                   lines={lines()}
                   selected={selected()}
                   onSelect={(range) => setOpen({ kind: "form", range })}

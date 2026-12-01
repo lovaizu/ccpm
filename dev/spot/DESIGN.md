@@ -15,8 +15,9 @@ skill, says why the page looks as it does. The values are in the tokens of
   tinted toward the pink enough to read as a hue of their own, with a plum ink for the text in place
   of a near-black, so the page reads as one palette that someone chose. One pink, a peony, the color
   `spot`, is its only accent, and it marks only what the developer acts on: the lines that they
-  picked, the button that sends a comment or a reply, and a new answer. With nothing else pink, the
-  eye goes straight to the place that the feedback is about and to the answer that waits.
+  picked, the button that sends a comment or a reply, and a new answer. With nothing else in the
+  peony, the eye goes straight to the place that the feedback is about and to the answer that
+  waits.
 - **The file is the page.** The developer came to read their own code, so the file takes the
   room, on a sheet lighter than the chrome around it, and the header and the file tree stay quiet.
 - **Lines draw the structure, not shadows.** A 1px line in the grays and a background of its own
@@ -29,7 +30,10 @@ skill, says why the page looks as it does. The values are in the tokens of
   lane lies beside the file, not over it, so a long talk never hides the element it's about, which
   stays marked while its thread is open.
 - **The code reads as it does in the developer's editor.** The page sets the code in the
-  system's monospace face, at the size and line height of a terminal, with no colors of its own.
+  system's monospace face, at the size and line height of a terminal, and colors its keywords,
+  strings, constants, functions, and comments by the file's language, as an editor does. The page
+  draws those colors from its own palette, so the code reads as part of the page, not as a theme
+  pasted into it. A file in no language that the page knows stays in the ink alone.
 - **The page starts in the system's light or dark.** The terminal beside it does, so the page
   matches it with no setting. A button in the header turns the page through System, Light, and
   Dark, and shows the one in use: a screen for System, a sun for Light, and a moon for Dark. The
@@ -83,8 +87,21 @@ to the cards a step lighter still.
 | `focus`            | The keyboard focus                                                                              |
 | `warn`             | The bar of the context used past 85%, and its tokens                                            |
 | `danger`           | What failed                                                                                     |
+| `code-keyword`     | The code's keywords and operators, the keys of JSON and YAML, and a link in Markdown            |
+| `code-function`    | The names of the code's functions, types, and classes, and the attributes of HTML               |
+| `code-string`      | The code's strings, and the tags of HTML                                                        |
+| `code-constant`    | The code's numbers and constants, and the properties of CSS                                     |
 
-Text has a contrast ratio of at least 4.5:1 against its background. The edges of controls, the
+Each of the four colors of code mixes a color of the palette into the ink: a berry for keywords
+and a plum for functions from `spot`, an amber for strings from `warn`, and a brick for constants
+from `danger`. Mixed with the ink, none of them reads as the pink of a selection, a warning, or a
+failure, and the eye still goes to the selected lines first.
+A comment takes `ink-muted`, as it only helps, and the rest of the code `ink`. A diff's added and
+removed lines stay in `ink` too, as the palette holds no pair of hues that reads as added and
+removed, and `danger` says what failed.
+
+Text has a contrast ratio of at least 4.5:1 against its background, the code's colors against
+the sheet and the selected lines' `mark` alike. The edges of controls, the
 pink of a new answer, the fill of the context used against its track, and focus rings have at
 least 3:1 against what lies beside them. Both hold in light and in dark. The `rule`s and the pale
 `mark` need no such contrast, as they only group what something else shows: the selected lines'
@@ -215,6 +232,11 @@ little deeper than before, and the dark page lifts to about GitHub's dark dimmed
 holds one gray family and one pink.
 Comment on the file, a button in the file's header, turns into the plus in the lane's header, as
 the comment that it opens lies in the lane.
+
+The code first had no colors of its own, to keep the page quiet. The developer asked for code
+colored as their editor colors it. Colors of an editor's theme would bring hues that the page
+holds nowhere else, so the code takes colors mixed from the palette instead. The keyword's berry
+holds less of the pink than the accent does, so that the keywords don't read as picked.
 
 The threads first opened in a conversation pane across the right of the page, marked beside their
 elements by round stickers of a speech bubble, as Medium marks the responses beside a paragraph.
