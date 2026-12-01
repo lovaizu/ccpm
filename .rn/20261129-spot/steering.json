@@ -165,12 +165,19 @@
       "task": "Show in the file tree on the left of spot's page where threads are: a file with threads not yet resolved carries a badge with their count, and a folder that holds such a file a mark, so that a folded folder shows it too, each kept up as threads come and go; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code",
+      "next": "refactorer",
       "evaluated": 2,
-      "next": "refactorer"
+      "entry": "03-refactor"
     },
     {
       "id": "042",
       "task": "Place Resolve at the right of a thread's card on spot's page, where the user looks for it, as its word alone, with no check mark, as GitHub shows Resolve conversation; and drop the Send button of the comment form, a comment sent by its key as the line under the field names it, as a reply already is; and name the lane header's Resolve all Clear comments, as it deletes the open file's threads, not marks them resolved; where Claude Code's keys can't be read, the form still has a way to send, and its notice, now ending in a doubled stop after a reason that ends in one, reads cleanly; and show beside the header's globe the short code of the language in use, EN or JA, so that the button shows the language the page is in as the scheme's shows its scheme; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "044",
+      "task": "Make every word of spot's page in Japanese, in dev/spot/src/i18n/ja.ts, read as natural Japanese that a Japanese developer would write in a tool's UI, with the terms that GitHub's and VS Code's Japanese UI use for the same things, such as 解決 and コメント, and the same term for the same thing throughout, keeping what each says as en.ts says it.",
       "kind": "code",
       "refactor": "refactor-code"
     },
@@ -294,7 +301,8 @@
     "Task 039's first Round leaves N4, tests, which stay deferred as decided; and the evaluator found the README's new section \"How do you find the files that hold threads?\" placed inside the section before it, taking that section's paragraph on Claude Code's rendered answers under it; the generator moves the section to where it holds only its own paragraphs.",
     "On trying the page the user found the globe unchanged when the language switched: a language switch keeps its globe as sites do, and shows the language in use beside it, here its short code, EN or JA; added to task 042.",
     "The user asked again to drop the comment form's Send to Claude Code button, which task 042 drops; task 042 goes next, after task 039, as the user waits on it.",
-    "Task 039's second Round leaves N3, the badge's and dot's names for screen readers unsaid in README and DESIGN.md, which needs no remedy: the message files hold those words, and a document keeps the reasons for its choices, not what the deliverable shows; tests stay deferred as decided; it goes on to its refactor."
+    "Task 039's second Round leaves N3, the badge's and dot's names for screen readers unsaid in README and DESIGN.md, which needs no remedy: the message files hold those words, and a document keeps the reasons for its choices, not what the deliverable shows; tests stay deferred as decided; it goes on to its refactor.",
+    "The user found the page's Japanese unnatural, as in 別の AI による速答, mended at once, and asked that all of it be reviewed; a task reviews every word of ja.ts, after task 042, which changes words of the page."
   ],
   "rn": "0.14.0"
 }
