@@ -1,6 +1,7 @@
-// Where the user stands in the work: the answers they've seen, the file they picked, and the card
-// open in that file's lane, as spot's server keeps them in the repository's .spot/, so that a
-// reload, or the page of the server's next run, goes on where the user left off.
+// Where the user stands in the work: the answers they've seen, the file they picked, the card open
+// in that file's lane, and whether a Markdown file shows rendered, as spot's server keeps them in
+// the repository's .spot/, so that a reload, or the page of the server's next run, goes on where the
+// user left off.
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { isObject, keep } from "../api/server";
@@ -33,7 +34,8 @@ function viewOf(value: unknown): View {
     !Array.isArray(value.seen) ||
     !value.seen.every((id) => typeof id === "string") ||
     (value.picked !== undefined && typeof value.picked !== "string") ||
-    (value.open !== undefined && !isObject(value.open))
+    (value.open !== undefined && !isObject(value.open)) ||
+    (value.rendered !== undefined && typeof value.rendered !== "boolean")
   ) {
     throw new Error("spot: the server told of where you stand in a form that the page can't read");
   }
@@ -74,6 +76,7 @@ export function keepView(change: {
   seen?: string[];
   picked?: string | undefined;
   open?: Open | undefined;
+  rendered?: boolean;
 }): void {
   current = { ...current, ...change };
   setView(current);

@@ -1,6 +1,7 @@
 // What spot keeps of the work in the repository's .spot/, so that the next run of its server
 // goes on where the user left off: the threads, and where the user stands among them, the answers
-// they've seen, the file they picked, and the card open in the lane; and its form on disk, a
+// they've seen, the file they picked, the card open in the lane, and whether a Markdown file shows
+// rendered; and its form on disk, a
 // .gitignore that keeps all of .spot/ out of git and state.json with the rest.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,10 +20,11 @@ export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: strin
 
 /**
  * Where the user stands in the work, as the page tells it: the ids of the comments and replies
- * whose answers the user has seen, the path of the file picked, from the repository's top, and the
- * card open in the lane of that file.
+ * whose answers the user has seen, the path of the file picked, from the repository's top, the
+ * card open in the lane of that file, and whether a Markdown file shows rendered, true, or as its
+ * source lines, false or absent.
  */
-export type View = { seen: string[]; picked?: string; open?: Open };
+export type View = { seen: string[]; picked?: string; open?: Open; rendered?: boolean };
 
 /** The work as kept: the threads, in the order they were opened, and where the user stands. */
 export type Work = { threads: Thread[]; view: View };
@@ -44,11 +46,12 @@ function openOf(value: unknown): Open | undefined {
 
 /**
  * Gives where the user stands of a JSON value, `{ "seen": [<id>, ...], "picked"?: <path>, "open"?:
- * <card> }`, as the page sends it. Throws WrongMessage, naming what it accepts, for any other.
+ * <card>, "rendered"?: <boolean> }`, as the page sends it. Throws WrongMessage, naming what it
+ * accepts, for any other.
  */
 export function viewOf(value: unknown): View {
   if (!isObject(value)) throw new WrongMessage("a view must be a JSON object");
-  const { seen, picked } = value;
+  const { seen, picked, rendered } = value;
   if (!Array.isArray(seen) || !seen.every(isText)) {
     throw new WrongMessage('a view\'s "seen" must be a list of the ids of comments and replies');
   }
@@ -57,8 +60,18 @@ export function viewOf(value: unknown): View {
       "a view's \"picked\" must be the path of a file from the repository's top, or left out",
     );
   }
+  if (rendered !== undefined && typeof rendered !== "boolean") {
+    throw new WrongMessage(
+      'a view\'s "rendered" must be true where a Markdown file shows rendered, false where it shows its source lines, or left out',
+    );
+  }
   const open = openOf(value.open);
-  return { seen, ...(picked !== undefined && { picked }), ...(open && { open }) };
+  return {
+    seen,
+    ...(picked !== undefined && { picked }),
+    ...(open && { open }),
+    ...(rendered !== undefined && { rendered }),
+  };
 }
 
 function workOf(value: unknown): Work {

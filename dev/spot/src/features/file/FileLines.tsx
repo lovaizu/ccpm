@@ -1,9 +1,9 @@
 // How the page shows a file: its lines, each with its number, each an element that the user points
 // at and picks for a comment, its code colored by its language, and the selected lines marked.
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { For, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import type { LineRange } from "../../state/feedback";
-import { runsOf, type Run } from "./highlight";
+import { useRuns } from "./highlight";
 
 /**
  * Shows `lines`, numbered from 1, with `selected` marked and a faint glow on the frame of the line
@@ -12,8 +12,7 @@ import { runsOf, type Run } from "./highlight";
  * before to this one. No line wraps: where one is wider than the place given, the lines scroll
  * sideways together. Each line's item carries `data-line` with its number, so what lies beside
  * the file finds where the line is. Each line's code takes the colors and faces of the language
- * that `path` names, as runsOf() of highlight.ts reads it, once they come, and shows plain until
- * then, or for good where runsOf() gives none.
+ * that `path` names, as useRuns() of highlight.ts gives them.
  */
 export default function FileLines(props: {
   path: string;
@@ -27,27 +26,10 @@ export default function FileLines(props: {
     if (!extending) anchor = line;
     props.onSelect({ start: Math.min(anchor, line), end: Math.max(anchor, line) });
   };
-  // The runs of the lines as last read, which a line takes only while its text is what they were read
-  // from, so that a line that Claude Code changed shows plain until its new colors come, and the
-  // lines that it left keep theirs meanwhile.
-  const [runs, setRuns] = createSignal<Run[][] | undefined>();
-  createEffect(
-    () => ({ path: props.path, lines: props.lines }),
-    ({ path, lines }) => {
-      let current = true;
-      void runsOf(path, lines).then((read) => {
-        if (current) setRuns(read);
-      });
-      // The lines may change again before their colors come, which then come too late to show.
-      return () => {
-        current = false;
-      };
-    },
+  const runsAt = useRuns(
+    () => props.path,
+    () => props.lines,
   );
-  const runsAt = (index: number, line: string): Run[] | undefined => {
-    const read = runs()?.[index];
-    return read?.map((run) => run.text).join("") === line ? read : undefined;
-  };
   const isSelected = (line: number) =>
     props.selected !== undefined && line >= props.selected.start && line <= props.selected.end;
   return (

@@ -9,8 +9,9 @@ and ask for the fix, and **Resolve** takes the thread off the page once you're d
 
 spot is in development, at version 0.1.0. It runs only where Claude Code has turned on plugins'
 function hooks for your account, which you can't turn on yourself. Where it runs, you can pick a
-file, read its code colored by its language, comment on its lines or on the whole file, talk in
-each comment's thread, and see each change to the file at once. The page's header shows the branch, its pull request, and the share of the
+file, read its code colored by its language, read a Markdown file rendered with its Mermaid
+diagrams drawn, comment on its lines, on a block of the rendered Markdown, or on the whole file, talk
+in each comment's thread, and see each change to the file at once. The page's header shows the branch, its pull request, and the share of the
 session's context in use, and compacts or clears the session. Once you stop spot by `/spot:dn`, the
 next `/spot:up` goes on where you left off, in this session or a later one.
 
@@ -328,6 +329,30 @@ A line longer than 1000 characters, such as one of a minified bundle, shows in p
 coloring it would hold up the page. A line that Claude Code changes shows in plain text for a
 moment, until the page has colored it again.
 
+### "Can you read a Markdown file as it renders?"
+
+Yes. A Markdown file, one whose name ends in `.md` or `.markdown`, has a switch of two views at the
+right of its path. **Source** shows its lines, as any other file shows, and **Rendered** shows it
+as GitHub renders it, its headings, lists, emphasis, quotes, tables, and code, each code block colored by its
+language as a file of that language is. Links and images show as they do in Claude Code's answers.
+
+A code block of the language `mermaid` shows as its diagram, in the page's colors, and changes with
+the page's light or dark scheme. Where Mermaid can't draw a diagram, such as one with a mistake in
+it, the block shows its source under Mermaid's reason, so you see what to fix. The page loads
+Mermaid only once a diagram shows.
+
+In the rendered view, you comment on a block in place of lines: a paragraph, the text of a list
+item, a heading, a code block, a diagram, or a table. Press the block, or the number of its first
+line in the margin beside it, and the comment form opens beside it, on the source lines that the
+block comes from. The prompt names those lines, as
+`A comment from spot on README.md, lines 3-4 (<id>):`, so Claude Code reads the Markdown that you
+mean. Each thread lies beside the block that its last line lies in, and the page marks the block
+while its thread is open, as it marks lines in the source view. A thread that you started on lines in the
+source view shows beside its block in the rendered view too, and back.
+
+spot keeps your choice of Source or Rendered for every Markdown file, with the rest of the work, so
+a reload or the next `/spot:up` shows Markdown as you left it.
+
 ### "Can you give the file more room?"
 
 Yes. Drag the border between the file list and the file, or the one between the file and the lane
@@ -353,7 +378,7 @@ them again.
 spot keeps the work in the folder `.spot/` at the top of your repository, whatever folder of it
 the session is in: each
 thread that you haven't resolved, with its answers, which answers you've read, the file that you
-picked, and the card open in the lane. The folder holds a `.gitignore` of its own that leaves all of
+picked, the card open in the lane, and whether Markdown shows rendered. The folder holds a `.gitignore` of its own that leaves all of
 `.spot/` out of git, so `git status` never shows it, and you add no line to your own `.gitignore`.
 The work goes when you remove the folder, as when you remove a worktree with it.
 Where the file that you picked is no longer a file of the repository, as once it's removed or

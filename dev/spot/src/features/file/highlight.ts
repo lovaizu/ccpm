@@ -3,6 +3,7 @@
 // Shiki's CSS variables, which src/App.css sets to the page's colors of code.
 import type { JSX } from "@solidjs/web";
 import type { BundledLanguage } from "shiki";
+import { createEffect, createSignal } from "solid-js";
 import {
   createCssVariablesTheme,
   createHighlighterCore,
@@ -111,15 +112,9 @@ function languageOf(path: string): Language | undefined {
   return LANGUAGES.get(name) ?? LANGUAGES.get(name.slice(name.lastIndexOf(".") + 1));
 }
 
-/**
- * Gives the runs of each of `lines`, in their order, as the language of the file at `path` reads
- * them, the runs of each line joined being that line. Gives undefined where the file's name, whole
- * or by its extension, case aside, names none of the languages that the page carries, such as `ts`,
- * `py`, `md` or `Dockerfile`, or where the language's grammar doesn't load from the server, so the
- * file shows plain. A line longer than 1000 characters comes as one run with no color, so it takes
- * the ink. Never rejects.
- */
-export async function runsOf(path: string, lines: string[]): Promise<Run[][] | undefined> {
+// The runs of each of `lines`, in their order, as the language of the file at `path` reads them, or
+// undefined where the page doesn't carry the language or its grammar doesn't load. Never rejects.
+async function runsOf(path: string, lines: string[]): Promise<Run[][] | undefined> {
   const language = languageOf(path);
   if (language === undefined) return undefined;
   const shiki = await highlighterOf();
@@ -138,4 +133,41 @@ export async function runsOf(path: string, lines: string[]): Promise<Run[][] | u
   return tokens.map((line) =>
     line.map((token) => ({ text: token.content, style: getTokenStyleObject(token) })),
   );
+}
+
+/**
+ * Gives, for `lines()`, the lines of a file named `path()`, a function that gives the runs of the
+ * line at `index`, from 0, whose text is `line`, in their order, joined being that line, as the
+ * file's language reads them. The function gives undefined, so the line shows plain, until they
+ * come, for a line whose text isn't what they were read from, as once Claude Code changes it, and
+ * for good where the file's name, whole or by its extension, case aside, names none of the
+ * languages that the page carries, such as `ts`, `py`, `md` or `Dockerfile`, or where the
+ * language's grammar doesn't load from the server. A line longer than 1000 characters comes as one
+ * run with no color, so it takes the ink. Call it where a component runs, as it reads them again on
+ * each change to `path()` or `lines()`.
+ */
+export function useRuns(
+  path: () => string,
+  lines: () => string[],
+): (index: number, line: string) => Run[] | undefined {
+  // The runs of the lines as last read, which the lines that Claude Code left keep while the
+  // changed ones wait for their new colors.
+  const [runs, setRuns] = createSignal<Run[][] | undefined>();
+  createEffect(
+    () => ({ path: path(), lines: lines() }),
+    (now) => {
+      let current = true;
+      void runsOf(now.path, now.lines).then((read) => {
+        if (current) setRuns(read);
+      });
+      // The lines may change again before their colors come, which then come too late to show.
+      return () => {
+        current = false;
+      };
+    },
+  );
+  return (index, line) => {
+    const read = runs()?.[index];
+    return read?.map((run) => run.text).join("") === line ? read : undefined;
+  };
 }

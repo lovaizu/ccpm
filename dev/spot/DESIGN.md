@@ -24,8 +24,10 @@ skill, says why the page looks as it does. The values are in the tokens of
   set apart each region and each card, never an outline in ink or a shadow, so that nothing but the
   pink stands out of the page.
 - **The developer points at an element, whatever the file.** The element under the mouse cursor, a
-  line of a text file, shows a faint gray glow on its frame, so that the developer knows which
-  element a press picks. Each thread is a card in a lane at the right of the file, beside its
+  line of a text file or a block of a rendered Markdown file, shows a faint gray glow on its frame,
+  so that the developer knows which element a press picks. A block of rendered Markdown carries the
+  number of its first source line in the margin, where a line carries its own, so the developer
+  picks a paragraph as they pick a line, and the comment still names the source lines. Each thread is a card in a lane at the right of the file, beside its
   element, as Google Docs keeps its comments beside the text, so the talk stays at its place. The
   lane lies beside the file, not over it, so a long talk never hides the element it's about, which
   stays marked while its thread is open.
@@ -36,6 +38,13 @@ skill, says why the page looks as it does. The values are in the tokens of
   pasted into it. The code takes the faces of its tokens too, as [Type](#type) says. A file in a
   language that the page doesn't carry stays in the ink alone, as the page carries only the
   languages common in repositories, so that every copy of spot stays small.
+- **A document reads as it renders, and its diagrams as drawings.** A Markdown file switches
+  between its source lines and its rendered view, as GitHub shows both, since a developer reviews a
+  document by how it reads and its source by what it says. The rendered view sets its text in the
+  chrome's type, as Claude Code's answers take it, so that a document and the talk about it read
+  alike. Mermaid draws each diagram in the page's own colors, as the code takes them, so a diagram
+  reads as part of the page. A diagram that Mermaid can't draw shows its source under the reason in
+  `danger`, as a failure says what failed.
 - **The page starts in the system's light or dark.** The terminal beside it does, so the page
   matches it with no setting. A button in the header turns the page through System, Light, and
   Dark, and shows the one in use: a screen for System, a sun for Light, and a moon for Dark. The
@@ -84,11 +93,11 @@ to the cards a step lighter still.
 | `rule`             | The 1px lines between the regions of the page, the borders dragged between the panes, the edges of the cards, and the dashed edge of another AI's quick answer |
 | `input`            | The edges of controls, and the border under the pointer as the developer drags it              |
 | `hover`            | What a pointer rests on, the file open in the tree, and the track of the context used          |
-| `spot`, `on-spot`  | The selected lines' numbers, the button that sends, and a new answer, and the text on them     |
-| `mark`             | The selected lines, the element of the open thread, and the file's header while a comment on the whole file is open |
+| `spot`, `on-spot`  | The selected lines' and blocks' numbers, the button that sends, and a new answer, and the text on them |
+| `mark`             | The selected lines and blocks, the element of the open thread, the file's header while a comment on the whole file is open, and a diagram's notes |
 | `focus`            | The keyboard focus                                                                              |
 | `warn`             | The bar of the context used past 85%, and its tokens                                            |
-| `danger`           | What failed                                                                                     |
+| `danger`           | What failed, a diagram that Mermaid can't draw among it                                         |
 | `code-keyword`     | The code's keywords and operators, the keys of JSON and YAML, and a link in Markdown            |
 | `code-function`    | The names of the code's functions, types, and classes, and the attributes of HTML               |
 | `code-string`      | The code's strings, and the tags of HTML                                                        |
@@ -113,6 +122,11 @@ The glow on the element under the cursor, the shadow `glow`, is the gray of `ink
 it shows where a press lands without taking the eye from the selected lines. It needs no contrast,
 as the press itself shows what it picked.
 
+A diagram takes the roles that the page gives what it draws: its shapes take `raised` within an
+edge of `input`, its lines `ink-muted`, its text `ink`, and its notes `mark`, with no shadow, as
+nothing on the page casts one. The page draws it again in the other scheme's values as the scheme
+changes.
+
 A field for text has a 1px edge in `input`, which turns `focus` while it has focus, in place of a
 thick ring, so that the talk in a thread draws the eye before the field to reply in.
 
@@ -123,7 +137,7 @@ ring outside one would lie under its neighbors. The ring lies inside the number 
 
 ## Type
 
-- **System sans-serif** sets the chrome and the comments. The developer writes comments in their
+- **System sans-serif** sets the chrome, the comments, and a rendered Markdown file. The developer writes comments in their
   own language, often Japanese, and the system's face holds its kana and kanji. The page loads no
   face of its own, as it loads nothing from other sites.
 - **System monospace** sets the code, its path, and the branch, as the developer's editor and
@@ -147,9 +161,10 @@ code keeps its own indentation.
 
 The header holds the page's name at the left, with the branch and its pull request, and at the
 right the context used, Compact and Clear, and the button of the scheme. The file's own
-header holds its path, and the lane's header beside it, as tall, holds the plus that comments on
-the whole file, so the two read as one strip across the page and stick at its top as the file
-scrolls. The threads on the whole file lie at the top of the lane, under the plus.
+header holds its path, and, for a Markdown file, the switch of Source and Rendered at its right,
+small, as it changes only how the file reads. The lane's header beside it, as tall, holds the
+plus that comments on the whole file, so the two read as one strip across the page and stick at
+its top as the file scrolls. The threads on the whole file lie at the top of the lane, under the plus.
 
 ```text
 +---------------------------------------------------------------------------------+
@@ -177,7 +192,9 @@ Dark.
 The selected lines' numbers turn into one solid pink stroke down the margin, and the lines beside
 them take the pale `mark`. The comment form opens as a card in the lane beside the last selected
 line, before the threads already there, or at the lane's top for the whole file, whose header then
-takes the `mark`, so the comment sits where it's about. Once sent, its thread opens as a card in its
+takes the `mark`, so the comment sits where it's about. In the rendered view, a selected block
+takes the `mark` and its number the pink, as lines do, and its comment form and threads lie beside
+the block's top. Once sent, its thread opens as a card in its
 place, and the file marks its lines in the same way while it's open.
 The open card pushes the cards after it down the lane, and the cards before it move up where they
 have room, so that the open card stays beside its element. The open thread of an element comes
