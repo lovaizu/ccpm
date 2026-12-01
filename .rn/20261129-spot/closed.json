@@ -427,6 +427,15 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "045",
+      "task": "Open plugins/spot/README.md with a concept clip of 10 to 15 seconds that shows at a glance what spot is for: a line of a file picked on the page, a comment on it, Claude Code's answer in its thread, and the fix showing on the page; recorded from the real page on a sample repository, without the user's own files, as an animated image in plugins/spot/images/, an animated WebP or GIF of a few MB, that plays inline on GitHub with no click and loops; and retake the README's screenshots to show the page as it now is.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
