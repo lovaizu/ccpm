@@ -1,0 +1,45 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Which folder spot works in: the top of the git repository that the session's working folder lies",
+        "// How a measure against a known whole looks: a thin bar in the grays, filled up to the measure, with",
+        "// How the user looks after the session from the page: how much of its context is used, as a bar",
+        "// Which file the page shows: the one that the address names by its search parameter `path`, so that"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * Gives the top of the git repository that `folder` lies in, or `folder` itself where git finds no",
+        " * Shows `value` of `max` as a bar, with `text` beside it, named by `label` to screen readers, who",
+        " * A button showing `children`, filled where `primary` is true, and 28px tall in the small size",
+        "/** Gives the scheme that the header's button turns to from `name`: Light, Dark, then System. */"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "      'the preference \"scheme\" must be \"system\", \"light\", or \"dark\", or left out',",
+        "      'a session\\'s \"context\" must be { \"tokens\": <whole number from 0>, \"window\": <whole number from 1>, \"percent\": <whole number from 0 to 100> }, or left out',",
+        "    `spot: tree: git can't list the files of ${root}: ${listed.stderr.toString().trim()}`,"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "A maintainer finds each behavior of the page in what spot agreed for it, and what the page does matches it. Today the scheme button shows no gray when the pointer rests on it, in light and in dark: its background stays transparent. DESIGN.md says `hover` colors \"What a pointer rests on\", and IconButton.tsx's opening promises \"on the gray of hover while the pointer rests on it\". Two more behaviors have no matching agreed case. plugins/spot/README.md says nothing of the page letting go of a restored file that is no longer in the repository, which picked.ts does. plugins/spot/CHANGELOG.md:15 still says \"Light or Dark and the widths of the file list and the lane stay in spot's data folder\", while the kept scheme can now be System too."
+    },
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes spot's page, server, scripts or hooks runs one test for each case of spot's specification, its edges and refusals included, each named for its case. Examples are the scheme turning System, Light, Dark; the warning past 85%; the repository's root from a subfolder; and a restored file that is gone being let go. A failing test then tells them which behavior broke. spot has no tests today, and check.sh's coverage run counts only the Python plugins."
+    },
+    {
+      "condition": "N6",
+      "good_when": "Every line of spot's TypeScript has a case that calls for it, and a test asserts that case's whole result, so a behavior change no test notices can't land. Today no test runs any of spot's code."
+    }
+  ]
+}

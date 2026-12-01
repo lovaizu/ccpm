@@ -156,8 +156,8 @@
       "task": "Redesign spot's page as 'quiet pink' by the frontend-design skill, rewriting dev/spot/DESIGN.md first and the page's tokens and elements after it, so that the whole page follows one set of rules: one tinted neutral gray family, 1px lines in place of ink outlines and offset shadows, small radii, and pink, the one accent, only on the lines picked, the send button and new answers; in the header, no Connected, Light and Dark as one sun and moon icon button, the context used as a thin bar against the model's window with its tokens, such as 420K / 1M, in the warning color past 85%, and Compact and Clear as small icon buttons named on hover; a plus icon on the lane in place of Comment on the file, opening the whole-file comment in the lane; plugins/spot/README.md says so. On the user's try: Compact and Clear as small buttons with their words; the scheme button turning through System, Light and Dark, showing the one in use; icon buttons 32px with 16px icons, as GitHub's; the dark background lifted to about GitHub's dark dimmed; the palette looked over again by the frontend-design skill so that it reads as chosen, not plain, within one gray family and the one pink; the tokens past 85% in the warning color as the bar; spot showing the repository's root whatever folder the session is in; and a file the page restores that is no longer a file of the repository let go quietly.",
       "kind": "code",
       "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "evaluator",
+      "evaluated": 2,
+      "next": "weigh",
       "entry": "02-content"
     }
   ],
