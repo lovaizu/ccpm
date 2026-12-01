@@ -14,6 +14,7 @@ import { readPreferences, preferencesOf, writePreferences, type Preferences } fr
 import {
   commandOf,
   endingOf,
+  handoffOf,
   interimOf,
   isRefusal,
   objectOf,
@@ -163,6 +164,43 @@ function servePage(settings: Settings, relay: Relay, threads: Threads, kept: Kep
   });
 }
 
+/**
+ * Answers what the mod tells at `pathname` of a comment or reply of the page, putting it in its
+ * thread: where it stands, another AI's quick answer, what Claude Code said as it handed it to a
+ * subagent, and how its turn ended. Gives undefined for any other path.
+ */
+function tellThread(
+  request: Request,
+  pathname: string,
+  threads: Threads,
+): Promise<Response> | undefined {
+  if (pathname === "/progress") {
+    return answerMessage(request, progressOf, ({ id, progress }) => {
+      threads.advance(id, progress);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/interims") {
+    return answerMessage(request, interimOf, ({ id, interim }) => {
+      threads.putInterim(id, interim);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/handoffs") {
+    return answerMessage(request, handoffOf, ({ id, handoff }) => {
+      threads.putHandoff(id, handoff);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/answers") {
+    return answerMessage(request, endingOf, ({ id, ending }) => {
+      threads.end(id, ending);
+      return NO_CONTENT();
+    });
+  }
+  return undefined;
+}
+
 function serveMod(settings: Settings, relay: Relay, threads: Threads, kept: Kept): void {
   rmSync(settings.socket, { force: true });
   Bun.serve({
@@ -178,23 +216,9 @@ function serveMod(settings: Settings, relay: Relay, threads: Threads, kept: Kept
           return NO_CONTENT();
         });
       }
-      if (pathname === "/progress" && request.method === "POST") {
-        return answerMessage(request, progressOf, ({ id, progress }) => {
-          threads.advance(id, progress);
-          return NO_CONTENT();
-        });
-      }
-      if (pathname === "/interims" && request.method === "POST") {
-        return answerMessage(request, interimOf, ({ id, interim }) => {
-          threads.putInterim(id, interim);
-          return NO_CONTENT();
-        });
-      }
-      if (pathname === "/answers" && request.method === "POST") {
-        return answerMessage(request, endingOf, ({ id, ending }) => {
-          threads.end(id, ending);
-          return NO_CONTENT();
-        });
+      if (request.method === "POST") {
+        const told = tellThread(request, pathname, threads);
+        if (told !== undefined) return told;
       }
       if (pathname === "/session" && request.method === "POST") {
         return answerMessage(

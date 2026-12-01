@@ -1,5 +1,6 @@
 // The form of a thread of feedback, and its check: the lines it's on, and each comment and reply in
-// it with where it stands, another AI's quick answer, and how its turn ended. The server, which
+// it with where it stands, another AI's quick answer, what Claude Code said as it handed it to a
+// subagent, and how its turn ended. The server, which
 // keeps it, and the page, which reads it, import it, so it uses only what JavaScript itself has.
 import { isObject, isText } from "./message";
 
@@ -19,13 +20,16 @@ export type Lines = { start: number; end: number };
  * `progress`, where it stands, until the turn that it started ends; then with Claude Code's answer,
  * or `interrupted` where the user interrupted that turn. `interim` is what another AI said at once,
  * while it waited for Claude Code, of what Claude Code was busy with, where one did; it stays once
- * Claude Code's answer comes, and is never Claude Code's answer.
+ * Claude Code's answer comes, and is never Claude Code's answer. `handoff` is the sentence that
+ * Claude Code ended its turn with, where it handed the comment or reply to a subagent, whose report
+ * is then `answer`; it stays once the report comes.
  */
 export type Exchange = {
   id: string;
   comment: string;
   progress?: Progress;
   interim?: string;
+  handoff?: string;
   answer?: string;
   interrupted?: true;
 };
@@ -53,6 +57,7 @@ function isExchange(value: unknown): value is Exchange {
     typeof value.comment === "string" &&
     (value.progress === undefined || PROGRESS.includes(value.progress as never)) &&
     (value.interim === undefined || typeof value.interim === "string") &&
+    (value.handoff === undefined || typeof value.handoff === "string") &&
     (value.answer === undefined || typeof value.answer === "string") &&
     (value.interrupted === undefined || value.interrupted === true)
   );

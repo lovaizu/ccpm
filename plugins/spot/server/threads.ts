@@ -1,7 +1,8 @@
 // Which threads of feedback the page shows: each opened by a comment on a file's lines or on the
 // file as a whole, the comments and replies in it each with where it stands until Claude Code's
-// answer comes, then with the answer, and with another AI's quick answer where one came while it
-// waited, until the user resolves the thread.
+// answer comes, then with the answer, with another AI's quick answer where one came while it
+// waited, and with what Claude Code said as it handed it to a subagent where it did, until the user
+// resolves the thread.
 import { WrongMessage } from "./message";
 import type { Ending } from "./relay";
 import { isLine, PROGRESS, type Exchange, type Lines, type Progress, type Thread } from "./thread";
@@ -142,6 +143,19 @@ export class Threads {
     this.#change(id, (exchange) => {
       if (exchange.progress !== "taken" && exchange.progress !== "waiting") return false;
       exchange.interim = interim;
+      return true;
+    });
+  }
+
+  /**
+   * Puts `handoff`, the sentence that Claude Code ended its turn with as it handed the comment or
+   * reply `id` to a subagent, with it, leaving where it stands as it is, as the subagent's report is
+   * its answer to come. Leaves the threads alone where none holds it, as once its thread was
+   * resolved.
+   */
+  putHandoff(id: string, handoff: string): void {
+    this.#change(id, (exchange) => {
+      exchange.handoff = handoff;
       return true;
     });
   }

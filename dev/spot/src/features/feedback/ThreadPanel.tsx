@@ -1,6 +1,7 @@
 // How a thread shows in its open card in the lane: a chat, the user's comment and replies in bubbles
 // at the right and, under each, another AI's quick answer where one came, marked as not Claude
-// Code's, then where it stands until Claude Code's answer to it takes that place at the left across
+// Code's, then what Claude Code said as it handed it to a subagent, muted at the left, where it did,
+// then where it stands until Claude Code's answer to it takes that place at the left across
 // the card's width, its Markdown rendered, scrolled within the card to the newest message; the field
 // to reply in, which sends by its key, and Resolve, its word alone, at its bottom right.
 import { toast } from "@ui-sdk/solid/toast";
@@ -46,7 +47,8 @@ function Answer(props: { exchange: Exchange }) {
 /**
  * Shows `thread`: each comment and reply in the order sent, each followed by another AI's quick
  * answer of what Claude Code is busy with, under a label that says it isn't Claude Code's, where one
- * came, then by Claude Code's answer, or by a line that says the user interrupted its turn; before
+ * came, then by the sentence that Claude Code handed it to a subagent with, in muted text, where it
+ * did, then by Claude Code's answer, the subagent's report where it handed it on, or by a line that says the user interrupted its turn; before
  * that, by a line that says the server took it, then one that says it waits while Claude Code is
  * busy, where it does, then by a spinner with no percentage while the turn that it started runs.
  * While `open` is true, as the user sees it, its messages scroll within it, no taller than half the
@@ -65,12 +67,12 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean }) {
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
   // What's shown of the thread while it's open: each message sent, where each stands, and each
-  // quick answer, answer or interruption that came.
+  // quick answer, handoff, answer or interruption that came.
   const shown = () =>
     props.open
       ? props.thread.exchanges.map(
           (each) =>
-            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.answer ?? ""}:${each.interrupted}`,
+            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.answer ?? ""}:${each.interrupted}`,
         )
       : [];
   createEffect(shown, (now) => {
@@ -109,6 +111,14 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean }) {
               {/* Labeled so that the user never takes it for Claude Code's answer. */}
               <Show when={exchange.interim}>
                 {(interim) => <Aside label={t("thread.quickAnswer")}>{interim()}</Aside>}
+              </Show>
+              {/* Claude Code's own words, muted, as they only say that its answer follows. */}
+              <Show when={exchange.handoff}>
+                {(handoff) => (
+                  <div class="text-ink-muted">
+                    <Markdown text={handoff()} />
+                  </div>
+                )}
               </Show>
               <Answer exchange={exchange} />
             </li>

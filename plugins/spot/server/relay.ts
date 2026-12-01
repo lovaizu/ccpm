@@ -117,6 +117,24 @@ export function interimOf(text: string): { id: string; interim: string } {
   return { id, interim: interim.trim() };
 }
 
+/**
+ * Gives the id and the note of the mod's JSON, `{ "id": <a command's id>, "handoff": <text> }`, with
+ * the sentence that Claude Code ended its turn with as it handed that command's prompt to a
+ * subagent, its spaces at either end left off. Throws WrongMessage, naming what it accepts, for any
+ * other text, and for a note of no text.
+ */
+export function handoffOf(text: string): { id: string; handoff: string } {
+  const message = objectOf(text, "a handoff");
+  const id = idOf(message.id, "a handoff");
+  const { handoff } = message;
+  if (typeof handoff !== "string" || handoff.trim() === "") {
+    throw new WrongMessage(
+      'a handoff\'s "handoff" must be the text that Claude Code handed the question on with',
+    );
+  }
+  return { id, handoff: handoff.trim() };
+}
+
 /** Gives whether a command's result is a refusal, `{ "error": <why> }`, as the mod writes one. */
 export function isRefusal(result: unknown): boolean {
   return isObject(result) && typeof result.error === "string";

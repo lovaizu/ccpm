@@ -78,7 +78,9 @@ skill, says why the page looks as it does. The values are in the tokens of
   their Markdown rendered in the chrome's type. Neither carries a name, as the side shows who wrote
   it. Another AI's quick answer, which says at once what Claude Code is busy with while a comment
   waits, is a third voice that the side can't tell apart, so it lies at the left in muted text,
-  inside a dashed edge, under a label that says it isn't Claude Code's answer. Only the thread the
+  inside a dashed edge, under a label that says it isn't Claude Code's answer. The sentence with
+  which Claude Code hands a question to a subagent is Claude Code's own, so it lies at the left
+  with no label, in muted text, as it only says that the answer follows. Only the thread the
   developer reads is open, the others folded to a row each, so the talk at hand reads without the
   rest.
 - **Motion answers the developer, with two exceptions.** A button gives a little as it's pressed.
@@ -103,7 +105,7 @@ to the cards a step lighter still.
 | `raised`           | The notifications, the menus, the dialogs, and every field                                      |
 | `float`            | The comment form's card and the threads' cards                                                  |
 | `bubble`           | The developer's own messages in a thread                                                        |
-| `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, the context used, and another AI's quick answer, and the dot of a folder that holds threads |
+| `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, the context used, another AI's quick answer, the sentence with which Claude Code hands a question on, and the dot of a folder that holds threads |
 | `rule`             | The 1px lines between the regions of the page, the borders dragged between the panes, the edges of the cards, and the dashed edge of another AI's quick answer |
 | `input`            | The edges of fields, and the border under the pointer as the developer drags it                |
 | `hover`            | What a pointer rests on, the file open in the tree, the track of the context used, and the ground of a quiet button |

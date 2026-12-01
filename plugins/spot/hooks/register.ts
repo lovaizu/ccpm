@@ -6,11 +6,12 @@
 // busy or in the turn that it started, and how that turn ended, which go back to the server under
 // that prompt's id; which background subagent answers a question of the page in Claude Code's
 // place, the one that the main loop starts in that prompt's turn, whose report then goes to the
-// server as that prompt's answer, in place of the end of the turn that handed it on; when another
-// AI's quick answer is asked for a prompt of the page, at once while Claude Code is busy with a
-// turn, which goes to the server under that prompt's id too; and when the session that the page's
-// header shows is told to the server: as the server starts, as each turn starts and ends, and once
-// the conversation is cleared or compacted.
+// server as that prompt's answer, and the sentence that the turn that handed it on ends with, as a
+// note beside that answer to come, as soon as that turn ends; when another AI's quick answer is
+// asked for a prompt of the page, at once while Claude Code is busy with a turn, which goes to the
+// server under that prompt's id too; and when the session that the page's header shows is told to
+// the server: as the server starts, as each turn starts and ends, and once the conversation is
+// cleared or compacted.
 import type {
   EngineInterface,
   ModelForkResult,
@@ -431,30 +432,47 @@ function endingOf(e: TurnCompleteInput): { interrupted: true } | { answer: strin
 }
 
 /**
- * Gives the id of the page's prompt whose answer the turn `e` ends with, and forgets the turn: the
- * prompt that a subagent of `e` answers, or the prompt that started a turn of the main loop `e`,
- * where that turn didn't hand it to a subagent; else undefined.
+ * Gives the id of the page's prompt that the turn `e` ends for, and forgets the turn: the prompt
+ * that a subagent of `e` answers, or the prompt that started a turn of the main loop `e`, with
+ * whether that turn handed it to a subagent; else undefined.
  */
-function answeredBy(state: State, e: TurnCompleteInput): string | undefined {
+function endedFor(
+  state: State,
+  e: TurnCompleteInput,
+): { id: string; isHanded: boolean } | undefined {
   if (e.agentId !== undefined) {
     const id = state.answering.get(e.agentId);
     state.answering.delete(e.agentId);
-    return id;
+    return id === undefined ? undefined : { id, isHanded: false };
   }
   const id = state.turns.get(e.turnId);
   state.turns.delete(e.turnId);
-  // The subagent's report is the answer, whether it comes before this turn ends or after.
-  return id !== undefined && state.handed.delete(id) ? undefined : id;
+  return id === undefined ? undefined : { id, isHanded: state.handed.delete(id) };
 }
 
 /**
- * Posts how the turn `e` ended to the server, where it ends with the answer of a prompt of the
- * page, as answeredBy gives it.
+ * Posts to the server how the turn `e` ended, where it ends for a prompt of the page, as endedFor
+ * gives it: the subagent's report, whether it comes before the turn that handed the prompt on ends
+ * or after, or the end of a turn that handed it on to none, as the prompt's answer; and the
+ * sentence that a turn that handed it on ends with as the note beside that answer, where it ends
+ * with one that the user didn't interrupt.
  */
 async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput): Promise<void> {
-  const id = answeredBy(state, e);
-  if (id === undefined) return;
-  await postToPage($, state, "/answers", { id, ...endingOf(e) }, "Claude Code's answer");
+  const ended = endedFor(state, e);
+  if (ended === undefined) return;
+  const { id, isHanded } = ended;
+  if (!isHanded) {
+    await postToPage($, state, "/answers", { id, ...endingOf(e) }, "Claude Code's answer");
+    return;
+  }
+  if (e.reason === "aborted" || e.answer.trim() === "") return;
+  await postToPage(
+    $,
+    state,
+    "/handoffs",
+    { id, handoff: e.answer },
+    "what Claude Code said as it handed the question on",
+  );
 }
 
 /**
@@ -463,11 +481,12 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
  * a time, and posts to the server under each prompt's id another AI's quick answer of what Claude
  * Code is busy with, where the prompt came while a turn ran and the fork gave one, whether it waits
  * while Claude Code is busy, once the turn of the main loop that it started runs, and how that turn
- * ended, or, where the turn handed the prompt to a subagent, the subagent's report, and the
- * session as the page's header shows it; tells the model, beside each prompt of the page, to hand a
- * question to a subagent in the background and to make a change itself, and runs each subagent that
- * the main loop starts in such a prompt's turn in the background; keeps the server as the session
- * ends, and starts it again as `claude --resume` resumes that session.
+ * ended, or, where the turn handed the prompt to a subagent, the sentence that the turn ends with
+ * and the subagent's report, and the session as the page's header shows it; tells the model,
+ * beside each prompt of the page, to hand a question to a subagent in the background and to make a
+ * change itself, and runs each subagent that the main loop starts in such a prompt's turn in the
+ * background; keeps the server as the session ends, and starts it again as `claude --resume`
+ * resumes that session.
  */
 export const register: Register = (on, options) => {
   const state: State = {
