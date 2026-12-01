@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- A `TODO:` that someone else wrote, such as one in a library that a build brings in, no longer stops rn from handing the work over to you. Only rn's own mark, `TODO(rn@ccpm):`, on a part that a later task makes, stops it.
+
 ## [0.14.0] - 2026-11-30
 
 ### Changed
