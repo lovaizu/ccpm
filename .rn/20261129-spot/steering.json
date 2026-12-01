@@ -162,7 +162,7 @@
   "tasks": [
     {
       "id": "042",
-      "task": "Place Resolve at the right of a thread's card on spot's page, where the user looks for it, as its word alone, with no check mark, as GitHub shows Resolve conversation; and drop the Send button of the comment form, a comment sent by its key as the line under the field names it, as a reply already is; and name the lane header's Resolve all Clear comments, as it deletes the open file's threads, not marks them resolved; where Claude Code's keys can't be read, the form still has a way to send, and its notice, now ending in a doubled stop after a reason that ends in one, reads cleanly; and show beside the header's globe the short code of the language in use, EN or JP, as Japanese sites name Japanese, so that the button shows the state the page is in, as the scheme's icon shows the scheme in use and its hover name the one a press turns to; and keep the context bar's count in English in either language, such as 420K / 1M, not 42万 / 100万; and close up the gaps between the items at the header's right, the language's and the scheme's buttons the closest, as one group; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "task": "Place Resolve at the right of a thread's card on spot's page, where the user looks for it, as its word alone, with no check mark, as GitHub shows Resolve conversation; and drop the Send button of the comment form, a comment sent by its key as the line under the field names it, as a reply already is; and name the lane header's Resolve all Clear comments, as it deletes the open file's threads, not marks them resolved; where Claude Code's keys can't be read, the form still has a way to send, and its notice, now ending in a doubled stop after a reason that ends in one, reads cleanly; and show beside the header's globe the short code of the language in use, EN or JP, as Japanese sites name Japanese, so that the button shows the state the page is in, as the scheme's icon shows the scheme in use and its hover name the one a press turns to; and keep the context bar's count in English in either language, such as 420K / 1M, not 42万 / 100万; and close up the gaps between the items at the header's right, the language's and the scheme's buttons the closest, as one group; and drop the dot before spot's name in the header, which reads as a status light; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code",
       "entry": "01-content"
@@ -298,7 +298,8 @@
     "The user found the page's English long too, as in the hint before a file is picked and the notice of a lost link; task 044 shortens the English first, as a tool's UI text, then makes the Japanese from it.",
     "The header's buttons show the state in use, the scheme's icon its scheme and the globe's code its language, each hover name saying what a press turns to, as the user asked which they show; the code is JP, as Japanese sites name Japanese, not the language code JA.",
     "The user asked that the context bar's count stay in English, such as 420K / 1M, when the page is in Japanese; added to task 042.",
-    "The user found the gaps at the header's right wide, between the language's and the scheme's buttons most; added to task 042."
+    "The user found the gaps at the header's right wide, between the language's and the scheme's buttons most; added to task 042.",
+    "The dot before spot's name in the header, a mark on its name, read to the user as a status light; it goes, as the user agreed; added to task 042."
   ],
   "rn": "0.14.0"
 }
