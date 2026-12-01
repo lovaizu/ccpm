@@ -123,8 +123,8 @@ it shows where a press lands without taking the eye from the selected lines. It 
 as the press itself shows what it picked.
 
 A diagram takes the roles that the page gives what it draws: its shapes take `raised` within an
-edge of `input`, its lines `ink-muted`, its text `ink`, and its notes `mark`, with no shadow, as
-nothing on the page casts one. The page draws it again in the other scheme's values as the scheme
+edge of `input`, its lines `ink-muted` with their labels on `sheet`, its text `ink`, and its notes
+`mark`, with no shadow, as nothing on the page casts one. The page draws it again in the other scheme's values as the scheme
 changes.
 
 A field for text has a 1px edge in `input`, which turns `focus` while it has focus, in place of a

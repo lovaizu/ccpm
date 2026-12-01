@@ -30,8 +30,8 @@ function lightness(color: string): number {
 }
 
 // Mermaid's settings in the page's colors, as dev/spot/DESIGN.md gives each its role: the shapes
-// on `raised` within an edge of `input`, casting no shadow, the lines in `ink-muted`, notes on the
-// `mark`, and the text in `ink`, in the chrome's face.
+// on `raised` within an edge of `input`, casting no shadow, the lines in `ink-muted`, a line's label
+// on the `sheet` it crosses, notes on the `mark`, and the text in `ink`, in the chrome's face.
 function configOf(host: HTMLElement): MermaidConfig {
   const color = (name: string) => colorOf(host, name);
   const ink = color("ink");
@@ -39,7 +39,12 @@ function configOf(host: HTMLElement): MermaidConfig {
   return {
     startOnLoad: false,
     securityLevel: "strict",
+    // Mermaid would leave its own drawing of the error at the end of the page, under spot's.
+    suppressErrorRendering: true,
     theme: "base",
+    // Mermaid's classic look, in place of the neo look it takes by default, whose shapes cast a
+    // shadow.
+    look: "classic",
     fontFamily: getComputedStyle(host).fontFamily,
     themeVariables: {
       darkMode: lightness(ink) > lightness(sheet),
@@ -55,6 +60,7 @@ function configOf(host: HTMLElement): MermaidConfig {
       tertiaryTextColor: ink,
       tertiaryBorderColor: color("rule"),
       lineColor: color("ink-muted"),
+      edgeLabelBackground: sheet,
       textColor: ink,
       noteBkgColor: color("mark"),
       noteTextColor: ink,
