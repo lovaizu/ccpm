@@ -172,6 +172,12 @@
       "task": "Open a Markdown file on spot's page in its rendered view by default, its source lines a switch away, the user's switch kept as the view is kept; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code"
+    },
+    {
+      "id": "039",
+      "task": "Show in the file tree on the left of spot's page where threads are: a file with threads not yet resolved carries a badge with their count, and a folder that holds such a file a mark, so that a folded folder shows it too, each kept up as threads come and go; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code"
     }
   ],
   "decisions": [
@@ -260,7 +266,8 @@
     "Added to task 036 on the user's try: the lane keeps its cards clear of the scrollbar; Resolve all on the lane's header, opposite the plus, takes the open file's threads off the page after a confirmation naming how many, the scope the user chose; and the context bar opens a menu of Compact conversation and Clear conversation in place of the two header buttons, as the user found them hard to tell from Resolve and agreed to the menu.",
     "Task 036's first Round meets what the user asked, Resolve all and the conversation menu included as recorded; what's left, N4, is tests, which stay deferred as decided, so it goes on to its refactor, held while the user looks at the page, as a rebuild drops its link.",
     "On trying the page the user asked for English and Japanese on the page, with an icon in the header to switch them, in this pull request: the page's own words come from a message file for each language by @solid-primitives/i18n, MIT licensed, the page starting in the browser's language and the choice kept as the scheme's is.",
-    "On trying the page the user asked that a Markdown file open in its rendered view by default; a view the user switched to stays kept as before."
+    "On trying the page the user asked that a Markdown file open in its rendered view by default; a view the user switched to stays kept as before.",
+    "On trying the page the user found no way to tell, once they moved to another file, where comments stand, and asked for badges in the file tree: a file shows the count of its threads not yet resolved, and a folder holding such a file a mark, so that a folded folder shows it too."
   ],
   "rn": "0.14.0"
 }
