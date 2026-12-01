@@ -57,11 +57,11 @@ function KeysHint(props: { id: string }) {
 /**
  * Shows the message `draft` in a field named by `label`, calling `onDraft` with each change the
  * user makes to it, and focuses the field once shown. Sending it, by a key with which the user's
- * Claude Code submits a prompt or by the button `sendLabel`, which shows, where `byKey` is true,
- * only while no key sends, as where the page couldn't read the keys, calls `onSend` where the
- * draft holds more than spaces and no call of `onSend` is under way, so that one send makes one
- * message, and notifies the user of the message of an Error that `onSend` throws. A key with which Claude Code
- * inserts a newline breaks the line. A quiet line under the field names these keys once the page
+ * Claude Code submits a prompt or by the button `sendLabel`, calls `onSend` where the draft holds
+ * more than spaces and no call of `onSend` is under way, so that one send makes one message, and
+ * notifies the user of the message of an Error that `onSend` throws. Where `byKey` is true, the
+ * button shows only while no key sends, as where the page couldn't read the keys. A key with which
+ * Claude Code inserts a newline breaks the line. A quiet line under the field names these keys once the page
  * has read them. Where `onCancel` is given, a Cancel button calls it. `start` shows at the left of
  * the buttons, which lie at the right, under the field, and wrap to a row below where the width
  * they're given holds no more of them, so none passes its right edge.

@@ -61,6 +61,11 @@ function questionOf(count: number, path: string) {
   };
 }
 
+// The room at the lane's sides, for its header and its cards alike: clear of the border at its
+// left, and at its right of the page's edge and of a scrollbar that lies over it, as a Mac's does,
+// which takes up to 16 pixels.
+const SIDES = "pr-8 pl-3";
+
 /**
  * Shows `threads`, the threads on the file that `file` names, each as a card in the lane beside the
  * element that `elementOf` gives for it, the line it shows on or 0 for the file's header, whose top
@@ -130,7 +135,12 @@ export default function ThreadLane(props: {
   return (
     <aside class="h-full font-sans text-body" aria-label="Threads">
       {/* Over the lane's top, taking no room, so each card stays beside its element. */}
-      <div class="sticky top-0 z-20 -mb-10 flex h-10 items-center gap-2 border-b border-rule bg-canvas pr-8 pl-3">
+      <div
+        class={[
+          "sticky top-0 z-20 -mb-10 flex h-10 items-center gap-2 border-b border-rule bg-canvas",
+          SIDES,
+        ]}
+      >
         <Show when={props.file}>
           {(file) => (
             <>
@@ -160,9 +170,7 @@ export default function ThreadLane(props: {
           </div>
         }
       >
-        {/* Clear of the border at its left, and at its right of the page's edge and of a
-            scrollbar that lies over it, as a Mac's does, which takes up to 16 pixels. */}
-        <div class="pr-8 pl-3">
+        <div class={SIDES}>
           <Folds open={props.open} onOpen={(id) => props.onOpen(id)}>
             <Lane cards={cards()} anchor={anchor()}>
               {(card) => (
