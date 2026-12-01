@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Make rn's roles write and read each part that a later task makes as `TODO(rn@ccpm):`, in `plugins/rn/domain/orchestrator.md`, `generator.md`, `evaluator.md`, `fixer.md`, and `refactorer.md`, with no other change to what they do.",
-      "kind": "prompt",
-      "refactor": "refactor-doc",
-      "next": "refactorer",
-      "evaluated": 1
-    },
-    {
       "id": "004",
       "task": "Make `plugins/rn/domain/scripts/repository/todo.py` build its mark so that no line of rn's source reads `TODO(rn@ccpm):` whole, and make `dev/rn/tests/unit/test_rn_repository_todo.py` and `dev/rn/tests/unit/test_rn_steering_command.py` write each mark they use from `todo.MARK`, so that `todo.left` on this branch finds none, with no change to what it finds elsewhere.",
       "kind": "code",

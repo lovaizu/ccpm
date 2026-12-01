@@ -9,6 +9,16 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make rn's roles write and read each part that a later task makes as `TODO(rn@ccpm):`, in `plugins/rn/domain/orchestrator.md`, `generator.md`, `evaluator.md`, `fixer.md`, and `refactorer.md`, with no other change to what they do.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }
