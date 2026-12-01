@@ -1,0 +1,58 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N2",
+      "lines": [
+        " * Gives the lines of `text`, Markdown as GitHub reads it, counted from 1, that each of its leaf",
+        " * blocks comes from, from its first line to its last, in their order down the text, or [] where it",
+        " * holds none, as in an empty text.",
+        " * Shows `text`, Markdown as GitHub reads it, rendered, its raw HTML shown as the text it is. Where",
+        " * `leaf` is given, each leaf block shows as `leaf` gives it, the leaf's `position` naming the lines",
+        " * lines lies in `selected`. A press on a block's number, or on the block where no text is",
+        " * selected, calls `onSelect` with the lines it comes from. Each block's element carries",
+        " * `data-line` with its last line, so what lies beside the file finds where the block is. A code",
+        " * Shows `source`, the text of a Mermaid diagram, drawn as Mermaid draws it, as an image, in the",
+        " * page's colors of the scheme in use, drawn again as the scheme or `source` changes, and shows",
+        " * nothing until it's drawn. Where Mermaid can't draw it, such as a diagram with a mistake in it or",
+        " * Mermaid not loading from the server, shows `source` as code, under a line that says why. The",
+        " * Shows `options`, each its `value` named by its `name`, in their order, `value` chosen, the row",
+        " * named `label` to screen readers. A press on another option, or an arrow key on the row, calls",
+        " * card open in the lane of that file, and whether a Markdown file shows rendered, true, or as its",
+        " * source lines, false or absent."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "Yes. A Markdown file, one whose name ends in `.md` or `.markdown`, has a switch of two views at the",
+        "const MARKDOWN = /\\.(?:md|markdown)$/i;",
+        "A code block of the language `mermaid` shows as its diagram, in the page's colors, and changes with",
+        "  matchMedia(\"(prefers-color-scheme: dark)\").addEventListener(\"change\", changed);",
+        "it, the block shows its source under Mermaid's reason, so you see what to fix. The page loads",
+        "            <p class=\"text-danger\">Mermaid can't draw this diagram:</p>",
+        "line in the margin beside it, and the comment form opens beside it, on the source lines that the",
+        "          onClick={() => props.onSelect(range)}",
+        "mean. Each thread lies beside the block that its last line lies in, and the page marks the block",
+        "    return isRendered() ? blockOf(blocks(), line) : line;",
+        "spot keeps your choice of Source or Rendered for every Markdown file, with the rest of the work, so",
+        "  const isRendered = () => MARKDOWN.test(props.path) && keptView().rendered === true;"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "  if (rendered !== undefined && typeof rendered !== \"boolean\") {",
+        "    throw new WrongMessage(",
+        "      'a view\\'s \"rendered\" must be true where a Markdown file shows rendered, false where it shows its source lines, or left out',",
+        "    (value.rendered !== undefined && typeof value.rendered !== \"boolean\")"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N1",
+      "good_when": "A maintainer who changes how a code block looks, such as its ground, its corners, its padding or its face, makes the change in one place, and sees it at once in a code block of a rendered Markdown file, in the source shown under a diagram that Mermaid can't draw, and in Claude Code's answers in a thread, so the three never drift apart. Now each of dev/spot/src/elements/Markdown.tsx, dev/spot/src/features/file/FileMarkdown.tsx and dev/spot/src/elements/Diagram.tsx decides that look on its own, in the same `pre class=\"overflow-x-auto rounded-control bg-hover p-2 font-mono text-code\"`, and none of their openings says which of them owns it."
+    }
+  ]
+}
