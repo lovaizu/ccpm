@@ -166,7 +166,8 @@
       "kind": "code",
       "refactor": "refactor-code",
       "next": "refactorer",
-      "evaluated": 1
+      "evaluated": 1,
+      "entry": "03-refactor"
     },
     {
       "id": "038",
@@ -195,6 +196,12 @@
     {
       "id": "042",
       "task": "Place Resolve at the right of a thread's card on spot's page, where the user looks for it, as its word alone, with no check mark, as GitHub shows Resolve conversation; and drop the Send button of the comment form, a comment sent by its key as the line under the field names it, as a reply already is; and name the lane header's Resolve all Clear comments, as it deletes the open file's threads, not marks them resolved; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "043",
+      "task": "Color code on spot's page, in a file and in a Markdown code block, by Shiki's bundled Catppuccin themes, Latte in light and Mocha in dark, so that each kind of token, such as a keyword, a string, a function, a type, a number and a comment, reads apart from the others at a glance, in place of the page's own colors of code; plugins/spot/README.md, plugins/spot/dist/LICENSES.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code"
     }
@@ -293,7 +300,8 @@
     "On trying the page the user found the Send button not needed: a comment is sent by its key alone, as a reply is, the line under the field naming the key; added to task 042.",
     "Task 037's point, a false positive of solid/reactivity on translator, which the rule knows by the create*/use* names alone, is settled by the user's consent: oxlint.config.ts names translator in the rule's customReactiveFunctions, for the page's files; the generator finished its Round on that.",
     "On trying the page the user read Resolve all as a clear, not a resolve: it deletes the open file's threads; it becomes Clear comments, the object named so that it isn't taken for Clear conversation of the context menu; added to task 042.",
-    "Resolve keeps its name, as GitHub, GitLab, Google Docs and Figma call it, which the user agreed to; its check mark goes, as the user asked, the word alone saying what it does as GitHub's button does; added to task 042."
+    "Resolve keeps its name, as GitHub, GitLab, Google Docs and Figma call it, which the user agreed to; its check mark goes, as the user asked, the word alone saying what it does as GitHub's button does; added to task 042.",
+    "On trying the page the user couldn't tell the code's colors apart: the page's own theme gave four close rose hues and left the rest in ink; code takes Catppuccin, Latte in light and Mocha in dark, bundled with Shiki and MIT licensed, as the user agreed, its pinks near the page's palette and used about four times as much as Rosé Pine."
   ],
   "rn": "0.14.0"
 }
