@@ -1,5 +1,7 @@
 # spot
 
+![On spot's page, a click picks line 10 of src/tidy/cli.py and a comment on it asks to close the file once it's read; Claude Code changes the line to path.read_text(), and its answer shows in the comment's thread beside the line](images/concept.webp)
+
 spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from
 a page in your browser, and sends each comment to your Claude Code session.
 
@@ -156,7 +158,8 @@ not the Python it needs. In Claude Code, in the project's folder, you run `/spot
 ● Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
 ```
 
-You open the address in your browser and pick `README.md` in the file list at the left. You press
+You open the address in your browser and pick `README.md` in the file list at the left. The README
+opens rendered, so you press **Source** in the file's header to see its numbered lines. You press
 the number of line 5, then the number of line 9 with Shift held, which selects the Installation
 section. The comment form opens as a card in the lane at the right of the file, beside line 9, and
 you write your comment there:
@@ -199,7 +202,7 @@ fix, after your comment and Claude Code's answer:
   Ran 2 shell commands
 
 ● I added "tidy needs Python 3.10 or later. Install it with pip:" to the Installation section of
-  README.md and committed it as f46d0d8. I didn't push, because the repo has no remote.
+  README.md and committed it as 21abe2e. I didn't push, because the repo has no remote.
 ```
 
 Once Claude Code writes the README, the page shows the fixed file with no reload. The thread shows
