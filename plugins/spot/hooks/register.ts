@@ -6,10 +6,11 @@
 // busy or in the turn that it started, and how that turn ended, which go back to the server under
 // that prompt's id; which background subagent answers a question of the page in Claude Code's
 // place, the one that the main loop starts in that prompt's turn, whose report then goes to the
-// server as that prompt's answer, in place of the end of the turn that handed it on; when another AI's quick answer is asked for a prompt of the page, at
-// once while Claude Code is busy with a turn, which goes to the server under that prompt's id too;
-// and when the session that the page's header shows is told to the server: as the server starts,
-// as each turn starts and ends, and once the conversation is cleared or compacted.
+// server as that prompt's answer, in place of the end of the turn that handed it on; when another
+// AI's quick answer is asked for a prompt of the page, at once while Claude Code is busy with a
+// turn, which goes to the server under that prompt's id too; and when the session that the page's
+// header shows is told to the server: as the server starts, as each turn starts and ends, and once
+// the conversation is cleared or compacted.
 import type {
   EngineInterface,
   ModelForkResult,
@@ -117,6 +118,11 @@ type State = {
   answering: Map<string, string>;
 };
 
+/** Whether the turn of the main loop that the page's prompt `id` starts has started. */
+function hasStarted(state: State, id: string): boolean {
+  return [...state.turns.values()].includes(id);
+}
+
 /**
  * Posts `message` to the server at `path`, for the page, where the server runs, and tells the user,
  * with `lost`, what didn't reach the page where the server can't take it.
@@ -223,7 +229,7 @@ async function submitNext($: EngineInterface, state: State): Promise<void> {
   if (submitted.drop === undefined) {
     next.taken({ submitted: true });
     // The submission resolves once the prompt's turn started, or once it was queued.
-    if (![...state.turns.values()].includes(next.id)) postProgress($, state, next.id, "waiting");
+    if (!hasStarted(state, next.id)) postProgress($, state, next.id, "waiting");
     return;
   }
   state.inSession = undefined;
@@ -457,11 +463,11 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
  * a time, and posts to the server under each prompt's id another AI's quick answer of what Claude
  * Code is busy with, where the prompt came while a turn ran and the fork gave one, whether it waits
  * while Claude Code is busy, once the turn of the main loop that it started runs, and how that turn
- * ended, or, where the turn handed the prompt to a subagent, the subagent's report, and the session
- * as the page's header shows it; tells the model, beside each prompt of the page, to hand a question
- * to a subagent in the background and to make a change itself, and runs each subagent that the
- * main loop starts in such a prompt's turn in the background; keeps the server as the session ends, and
- * starts it again as `claude --resume` resumes that session.
+ * ended, or, where the turn handed the prompt to a subagent, the subagent's report, and the
+ * session as the page's header shows it; tells the model, beside each prompt of the page, to hand a
+ * question to a subagent in the background and to make a change itself, and runs each subagent that
+ * the main loop starts in such a prompt's turn in the background; keeps the server as the session
+ * ends, and starts it again as `claude --resume` resumes that session.
  */
 export const register: Register = (on, options) => {
   const state: State = {
@@ -492,7 +498,7 @@ export const register: Register = (on, options) => {
   on("tool.run", { tool: "mcp__spot__start" }, ($, e) => runStart($, state, options, e));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
 
-  // Each prompt of the page goes to the model with what HANDOFF tells it, which the user doesn't see.
+  // Each prompt of the page goes to the model with what HANDOFF tells it, unseen by the user.
   on("prompt.submit", ($, e, next) => {
     if (state.inSession === undefined || idOfPrompt(e.text) !== state.inSession) return next(e);
     return next({ ...e, context: [...(e.context ?? []), HANDOFF] });
@@ -504,7 +510,7 @@ export const register: Register = (on, options) => {
   // background, whatever the call asked, so that the next prompt goes on.
   on("agent.spawn", async ($, e, next) => {
     const id = e.parentAgentId === undefined ? state.inSession : undefined;
-    if (id === undefined || ![...state.turns.values()].includes(id)) return next(e);
+    if (id === undefined || !hasStarted(state, id)) return next(e);
     const spawned = await next({ ...e, background: true });
     if (spawned.agentId !== undefined) {
       state.handed.add(id);

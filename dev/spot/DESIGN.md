@@ -52,8 +52,8 @@ skill, says why the page looks as it does. The values are in the tokens of
   of a new answer, which pops in once, and the ring under a comment that turns while Claude Code
   works on it, as both tell the developer of the answer they wait for. Claude Code hands each
   question to a subagent in the background, so several rings may turn at once, one in each thread
-  whose answer is on its way, and each stops as its own answer comes, in any order. None of it moves where the
-  system asks for reduced motion.
+  whose answer is on its way, and each stops as its own answer comes, in any order. None of it moves
+  where the system asks for reduced motion.
 
 ## Color
 

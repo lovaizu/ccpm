@@ -1,5 +1,5 @@
-// What Claude Code is told beside each comment or reply of the page, unseen by the user: to answer a
-// question by a subagent of its own in the background, so that answers to several questions come
+// What Claude Code is told beside each comment or reply of the page, unseen by the user: to answer
+// a question by a subagent of its own in the background, so that answers to several questions come
 // back side by side, and to make a change to a file itself, one at a time.
 
 /**
