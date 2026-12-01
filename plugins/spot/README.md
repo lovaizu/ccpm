@@ -12,8 +12,8 @@ and ask for the fix, and **Resolve** takes the thread off the page once you're d
 spot is in development, at version 0.1.0. It runs only where Claude Code has turned on plugins'
 function hooks for your account, which you can't turn on yourself. Where it runs, you can pick a
 file, read its code colored by its language, read a Markdown file rendered with its Mermaid
-diagrams drawn, comment on its lines, on a block of the rendered Markdown, or on the file itself, talk
-in each comment's thread, and see each change to the file at once. The page's header shows the branch, its pull request, and the share of the
+diagrams drawn, comment on its lines, on a block, a code line, or a table cell of the rendered
+Markdown, or on the file itself, talk in each comment's thread, and see each change to the file at once. The page's header shows the branch, its pull request, and the share of the
 session's context in use, and compacts or clears the session. Once you stop spot by `/spot:dn`, the
 next `/spot:up` goes on where you left off, in this session or a later one.
 
@@ -366,13 +366,27 @@ it, the block shows its source under Mermaid's reason, so you see what to fix. T
 Mermaid only once a diagram shows.
 
 In the rendered view, you comment on a block in place of lines: a paragraph, the text of a list
-item, a heading, a code block, a diagram, or a table. Press the block, or the number of its first
-line in the margin beside it, and the comment form opens beside it, on the source lines that the
-block comes from. The prompt names those lines, as
-`A comment from spot on README.md, lines 3-4 (<id>):`, so Claude Code reads the Markdown that you
-mean. Each thread lies beside the block that its last line lies in, and the page marks the block
-while its thread is open, as it marks lines in the source view. A thread that you started on lines in the
-source view shows beside its block in the rendered view too, and back.
+item, a heading, a diagram, or a table. Press the block, or the number of its first line in the
+margin beside it, and the comment form opens beside it, on the source lines that the block comes
+from. The prompt names those lines, as `A comment from spot on README.md, lines 3-4 (<id>):`, so
+Claude Code reads the Markdown that you mean.
+
+A code block, such as a directory tree, carries the number of each of its lines in the margin, and
+you pick its lines as you pick lines in the source view: press a line or its number, then press
+another with Shift held to pick the lines between. The comment form opens beside the last line you
+picked, and the prompt names those source lines.
+
+In a table, you can also comment on one cell: press the cell, and the comment form opens beside its
+row. The prompt names the row's source line and the cell, by its column's header and its text, as
+`A comment from spot on docs/plan.md, line 12, the cell in the column "Status" that reads "Done"
+(<id>):`, so Claude Code finds the very cell on that line. Where the column's header is empty, the
+prompt names the column by its number. The table's number in the margin picks the whole table.
+
+Each thread lies beside what it's on: the block, the line of a code block, or the cell's row. The
+page marks the block, the lines, or the cell while its thread is open, as it marks lines in the
+source view. A thread that you started on lines in the source view shows in the rendered view too,
+beside the block or the line of a code block that holds its last line, and a thread on a cell shows
+beside its line in the source view.
 
 spot keeps your choice of Source or Rendered for every Markdown file, with the rest of the work, so
 a reload or the next `/spot:up` shows Markdown as you left it.

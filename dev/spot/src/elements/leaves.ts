@@ -1,6 +1,6 @@
 // Which blocks of Markdown, as GitHub reads it, are leaves, those that hold no other block, and the
-// lines of the text that each comes from.
-import type { Nodes, Root } from "mdast";
+// line of the text that a code block's code starts on.
+import type { Code, Nodes, Root } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
@@ -34,14 +34,24 @@ function leavesIn(node: Nodes): Leaf[] {
 }
 
 /**
- * Gives the lines of `text`, Markdown as GitHub reads it, counted from 1, that each of its leaf
- * blocks comes from, from its first line to its last, in their order down the text, or [] where it
- * holds none, as in an empty text.
+ * Gives the leaf blocks of `text`, Markdown as GitHub reads it, in their order down the text, each
+ * with the `position` of the lines it comes from, or [] where it holds none, as in an empty text.
  */
-export function leafLinesOf(text: string): { start: number; end: number }[] {
-  return leavesIn(treeOf(text)).flatMap((leaf) =>
-    leaf.position === undefined
-      ? []
-      : [{ start: leaf.position.start.line, end: leaf.position.end.line }],
-  );
+export function leavesOf(text: string): Leaf[] {
+  return leavesIn(treeOf(text)).filter((leaf) => leaf.position !== undefined);
+}
+
+// The start of a fence, which a fenced code block opens with, and an indented one doesn't.
+const FENCE = /^(?:`{3}|~{3})/;
+
+/**
+ * Gives the line of `text`, counted from 1, that the code of `code`, a code block of `text` as
+ * treeOf() gives it, starts on: the line after its opening fence, or its own first line where it's
+ * indented; each line of its `value` then lies on the next line of `text`.
+ */
+export function codeStartOf(code: Code, text: string): number {
+  const start = code.position?.start;
+  if (start === undefined) return 1;
+  const first = text.split("\n")[start.line - 1] ?? "";
+  return FENCE.test(first.slice(start.column - 1)) ? start.line + 1 : start.line;
 }

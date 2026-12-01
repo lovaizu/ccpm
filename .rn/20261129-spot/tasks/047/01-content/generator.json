@@ -1,0 +1,26 @@
+{
+ "result": "made",
+ "files": [
+  "bun.lock",
+  "dev/spot/DESIGN.md",
+  "dev/spot/package.json",
+  "dev/spot/src/elements/CodeBlock.tsx",
+  "dev/spot/src/elements/Markdown.tsx",
+  "dev/spot/src/elements/Pickable.tsx",
+  "dev/spot/src/elements/leaves.ts",
+  "dev/spot/src/features/feedback/place.ts",
+  "dev/spot/src/features/file/FileMarkdown.tsx",
+  "dev/spot/src/features/file/FileView.tsx",
+  "dev/spot/src/features/file/element.ts",
+  "dev/spot/src/i18n/en.ts",
+  "dev/spot/src/i18n/ja.ts",
+  "dev/spot/src/state/feedback.ts",
+  "plugins/spot/CHANGELOG.md",
+  "plugins/spot/README.md",
+  "plugins/spot/hooks/commands.ts",
+  "plugins/spot/server/thread.ts",
+  "plugins/spot/server/threads.ts",
+  "plugins/spot/server/work.ts",
+  "plugins/spot/dist/"
+ ]
+}

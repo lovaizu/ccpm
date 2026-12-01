@@ -45,7 +45,7 @@ const en = {
     clearing: "Clearing",
   },
   file: {
-    pick: "Select a file, then click a line to comment, Shift+click for a range, or + for the whole file. Markdown opens rendered: click a block to comment, or switch to Source.",
+    pick: "Select a file, then click a line to comment, Shift+click for a range, or + for the whole file. Markdown opens rendered: click a block or a table cell to comment, or switch to Source.",
     loading: "Loading file",
     empty: "This file is empty.",
     view: "File view",
@@ -72,6 +72,8 @@ const en = {
     file: "the file",
     line: (line: number) => `line ${line}`,
     lines: (start: number, end: number) => `lines ${start}-${end}`,
+    cell: (line: number, header: string) => `line ${line}, column "${header}"`,
+    column: (line: number, column: number) => `line ${line}, column ${column}`,
   },
   lane: {
     threads: "Threads",

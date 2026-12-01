@@ -16,7 +16,10 @@ import { isThread, type Thread } from "../../../../plugins/spot/server/thread";
 /** A thread on the lines `lines` of the file at `path`, or on the whole file where it has none. */
 export type { Thread };
 
-/** The lines a comment is on, from `start` to `end`, both counted from 1 and `start` no later. */
+/**
+ * The lines a comment is on, from `start` to `end`, both counted from 1 and `start` no later, with
+ * `cell` where it's on one cell of a table on its one line.
+ */
 export type LineRange = NonNullable<Thread["lines"]>;
 
 /**
@@ -118,9 +121,9 @@ async function sent(command: string, params: Record<string, unknown>): Promise<S
 
 /**
  * Sends `text` to the session as a prompt that names the file at `path`, from the repository's top,
- * and its lines in `range`, or the file alone where `range` is undefined, and opens a thread of it,
- * whose id is the comment's. Resolves once the server holds it, as the session may take it only
- * once it's done with what it's doing. Throws what `ask()` of commands.ts throws where the server
+ * and its lines in `range`, with its cell where it has one, or the file alone where `range` is
+ * undefined, and opens a thread of it, whose id is the comment's. Resolves once the server holds
+ * it, as the session may take it only once it's done with what it's doing. Throws what `ask()` of commands.ts throws where the server
  * never held it.
  */
 export async function comment(

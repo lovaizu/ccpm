@@ -1,1 +1,0 @@
-import{Bn as e,Jn as t,T as n}from"./virtual_solid-ssr-entry-client-O16BhKx3.js";var r=t(`<section class=p-4><h2 class=font-semibold></h2><p class=text-ink-muted> <!>`);function i(){var t=r(),i=t.firstChild,a=i.nextSibling,o=a.firstChild,s=o.nextSibling;return e(i,()=>n(`notice.notFound`)),e(a,()=>n(`notice.noPage`),o),e(a,()=>n(`notice.reopen`),s),t}export{i as default};

@@ -5,7 +5,15 @@
 // resolves the thread.
 import { WrongMessage } from "./message";
 import type { Ending } from "./relay";
-import { isLine, PROGRESS, type Exchange, type Lines, type Progress, type Thread } from "./thread";
+import {
+  isCell,
+  isLine,
+  PROGRESS,
+  type Exchange,
+  type Lines,
+  type Progress,
+  type Thread,
+} from "./thread";
 
 /** A command of the page, without the id that the relay gives it. */
 type Asked = { command: string; params: Record<string, unknown> };
@@ -19,15 +27,21 @@ function commentOf(params: Record<string, unknown>): string {
 }
 
 function linesOf(params: Record<string, unknown>): Lines | undefined {
-  const { start, end } = params;
-  if (start === undefined && end === undefined) return undefined;
+  const { start, end, cell } = params;
+  if (start === undefined && end === undefined && cell === undefined) return undefined;
   if (!isLine(start) || !isLine(end)) {
     throw new WrongMessage(
       'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file',
     );
   }
   if (end < start) throw new WrongMessage('a comment\'s "end" must be no line before its "start"');
-  return { start, end };
+  if (cell === undefined) return { start, end };
+  if (!isCell(cell) || end !== start) {
+    throw new WrongMessage(
+      'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> } on one line, "start" and "end" the same, or left out',
+    );
+  }
+  return { start, end, cell: { column: cell.column, header: cell.header, text: cell.text } };
 }
 
 // The parameters that the mod's hooks/commands.ts names the place by.
@@ -61,9 +75,9 @@ export class Threads {
 
   /**
    * Takes the page's command `id` before the mod does, and gives what the mod is to take. A
-   * `comment`, `{ path, start?, end?, comment }`, opens a thread under `id`; a `reply`, `{ thread,
-   * comment }`, adds to the thread of that id, and the mod takes it as `{ path, start?, end?,
-   * comment }` of that thread. Any other command passes as it came. Throws WrongMessage, naming
+   * `comment`, `{ path, start?, end?, cell?, comment }`, opens a thread under `id`; a `reply`,
+   * `{ thread, comment }`, adds to the thread of that id, and the mod takes it as `{ path, start?,
+   * end?, cell?, comment }` of that thread. Any other command passes as it came. Throws WrongMessage, naming
    * what it accepts, for parameters of neither shape and for a reply to no thread on the page.
    */
   take(id: string, asked: Asked): Asked {

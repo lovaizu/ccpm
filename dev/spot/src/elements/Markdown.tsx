@@ -1,10 +1,11 @@
 // How Markdown reads on the page, as Claude Code writes its answers, and a file of the repository is
 // written, in GitHub's Markdown: headings, lists, emphasis, code, quotes, tables and links rendered
 // in the chrome's type, each built as an element of its own, so that no text of the Markdown reaches
-// the page as HTML, and each leaf block, as leaves.ts tells them, and each image shown as the caller
-// asks.
+// the page as HTML, and each leaf block, as leaves.ts tells them, each table's cell, and each image
+// shown as the caller asks.
 import type { JSX } from "@solidjs/web";
 import type { Image, ImageReference, List, ListItem, Nodes, Root, Table } from "mdast";
+import { toString } from "mdast-util-to-string";
 import { createMemo, For } from "solid-js";
 import CodeBlock from "./CodeBlock";
 import { isLeaf, type Leaf, treeOf } from "./leaves";
@@ -16,6 +17,16 @@ import { isLeaf, type Leaf, treeOf } from "./leaves";
 export type ShowLeaf = (leaf: Leaf, rendered: () => JSX.Element) => JSX.Element;
 
 /**
+ * What shows in a table's cell in place of its content: given the cell, by the line of the text that
+ * its row comes from, counted from 1, its column, counted from 1, and the plain text of its column's
+ * header and its own, and a function that gives its content as Markdown renders it.
+ */
+export type ShowCell = (
+  cell: { line: number; column: number; header: string; text: string },
+  rendered: () => JSX.Element,
+) => JSX.Element;
+
+/**
  * What shows in place of an image: given the address that it names, as the Markdown writes it, its
  * alt text, and its title, or undefined where it has none.
  */
@@ -25,10 +36,15 @@ export type ShowImage = (image: {
   title: string | undefined;
 }) => JSX.Element;
 
-// How the caller shows each leaf block and each image, or undefined where it shows each as rendered
-// and each image as its alt text; and the address of each definition that an image may name, by its
-// identifier, as mdast names them.
-type How = { leaf?: ShowLeaf; image?: ShowImage; definitions: Map<string, string> };
+// How the caller shows each leaf block, each table's cell, and each image, or undefined where it
+// shows each as rendered and each image as its alt text; and the address of each definition that an
+// image may name, by its identifier, as mdast names them.
+type How = {
+  leaf?: ShowLeaf;
+  cell?: ShowCell;
+  image?: ShowImage;
+  definitions: Map<string, string>;
+};
 
 // The addresses a link may lead to: another site's page, which opens in a tab of its own, or mail.
 // A link to a path, such as a file of the repository, would load it in place of spot's page, so it
@@ -91,7 +107,10 @@ function item(node: ListItem, how: How): JSX.Element {
   );
 }
 
+// A table, each cell's content as `how.cell` gives it. A cell's height is a pixel, at least, so that
+// what fills it takes its row's height, whichever cell of the row is the tallest.
 function table(node: Table, how: How): JSX.Element {
+  const header = node.children[0];
   return (
     <div class="overflow-x-auto">
       <table class="border-collapse">
@@ -99,14 +118,23 @@ function table(node: Table, how: How): JSX.Element {
           {(row) => (
             <tr>
               <For each={row.children}>
-                {(cell, column) => (
-                  <td
-                    class="border border-rule px-2 py-1"
-                    style={{ "text-align": node.align?.[column()] ?? undefined }}
-                  >
-                    {all(cell.children, how)}
-                  </td>
-                )}
+                {(cell, column) => {
+                  const rendered = () => <div class="px-2 py-1">{all(cell.children, how)}</div>;
+                  const info = () => ({
+                    line: row.position?.start.line ?? 1,
+                    column: column() + 1,
+                    header: toString(header?.children[column()]),
+                    text: toString(cell),
+                  });
+                  return (
+                    <td
+                      class="h-px border border-rule p-0"
+                      style={{ "text-align": node.align?.[column()] ?? undefined }}
+                    >
+                      {how.cell === undefined ? rendered() : how.cell(info(), rendered)}
+                    </td>
+                  );
+                }}
               </For>
             </tr>
           )}
@@ -205,15 +233,22 @@ function one(node: Nodes, how: How): JSX.Element {
 /**
  * Shows `text`, Markdown as GitHub reads it, rendered, its raw HTML shown as the text it is. Where
  * `leaf` is given, each leaf block shows as `leaf` gives it, the leaf's `position` naming the lines
- * of `text` it comes from, counted from 1. Each image, one that names its address or one that names
- * a definition's, shows as `image` gives it, or as its alt text where `image` isn't given.
+ * of `text` it comes from, counted from 1, and where `cell` is given, each table's cell shows what
+ * `cell` gives in place of its content. Each image, one that names its address or one that names a
+ * definition's, shows as `image` gives it, or as its alt text where `image` isn't given.
  */
-export default function Markdown(props: { text: string; leaf?: ShowLeaf; image?: ShowImage }) {
+export default function Markdown(props: {
+  text: string;
+  leaf?: ShowLeaf;
+  cell?: ShowCell;
+  image?: ShowImage;
+}) {
   const tree = createMemo(() => treeOf(props.text));
   return (
     <div class="break-words">
       {one(tree(), {
         leaf: props.leaf,
+        cell: props.cell,
         image: props.image,
         definitions: definitionsOf(tree()),
       })}

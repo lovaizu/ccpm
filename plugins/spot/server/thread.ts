@@ -1,6 +1,6 @@
-// The form of a thread of feedback, and its check: the lines it's on, and each comment and reply in
-// it with where it stands, another AI's quick answer, what Claude Code said as it handed it to a
-// subagent, and how its turn ended. The server, which keeps it, and the page, which reads it,
+// The form of a thread of feedback, and its check: the lines it's on, with the cell of a table where
+// it's on one, and each comment and reply in it with where it stands, another AI's quick answer,
+// what Claude Code said as it handed it to a subagent, and how its turn ended. The server, which keeps it, and the page, which reads it,
 // import it, so it uses only what JavaScript itself has.
 import { isObject, isText } from "./message";
 
@@ -12,8 +12,17 @@ import { isObject, isText } from "./message";
 export const PROGRESS = ["taken", "waiting", "running"] as const;
 export type Progress = (typeof PROGRESS)[number];
 
-/** The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later. */
-export type Lines = { start: number; end: number };
+/**
+ * A cell of a table in a rendered Markdown file: its column, counted from 1, the text of that
+ * column's header, and its own text, each as the page shows it, either text maybe empty.
+ */
+export type Cell = { column: number; header: string; text: string };
+
+/**
+ * The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later; with
+ * `cell`, where it's on one cell of the table's row that its one line holds.
+ */
+export type Lines = { start: number; end: number; cell?: Cell };
 
 /**
  * One comment or reply of a thread, under the id of the command that took it to the session: with
@@ -45,9 +54,28 @@ export function isLine(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1;
 }
 
-/** Gives whether `value` is lines of a file: `start` and `end` lines, `end` no line before. */
+/** Gives whether `value` is a cell in the form of Cell. */
+export function isCell(value: unknown): value is Cell {
+  return (
+    isObject(value) &&
+    isLine(value.column) &&
+    typeof value.header === "string" &&
+    typeof value.text === "string"
+  );
+}
+
+/**
+ * Gives whether `value` is lines of a file: `start` and `end` lines, `end` no line before, and a
+ * cell as isCell takes it, or none, with `start` and `end` the same line where it has one.
+ */
 export function isLines(value: unknown): value is Lines {
-  return isObject(value) && isLine(value.start) && isLine(value.end) && value.end >= value.start;
+  return (
+    isObject(value) &&
+    isLine(value.start) &&
+    isLine(value.end) &&
+    value.end >= value.start &&
+    (value.cell === undefined || (isCell(value.cell) && value.end === value.start))
+  );
 }
 
 function isExchange(value: unknown): value is Exchange {

@@ -24,10 +24,17 @@ skill, says why the page looks as it does. The values are in the tokens of
   set apart each region and each card, never an outline in ink or a shadow, so that nothing but the
   pink stands out of the page.
 - **The developer points at an element, whatever the file.** The element under the mouse cursor, a
-  line of a text file or a block of a rendered Markdown file, shows a faint gray glow on its frame,
-  so that the developer knows which element a press picks. A block of rendered Markdown carries the
-  number of its first source line in the margin, where a line carries its own, so the developer
-  picks a paragraph as they pick a line, and the comment still names the source lines. Each thread is a card in a lane at the right of the file, beside its
+  line of a text file, or a block, a line of a code block, or a cell of a table of a rendered
+  Markdown file, shows a faint gray glow on its frame, and the element that holds it none, so that
+  the developer knows which element a press picks. A block of rendered Markdown carries the number
+  of its first source line in the margin, where a line carries its own, so the developer picks a
+  paragraph as they pick a line, and the comment still names the source lines. A code block, such
+  as a directory tree, says one thing on each line, so each of its lines carries its own number,
+  and the developer picks its lines as they pick the source's, a range by Shift. A table says one
+  thing in each cell, so a press on a cell picks the cell alone, while the table's number still
+  picks the whole table. A cell carries no number, as it's a part of its row's line, and its
+  comment names that line and the cell by its column's header and its text, so that Claude Code
+  finds the very cell. Each thread is a card in a lane at the right of the file, beside its
   element, as Google Docs keeps its comments beside the text, so the talk stays at its place. The
   lane lies beside the file, not over it, so a long talk never hides the element it's about, which
   stays marked while its thread is open.
@@ -118,7 +125,7 @@ to the cards a step lighter still.
 | `hover`            | What a pointer rests on, the file open in the tree, the track of the context used, and the ground of a quiet button |
 | `hover-deep`       | A quiet button that the pointer rests on, and the badge of a file's count of threads            |
 | `spot`, `on-spot`  | The selected lines' and blocks' numbers, the button that sends or agrees, and a new answer, and the text on them |
-| `mark`             | The selected lines and blocks, the element of the open thread, the file's header while a comment on the file itself is open, and a diagram's notes |
+| `mark`             | The selected lines, blocks, and cells, the element of the open thread, the file's header while a comment on the file itself is open, and a diagram's notes |
 | `focus`            | The keyboard focus                                                                              |
 | `warn`             | The bar of the context used past 85%, and its tokens                                            |
 | `danger`           | What failed, a diagram that Mermaid can't draw and the reason an image doesn't show among it    |
@@ -238,8 +245,10 @@ them take the pale `mark`. The comment form opens as a card in the lane beside t
 line, before the threads already there, or at the lane's top for the whole file, whose header then
 takes the `mark`, so the comment sits where it's about. In the rendered view, a selected block takes
 the `mark` and its number the pink, as lines do, and its comment form and threads lie beside the
-block's top. Once sent, its thread opens as a card in its place, and the file marks its lines in the
-same way while it's open. The open card pushes the cards after it down the lane, and the cards
+block's top. The selected lines of a code block do as lines do, so its form and threads lie beside
+the last of them. A selected cell takes the `mark` alone, as it has no number, and its form and
+threads lie beside its row's top. Once sent, its thread opens as a card in its place, and the file
+marks its lines, or its cell, in the same way while it's open. The open card pushes the cards after it down the lane, and the cards
 before it move up where they have room, so that the open card stays beside its element. The open
 thread of an element comes first among its threads, with the others folded under it. A folded card
 is one row, with the start of its comment, and a dot and **New answer** while its thread holds an

@@ -1,7 +1,7 @@
 // How the page shows a file beside the lane of its threads: the file the user picked, shown again
 // on each change to it, where they pick lines or the whole file and comment there, a Markdown file
-// shown rendered, its blocks picked in place of lines, until the user switches it to its source
-// lines; and the lane at the right of the file, at the width the user picked, which holds each
+// shown rendered, its blocks, its code's lines and its tables' cells picked in place of lines, until
+// the user switches it to its source lines; and the lane at the right of the file, at the width the user picked, which holds each
 // thread on the file, and the comment being written, beside its element; the card open and the
 // switch kept with where the user stands in the work; the x at the right of the file's header
 // closes the file, as an editor's tab does. Before a file is picked, or once it's closed, the page
@@ -13,7 +13,6 @@ import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
 import { Cross } from "../../elements/Icons";
 import { CARD_GAP } from "../../elements/stack";
-import { leafLinesOf } from "../../elements/leaves";
 import PaneHeader from "../../elements/PaneHeader";
 import { Pane, PaneBorder, Panes } from "../../elements/Panes";
 import Segments from "../../elements/Segments";
@@ -24,7 +23,7 @@ import { keepWidth, widthOf } from "../../state/preferences";
 import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
-import { elementOf, markedOf } from "./element";
+import { elementOf, elementsOf, markedOf } from "./element";
 import FileLines from "./FileLines";
 import FileMarkdown from "./FileMarkdown";
 
@@ -73,9 +72,9 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   const threads = () => threadsOn(props.path);
   // Whether the file shows rendered: a Markdown file, unless the user turned the switch to Source.
   const isRendered = () => MARKDOWN.test(props.path) && keptView().rendered !== false;
-  // The lines that each block of the rendered file comes from, in their order, while it shows so.
-  const blocks = createMemo(() => (isRendered() ? leafLinesOf(lines().join("\n")) : undefined));
-  const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, blocks());
+  // The lines that each element of the rendered file comes from, in their order, while it shows so.
+  const elements = createMemo(() => (isRendered() ? elementsOf(lines().join("\n")) : undefined));
+  const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
   // The card open in the lane, as kept, so that the page of the server's next run opens it again.
   // A memo, so that what reads it runs again only as the card changes, not as each answer is seen.
   const open = createMemo(() => keptView().open);

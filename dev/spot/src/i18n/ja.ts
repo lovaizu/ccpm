@@ -44,7 +44,7 @@ const ja: Messages = {
     clearing: "クリア中",
   },
   file: {
-    pick: "ファイルを選び、行をクリックしてコメントします（Shift+クリックで範囲、+ でファイル全体）。Markdown はプレビューで開き、ブロックをクリックしてコメントするか、「ソース」に切り替えます。",
+    pick: "ファイルを選び、行をクリックしてコメントします（Shift+クリックで範囲、+ でファイル全体）。Markdown はプレビューで開き、ブロックや表のセルをクリックしてコメントするか、「ソース」に切り替えます。",
     loading: "ファイルを読み込み中",
     empty: "このファイルは空です。",
     view: "ファイルの表示",
@@ -71,6 +71,8 @@ const ja: Messages = {
     file: "ファイル全体",
     line: (line) => `${line} 行目`,
     lines: (start, end) => `${start}〜${end} 行目`,
+    cell: (line, header) => `${line} 行目の「${header}」列`,
+    column: (line, column) => `${line} 行目の ${column} 列目`,
   },
   lane: {
     threads: "スレッド",
