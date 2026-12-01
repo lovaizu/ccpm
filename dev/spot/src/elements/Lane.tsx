@@ -9,8 +9,8 @@ import { createMemo, createSignal, For, onSettled } from "solid-js";
 // about.
 type Card = { key: string; top: number };
 
-// The room in pixels between two cards, the 2 of the spacing scale.
-const GAP = 8;
+/** The room in pixels between two cards, the 2 of the spacing scale. */
+export const CARD_GAP = 8;
 
 // The tops of `cards`, each as tall as `height` gives, and the lane's height below the last.
 function stack(
@@ -23,13 +23,13 @@ function stack(
   const at = cards.findIndex((card) => card.key === anchor);
   for (let index = at - 1; index >= 0; index--) {
     const card = cards[index] as Card;
-    raised[index] = Math.min(card.top, (raised[index + 1] as number) - GAP - height(card.key));
+    raised[index] = Math.min(card.top, (raised[index + 1] as number) - CARD_GAP - height(card.key));
   }
   // From the top down, none starts above the lane's top or over the one before.
-  let bottom = -GAP;
+  let bottom = -CARD_GAP;
   const placed = new Map<string, number>();
   cards.forEach((card, index) => {
-    const top = Math.max(raised[index] as number, bottom + GAP);
+    const top = Math.max(raised[index] as number, bottom + CARD_GAP);
     placed.set(card.key, top);
     bottom = top + height(card.key);
   });

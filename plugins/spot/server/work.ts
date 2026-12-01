@@ -54,7 +54,7 @@ export function viewOf(value: unknown): View {
   }
   if (picked !== undefined && !isText(picked)) {
     throw new WrongMessage(
-      'a view\'s "picked" must be the path of a file from the top of the repository, or left out',
+      "a view's \"picked\" must be the path of a file from the repository's top, or left out",
     );
   }
   const open = openOf(value.open);

@@ -1,6 +1,6 @@
 // What spot keeps of the user's preferences in its data folder, the same in every repository: the
-// scheme, System, Light, or Dark, and the widths of the file tree and of the lane; and its form on disk,
-// preferences.json.
+// scheme, System, Light, or Dark, and the widths of the file tree and of the lane; and its form on
+// disk, preferences.json.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";
@@ -12,19 +12,25 @@ import { isObject, WrongMessage } from "./message";
  */
 export type Preferences = { scheme?: "system" | "light" | "dark"; files?: number; lane?: number };
 
+const SCHEMES: readonly unknown[] = ["system", "light", "dark"] satisfies Preferences["scheme"][];
+
+function isScheme(value: unknown): value is Preferences["scheme"] {
+  return SCHEMES.includes(value);
+}
+
 function isWidth(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
 /**
- * Gives the preferences of a JSON value, `{ "scheme"?: "system" | "light" | "dark", "files"?: <pixels>,
- * "lane"?: <pixels> }`, as the page sends them. Throws WrongMessage, naming what it accepts, for
- * any other.
+ * Gives the preferences of a JSON value, `{ "scheme"?: "system" | "light" | "dark", "files"?:
+ * <pixels>, "lane"?: <pixels> }`, as the page sends them. Throws WrongMessage, naming what it
+ * accepts, for any other.
  */
 export function preferencesOf(value: unknown): Preferences {
   if (!isObject(value)) throw new WrongMessage("preferences must be a JSON object");
   const { scheme, files, lane } = value;
-  if (scheme !== undefined && scheme !== "system" && scheme !== "light" && scheme !== "dark") {
+  if (scheme !== undefined && !isScheme(scheme)) {
     throw new WrongMessage(
       'the preference "scheme" must be "system", "light", or "dark", or left out',
     );

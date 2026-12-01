@@ -1,8 +1,9 @@
 // How the threads of a file show in the lane at the right of the file: under the lane's header,
 // which holds the plus that comments on the whole file, each a card beside its element, the file's
-// own at the lane's top, the new comment's form among them as a card of its own; at most one thread open, as the panel where the user reads Claude Code's answers
-// and replies, and the others folded to a row, of an element's threads the open one first and the
-// rest folded under it; each row marked where its thread holds an answer that the user hasn't seen.
+// own at the lane's top, the new comment's form among them as a card of its own; at most one thread
+// open, as the panel where the user reads Claude Code's answers and replies, and the others folded
+// to a row, of an element's threads the open one first and the rest folded under it; each row
+// marked where its thread holds an answer that the user hasn't seen.
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import Dot from "../../elements/Dot";
@@ -55,8 +56,8 @@ function threadsOf(card: Card): Thread[] {
  * press on a folded row calls `onOpen` with its thread's id, and a press on the open row or the
  * thread's Close calls it with undefined. The lane's header, which sticks at the top as the file
  * scrolls, 40 pixels tall, as the file's header beside it, lies over the lane's top, and its plus,
- * named Comment on the file, calls `onCommentOnFile`. With no thread and no form, the lane says where
- * the threads will show.
+ * named Comment on the file, calls `onCommentOnFile`. With no thread and no form, the lane says
+ * where the threads will show.
  */
 export default function ThreadLane(props: {
   threads: Thread[];

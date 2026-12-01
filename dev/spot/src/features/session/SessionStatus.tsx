@@ -3,7 +3,10 @@
 import { Match, Switch } from "solid-js";
 import { link } from "../../state/session";
 
-/** Shows, in a word, that the page is reaching the session or has lost it, and nothing once it stands. */
+/**
+ * Shows, in a word, that the page is reaching the session or has lost it, and nothing once it
+ * stands.
+ */
 export default function SessionStatus() {
   return (
     <span class="text-small text-ink-muted empty:hidden" role="status">

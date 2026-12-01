@@ -62,8 +62,8 @@ function isContextUsed(value: unknown): value is ContextUsed {
 /**
  * Gives the session of a JSON value, `{ "isBusy": <boolean>, "branch"?: <name>, "pullRequest"?:
  * { "number": <number>, "url": "https://...", "state": "open" | "closed" | "merged" }, "context"?:
- * { "tokens": <number>, "window": <number>, "percent": <percentage> } }`, as the mod tells it and the page reads it. Throws WrongMessage, naming what it
- * accepts, for any other.
+ * { "tokens": <number>, "window": <number>, "percent": <percentage> } }`, as the mod tells it and
+ * the page reads it. Throws WrongMessage, naming what it accepts, for any other.
  */
 export function sessionOf(value: unknown): Session {
   if (!isObject(value) || typeof value.isBusy !== "boolean") {

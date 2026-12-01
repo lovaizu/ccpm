@@ -1,6 +1,6 @@
 // How cards that fold look: at most one open at a time, each card set apart by a 1px edge and its
-// own background, the others folded to their title rows, each row a heading with a chevron that turns as it opens, as UI SDK's
-// accordion does.
+// own background, the others folded to their title rows, each row a heading with a chevron that
+// turns as it opens, as UI SDK's accordion does.
 import type { JSX } from "@solidjs/web";
 import {
   Accordion,

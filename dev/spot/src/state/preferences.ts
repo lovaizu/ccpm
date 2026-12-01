@@ -1,6 +1,6 @@
-// What the user prefers of the page's look, its scheme, System, Light, or Dark, and the widths of the file tree and of
-// the lane, as spot's server keeps it in spot's data folder, the same in every repository: the
-// system's scheme, and the panes' own widths, until the user picks their own.
+// What the user prefers of the page's look, its scheme, System, Light, or Dark, and the widths of
+// the file tree and of the lane, as spot's server keeps it in spot's data folder, the same in every
+// repository: the system's scheme, and the panes' own widths, until the user picks their own.
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { toast } from "@ui-sdk/solid/toast";

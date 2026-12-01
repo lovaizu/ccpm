@@ -5,6 +5,7 @@
 import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "solid-js";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
+import { CARD_GAP } from "../elements/Lane";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import CommentForm from "../features/feedback/CommentForm";
 import ThreadLane from "../features/feedback/ThreadLane";
@@ -14,9 +15,6 @@ import { changesOf, linesOf } from "../state/files";
 import { usePicked } from "../state/picked";
 import { keepWidth, widthOf } from "../state/preferences";
 import { keepView, keptView, type Open } from "../state/view";
-
-// The room in pixels between the lane's header and the card below it, as between two cards.
-const CARD_GAP = 8;
 
 function PickedFile(props: { path: string }) {
   // Read again on each change to the file that the server tells, as Claude Code edits it.

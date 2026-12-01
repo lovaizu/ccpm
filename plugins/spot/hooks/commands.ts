@@ -34,9 +34,9 @@ function linesOf(start: unknown, end: unknown): string {
 }
 
 // The prompt of a comment or a reply, its parameters as server/threads.ts gives them: the file's
-// path from the repository's top, its lines from `start` to `end`, counted from 1, or neither for the
-// whole file, and what the user wrote. The prompt names the command's id, by which the answer of
-// the turn that it starts goes to its thread.
+// path from the repository's top, its lines from `start` to `end`, counted from 1, or neither for
+// the whole file, and what the user wrote. The prompt names the command's id, by which the answer
+// of the turn that it starts goes to its thread.
 function promptText(kind: "comment" | "reply"): (params: Params, id: string) => string {
   return (params, id) => {
     const { path, start, end, comment } = params;
