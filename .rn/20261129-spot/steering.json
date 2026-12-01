@@ -165,8 +165,8 @@
       "task": "Open a Markdown file on spot's page in its rendered view by default, its source lines a switch away, the user's switch kept as the view is kept; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "039",
@@ -295,7 +295,8 @@
     "On trying the page the user read Resolve all as a clear, not a resolve: it deletes the open file's threads; it becomes Clear comments, the object named so that it isn't taken for Clear conversation of the context menu; added to task 042.",
     "Resolve keeps its name, as GitHub, GitLab, Google Docs and Figma call it, which the user agreed to; its check mark goes, as the user asked, the word alone saying what it does as GitHub's button does; added to task 042.",
     "On trying the page the user couldn't tell the code's colors apart: the page's own theme gave four close rose hues and left the rest in ink; code takes Catppuccin, Latte in light and Mocha in dark, bundled with Shiki and MIT licensed, as the user agreed, its pinks near the page's palette and used about four times as much as Rosé Pine.",
-    "Task 037's refactor found the notice of unread keys doubling its stop after a reason that ends in one, and it tells the user to send by the button that task 042 drops; task 042 keeps a way to send where the keys can't be read, and mends the notice."
+    "Task 037's refactor found the notice of unread keys doubling its stop after a reason that ends in one, and it tells the user to send by the button that task 042 drops; task 042 keeps a way to send where the keys can't be read, and mends the notice.",
+    "Task 038's first Round leaves N3: the page's hint before a file is picked, en.ts:44 and ja.ts:41, still says a Markdown file switches to Rendered, which it now opens in; the generator makes it say the file opens rendered with its source a switch away; tests stay deferred as decided."
   ],
   "rn": "0.14.0"
 }
