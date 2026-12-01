@@ -24,8 +24,8 @@ _LATER_WAIT = timedelta(minutes=60)
 
 @dataclass(frozen=True)
 class Work:
-    """A work: the `dir` it runs in, the `allowed_tools` that Claude may use, as
-    `claude --allowed-tools` takes them, its `prompt`, and how many `retries` it may have."""
+    """A work as the user gave it: `allowed_tools` in the form that `claude --allowed-tools` takes,
+    and `retries`, how many runs it may have after its first."""
 
     dir: str
     allowed_tools: str
@@ -35,9 +35,8 @@ class Work:
 
 @dataclass(frozen=True)
 class Clock:
-    """What gives the time, `now`; what waits, `sleep`, which takes seconds; and what waits until
-    an event is set or the seconds pass, whichever comes first, `wait`, which takes the event and
-    the seconds."""
+    """The time and the waits of a work and of the runner, which a case replaces with its own:
+    `sleep` and `wait` take seconds, and `wait` returns early once its event is set."""
 
     now: Callable[[], datetime] = datetime.now
     sleep: Callable[[float], None] = time.sleep
@@ -85,15 +84,12 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
 
 
 def _wait_before(retry: int) -> timedelta:
-    """The wait before retry `retry`, counted from 1."""
     if retry <= len(_FIRST_WAITS):
         return _FIRST_WAITS[retry - 1]
     return _LATER_WAIT
 
 
 def _end(record_dir: str, state: record.State, last: str) -> record.State:
-    """Writes the work's last `state`, and logs `last`, the line of its last run, then the work's
-    end."""
     record.write(record_dir, state)
     record.log(record_dir, last)
     runs = f"{state.runs} run{'' if state.runs == 1 else 's'}"

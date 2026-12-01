@@ -1,0 +1,20 @@
+{
+  "result": "made",
+  "files": [
+    "dev/rn/tests/unit/test_rn_practice.py",
+    "dev/rn/tests/unit/test_rn_repository_command.py",
+    "dev/rn/tests/unit/test_rn_repository_todo.py",
+    "dev/rn/tests/unit/test_rn_repository_trial.py",
+    "dev/rn/tests/unit/test_rn_role_command.py",
+    "dev/rn/tests/unit/test_rn_steering_closed.py",
+    "dev/rn/tests/unit/test_rn_steering_command.py",
+    "dev/rn/tests/unit/test_rn_steering_record.py",
+    "plugins/rn/domain/scripts/form.py",
+    "plugins/rn/domain/scripts/place.py",
+    "plugins/rn/domain/scripts/practice.py",
+    "plugins/rn/domain/scripts/repository/todo.py",
+    "plugins/rn/domain/scripts/repository/trial.py",
+    "plugins/rn/domain/scripts/role/command.py",
+    "plugins/rn/domain/scripts/steering/record.py"
+  ]
+}

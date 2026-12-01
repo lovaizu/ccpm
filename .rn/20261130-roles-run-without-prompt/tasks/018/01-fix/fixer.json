@@ -1,0 +1,10 @@
+{
+  "result": "made",
+  "files": [
+    "dev/scripts/check.sh",
+    "dev/scripts/mermaid.mjs",
+    "dev/scripts/figures.py",
+    "dev/scripts/practices.py",
+    "dev/scripts/standalone.py"
+  ]
+}

@@ -36,8 +36,6 @@ def kinds(plugin_root: str, worktree: str | None = None) -> dict[str, str]:
 
 
 def _found(top: str) -> dict[str, str]:
-    """Each kind whose folder in `top` holds a best-practice.json, by the folder's name; none
-    where `top` isn't there."""
     found: dict[str, str] = {}
     for kind in os.listdir(top) if os.path.isdir(top) else []:
         folder = os.path.join(top, kind)

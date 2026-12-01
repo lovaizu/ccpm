@@ -94,10 +94,8 @@ def _missing(work: WorkPlace, role: str, schemas: str) -> list[str]:
 
 
 def _moved(work: WorkPlace, schemas: str) -> None:
-    """Moves each task on by its next role's result, writing the steering where it changes, and
-    adding each task it completes to the closed tasks; the work with no steering yet, before its
-    first aim, has nothing to move."""
     held = _steering(work, schemas)
+    # A work with no steering is before its first aim, with no task to move on.
     if held is None:
         return
     steering, completed = record.moved(held, _results(work, held, schemas))
@@ -109,7 +107,6 @@ def _moved(work: WorkPlace, schemas: str) -> None:
 
 
 def _results(work: WorkPlace, steering: dict[str, Any], schemas: str) -> dict[str, Any]:
-    """For each task with an entry, the results that its entry holds, by role."""
     return {
         each["id"]: rounds.results(
             os.path.join(rounds.folder_of(work, each["id"]), each["entry"]), schemas

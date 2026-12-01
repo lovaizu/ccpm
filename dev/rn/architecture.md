@@ -12,8 +12,8 @@
 
 ### Principles
 
-rn piles up the [vital few](https://en.wikipedia.org/wiki/Pareto_principle) that bring a
-deliverable's people to their aim, and cuts the trivial many thoroughly.
+rn builds each deliverable up from only what its people need to reach their aim soonest, and cuts
+everything else thoroughly.
 
 - P1: the goal reached earliest
   - P1.1: each piece of work aims at one need, the one the user agrees to first.
@@ -47,7 +47,7 @@ deliverable's people to their aim, and cuts the trivial many thoroughly.
   - P3.3: remaking has a limit, and what it leaves is weighed like any other fact, the user's
     only where a mend would change a decision of theirs.
   - P3.4: a mend confirms, the same way before it and after it, that what was there still holds.
-- P4: one measure of the vital few
+- P4: one measure of what a deliverable's people need to reach their aim soonest
   - P4.1: each fact that would change what the work aims at is weighed by one shared measure,
     before it does, by the one who holds the talk and reads what was made.
 - P5: each role on its own work
@@ -128,6 +128,10 @@ Strategies:
   record. [P5.2]\
   Intent: a task's words, its Rounds' folder, and its record name one task, as a deliverable that
   spans many files, or one that two tasks make in turn, has no one path to name it by.
+- Each task's Rounds and Fixes kept on the branch while the task is under way, however many tasks
+  run at once, and removed for good once the task is completed or canceled. [P7]\
+  Intent: whoever reviews the pull request reads only what the work changed, as no step reads the
+  Rounds and Fixes of a task that has closed.
 - The version of rn that the work is caught up to kept in the steering, written by the aim alone,
   and a work of another version brought into this rn's form before any step, then caught up to
   this rn whole on /rn:up. [P5.2]\
@@ -146,7 +150,8 @@ Strategies:
 
 - orchestrator (prompt)\
   Leads the work to the need the user agreed to, as the user's one contact, and keeps what the
-  work aims at to the vital few, with every need named kept for the user to decide.
+  work aims at to what a deliverable's people need to reach their aim soonest, with every need
+  named kept for the user to decide.
 - references (document)\
   Hold how a maker and an evaluator use a best practice.
 - generator (prompt)\
@@ -162,7 +167,11 @@ Strategies:
 - scripts (script)\
   Does each step that has one right result, and alone writes where the work stands.
 - hook (hook)\
-  Once a role ends, checks its result, and moves each task on by its role's result, every time.
+  Holds what must hold every time. Once a role ends, checks the role's result and moves each task
+  on by that result. Where Claude Code, in bypassPermissions, would ask the user to approve an act
+  in a conversation that runs rn, turns the prompt down with a message for the agent: write the
+  same act so that it meets what the prompt guards against, or ask for it. Each of the two runs a
+  script of its own, as each changes for its own reasons.
 
 Strategies:
 
@@ -175,9 +184,9 @@ Strategies:
   the steering. [P4.1, P5.2]\
   Intent: the one who heard the user and can answer why decides, so the user's meaning isn't
   passed through another's summary, and the steering keeps one writer.
-- The measure of the vital few, the opportunity solution tree, and the tasks planned back from the
-  target written in the orchestrator's prompt, as what it holds to, in place of a best practice of
-  its own. [P4.1]\
+- The measure of what a deliverable's people need to reach their aim soonest, the opportunity
+  solution tree, and the tasks planned back from the target written in the orchestrator's prompt,
+  as what it holds to, in place of a best practice of its own. [P4.1]\
   Intent: the one role that weighs what the work aims at holds the practices it weighs by, and
   judges each case that its steps don't name by them.
 - The outcome kept as the user agreed to it: what they're after behind their words, as the
@@ -191,12 +200,12 @@ Strategies:
   open, one question at a time with a recommendation, each fact looked up by the orchestrator, not
   asked, and each decision kept only where the goal can't be reached without it. [P2.5, P1.4]\
   Intent: a user who comes with much of the work decided gives it at once, and what they haven't
-  thought through is drawn out, so that the work's direction is fixed by the vital few decisions
+  thought through is drawn out, so that only the decisions the goal needs fix the work's direction,
   before anything is made.
 - Each best practice naming no other kind as what it rests on. [P3.1]\
   Intent: each best practice serves alone.
 - Each question of the user's answered by the orchestrator from the steering, the deliverables,
-  and the Rounds, before anything is weighed. [P2.7]\
+  and the Rounds of the tasks under way, before anything is weighed. [P2.7]\
   Intent: the user talks a point through with the one who can answer why, and nothing is remade
   on a question they only asked.
 - What changes named as the files where they exist, and as the rough deliverables where they don't
@@ -264,14 +273,46 @@ Strategies:
   last. [P5.3]\
   Intent: the role mends its own result, the orchestrator starts no role again, and the hook
   meets only that work, as Claude Code tells it nothing else of which work the role served.
-- The work committed and pushed by the orchestrator at the end of each purpose, such as the aim
-  agreed, a task done, the hand-over, or a stop, in the repository's shape of commits.
+- Each approval prompt in bypassPermissions turned down by the hook, with a message for the
+  agent to write the same act so that it meets what the prompt guards against, such as an rm with
+  each path written out or each variable in the path guarded so that the shell stops on an empty
+  one, and never to reach the act by another tool or route that the prompt doesn't see. Where the
+  agent can't write the act so, the message tells it not to do it, to ask for it, saying what it
+  would do and why, and to go on with the rest of the work, as
+  [the rule of asking for what lies outside the work](../../.claude/rules/plugin-development.md#asking-for-what-lies-outside-the-work)
+  asks of each of rn's roles. The hook turns down the prompt of each of rn's roles, and of each
+  agent in a conversation that runs rn, the main conversation among them. A conversation runs rn
+  once the user or an AI started rn in it by /rn:up, as its record shows. Claude Code shows the
+  prompt as before in any mode other than bypassPermissions, and in a conversation that doesn't
+  run rn. It shows as before a question to the user by design too, such as one that asks them to
+  pick an option or to approve a plan. [P2.1, P5.3]\
+  Intent: the work runs on while the user is away, and stops for the user only where the act
+  can't meet what its prompt guards against. Any agent of the work that waits on a prompt holds
+  the work up until the user comes back, whether a role, the orchestrator, or a subagent that the
+  orchestrator starts, such as one for a search. Each agent still does the act it meant to do,
+  checked against what the prompt guards against, or asks for it in the conversation, where the
+  user grants it in a moment, and goes on with the rest. The user reads the conversation, while a
+  prompt waits unseen. In bypassPermissions the user chose to let each act run unasked, while in
+  any other mode the prompt is how the user decides. A conversation that doesn't run rn keeps its
+  prompts, as rn's hook runs in every conversation of each user who installs rn, and rn answers
+  only for its own work.\
+  Over: the hook telling the agent to do the act another way that needs no approval, as a way
+  round, such as another tool that reaches the same file, escapes what the prompt guards against,
+  and leaves the work checked on other terms than its purpose set; the hook turning down only an
+  rm's prompt, as a prompt of any other act holds the work up the same way; the hook letting the
+  agent try a set number of times before it asks, as a hook can't count an agent's tries; the hook
+  allowing the act itself, as it reads a command before the shell expands its variables, and
+  can't tell whether one in an rm is empty; a script of rn's that deletes in the agent's place, as
+  the script gets the path after the shell expands it, and so brings back the danger that the
+  prompt guards against.
+- The work committed and pushed by the orchestrator at each role's end, and at each other end of a
+  purpose, such as the aim agreed, the hand-over, or a stop, in the repository's shape of commits.
   [P6.1]\
-  Intent: each commit says one thing done, and nothing the work makes lies only on the user's
-  computer.
+  Intent: each commit says one thing done, the branch holds the latest Round of each task under
+  way for a pick-up to go on from, and nothing the work makes lies only on the user's computer.
 - A trial of the worktree as it stands, its changes not yet committed with it. [P3.2]\
-  Intent: the evaluator tries what was made, though the orchestrator commits only at the end of a
-  purpose.
+  Intent: the evaluator tries what the worktree holds as its people would get it, with nothing
+  that hangs on when the orchestrator commits.
 
 ### Sequences
 
@@ -288,7 +329,7 @@ sequenceDiagram
   participant F as fixer
   participant R as refactorer
   participant I as inspector
-  U->>O: /rn:on [S1]
+  U->>O: /rn:up on a branch that holds no work of its own [S1]
   opt the branch it's started on isn't one for the work, such as the default branch [P7.1]
     O->>U: what to do, with a recommendation [P2.1]
     U->>O: answers, and rn makes a branch or a worktree only where they ask for one [P7.1]
@@ -296,7 +337,7 @@ sequenceDiagram
   O->>U: asks what it can help with, an issue's number or a few words [S1]
   U->>O: what they want, in their own words [S1]
   O->>O: reads the issue it names, and has a subagent search the repository and the ways to make it [P5.1]
-  O->>O: weighs the request by the measure of the vital few, the tree one branch where the request settles the state wanted [P1.4]
+  O->>O: weighs the request by the measure of what a deliverable's people need to reach their aim soonest, the tree one branch where the request settles the state wanted [P1.4]
   O->>U: asks what they've already settled of what they want to do or try, and how [P2.5]
   U->>O: what they've settled, if any [P2.5]
   loop the goal, then the deliverables, then what each best practice leaves open, until what's settled delivers the goal [P2.5]
@@ -307,9 +348,10 @@ sequenceDiagram
   O->>O: commits and pushes it, and opens the draft pull request in the repository's shape [P6.1, P7.2]
   opt the user asks a question, at any point [P2.7]
     U->>O: the question, in their own words [P2.7]
-    O->>U: the answer with why, from the steering, the deliverables, and the Rounds, changing nothing [P2.7]
+    O->>U: the answer with why, from the steering, the deliverables, and the Rounds of the tasks under way, changing nothing [P2.7]
   end
   loop each task, first to last, the orchestrator adding and dropping tasks as the work shows what the solution takes [P1.2]
+    Note over O,R: at each role's end, the orchestrator commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P6.1]
     loop each Round, until each condition is good or the limit is reached [P3.1]
       O->>S: starts the task's next role, as the steering names it, in a new Round (Task, Deliverable, Round) [P5.3]
       O->>G: starts one with the steering, the deliverable, and its best practice (Deliverable, Best practice) [P5.1]
@@ -317,8 +359,20 @@ sequenceDiagram
         G-->>O: the point, for the orchestrator to weigh or leave to the user (Round) [P4.1]
       else
         G->>G: makes it by every necessary condition of its kind's best practice, by the work's decisions [P3.1]
+        opt in bypassPermissions, Claude Code would ask the user to approve an act of the generator, as of any agent of the work [P2.1]
+          H->>G: turns the prompt down, telling it to write the same act so that it meets what the prompt guards against, and never to reach the act by another tool or route, and where it can't, to ask for it and go on [P5.3]
+          alt the same act can be written so [P2.1]
+            G->>G: writes it so, does it, and goes on [P2.1]
+          else it can't [P2.1]
+            G->>G: leaves the act undone, goes on with the rest, and asks for it in its reply, saying what it would do and why [P2.1]
+          end
+        end
         G-->>O: ends, with the Round written (Round) [P5.2]
         H->>S: checks the result against its schema, and moves the task on to its evaluator (Round, Steering) [P5.3]
+        opt the generator's reply asks for an act left undone [P2.1]
+          O->>U: what the act would do and why, weighed first, for the user to decide in the conversation [P4.1]
+          U->>O: decides [P2.1]
+        end
         O->>E: starts one with the deliverable and what it judges by, the outcome and the target solution among it (Round, Best practice) [P3.2]
         E->>S: makes a folder of the people's starting state, a clone of the worktree as it stands [P3.2]
         E->>E: tries it there as its people would, and names for each condition what's good or what would make it good [P3.2]
@@ -339,7 +393,7 @@ sequenceDiagram
     O->>R: starts one with the refactor best practice of its kind (Best practice) [P3.1]
     R->>R: refactors the whole, keeping what it does for its people [P3.1]
     R-->>O: ends, which ends the deliverable's Rounds (Round) [P5.2]
-    H->>S: drops the task, as it's done (Steering, Task) [P5.3]
+    H->>S: drops the task, as it's done, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]
     O->>O: commits and pushes it in the draft pull request [P6.1]
     O->>U: what was done, the tasks left, and each change to them with why [P2.3]
     opt a deliverable the user chose to see [P2.6]
@@ -396,7 +450,7 @@ sequenceDiagram
   O->>O: commits and pushes what the work has made (Steering, Round, Fix) [P6.2]
   O->>U: where it stopped, and what waits for the user [P2.3]
   Note over U,O: Later, in any conversation
-  U->>O: /rn:up [S2]
+  U->>O: /rn:up on the branch that holds the work [S2]
   O->>S: lists each piece of work in the worktree, and finds the one it's started for by the branch and its pull request (Steering) [P6.1]
   opt more than one fits [S2]
     O->>U: asks which piece of work to go on with [P2.1]
@@ -432,7 +486,7 @@ sequenceDiagram
 ![rn's deployment](images/deployment.svg)
 
 The user installs rn as [the README](../../plugins/rn/README.md#installation) says, and types
-`/rn:on` on the branch they want the work on.
+`/rn:up` on the branch they want the work on.
 
 Strategies:
 
@@ -447,9 +501,9 @@ Strategies:
 
 ```text
 plugins/rn/                        what Claude Code installs for the user
-├── skills/                        /rn:on, /rn:up, /rn:dn, /rn:ty, and /rn:gm, each pointing to the orchestrator
+├── skills/                        /rn:up, /rn:dn, /rn:ty, and /rn:gm, each pointing to the orchestrator
 ├── agents/                        each role's start
-├── hooks/                         the hook that checks each role's result once it ends
+├── hooks/                         the hook that checks each role's result once it ends, and turns down each approval prompt in bypassPermissions in a conversation that runs rn
 └── domain/
     ├── orchestrator.md            each event's own steps, then those that every event shares
     ├── generator.md               what the generator does
@@ -461,6 +515,8 @@ plugins/rn/                        what Claude Code installs for the user
     ├── schemas/                   the form of the steering and of each role's result
     ├── best-practices/            rn's best practice of each kind
     └── scripts/                   each step with one right result, as a role runs it
+        ├── role                   once a role ends, checks its result and moves its task on, run by the hook as `role ended`
+        └── permission             the decision on an approval prompt, run by the hook as `permission requested`
 
 dev/rn/                            what only rn's developers use
 └── tests/unit/                    the unit tests of rn's code
@@ -469,7 +525,7 @@ dev/rn/                            what only rn's developers use
 └── <yyyymmdd>-<slug>/             the folder of one piece of work
     ├── steering.json              the steering
     ├── closed.json                each task closed, completed or canceled, in the order it closed
-    └── tasks/<id>/                each Round and each Fix of the task, in the order made
+    └── tasks/<id>/                each Round and each Fix of a task under way, in the order made
 ```
 
 ## Test strategy

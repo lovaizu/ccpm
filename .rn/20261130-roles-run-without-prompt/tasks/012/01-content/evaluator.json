@@ -1,0 +1,38 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "- In `bypassPermissions` mode, a conversation that you or an AI start rn in with `/rn:up` no longer stops at an approval prompt of Claude Code that it can do without. Where the conversation, one of rn's roles, or another agent in it would wait for your approval, it writes the same step so that it needs none, such as an `rm` whose paths can't be empty, and never gets round the prompt another way, so a run goes on to its end without you. Where it can't write the step so, it leaves the step undone, asks you for it in the conversation, saying what it would do and why, and goes on with the rest. In any other mode, and in your other conversations, each prompt stays as it was."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "- In `bypassPermissions` mode, a conversation that you or an AI start rn in with `/rn:up` no longer stops at an approval prompt of Claude Code that it can do without. Where the conversation, one of rn's roles, or another agent in it would wait for your approval, it writes the same step so that it needs none, such as an `rm` whose paths can't be empty, and never gets round the prompt another way, so a run goes on to its end without you. Where it can't write the step so, it leaves the step undone, asks you for it in the conversation, saying what it would do and why, and goes on with the rest. In any other mode, and in your other conversations, each prompt stays as it was."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "## [Unreleased]",
+    "### Fixed",
+    "- In `bypassPermissions` mode, a conversation that you or an AI start rn in with `/rn:up` no longer stops at an approval prompt of Claude Code that it can do without. Where the conversation, one of rn's roles, or another agent in it would wait for your approval, it writes the same step so that it needs none, such as an `rm` whose paths can't be empty, and never gets round the prompt another way, so a run goes on to its end without you. Where it can't write the step so, it leaves the step undone, asks you for it in the conversation, saying what it would do and why, and goes on with the rest. In any other mode, and in your other conversations, each prompt stays as it was."
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "- In `bypassPermissions` mode, a conversation that you or an AI start rn in with `/rn:up` no longer stops at an approval prompt of Claude Code that it can do without. Where the conversation, one of rn's roles, or another agent in it would wait for your approval, it writes the same step so that it needs none, such as an `rm` whose paths can't be empty, and never gets round the prompt another way, so a run goes on to its end without you. Where it can't write the step so, it leaves the step undone, asks you for it in the conversation, saying what it would do and why, and goes on with the rest. In any other mode, and in your other conversations, each prompt stays as it was."
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "- In `bypassPermissions` mode, a conversation that you or an AI start rn in with `/rn:up` no longer stops at an approval prompt of Claude Code that it can do without. Where the conversation, one of rn's roles, or another agent in it would wait for your approval, it writes the same step so that it needs none, such as an `rm` whose paths can't be empty, and never gets round the prompt another way, so a run goes on to its end without you. Where it can't write the step so, it leaves the step undone, asks you for it in the conversation, saying what it would do and why, and goes on with the rest. In any other mode, and in your other conversations, each prompt stays as it was."
+   ]
+  }
+ ],
+ "more": []
+}

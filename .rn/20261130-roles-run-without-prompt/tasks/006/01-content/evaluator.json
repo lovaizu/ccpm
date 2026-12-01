@@ -1,0 +1,38 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "- A conversation that you start rn in with `/rn:on` or `/rn:up` no longer stops at Claude Code's approval prompt when the conversation, one of rn's roles, or another agent in it deletes files. A run goes on to its end without you, and each still deletes the files it meant to delete. Your other conversations keep the prompt."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "- A conversation that you start rn in with `/rn:on` or `/rn:up` no longer stops at Claude Code's approval prompt when the conversation, one of rn's roles, or another agent in it deletes files. A run goes on to its end without you, and each still deletes the files it meant to delete. Your other conversations keep the prompt."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "## [0.13.1] - 2026-11-30",
+    "### Fixed",
+    "- A conversation that you start rn in with `/rn:on` or `/rn:up` no longer stops at Claude Code's approval prompt when the conversation, one of rn's roles, or another agent in it deletes files. A run goes on to its end without you, and each still deletes the files it meant to delete. Your other conversations keep the prompt."
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "- A conversation that you start rn in with `/rn:on` or `/rn:up` no longer stops at Claude Code's approval prompt when the conversation, one of rn's roles, or another agent in it deletes files. A run goes on to its end without you, and each still deletes the files it meant to delete. Your other conversations keep the prompt."
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "- A conversation that you start rn in with `/rn:on` or `/rn:up` no longer stops at Claude Code's approval prompt when the conversation, one of rn's roles, or another agent in it deletes files. A run goes on to its end without you, and each still deletes the files it meant to delete. Your other conversations keep the prompt."
+   ]
+  }
+ ],
+ "more": []
+}

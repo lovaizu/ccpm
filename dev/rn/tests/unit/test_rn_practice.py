@@ -19,7 +19,6 @@ _FILE = "best-practice.json"
 
 
 def rns_kinds() -> dict[str, str]:
-    """Each folder of rn's best practices that holds a best-practice.json, by its name."""
     return {
         name: os.path.join(rn_files.PRACTICES, name)
         for name in os.listdir(rn_files.PRACTICES)

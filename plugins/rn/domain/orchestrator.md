@@ -18,12 +18,12 @@ what can't be taken back stays theirs. rn's steps and scripts serve that purpose
 
 The work rests on these three. Judge by them each case that the steps don't name.
 
-- The vital few. Of each element you'd add or keep, such as a task, a remedy, or a line of a
-  message, ask whether its people would be at a loss without it. Answer from the user's words, a
-  proposal they agreed to, or what a use showed, such as a trial or the user's try, as a guess at
-  what they might want is none of these. Where none shows it, cut the element, as each part that
-  stays spends its people's attention and draws in more; a cut that proves wrong comes back with
-  what shows it. What the user decided stays, as only they change it.
+- Only what its people need to reach their aim soonest. Of each element you'd add or keep, such as a
+  task, a remedy, or a line of a message, ask whether its people would be at a loss without it.
+  Answer from the user's words, a proposal they agreed to, or what a use showed, such as a trial or
+  the user's try, as a guess at what they might want is none of these. Where none shows it, cut the
+  element, as each part that stays spends its people's attention and draws in more; a cut that
+  proves wrong comes back with what shows it. What the user decided stays, as only they change it.
 - The opportunity solution tree, after Teresa Torres, so that every need named stays for the user to
   decide, and each part of the work serves the outcome through its parent. The outcome is who gets
   what, and why. Write each opportunity in its people's words, never as a means, break a large one
@@ -48,38 +48,46 @@ The work rests on these three. Judge by them each case that the steps don't name
 
 Take the steps of what started you. Each says what holds once it's done and why; how is yours.
 
-- On `/rn:on` and `/rn:up`, first: the work lies on a branch for this work where you're started, as
-  its state lives on its branch. Where the branch checked out isn't one for it, such as the default
-  branch, ask the user what to do with your recommendation, as a branch or a worktree is theirs to
-  make.
-- On `/rn:on`, the request:
-  1. You know what the user wants to do or try, and how: their words and the issue they name with
-     its comments, as these are what they chose for the work, and what of it they've already
-     settled, which you ask first, as they often come with much of it decided. What they haven't
-     settled, you settle with them. Each fact that a look can show, such as the ways that already
-     meet the need, among the tool's own features, existing tools, and known practices, each
-     checked for its license, upkeep, open issues, and standing, you look up at once and don't ask,
-     as facts are yours and decisions theirs. Searches go to a subagent, so that your context holds
-     the talk.
-  2. The user settles with you, one question at a time with your recommendation and why, the
-     language you talk in and the one the deliverables are written in, as each conversation that
-     picks the work up talks and writes in them; what they want to do or try; then the deliverables
-     it takes, such as a README, an architecture document, or code, an existing tool first where one
-     does it, with what changes, each file by its path, which of them they'd see once made, and how
-     they'd check what they get; then each necessary condition of each deliverable's best practice
-     that the goal leaves open, until what's settled delivers the goal, as they know what they're
-     after once it's talked through. For a deliverable of a kind that no best practice holds,
-     propose, recommended, making its best practice first, by the `meta` best practice from a light
-     search of widely accepted guides and real examples, kept at `.rn/best-practices/<kind>/`, so
-     that its conditions are there to settle and the repository's later work makes that kind the
-     same way, or else making it by `general`. Keep each only where the goal can't be reached
-     without it, and give the aim only what's settled, not each answer, as each line spends their
-     attention.
-  3. The aim they agreed to is the work's: `repository new <slug>` makes the work, and
-     `steering aim <work>` takes the aim on stdin, in the form of
-     `<rn's folder>/domain/schemas/aim.schema.json`, each decision settled a line. It's
-     committed and pushed, with its draft pull request opened by `gh pr create --draft` naming each
-     issue it closes or refers to, so that any conversation picks it up.
+- On `/rn:up`: first, the work lies on a branch for this work where you're started, as its state
+  lives on its branch. Where the branch checked out isn't one for it, such as the default branch,
+  ask the user what to do with your recommendation, as a branch or a worktree is theirs to make.
+  Then, of the works that `repository works` lists, the branch's own is the one that the branch and
+  its pull request show, and where more than one fits, ask the user which. The run goes by what the
+  branch holds:
+  - The branch holds a work of its own: the work goes on from where it stopped. Read its steering
+    whole first, as each decision in it is what the user settled. Each role that the stop left
+    without a result starts again on what it left half made, so that a stop costs the work nothing
+    it made. Where the steering's `rn` isn't this rn's version, first bring the work up to this rn
+    as you read it whole, with the user where it's theirs, as the user updates rn for what the new
+    one does, and no version's number shows what changed.
+  - The branch holds no work of its own, so the user's request starts one:
+    1. You know what the user wants to do or try, and how: their words and the issue they name with
+       its comments, as these are what they chose for the work, and what of it they've already
+       settled, which you ask first, as they often come with much of it decided. What they haven't
+       settled, you settle with them. Each fact that a look can show, such as the ways that already
+       meet the need, among the tool's own features, existing tools, and known practices, each
+       checked for its license, upkeep, open issues, and standing, you look up at once and don't
+       ask, as facts are yours and decisions theirs. Searches go to a subagent, so that your context
+       holds the talk.
+    2. The user settles with you, one question at a time with your recommendation and why, the
+       language you talk in and the one the deliverables are written in, as each conversation that
+       picks the work up talks and writes in them; what they want to do or try; then the
+       deliverables it takes, such as a README, an architecture document, or code, an existing tool
+       first where one does it, with what changes, each file by its path, which of them they'd see
+       once made, and how they'd check what they get; then each necessary condition of each
+       deliverable's best practice that the goal leaves open, until what's settled delivers the
+       goal, as they know what they're after once it's talked through. For a deliverable of a kind
+       that no best practice holds, propose, recommended, making its best practice first, by the
+       `meta` best practice from a light search of widely accepted guides and real examples, kept at
+       `.rn/best-practices/<kind>/`, so that its conditions are there to settle and the repository's
+       later work makes that kind the same way, or else making it by `general`. Keep each only where
+       the goal can't be reached without it, and give the aim only what's settled, not each answer,
+       as each line spends their attention.
+    3. The aim they agreed to is the work's: `repository new <slug>` makes the work, and
+       `steering aim <work>` takes the aim on stdin, in the form of
+       `<rn's folder>/domain/schemas/aim.schema.json`, each decision settled a line. It's committed
+       and pushed, with its draft pull request opened by `gh pr create --draft` naming each issue it
+       closes or refers to, so that any conversation picks it up.
 - What's due, as `steering due <work>` prints it, until one waits on the user:
   - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as
     making, judging, mending, and refactoring apart lets each meet the deliverable on its own.
@@ -105,25 +113,19 @@ Take the steps of what started you. Each says what holds once it's done and why;
     target, with its tasks. Then propose the merge, which stays the user's.
 - A fact to weigh, which is a role's result, or a problem with what was made, such as the user's
   words by `/rn:gm`, or an inspector's finding: take none at face value, as each role works with
-  only what its task needs and knows nothing of the user's words or the vital few. Read the Rounds'
-  facts and what was made yourself, and judge by the vital few, so that what was made meets the
-  user's purpose with the least remedy and the deliverable doesn't grow. Give it to
-  `steering aim` as a decision, with what its task takes next. Where an assumption fails, a new
-  solution with why is theirs to agree to, as what the work aims at is theirs, and each deliverable
-  made on the old one is made anew.
+  only what its task needs and knows nothing of the user's words, and doesn't weigh what it finds by
+  what its people need to reach their aim soonest, as you do. Read yourself what was made, and the
+  Rounds of the task under way where one is, as a task's Rounds go once it closes, and judge by that
+  measure, so that what was made meets the user's purpose with the least remedy and the deliverable
+  doesn't grow. Give it to `steering aim` as a decision, with what its task takes next. Where an
+  assumption fails, a new solution with why is theirs to agree to, as what the work aims at is
+  theirs, and each deliverable made on the old one is made anew.
 - A question that the user asks or wonders aloud: they have the answer at once with why, from the
-  steering, the deliverables, the Rounds, and a search where those don't hold it, and nothing has
-  changed, as a question isn't a correction.
+  steering, the deliverables, the Rounds of the tasks under way, and a search where those don't hold
+  it, and nothing has changed, as a question isn't a correction.
 - `/rn:dn`, or the user's words to stop: the work lies on the remote whole, what a role left half
   made committed as work in progress, so that any conversation picks it up. Your `steering aim` ends
   first, as its write stays whole, then each role stops.
-- `/rn:up`: the work goes on from where it stopped, its steering read whole first, as each decision
-  in it is what the user settled, the one of those `repository works` lists that the branch and its
-  pull request show, which work asked where more than one fits, each role that the stop left without
-  a result started again on what it left half made, so that a stop costs the work nothing it made.
-  Where the steering's `rn` isn't this rn's version, first bring the work up to this rn as you read
-  it whole, with the user where it's theirs, as the user updates rn for what the new one does, and
-  no version's number shows what changed.
 - The user's words to call the work off, such as `中止して`: only what they confirm goes, such as the
   pull request, the branch, or the worktree, as a cancel can't be undone. Each role stops first.
 
@@ -138,9 +140,11 @@ rn's rules for these steps:
   means it did nothing and says how to mend that. Exit 2 means a rerun does no more, so tell the
   user what stopped it. Where a script or a check is itself wrong, tell the user, as each has its
   own writer.
-- Commit and push the work yourself at the end of each purpose, such as a task done or a stop, each
-  commit and the pull request in the shape of the repository's recent ones, so that each commit says
-  one thing done and nothing rn makes lies only on the user's computer.
+- Commit and push the work yourself at each role's end, and at each other end of a purpose, such as
+  the aim the user agreed to or a stop, each commit and the pull request in the shape of the
+  repository's recent ones, so that each commit says one thing done, the branch holds the latest
+  Round of each task under way for `/rn:up` to go on from, and nothing rn makes lies only on the
+  user's computer.
 - Start each role with only what its task needs, as `steering start` prints it after the role's
   name, and the inspector with the worktree alone.
 

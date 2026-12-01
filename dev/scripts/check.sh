@@ -17,8 +17,7 @@ done
 held design ruff check .
 ruff format --check .
 
-# The repository's own Python, which the checks below read whole. A link is the file it points to,
-# so the list leaves it out.
+# A link is the file it points to, so the list leaves links out.
 own_python=$(git ls-files '*.py' | while read -r file; do
   [ -L "$file" ] || echo "$file"
 done)
@@ -51,8 +50,7 @@ else
     "comes with pyproject.toml's test-quality group, on Python 3.11 or later"
 fi
 
-# The checks' own Python, and each plugin's code with its tests, as a type that doesn't fit across a
-# call is a fault no test may reach.
+# A type that doesn't fit across a call is a fault that no test may reach.
 held design pyrefly check --search-path dev/scripts --search-path plugins/rn/domain/scripts dev/scripts/*.py
 
 for plugin in plugins/*/; do

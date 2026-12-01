@@ -19,7 +19,6 @@ OWN = re.compile(r"\s(style|fill|stroke|color|font-[a-z]+)=")
 
 
 def figures() -> list[str]:
-    """Each SVG git holds."""
     return subprocess.run(
         ["git", "ls-files", "*.svg"], capture_output=True, text=True, check=True
     ).stdout.split()

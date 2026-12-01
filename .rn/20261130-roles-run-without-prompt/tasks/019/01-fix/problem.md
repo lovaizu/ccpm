@@ -1,0 +1,1 @@
+Say in dev/rn/architecture.md, where it names the hook's script and in its directory structure, that the decision on an approval prompt is the script `permission`, run as `permission requested`, apart from `role`, keeping the why of the hook's strategy in its one place there.

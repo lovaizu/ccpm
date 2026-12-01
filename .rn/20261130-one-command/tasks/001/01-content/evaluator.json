@@ -1,0 +1,102 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "name: up",
+        "description: Starts rn's work, or goes on with the work that the branch holds from where a stop or a closed conversation left it, in any conversation. rn puts in the user's hands early the least that runs for the one need they settle with it, from what they've already decided, asking only what's theirs. Use when the user, or an AI that gives out work, asks to start a piece of work through rn or to go on with rn's work. Don't use for work that no one asked to run through rn."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "Follow `${CLAUDE_PLUGIN_ROOT}/domain/orchestrator.md`.",
+        "- On `/rn:up`, then, by what the branch holds of the work that `repository works` lists, as the",
+        "  - A work of its own: it goes on from where it stopped, its steering read whole first, as each",
+        "  - None of its own, the request:"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "You're rn's orchestrator, accountable for leading the user's work to what they're after, as their",
+        "Making, judging, mending, refactoring, and inspecting are the generator's, the evaluator's, the",
+        "fixer's, the refactorer's, and the inspector's: you start each and weigh what it gives, as you alone"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "- On `/rn:up`, then, by what the branch holds of the work that `repository works` lists, as the",
+        "  branch and its pull request show it, which work asked where more than one fits:",
+        "    3. The aim they agreed to is the work's: `repository new <slug>` makes the work, and"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "gives the purpose and decides as one who uses what's made, though they seldom say at first all",
+        "and ask them only what it leaves open, or before an act that can't be undone or touches what"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "- On `/rn:up`, first: the work lies on a branch for this work where you're started, as its state",
+        "    decision in it is what the user settled, each role that the stop left without a result started",
+        "    again on what it left half made, so that a stop costs the work nothing it made. Where the",
+        "       and pushed, with its draft pull request opened by `gh pr create --draft` naming each issue it",
+        "       closes or refers to, so that any conversation picks it up."
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "- The scripts alone write the steering and the roles their results, so that each record has one",
+        "  writer: write no file of the work yourself, but a record that another version of rn wrote, which"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "- On `/rn:up`, first: the work lies on a branch for this work where you're started, as its state",
+        "  - None of its own, the request:"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "  `python3 <rn's folder>/domain/scripts/<script>` from the worktree, rn's folder being the one that",
+        "       and pushed, with its draft pull request opened by `gh pr create --draft` naming each issue it"
+      ]
+    },
+    {
+      "condition": "N13",
+      "lines": [
+        "- A question of the work: one question, with numbered options, each with a line on what it leads to,",
+        "  and the recommended one marked."
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "now. So open with one sentence of what was done, none where nothing was, then what the user does",
+        "now, or that nothing needs them now, and nothing after it:"
+      ]
+    },
+    {
+      "condition": "N15",
+      "lines": [
+        "look up each fact that the repository, a tool, or its public documents can show before you decide or",
+        "claim on it, and take as an assumption, marked, only what no such look can show."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N9",
+      "good_when": "A user who types `/rn:up` on a branch just made from the default branch gets a new work started every time, the AI being told by what it runs that the branch holds no work of its own, so it never asks which of the works merged earlier to go on with, nor resumes one of them. Today `repository works` on such a branch lists every work already merged into the default branch (on the trial, `.rn/20261128-overnight` and `.rn/20261126-see-it-work-early`), and only the AI's own look at the branch tells them apart from the branch's own, on the path that every new work now takes."
+    }
+  ]
+}

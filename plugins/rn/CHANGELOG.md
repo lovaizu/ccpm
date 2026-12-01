@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.14.0] - 2026-11-30
+
+### Changed
+
+- **Breaking:** `/rn:on` is gone. `/rn:up` alone starts rn's work on a branch that holds none, and goes on with the work that the branch holds, so you never pick between two commands.
+- rn's pull request holds only the changes of your work, as rn keeps its records of a task on the branch only while the task is under way, so your reviewers read only what the work changed. Work that stopped halfway goes on from its branch with `/rn:up`, as the branch holds the records of each task under way as of the last step.
+
+### Fixed
+
+- In `bypassPermissions` mode, a conversation that you or an AI start rn in with `/rn:up` no longer stops at an approval prompt of Claude Code that it can do without. Where the conversation, one of rn's roles, or another agent in it would wait for your approval, it writes the same step so that it needs none, such as an `rm` whose paths can't be empty, and never gets round the prompt another way, so a run goes on to its end without you. Where it can't write the step so, it leaves the step undone, asks you for it in the conversation, saying what it would do and why, and goes on with the rest. In any other mode, and in your other conversations, each prompt stays as it was.
+
 ## [0.13.0] - 2026-11-29
 
 ### Changed
