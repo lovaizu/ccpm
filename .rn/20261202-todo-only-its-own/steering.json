@@ -1,0 +1,50 @@
+{
+  "ost": {
+    "outcome": "A user whose work brings in code that others wrote, such as a library that a build commits, gets their work handed over once rn's own parts are made, so a note that someone else left never stops it.",
+    "opportunities": [
+      {
+        "opportunity": "Only the parts that rn itself marked as left to make stop the hand-over; a `TODO:` that anyone else wrote doesn't.",
+        "solutions": [
+          {
+            "solution": "rn marks each part a later task makes `TODO(rn@ccpm):`, the plugin's own name in the common `TODO(owner):` form, and before the hand-over and the end it looks only for that mark on the lines the work adds.",
+            "target": true,
+            "assumptions": [
+              "A line that the work adds with a plain `TODO:` that someone else wrote, such as Mermaid's note in a built page, no longer stops the hand-over.",
+              "A `TODO(rn@ccpm):` left on a line that the work adds still stops the hand-over, naming its place.",
+              "rn's roles write each part that a later task makes as `TODO(rn@ccpm):`, so the marks they leave are the ones the hand-over looks for."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make `plugins/rn/domain/scripts/repository/todo.py` take as left to make only a line that the work adds marked `TODO(rn@ccpm):`, so a plain `TODO:` that anyone else wrote passes, and make the refusal of `plugins/rn/domain/scripts/steering/command.py` name that mark, with the unit cases of `dev/rn/tests/unit/test_rn_repository_todo.py` and `dev/rn/tests/unit/test_rn_steering_command.py` showing both.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "002",
+      "task": "Make rn's roles write and read each part that a later task makes as `TODO(rn@ccpm):`, in `plugins/rn/domain/orchestrator.md`, `generator.md`, `evaluator.md`, `fixer.md`, and `refactorer.md`, with no other change to what they do.",
+      "kind": "prompt",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "003",
+      "task": "Say the mark `TODO(rn@ccpm):` in `dev/rn/architecture.md` where it names rn's `TODO:` mark, and add to `plugins/rn/CHANGELOG.md` under Unreleased that only rn's own mark stops the hand-over, so a `TODO:` that someone else wrote, such as one in a library that a build brings in, no longer does.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    }
+  ],
+  "decisions": [
+    "The work starts from issue #128.",
+    "rn talks with the user in Japanese and writes the deliverables in English, as the repository is written.",
+    "rn's own mark is `TODO(rn@ccpm):`, the plugin's name in the common `TODO(owner):` form, as a bare `rn` can be someone's nickname, the user said.",
+    "rn settles the deliverables from its own look at what the mark touches, as the user asked.",
+    "No deliverable is shown before the end.",
+    "The user's check: rn tries the hand-over itself on a real branch, once with a plain `TODO:` that someone else wrote on an added line, which passes, and once with a `TODO(rn@ccpm):` left, which stops naming its place, as the change is mostly logic, the user said; once it passes, the work is enough."
+  ],
+  "rn": "0.14.0"
+}
