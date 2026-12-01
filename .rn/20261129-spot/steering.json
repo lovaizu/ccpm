@@ -157,8 +157,7 @@
       "kind": "code",
       "refactor": "refactor-code",
       "evaluated": 2,
-      "next": "weigh",
-      "entry": "02-content"
+      "next": "fixer"
     }
   ],
   "decisions": [
@@ -231,7 +230,9 @@
     "spot's page is redesigned as 'quiet pink', recommended and taken when the user said to go on with the feedback: modern, not pop, keeping the pink they like as its one accent; one tinted neutral gray family, 1px lines in place of ink outlines and offset shadows, small radii, pink only on the lines picked, the send button and new answers; made with the frontend-design skill, dev/spot/DESIGN.md rewritten first so that the whole page follows one set of rules.",
     "On trying the redesign the user asked: Compact and Clear as small buttons with their words, not icons, as icons get pressed by mistake; the system's scheme as a choice beside Light and Dark, the button showing the scheme in use, as an icon of the action didn't match the state; icon buttons the size GitHub uses; and the palette looked over again, as it felt plain. The dark background is lifted to about GitHub's dark dimmed, recommended, when the user said to look it over again. The evaluator's N2, the tokens past 85% not turning orange, is mended with them.",
     "spot shows the repository's root whatever folder the session is in, and a file the page restores that is no longer a file of it is let go quietly, as the user met 'App.tsx is no file of' after the session's folder moved; both are defects with one right answer.",
-    "The user asked whether code is highlighted and Markdown rendered; neither is, and it is kept as an opportunity for the user to decide on."
+    "The user asked whether code is highlighted and Markdown rendered; neither is, and it is kept as an opportunity for the user to decide on.",
+    "Task 033's second Round meets the user's try but for the scheme button's hover and two lines of the README and CHANGELOG, which a fixer mends as the user said to fix them all; tests stay deferred as decided.",
+    "Code highlighting and Markdown rendering are kept for an issue, as the user wants to use spot soon and said to fix only what was found."
   ],
   "rn": "0.14.0"
 }
