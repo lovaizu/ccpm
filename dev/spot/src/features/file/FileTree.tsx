@@ -27,7 +27,7 @@ export default function FileTree(props: {
       label={t("files.label")}
       paths={paths()}
       current={props.picked}
-      onAction={(path) => {
+      onChoose={(path) => {
         if (files().has(path)) props.onPick(path);
       }}
       counts={counts()}

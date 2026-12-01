@@ -251,6 +251,32 @@ controls inside it, and a bubble's a step rounder than a card's, as it's the sof
 page. A card's contents keep 4 of the spacing scale from its edges, as the
 file's path keeps from the sides of its header, so the talk reads as roomy as the rest of the page.
 
+## Components
+
+Each look and each act of the page lives in one place in the code, so that one change to it
+reaches every part that shows it, and the page keeps one look as it grows.
+
+- **A route only picks what the address names.** The file and its lane are a feature of the file,
+  so the route hands the path to that feature and holds no view of its own. A view then changes
+  without a change to the addresses, and a page can show it under another address.
+- **A look that two parts share is one Element.** A card, the header strip of a pane, an icon, and
+  a line or a block that the developer picks each have one Element, as two copies of a look drift
+  apart once one of them changes.
+- **What a component works out without drawing lies in a `.ts` module beside it.** The cards that
+  a lane holds, the element that a thread lies beside, and the leaf blocks of Markdown are such
+  rules. Kept apart from the drawing, each reads as one rule, and a test can check it without a
+  page.
+- **An error that stops what the developer asked for shows in one way.** Every part notifies them
+  of its message through `showError()` of [src/state/notices.ts](src/state/notices.ts), so each
+  failure reads alike.
+- **A name says what the part is.** Each component takes its name from the thing it shows on the
+  page, such as `Card` and `ThreadChat`, and never from a part of UI SDK or of HTML, such as Panel
+  or Aside, as those names stand for other things.
+- **Each kind of callback takes one verb.** `onClick` is a press of a button, `onChoose` an option
+  chosen among a control's, `onPick` a file or an element of a file that the developer picks to
+  show or to comment on, and `onOpen` a card that opens or folds. A caller then knows from the verb
+  what the developer did.
+
 ## Review against the brief
 
 The first plan kept the page's former look: neutral grays, a near-black primary button, and a

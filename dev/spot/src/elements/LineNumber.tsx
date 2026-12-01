@@ -6,12 +6,12 @@ import { t } from "../i18n/language";
 /**
  * A button showing `lines.start`, the first of the lines, counted from 1, that its element comes
  * from, named `Line 5` or `Lines 5-9`, in the language in use, to screen readers, and pressed while
- * `selected`. `onPress` runs on a press, with its event. `class` places it in the margin.
+ * `selected`. `onClick` runs on a press, with its event. `class` places it in the margin.
  */
 export default function LineNumber(props: {
   lines: { start: number; end: number };
   selected: boolean;
-  onPress: (event: MouseEvent) => void;
+  onClick: (event: MouseEvent) => void;
   class: string;
 }): JSX.Element {
   return (
@@ -32,7 +32,7 @@ export default function LineNumber(props: {
           : t("file.lines", props.lines.start, props.lines.end)
       }
       aria-pressed={props.selected ? "true" : "false"}
-      onClick={(event) => props.onPress(event)}
+      onClick={(event) => props.onClick(event)}
     >
       {props.lines.start}
     </button>

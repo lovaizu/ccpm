@@ -2,10 +2,10 @@
 // in that file's lane, and whether a Markdown file shows rendered, as spot's server keeps them in
 // the repository's .spot/, so that a reload, or the page of the server's next run, goes on where the
 // user left off.
-import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { isObject, keep } from "../api/server";
 import { t } from "../i18n/language";
+import { showError } from "./notices";
 
 // Where the user stands as spot's server keeps it, the server's types alone, as it holds the one
 // form of it.
@@ -77,5 +77,5 @@ export function keepView(change: Partial<View>): void {
   current = { ...current, ...change };
   setView(current);
   if (!restored) return;
-  keep("/api/view", current).catch((error: Error) => toast.error(error.message));
+  keep("/api/view", current).catch(showError);
 }

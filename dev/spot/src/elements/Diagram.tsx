@@ -1,9 +1,10 @@
 // How a Mermaid diagram shows: drawn by Mermaid in the page's colors of the scheme in use, and drawn
 // again as the scheme changes, or, where Mermaid can't draw it, as its source under Mermaid's reason.
 import type { MermaidConfig } from "mermaid";
-import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 import { t } from "../i18n/language";
 import CodeBlock from "./CodeBlock";
+import { schemeChanges } from "./schemes";
 
 // Mermaid, fetched only once a diagram shows, as it's larger than the rest of the page.
 let mermaid: Promise<typeof import("mermaid").default> | undefined;
@@ -74,21 +75,6 @@ function configOf(host: HTMLElement): MermaidConfig {
   };
 }
 
-// A count of each change to the scheme in use: the one that the page puts on `<html>`, by which
-// src/App.css picks each token's value, or the system's, which the page follows until the user
-// picks one.
-const [schemes, setSchemes] = createSignal(0);
-let watching = false;
-function watchSchemes(): void {
-  if (watching) return;
-  watching = true;
-  const changed = () => setSchemes((count) => count + 1);
-  new MutationObserver(changed).observe(document.documentElement, {
-    attributeFilter: ["data-color-scheme"],
-  });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", changed);
-}
-
 /**
  * Shows `source`, the text of a Mermaid diagram, drawn as Mermaid draws it, as an image, in the
  * page's colors of the scheme in use, drawn again as the scheme or `source` changes, and shows
@@ -101,9 +87,8 @@ export default function Diagram(props: { source: string; label: string }) {
   const [shown, setShown] = createSignal<
     { image: string; width: string | undefined } | { why: string } | undefined
   >();
-  onSettled(watchSchemes);
   createEffect(
-    () => ({ source: props.source, scheme: schemes() }),
+    () => ({ source: props.source, scheme: schemeChanges() }),
     ({ source }) => {
       let current = true;
       const draw = async () => {

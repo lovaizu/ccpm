@@ -85,7 +85,7 @@ function Rows(props: { items: TreeItemData[]; ends: RowEnds }) {
 
 /**
  * Shows `paths` as a tree named by `label`, each folder a branch that opens and closes, marking the
- * path at `current` and opening its folders. `onAction` gets the path of each item the user opens,
+ * path at `current` and opening its folders. `onChoose` gets the path of each item the user opens,
  * a folder's among them. The item of each path in `counts` carries its count at its row's end, said
  * to a screen reader as `countLabel` gives it, and each other item whose path is in `marked` a dot,
  * said as `markLabel`; a count of 0 shows as none. Each shows, goes, or changes as they do.
@@ -94,7 +94,7 @@ export default function Tree(props: {
   label: string;
   paths: string[];
   current: string | undefined;
-  onAction: (path: string) => void;
+  onChoose: (path: string) => void;
   counts: ReadonlyMap<string, number>;
   marked: ReadonlySet<string>;
   countLabel: (count: number) => string;
@@ -107,7 +107,7 @@ export default function Tree(props: {
       paths={props.paths}
       mode="none"
       current={props.current ?? null}
-      onAction={(value) => props.onAction(value)}
+      onAction={(value) => props.onChoose(value)}
     >
       <Rows items={treeFromPaths(props.paths)} ends={props} />
     </UiTree>

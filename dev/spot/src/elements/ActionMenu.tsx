@@ -10,18 +10,18 @@ export type Action = { value: string; name: string; description: string };
 
 /**
  * A button showing `children`, named by `label` to screen readers, that opens a menu of `actions`
- * under it. Choosing one calls `onAction` with its value and closes the menu. While `disabled` is
+ * under it. Choosing one calls `onChoose` with its value and closes the menu. While `disabled` is
  * true, the actions show but run nothing.
  */
 export default function ActionMenu(props: {
   label: string;
   actions: readonly Action[];
   disabled?: boolean;
-  onAction: (value: string) => void;
+  onChoose: (value: string) => void;
   children: JSX.Element;
 }) {
   return (
-    <Menu onAction={(value) => props.onAction(value)}>
+    <Menu onAction={(value) => props.onChoose(value)}>
       <MenuTrigger
         aria-label={props.label}
         class="h-8 rounded-control border-transparent bg-transparent px-2 font-normal hover:bg-hover active:translate-y-px"

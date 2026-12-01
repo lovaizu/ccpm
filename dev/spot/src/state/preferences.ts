@@ -4,7 +4,6 @@
 // the panes' own widths, until the user picks their own.
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
-import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { isObject, keep } from "../api/server";
 import {
@@ -15,6 +14,7 @@ import {
   setLanguage,
   t,
 } from "../i18n/language";
+import { showError } from "./notices";
 
 // Each preference as spot's server keeps it, the server's type alone, as it holds the one form of
 // them.
@@ -63,7 +63,7 @@ function prefer(change: Preferences): void {
   current = { ...current, ...change };
   setPreferences(current);
   if (!isRestored) return;
-  keep("/api/preferences", current).catch((error: Error) => toast.error(error.message));
+  keep("/api/preferences", current).catch(showError);
 }
 
 /**

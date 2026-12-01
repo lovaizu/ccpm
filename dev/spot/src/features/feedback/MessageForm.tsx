@@ -1,12 +1,12 @@
 // How the user writes a message to the Claude Code session, a comment or a reply, and sends it, by
 // the keys of their Claude Code's prompt.
 import type { JSX } from "@solidjs/web";
-import { toast } from "@ui-sdk/solid/toast";
 import { createUniqueId, For, Show } from "solid-js";
 import Button from "../../elements/Button";
 import TextField from "../../elements/TextField";
 import { t } from "../../i18n/language";
 import { actionOf, keysShown } from "../../state/keys";
+import { showError } from "../../state/notices";
 
 // Breaks the line where the caret is, as Enter does in a textarea, and tells the textarea's
 // onValueChange of it as of what the user types.
@@ -85,8 +85,7 @@ export default function MessageForm(props: {
     try {
       await props.onSend();
     } catch (error) {
-      if (!(error instanceof Error)) throw error;
-      toast.error(error.message);
+      showError(error);
     } finally {
       isSending = false;
     }

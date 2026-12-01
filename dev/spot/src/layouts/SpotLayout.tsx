@@ -11,9 +11,9 @@ import { Globe, Moon, Screen, Sun } from "../elements/Icons";
 import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import FileTree from "../features/file/FileTree";
+import ContextUsed from "../features/session/ContextUsed";
 import SessionBranch from "../features/session/SessionBranch";
-import SessionStatus from "../features/session/SessionStatus";
-import SessionUpkeep from "../features/session/SessionUpkeep";
+import SessionLink from "../features/session/SessionLink";
 import { LANGUAGE_NAMES, nextLanguage, t } from "../i18n/language";
 import { readKeys } from "../state/keys";
 import { useKeptPick, usePicked } from "../state/picked";
@@ -60,8 +60,8 @@ export default function SpotLayout(props: ParentProps) {
           <div class="flex min-w-0 flex-1">
             <SessionBranch />
           </div>
-          <SessionStatus />
-          <SessionUpkeep />
+          <SessionLink />
+          <ContextUsed />
           {/* The two buttons of how the page shows, close together as one group. */}
           <div class="flex items-center gap-0.5">
             <IconButton

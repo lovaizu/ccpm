@@ -1,30 +1,12 @@
 // How Markdown reads on the page, as Claude Code writes its answers, and a file of the repository is
 // written, in GitHub's Markdown: headings, lists, emphasis, code, quotes, tables and links rendered
 // in the chrome's type, each built as an element of its own, so that no text of the Markdown reaches
-// the page as HTML; and which of its blocks are leaves, those that hold no other block.
+// the page as HTML, and each leaf block, as leaves.ts tells them, shown as the caller asks.
 import type { JSX } from "@solidjs/web";
-import type { List, ListItem, Nodes, Root, Table } from "mdast";
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { gfm } from "micromark-extension-gfm";
+import type { List, ListItem, Nodes, Table } from "mdast";
 import { createMemo, For } from "solid-js";
 import CodeBlock from "./CodeBlock";
-
-// The kinds of leaf block, as mdast names them.
-const LEAF_KINDS = ["paragraph", "heading", "code", "thematicBreak", "html", "table"] as const;
-
-/**
- * A leaf block, as CommonMark names a block that holds no other block, a table of GitHub's counted
- * among them: a paragraph, a heading, a code block, a thematic break, a block of raw HTML, or a
- * table. A list's items and a quote hold leaves, so each text of the Markdown lies in one leaf.
- */
-export type Leaf = Extract<Nodes, { type: (typeof LEAF_KINDS)[number] }>;
-
-const LEAVES: ReadonlySet<string> = new Set(LEAF_KINDS);
-
-function isLeaf(node: Nodes): node is Leaf {
-  return LEAVES.has(node.type);
-}
+import { isLeaf, type Leaf, treeOf } from "./leaves";
 
 /**
  * What shows in place of a leaf block: given the leaf and a function that gives it as Markdown
@@ -177,30 +159,6 @@ function one(node: Nodes, show: ShowLeaf | undefined): JSX.Element {
       // A definition or a footnote's reference shows nothing in its place.
       return undefined;
   }
-}
-
-// The syntax tree of `text`, Markdown as GitHub reads it.
-function treeOf(text: string): Root {
-  return fromMarkdown(text, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
-}
-
-// The leaves within `node`, in their order down the text.
-function leavesIn(node: Nodes): Leaf[] {
-  if (isLeaf(node)) return [node];
-  return "children" in node ? node.children.flatMap(leavesIn) : [];
-}
-
-/**
- * Gives the lines of `text`, Markdown as GitHub reads it, counted from 1, that each of its leaf
- * blocks comes from, from its first line to its last, in their order down the text, or [] where it
- * holds none, as in an empty text.
- */
-export function leafLinesOf(text: string): { start: number; end: number }[] {
-  return leavesIn(treeOf(text)).flatMap((leaf) =>
-    leaf.position === undefined
-      ? []
-      : [{ start: leaf.position.start.line, end: leaf.position.end.line }],
-  );
 }
 
 /**

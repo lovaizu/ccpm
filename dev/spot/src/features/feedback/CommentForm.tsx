@@ -1,9 +1,10 @@
 // How the user writes a comment on a file's lines, or on the file as a whole, and sends it to the
 // Claude Code session, which opens its thread.
 import { toast } from "@ui-sdk/solid/toast";
-import Panel from "../../elements/Panel";
+import Card from "../../elements/Card";
 import { t } from "../../i18n/language";
 import { comment, type LineRange } from "../../state/feedback";
+import { showError } from "../../state/notices";
 import MessageForm from "./MessageForm";
 import { nameOf } from "./place";
 
@@ -26,13 +27,10 @@ export default function CommentForm(props: {
     const place = nameOf(props.range);
     const { id, taken } = await comment(props.path, props.range, props.draft);
     props.onSent(id);
-    void taken.then(
-      () => toast.success(t("message.sent", place)),
-      (error: Error) => toast.error(error.message),
-    );
+    void taken.then(() => toast.success(t("message.sent", place)), showError);
   };
   return (
-    <Panel>
+    <Card>
       <MessageForm
         label={t("message.commentOn", nameOf(props.range))}
         draft={props.draft}
@@ -41,6 +39,6 @@ export default function CommentForm(props: {
         onSend={send}
         onCancel={() => props.onCancel()}
       />
-    </Panel>
+    </Card>
   );
 }

@@ -6,7 +6,6 @@
 // to a row, of an element's threads the open one first and the rest folded under it; each row
 // marked where its thread holds an answer that the user hasn't seen.
 import type { JSX } from "@solidjs/web";
-import { toast } from "@ui-sdk/solid/toast";
 import { createMemo, For, Show } from "solid-js";
 import Button from "../../elements/Button";
 import Confirm, { createAsker } from "../../elements/Confirm";
@@ -16,10 +15,13 @@ import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
 import { Plus } from "../../elements/Icons";
 import Lane from "../../elements/Lane";
+import PaneHeader from "../../elements/PaneHeader";
 import { t } from "../../i18n/language";
 import { hasUnseenAnswer, resolveAll, type Thread } from "../../state/feedback";
+import { showError } from "../../state/notices";
+import { anchorOf, cardsOf, groupsOf, threadsOf } from "./cards";
 import { nameOf } from "./place";
-import ThreadPanel from "./ThreadPanel";
+import ThreadChat from "./ThreadChat";
 
 // A thread's row: the place it's on and the start of its comment, and whether it holds an answer
 // that the user hasn't seen.
@@ -38,18 +40,6 @@ function Row(props: { thread: Thread }) {
       </Show>
     </span>
   );
-}
-
-// The threads on one element, under the key of its line, 0 for the file, with the top of the
-// element, the open one first and the others in the order they were opened.
-type Group = { key: string; top: number; element: number; threads: Thread[] };
-
-// A card of the lane: an element's threads, or the new comment's form.
-type Card = (Group & { kind: "threads" }) | { kind: "form"; key: string; top: number };
-
-// The threads that `card` holds, none for the form's.
-function threadsOf(card: Card): Thread[] {
-  return card.kind === "threads" ? card.threads : [];
 }
 
 // The question that Clear comments asks before it deletes `count` threads of the file at `path`.
@@ -73,8 +63,8 @@ const SIDES = "pr-8 pl-3";
  * and the others folded to their rows, or all folded where `open` is undefined. `form.view`, where
  * `form` is given, is a card of its own beside `form.element`, before that element's threads. A
  * press on a folded row calls `onOpen` with its thread's id, and a press on the open row or on its
- * fold mark, named Close, calls it with undefined. The lane's header, which sticks at the top as
- * the file scrolls, 40 pixels tall, as the file's header beside it, lies over the lane's top. Where
+ * fold mark, named Collapse thread, calls it with undefined. The lane's header, a pane's header as
+ * the file's beside it is, lies over the lane's top. Where
  * `file` is given, the header holds a plus, named Comment on the file, that calls
  * `file.onCommentOnFile`, and, while the lane holds a thread, Clear comments, which asks the user
  * whether to delete them all, saying how many, and takes each off the page once they agree,
@@ -91,56 +81,26 @@ export default function ThreadLane(props: {
   onOpen: (id: string | undefined) => void;
   form: { element: number; view: JSX.Element } | undefined;
 }) {
-  const groups = createMemo((): Group[] => {
-    const byElement = new Map<number, Thread[]>();
-    for (const thread of props.threads) {
-      const element = props.elementOf(thread);
-      byElement.set(element, [...(byElement.get(element) ?? []), thread]);
-    }
-    return [...byElement.entries()]
-      .sort(([one], [other]) => one - other)
-      .map(([element, threads]) => ({
-        key: String(element),
-        top: props.topOf(element),
-        element,
-        threads: [
-          ...threads.filter((thread) => thread.id === props.open),
-          ...threads.filter((thread) => thread.id !== props.open),
-        ],
-      }));
-  });
-  const cards = createMemo((): Card[] => {
-    const all: Card[] = groups().map((group) => ({ ...group, kind: "threads" }));
+  const groups = createMemo(() =>
+    groupsOf(props.threads, props.elementOf, props.topOf, props.open),
+  );
+  const cards = createMemo(() => {
     const form = props.form;
-    if (form === undefined) return all;
-    const at = all.findIndex((card) => card.kind === "threads" && card.element >= form.element);
-    const card: Card = { kind: "form", key: "form", top: props.topOf(form.element) };
-    return at === -1 ? [...all, card] : [...all.slice(0, at), card, ...all.slice(at)];
+    return cardsOf(
+      groups(),
+      form === undefined ? undefined : { element: form.element, top: props.topOf(form.element) },
+    );
   });
-  const anchor = () =>
-    props.form === undefined
-      ? groups().find((group) => group.threads.some((thread) => thread.id === props.open))?.key
-      : "form";
   const asker = createAsker();
   const clearFile = async (path: string) => {
     const ids = props.threads.map((thread) => thread.id);
     if (!(await asker(questionOf(ids.length, path)))) return;
-    try {
-      await resolveAll(ids);
-    } catch (error) {
-      if (!(error instanceof Error)) throw error;
-      toast.error(error.message);
-    }
+    await resolveAll(ids).catch(showError);
   };
   return (
     <aside class="h-full font-sans text-body" aria-label={t("lane.threads")}>
       {/* Over the lane's top, taking no room, so each card stays beside its element. */}
-      <div
-        class={[
-          "sticky top-0 z-20 -mb-10 flex h-10 items-center gap-2 border-b border-rule bg-canvas",
-          SIDES,
-        ]}
-      >
+      <PaneHeader class={["-mb-10 gap-2 bg-canvas", SIDES]}>
         <Show when={props.file}>
           {(file) => (
             <>
@@ -160,7 +120,7 @@ export default function ThreadLane(props: {
             </>
           )}
         </Show>
-      </div>
+      </PaneHeader>
       <Confirm asker={asker} />
       <Show
         when={cards().length > 0}
@@ -172,7 +132,7 @@ export default function ThreadLane(props: {
       >
         <div class={SIDES}>
           <Folds open={props.open} onOpen={(id) => props.onOpen(id)}>
-            <Lane cards={cards()} anchor={anchor()}>
+            <Lane cards={cards()} anchor={anchorOf(groups(), props.open, props.form !== undefined)}>
               {(card) => (
                 <Show when={card().kind === "threads"} fallback={props.form?.view}>
                   <div class="flex flex-col gap-1">
@@ -186,7 +146,7 @@ export default function ThreadLane(props: {
                           foldLabel={t("lane.fold")}
                           onFold={() => props.onOpen(undefined)}
                         >
-                          <ThreadPanel thread={thread()} open={thread().id === props.open} />
+                          <ThreadChat thread={thread()} open={thread().id === props.open} />
                         </Fold>
                       )}
                     </For>

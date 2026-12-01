@@ -76,8 +76,17 @@ export function Cross() {
   );
 }
 
+/** A chevron pointing down, as something folded opens under it. */
+export function ChevronDown() {
+  return (
+    <Icon>
+      <path d="m6 9 6 6 6-6" />
+    </Icon>
+  );
+}
+
 /** A chevron pointing up, as something folds away. */
-export function FoldUp() {
+export function ChevronUp() {
   return (
     <Icon>
       <path d="m18 15-6-6-6 6" />
