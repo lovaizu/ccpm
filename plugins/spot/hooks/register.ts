@@ -5,8 +5,8 @@
 // session, one at a time, and where each prompt of the page stands, waiting while Claude Code is
 // busy or in the turn that it started, and how that turn ended, which go back to the server under
 // that prompt's id; which background subagent answers a question of the page in Claude Code's
-// place, whose report then goes to the server as that prompt's answer, in place of the end of the
-// turn that handed it on; when another AI's quick answer is asked for a prompt of the page, at
+// place, the one that the main loop starts in that prompt's turn, whose report then goes to the
+// server as that prompt's answer, in place of the end of the turn that handed it on; when another AI's quick answer is asked for a prompt of the page, at
 // once while Claude Code is busy with a turn, which goes to the server under that prompt's id too;
 // and when the session that the page's header shows is told to the server: as the server starts,
 // as each turn starts and ends, and once the conversation is cleared or compacted.
@@ -459,8 +459,8 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
  * while Claude Code is busy, once the turn of the main loop that it started runs, and how that turn
  * ended, or, where the turn handed the prompt to a subagent, the subagent's report, and the session
  * as the page's header shows it; tells the model, beside each prompt of the page, to hand a question
- * to a subagent in the background and to make a change itself, and runs each subagent given such a
- * prompt in the background; keeps the server as the session ends, and
+ * to a subagent in the background and to make a change itself, and runs each subagent that the
+ * main loop starts in such a prompt's turn in the background; keeps the server as the session ends, and
  * starts it again as `claude --resume` resumes that session.
  */
 export const register: Register = (on, options) => {
@@ -498,10 +498,12 @@ export const register: Register = (on, options) => {
     return next({ ...e, context: [...(e.context ?? []), HANDOFF] });
   });
 
-  // A subagent that the main loop gives a prompt of the page whose turn runs answers it, as
-  // HANDOFF asks; in the background, whatever the call asked, so that the next prompt goes on.
+  // A subagent that the main loop starts in the turn of a prompt of the page answers that prompt,
+  // as HANDOFF asks for one for a question and none for a change; the main loop runs one turn at a
+  // time, so the turn is that of the prompt in the session, once it has started. It runs in the
+  // background, whatever the call asked, so that the next prompt goes on.
   on("agent.spawn", async ($, e, next) => {
-    const id = e.parentAgentId === undefined ? idOfPrompt(e.prompt) : undefined;
+    const id = e.parentAgentId === undefined ? state.inSession : undefined;
     if (id === undefined || ![...state.turns.values()].includes(id)) return next(e);
     const spawned = await next({ ...e, background: true });
     if (spawned.agentId !== undefined) {

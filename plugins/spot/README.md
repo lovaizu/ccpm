@@ -230,10 +230,9 @@ file's threads lie at the top of the lane, beside the file's path.
 
 Yes. Each prompt that spot sends names an id of its own, the `<id>` in its first line. Once the turn
 that the prompt started ends, spot takes Claude Code's last answer of that turn and shows it under
-that prompt in its thread alone. Where Claude Code hands a question to a subagent, the subagent's
-task holds the same first line, and spot shows the subagent's report under that prompt in its
-thread, in place of what Claude Code said as it handed the question on. A turn that you start in
-the terminal shows in no thread.
+that prompt in its thread alone. Where Claude Code hands a question to a subagent in that turn,
+spot shows the subagent's report under that prompt in its thread, in place of what Claude Code said
+as it handed the question on. A turn that you start in the terminal shows in no thread.
 
 Where you interrupt the turn, the thread says that you interrupted it, in place of an answer, even
 where Claude Code had written part of one.
@@ -384,8 +383,9 @@ The thread shows where each stands as it does for any comment: the turning ring 
 **Claude Code is working on it** turns until the subagent's report, or Claude Code's own answer,
 takes its place. Several rings can turn at once, one under each question that a subagent works on.
 Beside each prompt, spot gives Claude Code a note that the terminal doesn't show: hand a question
-to a subagent, and make a change yourself. spot also runs each subagent that answers a question of
-the page in the background, even where Claude Code asked for one in the foreground.
+to one subagent, and make a change yourself with none. spot runs each subagent that Claude Code
+starts in the turn of a comment or a reply in the background, even where Claude Code asked for the
+foreground.
 
 ### "Can you look after the session from the page?"
 
