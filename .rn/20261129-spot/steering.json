@@ -65,16 +65,27 @@
         "solutions": [
           {
             "solution": "When the user sends a comment or a reply on spot's page while Claude Code is busy with other work, its thread shows within seconds a short answer from another AI, marked as not Claude Code's answer, saying in a sentence what Claude Code is busy with and that it answers once done; Claude Code's own answer follows in the same thread once it's done.",
-            "target": true,
             "assumptions": [
               "Hearing at once what Claude Code is busy with and that the answer comes keeps the user on the page, without resending or going to the terminal to check.",
               "A tool-less completion over the session's own transcript, as Claude Code's mod API gives it, names the work in progress in a sentence within seconds and at little cost."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       },
       {
-        "opportunity": "When I ask one question after another, the answers come back side by side, not one after another; the main session takes each and hands the questions to subagents, while it makes the fixes itself one at a time."
+        "opportunity": "When I ask one question after another, the answers come back side by side, not one after another; the main session takes each and hands the questions to subagents, while it makes the fixes itself one at a time.",
+        "solutions": [
+          {
+            "solution": "When the user sends one comment or reply after another on spot's page, Claude Code takes each in turn and hands each question to a subagent of its own in the background, so that their answers come back side by side, each in its own thread; a request to change a file it makes itself, one at a time; each question and its answer stay in the terminal's conversation too.",
+            "target": true,
+            "assumptions": [
+              "Answers that come back side by side let the user give feedback one place after another without waiting on each answer.",
+              "Claude Code, told how, tells a question from a request to change a file, and hands only questions to subagents.",
+              "A background subagent's answer reaches the thread it answers, and the terminal's conversation too."
+            ]
+          }
+        ]
       },
       {
         "opportunity": "I can stop a long piece of work, and asking again makes it from where it stopped."
@@ -135,7 +146,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "032",
+      "task": "Have Claude Code, on each comment or reply from spot's page, hand a question to a background subagent of its own that answers it, and make a request to change a file itself, one at a time; post each subagent's answer in the thread of the comment it answers, with its progress shown as now, so that answers to several questions come back side by side; each question and its answer stay in the terminal's conversation too; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -198,7 +216,8 @@
     "Task 030 is made again in a second Round so that one module alone decides the header's session form and its check, which the page and the mod take from it, so that a change in one place reaches the others; tests stay deferred as decided.",
     "Task 030's second Round meets the one form of the header's session; what's left, N4 to N7, is tests, which stay deferred as decided, so it goes on to its refactor.",
     "The header's target is in the user's hands as trying, to be tried with the rest before the E2E test, and the work aims next at opportunity 6, another AI answering at once while Claude Code is busy, as the chosen order says.",
-    "Task 031's first Round meets the quick answer; what's left, N4, is tests, which stay deferred as decided, so it goes on to its refactor."
+    "Task 031's first Round meets the quick answer; what's left, N4, is tests, which stay deferred as decided, so it goes on to its refactor.",
+    "The quick answer's target is in the user's hands as trying, to be tried with the rest before the E2E test, and the work aims next at opportunity 7, answers side by side through subagents while the main session makes the fixes itself, as the chosen order says."
   ],
   "rn": "0.14.0"
 }
