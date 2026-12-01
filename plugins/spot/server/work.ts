@@ -6,8 +6,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";
 import { isObject, WrongMessage } from "./message";
-import { PROGRESS } from "./relay";
-import { isLine, type Lines, type Thread } from "./threads";
+import { isLines, isThread, type Lines, type Thread } from "./thread";
 
 /** The folder of the working folder that spot keeps the work in. */
 export const WORK_FOLDER = ".spot";
@@ -27,10 +26,6 @@ export type View = { seen: string[]; picked?: string; open?: Open };
 
 /** The work as kept: the threads, in the order they were opened, and where the user stands. */
 export type Work = { threads: Thread[]; view: View };
-
-function isLines(value: unknown): value is Lines {
-  return isObject(value) && isLine(value.start) && isLine(value.end) && value.end >= value.start;
-}
 
 function isText(value: unknown): value is string {
   return typeof value === "string" && value !== "";
@@ -68,28 +63,6 @@ export function viewOf(value: unknown): View {
   }
   const open = openOf(value.open);
   return { seen, ...(picked !== undefined && { picked }), ...(open && { open }) };
-}
-
-function isExchange(value: unknown): boolean {
-  return (
-    isObject(value) &&
-    isText(value.id) &&
-    typeof value.comment === "string" &&
-    (value.progress === undefined || PROGRESS.includes(value.progress as never)) &&
-    (value.answer === undefined || typeof value.answer === "string") &&
-    (value.interrupted === undefined || value.interrupted === true)
-  );
-}
-
-function isThread(value: unknown): value is Thread {
-  return (
-    isObject(value) &&
-    isText(value.id) &&
-    isText(value.path) &&
-    (value.lines === undefined || isLines(value.lines)) &&
-    Array.isArray(value.exchanges) &&
-    value.exchanges.every(isExchange)
-  );
 }
 
 function workOf(value: unknown): Work {

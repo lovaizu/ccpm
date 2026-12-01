@@ -1,14 +1,15 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs: each
 // on a file's lines or on the file as a whole, its comment and replies each with where it stands
-// until Claude Code's answer comes, then with the answer, and whether the user has seen each
-// answer; and how the user opens one, replies in it, and resolves it.
+// until Claude Code's answer comes, then with the answer, another AI's quick answer where one came
+// while it waited, and whether the user has seen each answer; and how the user opens one, replies
+// in it, and resolves it.
 import { createStore } from "solid-js";
-import { isObject, resolveThread } from "../api/server";
+import { resolveThread } from "../api/server";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
 
-// A thread as spot's server tells it, the server's type alone, as it holds the one form of a thread.
-import type { Thread } from "../../../../plugins/spot/server/threads";
+// A thread's form and its check, which spot's server takes too.
+import { isThread, type Thread } from "../../../../plugins/spot/server/thread";
 
 /** A thread on the lines `lines` of the file at `path`, or on the whole file where it has none. */
 export type { Thread };
@@ -18,50 +19,19 @@ export type LineRange = NonNullable<Thread["lines"]>;
 
 /**
  * A comment or a reply, with where it stands until the turn it started has ended, then with Claude
- * Code's answer to it, or `interrupted` where the user interrupted that turn.
+ * Code's answer to it, or `interrupted` where the user interrupted that turn; with `interim`, another
+ * AI's quick answer of what Claude Code was busy with, where one came while it waited.
  */
 export type Exchange = Thread["exchanges"][number];
 
-// Where a comment or reply stands until the turn that it started ends.
-type Progress = NonNullable<Exchange["progress"]>;
-
-// Also in the server, as server/relay.ts's PROGRESS, as the page takes the server's types alone.
-const PROGRESS: readonly unknown[] = ["taken", "waiting", "running"] satisfies Progress[];
-
 const [threads, setThreads] = createStore<Record<string, Thread>>({});
 
-function isLine(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1;
-}
-
-function isExchange(value: unknown): value is Exchange {
-  return (
-    isObject(value) &&
-    typeof value.id === "string" &&
-    typeof value.comment === "string" &&
-    (value.progress === undefined || PROGRESS.includes(value.progress)) &&
-    (value.answer === undefined || typeof value.answer === "string") &&
-    (value.interrupted === undefined || value.interrupted === true)
-  );
-}
-
-function isLines(value: unknown): value is LineRange | undefined {
-  return value === undefined || (isObject(value) && isLine(value.start) && isLine(value.end));
-}
-
-// A thread as spot's server/threads.ts writes it.
+// A thread in the form that spot's server/thread.ts gives it.
 function threadOf(value: unknown): Thread {
-  if (
-    !isObject(value) ||
-    typeof value.id !== "string" ||
-    typeof value.path !== "string" ||
-    !isLines(value.lines) ||
-    !Array.isArray(value.exchanges) ||
-    !value.exchanges.every(isExchange)
-  ) {
+  if (!isThread(value)) {
     throw new Error("spot: the server told of a thread that the page can't read");
   }
-  return value as Thread;
+  return value;
 }
 
 /**

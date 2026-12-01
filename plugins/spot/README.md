@@ -350,6 +350,17 @@ check the terminal:
 
 Claude Code's answer then takes that place, or the line that says you interrupted the turn.
 
+Where Claude Code is busy with a turn when you send a comment or a reply, a quick answer from
+another AI shows under it within seconds, with what Claude Code is busy with. spot gets it from a
+quick completion over your session's own conversation, with no tools, through your session's own
+account. The quick answer comes in the language you wrote in, in a dashed frame labeled
+**Another AI's quick answer, not Claude Code's**, such as
+`Claude Code is fixing the parser's tests, and answers your comment once that's done.` Claude
+Code's own answer follows it in the same thread once Claude Code finishes that work, and both stay
+there.
+The thread shows no quick answer where Claude Code was idle when you sent the comment, where the
+completion fails, or where Claude Code has started on your comment before the quick answer comes.
+
 spot hands the session one comment or reply at a time, and the next once the turn of the one before
 ends. Each comment and reply then gets its own answer in its own thread.
 

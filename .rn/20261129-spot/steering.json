@@ -140,7 +140,9 @@
       "id": "031",
       "task": "When a comment or a reply comes from spot's page while Claude Code is busy with a turn, post at once in its thread a short answer, made by a quick tool-less completion over the session's own transcript, saying what Claude Code is busy with and that it answers once done, shown on the page apart from Claude Code's own answers; Claude Code's answer follows in that thread as now; where the completion fails or Claude Code is idle, nothing extra is posted; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

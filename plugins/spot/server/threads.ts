@@ -1,39 +1,13 @@
 // Which threads of feedback the page shows: each opened by a comment on a file's lines or on the
 // file as a whole, the comments and replies in it each with where it stands until Claude Code's
-// answer comes, then with the answer, until the user resolves the thread.
+// answer comes, then with the answer, and with another AI's quick answer where one came while it
+// waited, until the user resolves the thread.
 import { WrongMessage } from "./message";
-import { PROGRESS, type Ending, type Progress } from "./relay";
-
-/** The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later. */
-export type Lines = { start: number; end: number };
-
-/**
- * One comment or reply of a thread, under the id of the command that took it to the session: with
- * `progress`, where it stands, until the turn that it started ends; then with Claude Code's answer,
- * or `interrupted` where the user interrupted that turn.
- */
-type Exchange = {
-  id: string;
-  comment: string;
-  progress?: Progress;
-  answer?: string;
-  interrupted?: true;
-};
-
-/**
- * A thread as the page's state/feedback.ts reads it: on the lines `lines` of the file at `path`,
- * from the working folder, or on the whole file where `lines` is absent. Its id is the id of the
- * command of the comment that opened it.
- */
-export type Thread = { id: string; path: string; lines?: Lines; exchanges: Exchange[] };
+import type { Ending } from "./relay";
+import { isLine, PROGRESS, type Exchange, type Lines, type Progress, type Thread } from "./thread";
 
 /** A command of the page, without the id that the relay gives it. */
 type Asked = { command: string; params: Record<string, unknown> };
-
-/** Gives whether `value` is a line's number, counted from 1. */
-export function isLine(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1;
-}
 
 function commentOf(params: Record<string, unknown>): string {
   const { comment } = params;
@@ -149,6 +123,21 @@ export class Threads {
     if (exchange.progress === undefined) return;
     if (PROGRESS.indexOf(progress) <= PROGRESS.indexOf(exchange.progress)) return;
     exchange.progress = progress;
+    this.#tell("thread", thread);
+  }
+
+  /**
+   * Puts `interim`, another AI's quick answer of what Claude Code is busy with, with the comment or
+   * reply `id`. Leaves the threads alone where none holds it, as once its thread was resolved, and
+   * where it no longer waits for Claude Code, as once its turn runs or has ended, since the quick
+   * answer then no longer holds.
+   */
+  putInterim(id: string, interim: string): void {
+    const held = this.#exchange(id);
+    if (held === undefined) return;
+    const { thread, exchange } = held;
+    if (exchange.progress !== "taken" && exchange.progress !== "waiting") return;
+    exchange.interim = interim;
     this.#tell("thread", thread);
   }
 

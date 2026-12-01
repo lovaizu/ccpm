@@ -4,10 +4,12 @@
 // the page sends, which commands.ts routes, the order in which the page's prompts go to the
 // session, one at a time, and where each prompt of the page stands, waiting while Claude Code is
 // busy or in the turn that it started, and how that turn ended, which go back to the server under
-// that prompt's id; and when the session that the page's header shows is told to the server: as the
+// that prompt's id; when another AI's quick answer is asked for a prompt of the page, at once while
+// Claude Code is busy with a turn, which goes to the server under that prompt's id too; and when the session that the page's header shows is told to the server: as the
 // server starts, as each turn starts and ends, and once the conversation is cleared or compacted.
 import type {
   EngineInterface,
+  ModelForkResult,
   PluginOptions,
   PromptSubmitResult,
   Register,
@@ -17,6 +19,7 @@ import type {
 import type { Session } from "../server/session";
 import { idOfPrompt, routeOf, type Params } from "./commands";
 import { headerOf } from "./header";
+import { interimAsk, interimText } from "./interim";
 import { isPublished } from "./published";
 import { keepServed, takeServed, type Served } from "./resume";
 import { addressOf, startResultOf, JUDGMENT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
@@ -134,6 +137,32 @@ function postProgress($: EngineInterface, state: State, id: string, progress: Pr
   void postToPage($, state, "/progress", { id, progress }, "where a comment stands");
 }
 
+/**
+ * Asks a tool-less fork of the session's own conversation what Claude Code is busy with, of the
+ * page's prompt `text`, and posts its reply to the server as the quick answer in the thread of the
+ * prompt `id`. Posts nothing where the fork gives no text, as Claude Code's own answer comes all
+ * the same; tells the user where the fork refused the request itself.
+ */
+async function postInterim(
+  $: EngineInterface,
+  state: State,
+  id: string,
+  text: string,
+): Promise<void> {
+  let forked: ModelForkResult;
+  try {
+    // No effort named, as a level other than the session's may write the whole conversation to
+    // the cache again; the question asks for haste in its place.
+    forked = await $.model.fork({ prompt: interimAsk(text) });
+  } catch (error) {
+    $.ui.toast(`spot: the quick answer while Claude Code is busy failed: ${String(error)}`);
+    return;
+  }
+  const interim = interimText(forked);
+  if (interim === undefined) return;
+  await postToPage($, state, "/interims", { id, interim }, "the quick answer of another AI");
+}
+
 /** Posts the session, as the page's header shows it, to the server. */
 function postSession($: EngineInterface, state: State): void {
   void postToPage($, state, "/session", state.session, "the state of the session");
@@ -200,6 +229,8 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
   if (route === undefined) return { error: `spot: no command "${command.command}"` };
   if (route.to === "prompt") {
     const text = route.text(command.params, command.id);
+    // Only while a turn runs, as an idle Claude Code takes the prompt at once.
+    if (state.session.isBusy) void postInterim($, state, command.id, text);
     const taken = new Promise<unknown>((resolve) => {
       state.waiting.push({ id: command.id, text, command: command.command, taken: resolve });
     });
@@ -396,8 +427,9 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
 /**
  * Gives the session the tools mcp__spot__start, which /spot:up's skill calls, and mcp__spot__stop,
  * which /spot:dn's calls, and serves them; once the server runs, submits the page's prompts one at
- * a time, and posts to the server under each prompt's id whether it waits while Claude Code is
- * busy, once the turn of the main loop that it started runs, and how that turn ended, and the
+ * a time, and posts to the server under each prompt's id another AI's quick answer of what Claude
+ * Code is busy with, where the prompt came while a turn ran and the fork gave one, whether it waits
+ * while Claude Code is busy, once the turn of the main loop that it started runs, and how that turn ended, and the
  * session as the page's header shows it; keeps the server as the session ends, and starts it again
  * as `claude --resume` resumes that session.
  */

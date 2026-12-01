@@ -1,4 +1,4 @@
 {
-  "description": "the tool that /spot:up calls, which starts spot's server and gives /spot:up's answer, the routing of each command that the page sends to the session, what the page's header shows of the session, and the start of the server again as the session resumes",
+  "description": "the tool that /spot:up calls, which starts spot's server and gives /spot:up's answer, the routing of each command that the page sends to the session, another AI's quick answer in a comment's thread while Claude Code is busy, what the page's header shows of the session, and the start of the server again as the session resumes",
   "modules": ["./register.ts"]
 }

@@ -1,0 +1,78 @@
+// The form of a thread of feedback, and its check: the lines it's on, and each comment and reply in
+// it with where it stands, another AI's quick answer, and how its turn ended. The server, which
+// keeps it, and the page, which reads it, import it, so it uses only what JavaScript itself has.
+import { isObject } from "./message";
+
+/**
+ * Where a comment or reply stands before the turn that it started ends, in the order it goes on:
+ * `taken`, held by the server; `waiting`, with the mod while Claude Code is busy with another turn;
+ * `running`, in the turn that it started.
+ */
+export const PROGRESS = ["taken", "waiting", "running"] as const;
+export type Progress = (typeof PROGRESS)[number];
+
+/** The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later. */
+export type Lines = { start: number; end: number };
+
+/**
+ * One comment or reply of a thread, under the id of the command that took it to the session: with
+ * `progress`, where it stands, until the turn that it started ends; then with Claude Code's answer,
+ * or `interrupted` where the user interrupted that turn. `interim` is what another AI said at once,
+ * while it waited for Claude Code, of what Claude Code was busy with, where one did; it stays once
+ * Claude Code's answer comes, and is never Claude Code's answer.
+ */
+export type Exchange = {
+  id: string;
+  comment: string;
+  progress?: Progress;
+  interim?: string;
+  answer?: string;
+  interrupted?: true;
+};
+
+/**
+ * A thread on the lines `lines` of the file at `path`, from the working folder, or on the whole
+ * file where `lines` is absent. Its id is the id of the command of the comment that opened it.
+ */
+export type Thread = { id: string; path: string; lines?: Lines; exchanges: Exchange[] };
+
+/** Gives whether `value` is a line's number, counted from 1. */
+export function isLine(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1;
+}
+
+/** Gives whether `value` is lines of a file: `start` and `end` lines, `end` no line before. */
+export function isLines(value: unknown): value is Lines {
+  return isObject(value) && isLine(value.start) && isLine(value.end) && value.end >= value.start;
+}
+
+function isText(value: unknown): value is string {
+  return typeof value === "string" && value !== "";
+}
+
+function isExchange(value: unknown): value is Exchange {
+  return (
+    isObject(value) &&
+    isText(value.id) &&
+    typeof value.comment === "string" &&
+    (value.progress === undefined || PROGRESS.includes(value.progress as never)) &&
+    (value.interim === undefined || typeof value.interim === "string") &&
+    (value.answer === undefined || typeof value.answer === "string") &&
+    (value.interrupted === undefined || value.interrupted === true)
+  );
+}
+
+/**
+ * Gives whether `value` is a thread in the form of Thread, with an id and a path that aren't empty,
+ * lines as isLines takes them or none, and each of its exchanges in the form of Exchange.
+ */
+export function isThread(value: unknown): value is Thread {
+  return (
+    isObject(value) &&
+    isText(value.id) &&
+    isText(value.path) &&
+    (value.lines === undefined || isLines(value.lines)) &&
+    Array.isArray(value.exchanges) &&
+    value.exchanges.every(isExchange)
+  );
+}

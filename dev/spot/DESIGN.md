@@ -42,6 +42,9 @@ skill, says why the page looks as it does. The values are in the tokens of
   each with its tail toward the developer's side, as in a chat app such as LINE, and Claude Code's
   answers lie at the left across the thread's width, with no balloon, as they run long, with their
   Markdown rendered in the chrome's type. Neither carries a name, as the side shows who wrote it.
+  Another AI's quick answer, which says at once what Claude Code is busy with while a comment
+  waits, is a third voice that the side can't tell apart, so it lies at the left in muted text,
+  inside a dashed edge, under a label that says it isn't Claude Code's answer.
   Only the thread the developer reads is open, the others folded to a row each, so the talk at
   hand reads without the rest.
 - **Motion answers the developer, with two exceptions.** A button gives a little as it's pressed,
@@ -64,8 +67,8 @@ kept apart from the pink so that focus never reads as a mark.
 | `raised`           | The notifications, every field and button, a thread's among them, and the switch's choice      |
 | `float`            | The comment form's card and the threads' cards                                                  |
 | `bubble`           | The developer's own messages in a thread                                                        |
-| `ink`, `ink-muted` | Text, the outlines and tails of the comic's panels and balloons, and the text that only helps: line numbers and hints |
-| `rule`             | The lines between the regions of the page, the borders dragged between the panes, and the edges of folded cards |
+| `ink`, `ink-muted` | Text, the outlines and tails of the comic's panels and balloons, and the text that only helps: line numbers, hints, and another AI's quick answer |
+| `rule`             | The lines between the regions of the page, the borders dragged between the panes, the edges of folded cards, and the dashed edge of another AI's quick answer |
 | `input`            | The edges of controls                                                                           |
 | `hover`            | What a pointer rests on, and the track of the switch                                            |
 | `spot`, `on-spot`  | What the developer points at, the logo, and a new answer among them, and the text on them      |
@@ -77,8 +80,8 @@ kept apart from the pink so that focus never reads as a mark.
 Text has a contrast ratio of at least 4.5:1 against its background. The edges of controls, the
 pink of a new answer, and focus rings have at least 3:1 against what lies beside them. Both hold in light and
 in dark. The `rule`s and the pale `mark` need no such contrast, as they only group what something
-else shows: the selected lines' numbers carry the selection, and the pink name carries the open
-file.
+else shows: the selected lines' numbers carry the selection, the pink name carries the open
+file, and its label carries another AI's quick answer.
 
 The glow on the element under the cursor, the shadow `glow`, is the pink, faint, so it shows where
 a press lands without taking the eye from the selected lines. It needs no contrast, as the press

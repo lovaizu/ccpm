@@ -1,20 +1,13 @@
 // What passes between the page and the mod: each command that the page sends, held until the mod
 // takes it, and each event that the page is sent on its stream.
 import { isObject, WrongMessage } from "./message";
+import type { Progress } from "./thread";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
 
 /** How the turn that a comment or reply started ended: with Claude Code's answer, or interrupted. */
 export type Ending = { answer: string } | { interrupted: true };
-
-/**
- * Where a comment or reply stands before the turn that it started ends, in the order it goes on:
- * `taken`, held by the server; `waiting`, with the mod while Claude Code is busy with another turn;
- * `running`, in the turn that it started.
- */
-export const PROGRESS = ["taken", "waiting", "running"] as const;
-export type Progress = (typeof PROGRESS)[number];
 
 const NAME = /^[a-z][a-z-]*$/;
 // A stream with nothing to send is cut by proxies and browsers that wait too long, so a comment
@@ -98,6 +91,23 @@ export function progressOf(text: string): { id: string; progress: Progress } {
     throw new WrongMessage('a step\'s "progress" must be "waiting" or "running"');
   }
   return { id, progress };
+}
+
+/**
+ * Gives the id and the quick answer of the mod's JSON, `{ "id": <a command's id>, "interim": <text>
+ * }`, with what another AI said at once in that command's thread while Claude Code was busy, its
+ * spaces at either end left off. Throws WrongMessage, naming what it accepts, for any other text,
+ * and for an answer of no text.
+ */
+export function interimOf(text: string): { id: string; interim: string } {
+  const { id, interim } = objectOf(text, "a quick answer");
+  if (typeof id !== "string") {
+    throw new WrongMessage("a quick answer's \"id\" must be a command's id");
+  }
+  if (typeof interim !== "string" || interim.trim() === "") {
+    throw new WrongMessage('a quick answer\'s "interim" must be the text of the answer');
+  }
+  return { id, interim: interim.trim() };
 }
 
 /** Gives whether a command's result is a refusal, `{ "error": <why> }`, as the mod writes one. */

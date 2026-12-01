@@ -1,9 +1,11 @@
 // How a thread shows in its open card in the lane: a chat, the user's comment and replies in bubbles
-// at the right and, under each, where it stands until Claude Code's answer to it takes that place at
-// the left across the card's width, its Markdown rendered, scrolled within the card to the newest
-// message; the field to reply in, with Close and Resolve at its bottom left.
+// at the right and, under each, another AI's quick answer where one came, marked as not Claude
+// Code's, then where it stands until Claude Code's answer to it takes that place at the left across
+// the card's width, its Markdown rendered, scrolled within the card to the newest message; the field
+// to reply in, with Close and Resolve at its bottom left.
 import { toast } from "@ui-sdk/solid/toast";
-import { createEffect, createSignal, For, Match, Switch } from "solid-js";
+import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
+import Aside from "../../elements/Aside";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
 import Markdown from "../../elements/Markdown";
@@ -40,8 +42,13 @@ function Answer(props: { exchange: Exchange }) {
   );
 }
 
+// The label of another AI's quick answer, so that the user never takes it for Claude Code's.
+const INTERIM_LABEL = "Another AI's quick answer, not Claude Code's";
+
 /**
- * Shows `thread`: each comment and reply in the order sent, each followed by Claude Code's answer,
+ * Shows `thread`: each comment and reply in the order sent, each followed by another AI's quick
+ * answer of what Claude Code is busy with, under a label that says it isn't Claude Code's, where one
+ * came, then by Claude Code's answer,
  * or by a line that says the user interrupted its turn; before that, by a line that says the server
  * took it, then one that says it waits while Claude Code is busy, where it does, then by a spinner
  * with no percentage while the turn that it started runs.
@@ -59,11 +66,12 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
   // What's shown of the thread while it's open: each message sent, where each stands, and each
-  // answer or interruption that came.
+  // quick answer, answer or interruption that came.
   const shown = () =>
     props.open
       ? props.thread.exchanges.map(
-          (each) => `${each.id}:${each.progress}:${each.answer ?? ""}:${each.interrupted}`,
+          (each) =>
+            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.answer ?? ""}:${each.interrupted}`,
         )
       : [];
   createEffect(shown, (now) => {
@@ -99,6 +107,9 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean; onCl
           {(exchange) => (
             <li class="flex flex-col gap-3">
               <Bubble>{exchange.comment}</Bubble>
+              <Show when={exchange.interim}>
+                {(interim) => <Aside label={INTERIM_LABEL}>{interim()}</Aside>}
+              </Show>
               <Answer exchange={exchange} />
             </li>
           )}

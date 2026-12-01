@@ -11,7 +11,16 @@ import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
 import { WrongMessage } from "./message";
 import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
-import { commandOf, endingOf, isRefusal, objectOf, progressOf, Relay, resultOf } from "./relay";
+import {
+  commandOf,
+  endingOf,
+  interimOf,
+  isRefusal,
+  objectOf,
+  progressOf,
+  Relay,
+  resultOf,
+} from "./relay";
 import { sessionOf, type Session } from "./session";
 import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
@@ -171,6 +180,12 @@ function serveMod(settings: Settings, relay: Relay, threads: Threads, kept: Kept
       if (pathname === "/progress" && request.method === "POST") {
         return answerMessage(request, progressOf, ({ id, progress }) => {
           threads.advance(id, progress);
+          return NO_CONTENT();
+        });
+      }
+      if (pathname === "/interims" && request.method === "POST") {
+        return answerMessage(request, interimOf, ({ id, interim }) => {
+          threads.putInterim(id, interim);
           return NO_CONTENT();
         });
       }
