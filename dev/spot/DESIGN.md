@@ -99,11 +99,11 @@ to the cards a step lighter still.
 | `raised`           | The notifications, the menus, the dialogs, and every field                                      |
 | `float`            | The comment form's card and the threads' cards                                                  |
 | `bubble`           | The developer's own messages in a thread                                                        |
-| `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, the context used, and another AI's quick answer |
+| `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, the context used, and another AI's quick answer, and the dot of a folder that holds threads |
 | `rule`             | The 1px lines between the regions of the page, the borders dragged between the panes, the edges of the cards, and the dashed edge of another AI's quick answer |
 | `input`            | The edges of fields, and the border under the pointer as the developer drags it                |
 | `hover`            | What a pointer rests on, the file open in the tree, the track of the context used, and the ground of a quiet button |
-| `hover-deep`       | A quiet button that the pointer rests on                                                        |
+| `hover-deep`       | A quiet button that the pointer rests on, and the badge of a file's count of threads            |
 | `spot`, `on-spot`  | The selected lines' and blocks' numbers, the button that sends or agrees, and a new answer, and the text on them |
 | `mark`             | The selected lines and blocks, the element of the open thread, the file's header while a comment on the file itself is open, and a diagram's notes |
 | `focus`            | The keyboard focus                                                                              |
@@ -178,6 +178,14 @@ for a scrollbar that lies over the lane, as a Mac's does, so that the scrollbar 
 card's edge. The developer drags the border between each two to share the width. The file and the
 lane scroll as one, so each card stays beside its element. All text starts at the left edge, and the
 code keeps its own indentation.
+
+The file tree shows where the threads lie, so the developer finds them again from another file. A
+file with threads not yet resolved carries their count at the end of its row, in a small round
+badge, and each folder that holds such a file, at any depth, carries a dot there, so a folded folder
+still says to look inside. Both stay in the grays, the count in `ink` on `hover-deep`, which still
+reads on the gray of the open file, and the dot in `ink-muted`: a thread is a place to come back
+to, not something to act on at once, and the pink stays for a new answer. Each changes as the
+developer comments and resolves.
 
 The header holds the page's name at the left, with the branch and its pull request, and at the right
 the context used, which opens the menu of the conversation, and the buttons of the language and

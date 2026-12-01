@@ -1,7 +1,8 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs: each
 // on a file's lines or on the file as a whole, its comment and replies each with where it stands
 // until Claude Code's answer comes, then with the answer, another AI's quick answer where one came
-// while it waited, and whether the user has seen each answer; and how the user opens one, replies
+// while it waited, whether the user has seen each answer, and how many lie on each file; and how
+// the user opens one, replies
 // in it, and resolves it, or all on a file at once.
 import { createStore } from "solid-js";
 import { resolveThread } from "../api/server";
@@ -68,6 +69,19 @@ export function drop(id: string): void {
 /** Gives the threads on the file at `path`, in the order they were opened. */
 export function threadsOn(path: string): Thread[] {
   return Object.values(threads).filter((thread) => thread.path === path);
+}
+
+/**
+ * Gives, tracked, how many threads lie on each file that holds one, by the file's path from the
+ * repository's top, as threads open and are resolved; a file with none has no entry. Every thread
+ * that the page holds is one not yet resolved, as a resolved thread leaves the page.
+ */
+export function countsByPath(): ReadonlyMap<string, number> {
+  const counts = new Map<string, number>();
+  for (const thread of Object.values(threads)) {
+    counts.set(thread.path, (counts.get(thread.path) ?? 0) + 1);
+  }
+  return counts;
 }
 
 // The comments and replies of `thread` that Claude Code has answered.

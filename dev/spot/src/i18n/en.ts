@@ -10,6 +10,8 @@ const en = {
     label: "Files",
     loading: "Loading the files",
     resize: "Resize the files",
+    threads: (count: number) => `${count === 1 ? "1 thread" : `${count} threads`} not yet resolved`,
+    holdsThreads: "Holds threads not yet resolved",
   },
   header: {
     branch: "The branch checked out",

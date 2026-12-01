@@ -7,6 +7,8 @@ const ja: Messages = {
     label: "ファイル",
     loading: "ファイルを読み込んでいます",
     resize: "ファイル一覧の幅を変える",
+    threads: (count) => `未解決のスレッド ${count} 件`,
+    holdsThreads: "未解決のスレッドあり",
   },
   header: {
     branch: "チェックアウト中のブランチ",
