@@ -166,8 +166,7 @@
       "kind": "code",
       "refactor": "refactor-code",
       "evaluated": 2,
-      "next": "weigh",
-      "entry": "03-content"
+      "next": "fixer"
     }
   ],
   "decisions": [
@@ -248,7 +247,8 @@
     "Task 034 is made again in a second Round: the languages bundled are cut to those common in repositories, others shown plain, as all of Shiki's grew the shipped page from about 0.56 MB to 8.9 MB that every install carries; a grammar that fails to load leaves the file plain with no unhandled rejection; DESIGN.md and the README say that the code takes the bold and italic of its tokens as well as their colors; and the CHANGELOG gets its line, as for each change seen by the user; tests stay deferred as decided.",
     "Task 034's second Round meets the code colors; what's left, N4 and N6, is tests, which stay deferred as decided, so it goes on to its refactor.",
     "spot draws diagrams with Mermaid itself, though it grows the shipped page from 3.3 MB to 8.7 MB, as the user asked for Mermaid, it draws every kind as GitHub does, and the browser loads it only once a diagram shows; a smaller drawer would leave kinds the user writes shown as source.",
-    "Task 035 is made again: a task item's box stands at the start of its text on one line, as Markdown.tsx says and as GitHub shows it; and plugins/spot/dist/LICENSES.md gives cytoscape's license text, not its license-update script, whichever machine builds it; tests stay deferred as decided."
+    "Task 035 is made again: a task item's box stands at the start of its text on one line, as Markdown.tsx says and as GitHub shows it; and plugins/spot/dist/LICENSES.md gives cytoscape's license text, not its license-update script, whichever machine builds it; tests stay deferred as decided.",
+    "Task 035's last Round leaves one more, N1: a code block's look is decided in three modules; a fixer gives it one owner, as the user keeps the architecture's one place for each responsibility; tests stay deferred as decided."
   ],
   "rn": "0.14.0"
 }
