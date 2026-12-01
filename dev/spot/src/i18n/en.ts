@@ -41,7 +41,7 @@ const en = {
     clearing: "Clearing",
   },
   file: {
-    pick: "Pick a file at the side, then press a line to comment on it. Hold Shift to take in the lines up to another. Or press the plus beside the file to comment on it as a whole. A Markdown file switches to Rendered at its top, where you press a block to comment on the lines it comes from.",
+    pick: "Pick a file at the side, then press a line to comment on it. Hold Shift to take in the lines up to another. Or press the plus beside the file to comment on it as a whole. A Markdown file opens rendered, where you press a block to comment on the lines it comes from, and Source at its top shows its lines.",
     loading: "Loading the file",
     empty: "This file is empty.",
     view: "View of the file",
