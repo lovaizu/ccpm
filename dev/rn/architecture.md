@@ -47,7 +47,7 @@ everything else thoroughly.
   - P3.3: remaking has a limit, and what it leaves is weighed like any other fact, the user's
     only where a mend would change a decision of theirs.
   - P3.4: a mend confirms, the same way before it and after it, that what was there still holds.
-- P4: one measure of what the people need to reach their aim soonest
+- P4: one measure of what its people need to reach their aim soonest
   - P4.1: each fact that would change what the work aims at is weighed by one shared measure,
     before it does, by the one who holds the talk and reads what was made.
 - P5: each role on its own work

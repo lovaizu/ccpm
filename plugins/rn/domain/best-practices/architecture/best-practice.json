@@ -155,7 +155,7 @@
      {
       "id": "N12",
       "about": "Components, Concept model, Directory structure",
-      "what": "Does Directory structure show the folders, with only the files that a developer would get wrong without seeing them, and beside each top folder its purpose?",
+      "what": "Does Directory structure show the folders, with only the files that a developer looks for first, and beside each top folder its purpose?",
       "why": "A developer making a change must find the one place it belongs. Simon Brown's package by component, in Robert C. Martin's *Clean Architecture*, lays out the code by the components that the architecture draws.",
       "items": [
        "Lay out the folders by component, so that each component and each concept has its own place, such as a folder for the hooks and one for the code they call.",
