@@ -165,8 +165,8 @@
       "task": "Show in a rendered Markdown file on spot's page each image that the file names by a path in the repository, such as images/concept-model.svg, SVG, PNG, JPEG, GIF and WebP, as GitHub shows it, served by spot's server to the page's token alone and only from inside the repository; an image of another site keeps showing its alt text, as the page loads nothing from other sites; an image that can't be shown shows its alt text with why; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer"
     },
     {
       "id": "047",
@@ -308,7 +308,8 @@
     "On trying the page the user asked to pick the lines of a code block, such as a directory tree, in the rendered view, as in the source view; added to task 047 with the table's cells, as both pick finer than a block.",
     "On trying the page the user asked to step between a file's threads, as < 2/3 > at the left of the open card, opposite Resolve, as Google Docs and Word step between comments; the order is the threads' places in the file.",
     "The user offered arrows on the lane in place of < 2/3 > on the open card, as a file opens at its top with no thread open; the lane's edges show an arrow with how many threads lie out of view that way, and a press goes to the nearest, which serves both stepping and finding a thread from a file just opened; the card's < 2/3 > is dropped as the arrows cover it.",
-    "On trying the page the user found the label of the quick word, 別の AI による簡易回答（Claude Code ではありません）, and its third person, Claude Code は, needless: the quick word comes from a fork of the same session's conversation, Claude Code to the user; it shows with no label, muted as the handed-on note, in the first person."
+    "On trying the page the user found the label of the quick word, 別の AI による簡易回答（Claude Code ではありません）, and its third person, Claude Code は, needless: the quick word comes from a fork of the same session's conversation, Claude Code to the user; it shows with no label, muted as the handed-on note, in the first person.",
+    "Task 046's first Round meets what the user asked, each image kind, path and refusal tried on the page; what's left, N4, is tests, which stay deferred as decided; it goes on to its refactor."
   ],
   "rn": "0.14.0"
 }
