@@ -1,0 +1,43 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// Which language a file of the page is in, as its name tells, of the languages that the page",
+    "// carries, and the color of each run of its lines, as Shiki's grammar of the language reads them, in",
+    "// the colors of Catppuccin's themes that Shiki bundles, Latte in the light scheme and Mocha in the",
+    "// dark.",
+    "// How the page is built: Solid in client mode, with the routes of src/routes/ and Tailwind's",
+    "// classes, into the plugin's dist/, which spot's server hands to the browser, with the licenses of",
+    "// the packages that the page bundles and of the works that they copy in."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * language's grammar doesn't load from the server. A run's style gives its color for the light and",
+    " * the dark scheme alike, by CSS's light-dark(). A line longer than 1000 characters comes as one run",
+    " * in the color of text. Call it where a component runs, as it reads them again on",
+    "export function useRuns(",
+    "): (index: number, line: string) => Run[] | undefined {"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "const THEMES = { light: \"catppuccin-latte\", dark: \"catppuccin-mocha\" } as const;",
+    "    color: `light-dark(${variants.light.color}, ${variants.dark.color})`,",
+    "The code takes no role of the palette. Its colors and faces are those of Catppuccin's themes that",
+    "Shiki bundles, Latte on a light page and Mocha on a dark one, as the palette's few hues gave the",
+    "Yes. The page colors the keywords, strings, functions, types, numbers, and comments of each file",
+    "by its language, each kind in a hue of its own, so you tell them apart at a glance. A light page",
+    "takes the colors of Catppuccin Latte, and a dark page those of Catppuccin Mocha, two themes of",
+    "## Catppuccin for VSCode (MIT)",
+    "// file of its license text in licenses/. @shikijs/themes copies its Catppuccin themes from",
+    "// Catppuccin's VS Code theme."
+   ]
+  }
+ ],
+ "more": []
+}
