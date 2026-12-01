@@ -47,7 +47,7 @@ everything else thoroughly.
   - P3.3: remaking has a limit, and what it leaves is weighed like any other fact, the user's
     only where a mend would change a decision of theirs.
   - P3.4: a mend confirms, the same way before it and after it, that what was there still holds.
-- P4: one measure of what its people need to reach their aim soonest
+- P4: one measure of what a deliverable's people need to reach their aim soonest
   - P4.1: each fact that would change what the work aims at is weighed by one shared measure,
     before it does, by the one who holds the talk and reads what was made.
 - P5: each role on its own work
@@ -150,8 +150,8 @@ Strategies:
 
 - orchestrator (prompt)\
   Leads the work to the need the user agreed to, as the user's one contact, and keeps what the
-  work aims at to what the people need to reach their aim soonest, with every need named kept for
-  the user to decide.
+  work aims at to what a deliverable's people need to reach their aim soonest, with every need
+  named kept for the user to decide.
 - references (document)\
   Hold how a maker and an evaluator use a best practice.
 - generator (prompt)\
@@ -184,9 +184,9 @@ Strategies:
   the steering. [P4.1, P5.2]\
   Intent: the one who heard the user and can answer why decides, so the user's meaning isn't
   passed through another's summary, and the steering keeps one writer.
-- The measure of what the people need to reach their aim soonest, the opportunity solution tree,
-  and the tasks planned back from the target written in the orchestrator's prompt, as what it holds
-  to, in place of a best practice of its own. [P4.1]\
+- The measure of what a deliverable's people need to reach their aim soonest, the opportunity
+  solution tree, and the tasks planned back from the target written in the orchestrator's prompt,
+  as what it holds to, in place of a best practice of its own. [P4.1]\
   Intent: the one role that weighs what the work aims at holds the practices it weighs by, and
   judges each case that its steps don't name by them.
 - The outcome kept as the user agreed to it: what they're after behind their words, as the
@@ -337,7 +337,7 @@ sequenceDiagram
   O->>U: asks what it can help with, an issue's number or a few words [S1]
   U->>O: what they want, in their own words [S1]
   O->>O: reads the issue it names, and has a subagent search the repository and the ways to make it [P5.1]
-  O->>O: weighs the request by the measure of what the people need to reach their aim soonest, the tree one branch where the request settles the state wanted [P1.4]
+  O->>O: weighs the request by the measure of what a deliverable's people need to reach their aim soonest, the tree one branch where the request settles the state wanted [P1.4]
   O->>U: asks what they've already settled of what they want to do or try, and how [P2.5]
   U->>O: what they've settled, if any [P2.5]
   loop the goal, then the deliverables, then what each best practice leaves open, until what's settled delivers the goal [P2.5]
