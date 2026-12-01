@@ -34,6 +34,13 @@ export function objectOf(text: string, what: string): Record<string, unknown> {
   return value;
 }
 
+// The id of a command that the mod's JSON names under "id". Throws WrongMessage, saying that the
+// "id" of `what` must be one, for any other value.
+function idOf(id: unknown, what: string): string {
+  if (typeof id !== "string") throw new WrongMessage(`${what}'s "id" must be a command's id`);
+  return id;
+}
+
 /**
  * Gives the command and its parameters of a page's JSON, `{ "command": <name>, "params": {...} }`,
  * the name of lowercase letters and hyphens. Throws WrongMessage, naming what it accepts, for any
@@ -56,8 +63,7 @@ export function commandOf(text: string): Omit<Command, "id"> {
  */
 export function resultOf(text: string): { id: string; result: unknown } {
   const { id, result } = objectOf(text, "a result");
-  if (typeof id !== "string") throw new WrongMessage("a result's \"id\" must be a command's id");
-  return { id, result };
+  return { id: idOf(id, "a result"), result };
 }
 
 /**
@@ -67,8 +73,9 @@ export function resultOf(text: string): { id: string; result: unknown } {
  * accepts, for any other text.
  */
 export function endingOf(text: string): { id: string; ending: Ending } {
-  const { id, answer, interrupted } = objectOf(text, "an answer");
-  if (typeof id !== "string") throw new WrongMessage("an answer's \"id\" must be a command's id");
+  const message = objectOf(text, "an answer");
+  const id = idOf(message.id, "an answer");
+  const { answer, interrupted } = message;
   if (interrupted === true && answer === undefined) return { id, ending: { interrupted } };
   if (typeof answer !== "string" || interrupted !== undefined) {
     throw new WrongMessage(
@@ -85,8 +92,9 @@ export function endingOf(text: string): { id: string; ending: Ending } {
  * what it accepts, for any other text.
  */
 export function progressOf(text: string): { id: string; progress: Progress } {
-  const { id, progress } = objectOf(text, "a step");
-  if (typeof id !== "string") throw new WrongMessage("a step's \"id\" must be a command's id");
+  const message = objectOf(text, "a step");
+  const id = idOf(message.id, "a step");
+  const { progress } = message;
   if (progress !== "waiting" && progress !== "running") {
     throw new WrongMessage('a step\'s "progress" must be "waiting" or "running"');
   }
@@ -100,10 +108,9 @@ export function progressOf(text: string): { id: string; progress: Progress } {
  * and for an answer of no text.
  */
 export function interimOf(text: string): { id: string; interim: string } {
-  const { id, interim } = objectOf(text, "a quick answer");
-  if (typeof id !== "string") {
-    throw new WrongMessage("a quick answer's \"id\" must be a command's id");
-  }
+  const message = objectOf(text, "a quick answer");
+  const id = idOf(message.id, "a quick answer");
+  const { interim } = message;
   if (typeof interim !== "string" || interim.trim() === "") {
     throw new WrongMessage('a quick answer\'s "interim" must be the text of the answer');
   }

@@ -5,8 +5,9 @@
 // session, one at a time, and where each prompt of the page stands, waiting while Claude Code is
 // busy or in the turn that it started, and how that turn ended, which go back to the server under
 // that prompt's id; when another AI's quick answer is asked for a prompt of the page, at once while
-// Claude Code is busy with a turn, which goes to the server under that prompt's id too; and when the session that the page's header shows is told to the server: as the
-// server starts, as each turn starts and ends, and once the conversation is cleared or compacted.
+// Claude Code is busy with a turn, which goes to the server under that prompt's id too; and when
+// the session that the page's header shows is told to the server: as the server starts, as each
+// turn starts and ends, and once the conversation is cleared or compacted.
 import type {
   EngineInterface,
   ModelForkResult,
@@ -17,6 +18,7 @@ import type {
   TurnCompleteInput,
 } from "claude-code";
 import type { Session } from "../server/session";
+import type { Progress as ThreadProgress } from "../server/thread";
 import { idOfPrompt, routeOf, type Params } from "./commands";
 import { headerOf } from "./header";
 import { interimAsk, interimText } from "./interim";
@@ -46,9 +48,9 @@ type Running = {
 };
 // Also in the server, as server/relay.ts's Command.
 type Command = { id: string; command: string; params: Params };
-// Where a prompt of the page stands once the mod has it: of server/relay.ts's Progress, the steps
+// Where a prompt of the page stands once the mod has it: the steps of server/thread.ts's Progress
 // that the mod hears.
-type Progress = "waiting" | "running";
+type Progress = Exclude<ThreadProgress, "taken">;
 
 // 128 random bits in URL-safe Base64 without padding, 22 characters, as server/settings.ts checks
 // and the page's api/token.ts reads.
@@ -429,9 +431,9 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
  * which /spot:dn's calls, and serves them; once the server runs, submits the page's prompts one at
  * a time, and posts to the server under each prompt's id another AI's quick answer of what Claude
  * Code is busy with, where the prompt came while a turn ran and the fork gave one, whether it waits
- * while Claude Code is busy, once the turn of the main loop that it started runs, and how that turn ended, and the
- * session as the page's header shows it; keeps the server as the session ends, and starts it again
- * as `claude --resume` resumes that session.
+ * while Claude Code is busy, once the turn of the main loop that it started runs, and how that turn
+ * ended, and the session as the page's header shows it; keeps the server as the session ends, and
+ * starts it again as `claude --resume` resumes that session.
  */
 export const register: Register = (on, options) => {
   const state: State = {

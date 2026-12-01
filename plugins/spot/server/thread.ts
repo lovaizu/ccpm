@@ -1,7 +1,7 @@
 // The form of a thread of feedback, and its check: the lines it's on, and each comment and reply in
 // it with where it stands, another AI's quick answer, and how its turn ended. The server, which
 // keeps it, and the page, which reads it, import it, so it uses only what JavaScript itself has.
-import { isObject } from "./message";
+import { isObject, isText } from "./message";
 
 /**
  * Where a comment or reply stands before the turn that it started ends, in the order it goes on:
@@ -44,10 +44,6 @@ export function isLine(value: unknown): value is number {
 /** Gives whether `value` is lines of a file: `start` and `end` lines, `end` no line before. */
 export function isLines(value: unknown): value is Lines {
   return isObject(value) && isLine(value.start) && isLine(value.end) && value.end >= value.start;
-}
-
-function isText(value: unknown): value is string {
-  return typeof value === "string" && value !== "";
 }
 
 function isExchange(value: unknown): value is Exchange {

@@ -111,19 +111,25 @@ export class Threads {
     return undefined;
   }
 
+  // Changes the comment or reply `id` by `change`, where a thread on the page holds it, and tells
+  // the pages of its thread where `change` gives true, as it changed it.
+  #change(id: string, change: (exchange: Exchange) => boolean): void {
+    const held = this.#exchange(id);
+    if (held !== undefined && change(held.exchange)) this.#tell("thread", held.thread);
+  }
+
   /**
    * Moves the comment or reply `id` on to `progress`. Leaves the threads alone where none holds it,
    * as once its thread was resolved, where its turn has ended, and where it already stands at
    * `progress` or later, as the mod's word of a later step may come first.
    */
   advance(id: string, progress: Progress): void {
-    const held = this.#exchange(id);
-    if (held === undefined) return;
-    const { thread, exchange } = held;
-    if (exchange.progress === undefined) return;
-    if (PROGRESS.indexOf(progress) <= PROGRESS.indexOf(exchange.progress)) return;
-    exchange.progress = progress;
-    this.#tell("thread", thread);
+    this.#change(id, (exchange) => {
+      if (exchange.progress === undefined) return false;
+      if (PROGRESS.indexOf(progress) <= PROGRESS.indexOf(exchange.progress)) return false;
+      exchange.progress = progress;
+      return true;
+    });
   }
 
   /**
@@ -133,12 +139,11 @@ export class Threads {
    * answer then no longer holds.
    */
   putInterim(id: string, interim: string): void {
-    const held = this.#exchange(id);
-    if (held === undefined) return;
-    const { thread, exchange } = held;
-    if (exchange.progress !== "taken" && exchange.progress !== "waiting") return;
-    exchange.interim = interim;
-    this.#tell("thread", thread);
+    this.#change(id, (exchange) => {
+      if (exchange.progress !== "taken" && exchange.progress !== "waiting") return false;
+      exchange.interim = interim;
+      return true;
+    });
   }
 
   /**
@@ -147,12 +152,11 @@ export class Threads {
    * none holds it, as once its thread was resolved.
    */
   end(id: string, ending: Ending): void {
-    const held = this.#exchange(id);
-    if (held === undefined) return;
-    const { thread, exchange } = held;
-    delete exchange.progress;
-    Object.assign(exchange, ending);
-    this.#tell("thread", thread);
+    this.#change(id, (exchange) => {
+      delete exchange.progress;
+      Object.assign(exchange, ending);
+      return true;
+    });
   }
 
   /**

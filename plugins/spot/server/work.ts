@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";
-import { isObject, WrongMessage } from "./message";
+import { isObject, isText, WrongMessage } from "./message";
 import { isLines, isThread, type Lines, type Thread } from "./thread";
 
 /** The folder of the working folder that spot keeps the work in. */
@@ -26,10 +26,6 @@ export type View = { seen: string[]; picked?: string; open?: Open };
 
 /** The work as kept: the threads, in the order they were opened, and where the user stands. */
 export type Work = { threads: Thread[]; view: View };
-
-function isText(value: unknown): value is string {
-  return typeof value === "string" && value !== "";
-}
 
 function openOf(value: unknown): Open | undefined {
   if (value === undefined) return undefined;

@@ -9,3 +9,8 @@ export class WrongMessage extends Error {}
 export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+/** Gives whether `value` is text that isn't empty, such as an id or a path. */
+export function isText(value: unknown): value is string {
+  return typeof value === "string" && value !== "";
+}
