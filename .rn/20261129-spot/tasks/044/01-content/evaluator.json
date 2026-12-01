@@ -1,0 +1,40 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// The words that spot's page shows in English, each under the part of the page that shows it, and",
+        "// the form that the words of every other language take.",
+        "// The words that spot's page shows in Japanese, under the keys of the English, en.ts."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * The words of the page in one language: every word that the English holds, under the same key,",
+        " * each a string, or a function of what the English one takes, so that a word left out, or one more,",
+        " * fails the type check.",
+        "export type Messages = typeof en;",
+        "const ja: Messages = {"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    reopen: \"Run /spot:up in Claude Code, then open the URL it shows.\",",
+        "    noToken: (reopen: string) => `spot: this URL has no token. ${reopen}`,",
+        "    refused: (reopen: string) => `spot: the server rejected this page's token. ${reopen}`,",
+        "      `spot: can't read Claude Code's keybindings. Until you fix them and reload, send with the button under the field: ${why}`,",
+        "    reopen: \"Claude Code で /spot:up を実行し、表示された URL を開いてください。\",",
+        "      `spot: Claude Code のキーバインドを読めません。直してページを再読み込みするまでは、入力欄の下のボタンで送信してください: ${why}`,"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "A maintainer who reads dev/spot/DESIGN.md to change the fold mark of an open thread finds there the name that the page now gives it on hover, Collapse thread, rather than Close, so that the design and the page agree on that word as they do on every other word the work changed."
+    }
+  ]
+}
