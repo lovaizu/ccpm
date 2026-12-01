@@ -1,0 +1,52 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// still a file of the repository, until the user closes it.",
+    "// How a button with an icon looks: 32px square around its 16px icon, as GitHub's, or as wide as a",
+    "// to reply in, which sends by its key, and Resolve, its word alone, at its bottom right.",
+    "// which holds the plus that comments on the whole file and Clear comments, which deletes every",
+    "// work; the x at the right of the file's header closes the file, as an editor's tab does. Before a"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * Gives, under the router, the function that closes the file that the address names: the address",
+    " * then names none, and where the user stands keeps no file and no card open, so the page shows as",
+    " * before a file is picked, a reload included.",
+    " * A button showing `children`, an icon, followed by `code` where given, a short word of the state",
+    " * in use, such as `EN`, named by `label` to screen readers and in a tooltip.",
+    " * message of an Error that `onSend` throws. While no key sends, as where the page couldn't read the",
+    " * keys, a button named `sendLabel` sends in its place. A key with which Claude Code inserts a"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "Resolve lies at the card's bottom right, its word alone, as GitHub's Resolve conversation, and says",
+    "reply field has a button to send: the line under each names the key that sends, and a button to",
+    "Rendered at its right, small, as it changes only how the file reads, then an x at its end, named",
+    "Close file, that closes the file as an editor's tab does, and the page shows as it does before the",
+    "itself at its left and Clear comments at its right, so the two read as one strip across the page and",
+    "and the page keeps that choice where it keeps the scheme. Beside the globe stands the code of the",
+    "context used counts its tokens in English in either language, as Claude Code counts them."
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "      `spot can't read Claude Code's keys. Send by the button under the field until you fix this and reload the page: ${why}`,",
+    "      `spot は Claude Code のキーを読めません。直してページを再読み込みするまで、欄の下のボタンで送ってください: ${why}`,"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "A maintainer who changes spot's page runs one command and sees, case by case under names that say the case, whether each behavior this change asks for still holds: the comment form sends by its key with no Send button, and shows a button to send only while the keys can't be read; Resolve stands at the card's bottom right as its word alone; Clear comments asks before it deletes the open file's threads; the header shows EN or JP beside the globe, and the context count stays in English, such as 420K / 1M, in either language; and the file's x closes the file so the page shows as before a file is picked, a reload included. Today no test of the page or of spot's server exists, so each of these holds only as far as someone tries the page by hand."
+  }
+ ]
+}
