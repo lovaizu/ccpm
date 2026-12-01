@@ -12,8 +12,10 @@ from fault import Missing
 from host import Host
 
 # The mark of a part that a later task makes, rn's own in the common form `TODO(owner):`, the
-# plugin's name as the owner, as a bare `rn` can be someone's nickname.
-MARK = "TODO(rn@ccpm):"
+# plugin's name as the owner, as a bare `rn` can be someone's nickname. It's built from its owner,
+# so no line of rn's own source holds it whole and stops the hand-over of a work that changes it.
+_OWNER = "rn@ccpm"
+MARK = f"TODO({_OWNER}):"
 # Words that only name the mark, without it or quoted as code, pass.
 _MARKED = re.compile(r"(?<!`)\b" + re.escape(MARK))
 # Where a hunk of `git diff --unified=0` starts in the new file: `@@ -a,b +c,d @@`.
