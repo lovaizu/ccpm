@@ -177,7 +177,7 @@
     },
     {
       "id": "044",
-      "task": "Make every word of spot's page in Japanese, in dev/spot/src/i18n/ja.ts, read as natural Japanese that a Japanese developer would write in a tool's UI, with the terms that GitHub's and VS Code's Japanese UI use for the same things, such as 解決 and コメント, and the same term for the same thing throughout, keeping what each says as en.ts says it.",
+      "task": "Make every word of spot's page short and plain, in English first and then in Japanese, as a tool's UI says it: a label or a hover name a few words, a hint or a confirmation one or two short sentences, a notice what happened and what to do; in dev/spot/src/i18n/en.ts by the Google developer documentation style's UI text, and in dev/spot/src/i18n/ja.ts as natural Japanese that a Japanese developer would write, with the terms that GitHub's and VS Code's Japanese UI use for the same things, such as 解決 and コメント, the same term for the same thing throughout, keeping what each says.",
       "kind": "code",
       "refactor": "refactor-code"
     },
@@ -302,7 +302,8 @@
     "On trying the page the user found the globe unchanged when the language switched: a language switch keeps its globe as sites do, and shows the language in use beside it, here its short code, EN or JA; added to task 042.",
     "The user asked again to drop the comment form's Send to Claude Code button, which task 042 drops; task 042 goes next, after task 039, as the user waits on it.",
     "Task 039's second Round leaves N3, the badge's and dot's names for screen readers unsaid in README and DESIGN.md, which needs no remedy: the message files hold those words, and a document keeps the reasons for its choices, not what the deliverable shows; tests stay deferred as decided; it goes on to its refactor.",
-    "The user found the page's Japanese unnatural, as in 別の AI による速答, mended at once, and asked that all of it be reviewed; a task reviews every word of ja.ts, after task 042, which changes words of the page."
+    "The user found the page's Japanese unnatural, as in 別の AI による速答, mended at once, and asked that all of it be reviewed; a task reviews every word of ja.ts, after task 042, which changes words of the page.",
+    "The user found the page's English long too, as in the hint before a file is picked and the notice of a lost link; task 044 shortens the English first, as a tool's UI text, then makes the Japanese from it."
   ],
   "rn": "0.14.0"
 }
