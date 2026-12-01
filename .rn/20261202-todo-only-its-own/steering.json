@@ -13,7 +13,7 @@
               "A `TODO(rn@ccpm):` left on a line that the work adds still stops the hand-over, naming its place.",
               "rn's roles write each part that a later task makes as `TODO(rn@ccpm):`, so the marks they leave are the ones the hand-over looks for."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
