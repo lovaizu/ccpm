@@ -2,7 +2,6 @@
 // stands, made again once it ends, as the stream of the server's events says, which also brings
 // what the server kept, the session as the header shows it, each command's result, each change to a
 // file, and the threads of feedback with each change to them.
-import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { events, Refused } from "../api/server";
 import { MissingToken } from "../api/token";
@@ -10,6 +9,7 @@ import { t } from "../i18n/language";
 import { abandon, ask, open, settle } from "./commands";
 import { drop, put, setAll } from "./feedback";
 import { markChanged } from "./files";
+import { showError } from "./notices";
 import { restorePreferences } from "./preferences";
 import { restoreView } from "./view";
 
@@ -31,7 +31,7 @@ function lose(message: string): void {
   if (link() === "lost") return;
   setLink("lost");
   abandon(message);
-  toast.error(message);
+  showError(new Error(message));
 }
 
 // The session as spot's server tells it, checked as the server checks it before it tells it.

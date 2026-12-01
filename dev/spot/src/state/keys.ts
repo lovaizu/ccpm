@@ -1,10 +1,10 @@
 // Which key press in the comment form sends the comment and which breaks its line: those of the
 // user's Claude Code, as spot's scripts/keys.ts reads them once the page opens.
 import { formatShortcut, isComposing, matchesShortcut } from "@ui-sdk/core";
-import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
+import { showError } from "./notices";
 
 /** What a key press in the comment form does, where it does what Claude Code's prompt does. */
 export type KeyAction = "send" | "newline";
@@ -36,7 +36,7 @@ export async function readKeys(): Promise<void> {
     setKeys({ submit: keystrokesOf(result, "submit"), newline: keystrokesOf(result, "newline") });
   } catch (error) {
     if (!(error instanceof Error)) throw error;
-    toast.error(t("notice.keysUnread", error.message));
+    showError(new Error(t("notice.keysUnread", error.message)));
   }
 }
 
