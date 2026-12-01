@@ -333,10 +333,11 @@ moment, until the page has colored it again.
 
 ### "Can you read a Markdown file as it renders?"
 
-Yes. A Markdown file, one whose name ends in `.md` or `.markdown`, has a switch of two views at the
-right of its path. **Source** shows its lines, as any other file shows, and **Rendered** shows it
-as GitHub renders it, its headings, lists, emphasis, quotes, tables, and code, each code block colored by its
+Yes. A Markdown file, one whose name ends in `.md` or `.markdown`, opens rendered, as GitHub
+renders it: its headings, lists, emphasis, quotes, tables, and code, each code block colored by its
 language as a file of that language is. Links and images show as they do in Claude Code's answers.
+The switch at the right of its path turns it to **Source**, which shows its lines as any other file
+shows, and back to **Rendered**.
 
 A code block of the language `mermaid` shows as its diagram, in the page's colors, and changes with
 the page's light or dark scheme. Where Mermaid can't draw a diagram, such as one with a mistake in

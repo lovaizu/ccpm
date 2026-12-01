@@ -1,6 +1,6 @@
 // The page of a file: the file the user picked, shown again on each change to it, where they pick
-// lines or the whole file and comment there, a Markdown file shown as its source lines or rendered,
-// as the user switches it, its blocks picked in place of lines; and the lane at the right of the
+// lines or the whole file and comment there, a Markdown file shown rendered, its blocks picked in
+// place of lines, until the user switches it to its source lines; and the lane at the right of the
 // file, at the width the user picked, which holds each thread on the file, and the comment being
 // written, beside its element; the card open and the switch kept with where the user stands in the
 // work. Before a file is picked, the page lays out the same, saying what to do where the file goes
@@ -76,8 +76,8 @@ function PickedFile(props: { path: string }) {
     return linesOf(props.path);
   });
   const threads = () => threadsOn(props.path);
-  // Whether the file shows rendered: a Markdown file, while the user keeps the switch on Rendered.
-  const isRendered = () => MARKDOWN.test(props.path) && keptView().rendered === true;
+  // Whether the file shows rendered: a Markdown file, unless the user turned the switch to Source.
+  const isRendered = () => MARKDOWN.test(props.path) && keptView().rendered !== false;
   // The lines that each block of the rendered file comes from, in their order, while it shows so.
   const blocks = createMemo(() => (isRendered() ? leafLinesOf(lines().join("\n")) : []));
   // The element that a thread shows on: its last line, or the file's last where the file has grown

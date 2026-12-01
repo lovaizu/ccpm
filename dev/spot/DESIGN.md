@@ -38,13 +38,13 @@ skill, says why the page looks as it does. The values are in the tokens of
   pasted into it. The code takes the faces of its tokens too, as [Type](#type) says. A file in a
   language that the page doesn't carry stays in the ink alone, as the page carries only the
   languages common in repositories, so that every copy of spot stays small.
-- **A document reads as it renders, and its diagrams as drawings.** A Markdown file switches
-  between its source lines and its rendered view, as GitHub shows both, since a developer reviews a
-  document by how it reads and its source by what it says. The rendered view sets its text in the
-  chrome's type, as Claude Code's answers take it, so that a document and the talk about it read
-  alike. Mermaid draws each diagram in the page's own colors, as the code takes them, so a diagram
-  reads as part of the page. A diagram that Mermaid can't draw shows its source under the reason in
-  `danger`, as a failure says what failed.
+- **A document reads as it renders, and its diagrams as drawings.** A Markdown file opens in its
+  rendered view, its source lines a switch away, as GitHub shows a document, since a developer
+  reviews a document by how it reads first and its source by what it says. The rendered view sets
+  its text in the chrome's type, as Claude Code's answers take it, so that a document and the talk
+  about it read alike. Mermaid draws each diagram in the page's own colors, as the code takes them,
+  so a diagram reads as part of the page. A diagram that Mermaid can't draw shows its source under
+  the reason in `danger`, as a failure says what failed.
 - **The page starts in the system's light or dark.** The terminal beside it does, so the page
   matches it with no setting. A button in the header turns the page through System, Light, and
   Dark, and shows the one in use: a screen for System, a sun for Light, and a moon for Dark. The

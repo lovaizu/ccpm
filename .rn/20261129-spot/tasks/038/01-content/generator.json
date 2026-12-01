@@ -1,0 +1,12 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/src/routes/index.tsx",
+  "plugins/spot/server/work.ts",
+  "plugins/spot/README.md",
+  "dev/spot/DESIGN.md",
+  "plugins/spot/CHANGELOG.md",
+  "plugins/spot/dist/index.html",
+  "plugins/spot/dist/assets/"
+ ]
+}
