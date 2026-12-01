@@ -1,0 +1,47 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// server as that prompt's answer, and the sentence that the turn that handed it on ends with, as a",
+        "// note beside that answer to come, as soon as that turn ends; when another AI's quick answer is",
+        "// waited, and with what Claude Code said as it handed it to a subagent where it did, until the user",
+        "// it with where it stands, another AI's quick answer, what Claude Code said as it handed it to a",
+        "// Code's, then what Claude Code said as it handed it to a subagent, muted at the left, where it did,"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * Gives the id and the note of the mod's JSON, `{ \"id\": <a command's id>, \"handoff\": <text> }`, with",
+        " * subagent, its spaces at either end left off. Throws WrongMessage, naming what it accepts, for any",
+        " * Puts `handoff`, the sentence that Claude Code ended its turn with as it handed the comment or",
+        " * reply `id` to a subagent, with it, leaving where it stands as it is, as the subagent's report is",
+        " * its answer to come. Leaves the threads alone where none holds it, as once its thread was",
+        " * Claude Code ended its turn with, where it handed the comment or reply to a subagent, whose report",
+        " * is then `answer`; it stays once the report comes."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "Once Claude Code hands a question on, the thread shows at once the sentence that Claude Code ends",
+        "its turn with, in muted text at the left, such as",
+        "turning under it. The subagent's report then takes the ring's place as the answer, and the sentence",
+        "stays.",
+        "which Claude Code hands a question to a subagent is Claude Code's own, so it lies at the left",
+        "with no label, in muted text, as it only says that the answer follows. Only the thread the"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "      'a handoff\\'s \"handoff\" must be the text that Claude Code handed the question on with',",
+        "  const id = idOf(message.id, \"a handoff\");",
+        "  const message = objectOf(text, \"a handoff\");"
+      ]
+    }
+  ],
+  "more": []
+}
