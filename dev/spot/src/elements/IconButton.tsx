@@ -1,5 +1,5 @@
-// How a button with an icon alone looks: small and quiet, with no edge, on the gray of hover while
-// the pointer rests on it, and named by a tooltip as the pointer rests on it or focus reaches it, as
+// How a button with an icon alone looks: 32px square around its 16px icon, as GitHub's, quiet, with
+// no edge, on the gray of hover while the pointer rests on it, and named by a tooltip as the pointer rests on it or focus reaches it, as
 // UI SDK's tooltip does.
 import type { JSX } from "@solidjs/web";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
@@ -30,7 +30,7 @@ export default function IconButton(props: {
       <TooltipTrigger
         aria-label={props.label}
         aria-disabled={isPending() ? "true" : undefined}
-        class="size-7 rounded-control border-transparent bg-transparent text-ink-muted hover:text-ink active:translate-y-px aria-disabled:opacity-50"
+        class="size-8 rounded-control p-0 border-transparent bg-transparent text-ink-muted hover:text-ink active:translate-y-px aria-disabled:opacity-50"
         onClick={() => void press()}
       >
         {props.children}

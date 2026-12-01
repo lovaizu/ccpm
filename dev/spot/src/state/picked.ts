@@ -1,8 +1,10 @@
 // Which file the page shows: the one that the address names by its search parameter `path`, so that
 // a reload or a step back shows the same file, kept with where the user stands in the work, so that
-// an address that names none, as the one /spot:up gives, shows the file picked last.
+// an address that names none, as the one /spot:up gives, shows the file picked last, while it's
+// still a file of the repository.
 import { useSearchParams } from "@solidjs/router";
 import { createEffect } from "solid-js";
+import { pathsOfFiles } from "./files";
 import { isRestored, keepView, keptView } from "./view";
 
 // The path of the file that the address's search parameters name, or undefined where they name none.
@@ -24,6 +26,9 @@ export function usePicked(): [picked: () => string | undefined, pick: (path: str
  * Under the router, once the page has where the user stands from the server, has an address that
  * names no file name the one picked last, in place of the address in the browser's history, and
  * keeps each other file that the address names as the one picked, with no card open in its lane.
+ * Where the file picked last is no longer a file of the repository, as once it's removed or moved,
+ * it lets it go, with no card open, and the address names none, so the page asks for a file to pick
+ * in place of failing.
  */
 export function useKeptPick(): void {
   const [search, setSearch] = useSearchParams();
@@ -35,8 +40,21 @@ export function useKeptPick(): void {
     }),
     ({ restored, named, kept }) => {
       if (!restored || named === kept) return;
-      if (named === undefined) setSearch({ path: kept }, { replace: true });
-      else keepView({ picked: named, open: undefined });
+      if (named !== undefined) {
+        keepView({ picked: named, open: undefined });
+        return;
+      }
+      if (kept === undefined) return;
+      void pathsOfFiles().then(
+        (paths) => {
+          // The user may have picked a file while the paths came.
+          if (namedIn(search) !== undefined) return;
+          if (paths.includes(kept)) setSearch({ path: kept }, { replace: true });
+          else keepView({ picked: undefined, open: undefined });
+        },
+        // The file tree, which asks for the same paths, shows why they didn't come.
+        () => undefined,
+      );
     },
   );
 }

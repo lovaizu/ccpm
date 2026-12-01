@@ -1,14 +1,13 @@
 // Where each part of the page sits: in the header, the session's branch and pull request, its
-// context used with Compact and Clear, its link while it isn't up, and the button between light and
-// dark; the
+// context used with Compact and Clear, its link while it isn't up, and the button of the scheme; the
 // repository's files at the side, at the width the user picked; and the page the address names in
 // the rest, with a border between them that the user drags.
 import { Preferences } from "@ui-sdk/solid/preferences";
-import { Errored, Loading, onSettled, type ParentProps, Show } from "solid-js";
+import { Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
 import IconButton from "../elements/IconButton";
-import { Moon, Sun } from "../elements/Icons";
+import { Moon, Screen, Sun } from "../elements/Icons";
 import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import FileTree from "../features/file/FileTree";
@@ -17,19 +16,32 @@ import SessionStatus from "../features/session/SessionStatus";
 import SessionUpkeep from "../features/session/SessionUpkeep";
 import { readKeys } from "../state/keys";
 import { useKeptPick, usePicked } from "../state/picked";
-import { keepWidth, scheme, useScheme, widthOf } from "../state/preferences";
+import {
+  keepWidth,
+  nextScheme,
+  scheme,
+  type SchemeName,
+  useScheme,
+  widthOf,
+} from "../state/preferences";
 import { connect } from "../state/session";
+
+// Each scheme as the header's button names it.
+const NAMES: Readonly<Record<SchemeName, string>> = {
+  system: "System",
+  light: "Light",
+  dark: "Dark",
+};
 
 /**
  * Lays the page out around `children`, the page the address names, links it to the session, and
- * reads the keys of its Claude Code for the comment form. The button between light and dark in the
- * header turns the page from the scheme that it shows, the system's until the user picks one, to
- * the other, and shows a moon on a light page and a sun on a dark one. An address that names no file
- * shows the file that the user picked last.
+ * reads the keys of its Claude Code for the comment form. The button of the scheme in the header
+ * shows the scheme in use, a screen for System, a sun for Light, and a moon for Dark, and turns the
+ * page to the next of them. An address that names no file shows the file that the user picked last.
  */
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();
-  const [shownScheme, pickScheme] = useScheme();
+  const [inUse, turnScheme] = useScheme();
   useKeptPick();
   onSettled(() => {
     const disconnect = connect();
@@ -49,18 +61,22 @@ export default function SpotLayout(props: ParentProps) {
           </div>
           <SessionStatus />
           <SessionUpkeep />
-          <Show
-            when={shownScheme() === "dark"}
-            fallback={
-              <IconButton label="Switch to dark" onClick={() => pickScheme("dark")}>
-                <Moon />
-              </IconButton>
-            }
+          <IconButton
+            label={`Scheme: ${NAMES[inUse()]}, press for ${NAMES[nextScheme(inUse())]}`}
+            onClick={turnScheme}
           >
-            <IconButton label="Switch to light" onClick={() => pickScheme("light")}>
-              <Sun />
-            </IconButton>
-          </Show>
+            <Switch>
+              <Match when={inUse() === "system"}>
+                <Screen />
+              </Match>
+              <Match when={inUse() === "light"}>
+                <Sun />
+              </Match>
+              <Match when={inUse() === "dark"}>
+                <Moon />
+              </Match>
+            </Switch>
+          </IconButton>
         </header>
         {/* No wider or taller than the page, so a long line in a pane, such as of code in an
             answer, scrolls in that pane in place of widening the page. */}

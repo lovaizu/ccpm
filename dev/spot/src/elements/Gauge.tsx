@@ -24,15 +24,18 @@ export default function Gauge(props: {
       max={props.max}
       format={() => props.text}
       getValueLabel={() => props.spoken}
-      class={[
-        "flex w-auto min-w-0 items-center gap-2 text-small tabular-nums",
-        props.isHigh ? "font-semibold text-warn" : "text-ink-muted",
-      ]}
+      class="flex w-auto min-w-0 items-center gap-2"
     >
       <MeterTrack class="h-1 w-24 rounded-full bg-hover">
         <MeterIndicator class={["rounded-full", props.isHigh ? "bg-warn" : "bg-ink-muted"]} />
       </MeterTrack>
-      <MeterValue />
+      {/* The text takes its color itself, as UI SDK colors it in the muted gray. */}
+      <MeterValue
+        class={[
+          "text-small tabular-nums",
+          props.isHigh ? "font-semibold text-warn" : "text-ink-muted",
+        ]}
+      />
     </Meter>
   );
 }

@@ -1,4 +1,4 @@
-// What the page knows of the files of the session's working folder: their paths, the lines of
+// What the page knows of the files of the session's repository: their paths, the lines of
 // each, and how often each has changed since the page opened, as the server tells it.
 import { createStore } from "solid-js";
 import { ask } from "./commands";
@@ -15,7 +15,7 @@ function stringsOf(result: unknown, field: string, command: string): string[] {
 }
 
 /**
- * Gives the path, from the working folder, of each file that git holds or would add there. Throws
+ * Gives the path, from the repository's top, of each file that git holds or would add there. Throws
  * what `ask()` of commands.ts throws, and Error where the result holds no paths.
  */
 export async function pathsOfFiles(): Promise<string[]> {
@@ -23,7 +23,7 @@ export async function pathsOfFiles(): Promise<string[]> {
 }
 
 /**
- * Gives the lines of the file at `path`, from the working folder, each without its line ending, or
+ * Gives the lines of the file at `path`, from the repository's top, each without its line ending, or
  * [] for an empty file. Throws what `ask()` of commands.ts throws, such as spot's refusal of a
  * binary file, and Error where the result holds no lines.
  */

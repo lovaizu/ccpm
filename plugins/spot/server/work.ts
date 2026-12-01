@@ -1,4 +1,4 @@
-// What spot keeps of the work in the working folder's .spot/, so that the next run of its server
+// What spot keeps of the work in the repository's .spot/, so that the next run of its server
 // goes on where the user left off: the threads, and where the user stands among them, the answers
 // they've seen, the file they picked, and the card open in the lane; and its form on disk, a
 // .gitignore that keeps all of .spot/ out of git and state.json with the rest.
@@ -8,7 +8,7 @@ import { readKept, writeKept } from "./kept";
 import { isObject, isText, WrongMessage } from "./message";
 import { isLines, isThread, type Lines, type Thread } from "./thread";
 
-/** The folder of the working folder that spot keeps the work in. */
+/** The folder at the repository's top that spot keeps the work in. */
 export const WORK_FOLDER = ".spot";
 
 /**
@@ -19,7 +19,7 @@ export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: strin
 
 /**
  * Where the user stands in the work, as the page tells it: the ids of the comments and replies
- * whose answers the user has seen, the path of the file picked, from the working folder, and the
+ * whose answers the user has seen, the path of the file picked, from the repository's top, and the
  * card open in the lane of that file.
  */
 export type View = { seen: string[]; picked?: string; open?: Open };
@@ -54,7 +54,7 @@ export function viewOf(value: unknown): View {
   }
   if (picked !== undefined && !isText(picked)) {
     throw new WrongMessage(
-      'a view\'s "picked" must be the path of a file from the working folder, or left out',
+      'a view\'s "picked" must be the path of a file from the top of the repository, or left out',
     );
   }
   const open = openOf(value.open);

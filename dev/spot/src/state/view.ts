@@ -1,5 +1,5 @@
 // Where the user stands in the work: the answers they've seen, the file they picked, and the card
-// open in that file's lane, as spot's server keeps them in the working folder's .spot/, so that a
+// open in that file's lane, as spot's server keeps them in the repository's .spot/, so that a
 // reload, or the page of the server's next run, goes on where the user left off.
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";

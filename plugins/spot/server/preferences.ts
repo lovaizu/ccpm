@@ -1,5 +1,5 @@
-// What spot keeps of the user's preferences in its data folder, the same in every repository: Light
-// or Dark, and the widths of the file tree and of the lane; and its form on disk,
+// What spot keeps of the user's preferences in its data folder, the same in every repository: the
+// scheme, System, Light, or Dark, and the widths of the file tree and of the lane; and its form on disk,
 // preferences.json.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -10,22 +10,24 @@ import { isObject, WrongMessage } from "./message";
  * The user's preferences, each left out until they choose it: the color scheme, and the widths of
  * the file tree, `files`, and of the lane, `lane`, in CSS pixels.
  */
-export type Preferences = { scheme?: "light" | "dark"; files?: number; lane?: number };
+export type Preferences = { scheme?: "system" | "light" | "dark"; files?: number; lane?: number };
 
 function isWidth(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
 /**
- * Gives the preferences of a JSON value, `{ "scheme"?: "light" | "dark", "files"?: <pixels>,
+ * Gives the preferences of a JSON value, `{ "scheme"?: "system" | "light" | "dark", "files"?: <pixels>,
  * "lane"?: <pixels> }`, as the page sends them. Throws WrongMessage, naming what it accepts, for
  * any other.
  */
 export function preferencesOf(value: unknown): Preferences {
   if (!isObject(value)) throw new WrongMessage("preferences must be a JSON object");
   const { scheme, files, lane } = value;
-  if (scheme !== undefined && scheme !== "light" && scheme !== "dark") {
-    throw new WrongMessage('the preference "scheme" must be "light" or "dark", or left out');
+  if (scheme !== undefined && scheme !== "system" && scheme !== "light" && scheme !== "dark") {
+    throw new WrongMessage(
+      'the preference "scheme" must be "system", "light", or "dark", or left out',
+    );
   }
   if ((files !== undefined && !isWidth(files)) || (lane !== undefined && !isWidth(lane))) {
     throw new WrongMessage(

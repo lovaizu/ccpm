@@ -100,7 +100,7 @@ async function sent(command: string, params: Record<string, unknown>): Promise<S
 }
 
 /**
- * Sends `text` to the session as a prompt that names the file at `path`, from the working folder,
+ * Sends `text` to the session as a prompt that names the file at `path`, from the repository's top,
  * and its lines in `range`, or the file alone where `range` is undefined, and opens a thread of it,
  * whose id is the comment's. Resolves once the server holds it, as the session may take it only
  * once it's done with what it's doing. Throws what `ask()` of commands.ts throws where the server

@@ -10,24 +10,25 @@
 
 @theme static {
   --color-*: initial;
-  /* One gray family, tinted faintly toward the pink, its steps running the other way on dark. */
-  --color-canvas: light-dark(#f6f4f5, #18151a);
-  --color-sheet: light-dark(#ffffff, #1e1b1f);
-  --color-raised: light-dark(#ffffff, #262226);
-  --color-float: light-dark(#ffffff, #232024);
-  --color-bubble: light-dark(#efebed, #2f2a2f);
-  --color-ink: light-dark(#211c1f, #ede8eb);
-  --color-ink-muted: light-dark(#685f64, #a89fa5);
-  --color-rule: light-dark(#e3dde0, #36303a);
-  --color-input: light-dark(#857c81, #7f767c);
-  --color-hover: light-dark(#ebe6e9, #2d282c);
-  --color-focus: light-dark(#211c1f, #ede8eb);
-  /* The one accent, and the colors that only say a state. */
-  --color-spot: light-dark(#c21f63, #f06ba0);
+  /* One gray family, a rose ash with a plum ink, its steps running the other way on dark, where
+     they lift to about the lightness of GitHub's dark dimmed. */
+  --color-canvas: light-dark(#f3ebef, #241e23);
+  --color-sheet: light-dark(#fdfafb, #2a2429);
+  --color-raised: light-dark(#fdfafb, #352e33);
+  --color-float: light-dark(#fdfafb, #322b31);
+  --color-bubble: light-dark(#efe3e9, #3f373d);
+  --color-ink: light-dark(#2b1f27, #e3d8de);
+  --color-ink-muted: light-dark(#6d5b66, #b0a1aa);
+  --color-rule: light-dark(#e5d8de, #4f454c);
+  --color-input: light-dark(#8c7884, #968893);
+  --color-hover: light-dark(#ebdfe5, #40373e);
+  --color-focus: light-dark(#2b1f27, #e3d8de);
+  /* The one accent, a peony, and the colors that only say a state. */
+  --color-spot: light-dark(#c4185f, #f574aa);
   --color-on-spot: light-dark(#ffffff, #2a0716);
-  --color-mark: light-dark(#fbe8ef, #45202f);
-  --color-warn: light-dark(#a34f00, #ffb547);
-  --color-danger: light-dark(#b3261e, #ff8a80);
+  --color-mark: light-dark(#fbe3ed, #552a40);
+  --color-warn: light-dark(#9a4a00, #eba640);
+  --color-danger: light-dark(#b3261e, #ff9488);
 
   /* Japanese comes in the comments, so each stack ends with faces that hold kana and kanji. */
   --font-sans:
@@ -56,7 +57,7 @@
   --shadow-*: initial;
   /* The faint glow on the frame of the element under the mouse cursor: the muted gray, thin. */
   --shadow-glow:
-    0 0 0 1px light-dark(#685f6633, #a89fa533), 0 0 6px 1px light-dark(#685f6622, #a89fa522);
+    0 0 0 1px light-dark(#6d5b6633, #b0a1aa33), 0 0 6px 1px light-dark(#6d5b6622, #b0a1aa22);
 
   --animate-*: initial;
   /* The two motions that come unasked: the dot of an answer not yet read pops in once, and the

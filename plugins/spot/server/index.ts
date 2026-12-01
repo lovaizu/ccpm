@@ -21,6 +21,7 @@ import {
   Relay,
   resultOf,
 } from "./relay";
+import { rootOf } from "./root";
 import { sessionOf, type Session } from "./session";
 import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
@@ -228,9 +229,9 @@ try {
   if (error instanceof WrongSetting) fail(error.message);
   throw error;
 }
-// The work is kept in the working folder that the page shows, and the preferences in spot's data
-// folder, the same in every repository.
-const folder = process.cwd();
+// The work is kept at the top of the repository that the page shows, and the preferences in spot's
+// data folder, the same in every repository.
+const folder = rootOf();
 let work: Work;
 let preferences: Preferences;
 try {

@@ -31,7 +31,7 @@ export type Exchange = {
 };
 
 /**
- * A thread on the lines `lines` of the file at `path`, from the working folder, or on the whole
+ * A thread on the lines `lines` of the file at `path`, from the repository's top, or on the whole
  * file where `lines` is absent. Its id is the id of the command of the comment that opened it.
  */
 export type Thread = { id: string; path: string; lines?: Lines; exchanges: Exchange[] };

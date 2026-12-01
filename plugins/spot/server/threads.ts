@@ -75,7 +75,7 @@ export class Threads {
     const { path } = params;
     if (typeof path !== "string" || path === "") {
       throw new WrongMessage(
-        'a comment\'s "path" must be the path of a file from the working folder',
+        'a comment\'s "path" must be the path of a file from the top of the repository',
       );
     }
     const lines = linesOf(params);

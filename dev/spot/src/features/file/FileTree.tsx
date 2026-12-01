@@ -1,11 +1,11 @@
-// How the page shows the files of the session's working folder: as a tree of folders, with the file
+// How the page shows the files of the session's repository: as a tree of folders, with the file
 // the page shows marked and its folders open.
 import { createMemo } from "solid-js";
 import Tree from "../../elements/Tree";
 import { pathsOfFiles } from "../../state/files";
 
 /**
- * Shows the working folder's files, marking the one at `picked`, and calls `onPick` with the path
+ * Shows the repository's files, marking the one at `picked`, and calls `onPick` with the path
  * of a file the user opens. Opening a folder only opens or closes it.
  */
 export default function FileTree(props: {

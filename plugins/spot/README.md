@@ -127,10 +127,10 @@ When you're done, run `/spot:dn` in the same session. spot's server stops and fr
 Claude answers in the language of your conversation with it. In English, the answer reads:
 `spot's server stopped, and port 7531 is free. The next /spot:up goes on where you left off.`
 
-The next `/spot:up`, in this session or a later one in the same folder, opens the page where you
+The next `/spot:up`, in this session or a later one in the same repository, opens the page where you
 left off: each thread that you haven't resolved, with its answers, which answers you've read, the
-file that you picked, and the card open in the lane. The page also keeps Light or Dark and the
-widths that you gave the file list and the lane. For where spot keeps them, see
+file that you picked, and the card open in the lane. The page also keeps the scheme that you
+picked and the widths that you gave the file list and the lane. For where spot keeps them, see
 [Where does spot keep what you leave?](#where-does-spot-keep-what-you-leave)
 
 The server also stops when the session ends. The next `/spot:up` goes on where you left off then
@@ -284,9 +284,10 @@ that you give the file list and the lane, in every repository, so the page opens
 
 ### "Does the page follow your system's light or dark?"
 
-Yes. The page starts in your system's light or dark. The moon at the right of the header turns the
-page dark, and on a dark page the sun in its place turns it light. spot keeps your choice in every
-repository, so the page opens in it next time.
+Yes. The page starts in your system's light or dark. The button at the right of the header shows
+the scheme in use, a screen for System, a sun for Light, or a moon for Dark, and each press turns the
+page to the next of them, so you pick your own or go back to your system's. spot keeps your choice
+in every repository, so the page opens in it next time.
 
 ### "What happens to a thread once you're done, or reload the page?"
 
@@ -297,13 +298,14 @@ them again.
 
 ### "Where does spot keep what you leave?"
 
-spot keeps the work in the folder `.spot/` of the folder that you started Claude Code in: each
+spot keeps the work in the folder `.spot/` at the top of your repository, whatever folder of it
+the session is in: each
 thread that you haven't resolved, with its answers, which answers you've read, the file that you
 picked, and the card open in the lane. The folder holds a `.gitignore` of its own that leaves all of
 `.spot/` out of git, so `git status` never shows it, and you add no line to your own `.gitignore`.
 The work goes when you remove the folder, as when you remove a worktree with it.
 
-spot keeps your preferences, Light or Dark and the widths of the file list and the lane, in the
+spot keeps your preferences, the scheme and the widths of the file list and the lane, in the
 data folder that Claude Code gives spot, which an update of spot keeps. They hold in every
 repository.
 
@@ -403,9 +405,8 @@ Past 85%, the bar and the tokens turn orange, before Claude Code compacts the co
 itself, and resting the pointer on them shows the share in use, with `time to compact`. Just after
 a clear or a compaction, the header says `Context not yet known` until Claude Code's next answer.
 
-**Compact** and **Clear**, the two small icons beside the bar, do what `/compact` and `/clear` do
-in the terminal. Rest the pointer on one, and it shows its name. Each runs once Claude Code is
-idle: while Claude Code is busy with a turn, the header says
+**Compact** and **Clear**, the two small buttons beside the bar, do what `/compact` and `/clear` do
+in the terminal. Each runs once Claude Code is idle: while Claude Code is busy with a turn, the header says
 **Compacts once Claude Code is idle**, or **Clears once Claude Code is idle**, then shows a turning
 ring while it runs. The threads on the page stay as they were. After a clear, each reply enters
 the new conversation and names its file and lines, as every reply does.

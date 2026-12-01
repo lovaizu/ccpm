@@ -11,11 +11,12 @@ skill, says why the page looks as it does. The values are in the tokens of
 ## Principles
 
 - **Quiet pink.** The page is a tool that the developer keeps open beside their editor for hours,
-  so it stays calm: one family of grays, faintly tinted toward the pink, 1px lines, and small
-  corners. One pink, the color `spot`, is its only accent, and it marks only what the developer
-  acts on: the lines that they picked, the button that sends a comment or a reply, and a new
-  answer. With nothing else pink, the eye goes straight to the place that the feedback is about and
-  to the answer that waits.
+  so it stays calm: one family of grays, 1px lines, and small corners. The grays are a rose ash,
+  tinted toward the pink enough to read as a hue of their own, with a plum ink for the text in place
+  of a near-black, so the page reads as one palette that someone chose. One pink, a peony, the color
+  `spot`, is its only accent, and it marks only what the developer acts on: the lines that they
+  picked, the button that sends a comment or a reply, and a new answer. With nothing else pink, the
+  eye goes straight to the place that the feedback is about and to the answer that waits.
 - **The file is the page.** The developer came to read their own code, so the file takes the
   room, on a sheet lighter than the chrome around it, and the header and the file tree stay quiet.
 - **Lines draw the structure, not shadows.** A 1px line in the grays and a background of its own
@@ -30,14 +31,18 @@ skill, says why the page looks as it does. The values are in the tokens of
 - **The code reads as it does in the developer's editor.** The page sets the code in the
   system's monospace face, at the size and line height of a terminal, with no colors of its own.
 - **The page starts in the system's light or dark.** The terminal beside it does, so the page
-  matches it with no setting. A button in the header, a moon on a light page and a sun on a dark
-  one, turns the page to the other, and the page keeps that choice across reloads, for a developer
-  who wants another than the system's.
-- **The header shows the session at a glance and acts in few words.** Its controls are small icon
-  buttons, each named when the pointer rests on it or focus reaches it, so the header keeps its
-  room for the branch, the pull request, and the context used. The context used is a thin bar
-  against the model's window, with the tokens beside it, so its share reads at once and its figure
-  on a second look.
+  matches it with no setting. A button in the header turns the page through System, Light, and
+  Dark, and shows the one in use: a screen for System, a sun for Light, and a moon for Dark. The
+  page keeps that choice across reloads, for a developer who wants another than the system's. The
+  dark page is a dimmed one, about as light as GitHub's dark dimmed, as a page kept open for hours
+  reads easier on a lifted dark than on a near-black.
+- **The header shows the session at a glance and acts in few words.** Compact and Clear are small
+  buttons with their words, as they change the session and an icon alone gets pressed by mistake.
+  The scheme's button is an icon, named when the pointer rests on it or focus reaches it, as a
+  press on it costs nothing. An icon button is 32px square with a 16px icon, as GitHub's are, so it
+  lines up with a button with words. The header keeps the rest of its room for the branch, the pull
+  request, and the context used. The context used is a thin bar against the model's window, with
+  the tokens beside it, so its share reads at once and its figure on a second look.
 - **A thread reads as a chat.** The developer's own messages lie in bubbles at the right, as in a
   chat app such as LINE, their corner at the bottom right squared as the bubble's tail, and Claude
   Code's answers lie at the left across the thread's width, with no bubble, as they run long, with
@@ -57,8 +62,10 @@ skill, says why the page looks as it does. The values are in the tokens of
 ## Color
 
 Each color takes the name of its role and has two values: one for light and one for dark. All but
-`spot`, `mark`, `warn`, and `danger` are steps of one gray family, tinted faintly toward the pink,
-so that the grays and the pink read as one palette. On a dark page the steps run the other way.
+`spot`, `mark`, `warn`, and `danger` are steps of one gray family, the rose ash, so that the grays
+and the pink read as one palette. On a dark page the steps run the other way, from a chrome about
+as dark as GitHub's dark dimmed puts beneath its page, through the file at about its page's gray,
+to the cards a step lighter still.
 
 | Role               | What it colors                                                                                  |
 | ------------------ | ----------------------------------------------------------------------------------------------- |
@@ -74,7 +81,7 @@ so that the grays and the pink read as one palette. On a dark page the steps run
 | `spot`, `on-spot`  | The selected lines' numbers, the button that sends, and a new answer, and the text on them     |
 | `mark`             | The selected lines, the element of the open thread, and the file's header while a comment on the whole file is open |
 | `focus`            | The keyboard focus                                                                              |
-| `warn`             | The context used past 85%                                                                       |
+| `warn`             | The bar of the context used past 85%, and its tokens                                            |
 | `danger`           | What failed                                                                                     |
 
 Text has a contrast ratio of at least 4.5:1 against its background. The edges of controls, the
@@ -103,8 +110,8 @@ ring outside one would lie under its neighbors. The ring lies inside the number 
 - **System monospace** sets the code, its path, and the branch, as the developer's editor and
   terminal do.
 
-The scale has four sizes: `body` for the chrome and the comments, `small` for the context used
-and the names that show on hover, `code` for the file, with the taller line height of a terminal,
+The scale has four sizes: `body` for the chrome and the comments, `small` for the context used,
+the words of Compact and Clear, and the names that show on hover, `code` for the file, with the taller line height of a terminal,
 and `title` for the name of the page, in a semibold weight. Buttons take a medium weight, and a
 thread's place on its row and a new answer a semibold one, so the weight alone sets a label apart
 from the text.
@@ -118,14 +125,14 @@ scroll as one, so each card stays beside its element. All text starts at the lef
 code keeps its own indentation.
 
 The header holds the page's name at the left, with the branch and its pull request, and at the
-right the context used, Compact and Clear, and the button between Light and Dark. The file's own
+right the context used, Compact and Clear, and the button of the scheme. The file's own
 header holds its path, and the lane's header beside it, as tall, holds the plus that comments on
 the whole file, so the two read as one strip across the page and stick at its top as the file
 scrolls. The threads on the whole file lie at the top of the lane, under the plus.
 
 ```text
 +---------------------------------------------------------------------------------+
-| o spot  main  PR #12                        [=====-----] 420K / 1M  [v] [r] [m] |
+| o spot  main  PR #12            [=====-----] 420K / 1M  [Compact] [Clear]  [s]  |
 +---------------+-------------------------------------+---------------------------+
 | > dev         | plugins/spot/README.md              | [+]                       |
 | v plugins     |-------------------------------------|---------------------------|
@@ -143,7 +150,8 @@ scrolls. The threads on the whole file lie at the top of the lane, under the plu
 +---------------+-------------------------------------+---------------------------+
 ```
 
-In the header, `[v]` is Compact, `[r]` is Clear, and `[m]` the moon, or the sun on a dark page.
+In the header, `[s]` is the scheme in use: a screen for System, a sun for Light, or a moon for
+Dark.
 
 The selected lines' numbers turn into one solid pink stroke down the margin, and the lines beside
 them take the pale `mark`. The comment form opens as a card in the lane beside the last selected
@@ -189,8 +197,22 @@ The header once spelled out each of its parts in words: the state of the link, a
 both schemes, the context used in a sentence, and a labeled button for each command. The developer
 found the words crowding the header. The page already shows a standing link, as it loads, and a
 lost one, by a notification, so the header now names the link only while the page connects or once
-the link ends. The switch and the two buttons turn into icons named on hover, and the
-context used into a bar with its tokens.
+the link ends. The context used turns into a bar with its tokens.
+
+The switch and the two buttons first turned into icons named on hover. On trying them, the
+developer pressed an icon of Compact or Clear by mistake, so the two keep small buttons with their
+words. The scheme's icon showed the scheme that a press would turn to, a moon on a light page,
+which read as the state the page was in, so it now shows the scheme in use, and the button turns
+through the system's too, which the switch had no way back to. The icons first sat in 28px
+buttons, smaller than the buttons with words beside them, so they take GitHub's 32px with a 16px
+icon.
+
+The developer also found the first quiet pink plain. Its grays leaned so faintly to the pink that
+they read as the neutral grays of any code tool, its text was a near-black, and its dark page was
+near-black too, which reads heavy over hours and is the default dark of a generated page. The grays
+now lean to the pink enough to read as a rose ash, the text takes a plum ink, the pink a peony a
+little deeper than before, and the dark page lifts to about GitHub's dark dimmed. The page still
+holds one gray family and one pink.
 Comment on the file, a button in the file's header, turns into the plus in the lane's header, as
 the comment that it opens lies in the lane.
 

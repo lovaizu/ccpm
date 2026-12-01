@@ -34,14 +34,14 @@ function linesOf(start: unknown, end: unknown): string {
 }
 
 // The prompt of a comment or a reply, its parameters as server/threads.ts gives them: the file's
-// path from the working folder, its lines from `start` to `end`, counted from 1, or neither for the
+// path from the repository's top, its lines from `start` to `end`, counted from 1, or neither for the
 // whole file, and what the user wrote. The prompt names the command's id, by which the answer of
 // the turn that it starts goes to its thread.
 function promptText(kind: "comment" | "reply"): (params: Params, id: string) => string {
   return (params, id) => {
     const { path, start, end, comment } = params;
     if (typeof path !== "string" || path === "") {
-      throw new Error(`a ${kind}'s "path" must be the path of a file from the working folder`);
+      throw new Error(`a ${kind}'s "path" must be the path of a file from the repository's top`);
     }
     const lines = linesOf(start, end);
     if (typeof comment !== "string" || comment.trim() === "") {

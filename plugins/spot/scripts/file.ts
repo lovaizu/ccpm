@@ -2,12 +2,13 @@
 // `bun scripts/file.ts` in the session's working folder, with the command's parameters as JSON on
 // its standard input, and takes what it writes to its standard output, as JSON, as the result.
 //
-// It takes `{ "path": <a file's path from the working folder> }` and writes `{ "lines": [...] }`,
-// each line without its line ending, and none for an empty file. It refuses, writing why to its
-// standard error and exiting with 1, a path that isn't a text file of at most 1 MiB inside the
-// working folder.
+// It takes `{ "path": <a file's path from the repository's top> }` and writes `{ "lines": [...] }`,
+// each line without its line ending, and none for an empty file, whatever folder of the repository
+// the session is in. It refuses, writing why to its standard error and exiting with 1, a path that
+// isn't a text file of at most 1 MiB inside the repository.
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, sep } from "node:path";
+import { rootOf } from "../server/root";
 
 // A larger file would make the page slow to draw, and the mod reads at most 4 MiB of what a script
 // writes, which a file's lines as JSON may pass.
@@ -27,15 +28,15 @@ function pathOf(text: string): string {
   const path = (params as { path?: unknown } | null)?.path;
   if (typeof path !== "string" || path === "" || isAbsolute(path)) {
     throw new Refusal(
-      `"path" must be the path of a file from the working folder, such as "README.md", not ${JSON.stringify(path)}`,
+      `"path" must be the path of a file from the repository's top, such as "README.md", not ${JSON.stringify(path)}`,
     );
   }
   return path;
 }
 
-// The file's real path, through any link, so that a link can't lead outside the working folder.
+// The file's real path, through any link, so that a link can't lead outside the repository.
 function realPathOf(path: string): string {
-  const folder = realpathSync(process.cwd());
+  const folder = realpathSync(rootOf());
   let real: string;
   try {
     real = realpathSync(join(folder, path));

@@ -1,10 +1,11 @@
-// How the page's icons look: drawn in lines of the text's color on a grid of 24, so that each sits
-// in the type beside it, and hidden from screen readers, as the control that holds one names it.
+// How the page's icons look: drawn in lines of the text's color on a grid of 24, shown 16px square,
+// as GitHub's are, and hidden from screen readers, as the control that holds one names it.
 import type { JSX } from "@solidjs/web";
 
 function Icon(props: { children: JSX.Element }) {
   return (
     <svg
+      class="size-4"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -37,21 +38,12 @@ export function Moon() {
   );
 }
 
-/** Two arrows that meet in the middle, as what's long becomes short. */
-export function Compact() {
+/** A screen on its stand, as the page follows the system. */
+export function Screen() {
   return (
     <Icon>
-      <path d="M12 3v6M9 6l3 3 3-3M12 21v-6M9 18l3-3 3 3M5 12h14" />
-    </Icon>
-  );
-}
-
-/** An arrow that turns back to its start, as the conversation starts afresh. */
-export function Clear() {
-  return (
-    <Icon>
-      <path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5" />
-      <path d="M4 4v4.5h4.5" />
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
     </Icon>
   );
 }

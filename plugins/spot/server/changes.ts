@@ -1,4 +1,4 @@
-// Which changes to the files of the working folder the page is told of: each file's, once its
+// Which changes to the files of the repository the page is told of: each file's, once its
 // writes pause, and none in git's own folder or in the one where spot keeps the work.
 import { watch } from "node:fs";
 import { WORK_FOLDER } from "./work";

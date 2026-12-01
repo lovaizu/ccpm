@@ -1,6 +1,6 @@
-// What the user prefers of the page's look, Light or Dark and the widths of the file tree and of
+// What the user prefers of the page's look, its scheme, System, Light, or Dark, and the widths of the file tree and of
 // the lane, as spot's server keeps it in spot's data folder, the same in every repository: the
-// system's light or dark, and the panes' own widths, until the user picks their own.
+// system's scheme, and the panes' own widths, until the user picks their own.
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { toast } from "@ui-sdk/solid/toast";
@@ -13,6 +13,12 @@ import type { Preferences } from "../../../../plugins/spot/server/preferences";
 
 /** A pane whose width the user picks: the file tree, or the lane of threads. */
 export type PaneName = "files" | "lane";
+
+/** A scheme that the user picks: the system's, light, or dark. */
+export type SchemeName = NonNullable<Preferences["scheme"]>;
+
+// The schemes in the order that the header's button turns through them.
+const SCHEMES: readonly SchemeName[] = ["system", "light", "dark"];
 
 const [preferences, setPreferences] = createSignal<Preferences>({});
 // The preferences as the server is to keep them, which each change starts from, as the signal gives
@@ -34,7 +40,7 @@ function preferencesOf(value: unknown): Preferences {
   const isWidth = (width: unknown) => width === undefined || typeof width === "number";
   if (
     !isObject(value) ||
-    !(value.scheme === undefined || value.scheme === "light" || value.scheme === "dark") ||
+    !(value.scheme === undefined || SCHEMES.includes(value.scheme as SchemeName)) ||
     !isWidth(value.files) ||
     !isWidth(value.lane)
   ) {
@@ -63,25 +69,24 @@ export function restorePreferences(value: unknown): void {
   if (kept.scheme !== undefined) scheme.set(kept.scheme, { reason: "restore" });
 }
 
+/** Gives the scheme that the header's button turns to from `name`: Light, Dark, then System. */
+export function nextScheme(name: SchemeName): SchemeName {
+  return SCHEMES[(SCHEMES.indexOf(name) + 1) % SCHEMES.length] ?? "system";
+}
+
 /**
- * Gives the scheme that the page shows, light or dark, or undefined before the browser tells the
- * system's, and the function that has the page show the one the user picks from then on, kept by
- * the server.
+ * Gives the scheme in use, the system's until the user picks another, and the function that turns
+ * the page to the next one, as `nextScheme()` gives it, kept by the server.
  */
-export function useScheme(): [
-  shown: () => "light" | "dark" | undefined,
-  pick: (picked: "light" | "dark") => void,
-] {
+export function useScheme(): [inUse: () => SchemeName, turn: () => void] {
   const state = usePreference(scheme);
-  const shown = () => {
-    const now = state().resolved;
-    return now === "unknown" ? undefined : now;
-  };
+  const inUse = () => state().value;
   return [
-    shown,
-    (picked) => {
-      scheme.set(picked);
-      prefer({ scheme: picked });
+    inUse,
+    () => {
+      const next = nextScheme(inUse());
+      scheme.set(next);
+      prefer({ scheme: next });
     },
   ];
 }
