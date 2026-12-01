@@ -159,7 +159,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "036",
+      "task": "Show the lane at the right of spot's page from the start, before a file is picked, so that the page keeps one layout; draw the quieter buttons, such as Compact, Clear and Cancel, with no edge, on a light gray ground that darkens on hover, the send button keeping its pink; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -239,7 +246,9 @@
     "Task 034's second Round meets the code colors; what's left, N4 and N6, is tests, which stay deferred as decided, so it goes on to its refactor.",
     "spot draws diagrams with Mermaid itself, though it grows the shipped page from 3.3 MB to 8.7 MB, as the user asked for Mermaid, it draws every kind as GitHub does, and the browser loads it only once a diagram shows; a smaller drawer would leave kinds the user writes shown as source.",
     "Task 035 is made again: a task item's box stands at the start of its text on one line, as Markdown.tsx says and as GitHub shows it; and plugins/spot/dist/LICENSES.md gives cytoscape's license text, not its license-update script, whichever machine builds it; tests stay deferred as decided.",
-    "Task 035's last Round leaves one more, N1: a code block's look is decided in three modules; a fixer gives it one owner, as the user keeps the architecture's one place for each responsibility; tests stay deferred as decided."
+    "Task 035's last Round leaves one more, N1: a code block's look is decided in three modules; a fixer gives it one owner, as the user keeps the architecture's one place for each responsibility; tests stay deferred as decided.",
+    "On trying the page the user asked: the lane at the right from the start, before a file is picked, so that the page keeps one layout; and no edge on the quieter buttons, such as Compact, Clear and Cancel, which take a light gray ground instead, darker on hover, the send button keeping its pink.",
+    "rn's mark counting a TODO that Mermaid's authors wrote in the built page is kept in https://github.com/lovaizu/ccpm/issues/128, as the user asked, with no means in it; the hand-over of the current target waits on it, and spot can be tried meanwhile."
   ],
   "rn": "0.14.0"
 }
