@@ -37,9 +37,10 @@ function nameOfScheme(name: SchemeName): string {
  * Lays the page out around `children`, the page the address names, links it to the session, and
  * reads the keys of its Claude Code for the comment form. The button of the language in the header,
  * a globe, shows beside it the short code of the language in use, EN or JP, names that language
- * and the next, each in itself, and turns the page's words to the next. The button of the scheme beside it shows the scheme in use, a screen for System, a sun
- * for Light, and a moon for Dark, and turns the page to the next of them. An address that names no
- * file shows the file that the user picked last.
+ * and the next, each in itself, and turns the page's words to the next. The button of the scheme
+ * beside it shows the scheme in use, a screen for System, a sun for Light, and a moon for Dark, and
+ * turns the page to the next of them. An address that names no file shows the file that the user
+ * picked last.
  */
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();

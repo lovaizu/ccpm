@@ -27,7 +27,7 @@ export function usePicked(): [picked: () => string | undefined, pick: (path: str
  * then names none, and where the user stands keeps no file and no card open, so the page shows as
  * before a file is picked, a reload included.
  */
-export function useClosePick(): () => void {
+export function useCloseFile(): () => void {
   const [, setSearch] = useSearchParams();
   return () => {
     // Kept first, so that the address naming none doesn't bring the kept file back.

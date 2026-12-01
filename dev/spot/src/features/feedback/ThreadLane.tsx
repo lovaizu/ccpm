@@ -122,7 +122,7 @@ export default function ThreadLane(props: {
       ? groups().find((group) => group.threads.some((thread) => thread.id === props.open))?.key
       : "form";
   const asker = createAsker();
-  const resolveFile = async (path: string) => {
+  const clearFile = async (path: string) => {
     const ids = props.threads.map((thread) => thread.id);
     if (!(await asker(questionOf(ids.length, path)))) return;
     try {
@@ -151,7 +151,7 @@ export default function ThreadLane(props: {
               <Show when={props.threads.length > 0}>
                 <Button
                   small
-                  onClick={() => resolveFile(file().path)}
+                  onClick={() => clearFile(file().path)}
                   pendingAnnouncement={t("lane.clearing")}
                 >
                   {t("lane.clear")}

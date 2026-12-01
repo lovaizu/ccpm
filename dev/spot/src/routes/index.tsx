@@ -4,8 +4,8 @@
 // file, at the width the user picked, which holds each thread on the file, and the comment being
 // written, beside its element; the card open and the switch kept with where the user stands in the
 // work; the x at the right of the file's header closes the file, as an editor's tab does. Before a
-// file is picked, or once it's closed, the page lays out the same, saying what to do where the file goes
-// and where the threads go in the lane.
+// file is picked, or once it's closed, the page lays out the same, saying what to do where the file
+// goes and where the threads go in the lane.
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "solid-js";
 import Failure from "../elements/Failure";
@@ -23,7 +23,7 @@ import FileMarkdown from "../features/file/FileMarkdown";
 import { t } from "../i18n/language";
 import { threadsOn, type LineRange, type Thread } from "../state/feedback";
 import { changesOf, linesOf } from "../state/files";
-import { useClosePick, usePicked } from "../state/picked";
+import { useCloseFile, usePicked } from "../state/picked";
 import { keepWidth, widthOf } from "../state/preferences";
 import { keepView, keptView, type Open } from "../state/view";
 
@@ -236,7 +236,7 @@ function PickedFile(props: { path: string; onClose: () => void }) {
 
 export default function FilePage() {
   const [picked] = usePicked();
-  const closePick = useClosePick();
+  const closeFile = useCloseFile();
   return (
     <Show
       when={picked()}
@@ -263,7 +263,7 @@ export default function FilePage() {
         />
       }
     >
-      {(path) => <PickedFile path={path} onClose={closePick} />}
+      {(path) => <PickedFile path={path} onClose={closeFile} />}
     </Show>
   );
 }
