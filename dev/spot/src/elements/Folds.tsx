@@ -1,6 +1,7 @@
-// How cards that fold look: at most one open at a time, each with a card's look, the others folded to their title rows, each row a heading with a chevron that
-// points to the side, as UI SDK's accordion does; the open card's chevron gives way to a fold mark
-// at its top right, a chevron pointing up, named as the pointer rests on it.
+// How cards that fold look: at most one open at a time, each with a card's look, the others folded
+// to their title rows, each row a heading with a chevron that points to the side, as UI SDK's
+// accordion does; the open card's chevron gives way to a fold mark at its top right, a chevron
+// pointing up, named as the pointer rests on it.
 import type { JSX } from "@solidjs/web";
 import {
   Accordion,

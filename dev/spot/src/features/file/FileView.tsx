@@ -12,7 +12,7 @@ import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
 import { Cross } from "../../elements/Icons";
-import { CARD_GAP } from "../../elements/Lane";
+import { CARD_GAP } from "../../elements/stack";
 import { leafLinesOf } from "../../elements/leaves";
 import PaneHeader from "../../elements/PaneHeader";
 import { Pane, PaneBorder, Panes } from "../../elements/Panes";

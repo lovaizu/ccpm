@@ -407,6 +407,16 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "041",
+      "task": "Give spot's page components their one place, one look and a name that says what each is, keeping what the page does: the file view of routes/index.tsx in features/file, the route only picking the path; pure logic, such as the lane's grouping of cards and Markdown's leaf lines, in .ts modules beside their components; the chevron from Icons, the card's look, the 40px header strip, picking a line or a block, and showing an error as a toast each written once; names that say what each is, such as Card for Panel, and one verb for each kind of callback; dev/spot/DESIGN.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
     }
   ]
 }
