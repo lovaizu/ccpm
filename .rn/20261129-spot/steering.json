@@ -164,7 +164,8 @@
       "id": "046",
       "task": "Show in a rendered Markdown file on spot's page each image that the file names by a path in the repository, such as images/concept-model.svg, SVG, PNG, JPEG, GIF and WebP, as GitHub shows it, served by spot's server to the page's token alone and only from inside the repository; an image of another site keeps showing its alt text, as the page loads nothing from other sites; an image that can't be shown shows its alt text with why; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content"
     },
     {
       "id": "047",
@@ -174,7 +175,7 @@
     },
     {
       "id": "048",
-      "task": "Let the user step from an open thread to the previous or next thread of the open file on spot's page, in the order of their places in the file, the file's own threads first: the open card shows at its bottom left, opposite Resolve, a previous mark, the thread's place among them, such as 2/3, and a next mark, each named on hover; a press opens that thread, folds the one before, and scrolls the file to it; the marks show only where the file holds more than one thread, and a mark with nothing beyond it is off; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "task": "Show at the lane's top and bottom edge on spot's page where threads of the open file lie out of view: an arrow up or down with how many threads lie that way, such as ↓ 3, shown only while some do, named on hover; a press scrolls the file to the nearest such thread and opens it, folding the one before, so that from a file just opened at its top the user reaches its threads at once; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code"
     }
@@ -298,7 +299,8 @@
     "On trying the page the user found dev/rn/architecture.md's diagram, an SVG of the repository, unshown in the rendered view, where the page shows an image's alt text alone; images of the repository show, served by spot's server under its token, while images of other sites keep their alt text, as the page loads nothing from other sites.",
     "On trying the page the user asked to pick a table's cell, not only the whole table, in the rendered view; a cell's source is a part of its row's line, so its comment names that line and the cell by its column's header and text.",
     "On trying the page the user asked to pick the lines of a code block, such as a directory tree, in the rendered view, as in the source view; added to task 047 with the table's cells, as both pick finer than a block.",
-    "On trying the page the user asked to step between a file's threads, as < 2/3 > at the left of the open card, opposite Resolve, as Google Docs and Word step between comments; the order is the threads' places in the file."
+    "On trying the page the user asked to step between a file's threads, as < 2/3 > at the left of the open card, opposite Resolve, as Google Docs and Word step between comments; the order is the threads' places in the file.",
+    "The user offered arrows on the lane in place of < 2/3 > on the open card, as a file opens at its top with no thread open; the lane's edges show an arrow with how many threads lie out of view that way, and a press goes to the nearest, which serves both stepping and finding a thread from a file just opened; the card's < 2/3 > is dropped as the arrows cover it."
   ],
   "rn": "0.14.0"
 }
