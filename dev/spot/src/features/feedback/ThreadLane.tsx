@@ -1,6 +1,6 @@
 // How the threads of a file show in the lane at the right of the file: under the lane's header,
-// which holds the plus that comments on the whole file and Resolve all, which takes every thread
-// of the file off the page once the user agrees, each a card beside its element, the file's
+// which holds the plus that comments on the whole file and Clear comments, which deletes every
+// thread of the file once the user agrees, each a card beside its element, the file's
 // own at the lane's top, the new comment's form among them as a card of its own; at most one thread
 // open, as the panel where the user reads Claude Code's answers and replies, and the others folded
 // to a row, of an element's threads the open one first and the rest folded under it; each row
@@ -52,13 +52,12 @@ function threadsOf(card: Card): Thread[] {
   return card.kind === "threads" ? card.threads : [];
 }
 
-// The question that Resolve all asks before it takes `count` threads of the file at `path` off the
-// page.
+// The question that Clear comments asks before it deletes `count` threads of the file at `path`.
 function questionOf(count: number, path: string) {
   return {
     title: t("lane.askTitle", count),
     description: t("lane.askDoes", path),
-    agree: t("lane.resolveAll"),
+    agree: t("lane.clear"),
   };
 }
 
@@ -77,8 +76,8 @@ const SIDES = "pr-8 pl-3";
  * fold mark, named Close, calls it with undefined. The lane's header, which sticks at the top as
  * the file scrolls, 40 pixels tall, as the file's header beside it, lies over the lane's top. Where
  * `file` is given, the header holds a plus, named Comment on the file, that calls
- * `file.onCommentOnFile`, and, while the lane holds a thread, Resolve all, which asks the user
- * whether to take them all off the page, saying how many, and takes each off once they agree,
+ * `file.onCommentOnFile`, and, while the lane holds a thread, Clear comments, which asks the user
+ * whether to delete them all, saying how many, and takes each off the page once they agree,
  * notifying them of why where any stays. With no thread and no form, the lane says where the
  * threads will show. The lane keeps room at its right for a scrollbar that lies over it, as a
  * Mac's does.
@@ -153,9 +152,9 @@ export default function ThreadLane(props: {
                 <Button
                   small
                   onClick={() => resolveFile(file().path)}
-                  pendingAnnouncement={t("lane.resolvingAll")}
+                  pendingAnnouncement={t("lane.clearing")}
                 >
-                  {t("lane.resolveAll")}
+                  {t("lane.clear")}
                 </Button>
               </Show>
             </>

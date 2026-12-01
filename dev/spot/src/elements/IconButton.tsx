@@ -1,17 +1,19 @@
-// How a button with an icon alone looks: 32px square around its 16px icon, as GitHub's, quiet, with
-// no edge, on the gray of hover while the pointer rests on it, and named by a tooltip as the pointer
+// How a button with an icon looks: 32px square around its 16px icon, as GitHub's, or as wide as a
+// short code beside the icon takes, such as a language's, quiet, with no edge, on the gray of hover while the pointer rests on it, and named by a tooltip as the pointer
 // rests on it or focus reaches it, as UI SDK's tooltip does.
 import type { JSX } from "@solidjs/web";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
-import { createSignal } from "solid-js";
+import { createSignal, Show } from "solid-js";
 
 /**
- * A button showing `children`, an icon, named by `label` to screen readers and in a tooltip.
+ * A button showing `children`, an icon, followed by `code` where given, a short word of the state
+ * in use, such as `EN`, named by `label` to screen readers and in a tooltip.
  * `onClick` runs on a press, and a Promise it returns keeps the button dimmed, ignoring presses,
  * until it settles.
  */
 export default function IconButton(props: {
   label: string;
+  code?: string;
   onClick: () => void | Promise<void>;
   children: JSX.Element;
 }) {
@@ -30,10 +32,14 @@ export default function IconButton(props: {
       <TooltipTrigger
         aria-label={props.label}
         aria-disabled={isPending() ? "true" : undefined}
-        class="size-8 rounded-control p-0 border-transparent bg-transparent text-ink-muted hover:bg-hover hover:text-ink active:translate-y-px aria-disabled:opacity-50"
+        class={[
+          "h-8 min-w-8 gap-1 rounded-control border-transparent bg-transparent text-ink-muted hover:bg-hover hover:text-ink active:translate-y-px aria-disabled:opacity-50",
+          props.code === undefined ? "p-0" : "px-2 text-small font-medium",
+        ]}
         onClick={() => void press()}
       >
         {props.children}
+        <Show when={props.code}>{(code) => <span>{code()}</span>}</Show>
       </TooltipTrigger>
       <TooltipContent class="rounded-control text-small">{props.label}</TooltipContent>
     </Tooltip>

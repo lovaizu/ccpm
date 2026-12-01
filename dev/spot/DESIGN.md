@@ -55,15 +55,19 @@ skill, says why the page looks as it does. The values are in the tokens of
   hover, questions, and notifications, come in English or in Japanese, from one message file for
   each in [src/i18n/](src/i18n/), and the page starts in the browser's language, in English where
   that's neither. A globe in the header, beside the scheme's button, turns the page to the other,
-  and the page keeps that choice where it keeps the scheme. The globe names each language in its
-  own words, English and 日本語, so a developer who can't read the page's language still finds theirs.
+  and the page keeps that choice where it keeps the scheme. Beside the globe stands the code of the
+  language in use, EN or JP, as Japanese sites name Japanese, so that the button shows the state the
+  page is in, as the scheme's icon does. Its name on hover gives each language in its own words,
+  English and 日本語, so a developer who can't read the page's language still finds theirs. The
+  context used counts its tokens in English in either language, as Claude Code counts them.
   Claude Code's answers stay in the language of the developer's conversation with it, as the page
   only shows them.
 - **The header shows the session at a glance and acts in few words.** The context used is a button
   that opens a menu under it of Compact conversation and Clear conversation, each with a line on
   what it does to Claude Code's conversation, as a word alone, such as Clear, reads like the
-  threads' Resolve. The buttons of the language and of the scheme are icons, named when the pointer
-  rests on them or focus reaches them, as a press on either costs nothing. An icon button is 32px
+  threads' Resolve. The buttons of the language and of the scheme are icons, the language's with its
+  code, each showing the state in use and named, when the pointer rests on it or focus reaches it,
+  by the state that a press turns to, as a press on either costs nothing. An icon button is 32px
   square with a 16px icon, as GitHub's are, so it lines up with a button with words. The header keeps the rest of its room for
   the branch, the pull request, and the context used. The context used is a thin bar against the
   model's window, with the tokens beside it, so its share reads at once and its figure on a second
@@ -188,20 +192,21 @@ to, not something to act on at once, and the pink stays for a new answer. Each c
 developer comments and resolves.
 
 The header holds the page's name at the left, with the branch and its pull request, and at the right
-the context used, which opens the menu of the conversation, and the buttons of the language and
-of the scheme. The file's
-own header holds its path, and, for a Markdown file, the switch of Source and Rendered at its right,
-small, as it changes only how the file reads. The lane's header beside it, as tall, holds the plus
-that comments on the file itself at its left and Resolve all at its right, so the two read as one
-strip across the page and stick at its top as the file scrolls. Resolve all asks first, in a dialog
-over the dimmed page, saying how many threads of the file it takes off. The threads on the file
-itself lie at the top of the lane, under the plus.
+the context used, which opens the menu of the conversation, and the buttons of the language and of
+the scheme. The file's own header holds its path, and, for a Markdown file, the switch of Source and
+Rendered at its right, small, as it changes only how the file reads, then an x at its end, named
+Close file, that closes the file as an editor's tab does, and the page shows as it does before the
+developer picks one. The lane's header beside it, as tall, holds the plus that comments on the file
+itself at its left and Clear comments at its right, so the two read as one strip across the page and
+stick at its top as the file scrolls. Clear comments asks first, in a dialog over the dimmed page,
+saying how many threads of the file it deletes. The threads on the file itself lie at the top of the
+lane, under the plus.
 
 ```text
 +---------------------------------------------------------------------------------+
-| o spot  main  PR #12                        [=====-----  420K / 1M]  [g]  [s]  |
+| spot  main  PR #12                          [=====-----  420K / 1M]  [g]  [s]  |
 +---------------+-------------------------------------+---------------------------+
-| > dev         | plugins/spot/README.md              | [+]         [Resolve all] |
+| > dev         | plugins/spot/README.md          [x] | [+]      [Clear comments] |
 | v plugins     |-------------------------------------|---------------------------|
 |   v spot      |  1  # spot                          |                           |
 |     README.md |  2                                  |                           |
@@ -210,15 +215,16 @@ itself lie at the top of the lane, under the plus.
 |               |  5                                  ||         (Your comment)  ||
 |               |  6                                  || Claude Code's answer,   ||
 |               |  7                                  || Reply on lines 3-4      ||
-|               |  8                                  || [✓ Resolve]             ||
+|               |  8                                  ||               [Resolve] ||
 |               |  9                                  |+-------------------------+|
 |               | 10                                  |(line 4  Why... o New    >)|
 |               | 11  More text                       |(line 11 And here...     >)|
 +---------------+-------------------------------------+---------------------------+
 ```
 
-In the header, `[g]` is the globe of the language, and `[s]` is the scheme in use: a screen for
-System, a sun for Light, or a moon for Dark. In the open card, `^` is its fold mark.
+In the header, `[g]` is the globe of the language with its code, EN or JP, and `[s]` is the scheme
+in use: a screen for System, a sun for Light, or a moon for Dark. `[x]` closes the file. In the open
+card, `^` is its fold mark.
 
 The selected lines' numbers turn into one solid pink stroke down the margin, and the lines beside
 them take the pale `mark`. The comment form opens as a card in the lane beside the last selected
@@ -233,10 +239,10 @@ is one row, with the start of its comment, and a dot and **New answer** while it
 answer that the developer hasn't read. A press on a row opens its thread. In the open card, its fold
 mark, a chevron pointing up at its top right, takes the place of the row's chevron, and folds the
 card, keeping the thread, as a press on its row does. It's named Close as the pointer rests on it.
-Resolve lies at the card's other end, at its bottom left, with a check mark, and says as the pointer
-rests on it that it takes the thread off the page, so the two read apart. The reply field has no
-button: the line under it names the key that sends, and a Reply button shows there only where no key
-sends.
+Resolve lies at the card's bottom right, its word alone, as GitHub's Resolve conversation, and says
+as the pointer rests on it that it takes the thread off the page. Neither the comment form nor the
+reply field has a button to send: the line under each names the key that sends, and a button to
+send shows there only where no key sends.
 
 The corners stay small and keep a hierarchy: a card's are a step rounder than those of the
 controls inside it, and a bubble's a step rounder than a card's, as it's the softest shape on the
@@ -309,3 +315,14 @@ quieter buttons lost their edge too, as an edge on each drew the eye from the ta
 Clear, beside Resolve and Resolve all, all read as taking something away, so the two move into the
 menu of the context used, named as actions on Claude Code's conversation, each with a line on what
 it does.
+
+Trying the lane again, the developer looked for Resolve at the right of the card, where Google Docs
+puts its check, and found its check mark needless beside a word that says what it does, so Resolve
+moves to the card's bottom right as its word alone. The comment form's send button went too, as the
+line under the field names the key that sends, as the reply field already did. Resolve all read as
+resolving each thread, though it deletes them, so it turned into Clear comments, naming the comments
+so it isn't taken for Clear conversation. The globe stayed the same as the language switched, so it
+now shows the language in use beside it, as the scheme's icon shows the scheme. The dot before the
+page's name read as a light of the link's state, which the header shows by words only while the link
+isn't up, so the name stands alone. A file once picked stayed open with no way to close it, even
+across reloads, so its header takes an x, as an editor's tab has.

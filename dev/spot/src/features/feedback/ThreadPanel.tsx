@@ -2,13 +2,12 @@
 // at the right and, under each, another AI's quick answer where one came, marked as not Claude
 // Code's, then where it stands until Claude Code's answer to it takes that place at the left across
 // the card's width, its Markdown rendered, scrolled within the card to the newest message; the field
-// to reply in, which sends by its key, and Resolve with a check mark at its bottom left.
+// to reply in, which sends by its key, and Resolve, its word alone, at its bottom right.
 import { toast } from "@ui-sdk/solid/toast";
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import Aside from "../../elements/Aside";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
-import { Check } from "../../elements/Icons";
 import Markdown from "../../elements/Markdown";
 import Spinner from "../../elements/Spinner";
 import { t } from "../../i18n/language";
@@ -55,9 +54,10 @@ function Answer(props: { exchange: Exchange }) {
  * seen. As it opens, the page scrolls as little as it takes to show it, as for a thread on the whole
  * file, whose card lies at the lane's top. A reply, sent as MessageForm sends, goes to the session
  * as the thread's next prompt, and the field empties once the server holds it; the user is notified
- * of why where the session didn't take it. The reply sends by its key, with no button, but where no
- * key sends, as MessageForm's `byKey` says. Resolve, with a check mark, says in a tooltip that it
- * takes the thread off the page, takes it off, and notifies the user of why where it couldn't.
+ * of why where the session didn't take it. The reply sends by its key, with a Reply button only
+ * while no key sends, as MessageForm says. Resolve, its word alone at the card's bottom right, says
+ * in a tooltip that it takes the thread off the page, takes it off, and notifies the user of why
+ * where it couldn't.
  */
 export default function ThreadPanel(props: { thread: Thread; open: boolean }) {
   const [draft, setDraft] = createSignal("");
@@ -121,15 +121,13 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean }) {
           draft={draft()}
           onDraft={setDraft}
           sendLabel={t("message.reply")}
-          byKey
           onSend={send}
-          start={
+          actions={
             <Button
               onClick={resolveThread}
               pendingAnnouncement={t("thread.resolving")}
               hint={t("thread.resolveDoes")}
             >
-              <Check />
               {t("thread.resolve")}
             </Button>
           }

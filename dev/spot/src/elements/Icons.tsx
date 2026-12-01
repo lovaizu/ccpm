@@ -67,11 +67,11 @@ export function Plus() {
   );
 }
 
-/** A check mark, as something is done. */
-export function Check() {
+/** An x, as something closes. */
+export function Cross() {
   return (
     <Icon>
-      <path d="M20 6 9 17l-5-5" />
+      <path d="M18 6 6 18M6 6l12 12" />
     </Icon>
   );
 }

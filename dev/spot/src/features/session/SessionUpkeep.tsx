@@ -7,16 +7,17 @@ import { createSignal, Show } from "solid-js";
 import ActionMenu, { type Action } from "../../elements/ActionMenu";
 import Gauge from "../../elements/Gauge";
 import Spinner from "../../elements/Spinner";
-import { language, t } from "../../i18n/language";
+import { t } from "../../i18n/language";
 import { session, upkeep } from "../../state/session";
 
 // Past this percentage of the context used, the header warns, as Claude Code compacts on its own
 // once the context runs full.
 const COMPACT_PAST = 85;
 
-// Tokens in short, in the language in use, such as 420K or 1M, so the figure fits the header.
+// Tokens in short, such as 420K or 1M, so the figure fits the header: in English whatever the
+// page's language, as Claude Code counts its context so.
 function short(tokens: number): string {
-  return new Intl.NumberFormat(language(), { notation: "compact" }).format(tokens);
+  return new Intl.NumberFormat("en", { notation: "compact" }).format(tokens);
 }
 
 function ContextUsed() {

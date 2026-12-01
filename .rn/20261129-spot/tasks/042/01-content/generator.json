@@ -1,0 +1,22 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/src/elements/IconButton.tsx",
+  "dev/spot/src/elements/Icons.tsx",
+  "dev/spot/src/features/feedback/CommentForm.tsx",
+  "dev/spot/src/features/feedback/MessageForm.tsx",
+  "dev/spot/src/features/feedback/ThreadLane.tsx",
+  "dev/spot/src/features/feedback/ThreadPanel.tsx",
+  "dev/spot/src/features/session/SessionUpkeep.tsx",
+  "dev/spot/src/i18n/en.ts",
+  "dev/spot/src/i18n/ja.ts",
+  "dev/spot/src/i18n/language.ts",
+  "dev/spot/src/state/picked.ts",
+  "dev/spot/src/routes/index.tsx",
+  "dev/spot/src/layouts/SpotLayout.tsx",
+  "dev/spot/DESIGN.md",
+  "plugins/spot/README.md",
+  "plugins/spot/CHANGELOG.md",
+  "plugins/spot/dist"
+ ]
+}

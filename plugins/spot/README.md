@@ -163,8 +163,8 @@ you write your comment there:
 
 ![spot's page with lines 5 to 9 of README.md selected and a comment on them](images/comment.png)
 
-You press **Send to Claude Code**, or Enter, as in Claude Code's prompt. The comment enters your
-session as a prompt that names the file and the lines, as
+You press Enter, as in Claude Code's prompt and as the line under the field says. The comment
+enters your session as a prompt that names the file and the lines, as
 `A comment from spot on README.md, lines 5-9 (<id>):`. Claude Code reads the README and
 `pyproject.toml`. Its answer shows in the comment's thread, open in the lane at the right of the
 file, beside line 9:
@@ -207,7 +207,7 @@ Claude Code's answer under your reply:
 
 ![spot's page showing README.md with the new line 7 on the Python that tidy needs, and Claude Code's answer under the reply in the thread](images/fixed.png)
 
-You press **Resolve**, with its check mark, at the bottom left of the thread. The thread leaves the
+You press **Resolve** at the bottom right of the thread. The thread leaves the
 lane, and the README shows as it now stands:
 
 ![spot's page showing the fixed README.md with no thread left in the lane](images/resolved.png)
@@ -381,8 +381,9 @@ in every repository, so the page opens in it next time.
 
 Yes. The page shows its own words in English or in Japanese: its buttons, labels, the names that
 show on hover, its questions, and its notifications. It starts in your browser's language,
-and in English where that's neither. The globe beside the scheme's button names the language in
-use, and each press turns the page to the other. spot keeps your choice with the scheme, so the
+and in English where that's neither. The globe beside the scheme's button shows the language in
+use, `EN` or `JP`, and each press turns the page to the other, as the name that shows on hover
+says. spot keeps your choice with the scheme, so the
 page opens in it next time, in every repository.
 
 The language of the page changes only its own words. Claude Code answers in the language of your
@@ -394,13 +395,13 @@ as why Claude Code didn't take a comment, gives that reason in their words.
 
 The fold mark at the top right of the open thread, which shows **Close, keeping the thread** when
 you rest the pointer on it, folds the thread to its row and keeps it, and a press on the row opens
-it again. **Resolve**, with a check mark at the bottom left of the thread, takes the thread off the
+it again. **Resolve**, at the bottom right of the thread, takes the thread off the
 page for good, as it says when you rest the pointer on it. spot keeps each thread that you haven't
 resolved, so a reload of the page, or the next `/spot:up` after `/spot:dn`, shows them again.
 
-**Resolve all**, at the right of the lane's header, takes every thread of the file that you have
-open off the page at once. It first asks, such as **Take 5 threads off the page?**, and does
-nothing where you press **Cancel** or Escape. The threads of other files stay.
+**Clear comments**, at the right of the lane's header, deletes every thread of the file that you
+have open at once. It first asks, such as **Delete 5 threads?**, and does nothing where you press
+**Cancel** or Escape. The threads of other files stay.
 
 ### "Where does spot keep what you leave?"
 
@@ -411,7 +412,9 @@ picked, the card open in the lane, and whether Markdown shows rendered. The fold
 `.spot/` out of git, so `git status` never shows it, and you add no line to your own `.gitignore`.
 The work goes when you remove the folder, as when you remove a worktree with it.
 Where the file that you picked is no longer a file of the repository, as once it's removed or
-moved, the page lets it go and asks you to pick a file.
+moved, the page lets it go and asks you to pick a file. The x at the right of the file's header,
+**Close file** on hover, closes the file as an editor's tab does, and the page then shows no file,
+across reloads too, until you pick one.
 
 spot keeps your preferences, the scheme, the language, and the widths of the file list and the lane, in the
 data folder that Claude Code gives spot, which an update of spot keeps. They hold in every
@@ -446,12 +449,13 @@ a new line, as in Claude Code. Where your `~/.claude/keybindings.json` binds oth
 `chat:submit` or `chat:newline` in its `Chat` context, the page takes those keys as Claude Code
 does, and the line names them. spot reads `keybindings.json` as the page opens, so reload the page
 once you change it. Where spot can't read `keybindings.json`, as when it isn't JSON, the page says
-why, shows no line of keys, and only the **Send to Claude Code** button sends the comment. When you
-type Japanese, the Enter that confirms your input method's conversion sends nothing.
+why, shows no line of keys, and a **Send to Claude Code** button under the field sends the
+comment in their place. When you type Japanese, the Enter that confirms your input method's
+conversion sends nothing.
 
 A reply in a thread sends and starts a new line by the same keys, which a line under the reply
-field names too. The reply field has no button to send, as the key does it. Where no key sends, as
-where spot can't read `keybindings.json`, a **Reply** button shows under the field in its place.
+field names too. Neither field has a button to send, as the key does it. Where no key sends, as
+where spot can't read `keybindings.json`, a **Reply** button shows under the reply field.
 
 ### "What if Claude Code is still at work when you send a comment?"
 
@@ -509,7 +513,8 @@ foreground.
 Yes. The page's header shows the branch checked out and, where the branch has a pull request, its
 number, such as **PR #12**, which opens the pull request in a new tab. A pull request that's merged
 or closed says so beside its number. At the right, the header shows the session's context in use
-as a thin bar against the model's context window, with its tokens beside it, such as `420K / 1M`.
+as a thin bar against the model's context window, with its tokens beside it, such as `420K / 1M`,
+in English whichever language the page shows.
 Past 85%, the bar and the tokens turn orange, before Claude Code compacts the conversation by
 itself, and resting the pointer on them shows the share in use, with `time to compact`. Just after
 a clear or a compaction, the header says `Context not yet known` until Claude Code's next answer.

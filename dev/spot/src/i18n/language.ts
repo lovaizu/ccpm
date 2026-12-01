@@ -58,7 +58,7 @@ export function nextLanguage(name: LanguageName): LanguageName {
 
 /**
  * Gives the word at `path` of the message files in the language in use, tracked, such as
- * `t("lane.resolveAll")`, calling a word that names something with what follows `path`, such as
+ * `t("lane.clear")`, calling a word that names something with what follows `path`, such as
  * `t("place.line", 5)`. A path that no message file holds fails the type check.
  */
 export const t = translator(() => DICTIONARIES[language()]);

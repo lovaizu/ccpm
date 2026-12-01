@@ -3,12 +3,15 @@
 // place of lines, until the user switches it to its source lines; and the lane at the right of the
 // file, at the width the user picked, which holds each thread on the file, and the comment being
 // written, beside its element; the card open and the switch kept with where the user stands in the
-// work. Before a file is picked, the page lays out the same, saying what to do where the file goes
+// work; the x at the right of the file's header closes the file, as an editor's tab does. Before a
+// file is picked, or once it's closed, the page lays out the same, saying what to do where the file goes
 // and where the threads go in the lane.
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "solid-js";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
+import IconButton from "../elements/IconButton";
+import { Cross } from "../elements/Icons";
 import { CARD_GAP } from "../elements/Lane";
 import { leafLinesOf } from "../elements/Markdown";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
@@ -20,7 +23,7 @@ import FileMarkdown from "../features/file/FileMarkdown";
 import { t } from "../i18n/language";
 import { threadsOn, type LineRange, type Thread } from "../state/feedback";
 import { changesOf, linesOf } from "../state/files";
-import { usePicked } from "../state/picked";
+import { useClosePick, usePicked } from "../state/picked";
 import { keepWidth, widthOf } from "../state/preferences";
 import { keepView, keptView, type Open } from "../state/view";
 
@@ -69,7 +72,7 @@ function Sheet(props: { file: JSX.Element; lane: JSX.Element }) {
   );
 }
 
-function PickedFile(props: { path: string }) {
+function PickedFile(props: { path: string; onClose: () => void }) {
   // Read again on each change to the file that the server tells, as Claude Code edits it.
   const lines = createMemo(() => {
     changesOf(props.path);
@@ -172,7 +175,7 @@ function PickedFile(props: { path: string }) {
                     theirs; as tall as the lane's header, so the two read as one strip. */}
                 <div
                   class={[
-                    "sticky top-0 z-20 flex h-10 items-center gap-3 border-b border-rule px-4",
+                    "sticky top-0 z-20 flex h-10 items-center gap-3 border-b border-rule pr-2 pl-4",
                     isOnFile() ? "bg-mark" : "bg-sheet",
                   ]}
                   data-line={0}
@@ -186,6 +189,9 @@ function PickedFile(props: { path: string }) {
                       onChoose={(view) => keepView({ rendered: view === "rendered" })}
                     />
                   </Show>
+                  <IconButton label={t("file.close")} onClick={() => props.onClose()}>
+                    <Cross />
+                  </IconButton>
                 </div>
                 <Show
                   when={isRendered()}
@@ -230,6 +236,7 @@ function PickedFile(props: { path: string }) {
 
 export default function FilePage() {
   const [picked] = usePicked();
+  const closePick = useClosePick();
   return (
     <Show
       when={picked()}
@@ -256,7 +263,7 @@ export default function FilePage() {
         />
       }
     >
-      {(path) => <PickedFile path={path} />}
+      {(path) => <PickedFile path={path} onClose={closePick} />}
     </Show>
   );
 }

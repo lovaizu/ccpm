@@ -9,10 +9,10 @@ import { nameOf } from "./place";
 
 /**
  * Shows the comment `draft` on the lines in `range` of the file at `path`, or on the whole file
- * where `range` is undefined, calling `onDraft` with each change the user makes to it. Sending it,
- * as MessageForm sends, calls `onSent` with the id of the thread it opened once the server holds
- * it, and notifies the user once the session has taken it, or of why where it didn't. Cancel calls
- * `onCancel`.
+ * where `range` is undefined, calling `onDraft` with each change the user makes to it. Sending it
+ * by its key, as MessageForm sends, calls `onSent` with the id of the thread it opened once the
+ * server holds it, and notifies the user once the session has taken it, or of why where it didn't.
+ * Cancel calls `onCancel`.
  */
 export default function CommentForm(props: {
   path: string;

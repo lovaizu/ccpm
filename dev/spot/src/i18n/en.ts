@@ -25,6 +25,7 @@ const en = {
     dark: "Dark",
     scheme: (inUse: string, next: string) => `Scheme: ${inUse}, press for ${next}`,
     language: (inUse: string, next: string) => `Language: ${inUse}, press for ${next}`,
+    languageCode: "EN",
   },
   context: {
     unknown: "Context not yet known",
@@ -47,6 +48,7 @@ const en = {
     loading: "Loading the file",
     empty: "This file is empty.",
     view: "View of the file",
+    close: "Close file",
     source: "Source",
     rendered: "Rendered",
     resizeThreads: "Resize the threads",
@@ -63,15 +65,14 @@ const en = {
   lane: {
     threads: "Threads",
     commentOnFile: "Comment on the file",
-    resolveAll: "Resolve all",
-    resolvingAll: "Resolving all",
+    clear: "Clear comments",
+    clearing: "Clearing comments",
     empty: "Each comment that you send stays here as a thread, beside what it's about.",
     newAnswer: "New answer",
     fold: "Close, keeping the thread",
-    askTitle: (count: number) =>
-      `Take ${count === 1 ? "1 thread" : `${count} threads`} off the page?`,
+    askTitle: (count: number) => `Delete ${count === 1 ? "1 thread" : `${count} threads`}?`,
     askDoes: (path: string) =>
-      `Resolve all takes each thread on ${path} off the page, as Resolve takes one. The threads on other files stay.`,
+      `Clear comments deletes each thread on ${path}. The threads on other files stay.`,
     cancel: "Cancel",
   },
   message: {
@@ -109,7 +110,7 @@ const en = {
     lost: (reopen: string) =>
       `spot: the link to Claude Code ended. The page links again by itself once spot's server runs again, as when you resume the session by claude --resume. To start it now: ${reopen}`,
     keysUnread: (why: string) =>
-      `${why}. Until you fix it and reload the page, send a comment by its button.`,
+      `spot can't read Claude Code's keys. Send by the button under the field until you fix this and reload the page: ${why}`,
     stay: (failed: number, all: number, why: string) =>
       `spot: ${failed} of ${all} threads stay on the page: ${why}`,
     badThread: "spot: the server told of a thread that the page can't read",

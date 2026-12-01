@@ -22,6 +22,7 @@ const ja: Messages = {
     dark: "ダーク",
     scheme: (inUse, next) => `配色: ${inUse}。押すと${next}に切り替え`,
     language: (inUse, next) => `言語: ${inUse}。押すと ${next} に切り替え`,
+    languageCode: "JP",
   },
   context: {
     unknown: "コンテキストはまだ不明",
@@ -44,6 +45,7 @@ const ja: Messages = {
     loading: "ファイルを読み込んでいます",
     empty: "このファイルは空です。",
     view: "ファイルの表示",
+    close: "ファイルを閉じる",
     source: "ソース",
     rendered: "レンダリング",
     resizeThreads: "スレッドの幅を変える",
@@ -60,14 +62,14 @@ const ja: Messages = {
   lane: {
     threads: "スレッド",
     commentOnFile: "ファイル全体にコメント",
-    resolveAll: "すべて解決",
-    resolvingAll: "すべて解決しています",
+    clear: "コメントをクリア",
+    clearing: "コメントをクリアしています",
     empty: "送ったコメントはそれぞれスレッドとして、対象の横にここで残ります。",
     newAnswer: "新しい回答",
     fold: "閉じる（スレッドは残ります）",
-    askTitle: (count) => `${count} 件のスレッドをページから外しますか？`,
+    askTitle: (count) => `${count} 件のスレッドを削除しますか？`,
     askDoes: (path) =>
-      `「すべて解決」は ${path} のスレッドをそれぞれ、「解決」と同じようにページから外します。ほかのファイルのスレッドは残ります。`,
+      `「コメントをクリア」は ${path} のスレッドをすべて削除します。ほかのファイルのスレッドは残ります。`,
     cancel: "キャンセル",
   },
   message: {
@@ -105,7 +107,7 @@ const ja: Messages = {
     lost: (reopen) =>
       `spot: Claude Code とのつながりが切れました。claude --resume でセッションを再開したときのように、spot のサーバーがまた動けば、ページは自動でつながり直します。今すぐ始めるには: ${reopen}`,
     keysUnread: (why) =>
-      `${why}。直してページを再読み込みするまで、コメントはボタンで送ってください。`,
+      `spot は Claude Code のキーを読めません。直してページを再読み込みするまで、欄の下のボタンで送ってください: ${why}`,
     stay: (failed, all, why) =>
       `spot: ${all} 件中 ${failed} 件のスレッドがページに残っています: ${why}`,
     badThread: "spot: サーバーから、ページが読めないスレッドが届きました",

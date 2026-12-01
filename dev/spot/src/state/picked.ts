@@ -1,7 +1,7 @@
 // Which file the page shows: the one that the address names by its search parameter `path`, so that
 // a reload or a step back shows the same file, kept with where the user stands in the work, so that
 // an address that names none, as the one /spot:up gives, shows the file picked last, while it's
-// still a file of the repository.
+// still a file of the repository, until the user closes it.
 import { useSearchParams } from "@solidjs/router";
 import { createEffect } from "solid-js";
 import { pathsOfFiles } from "./files";
@@ -20,6 +20,20 @@ export function usePicked(): [picked: () => string | undefined, pick: (path: str
   const [search, setSearch] = useSearchParams();
   const picked = () => namedIn(search);
   return [picked, (path) => setSearch({ path })];
+}
+
+/**
+ * Gives, under the router, the function that closes the file that the address names: the address
+ * then names none, and where the user stands keeps no file and no card open, so the page shows as
+ * before a file is picked, a reload included.
+ */
+export function useClosePick(): () => void {
+  const [, setSearch] = useSearchParams();
+  return () => {
+    // Kept first, so that the address naming none doesn't bring the kept file back.
+    keepView({ picked: undefined, open: undefined });
+    setSearch({ path: undefined });
+  };
 }
 
 /**
