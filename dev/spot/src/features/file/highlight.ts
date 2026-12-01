@@ -85,9 +85,8 @@ const LANGUAGES = new Map(
   ),
 );
 
-// The themes, by Shiki's names: Catppuccin gives each kind of token a hue of its own, such as a
-// keyword's mauve and a string's green, so the kinds read apart at a glance, and its pinks sit near
-// the page's palette. Latte is its light flavor and Mocha its darkest.
+// The theme of each scheme, by Shiki's names, chosen for the reasons that the Color section of
+// dev/spot/DESIGN.md gives. highlighterOf() imports each by a module path that names it again.
 const THEMES = { light: "catppuccin-latte", dark: "catppuccin-mocha" } as const;
 
 // A line longer than this, such as one of a minified bundle, takes the grammar long enough to hold
