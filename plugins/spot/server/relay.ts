@@ -110,18 +110,15 @@ export function progressOf(text: string): { id: string; progress: Progress } {
 }
 
 /**
- * Gives the id and the quick answer of the mod's JSON, `{ "id": <a command's id>, "interim": <text>
- * }`, with what another AI said at once in that command's thread while Claude Code was busy, its
+ * Gives the id and the quick word of the mod's JSON, `{ "id": <a command's id>, "interim": <text>
+ * }`, with what Claude Code said at once in that command's thread while it was busy, its
  * spaces at either end left off. Throws WrongMessage, naming what it accepts, for any other text,
- * and for an answer of no text.
+ * and for a quick word of no text.
  */
 export function interimOf(text: string): { id: string; interim: string } {
-  const message = objectOf(text, "a quick answer");
-  const id = idOf(message.id, "a quick answer");
-  const interim = noteOf(
-    message.interim,
-    'a quick answer\'s "interim" must be the text of the answer',
-  );
+  const message = objectOf(text, "a quick word");
+  const id = idOf(message.id, "a quick word");
+  const interim = noteOf(message.interim, 'a quick word\'s "interim" must be its text');
   return { id, interim };
 }
 

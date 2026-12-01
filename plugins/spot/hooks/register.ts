@@ -7,9 +7,9 @@
 // that prompt's id; which background subagent answers a question of the page in Claude Code's
 // place, the one that the main loop starts in that prompt's turn, whose report then goes to the
 // server as that prompt's answer, and the sentence that the turn that handed it on ends with, as a
-// note beside that answer to come, as soon as that turn ends; when another AI's quick answer is
-// asked for a prompt of the page, at once while Claude Code is busy with a turn, which goes to the
-// server under that prompt's id too; and when the session that the page's header shows is told to
+// note beside that answer to come, as soon as that turn ends; when Claude Code's quick word is
+// asked for a prompt of the page, at once while it's busy with a turn, which goes to the server
+// under that prompt's id too; and when the session that the page's header shows is told to
 // the server: as the server starts, as each turn starts and ends, and once the conversation is
 // cleared or compacted.
 import type {
@@ -153,10 +153,10 @@ function postProgress($: EngineInterface, state: State, id: string, progress: Pr
 }
 
 /**
- * Asks a tool-less fork of the session's own conversation what Claude Code is busy with, of the
- * page's prompt `text`, and posts its reply to the server as the quick answer in the thread of the
- * prompt `id`. Posts nothing where the fork gives no text, as Claude Code's own answer comes all
- * the same; tells the user where the fork refused the request itself.
+ * Asks a tool-less fork of the session's own conversation to say what it's busy with, of the
+ * page's prompt `text`, and posts its reply to the server as Claude Code's quick word in the thread
+ * of the prompt `id`. Posts nothing where the fork gives no text, as Claude Code's own answer
+ * comes all the same; tells the user where the fork refused the request itself.
  */
 async function postInterim(
   $: EngineInterface,
@@ -170,12 +170,12 @@ async function postInterim(
     // the cache again; the question asks for haste in its place.
     forked = await $.model.fork({ prompt: interimAsk(text) });
   } catch (error) {
-    $.ui.toast(`spot: the quick answer while Claude Code is busy failed: ${String(error)}`);
+    $.ui.toast(`spot: Claude Code's quick word while it's busy failed: ${String(error)}`);
     return;
   }
   const interim = interimText(forked);
   if (interim === undefined) return;
-  await postToPage($, state, "/interims", { id, interim }, "the quick answer of another AI");
+  await postToPage($, state, "/interims", { id, interim }, "Claude Code's quick word");
 }
 
 /** Posts the session, as the page's header shows it, to the server. */
@@ -479,8 +479,8 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
 /**
  * Gives the session the tools mcp__spot__start, which /spot:up's skill calls, and mcp__spot__stop,
  * which /spot:dn's calls, and serves them; once the server runs, submits the page's prompts one at
- * a time, and posts to the server under each prompt's id another AI's quick answer of what Claude
- * Code is busy with, where the prompt came while a turn ran and the fork gave one, whether it waits
+ * a time, and posts to the server under each prompt's id Claude Code's quick word of what it's
+ * busy with, where the prompt came while a turn ran and the fork gave one, whether it waits
  * while Claude Code is busy, once the turn of the main loop that it started runs, and how that turn
  * ended, or, where the turn handed the prompt to a subagent, the sentence that the turn ends with
  * and the subagent's report, and the session as the page's header shows it; tells the model,

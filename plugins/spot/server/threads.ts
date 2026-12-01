@@ -1,6 +1,6 @@
 // Which threads of feedback the page shows: each opened by a comment on a file's lines or on the
 // file as a whole, the comments and replies in it each with where it stands until Claude Code's
-// answer comes, then with the answer, with another AI's quick answer where one came while it
+// answer comes, then with the answer, with Claude Code's quick word where one came while it
 // waited, and with what Claude Code said as it handed it to a subagent where it did, until the user
 // resolves the thread.
 import { WrongMessage } from "./message";
@@ -122,10 +122,10 @@ export class Threads {
   }
 
   /**
-   * Puts `interim`, another AI's quick answer of what Claude Code is busy with, with the comment or
-   * reply `id`. Leaves the threads alone where none holds it, as once its thread was resolved, and
+   * Puts `interim`, Claude Code's quick word of what it's busy with, with the comment or reply
+   * `id`. Leaves the threads alone where none holds it, as once its thread was resolved, and
    * where it no longer waits for Claude Code, as once its turn runs or has ended, since the quick
-   * answer then no longer holds.
+   * word then no longer holds.
    */
   putInterim(id: string, interim: string): void {
     this.#change(id, (exchange) => {

@@ -90,11 +90,9 @@ skill, says why the page looks as it does. The values are in the tokens of
   chat app such as LINE, their corner at the bottom right squared as the bubble's tail, and Claude
   Code's answers lie at the left across the thread's width, with no bubble, as they run long, with
   their Markdown rendered in the chrome's type. Neither carries a name, as the side shows who wrote
-  it. Another AI's quick answer, which says at once what Claude Code is busy with while a comment
-  waits, is a third voice that the side can't tell apart, so it lies at the left in muted text,
-  inside a dashed edge, under a label that says it isn't Claude Code's answer. The sentence with
-  which Claude Code hands a question to a subagent is Claude Code's own, so it lies at the left
-  with no label, in muted text, as it only says that the answer follows. Only the thread the
+  it. Claude Code's quick word, in which it says at once what it's busy with while a comment
+  waits, and the sentence with which it hands a question to a subagent are its own, so they lie at
+  the left with no label, in muted text, as they only say that the answer follows. Only the thread the
   developer reads is open, the others folded to a row each, so the talk at hand reads without the
   rest.
 - **Motion answers the developer, with two exceptions.** A button gives a little as it's pressed.
@@ -116,11 +114,11 @@ to the cards a step lighter still.
 | ------------------ | ----------------------------------------------------------------------------------------------- |
 | `canvas`           | The chrome: the header, the file tree, and the lane of threads                                  |
 | `sheet`            | The file that the developer reviews                                                             |
-| `raised`           | The notifications, the menus, the dialogs, and every field                                      |
+| `raised`           | The notifications, the menus, the dialogs, every field, and the arrows at the lane's edges      |
 | `float`            | The comment form's card and the threads' cards                                                  |
 | `bubble`           | The developer's own messages in a thread                                                        |
-| `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, the context used, another AI's quick answer, the sentence with which Claude Code hands a question on, and the dot of a folder that holds threads |
-| `rule`             | The 1px lines between the regions of the page, the borders dragged between the panes, the edges of the cards, and the dashed edge of another AI's quick answer |
+| `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, the context used, Claude Code's quick word, the sentence with which Claude Code hands a question on, and the dot of a folder that holds threads |
+| `rule`             | The 1px lines between the regions of the page, the borders dragged between the panes, and the edges of the cards and of the lane's arrows |
 | `input`            | The edges of fields, and the border under the pointer as the developer drags it                |
 | `hover`            | What a pointer rests on, the file open in the tree, the track of the context used, and the ground of a quiet button |
 | `hover-deep`       | A quiet button that the pointer rests on, and the badge of a file's count of threads            |
@@ -144,7 +142,7 @@ light page, Latte's pastels fall to about 2:1 against the grays, as they do on L
 The edges of fields, the pink of a new answer, the fill of the context used against its track, and
 focus rings have at least 3:1 against what lies beside them. This holds in light and in dark. The
 `rule`s and the pale `mark` need no such contrast, as they only group what something else shows: the selected lines'
-numbers carry the selection, and the label carries another AI's quick answer.
+numbers carry the selection.
 
 The glow on the element under the cursor, the shadow `glow`, is the gray of `ink-muted`, faint, so
 it shows where a press lands without taking the eye from the selected lines. It needs no contrast,
@@ -259,6 +257,17 @@ Resolve lies at the card's bottom right, its word alone, as GitHub's Resolve con
 as the pointer rests on it that it takes the thread off the page. Neither the comment form nor the
 reply field has a button to send: the line under each names the key that sends, and a button to
 send shows there only where no key sends.
+
+A file opens at its top with no thread open, and its threads may lie far below, where nothing says
+they are. So while threads lie out of view, by where their elements start, the lane's top edge,
+under its header, or its bottom edge holds an arrow that points their way with their count, such
+as ↓ 3. On hover the arrow names itself Previous thread or Next thread. A press opens the nearest of them and
+scrolls the page as little as it takes to show it, folding the one open before, so the developer
+reaches the first thread of a file just opened at once and steps through the rest. Google Docs and
+Word step between comments the same way. The arrows replace a counter such as < 2/3 > on the open card, which
+shows only once a thread is open. Each arrow is an icon button with its count, on `raised` within
+an edge in `rule`, as it lies over the cards that scroll under it, and it shows only while a thread
+lies its way.
 
 The corners stay small and keep a hierarchy: a card's are a step rounder than those of the
 controls inside it, and a bubble's a step rounder than a card's, as it's the softest shape on the

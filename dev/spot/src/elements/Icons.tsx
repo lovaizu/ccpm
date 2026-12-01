@@ -93,3 +93,21 @@ export function ChevronUp() {
     </Icon>
   );
 }
+
+/** An arrow pointing up, as something lies above. */
+export function ArrowUp() {
+  return (
+    <Icon>
+      <path d="M12 19V5M5 12l7-7 7 7" />
+    </Icon>
+  );
+}
+
+/** An arrow pointing down, as something lies below. */
+export function ArrowDown() {
+  return (
+    <Icon>
+      <path d="M12 5v14M19 12l-7 7-7-7" />
+    </Icon>
+  );
+}

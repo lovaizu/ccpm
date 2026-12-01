@@ -4,22 +4,25 @@
 // own at the lane's top, the new comment's form among them as a card of its own; at most one thread
 // open, as the panel where the user reads Claude Code's answers and replies, and the others folded
 // to a row, of an element's threads the open one first and the rest folded under it; each row
-// marked where its thread holds an answer that the user hasn't seen.
+// marked where its thread holds an answer that the user hasn't seen; and at the lane's top and
+// bottom edges, while threads lie out of view that way, an arrow with their count that goes to the
+// nearest.
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, Show } from "solid-js";
+import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import Button from "../../elements/Button";
 import Confirm, { createAsker } from "../../elements/Confirm";
 import Dot from "../../elements/Dot";
 import { Fold, Folds } from "../../elements/Folds";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
-import { Plus } from "../../elements/Icons";
+import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
 import Lane from "../../elements/Lane";
 import PaneHeader from "../../elements/PaneHeader";
 import { t } from "../../i18n/language";
 import { hasUnseenAnswer, resolveAll, type Thread } from "../../state/feedback";
 import { showError } from "../../state/notices";
 import { anchorOf, cardsOf, groupsOf, threadsOf } from "./cards";
+import { beyondOf, type View } from "./edges";
 import { nameOf } from "./place";
 import ThreadChat from "./ThreadChat";
 
@@ -56,6 +59,45 @@ function questionOf(count: number, path: string) {
 // which takes up to 16 pixels.
 const SIDES = "pr-8 pl-3";
 
+// Where each edge of the part of the lane that shows stays as the file scrolls, the top one under
+// the lane's header, and where its arrow lies within it.
+const EDGE_PLACES = {
+  top: { edge: "top-10", arrow: "top-2" },
+  bottom: { edge: "bottom-0 mt-auto", arrow: "bottom-2" },
+};
+
+// An edge of the part of the lane that shows, at its `side`, which takes no room, holding, while
+// `count` threads lie out of view that way, an arrow showing the count, named by `label`, which
+// calls `onClick`.
+function Edge(props: {
+  side: keyof typeof EDGE_PLACES;
+  ref: (element: HTMLDivElement) => void;
+  count: number;
+  label: string;
+  onClick: () => void;
+  children: JSX.Element;
+}) {
+  return (
+    <div
+      ref={props.ref}
+      class={[
+        "sticky z-10 h-0",
+        EDGE_PLACES[props.side].edge,
+        // Centered over the cards, clear of the room at the lane's sides.
+        SIDES,
+      ]}
+    >
+      <Show when={props.count > 0}>
+        <div class={["absolute inset-x-0 flex justify-center", EDGE_PLACES[props.side].arrow]}>
+          <IconButton raised label={props.label} code={String(props.count)} onClick={props.onClick}>
+            {props.children}
+          </IconButton>
+        </div>
+      </Show>
+    </div>
+  );
+}
+
 /**
  * Shows `threads`, the threads on the file that `file` names, each as a card in the lane beside the
  * element that `elementOf` gives for it, the line it shows on or 0 for the file's header, whose top
@@ -70,7 +112,11 @@ const SIDES = "pr-8 pl-3";
  * user whether to delete them all, saying how many, and takes each off the page once they agree,
  * notifying them of why where any stays. With no thread and no form, the lane says under its
  * header where the threads will show. The lane keeps room at its right for a scrollbar that lies
- * over it, as a Mac's does.
+ * over it, as a Mac's does. While threads lie above the part of the lane that shows, by where
+ * their elements start, an arrow up under the lane's header shows how many, named Previous thread
+ * on hover, and while threads lie below it, an arrow down at its bottom; a press on either calls
+ * `onOpen` with the first thread on the nearest element that way, the open one where it lies
+ * there, and scrolls the page as little as it takes to show that element's card.
  */
 export default function ThreadLane(props: {
   file?: { path: string; onPick: () => void };
@@ -91,6 +137,40 @@ export default function ThreadLane(props: {
       form === undefined ? undefined : { element: form.element, top: props.topOf(form.element) },
     );
   });
+  // The edges of the part of the lane that shows, and that part, measured as the page scrolls or
+  // the window changes its size.
+  let aside: HTMLElement | undefined;
+  let topEdge: HTMLDivElement | undefined;
+  let bottomEdge: HTMLDivElement | undefined;
+  const [view, setView] = createSignal<View>({ top: 0, bottom: 0 });
+  const measure = () => {
+    if (aside === undefined || topEdge === undefined || bottomEdge === undefined) return;
+    const from = aside.getBoundingClientRect().top;
+    setView({
+      top: topEdge.getBoundingClientRect().top - from,
+      bottom: bottomEdge.getBoundingClientRect().bottom - from,
+    });
+  };
+  onSettled(() => {
+    measure();
+    // Captured, as the page scrolls in a pane, whose scroll doesn't bubble.
+    document.addEventListener("scroll", measure, { capture: true, passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      document.removeEventListener("scroll", measure, { capture: true });
+      window.removeEventListener("resize", measure);
+    };
+  });
+  const beyond = createMemo(() => beyondOf(groups(), view()));
+  // The box of each element's card, by its key, to scroll to.
+  const boxes = new Map<string, HTMLElement>();
+  const reach = (group: { key: string; threads: Thread[] } | undefined) => {
+    const id = group?.threads[0]?.id;
+    if (group === undefined || id === undefined) return;
+    props.onOpen(id);
+    // Once the card has opened, as the lane lays it out where it's open.
+    requestAnimationFrame(() => boxes.get(group.key)?.scrollIntoView({ block: "nearest" }));
+  };
   const asker = createAsker();
   const clearFile = async (path: string) => {
     const ids = props.threads.map((thread) => thread.id);
@@ -98,7 +178,11 @@ export default function ThreadLane(props: {
     await resolveAll(ids).catch(showError);
   };
   return (
-    <aside class="h-full font-sans text-body" aria-label={t("lane.threads")}>
+    <aside
+      ref={aside}
+      class="flex h-full flex-col font-sans text-body"
+      aria-label={t("lane.threads")}
+    >
       {/* Over the lane's top while it holds a card, so each card stays beside its element. */}
       <PaneHeader overlay={cards().length > 0} class={["gap-2 bg-canvas", SIDES]}>
         <Show when={props.file}>
@@ -121,6 +205,15 @@ export default function ThreadLane(props: {
           )}
         </Show>
       </PaneHeader>
+      <Edge
+        side="top"
+        ref={(element) => (topEdge = element)}
+        count={beyond().above.count}
+        label={t("lane.above", beyond().above.count)}
+        onClick={() => reach(beyond().above.nearest)}
+      >
+        <ArrowUp />
+      </Edge>
       <Confirm asker={asker} />
       <Show when={cards().length > 0} fallback={<Hint>{t("lane.empty")}</Hint>}>
         <div class={SIDES}>
@@ -128,7 +221,10 @@ export default function ThreadLane(props: {
             <Lane cards={cards()} anchor={anchorOf(groups(), props.open, props.form !== undefined)}>
               {(card) => (
                 <Show when={card().kind === "threads"} fallback={props.form?.view}>
-                  <div class="flex flex-col gap-1">
+                  <div
+                    ref={(element) => boxes.set(card().key, element)}
+                    class="flex scroll-mt-20 scroll-mb-12 flex-col gap-1"
+                  >
                     {/* Keyed by id, so a thread stays, with a draft in it, as the server tells a
                         change. */}
                     <For each={threadsOf(card())} keyed={(thread) => thread.id}>
@@ -150,6 +246,15 @@ export default function ThreadLane(props: {
           </Folds>
         </div>
       </Show>
+      <Edge
+        side="bottom"
+        ref={(element) => (bottomEdge = element)}
+        count={beyond().below.count}
+        label={t("lane.below", beyond().below.count)}
+        onClick={() => reach(beyond().below.nearest)}
+      >
+        <ArrowDown />
+      </Edge>
     </aside>
   );
 }

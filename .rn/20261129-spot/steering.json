@@ -161,16 +161,12 @@
   },
   "tasks": [
     {
-      "id": "048",
-      "task": "Show at the lane's top and bottom edge on spot's page where threads of the open file lie out of view: an arrow up or down with how many threads lie that way, such as ↓ 3, shown only while some do, named on hover; a press scrolls the file to the nearest such thread and opens it, folding the one before, so that from a file just opened at its top the user reaches its threads at once; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
-      "kind": "code",
-      "refactor": "refactor-code"
-    },
-    {
       "id": "049",
       "task": "Show the quick word that a fork of the session gives while Claude Code is busy as Claude Code's own on spot's page: no label naming another AI, in the muted text of the note a handed-on question shows, the fork asked to speak as Claude Code in the first person, saying what it's busy with and that it answers once done; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
@@ -297,7 +293,8 @@
     "On trying the page the user found the label of the quick word, 別の AI による簡易回答（Claude Code ではありません）, and its third person, Claude Code は, needless: the quick word comes from a fork of the same session's conversation, Claude Code to the user; it shows with no label, muted as the handed-on note, in the first person.",
     "Task 046's first Round meets what the user asked, each image kind, path and refusal tried on the page; what's left, N4, is tests, which stay deferred as decided; it goes on to its refactor.",
     "Task 047's first Round leaves N1, the rule that a cell lies on one line written in thread.ts, threads.ts and commands.ts, and commands.ts keeping its own isLine beside thread.ts's: the generator gives the rule one place; and N3: a thread on a code block's opening fence, made in the source view, now shows beside the block above in the rendered view, which the generator mends so that the code block takes it; README's 'beside the last line you selected' against a form that opens beside a range's bottom line, which the generator makes agree; a cell's thread whose line a fix removed falls to the lane's top as any thread on a lost line does, which needs no remedy; tests stay deferred as decided.",
-    "Task 047's second Round leaves N1, the rule of a Shift range written in FileLines.tsx's pick and FileMarkdown.tsx's code lines, which the refactor gives one place, as it changes no behavior; N3, a cell's thread on a removed line falling to the lane's top, was weighed in the first Round as needing no remedy; N4, tests, stays deferred as decided."
+    "Task 047's second Round leaves N1, the rule of a Shift range written in FileLines.tsx's pick and FileMarkdown.tsx's code lines, which the refactor gives one place, as it changes no behavior; N3, a cell's thread on a removed line falling to the lane's top, was weighed in the first Round as needing no remedy; N4, tests, stays deferred as decided.",
+    "Task 048's first Round meets what the user asked, the arrows stepping through a long file's threads; what's left, N4, is tests, which stay deferred as decided; a notice in the page's corner covering the lower arrow for a moment needs no remedy, as notices show rarely and leave; it goes on to its refactor."
   ],
   "rn": "0.14.0"
 }

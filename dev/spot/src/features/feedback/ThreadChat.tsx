@@ -1,14 +1,13 @@
 // How a thread shows in its open card in the lane: a chat, the user's comment and replies in bubbles
-// at the right and, under each, another AI's quick answer where one came, marked as not Claude
-// Code's, then what Claude Code said as it handed it to a subagent, muted at the left, where it did,
-// then where it stands until Claude Code's answer to it takes that place at the left across the
-// card's width, its Markdown rendered, scrolled within the card to the newest message; the field to
-// reply in, which sends by its key, and Resolve, its word alone, at its bottom right.
+// at the right and, under each, Claude Code's quick word of what it's busy with where one came, then
+// what it said as it handed it to a subagent where it did, both muted at the left, then where it
+// stands until Claude Code's answer to it takes that place at the left across the card's width,
+// its Markdown rendered, scrolled within the card to the newest message; the field to reply in,
+// which sends by its key, and Resolve, its word alone, at its bottom right.
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
 import Markdown from "../../elements/Markdown";
-import OtherVoice from "../../elements/OtherVoice";
 import Spinner from "../../elements/Spinner";
 import { t } from "../../i18n/language";
 import { reply, resolve, seeAnswers, type Exchange, type Thread } from "../../state/feedback";
@@ -19,6 +18,15 @@ import { nameOf } from "./place";
 // A quiet line under a comment or reply, in the place of its answer.
 function Note(props: { text: string }) {
   return <p class="text-ink-muted italic">{props.text}</p>;
+}
+
+// Claude Code's own words that only say that its answer follows, muted at the left.
+function Aside(props: { text: string }) {
+  return (
+    <div class="text-ink-muted">
+      <Markdown text={props.text} />
+    </div>
+  );
 }
 
 // What follows the comment or reply `exchange` in the thread: Claude Code's answer, or that the
@@ -45,10 +53,9 @@ function Answer(props: { exchange: Exchange }) {
 }
 
 /**
- * Shows `thread`: each comment and reply in the order sent, each followed by another AI's quick
- * answer of what Claude Code is busy with, under a label that says it isn't Claude Code's, where one
- * came, then by the sentence that Claude Code handed it to a subagent with, in muted text, where it
- * did, then by Claude Code's answer, the subagent's report where it handed it on, or by a line that
+ * Shows `thread`: each comment and reply in the order sent, each followed by Claude Code's quick
+ * word of what it's busy with, where one came, then by the sentence that Claude Code handed it to a
+ * subagent with, where it did, both in muted text with no label, then by Claude Code's answer, the subagent's report where it handed it on, or by a line that
  * says the user interrupted its turn; before that, by a line that says the server took it, then one
  * that says it waits while Claude Code is busy, where it does, then by a spinner with no percentage
  * while the turn that it started runs.
@@ -68,7 +75,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
   // What's shown of the thread while it's open: each message sent, where each stands, and each
-  // quick answer, handoff, answer or interruption that came.
+  // quick word, handoff, answer or interruption that came.
   const shown = () =>
     props.open
       ? props.thread.exchanges.map(
@@ -102,18 +109,8 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
           {(exchange) => (
             <li class="flex flex-col gap-3">
               <Bubble>{exchange.comment}</Bubble>
-              {/* Labeled so that the user never takes it for Claude Code's answer. */}
-              <Show when={exchange.interim}>
-                {(interim) => <OtherVoice label={t("thread.quickAnswer")}>{interim()}</OtherVoice>}
-              </Show>
-              {/* Claude Code's own words, muted, as they only say that its answer follows. */}
-              <Show when={exchange.handoff}>
-                {(handoff) => (
-                  <div class="text-ink-muted">
-                    <Markdown text={handoff()} />
-                  </div>
-                )}
-              </Show>
+              <Show when={exchange.interim}>{(interim) => <Aside text={interim()} />}</Show>
+              <Show when={exchange.handoff}>{(handoff) => <Aside text={handoff()} />}</Show>
               <Answer exchange={exchange} />
             </li>
           )}

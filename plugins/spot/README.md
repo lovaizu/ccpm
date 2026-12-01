@@ -275,6 +275,12 @@ file itself.
 A new comment's form opens in the lane too, as a card beside the lowest line you selected, whichever
 you pressed last, or at the lane's top for the whole file.
 
+While threads of the file lie out of view, an arrow at the lane's top or bottom edge points to
+them and says how many there are, such as ↓ 3, and names itself Previous thread or Next thread when
+you rest the pointer on it. Press it to scroll to the nearest of them and open it, and the thread
+that was open folds. So from a file that you've just opened at its top, ↓ takes you to its first
+thread, and each press after takes you to the next.
+
 Where a thread holds an answer that you haven't read yet, its row says **New answer**, and the mark
 goes once you open the thread. spot remembers which answers you've read, both when you reload the
 page and when you next run `/spot:up`.
@@ -502,16 +508,15 @@ check the terminal:
 
 Claude Code's answer then takes that place, or the line that says you interrupted the turn.
 
-Where Claude Code is busy with a turn when you send a comment or a reply, a quick answer from
-another AI shows under it within seconds, with what Claude Code is busy with. spot gets it from a
-quick completion over your session's own conversation, with no tools, through your session's own
-account. The quick answer comes in the language you wrote in, in a dashed frame labeled
-**Quick answer from another AI, not Claude Code**, such as
-`Claude Code is fixing the parser's tests, and answers your comment once that's done.` Claude
-Code's own answer follows it in the same thread once Claude Code finishes that work, and both stay
-there.
-The thread shows no quick answer where Claude Code was idle when you sent the comment, where the
-completion fails, or where Claude Code has started on your comment before the quick answer comes.
+Where Claude Code is busy with a turn when you send a comment or a reply, a quick word from Claude
+Code shows under it within seconds, with what it's busy with. spot gets the quick word from a quick
+completion over your session's own conversation, with no tools, through your session's own account,
+so Claude Code speaks in it as itself. The quick word comes in the language you wrote in, in muted text at the
+left, as the sentence with which Claude Code hands a question on does, such as
+`I'm fixing the parser's tests, and I'll answer your comment once that's done.` Claude Code's full
+answer follows it in the same thread once Claude Code finishes that work, and both stay there.
+The thread shows no quick word where Claude Code was idle when you sent the comment, where the
+completion fails, or where Claude Code has started on your comment before the quick word comes.
 
 spot hands the session one comment or reply at a time, and the next once the turn of the one before
 ends. Each comment and reply then gets its own answer in its own thread.

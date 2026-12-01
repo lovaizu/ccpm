@@ -191,7 +191,7 @@ function servePage(
 
 /**
  * Answers what the mod tells at `pathname` of a comment or reply of the page, putting it in its
- * thread: where it stands, another AI's quick answer, what Claude Code said as it handed it to a
+ * thread: where it stands, Claude Code's quick word, what Claude Code said as it handed it to a
  * subagent, and how its turn ended. Gives undefined for any other path.
  */
 function tellThread(

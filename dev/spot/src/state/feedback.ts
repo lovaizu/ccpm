@@ -1,6 +1,6 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs: each
 // on a file's lines or on the file as a whole, its comment and replies each with where it stands
-// until Claude Code's answer comes, then with the answer, another AI's quick answer where one came
+// until Claude Code's answer comes, then with the answer, Claude Code's quick word where one came
 // while it waited, what Claude Code said as it handed it to a subagent where it did, whether the
 // user has seen each answer, and how many lie on each file; and how the user opens one, replies in
 // it, and resolves it, or all on a file at once.
@@ -24,8 +24,8 @@ export type LineRange = NonNullable<Thread["lines"]>;
 
 /**
  * A comment or a reply, with where it stands until the turn it started has ended, then with Claude
- * Code's answer to it, or `interrupted` where the user interrupted that turn; with `interim`, another
- * AI's quick answer of what Claude Code was busy with, where one came while it waited; with
+ * Code's answer to it, or `interrupted` where the user interrupted that turn; with `interim`, Claude
+ * Code's quick word of what it was busy with, where one came while it waited; with
  * `handoff`, the sentence that Claude Code ended its turn with as it handed it to a subagent, whose
  * report is then the answer.
  */
