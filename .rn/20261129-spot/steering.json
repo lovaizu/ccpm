@@ -165,9 +165,8 @@
       "task": "Show in the file tree on the left of spot's page where threads are: a file with threads not yet resolved carries a badge with their count, and a folder that holds such a file a mark, so that a folded folder shows it too, each kept up as threads come and go; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "refactorer"
     },
     {
       "id": "042",
@@ -294,7 +293,8 @@
     "Task 038's first Round leaves N3: the page's hint before a file is picked, en.ts:44 and ja.ts:41, still says a Markdown file switches to Rendered, which it now opens in; the generator makes it say the file opens rendered with its source a switch away; tests stay deferred as decided.",
     "Task 039's first Round leaves N4, tests, which stay deferred as decided; and the evaluator found the README's new section \"How do you find the files that hold threads?\" placed inside the section before it, taking that section's paragraph on Claude Code's rendered answers under it; the generator moves the section to where it holds only its own paragraphs.",
     "On trying the page the user found the globe unchanged when the language switched: a language switch keeps its globe as sites do, and shows the language in use beside it, here its short code, EN or JA; added to task 042.",
-    "The user asked again to drop the comment form's Send to Claude Code button, which task 042 drops; task 042 goes next, after task 039, as the user waits on it."
+    "The user asked again to drop the comment form's Send to Claude Code button, which task 042 drops; task 042 goes next, after task 039, as the user waits on it.",
+    "Task 039's second Round leaves N3, the badge's and dot's names for screen readers unsaid in README and DESIGN.md, which needs no remedy: the message files hold those words, and a document keeps the reasons for its choices, not what the deliverable shows; tests stay deferred as decided; it goes on to its refactor."
   ],
   "rn": "0.14.0"
 }
