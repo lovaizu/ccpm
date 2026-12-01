@@ -2,8 +2,7 @@
 // on a file's lines or on the file as a whole, its comment and replies each with where it stands
 // until Claude Code's answer comes, then with the answer, another AI's quick answer where one came
 // while it waited, whether the user has seen each answer, and how many lie on each file; and how
-// the user opens one, replies
-// in it, and resolves it, or all on a file at once.
+// the user opens one, replies in it, and resolves it, or all on a file at once.
 import { createStore } from "solid-js";
 import { resolveThread } from "../api/server";
 import { t } from "../i18n/language";

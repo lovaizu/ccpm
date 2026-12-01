@@ -11,50 +11,52 @@ import {
   treeFromPaths,
   type TreeItemData,
 } from "@ui-sdk/solid/tree";
-import { For, Show } from "solid-js";
+import { For, Match, type ParentProps, Show, Switch } from "solid-js";
 
-// What each row notes at its end, and the words that say it to a screen reader.
-type Notes = {
+// What each row shows at its end, and the words that say it to a screen reader.
+type RowEnds = {
   counts: ReadonlyMap<string, number>;
   marked: ReadonlySet<string>;
   countLabel: (count: number) => string;
   markLabel: string;
 };
 
-// The end of the row of `value`: its count where it has one, else its dot where it's marked. Each
-// shows to the eye alone, and says itself to a screen reader in its words, after a space that keeps
-// them apart from the item's name.
-function Note(props: { value: string; notes: Notes }) {
+// A sign at a row's end, styled by `class`, which shows to the eye alone and says itself to a screen
+// reader as `label`, after a space that keeps it apart from the item's name.
+function Sign(props: ParentProps<{ class: string; label: string }>) {
   return (
-    <Show
-      when={props.notes.counts.get(props.value)}
-      fallback={
-        <Show when={props.notes.marked.has(props.value)}>
-          <span
-            class="ml-auto block size-1.5 shrink-0 rounded-full bg-ink-muted"
-            aria-hidden="true"
-          />
-          <span class="sr-only">{` ${props.notes.markLabel}`}</span>
-        </Show>
-      }
-    >
-      {(count) => (
-        <>
-          <span
-            class="ml-auto shrink-0 rounded-full bg-hover-deep px-1.5 text-small font-medium text-ink tabular-nums"
-            aria-hidden="true"
+    <>
+      <span class={["ml-auto shrink-0 rounded-full", props.class]} aria-hidden="true">
+        {props.children}
+      </span>
+      <span class="sr-only">{` ${props.label}`}</span>
+    </>
+  );
+}
+
+// The end of the row of `value`: its count where it has one, else its dot where it's marked.
+function RowEnd(props: { value: string; ends: RowEnds }) {
+  return (
+    <Switch>
+      <Match when={props.ends.counts.get(props.value)}>
+        {(count) => (
+          <Sign
+            class="bg-hover-deep px-1.5 text-small font-medium text-ink tabular-nums"
+            label={props.ends.countLabel(count())}
           >
             {count()}
-          </span>
-          <span class="sr-only">{` ${props.notes.countLabel(count())}`}</span>
-        </>
-      )}
-    </Show>
+          </Sign>
+        )}
+      </Match>
+      <Match when={props.ends.marked.has(props.value)}>
+        <Sign class="block size-1.5 bg-ink-muted" label={props.ends.markLabel} />
+      </Match>
+    </Switch>
   );
 }
 
 // Each folder's row carries the indicator of whether it's open, which the tree's bare rows lack.
-function Rows(props: { items: TreeItemData[]; notes: Notes }) {
+function Rows(props: { items: TreeItemData[]; ends: RowEnds }) {
   return (
     <For each={props.items}>
       {(item) => (
@@ -66,12 +68,12 @@ function Rows(props: { items: TreeItemData[]; notes: Notes }) {
               <TreeItemIndicator />
             </Show>
             <span>{item.label}</span>
-            <Note value={item.value} notes={props.notes} />
+            <RowEnd value={item.value} ends={props.ends} />
           </TreeItemLabel>
           <Show when={item.children}>
             {(children) => (
               <TreeGroup>
-                <Rows items={children()} notes={props.notes} />
+                <Rows items={children()} ends={props.ends} />
               </TreeGroup>
             )}
           </Show>
@@ -107,7 +109,7 @@ export default function Tree(props: {
       current={props.current ?? null}
       onAction={(value) => props.onAction(value)}
     >
-      <Rows items={treeFromPaths(props.paths)} notes={props} />
+      <Rows items={treeFromPaths(props.paths)} ends={props} />
     </UiTree>
   );
 }
