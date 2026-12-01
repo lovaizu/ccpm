@@ -131,7 +131,7 @@ def _mark(work: WorkPlace, stage: str, plugin_root: str, host: Host) -> Answer:
     left = todo.left(work.worktree, host) if stage in _MADE else []
     if left:
         places = "; ".join(left)
-        raise Wrong(f"the work has a part still to make, marked `TODO(rn@ccpm):`, at {places}")
+        raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
     _written(work, steering)
     return 0, _lines(due.due(steering)), ""
 

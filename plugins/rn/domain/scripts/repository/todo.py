@@ -12,9 +12,10 @@ from fault import Missing
 from host import Host
 
 # The mark of a part that a later task makes, rn's own in the common form `TODO(owner):`, the
-# plugin's name as the owner, as a bare `rn` can be someone's nickname; words that only name the
-# mark, without it or quoted as code, pass.
-_MARK = re.compile(r"(?<!`)\bTODO\(rn@ccpm\):")
+# plugin's name as the owner, as a bare `rn` can be someone's nickname.
+MARK = "TODO(rn@ccpm):"
+# Words that only name the mark, without it or quoted as code, pass.
+_MARKED = re.compile(r"(?<!`)\b" + re.escape(MARK))
 # Where a hunk of `git diff --unified=0` starts in the new file: `@@ -a,b +c,d @@`.
 _HUNK = re.compile(r"^@@ -\S+ \+(\d+)")
 # What the work makes, rn's own records of the work left out.
@@ -38,7 +39,7 @@ def left(worktree: str, host: Host) -> list[str]:
     for path in others.out.splitlines():
         with open(os.path.join(worktree, path), encoding="utf-8", errors="replace") as f:
             found += [(path, n, line) for n, line in enumerate(f.read().splitlines(), 1)]
-    return [f"{path}:{n}: {line}" for path, n, line in sorted(found) if _MARK.search(line)]
+    return [f"{path}:{n}: {line}" for path, n, line in sorted(found) if _MARKED.search(line)]
 
 
 def _base(worktree: str, host: Host) -> str:
