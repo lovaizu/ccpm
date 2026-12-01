@@ -1,0 +1,51 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// How a button with a word looks: small corners, filled with the spot's pink for the action that",
+    "// How a question looks that the page asks before an action it can't undo: a dialog over the dimmed",
+    "// How a menu of actions looks that opens under what it's about: its trigger quiet, with no edge,",
+    "// work. Before a file is picked, the page lays out the same, saying what to do where the file goes",
+    "// in it, and resolves it, or all on a file at once."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * after a second. `hint`, where given, describes it in a tooltip, and to screen readers.",
+    " * While it's open, the fold mark at its top right, named by `foldLabel` to screen readers and in a",
+    " * Claude Code submits a prompt or by the button `sendLabel`, which shows, where `byKey` is true,",
+    " * only while no key sends, as where the page couldn't read the keys, calls `onSend` where the",
+    " * Takes each thread of `ids` off the page, all at once. Throws an Error that says how many of them",
+    " * stay, and why the first of those failed, where any of them does, the rest taken off still.",
+    " * under it. Choosing one calls `onAction` with its value and closes the menu. While `disabled` is",
+    " * true, the actions show but run nothing."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "beside the file's path. The lane shows from the moment the page opens, before you pick a file, so",
+    "field names too. The reply field has no button to send, as the key does it. Where no key sends, as",
+    "where spot can't read `keybindings.json`, a **Reply** button shows under the field in its place.",
+    "The fold mark at the top right of the open thread, which shows **Close, keeping the thread** when",
+    "A button with a word is quiet, but for the one that sends or agrees: it has no edge, and rests on",
+    "`hover`, a light gray, that turns `hover-deep` while the pointer rests on it, so that the buttons"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "  throw new Error(`spot: ${failed.length} of ${ids.length} threads stay on the page: ${reason}`);"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "A maintainer who changes the page's lane, its thread card, or its comment form runs one command and learns whether each case that this change brought still holds, without starting spot and clicking through it: the lane and its empty hint show before a file is picked; the fold mark folds the open card and keeps its thread; Resolve takes its thread off; a reply sends by its key with no Reply button, and a Reply button shows only where no key sends; Resolve all asks how many threads it takes, does nothing on Cancel or Escape, takes every thread of the open file and leaves other files' threads, and says how many stay and why where some fail; and Compact conversation and Clear conversation run from the menu of the context used. Each case has its own test, named for the case."
+  }
+ ]
+}
