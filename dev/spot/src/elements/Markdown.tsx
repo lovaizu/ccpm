@@ -8,6 +8,7 @@ import type {
   Heading,
   Html,
   List,
+  ListItem,
   Nodes,
   Paragraph,
   Root,
@@ -81,6 +82,28 @@ function list(node: List, show: ShowLeaf | undefined): JSX.Element {
   );
 }
 
+// A list's item. A task's box stands at the start of its item's first paragraph, on the line of its
+// text, inside the paragraph's element, so that it stays there where `show` wraps the paragraph.
+function item(node: ListItem, show: ShowLeaf | undefined): JSX.Element {
+  const [first, ...rest] = node.children;
+  const checked = node.checked;
+  if (typeof checked !== "boolean" || first?.type !== "paragraph") {
+    return <li>{blocks(node.children, show)}</li>;
+  }
+  const lead = () => (
+    <p>
+      <input type="checkbox" class="mr-1" checked={checked} disabled />
+      {all(first.children, show)}
+    </p>
+  );
+  return (
+    <li>
+      {show === undefined ? lead() : show(first, lead)}
+      {blocks(rest, show)}
+    </li>
+  );
+}
+
 function table(node: Table, show: ShowLeaf | undefined): JSX.Element {
   return (
     <div class="overflow-x-auto">
@@ -118,15 +141,7 @@ function one(node: Nodes, show: ShowLeaf | undefined): JSX.Element {
     case "list":
       return list(node, show);
     case "listItem":
-      return (
-        // A task's box stands at the start of its item's first paragraph.
-        <li class="[&>p:first-of-type]:inline">
-          {node.checked === null || node.checked === undefined ? undefined : (
-            <input type="checkbox" class="mr-1" checked={node.checked} disabled />
-          )}
-          {blocks(node.children, show)}
-        </li>
-      );
+      return item(node, show);
     case "blockquote":
       return (
         <blockquote class="border-l-2 border-rule pl-3 text-ink-muted">

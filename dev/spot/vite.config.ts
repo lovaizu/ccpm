@@ -1,7 +1,7 @@
 // How the page is built: Solid in client mode, with the routes of src/routes/ and Tailwind's
 // classes, into the plugin's dist/, which spot's server hands to the browser, with the licenses of
 // the packages that the page bundles.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import solid from "@solidjs/vite-plugin";
@@ -13,16 +13,44 @@ import { defineConfig } from "vite";
 const DIST = "../../plugins/spot/dist";
 // The licenses of the bundled packages, in the page's folder, which Claude Code installs with it.
 const LICENSES = "LICENSES.md";
-// Packages that reach the page only through its CSS, which Vite's list of licenses leaves out, as
-// it lists the packages of the page's JavaScript.
+// Packages that reach the page only through its CSS, which the page's JavaScript doesn't name.
 const CSS_PACKAGES = ["tailwindcss"];
+// A package's license file, as Vite finds one by the start of its name.
+const LICENSE_FILE = /^(?:licen[cs]e|copying)/i;
+// A license file named only as one, such as LICENSE or LICENSE.md, which a package may hold beside
+// another file whose name starts the same, such as cytoscape's license-update.mjs.
+const LICENSE_ONLY = /^(?:licen[cs]e|copying)(?:\.(?:md|txt))?$/i;
+// The folder of the package that holds a bundled module, its name and its scope's in the path.
+const PACKAGE_FOLDER = /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//;
 
-// A package's section of the licenses, in the form of Vite's.
-function licenseSection(name: string): string {
-  const folder = dirname(createRequire(import.meta.url).resolve(`${name}/package.json`));
-  const { version, license } = JSON.parse(readFileSync(join(folder, "package.json"), "utf-8"));
-  const text = readFileSync(join(folder, "LICENSE"), "utf-8").trim();
-  return `\n## ${name} - ${version} (${license})\n\n${text}\n`;
+// The text of the license file in a package's `folder`, the file named only as a license first, then
+// the first in the order of their names, whichever folder order the machine's file system gives, or
+// undefined where it holds none.
+function licenseText(folder: string): string | undefined {
+  const files = readdirSync(folder)
+    .filter((file) => LICENSE_FILE.test(file))
+    .toSorted();
+  const file = files.find((name) => LICENSE_ONLY.test(name)) ?? files[0];
+  return file === undefined ? undefined : readFileSync(join(folder, file), "utf-8").trim();
+}
+
+// A package's section of the licenses, as Vite writes it, from the package's `folder`, by its name
+// and version, `name@version`, as Vite orders the sections and gives each package one.
+function licenseSection(folder: string): [string, string] {
+  const { name, version, license } = JSON.parse(
+    readFileSync(join(folder, "package.json"), "utf-8"),
+  );
+  const text = licenseText(folder);
+  const section = `\n## ${name} - ${version}${license ? ` (${license})` : ""}\n${text === undefined ? "" : `\n${text}\n`}`;
+  return [`${name}@${version}`, section];
+}
+
+// The folder of each package that the page bundles, its JavaScript's and its CSS's.
+function bundledFolders(moduleIds: string[]): string[] {
+  const require = createRequire(import.meta.url);
+  const css = CSS_PACKAGES.map((name) => dirname(require.resolve(`${name}/package.json`)));
+  const js = moduleIds.flatMap((id) => PACKAGE_FOLDER.exec(id)?.[1] ?? []);
+  return [...new Set([...js, ...css])];
 }
 
 export default defineConfig({
@@ -40,19 +68,27 @@ export default defineConfig({
       },
     },
     {
-      // After Vite writes its list of the licenses, this one adds the packages of the CSS to it.
+      // The list of the licenses, in the form of Vite's, which this one writes in place of Vite's
+      // own, as Vite takes a package's first file whose name starts as a license's in the order the
+      // file system gives, which differs from machine to machine, and lists only the packages of the
+      // page's JavaScript.
       name: "spot:licenses",
-      generateBundle: {
-        order: "post",
-        handler(_, bundle) {
-          const list = bundle[LICENSES];
-          if (list?.type !== "asset") return;
-          list.source = `${String(list.source)}${CSS_PACKAGES.map(licenseSection).join("")}`;
-        },
+      applyToEnvironment: (environment) => environment.name === "client",
+      generateBundle(_, bundle) {
+        const moduleIds = Object.values(bundle).flatMap((file) =>
+          file.type === "chunk" ? file.moduleIds : [],
+        );
+        const sections = new Map(bundledFolders(moduleIds).map(licenseSection));
+        const keys = [...sections.keys()].toSorted();
+        this.emitFile({
+          type: "asset",
+          fileName: LICENSES,
+          source: `# Licenses\n\nThe app bundles dependencies which contain the following licenses:\n${keys.map((key) => sections.get(key)).join("")}`,
+        });
       },
     },
   ],
   // UI SDK's components and the app share one copy of its core, as UI SDK's installation says.
   optimizeDeps: { exclude: ["@ui-sdk/core"] },
-  build: { target: "esnext", assetsInlineLimit: 0, license: { fileName: LICENSES } },
+  build: { target: "esnext", assetsInlineLimit: 0, license: false },
 });
