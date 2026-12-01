@@ -1,9 +1,0 @@
-{
- "result": "made",
- "files": [
-  "dev/spot/src/i18n/en.ts",
-  "dev/spot/src/i18n/ja.ts",
-  "plugins/spot/dist/index.html",
-  "plugins/spot/dist/assets/"
- ]
-}

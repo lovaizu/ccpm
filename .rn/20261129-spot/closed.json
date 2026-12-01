@@ -357,6 +357,16 @@
       "evaluated": 1,
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "038",
+      "task": "Open a Markdown file on spot's page in its rendered view by default, its source lines a switch away, the user's switch kept as the view is kept; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }
