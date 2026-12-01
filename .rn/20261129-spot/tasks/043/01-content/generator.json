@@ -1,0 +1,13 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/src/features/file/highlight.ts",
+  "dev/spot/src/App.css",
+  "dev/spot/vite.config.ts",
+  "dev/spot/licenses/catppuccin-vscode.txt",
+  "dev/spot/DESIGN.md",
+  "plugins/spot/README.md",
+  "plugins/spot/CHANGELOG.md",
+  "plugins/spot/dist/"
+ ]
+}

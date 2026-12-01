@@ -33,17 +33,18 @@ skill, says why the page looks as it does. The values are in the tokens of
   stays marked while its thread is open.
 - **The code reads as it does in the developer's editor.** The page sets the code in the
   system's monospace face, at the size and line height of a terminal, and colors its keywords,
-  strings, constants, functions, and comments by the file's language, as an editor does. The page
-  draws those colors from its own palette, so the code reads as part of the page, not as a theme
-  pasted into it. The code takes the faces of its tokens too, as [Type](#type) says. A file in a
+  strings, constants, functions, and comments by the file's language, as an editor does. The colors
+  are those of Catppuccin, Latte on a light page and Mocha on a dark one, which give each kind of
+  token a hue of its own, so the kinds read apart at a glance, as [Color](#color) says. The code
+  takes the faces of its tokens too, as [Type](#type) says. A file in a
   language that the page doesn't carry stays in the ink alone, as the page carries only the
   languages common in repositories, so that every copy of spot stays small.
 - **A document reads as it renders, and its diagrams as drawings.** A Markdown file opens in its
   rendered view, its source lines a switch away, as GitHub shows a document, since a developer
   reviews a document by how it reads first and its source by what it says. The rendered view sets
   its text in the chrome's type, as Claude Code's answers take it, so that a document and the talk
-  about it read alike. Mermaid draws each diagram in the page's own colors, as the code takes them,
-  so a diagram reads as part of the page. A diagram that Mermaid can't draw shows its source under
+  about it read alike. Mermaid draws each diagram in the page's own colors, so a diagram
+  reads as part of the page. A diagram that Mermaid can't draw shows its source under
   the reason in `danger`, as a failure says what failed.
 - **The page starts in the system's light or dark.** The terminal beside it does, so the page
   matches it with no setting. A button in the header turns the page through System, Light, and
@@ -115,24 +116,21 @@ to the cards a step lighter still.
 | `focus`            | The keyboard focus                                                                              |
 | `warn`             | The bar of the context used past 85%, and its tokens                                            |
 | `danger`           | What failed, a diagram that Mermaid can't draw among it                                         |
-| `code-keyword`     | The code's keywords and operators, the keys of JSON and YAML, and a link in Markdown            |
-| `code-function`    | The names of the code's functions, types, and classes, and the attributes of HTML               |
-| `code-string`      | The code's strings, and the tags of HTML                                                        |
-| `code-constant`    | The code's numbers and constants, and the properties of CSS                                     |
 
-Each of the four colors of code mixes a color of the palette into the ink: a berry for keywords
-and a plum for functions from `spot`, an amber for strings from `warn`, and a brick for constants
-from `danger`. Mixed with the ink, none of them reads as the pink of a selection, a warning, or a
-failure, and the eye still goes to the selected lines first.
-A comment takes `ink-muted`, as it only helps, and the rest of the code `ink`. A diff's added and
-removed lines stay in `ink` too, as the palette holds no pair of hues that reads as added and
-removed, and `danger` says what failed.
+The code takes no role of the palette. Its colors and faces are those of Catppuccin's themes that
+Shiki bundles, Latte on a light page and Mocha on a dark one, as the palette's few hues gave the
+kinds of token colors too close to tell apart, and Catppuccin gives each kind a hue of its own,
+with pinks near the page's peony. The code lies on the page's own grounds, `sheet` for a file,
+`hover` for a code block of a rendered Markdown file, and `mark` for the selected lines, so the
+selection still shows where Catppuccin's ground would hide it. A file in a language that the page
+doesn't carry stays in `ink`.
 
-Text has a contrast ratio of at least 4.5:1 against its background, the code's colors against
-the sheet and the selected lines' `mark` alike. The edges of fields, the
-pink of a new answer, the fill of the context used against its track, and focus rings have at
-least 3:1 against what lies beside them. Both hold in light and in dark. The `rule`s and the pale
-`mark` need no such contrast, as they only group what something else shows: the selected lines'
+Text has a contrast ratio of at least 4.5:1 against its background, except the code, whose colors
+stay Catppuccin's own. On the dark page, Mocha's colors keep at least 4:1 on every ground. On the
+light page, Latte's pastels fall to about 2:1 against the grays, as they do on Latte's own ground.
+The edges of fields, the pink of a new answer, the fill of the context used against its track, and
+focus rings have at least 3:1 against what lies beside them. This holds in light and in dark. The
+`rule`s and the pale `mark` need no such contrast, as they only group what something else shows: the selected lines'
 numbers carry the selection, and the label carries another AI's quick answer.
 
 The glow on the element under the cursor, the shadow `glow`, is the gray of `ink-muted`, faint, so
@@ -164,9 +162,9 @@ ring outside one would lie under its neighbors. The ring lies inside the number 
   language on `<html>`, so the browser sets the page's Japanese words in the system's Japanese face. The page loads no
   face of its own, as it loads nothing from other sites.
 - **System monospace** sets the code, its path, and the branch, as the developer's editor and
-  terminal do. The code takes the faces that its language gives its tokens, as an editor does: a
-  heading and strong text of Markdown in bold, its emphasis in italic, and its links underlined, so
-  that a Markdown file shows its structure in its source lines as well.
+  terminal do. The code takes the faces that Catppuccin gives its tokens, as an editor does, such
+  as a Markdown file's strong text in bold and its emphasis in italic, so that a Markdown file
+  shows its structure in its source lines as well.
 
 The scale has four sizes: `body` for the chrome and the comments, `small` for the context used, the
 line under each action of a menu, the word of a button in the lane's header, and the names that show
@@ -324,8 +322,11 @@ the comment that it opens lies in the lane.
 
 The code first had no colors of its own, to keep the page quiet. The developer asked for code
 colored as their editor colors it. Colors of an editor's theme would bring hues that the page
-holds nowhere else, so the code takes colors mixed from the palette instead. The keyword's berry
-holds less of the pink than the accent does, so that the keywords don't read as picked.
+holds nowhere else, so the code first took four colors mixed from the palette. On trying them, the
+developer couldn't tell the code's colors apart, as the four were close rose hues and the rest of
+the code stayed in the ink. The code now takes Catppuccin's Latte and Mocha, whose hues set each
+kind of token apart and whose pinks sit near the page's peony. Rosé Pine has pinks near it too, but
+developers use Catppuccin about four times as much, so more of them already read code in it.
 
 The threads first opened in a conversation pane across the right of the page, marked beside their
 elements by round stickers of a speech bubble, as Medium marks the responses beside a paragraph.

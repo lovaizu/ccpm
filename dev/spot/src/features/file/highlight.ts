@@ -1,15 +1,16 @@
 // Which language a file of the page is in, as its name tells, of the languages that the page
 // carries, and the color of each run of its lines, as Shiki's grammar of the language reads them, in
-// Shiki's CSS variables, which src/App.css sets to the page's colors of code.
+// the colors of Catppuccin's themes that Shiki bundles, Latte in the light scheme and Mocha in the
+// dark.
 import type { JSX } from "@solidjs/web";
 import type { BundledLanguage } from "shiki";
 import { createEffect, createSignal } from "solid-js";
 import {
-  createCssVariablesTheme,
   createHighlighterCore,
   getTokenStyleObject,
   type HighlighterCore,
   type LanguageRegistration,
+  type TokenStyles,
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
@@ -84,23 +85,27 @@ const LANGUAGES = new Map(
   ),
 );
 
-// Each token's color is a var() of Shiki's variables, such as --shiki-token-keyword, so one
-// reading of a file shows in the light and in the dark scheme alike.
-const THEME = createCssVariablesTheme();
+// The themes, by Shiki's names: Catppuccin gives each kind of token a hue of its own, such as a
+// keyword's mauve and a string's green, so the kinds read apart at a glance, and its pinks sit near
+// the page's palette. Latte is its light flavor and Mocha its darkest.
+const THEMES = { light: "catppuccin-latte", dark: "catppuccin-mocha" } as const;
 
 // A line longer than this, such as one of a minified bundle, takes the grammar long enough to hold
-// up the page, so it comes as one run in the ink.
+// up the page, so it comes as one run in the themes' color of text.
 const LONGEST_LINE = 1000;
 
 let highlighter: Promise<HighlighterCore> | undefined;
 
-// Made once, as the first file in a known language opens, with no language loaded until a file
-// asks for one. The engine is the one in JavaScript, as the page's Content-Security-Policy runs no
-// WebAssembly; a pattern of a grammar that it can't translate matches nothing, so the grammar still
-// colors the rest.
+// Made once, as the first file in a known language opens, which is when the page fetches the
+// themes, with no language loaded until a file asks for one. The engine is the one in JavaScript,
+// as the page's Content-Security-Policy runs no WebAssembly; a pattern of a grammar that it can't
+// translate matches nothing, so the grammar still colors the rest.
 function highlighterOf(): Promise<HighlighterCore> {
   highlighter ??= createHighlighterCore({
-    themes: [THEME],
+    themes: [
+      import("shiki/themes/catppuccin-latte.mjs"),
+      import("shiki/themes/catppuccin-mocha.mjs"),
+    ],
     engine: createJavaScriptRegexEngine({ forgiving: true }),
   });
   return highlighter;
@@ -125,14 +130,23 @@ async function runsOf(path: string, lines: string[]): Promise<Run[][] | undefine
     // the server hands out, the file still reads in the ink.
     return undefined;
   }
-  const { tokens } = shiki.codeToTokens(lines.join("\n"), {
+  const tokens = shiki.codeToTokensWithThemes(lines.join("\n"), {
     lang: language.id,
-    theme: THEME,
+    themes: THEMES,
     tokenizeMaxLineLength: LONGEST_LINE,
   });
   return tokens.map((line) =>
-    line.map((token) => ({ text: token.content, style: getTokenStyleObject(token) })),
+    line.map((token) => ({ text: token.content, style: styleOf(token.variants) })),
   );
+}
+
+// A run's color in light-dark(), which shows Latte's or Mocha's as the page's scheme is light or
+// dark, and its face, Latte's, as Latte and Mocha give each token the same.
+function styleOf(variants: Record<keyof typeof THEMES, TokenStyles>): JSX.CSSProperties {
+  return {
+    ...getTokenStyleObject(variants.light),
+    color: `light-dark(${variants.light.color}, ${variants.dark.color})`,
+  };
 }
 
 /**
@@ -142,8 +156,9 @@ async function runsOf(path: string, lines: string[]): Promise<Run[][] | undefine
  * come, for a line whose text isn't what they were read from, as once Claude Code changes it, and
  * for good where the file's name, whole or by its extension, case aside, names none of the
  * languages that the page carries, such as `ts`, `py`, `md` or `Dockerfile`, or where the
- * language's grammar doesn't load from the server. A line longer than 1000 characters comes as one
- * run with no color, so it takes the ink. Call it where a component runs, as it reads them again on
+ * language's grammar doesn't load from the server. A run's style gives its color for the light and
+ * the dark scheme alike, by CSS's light-dark(). A line longer than 1000 characters comes as one run
+ * in the color of text. Call it where a component runs, as it reads them again on
  * each change to `path()` or `lines()`.
  */
 export function useRuns(

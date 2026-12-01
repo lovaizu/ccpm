@@ -164,7 +164,9 @@
       "id": "043",
       "task": "Color code on spot's page, in a file and in a Markdown code block, by Shiki's bundled Catppuccin themes, Latte in light and Mocha in dark, so that each kind of token, such as a keyword, a string, a function, a type, a number and a comment, reads apart from the others at a glance, in place of the page's own colors of code; plugins/spot/README.md, plugins/spot/dist/LICENSES.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "045",

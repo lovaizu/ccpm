@@ -290,11 +290,12 @@ once you resolve a file's last thread.
 
 ### "Does the page color the code as your editor does?"
 
-Yes. The page colors the keywords, strings, constants, functions, and comments of each file by its
-language. The colors come from the page's own palette and follow its light or dark scheme. The code
-takes the faces of its tokens as well: a Markdown file's headings and strong text show in bold, its
-emphasis in italic, and its links underlined. You pick lines, and the threads lie beside them, the
-same in a colored file as in a plain one.
+Yes. The page colors the keywords, strings, functions, types, numbers, and comments of each file
+by its language, each kind in a hue of its own, so you tell them apart at a glance. A light page
+takes the colors of Catppuccin Latte, and a dark page those of Catppuccin Mocha, two themes of
+[Catppuccin](https://catppuccin.com/). The code takes the faces of its tokens as well, such as its comments in italic, and a
+Markdown file's strong text in bold and its emphasis in italic. You pick lines, and the threads lie
+beside them, the same in a colored file as in a plain one.
 
 The page colors the languages common in repositories, so that spot stays small. It finds a file's
 language by the file's extension or its whole name, in capitals or not, from the names that

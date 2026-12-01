@@ -1,6 +1,6 @@
 // How the page is built: Solid in client mode, with the routes of src/routes/ and Tailwind's
 // classes, into the plugin's dist/, which spot's server hands to the browser, with the licenses of
-// the packages that the page bundles.
+// the packages that the page bundles and of the works that they copy in.
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -22,6 +22,19 @@ const LICENSE_FILE = /^(?:licen[cs]e|copying)/i;
 const LICENSE_ONLY = /^(?:licen[cs]e|copying)(?:\.(?:md|txt))?$/i;
 // The folder of the package that holds a bundled module, its name and its scope's in the path.
 const PACKAGE_FOLDER = /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//;
+// The works of other authors that a bundled package copies in, whose licenses the package's own
+// license file leaves out: the section of each, by the modules that hold it, its source, and the
+// file of its license text in licenses/. @shikijs/themes copies its Catppuccin themes from
+// Catppuccin's VS Code theme.
+const COPIED = [
+  {
+    modules: /\/@shikijs\/themes\/dist\/catppuccin-[a-z]+\.mjs$/,
+    name: "Catppuccin for VSCode",
+    source: "https://github.com/catppuccin/vscode",
+    license: "MIT",
+    file: "licenses/catppuccin-vscode.txt",
+  },
+];
 
 // The text of the license file in a package's `folder`, the file named only as a license first, then
 // the first in the order of their names, whichever folder order the machine's file system gives, or
@@ -43,6 +56,15 @@ function licenseSection(folder: string): [string, string] {
   const text = licenseText(folder);
   const section = `\n## ${name} - ${version}${license ? ` (${license})` : ""}\n${text === undefined ? "" : `\n${text}\n`}`;
   return [`${name}@${version}`, section];
+}
+
+// The section of each copied work of COPIED that a module of `moduleIds` holds, keyed by its name,
+// with its source and its license's text.
+function copiedSections(moduleIds: string[]): [string, string][] {
+  return COPIED.filter((work) => moduleIds.some((id) => work.modules.test(id))).map((work) => {
+    const text = readFileSync(join(import.meta.dirname, work.file), "utf-8").trim();
+    return [work.name, `\n## ${work.name} (${work.license})\n\n${work.source}\n\n${text}\n`];
+  });
 }
 
 // The folder of each package that the page bundles, its JavaScript's and its CSS's.
@@ -71,14 +93,17 @@ export default defineConfig({
       // The list of the licenses, in the form of Vite's, which this one writes in place of Vite's
       // own, as Vite takes a package's first file whose name starts as a license's in the order the
       // file system gives, which differs from machine to machine, and lists only the packages of the
-      // page's JavaScript.
+      // page's JavaScript, with none of the works that they copy in.
       name: "spot:licenses",
       applyToEnvironment: (environment) => environment.name === "client",
       generateBundle(_, bundle) {
         const moduleIds = Object.values(bundle).flatMap((file) =>
           file.type === "chunk" ? file.moduleIds : [],
         );
-        const sections = new Map(bundledFolders(moduleIds).map(licenseSection));
+        const sections = new Map([
+          ...bundledFolders(moduleIds).map(licenseSection),
+          ...copiedSections(moduleIds),
+        ]);
         const keys = [...sections.keys()].toSorted();
         this.emitFile({
           type: "asset",
