@@ -241,12 +241,12 @@ in use: a screen for System, a sun for Light, or a moon for Dark. `[x]` closes t
 card, `^` is its fold mark.
 
 The selected lines' numbers turn into one solid pink stroke down the margin, and the lines beside
-them take the pale `mark`. The comment form opens as a card in the lane beside the last selected
+them take the pale `mark`. The comment form opens as a card in the lane beside the lowest selected
 line, before the threads already there, or at the lane's top for the whole file, whose header then
 takes the `mark`, so the comment sits where it's about. In the rendered view, a selected block takes
 the `mark` and its number the pink, as lines do, and its comment form and threads lie beside the
 block's top. The selected lines of a code block do as lines do, so its form and threads lie beside
-the last of them. A selected cell takes the `mark` alone, as it has no number, and its form and
+the lowest of them. A selected cell takes the `mark` alone, as it has no number, and its form and
 threads lie beside its row's top. Once sent, its thread opens as a card in its place, and the file
 marks its lines, or its cell, in the same way while it's open. The open card pushes the cards after it down the lane, and the cards
 before it move up where they have room, so that the open card stays beside its element. The open

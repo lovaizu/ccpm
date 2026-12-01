@@ -5,15 +5,7 @@
 // resolves the thread.
 import { WrongMessage } from "./message";
 import type { Ending } from "./relay";
-import {
-  isCell,
-  isLine,
-  PROGRESS,
-  type Exchange,
-  type Lines,
-  type Progress,
-  type Thread,
-} from "./thread";
+import { linesIn, PROGRESS, type Exchange, type Progress, type Thread } from "./thread";
 
 /** A command of the page, without the id that the relay gives it. */
 type Asked = { command: string; params: Record<string, unknown> };
@@ -24,24 +16,6 @@ function commentOf(params: Record<string, unknown>): string {
     throw new WrongMessage('a comment\'s "comment" must be the text that the user wrote');
   }
   return comment.trim();
-}
-
-function linesOf(params: Record<string, unknown>): Lines | undefined {
-  const { start, end, cell } = params;
-  if (start === undefined && end === undefined && cell === undefined) return undefined;
-  if (!isLine(start) || !isLine(end)) {
-    throw new WrongMessage(
-      'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file',
-    );
-  }
-  if (end < start) throw new WrongMessage('a comment\'s "end" must be no line before its "start"');
-  if (cell === undefined) return { start, end };
-  if (!isCell(cell) || end !== start) {
-    throw new WrongMessage(
-      'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> } on one line, "start" and "end" the same, or left out',
-    );
-  }
-  return { start, end, cell: { column: cell.column, header: cell.header, text: cell.text } };
 }
 
 // The parameters that the mod's hooks/commands.ts names the place by.
@@ -93,7 +67,7 @@ export class Threads {
         "a comment's \"path\" must be the path of a file from the repository's top",
       );
     }
-    const lines = linesOf(params);
+    const lines = linesIn(params);
     const comment = commentOf(params);
     const thread: Thread = {
       id,

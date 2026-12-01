@@ -2,7 +2,7 @@
 // it's on one, and each comment and reply in it with where it stands, another AI's quick answer,
 // what Claude Code said as it handed it to a subagent, and how its turn ended. The server, which keeps it, and the page, which reads it,
 // import it, so it uses only what JavaScript itself has.
-import { isObject, isText } from "./message";
+import { isObject, isText, WrongMessage } from "./message";
 
 /**
  * Where a comment or reply stands before the turn that it started ends, in the order it goes on:
@@ -50,18 +50,23 @@ export type Exchange = {
 export type Thread = { id: string; path: string; lines?: Lines; exchanges: Exchange[] };
 
 /** Gives whether `value` is a line's number, counted from 1. */
-export function isLine(value: unknown): value is number {
+function isLine(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1;
 }
 
 /** Gives whether `value` is a cell in the form of Cell. */
-export function isCell(value: unknown): value is Cell {
+function isCell(value: unknown): value is Cell {
   return (
     isObject(value) &&
     isLine(value.column) &&
     typeof value.header === "string" &&
     typeof value.text === "string"
   );
+}
+
+// Whether lines from `start` to `end` may hold a cell: a cell lies on one line, its row's.
+function holdsCell(start: number, end: number): boolean {
+  return start === end;
 }
 
 /**
@@ -74,8 +79,31 @@ export function isLines(value: unknown): value is Lines {
     isLine(value.start) &&
     isLine(value.end) &&
     value.end >= value.start &&
-    (value.cell === undefined || (isCell(value.cell) && value.end === value.start))
+    (value.cell === undefined || (isCell(value.cell) && holdsCell(value.start, value.end)))
   );
+}
+
+/**
+ * Gives the lines that a comment's parameters `start`, `end` and `cell` name, as the page sends
+ * them, in the form of Lines, or undefined where all three are left out, as for the whole file.
+ * Throws WrongMessage, naming what it accepts, where they name no lines as isLines takes them.
+ */
+export function linesIn(params: Record<string, unknown>): Lines | undefined {
+  const { start, end, cell } = params;
+  if (start === undefined && end === undefined && cell === undefined) return undefined;
+  if (!isLine(start) || !isLine(end)) {
+    throw new WrongMessage(
+      'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file',
+    );
+  }
+  if (end < start) throw new WrongMessage('a comment\'s "end" must be no line before its "start"');
+  if (cell === undefined) return { start, end };
+  if (!isCell(cell) || !holdsCell(start, end)) {
+    throw new WrongMessage(
+      'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> } on one line, "start" and "end" the same, or left out',
+    );
+  }
+  return { start, end, cell: { column: cell.column, header: cell.header, text: cell.text } };
 }
 
 function isExchange(value: unknown): value is Exchange {

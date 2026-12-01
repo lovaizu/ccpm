@@ -1,6 +1,6 @@
 // Which command of the page goes where in Claude Code: to the session as a prompt, to a plugin's
 // agent, to one of Claude Code's slash commands, or to a script of scripts/, and what each is given.
-import { isCell } from "../server/thread";
+import { linesIn, type Cell } from "../server/thread";
 
 /** A command's parameters, as the page sent them. */
 export type Params = Record<string, unknown>;
@@ -18,20 +18,10 @@ export type Route =
   | { to: "slash"; name: string }
   | { to: "script"; script: string };
 
-function isLine(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1;
-}
-
 // How a cell of a table on the comment's line is named: by its column's header, or by its column's
 // number where the header is empty, and by its text, each quoted as JSON quotes it, so that Claude
 // Code finds the very cell on that line of the source.
-function cellOf(cell: unknown): string {
-  if (cell === undefined) return "";
-  if (!isCell(cell)) {
-    throw new Error(
-      'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> }, or left out',
-    );
-  }
+function cellOf(cell: Cell): string {
   const column =
     cell.header === "" ? `column ${cell.column}` : `the column ${JSON.stringify(cell.header)}`;
   return cell.text === ""
@@ -39,33 +29,30 @@ function cellOf(cell: unknown): string {
     : `, the cell in ${column} that reads ${JSON.stringify(cell.text)}`;
 }
 
-// How the lines of a comment or reply are named, with the cell of a table where it's on one: also
-// in the page's features/feedback/place.ts.
-function linesOf(start: unknown, end: unknown, cell: unknown): string {
-  if (start === undefined && end === undefined && cell === undefined) return "";
-  if (!isLine(start) || !isLine(end)) {
-    throw new Error(
-      'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file',
-    );
-  }
-  if (end < start) throw new Error('a comment\'s "end" must be no line before its "start"');
-  if (cell !== undefined && end !== start) {
-    throw new Error('a comment on a cell must be on one line, its "start" and "end" the same');
-  }
-  return (start === end ? `, line ${start}` : `, lines ${start}-${end}`) + cellOf(cell);
+// How the lines of a comment or reply are named, with the cell of a table where it's on one, its
+// parameters read as server/thread.ts reads them: also in the page's features/feedback/place.ts.
+function linesOf(params: Params): string {
+  const lines = linesIn(params);
+  if (lines === undefined) return "";
+  const { start, end, cell } = lines;
+  return (
+    (start === end ? `, line ${start}` : `, lines ${start}-${end}`) +
+    (cell === undefined ? "" : cellOf(cell))
+  );
 }
 
 // The prompt of a comment or a reply, its parameters as server/threads.ts gives them: the file's
 // path from the repository's top, its lines from `start` to `end`, counted from 1, or neither for
-// the whole file, the `cell` of a table on that line where it's on one, and what the user wrote. The prompt names the command's id, by which the answer
-// of the turn that it starts goes to its thread.
+// the whole file, the `cell` of a table on that line where it's on one, and what the user wrote.
+// The prompt names the command's id, by which the answer of the turn that it starts goes to its
+// thread.
 function promptText(kind: "comment" | "reply"): (params: Params, id: string) => string {
   return (params, id) => {
-    const { path, start, end, cell, comment } = params;
+    const { path, comment } = params;
     if (typeof path !== "string" || path === "") {
       throw new Error(`a ${kind}'s "path" must be the path of a file from the repository's top`);
     }
-    const lines = linesOf(start, end, cell);
+    const lines = linesOf(params);
     if (typeof comment !== "string" || comment.trim() === "") {
       throw new Error(`a ${kind}'s "comment" must be the text that the user wrote`);
     }

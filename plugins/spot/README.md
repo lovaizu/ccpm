@@ -272,8 +272,8 @@ it. The open card pushes the cards below it down, and its messages scroll inside
 long. While a thread is open, the file marks its lines, or the file's header for a thread on the
 file itself.
 
-A new comment's form opens in the lane too, as a card beside the last line you selected, or at the
-lane's top for the whole file.
+A new comment's form opens in the lane too, as a card beside the lowest line you selected, whichever
+you pressed last, or at the lane's top for the whole file.
 
 Where a thread holds an answer that you haven't read yet, its row says **New answer**, and the mark
 goes once you open the thread. spot remembers which answers you've read, both when you reload the
@@ -373,8 +373,8 @@ Claude Code reads the Markdown that you mean.
 
 A code block, such as a directory tree, carries the number of each of its lines in the margin, and
 you pick its lines as you pick lines in the source view: press a line or its number, then press
-another with Shift held to pick the lines between. The comment form opens beside the last line you
-picked, and the prompt names those source lines.
+another with Shift held to pick the lines between. The comment form opens beside the lowest line you
+picked, as in the source view, and the prompt names those source lines.
 
 In a table, you can also comment on one cell: press the cell, and the comment form opens beside its
 row. The prompt names the row's source line and the cell, by its column's header and its text, as
