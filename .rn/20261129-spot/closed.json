@@ -436,6 +436,16 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "046",
+      "task": "Show in a rendered Markdown file on spot's page each image that the file names by a path in the repository, such as images/concept-model.svg, SVG, PNG, JPEG, GIF and WebP, as GitHub shows it, served by spot's server to the page's token alone and only from inside the repository; an image of another site keeps showing its alt text, as the page loads nothing from other sites; an image that can't be shown shows its alt text with why; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

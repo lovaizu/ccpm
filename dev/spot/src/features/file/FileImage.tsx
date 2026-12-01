@@ -5,6 +5,10 @@ import { createEffect, createSignal, onCleanup, Show } from "solid-js";
 import { t } from "../../i18n/language";
 import { changesOf, imageOf, Unshown } from "../../state/files";
 
+// What shows in the image's place: the address of the image made from what came, or why it can't
+// show, in the language in use.
+type Shown = { source: string } | { why: () => string };
+
 /**
  * Shows the image at `path`, from the repository's top, named `alt` to screen readers and `title`
  * on hover, read again as the server tells a change to it, and nothing until it comes. Where it
@@ -12,12 +16,12 @@ import { changesOf, imageOf, Unshown } from "../../state/files";
  * that isn't a readable image, or a server out of reach, shows `alt` with why.
  */
 export default function FileImage(props: { path: string; alt: string; title: string | undefined }) {
-  const [shown, setShown] = createSignal<{ source: string } | { why: () => string } | undefined>();
+  const [shown, setShown] = createSignal<Shown | undefined>();
   // The address made for the image shown, which holds it in memory until it's let go, once another
   // takes its place or the image leaves the page. It stays until then, so the image stays on the
   // page while it's read again.
   let held: string | undefined;
-  const hold = (now: { source: string } | { why: () => string }) => {
+  const show = (now: Shown) => {
     if (held !== undefined) URL.revokeObjectURL(held);
     held = "source" in now ? now.source : undefined;
     setShown(now);
@@ -31,13 +35,13 @@ export default function FileImage(props: { path: string; alt: string; title: str
       let current = true;
       imageOf(path).then(
         (image) => {
-          if (current) hold({ source: URL.createObjectURL(image) });
+          if (current) show({ source: URL.createObjectURL(image) });
         },
         (error: unknown) => {
           if (!current) return;
-          if (error instanceof Unshown) hold({ why: error.why });
+          if (error instanceof Unshown) show({ why: error.why });
           // An address with no token, whose notice stays in the language it came in.
-          else hold({ why: () => (error instanceof Error ? error.message : String(error)) });
+          else show({ why: () => (error instanceof Error ? error.message : String(error)) });
         },
       );
       // The image may change again before it comes, which then comes too late to show.
@@ -63,7 +67,7 @@ export default function FileImage(props: { path: string; alt: string; title: str
             src={image()}
             alt={props.alt}
             title={props.title}
-            onError={() => hold({ why: () => t("image.unreadable") })}
+            onError={() => show({ why: () => t("image.unreadable") })}
           />
         )}
       </Show>

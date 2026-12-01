@@ -43,16 +43,15 @@ skill, says why the page looks as it does. The values are in the tokens of
   rendered view, its source lines a switch away, as GitHub shows a document, since a developer
   reviews a document by how it reads first and its source by what it says. The rendered view sets
   its text in the chrome's type, as Claude Code's answers take it, so that a document and the talk
-  about it read alike. Mermaid draws each diagram in the page's own colors, so a diagram
-  reads as part of the page. A diagram that Mermaid can't draw shows its source under
-  the reason in `danger`, as a failure says what failed. An image of the repository shows as GitHub
-  shows it, at most as wide as the file, since a document's figures are part of how it reads, and
-  it follows each change to its file as the file's text does. It comes from spot's server with the
-  page's token, as the file's text does, from inside the repository alone, and shows as an image,
-  so an SVG runs none of the script that it may hold. An image of another site shows its
-  alt text alone, as the page loads nothing from other sites. An image that the page can't show
-  shows its alt text with the reason after it, small and in `danger`, so the developer learns which
-  figure is missing and what to fix.
+  about it read alike. Mermaid draws each diagram in the page's own colors, so a diagram reads as
+  part of the page. A diagram that Mermaid can't draw shows its source under the reason in `danger`,
+  as a failure says what failed. An image of the repository shows as GitHub shows it, at most as
+  wide as the file, since a document's figures are part of how it reads, and it follows each change
+  to its file as the file's text does. It comes from spot's server with the page's token, as the
+  file's text does, from inside the repository alone, and shows as an image, so an SVG runs none of
+  the script that it may hold. An image of another site shows its alt text alone, as the page loads
+  nothing from other sites. An image that the page can't show shows its alt text with the reason
+  after it, small and in `danger`, so the developer learns which figure is missing and what to fix.
 - **The page starts in the system's light or dark.** The terminal beside it does, so the page
   matches it with no setting. A button in the header turns the page through System, Light, and
   Dark, and shows the one in use: a screen for System, a sun for Light, and a moon for Dark. The
@@ -175,9 +174,10 @@ ring outside one would lie under its neighbors. The ring lies inside the number 
 
 The scale has four sizes: `body` for the chrome and the comments, `small` for the context used, the
 line under each action of a menu, the word of a button in the lane's header, the reason an image
-doesn't show, and the names that show on hover, `code` for the file, with the taller line height of a terminal, and `title` for the name
-of the page, in a semibold weight. Buttons take a medium weight, and a thread's place on its row and
-a new answer a semibold one, so the weight alone sets a label apart from the text.
+doesn't show, and the names that show on hover, `code` for the file, with the taller line height of
+a terminal, and `title` for the name of the page, in a semibold weight. Buttons take a medium
+weight, and a thread's place on its row and a new answer a semibold one, so the weight alone sets a
+label apart from the text.
 
 ## Layout
 
