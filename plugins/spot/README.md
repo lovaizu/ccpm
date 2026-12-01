@@ -393,7 +393,7 @@ as why Claude Code didn't take a comment, gives that reason in their words.
 
 ### "What happens to a thread once you're done, or reload the page?"
 
-The fold mark at the top right of the open thread, which shows **Close, keeping the thread** when
+The fold mark at the top right of the open thread, which shows **Collapse thread** when
 you rest the pointer on it, folds the thread to its row and keeps it, and a press on the row opens
 it again. **Resolve**, at the bottom right of the thread, takes the thread off the
 page for good, as it says when you rest the pointer on it. spot keeps each thread that you haven't
@@ -443,7 +443,7 @@ go on talking there.
 ### "Which keys send the comment?"
 
 The keys of your Claude Code's prompt, which a line under the comment field names, such as
-`Enter to send · Shift+Enter or Ctrl+J to break a line`. On a Mac, the line shows the keys by
+`Enter to send · Shift+Enter or Ctrl+J for a new line`. On a Mac, the line shows the keys by
 their symbols, such as `↩` for Enter. Enter sends the comment, and Shift+Enter or Ctrl+J starts
 a new line, as in Claude Code. Where your `~/.claude/keybindings.json` binds other keys to
 `chat:submit` or `chat:newline` in its `Chat` context, the page takes those keys as Claude Code
@@ -466,9 +466,9 @@ session.
 The thread shows under each comment and reply where it stands, so you need not send it again or
 check the terminal:
 
-1. Once you send it, the thread says **Taken. It goes to Claude Code next.**
-2. While Claude Code is busy with another turn, the thread says **Waiting while Claude Code is busy.
-   It goes to Claude Code once it's done.**
+1. Once you send it, the thread says **Received. Claude Code takes it next.**
+2. While Claude Code is busy with another turn, the thread says **Claude Code is busy. It takes this
+   when it's done.**
 3. Once the turn that it started runs, a turning ring shows beside **Claude Code is working on it**,
    with no percentage, as no one can tell how long a turn takes. Where your system asks for less
    motion, the ring stands still.
@@ -479,7 +479,7 @@ Where Claude Code is busy with a turn when you send a comment or a reply, a quic
 another AI shows under it within seconds, with what Claude Code is busy with. spot gets it from a
 quick completion over your session's own conversation, with no tools, through your session's own
 account. The quick answer comes in the language you wrote in, in a dashed frame labeled
-**Another AI's quick answer, not Claude Code's**, such as
+**Quick answer from another AI, not Claude Code**, such as
 `Claude Code is fixing the parser's tests, and answers your comment once that's done.` Claude
 Code's own answer follows it in the same thread once Claude Code finishes that work, and both stay
 there.
