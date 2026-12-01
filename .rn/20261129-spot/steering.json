@@ -152,9 +152,8 @@
       "task": "Have Claude Code, on each comment or reply from spot's page, hand a question to a background subagent of its own that answers it, and make a request to change a file itself, one at a time; post each subagent's answer in the thread of the comment it answers, with its progress shown as now, so that answers to several questions come back side by side; each question and its answer stay in the terminal's conversation too; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "weigh",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -220,7 +219,8 @@
     "Task 030's second Round meets the one form of the header's session; what's left, N4 to N7, is tests, which stay deferred as decided, so it goes on to its refactor.",
     "The header's target is in the user's hands as trying, to be tried with the rest before the E2E test, and the work aims next at opportunity 6, another AI answering at once while Claude Code is busy, as the chosen order says.",
     "Task 031's first Round meets the quick answer; what's left, N4, is tests, which stay deferred as decided, so it goes on to its refactor.",
-    "The quick answer's target is in the user's hands as trying, to be tried with the rest before the E2E test, and the work aims next at opportunity 7, answers side by side through subagents while the main session makes the fixes itself, as the chosen order says."
+    "The quick answer's target is in the user's hands as trying, to be tried with the rest before the E2E test, and the work aims next at opportunity 7, answers side by side through subagents while the main session makes the fixes itself, as the chosen order says.",
+    "Task 032 is made again in a second Round so that the mod ties a subagent to the comment it answers by the id of the comment whose turn starts it, which the mod already holds, not by Claude Code copying the comment's first line into the subagent's prompt, as the user asked why the comment's id doesn't tie them; the note beside the prompt then asks for one subagent for a question and none for a change, and no longer for the line copied; tests stay deferred as decided."
   ],
   "rn": "0.14.0"
 }
