@@ -194,7 +194,7 @@
     },
     {
       "id": "045",
-      "task": "Open plugins/spot/README.md with a concept clip of 10 to 15 seconds that shows at a glance what spot is for: a line of a file picked on the page, a comment on it, Claude Code's answer in its thread, and the fix showing on the page; recorded from the real page on a sample repository, without the user's own files, playing inline on GitHub with no click; and retake the README's screenshots to show the page as it now is.",
+      "task": "Open plugins/spot/README.md with a concept clip of 10 to 15 seconds that shows at a glance what spot is for: a line of a file picked on the page, a comment on it, Claude Code's answer in its thread, and the fix showing on the page; recorded from the real page on a sample repository, without the user's own files, as an animated image in plugins/spot/images/, an animated WebP or GIF of a few MB, that plays inline on GitHub with no click and loops; and retake the README's screenshots to show the page as it now is.",
       "kind": "code"
     }
   ],
@@ -307,7 +307,8 @@
     "The user found the gaps at the header's right wide, between the language's and the scheme's buttons most; added to task 042.",
     "The dot before spot's name in the header, a mark on its name, read to the user as a status light; it goes, as the user agreed; added to task 042.",
     "The user found no way to close a picked file and asked what to do; the open file's header gets an x that closes it, as an editor's tab has, the page then as before a file is picked; added to task 042.",
-    "The user asked for a concept clip of 10 to 15 seconds at the README's top, made at the end, once the page's looks settle; it goes after the other tasks, with the screenshots retaken."
+    "The user asked for a concept clip of 10 to 15 seconds at the README's top, made at the end, once the page's looks settle; it goes after the other tasks, with the screenshots retaken.",
+    "The concept clip is an animated image committed in plugins/spot/images/, as the user chose, not an mp4 uploaded through GitHub's editor: it plays at once with no click and is made and committed without the user's hands."
   ],
   "rn": "0.14.0"
 }
