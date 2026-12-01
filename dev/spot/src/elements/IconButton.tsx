@@ -30,7 +30,7 @@ export default function IconButton(props: {
       <TooltipTrigger
         aria-label={props.label}
         aria-disabled={isPending() ? "true" : undefined}
-        class="size-8 rounded-control p-0 border-transparent bg-transparent text-ink-muted hover:text-ink active:translate-y-px aria-disabled:opacity-50"
+        class="size-8 rounded-control p-0 border-transparent bg-transparent text-ink-muted hover:bg-hover hover:text-ink active:translate-y-px aria-disabled:opacity-50"
         onClick={() => void press()}
       >
         {props.children}

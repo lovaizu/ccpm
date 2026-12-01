@@ -304,6 +304,8 @@ thread that you haven't resolved, with its answers, which answers you've read, t
 picked, and the card open in the lane. The folder holds a `.gitignore` of its own that leaves all of
 `.spot/` out of git, so `git status` never shows it, and you add no line to your own `.gitignore`.
 The work goes when you remove the folder, as when you remove a worktree with it.
+Where the file that you picked is no longer a file of the repository, as once it's removed or
+moved, the page lets it go and asks you to pick a file.
 
 spot keeps your preferences, the scheme and the widths of the file list and the lane, in the
 data folder that Claude Code gives spot, which an update of spot keeps. They hold in every
