@@ -238,7 +238,7 @@ thread of an element comes first among its threads, with the others folded under
 is one row, with the start of its comment, and a dot and **New answer** while its thread holds an
 answer that the developer hasn't read. A press on a row opens its thread. In the open card, its fold
 mark, a chevron pointing up at its top right, takes the place of the row's chevron, and folds the
-card, keeping the thread, as a press on its row does. It's named Close as the pointer rests on it.
+card, keeping the thread, as a press on its row does. It's named Collapse thread as the pointer rests on it.
 Resolve lies at the card's bottom right, its word alone, as GitHub's Resolve conversation, and says
 as the pointer rests on it that it takes the thread off the page. Neither the comment form nor the
 reply field has a button to send: the line under each names the key that sends, and a button to
