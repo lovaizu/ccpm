@@ -23,7 +23,9 @@
       "id": "001",
       "task": "Make `plugins/rn/domain/scripts/repository/todo.py` take as left to make only a line that the work adds marked `TODO(rn@ccpm):`, so a plain `TODO:` that anyone else wrote passes, and make the refusal of `plugins/rn/domain/scripts/steering/command.py` name that mark, with the unit cases of `dev/rn/tests/unit/test_rn_repository_todo.py` and `dev/rn/tests/unit/test_rn_steering_command.py` showing both.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "002",
