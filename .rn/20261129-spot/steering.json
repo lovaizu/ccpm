@@ -78,7 +78,6 @@
         "solutions": [
           {
             "solution": "When the user sends one comment or reply after another on spot's page, Claude Code takes each in turn and hands each question to a subagent of its own in the background, so that their answers come back side by side, each in its own thread; a request to change a file it makes itself, one at a time; each question and its answer stay in the terminal's conversation too.",
-            "target": true,
             "assumptions": [
               "Answers that come back side by side let the user give feedback one place after another without waiting on each answer.",
               "Claude Code, told how, tells a question from a request to change a file, and hands only questions to subagents.",
@@ -146,11 +145,34 @@
         "opportunity": "I want an E2E test of the golden path with Playwright, at the end."
       },
       {
-        "opportunity": "Code on the page is highlighted by its language, and a Markdown file can be read as it renders."
+        "opportunity": "Code on the page is highlighted by its language, and a Markdown file can be read as it renders.",
+        "solutions": [
+          {
+            "solution": "Code on spot's page is colored by its language, in colors of the page's palette for light and dark, line by line, so that pointing at lines works as now; a Markdown file switches between its source lines and its rendered view, and in the rendered view the user picks a block, such as a paragraph, a list item or a heading, and comments on the source lines it comes from.",
+            "target": true,
+            "assumptions": [
+              "Code colored by its language and Markdown read as it renders let the user review a file quicker than plain lines.",
+              "Each block of the rendered Markdown names the source lines it comes from exactly enough that a comment on it lands on the lines the user means."
+            ]
+          }
+        ]
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "034",
+      "task": "Color the code of each file on spot's page by its language, line by line so that picking lines, threads at their lines and folds work as now, in token colors drawn from the page's palette for light and dark as dev/spot/DESIGN.md sets them, a file of no known language shown plain as now; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "035",
+      "task": "Give a Markdown file on spot's page a switch between its source lines and its rendered view, kept as the view is kept; in the rendered view, the user picks a block, such as a paragraph, a list item, a heading or a code block, and comments on the source lines it comes from, its threads shown beside the block as they are beside lines; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -223,7 +245,8 @@
     "spot shows the repository's root whatever folder the session is in, and a file the page restores that is no longer a file of it is let go quietly, as the user met 'App.tsx is no file of' after the session's folder moved; both are defects with one right answer.",
     "The user asked whether code is highlighted and Markdown rendered; neither is, and it is kept as an opportunity for the user to decide on.",
     "Task 033's second Round meets the user's try but for the scheme button's hover and two lines of the README and CHANGELOG, which a fixer mends as the user said to fix them all; tests stay deferred as decided.",
-    "Code highlighting and Markdown rendering are kept for an issue, as the user wants to use spot soon and said to fix only what was found."
+    "Code highlighting and Markdown rendering are kept for an issue, as the user wants to use spot soon and said to fix only what was found.",
+    "The user wants code highlighting and Markdown rendering in this pull request, overriding keeping them for an issue; the work aims at them now, highlighting first, then the rendered Markdown, as the second rests on the file's lines staying as they are."
   ],
   "rn": "0.14.0"
 }
