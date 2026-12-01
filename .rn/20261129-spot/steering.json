@@ -153,7 +153,8 @@
       "kind": "code",
       "refactor": "refactor-code",
       "entry": "01-content",
-      "next": "evaluator"
+      "next": "weigh",
+      "evaluated": 1
     }
   ],
   "decisions": [

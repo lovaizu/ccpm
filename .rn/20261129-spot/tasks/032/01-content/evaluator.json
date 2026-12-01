@@ -1,0 +1,56 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// What Claude Code is told beside each comment or reply of the page, unseen by the user: to answer a",
+        "// question by a subagent of its own in the background, so that answers to several questions come",
+        "// back side by side, and to make a change to a file itself, one at a time.",
+        "// that prompt's id; which background subagent answers a question of the page in Claude Code's",
+        "// place, whose report then goes to the server as that prompt's answer, in place of the end of the",
+        "// turn that handed it on; when another AI's quick answer is asked for a prompt of the page, at"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * The text that goes to the model beside a prompt of the page, as hooks/commands.ts writes it. The",
+        " * subagent is given the prompt from its first line, which names the comment's id, so that the mod",
+        " * knows from the subagent's task which thread its report answers.",
+        " * ended, or, where the turn handed the prompt to a subagent, the subagent's report, and the session",
+        " * as the page's header shows it; tells the model, beside each prompt of the page, to hand a question",
+        " * to a subagent in the background and to make a change itself, and runs each subagent given such a",
+        " * prompt in the background; keeps the server as the session ends, and"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "that prompt in its thread alone. Where Claude Code hands a question to a subagent, the subagent's",
+        "task holds the same first line, and spot shows the subagent's report under that prompt in its",
+        "thread, in place of what Claude Code said as it handed the question on. A turn that you start in",
+        "Beside each prompt, spot gives Claude Code a note that the terminal doesn't show: hand a question",
+        "to a subagent, and make a change yourself. spot also runs each subagent that answers a question of",
+        "the page in the background, even where Claude Code asked for one in the foreground.",
+        "    return next({ ...e, context: [...(e.context ?? []), HANDOFF] });",
+        "    const spawned = await next({ ...e, background: true });",
+        "  // The subagent's report is the answer, whether it comes before this turn ends or after.",
+        "  return id !== undefined && state.handed.delete(id) ? undefined : id;"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "      throw new Error(`a ${kind}'s \"path\" must be the path of a file from the working folder`);",
+        "      throw new Error(`a ${kind}'s \"comment\" must be the text that the user wrote`);"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes how a question of the page is handed on, or how a subagent's report reaches its thread, runs the tests and sees by each test's name whether each case of README's \"Do you wait for one answer before you ask the next?\" and \"Does Claude Code's answer land in the right thread?\" still holds: the note goes beside the page's prompts and no other; a subagent given a page prompt whose turn runs runs in the background even where the call asked for the foreground; its report shows in that prompt's thread whether it comes before or after the turn that handed it on ends; what Claude Code said as it handed the question on shows in no thread; a subagent whose task names no page prompt, or another prompt's, changes no thread; and a prompt that Claude Code answered itself still gets its turn's answer, or interrupted."
+    }
+  ]
+}
