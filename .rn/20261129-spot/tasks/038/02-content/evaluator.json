@@ -1,0 +1,40 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// lines or the whole file and comment there, a Markdown file shown rendered, its blocks picked in",
+    "// place of lines, until the user switches it to its source lines; and the lane at the right of the"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * card open in the lane of that file, and whether a Markdown file shows rendered, true or absent,",
+    " * or as its source lines, false.",
+    "export type View = { seen: string[]; picked?: string; open?: Open; rendered?: boolean };"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "  // Whether the file shows rendered: a Markdown file, unless the user turned the switch to Source.",
+    "  const isRendered = () => MARKDOWN.test(props.path) && keptView().rendered !== false;",
+    "- **A document reads as it renders, and its diagrams as drawings.** A Markdown file opens in its",
+    "  rendered view, its source lines a switch away, as GitHub shows a document, since a developer",
+    "Yes. A Markdown file, one whose name ends in `.md` or `.markdown`, opens rendered, as GitHub",
+    "The switch at the right of its path turns it to **Source**, which shows its lines as any other file",
+    "shows, and back to **Rendered**."
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "  if (rendered !== undefined && typeof rendered !== \"boolean\") {",
+    "      'a view\\'s \"rendered\" must be false where a Markdown file shows its source lines, true or left out where it shows rendered',"
+   ]
+  }
+ ],
+ "more": []
+}
