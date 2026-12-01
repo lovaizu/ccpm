@@ -1,0 +1,11 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/src/elements/PaneHeader.tsx",
+  "dev/spot/src/elements/Folds.tsx",
+  "dev/spot/src/features/feedback/ThreadLane.tsx",
+  "dev/spot/src/features/file/FileView.tsx",
+  "plugins/spot/dist/index.html",
+  "plugins/spot/dist/assets/"
+ ]
+}

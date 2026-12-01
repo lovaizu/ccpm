@@ -197,7 +197,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
           lane={
             <Loading>
               <ThreadLane
-                file={{ path: props.path, onCommentOnFile: () => setOpen({ kind: "form" }) }}
+                file={{ path: props.path, onPick: () => setOpen({ kind: "form" }) }}
                 threads={threads()}
                 elementOf={(thread) => elementOn(thread.lines)}
                 topOf={topOf}

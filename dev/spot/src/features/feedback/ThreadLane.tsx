@@ -64,16 +64,16 @@ const SIDES = "pr-8 pl-3";
  * `form` is given, is a card of its own beside `form.element`, before that element's threads. A
  * press on a folded row calls `onOpen` with its thread's id, and a press on the open row or on its
  * fold mark, named Collapse thread, calls it with undefined. The lane's header, a pane's header as
- * the file's beside it is, lies over the lane's top. Where
- * `file` is given, the header holds a plus, named Comment on the file, that calls
- * `file.onCommentOnFile`, and, while the lane holds a thread, Clear comments, which asks the user
- * whether to delete them all, saying how many, and takes each off the page once they agree,
- * notifying them of why where any stays. With no thread and no form, the lane says where the
- * threads will show. The lane keeps room at its right for a scrollbar that lies over it, as a
- * Mac's does.
+ * the file's beside it is, lies over the lane's top while the lane holds a card. Where `file` is
+ * given, the header holds a plus, named Comment on the file, that calls `file.onPick`, as the whole
+ * file picked to comment on, and, while the lane holds a thread, Clear comments, which asks the
+ * user whether to delete them all, saying how many, and takes each off the page once they agree,
+ * notifying them of why where any stays. With no thread and no form, the lane says under its
+ * header where the threads will show. The lane keeps room at its right for a scrollbar that lies
+ * over it, as a Mac's does.
  */
 export default function ThreadLane(props: {
-  file?: { path: string; onCommentOnFile: () => void };
+  file?: { path: string; onPick: () => void };
   threads: Thread[];
   elementOf: (thread: Thread) => number;
   topOf: (element: number) => number;
@@ -99,12 +99,12 @@ export default function ThreadLane(props: {
   };
   return (
     <aside class="h-full font-sans text-body" aria-label={t("lane.threads")}>
-      {/* Over the lane's top, taking no room, so each card stays beside its element. */}
-      <PaneHeader class={["-mb-10 gap-2 bg-canvas", SIDES]}>
+      {/* Over the lane's top while it holds a card, so each card stays beside its element. */}
+      <PaneHeader overlay={cards().length > 0} class={["gap-2 bg-canvas", SIDES]}>
         <Show when={props.file}>
           {(file) => (
             <>
-              <IconButton label={t("lane.commentOnFile")} onClick={() => file().onCommentOnFile()}>
+              <IconButton label={t("lane.commentOnFile")} onClick={() => file().onPick()}>
                 <Plus />
               </IconButton>
               <span class="flex-1" />
@@ -122,14 +122,7 @@ export default function ThreadLane(props: {
         </Show>
       </PaneHeader>
       <Confirm asker={asker} />
-      <Show
-        when={cards().length > 0}
-        fallback={
-          <div class="pt-10">
-            <Hint>{t("lane.empty")}</Hint>
-          </div>
-        }
-      >
+      <Show when={cards().length > 0} fallback={<Hint>{t("lane.empty")}</Hint>}>
         <div class={SIDES}>
           <Folds open={props.open} onOpen={(id) => props.onOpen(id)}>
             <Lane cards={cards()} anchor={anchorOf(groups(), props.open, props.form !== undefined)}>
@@ -144,7 +137,7 @@ export default function ThreadLane(props: {
                           value={thread().id}
                           title={<Row thread={thread()} />}
                           foldLabel={t("lane.fold")}
-                          onFold={() => props.onOpen(undefined)}
+                          onOpen={(id) => props.onOpen(id)}
                         >
                           <ThreadChat thread={thread()} open={thread().id === props.open} />
                         </Fold>

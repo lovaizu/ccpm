@@ -38,14 +38,14 @@ export function Folds(
 /**
  * A card under the value `value` of its `Folds`, with `title` on its row and `children` in it.
  * While it's open, the fold mark at its top right, named by `foldLabel` to screen readers and in a
- * tooltip, calls `onFold`, as a press on its row folds it too.
+ * tooltip, calls `onOpen` with undefined, as a press on its row does too.
  */
 export function Fold(
   props: ParentProps<{
     value: string;
     title: JSX.Element;
     foldLabel: string;
-    onFold: () => void;
+    onOpen: (value: string | undefined) => void;
   }>,
 ) {
   return (
@@ -56,7 +56,7 @@ export function Fold(
           <ChevronDown />
         </AccordionTrigger>
         <span class="hidden pr-2 group-data-open:flex">
-          <IconButton label={props.foldLabel} onClick={() => props.onFold()}>
+          <IconButton label={props.foldLabel} onClick={() => props.onOpen(undefined)}>
             <ChevronUp />
           </IconButton>
         </span>
