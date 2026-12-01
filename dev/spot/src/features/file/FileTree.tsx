@@ -2,6 +2,7 @@
 // the page shows marked and its folders open.
 import { createMemo } from "solid-js";
 import Tree from "../../elements/Tree";
+import { t } from "../../i18n/language";
 import { pathsOfFiles } from "../../state/files";
 
 /**
@@ -16,7 +17,7 @@ export default function FileTree(props: {
   const files = createMemo(() => new Set(paths()));
   return (
     <Tree
-      label="Files"
+      label={t("header.files")}
       paths={paths()}
       current={props.picked}
       onAction={(path) => {

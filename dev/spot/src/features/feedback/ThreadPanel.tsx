@@ -11,6 +11,7 @@ import Button from "../../elements/Button";
 import { Check } from "../../elements/Icons";
 import Markdown from "../../elements/Markdown";
 import Spinner from "../../elements/Spinner";
+import { t } from "../../i18n/language";
 import { reply, resolve, seeAnswers, type Exchange, type Thread } from "../../state/feedback";
 import MessageForm from "./MessageForm";
 import { nameOf } from "./place";
@@ -28,23 +29,20 @@ function Answer(props: { exchange: Exchange }) {
     <Switch>
       <Match when={props.exchange.answer}>{(answer) => <Markdown text={answer()} />}</Match>
       <Match when={props.exchange.interrupted}>
-        <Note text="You interrupted Claude Code's turn." />
+        <Note text={t("thread.interrupted")} />
       </Match>
       <Match when={props.exchange.progress === "running"}>
-        <Spinner label="Claude Code is working on it" />
+        <Spinner label={t("thread.working")} />
       </Match>
       <Match when={props.exchange.progress === "waiting"}>
-        <Note text="Waiting while Claude Code is busy. It goes to Claude Code once it's done." />
+        <Note text={t("thread.waiting")} />
       </Match>
       <Match when={props.exchange.progress === "taken"}>
-        <Note text="Taken. It goes to Claude Code next." />
+        <Note text={t("thread.taken")} />
       </Match>
     </Switch>
   );
 }
-
-// The label of another AI's quick answer, so that the user never takes it for Claude Code's.
-const INTERIM_LABEL = "Another AI's quick answer, not Claude Code's";
 
 /**
  * Shows `thread`: each comment and reply in the order sent, each followed by another AI's quick
@@ -102,14 +100,15 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean }) {
     void taken.catch((error: Error) => toast.error(error.message));
   };
   return (
-    <section ref={thread} aria-label={`Thread on ${place()}`} class="scroll-mt-12">
+    <section ref={thread} aria-label={t("thread.on", place())} class="scroll-mt-12">
       <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
         <For each={props.thread.exchanges}>
           {(exchange) => (
             <li class="flex flex-col gap-3">
               <Bubble>{exchange.comment}</Bubble>
               <Show when={exchange.interim}>
-                {(interim) => <Aside label={INTERIM_LABEL}>{interim()}</Aside>}
+                {/* Labeled so that the user never takes it for Claude Code's answer. */}
+                {(interim) => <Aside label={t("thread.quickAnswer")}>{interim()}</Aside>}
               </Show>
               <Answer exchange={exchange} />
             </li>
@@ -118,20 +117,20 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean }) {
       </ol>
       <div class="mt-4">
         <MessageForm
-          label={`Reply on ${place()}`}
+          label={t("message.replyOn", place())}
           draft={draft()}
           onDraft={setDraft}
-          sendLabel="Reply"
+          sendLabel={t("message.reply")}
           byKey
           onSend={send}
           start={
             <Button
               onClick={resolveThread}
-              pendingAnnouncement="Resolving"
-              hint="Takes the thread off the page"
+              pendingAnnouncement={t("thread.resolving")}
+              hint={t("thread.resolveDoes")}
             >
               <Check />
-              Resolve
+              {t("thread.resolve")}
             </Button>
           }
         />

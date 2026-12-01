@@ -17,6 +17,7 @@ import CommentForm from "../features/feedback/CommentForm";
 import ThreadLane from "../features/feedback/ThreadLane";
 import FileLines from "../features/file/FileLines";
 import FileMarkdown from "../features/file/FileMarkdown";
+import { t } from "../i18n/language";
 import { threadsOn, type LineRange, type Thread } from "../state/feedback";
 import { changesOf, linesOf } from "../state/files";
 import { usePicked } from "../state/picked";
@@ -26,11 +27,14 @@ import { keepView, keptView, type Open } from "../state/view";
 // The names of a Markdown file, as GitHub renders one: its extension, case aside.
 const MARKDOWN = /\.(?:md|markdown)$/i;
 
-// The two views of a Markdown file, as the switch in the file's header names them.
-const VIEWS = [
-  { value: "source", name: "Source" },
-  { value: "rendered", name: "Rendered" },
-] as const;
+// The two views of a Markdown file, as the switch in the file's header names them, in the language
+// in use.
+function views() {
+  return [
+    { value: "source", name: t("file.source") },
+    { value: "rendered", name: t("file.rendered") },
+  ] as const;
+}
 
 // The element that a thread whose last line is `line` shows on in the rendered view: the last line
 // of the block that the line lies in, or of the last block before it, as a blank line between two
@@ -51,7 +55,7 @@ function Sheet(props: { file: JSX.Element; lane: JSX.Element }) {
       onWidth={(_, width) => keepWidth("lane", width)}
     >
       <Pane min="20rem">{props.file}</Pane>
-      <PaneBorder label="Resize the threads" />
+      <PaneBorder label={t("file.resizeThreads")} />
       {/* At the width the user picked, where the page already has it as the lane opens. */}
       <Pane
         id="lane"
@@ -157,7 +161,7 @@ function PickedFile(props: { path: string }) {
       <Errored fallback={(error) => <Failure error={error} />}>
         <Sheet
           file={
-            <Loading fallback={<Hint>Loading the file</Hint>}>
+            <Loading fallback={<Hint>{t("file.loading")}</Hint>}>
               <div
                 ref={(element) => {
                   sheet = element;
@@ -176,8 +180,8 @@ function PickedFile(props: { path: string }) {
                   <h2 class="min-w-0 flex-1 truncate font-mono text-code">{props.path}</h2>
                   <Show when={MARKDOWN.test(props.path)}>
                     <Segments
-                      label="View of the file"
-                      options={VIEWS}
+                      label={t("file.view")}
+                      options={views()}
                       value={isRendered() ? "rendered" : "source"}
                       onChoose={(view) => keepView({ rendered: view === "rendered" })}
                     />
@@ -236,12 +240,7 @@ export default function FilePage() {
             <>
               {/* As tall as the lane's header, so the two read as one strip, as with a file. */}
               <div class="h-10 border-b border-rule" />
-              <Hint>
-                Pick a file at the side, then press a line to comment on it. Hold Shift to take in
-                the lines up to another. Or press the plus beside the file to comment on it as a
-                whole. A Markdown file switches to Rendered at its top, where you press a block to
-                comment on the lines it comes from.
-              </Hint>
+              <Hint>{t("file.pick")}</Hint>
             </>
           }
           lane={

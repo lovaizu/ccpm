@@ -4,7 +4,8 @@ The source of spot's page lies here: a Solid 2 project, built with Vite into
 [plugins/spot/dist](../../plugins/spot/dist/), which spot's server hands to the browser. Each part
 of the page is a component of one layer, a folder of `src/`: `layouts/`, `routes/` for the pages,
 `features/`, and `elements/`, each importing only from the layers below it. `state/` holds what the
-page knows, and `api/` how it talks to the server.
+page knows, `api/` how it talks to the server, and `i18n/` the page's words in each language, the
+Japanese ones held to the English ones' keys by their type.
 
 The page's look follows [DESIGN.md](DESIGN.md): its tokens lie in `src/App.css`, and each part
 built from them is an Element of `src/elements/`, so a component names a token and never a color of

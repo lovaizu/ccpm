@@ -5,7 +5,8 @@
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { events, Refused } from "../api/server";
-import { MissingToken, REOPEN } from "../api/token";
+import { MissingToken, reopen } from "../api/token";
+import { t } from "../i18n/language";
 import { abandon, ask, open, settle } from "./commands";
 import { drop, put, setAll } from "./feedback";
 import { markChanged } from "./files";
@@ -25,8 +26,6 @@ const [session, setSession] = createSignal<Session>();
 // How long the page waits before it tries the link again, once it has ended.
 const RETRY_MS = 2000;
 
-const LOST = `spot: the link to Claude Code ended. The page links again by itself once spot's server runs again, as when you resume the session by claude --resume. To start it now: ${REOPEN}`;
-
 // Tells the user once, as the link ends, and not again at each try that fails after.
 function lose(message: string): void {
   if (link() === "lost") return;
@@ -41,16 +40,14 @@ function readSession(value: unknown): Session {
     return sessionOf(value);
   } catch (error) {
     if (!(error instanceof WrongMessage)) throw error;
-    throw new Error(
-      `spot: the server told of the session in a form that the page can't read: ${error.message}`,
-    );
+    throw new Error(t("notice.badSession", error.message));
   }
 }
 
 // The data of an event, as spot's server/index.ts tells it, with the field that the page reads.
 function fieldOf(data: unknown, field: string, event: string): string {
   const value = (data as Record<string, unknown> | null)?.[field];
-  if (typeof value !== "string") throw new Error(`spot: the event ${event} holds no "${field}"`);
+  if (typeof value !== "string") throw new Error(t("notice.noField", event, field));
   return value;
 }
 
@@ -91,7 +88,7 @@ async function followOnce(signal: AbortSignal): Promise<boolean> {
     // fetch throws a TypeError where it can't reach the server, or once the server has ended.
     if (!(error instanceof TypeError)) throw error;
   }
-  lose(LOST);
+  lose(t("notice.lost", reopen()));
   return true;
 }
 

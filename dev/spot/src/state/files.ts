@@ -1,6 +1,7 @@
 // What the page knows of the files of the session's repository: their paths, the lines of
 // each, and how often each has changed since the page opened, as the server tells it.
 import { createStore } from "solid-js";
+import { t } from "../i18n/language";
 import { ask } from "./commands";
 
 const [changes, setChanges] = createStore<Record<string, number>>({});
@@ -9,7 +10,7 @@ const [changes, setChanges] = createStore<Record<string, number>>({});
 function stringsOf(result: unknown, field: string, command: string): string[] {
   const value = (result as Record<string, unknown> | null)?.[field];
   if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
-    throw new Error(`spot: the result of ${command} holds no "${field}" of strings`);
+    throw new Error(t("notice.noStrings", command, field));
   }
   return value;
 }

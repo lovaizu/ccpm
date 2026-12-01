@@ -51,12 +51,20 @@ skill, says why the page looks as it does. The values are in the tokens of
   page keeps that choice across reloads, for a developer who wants another than the system's. The
   dark page is a dimmed one, about as light as GitHub's dark dimmed, as a page kept open for hours
   reads easier on a lifted dark than on a near-black.
+- **The page speaks the developer's language.** The page's own words, its buttons, labels, names on
+  hover, questions, and notifications, come in English or in Japanese, from one message file for
+  each in [src/i18n/](src/i18n/), and the page starts in the browser's language, in English where
+  that's neither. A globe in the header, beside the scheme's button, turns the page to the other,
+  and the page keeps that choice where it keeps the scheme. The globe names each language in its
+  own words, English and 日本語, so a developer who can't read the page's language still finds theirs.
+  Claude Code's answers stay in the language of the developer's conversation with it, as the page
+  only shows them.
 - **The header shows the session at a glance and acts in few words.** The context used is a button
   that opens a menu under it of Compact conversation and Clear conversation, each with a line on
   what it does to Claude Code's conversation, as a word alone, such as Clear, reads like the
-  threads' Resolve. The scheme's button is an icon, named when the pointer rests on it or focus
-  reaches it, as a press on it costs nothing. An icon button is 32px square with a 16px icon, as
-  GitHub's are, so it lines up with a button with words. The header keeps the rest of its room for
+  threads' Resolve. The buttons of the language and of the scheme are icons, named when the pointer
+  rests on them or focus reaches them, as a press on either costs nothing. An icon button is 32px
+  square with a 16px icon, as GitHub's are, so it lines up with a button with words. The header keeps the rest of its room for
   the branch, the pull request, and the context used. The context used is a thin bar against the
   model's window, with the tokens beside it, so its share reads at once and its figure on a second
   look.
@@ -97,7 +105,7 @@ to the cards a step lighter still.
 | `hover`            | What a pointer rests on, the file open in the tree, the track of the context used, and the ground of a quiet button |
 | `hover-deep`       | A quiet button that the pointer rests on                                                        |
 | `spot`, `on-spot`  | The selected lines' and blocks' numbers, the button that sends or agrees, and a new answer, and the text on them |
-| `mark`             | The selected lines and blocks, the element of the open thread, the file's header while a comment on the whole file is open, and a diagram's notes |
+| `mark`             | The selected lines and blocks, the element of the open thread, the file's header while a comment on the file itself is open, and a diagram's notes |
 | `focus`            | The keyboard focus                                                                              |
 | `warn`             | The bar of the context used past 85%, and its tokens                                            |
 | `danger`           | What failed, a diagram that Mermaid can't draw among it                                         |
@@ -146,7 +154,8 @@ ring outside one would lie under its neighbors. The ring lies inside the number 
 ## Type
 
 - **System sans-serif** sets the chrome, the comments, and a rendered Markdown file. The developer writes comments in their
-  own language, often Japanese, and the system's face holds its kana and kanji. The page loads no
+  own language, often Japanese, and the system's face holds its kana and kanji. The page names its
+  language on `<html>`, so the browser sets the page's Japanese words in the system's Japanese face. The page loads no
   face of its own, as it loads nothing from other sites.
 - **System monospace** sets the code, its path, and the branch, as the developer's editor and
   terminal do. The code takes the faces that its language gives its tokens, as an editor does: a
@@ -171,17 +180,18 @@ lane scroll as one, so each card stays beside its element. All text starts at th
 code keeps its own indentation.
 
 The header holds the page's name at the left, with the branch and its pull request, and at the right
-the context used, which opens the menu of the conversation, and the button of the scheme. The file's
+the context used, which opens the menu of the conversation, and the buttons of the language and
+of the scheme. The file's
 own header holds its path, and, for a Markdown file, the switch of Source and Rendered at its right,
 small, as it changes only how the file reads. The lane's header beside it, as tall, holds the plus
-that comments on the whole file at its left and Resolve all at its right, so the two read as one
+that comments on the file itself at its left and Resolve all at its right, so the two read as one
 strip across the page and stick at its top as the file scrolls. Resolve all asks first, in a dialog
-over the dimmed page, saying how many threads of the file it takes off. The threads on the whole
-file lie at the top of the lane, under the plus.
+over the dimmed page, saying how many threads of the file it takes off. The threads on the file
+itself lie at the top of the lane, under the plus.
 
 ```text
 +---------------------------------------------------------------------------------+
-| o spot  main  PR #12                            [=====-----  420K / 1M]    [s]  |
+| o spot  main  PR #12                        [=====-----  420K / 1M]  [g]  [s]  |
 +---------------+-------------------------------------+---------------------------+
 | > dev         | plugins/spot/README.md              | [+]         [Resolve all] |
 | v plugins     |-------------------------------------|---------------------------|
@@ -199,8 +209,8 @@ file lie at the top of the lane, under the plus.
 +---------------+-------------------------------------+---------------------------+
 ```
 
-In the header, `[s]` is the scheme in use: a screen for System, a sun for Light, or a moon for
-Dark. In the open card, `^` is its fold mark.
+In the header, `[g]` is the globe of the language, and `[s]` is the scheme in use: a screen for
+System, a sun for Light, or a moon for Dark. In the open card, `^` is its fold mark.
 
 The selected lines' numbers turn into one solid pink stroke down the margin, and the lines beside
 them take the pale `mark`. The comment form opens as a card in the lane beside the last selected

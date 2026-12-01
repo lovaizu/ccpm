@@ -5,6 +5,7 @@
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { isObject, keep } from "../api/server";
+import { t } from "../i18n/language";
 
 // Where the user stands as spot's server keeps it, the server's types alone, as it holds the one
 // form of it.
@@ -37,7 +38,7 @@ function viewOf(value: unknown): View {
     (value.open !== undefined && !isObject(value.open)) ||
     (value.rendered !== undefined && typeof value.rendered !== "boolean")
   ) {
-    throw new Error("spot: the server told of where you stand in a form that the page can't read");
+    throw new Error(t("notice.badView"));
   }
   return value as View;
 }

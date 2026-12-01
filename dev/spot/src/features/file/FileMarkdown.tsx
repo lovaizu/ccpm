@@ -9,6 +9,7 @@ import Diagram from "../../elements/Diagram";
 import Hint from "../../elements/Hint";
 import LineNumber from "../../elements/LineNumber";
 import Markdown, { type Leaf } from "../../elements/Markdown";
+import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
 import ColoredLine from "./ColoredLine";
 import { useRuns } from "./highlight";
@@ -54,7 +55,7 @@ export default function FileMarkdown(props: {
   const content = (leaf: Leaf, rendered: () => JSX.Element): JSX.Element => {
     if (leaf.type !== "code") return rendered();
     if (leaf.lang === "mermaid") {
-      return <Diagram source={leaf.value} label={`A Mermaid diagram of ${props.path}`} />;
+      return <Diagram source={leaf.value} label={t("file.diagram", props.path)} />;
     }
     return <ColoredCode language={leaf.lang ?? ""} code={leaf.value} />;
   };
@@ -85,7 +86,7 @@ export default function FileMarkdown(props: {
     );
   };
   return (
-    <Show when={props.text.trim() !== ""} fallback={<Hint>This file is empty.</Hint>}>
+    <Show when={props.text.trim() !== ""} fallback={<Hint>{t("file.empty")}</Hint>}>
       <div class="relative py-2 pr-4 pl-14 font-sans text-body">
         <Markdown text={props.text} leaf={block} />
       </div>

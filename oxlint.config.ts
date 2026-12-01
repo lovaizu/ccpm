@@ -27,7 +27,16 @@ export default defineConfig({
     "sonarjs/cognitive-complexity": ["error", 15],
   },
   overrides: [
-    { files: [`${PAGE}/**`], rules: solidV2.rules },
+    {
+      files: [`${PAGE}/**`],
+      rules: {
+        ...solidV2.rules,
+        // @solid-primitives/i18n's translator calls the function it's given on each word it gives,
+        // in the scope that asks for the word, as a create* or use* function does, but its name
+        // doesn't say so to the rule.
+        "solid/reactivity": ["warn", { customReactiveFunctions: ["translator"] }],
+      },
+    },
     // Each layer below the top imports nothing from the layers above it.
     ...LAYERS.slice(1).map((layer, above) => ({
       files: [`${PAGE}/${layer}/**`],

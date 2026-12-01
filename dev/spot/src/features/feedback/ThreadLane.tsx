@@ -16,6 +16,7 @@ import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
 import { Plus } from "../../elements/Icons";
 import Lane from "../../elements/Lane";
+import { t } from "../../i18n/language";
 import { hasUnseenAnswer, resolveAll, type Thread } from "../../state/feedback";
 import { nameOf } from "./place";
 import ThreadPanel from "./ThreadPanel";
@@ -32,7 +33,7 @@ function Row(props: { thread: Thread }) {
       <Show when={hasUnseenAnswer(props.thread)}>
         <span class="flex shrink-0 items-center gap-1 font-semibold text-spot">
           <Dot />
-          New answer
+          {t("lane.newAnswer")}
         </span>
       </Show>
     </span>
@@ -55,9 +56,9 @@ function threadsOf(card: Card): Thread[] {
 // page.
 function questionOf(count: number, path: string) {
   return {
-    title: `Take ${count === 1 ? "1 thread" : `${count} threads`} off the page?`,
-    description: `Resolve all takes each thread on ${path} off the page, as Resolve takes one. The threads on other files stay.`,
-    agree: "Resolve all",
+    title: t("lane.askTitle", count),
+    description: t("lane.askDoes", path),
+    agree: t("lane.resolveAll"),
   };
 }
 
@@ -133,7 +134,7 @@ export default function ThreadLane(props: {
     }
   };
   return (
-    <aside class="h-full font-sans text-body" aria-label="Threads">
+    <aside class="h-full font-sans text-body" aria-label={t("lane.threads")}>
       {/* Over the lane's top, taking no room, so each card stays beside its element. */}
       <div
         class={[
@@ -144,7 +145,7 @@ export default function ThreadLane(props: {
         <Show when={props.file}>
           {(file) => (
             <>
-              <IconButton label="Comment on the file" onClick={() => file().onCommentOnFile()}>
+              <IconButton label={t("lane.commentOnFile")} onClick={() => file().onCommentOnFile()}>
                 <Plus />
               </IconButton>
               <span class="flex-1" />
@@ -152,9 +153,9 @@ export default function ThreadLane(props: {
                 <Button
                   small
                   onClick={() => resolveFile(file().path)}
-                  pendingAnnouncement="Resolving all"
+                  pendingAnnouncement={t("lane.resolvingAll")}
                 >
-                  Resolve all
+                  {t("lane.resolveAll")}
                 </Button>
               </Show>
             </>
@@ -166,7 +167,7 @@ export default function ThreadLane(props: {
         when={cards().length > 0}
         fallback={
           <div class="pt-10">
-            <Hint>Each comment that you send stays here as a thread, beside what it's about.</Hint>
+            <Hint>{t("lane.empty")}</Hint>
           </div>
         }
       >
@@ -183,7 +184,7 @@ export default function ThreadLane(props: {
                         <Fold
                           value={thread().id}
                           title={<Row thread={thread()} />}
-                          foldLabel="Close, keeping the thread"
+                          foldLabel={t("lane.fold")}
                           onFold={() => props.onOpen(undefined)}
                         >
                           <ThreadPanel thread={thread()} open={thread().id === props.open} />

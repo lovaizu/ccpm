@@ -2,6 +2,7 @@
 // Claude Code session, which opens its thread.
 import { toast } from "@ui-sdk/solid/toast";
 import Panel from "../../elements/Panel";
+import { t } from "../../i18n/language";
 import { comment, type LineRange } from "../../state/feedback";
 import MessageForm from "./MessageForm";
 import { nameOf } from "./place";
@@ -26,17 +27,17 @@ export default function CommentForm(props: {
     const { id, taken } = await comment(props.path, props.range, props.draft);
     props.onSent(id);
     void taken.then(
-      () => toast.success(`Sent your comment on ${place} to Claude Code`),
+      () => toast.success(t("message.sent", place)),
       (error: Error) => toast.error(error.message),
     );
   };
   return (
     <Panel>
       <MessageForm
-        label={`Comment on ${nameOf(props.range)}`}
+        label={t("message.commentOn", nameOf(props.range))}
         draft={props.draft}
         onDraft={(draft) => props.onDraft(draft)}
-        sendLabel="Send to Claude Code"
+        sendLabel={t("message.send")}
         onSend={send}
         onCancel={() => props.onCancel()}
       />

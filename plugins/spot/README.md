@@ -3,14 +3,14 @@
 spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from
 a page in your browser, and sends each comment to your Claude Code session.
 
-Each comment, on lines or on the whole file, stays on the page as a thread, in a lane at the right
+Each comment, on lines or on the file itself, stays on the page as a thread, in a lane at the right
 of the file, beside the place it's about. Claude Code's answer shows in the thread, you reply there
 and ask for the fix, and **Resolve** takes the thread off the page once you're done.
 
 spot is in development, at version 0.1.0. It runs only where Claude Code has turned on plugins'
 function hooks for your account, which you can't turn on yourself. Where it runs, you can pick a
 file, read its code colored by its language, read a Markdown file rendered with its Mermaid
-diagrams drawn, comment on its lines, on a block of the rendered Markdown, or on the whole file, talk
+diagrams drawn, comment on its lines, on a block of the rendered Markdown, or on the file itself, talk
 in each comment's thread, and see each change to the file at once. The page's header shows the branch, its pull request, and the share of the
 session's context in use, and compacts or clears the session. Once you stop spot by `/spot:dn`, the
 next `/spot:up` goes on where you left off, in this session or a later one.
@@ -130,8 +130,8 @@ Claude answers in the language of your conversation with it. In English, the ans
 
 The next `/spot:up`, in this session or a later one in the same repository, opens the page where you
 left off: each thread that you haven't resolved, with its answers, which answers you've read, the
-file that you picked, and the card open in the lane. The page also keeps the scheme that you
-picked and the widths that you gave the file list and the lane. For where spot keeps them, see
+file that you picked, and the card open in the lane. The page also keeps the scheme and the
+language that you picked and the widths that you gave the file list and the lane. For where spot keeps them, see
 [Where does spot keep what you leave?](#where-does-spot-keep-what-you-leave)
 
 The server also stops when the session ends. The next `/spot:up` goes on where you left off then
@@ -254,7 +254,7 @@ its own for the fix: what you ask is a reply like any other.
 ### "Where does a thread show, and how do you tell that Claude Code answered?"
 
 Each thread is a card in the lane at the right of the file, beside the last line it's on, as Google
-Docs keeps its comments beside the text. The threads on the whole file lie at the top of the lane,
+Docs keeps its comments beside the text. The threads on the file itself lie at the top of the lane,
 beside the file's path. The lane shows from the moment the page opens, before you pick a file, so
 the page keeps one layout. It stays as wide as you make it, whether a thread is open or not, and
 scrolls with the file, so a long talk never hides the lines that it's about. Its cards keep clear
@@ -266,7 +266,7 @@ row to open its thread, and the one that was open folds to its row. Press the op
 the fold mark at its top right, to fold it too. The open thread of a line comes first among its threads, with the others folded under
 it. The open card pushes the cards below it down, and its messages scroll inside it once they run
 long. While a thread is open, the file marks its lines, or the file's header for a thread on the
-whole file.
+file itself.
 
 A new comment's form opens in the lane too, as a card beside the last line you selected, or at the
 lane's top for the whole file.
@@ -368,6 +368,19 @@ the scheme in use, a screen for System, a sun for Light, or a moon for Dark, and
 page to the next of them, so you pick your own or go back to your system's. spot keeps your choice
 in every repository, so the page opens in it next time.
 
+### "Can the page show its words in Japanese?"
+
+Yes. The page shows its own words in English or in Japanese: its buttons, labels, the names that
+show on hover, its questions, and its notifications. It starts in your browser's language,
+and in English where that's neither. The globe beside the scheme's button names the language in
+use, and each press turns the page to the other. spot keeps your choice with the scheme, so the
+page opens in it next time, in every repository.
+
+The language of the page changes only its own words. Claude Code answers in the language of your
+conversation with it, whichever language the page shows, and a comment's prompt names its file and
+lines in English. A notification that gives a reason from spot's server or from Claude Code, such
+as why Claude Code didn't take a comment, gives that reason in their words.
+
 ### "What happens to a thread once you're done, or reload the page?"
 
 The fold mark at the top right of the open thread, which shows **Close, keeping the thread** when
@@ -391,7 +404,7 @@ The work goes when you remove the folder, as when you remove a worktree with it.
 Where the file that you picked is no longer a file of the repository, as once it's removed or
 moved, the page lets it go and asks you to pick a file.
 
-spot keeps your preferences, the scheme and the widths of the file list and the lane, in the
+spot keeps your preferences, the scheme, the language, and the widths of the file list and the lane, in the
 data folder that Claude Code gives spot, which an update of spot keeps. They hold in every
 repository.
 

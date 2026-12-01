@@ -3,6 +3,7 @@
 import { formatShortcut, isComposing, matchesShortcut } from "@ui-sdk/core";
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
+import { t } from "../i18n/language";
 import { ask } from "./commands";
 
 /** What a key press in the comment form does, where it does what Claude Code's prompt does. */
@@ -18,7 +19,7 @@ const [keys, setKeys] = createSignal<{ submit: string[]; newline: string[] }>({
 function keystrokesOf(result: unknown, field: string): string[] {
   const value = (result as Record<string, unknown> | null)?.[field];
   if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
-    throw new Error(`spot: the result of keys holds no "${field}" of keystrokes`);
+    throw new Error(t("notice.noKeys", field));
   }
   return value;
 }
@@ -35,9 +36,7 @@ export async function readKeys(): Promise<void> {
     setKeys({ submit: keystrokesOf(result, "submit"), newline: keystrokesOf(result, "newline") });
   } catch (error) {
     if (!(error instanceof Error)) throw error;
-    toast.error(
-      `${error.message}. Until you fix it and reload the page, send a comment by its button.`,
-    );
+    toast.error(t("notice.keysUnread", error.message));
   }
 }
 

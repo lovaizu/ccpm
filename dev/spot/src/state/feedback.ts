@@ -5,6 +5,7 @@
 // in it, and resolves it, or all on a file at once.
 import { createStore } from "solid-js";
 import { resolveThread } from "../api/server";
+import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
 
@@ -29,7 +30,7 @@ const [threads, setThreads] = createStore<Record<string, Thread>>({});
 // A thread in the form that spot's server/thread.ts gives it.
 function threadOf(value: unknown): Thread {
   if (!isThread(value)) {
-    throw new Error("spot: the server told of a thread that the page can't read");
+    throw new Error(t("notice.badThread"));
   }
   return value;
 }
@@ -40,7 +41,7 @@ function threadOf(value: unknown): Thread {
  * list of threads.
  */
 export function setAll(list: unknown): void {
-  if (!Array.isArray(list)) throw new Error("spot: the server told of no list of threads");
+  if (!Array.isArray(list)) throw new Error(t("notice.noThreads"));
   const read = list.map(threadOf);
   keepOnly(read.flatMap((thread) => thread.exchanges.map((exchange) => exchange.id)));
   setThreads((draft) => {
@@ -138,5 +139,5 @@ export async function resolveAll(ids: string[]): Promise<void> {
   const first = failed[0];
   if (first === undefined) return;
   const reason = first.reason instanceof Error ? first.reason.message : String(first.reason);
-  throw new Error(`spot: ${failed.length} of ${ids.length} threads stay on the page: ${reason}`);
+  throw new Error(t("notice.stay", failed.length, ids.length, reason));
 }

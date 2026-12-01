@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
   createConfirm,
 } from "@ui-sdk/solid/alert-dialog";
+import { t } from "../i18n/language";
 import { buttonClass } from "./Button";
 
 /** A question: its `title`, a `description` of what agreeing does, and the agreeing answer. */
@@ -43,7 +44,7 @@ export default function Confirm(props: { asker: Asker }) {
               </AlertDialogDescription>
             </div>
             <div class="mt-4 flex justify-end gap-2">
-              <AlertDialogClose class={buttonClass(false)}>Cancel</AlertDialogClose>
+              <AlertDialogClose class={buttonClass(false)}>{t("lane.cancel")}</AlertDialogClose>
               <AlertDialogClose class={buttonClass(true)} data-variant="solid" value="confirm">
                 {state.payload?.agree}
               </AlertDialogClose>

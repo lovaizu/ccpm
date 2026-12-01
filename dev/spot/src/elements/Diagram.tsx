@@ -2,6 +2,7 @@
 // again as the scheme changes, or, where Mermaid can't draw it, as its source under Mermaid's reason.
 import type { MermaidConfig } from "mermaid";
 import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import { t } from "../i18n/language";
 import CodeBlock from "./CodeBlock";
 
 // Mermaid, fetched only once a diagram shows, as it's larger than the rest of the page.
@@ -161,7 +162,7 @@ export default function Diagram(props: { source: string; label: string }) {
           <div class="flex flex-col gap-1">
             {/* Mermaid's reason points at the place in the source by a line under it, which lines
                 up in the code's face alone. */}
-            <p class="text-danger">Mermaid can't draw this diagram:</p>
+            <p class="text-danger">{t("file.diagramFailed")}</p>
             <pre class="overflow-x-auto font-mono text-code text-danger">{reason()}</pre>
             <CodeBlock>{props.source}</CodeBlock>
           </div>

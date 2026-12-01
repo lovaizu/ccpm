@@ -1,10 +1,11 @@
 // How the number in a file's margin looks, of a line or of a rendered block: in the code's face,
 // right-aligned in the margin's width, muted, and, while selected, bold on the spot's pink.
 import type { JSX } from "@solidjs/web";
+import { t } from "../i18n/language";
 
 /**
  * A button showing `lines.start`, the first of the lines, counted from 1, that its element comes
- * from, named `Line 5` or `Lines 5-9` to screen readers, and pressed while `selected`. `onPress`
+ * from, named `Line 5` or `Lines 5-9`, in the language in use, to screen readers, and pressed while `selected`. `onPress`
  * runs on a press, with its event. `class` places it in the margin.
  */
 export default function LineNumber(props: {
@@ -27,8 +28,8 @@ export default function LineNumber(props: {
       ]}
       aria-label={
         props.lines.start === props.lines.end
-          ? `Line ${props.lines.start}`
-          : `Lines ${props.lines.start}-${props.lines.end}`
+          ? t("file.line", props.lines.start)
+          : t("file.lines", props.lines.start, props.lines.end)
       }
       aria-pressed={props.selected ? "true" : "false"}
       onClick={(event) => props.onPress(event)}

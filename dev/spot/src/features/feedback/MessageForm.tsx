@@ -5,6 +5,7 @@ import { toast } from "@ui-sdk/solid/toast";
 import { createUniqueId, For, Show } from "solid-js";
 import Button from "../../elements/Button";
 import TextField from "../../elements/TextField";
+import { t } from "../../i18n/language";
 import { actionOf, keysShown } from "../../state/keys";
 
 // Breaks the line where the caret is, as Enter does in a textarea, and tells the textarea's
@@ -20,7 +21,7 @@ function KeyList(props: { keys: string[] }) {
     <For each={props.keys}>
       {(key, index) => (
         <>
-          <Show when={index() > 0}>{" or "}</Show>
+          <Show when={index() > 0}>{t("message.or")}</Show>
           <kbd>{key}</kbd>
         </>
       )}
@@ -34,8 +35,8 @@ function KeysHint(props: { id: string }) {
   const phrases = () => {
     const keys = keysShown();
     return [
-      { keys: keys.send, does: "to send" },
-      { keys: keys.newline, does: "to break a line" },
+      { keys: keys.send, does: t("message.toSend") },
+      { keys: keys.newline, does: t("message.toBreak") },
     ].filter((phrase) => phrase.keys.length > 0);
   };
   return (
@@ -113,14 +114,14 @@ export default function MessageForm(props: {
         {props.start}
         <span class="flex-1" />
         <Show when={props.onCancel}>
-          {(cancel) => <Button onClick={() => cancel()()}>Cancel</Button>}
+          {(cancel) => <Button onClick={() => cancel()()}>{t("message.cancel")}</Button>}
         </Show>
         <Show when={props.byKey !== true || keysShown().send.length === 0}>
           <Button
             primary
             disabled={props.draft.trim() === ""}
             onClick={send}
-            pendingAnnouncement="Sending"
+            pendingAnnouncement={t("message.sending")}
           >
             {props.sendLabel}
           </Button>

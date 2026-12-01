@@ -1,6 +1,7 @@
 // How the header shows where the session's work stands in git: the branch checked out, and its pull
 // request, linked.
 import { Show } from "solid-js";
+import { t } from "../../i18n/language";
 import { session } from "../../state/session";
 
 /**
@@ -12,7 +13,7 @@ export default function SessionBranch() {
   return (
     <span class="flex min-w-0 items-center gap-3 text-ink-muted">
       <Show when={session()?.branch}>
-        <span class="truncate font-mono text-code" title="The branch checked out">
+        <span class="truncate font-mono text-code" title={t("header.branch")}>
           {session()?.branch}
         </span>
       </Show>
@@ -23,8 +24,11 @@ export default function SessionBranch() {
           target="_blank"
           rel="noreferrer"
         >
-          PR #{pullRequest()?.number}
-          <Show when={pullRequest()?.state !== "open"}> ({pullRequest()?.state})</Show>
+          {t("header.pullRequest", pullRequest()?.number ?? 0)}
+          <Show when={pullRequest()?.state !== "open"}>
+            {" "}
+            ({pullRequest()?.state === "merged" ? t("header.merged") : t("header.closed")})
+          </Show>
         </a>
       </Show>
     </span>

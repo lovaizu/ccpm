@@ -3,6 +3,7 @@
 import { For, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import LineNumber from "../../elements/LineNumber";
+import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
 import ColoredLine from "./ColoredLine";
 import { useRuns } from "./highlight";
@@ -35,7 +36,7 @@ export default function FileLines(props: {
   const isSelected = (line: number) =>
     props.selected !== undefined && line >= props.selected.start && line <= props.selected.end;
   return (
-    <Show when={props.lines.length > 0} fallback={<Hint>This file is empty.</Hint>}>
+    <Show when={props.lines.length > 0} fallback={<Hint>{t("file.empty")}</Hint>}>
       {/* No line wraps, so a line wider than the pane scrolls sideways, and all the lines with it,
           each as wide as the widest, so its mark and glow reach across what scrolls into view. */}
       <div class="overflow-x-auto">

@@ -48,6 +48,16 @@ export function Screen() {
   );
 }
 
+/** A globe, its meridian and its equator, as the page speaks one language of the world's. */
+export function Globe() {
+  return (
+    <Icon>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c-3 3.2-3 14.8 0 18M12 3c3 3.2 3 14.8 0 18" />
+    </Icon>
+  );
+}
+
 /** A plus, as something is added. */
 export function Plus() {
   return (

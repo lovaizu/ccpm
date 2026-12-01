@@ -7,35 +7,37 @@ import { createSignal, Show } from "solid-js";
 import ActionMenu, { type Action } from "../../elements/ActionMenu";
 import Gauge from "../../elements/Gauge";
 import Spinner from "../../elements/Spinner";
+import { language, t } from "../../i18n/language";
 import { session, upkeep } from "../../state/session";
 
 // Past this percentage of the context used, the header warns, as Claude Code compacts on its own
 // once the context runs full.
 const COMPACT_PAST = 85;
 
-// Tokens in short, such as 420K or 1M, so the figure fits the header.
-const TOKENS = new Intl.NumberFormat("en", { notation: "compact" });
+// Tokens in short, in the language in use, such as 420K or 1M, so the figure fits the header.
+function short(tokens: number): string {
+  return new Intl.NumberFormat(language(), { notation: "compact" }).format(tokens);
+}
 
 function ContextUsed() {
   const context = () => session()?.context;
   return (
     <Show
       when={context()}
-      fallback={<span class="text-small text-ink-muted">Context not yet known</span>}
+      fallback={<span class="text-small text-ink-muted">{t("context.unknown")}</span>}
     >
       {(used) => {
         const isFull = () => used().percent > COMPACT_PAST;
-        const text = () => `${TOKENS.format(used().tokens)} / ${TOKENS.format(used().window)}`;
-        const said = () =>
-          `${text()} tokens, ${used().percent}% of the model's window${isFull() ? ", time to compact" : ""}`;
+        const text = () => `${short(used().tokens)} / ${short(used().window)}`;
+        const said = () => t("context.said", text(), used().percent, isFull());
         return (
           <Gauge
-            label="Context used"
+            label={t("context.used")}
             value={used().tokens}
             max={used().window}
             text={text()}
             spoken={said()}
-            hint={`Context used: ${said()}`}
+            hint={t("context.hint", said())}
             isHigh={isFull()}
           />
         );
@@ -45,29 +47,33 @@ function ContextUsed() {
 }
 
 // What each command does to Claude Code's conversation, as its action in the menu says it, and what
-// shows beside the bar while it waits for Claude Code to be idle and while it runs.
+// shows beside the bar while it waits for Claude Code to be idle and while it runs, each the key of
+// its words in the message files.
 const COMMANDS = {
   compact: {
-    name: "Compact conversation",
-    description: "Summarizes Claude Code's conversation so far, to free its context.",
-    waits: "Compacts once Claude Code is idle",
-    runs: "Compacting",
+    name: "context.compact",
+    description: "context.compactDoes",
+    waits: "context.compactWaits",
+    runs: "context.compacting",
   },
   clear: {
-    name: "Clear conversation",
-    description: "Starts Claude Code's conversation anew. The threads on this page stay.",
-    waits: "Clears once Claude Code is idle",
-    runs: "Clearing",
+    name: "context.clear",
+    description: "context.clearDoes",
+    waits: "context.clearWaits",
+    runs: "context.clearing",
   },
 } as const;
 
 type Command = keyof typeof COMMANDS;
 
-const ACTIONS: Action[] = (Object.keys(COMMANDS) as Command[]).map((command) => ({
-  value: command,
-  name: COMMANDS[command].name,
-  description: COMMANDS[command].description,
-}));
+// The menu's actions, in the language in use.
+function actions(): Action[] {
+  return (Object.keys(COMMANDS) as Command[]).map((command) => ({
+    value: command,
+    name: t(COMMANDS[command].name),
+    description: t(COMMANDS[command].description),
+  }));
+}
 
 /**
  * Shows how much of the session's context is used, as a bar against the model's window with its
@@ -96,8 +102,8 @@ export default function SessionUpkeep() {
   return (
     <span class="flex items-center gap-2">
       <ActionMenu
-        label="Context used, and Claude Code's conversation: compact or clear it"
-        actions={ACTIONS}
+        label={t("context.menu")}
+        actions={actions()}
         disabled={asked() !== undefined}
         onAction={(value) => void run(value as Command)}
       >
@@ -105,9 +111,9 @@ export default function SessionUpkeep() {
       </ActionMenu>
       <Show when={asked()}>
         {(command) => (
-          <Show when={session()?.isBusy} fallback={<Spinner label={COMMANDS[command()].runs} />}>
+          <Show when={session()?.isBusy} fallback={<Spinner label={t(COMMANDS[command()].runs)} />}>
             <span class="text-small text-ink-muted" role="status">
-              {COMMANDS[command()].waits}
+              {t(COMMANDS[command()].waits)}
             </span>
           </Show>
         )}
