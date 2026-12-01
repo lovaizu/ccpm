@@ -178,6 +178,12 @@
       "task": "Show at the lane's top and bottom edge on spot's page where threads of the open file lie out of view: an arrow up or down with how many threads lie that way, such as ↓ 3, shown only while some do, named on hover; a press scrolls the file to the nearest such thread and opens it, folding the one before, so that from a file just opened at its top the user reaches its threads at once; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code"
+    },
+    {
+      "id": "049",
+      "task": "Show the quick word that a fork of the session gives while Claude Code is busy as Claude Code's own on spot's page: no label naming another AI, in the muted text of the note a handed-on question shows, the fork asked to speak as Claude Code in the first person, saying what it's busy with and that it answers once done; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code"
     }
   ],
   "decisions": [
@@ -300,7 +306,8 @@
     "On trying the page the user asked to pick a table's cell, not only the whole table, in the rendered view; a cell's source is a part of its row's line, so its comment names that line and the cell by its column's header and text.",
     "On trying the page the user asked to pick the lines of a code block, such as a directory tree, in the rendered view, as in the source view; added to task 047 with the table's cells, as both pick finer than a block.",
     "On trying the page the user asked to step between a file's threads, as < 2/3 > at the left of the open card, opposite Resolve, as Google Docs and Word step between comments; the order is the threads' places in the file.",
-    "The user offered arrows on the lane in place of < 2/3 > on the open card, as a file opens at its top with no thread open; the lane's edges show an arrow with how many threads lie out of view that way, and a press goes to the nearest, which serves both stepping and finding a thread from a file just opened; the card's < 2/3 > is dropped as the arrows cover it."
+    "The user offered arrows on the lane in place of < 2/3 > on the open card, as a file opens at its top with no thread open; the lane's edges show an arrow with how many threads lie out of view that way, and a press goes to the nearest, which serves both stepping and finding a thread from a file just opened; the card's < 2/3 > is dropped as the arrows cover it.",
+    "On trying the page the user found the label of the quick word, 別の AI による簡易回答（Claude Code ではありません）, and its third person, Claude Code は, needless: the quick word comes from a fork of the same session's conversation, Claude Code to the user; it shows with no label, muted as the handed-on note, in the first person."
   ],
   "rn": "0.14.0"
 }
