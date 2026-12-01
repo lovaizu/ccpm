@@ -33,7 +33,9 @@ skill, says why the page looks as it does. The values are in the tokens of
   system's monospace face, at the size and line height of a terminal, and colors its keywords,
   strings, constants, functions, and comments by the file's language, as an editor does. The page
   draws those colors from its own palette, so the code reads as part of the page, not as a theme
-  pasted into it. A file in no language that the page knows stays in the ink alone.
+  pasted into it. The code takes the faces of its tokens too, as [Type](#type) says. A file in a
+  language that the page doesn't carry stays in the ink alone, as the page carries only the
+  languages common in repositories, so that every copy of spot stays small.
 - **The page starts in the system's light or dark.** The terminal beside it does, so the page
   matches it with no setting. A button in the header turns the page through System, Light, and
   Dark, and shows the one in use: a screen for System, a sun for Light, and a moon for Dark. The
@@ -125,7 +127,9 @@ ring outside one would lie under its neighbors. The ring lies inside the number 
   own language, often Japanese, and the system's face holds its kana and kanji. The page loads no
   face of its own, as it loads nothing from other sites.
 - **System monospace** sets the code, its path, and the branch, as the developer's editor and
-  terminal do.
+  terminal do. The code takes the faces that its language gives its tokens, as an editor does: a
+  heading and strong text of Markdown in bold, its emphasis in italic, and its links underlined, so
+  that a Markdown file shows its structure in its source lines as well.
 
 The scale has four sizes: `body` for the chrome and the comments, `small` for the context used,
 the words of Compact and Clear, and the names that show on hover, `code` for the file, with the taller line height of a terminal,

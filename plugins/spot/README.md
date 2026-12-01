@@ -279,12 +279,50 @@ text, as the page loads nothing from other sites.
 ### "Does the page color the code as your editor does?"
 
 Yes. The page colors the keywords, strings, constants, functions, and comments of each file by its
-language. The colors come from the page's own palette and follow its light or dark scheme. The
-page finds the language from the file's extension, such as `.ts`, `.py`, or `.md`, or from its
-whole name, such as `Dockerfile`, by the names that [Shiki](https://shiki.style/languages), the
-highlighter that the page uses, gives its languages. A file in no language that Shiki knows shows
-in plain text. You pick lines, and the
-threads lie beside them, the same in a colored file as in a plain one.
+language. The colors come from the page's own palette and follow its light or dark scheme. The code
+takes the faces of its tokens as well: a Markdown file's headings and strong text show in bold, its
+emphasis in italic, and its links underlined. You pick lines, and the threads lie beside them, the
+same in a colored file as in a plain one.
+
+The page colors the languages common in repositories, so that spot stays small. It finds a file's
+language by the file's extension or its whole name, in capitals or not, from the names that
+[Shiki](https://shiki.style/languages), the highlighter that the page uses, gives the language:
+
+| Language           | Names                                       |
+| ------------------ | ------------------------------------------- |
+| C                  | `c`                                         |
+| C++                | `cpp`, `c++`                                |
+| C#                 | `csharp`, `c#`, `cs`                        |
+| CSS                | `css`                                       |
+| Diff               | `diff`                                      |
+| Dockerfile         | `docker`, `dockerfile`                      |
+| Go                 | `go`                                        |
+| HTML               | `html`                                      |
+| INI                | `ini`, `properties`                         |
+| Java               | `java`                                      |
+| JavaScript         | `javascript`, `js`, `cjs`, `mjs`            |
+| JSON               | `json`                                      |
+| JSON with comments | `jsonc`                                     |
+| JSX                | `jsx`                                       |
+| Kotlin             | `kotlin`, `kt`, `kts`                       |
+| Makefile           | `make`, `makefile`                          |
+| Markdown           | `markdown`, `md`                            |
+| PHP                | `php`                                       |
+| Python             | `python`, `py`                              |
+| Ruby               | `ruby`, `rb`                                |
+| Rust               | `rust`, `rs`                                |
+| SCSS               | `scss`                                      |
+| Shell              | `shellscript`, `bash`, `sh`, `shell`, `zsh` |
+| SQL                | `sql`                                       |
+| Swift              | `swift`                                     |
+| TOML               | `toml`                                      |
+| TSX                | `tsx`                                       |
+| TypeScript         | `typescript`, `ts`, `cts`, `mts`            |
+| XML                | `xml`                                       |
+| YAML               | `yaml`, `yml`                               |
+
+So `app.ts` and `Dockerfile` show colored. A file in any other language shows in plain text, as
+does a file whose colors fail to load, such as when spot's server stops.
 
 A line longer than 1000 characters, such as one of a minified bundle, shows in plain text, as
 coloring it would hold up the page. A line that Claude Code changes shows in plain text for a

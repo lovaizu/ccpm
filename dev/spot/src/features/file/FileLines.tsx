@@ -11,9 +11,9 @@ import { runsOf, type Run } from "./highlight";
  * calls `onSelect` with that line alone; with Shift held, with the lines from the one pressed
  * before to this one. No line wraps: where one is wider than the place given, the lines scroll
  * sideways together. Each line's item carries `data-line` with its number, so what lies beside
- * the file finds where the line is. Each line's code takes the colors of the language that `path`
- * names, as runsOf() of highlight.ts reads it, once they come, and shows plain until then, or for
- * good where `path` names no language that it knows.
+ * the file finds where the line is. Each line's code takes the colors and faces of the language
+ * that `path` names, as runsOf() of highlight.ts reads it, once they come, and shows plain until
+ * then, or for good where runsOf() gives none.
  */
 export default function FileLines(props: {
   path: string;
