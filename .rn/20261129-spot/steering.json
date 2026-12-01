@@ -151,7 +151,9 @@
       "id": "032",
       "task": "Have Claude Code, on each comment or reply from spot's page, hand a question to a background subagent of its own that answers it, and make a request to change a file itself, one at a time; post each subagent's answer in the thread of the comment it answers, with its progress shown as now, so that answers to several questions come back side by side; each question and its answer stay in the terminal's conversation too; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

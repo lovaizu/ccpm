@@ -50,7 +50,9 @@ skill, says why the page looks as it does. The values are in the tokens of
 - **Motion answers the developer, with two exceptions.** A button gives a little as it's pressed,
   and the switch's outline slides to the new choice. The only motions that come unasked are the dot
   of a new answer, which pops in once, and the ring under a comment that turns while Claude Code
-  works on it, as both tell the developer of the answer they wait for. None of it moves where the
+  works on it, as both tell the developer of the answer they wait for. Claude Code hands each
+  question to a subagent in the background, so several rings may turn at once, one in each thread
+  whose answer is on its way, and each stops as its own answer comes, in any order. None of it moves where the
   system asks for reduced motion.
 
 ## Color

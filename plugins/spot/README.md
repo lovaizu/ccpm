@@ -230,7 +230,10 @@ file's threads lie at the top of the lane, beside the file's path.
 
 Yes. Each prompt that spot sends names an id of its own, the `<id>` in its first line. Once the turn
 that the prompt started ends, spot takes Claude Code's last answer of that turn and shows it under
-that prompt in its thread alone. A turn that you start in the terminal shows in no thread.
+that prompt in its thread alone. Where Claude Code hands a question to a subagent, the subagent's
+task holds the same first line, and spot shows the subagent's report under that prompt in its
+thread, in place of what Claude Code said as it handed the question on. A turn that you start in
+the terminal shows in no thread.
 
 Where you interrupt the turn, the thread says that you interrupted it, in place of an answer, even
 where Claude Code had written part of one.
@@ -239,7 +242,9 @@ where Claude Code had written part of one.
 
 Yes. Each reply enters the session as your next prompt, which names the file and the lines, as
 `A reply from spot on README.md, lines 5-9 (<id>):`. The session's conversation holds your comment,
-each reply, and Claude Code's answers, as if you had typed them there.
+each reply, and Claude Code's answers, as if you had typed them there. Where a subagent answers a
+question, its report reaches the session's conversation too, as each background subagent's report
+does.
 
 ### "How do you ask for the fix?"
 
@@ -363,6 +368,24 @@ completion fails, or where Claude Code has started on your comment before the qu
 
 spot hands the session one comment or reply at a time, and the next once the turn of the one before
 ends. Each comment and reply then gets its own answer in its own thread.
+
+### "Do you wait for one answer before you ask the next?"
+
+No. Where a comment or a reply asks a question, such as why a line says what it says, Claude Code hands
+it to a subagent of its own in the background and ends its turn, so it takes your next comment at
+once. Each subagent's report shows in the thread of the question it answers, so answers to several
+questions come back side by side, each in its own thread, in the order they're done.
+
+Where a comment or a reply asks Claude Code to change a file, alone or with a question, Claude Code
+makes the change itself, one at a time, as two changes to the same file at once could undo each
+other.
+
+The thread shows where each stands as it does for any comment: the turning ring beside
+**Claude Code is working on it** turns until the subagent's report, or Claude Code's own answer,
+takes its place. Several rings can turn at once, one under each question that a subagent works on.
+Beside each prompt, spot gives Claude Code a note that the terminal doesn't show: hand a question
+to a subagent, and make a change yourself. spot also runs each subagent that answers a question of
+the page in the background, even where Claude Code asked for one in the foreground.
 
 ### "Can you look after the session from the page?"
 

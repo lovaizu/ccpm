@@ -4,10 +4,12 @@
 // the page sends, which commands.ts routes, the order in which the page's prompts go to the
 // session, one at a time, and where each prompt of the page stands, waiting while Claude Code is
 // busy or in the turn that it started, and how that turn ended, which go back to the server under
-// that prompt's id; when another AI's quick answer is asked for a prompt of the page, at once while
-// Claude Code is busy with a turn, which goes to the server under that prompt's id too; and when
-// the session that the page's header shows is told to the server: as the server starts, as each
-// turn starts and ends, and once the conversation is cleared or compacted.
+// that prompt's id; which background subagent answers a question of the page in Claude Code's
+// place, whose report then goes to the server as that prompt's answer, in place of the end of the
+// turn that handed it on; when another AI's quick answer is asked for a prompt of the page, at
+// once while Claude Code is busy with a turn, which goes to the server under that prompt's id too;
+// and when the session that the page's header shows is told to the server: as the server starts,
+// as each turn starts and ends, and once the conversation is cleared or compacted.
 import type {
   EngineInterface,
   ModelForkResult,
@@ -20,6 +22,7 @@ import type {
 import type { Session } from "../server/session";
 import type { Progress as ThreadProgress } from "../server/thread";
 import { idOfPrompt, routeOf, type Params } from "./commands";
+import { HANDOFF } from "./handoff";
 import { headerOf } from "./header";
 import { interimAsk, interimText } from "./interim";
 import { isPublished } from "./published";
@@ -99,8 +102,9 @@ type Waiting = { id: string; text: string; command: string; taken: (result: unkn
 /**
  * The server this session runs, where /spot:up started one, the session as the page's header shows
  * it, whether a pull is under way, the prompts of the page waiting to go to the session, the id of
- * the one in the session whose turn hasn't ended, and the id of the prompt that each turn under way
- * started, by the turn's id.
+ * the one in the session whose turn hasn't ended, the id of the prompt that each turn under way
+ * started, by the turn's id, the ids of the prompts whose turn under way handed them to a
+ * subagent, and the id of the prompt that each such subagent answers, by the subagent's id.
  */
 type State = {
   running?: Running;
@@ -109,6 +113,8 @@ type State = {
   waiting: Waiting[];
   inSession?: string;
   turns: Map<string, string>;
+  handed: Set<string>;
+  answering: Map<string, string>;
 };
 
 /**
@@ -418,11 +424,30 @@ function endingOf(e: TurnCompleteInput): { interrupted: true } | { answer: strin
   };
 }
 
-/** Posts how the turn `e` ended to the server, where a prompt of the page started the turn. */
-async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput): Promise<void> {
+/**
+ * Gives the id of the page's prompt whose answer the turn `e` ends with, and forgets the turn: the
+ * prompt that a subagent of `e` answers, or the prompt that started a turn of the main loop `e`,
+ * where that turn didn't hand it to a subagent; else undefined.
+ */
+function answeredBy(state: State, e: TurnCompleteInput): string | undefined {
+  if (e.agentId !== undefined) {
+    const id = state.answering.get(e.agentId);
+    state.answering.delete(e.agentId);
+    return id;
+  }
   const id = state.turns.get(e.turnId);
-  if (id === undefined) return;
   state.turns.delete(e.turnId);
+  // The subagent's report is the answer, whether it comes before this turn ends or after.
+  return id !== undefined && state.handed.delete(id) ? undefined : id;
+}
+
+/**
+ * Posts how the turn `e` ended to the server, where it ends with the answer of a prompt of the
+ * page, as answeredBy gives it.
+ */
+async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput): Promise<void> {
+  const id = answeredBy(state, e);
+  if (id === undefined) return;
   await postToPage($, state, "/answers", { id, ...endingOf(e) }, "Claude Code's answer");
 }
 
@@ -432,7 +457,10 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
  * a time, and posts to the server under each prompt's id another AI's quick answer of what Claude
  * Code is busy with, where the prompt came while a turn ran and the fork gave one, whether it waits
  * while Claude Code is busy, once the turn of the main loop that it started runs, and how that turn
- * ended, and the session as the page's header shows it; keeps the server as the session ends, and
+ * ended, or, where the turn handed the prompt to a subagent, the subagent's report, and the session
+ * as the page's header shows it; tells the model, beside each prompt of the page, to hand a question
+ * to a subagent in the background and to make a change itself, and runs each subagent given such a
+ * prompt in the background; keeps the server as the session ends, and
  * starts it again as `claude --resume` resumes that session.
  */
 export const register: Register = (on, options) => {
@@ -441,6 +469,8 @@ export const register: Register = (on, options) => {
     isPulling: false,
     waiting: [],
     turns: new Map(),
+    handed: new Set(),
+    answering: new Map(),
   };
 
   on("session.start", async ($, e, next) => {
@@ -462,6 +492,25 @@ export const register: Register = (on, options) => {
   on("tool.run", { tool: "mcp__spot__start" }, ($, e) => runStart($, state, options, e));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
 
+  // Each prompt of the page goes to the model with what HANDOFF tells it, which the user doesn't see.
+  on("prompt.submit", ($, e, next) => {
+    if (state.inSession === undefined || idOfPrompt(e.text) !== state.inSession) return next(e);
+    return next({ ...e, context: [...(e.context ?? []), HANDOFF] });
+  });
+
+  // A subagent that the main loop gives a prompt of the page whose turn runs answers it, as
+  // HANDOFF asks; in the background, whatever the call asked, so that the next prompt goes on.
+  on("agent.spawn", async ($, e, next) => {
+    const id = e.parentAgentId === undefined ? idOfPrompt(e.prompt) : undefined;
+    if (id === undefined || ![...state.turns.values()].includes(id)) return next(e);
+    const spawned = await next({ ...e, background: true });
+    if (spawned.agentId !== undefined) {
+      state.handed.add(id);
+      state.answering.set(spawned.agentId, id);
+    }
+    return spawned;
+  });
+
   // A turn of the main loop that a prompt of the page started names the prompt's id in its text.
   on("turn.start", ($, e, next) => {
     if (e.agentId === undefined) setBusy($, state, true);
@@ -474,7 +523,10 @@ export const register: Register = (on, options) => {
   });
 
   on("turn.complete", async ($, e, next) => {
-    if (e.agentId !== undefined) return next(e);
+    if (e.agentId !== undefined) {
+      await postEnding($, state, e);
+      return next(e);
+    }
     setBusy($, state, false);
     // The turn may have checked out a branch, opened a pull request, and filled the context.
     void refresh($, state);
