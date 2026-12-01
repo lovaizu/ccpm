@@ -83,7 +83,8 @@
               "Answers that come back side by side let the user give feedback one place after another without waiting on each answer.",
               "Claude Code, told how, tells a question from a request to change a file, and hands only questions to subagents.",
               "A background subagent's answer reaches the thread it answers, and the terminal's conversation too."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       },
