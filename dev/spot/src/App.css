@@ -31,6 +31,10 @@
   --color-mark: light-dark(#fbe3ed, #552a40);
   --color-warn: light-dark(#9a4a00, #eba640);
   --color-danger: light-dark(#b3261e, #ff9488);
+  /* The hues of GitHub's alerts of a note, a tip, and what's important, dulled toward the grays. */
+  --color-note: light-dark(#3b6597, #94b6e0);
+  --color-tip: light-dark(#3a734a, #8fc79c);
+  --color-important: light-dark(#7448a3, #c4a6ea);
 
   /* Japanese comes in the comments, so each stack ends with faces that hold kana and kanji. */
   --font-sans:
@@ -47,6 +51,16 @@
   --text-code--line-height: 1.5rem;
   --text-title: 1rem;
   --text-title--line-height: 1.5rem;
+  /* A rendered document's text and its headings, at about GitHub's sizes, the lines a little apart
+     for kana and kanji. */
+  --text-document: 1rem;
+  --text-document--line-height: 1.75rem;
+  --text-heading-1: 1.875rem;
+  --text-heading-1--line-height: 2.5rem;
+  --text-heading-2: 1.5rem;
+  --text-heading-2--line-height: 2rem;
+  --text-heading-3: 1.25rem;
+  --text-heading-3--line-height: 1.75rem;
 
   --spacing: 0.25rem;
 

@@ -15,6 +15,10 @@ const DIST = "../../plugins/spot/dist";
 const LICENSES = "LICENSES.md";
 // Packages that reach the page only through its CSS, which the page's JavaScript doesn't name.
 const CSS_PACKAGES = ["tailwindcss"];
+// KaTeX's styles, which name each of its fonts in three formats, and the older two among them, which
+// every browser that runs the page reads in WOFF2 too, so the page carries the fonts in WOFF2 alone.
+const KATEX_STYLES = /\/katex\/dist\/katex\.min\.css$/;
+const OLD_FONTS = /,url\([^)]+\.(?:woff|ttf)\) format\("(?:woff|truetype)"\)/g;
 // A package's license file, as Vite finds one by the start of its name.
 const LICENSE_FILE = /^(?:licen[cs]e|copying)/i;
 // A license file named only as one, such as LICENSE or LICENSE.md, which a package may hold beside
@@ -81,6 +85,13 @@ export default defineConfig({
     solid({ start: true, extensions: [".jsx", ".tsx"] }),
     fileRoutes({ types: true }),
     tailwindcss(),
+    {
+      name: "spot:katex-fonts",
+      enforce: "pre",
+      transform(code, id) {
+        return KATEX_STYLES.test(id) ? code.replace(OLD_FONTS, "") : undefined;
+      },
+    },
     {
       // Solid's plugin sets the page's folder to dist/client, so this one, after it, moves it.
       name: "spot:dist",

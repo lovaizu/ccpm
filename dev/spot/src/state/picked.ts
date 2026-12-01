@@ -1,9 +1,10 @@
 // Which file the page shows: the one that the address names by its search parameter `path`, so that
 // a reload or a step back shows the same file, kept with where the user stands in the work, so that
 // an address that names none, as the one /spot:up gives, shows the file picked last, while it's
-// still a file of the repository, until the user closes it.
+// still a file of the repository, until the user closes it; and where a link to a file of the
+// repository leads, at the heading it names.
 import { useSearchParams } from "@solidjs/router";
-import { createEffect } from "solid-js";
+import { createEffect, createSignal } from "solid-js";
 import { pathsOfFiles } from "./files";
 import { isRestored, keepView, keptView } from "./view";
 
@@ -71,4 +72,42 @@ export function useKeptPick(): void {
       );
     },
   );
+}
+
+// The heading that the page is to scroll to once the file that holds it shows, as a link to it
+// asked, until it has.
+const [landing, setLanding] = createSignal<{ path: string; fragment: string } | undefined>();
+
+/**
+ * Gives, under the router, where a link to a file of the repository leads: `href`, the page's
+ * address that names the file at `path`, from the repository's top, keeping the token, as a link
+ * opened in a tab of its own goes there; and `open`, which has the address name it, and the page
+ * scroll to its heading `fragment`, where given, once it shows, as headingOn() gives it.
+ */
+export function useFileLinks(): {
+  href: (path: string) => string;
+  open: (path: string, fragment: string | undefined) => void;
+} {
+  const [, setSearch] = useSearchParams();
+  return {
+    href: (path) => `?${new URLSearchParams({ path }).toString()}${location.hash}`,
+    open: (path, fragment) => {
+      setLanding(fragment === undefined ? undefined : { path, fragment });
+      setSearch({ path });
+    },
+  };
+}
+
+/**
+ * Gives, tracked, the heading of the file at `path` that a link asked the page to scroll to, or
+ * undefined where none waits.
+ */
+export function headingOn(path: string): string | undefined {
+  const now = landing();
+  return now?.path === path ? now.fragment : undefined;
+}
+
+/** Lets go of the heading that waited, once the page has scrolled to it. */
+export function landed(): void {
+  setLanding(undefined);
 }

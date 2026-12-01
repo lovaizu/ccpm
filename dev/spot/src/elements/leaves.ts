@@ -2,43 +2,58 @@
 // line of the text that a code block's code starts on.
 import type { Code, Nodes, Root } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
+import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
 import { gfmFromMarkdown } from "mdast-util-gfm";
+import { mathFromMarkdown } from "mdast-util-math";
+import { frontmatter } from "micromark-extension-frontmatter";
 import { gfm } from "micromark-extension-gfm";
+import { math } from "micromark-extension-math";
 
 // The kinds of leaf block, as mdast names them.
-const LEAF_KINDS = ["paragraph", "heading", "code", "thematicBreak", "html", "table"] as const;
+const LEAF_KINDS = [
+  "yaml",
+  "paragraph",
+  "heading",
+  "code",
+  "math",
+  "thematicBreak",
+  "html",
+  "table",
+] as const;
 
 /**
- * A leaf block, as CommonMark names a block that holds no other block, a table of GitHub's counted
- * among them: a paragraph, a heading, a code block, a thematic break, a block of raw HTML, or a
- * table. A list's items and a quote hold leaves, so each text of the Markdown lies in one leaf.
+ * A leaf block, as CommonMark names a block that holds no other block, the front matter, a table and
+ * a block of math of GitHub's counted among them: the front matter, a paragraph, a heading, a code
+ * block, a block of math, a thematic break, a block of raw HTML, or a table. A list's items and a quote hold leaves, so each text of
+ * the Markdown lies in one leaf.
  */
 export type Leaf = Extract<Nodes, { type: (typeof LEAF_KINDS)[number] }>;
 
 const LEAVES: ReadonlySet<string> = new Set(LEAF_KINDS);
 
-/** Gives whether `node` is a leaf block. */
-export function isLeaf(node: Nodes): node is Leaf {
+// Whether `node` is a leaf block.
+function isLeaf(node: Nodes): node is Leaf {
   return LEAVES.has(node.type);
 }
 
-/** Gives the syntax tree of `text`, Markdown as GitHub reads it, as mdast names its nodes. */
+/**
+ * Gives the syntax tree of `text`, Markdown as GitHub reads it, its YAML front matter and its math
+ * among it, as mdast names its nodes.
+ */
 export function treeOf(text: string): Root {
-  return fromMarkdown(text, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
-}
-
-// The leaves within `node`, in their order down the text.
-function leavesIn(node: Nodes): Leaf[] {
-  if (isLeaf(node)) return [node];
-  return "children" in node ? node.children.flatMap(leavesIn) : [];
+  return fromMarkdown(text, {
+    extensions: [frontmatter(["yaml"]), gfm(), math()],
+    mdastExtensions: [frontmatterFromMarkdown(["yaml"]), gfmFromMarkdown(), mathFromMarkdown()],
+  });
 }
 
 /**
- * Gives the leaf blocks of `text`, Markdown as GitHub reads it, in their order down the text, each
- * with the `position` of the lines it comes from, or [] where it holds none, as in an empty text.
+ * Gives the leaf blocks within `node`, in their order down the text, or [] where it holds none, as
+ * an empty text's tree.
  */
-export function leavesOf(text: string): Leaf[] {
-  return leavesIn(treeOf(text)).filter((leaf) => leaf.position !== undefined);
+export function leavesIn(node: Nodes): Leaf[] {
+  if (isLeaf(node)) return [node];
+  return "children" in node ? node.children.flatMap(leavesIn) : [];
 }
 
 // The start of a fence, which a fenced code block opens with, and an indented one doesn't.
@@ -54,4 +69,32 @@ export function codeStartOf(code: Code, text: string): number {
   if (start === undefined) return 1;
   const first = text.split("\n")[start.line - 1] ?? "";
   return FENCE.test(first.slice(start.column - 1)) ? start.line + 1 : start.line;
+}
+
+// The languages of a code block that GitHub draws as a picture but the page doesn't, by the name of
+// what it draws.
+const UNRENDERED: Readonly<Record<string, string>> = {
+  geojson: "GeoJSON",
+  topojson: "TopoJSON",
+  stl: "STL",
+};
+
+/**
+ * Gives how the page draws `code`, a code block, in place of its code: `diagram` for a Mermaid
+ * diagram, `formula` for a block of math, as GitHub draws each, or undefined for code.
+ */
+export function drawingOf(code: Code): "diagram" | "formula" | undefined {
+  const language = code.lang?.toLowerCase();
+  if (language === "mermaid") return "diagram";
+  if (language === "math") return "formula";
+  return undefined;
+}
+
+/**
+ * Gives the name of what GitHub draws `code`, a code block, as, where the page shows its code in
+ * place of the picture, such as GeoJSON for a map, or undefined for any other block.
+ */
+export function unrenderedOf(code: Code): string | undefined {
+  const language = code.lang?.toLowerCase() ?? "";
+  return Object.hasOwn(UNRENDERED, language) ? UNRENDERED[language] : undefined;
 }

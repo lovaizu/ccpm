@@ -4,6 +4,7 @@ import type { MermaidConfig } from "mermaid";
 import { createEffect, createSignal, Show } from "solid-js";
 import { t } from "../i18n/language";
 import CodeBlock from "./CodeBlock";
+import { untilStale } from "./settled";
 import { schemeChanges } from "./schemes";
 
 // Mermaid, fetched only once a diagram shows, as it's larger than the rest of the page.
@@ -90,7 +91,6 @@ export default function Diagram(props: { source: string; label: string }) {
   createEffect(
     () => ({ source: props.source, scheme: schemeChanges() }),
     ({ source }) => {
-      let current = true;
       const draw = async () => {
         if (host === undefined) return;
         const config = configOf(host);
@@ -100,26 +100,22 @@ export default function Diagram(props: { source: string; label: string }) {
         const { svg } = await drawer.render(`spot-diagram-${drawn}`, source);
         return svg;
       };
-      draw().then(
+      // The source or the scheme may change again before the diagram comes, which then comes too
+      // late to show.
+      return untilStale(
+        draw(),
         (svg) => {
-          // As an image, nothing of the diagram runs or styles the page. Mermaid gives the diagram's
-          // own width as the most it takes, which an image would stretch past to the width of the
-          // file.
-          if (current && svg !== undefined)
+          // As an image, nothing of the diagram runs or styles the page. Mermaid gives the
+          // diagram's own width as the most it takes, which an image would stretch past to the
+          // width of the file.
+          if (svg !== undefined)
             setShown({
               image: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
               width: /max-width:\s*([\d.]+px)/.exec(svg)?.[1],
             });
         },
-        (error: unknown) => {
-          if (current) setShown({ why: error instanceof Error ? error.message : String(error) });
-        },
+        (why) => setShown({ why }),
       );
-      // The source or the scheme may change again before the diagram comes, which then comes too
-      // late to show.
-      return () => {
-        current = false;
-      };
     },
   );
   const why = () => {

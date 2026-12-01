@@ -54,8 +54,20 @@ const ja: Messages = {
     resizeThreads: "スレッド欄の幅を変更",
     line: (line) => `${line} 行目`,
     lines: (start, end) => `${start}〜${end} 行目`,
-    diagram: (path) => `${path} の Mermaid 図`,
     diagramFailed: "この Mermaid 図を描画できません:",
+  },
+  markdown: {
+    diagram: "Mermaid 図",
+    formulaFailed: (why) => `この数式を表示できません: ${why}`,
+    unrendered: (name) => `${name} はここでは描画できないため、ソースを表示しています。`,
+    footnotes: "脚注",
+    backToReference: (reference, again) =>
+      `参照 ${reference}${again > 0 ? `-${again}` : ""} に戻る`,
+    note: "注記",
+    tip: "ヒント",
+    important: "重要",
+    warning: "警告",
+    caution: "注意",
   },
   image: {
     unshown: (why) => `画像を表示できません: ${why}`,
@@ -66,6 +78,10 @@ const ja: Messages = {
     unreachable: "spot のサーバーに接続できません",
     refused: "サーバーがこのページのトークンを拒否しました",
     answered: (status) => `サーバーが ${status} を返しました`,
+    insecure: "http: のアドレスはこのページでは読み込みません",
+    notLoaded: "サイトから画像が返りませんでした",
+    unsafe: "GitHub が読み込むアドレスではありません",
+    nowhere: "読み込み元のファイルがありません",
   },
   place: {
     file: "ファイル全体",

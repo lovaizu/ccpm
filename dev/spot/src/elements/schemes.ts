@@ -22,3 +22,14 @@ export function schemeChanges(): number {
   }
   return changes();
 }
+
+/**
+ * Gives, tracked, whether the page shows its dark scheme: the one the user picked, or else the
+ * system's.
+ */
+export function isDark(): boolean {
+  schemeChanges();
+  const picked = document.documentElement.dataset.colorScheme;
+  if (picked === "dark" || picked === "light") return picked === "dark";
+  return matchMedia("(prefers-color-scheme: dark)").matches;
+}

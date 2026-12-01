@@ -2,6 +2,7 @@
 // the page's token and shown as GitHub shows it, at most as wide as the file, read again on each
 // change to its file, or, where it can't be shown, as its alt text with why.
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import UnshownImage from "../../elements/UnshownImage";
 import { t } from "../../i18n/language";
 import { changesOf, imageOf, Unshown } from "../../state/files";
 
@@ -11,11 +12,18 @@ type Shown = { source: string } | { why: () => string };
 
 /**
  * Shows the image at `path`, from the repository's top, named `alt` to screen readers and `title`
- * on hover, read again as the server tells a change to it, and nothing until it comes. Where it
+ * on hover, at the `width` and `height` that the text gives, where it gives them, read again as the
+ * server tells a change to it, and nothing until it comes. Where it
  * can't be shown, as for no such file, a file outside the repository or of another kind, a file
  * that isn't a readable image, or a server out of reach, shows `alt` with why.
  */
-export default function FileImage(props: { path: string; alt: string; title: string | undefined }) {
+export default function FileImage(props: {
+  path: string;
+  alt: string;
+  title: string | undefined;
+  width?: string | undefined;
+  height?: string | undefined;
+}) {
   const [shown, setShown] = createSignal<Shown | undefined>();
   // The address made for the image shown, which holds it in memory until it's let go, once another
   // takes its place or the image leaves the page. It stays until then, so the image stays on the
@@ -67,17 +75,13 @@ export default function FileImage(props: { path: string; alt: string; title: str
             src={image()}
             alt={props.alt}
             title={props.title}
+            width={props.width}
+            height={props.height}
             onError={() => show({ why: () => t("image.unreadable") })}
           />
         )}
       </Show>
-      <Show when={why()}>
-        {(reason) => (
-          <span>
-            {props.alt} <span class="text-small text-danger">{t("image.unshown", reason()())}</span>
-          </span>
-        )}
-      </Show>
+      <Show when={why()}>{(reason) => <UnshownImage alt={props.alt} why={reason()()} />}</Show>
     </>
   );
 }

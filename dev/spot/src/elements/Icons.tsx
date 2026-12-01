@@ -111,3 +111,52 @@ export function ArrowDown() {
     </Icon>
   );
 }
+
+/** A circle with an i, as an alert gives a note. */
+export function Info() {
+  return (
+    <Icon>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 16v-5M12 8h.01" />
+    </Icon>
+  );
+}
+
+/** A light bulb, as an alert gives a tip. */
+export function Bulb() {
+  return (
+    <Icon>
+      <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+    </Icon>
+  );
+}
+
+/** A speech bubble with an exclamation mark, as an alert says what's important. */
+export function Speech() {
+  return (
+    <Icon>
+      <path d="M4 5h16v11H9l-5 4z" />
+      <path d="M12 8v3M12 13.5h.01" />
+    </Icon>
+  );
+}
+
+/** A triangle with an exclamation mark, as an alert warns. */
+export function Warning() {
+  return (
+    <Icon>
+      <path d="M12 3 2 20h20z" />
+      <path d="M12 10v4M12 17h.01" />
+    </Icon>
+  );
+}
+
+/** An octagon with an exclamation mark, as an alert cautions. */
+export function Stop() {
+  return (
+    <Icon>
+      <path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" />
+      <path d="M12 8v4M12 15.5h.01" />
+    </Icon>
+  );
+}

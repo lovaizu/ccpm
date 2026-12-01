@@ -40,15 +40,18 @@ function views() {
 }
 
 // The file at the left and the lane at the right, at the width the user picked, with the border
-// between them that the user drags, scrolling as one, so each card stays beside its element.
-function FileAndLane(props: { file: JSX.Element; lane: JSX.Element }) {
+// between them that the user drags, scrolling as one, so each card stays beside its element. A
+// rendered file lies on the chrome's gray, as FileMarkdown sets it on a sheet of its own.
+function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: boolean }) {
   return (
     <Panes
       together
       widths={{ lane: widthOf("lane") }}
       onWidth={(_, width) => keepWidth("lane", width)}
     >
-      <Pane min="20rem">{props.file}</Pane>
+      <Pane min="20rem" class={props.rendered === true ? "bg-canvas" : undefined}>
+        {props.file}
+      </Pane>
       <PaneBorder label={t("file.resizeThreads")} />
       {/* At the width the user picked, where the page already has it as the lane opens. */}
       <Pane
@@ -144,6 +147,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     <section class="h-full">
       <Errored fallback={(error) => <Failure error={error} />}>
         <FileAndLane
+          rendered={isRendered()}
           file={
             <Loading fallback={<Hint>{t("file.loading")}</Hint>}>
               <div

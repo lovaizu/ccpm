@@ -8,7 +8,7 @@
 - Each comment becomes a thread beside its lines, where Claude Code answers and you reply.
 - The page shows the open file again each time it changes, so you see each fix with no reload.
 - Claude Code answers your questions in the background, so you go on commenting while it works.
-- Markdown files open rendered, with Mermaid diagrams and repository images, and you comment on a block, a table cell, or a line of code.
+- Markdown files open rendered as GitHub renders them, and you comment on a block, a table cell, or a line of code.
 - The page colors code by its language, follows your light or dark scheme, and shows its words in English or Japanese.
 - The header shows the branch, its pull request, and the context in use, and lets you compact or clear the conversation.
 - `/spot:dn` stops the server, and the next `/spot:up` brings back your threads.

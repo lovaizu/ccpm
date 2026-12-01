@@ -55,8 +55,20 @@ const en = {
     resizeThreads: "Resize threads",
     line: (line: number) => `Line ${line}`,
     lines: (start: number, end: number) => `Lines ${start}-${end}`,
-    diagram: (path: string) => `Mermaid diagram in ${path}`,
     diagramFailed: "Can't draw this Mermaid diagram:",
+  },
+  markdown: {
+    diagram: "Mermaid diagram",
+    formulaFailed: (why: string) => `Can't render this formula: ${why}`,
+    unrendered: (name: string) => `${name} isn't rendered here, so its source shows.`,
+    footnotes: "Footnotes",
+    backToReference: (reference: number, again: number) =>
+      `Back to reference ${reference}${again > 0 ? `-${again}` : ""}`,
+    note: "Note",
+    tip: "Tip",
+    important: "Important",
+    warning: "Warning",
+    caution: "Caution",
   },
   image: {
     unshown: (why: string) => `Image not shown: ${why}`,
@@ -67,6 +79,10 @@ const en = {
     unreachable: "can't reach spot's server",
     refused: "the server rejected this page's token",
     answered: (status: number) => `the server returned ${status}`,
+    insecure: "an http: address, which this page doesn't load",
+    notLoaded: "the site returned no image",
+    unsafe: "no address that GitHub would load",
+    nowhere: "no file to read it from",
   },
   place: {
     file: "the file",

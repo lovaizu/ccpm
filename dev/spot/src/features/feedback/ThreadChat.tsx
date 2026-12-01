@@ -7,11 +7,13 @@
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
-import Markdown from "../../elements/Markdown";
+import Markdown, { type ShowImage } from "../../elements/Markdown";
 import Spinner from "../../elements/Spinner";
 import { t } from "../../i18n/language";
 import { reply, resolve, seeAnswers, type Exchange, type Thread } from "../../state/feedback";
 import { showError } from "../../state/notices";
+import { useFileLinks } from "../../state/picked";
+import FileImage from "../file/FileImage";
 import MessageForm from "./MessageForm";
 import { nameOf } from "./place";
 
@@ -20,11 +22,19 @@ function Note(props: { text: string }) {
   return <p class="text-ink-muted italic">{props.text}</p>;
 }
 
+// Claude Code's words, rendered, a path in them read from the repository's top, as Claude Code
+// names a file of it: an image of the repository shown, and a link to a file of it opening that
+// file in the page.
+function Said(props: { text: string }) {
+  const image: ShowImage = (shown) => <FileImage {...shown} />;
+  return <Markdown text={props.text} image={image} files={useFileLinks()} />;
+}
+
 // Claude Code's own words that only say that its answer follows, muted at the left.
 function Aside(props: { text: string }) {
   return (
     <div class="text-ink-muted">
-      <Markdown text={props.text} />
+      <Said text={props.text} />
     </div>
   );
 }
@@ -35,7 +45,7 @@ function Aside(props: { text: string }) {
 function Answer(props: { exchange: Exchange }) {
   return (
     <Switch>
-      <Match when={props.exchange.answer}>{(answer) => <Markdown text={answer()} />}</Match>
+      <Match when={props.exchange.answer}>{(answer) => <Said text={answer()} />}</Match>
       <Match when={props.exchange.interrupted}>
         <Note text={t("thread.interrupted")} />
       </Match>

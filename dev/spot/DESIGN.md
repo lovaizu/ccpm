@@ -29,9 +29,19 @@ skill, says why the page looks as it does. The values are in the tokens of
   face and Catppuccin's colors, Latte on a light page and Mocha on a dark one, as an editor colors
   it. The page carries only the languages common in repositories, so every copy of spot stays small.
 - **A document reads as it renders.** A Markdown file opens rendered, as GitHub shows it, since a
-  developer reviews a document by how it reads first. Its text takes the chrome's type, as Claude
-  Code's answers do, so a document and the talk about it read alike. Mermaid draws in the page's
-  colors, and the repository's images show as images, so an SVG runs none of its script.
+  developer reviews a document by how it reads first. Whatever GitHub renders, the page renders
+  too, and what it can't shows its source with a line that says so, as a block that silently
+  differs from GitHub would mislead the review. Mermaid draws in the page's colors, and the
+  repository's images show as images, so an SVG runs none of its script. An image of another site
+  loads over `https:` with no referrer, as GitHub and VS Code show one, and an `http:` one shows
+  its alt text, as it would travel unguarded.
+- **A rendered file looks like a document, not like its source.** It lies on a sheet of its own
+  with a 1px edge, on the chrome's gray, with GitHub's heading scale and a line under the first two
+  levels, so the two views differ at a glance. Its line numbers stay in the margin left of the
+  sheet, as they number the source, not the document. Claude Code's answers keep the chrome's
+  compact type, as a card in the lane has no room for a document's.
+- **A link in a document takes an underline, not the pink,** as a page full of links would spend
+  the pink that marks what the developer acts on.
 - **The page starts in the system's light or dark,** as the terminal beside it does. The dark page
   is a dimmed one, about as light as GitHub's dark dimmed, as a lifted dark reads easier over hours
   than a near-black.
@@ -52,8 +62,8 @@ skill, says why the page looks as it does. The values are in the tokens of
 ## Color
 
 Each color takes the name of its role and has a value for light and one for dark. All but `spot`,
-`mark`, `warn`, and `danger` are steps of the one gray family, so the grays and the pink read as one
-palette.
+`mark`, `warn`, `danger`, and the alerts' hues are steps of the one gray family, so the grays and
+the pink read as one palette.
 
 | Role               | What it colors                                                          |
 | ------------------ | ----------------------------------------------------------------------- |
@@ -71,7 +81,13 @@ palette.
 | `mark`             | The selected lines, blocks, and cells, and the open thread's element    |
 | `focus`            | The keyboard focus                                                      |
 | `warn`             | The context used past 85%                                               |
-| `danger`           | What failed, such as a diagram that Mermaid can't draw                  |
+| `danger`           | What failed, such as a diagram that Mermaid can't draw, and a caution   |
+| `note`, `tip`      | The alerts of a note and of a tip in a rendered document                |
+| `important`        | The alert of what's important in a rendered document                    |
+
+The alerts take GitHub's hues, blue, green, and purple, dulled toward the grays, as a reader knows
+an alert's kind by its color at a glance, and the warning and the caution take `warn` and
+`danger`.
 
 The code takes no role of the palette. Its colors are Catppuccin's, as the palette's few hues gave
 the kinds of token colors too close to tell apart, and Catppuccin's pinks sit near the page's. The
@@ -90,12 +106,15 @@ talk draws the eye before the field. `focus` is the darkest gray, as pink would 
 ## Type
 
 - **System sans-serif** sets the chrome, the comments, and rendered Markdown, as the system's face
-  holds the kana and kanji that a developer often writes in. The page loads no face of its own, as
-  it loads nothing from other sites.
+  holds the kana and kanji that a developer often writes in. The page loads no face of its own for
+  text.
 - **System monospace** sets the code, its path, and the branch, as the developer's editor does.
 
 The scale has four sizes, `body`, `small`, `code`, and `title`, and the weight alone sets a label
-apart from the text.
+apart from the text. A rendered document adds a size for its text, `document`, and three for its
+headings, near GitHub's. Kana and kanji read better with more room between lines, so its lines lie
+a little farther apart than GitHub's. KaTeX's own fonts set the math, carried with the page, as it
+loads no font from other sites.
 
 ## Layout
 

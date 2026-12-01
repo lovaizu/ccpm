@@ -31,12 +31,14 @@ import { readWork, viewOf, writeWork, type View, type Work } from "./work";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
-// The page loads its code and styles from the server alone, and no other site may frame it. It
-// shows a diagram as a `data:` image, and an image of the repository as a `blob:` one, which it
-// makes of what it fetched with its token, as an image's own request carries no token.
+// The page loads its code, styles and fonts from the server alone, and no other site may frame it.
+// It shows a diagram as a `data:` image, an image of the repository as a `blob:` one, which it
+// makes of what it fetched with its token, as an image's own request carries no token, and an
+// image of another site from that site over `https:` alone, as rendered Markdown on GitHub shows
+// one.
 const PAGE_HEADERS = {
   "Content-Security-Policy":
-    "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+    "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 };

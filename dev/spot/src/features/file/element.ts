@@ -2,14 +2,12 @@
 // lies beside: in the source view, the last line it's on, and in the rendered view, the element
 // that holds that line, or the row of the cell it's on; and which lines the file marks while it's
 // open.
-import type { Code } from "mdast";
-import { codeStartOf, leavesOf, type Leaf } from "../../elements/leaves";
+import { codeStartOf, drawingOf, type Leaf, treeOf } from "../../elements/leaves";
+import { renderedOf } from "../../elements/rendered";
 import type { LineRange } from "../../state/feedback";
 
-/** Gives whether `code`, a code block of rendered Markdown, shows as its diagram, not as code. */
-export function isDiagram(code: Code): boolean {
-  return code.lang === "mermaid";
-}
+// The words of the rendered elements, which show nowhere here, as only which leaves show counts.
+const NO_LABELS = { footnotes: "", backToReference: () => "" };
 
 /**
  * An element of the rendered file: `lines`, the lines of the text that it holds, and `at`, the line
@@ -17,12 +15,14 @@ export function isDiagram(code: Code): boolean {
  */
 type Element = { lines: LineRange; at: number };
 
-// The elements of `leaf`: each line of the code of a code block that shows as code, as its lines are
-// picked one by one, its first line holding the opening fence and its last the closing one, which
-// show nothing of their own; or else the whole block.
+// The elements of `leaf`: each line of the code of a code block that shows as code, not drawn, as
+// its lines are picked one by one, its first line holding the opening fence and its last the
+// closing one, which show nothing of their own; or else the whole block.
 function elementsIn(leaf: Leaf, text: string): Element[] {
   const block = { start: leaf.position?.start.line ?? 1, end: leaf.position?.end.line ?? 1 };
-  if (leaf.type !== "code" || isDiagram(leaf)) return [{ lines: block, at: block.start }];
+  if (leaf.type !== "code" || drawingOf(leaf) !== undefined) {
+    return [{ lines: block, at: block.start }];
+  }
   const first = codeStartOf(leaf, text);
   const count = leaf.value.split("\n").length;
   return Array.from({ length: count }, (_, index) => {
@@ -39,12 +39,12 @@ function elementsIn(leaf: Leaf, text: string): Element[] {
 
 /**
  * Gives each element of the rendered view of `text`, Markdown as GitHub reads it, in their order
- * down the text: each leaf block, as leaves.ts tells them, but each line of the code of a code
- * block that shows as code, not as its diagram, the fences with its first and its last line; or []
- * where it holds none, as in an empty text.
+ * down the text: each leaf block that shows, as rendered.ts tells them, but each line of the code
+ * of a code block that shows as code, not drawn as a diagram or a formula, the fences with its
+ * first and its last line; or [] where it holds none, as in an empty text.
  */
 export function elementsOf(text: string): Element[] {
-  return leavesOf(text).flatMap((leaf) => elementsIn(leaf, text));
+  return renderedOf(treeOf(text), text, NO_LABELS).shown.flatMap((leaf) => elementsIn(leaf, text));
 }
 
 // The line that the element of `elements` that `line` lies in is known by, or that of the last

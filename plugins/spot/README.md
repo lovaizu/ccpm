@@ -167,8 +167,9 @@ itself, one at a time, so that two changes never undo each other.
 
 ### "Can you review a Markdown file as it reads?"
 
-Yes. A Markdown file opens rendered, as GitHub renders it, with its Mermaid diagrams drawn and
-the images of your repository shown. There you comment on a paragraph, a diagram, or another block, on lines of a code block, or on one
+Yes. A Markdown file opens rendered, as GitHub renders it, with its raw HTML, alerts, footnotes,
+math, Mermaid diagrams, and images, and a link to another file of your repository opens that file.
+There you comment on a paragraph, a diagram, or another block, on lines of a code block, or on one
 cell of a table, and the prompt names the source lines it comes from. **Source** in the file's header shows its numbered lines.
 
 ### "Does the page fit how you work?"
