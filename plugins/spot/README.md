@@ -275,6 +275,10 @@ Where a thread holds an answer that you haven't read yet, its row says **New ans
 goes once you open the thread. spot remembers which answers you've read, both when you reload the
 page and when you next run `/spot:up`.
 
+Claude Code's answers show their Markdown rendered: headings, lists, emphasis, code, quotes,
+tables, and links to other sites, which open in a new tab. A link to a path or an image shows as its
+text, as the page loads nothing from other sites.
+
 ### "How do you find the files that hold threads?"
 
 The file list shows where your threads lie, so you find them again once you've moved to another
@@ -282,10 +286,6 @@ file. A file with threads that you haven't resolved shows their count at the end
 each folder that holds such a file shows a dot there, folded or open, so you see from a folded
 folder that threads lie inside it. The count and the dot change as you comment and resolve, and go
 once you resolve a file's last thread.
-
-Claude Code's answers show their Markdown rendered: headings, lists, emphasis, code, quotes,
-tables, and links to other sites, which open in a new tab. A link to a path or an image shows as its
-text, as the page loads nothing from other sites.
 
 ### "Does the page color the code as your editor does?"
 
