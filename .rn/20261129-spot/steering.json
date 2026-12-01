@@ -141,9 +141,8 @@
       "task": "When a comment or a reply comes from spot's page while Claude Code is busy with a turn, post at once in its thread a short answer, made by a quick tool-less completion over the session's own transcript, saying what Claude Code is busy with and that it answers once done, shown on the page apart from Claude Code's own answers; Claude Code's answer follows in that thread as now; where the completion fails or Claude Code is idle, nothing extra is posted; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "weigh",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "refactorer"
     }
   ],
   "decisions": [
@@ -207,7 +206,8 @@
     "spot's command table takes a fourth route, slash, that runs Claude Code's /compact and /clear through the mod's command run once the session is idle, as the mod has no clear of its own and its compact refuses while a turn runs; how spot is built is the orchestrator's to decide, keeping its UI as components, its UI apart from its logic, and each responsibility in its place, as the user said.",
     "Task 030 is made again in a second Round so that one module alone decides the header's session form and its check, which the page and the mod take from it, so that a change in one place reaches the others; tests stay deferred as decided.",
     "Task 030's second Round meets the one form of the header's session; what's left, N4 to N7, is tests, which stay deferred as decided, so it goes on to its refactor.",
-    "The header's target is in the user's hands as trying, to be tried with the rest before the E2E test, and the work aims next at opportunity 6, another AI answering at once while Claude Code is busy, as the chosen order says."
+    "The header's target is in the user's hands as trying, to be tried with the rest before the E2E test, and the work aims next at opportunity 6, another AI answering at once while Claude Code is busy, as the chosen order says.",
+    "Task 031's first Round meets the quick answer; what's left, N4, is tests, which stay deferred as decided, so it goes on to its refactor."
   ],
   "rn": "0.14.0"
 }
