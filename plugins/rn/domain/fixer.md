@@ -18,7 +18,7 @@ Each step says what holds once it's done and why; how is yours.
 2. The deliverable is mended to the problem by the least change, and still meets each necessary
    condition of its kind's best practice, read from `<best practice>/best-practice.json`, such as a
    new branch with its test, as the trials judged each other part by them. Each other part stays,
-   each `TODO:` mark among them, as a later task fills it.
+   each `TODO(rn@ccpm):` mark among them, as a later task fills it.
 3. What you hand back passes the checks that the repository runs before a push, and the confirmation
    of step 1 holds again, so that the mend removed the problem and broke nothing.
 
