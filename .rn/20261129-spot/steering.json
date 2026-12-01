@@ -194,7 +194,7 @@
     },
     {
       "id": "042",
-      "task": "Place Resolve at the right of a thread's card on spot's page, where the user looks for it, as Google Docs puts its check; and drop the Send button of the comment form, a comment sent by its key as the line under the field names it, as a reply already is; and name the lane header's Resolve all Clear comments, as it deletes the open file's threads, not marks them resolved; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "task": "Place Resolve at the right of a thread's card on spot's page, where the user looks for it, as its word alone, with no check mark, as GitHub shows Resolve conversation; and drop the Send button of the comment form, a comment sent by its key as the line under the field names it, as a reply already is; and name the lane header's Resolve all Clear comments, as it deletes the open file's threads, not marks them resolved; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code"
     }
@@ -292,7 +292,8 @@
     "On trying the page the user expected Resolve at the right of a thread's card; GitHub puts Resolve conversation at the bottom left and Google Docs its check at the top right, and the page follows the user's eye, to the right.",
     "On trying the page the user found the Send button not needed: a comment is sent by its key alone, as a reply is, the line under the field naming the key; added to task 042.",
     "Task 037's point, a false positive of solid/reactivity on translator, which the rule knows by the create*/use* names alone, is settled by the user's consent: oxlint.config.ts names translator in the rule's customReactiveFunctions, for the page's files; the generator finished its Round on that.",
-    "On trying the page the user read Resolve all as a clear, not a resolve: it deletes the open file's threads; it becomes Clear comments, the object named so that it isn't taken for Clear conversation of the context menu; added to task 042."
+    "On trying the page the user read Resolve all as a clear, not a resolve: it deletes the open file's threads; it becomes Clear comments, the object named so that it isn't taken for Clear conversation of the context menu; added to task 042.",
+    "Resolve keeps its name, as GitHub, GitLab, Google Docs and Figma call it, which the user agreed to; its check mark goes, as the user asked, the word alone saying what it does as GitHub's button does; added to task 042."
   ],
   "rn": "0.14.0"
 }
