@@ -165,8 +165,8 @@
       "task": "Let the user pick finer than a block in a rendered Markdown file on spot's page: a single cell of a table, whose comment names the source line of the cell's row and the cell, by its column's header and its text, so that Claude Code knows the very cell; and the lines of a code block, one or a range with Shift as in the source view, such as a line of a directory tree, whose comment names those source lines; each thread shows beside what it's on as a block's thread does; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "048",
@@ -303,7 +303,8 @@
     "On trying the page the user asked to step between a file's threads, as < 2/3 > at the left of the open card, opposite Resolve, as Google Docs and Word step between comments; the order is the threads' places in the file.",
     "The user offered arrows on the lane in place of < 2/3 > on the open card, as a file opens at its top with no thread open; the lane's edges show an arrow with how many threads lie out of view that way, and a press goes to the nearest, which serves both stepping and finding a thread from a file just opened; the card's < 2/3 > is dropped as the arrows cover it.",
     "On trying the page the user found the label of the quick word, 別の AI による簡易回答（Claude Code ではありません）, and its third person, Claude Code は, needless: the quick word comes from a fork of the same session's conversation, Claude Code to the user; it shows with no label, muted as the handed-on note, in the first person.",
-    "Task 046's first Round meets what the user asked, each image kind, path and refusal tried on the page; what's left, N4, is tests, which stay deferred as decided; it goes on to its refactor."
+    "Task 046's first Round meets what the user asked, each image kind, path and refusal tried on the page; what's left, N4, is tests, which stay deferred as decided; it goes on to its refactor.",
+    "Task 047's first Round leaves N1, the rule that a cell lies on one line written in thread.ts, threads.ts and commands.ts, and commands.ts keeping its own isLine beside thread.ts's: the generator gives the rule one place; and N3: a thread on a code block's opening fence, made in the source view, now shows beside the block above in the rendered view, which the generator mends so that the code block takes it; README's 'beside the last line you selected' against a form that opens beside a range's bottom line, which the generator makes agree; a cell's thread whose line a fix removed falls to the lane's top as any thread on a lost line does, which needs no remedy; tests stay deferred as decided."
   ],
   "rn": "0.14.0"
 }

@@ -1,0 +1,38 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N2",
+      "lines": [
+        " * What shows in a table's cell in place of its content: given the cell, by the line of the text that",
+        " * Gives the line of `text`, counted from 1, that the code of `code`, a code block of `text` as",
+        " * Gives `line 5` or `lines 5-9` for `range`, `line 5, column \"Role\"` for a cell of a table on it,",
+        " * The kinds of element, each with its number placed its own way: `line`, a line of a file, its",
+        " * Gives the lines of `text`, Markdown as GitHub reads it, counted from 1, that each element of its",
+        " * of the first element for a line above every element, but the line itself where `lines` is on a"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "      'a comment\\'s \"cell\" must be { \"column\": <column, counted from 1>, \"header\": <text>, \"text\": <text> }, or left out',",
+        "    throw new Error('a comment on a cell must be on one line, its \"start\" and \"end\" the same');",
+        "      'a comment\\'s \"cell\" must be { \"column\": <column, counted from 1>, \"header\": <text>, \"text\": <text> } on one line, \"start\" and \"end\" the same, or left out',"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N1",
+      "good_when": "A maintainer who changes what a table's cell on a comment may be, such as letting it span rows, changes it in the one module that says it decides a thread's form, server/thread.ts, and the server's take of a comment and the hook's prompt follow it. Today the rule that a cell lies on one line is written three times, in thread.ts's isLines, threads.ts's linesOf, and commands.ts's linesOf, and commands.ts, which now imports thread.ts for isCell, still keeps its own copy of isLine beside thread.ts's, so a change made in one place leaves the other two accepting or refusing differently."
+    },
+    {
+      "condition": "N3",
+      "good_when": "Each place a thread lands in the rendered view is one that the README or DESIGN says, so a maintainer reads what the page should do there. Today three placements match no case of them: a thread on a code block's opening fence line, such as a comment from the source view on ```sh, now shows beside the block above the code block and marks that block (with '# Title\\n\\n```sh\\nls\\n```' a thread on line 3 sits beside and marks line 1, where before this change the code block held it); a thread on a table's cell whose row is gone after Claude Code's fix, such as a deleted last row, lies on a line no element carries, so its card drops to the lane's top, level with the file's header, as if it were on the whole file; and the README says the form opens 'beside the last line you picked', while after a Shift pick upward it opens beside the lowest line of the range."
+    },
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes the rendered view's finer picks runs tests that tell, case by case, whether each still holds: the line a fenced, an indented, a quoted, and a list item's code block starts on; each line of a code block as its own element and a Mermaid block as one; where a cell's thread and a code line's thread lie and what they mark; the prompt's naming of a cell by its header, by its column's number where the header is empty, and as empty where its text is; and the refusals of a malformed cell and of a cell over more than one line. Today none of these cases has a test, so a change to codeStartOf, elementsOf, elementOf, cellOf, or linesOf breaks them unseen."
+    }
+  ]
+}
