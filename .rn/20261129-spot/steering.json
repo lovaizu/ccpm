@@ -166,8 +166,7 @@
       "kind": "code",
       "refactor": "refactor-code",
       "evaluated": 2,
-      "next": "weigh",
-      "entry": "02-content"
+      "next": "refactorer"
     },
     {
       "id": "035",
@@ -251,7 +250,8 @@
     "Code highlighting and Markdown rendering are kept for an issue, as the user wants to use spot soon and said to fix only what was found.",
     "The user wants code highlighting and Markdown rendering in this pull request, overriding keeping them for an issue; the work aims at them now, highlighting first, then the rendered Markdown, as the second rests on the file's lines staying as they are.",
     "The rendered Markdown shows each Mermaid block as its diagram too, as the user asked.",
-    "Task 034 is made again in a second Round: the languages bundled are cut to those common in repositories, others shown plain, as all of Shiki's grew the shipped page from about 0.56 MB to 8.9 MB that every install carries; a grammar that fails to load leaves the file plain with no unhandled rejection; DESIGN.md and the README say that the code takes the bold and italic of its tokens as well as their colors; and the CHANGELOG gets its line, as for each change seen by the user; tests stay deferred as decided."
+    "Task 034 is made again in a second Round: the languages bundled are cut to those common in repositories, others shown plain, as all of Shiki's grew the shipped page from about 0.56 MB to 8.9 MB that every install carries; a grammar that fails to load leaves the file plain with no unhandled rejection; DESIGN.md and the README say that the code takes the bold and italic of its tokens as well as their colors; and the CHANGELOG gets its line, as for each change seen by the user; tests stay deferred as decided.",
+    "Task 034's second Round meets the code colors; what's left, N4 and N6, is tests, which stay deferred as decided, so it goes on to its refactor."
   ],
   "rn": "0.14.0"
 }
