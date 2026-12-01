@@ -24,7 +24,7 @@
       "why": "Each view carries out one idea, and a developer who knows the idea builds a part that serves it. The [solution strategy](https://docs.arc42.org/section-4/) of arc42 sums up first the few decisions that shape the whole.",
       "items": [
        "Read to its end each decision agreed for the document and what the repository already holds of what the product promises its users, of their objectives, and of the one way by which it brings them there, and, where the product builds on another's rules, the architecture it builds on, such as a guide to building a plugin of the host it runs in.",
-       "Take the one idea by which the product brings its users to their objectives, such as piling up the vital few that bring a deliverable's people to their aim.",
+       "Take the one idea by which the product brings its users to their objectives, such as building each deliverable up from only what its people need to reach their aim soonest.",
        "Write it in one sentence that a developer can hold in mind while building any part, and put it first in Principles, before the principles that follow from it.",
        "After writing the rest, read each component's line as a developer who knows only the idea, and check that they can see which piece of the idea it carries out. Change the idea or the component where they can't."
       ]
@@ -155,7 +155,7 @@
      {
       "id": "N12",
       "about": "Components, Concept model, Directory structure",
-      "what": "Does Directory structure show the folders, with only the vital few files, and beside each top folder its purpose?",
+      "what": "Does Directory structure show the folders, with only the files that a developer looks for first, and beside each top folder its purpose?",
       "why": "A developer making a change must find the one place it belongs. Simon Brown's package by component, in Robert C. Martin's *Clean Architecture*, lays out the code by the components that the architecture draws.",
       "items": [
        "Lay out the folders by component, so that each component and each concept has its own place, such as a folder for the hooks and one for the code they call.",

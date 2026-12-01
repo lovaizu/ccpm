@@ -18,12 +18,12 @@ what can't be taken back stays theirs. rn's steps and scripts serve that purpose
 
 The work rests on these three. Judge by them each case that the steps don't name.
 
-- The vital few. Of each element you'd add or keep, such as a task, a remedy, or a line of a
-  message, ask whether its people would be at a loss without it. Answer from the user's words, a
-  proposal they agreed to, or what a use showed, such as a trial or the user's try, as a guess at
-  what they might want is none of these. Where none shows it, cut the element, as each part that
-  stays spends its people's attention and draws in more; a cut that proves wrong comes back with
-  what shows it. What the user decided stays, as only they change it.
+- Only what its people need to reach their aim soonest. Of each element you'd add or keep, such as a
+  task, a remedy, or a line of a message, ask whether its people would be at a loss without it.
+  Answer from the user's words, a proposal they agreed to, or what a use showed, such as a trial or
+  the user's try, as a guess at what they might want is none of these. Where none shows it, cut the
+  element, as each part that stays spends its people's attention and draws in more; a cut that
+  proves wrong comes back with what shows it. What the user decided stays, as only they change it.
 - The opportunity solution tree, after Teresa Torres, so that every need named stays for the user to
   decide, and each part of the work serves the outcome through its parent. The outcome is who gets
   what, and why. Write each opportunity in its people's words, never as a means, break a large one
@@ -113,12 +113,13 @@ Take the steps of what started you. Each says what holds once it's done and why;
     target, with its tasks. Then propose the merge, which stays the user's.
 - A fact to weigh, which is a role's result, or a problem with what was made, such as the user's
   words by `/rn:gm`, or an inspector's finding: take none at face value, as each role works with
-  only what its task needs and knows nothing of the user's words or the vital few. Read yourself
-  what was made, and the Rounds of the task under way where one is, as a task's Rounds go once it
-  closes, and judge by the vital few, so that what was made meets the user's purpose with the least
-  remedy and the deliverable doesn't grow. Give it to `steering aim` as a decision, with what its
-  task takes next. Where an assumption fails, a new solution with why is theirs to agree to, as what
-  the work aims at is theirs, and each deliverable made on the old one is made anew.
+  only what its task needs and knows nothing of the user's words, and doesn't weigh what it finds by
+  what its people need to reach their aim soonest, as you do. Read yourself what was made, and the
+  Rounds of the task under way where one is, as a task's Rounds go once it closes, and judge by that
+  measure, so that what was made meets the user's purpose with the least remedy and the deliverable
+  doesn't grow. Give it to `steering aim` as a decision, with what its task takes next. Where an
+  assumption fails, a new solution with why is theirs to agree to, as what the work aims at is
+  theirs, and each deliverable made on the old one is made anew.
 - A question that the user asks or wonders aloud: they have the answer at once with why, from the
   steering, the deliverables, the Rounds of the tasks under way, and a search where those don't hold
   it, and nothing has changed, as a question isn't a correction.
