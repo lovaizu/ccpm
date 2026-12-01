@@ -1,8 +1,0 @@
-{
- "result": "made",
- "files": [
-  "plugins/rn/domain/scripts/repository/todo.py",
-  "dev/rn/tests/unit/test_rn_repository_todo.py",
-  "dev/rn/tests/unit/test_rn_steering_command.py"
- ]
-}
