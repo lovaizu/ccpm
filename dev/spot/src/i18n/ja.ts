@@ -88,7 +88,7 @@ const ja: Messages = {
     working: "Claude Code が取り組んでいます",
     waiting: "Claude Code が作業中のため待っています。作業が終わると Claude Code に渡ります。",
     taken: "受け付けました。次に Claude Code に渡ります。",
-    quickAnswer: "別の AI による速答（Claude Code の回答ではありません）",
+    quickAnswer: "別の AI からの取り急ぎの返事（Claude Code の回答ではありません）",
     resolve: "解決",
     resolving: "解決しています",
     resolveDoes: "スレッドをページから外します",
