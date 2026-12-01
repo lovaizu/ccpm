@@ -1,0 +1,40 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// The words that spot's page shows in English, each under the part of the page that shows it, and",
+        "// the form that the words of every other language take.",
+        "// The words that spot's page shows in Japanese, under the keys of the English, en.ts."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * The words of the page in one language: every word that the English holds, under the same key,",
+        " * each a string, or a function of what the English one takes, so that a word left out, or one more,",
+        " * fails the type check.",
+        "export type Messages = typeof en;",
+        "const ja: Messages = {"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "    fold: \"Collapse thread\",",
+        "    taken: \"Received. Claude Code takes it next.\",",
+        "    waiting: \"Claude Code is busy. It takes this when it's done.\",",
+        "    quickAnswer: \"Quick answer from another AI, not Claude Code\",",
+        "    toBreak: \"for a new line\",",
+        "    languageCode: \"JP\","
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N8",
+      "good_when": "When spot's server sends the page something it can't use, such as an unreadable thread, view state, preferences, or session, an event or result with a missing field, an error status, or threads that couldn't be deleted, the notice also tells the user what to do next to get the page working again. A notice that only says what went wrong leaves them stuck. This is what the task asks of a notice: what happened and what to do."
+    }
+  ]
+}

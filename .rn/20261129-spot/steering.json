@@ -165,9 +165,8 @@
       "task": "Make every word of spot's page short and plain, in English first and then in Japanese, as a tool's UI says it: a label or a hover name a few words, a hint or a confirmation one or two short sentences, a notice what happened and what to do; in dev/spot/src/i18n/en.ts by the Google developer documentation style's UI text, and in dev/spot/src/i18n/ja.ts as natural Japanese that a Japanese developer would write, with the terms that GitHub's and VS Code's Japanese UI use for the same things, such as 解決 and コメント, the same term for the same thing throughout, keeping what each says.",
       "kind": "code",
       "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "fixer"
     },
     {
       "id": "040",
@@ -305,7 +304,8 @@
     "The user asked for a concept clip of 10 to 15 seconds at the README's top, made at the end, once the page's looks settle; it goes after the other tasks, with the screenshots retaken.",
     "The concept clip is an animated image committed in plugins/spot/images/, as the user chose, not an mp4 uploaded through GitHub's editor: it plays at once with no click and is made and committed without the user's hands.",
     "Task 042's first Round meets what the user asked, each addition included; what's left, N4, is tests, which stay deferred as decided; the README's screenshots are retaken by task 045; resolveAll in state/feedback.ts, named apart from Clear comments, is the refactor's; it goes on to its refactor.",
-    "Task 044's first Round leaves N3: dev/spot/DESIGN.md:241 still names the fold mark Close, which the page now names Collapse thread; the generator mends it; tests stay deferred as decided."
+    "Task 044's first Round leaves N3: dev/spot/DESIGN.md:241 still names the fold mark Close, which the page now names Collapse thread; the generator mends it; tests stay deferred as decided.",
+    "Task 044's second Round leaves N8, notices of server input the page can't read that say no next step, which needs no remedy, as spot's own server sends that input and a user meets it hardly ever; and the evaluator noted Japanese that reads unnatural, which the user asked to be natural throughout: a fixer mends it."
   ],
   "rn": "0.14.0"
 }
