@@ -191,6 +191,11 @@
       "task": "Color code on spot's page, in a file and in a Markdown code block, by Shiki's bundled Catppuccin themes, Latte in light and Mocha in dark, so that each kind of token, such as a keyword, a string, a function, a type, a number and a comment, reads apart from the others at a glance, in place of the page's own colors of code; plugins/spot/README.md, plugins/spot/dist/LICENSES.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code"
+    },
+    {
+      "id": "045",
+      "task": "Open plugins/spot/README.md with a concept clip of 10 to 15 seconds that shows at a glance what spot is for: a line of a file picked on the page, a comment on it, Claude Code's answer in its thread, and the fix showing on the page; recorded from the real page on a sample repository, without the user's own files, playing inline on GitHub with no click; and retake the README's screenshots to show the page as it now is.",
+      "kind": "code"
     }
   ],
   "decisions": [
@@ -301,7 +306,8 @@
     "The user asked that the context bar's count stay in English, such as 420K / 1M, when the page is in Japanese; added to task 042.",
     "The user found the gaps at the header's right wide, between the language's and the scheme's buttons most; added to task 042.",
     "The dot before spot's name in the header, a mark on its name, read to the user as a status light; it goes, as the user agreed; added to task 042.",
-    "The user found no way to close a picked file and asked what to do; the open file's header gets an x that closes it, as an editor's tab has, the page then as before a file is picked; added to task 042."
+    "The user found no way to close a picked file and asked what to do; the open file's header gets an x that closes it, as an editor's tab has, the page then as before a file is picked; added to task 042.",
+    "The user asked for a concept clip of 10 to 15 seconds at the README's top, made at the end, once the page's looks settle; it goes after the other tasks, with the screenshots retaken."
   ],
   "rn": "0.14.0"
 }
