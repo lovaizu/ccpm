@@ -2,6 +2,7 @@
 // again as the scheme changes, or, where Mermaid can't draw it, as its source under Mermaid's reason.
 import type { MermaidConfig } from "mermaid";
 import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import CodeBlock from "./CodeBlock";
 
 // Mermaid, fetched only once a diagram shows, as it's larger than the rest of the page.
 let mermaid: Promise<typeof import("mermaid").default> | undefined;
@@ -161,9 +162,7 @@ export default function Diagram(props: { source: string; label: string }) {
                 up in the code's face alone. */}
             <p class="text-danger">Mermaid can't draw this diagram:</p>
             <pre class="overflow-x-auto font-mono text-code text-danger">{reason()}</pre>
-            <pre class="overflow-x-auto rounded-control bg-hover p-2 font-mono text-code">
-              <code class="bg-transparent p-0">{props.source}</code>
-            </pre>
+            <CodeBlock>{props.source}</CodeBlock>
           </div>
         )}
       </Show>

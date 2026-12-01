@@ -19,6 +19,7 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 import { createMemo, For } from "solid-js";
+import CodeBlock from "./CodeBlock";
 
 /**
  * A leaf block, as CommonMark names a block that holds no other block, a table of GitHub's counted
@@ -149,11 +150,7 @@ function one(node: Nodes, show: ShowLeaf | undefined): JSX.Element {
         </blockquote>
       );
     case "code":
-      return (
-        <pre class="overflow-x-auto rounded-control bg-hover p-2 font-mono text-code">
-          <code class="bg-transparent p-0">{node.value}</code>
-        </pre>
-      );
+      return <CodeBlock>{node.value}</CodeBlock>;
     case "inlineCode":
       return <code>{node.value}</code>;
     case "emphasis":

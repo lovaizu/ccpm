@@ -4,6 +4,7 @@
 // language, each Mermaid block drawn as its diagram, and the selected blocks marked.
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
+import CodeBlock from "../../elements/CodeBlock";
 import Diagram from "../../elements/Diagram";
 import Hint from "../../elements/Hint";
 import Markdown, { type Leaf } from "../../elements/Markdown";
@@ -11,26 +12,24 @@ import type { LineRange } from "../../state/feedback";
 import { useRuns } from "./highlight";
 
 // A code block colored by its language, as a file of that language is, by the name of a file in it.
-function CodeBlock(props: { language: string; code: string }) {
+function ColoredCode(props: { language: string; code: string }) {
   const lines = () => props.code.split("\n");
   const runsAt = useRuns(() => `block.${props.language}`, lines);
   return (
-    <pre class="overflow-x-auto rounded-control bg-hover p-2 font-mono text-code">
-      <code class="bg-transparent p-0">
-        <For each={lines()}>
-          {(line, index) => (
-            <>
-              {index() > 0 ? "\n" : undefined}
-              <Show when={runsAt(index(), line)} fallback={line}>
-                {(read) => (
-                  <For each={read()}>{(run) => <span style={run.style}>{run.text}</span>}</For>
-                )}
-              </Show>
-            </>
-          )}
-        </For>
-      </code>
-    </pre>
+    <CodeBlock>
+      <For each={lines()}>
+        {(line, index) => (
+          <>
+            {index() > 0 ? "\n" : undefined}
+            <Show when={runsAt(index(), line)} fallback={line}>
+              {(read) => (
+                <For each={read()}>{(run) => <span style={run.style}>{run.text}</span>}</For>
+              )}
+            </Show>
+          </>
+        )}
+      </For>
+    </CodeBlock>
   );
 }
 
@@ -59,7 +58,7 @@ export default function FileMarkdown(props: {
     if (leaf.lang === "mermaid") {
       return <Diagram source={leaf.value} label={`A Mermaid diagram of ${props.path}`} />;
     }
-    return <CodeBlock language={leaf.lang ?? ""} code={leaf.value} />;
+    return <ColoredCode language={leaf.lang ?? ""} code={leaf.value} />;
   };
   const block = (leaf: Leaf, rendered: () => JSX.Element): JSX.Element => {
     const range = { start: leaf.position?.start.line ?? 1, end: leaf.position?.end.line ?? 1 };
