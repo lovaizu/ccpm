@@ -165,8 +165,8 @@
       "task": "Show spot's page in English or Japanese: the words the page itself shows, such as its buttons, labels, hover names, confirmations and notices, come from one message file for each language, the Japanese one held to the English one's keys by its type so that a missing word fails the type check, by @solid-primitives/i18n; the page starts in the browser's language, English where it's neither, and an icon button in the header, beside the scheme's, switches the language, the choice kept where the scheme's is kept; Claude Code's own answers stay in the conversation's language; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "evaluator",
-      "entry": "02-content"
+      "next": "refactorer",
+      "evaluated": 1
     },
     {
       "id": "038",
