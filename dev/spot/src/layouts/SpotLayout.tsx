@@ -1,8 +1,7 @@
 // Where each part of the page sits: in the header, the session's branch and pull request, its
 // context used with Compact and Clear, its link while it isn't up, and the buttons of the language
-// and of the scheme; the
-// repository's files at the side, at the width the user picked; and the page the address names in
-// the rest, with a border between them that the user drags.
+// and of the scheme; the repository's files at the side, at the width the user picked; and the page
+// the address names in the rest, with a border between them that the user drags.
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
 import Failure from "../elements/Failure";
@@ -15,7 +14,7 @@ import FileTree from "../features/file/FileTree";
 import SessionBranch from "../features/session/SessionBranch";
 import SessionStatus from "../features/session/SessionStatus";
 import SessionUpkeep from "../features/session/SessionUpkeep";
-import { NAMES as LANGUAGE_NAMES, nextLanguage, t } from "../i18n/language";
+import { LANGUAGE_NAMES, nextLanguage, t } from "../i18n/language";
 import { readKeys } from "../state/keys";
 import { useKeptPick, usePicked } from "../state/picked";
 import {
@@ -30,7 +29,7 @@ import {
 import { connect } from "../state/session";
 
 // Each scheme as the header's button names it, in the language in use.
-function nameOf(name: SchemeName): string {
+function nameOfScheme(name: SchemeName): string {
   return t(`header.${name}`);
 }
 
@@ -76,7 +75,7 @@ export default function SpotLayout(props: ParentProps) {
             <Globe />
           </IconButton>
           <IconButton
-            label={t("header.scheme", nameOf(inUse()), nameOf(nextScheme(inUse())))}
+            label={t("header.scheme", nameOfScheme(inUse()), nameOfScheme(nextScheme(inUse())))}
             onClick={turnScheme}
           >
             <Switch>
@@ -100,15 +99,15 @@ export default function SpotLayout(props: ParentProps) {
             onWidth={(_, width) => keepWidth("files", width)}
           >
             <Pane id="files" size="16rem" min="10rem" max="50%">
-              <nav aria-label={t("header.files")}>
+              <nav aria-label={t("files.label")}>
                 <Errored fallback={(error) => <Failure error={error} />}>
-                  <Loading fallback={<Hint>{t("header.loadingFiles")}</Hint>}>
+                  <Loading fallback={<Hint>{t("files.loading")}</Hint>}>
                     <FileTree picked={picked()} onPick={pick} />
                   </Loading>
                 </Errored>
               </nav>
             </Pane>
-            <PaneBorder label={t("header.resizeFiles")} />
+            <PaneBorder label={t("files.resize")} />
             <Pane class="bg-sheet">
               <main class="h-full">{props.children}</main>
             </Pane>

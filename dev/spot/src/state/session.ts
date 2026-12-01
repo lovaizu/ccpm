@@ -5,7 +5,7 @@
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { events, Refused } from "../api/server";
-import { MissingToken, reopen } from "../api/token";
+import { MissingToken } from "../api/token";
 import { t } from "../i18n/language";
 import { abandon, ask, open, settle } from "./commands";
 import { drop, put, setAll } from "./feedback";
@@ -88,7 +88,7 @@ async function followOnce(signal: AbortSignal): Promise<boolean> {
     // fetch throws a TypeError where it can't reach the server, or once the server has ended.
     if (!(error instanceof TypeError)) throw error;
   }
-  lose(t("notice.lost", reopen()));
+  lose(t("notice.lost", t("notice.reopen")));
   return true;
 }
 

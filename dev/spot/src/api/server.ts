@@ -1,7 +1,7 @@
 // How the page talks to spot's server: each command goes as JSON with the token in a header, and
 // what the server tells the page comes back as server-sent events on one stream.
 import { t } from "../i18n/language";
-import { reopen, tokenOf } from "./token";
+import { tokenOf } from "./token";
 
 // Also in spot's server, as server/guard.ts's TOKEN_HEADER.
 const TOKEN_HEADER = "X-Spot-Token";
@@ -18,7 +18,7 @@ function headers(): Record<string, string> {
 
 async function checked(response: Response): Promise<Response> {
   if (response.status === 401) {
-    throw new Refused(t("notice.refused", reopen()));
+    throw new Refused(t("notice.refused", t("notice.reopen")));
   }
   if (!response.ok) {
     throw new Error(t("notice.answered", response.status, await response.text()));

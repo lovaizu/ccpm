@@ -106,8 +106,8 @@ export default function ThreadPanel(props: { thread: Thread; open: boolean }) {
           {(exchange) => (
             <li class="flex flex-col gap-3">
               <Bubble>{exchange.comment}</Bubble>
+              {/* Labeled so that the user never takes it for Claude Code's answer. */}
               <Show when={exchange.interim}>
-                {/* Labeled so that the user never takes it for Claude Code's answer. */}
                 {(interim) => <Aside label={t("thread.quickAnswer")}>{interim()}</Aside>}
               </Show>
               <Answer exchange={exchange} />

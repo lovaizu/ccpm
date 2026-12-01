@@ -13,13 +13,16 @@ export type LanguageName = "en" | "ja";
 export const LANGUAGES: readonly LanguageName[] = ["en", "ja"];
 
 /** Each language named in itself, as a reader who doesn't read the page's language finds theirs. */
-export const NAMES: Readonly<Record<LanguageName, string>> = { en: "English", ja: "日本語" };
+export const LANGUAGE_NAMES: Readonly<Record<LanguageName, string>> = {
+  en: "English",
+  ja: "日本語",
+};
 
 const DICTIONARIES = { en: flatten(en), ja: flatten(ja) };
 
 // The browser's first language, by its primary subtag, such as `ja` of `ja-JP`, or English where
 // it's neither, as in the prerender, which has no browser.
-function browsers(): LanguageName {
+function browsersLanguage(): LanguageName {
   const tag = typeof navigator === "undefined" ? "" : navigator.language;
   return tag.split("-")[0]?.toLowerCase() === "ja" ? "ja" : "en";
 }
@@ -28,7 +31,7 @@ const [picked, setPicked] = createSignal<LanguageName | undefined>(undefined);
 
 /** Gives the language in use, tracked: the one the user picked, or else the browser's. */
 export function language(): LanguageName {
-  return picked() ?? browsers();
+  return picked() ?? browsersLanguage();
 }
 
 // The document names its language, so that a screen reader reads it, and the browser sets its
@@ -36,16 +39,16 @@ export function language(): LanguageName {
 function nameDocument(name: LanguageName): void {
   if (typeof document !== "undefined") document.documentElement.lang = name;
 }
-nameDocument(browsers());
+nameDocument(browsersLanguage());
 
 /**
  * Shows the page in `name`, or in the browser's language where it's undefined, as before the user
  * picks one. It keeps nothing: preferences.ts of state/ keeps what the user picks.
  */
-export function pick(name: LanguageName | undefined): void {
+export function setLanguage(name: LanguageName | undefined): void {
   setPicked(name);
   // From `name`, as the signal gives its value before the change until Solid flushes it.
-  nameDocument(name ?? browsers());
+  nameDocument(name ?? browsersLanguage());
 }
 
 /** Gives the language that the header's button turns to from `name`: the next of `LANGUAGES`. */

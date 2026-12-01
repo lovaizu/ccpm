@@ -7,7 +7,14 @@ import { usePreference } from "@ui-sdk/solid/preferences";
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal } from "solid-js";
 import { isObject, keep } from "../api/server";
-import { language, LANGUAGES, type LanguageName, nextLanguage, pick, t } from "../i18n/language";
+import {
+  language,
+  LANGUAGES,
+  type LanguageName,
+  nextLanguage,
+  setLanguage,
+  t,
+} from "../i18n/language";
 
 // Each preference as spot's server keeps it, the server's type alone, as it holds the one form of
 // them.
@@ -70,7 +77,7 @@ export function restorePreferences(value: unknown): void {
   setPreferences(kept);
   isRestored = true;
   if (kept.scheme !== undefined) scheme.set(kept.scheme, { reason: "restore" });
-  pick(kept.language);
+  setLanguage(kept.language);
 }
 
 /** Gives the scheme that the header's button turns to from `name`: Light, Dark, then System. */
@@ -105,7 +112,7 @@ export function useLanguage(): [inUse: () => LanguageName, turn: () => void] {
     language,
     () => {
       const next = nextLanguage(language());
-      pick(next);
+      setLanguage(next);
       prefer({ language: next });
     },
   ];

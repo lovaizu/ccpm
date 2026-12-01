@@ -4,14 +4,6 @@ import { t } from "../i18n/language";
 // As spot's hooks/register.ts makes the token and its server/settings.ts checks it.
 const TOKEN = /^#token=([A-Za-z0-9_-]{22})$/;
 
-/**
- * Gives what the user does to reach spot's server again, by an address with a token that it gave,
- * in the language in use.
- */
-export function reopen(): string {
-  return t("notice.reopen");
-}
-
 /** The address holds no token that spot's server could have given. */
 export class MissingToken extends Error {}
 
@@ -22,7 +14,7 @@ export class MissingToken extends Error {}
 export function tokenOf(hash: string): string {
   const token = TOKEN.exec(hash)?.[1];
   if (token === undefined) {
-    throw new MissingToken(t("notice.noToken", reopen()));
+    throw new MissingToken(t("notice.noToken", t("notice.reopen")));
   }
   return token;
 }

@@ -17,7 +17,7 @@ export default function FileTree(props: {
   const files = createMemo(() => new Set(paths()));
   return (
     <Tree
-      label={t("header.files")}
+      label={t("files.label")}
       paths={paths()}
       current={props.picked}
       onAction={(path) => {

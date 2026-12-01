@@ -9,7 +9,6 @@ import { session } from "../../state/session";
  * tab, with its state where it isn't open, where it has one.
  */
 export default function SessionBranch() {
-  const pullRequest = () => session()?.pullRequest;
   return (
     <span class="flex min-w-0 items-center gap-3 text-ink-muted">
       <Show when={session()?.branch}>
@@ -17,19 +16,21 @@ export default function SessionBranch() {
           {session()?.branch}
         </span>
       </Show>
-      <Show when={pullRequest()}>
-        <a
-          class="shrink-0 font-semibold text-ink underline"
-          href={pullRequest()?.url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t("header.pullRequest", pullRequest()?.number ?? 0)}
-          <Show when={pullRequest()?.state !== "open"}>
-            {" "}
-            ({pullRequest()?.state === "merged" ? t("header.merged") : t("header.closed")})
-          </Show>
-        </a>
+      <Show when={session()?.pullRequest}>
+        {(pullRequest) => (
+          <a
+            class="shrink-0 font-semibold text-ink underline"
+            href={pullRequest().url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t("header.pullRequest", pullRequest().number)}
+            <Show when={pullRequest().state !== "open"}>
+              {" "}
+              ({pullRequest().state === "merged" ? t("header.merged") : t("header.closed")})
+            </Show>
+          </a>
+        )}
       </Show>
     </span>
   );

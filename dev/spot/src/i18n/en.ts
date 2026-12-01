@@ -6,10 +6,12 @@
  * function of it.
  */
 const en = {
+  files: {
+    label: "Files",
+    loading: "Loading the files",
+    resize: "Resize the files",
+  },
   header: {
-    files: "Files",
-    loadingFiles: "Loading the files",
-    resizeFiles: "Resize the files",
     branch: "The branch checked out",
     pullRequest: (number: number) => `PR #${number}`,
     closed: "closed",

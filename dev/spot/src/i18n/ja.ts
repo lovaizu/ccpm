@@ -3,10 +3,12 @@ import type { Messages } from "./en";
 
 /** The words of the page in Japanese. */
 const ja: Messages = {
+  files: {
+    label: "ファイル",
+    loading: "ファイルを読み込んでいます",
+    resize: "ファイル一覧の幅を変える",
+  },
   header: {
-    files: "ファイル",
-    loadingFiles: "ファイルを読み込んでいます",
-    resizeFiles: "ファイル一覧の幅を変える",
     branch: "チェックアウト中のブランチ",
     pullRequest: (number) => `PR #${number}`,
     closed: "クローズ済み",
