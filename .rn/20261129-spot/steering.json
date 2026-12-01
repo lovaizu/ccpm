@@ -165,9 +165,8 @@
       "task": "Color the code of each file on spot's page by its language, line by line so that picking lines, threads at their lines and folds work as now, in token colors drawn from the page's palette for light and dark as dev/spot/DESIGN.md sets them, a file of no known language shown plain as now; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "weigh",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "035",
@@ -250,7 +249,8 @@
     "Task 033's second Round meets the user's try but for the scheme button's hover and two lines of the README and CHANGELOG, which a fixer mends as the user said to fix them all; tests stay deferred as decided.",
     "Code highlighting and Markdown rendering are kept for an issue, as the user wants to use spot soon and said to fix only what was found.",
     "The user wants code highlighting and Markdown rendering in this pull request, overriding keeping them for an issue; the work aims at them now, highlighting first, then the rendered Markdown, as the second rests on the file's lines staying as they are.",
-    "The rendered Markdown shows each Mermaid block as its diagram too, as the user asked."
+    "The rendered Markdown shows each Mermaid block as its diagram too, as the user asked.",
+    "Task 034 is made again in a second Round: the languages bundled are cut to those common in repositories, others shown plain, as all of Shiki's grew the shipped page from about 0.56 MB to 8.9 MB that every install carries; a grammar that fails to load leaves the file plain with no unhandled rejection; DESIGN.md and the README say that the code takes the bold and italic of its tokens as well as their colors; and the CHANGELOG gets its line, as for each change seen by the user; tests stay deferred as decided."
   ],
   "rn": "0.14.0"
 }
