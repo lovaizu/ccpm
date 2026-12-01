@@ -512,9 +512,8 @@ stays.
 
 Beside each prompt, spot gives Claude Code a note that the terminal doesn't show: hand a question
 to one subagent, end the turn with a sentence to you that says so, and make a change yourself with
-none. spot runs each subagent that Claude Code
-starts in the turn of a comment or a reply in the background, even where Claude Code asked for the
-foreground.
+none. spot runs each subagent that Claude Code starts in the turn of a comment or a reply in the
+background, even where Claude Code asked for the foreground.
 
 ### "Can you look after the session from the page?"
 

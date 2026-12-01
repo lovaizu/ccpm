@@ -465,6 +465,7 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
     await postToPage($, state, "/answers", { id, ...endingOf(e) }, "Claude Code's answer");
     return;
   }
+  // A note of no text the server refuses, by server/relay.ts's noteOf.
   if (e.reason === "aborted" || e.answer.trim() === "") return;
   await postToPage(
     $,

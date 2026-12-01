@@ -1,7 +1,7 @@
 // The form of a thread of feedback, and its check: the lines it's on, and each comment and reply in
 // it with where it stands, another AI's quick answer, what Claude Code said as it handed it to a
-// subagent, and how its turn ended. The server, which
-// keeps it, and the page, which reads it, import it, so it uses only what JavaScript itself has.
+// subagent, and how its turn ended. The server, which keeps it, and the page, which reads it,
+// import it, so it uses only what JavaScript itself has.
 import { isObject, isText } from "./message";
 
 /**

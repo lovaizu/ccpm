@@ -1,9 +1,9 @@
 // How a thread shows in its open card in the lane: a chat, the user's comment and replies in bubbles
 // at the right and, under each, another AI's quick answer where one came, marked as not Claude
 // Code's, then what Claude Code said as it handed it to a subagent, muted at the left, where it did,
-// then where it stands until Claude Code's answer to it takes that place at the left across
-// the card's width, its Markdown rendered, scrolled within the card to the newest message; the field
-// to reply in, which sends by its key, and Resolve, its word alone, at its bottom right.
+// then where it stands until Claude Code's answer to it takes that place at the left across the
+// card's width, its Markdown rendered, scrolled within the card to the newest message; the field to
+// reply in, which sends by its key, and Resolve, its word alone, at its bottom right.
 import { toast } from "@ui-sdk/solid/toast";
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import Aside from "../../elements/Aside";
@@ -48,9 +48,10 @@ function Answer(props: { exchange: Exchange }) {
  * Shows `thread`: each comment and reply in the order sent, each followed by another AI's quick
  * answer of what Claude Code is busy with, under a label that says it isn't Claude Code's, where one
  * came, then by the sentence that Claude Code handed it to a subagent with, in muted text, where it
- * did, then by Claude Code's answer, the subagent's report where it handed it on, or by a line that says the user interrupted its turn; before
- * that, by a line that says the server took it, then one that says it waits while Claude Code is
- * busy, where it does, then by a spinner with no percentage while the turn that it started runs.
+ * did, then by Claude Code's answer, the subagent's report where it handed it on, or by a line that
+ * says the user interrupted its turn; before that, by a line that says the server took it, then one
+ * that says it waits while Claude Code is busy, where it does, then by a spinner with no percentage
+ * while the turn that it started runs.
  * While `open` is true, as the user sees it, its messages scroll within it, no taller than half the
  * window, to the newest, as it opens and as each message comes, and it counts each answer in it as
  * seen. As it opens, the page scrolls as little as it takes to show it, as for a thread on the whole

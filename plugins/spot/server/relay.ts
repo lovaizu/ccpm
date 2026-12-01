@@ -41,6 +41,14 @@ function idOf(id: unknown, what: string): string {
   return id;
 }
 
+// The text of a note that the mod's JSON holds, its spaces at either end left off. Throws
+// WrongMessage, with `refusal`, for any other value, and for text of spaces alone. Also in the mod,
+// which posts no handoff of no text, in hooks/register.ts's postEnding.
+function noteOf(note: unknown, refusal: string): string {
+  if (typeof note !== "string" || note.trim() === "") throw new WrongMessage(refusal);
+  return note.trim();
+}
+
 /**
  * Gives the command and its parameters of a page's JSON, `{ "command": <name>, "params": {...} }`,
  * the name of lowercase letters and hyphens. Throws WrongMessage, naming what it accepts, for any
@@ -110,11 +118,11 @@ export function progressOf(text: string): { id: string; progress: Progress } {
 export function interimOf(text: string): { id: string; interim: string } {
   const message = objectOf(text, "a quick answer");
   const id = idOf(message.id, "a quick answer");
-  const { interim } = message;
-  if (typeof interim !== "string" || interim.trim() === "") {
-    throw new WrongMessage('a quick answer\'s "interim" must be the text of the answer');
-  }
-  return { id, interim: interim.trim() };
+  const interim = noteOf(
+    message.interim,
+    'a quick answer\'s "interim" must be the text of the answer',
+  );
+  return { id, interim };
 }
 
 /**
@@ -126,13 +134,11 @@ export function interimOf(text: string): { id: string; interim: string } {
 export function handoffOf(text: string): { id: string; handoff: string } {
   const message = objectOf(text, "a handoff");
   const id = idOf(message.id, "a handoff");
-  const { handoff } = message;
-  if (typeof handoff !== "string" || handoff.trim() === "") {
-    throw new WrongMessage(
-      'a handoff\'s "handoff" must be the text that Claude Code handed the question on with',
-    );
-  }
-  return { id, handoff: handoff.trim() };
+  const handoff = noteOf(
+    message.handoff,
+    'a handoff\'s "handoff" must be the text that Claude Code handed the question on with',
+  );
+  return { id, handoff };
 }
 
 /** Gives whether a command's result is a refusal, `{ "error": <why> }`, as the mod writes one. */

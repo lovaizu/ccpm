@@ -397,6 +397,16 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "040",
+      "task": "Where Claude Code hands a question of spot's page to a subagent, show at once in its thread the sentence that Claude Code ends that turn with, saying it handed the question on, as a note beside the answer to come, and the subagent's report as the answer once it comes; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }
