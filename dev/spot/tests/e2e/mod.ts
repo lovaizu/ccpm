@@ -10,8 +10,8 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
-import { ID, PLUGIN } from "./case";
-import { RECORDING, type Reply } from "./recorded";
+import { PLUGIN } from "./case";
+import { replyTo, type Reply } from "./recorded";
 import type { ModLine } from "./records";
 
 // How often the mod asks the server for the page's commands, as hooks/register.ts's PULL_MS.
@@ -119,7 +119,7 @@ export class ModDouble {
       return;
     }
     const text = route.text(command.params, command.id);
-    const reply = RECORDING.replies.find((each) => each.prompt.replace(ID, command.id) === text);
+    const reply = replyTo(text, command.id);
     this.prompts.push({ id: command.id, text });
     this.#keep({ kind: "prompt", id: command.id, text, reply: reply?.name ?? null });
     if (reply === undefined) {

@@ -1,5 +1,7 @@
 // The records that each run of the E2E test keeps in its folder, and the form of each, which the
 // harness and the double write, and the checks and the report read.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { StepName } from "./case";
 
 /** The record files of a run, in its folder. */
@@ -9,6 +11,14 @@ export const RECORDS = {
   mod: "mod.jsonl",
   server: "server.log",
 } as const;
+
+/** Gives the record `file` of the run in `folder`, one value of JSON for each line, in order. */
+export function linesOf<Line>(folder: string, file: string): Line[] {
+  return readFileSync(join(folder, file), "utf-8")
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => JSON.parse(line) as Line);
+}
 
 /** What the record of the page keeps of each step, one line each, with the time it ended. */
 export type PageLine = {

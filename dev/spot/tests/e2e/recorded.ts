@@ -1,5 +1,6 @@
 // The form of the record of Claude Code's real replies that record.ts writes in recorded/ and the
 // double of the mod replays.
+import { ID } from "./case";
 import recorded from "./recorded/claude-code-2.1.334.json" with { type: "json" };
 
 /**
@@ -31,4 +32,12 @@ export function replyOf(name: string): Reply {
   const reply = RECORDING.replies.find((each) => each.name === name);
   if (reply === undefined) throw new Error(`the record holds no reply to the ${name}`);
   return reply;
+}
+
+/**
+ * Gives the recorded reply to the prompt `text` that spot's mod submitted for the command `id`,
+ * or none where no recorded Claude Code answered that prompt.
+ */
+export function replyTo(text: string, id: string): Reply | undefined {
+  return RECORDING.replies.find((reply) => reply.prompt.replace(ID, id) === text);
 }

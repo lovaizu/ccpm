@@ -4,9 +4,9 @@
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { join } from "node:path";
-import { ID, STEPS } from "./case";
-import { RECORDS, type ModLine, type PageLine, type RunRecord } from "./records";
-import { RECORDING, replyOf } from "./recorded";
+import { STEPS } from "./case";
+import { linesOf, RECORDS, type ModLine, type PageLine, type RunRecord } from "./records";
+import { replyOf, replyTo } from "./recorded";
 
 /** Each check, by what a run that runs as meant does. */
 export const CHECKS = {
@@ -19,14 +19,6 @@ export const CHECKS = {
 
 /** Where a run went otherwise than the case means: the check, the place in its records, and how. */
 export type Fault = { check: string; place: string; said: string };
-
-// The record `file` of the run in `folder`, one value of JSON for each line, by its line number.
-function linesOf<Line>(folder: string, file: string): Line[] {
-  return readFileSync(join(folder, file), "utf-8")
-    .split("\n")
-    .filter((line) => line !== "")
-    .map((line) => JSON.parse(line) as Line);
-}
 
 function cleanFault(run: RunRecord): Fault | undefined {
   if (run.start.isClean && !run.start.isWorkKept) return undefined;
@@ -95,9 +87,7 @@ function promptFault(lines: ModLine[], index: number): Fault | undefined {
     place: `${RECORDS.mod}:${where + 1}`,
     said,
   });
-  const recorded = RECORDING.replies.find(
-    (reply) => reply.prompt.replace(ID, prompt.id) === prompt.text,
-  );
+  const recorded = replyTo(prompt.text, prompt.id);
   if ((recorded?.name ?? null) !== prompt.reply) {
     return at(
       index,

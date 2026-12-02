@@ -58,7 +58,7 @@ function serve(project: string, env: Record<string, string>, log: string): Promi
 }
 
 // Stops what the run started, at its end however it ended.
-async function ended(mod: ModDouble, server: ChildProcess): Promise<void> {
+async function stopAll(mod: ModDouble, server: ChildProcess): Promise<void> {
   await mod.stop();
   const exited = new Promise((resolve) => server.once("exit", resolve));
   const late = setTimeout(() => server.kill("SIGKILL"), 5_000);
@@ -68,6 +68,27 @@ async function ended(mod: ModDouble, server: ChildProcess): Promise<void> {
 
 function git(project: string, ...args: string[]): string {
   return spawnSync("git", args, { cwd: project, encoding: "utf-8" }).stdout.trim();
+}
+
+// What the run of the case `title` took, in Chromium `chromium`, and how the demo project
+// `project` stood as it started.
+function tookOf(title: string, chromium: string, project: string): RunRecord {
+  return {
+    case: title,
+    spot: JSON.parse(readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf-8")).version,
+    bun: spawnSync("bun", ["--version"], { encoding: "utf-8" }).stdout.trim(),
+    playwright: JSON.parse(
+      readFileSync(join(import.meta.dirname, "..", "..", "package.json"), "utf-8"),
+    ).devDependencies["@playwright/test"],
+    chromium,
+    claudeCode: RECORDING.claudeCode,
+    model: RECORDING.model,
+    start: {
+      head: git(project, "rev-parse", "HEAD"),
+      isClean: git(project, "status", "--porcelain") === "",
+      isWorkKept: existsSync(join(project, ".spot")),
+    },
+  };
 }
 
 // Keeps each step in the record of the page as it ends, passed or not, and fails the run where it
@@ -108,23 +129,7 @@ export const test = base.extend<{ spot: Spot }>({
     let server: ChildProcess | undefined;
     try {
       spawnSync("sh", [DEMO, project], { stdio: "ignore" });
-      run = {
-        case: info.title,
-        spot: JSON.parse(readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf-8"))
-          .version,
-        bun: spawnSync("bun", ["--version"], { encoding: "utf-8" }).stdout.trim(),
-        playwright: JSON.parse(
-          readFileSync(join(import.meta.dirname, "..", "..", "package.json"), "utf-8"),
-        ).devDependencies["@playwright/test"],
-        chromium: browser.version(),
-        claudeCode: RECORDING.claudeCode,
-        model: RECORDING.model,
-        start: {
-          head: git(project, "rev-parse", "HEAD"),
-          isClean: git(project, "status", "--porcelain") === "",
-          isWorkKept: existsSync(join(project, ".spot")),
-        },
-      };
+      run = tookOf(info.title, browser.version(), project);
       writeFileSync(runRecord, `${JSON.stringify(run, null, 1)}\n`);
       const token = randomBytes(16).toString("base64url");
       const port = await freePort();
@@ -152,7 +157,7 @@ export const test = base.extend<{ spot: Spot }>({
         then: stepper(info, "then"),
       });
     } finally {
-      if (mod !== undefined && server !== undefined) await ended(mod, server);
+      if (mod !== undefined && server !== undefined) await stopAll(mod, server);
       rmSync(clean, { recursive: true, force: true });
       if (run !== undefined) {
         const error = info.errors[0]?.message;

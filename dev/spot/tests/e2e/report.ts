@@ -4,11 +4,11 @@
 // It exits with 1 where the answer is no.
 //
 //   bun dev/spot/tests/e2e/report.ts <records, the folder that SPOT_E2E_RECORDS named>
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { STEPS } from "./case";
 import { faultsOf, type Fault } from "./checks";
-import { RECORDS, type PageLine } from "./records";
+import { linesOf, RECORDS, type PageLine } from "./records";
 
 /** The decision that the report serves. */
 export const DECISION =
@@ -52,10 +52,7 @@ export function reportOf(records: string): Report {
   }
   const pages = counted.map((run) => ({
     run,
-    lines: readFileSync(join(records, run, RECORDS.page), "utf-8")
-      .split("\n")
-      .filter((line) => line !== "")
-      .map((line) => JSON.parse(line) as PageLine),
+    lines: linesOf<PageLine>(join(records, run), RECORDS.page),
   }));
   const values = STEPS.filter((step) => step.kind === "then").map(({ name }) => {
     const found = pages.map(({ run, lines }) => placeOf(run, lines, name));
