@@ -22,7 +22,9 @@
     {
       "id": "002",
       "task": "Say in plugins/rn/domain/orchestrator.md, at a fact to weigh, that a problem with what a closed task made goes to `steering aim` as a new task whose next is fixer, given a refactor only where the mend changes the deliverable's shape.",
-      "kind": "prompt"
+      "kind": "prompt",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "003",
