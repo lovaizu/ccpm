@@ -35,6 +35,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Say in the Strategy of dev/rn/architecture.md for the refactorer, \"A new refactorer once the deliverable is whole, its Rounds and fixes over\", that after the hand-over a mend takes one only where it changes the deliverable's shape, as the Strategy for a mend says.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
