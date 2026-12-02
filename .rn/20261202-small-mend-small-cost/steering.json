@@ -12,7 +12,8 @@
               "Told by its steps, by the refusal of a closed task's id, and by the aim's form, the orchestrator gives a small mend after the hand-over as a new task that starts at a fixer, with no refactor.",
               "Such a task runs one fixer, then closes as completed, with no generator, evaluator, or refactorer.",
               "A mend that changes a deliverable's shape still gets its refactoring, as the orchestrator gives the task a refactor."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
@@ -27,7 +28,8 @@
     "rn gains no file, script, role, or command: the refusal, the aim's form, and the architecture's figure are rewritten, and the orchestrator's steps and the CHANGELOG each gain a sentence.",
     "The user judges the work by the orchestrator's report of a trial in this conversation, a rename of what a closed task made, mended by one fixer and recorded as completed, and of the repository's checks passing; they see no deliverable before the hand-over.",
     "Round 1 of task 001 holds but for two points, both kept as the fix rests on them: the refusal's test checks only the id, so the new way to mend that the orchestrator follows could go unnoticed, and no test shows that a new task with no id and next fixer is taken in as a task starting at its fixer; Round 2 adds both to dev/rn/tests/unit/test_rn_steering_record.py. What a fixer is given for such a task and its close as completed are shown by the trial at the hand-over.",
-    "Round 1 of task 003 holds but for one point: the new opt in S1's /rn:gm branch is tagged [P1.3], while P1.3 says a mend takes no new Rounds and the refactoring inside the opt is one, so a reader meets a principle tagged on what it seems to forbid; a fixer tags the opt [P3.1], as P3.1 is what holds a refactoring of the whole, and P1.3 already tags the branch. The evaluator's other findings need nothing: the Round with no new Round, the Deployment figure, and the implementation names outside the directory structure were in main before this work; the close of a mend's task and who decides a refactor at the weighing are shown by the orchestrator's steps and the remedy taken in as a task; and the reason for the conditional refactor is in the Strategy's intent."
+    "Round 1 of task 003 holds but for one point: the new opt in S1's /rn:gm branch is tagged [P1.3], while P1.3 says a mend takes no new Rounds and the refactoring inside the opt is one, so a reader meets a principle tagged on what it seems to forbid; a fixer tags the opt [P3.1], as P3.1 is what holds a refactoring of the whole, and P1.3 already tags the branch. The evaluator's other findings need nothing: the Round with no new Round, the Deployment figure, and the implementation names outside the directory structure were in main before this work; the close of a mend's task and who decides a refactor at the weighing are shown by the orchestrator's steps and the remedy taken in as a task; and the reason for the conditional refactor is in the Strategy's intent.",
+    "A trial in this conversation, in a clone of the branch at 03193bd3 with its target in the user's hands, held each assumption the trial could reach: an aim that gave closed task 003 to a fixer by its id was refused with the new message, naming a new task whose next is fixer; the orchestrator, following it, gave a rename of a local variable in the test that task 001 made as a new task 005 with next fixer and no refactor; `steering due` printed `make 005 code fixer`, one rn:fixer renamed it with the tests and the pre-push check passing before and after, and the task closed as completed, with no generator, evaluator, or refactorer started. Task 003 of this work also went so: its one weighed point went to one fixer and closed completed. A mend that changes a deliverable's shape and so takes a refactor wasn't tried, as its refactorer follows a fixer as before."
   ],
   "rn": "0.14.0"
 }
