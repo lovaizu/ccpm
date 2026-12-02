@@ -24,7 +24,8 @@
       "task": "Say in the refusal at plugins/rn/domain/scripts/steering/record.py:59, and in the description of `next` in plugins/rn/domain/schemas/aim.schema.json, that what a closed task made is mended by a new task whose next is fixer, beside a new one that makes it again from its first Round; keep each test passing.",
       "kind": "code",
       "evaluated": 1,
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "002",

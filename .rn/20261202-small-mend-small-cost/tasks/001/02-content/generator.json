@@ -1,0 +1,7 @@
+{
+ "result": "made",
+ "files": [
+  "dev/rn/tests/unit/test_rn_steering_record.py",
+  "plugins/rn/domain/scripts/steering/record.py"
+ ]
+}

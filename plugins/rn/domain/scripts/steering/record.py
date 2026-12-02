@@ -39,9 +39,10 @@ def taken_in(
     Changes: nothing.
     Refuses: Wrong where the aim gives a solution a stage other than the one that the steering
     holds on the solution of its words, none where it holds none, as only `marked` writes a stage,
-    naming the solution; where an aim's id names no task that the steering holds, naming the id;
-    or where it would make a task again past LIMIT evaluated Rounds, naming the task and what it
-    takes instead.
+    naming the solution; where an aim's id names no task that the steering holds, naming the id
+    and the new task to give instead, whose next is fixer to mend what a closed task made, or
+    with no next to make it again from its first Round; or where it would make a task again past
+    LIMIT evaluated Rounds, naming the task and what it takes instead.
     """
     held_stages = _stages(steering["ost"]["opportunities"]) if steering else {}
     for words, stage in _stages(aim["ost"]["opportunities"]).items():
