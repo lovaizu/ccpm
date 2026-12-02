@@ -43,7 +43,10 @@ export function freePort(): number {
   return port;
 }
 
-/** The environment that the mod starts the server with, for the repository `top`. */
+/**
+ * The environment that the mod starts the server with, on `port`, its socket and the user's
+ * preferences in a new folder.
+ */
 export function settingsFor(port: number): Record<string, string> {
   const folder = newFolder();
   return {
@@ -55,23 +58,37 @@ export function settingsFor(port: number): Record<string, string> {
   };
 }
 
-/**
- * Starts the server in the folder `top` with `settings`, and gives how it ended where it ends
- * without printing that it's ready.
- */
-export async function runServer(top: string, settings: Record<string, string>): Promise<Ended> {
-  const server = Bun.spawn(["bun", join(PLUGIN, "server", "index.ts")], {
+// Starts the server in the folder `top` with `settings`, as the mod starts it.
+function spawnServer(top: string, settings: Record<string, string>) {
+  return Bun.spawn(["bun", join(PLUGIN, "server", "index.ts")], {
     cwd: top,
     env: envOf(settings),
     stdout: "pipe",
     stderr: "pipe",
   });
-  const [stdout, stderr, exitCode] = await Promise.all([
-    new Response(server.stdout).text(),
+}
+
+// How `server` ended, once it ends, `stdout` being all that it printed. Its standard error is read
+// as its standard output is, so that neither fills and holds the server up.
+async function endedOf(
+  server: Subprocess<"ignore", "pipe", "pipe">,
+  stdout: string | Promise<string>,
+): Promise<Ended> {
+  const [printed, stderr, exitCode] = await Promise.all([
+    stdout,
     new Response(server.stderr).text(),
     server.exited,
   ]);
-  return { exitCode, stdout, stderr };
+  return { exitCode, stdout: printed, stderr };
+}
+
+/**
+ * Starts the server in the folder `top` with `settings`, and gives how it ended where it ends
+ * without printing that it's ready.
+ */
+export async function runServer(top: string, settings: Record<string, string>): Promise<Ended> {
+  const server = spawnServer(top, settings);
+  return endedOf(server, new Response(server.stdout).text());
 }
 
 /** Starts the server in the folder `top` and gives it once it prints that it's ready. */
@@ -79,12 +96,7 @@ export async function startServer(
   top: string,
   settings = settingsFor(freePort()),
 ): Promise<Server> {
-  const server = Bun.spawn(["bun", join(PLUGIN, "server", "index.ts")], {
-    cwd: top,
-    env: envOf(settings),
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+  const server = spawnServer(top, settings);
   started.push(server);
   const reader = server.stdout.getReader();
   let printed = "";
@@ -113,11 +125,7 @@ export async function startServer(
         if (done) break;
         stdout += new TextDecoder().decode(value);
       }
-      const [stderr, exitCode] = await Promise.all([
-        new Response(server.stderr).text(),
-        server.exited,
-      ]);
-      return { exitCode, stdout, stderr };
+      return endedOf(server, stdout);
     },
   };
 }

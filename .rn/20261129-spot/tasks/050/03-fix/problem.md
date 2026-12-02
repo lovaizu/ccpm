@@ -1,1 +1,0 @@
-dev/spot/tests/README.md:23 says coverage/report.ts prints, for each module, the share of its statements, branches, functions, and lines, but report.ts:44 creates its text report with skipFull: true, so it prints only the modules short of 100%, and the totals. Mend the README to say what the report prints.

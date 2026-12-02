@@ -1,4 +1,4 @@
-import { asked, bodyOf, reply, settle } from "../browser";
+import { asked, dataOf, idOf, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { open, settle as settleResult } from "../../../../src/state/commands";
@@ -20,12 +20,7 @@ import { keptView, restoreView } from "../../../../src/state/view";
 import { rejected, thrown } from "../../thrown";
 
 // The threads of the recorded stream: one on README.md, answered.
-const READY = JSON.parse(
-  bodyOf("GET /api/events, with work kept, then 10 seconds with nothing told")
-    .split("\n\n")[0]
-    ?.split("\n")[1]
-    ?.slice(6) ?? "",
-);
+const [READY] = dataOf("GET /api/events, with work kept, then 10 seconds with nothing told");
 const ANSWERED: Thread = {
   id: "t1",
   path: "README.md",
@@ -41,7 +36,7 @@ const ON_FILE: Thread = {
   exchanges: [{ id: "t2", comment: "Title?" }],
 };
 const OTHER: Thread = READY.threads[0];
-const COMMENT = JSON.parse(bodyOf("POST /api/commands, a comment")).id as string;
+const COMMENT = idOf("POST /api/commands, a comment");
 
 test("Given the threads the server tells as the stream stands, when the page takes them, then each file's threads and counts show, and answers seen of threads gone are forgotten", async () => {
   restoreView({ seen: ["t1", "gone"] });
@@ -179,14 +174,12 @@ test("Given a thread, when the page replies in it, then it sends the reply by th
 });
 
 test("Given a thread, when the page resolves it, then it deletes the thread on the server", async () => {
-  asked.length = 0;
   reply("DELETE /api/threads/id");
   await resolve("t1");
   expect(asked.map((each) => [each.method, each.path])).toEqual([["DELETE", "/api/threads/t1"]]);
 });
 
 test("Given threads of a file, when the page resolves all, then it deletes each", async () => {
-  asked.length = 0;
   reply("DELETE /api/threads/id", "DELETE /api/threads/id");
   await resolveAll(["t1", "t2"]);
   expect(asked.map((each) => each.path)).toEqual(["/api/threads/t1", "/api/threads/t2"]);

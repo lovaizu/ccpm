@@ -85,6 +85,19 @@ export function bodyOf(name: ReplyName): string {
   return server.replies[name].body;
 }
 
+/** Gives the id that the server gave the command in the recorded reply `name`. */
+export function idOf(name: ReplyName): string {
+  return JSON.parse(bodyOf(name)).id;
+}
+
+/** Gives the data of each event of the recorded stream `name`, in order. */
+export function dataOf(name: ReplyName): any[] {
+  return bodyOf(name)
+    .split("\n\n")
+    .filter((block) => block.startsWith("event: "))
+    .map((block) => JSON.parse(block.split("\n")[1]?.slice("data: ".length) ?? ""));
+}
+
 function errorOf(error: { name: string; message: string }): Error {
   return error.name === "TypeError" ? new TypeError(error.message) : new Error(error.message);
 }
@@ -151,18 +164,22 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   if (way === undefined) throw new Error(`the browser's double has no reply for ${url.pathname}`);
   if ("fails" in way) throw errorOf(chromium.errors["fetch with the server stopped"]);
   const recorded = server.replies[way.reply];
-  const body =
-    (recorded.headers as Record<string, string>)["content-type"] === "text/event-stream"
-      ? streamOf(
-          way.changed === undefined ? recorded.body : changedIn(recorded.body, way.changed),
-          way,
-          init.signal ?? undefined,
-        )
-      : recorded.status === 204
-        ? null
-        : recorded.body;
-  return new Response(body, { status: recorded.status, headers: recorded.headers });
+  return new Response(bodyFor(way, init.signal ?? undefined), {
+    status: recorded.status,
+    headers: recorded.headers,
+  });
 }) as typeof fetch;
+
+// The body of the recorded reply that `way` names: a stream of its events, as `way` has it go on,
+// or its text, or none where its status, 204, says there is none.
+function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | undefined) {
+  const recorded = server.replies[way.reply];
+  if ((recorded.headers as Record<string, string>)["content-type"] === "text/event-stream") {
+    const body = way.changed === undefined ? recorded.body : changedIn(recorded.body, way.changed);
+    return streamOf(body, way, signal);
+  }
+  return recorded.status === 204 ? null : recorded.body;
+}
 
 /** Lets every task that the page's modules left running settle. */
 export async function settle(): Promise<void> {

@@ -1,4 +1,4 @@
-import { asked, bodyOf, reply, settle } from "../browser";
+import { asked, dataOf, idOf, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { language } from "../../../../src/i18n/language";
@@ -8,14 +8,6 @@ import { changesOf } from "../../../../src/state/files";
 import { widthOf } from "../../../../src/state/preferences";
 import { connect, link, session, upkeep, version } from "../../../../src/state/session";
 import { keptView } from "../../../../src/state/view";
-
-// The data of each event of the recorded stream `name`, in order.
-function dataOf(name: Parameters<typeof bodyOf>[0]): any[] {
-  return bodyOf(name)
-    .split("\n\n")
-    .filter((block) => block.startsWith("event: "))
-    .map((block) => JSON.parse(block.split("\n")[1]?.slice(6) ?? ""));
-}
 
 test("Given the stream of a server that kept the work, when the page connects, then it stands where the user stood, the answer seen of a thread gone forgotten, with their preferences, the threads, the session and spot's version, and the link stands", async () => {
   reply("GET /api/events, with work kept, then 10 seconds with nothing told");
@@ -65,7 +57,7 @@ test("Given the link standing, when the page has Claude Code compact the convers
   reply("POST /api/commands, tree");
   const done = upkeep("compact");
   await settle();
-  settleResult(JSON.parse(bodyOf("POST /api/commands, tree")).id, { text: "" });
+  settleResult(idOf("POST /api/commands, tree"), { text: "" });
   await done;
   stop();
   expect(asked.filter((each) => each.path === "/api/commands").map((each) => each.body)).toEqual([

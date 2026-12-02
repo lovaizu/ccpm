@@ -1,19 +1,12 @@
-import { bodyOf, notices, reply, settle } from "../browser";
+import { notices } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
-import { open, settle as settleResult } from "../../../../src/state/commands";
 import { actionOf, keysShown, readKeys } from "../../../../src/state/keys";
-
-const TREE = JSON.parse(bodyOf("POST /api/commands, tree")).id as string;
+import { withResult } from "../results";
 
 // Reads the keys, as the command's result is `result`.
 async function readWith(result: unknown): Promise<void> {
-  open();
-  reply("POST /api/commands, tree");
-  const read = readKeys();
-  await settle();
-  settleResult(TREE, result);
-  await read;
+  await withResult(readKeys, result);
   flush();
 }
 

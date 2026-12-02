@@ -1,4 +1,4 @@
-import { asked, bodyOf, reply, settle } from "../browser";
+import { asked, idOf, reply, settle } from "../browser";
 import { mountAt } from "../router";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
@@ -13,7 +13,7 @@ import {
 } from "../../../../src/state/picked";
 import { keptView, restoreView } from "../../../../src/state/view";
 
-const TREE = JSON.parse(bodyOf("POST /api/commands, tree")).id as string;
+const TREE = idOf("POST /api/commands, tree");
 
 test("Given an address that names a file, when the page reads it and the user picks another, then it gives the first, then the other, which the address names", async () => {
   let picked: () => string | undefined = () => undefined;

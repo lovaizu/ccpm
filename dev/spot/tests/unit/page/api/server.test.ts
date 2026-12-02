@@ -1,7 +1,9 @@
 import {
   asked,
   bodyOf,
+  dataOf,
   failAsStopped,
+  idOf,
   reply,
   replyThenEnd,
   replyThenStop,
@@ -24,11 +26,10 @@ const REFUSED =
   "spot: the server rejected this page's token. Run /spot:up in Claude Code, then open the URL it shows.";
 
 test("Given a command, when the page sends it, then it posts the command and its parameters with the token as JSON and gives the id the server gave", async () => {
-  asked.length = 0;
   reply("POST /api/commands, a comment");
   const id = await send("comment", { path: "README.md", start: 1, end: 1, comment: "Why?" });
   expect([id, asked]).toEqual([
-    JSON.parse(bodyOf("POST /api/commands, a comment")).id,
+    idOf("POST /api/commands, a comment"),
     [
       {
         method: "POST",
@@ -54,7 +55,6 @@ test("Given the server refuses the command, when the page sends it, then it fail
 });
 
 test("Given an address with no token, when the page sends a command, then it refuses as MissingToken and asks nothing", async () => {
-  asked.length = 0;
   const hash = location.hash;
   location.hash = "";
   const thrown = await rejected(send("tree", {}));
@@ -63,7 +63,6 @@ test("Given an address with no token, when the page sends a command, then it ref
 });
 
 test("Given a thread on the page, when the page resolves it, then it deletes the thread at its address, its id encoded", async () => {
-  asked.length = 0;
   reply("DELETE /api/threads/id");
   await resolveThread("a b");
   expect(asked).toEqual([
@@ -80,7 +79,6 @@ test("Given no thread of the id, when the page resolves it, then it fails, namin
 });
 
 test("Given an image of the repository, when the page fetches it, then it asks its path, each part encoded, with the token, and gives the server's answer as it came", async () => {
-  asked.length = 0;
   reply("GET /api/images, an SVG");
   const response = await fetchImage("docs/a b.svg");
   expect([
@@ -97,7 +95,6 @@ test("Given an image of the repository, when the page fetches it, then it asks i
 });
 
 test("Given where the user stands, when the page has the server keep it, then it puts the value as JSON with the token", async () => {
-  asked.length = 0;
   reply("PUT /api/view");
   await keep("/api/view", { seen: [] });
   expect(asked).toEqual([
@@ -111,7 +108,6 @@ test("Given where the user stands, when the page has the server keep it, then it
 });
 
 test("Given a value the server refuses, when the page keeps it and then another, then the first fails and the second still goes after it", async () => {
-  asked.length = 0;
   reply("PUT /api/view, refused", "PUT /api/view");
   const first = keep("/api/view", {});
   const second = keep("/api/view", { seen: ["a"] });
@@ -169,11 +165,9 @@ test("Given a stream with a keep-alive comment, when the page follows it, then t
       for await (const event of events(new AbortController().signal)) read.push(event);
     })(),
   );
-  const [ready] = bodyOf(
-    "GET /api/events, with work kept, then 10 seconds with nothing told",
-  ).split("\n\n");
+  const [ready] = dataOf("GET /api/events, with work kept, then 10 seconds with nothing told");
   expect([read, thrown]).toEqual([
-    [{ event: "ready", data: JSON.parse(ready?.split("\n")[1]?.slice(6) ?? "") }],
+    [{ event: "ready", data: ready }],
     { type: TypeError, message: "network error" },
   ]);
 });

@@ -1,7 +1,6 @@
-import { asked, bodyOf, failAsStopped, reply, settle, TOKEN } from "../browser";
+import { asked, bodyOf, failAsStopped, reply, TOKEN } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
-import { open, settle as settleResult } from "../../../../src/state/commands";
 import {
   changesOf,
   imageOf,
@@ -13,22 +12,9 @@ import {
 import { setLanguage } from "../../../../src/i18n/language";
 import { MissingToken } from "../../../../src/api/token";
 import { caught, rejected } from "../../thrown";
-
-const TREE = JSON.parse(bodyOf("POST /api/commands, tree")).id as string;
-
-// Asks by `asking`, as the server holds the command tree's id, and gives what it gives once the
-// result `result` comes.
-async function withResult<T>(asking: () => Promise<T>, result: unknown): Promise<T> {
-  open();
-  reply("POST /api/commands, tree");
-  const given = asking();
-  await settle();
-  settleResult(TREE, result);
-  return given;
-}
+import { withResult } from "../results";
 
 test("Given the paths of the repository's files, when the page asks for them, then it gives them", async () => {
-  asked.length = 0;
   const paths = await withResult(pathsOfFiles, { paths: ["README.md", "calc.py"] });
   expect([paths, asked[0]?.body]).toEqual([
     ["README.md", "calc.py"],
@@ -44,7 +30,6 @@ test("Given a result with no paths, when the page asks for the paths, then it fa
 });
 
 test("Given the lines of a file, when the page asks for them, then it asks by the file's path and gives them", async () => {
-  asked.length = 0;
   const lines = await withResult(() => linesOf("README.md"), { lines: ["# Demo", ""] });
   expect([lines, asked[0]?.body]).toEqual([
     ["# Demo", ""],
@@ -67,7 +52,6 @@ test("Given a result of null, when the page asks for the lines, then it fails, s
 });
 
 test("Given an SVG of the repository, when the page asks for its image, then it gives the image of the server's answer", async () => {
-  asked.length = 0;
   reply("GET /api/images, an SVG");
   const image = await imageOf("docs/a.svg");
   expect([await image.text(), asked]).toEqual([

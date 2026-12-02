@@ -129,6 +129,7 @@ export function engineFor(register: Register, options: PluginOptions = {}): Engi
     const { answer } = answerOf(call, args);
     await acts.get(routeOf(call, args))?.();
     if ("error" in answer && answer.error !== undefined) throw errorOf(answer.error);
+    // A record holds null where the engine gave nothing, as JSON holds no undefined.
     return (answer as { result: unknown }).result ?? undefined;
   }
 
@@ -151,14 +152,13 @@ export function engineFor(register: Register, options: PluginOptions = {}): Engi
     plugin: { root: "/work/plugins/spot" },
     tool: { register: (tool: unknown) => respond("tool.register", tool) },
     process: {
-      run: (argv: unknown, init?: unknown) =>
-        init === undefined ? respond("process.run", argv) : respond("process.run", argv, init),
+      // A call keeps the arguments that spot gave, and no more, so that a case reads each as given.
+      run: (...args: unknown[]) => respond("process.run", ...args),
       spawn,
       hookEnv: () => respond("process.hookEnv"),
     },
     http: {
-      fetch: (url: unknown, init?: unknown) =>
-        init === undefined ? respond("http.fetch", url) : respond("http.fetch", url, init),
+      fetch: (...args: unknown[]) => respond("http.fetch", ...args),
     },
     ui: { toast: (text: unknown) => void respond("ui.toast", text) },
     model: { fork: (request: unknown) => respond("model.fork", request) },

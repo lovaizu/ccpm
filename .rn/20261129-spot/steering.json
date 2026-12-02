@@ -162,14 +162,6 @@
   },
   "tasks": [
     {
-      "id": "050",
-      "task": "Write the unit tests of spot's code by bun test: the server, the mod, the scripts in plugins/spot, and the page's .ts modules in dev/spot/src, running every line and branch, each case named by its Given, When and Then, with each double's result from a record of what the real thing gave, and the repository's checks running them on each push.",
-      "kind": "test-implementation",
-      "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "refactorer"
-    },
-    {
       "id": "051",
       "task": "Write a Playwright E2E test of spot's golden path in dev/spot/tests/e2e: the real server on a demo repository and the page in Chromium, a double of the mod replaying recorded real replies; the user picks lines and comments, the prompt names the file and lines, the answer shows in its thread, a change to the file shows with no reload, and Resolve takes the thread off the page.",
       "kind": "test-implementation",

@@ -1,10 +1,10 @@
-import { asked, bodyOf, reply, settle } from "../browser";
+import { asked, idOf, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { abandon, ask, open, settle as settleResult } from "../../../../src/state/commands";
 import { rejected } from "../../thrown";
 
-const COMMENT = JSON.parse(bodyOf("POST /api/commands, a comment")).id as string;
-const TREE = JSON.parse(bodyOf("POST /api/commands, tree")).id as string;
+const COMMENT = idOf("POST /api/commands, a comment");
+const TREE = idOf("POST /api/commands, tree");
 
 test("Given the stream standing, when a command's result comes, then ask gives it, after telling onSent the command's id", async () => {
   open();
