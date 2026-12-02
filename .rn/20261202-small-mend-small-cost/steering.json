@@ -23,8 +23,8 @@
       "id": "001",
       "task": "Say in the refusal at plugins/rn/domain/scripts/steering/record.py:59, and in the description of `next` in plugins/rn/domain/schemas/aim.schema.json, that what a closed task made is mended by a new task whose next is fixer, beside a new one that makes it again from its first Round; keep each test passing.",
       "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "002",
@@ -48,7 +48,8 @@
     "rn already runs a new task whose next is fixer as one fixer, closing it once mended where it gives no refactor; what led the orchestrator to three agents was the guidance alone: its steps name only the task under way, and the refusal of a closed task's id and the aim's form name only a new task, which starts at a generator. In #119, tasks 016 to 019 were mended by fixers but closed as canceled to skip the refactoring that each carried.",
     "The user agreed that a mend stays a task, as a task already holds what a mend needs: its place among what's left, its resumption after a stop, its kind's best practice for the fixer, and its record once done; a separate way for mends would double those. Which role a task starts with stays the orchestrator's judgment, as a new task after the hand-over can be a new deliverable, which takes a generator.",
     "rn gains no file, script, role, or command: the refusal, the aim's form, and the architecture's figure are rewritten, and the orchestrator's steps and the CHANGELOG each gain a sentence.",
-    "The user judges the work by the orchestrator's report of a trial in this conversation, a rename of what a closed task made, mended by one fixer and recorded as completed, and of the repository's checks passing; they see no deliverable before the hand-over."
+    "The user judges the work by the orchestrator's report of a trial in this conversation, a rename of what a closed task made, mended by one fixer and recorded as completed, and of the repository's checks passing; they see no deliverable before the hand-over.",
+    "Round 1 of task 001 holds but for two points, both kept as the fix rests on them: the refusal's test checks only the id, so the new way to mend that the orchestrator follows could go unnoticed, and no test shows that a new task with no id and next fixer is taken in as a task starting at its fixer; Round 2 adds both to dev/rn/tests/unit/test_rn_steering_record.py. What a fixer is given for such a task and its close as completed are shown by the trial at the hand-over."
   ],
   "rn": "0.14.0"
 }
