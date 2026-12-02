@@ -45,22 +45,24 @@ Start Claude Code in your repository and run `/spot:up`. The answer gives the pa
 ```console
 ❯ /spot:up
 
-● spot - start (MCP)(isInsideSbx: false)
-  ⎿  Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
+● spot - start (MCP)
+  ⎿  spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=V9ksX4O4qUfXo5w225TMBg
 
-● Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=1wTfwaC_r7t0RFQ-aaZS6Q
+● spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=V9ksX4O4qUfXo5w225TMBg
 ```
 
 Open the address as it stands, with `127.0.0.1`, not `localhost`, as the server answers at that
 address alone.
 
-Inside a Docker Sandbox (sbx), the answer first gives the command that publishes the port, such as
-`sbx port publish my-sandbox 7531:7531`. Run it in a terminal on the host, then open the address in
-the host's browser. Once you've published the port, `/spot:up` gives the address alone.
+spot takes the session to run inside a Docker Sandbox (sbx) wherever Claude Code's environment
+holds the variable `SANDBOX_NAME`, which sbx sets to the sandbox's name. Inside sbx, the answer
+first gives the command that publishes the port, such as `sbx port publish my-sandbox 7531:7531`.
+Run it in a terminal on the host, then open the address in the host's browser. Once you've published
+the port, `/spot:up` gives the address alone.
 
-Where the answer's first sentence judges the sandbox wrong, or Claude Code runs in another kind of
-container, run `/plugin`, choose spot, then **Configure options**, and set **Address**: `0.0.0.0`
-in a container, or `127.0.0.1` outside one. Set **Port** there too where another program uses 7531.
+Where something other than sbx sets `SANDBOX_NAME`, or Claude Code runs in another kind of
+container, run `/plugin`, choose spot, then **Configure options**, and set **Address**: `0.0.0.0` in
+a container, or `127.0.0.1` outside one. Set **Port** there too where another program uses 7531.
 Then start a new session and run `/spot:up`.
 
 When you're done, run `/spot:dn`. spot's server stops and frees its port. The next `/spot:up`, in

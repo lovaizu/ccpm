@@ -34,13 +34,11 @@ export async function up(
   engine: Engine,
   spawned: CallName = "process.spawn, the server ready, then stopped by /stop",
 ): Promise<unknown> {
+  engine.answer("env.get", "env.get SANDBOX_NAME, inside the Docker Sandbox lovaizu");
   engine.answer("process.hookEnv", "process.hookEnv");
   engine.answer("process.spawn", spawned);
   engine.answer("http.fetch /spot-probe", "http.fetch, the probe of a port not published");
-  const result = await engine.raise(
-    "tool.run mcp__spot__start",
-    eventOf("tool.run, start, inside sbx"),
-  );
+  const result = await engine.raise("tool.run mcp__spot__start", eventOf("tool.run, start"));
   await settle();
   return result;
 }

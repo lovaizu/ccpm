@@ -1,6 +1,6 @@
 {
  "claudeCode": "2.1.334",
- "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id.",
+ "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The calls env.get SANDBOX_NAME come from three sessions of claude -p in the sandbox lovaizu, beside a mod that made the call as its session started and wrote what came back: one with SANDBOX_NAME as the sandbox set it, one with it unset, and one with it set to a b. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id.",
  "events": {
   "session.start": {
    "cwd": "/work/demo",
@@ -210,20 +210,9 @@
    "background": true,
    "fork": false
   },
-  "tool.run, start, no judgment": {
+  "tool.run, start": {
    "tool": "mcp__spot__start",
    "tool_use_id": "toolu_015nXXsBhUcGkqNjn1Eu5fcn"
-  },
-  "tool.run, start, inside sbx with no name": {
-   "isInsideSbx": true,
-   "tool": "mcp__spot__start",
-   "tool_use_id": "toolu_016C7QE6Yfqx4ns5GnG4okW1"
-  },
-  "tool.run, start, inside sbx": {
-   "isInsideSbx": true,
-   "sandboxName": "lovaizu",
-   "tool": "mcp__spot__start",
-   "tool_use_id": "toolu_014PFy2VxdjRehWuQJJ8nz5v"
   },
   "tool.run, stop": {
    "tool": "mcp__spot__stop",
@@ -285,6 +274,15 @@
     "CLAUDE_PLUGIN_ROOT": "/work/plugins/spot",
     "CLAUDE_PLUGIN_DATA": "/home/user/.claude/plugins/data/spot-inline"
    }
+  },
+  "env.get SANDBOX_NAME, inside the Docker Sandbox lovaizu": {
+   "result": "lovaizu"
+  },
+  "env.get SANDBOX_NAME, unset": {
+   "result": null
+  },
+  "env.get SANDBOX_NAME, set to a value with a space": {
+   "result": "a b"
   },
   "process.spawn, the server ready, then stopped from outside": {
    "chunks": [

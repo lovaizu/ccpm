@@ -160,6 +160,7 @@ export function engineFor(register: Register, options: PluginOptions = {}): Engi
     http: {
       fetch: (...args: unknown[]) => respond("http.fetch", ...args),
     },
+    env: { get: (name: unknown) => respond("env.get", name) },
     ui: { toast: (text: unknown) => void respond("ui.toast", text) },
     model: { fork: (request: unknown) => respond("model.fork", request) },
     prompt: { submit: (request: unknown) => respond("prompt.submit", request) },

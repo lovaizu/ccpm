@@ -29,7 +29,7 @@ import { headerOf } from "./header";
 import { interimAsk, interimText } from "./interim";
 import { isPublished } from "./published";
 import { keepServed, takeServed, type Served } from "./resume";
-import { addressOf, startResultOf, JUDGMENT_SCHEMA, judgmentOf, type Judgment } from "./sandbox";
+import { addressOf, startResultOf, judgmentOf, type Judgment } from "./sandbox";
 
 // How often the mod asks the server for the page's commands.
 const PULL_MS = 250;
@@ -371,17 +371,17 @@ async function startAgain($: EngineInterface, state: State, sessionId: string): 
   }
 }
 
-// The tool's input, Claude's judgment, comes from outside the mod, so a wrong one is refused with
-// what the tool accepts, for Claude to call it again.
+// SANDBOX_NAME comes from outside the mod, so a value that names no sandbox is refused, with what
+// it accepts, before the server starts.
 async function runStart(
   $: EngineInterface,
   state: State,
   options: PluginOptions,
-  input: Record<string, unknown>,
 ): Promise<{ result: string } | { deny: string }> {
+  const sandboxName = await $.env.get("SANDBOX_NAME");
   let judgment: Judgment;
   try {
-    judgment = judgmentOf(input);
+    judgment = judgmentOf(sandboxName);
   } catch (error) {
     return { deny: (error as Error).message };
   }
@@ -511,7 +511,7 @@ export const register: Register = (on, options) => {
       name: "start",
       description:
         "Starts spot's server for /spot:up, or finds the one this session runs, and gives what /spot:up tells the user, for /spot:up to say in the user's language. Call it only as /spot:up says.",
-      inputSchema: JUDGMENT_SCHEMA,
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
     });
     await $.tool.register({
       name: "stop",
@@ -522,7 +522,7 @@ export const register: Register = (on, options) => {
     return next(e);
   });
 
-  on("tool.run", { tool: "mcp__spot__start" }, ($, e) => runStart($, state, options, e));
+  on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state, options));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
 
   // Each prompt of the page goes to the model with what HANDOFF tells it, unseen by the user.

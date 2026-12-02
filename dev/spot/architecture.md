@@ -131,8 +131,9 @@ sequenceDiagram
   token.** The mod keeps them in its store as the session ends, so a page left open links to the
   server again.\
   Over: a new token, which the open page would carry no longer.
-- **The server listens on `127.0.0.1`, and on `0.0.0.0` only where Claude judges that the session
-  runs inside a Docker Sandbox.** Only there does port publishing need it. To learn whether the
+- **The server listens on `127.0.0.1`, and on `0.0.0.0` only where `SANDBOX_NAME` in the
+  session's environment says that it runs inside a Docker Sandbox.** Only there does port
+  publishing need it. To learn whether the
   user published the port, the mod asks `/spot-probe` through `host.docker.internal`, and the server
   answers with a digest of the token, so the token itself goes nowhere.
 

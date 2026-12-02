@@ -2,7 +2,6 @@ import { expect, test } from "bun:test";
 import { HANDOFF } from "../../../../../plugins/spot/hooks/handoff";
 import { interimAsk } from "../../../../../plugins/spot/hooks/interim";
 import { register } from "../../../../../plugins/spot/hooks/register";
-import { JUDGMENT_SCHEMA } from "../../../../../plugins/spot/hooks/sandbox";
 import { engineFor, eventOf, nextOf, resultOf, settle, type CallName, type Engine } from "./engine";
 import { postedTo, pull, started, up } from "./mod";
 
@@ -35,7 +34,7 @@ function tokenOf(engine: Engine): string {
 }
 
 const NOT_PUBLISHED = (token: string) =>
-  `Claude judged that this session runs inside the Docker Sandbox (sbx) lovaizu. On the host, run:\n\nsbx port publish lovaizu 7612:7612\n\nThen open http://127.0.0.1:7612/#token=${token}`;
+  `spot found SANDBOX_NAME set to lovaizu, so this session runs inside the Docker Sandbox (sbx) lovaizu. On the host, run:\n\nsbx port publish lovaizu 7612:7612\n\nThen open http://127.0.0.1:7612/#token=${token}`;
 
 test("Given a session that starts, when spot's mod hears it, then it registers the tools start and stop, then passes the start on", async () => {
   const engine = engineFor(register, {});
@@ -49,7 +48,7 @@ test("Given a session that starts, when spot's mod hears it, then it registers t
           name: "start",
           description:
             "Starts spot's server for /spot:up, or finds the one this session runs, and gives what /spot:up tells the user, for /spot:up to say in the user's language. Call it only as /spot:up says.",
-          inputSchema: JUDGMENT_SCHEMA,
+          inputSchema: { type: "object", properties: {}, additionalProperties: false },
         },
       ],
       [
@@ -65,27 +64,23 @@ test("Given a session that starts, when spot's mod hears it, then it registers t
   ]);
 });
 
-test("Given a judgment with no isInsideSbx, when start runs, then it refuses with what the tool takes and starts nothing", async () => {
+test("Given SANDBOX_NAME set to a value with a space, when start runs, then it refuses, naming the value and what it accepts, and starts nothing", async () => {
   const engine = await started();
+  engine.answer("env.get", "env.get SANDBOX_NAME, set to a value with a space");
   expect([
-    await engine.raise("tool.run mcp__spot__start", eventOf("tool.run, start, no judgment")),
+    await engine.raise("tool.run mcp__spot__start", eventOf("tool.run, start")),
+    engine.argsOf("env.get"),
     engine.argsOf("process.spawn"),
-  ]).toEqual([{ deny: 'spot: "isInsideSbx" must be true or false' }, []]);
+  ]).toEqual([
+    {
+      deny: 'spot: SANDBOX_NAME must be the name of the Docker Sandbox (sbx) that this session runs in, of letters, digits, "_", ".", and "-", or unset outside one, not "a b"',
+    },
+    [["SANDBOX_NAME"]],
+    [],
+  ]);
 });
 
-test("Given inside sbx with no name, when start runs, then it refuses, naming sandboxName", async () => {
-  const engine = await started();
-  expect(
-    await engine.raise(
-      "tool.run mcp__spot__start",
-      eventOf("tool.run, start, inside sbx with no name"),
-    ),
-  ).toEqual({
-    deny: 'spot: inside sbx, "sandboxName" must be the sandbox\'s name, of letters, digits, "_", ".", and "-", not null',
-  });
-});
-
-test("Given inside sbx with no Address set, when start runs and the port isn't published, then the server starts on 0.0.0.0 with a new token and the answer gives the publish command and the URL", async () => {
+test("Given SANDBOX_NAME set and no Address set, when start runs and the port isn't published, then the server starts on 0.0.0.0 with a new token and the answer gives the publish command and the URL", async () => {
   const engine = await started();
   const result = await up(engine);
   const token = tokenOf(engine);
@@ -132,14 +127,12 @@ test("Given an Address set and no port set, when start runs, then the server sta
   });
 });
 
-test("Given outside sbx, when start runs, then the server starts on 127.0.0.1, the port isn't probed, and the answer gives the URL alone", async () => {
+test("Given SANDBOX_NAME unset, when start runs, then the server starts on 127.0.0.1, the port isn't probed, and the answer gives the URL alone", async () => {
   const engine = await started();
+  engine.answer("env.get", "env.get SANDBOX_NAME, unset");
   engine.answer("process.hookEnv", "process.hookEnv");
   engine.answer("process.spawn", "process.spawn, the server ready, then stopped by /stop");
-  const result = await engine.raise(
-    "tool.run mcp__spot__start",
-    eventOf("tool.run, start, no judgment", { isInsideSbx: false }),
-  );
+  const result = await engine.raise("tool.run mcp__spot__start", eventOf("tool.run, start"));
   const spawned = engine.argsOf("process.spawn")[0]?.[0] as { env: Record<string, string> };
   expect([
     result,
@@ -147,7 +140,7 @@ test("Given outside sbx, when start runs, then the server starts on 127.0.0.1, t
     engine.argsOf("http.fetch").filter(([url]) => String(url).includes("probe")),
   ]).toEqual([
     {
-      result: `Claude judged that this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7612/#token=${tokenOf(engine)}`,
+      result: `spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7612/#token=${tokenOf(engine)}`,
     },
     "127.0.0.1",
     [],
@@ -157,11 +150,9 @@ test("Given outside sbx, when start runs, then the server starts on 127.0.0.1, t
 test("Given the server this session runs, when start runs again, then it gives the same URL and starts no other server", async () => {
   const engine = await started();
   await up(engine);
+  engine.answer("env.get", "env.get SANDBOX_NAME, inside the Docker Sandbox lovaizu");
   engine.answer("http.fetch /spot-probe", "http.fetch, the probe of a port not published");
-  const again = await engine.raise(
-    "tool.run mcp__spot__start",
-    eventOf("tool.run, start, inside sbx"),
-  );
+  const again = await engine.raise("tool.run mcp__spot__start", eventOf("tool.run, start"));
   expect([again, engine.argsOf("process.spawn").length]).toEqual([
     { result: NOT_PUBLISHED(tokenOf(engine)) },
     1,
