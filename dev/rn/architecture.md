@@ -239,8 +239,8 @@ Strategies:
 - The evaluator given the deliverable and its best practice, never what rn meant. [P3.2]\
   Intent: it meets only what the people would meet.
 - A new refactorer once the deliverable is whole, its Rounds and fixes over, with no evaluator,
-  and after the hand-over, one after a mend only where the mend changes the deliverable's shape.
-  [P3.1]\
+  and after the hand-over, one after a mend as the strategy for each problem with a deliverable
+  whose Rounds are over says. [P3.1]\
   Intent: making and refactoring stay apart, as their practice has it, and the user tries what
   the deliverable does, which a refactoring keeps.
 - A new fixer for each Fix, with only the deliverable, its best practice, the work's decisions,

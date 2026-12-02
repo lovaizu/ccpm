@@ -43,6 +43,22 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Write the fact that a refactorer follows a mend after the hand-over only where the mend changes the deliverable's shape once in dev/rn/architecture.md, in the Strategy for a mend, and have the refactorer's Strategy point to it.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Say once in the description of `next` in plugins/rn/domain/schemas/aim.schema.json that a new task with no next starts at its first Round.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
