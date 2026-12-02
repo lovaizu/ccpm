@@ -30,12 +30,14 @@ From the top of the repository, with Bun, uv, Claude Code, and `ffmpeg` on the `
    ```console
    sh dev/spot/video/demo.sh /tmp/tidy
    mkdir /tmp/video
-   uv run --no-project --with playwright==1.65.3 python -I dev/spot/video/record.py \
-     /tmp/tidy /tmp/sounds /tmp/video dev/spot/video/walkthrough.mp4
+   uv run --no-project --with playwright==1.65.3 --with pillow==12.0.0 python -I \
+     dev/spot/video/record.py /tmp/tidy /tmp/sounds /tmp/video dev/spot/video/walkthrough.mp4
    ```
 
-The scenes and their captions lie in [record.py](record.py), the comments and the reply in
-[script.ts](script.ts).
+The scenes, their titles, and where the camera looks lie in [record.py](record.py), the comments
+and the reply in [script.ts](script.ts). Each scene opens with its title over the page, and the
+camera zooms in on the place that the scene is about, so that a viewer on a small screen still reads
+it.
 
 ## Sounds
 
@@ -43,11 +45,13 @@ The video holds no music: each sound effect plays with what the page does, such 
 or a new answer. Every sound comes from Pixabay under the
 [Pixabay Content License](https://pixabay.com/service/license-summary/), which asks for no credit:
 
-| Sound                        | Title                                                                                                           | Author          |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------- |
-| Typing                       | [typing on laptop keyboard](https://pixabay.com/sound-effects/film-special-effects-typing-on-laptop-keyboard-308455/) | sarthakraj_308  |
-| A press                      | [Computer Mouse Click](https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-352734/)        | Universfield    |
-| A new answer                 | [Clean Minimal Pop](https://pixabay.com/sound-effects/clean-minimal-pop-467466/)                                  | DRAGON-STUDIO   |
-| A file shown again           | [Soft Notification](https://pixabay.com/sound-effects/film-special-effects-soft-notification-131438/)             | Universfield    |
-| A scene's start              | [Simple Whoosh](https://pixabay.com/sound-effects/film-special-effects-simple-whoosh-382724/)                     | DRAGON-STUDIO   |
-| The closing message          | [Cinematic Impact Hit](https://pixabay.com/sound-effects/film-special-effects-cinematic-impact-hit-352702/)       | Universfield    |
+| Sound               | Title                                                                                                                     | Author            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| The opening         | [Tech Glitch Whoosh Logo](https://pixabay.com/sound-effects/technology-tech-glitch-whoosh-logo-452337/)                   | Alex_Kizenkov     |
+| Typing              | [Mechanical Keyboard Typing HD](https://pixabay.com/sound-effects/film-special-effects-mechanical-keyboard-typing-hd-372290/) | VirtualZero       |
+| A press             | [UI Click Futuristic](https://pixabay.com/sound-effects/film-special-effects-ui-click-futuristic-524742/)                 | SoundShelfStudio  |
+| A new answer        | [New Notification 051](https://pixabay.com/sound-effects/technology-new-notification-051-494246/)                         | Universfield      |
+| A file shown again  | [Bright Notification](https://pixabay.com/sound-effects/film-special-effects-bright-notification-352449/)                 | Universfield      |
+| A scene's start     | [Whoosh Velocity](https://pixabay.com/sound-effects/film-special-effects-whoosh-velocity-383019/)                         | SoundReality      |
+| Before the message  | [Sharp Riser](https://pixabay.com/sound-effects/film-special-effects-sharp-riser-327342/)                                 | CreatorsHome      |
+| The closing message | [Impact Whoosh](https://pixabay.com/sound-effects/film-special-effects-impact-whoosh-351956/)                             | KoiRoylers        |

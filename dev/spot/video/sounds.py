@@ -14,14 +14,17 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-# Each sound: the file it's saved as, and its page on Pixabay.
+# Each sound: the file it's saved as, and its page on Pixabay, under PAGES.
+PAGES = "https://pixabay.com/sound-effects/"
 SOUNDS = {
-    "typing.mp3": "https://pixabay.com/sound-effects/film-special-effects-typing-on-laptop-keyboard-308455/",
-    "click.mp3": "https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-352734/",
-    "pop.mp3": "https://pixabay.com/sound-effects/clean-minimal-pop-467466/",
-    "chime.mp3": "https://pixabay.com/sound-effects/film-special-effects-soft-notification-131438/",
-    "whoosh.mp3": "https://pixabay.com/sound-effects/film-special-effects-simple-whoosh-382724/",
-    "impact.mp3": "https://pixabay.com/sound-effects/film-special-effects-cinematic-impact-hit-352702/",
+    "intro.mp3": "technology-tech-glitch-whoosh-logo-452337/",
+    "typing.mp3": "film-special-effects-mechanical-keyboard-typing-hd-372290/",
+    "click.mp3": "film-special-effects-ui-click-futuristic-524742/",
+    "answer.mp3": "technology-new-notification-051-494246/",
+    "fixed.mp3": "film-special-effects-bright-notification-352449/",
+    "whoosh.mp3": "film-special-effects-whoosh-velocity-383019/",
+    "riser.mp3": "film-special-effects-sharp-riser-327342/",
+    "impact.mp3": "film-special-effects-impact-whoosh-351956/",
 }
 # The address of a page's sound, as the page names it.
 AUDIO = re.compile(r"https://cdn\.pixabay\.com/download/audio/[^\"'\s<>]+")
@@ -43,11 +46,11 @@ def main(folder):
         )
         page = browser.new_page(user_agent=AGENT)
         for name, url in SOUNDS.items():
-            page.goto(url, wait_until="domcontentloaded")
+            page.goto(PAGES + url, wait_until="domcontentloaded")
             page.wait_for_timeout(9000)
             found = AUDIO.search(page.content())
             if found is None:
-                sys.exit(f"sounds.py: {url} names no sound; open it in a browser to see why")
+                sys.exit(f"sounds.py: {PAGES}{url} names no sound; open it in a browser to see why")
             response = page.request.get(found.group(0).replace("&amp;", "&"))
             if not response.ok:
                 sys.exit(f"sounds.py: {found.group(0)} answered {response.status}")
