@@ -193,8 +193,10 @@ Strategies:
   orchestrator read it from them. [P2.5]\
   Intent: the work aims at what the user is after, which their first words seldom say in full.
 - Each problem with a deliverable whose Rounds are over weighed by the orchestrator, then handed to
-  a new fixer. [P1.3]\
-  Intent: the mend changes only what was weighed, and starts without new Rounds.
+  a new fixer, and to a new refactorer after it only where the mend changes the deliverable's
+  shape. [P1.3]\
+  Intent: the mend changes only what was weighed, and starts without new Rounds, so that a small
+  mend, such as a rename, costs the work no more than the mend itself.
 - The hearing held as talk from what the user has already settled, then the goal, the
   deliverables it takes, and each necessary condition of their best practices that the goal leaves
   open, one question at a time with a recommendation, each fact looked up by the orchestrator, not
@@ -236,8 +238,9 @@ Strategies:
   Intent: the people's use is one act, so it's tried once and judged whole.
 - The evaluator given the deliverable and its best practice, never what rn meant. [P3.2]\
   Intent: it meets only what the people would meet.
-- A new refactorer once the deliverable is whole, its Rounds and fixes over, with no evaluator.
-  [P3.1]\
+- A new refactorer once the deliverable is whole, its Rounds and fixes over, with no evaluator,
+  and after the hand-over, one after a mend as the strategy for each problem with a deliverable
+  whose Rounds are over says. [P3.1]\
   Intent: making and refactoring stay apart, as their practice has it, and the user tries what
   the deliverable does, which a refactoring keeps.
 - A new fixer for each Fix, with only the deliverable, its best practice, the work's decisions,
@@ -261,13 +264,14 @@ Strategies:
   Intent: a pick-up reads a whole steering and goes on from what was half made, and GitHub keeps
   the work so far as well as the user's computer.
 - Each deliverable of the target put in its place and its end shape by the first task, each part
-  that a later task makes marked `TODO:`, and filled by the tasks after it. [P1.2]\
+  that a later task makes marked `TODO(rn@ccpm):`, and filled by the tasks after it. [P1.2]\
   Intent: the work heads for the target from the start, what the user meets first leads what's
   built under it, each task's end passes the repository's checks, and the marks left show what's
   missing.
 - The hand-over and the end refused by `steering mark` while a line that the work adds holds a
-  `TODO:` mark. [P6.1]\
-  Intent: no part still to make reaches the user's try or the merge unseen.
+  `TODO(rn@ccpm):` mark. [P6.1]\
+  Intent: no part still to make reaches the user's try or the merge unseen, and a plain `TODO:`
+  that someone else wrote, such as one in a library that a build brings in, stops neither.
 - Each role's result checked against its schema by the hook before the role ends, the role kept
   going until it holds, and the work it served found by the result's path that the role names
   last. [P5.3]\
@@ -410,8 +414,10 @@ sequenceDiagram
         O->>S: starts the Fix, with the problem in the user's words (Fix) [P6.1]
         O->>F: starts one with the Fix (Fix) [P5.1]
         F-->>O: ends, mended, or with a point for the orchestrator to weigh (Fix) [P5.2]
-        O->>R: starts one, as the mend ends in a refactoring of the whole (Best practice) [P3.1]
-        R-->>O: ends (Round) [P5.2]
+        opt the mend changes the deliverable's shape [P3.1]
+          O->>R: starts one with the refactor best practice of its kind (Best practice) [P3.1]
+          R-->>O: ends (Round) [P5.2]
+        end
       end
     else /rn:ty [P2.1]
       O->>S: marks the work enough (Steering) [P5.2]

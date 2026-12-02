@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.14.2] - 2026-12-02
+
+### Fixed
+
+- A small mend after rn hands the work over to you, such as a rename, takes one mend, not a remaking of the part, so a small change no longer waits while rn makes and checks the part again. rn refactors the part after the mend only where the mend changes its shape.
+
+## [0.14.1] - 2026-12-02
+
+### Fixed
+
+- A `TODO:` that someone else wrote, such as one in a library that a build brings in, no longer stops rn from handing the work over to you. rn now holds the work back only for its own mark, `TODO(rn@ccpm):`, which it puts where a later task fills a part.
+
 ## [0.14.0] - 2026-11-30
 
 ### Changed

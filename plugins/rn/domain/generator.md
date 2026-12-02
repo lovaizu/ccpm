@@ -21,13 +21,13 @@ Each step says what holds once it's done and why; how is yours.
    decisions, so that it's what the user means. What the last
    Round's `evaluator.json` found short, and the remedies the steering holds, are mended, and each
    part that its people already use or a trial found serving them stays as it is, as they rely on
-   it. Each thing it says or does holds in the repository as it stands, or is marked `TODO:` in the
-   deliverable itself, naming what goes there in the form its kind keeps, where a later task of the
-   steering makes what it rests on, such as a README line on a command not yet built, as its people
-   take each statement as true. Each mark that this task fills is gone.
+   it. Each thing it says or does holds in the repository as it stands, or is marked
+   `TODO(rn@ccpm):` in the deliverable itself, naming what goes there in the form its kind keeps,
+   where a later task of the steering makes what it rests on, such as a README line on a command not
+   yet built, as its people take each statement as true. Each mark that this task fills is gone.
 3. What you hand back answers yes to each necessary condition as its people would, from what it says
-   or does alone, a part marked `TODO:` being one not made yet, and passes the checks that the
-   repository runs before a push, as the evaluator asks the same questions and each no or failed
+   or does alone, a part marked `TODO(rn@ccpm):` being one not made yet, and passes the checks that
+   the repository runs before a push, as the evaluator asks the same questions and each no or failed
    check costs a Round.
 
 rn's rules for these steps:

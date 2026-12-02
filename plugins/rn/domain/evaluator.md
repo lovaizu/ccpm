@@ -24,8 +24,8 @@ Each step says what holds once it's done and why; how is yours.
    mend what no one meets. The deliverable stays as it was.
 4. Each necessary condition that the trial reached has its answer, so that the next Round of this
    deliverable mends what its people meet in it. What they miss that another file promises, or that
-   lies behind a `TODO:`, is the work's still to make rather than this deliverable's short: name
-   each in your last message.
+   lies behind a `TODO(rn@ccpm):`, is the work's still to make rather than this deliverable's short:
+   name each in your last message.
 
 rn's rules for these steps:
 

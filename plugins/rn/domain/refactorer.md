@@ -21,7 +21,8 @@ Each step says what holds once it's done and why; how is yours.
 2. The deliverable, as it stands made and fixed, meets each necessary condition of the refactor best
    practice, and does for its people each thing it did, as the user tries what it does. Its kind's
    template keeps its fixed text and order, as its people find each thing where every deliverable of
-   the kind keeps it, and each `TODO:` mark stays where it stands, as a later task fills it.
+   the kind keeps it, and each `TODO(rn@ccpm):` mark stays where it stands, as a later task fills
+   it.
 3. What you hand back answers yes to each necessary condition of the refactor best practice as the
    deliverable's people would, and passes the checks that the repository runs before a push.
 

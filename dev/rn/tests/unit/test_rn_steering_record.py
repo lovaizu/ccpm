@@ -80,13 +80,32 @@ def test_a_task_the_aim_leaves_out_is_canceled() -> None:
     assert canceled == [{**command(held), "closed": "canceled"}]
 
 
+def test_a_new_task_that_mends_what_a_closed_task_made_starts_at_its_fixer() -> None:
+    """Given a steering holding the guide, and the command closed as completed.
+    When an aim that keeps the guide and adds a task with no id whose next is fixer is taken in.
+    Then the new task takes 003 and fixer as its next, with no entry, as its fixer starts its own,
+    and no task is canceled."""
+    aim = rn_files.aim(rn_files.tasks((rn_files.GUIDE_ID,)))
+    aim["tasks"].append({"task": "Rename the command to bill.", "kind": "code", "next": "fixer"})
+    closed = [{**rn_files.tasks((rn_files.COMMAND_ID,))[0], "closed": "completed"}]
+    made, canceled = taken_in(rn_files.steering((rn_files.GUIDE_ID,)), aim, closed)
+    mend = {"id": "003", "task": "Rename the command to bill.", "kind": "code", "next": "fixer"}
+    assert (made["tasks"], canceled) == ([*rn_files.tasks((rn_files.GUIDE_ID,)), mend], [])
+
+
 def test_an_id_that_names_no_task_left_is_refused() -> None:
     """Given a steering holding 001 and 002.
     When an aim with a task of id 009 is taken in.
-    Then Wrong is raised, naming the id."""
+    Then Wrong is raised, naming the id, and telling a new task whose next is fixer to mend what
+    a closed task made, and a new task with no next to make it again from its first Round."""
     aim = rn_files.aim([{**rn_files.TASKS[0], "id": "009"}])
-    with pytest.raises(Wrong, match="no task left has the id 009"):
+    with pytest.raises(Wrong) as refused:
         taken_in(rn_files.steering(), aim, [])
+    assert str(refused.value) == (
+        "no task left has the id 009; give a task that's left by its id, and a new one with no"
+        " id: to mend what a closed task made, a new one whose next is fixer, and to make it"
+        " again from its first Round, a new one with no next"
+    )
 
 
 def test_an_aim_with_a_new_target_takes_it_to_its_own_hand_over() -> None:

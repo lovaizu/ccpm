@@ -42,6 +42,7 @@ branch an open pull request comes from.
 Run the checks from the top of the repository:
 
 ```console
+mise install
 uv sync --locked
 (cd dev/scripts && npm ci --ignore-scripts && node node_modules/@anthropic-ai/claude-code/install.cjs)
 bun install --frozen-lockfile
@@ -49,21 +50,22 @@ bun install --frozen-lockfile
 PATH="$PWD/dev/scripts/node_modules/.bin:$PATH" uv run sh dev/scripts/check.sh
 ```
 
-`uv sync --locked` sets up the tools of `pyproject.toml`'s `dev` group in `.venv`, with
-[uv](https://docs.astral.sh/uv/). Run the checks there. `npm ci` sets up Claude Code and
-Mermaid's parser in `dev/scripts/node_modules`, and `install.cjs` links Claude Code's binary. Without
-them, the checks of the manifests and of the diagrams fail and say how to set them up, as a skipped
-check would pass what nobody checked. `bun install --frozen-lockfile` sets up the tools of the
-TypeScript checks and spot's page in `node_modules` and `dev/spot/node_modules`, from `bun.lock`,
-with [Bun](https://bun.sh). Without them, the checks of the TypeScript fail the same way.
-`playwright install chromium` downloads the Chromium of the Playwright in `bun.lock`, which spot's
-E2E test runs. Without it, the test fails, and Playwright says how to download it.
+`mise install` sets up uv, Node.js, and [Bun](https://bun.sh) at the versions of `mise.toml`, with
+[mise](https://mise.jdx.dev). `uv sync --locked` sets up the tools of `pyproject.toml`'s `dev` group
+in `.venv`, with [uv](https://docs.astral.sh/uv/). Run the checks there. `npm ci` sets up Claude
+Code and Mermaid's parser in `dev/scripts/node_modules`, and `install.cjs` links Claude Code's
+binary. Without them, the checks of the manifests and of the diagrams fail and say how to set them
+up, as a skipped check would pass what nobody checked. `bun install --frozen-lockfile` sets up the
+tools of the TypeScript checks and spot's page in `node_modules` and `dev/spot/node_modules`, from
+`bun.lock`. Without them, the checks of the TypeScript fail the same way. `playwright install
+chromium` downloads the Chromium of the Playwright in `bun.lock`, which spot's E2E test runs.
+Without it, the test fails, and Playwright says how to download it.
 
-Each tool the checks install must match the hashes of the files in its lock, so a version
-replaced on PyPI or npm after the lock doesn't install. The Python tools come from `uv.lock`.
-`uv lock` makes that file from `pyproject.toml`, with each tool at the newest version that runs on
-each Python. Claude Code and Mermaid's parser come from `dev/scripts/package-lock.json`, and the
-TypeScript checks' tools from `bun.lock`.
+Each tool the checks install must match the hashes of the files in its lock, so a version replaced
+on PyPI or npm after the lock doesn't install. uv, Node.js, and Bun come from `mise.lock`, and the
+Python tools from `uv.lock`. `uv lock` makes that file from `pyproject.toml`, with each tool at the
+newest version that runs on each Python. Claude Code and Mermaid's parser come from
+`dev/scripts/package-lock.json`, and the TypeScript checks' tools from `bun.lock`.
 
 ## Before each commit and each push
 
@@ -75,9 +77,10 @@ or `gh pr` command, a hook of `.claude/settings.json` checks its title and body.
 lovaizu/repofiles puts these files, and `lefthook-repo.yml` and `.vale.ini` hold what ccpm
 changes.
 
-Before each push, lefthook sets up the tools of `bun.lock`, runs `sh dev/scripts/check.sh` once
-in the working tree, and stops the push on a failure.
+Before each push, lefthook sets up the packages of `dev/scripts/package-lock.json` and `bun.lock`
+and Playwright's Chromium, runs `sh dev/scripts/check.sh` once in the working tree, and stops the
+push on a failure.
 
-Turn the hooks on once in a clone with `lefthook install`. They need uv, Bun, and Claude Code on
-the PATH, Mermaid's parser in `dev/scripts/node_modules`, Playwright's Chromium, and what
-[lovaizu/repofiles](https://github.com/lovaizu/repofiles#readme) says it needs.
+Turn the hooks on once in a clone with `lefthook install`. They need mise, which runs uv, Node.js,
+and Bun of `mise.toml`, and what [lovaizu/repofiles](https://github.com/lovaizu/repofiles#readme)
+says it needs.
