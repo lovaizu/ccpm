@@ -7,6 +7,9 @@ of the page is a component of one layer, a folder of `src/`: `layouts/`, `routes
 page knows, `api/` how it talks to the server, and `i18n/` the page's words in each language, the
 Japanese ones held to the English ones' keys by their type.
 
+[architecture.md](architecture.md) shows how the page, the server, and the mod work together, and
+why.
+
 The page's look follows [DESIGN.md](DESIGN.md): its tokens lie in `src/App.css`, and each part
 built from them is an Element of `src/elements/`, so a component names a token and never a color of
 its own.
