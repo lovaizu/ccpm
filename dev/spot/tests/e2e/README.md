@@ -118,5 +118,5 @@ old one.
    and the report counted each Then from its records, as reading them shows.
    [records/pilot/](records/pilot/)
 2. Three runs of the case, by `--repeat-each=3`: each check passed, and each Then held in all
-   three. The runs didn't differ, so three runs is the number for later runs.
+   three. The runs didn't differ, so one run on each push is enough.
    [records/three-runs/](records/three-runs/)
