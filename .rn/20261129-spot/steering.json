@@ -153,7 +153,8 @@
             "assumptions": [
               "Code colored by its language and Markdown read as it renders let the user review a file quicker than plain lines.",
               "Each block of the rendered Markdown names the source lines it comes from exactly enough that a comment on it lands on the lines the user means."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
