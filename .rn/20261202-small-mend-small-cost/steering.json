@@ -18,15 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "004",
-      "task": "Say in the Unreleased section of plugins/rn/CHANGELOG.md, in the user's terms, that a small mend after the hand-over, such as a rename, takes one mend, not a remaking.",
-      "kind": "general",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #126.",

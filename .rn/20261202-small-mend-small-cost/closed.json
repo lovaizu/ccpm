@@ -26,6 +26,15 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Say in the Unreleased section of plugins/rn/CHANGELOG.md, in the user's terms, that a small mend after the hand-over, such as a rename, takes one mend, not a remaking.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
