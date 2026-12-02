@@ -20,13 +20,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Say in plugins/rn/domain/orchestrator.md, at a fact to weigh, that a problem with what a closed task made goes to `steering aim` as a new task whose next is fixer, given a refactor only where the mend changes the deliverable's shape.",
-      "kind": "prompt",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "003",
       "task": "Say in dev/rn/architecture.md that the refactoring after a mend, in S1's sequence for /rn:gm and the inspector's findings, comes only where the mend changes the deliverable's shape, in line with P1.3.",
       "kind": "architecture"
