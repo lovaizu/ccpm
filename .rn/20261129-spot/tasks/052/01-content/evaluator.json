@@ -1,0 +1,85 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// What spot's judgment of whether the session runs inside a Docker Sandbox (sbx), by SANDBOX_NAME in",
+        "// the session's environment, changes: the address that spot's server listens on, and what /spot:up",
+        "// tells the user to do to open the page, which inside sbx also turns on whether the page's port is",
+        "// published to the host."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * Gives the judgment of `sandboxName`, the value of SANDBOX_NAME in the session's environment, or",
+        " * undefined where it's unset: outside sbx where it's unset, and else inside the sandbox it names.",
+        " * Throws Error, naming the value as JSON and what it accepts, where the value isn't a name of",
+        " * letters, digits, `_`, `.`, and `-`, the empty value included.",
+        "export function judgmentOf(sandboxName: string | undefined): Judgment {",
+        "      inputSchema: { type: \"object\", properties: {}, additionalProperties: false },"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "  const sandboxName = await $.env.get(\"SANDBOX_NAME\");",
+        "    judgment = judgmentOf(sandboxName);",
+        "    return `spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx). Open ${url}`;",
+        "  const inside = `spot found SANDBOX_NAME set to ${judgment.sandboxName}, so this session runs inside the Docker Sandbox (sbx) ${judgment.sandboxName}`;",
+        "Call `mcp__spot__start`, and answer the user in the language of your conversation with them, saying"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "test(\"Given SANDBOX_NAME unset, when spot judges where the session runs, then it is outside sbx\", () => {",
+        "test(\"Given SANDBOX_NAME set to lovaizu, when spot judges where the session runs, then it is inside sbx with the name\", () => {",
+        "test(\"Given SANDBOX_NAME set to a value with a space, when spot judges where the session runs, then it refuses, naming the value as JSON\", () => {",
+        "test(\"Given SANDBOX_NAME set to the empty value, when spot judges where the session runs, then it refuses, naming the empty value\", () => {",
+        "test(\"Given SANDBOX_NAME set to a value with a space, when start runs, then it refuses, naming the value and what it accepts, and starts nothing\", async () => {",
+        "test(\"Given SANDBOX_NAME unset, when start runs, then the server starts on 127.0.0.1, the port isn't probed, and the answer gives the URL alone\", async () => {"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "import { addressOf, judgmentOf, startResultOf } from \"../../../../../plugins/spot/hooks/sandbox\";",
+        "    env: { get: (name: unknown) => respond(\"env.get\", name) },",
+        "  engine.answer(\"env.get\", \"env.get SANDBOX_NAME, set to a value with a space\");",
+        "    await engine.raise(\"tool.run mcp__spot__start\", eventOf(\"tool.run, start\")),"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  expect(thrown(() => judgmentOf(\"a b\"))).toEqual({ type: Error, message: `${REFUSAL}\"a b\"` });",
+        "    `spot found SANDBOX_NAME set to lovaizu, so this session runs inside the Docker Sandbox (sbx) lovaizu. On the host, run:\\n\\nsbx port publish lovaizu 7612:7612\\n\\nThen open ${URL}`,",
+        "    engine.argsOf(\"env.get\"),",
+        "    [[\"SANDBOX_NAME\"]],"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "bun install --frozen-lockfile",
+        "export SPOT_COVERAGE=\"$(mktemp -d)\"",
+        "bun run test",
+        "  \"env.get SANDBOX_NAME, unset\": {",
+        "   \"result\": null"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "  if (!NAME.test(sandboxName)) {",
+        "      `spot: SANDBOX_NAME must be the name of the Docker Sandbox (sbx) that this session runs in, of letters, digits, \"_\", \".\", and \"-\", or unset outside one, not ${JSON.stringify(sandboxName)}`,",
+        "// SANDBOX_NAME comes from outside the mod, so a value that names no sandbox is refused, with what",
+        "// it accepts, before the server starts.",
+        "    return { deny: (error as Error).message };"
+      ]
+    }
+  ],
+  "more": []
+}
