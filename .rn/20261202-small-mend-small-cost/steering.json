@@ -19,7 +19,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "006",
+      "task": "Write the fact that a refactorer follows a mend after the hand-over only where the mend changes the deliverable's shape once in dev/rn/architecture.md, in the Strategy for a mend, and have the refactorer's Strategy point to it.",
+      "kind": "architecture",
+      "next": "fixer"
+    },
+    {
+      "id": "007",
+      "task": "Say once in the description of `next` in plugins/rn/domain/schemas/aim.schema.json that a new task with no next starts at its first Round.",
+      "kind": "code",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #126.",
@@ -30,7 +43,8 @@
     "Round 1 of task 001 holds but for two points, both kept as the fix rests on them: the refusal's test checks only the id, so the new way to mend that the orchestrator follows could go unnoticed, and no test shows that a new task with no id and next fixer is taken in as a task starting at its fixer; Round 2 adds both to dev/rn/tests/unit/test_rn_steering_record.py. What a fixer is given for such a task and its close as completed are shown by the trial at the hand-over.",
     "Round 1 of task 003 holds but for one point: the new opt in S1's /rn:gm branch is tagged [P1.3], while P1.3 says a mend takes no new Rounds and the refactoring inside the opt is one, so a reader meets a principle tagged on what it seems to forbid; a fixer tags the opt [P3.1], as P3.1 is what holds a refactoring of the whole, and P1.3 already tags the branch. The evaluator's other findings need nothing: the Round with no new Round, the Deployment figure, and the implementation names outside the directory structure were in main before this work; the close of a mend's task and who decides a refactor at the weighing are shown by the orchestrator's steps and the remedy taken in as a task; and the reason for the conditional refactor is in the Strategy's intent.",
     "A trial in this conversation, in a clone of the branch at 03193bd3 with its target in the user's hands, held each assumption the trial could reach: an aim that gave closed task 003 to a fixer by its id was refused with the new message, naming a new task whose next is fixer; the orchestrator, following it, gave a rename of a local variable in the test that task 001 made as a new task 005 with next fixer and no refactor; `steering due` printed `make 005 code fixer`, one rn:fixer renamed it with the tests and the pre-push check passing before and after, and the task closed as completed, with no generator, evaluator, or refactorer started. Task 003 of this work also went so: its one weighed point went to one fixer and closed completed. A mend that changes a deliverable's shape and so takes a refactor wasn't tried, as its refactorer follows a fixer as before.",
-    "The inspector found one point, which holds: the Strategy at dev/rn/architecture.md:241, a new refactorer once the deliverable is whole, its Rounds and fixes over, reads as if every fix ends in a refactoring, while lines 195-197 and the opt of S1 now refactor after a mend only where it changes the deliverable's shape; as task 003 closed, a new task, 005, gives it to one fixer, as this work's own target says. The rest of the pull request holds."
+    "The inspector found one point, which holds: the Strategy at dev/rn/architecture.md:241, a new refactorer once the deliverable is whole, its Rounds and fixes over, reads as if every fix ends in a refactoring, while lines 195-197 and the opt of S1 now refactor after a mend only where it changes the deliverable's shape; as task 003 closed, a new task, 005, gives it to one fixer, as this work's own target says. The rest of the pull request holds.",
+    "The second inspection found three points, which hold: the pull request's description says less than the diff and than #124 and #131, so the orchestrator writes it in their shape; the fact that a refactorer follows a mend after the hand-over only where the mend changes the deliverable's shape is now written at both dev/rn/architecture.md:195-197 and :241-242, so task 006 keeps it in the mend's Strategy and points to it from the refactorer's; and the description of `next` in aim.schema.json says three times that a new task with no next starts at its first Round, so task 007 says it once. Each is a mend of what a closed task made, so each goes to one fixer."
   ],
   "rn": "0.14.0"
 }
