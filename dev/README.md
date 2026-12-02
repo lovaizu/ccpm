@@ -31,20 +31,23 @@ branch an open pull request comes from.
 Run the checks from the top of the repository:
 
 ```console
+mise install
 uv sync --locked
 (cd dev/scripts && npm ci --ignore-scripts)
 uv run sh dev/scripts/check.sh
 ```
 
-`uv sync --locked` sets up the tools of `pyproject.toml`'s `dev` group in `.venv`, with
-[uv](https://docs.astral.sh/uv/). Run the checks there. `npm ci` sets up
-Mermaid's parser in `dev/scripts/node_modules`. Without it, the check of the diagrams fails and
-says how to set it up, as a skipped check would pass a diagram that nobody parsed.
+`mise install` sets up uv and Node.js at the versions of `mise.toml`, with
+[mise](https://mise.jdx.dev). `uv sync --locked` sets up the tools of `pyproject.toml`'s `dev` group
+in `.venv`, with [uv](https://docs.astral.sh/uv/). Run the checks there. `npm ci` sets up Mermaid's
+parser in `dev/scripts/node_modules`. Without it, the check of the diagrams fails and says how to
+set it up, as a skipped check would pass a diagram that nobody parsed.
 
-Each tool the checks install must match the hashes of the files in its lock, so a version
-replaced on PyPI or npm after the lock doesn't install. The Python tools come from `uv.lock`.
-`uv lock` makes that file from `pyproject.toml`, with each tool at the newest version that runs on
-each Python. Claude Code and Mermaid's parser come from `dev/scripts/package-lock.json`.
+Each tool the checks install must match the hashes of the files in its lock, so a version replaced
+on PyPI or npm after the lock doesn't install. uv and Node.js come from `mise.lock`, and the Python
+tools from `uv.lock`. `uv lock` makes that file from `pyproject.toml`, with each tool at the newest
+version that runs on each Python. Claude Code and Mermaid's parser come from
+`dev/scripts/package-lock.json`.
 
 ## Before each commit and each push
 
@@ -59,5 +62,6 @@ changes.
 Before each push, lefthook runs `sh dev/scripts/check.sh` once in the working tree, and stops the
 push on a failure.
 
-Turn the hooks on once in a clone with `lefthook install`. They need uv on the PATH, and what
-[lovaizu/repofiles](https://github.com/lovaizu/repofiles#readme) says it needs.
+Turn the hooks on once in a clone with `lefthook install`. They need mise, which runs uv and Node.js
+of `mise.toml`, and what [lovaizu/repofiles](https://github.com/lovaizu/repofiles#readme) says it
+needs.
