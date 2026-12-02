@@ -50,7 +50,14 @@ skill, says why the page looks as it does. The values are in the tokens of
   conversation, as the page only shows them.
 - **An icon button shows the state in use, and its name on hover the state that a press turns to,**
   as the scheme's icon and the language's EN or JP do. An icon button is 32px with a 16px icon, as
-  GitHub's are, so it lines up with a button with words.
+  GitHub's are, so it lines up with a button with words. The icons are Lucide's, a common open set
+  drawn in the same 24-grid lines at a 2px stroke, so each new icon matches the others without a
+  hand drawing of its own.
+- **The pull request's icon takes the color of its state, as GitHub's does,** green while open,
+  purple once merged, and red once closed, so the state reads at a glance without a word beside
+  it.
+- **spot's version and licenses lie in About, opened from its name, not in a footer,** as
+  developer tools keep them, and the file needs the page's height.
 - **A thread reads as a chat.** The developer's messages lie in bubbles at the right, and Claude
   Code's answers across the thread at the left with no bubble, as they run long. The side shows who
   wrote each, so neither carries a name. Only the thread the developer reads is open, the others
@@ -81,9 +88,9 @@ the pink read as one palette.
 | `mark`             | The selected lines, blocks, and cells, and the open thread's element    |
 | `focus`            | The keyboard focus                                                      |
 | `warn`             | The context used past 85%                                               |
-| `danger`           | What failed, such as a diagram that Mermaid can't draw, and a caution   |
-| `note`, `tip`      | The alerts of a note and of a tip in a rendered document                |
-| `important`        | The alert of what's important in a rendered document                    |
+| `danger`           | What failed, a caution, and a closed pull request's icon                |
+| `note`, `tip`      | The alerts of a note and of a tip, and an open pull request's icon      |
+| `important`        | The alert of what's important, and a merged pull request's icon         |
 
 The alerts take GitHub's hues, blue, green, and purple, dulled toward the grays, as a reader knows
 an alert's kind by its color at a glance, and the warning and the caution take `warn` and

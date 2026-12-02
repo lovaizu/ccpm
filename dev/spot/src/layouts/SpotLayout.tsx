@@ -1,6 +1,6 @@
-// Where each part of the page sits: in the header, the session's branch and pull request, its
-// context used with Compact and Clear, its link while it isn't up, and the buttons of the language
-// and of the scheme; the repository's files at the side, at the width the user picked; and the page
+// Where each part of the page sits: in the header, spot's name, which opens its About, the
+// session's branch and pull request, its context used with Compact and Clear, its link while it
+// isn't up, and the buttons of the language and of the scheme; the repository's files at the side, at the width the user picked; and the page
 // the address names in the rest, with a border between them that the user drags.
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
@@ -10,6 +10,7 @@ import IconButton from "../elements/IconButton";
 import { Globe, Moon, Screen, Sun } from "../elements/Icons";
 import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
+import About from "../features/about/About";
 import FileTree from "../features/file/FileTree";
 import ContextUsed from "../features/session/ContextUsed";
 import SessionBranch from "../features/session/SessionBranch";
@@ -56,7 +57,9 @@ export default function SpotLayout(props: ParentProps) {
     <Preferences preferences={[scheme]}>
       <div class="grid h-full grid-rows-[auto_1fr]">
         <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule bg-canvas px-4 py-2">
-          <h1 class="text-title font-semibold">spot</h1>
+          <h1>
+            <About />
+          </h1>
           <div class="flex min-w-0 flex-1">
             <SessionBranch />
           </div>

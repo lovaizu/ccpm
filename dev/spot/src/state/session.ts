@@ -1,7 +1,7 @@
 // What the page knows of the Claude Code session that spot serves: whether its link to the session
 // stands, made again once it ends, as the stream of the server's events says, which also brings
-// what the server kept, the session as the header shows it, each command's result, each change to a
-// file, and the threads of feedback with each change to them.
+// what the server kept, spot's version, the session as the header shows it, each command's result,
+// each change to a file, and the threads of feedback with each change to them.
 import { createSignal } from "solid-js";
 import { events, Refused } from "../api/server";
 import { MissingToken } from "../api/token";
@@ -22,6 +22,7 @@ type Link = "connecting" | "open" | "lost";
 
 const [link, setLink] = createSignal<Link>("connecting");
 const [session, setSession] = createSignal<Session>();
+const [version, setVersion] = createSignal<string>();
 
 // How long the page waits before it tries the link again, once it has ended.
 const RETRY_MS = 2000;
@@ -58,12 +59,14 @@ function hear(event: string, data: unknown): void {
       view?: unknown;
       preferences?: unknown;
       session?: unknown;
+      version?: unknown;
     } | null;
     // Where the user stands first, as the threads forget the answers seen of threads now gone.
     restoreView(kept?.view);
     restorePreferences(kept?.preferences);
     setAll(kept?.threads);
     setSession(readSession(kept?.session));
+    if (typeof kept?.version === "string") setVersion(kept.version);
     setLink("open");
     open();
   }
@@ -116,6 +119,9 @@ export { link };
  * stands.
  */
 export { session };
+
+/** Gives spot's version, as its server tells it, or undefined until the stream stands. */
+export { version };
 
 /**
  * Has Claude Code run `/compact` or `/clear` in the session, as the user would type it, once the

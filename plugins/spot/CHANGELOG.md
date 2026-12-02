@@ -11,5 +11,6 @@
 - Markdown files open rendered as GitHub renders them, and you comment on a block, a table cell, or a line of code.
 - The page colors code by its language, follows your light or dark scheme, and shows its words in English or Japanese.
 - The header shows the branch, its pull request, and the context in use, and lets you compact or clear the conversation.
+- A press on spot's name shows its version and its licenses.
 - `/spot:dn` stops the server, and the next `/spot:up` brings back your threads.
 - Inside a Docker Sandbox, `/spot:up` gives the `sbx port publish` command that lets your host's browser reach the page.

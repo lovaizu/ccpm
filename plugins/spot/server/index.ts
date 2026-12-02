@@ -3,7 +3,7 @@
 // starts, and written at each change. Run it with Bun in the session's working folder, as the mod
 // does, with the settings that settings.ts reads from the environment; it prints `ready` and the
 // page's address once both listen, and ends once the mod asks it to stop.
-import { chmodSync, rmSync } from "node:fs";
+import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
@@ -31,6 +31,10 @@ import { readWork, viewOf, writeWork, type View, type Work } from "./work";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
+// spot's version, as its manifest holds it once, which the page shows in its About.
+const VERSION: unknown = JSON.parse(
+  readFileSync(join(import.meta.dir, "..", ".claude-plugin", "plugin.json"), "utf-8"),
+).version;
 // The page loads its code, styles and fonts from the server alone, and no other site may frame it.
 // It shows a diagram as a `data:` image, an image of the repository as a `blob:` one, which it
 // makes of what it fetched with its token, as an image's own request carries no token, and an
@@ -54,7 +58,11 @@ async function file(pathname: string): Promise<Response> {
   // Each address that names no file is a page of the router, which index.html starts.
   const served =
     found !== undefined && (await found.exists()) ? found : Bun.file(join(DIST, "index.html"));
-  return new Response(served, { headers: PAGE_HEADERS });
+  // The licenses that the build writes in Markdown read as text in a tab of their own, where a
+  // browser would save a file of Markdown's type in place of showing it.
+  const headers = new Headers(PAGE_HEADERS);
+  if (served.name?.endsWith(".md")) headers.set("Content-Type", "text/plain; charset=utf-8");
+  return new Response(served, { headers });
 }
 
 async function answerMessage<T>(
@@ -164,6 +172,7 @@ function servePage(
           view: kept.view,
           preferences: kept.preferences,
           session: kept.session,
+          version: VERSION,
         };
         return new Response(relay.stream(request.signal, ready), {
           headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" },

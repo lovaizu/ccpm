@@ -16,6 +16,8 @@ const ja: Messages = {
   header: {
     branch: "現在のブランチ",
     pullRequest: (number) => `PR #${number}`,
+    pullRequestIn: (number, state) => `PR #${number}（${state}）`,
+    open: "オープン",
     closed: "クローズ済み",
     merged: "マージ済み",
     connecting: "接続中",
@@ -26,6 +28,13 @@ const ja: Messages = {
     scheme: (inUse, next) => `配色: ${inUse}（クリックで${next}に切り替え）`,
     language: (inUse, next) => `言語: ${inUse}（クリックで ${next} に切り替え）`,
     languageCode: "JP",
+  },
+  about: {
+    open: "spot について",
+    version: (version) => `バージョン ${version}`,
+    copyright: "© lovaizu",
+    license: "MIT ライセンス",
+    thirdParty: "サードパーティのライセンス",
   },
   context: {
     unknown: "コンテキスト使用量はまだ不明",

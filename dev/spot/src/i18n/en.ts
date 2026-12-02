@@ -17,6 +17,8 @@ const en = {
   header: {
     branch: "Current branch",
     pullRequest: (number: number) => `PR #${number}`,
+    pullRequestIn: (number: number, state: string) => `PR #${number}, ${state}`,
+    open: "open",
     closed: "closed",
     merged: "merged",
     connecting: "Connecting",
@@ -27,6 +29,13 @@ const en = {
     scheme: (inUse: string, next: string) => `Scheme: ${inUse} (click for ${next})`,
     language: (inUse: string, next: string) => `Language: ${inUse} (click for ${next})`,
     languageCode: "EN",
+  },
+  about: {
+    open: "About spot",
+    version: (version: string) => `version ${version}`,
+    copyright: "© lovaizu",
+    license: "MIT License",
+    thirdParty: "Third-party licenses",
   },
   context: {
     unknown: "Context not yet known",
