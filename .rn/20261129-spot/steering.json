@@ -160,7 +160,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "050",
+      "task": "Write the unit tests of spot's code by bun test: the server, the mod, the scripts in plugins/spot, and the page's .ts modules in dev/spot/src, running every line and branch, each case named by its Given, When and Then, with each double's result from a record of what the real thing gave, and the repository's checks running them on each push.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "051",
+      "task": "Write a Playwright E2E test of spot's golden path in dev/spot/tests/e2e: the real server on a demo repository and the page in Chromium, a double of the mod replaying recorded real replies; the user picks lines and comments, the prompt names the file and lines, the answer shows in its thread, a change to the file shows with no reload, and Resolve takes the thread off the page.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -270,8 +283,8 @@
     "The user found the gaps at the header's right wide, between the language's and the scheme's buttons most; added to task 042.",
     "The dot before spot's name in the header, a mark on its name, read to the user as a status light; it goes, as the user agreed; added to task 042.",
     "The user found no way to close a picked file and asked what to do; the open file's header gets an x that closes it, as an editor's tab has, the page then as before a file is picked; added to task 042.",
-    "The user asked for a concept clip of 10 to 15 seconds at the README's top, made at the end, once the page's looks settle; it goes after the other tasks, with the screenshots retaken.",
-    "The concept clip is an animated image committed in plugins/spot/images/, as the user chose, not an mp4 uploaded through GitHub's editor: it plays at once with no click and is made and committed without the user's hands.",
+    "The README walks through spot in one video at the start of its Walkthrough, in place of the concept clip at its top and the screenshots, as the user asked: it starts by the command, shows each benefit, and ends on a big message, so that a reader who watches it can walk through spot; the Walkthrough's text steps stay, and the screens of decisions 49, 53 and 55 are gone with the screenshots.",
+    "The video is an mp4 with sound effects, not music, on the dark page, with captions in a band of their own, each scene titled and the camera zoomed in on its place, as the user chose; the user uploads it to GitHub, and the README names its user-attachments address, and dev/spot/video/ keeps the scripts that make it again.",
     "Task 042's first Round meets what the user asked, each addition included; what's left, N4, is tests, which stay deferred as decided; the README's screenshots are retaken by task 045; resolveAll in state/feedback.ts, named apart from Clear comments, is the refactor's; it goes on to its refactor.",
     "Task 044's first Round leaves N3: dev/spot/DESIGN.md:241 still names the fold mark Close, which the page now names Collapse thread; the generator mends it; tests stay deferred as decided.",
     "Task 044's second Round leaves N8, notices of server input the page can't read that say no next step, which needs no remedy, as spot's own server sends that input and a user meets it hardly ever; and the evaluator noted Japanese that reads unnatural, which the user asked to be natural throughout: a fixer mends it.",
@@ -287,7 +300,8 @@
     "Task 047's first Round leaves N1, the rule that a cell lies on one line written in thread.ts, threads.ts and commands.ts, and commands.ts keeping its own isLine beside thread.ts's: the generator gives the rule one place; and N3: a thread on a code block's opening fence, made in the source view, now shows beside the block above in the rendered view, which the generator mends so that the code block takes it; README's 'beside the last line you selected' against a form that opens beside a range's bottom line, which the generator makes agree; a cell's thread whose line a fix removed falls to the lane's top as any thread on a lost line does, which needs no remedy; tests stay deferred as decided.",
     "Task 047's second Round leaves N1, the rule of a Shift range written in FileLines.tsx's pick and FileMarkdown.tsx's code lines, which the refactor gives one place, as it changes no behavior; N3, a cell's thread on a removed line falling to the lane's top, was weighed in the first Round as needing no remedy; N4, tests, stays deferred as decided.",
     "Task 048's first Round meets what the user asked, the arrows stepping through a long file's threads; what's left, N4, is tests, which stay deferred as decided; a notice in the page's corner covering the lower arrow for a moment needs no remedy, as notices show rarely and leave; it goes on to its refactor.",
-    "Task 049's first Round meets what the user asked, the quick word shown with no label in the muted text of the handed-on note; what's left, N4, is tests, which stay deferred as decided; it goes on to its refactor."
+    "Task 049's first Round meets what the user asked, the quick word shown with no label in the muted text of the handed-on note; what's left, N4, is tests, which stay deferred as decided; it goes on to its refactor.",
+    "Tests are decided on before the release, as the user chose: unit tests by bun test of the server, the mod, the scripts and the page's modules, running every line and branch as the repository's rules ask, then a Playwright E2E test of the golden path, from a comment on picked lines through its prompt, the answer in its thread and the file shown again, to Resolve, with a double of the mod that replays recorded real replies; decisions 9 and 14 and each 'tests stay deferred' are settled by this."
   ],
-  "rn": "0.14.0"
+  "rn": "0.14.1"
 }
