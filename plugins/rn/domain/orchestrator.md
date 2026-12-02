@@ -117,9 +117,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
   what its people need to reach their aim soonest, as you do. Read yourself what was made, and the
   Rounds of the task under way where one is, as a task's Rounds go once it closes, and judge by that
   measure, so that what was made meets the user's purpose with the least remedy and the deliverable
-  doesn't grow. Give it to `steering aim` as a decision, with what its task takes next. Where an
-  assumption fails, a new solution with why is theirs to agree to, as what the work aims at is
-  theirs, and each deliverable made on the old one is made anew.
+  doesn't grow. Give it to `steering aim` as a decision, with what its task takes next. A problem
+  with what a closed task made goes in as a new task whose next is fixer, with a `refactor` only
+  where the mend changes the deliverable's shape, so that a small mend, such as a rename, costs the
+  work no more than the mend itself. Where an assumption fails, a new solution with why is theirs
+  to agree to, as what the work aims at is theirs, and each deliverable made on the old one is made
+  anew.
 - A question that the user asks or wonders aloud: they have the answer at once with why, from the
   steering, the deliverables, the Rounds of the tasks under way, and a search where those don't hold
   it, and nothing has changed, as a question isn't a correction.

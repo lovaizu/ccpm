@@ -1,0 +1,37 @@
+{
+  "ost": {
+    "outcome": "A user who asks rn for a small mend after the hand-over, such as a rename, gets it for no more than the mend costs, as rn's architecture says at P1.3, so a small change doesn't wait on a whole remaking.",
+    "opportunities": [
+      {
+        "opportunity": "A small mend after the hand-over, such as a rename, costs the work as much as the mend itself.",
+        "solutions": [
+          {
+            "solution": "When the user or the inspector raises a problem with what a closed task made, rn's orchestrator gives it as a new task that starts at a fixer, and one fixer mends it; the whole deliverable is refactored after the mend only where the mend changes its shape. The record shows the mend completed. rn's refusal of a closed task's id, the aim's form, the orchestrator's steps, and rn's architecture all point that way.",
+            "target": true,
+            "assumptions": [
+              "Told by its steps, by the refusal of a closed task's id, and by the aim's form, the orchestrator gives a small mend after the hand-over as a new task that starts at a fixer, with no refactor.",
+              "Such a task runs one fixer, then closes as completed, with no generator, evaluator, or refactorer.",
+              "A mend that changes a deliverable's shape still gets its refactoring, as the orchestrator gives the task a refactor."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #126.",
+    "rn already runs a new task whose next is fixer as one fixer, closing it once mended where it gives no refactor; what led the orchestrator to three agents was the guidance alone: its steps name only the task under way, and the refusal of a closed task's id and the aim's form name only a new task, which starts at a generator. In #119, tasks 016 to 019 were mended by fixers but closed as canceled to skip the refactoring that each carried.",
+    "The user agreed that a mend stays a task, as a task already holds what a mend needs: its place among what's left, its resumption after a stop, its kind's best practice for the fixer, and its record once done; a separate way for mends would double those. Which role a task starts with stays the orchestrator's judgment, as a new task after the hand-over can be a new deliverable, which takes a generator.",
+    "rn gains no file, script, role, or command: the refusal, the aim's form, and the architecture's figure are rewritten, and the orchestrator's steps and the CHANGELOG each gain a sentence.",
+    "The user judges the work by the orchestrator's report of a trial in this conversation, a rename of what a closed task made, mended by one fixer and recorded as completed, and of the repository's checks passing; they see no deliverable before the hand-over.",
+    "Round 1 of task 001 holds but for two points, both kept as the fix rests on them: the refusal's test checks only the id, so the new way to mend that the orchestrator follows could go unnoticed, and no test shows that a new task with no id and next fixer is taken in as a task starting at its fixer; Round 2 adds both to dev/rn/tests/unit/test_rn_steering_record.py. What a fixer is given for such a task and its close as completed are shown by the trial at the hand-over.",
+    "Round 1 of task 003 holds but for one point: the new opt in S1's /rn:gm branch is tagged [P1.3], while P1.3 says a mend takes no new Rounds and the refactoring inside the opt is one, so a reader meets a principle tagged on what it seems to forbid; a fixer tags the opt [P3.1], as P3.1 is what holds a refactoring of the whole, and P1.3 already tags the branch. The evaluator's other findings need nothing: the Round with no new Round, the Deployment figure, and the implementation names outside the directory structure were in main before this work; the close of a mend's task and who decides a refactor at the weighing are shown by the orchestrator's steps and the remedy taken in as a task; and the reason for the conditional refactor is in the Strategy's intent.",
+    "A trial in this conversation, in a clone of the branch at 03193bd3 with its target in the user's hands, held each assumption the trial could reach: an aim that gave closed task 003 to a fixer by its id was refused with the new message, naming a new task whose next is fixer; the orchestrator, following it, gave a rename of a local variable in the test that task 001 made as a new task 005 with next fixer and no refactor; `steering due` printed `make 005 code fixer`, one rn:fixer renamed it with the tests and the pre-push check passing before and after, and the task closed as completed, with no generator, evaluator, or refactorer started. Task 003 of this work also went so: its one weighed point went to one fixer and closed completed. A mend that changes a deliverable's shape and so takes a refactor wasn't tried, as its refactorer follows a fixer as before.",
+    "The inspector found one point, which holds: the Strategy at dev/rn/architecture.md:241, a new refactorer once the deliverable is whole, its Rounds and fixes over, reads as if every fix ends in a refactoring, while lines 195-197 and the opt of S1 now refactor after a mend only where it changes the deliverable's shape; as task 003 closed, a new task, 005, gives it to one fixer, as this work's own target says. The rest of the pull request holds.",
+    "The second inspection found three points, which hold: the pull request's description says less than the diff and than #124 and #131, so the orchestrator writes it in their shape; the fact that a refactorer follows a mend after the hand-over only where the mend changes the deliverable's shape is now written at both dev/rn/architecture.md:195-197 and :241-242, so task 006 keeps it in the mend's Strategy and points to it from the refactorer's; and the description of `next` in aim.schema.json says three times that a new task with no next starts at its first Round, so task 007 says it once. Each is a mend of what a closed task made, so each goes to one fixer."
+  ],
+  "rn": "0.14.0"
+}
