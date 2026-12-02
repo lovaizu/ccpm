@@ -486,6 +486,16 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "052",
+      "task": "Have spot's mod judge whether the session runs inside sbx by SANDBOX_NAME in the session's environment, in place of Claude's judgment: /spot:up's skill and the start tool take no judgment, the answer says what spot found, and the README and the unit tests follow, every line and branch still run.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }
