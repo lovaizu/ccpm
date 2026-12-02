@@ -19,7 +19,7 @@ PAGES = "https://pixabay.com/sound-effects/"
 SOUNDS = {
     "intro.mp3": "technology-tech-glitch-whoosh-logo-452337/",
     "typing.mp3": "film-special-effects-mechanical-keyboard-typing-hd-372290/",
-    "click.mp3": "film-special-effects-ui-click-futuristic-524742/",
+    "click.mp3": "technology-soft-app-button-tap-sound-2-547872/",
     "answer.mp3": "technology-new-notification-051-494246/",
     "fixed.mp3": "film-special-effects-bright-notification-352449/",
     "whoosh.mp3": "film-special-effects-whoosh-velocity-383019/",

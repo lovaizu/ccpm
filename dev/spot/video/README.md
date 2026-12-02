@@ -49,7 +49,7 @@ or a new answer. Every sound comes from Pixabay under the
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------- |
 | The opening         | [Tech Glitch Whoosh Logo](https://pixabay.com/sound-effects/technology-tech-glitch-whoosh-logo-452337/)                   | Alex_Kizenkov     |
 | Typing              | [Mechanical Keyboard Typing HD](https://pixabay.com/sound-effects/film-special-effects-mechanical-keyboard-typing-hd-372290/) | VirtualZero       |
-| A press             | [UI Click Futuristic](https://pixabay.com/sound-effects/film-special-effects-ui-click-futuristic-524742/)                 | SoundShelfStudio  |
+| A press             | [Soft App Button Tap Sound #2](https://pixabay.com/sound-effects/technology-soft-app-button-tap-sound-2-547872/)          | Vadim_Makes_Sound |
 | A new answer        | [New Notification 051](https://pixabay.com/sound-effects/technology-new-notification-051-494246/)                         | Universfield      |
 | A file shown again  | [Bright Notification](https://pixabay.com/sound-effects/film-special-effects-bright-notification-352449/)                 | Universfield      |
 | A scene's start     | [Whoosh Velocity](https://pixabay.com/sound-effects/film-special-effects-whoosh-velocity-383019/)                         | SoundReality      |

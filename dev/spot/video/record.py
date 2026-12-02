@@ -52,7 +52,7 @@ FONTS = Path("/usr/share/fonts/opentype/inter")
 SOUNDS = {
     "intro": (0.11, 0.27),
     "typing": (0.0, 0.6),
-    "click": (0.0, 0.8),
+    "click": (0.0, 0.18),
     "answer": (0.08, 1.3),
     "fixed": (0.3, 1.35),
     "whoosh": (0.24, 0.32),
