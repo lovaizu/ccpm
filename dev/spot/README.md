@@ -26,4 +26,5 @@ bun run build
 holds this folder as one of its workspaces.
 [The checks on every push](../README.md#the-checks-on-every-push) check the page's code and the
 plugin's, by the settings at the top of the repository, and run spot's unit tests, as
-[tests/README.md](tests/README.md) says.
+[tests/README.md](tests/README.md) says, and its E2E test, as
+[tests/e2e/README.md](tests/e2e/README.md) says.

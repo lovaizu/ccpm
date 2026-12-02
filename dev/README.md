@@ -25,6 +25,8 @@ CI runs these checks on every push:
 - that each plugin works from its own folder, uses another plugin only through `dependencies`, and
   carries its LICENSE, by `dev/scripts/standalone.py`
 - each plugin's unit tests, and that they run every line and branch of the plugins' code
+- spot's E2E test, which plays the golden path of spot's README on its real server and page in
+  Chromium
 - the checks of the TypeScript and JavaScript in `dev/` and `plugins/`, set in the files at the top
   of the repository:
   - import cycles and a function more complex than one reading can follow, and, in spot's page, the
@@ -43,6 +45,7 @@ Run the checks from the top of the repository:
 uv sync --locked
 (cd dev/scripts && npm ci --ignore-scripts && node node_modules/@anthropic-ai/claude-code/install.cjs)
 bun install --frozen-lockfile
+(cd dev/spot && node_modules/.bin/playwright install chromium)
 PATH="$PWD/dev/scripts/node_modules/.bin:$PATH" uv run sh dev/scripts/check.sh
 ```
 
@@ -53,6 +56,8 @@ them, the checks of the manifests and of the diagrams fail and say how to set th
 check would pass what nobody checked. `bun install --frozen-lockfile` sets up the tools of the
 TypeScript checks and spot's page in `node_modules` and `dev/spot/node_modules`, from `bun.lock`,
 with [Bun](https://bun.sh). Without them, the checks of the TypeScript fail the same way.
+`playwright install chromium` downloads the Chromium of the Playwright in `bun.lock`, which spot's
+E2E test runs. Without it, the test fails, and Playwright says how to download it.
 
 Each tool the checks install must match the hashes of the files in its lock, so a version
 replaced on PyPI or npm after the lock doesn't install. The Python tools come from `uv.lock`.
@@ -74,5 +79,5 @@ Before each push, lefthook sets up the tools of `bun.lock`, runs `sh dev/scripts
 in the working tree, and stops the push on a failure.
 
 Turn the hooks on once in a clone with `lefthook install`. They need uv, Bun, and Claude Code on
-the PATH, Mermaid's parser in `dev/scripts/node_modules`, and what
+the PATH, Mermaid's parser in `dev/scripts/node_modules`, Playwright's Chromium, and what
 [lovaizu/repofiles](https://github.com/lovaizu/repofiles#readme) says it needs.

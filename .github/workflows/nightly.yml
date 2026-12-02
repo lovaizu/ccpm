@@ -74,6 +74,10 @@ jobs:
       # This step installs the TypeScript checks' tools and spot's page for dev/scripts/check.sh
       # from bun.lock.
       - run: bun install --frozen-lockfile
+      # This step installs the Chromium of the Playwright in bun.lock, with the system's libraries it
+      # needs, for spot's E2E test in dev/scripts/check.sh.
+      - working-directory: dev/spot
+        run: node_modules/.bin/playwright install --with-deps chromium
       - run: uv run --no-sync sh dev/scripts/check.sh
 
   prose:

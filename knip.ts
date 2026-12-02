@@ -19,15 +19,19 @@ export default {
     "dev/scripts": {
       entry: ["*.mjs"],
     },
-    // The page: the files of src/ that the routes and Solid's start mode reach; and spot's unit
+    // The page: the files of src/ that the routes and Solid's start mode reach; spot's unit
     // tests, with what bun test loads before them, by the bunfig.toml at the repository's top, and
-    // the report of their coverage, which dev/scripts/check.sh runs.
+    // the report of their coverage, which dev/scripts/check.sh runs; and spot's E2E test, by its
+    // Playwright settings, with its report, which dev/scripts/check.sh runs, and the recording of
+    // the replies that it replays, which a developer runs.
     "dev/spot": {
       entry: [
         "src/routes/**/*.tsx",
         "tests/unit/**/*.test.ts",
         "tests/coverage/{test,process,report}.ts",
+        "tests/e2e/{record,report}.ts",
       ],
+      playwright: { config: ["tests/e2e/playwright.config.ts"] },
       project: ["src/**/*.{ts,tsx,css}", "tests/**/*.ts"],
     },
   },

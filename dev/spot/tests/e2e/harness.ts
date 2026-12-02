@@ -1,0 +1,166 @@
+// The fixture of each run of the E2E test: a clean environment, made afresh and removed however the
+// run ends, of the demo project as demo.sh makes it, a home and a data folder of spot's of its own,
+// spot's real server started on it, and the double of the mod; and the run's records, in the
+// folder of its own that Playwright gives each run, which stay once the run has ended or stopped.
+import { test as base, expect, type TestInfo } from "@playwright/test";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { appendFileSync, createWriteStream, existsSync, mkdirSync, mkdtempSync } from "node:fs";
+import { readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { stripVTControlCharacters } from "node:util";
+import { DEMO, PLUGIN, type StepName } from "./case";
+import { ModDouble } from "./mod";
+import { RECORDING } from "./recorded";
+import { RECORDS, type PageLine, type RunRecord } from "./records";
+
+/** The run as the spec drives it. */
+export type Spot = {
+  /** The page's address, with its token. */
+  url: string;
+  /** The top of the demo project. */
+  project: string;
+  /** The double of the mod. */
+  mod: ModDouble;
+  /** Does a step of the user's, `name`, and keeps it in the record of the page. */
+  did: (name: StepName, act: () => Promise<unknown>) => Promise<void>;
+  /** Checks a Then, `name`, and keeps it with what `check` saw in the record of the page. */
+  then: (name: StepName, check: () => Promise<unknown>) => Promise<void>;
+};
+
+// A port that no program listens on as the run starts.
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.on("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const address = probe.address();
+      probe.close(() => resolve(typeof address === "object" && address ? address.port : 0));
+    });
+  });
+}
+
+// Starts spot's server as the mod does, with what it prints kept in `log`, and resolves once it
+// prints that it's ready.
+function serve(project: string, env: Record<string, string>, log: string): Promise<ChildProcess> {
+  const server = spawn("bun", [join(PLUGIN, "server", "index.ts")], { cwd: project, env });
+  const kept = createWriteStream(log);
+  server.stdout.pipe(kept);
+  server.stderr.pipe(kept);
+  return new Promise((resolve, reject) => {
+    server.stdout.on("data", (chunk: Buffer) => {
+      if (chunk.toString().startsWith("ready ")) resolve(server);
+    });
+    server.on("exit", (code) => reject(new Error(`spot's server stopped with ${code} first`)));
+  });
+}
+
+// Stops what the run started, at its end however it ended.
+async function ended(mod: ModDouble, server: ChildProcess): Promise<void> {
+  await mod.stop();
+  const exited = new Promise((resolve) => server.once("exit", resolve));
+  const late = setTimeout(() => server.kill("SIGKILL"), 5_000);
+  if (server.exitCode === null) await exited;
+  clearTimeout(late);
+}
+
+function git(project: string, ...args: string[]): string {
+  return spawnSync("git", args, { cwd: project, encoding: "utf-8" }).stdout.trim();
+}
+
+// Keeps each step in the record of the page as it ends, passed or not, and fails the run where it
+// failed, so that the record of a run stopped at a step shows the step.
+function stepper(info: TestInfo, kind: PageLine["kind"]) {
+  const record = info.outputPath(RECORDS.page);
+  return async (name: StepName, run: () => Promise<unknown>) =>
+    base.step(name, async () => {
+      try {
+        const saw = await run();
+        const line: PageLine = { at: Date.now(), kind, name, passed: true, saw };
+        appendFileSync(record, `${JSON.stringify(line)}\n`);
+      } catch (error) {
+        // Playwright colors its messages for a terminal; the record keeps the words alone.
+        const said = stripVTControlCharacters(
+          error instanceof Error ? error.message : String(error),
+        );
+        const line: PageLine = { at: Date.now(), kind, name, passed: false, error: said };
+        appendFileSync(record, `${JSON.stringify(line)}\n`);
+        throw error;
+      }
+    });
+}
+
+export const test = base.extend<{ spot: Spot }>({
+  spot: async ({ browser }, use, info) => {
+    const clean = realpathSync(mkdtempSync(join(tmpdir(), "spot-e2e-")));
+    const project = join(clean, "tidy");
+    const home = join(clean, "home");
+    const data = join(clean, "data");
+    mkdirSync(home);
+    mkdirSync(data);
+    mkdirSync(info.outputDir, { recursive: true });
+    writeFileSync(info.outputPath(RECORDS.page), "");
+    const runRecord = info.outputPath(RECORDS.run);
+    let run: RunRecord | undefined;
+    let mod: ModDouble | undefined;
+    let server: ChildProcess | undefined;
+    try {
+      spawnSync("sh", [DEMO, project], { stdio: "ignore" });
+      run = {
+        case: info.title,
+        spot: JSON.parse(readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf-8"))
+          .version,
+        bun: spawnSync("bun", ["--version"], { encoding: "utf-8" }).stdout.trim(),
+        playwright: JSON.parse(
+          readFileSync(join(import.meta.dirname, "..", "..", "package.json"), "utf-8"),
+        ).devDependencies["@playwright/test"],
+        chromium: browser.version(),
+        claudeCode: RECORDING.claudeCode,
+        model: RECORDING.model,
+        start: {
+          head: git(project, "rev-parse", "HEAD"),
+          isClean: git(project, "status", "--porcelain") === "",
+          isWorkKept: existsSync(join(project, ".spot")),
+        },
+      };
+      writeFileSync(runRecord, `${JSON.stringify(run, null, 1)}\n`);
+      const token = randomBytes(16).toString("base64url");
+      const port = await freePort();
+      const socket = join(clean, "spot.sock");
+      const env = { ...(process.env as Record<string, string>), HOME: home };
+      server = await serve(
+        project,
+        {
+          ...env,
+          SPOT_TOKEN: token,
+          SPOT_ADDRESS: "127.0.0.1",
+          SPOT_PORT: String(port),
+          SPOT_SOCKET: socket,
+          SPOT_DATA: data,
+        },
+        info.outputPath(RECORDS.server),
+      );
+      mod = new ModDouble(socket, project, env, info.outputPath(RECORDS.mod));
+      await mod.start();
+      await use({
+        url: `http://127.0.0.1:${port}/#token=${token}`,
+        project,
+        mod,
+        did: stepper(info, "did"),
+        then: stepper(info, "then"),
+      });
+    } finally {
+      if (mod !== undefined && server !== undefined) await ended(mod, server);
+      rmSync(clean, { recursive: true, force: true });
+      if (run !== undefined) {
+        const error = info.errors[0]?.message;
+        run.end = { status: info.status ?? "unknown", ...(error === undefined ? {} : { error }) };
+        writeFileSync(runRecord, `${JSON.stringify(run, null, 1)}\n`);
+      }
+    }
+  },
+});
+
+export { expect };

@@ -1,0 +1,42 @@
+// The records that each run of the E2E test keeps in its folder, and the form of each, which the
+// harness and the double write, and the checks and the report read.
+import type { StepName } from "./case";
+
+/** The record files of a run, in its folder. */
+export const RECORDS = {
+  run: "run.json",
+  page: "page.jsonl",
+  mod: "mod.jsonl",
+  server: "server.log",
+} as const;
+
+/** What the record of the page keeps of each step, one line each, with the time it ended. */
+export type PageLine = {
+  at: number;
+  kind: "did" | "then";
+  name: StepName;
+  passed: boolean;
+  saw?: unknown;
+  error?: string;
+};
+
+/** What a run took, and, once it ended, how, as run.json keeps it. */
+export type RunRecord = {
+  case: string;
+  spot: string;
+  bun: string;
+  playwright: string;
+  chromium: string;
+  claudeCode: string;
+  model: string;
+  start: { head: string; isClean: boolean; isWorkKept: boolean };
+  end?: { status: string; error?: string };
+};
+
+/** What the double of the mod keeps in its record, one line each, with the time it happened. */
+export type ModLine =
+  | { at: number; kind: "took"; id: string; command: string; params: Record<string, unknown> }
+  | { at: number; kind: "prompt"; id: string; text: string; reply: string | null }
+  | { at: number; kind: "posted"; path: string; body: Record<string, unknown>; status: number }
+  | { at: number; kind: "wrote"; path: string }
+  | { at: number; kind: "ran"; script: string; exitCode: number };
