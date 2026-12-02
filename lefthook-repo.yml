@@ -21,8 +21,10 @@ pre-commit:
 # The checks of dev/scripts/check.sh, once before each push, in the working tree. git gives a hook
 # the repository it runs for, such as GIT_DIR, which the git repositories the tests make would take
 # as theirs, so the hook unsets it. mise runs uv and Node.js of mise.toml, and with the tools named,
-# installs them even under a shim of mise, such as herdr. dev/README.md describes the checks.
+# installs them even under a shim of mise, such as herdr. A new worktree has no Mermaid parser, and
+# a changed package-lock.json leaves the one it has out of date, so npm sets up the parser before
+# each push, as uv does the Python tools. dev/README.md describes the checks.
 pre-push:
   jobs:
     - name: check
-      run: unset $(git rev-parse --local-env-vars); mise exec uv node -- uv run --locked --group test-quality sh dev/scripts/check.sh
+      run: unset $(git rev-parse --local-env-vars); mise exec uv node -- sh -c 'npm ci --ignore-scripts --prefix dev/scripts --silent && uv run --locked --group test-quality sh dev/scripts/check.sh'
