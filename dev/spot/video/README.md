@@ -39,10 +39,15 @@ The scenes and their captions lie in [record.py](record.py), the comments and th
 
 ## Sounds
 
-Both sounds come from Pixabay under the
+The video holds no music: each sound effect plays with what the page does, such as typing, a press,
+or a new answer. Every sound comes from Pixabay under the
 [Pixabay Content License](https://pixabay.com/service/license-summary/), which asks for no credit:
 
-| Sound  | Title                                                                                                  | Author      |
-| ------ | ------------------------------------------------------------------------------------------------------ | ----------- |
-| Music  | [Upbeat Electronic](https://pixabay.com/music/upbeat-upbeat-electronic-617615/)                        | AtlasAudio  |
-| Impact | [Cinematic Impact Hit](https://pixabay.com/sound-effects/film-special-effects-cinematic-impact-hit-352702/) | Universfield |
+| Sound                        | Title                                                                                                           | Author          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------- |
+| Typing                       | [typing on laptop keyboard](https://pixabay.com/sound-effects/film-special-effects-typing-on-laptop-keyboard-308455/) | sarthakraj_308  |
+| A press                      | [Computer Mouse Click](https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-352734/)        | Universfield    |
+| A new answer                 | [Clean Minimal Pop](https://pixabay.com/sound-effects/clean-minimal-pop-467466/)                                  | DRAGON-STUDIO   |
+| A file shown again           | [Soft Notification](https://pixabay.com/sound-effects/film-special-effects-soft-notification-131438/)             | Universfield    |
+| A scene's start              | [Simple Whoosh](https://pixabay.com/sound-effects/film-special-effects-simple-whoosh-382724/)                     | DRAGON-STUDIO   |
+| The closing message          | [Cinematic Impact Hit](https://pixabay.com/sound-effects/film-special-effects-cinematic-impact-hit-352702/)       | Universfield    |

@@ -2,8 +2,8 @@
 
 It starts spot's server on the demo project, as demo.sh makes it, and stands in for spot's mod,
 replaying the real replies of replies.json, which replies.ts got from Claude Code. It records each
-frame that Chromium paints, then encodes them with the music and the impact sound of sounds.py
-into an MP4.
+frame that Chromium paints, and each sound that goes with what the scenes do, then encodes them
+with the sound effects of sounds.py into an MP4.
 
     uv run --no-project --with playwright==1.65.3 python -I dev/spot/video/record.py \\
         <demo project> <sounds folder> <work folder> <video.mp4>
@@ -32,9 +32,20 @@ ADDRESS = f"http://127.0.0.1:{PORT}/"
 # pixels, so each pixel of the page is one of the video and its text stays sharp.
 VIEWPORT = {"width": 1280, "height": 720}
 FPS = 30
-# Where the message at the end starts, in seconds, which the impact sound and the music's fade
-# follow.
-MESSAGE_AT = 42.0
+# The height of the band at the page's foot that holds each scene's caption, which the page lies
+# above, so that no caption covers what the scene shows.
+BAND = 64
+# How each sound plays, by its file of sounds.py: where in the file it starts, in seconds, past the
+# silence before it, and how loud, so clicks and typing come through without harshness, and the
+# impact rings loudest.
+SOUNDS = {
+    "typing": (5.6, 0.5),
+    "click": (0.15, 1.3),
+    "pop": (0.15, 0.3),
+    "chime": (0.0, 0.45),
+    "whoosh": (0.0, 0.18),
+    "impact": (0.0, 1.0),
+}
 
 
 class UnixConnection(http.client.HTTPConnection):
@@ -117,16 +128,19 @@ class Mod:
 
 
 OVERLAY = """
-(() => {
+((band) => {
   const style = document.createElement("style");
   style.textContent = `
     #video-cursor { position: fixed; z-index: 99999; pointer-events: none; width: 22px;
       height: 22px; left: -40px; top: -40px; transition: transform 80ms; }
     #video-cursor.down { transform: scale(0.85); }
-    #video-caption { position: fixed; z-index: 99998; left: 50%; bottom: 28px;
-      transform: translateX(-50%); padding: 8px 18px; border-radius: 999px;
-      background: var(--color-raised); color: var(--color-ink); border: 1px solid var(--color-rule);
-      font: 600 17px/1.4 var(--font-sans); opacity: 0; transition: opacity 300ms; }
+    body { height: calc(100vh - ${band}px) !important; }
+    #video-band { position: fixed; z-index: 99998; left: 0; right: 0; bottom: 0;
+      height: ${band}px; display: flex; align-items: center; padding: 0 32px;
+      background: #120e11; border-top: 1px solid #4f454c; }
+    #video-caption { border-left: 4px solid #f574aa; padding-left: 14px; color: #ffffff;
+      font: 700 26px/1.2 var(--font-sans); letter-spacing: -0.005em; opacity: 0;
+      transition: opacity 250ms; }
     #video-end { position: fixed; inset: 0; z-index: 99997; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 18px; background: rgb(18 14 17 / 0.95);
       color: #f3e9ee; font-family: var(--font-sans); opacity: 0; transition: opacity 900ms; }
@@ -146,10 +160,13 @@ OVERLAY = """
   }, true);
   addEventListener("mousedown", () => cursor.classList.add("down"), true);
   addEventListener("mouseup", () => cursor.classList.remove("down"), true);
+  const strip = document.createElement("div");
+  strip.id = "video-band";
   const caption = document.createElement("div");
   caption.id = "video-caption";
-  document.body.append(caption);
-})()
+  strip.append(caption);
+  document.body.append(strip);
+})
 """
 
 TERMINAL = """<!doctype html><html><head><style>
@@ -181,6 +198,7 @@ class Recorder:
         self.page = page
         self.frames = frames
         self.times = []
+        self.sounds = []
         self.cdp = page.context.new_cdp_session(page)
         self.cdp.on("Page.screencastFrame", self.keep)
 
@@ -205,12 +223,18 @@ class Recorder:
         """Gives the time since the first frame, in seconds."""
         return time.time() - self.times[0][1]
 
+    def sound(self, name, length=None):
+        """Plays the sound `name` from now, for `length` seconds where given, or whole."""
+        self.sounds.append((name, self.now(), length))
+
     def wait(self, seconds):
         """Waits, letting frames come."""
         self.page.wait_for_timeout(int(seconds * 1000))
 
     def caption(self, text):
-        """Shows `text` as the scene's caption, or hides it where `text` is empty."""
+        """Shows `text` as the scene's caption, with a whoosh, or hides it where it's empty."""
+        if text:
+            self.sound("whoosh")
         self.page.evaluate(
             """(text) => { const c = document.getElementById("video-caption");
             if (text) c.textContent = text; c.style.opacity = text ? 1 : 0; }""",
@@ -224,11 +248,18 @@ class Recorder:
         x, y = box["x"] + min(box["width"] / 2, 60), box["y"] + min(box["height"] / 2, 14)
         self.page.mouse.move(x, y, steps=12)
         self.wait(0.15)
+        self.sound("click")
         self.page.mouse.click(x, y)
 
     def type(self, text):
-        """Types `text`, as a person does."""
+        """Types `text`, as a person does, with the sound of the keys."""
+        self.sound("typing", len(text) * 0.03)
         self.page.keyboard.type(text, delay=26)
+
+    def send(self):
+        """Presses Enter, as the comment or reply goes."""
+        self.sound("click")
+        self.page.keyboard.press("Enter")
 
     def video_frames(self, list_file):
         """Writes the list of frames, each held until the next, for ffmpeg's concat."""
@@ -250,10 +281,12 @@ def terminal(rec, url):
     show = "(html) => { document.getElementById('screen').innerHTML = html; }"
     prompt = '<span class="muted">❯</span> '
     rec.wait(0.6)
+    rec.sound("typing", len("/spot:up") * 0.1)
     for end in range(len("/spot:up") + 1):
         page.evaluate(show, f'{prompt}{"/spot:up"[:end]}<span class="caret"> </span>')
         rec.wait(0.09)
     rec.wait(0.5)
+    rec.sound("click")
     page.evaluate(show, f'{prompt}/spot:up\n\n<span class="muted">✻ Running…</span>')
     rec.wait(0.8)
     page.evaluate(show, f"{prompt}/spot:up\n\n{answer_lines(url)}")
@@ -262,8 +295,9 @@ def terminal(rec, url):
 
 def open_page(rec, url):
     """Opens spot's page, as the user opens the address of the answer."""
+    rec.sound("click")
     rec.page.goto(url)
-    rec.page.evaluate(OVERLAY)
+    rec.page.evaluate(OVERLAY, BAND)
     rec.page.wait_for_selector("text=README.md")
     rec.wait(0.8)
 
@@ -279,7 +313,7 @@ def comment_on(rec, target, text):
     rec.wait(0.3)
     rec.type(text)
     rec.wait(0.25)
-    rec.page.keyboard.press("Enter")
+    rec.send()
 
 
 def point(rec, mod, replies, context):
@@ -331,10 +365,12 @@ def never_miss(rec, mod, replies, first):
     """Scene 4: the first comment's answer comes while its card is folded."""
     page = rec.page
     rec.caption("Never miss an answer")
+    rec.wait(0.6)
     mod.tell("/answers", id=first, answer=replies["python"]["answer"])
+    rec.sound("pop")
     rec.wait(1.4)
     rec.press(lane(page).get_by_text(comment_of(replies, "python")).first)
-    rec.wait(2.6)
+    rec.wait(2.0)
 
 
 def see_it_fixed(rec, mod, replies, project, context):
@@ -343,12 +379,15 @@ def see_it_fixed(rec, mod, replies, project, context):
     rec.caption("See it fixed, right there")
     rec.press(page.get_by_role("textbox", name=re.compile("Reply")))
     rec.type(comment_of(replies, "fix"))
-    page.keyboard.press("Enter")
+    rec.send()
     reply = mod.id_of(comment_of(replies, "fix"))
     mod.session(True, context)
     mod.tell("/progress", id=reply, progress="running")
     rec.wait(1.6)
     (project / "README.md").write_text(replies["readme"])
+    # Once the server has told the page, which shows the file again.
+    rec.page.wait_for_selector("text=tidy needs Python 3.7 or later")
+    rec.sound("chime")
     rec.wait(1.0)
     mod.tell("/answers", id=reply, answer=replies["fix"]["answer"])
     mod.session(False, context)
@@ -361,8 +400,10 @@ def find_again(rec, mod, replies, ids):
     """Scene 6: another file, the tree's counts, and the lane's arrow to the next thread."""
     page = rec.page
     rec.caption("Find every thread again")
+    rec.wait(0.6)
     for name, answer in (("folder", "folder"), ("tabs", "tabs")):
         mod.tell("/answers", id=ids[name], answer=replies[answer]["answer"])
+    rec.sound("pop")
     tree = page.get_by_role("tree")
     rec.press(tree.get_by_role("treeitem", name=re.compile("^src")))
     rec.wait(0.4)
@@ -403,6 +444,7 @@ def message(rec):
           <p>spot — a Claude Code plugin</p><code>claude plugin install spot@ccpm</code>`;
         document.body.append(end); requestAnimationFrame(() => end.style.opacity = 1); }"""
     )
+    rec.sound("impact")
     rec.wait(7.5)
 
 
@@ -487,67 +529,49 @@ def record(project, work):
     return rec, started
 
 
-def encode(rec, started, sounds, work, out):
-    """Encodes the frames, the music, and the impact sound at the message, into `out`."""
+def mix(rec, length):
+    """Gives the filter that lays each sound of `rec` at its time, over silence as long as the
+    video, as inputs from 1 on, one for each sound, in their order."""
+    parts = [f"anullsrc=r=44100:cl=stereo,atrim=0:{length:.3f}[quiet]"]
+    for index, (name, at, sound_length) in enumerate(rec.sounds, start=1):
+        start, gain = SOUNDS[name]
+        end = f":{start + sound_length:.3f}" if sound_length else ""
+        fade = f",afade=t=out:st={sound_length - 0.15:.3f}:d=0.15" if sound_length else ""
+        delay = int(at * 1000)
+        parts.append(
+            f"[{index}:a]atrim={start:.3f}{end},asetpts=PTS-STARTPTS{fade},volume={gain},"
+            f"aresample=44100,aformat=channel_layouts=stereo,adelay={delay}|{delay}[s{index}]"
+        )
+    names = "".join(f"[s{index}]" for index in range(1, len(rec.sounds) + 1))
+    parts.append(f"[quiet]{names}amix=inputs={len(rec.sounds) + 1}:normalize=0[sound]")
+    return ";".join(parts)
+
+
+def encode(rec, sounds, work, out):
+    """Encodes the frames and each sound at its time into `out`."""
     length = rec.video_frames(work / "frames.txt")
-    at = MESSAGE_AT if abs(started - MESSAGE_AT) > 3 else started
-    sound = (
-        f"[1:a]atrim=0:{length:.2f},volume=0.22,afade=t=in:d=1,"
-        f"afade=t=out:st={at + 1:.2f}:d={length - at - 1:.2f}[music];"
-        f"[2:a]adelay={int(at * 1000)}|{int(at * 1000)},volume=0.9[hit];"
-        "[music][hit]amix=inputs=2:normalize=0[sound]"
-    )
+    inputs = []
+    for name, _, _ in rec.sounds:
+        inputs += ["-i", str(sounds / f"{name}.mp3")]
+    frames = ["-f", "concat", "-safe", "0", "-i", str(work / "frames.txt")]
+    video = ["-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-preset", "slow"]
+    video += ["-crf", "26", "-tune", "stillimage"]
+    audio = ["-c:a", "aac", "-b:a", "128k"]
     subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-loglevel",
-            "error",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            str(work / "frames.txt"),
-            "-i",
-            str(sounds / "music.mp3"),
-            "-i",
-            str(sounds / "impact.mp3"),
-            "-filter_complex",
-            sound,
-            "-map",
-            "0:v",
-            "-map",
-            "[sound]",
-            "-vf",
-            f"fps={FPS},format=yuv420p",
-            "-c:v",
-            "libx264",
-            "-preset",
-            "slow",
-            "-crf",
-            "26",
-            "-tune",
-            "stillimage",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "128k",
-            "-t",
-            f"{length:.2f}",
-            "-movflags",
-            "+faststart",
-            str(out),
-        ],
+        ["ffmpeg", "-y", "-loglevel", "error", *frames, *inputs]
+        + ["-filter_complex", mix(rec, length), "-map", "0:v", "-map", "[sound]"]
+        + [*video, *audio, "-t", f"{length:.2f}", "-movflags", "+faststart", str(out)],
         check=True,
     )
+    log = "\n".join(f"{at:6.2f}s {name} {span or ''}" for name, at, span in rec.sounds)
+    (work / "sounds.txt").write_text(log + "\n")
 
 
 def main(project, sounds, work, out):
     """Records the video of `project` into `out`, with the sounds of `sounds`, working in `work`."""
     rec, started = record(project, work)
     print(f"message at {started:.1f}s of {rec.ended - rec.times[0][1]:.1f}s")
-    encode(rec, started, sounds, work, out)
+    encode(rec, sounds, work, out)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Fetches the walkthrough video's music and impact sound from Pixabay into the folder given.
+"""Fetches the walkthrough video's sound effects from Pixabay into the folder given.
 
 Pixabay's Content License lets the video use them, but not hand them on as files of their own, so
 the repository keeps only where they come from. Pixabay's site lets in a browser alone, so a
@@ -16,7 +16,11 @@ from playwright.sync_api import sync_playwright
 
 # Each sound: the file it's saved as, and its page on Pixabay.
 SOUNDS = {
-    "music.mp3": "https://pixabay.com/music/upbeat-upbeat-electronic-617615/",
+    "typing.mp3": "https://pixabay.com/sound-effects/film-special-effects-typing-on-laptop-keyboard-308455/",
+    "click.mp3": "https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-352734/",
+    "pop.mp3": "https://pixabay.com/sound-effects/clean-minimal-pop-467466/",
+    "chime.mp3": "https://pixabay.com/sound-effects/film-special-effects-soft-notification-131438/",
+    "whoosh.mp3": "https://pixabay.com/sound-effects/film-special-effects-simple-whoosh-382724/",
     "impact.mp3": "https://pixabay.com/sound-effects/film-special-effects-cinematic-impact-hit-352702/",
 }
 # The address of a page's sound, as the page names it.
