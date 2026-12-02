@@ -22,7 +22,9 @@
     {
       "id": "003",
       "task": "Say in dev/rn/architecture.md that the refactoring after a mend, in S1's sequence for /rn:gm and the inspector's findings, comes only where the mend changes the deliverable's shape, in line with P1.3.",
-      "kind": "architecture"
+      "kind": "architecture",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "004",

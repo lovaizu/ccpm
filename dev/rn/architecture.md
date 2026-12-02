@@ -193,8 +193,10 @@ Strategies:
   orchestrator read it from them. [P2.5]\
   Intent: the work aims at what the user is after, which their first words seldom say in full.
 - Each problem with a deliverable whose Rounds are over weighed by the orchestrator, then handed to
-  a new fixer. [P1.3]\
-  Intent: the mend changes only what was weighed, and starts without new Rounds.
+  a new fixer, and to a new refactorer after it only where the mend changes the deliverable's
+  shape. [P1.3]\
+  Intent: the mend changes only what was weighed, and starts without new Rounds, so that a small
+  mend, such as a rename, costs the work no more than the mend itself.
 - The hearing held as talk from what the user has already settled, then the goal, the
   deliverables it takes, and each necessary condition of their best practices that the goal leaves
   open, one question at a time with a recommendation, each fact looked up by the orchestrator, not
@@ -411,8 +413,10 @@ sequenceDiagram
         O->>S: starts the Fix, with the problem in the user's words (Fix) [P6.1]
         O->>F: starts one with the Fix (Fix) [P5.1]
         F-->>O: ends, mended, or with a point for the orchestrator to weigh (Fix) [P5.2]
-        O->>R: starts one, as the mend ends in a refactoring of the whole (Best practice) [P3.1]
-        R-->>O: ends (Round) [P5.2]
+        opt the mend changes the deliverable's shape [P1.3]
+          O->>R: starts one with the refactor best practice of its kind (Best practice) [P3.1]
+          R-->>O: ends (Round) [P5.2]
+        end
       end
     else /rn:ty [P2.1]
       O->>S: marks the work enough (Steering) [P5.2]
