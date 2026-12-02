@@ -1,0 +1,52 @@
+{
+  "ost": {
+    "outcome": "A user who asks rn for a small mend after the hand-over, such as a rename, gets it for no more than the mend costs, as rn's architecture says at P1.3, so a small change doesn't wait on a whole remaking.",
+    "opportunities": [
+      {
+        "opportunity": "A small mend after the hand-over, such as a rename, costs the work as much as the mend itself.",
+        "solutions": [
+          {
+            "solution": "When the user or the inspector raises a problem with what a closed task made, rn's orchestrator gives it as a new task that starts at a fixer, and one fixer mends it; the whole deliverable is refactored after the mend only where the mend changes its shape. The record shows the mend completed. rn's refusal of a closed task's id, the aim's form, the orchestrator's steps, and rn's architecture all point that way.",
+            "target": true,
+            "assumptions": [
+              "Told by its steps, by the refusal of a closed task's id, and by the aim's form, the orchestrator gives a small mend after the hand-over as a new task that starts at a fixer, with no refactor.",
+              "Such a task runs one fixer, then closes as completed, with no generator, evaluator, or refactorer.",
+              "A mend that changes a deliverable's shape still gets its refactoring, as the orchestrator gives the task a refactor."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in the refusal at plugins/rn/domain/scripts/steering/record.py:59, and in the description of `next` in plugins/rn/domain/schemas/aim.schema.json, that what a closed task made is mended by a new task whose next is fixer, beside a new one that makes it again from its first Round; keep each test passing.",
+      "kind": "code"
+    },
+    {
+      "id": "002",
+      "task": "Say in plugins/rn/domain/orchestrator.md, at a fact to weigh, that a problem with what a closed task made goes to `steering aim` as a new task whose next is fixer, given a refactor only where the mend changes the deliverable's shape.",
+      "kind": "prompt"
+    },
+    {
+      "id": "003",
+      "task": "Say in dev/rn/architecture.md that the refactoring after a mend, in S1's sequence for /rn:gm and the inspector's findings, comes only where the mend changes the deliverable's shape, in line with P1.3.",
+      "kind": "architecture"
+    },
+    {
+      "id": "004",
+      "task": "Say in the Unreleased section of plugins/rn/CHANGELOG.md, in the user's terms, that a small mend after the hand-over, such as a rename, takes one mend, not a remaking.",
+      "kind": "general"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #126.",
+    "rn already runs a new task whose next is fixer as one fixer, closing it once mended where it gives no refactor; what led the orchestrator to three agents was the guidance alone: its steps name only the task under way, and the refusal of a closed task's id and the aim's form name only a new task, which starts at a generator. In #119, tasks 016 to 019 were mended by fixers but closed as canceled to skip the refactoring that each carried.",
+    "The user agreed that a mend stays a task, as a task already holds what a mend needs: its place among what's left, its resumption after a stop, its kind's best practice for the fixer, and its record once done; a separate way for mends would double those. Which role a task starts with stays the orchestrator's judgment, as a new task after the hand-over can be a new deliverable, which takes a generator.",
+    "rn gains no file, script, role, or command: the refusal, the aim's form, and the architecture's figure are rewritten, and the orchestrator's steps and the CHANGELOG each gain a sentence.",
+    "The user judges the work by the orchestrator's report of a trial in this conversation, a rename of what a closed task made, mended by one fixer and recorded as completed, and of the repository's checks passing; they see no deliverable before the hand-over."
+  ],
+  "rn": "0.14.0"
+}
