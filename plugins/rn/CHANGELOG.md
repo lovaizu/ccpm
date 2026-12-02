@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- A small mend after rn hands the work over to you, such as a rename, takes one mend, not a remaking of the part, so a small change no longer waits while rn makes and checks the part again. rn refactors the part after the mend only where the mend changes its shape.
+
 ## [0.14.1] - 2026-12-02
 
 ### Fixed
