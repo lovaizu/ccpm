@@ -17,6 +17,15 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Say in dev/rn/architecture.md that the refactoring after a mend, in S1's sequence for /rn:gm and the inspector's findings, comes only where the mend changes the deliverable's shape, in line with P1.3.",
+      "kind": "architecture",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -413,7 +413,7 @@ sequenceDiagram
         O->>S: starts the Fix, with the problem in the user's words (Fix) [P6.1]
         O->>F: starts one with the Fix (Fix) [P5.1]
         F-->>O: ends, mended, or with a point for the orchestrator to weigh (Fix) [P5.2]
-        opt the mend changes the deliverable's shape [P1.3]
+        opt the mend changes the deliverable's shape [P3.1]
           O->>R: starts one with the refactor best practice of its kind (Best practice) [P3.1]
           R-->>O: ends (Round) [P5.2]
         end
