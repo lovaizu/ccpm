@@ -1,0 +1,42 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N2",
+      "lines": [
+        "- `<process>-<id>.json`: what one process of the run counted, by each module's path, in Istanbul's",
+        "- `coverage-final.json`: what every process counted, merged, with each module that no process",
+        "A run takes Bun at the version that `oven-sh/setup-bun` installs in",
+        "writeFileSync(join(folder, MERGED), JSON.stringify(map.toJSON()));"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "Each case is a test in [unit/](unit/), in the folder of the part it checks and the file of the",
+        "module, named by its Given, When, and Then.",
+        "SPOT_COVERAGE=\"$scratch/spot\" bun run --silent test",
+        "held tests bun dev/spot/tests/coverage/report.ts \"$scratch/spot\""
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "1. One module, `server/probe.ts`: its case passed, and the report counted it.",
+        "2. Each part in turn, the server, the scripts, the mod, and the page: each case passed.",
+        "3. Every case three times, each in a shuffled order, by `bun run test --randomize` with the seeds",
+        "   11, 22, and 33: each case passed every time."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N1",
+      "good_when": "A maintainer who reads the report sees which modules each share counts, so a module that the count leaves out, such as one in a new folder of plugins/spot, shows as missing instead of hiding behind 100%. Today a full run prints an empty table and the totals alone, though the README says the report prints the share for each module."
+    },
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who moves spot to a newer Claude Code or Chromium, or who changes a reply of spot's server, learns from the tests whether each double still answers as that real thing does now, and can make its record again by the steps kept beside it. Then a green run can't rest on answers that the real thing no longer gives. Today each record's `how` tells in prose how it was made, but the logging mod and the recording steps aren't kept, and no case shows a double failing on a call it wasn't given an answer for. The engine record is from Claude Code 2.1.334, while dev/scripts pins 2.1.332 for the mod's types."
+    }
+  ]
+}

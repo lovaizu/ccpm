@@ -20,9 +20,10 @@ bun dev/spot/tests/coverage/report.ts "$SPOT_COVERAGE"
 ```
 
 `bun run test` prints each case that fails, with the file and the line where its check failed.
-[coverage/report.ts](coverage/report.ts) prints, for each module, the share of its statements,
-branches, functions, and lines that the cases ran, with the lines that none ran, and exits with 1
-where any share is below 100%. [dev/scripts/check.sh](../../scripts/check.sh) runs both on each
+[coverage/report.ts](coverage/report.ts) prints the share of statements, branches, functions, and
+lines that the cases ran across all of spot's code. Where a module falls short of 100% in any of
+them, the report also lists that module with its shares and the lines that no case ran, and exits
+with 1. [dev/scripts/check.sh](../../scripts/check.sh) runs both on each
 push. Bun's own coverage counts no branch, so [coverage/instrument.ts](coverage/instrument.ts)
 counts with Istanbul as Bun loads each module, in the tests' process and in each server and script
 process that a test starts.

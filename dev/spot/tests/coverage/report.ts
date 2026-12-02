@@ -1,9 +1,10 @@
 // Whether spot's unit tests ran every line and branch of spot's code: the report of what each
 // process of the tests counted, as instrument.ts says, in the folder named as `bun report.ts
 // <folder>`, every module of instrument.ts's COUNTED in it, a module that no test loaded counted as
-// one that no test runs. It prints, for each module, the share of its statements, branches,
-// functions, and lines that ran, and the lines of each that didn't; writes all that it read, merged,
-// to coverage-final.json in the folder; and exits with 1 where any share is below 100%.
+// one that no test runs. It prints the share of statements, branches, functions, and lines that
+// ran across all of them, and each module short of 100% with its shares and the lines that didn't;
+// writes all that it read, merged, to coverage-final.json in the folder; and exits with 1 where any
+// share is below 100%.
 import { Glob } from "bun";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
