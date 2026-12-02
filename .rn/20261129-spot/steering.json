@@ -162,6 +162,12 @@
   },
   "tasks": [
     {
+      "id": "052",
+      "task": "Have spot's mod judge whether the session runs inside sbx by SANDBOX_NAME in the session's environment, in place of Claude's judgment: /spot:up's skill and the start tool take no judgment, the answer says what spot found, and the README and the unit tests follow, every line and branch still run.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
       "id": "051",
       "task": "Write a Playwright E2E test of spot's golden path in dev/spot/tests/e2e: the real server on a demo repository and the page in Chromium, a double of the mod replaying recorded real replies; the user picks lines and comments, the prompt names the file and lines, the answer shows in its thread, a change to the file shows with no reload, and Resolve takes the thread off the page.",
       "kind": "test-implementation",
@@ -188,7 +194,7 @@
     "The file tree is read once, as the page opens; only the open file follows each change at once. Each module's doc says what it does, so scripts/tree.ts doesn't claim that a file made since shows in the tree.",
     "A command asked before the page's link to the server is up fails as one asked after the link went down does, so a page opened without a token or with a stale one shows what to do in place of loading for ever.",
     "spot's README says at its start that spot runs only where Claude Code has plugins' function hooks on, says that a comment sent while the session is busy waits until it's idle, links where to get Bun, and shows /spot's answer exactly as Claude Code prints it.",
-    "Each /spot, the session's Claude judges from what it sees whether it runs inside a Docker Sandbox (sbx), as Docker's FAQ says to ask the agent; nothing of that judgment is saved. Inside sbx, spot's server listens on 0.0.0.0 for that run, and /spot's answer gives the command to run on the host, sbx port publish <sandbox-name> <port>:<port>, whose omitted host address binds the host's loopback alone, then the page's URL; outside, it listens on 127.0.0.1 and gives the URL alone. The judgment shows in the answer, so a user outside sbx who is told of sbx sees the mistake. The Address setting stays only to override the judgment.",
+    "Each /spot:up, the mod judges whether the session runs inside a Docker Sandbox (sbx) by SANDBOX_NAME in the session's environment, as the user decided: inside sbx it's always set, and the page's publish command already takes the sandbox's name from it, so Claude's judgment adds only a guess that varies, and a user outside who sets a variable of that name for something else is too rare to weigh; nothing of that judgment is saved. Inside sbx, spot's server listens on 0.0.0.0 for that run, and /spot:up's answer gives the command to run on the host, sbx port publish <sandbox-name> <port>:<port>, whose omitted host address binds the host's loopback alone, then the page's URL; outside, it listens on 127.0.0.1 and gives the URL alone. The judgment shows in the answer, so a user told of sbx by mistake sees it. The Address setting stays only to override the judgment.",
     "The user publishes spot's port on the host by hand. Inside sbx, /spot, which knows the port and that it runs in sbx, gives the URL alone where the port is already published and the publish command with the URL where it isn't. try.sh runs in the sandbox and only starts Claude Code with spot loaded from plugins/spot, in a new session where rn's work goes on by /rn:up.",
     "The user publishes the port only when /spot's answer gives the command, not before, so the assumption that /spot tells a published port apart is tested by the user's try.",
     "try.sh keeps only the check that it runs from the top of the worktree, as the user asked that nothing unneeded stays, and an argument changes nothing it does.",
