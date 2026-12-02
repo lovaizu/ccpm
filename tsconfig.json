@@ -1,7 +1,8 @@
 // The TypeScript projects of the repository, which `bun check -b` and editors follow: the code that
 // runs on Bun, spot's page, and spot's unit tests but those of the mod. The mods' types are Claude
-// Code's to check, by `claude plugin validate`, and the tests of spot's mod rest on them, by
-// tsconfig.mod-tests.json.
+// Code's to check, by `claude plugin validate`. The tests of spot's mod rest on Claude Code's
+// declarations, which only a session that loads spot writes, so no check of a push has them; how
+// the mod meets the real Claude Code shows in the user's end-to-end try of spot.
 {
   "files": [],
   "references": [

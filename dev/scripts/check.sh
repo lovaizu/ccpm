@@ -141,5 +141,3 @@ for manifest in plugins/*/.claude-plugin/plugin.json; do
   claude plugin validate "${manifest%/.claude-plugin/plugin.json}" --strict
 done
 claude plugin validate . --strict
-# The types of the tests of spot's mod, which rest on the mod's types that the check above wrote.
-bun check -p tsconfig.mod-tests.json
