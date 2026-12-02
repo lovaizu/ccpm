@@ -1,7 +1,5 @@
 # spot
 
-![On spot's page, a click picks line 10 of src/tidy/cli.py and a comment on it asks to close the file once it's read; Claude Code changes the line to path.read_text(), and its answer shows in the comment's thread beside the line](images/concept.webp)
-
 spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from
 a page in your browser, and sends each comment to your Claude Code session.
 
@@ -70,6 +68,11 @@ this session or a later one, opens the page where you left off.
 
 ## Walkthrough
 
+https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba
+
+The video shows spot at work on tidy, the project below, with Claude Code's real answers. The
+steps below follow one comment from start to end.
+
 At the end, you have the README of your project fixed where you pointed, after one comment on five
 of its lines and one reply in its thread, and the page holds no thread left open.
 
@@ -80,20 +83,14 @@ address that it gives.
 You pick `README.md` in the file list at the left. The README opens rendered, so you press
 **Source** in the file's header to see its numbered lines. You press the number of line 5, then the
 number of line 9 with Shift held, which selects the Installation section. The comment form opens
-in the lane at the right of the file, beside line 9, and you write your comment there:
-
-![spot's page with lines 5 to 9 of README.md selected and a comment on them](images/comment.png)
+in the lane at the right of the file, beside line 9, and you write your comment there.
 
 You press Enter, as in Claude Code's prompt and as the line under the field says. The comment
 enters your session as a prompt that names the file and the lines, as
 `A comment from spot on README.md, lines 5-9 (<id>):`. Claude Code's answer shows in the comment's
-thread:
+thread: it proposes a line on Python 3.10, and asks whether to make the edit.
 
-![spot's lane with the comment's thread open beside line 9, showing Claude Code's answer, which proposes a line on Python 3.10 and asks whether to make the edit](images/answer.png)
-
-You agree with what Claude Code proposes, so you reply in the thread:
-
-![spot's lane with the comment's thread open beside line 9, showing the reply "Fix it so." written under Claude Code's answer](images/reply.png)
+You agree with what Claude Code proposes, so you reply "Fix it so." in the thread.
 
 The reply enters your session as your next prompt, which names the same lines, and Claude Code
 fixes the README. Your session's conversation holds the reply and the fix:
@@ -121,13 +118,9 @@ fixes the README. Your session's conversation holds the reply and the fix:
   README.md and committed it as 21abe2e. I didn't push, because the repo has no remote.
 ```
 
-The page shows the fixed file with no reload, and Claude Code's answer under your reply:
+The page shows the fixed file with no reload, and Claude Code's answer under your reply.
 
-![spot's page showing README.md with the new line 7 on the Python that tidy needs, and Claude Code's answer under the reply in the thread](images/fixed.png)
-
-You press **Resolve** at the bottom right of the thread, and the thread leaves the lane:
-
-![spot's page showing the fixed README.md with no thread left in the lane](images/resolved.png)
+You press **Resolve** at the bottom right of the thread, and the thread leaves the lane.
 
 ## How it works
 
