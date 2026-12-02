@@ -1,0 +1,51 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "The report serves one decision: whether spot's golden path holds on its real server and page, so",
+        "For each Then, [report.ts](report.ts) counts the runs that it held in, out of the runs that ran as",
+        "the case means. For each counted run, it gives the line of the run's `page.jsonl` that shows the",
+        "  \"Decision: whether spot's golden path holds on its real server and page, so that spot can be released.\";",
+        "  const place = `${run}/${RECORDS.page}:${index + 1}`;"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "- `run.json`: what the run took and how it went. It holds the versions of spot, Bun, Playwright,",
+        "- `page.jsonl`: one line for each step of the case that the run took, in order, by its name in",
+        "- `mod.jsonl`: each thing that the double of the mod did, with its time: each command that it took",
+        "- `server.log`: what spot's server printed."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "[checks.ts](checks.ts) checks, from a run's records alone, that the run ran as the case means:",
+        "The report counts a run only where it passes them all.",
+        "    if (faults.length === 0) counted.push(run);"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "Code decides each Then and each check, so no step asks a judge. The tests of the checks and of the",
+        "[checks.test.ts](../unit/e2e/checks.test.ts) on the pilot's records and on copies broken in each way",
+        "that a check catches, and [report.test.ts](../unit/e2e/report.test.ts) on copies of the pilot's",
+        "takes each command from the server, and runs each script, by the mod's own command table. It makes",
+        "each prompt by that table too, so that the prompt that the Thens check is the one that spot's mod"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "1. One run of the case, which is also each case once, as the test holds one case: each check passed,",
+        "2. Three runs of the case, by `--repeat-each=3`: each check passed, and each Then held in all",
+        "   three. The runs didn't differ, so three runs is the number for later runs."
+      ]
+    }
+  ],
+  "more": []
+}
