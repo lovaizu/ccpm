@@ -29,7 +29,7 @@ flowchart LR
   M <-->|"function hooks: prompt.submit, turn.start, turn.complete, agent.spawn"| S
   M -->|"spawns bun with SPOT_TOKEN, SPOT_ADDRESS, SPOT_PORT, SPOT_SOCKET, SPOT_DATA"| B
   M -->|"HTTP over a Unix socket: GET /commands every 250 ms, POST /results, /progress, /interims, /handoffs, /answers, /session, /stop"| B
-  P -->|"HTTP with X-Spot-Token: POST /api/commands, PUT /api/view, PUT /api/preferences, DELETE /api/threads/id"| B
+  P -->|"HTTP with X-Spot-Token: POST /api/commands, PUT /api/view, PUT /api/preferences, DELETE /api/threads/id, GET /api/images/path"| B
   B -->|"SSE on GET /api/events: ready, thread, result, session, changed, resolved"| P
   B <-->|reads at start, writes at each change| W
   B <-->|reads at start, writes at each change| D

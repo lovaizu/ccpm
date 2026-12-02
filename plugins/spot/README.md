@@ -148,8 +148,8 @@ turn that you start in the terminal shows in no thread.
 ### "What if Claude Code is still at work when you send a comment?"
 
 The comment waits, and Claude Code takes it once it's done, so you can comment on several places in
-a row. The thread says where each comment stands, from received, through waiting while Claude Code is
-busy, to under way. Within seconds, a quick word from Claude Code says what it's busy with, and its
+a row. The thread says where each comment stands, from received, through waiting while Claude Code
+is busy, to under way. Within seconds, a quick word from Claude Code says what it's busy with, and its
 full answer follows in the same thread.
 
 ### "Do you wait for one answer before you ask the next?"
@@ -163,7 +163,8 @@ itself, one at a time, so that two changes never undo each other.
 Yes. A Markdown file opens rendered, as GitHub renders it, with its raw HTML, alerts, footnotes,
 math, Mermaid diagrams, and images, and a link to another file of your repository opens that file.
 There you comment on a paragraph, a diagram, or another block, on lines of a code block, or on one
-cell of a table, and the prompt names the source lines it comes from. **Source** in the file's header shows its numbered lines.
+cell of a table, and the prompt names the source lines it comes from. **Source** in the file's
+header shows its numbered lines.
 
 ### "Does the page fit how you work?"
 
@@ -198,5 +199,6 @@ other sites.
 
 [MIT](LICENSE)
 
-- The code of UI SDK that the page in `dist/` holds is under
-  [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
+- The page in `dist/` holds the code of other packages, each under its own license, such as UI SDK
+  under Apache-2.0, and elkjs under EPL-2.0 or GPL-3.0. [dist/LICENSES.md](dist/LICENSES.md) gives
+  each package's license.
