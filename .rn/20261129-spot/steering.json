@@ -166,8 +166,7 @@
       "task": "Write the unit tests of spot's code by bun test: the server, the mod, the scripts in plugins/spot, and the page's .ts modules in dev/spot/src, running every line and branch, each case named by its Given, When and Then, with each double's result from a record of what the real thing gave, and the repository's checks running them on each push.",
       "kind": "test-implementation",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "weigh"
+      "next": "generator"
     },
     {
       "id": "051",
@@ -303,7 +302,8 @@
     "Task 047's second Round leaves N1, the rule of a Shift range written in FileLines.tsx's pick and FileMarkdown.tsx's code lines, which the refactor gives one place, as it changes no behavior; N3, a cell's thread on a removed line falling to the lane's top, was weighed in the first Round as needing no remedy; N4, tests, stays deferred as decided.",
     "Task 048's first Round meets what the user asked, the arrows stepping through a long file's threads; what's left, N4, is tests, which stay deferred as decided; a notice in the page's corner covering the lower arrow for a moment needs no remedy, as notices show rarely and leave; it goes on to its refactor.",
     "Task 049's first Round meets what the user asked, the quick word shown with no label in the muted text of the handed-on note; what's left, N4, is tests, which stay deferred as decided; it goes on to its refactor.",
-    "Tests are decided on before the release, as the user chose: unit tests by bun test of the server, the mod, the scripts and the page's modules, running every line and branch as the repository's rules ask, then a Playwright E2E test of the golden path, from a comment on picked lines through its prompt, the answer in its thread and the file shown again, to Resolve, with a double of the mod that replays recorded real replies; decisions 9 and 14 and each 'tests stay deferred' are settled by this."
+    "Tests are decided on before the release, as the user chose: unit tests by bun test of the server, the mod, the scripts and the page's modules, running every line and branch as the repository's rules ask, then a Playwright E2E test of the golden path, from a comment on picked lines through its prompt, the answer in its thread and the file shown again, to Resolve, with a double of the mod that replays recorded real replies; decisions 9 and 14 and each 'tests stay deferred' are settled by this.",
+    "Task 050's unrun code is settled by common practice, as the user asked: a branch that an earlier condition already decides is written so that no condition repeats, as at state/picked.ts:62, or its value is typed to what reaches it, as visit at elements/rendered.ts:252; a guard that a test reaches through a double is tested, such as the session's checks of what the server sends, gh's output that names no pull request, a stream the server ends, and the mod's agent route that decision 15 keeps; a callback held only until a Promise's constructor runs takes Promise.withResolvers, as at hooks/register.ts:325; router.ts is loaded by a test with the virtual module given by a double, or else said as a point; only what no input reaches, a rethrow of an error of another kind than the one caught and a default that the types demand but no caller leaves out, is left out of the count by an `istanbul ignore` hint on that branch alone, `if` for a rethrow and `next` before the right of `??`, giving why no input reaches it, never by `!` or a change of the count's settings."
   ],
   "rn": "0.14.1"
 }
