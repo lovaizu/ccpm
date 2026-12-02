@@ -1,0 +1,7 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/domain/scripts/steering/record.py",
+  "plugins/rn/domain/schemas/aim.schema.json"
+ ]
+}

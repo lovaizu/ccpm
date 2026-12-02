@@ -38,7 +38,7 @@
       "$ref": "steering.schema.json#/definitions/task/properties/refactor"
      },
      "next": {
-      "description": "Where the weighing decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it. Absent, it goes on as the steering holds it. To make it again from its first Round, as the solution it was made on changed, leave it out and give a new task.",
+      "description": "Where the weighing decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it. Absent, it goes on as the steering holds it, and a new task starts at its first Round. To make it again from its first Round, as the solution it was made on changed, leave it out and give a new task. For what a closed task made, give a new task too: whose next is fixer, to mend it, or with no next, to make it again from its first Round.",
       "enum": [
        "generator",
        "fixer",

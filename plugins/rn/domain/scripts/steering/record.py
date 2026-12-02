@@ -57,7 +57,8 @@ def taken_in(
         if "id" in each and each["id"] not in held:
             raise Wrong(
                 f"no task left has the id {each['id']}; give a task that's left by its id, and a"
-                " new one with no id"
+                " new one with no id: to mend what a closed task made, a new one whose next is"
+                " fixer, and to make it again from its first Round, a new one with no next"
             )
         if "id" not in each:
             last += 1
