@@ -25,4 +25,5 @@ bun run build
 `bun install` sets up the page's packages from the `bun.lock` at the top of the repository, which
 holds this folder as one of its workspaces.
 [The checks on every push](../README.md#the-checks-on-every-push) check the page's code and the
-plugin's, by the settings at the top of the repository.
+plugin's, by the settings at the top of the repository, and run spot's unit tests, as
+[tests/README.md](tests/README.md) says.

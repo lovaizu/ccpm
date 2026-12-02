@@ -1,0 +1,93 @@
+import { asked, notices, reply, settle } from "../browser";
+import { expect, test } from "bun:test";
+import { createRoot, flush } from "solid-js";
+import { language } from "../../../../src/i18n/language";
+import {
+  keepWidth,
+  nextScheme,
+  restorePreferences,
+  scheme,
+  useLanguage,
+  useScheme,
+  widthOf,
+} from "../../../../src/state/preferences";
+import { thrown } from "../../thrown";
+
+test("Given preferences that aren't any, when the page takes them, then it refuses, saying it can't read them", () => {
+  const bad = [null, { scheme: "sepia" }, { language: "fr" }, { files: "200" }, { lane: "300" }];
+  expect(bad.map((value) => thrown(() => restorePreferences(value)))).toEqual(
+    bad.map(() => ({
+      type: Error,
+      message: "spot: the server sent preferences that the page can't read",
+    })),
+  );
+});
+
+test("Given the preferences the server kept, when the page takes them, then it shows their scheme, language and widths", () => {
+  restorePreferences({ scheme: "dark", language: "ja", files: 240, lane: 320 });
+  flush();
+  const shown = [scheme.get().value, language(), widthOf("files"), widthOf("lane")];
+  scheme.set("system");
+  restorePreferences({});
+  flush();
+  expect(shown).toEqual(["dark", "ja", 240, 320]);
+});
+
+test("Given the system's scheme and no preference kept, when the page takes them, then it keeps the system's scheme and the browser's language", () => {
+  scheme.set("system");
+  restorePreferences({});
+  flush();
+  expect([scheme.get().value, language(), widthOf("files")]).toEqual(["system", "en", undefined]);
+});
+
+test("Given each scheme, when the next is asked, then Light follows System, Dark follows Light, and System follows Dark", () => {
+  expect([nextScheme("system"), nextScheme("light"), nextScheme("dark")]).toEqual([
+    "light",
+    "dark",
+    "system",
+  ]);
+});
+
+test("Given the system's scheme, when the user turns the scheme, then the page turns Light and the server keeps it", async () => {
+  restorePreferences({});
+  asked.length = 0;
+  reply("PUT /api/preferences");
+  const [inUse, turn] = createRoot(() => useScheme());
+  turn();
+  flush();
+  await settle();
+  expect([inUse(), asked.map((each) => [each.path, each.body])]).toEqual([
+    "light",
+    [["/api/preferences", '{"scheme":"light"}']],
+  ]);
+  scheme.set("system");
+});
+
+test("Given English, when the user turns the language and picks a width in the same moment, then both hold and the server keeps each in turn", async () => {
+  restorePreferences({});
+  asked.length = 0;
+  reply("PUT /api/preferences", "PUT /api/preferences");
+  const [inUse, turn] = useLanguage();
+  turn();
+  keepWidth("lane", 300);
+  flush();
+  await settle();
+  expect([inUse(), widthOf("lane"), asked.map((each) => each.body)]).toEqual([
+    "ja",
+    300,
+    ['{"language":"ja"}', '{"language":"ja","lane":300}'],
+  ]);
+  restorePreferences({});
+});
+
+test("Given a restored page, when the server refuses a preference, then the user is told why", async () => {
+  restorePreferences({});
+  reply("PUT /api/view, refused");
+  keepWidth("files", 100);
+  await settle();
+  expect((await notices()).at(-1)).toEqual({
+    type: "error",
+    title:
+      'spot: the server returned 400: spot: a view\'s "seen" must be a list of the ids of comments and replies',
+  });
+});

@@ -1,0 +1,202 @@
+import { asked, bodyOf, reply, settle } from "../browser";
+import { expect, test } from "bun:test";
+import { flush } from "solid-js";
+import { open, settle as settleResult } from "../../../../src/state/commands";
+import {
+  comment,
+  countsByPath,
+  drop,
+  hasUnseenAnswer,
+  put,
+  reply as replyIn,
+  resolve,
+  resolveAll,
+  seeAnswers,
+  setAll,
+  threadsOn,
+  type Thread,
+} from "../../../../src/state/feedback";
+import { keptView, restoreView } from "../../../../src/state/view";
+import { rejected, thrown } from "../../thrown";
+
+// The threads of the recorded stream: one on README.md, answered.
+const READY = JSON.parse(
+  bodyOf("GET /api/events, with work kept, then 10 seconds with nothing told")
+    .split("\n\n")[0]
+    ?.split("\n")[1]
+    ?.slice(6) ?? "",
+);
+const ANSWERED: Thread = {
+  id: "t1",
+  path: "README.md",
+  lines: { start: 1, end: 1 },
+  exchanges: [
+    { id: "t1", comment: "Why?", answer: "Because." },
+    { id: "r1", comment: "And?", progress: "running" },
+  ],
+};
+const ON_FILE: Thread = {
+  id: "t2",
+  path: "README.md",
+  exchanges: [{ id: "t2", comment: "Title?" }],
+};
+const OTHER: Thread = READY.threads[0];
+const COMMENT = JSON.parse(bodyOf("POST /api/commands, a comment")).id as string;
+
+test("Given the threads the server tells as the stream stands, when the page takes them, then each file's threads and counts show, and answers seen of threads gone are forgotten", async () => {
+  restoreView({ seen: ["t1", "gone"] });
+  reply("PUT /api/view");
+  setAll([ANSWERED, ON_FILE, OTHER]);
+  flush();
+  await settle();
+  expect([
+    threadsOn("README.md"),
+    threadsOn(OTHER.path),
+    [...countsByPath()],
+    keptView().seen,
+  ]).toEqual([
+    [ANSWERED, ON_FILE],
+    [OTHER],
+    [
+      ["README.md", 2],
+      [OTHER.path, 1],
+    ],
+    ["t1"],
+  ]);
+});
+
+test("Given threads on the page, when the server tells the list again, then the page holds only the new list", () => {
+  setAll([ANSWERED, ON_FILE]);
+  setAll([OTHER]);
+  flush();
+  expect([threadsOn("README.md"), [...countsByPath()]]).toEqual([[], [[OTHER.path, 1]]]);
+});
+
+test("Given no list, when the page takes it as the threads, then it refuses, saying the server sent no list", () => {
+  expect(thrown(() => setAll({}))).toEqual({
+    type: Error,
+    message: "spot: the server sent no thread list",
+  });
+});
+
+test("Given a list holding what isn't a thread, when the page takes it, then it refuses, saying it can't read a thread", () => {
+  expect(thrown(() => setAll([{ id: "" }]))).toEqual({
+    type: Error,
+    message: "spot: the server sent a thread that the page can't read",
+  });
+});
+
+test("Given a thread told opened, then changed, then resolved, when the page takes each, then it shows, changes, and leaves", () => {
+  setAll([]);
+  put(ON_FILE);
+  flush();
+  const opened = threadsOn("README.md");
+  put({ ...ON_FILE, exchanges: [...ON_FILE.exchanges, { id: "r2", comment: "More" }] });
+  flush();
+  const changed = threadsOn("README.md");
+  drop("t2");
+  flush();
+  expect([opened, changed[0]?.exchanges.length, threadsOn("README.md")]).toEqual([
+    [ON_FILE],
+    2,
+    [],
+  ]);
+});
+
+test("Given what isn't a thread told, when the page takes it, then it refuses, saying it can't read a thread", () => {
+  expect(thrown(() => put({ id: "x", path: "a" }))).toEqual({
+    type: Error,
+    message: "spot: the server sent a thread that the page can't read",
+  });
+});
+
+test("Given a thread with an answer the user hasn't seen, when the user sees its answers, then it holds none unseen, and a thread with no answer never does", async () => {
+  restoreView({ seen: [] });
+  const before = hasUnseenAnswer(ANSWERED);
+  reply("PUT /api/view");
+  seeAnswers(ANSWERED);
+  flush();
+  await settle();
+  expect([before, hasUnseenAnswer(ANSWERED), keptView().seen, hasUnseenAnswer(ON_FILE)]).toEqual([
+    true,
+    false,
+    ["t1"],
+    false,
+  ]);
+});
+
+test("Given a comment on lines, when the page sends it, then it resolves with the comment's id once the server holds it, and taken once the session takes it", async () => {
+  open();
+  asked.length = 0;
+  reply("POST /api/commands, a comment");
+  const sent = await comment("README.md", { start: 1, end: 2 }, "Why?");
+  settleResult(COMMENT, { submitted: true });
+  expect([sent.id, await sent.taken, asked[0]?.body]).toEqual([
+    COMMENT,
+    undefined,
+    '{"command":"comment","params":{"path":"README.md","start":1,"end":2,"comment":"Why?"}}',
+  ]);
+});
+
+test("Given a comment on the whole file, when the page sends it, then it names the file alone", async () => {
+  open();
+  asked.length = 0;
+  reply("POST /api/commands, a comment");
+  await comment("README.md", undefined, "Title?");
+  expect(asked[0]?.body).toBe(
+    '{"command":"comment","params":{"path":"README.md","comment":"Title?"}}',
+  );
+});
+
+test("Given a comment the session doesn't take, when its result comes, then taken fails with spot's message", async () => {
+  open();
+  reply("POST /api/commands, a comment");
+  const sent = await comment("README.md", undefined, "Title?");
+  settleResult(COMMENT, {
+    error: "spot: Claude Code didn't take the comment: the session was stopped",
+  });
+  expect(await rejected(sent.taken)).toEqual({
+    type: Error,
+    message: "spot: Claude Code didn't take the comment: the session was stopped",
+  });
+});
+
+test("Given a reply the server refuses, when the page sends it, then it fails before any id", async () => {
+  open();
+  reply("POST /api/commands, refused");
+  expect(await rejected(replyIn("t1", "And?"))).toEqual({
+    type: Error,
+    message: "spot: the server returned 400: spot: a command must be JSON",
+  });
+});
+
+test("Given a thread, when the page replies in it, then it sends the reply by the thread's id", async () => {
+  open();
+  asked.length = 0;
+  reply("POST /api/commands, a comment");
+  await replyIn("t1", "And?");
+  expect(asked[0]?.body).toBe('{"command":"reply","params":{"thread":"t1","comment":"And?"}}');
+});
+
+test("Given a thread, when the page resolves it, then it deletes the thread on the server", async () => {
+  asked.length = 0;
+  reply("DELETE /api/threads/id");
+  await resolve("t1");
+  expect(asked.map((each) => [each.method, each.path])).toEqual([["DELETE", "/api/threads/t1"]]);
+});
+
+test("Given threads of a file, when the page resolves all, then it deletes each", async () => {
+  asked.length = 0;
+  reply("DELETE /api/threads/id", "DELETE /api/threads/id");
+  await resolveAll(["t1", "t2"]);
+  expect(asked.map((each) => each.path)).toEqual(["/api/threads/t1", "/api/threads/t2"]);
+});
+
+test("Given one of three threads the server can't delete, when the page resolves all, then it fails, saying how many stay and why", async () => {
+  reply("DELETE /api/threads/id", "DELETE /api/threads/id, none", "DELETE /api/threads/id");
+  expect(await rejected(resolveAll(["t1", "t9", "t2"]))).toEqual({
+    type: Error,
+    message:
+      "spot: couldn't delete 1 of 3 threads: spot: the server returned 404: spot: no such thread on the page",
+  });
+});

@@ -116,6 +116,11 @@ COVERAGE_FILE="$scratch/.coverage" coverage run --rcfile=pyproject.toml -m pytes
 COVERAGE_FILE="$scratch/.coverage" coverage combine -q
 COVERAGE_FILE="$scratch/.coverage" held tests coverage report
 
+# spot's unit tests run on each push too, by package.json's test script, and run every line and
+# branch of spot's code, as dev/spot/tests/README.md says.
+SPOT_COVERAGE="$scratch/spot" bun run --silent test
+held tests bun dev/spot/tests/coverage/report.ts "$scratch/spot"
+
 # Each plugin's manifest, and the types of each mod, by the declarations of the Claude Code that
 # checks them.
 if ! command -v claude >/dev/null 2>&1; then
@@ -128,3 +133,5 @@ for manifest in plugins/*/.claude-plugin/plugin.json; do
   claude plugin validate "${manifest%/.claude-plugin/plugin.json}" --strict
 done
 claude plugin validate . --strict
+# The types of the tests of spot's mod, which rest on the mod's types that the check above wrote.
+bun check -p tsconfig.mod-tests.json

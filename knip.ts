@@ -19,10 +19,16 @@ export default {
     "dev/scripts": {
       entry: ["*.mjs"],
     },
-    // The page: the files of src/ that the routes and Solid's start mode reach.
+    // The page: the files of src/ that the routes and Solid's start mode reach; and spot's unit
+    // tests, with what bun test loads before them, by the bunfig.toml at the repository's top, and
+    // the report of their coverage, which dev/scripts/check.sh runs.
     "dev/spot": {
-      entry: ["src/routes/**/*.tsx"],
-      project: ["src/**/*.{ts,tsx,css}"],
+      entry: [
+        "src/routes/**/*.tsx",
+        "tests/unit/**/*.test.ts",
+        "tests/coverage/{test,process,report}.ts",
+      ],
+      project: ["src/**/*.{ts,tsx,css}", "tests/**/*.ts"],
     },
   },
 } satisfies KnipConfig;

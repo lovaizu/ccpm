@@ -1,0 +1,184 @@
+import { asked, bodyOf, failAsStopped, reply, replyThenStop, TOKEN } from "../browser";
+import { expect, test } from "bun:test";
+import {
+  events,
+  fetchImage,
+  isObject,
+  keep,
+  Refused,
+  resolveThread,
+  send,
+} from "../../../../src/api/server";
+import { MissingToken } from "../../../../src/api/token";
+import { rejected } from "../../thrown";
+
+const REFUSED =
+  "spot: the server rejected this page's token. Run /spot:up in Claude Code, then open the URL it shows.";
+
+test("Given a command, when the page sends it, then it posts the command and its parameters with the token as JSON and gives the id the server gave", async () => {
+  asked.length = 0;
+  reply("POST /api/commands, a comment");
+  const id = await send("comment", { path: "README.md", start: 1, end: 1, comment: "Why?" });
+  expect([id, asked]).toEqual([
+    JSON.parse(bodyOf("POST /api/commands, a comment")).id,
+    [
+      {
+        method: "POST",
+        path: "/api/commands",
+        headers: { "x-spot-token": TOKEN, "content-type": "application/json" },
+        body: '{"command":"comment","params":{"path":"README.md","start":1,"end":1,"comment":"Why?"}}',
+      },
+    ],
+  ]);
+});
+
+test("Given the server refuses the token, when the page sends a command, then it refuses as Refused, saying to open the address again", async () => {
+  reply("POST /api/commands, no token");
+  expect(await rejected(send("tree", {}))).toEqual({ type: Refused, message: REFUSED });
+});
+
+test("Given the server refuses the command, when the page sends it, then it fails, naming the status and the server's answer", async () => {
+  reply("POST /api/commands, refused");
+  expect(await rejected(send("tree", {}))).toEqual({
+    type: Error,
+    message: "spot: the server returned 400: spot: a command must be JSON",
+  });
+});
+
+test("Given an address with no token, when the page sends a command, then it refuses as MissingToken and asks nothing", async () => {
+  asked.length = 0;
+  const hash = location.hash;
+  location.hash = "";
+  const thrown = await rejected(send("tree", {}));
+  location.hash = hash;
+  expect([thrown?.type, asked]).toEqual([MissingToken, []]);
+});
+
+test("Given a thread on the page, when the page resolves it, then it deletes the thread at its address, its id encoded", async () => {
+  asked.length = 0;
+  reply("DELETE /api/threads/id");
+  await resolveThread("a b");
+  expect(asked).toEqual([
+    { method: "DELETE", path: "/api/threads/a%20b", headers: { "x-spot-token": TOKEN } },
+  ]);
+});
+
+test("Given no thread of the id, when the page resolves it, then it fails, naming the status and the server's answer", async () => {
+  reply("DELETE /api/threads/id, none");
+  expect(await rejected(resolveThread("none"))).toEqual({
+    type: Error,
+    message: "spot: the server returned 404: spot: no such thread on the page",
+  });
+});
+
+test("Given an image of the repository, when the page fetches it, then it asks its path, each part encoded, with the token, and gives the server's answer as it came", async () => {
+  asked.length = 0;
+  reply("GET /api/images, an SVG");
+  const response = await fetchImage("docs/a b.svg");
+  expect([
+    asked,
+    response.status,
+    response.headers.get("content-type"),
+    await response.text(),
+  ]).toEqual([
+    [{ method: "GET", path: "/api/images/docs/a%20b.svg", headers: { "x-spot-token": TOKEN } }],
+    200,
+    "image/svg+xml",
+    bodyOf("GET /api/images, an SVG"),
+  ]);
+});
+
+test("Given where the user stands, when the page has the server keep it, then it puts the value as JSON with the token", async () => {
+  asked.length = 0;
+  reply("PUT /api/view");
+  await keep("/api/view", { seen: [] });
+  expect(asked).toEqual([
+    {
+      method: "PUT",
+      path: "/api/view",
+      headers: { "x-spot-token": TOKEN, "content-type": "application/json" },
+      body: '{"seen":[]}',
+    },
+  ]);
+});
+
+test("Given a value the server refuses, when the page keeps it and then another, then the first fails and the second still goes after it", async () => {
+  asked.length = 0;
+  reply("PUT /api/view, refused", "PUT /api/view");
+  const first = keep("/api/view", {});
+  const second = keep("/api/view", { seen: ["a"] });
+  expect([await rejected(first), await second, asked.map((each) => each.body)]).toEqual([
+    {
+      type: Error,
+      message:
+        'spot: the server returned 400: spot: a view\'s "seen" must be a list of the ids of comments and replies',
+    },
+    undefined,
+    ["{}", '{"seen":["a"]}'],
+  ]);
+});
+
+test("Given an object, a list and null, when the page asks which is an object, then the object alone is", () => {
+  expect([isObject({}), isObject([]), isObject(null)]).toEqual([true, false, false]);
+});
+
+// The events that the stream gives until the page leaves it, after `count` of them.
+async function eventsUntil(count: number) {
+  const leave = new AbortController();
+  const read: unknown[] = [];
+  try {
+    for await (const event of events(leave.signal)) {
+      read.push(event);
+      if (read.length === count) leave.abort();
+    }
+  } catch (error) {
+    // The browser rejects the read once the page leaves the stream.
+    if (!leave.signal.aborted) throw error;
+  }
+  return read;
+}
+
+test("Given the stream of the server's events, when the page follows it, then it gives each event by its name with its data, in order", async () => {
+  reply("GET /api/events");
+  const read = (await eventsUntil(8)) as { event: string }[];
+  expect(read.map((each) => each.event)).toEqual([
+    "ready",
+    "thread",
+    "result",
+    "thread",
+    "session",
+    "changed",
+    "result",
+    "resolved",
+  ]);
+});
+
+test("Given a stream with a keep-alive comment, when the page follows it, then the comment gives no event", async () => {
+  replyThenStop("GET /api/events, with work kept, then 10 seconds with nothing told");
+  const read: unknown[] = [];
+  const thrown = await rejected(
+    (async () => {
+      for await (const event of events(new AbortController().signal)) read.push(event);
+    })(),
+  );
+  const [ready] = bodyOf(
+    "GET /api/events, with work kept, then 10 seconds with nothing told",
+  ).split("\n\n");
+  expect([read, thrown]).toEqual([
+    [{ event: "ready", data: JSON.parse(ready?.split("\n")[1]?.slice(6) ?? "") }],
+    { type: TypeError, message: "network error" },
+  ]);
+});
+
+test("Given the server refuses the stream for another reason, when the page follows it, then it fails, naming the status and the answer", async () => {
+  reply("GET /api/events, refused for another reason");
+  expect(await rejected(eventsUntil(1))).toEqual({
+    type: Error,
+    message: `spot: the server returned 403: ${bodyOf("GET /api/events, refused for another reason")}`,
+  });
+});
+
+test("Given the server has stopped, when the page follows the stream, then it fails as the browser does", async () => {
+  failAsStopped();
+  expect(await rejected(eventsUntil(1))).toEqual({ type: TypeError, message: "Failed to fetch" });
+});

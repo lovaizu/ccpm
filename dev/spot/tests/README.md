@@ -1,0 +1,62 @@
+# Test implementation
+
+## Report
+
+The report serves one decision: whether every behavior of spot's code still holds, so that a
+change can go out. Every case passes, and the cases run every line and branch of spot's server,
+mod, scripts, and the page's `.ts` modules.
+
+Run the tests and the report from the top of the repository:
+
+```console
+bun install --frozen-lockfile
+export SPOT_COVERAGE="$(mktemp -d)"
+bun run test
+bun dev/spot/tests/coverage/report.ts "$SPOT_COVERAGE"
+```
+
+`bun run test` prints each case that fails, with the file and the line where its check failed.
+[coverage/report.ts](coverage/report.ts) prints, for each module, the share of its statements,
+branches, functions, and lines that the cases ran, with the lines that none ran, and exits with 1
+where any share is below 100%. [dev/scripts/check.sh](../../scripts/check.sh) runs both on each
+push. Bun's own coverage counts no branch, so [coverage/instrument.ts](coverage/instrument.ts)
+counts with Istanbul as Bun loads each module, in the tests' process and in each server and script
+process that a test starts.
+
+## Records
+
+Each run keeps its records in the folder that `SPOT_COVERAGE` names:
+
+- `<process>-<id>.json`: what one process of the run counted, by each module's path, in Istanbul's
+  form.
+- `coverage-final.json`: what every process counted, merged, with each module that no process
+  loaded counted as unrun.
+
+A run takes Bun at the version that `oven-sh/setup-bun` installs in
+[tests.yml](../../../.github/workflows/tests.yml), and its packages from `bun.lock`.
+
+## Checks of a run
+
+Each case is a test in [unit/](unit/), in the folder of the part it checks and the file of the
+module, named by its Given, When, and Then.
+
+## Checks and judges
+
+No case asks a judge. Each double of something outside spot gives each result from a record of
+what the real thing gave, and each record file names the real thing it comes from and the steps
+that made it:
+
+- [unit/hooks/engine.ts](unit/hooks/engine.ts), Claude Code's engine that the mod runs in, from
+  [claude-code-2.1.334.json](unit/hooks/recorded/claude-code-2.1.334.json).
+- [unit/page/browser.ts](unit/page/browser.ts), the browser's requests to spot's server, from
+  [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json) and
+  [chromium-159.json](unit/page/recorded/chromium-159.json).
+
+The tests run the server, the scripts, git, and the page's packages themselves, with no double.
+
+## Stages
+
+1. One module, `server/probe.ts`: its case passed, and the report counted it.
+2. Each part in turn, the server, the scripts, the mod, and the page: each case passed.
+3. Every case three times, each in a shuffled order, by `bun run test --randomize` with the seeds
+   11, 22, and 33: each case passed every time.

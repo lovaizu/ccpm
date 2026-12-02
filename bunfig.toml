@@ -1,0 +1,8 @@
+# What bun test takes at the top of the repository, where it runs spot's unit tests: the count of
+# the lines and branches that they run, by dev/spot/tests/coverage/. package.json's test script
+# gives what bun test takes only from its command line: each file of the tests in a global object
+# and modules of its own, as each of the page's modules holds one state for the page, and the
+# packages of the page as a browser takes them.
+[test]
+root = "dev/spot/tests/unit"
+preload = ["./dev/spot/tests/coverage/test.ts"]

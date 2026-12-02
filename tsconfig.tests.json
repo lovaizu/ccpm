@@ -1,0 +1,17 @@
+// spot's unit tests of its server, its scripts, and its page's modules, which dev/scripts/check.sh
+// checks with tsconfig.mod-tests.json.
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["bun"]
+  },
+  "include": ["dev/spot/tests"],
+  "exclude": ["dev/spot/tests/unit/hooks"]
+}

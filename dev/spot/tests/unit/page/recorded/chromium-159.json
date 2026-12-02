@@ -1,0 +1,18 @@
+{
+ "browser": "Chromium 159.0.8154.6, headless",
+ "how": "Recorded in Chromium's headless shell on spot's page, served by spot's real server, as the page's own code asked: the stream of events read while the server stopped, then a command sent and a module of the page imported once it had stopped.",
+ "errors": {
+  "the stream as the server stops": {
+   "name": "TypeError",
+   "message": "network error"
+  },
+  "fetch with the server stopped": {
+   "name": "TypeError",
+   "message": "Failed to fetch"
+  },
+  "a module of the page imported with the server stopped": {
+   "name": "TypeError",
+   "message": "Failed to fetch dynamically imported module: http://127.0.0.1:7612/assets/diff-B0aDdGxC.js"
+  }
+ }
+}

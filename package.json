@@ -2,7 +2,12 @@
   "name": "ccpm",
   "private": true,
   "type": "module",
-  "workspaces": ["dev/spot"],
+  "workspaces": [
+    "dev/spot"
+  ],
+  "scripts": {
+    "test": "bun test --isolate --conditions=browser"
+  },
   "devDependencies": {
     "@types/bun": "1.4.5",
     "eslint-plugin-solid": "0.20.1",

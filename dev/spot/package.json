@@ -35,11 +35,20 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
+    "@happy-dom/global-registrator": "21.0.4",
     "@solidjs/vite-plugin": "3.0.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/hast": "3.0.5",
+    "@types/istanbul-lib-coverage": "2.0.6",
+    "@types/istanbul-lib-instrument": "1.7.8",
+    "@types/istanbul-lib-report": "3.0.3",
+    "@types/istanbul-reports": "3.0.4",
     "@types/mdast": "4.0.4",
     "filesystem-routing": "0.5.0",
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-instrument": "6.0.3",
+    "istanbul-lib-report": "3.0.1",
+    "istanbul-reports": "3.2.0",
     "tailwindcss": "4.3.5",
     "vite": "8.4.0"
   }

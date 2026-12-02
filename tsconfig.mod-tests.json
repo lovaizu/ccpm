@@ -1,0 +1,17 @@
+// spot's unit tests of its mod, with the globals of the engine that the mod runs in and the types
+// that Claude Code writes as `claude plugin validate` checks spot, so dev/scripts/check.sh checks
+// these after it. Bun's types would give the mod Bun's globals, which differ from the engine's, so
+// only those of bun:test come in, from the bun-types of @types/bun in package.json.
+{
+  "extends": "./tsconfig.tests.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": [
+    "dev/spot/tests/unit/hooks",
+    "plugins/spot/.claude-plugin/types/claude-code",
+    "node_modules/.bun/bun-types@1.4.5/node_modules/bun-types/test.d.ts"
+  ],
+  "exclude": []
+}

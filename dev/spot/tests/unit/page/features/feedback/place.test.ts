@@ -1,0 +1,24 @@
+import "../../browser";
+import { expect, test } from "bun:test";
+import { flush } from "solid-js";
+import { setLanguage } from "../../../../../src/i18n/language";
+import { nameOf } from "../../../../../src/features/feedback/place";
+
+test("Given each kind of place, when the page names it in English, then the file, a line, lines, a cell by its header, and a cell by its column", () => {
+  expect([
+    nameOf(undefined),
+    nameOf({ start: 5, end: 5 }),
+    nameOf({ start: 5, end: 9 }),
+    nameOf({ start: 5, end: 5, cell: { column: 2, header: "Role", text: "x" } }),
+    nameOf({ start: 5, end: 5, cell: { column: 3, header: "", text: "x" } }),
+  ]).toEqual(["the file", "line 5", "lines 5-9", 'line 5, column "Role"', "line 5, column 3"]);
+});
+
+test("Given Japanese, when the page names a line, then it names it in Japanese", () => {
+  setLanguage("ja");
+  flush();
+  const named = nameOf({ start: 5, end: 5 });
+  setLanguage(undefined);
+  flush();
+  expect(named).toBe("5 行目");
+});

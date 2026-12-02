@@ -1,0 +1,97 @@
+import "../browser";
+import { expect, test } from "bun:test";
+import type { Code } from "mdast";
+import {
+  codeStartOf,
+  drawingOf,
+  leavesIn,
+  treeOf,
+  unrenderedOf,
+} from "../../../../src/elements/leaves";
+
+const TEXT = [
+  "---",
+  "title: a",
+  "---",
+  "# Head",
+  "",
+  "- item",
+  "  > quoted",
+  "",
+  "| a |",
+  "| - |",
+  "| 1 |",
+  "",
+  "$$",
+  "x",
+  "$$",
+  "",
+  "***",
+  "",
+  "<div>raw</div>",
+  "",
+  "    indented",
+].join("\n");
+
+test("Given Markdown of every kind of leaf, a list and a quote among them, when its leaves are listed, then each leaf shows in its order and the list and the quote hold theirs", () => {
+  expect(leavesIn(treeOf(TEXT)).map((leaf) => leaf.type)).toEqual([
+    "yaml",
+    "heading",
+    "paragraph",
+    "paragraph",
+    "table",
+    "math",
+    "thematicBreak",
+    "html",
+    "code",
+  ]);
+});
+
+test("Given an empty text, when its leaves are listed, then there are none", () => {
+  expect(leavesIn(treeOf(""))).toEqual([]);
+});
+
+test("Given a text node, which holds no block, when its leaves are listed, then there are none", () => {
+  expect(leavesIn({ type: "text", value: "a" })).toEqual([]);
+});
+
+const codeIn = (text: string) =>
+  leavesIn(treeOf(text)).find((leaf) => leaf.type === "code") as Code;
+
+test("Given a fenced code block of backticks, when the line its code starts on is asked, then it's the line after the fence", () => {
+  const text = "# a\n\n```ts\nconst a = 1;\n```\n";
+  expect(codeStartOf(codeIn(text), text)).toBe(4);
+});
+
+test("Given a fenced code block of tildes in a list, when the line its code starts on is asked, then it's the line after the fence", () => {
+  const text = "- item\n\n  ~~~\n  code\n  ~~~\n";
+  expect(codeStartOf(codeIn(text), text)).toBe(4);
+});
+
+test("Given an indented code block, when the line its code starts on is asked, then it's its own first line", () => {
+  const text = "a\n\n    code\n";
+  expect(codeStartOf(codeIn(text), text)).toBe(3);
+});
+
+test("Given a code block with no position, when the line its code starts on is asked, then it's the first", () => {
+  expect(codeStartOf({ type: "code", value: "a" }, "a")).toBe(1);
+});
+
+test("Given code blocks of Mermaid, math and TypeScript, when how the page draws each is asked, then a diagram, a formula, and none", () => {
+  expect([
+    drawingOf({ type: "code", lang: "Mermaid", value: "" }),
+    drawingOf({ type: "code", lang: "math", value: "" }),
+    drawingOf({ type: "code", lang: "ts", value: "" }),
+    drawingOf({ type: "code", value: "" }),
+  ]).toEqual(["diagram", "formula", undefined, undefined]);
+});
+
+test("Given code blocks of GeoJSON, TopoJSON, STL and others, when what GitHub draws them as is asked, then each's name, and none for the rest", () => {
+  expect([
+    unrenderedOf({ type: "code", lang: "geojson", value: "" }),
+    unrenderedOf({ type: "code", lang: "TopoJSON", value: "" }),
+    unrenderedOf({ type: "code", lang: "stl", value: "" }),
+    unrenderedOf({ type: "code", lang: "toString", value: "" }),
+    unrenderedOf({ type: "code", value: "" }),
+  ]).toEqual(["GeoJSON", "TopoJSON", "STL", undefined, undefined]);
+});

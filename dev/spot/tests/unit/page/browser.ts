@@ -1,0 +1,142 @@
+// The browser that a test of the page's modules runs them in: happy-dom's window, at the address
+// that /spot:up gives with its token, imported before the page's modules, as they read the window
+// as they load; and the double of its fetch, which answers each request of the page with a reply
+// that spot's real server gave, from recorded/spot-server-0.1.0.json, and fails as Chromium fails
+// where the server has stopped, from recorded/chromium-159.json, each file saying how it was
+// recorded. A request that the test gave no reply fails, naming the request.
+import { afterEach } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import chromium from "./recorded/chromium-159.json";
+import server from "./recorded/spot-server-0.1.0.json";
+
+/** The token of the address that the page is opened at. */
+export const TOKEN = "PM0mWATtMWrk8ORqrghs0A";
+/** The page's address, as /spot:up gives it. */
+export const PAGE = `http://127.0.0.1:7612/#token=${TOKEN}`;
+
+GlobalRegistrator.register({ url: PAGE });
+
+/** The name of a recorded reply of spot's server. */
+export type ReplyName = keyof typeof server.replies;
+
+/** A request that the page made, as the test reads it. */
+export type Asked = {
+  method: string;
+  path: string;
+  headers: Record<string, string>;
+  body?: string;
+};
+
+/** Each request that the page made, in order. */
+export const asked: Asked[] = [];
+
+type Way =
+  | { reply: ReplyName; then?: "stays open" | "the server stops" }
+  | { fails: "the server stopped" };
+
+const ways: Way[] = [];
+
+// Each test starts with no request asked and no reply waiting.
+afterEach(() => {
+  asked.length = 0;
+  ways.length = 0;
+});
+
+/**
+ * Has the next requests of the page answer, one each, in order, with the recorded replies `names`,
+ * a stream of events staying open until the page leaves it.
+ */
+export function reply(...names: ReplyName[]): void {
+  for (const name of names) ways.push({ reply: name, then: "stays open" });
+}
+
+/** Has the next request of the page answer with the recorded stream `name`, which then breaks. */
+export function replyThenStop(name: ReplyName): void {
+  ways.push({ reply: name, then: "the server stops" });
+}
+
+/** Has the next request of the page fail as it does once the server has stopped. */
+export function failAsStopped(): void {
+  ways.push({ fails: "the server stopped" });
+}
+
+/** Gives the recorded body of the reply `name`. */
+export function bodyOf(name: ReplyName): string {
+  return server.replies[name].body;
+}
+
+function errorOf(error: { name: string; message: string }): Error {
+  return error.name === "TypeError" ? new TypeError(error.message) : new Error(error.message);
+}
+
+// A stream of the recorded events, one block at a time, as the server sends each, which then stays
+// open until the page aborts it, or breaks as Chromium reads it once the server has stopped.
+function streamOf(
+  body: string,
+  then: Extract<Way, { reply: ReplyName }>,
+  signal: AbortSignal | undefined,
+) {
+  const blocks = body.split(/(?<=\n\n)/);
+  return new ReadableStream<Uint8Array>({
+    pull(controller) {
+      const block = blocks.shift();
+      if (block !== undefined) {
+        controller.enqueue(new TextEncoder().encode(block));
+        return undefined;
+      }
+      if (then.then === "the server stops") {
+        controller.error(errorOf(chromium.errors["the stream as the server stops"]));
+        return undefined;
+      }
+      // Open until the page leaves it, as the browser then rejects the read with the abort.
+      return new Promise<void>((resolve) => {
+        signal?.addEventListener("abort", () => {
+          controller.error(signal.reason);
+          resolve();
+        });
+      });
+    },
+  });
+}
+
+globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+  const url = new URL(String(input), location.href);
+  // A header's name is the same in any case, as the browser sends it in lowercase over HTTP/2.
+  const headers = Object.fromEntries(
+    Object.entries((init.headers ?? {}) as Record<string, string>).map(([name, value]) => [
+      name.toLowerCase(),
+      value,
+    ]),
+  );
+  asked.push({
+    method: init.method ?? "GET",
+    path: url.pathname,
+    headers,
+    ...(init.body !== undefined && { body: String(init.body) }),
+  });
+  const way = ways.shift();
+  if (way === undefined) throw new Error(`the browser's double has no reply for ${url.pathname}`);
+  if ("fails" in way) throw errorOf(chromium.errors["fetch with the server stopped"]);
+  const recorded = server.replies[way.reply];
+  const body =
+    (recorded.headers as Record<string, string>)["content-type"] === "text/event-stream"
+      ? streamOf(recorded.body, way, init.signal ?? undefined)
+      : recorded.status === 204
+        ? null
+        : recorded.body;
+  return new Response(body, { status: recorded.status, headers: recorded.headers });
+}) as typeof fetch;
+
+/** Lets every task that the page's modules left running settle. */
+export async function settle(): Promise<void> {
+  for (let round = 0; round < 50; round++) await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+/** Each notification that the page shows, oldest first, by its kind and its text. */
+export async function notices(): Promise<Array<{ type: string; title: unknown }>> {
+  const { toast } = await import("@ui-sdk/solid/toast");
+  return toast
+    .toasts()
+    .map((each) => ({ type: each.type as string, title: each.title }))
+    .toReversed();
+}

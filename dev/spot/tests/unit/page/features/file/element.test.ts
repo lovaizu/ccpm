@@ -1,0 +1,87 @@
+import "../../browser";
+import { expect, test } from "bun:test";
+import { elementOf, elementsOf, markedOf } from "../../../../../src/features/file/element";
+
+const TEXT = [
+  "# Title",
+  "",
+  "Text",
+  "more",
+  "",
+  "```ts",
+  "a",
+  "b",
+  "```",
+  "",
+  "```mermaid",
+  "graph",
+  "```",
+  "",
+  "<!-- c -->",
+].join("\n");
+
+test("Given Markdown of a heading, a paragraph, a code block, a diagram and a comment, when its rendered elements are listed, then each block that shows, each line of the code apart, the fences with its first and last", () => {
+  expect(elementsOf(TEXT)).toEqual([
+    { lines: { start: 1, end: 1 }, at: 1 },
+    { lines: { start: 3, end: 4 }, at: 3 },
+    { lines: { start: 6, end: 7 }, at: 7 },
+    { lines: { start: 8, end: 9 }, at: 8 },
+    { lines: { start: 11, end: 13 }, at: 11 },
+  ]);
+});
+
+test("Given an empty fenced code block, when its rendered elements are listed, then its one line holds both fences", () => {
+  expect(elementsOf("```\n```")).toEqual([{ lines: { start: 1, end: 2 }, at: 2 }]);
+});
+
+test("Given an empty text, when its rendered elements are listed, then there are none", () => {
+  expect(elementsOf("")).toEqual([]);
+});
+
+const elements = elementsOf(TEXT);
+
+test("Given a thread on the whole file, when the element it lies beside is asked, then it's the file's header", () => {
+  expect(elementOf(undefined, 15, elements)).toBe(0);
+});
+
+test("Given a thread on lines in the source view, when the element it lies beside is asked, then it's its last line, or the file's last where the file grew shorter", () => {
+  expect([
+    elementOf({ start: 2, end: 4 }, 15, undefined),
+    elementOf({ start: 2, end: 20 }, 15, undefined),
+  ]).toEqual([4, 15]);
+});
+
+test("Given threads in the rendered view, when the elements they lie beside are asked, then the element that holds the line, the one before a blank line, and the first for a line above all", () => {
+  expect([
+    elementOf({ start: 4, end: 4 }, 15, elements),
+    elementOf({ start: 5, end: 5 }, 15, elements),
+    elementOf({ start: 8, end: 8 }, 15, elements),
+    elementOf({ start: 1, end: 1 }, 15, [{ lines: { start: 3, end: 3 }, at: 3 }]),
+  ]).toEqual([3, 3, 8, 3]);
+});
+
+test("Given a thread on a cell in the rendered view, when the element it lies beside is asked, then it's the cell's own line", () => {
+  expect(
+    elementOf({ start: 4, end: 4, cell: { column: 1, header: "", text: "" } }, 15, elements),
+  ).toBe(4);
+});
+
+test("Given a rendered file that holds no element, when the element of a thread on lines is asked, then it's the header", () => {
+  expect(elementOf({ start: 1, end: 1 }, 1, [])).toBe(0);
+});
+
+test("Given a thread open beside its element, when the lines the file marks are asked, then from its first line, or the element where it lies above, to the element, the cell kept", () => {
+  const cell = { column: 1, header: "", text: "" };
+  expect([
+    markedOf({ start: 6, end: 6 }, 7),
+    markedOf({ start: 4, end: 4, cell }, 3),
+    markedOf(undefined, 0),
+  ]).toEqual([{ start: 6, end: 7 }, { start: 3, end: 3, cell }, undefined]);
+});
+
+test("Given Markdown with a footnote, when its rendered elements are listed, then the paragraph and the footnotes' own paragraph each show", () => {
+  expect(elementsOf("One[^1].\n\n[^1]: Note.\n")).toEqual([
+    { lines: { start: 1, end: 1 }, at: 1 },
+    { lines: { start: 3, end: 3 }, at: 3 },
+  ]);
+});
