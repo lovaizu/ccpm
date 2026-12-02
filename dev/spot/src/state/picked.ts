@@ -54,9 +54,9 @@ export function useKeptPick(): void {
       kept: keptView().picked,
     }),
     ({ restored, named, kept }) => {
-      if (!restored || named === kept) return;
+      if (!restored) return;
       if (named !== undefined) {
-        keepView({ picked: named, open: undefined });
+        if (named !== kept) keepView({ picked: named, open: undefined });
         return;
       }
       if (kept === undefined) return;

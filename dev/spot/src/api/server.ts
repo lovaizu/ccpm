@@ -124,7 +124,7 @@ export async function* events(signal: AbortSignal): AsyncGenerator<ServerEvent> 
     if (done) return;
     held += value;
     const blocks = held.split("\n\n");
-    held = blocks.pop() ?? "";
+    held = blocks.pop() ?? /* istanbul ignore next -- split gives one part at least */ "";
     for (const block of blocks) {
       const event = eventOf(block);
       if (event !== undefined) yield event;

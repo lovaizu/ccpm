@@ -4,6 +4,7 @@ import { interimAsk } from "../../../../../plugins/spot/hooks/interim";
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { JUDGMENT_SCHEMA } from "../../../../../plugins/spot/hooks/sandbox";
 import { engineFor, eventOf, nextOf, resultOf, settle, type CallName, type Engine } from "./engine";
+import { postedTo, pull, started, up } from "./mod";
 
 const SOCKET = "/home/user/.claude/plugins/data/spot-inline/0bce34a5.sock";
 const DATA = "/home/user/.claude/plugins/data/spot-inline";
@@ -20,51 +21,9 @@ const SESSION = {
   context: { tokens: 44515, window: 1000000, percent: 4 },
 };
 
-/** What spot posted to the server's `path`, each body read from its JSON, in order. */
-function postedTo(engine: Engine, path: string): unknown[] {
-  return engine
-    .argsOf("http.fetch")
-    .filter(([url]) => url === `http://spot${path}`)
-    .map(([, init]) => JSON.parse((init as { body: string }).body));
-}
-
 /** The text of each notice that spot showed the user, in order. */
 function toasts(engine: Engine): unknown[] {
   return engine.argsOf("ui.toast").map(([text]) => text);
-}
-
-/**
- * Gives the engine with spot's mod, as a session has started: the header reads a branch with no
- * remote and a turn's usage, each post reaches the server, and each notice shows.
- */
-async function started(options: Record<string, unknown> = { port: 7612 }): Promise<Engine> {
-  const engine = engineFor(register, options as never);
-  engine.always("tool.register", "tool.register");
-  engine.always("process.run git", "process.run, git branch on a branch");
-  engine.always("process.run gh", "process.run, gh pr view with no remote");
-  engine.always("session.usage", "session.usage, after a turn");
-  for (const path of ["/session", "/progress", "/results", "/answers", "/handoffs", "/interims"]) {
-    engine.always(`http.fetch ${path}`, "http.fetch, a post to the server");
-  }
-  engine.always("ui.toast", "ui.toast");
-  await engine.raise("session.start", eventOf("session.start"));
-  return engine;
-}
-
-/** Has /spot:up start the server inside the sandbox, with `spawned` as its process. */
-async function up(
-  engine: Engine,
-  spawned: CallName = "process.spawn, the server ready, then stopped by /stop",
-): Promise<unknown> {
-  engine.answer("process.hookEnv", "process.hookEnv");
-  engine.answer("process.spawn", spawned);
-  engine.answer("http.fetch /spot-probe", "http.fetch, the probe of a port not published");
-  const result = await engine.raise(
-    "tool.run mcp__spot__start",
-    eventOf("tool.run, start, inside sbx"),
-  );
-  await settle();
-  return result;
 }
 
 /** The token that the server was started with. */
@@ -73,13 +32,6 @@ function tokenOf(engine: Engine): string {
     | { env: { SPOT_TOKEN: string } }
     | undefined;
   return spawned?.env.SPOT_TOKEN ?? "";
-}
-
-/** Has the mod pull the page's commands once, which the server answers with the record `pulled`. */
-async function pull(engine: Engine, pulled: CallName): Promise<void> {
-  engine.answer("http.fetch /commands", pulled);
-  engine.tick();
-  await settle();
 }
 
 const NOT_PUBLISHED = (token: string) =>

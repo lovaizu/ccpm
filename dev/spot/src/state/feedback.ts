@@ -157,6 +157,7 @@ export async function resolveAll(ids: string[]): Promise<void> {
   const failed = results.filter((result) => result.status === "rejected");
   const first = failed[0];
   if (first === undefined) return;
-  const reason = first.reason instanceof Error ? first.reason.message : String(first.reason);
-  throw new Error(t("notice.stay", failed.length, ids.length, reason));
+  /* istanbul ignore if -- resolveThread() throws Error alone */
+  if (!(first.reason instanceof Error)) throw first.reason;
+  throw new Error(t("notice.stay", failed.length, ids.length, first.reason.message));
 }

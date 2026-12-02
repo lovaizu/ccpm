@@ -53,7 +53,10 @@ export function setLanguage(name: LanguageName | undefined): void {
 
 /** Gives the language that the header's button turns to from `name`: the next of `LANGUAGES`. */
 export function nextLanguage(name: LanguageName): LanguageName {
-  return LANGUAGES[(LANGUAGES.indexOf(name) + 1) % LANGUAGES.length] ?? "en";
+  return (
+    LANGUAGES[(LANGUAGES.indexOf(name) + 1) % LANGUAGES.length] ??
+    /* istanbul ignore next -- a remainder of the length is an index of the list */ "en"
+  );
 }
 
 /**

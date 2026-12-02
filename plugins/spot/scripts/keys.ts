@@ -51,7 +51,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 function keystrokeOf(written: string): string | undefined {
   if (/\s/.test(written)) return undefined;
   const parts = written.toLowerCase().split("+");
-  const key = parts.pop() ?? "";
+  const key = parts.pop() ?? /* istanbul ignore next -- split gives one part at least */ "";
   if (key === "") return undefined;
   const modifiers = new Set<string>();
   for (const part of parts) {

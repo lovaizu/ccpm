@@ -1,8 +1,9 @@
 // The double of Claude Code's engine that spot's mod runs in: an `on` that takes the mod's hooks,
 // which a test raises with the events that a real session raised, and a `$` whose every call gives
 // what the real engine gave, each from a record of recorded/claude-code-2.1.334.json, which says
-// how it was recorded. A call that the test gave no answer fails, naming the call, so that a body
-// that calls the engine once too often shows it.
+// how it was recorded, or with a field of the case's own where its Given names it. A call that the
+// test gave no answer fails, naming the call, so that a body that calls the engine once too often
+// shows it.
 import type { EngineInterface, PluginOptions, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
 
@@ -68,6 +69,12 @@ export type Engine = {
    * `http.fetch /results`.
    */
   answer: (route: string, ...names: CallName[]) => void;
+  /**
+   * Has the next call of `route` answer with the recorded `name`, with the fields of `more` in its
+   * value in place of the record's, as where a case's Given names what the real thing never gave,
+   * such as output of GitHub CLI that names no pull request.
+   */
+  answerWith: (route: string, name: CallName, more: Record<string, unknown>) => void;
   /** Has every call of `route` that no `answer` is left for answer with the recorded `name`. */
   always: (route: string, name: CallName) => void;
   /**
@@ -100,7 +107,7 @@ export async function settle(): Promise<void> {
 export function engineFor(register: Register, options: PluginOptions = {}): Engine {
   const hooks = new Map<string, (...args: any[]) => unknown>();
   const calls: Call[] = [];
-  const once = new Map<string, CallName[]>();
+  const once = new Map<string, Array<{ name: CallName; more?: Record<string, unknown> }>>();
   const fallback = new Map<string, CallName>();
   const timers = new Set<() => void>();
   const acts = new Map<string, () => Promise<unknown> | unknown>();
@@ -109,9 +116,13 @@ export function engineFor(register: Register, options: PluginOptions = {}): Engi
   function answerOf(call: string, args: unknown[]): { name: CallName; answer: Answer } {
     calls.push({ call, args });
     const route = routeOf(call, args);
-    const name = once.get(route)?.shift() ?? fallback.get(route);
+    const { name, more } = once.get(route)?.shift() ?? { name: fallback.get(route) };
     if (name === undefined) throw new Error(`the engine's double has no answer for ${route}`);
-    return { name, answer: structuredClone(recorded.calls[name]) as Answer };
+    const answer = structuredClone(recorded.calls[name]) as Answer;
+    if (more !== undefined && "result" in answer) {
+      answer.result = { ...(answer.result as Record<string, unknown>), ...more };
+    }
+    return { name, answer };
   }
 
   async function respond(call: string, ...args: unknown[]): Promise<unknown> {
@@ -178,7 +189,10 @@ export function engineFor(register: Register, options: PluginOptions = {}): Engi
   return {
     $,
     calls,
-    answer: (route, ...names) => once.set(route, [...(once.get(route) ?? []), ...names]),
+    answer: (route, ...names) =>
+      once.set(route, [...(once.get(route) ?? []), ...names.map((name) => ({ name }))]),
+    answerWith: (route, name, more) =>
+      once.set(route, [...(once.get(route) ?? []), { name, more }]),
     always: (route, name) => fallback.set(route, name),
     raise: async (name, e, next = (given) => given) => {
       const hook = hooks.get(name);

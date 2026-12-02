@@ -67,7 +67,8 @@ const FENCE = /^(?:`{3}|~{3})/;
 export function codeStartOf(code: Code, text: string): number {
   const start = code.position?.start;
   if (start === undefined) return 1;
-  const first = text.split("\n")[start.line - 1] ?? "";
+  const first =
+    text.split("\n")[start.line - 1] ?? /* istanbul ignore next -- the line lies in the text */ "";
   return FENCE.test(first.slice(start.column - 1)) ? start.line + 1 : start.line;
 }
 

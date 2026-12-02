@@ -35,6 +35,7 @@ export async function readKeys(): Promise<void> {
     const result = await ask("keys", {});
     setKeys({ submit: keystrokesOf(result, "submit"), newline: keystrokesOf(result, "newline") });
   } catch (error) {
+    /* istanbul ignore if -- ask() and keystrokesOf() throw Error alone */
     if (!(error instanceof Error)) throw error;
     showError(new Error(t("notice.keysUnread", error.message)));
   }

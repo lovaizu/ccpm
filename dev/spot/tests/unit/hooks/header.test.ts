@@ -106,3 +106,22 @@ test("Given a folder outside a repository, when the header is read, then it show
   );
   expect(header).toEqual({});
 });
+
+// The header that headerOf gives on a branch after a turn, where gh writes `stdout` as it exits 0.
+async function headerWithGh(stdout: string) {
+  const engine = engineFor(() => {});
+  engine.answer("process.run git", "process.run, git branch on a branch");
+  engine.answerWith("process.run gh", "process.run, gh pr view of an open pull request", {
+    stdout,
+  });
+  engine.answer("session.usage", "session.usage, after a turn");
+  return headerOf(engine.$);
+}
+
+test("Given gh's output that isn't JSON, when the header is read, then it shows no pull request", async () => {
+  expect(await headerWithGh("#116 Open\n")).toEqual({ branch: "master", context: CONTEXT });
+});
+
+test("Given gh's JSON that names no pull request, when the header is read, then it shows no pull request", async () => {
+  expect(await headerWithGh("{}\n")).toEqual({ branch: "master", context: CONTEXT });
+});

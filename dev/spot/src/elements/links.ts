@@ -17,6 +17,7 @@ function decoded(encoded: string): string {
   try {
     return decodeURIComponent(encoded);
   } catch (error) {
+    /* istanbul ignore if -- decodeURIComponent throws URIError alone */
     if (!(error instanceof URIError)) throw error;
     return encoded;
   }
@@ -28,6 +29,7 @@ function addressOf(url: string, path: string): URL | undefined {
   try {
     return new URL(url, base);
   } catch (error) {
+    /* istanbul ignore if -- new URL throws TypeError alone */
     if (!(error instanceof TypeError)) throw error;
     return undefined;
   }

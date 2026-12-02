@@ -82,7 +82,10 @@ export function restorePreferences(value: unknown): void {
 
 /** Gives the scheme that the header's button turns to from `name`: Light, Dark, then System. */
 export function nextScheme(name: SchemeName): SchemeName {
-  return SCHEMES[(SCHEMES.indexOf(name) + 1) % SCHEMES.length] ?? "system";
+  return (
+    SCHEMES[(SCHEMES.indexOf(name) + 1) % SCHEMES.length] ??
+    /* istanbul ignore next -- a remainder of the length is an index of the list */ "system"
+  );
 }
 
 /**

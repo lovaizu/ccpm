@@ -1,5 +1,6 @@
 // spot's unit tests of its server, its scripts, and its page's modules, which dev/scripts/check.sh
-// checks with tsconfig.mod-tests.json.
+// checks with tsconfig.mod-tests.json. The page's routes come declared as the router's test loads
+// src/router.ts.
 {
   "compilerOptions": {
     "target": "ESNext",
@@ -12,6 +13,6 @@
     "resolveJsonModule": true,
     "types": ["bun"]
   },
-  "include": ["dev/spot/tests"],
+  "include": ["dev/spot/tests", "dev/spot/file-routes.d.ts"],
   "exclude": ["dev/spot/tests/unit/hooks"]
 }

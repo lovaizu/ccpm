@@ -196,6 +196,16 @@ test("Given a tight list that holds a list, when the Markdown is rendered, then 
   ]);
 });
 
+test("Given a tight list whose item holds a block of raw HTML, when the Markdown is rendered, then the block is a leaf that isn't tight, as only a paragraph of a tight item is", () => {
+  const { marks } = render("- <div>x</div>\n- b\n");
+  expect(
+    [...marks.values()].map((mark) => mark.kind === "leaf" && [mark.leaf.type, mark.tight]),
+  ).toEqual([
+    ["html", false],
+    ["paragraph", true],
+  ]);
+});
+
 // A syntax tree that a reader other than treeOf() made, with no positions, as mdast allows.
 const unplaced: import("mdast").Root = {
   type: "root",

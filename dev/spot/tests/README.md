@@ -6,6 +6,10 @@ The report serves one decision: whether every behavior of spot's code still hold
 change can go out. Every case passes, and the cases run every line and branch of spot's server,
 mod, scripts, and the page's `.ts` modules.
 
+Each branch that no input reaches carries an `istanbul ignore` hint, at that branch alone, that says
+why: a rethrow of an error of another kind than the one caught, and a default after `??` that the
+types ask for but no caller leaves out.
+
 Run the tests and the report from the top of the repository:
 
 ```console
@@ -51,6 +55,19 @@ that made it:
 - [unit/page/browser.ts](unit/page/browser.ts), the browser's requests to spot's server, from
   [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json) and
   [chromium-159.json](unit/page/recorded/chromium-159.json).
+
+A case whose Given names what the real thing never gives, such as `gh` output that names no pull
+request, or an event that spot's server checks before it sends, changes only that field of a
+record, by the double's `answerWith` or `replyChanged`.
+
+Two doubles stand in for parts of spot that no test can load unchanged:
+
+- In [register-agent.test.ts](unit/hooks/register-agent.test.ts), the command table routes a
+  comment to a plugin's agent, as no command of spot's table takes the mod's agent route yet.
+- In [router.test.ts](unit/page/router.test.ts), `virtual:file-routes` holds the routes that
+  filesystem-routing's own scanner reads from `src/routes/`, and each page's module stands in by a
+  page that names its file, as only Vite's plugin serves the module and bun test doesn't compile
+  Solid's JSX.
 
 The tests run the server, the scripts, git, and the page's packages themselves, with no double.
 

@@ -19,7 +19,10 @@ type Element = { lines: LineRange; at: number };
 // its lines are picked one by one, its first line holding the opening fence and its last the
 // closing one, which show nothing of their own; or else the whole block.
 function elementsIn(leaf: Leaf, text: string): Element[] {
-  const block = { start: leaf.position?.start.line ?? 1, end: leaf.position?.end.line ?? 1 };
+  const block = {
+    start: leaf.position?.start.line ?? /* istanbul ignore next -- treeOf() places each leaf */ 1,
+    end: leaf.position?.end.line ?? /* istanbul ignore next -- treeOf() places each leaf */ 1,
+  };
   if (leaf.type !== "code" || drawingOf(leaf) !== undefined) {
     return [{ lines: block, at: block.start }];
   }

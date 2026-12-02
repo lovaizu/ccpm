@@ -166,7 +166,8 @@
       "task": "Write the unit tests of spot's code by bun test: the server, the mod, the scripts in plugins/spot, and the page's .ts modules in dev/spot/src, running every line and branch, each case named by its Given, When and Then, with each double's result from a record of what the real thing gave, and the repository's checks running them on each push.",
       "kind": "test-implementation",
       "refactor": "refactor-code",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "051",

@@ -3,7 +3,9 @@
 // as they load; and the double of its fetch, which answers each request of the page with a reply
 // that spot's real server gave, from recorded/spot-server-0.1.0.json, and fails as Chromium fails
 // where the server has stopped, from recorded/chromium-159.json, each file saying how it was
-// recorded. A request that the test gave no reply fails, naming the request.
+// recorded. A stream that the server ends gives each recorded event, then ends, as the Streams
+// Standard's reader of a body that ended does: https://streams.spec.whatwg.org/#default-reader-read.
+// A request that the test gave no reply fails, naming the request.
 import { afterEach } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import chromium from "./recorded/chromium-159.json";
@@ -31,7 +33,11 @@ export type Asked = {
 export const asked: Asked[] = [];
 
 type Way =
-  | { reply: ReplyName; then?: "stays open" | "the server stops" }
+  | {
+      reply: ReplyName;
+      then?: "stays open" | "the server stops" | "the server ends it";
+      changed?: { event: string; data: unknown };
+    }
   | { fails: "the server stopped" };
 
 const ways: Way[] = [];
@@ -55,6 +61,20 @@ export function replyThenStop(name: ReplyName): void {
   ways.push({ reply: name, then: "the server stops" });
 }
 
+/** Has the next request of the page answer with the recorded stream `name`, which the server ends. */
+export function replyThenEnd(name: ReplyName): void {
+  ways.push({ reply: name, then: "the server ends it" });
+}
+
+/**
+ * Has the next request of the page answer with the recorded stream `name`, staying open, its first
+ * event `event` carrying `data` in place of what the server sent, as where a case's Given names
+ * data that spot's server checks before it sends, and so never sends.
+ */
+export function replyChanged(name: ReplyName, event: string, data: unknown): void {
+  ways.push({ reply: name, then: "stays open", changed: { event, data } });
+}
+
 /** Has the next request of the page fail as it does once the server has stopped. */
 export function failAsStopped(): void {
   ways.push({ fails: "the server stopped" });
@@ -69,8 +89,17 @@ function errorOf(error: { name: string; message: string }): Error {
   return error.name === "TypeError" ? new TypeError(error.message) : new Error(error.message);
 }
 
+// The recorded stream `body`, its first event `changed.event` carrying `changed.data`.
+function changedIn(body: string, changed: { event: string; data: unknown }): string {
+  const start = `event: ${changed.event}\ndata: `;
+  const at = body.indexOf(start);
+  if (at === -1) throw new Error(`the recorded stream has no event ${changed.event}`);
+  const end = body.indexOf("\n\n", at);
+  return `${body.slice(0, at)}${start}${JSON.stringify(changed.data)}${body.slice(end)}`;
+}
+
 // A stream of the recorded events, one block at a time, as the server sends each, which then stays
-// open until the page aborts it, or breaks as Chromium reads it once the server has stopped.
+// open until the page aborts it, breaks as Chromium reads it once the server has stopped, or ends.
 function streamOf(
   body: string,
   then: Extract<Way, { reply: ReplyName }>,
@@ -86,6 +115,10 @@ function streamOf(
       }
       if (then.then === "the server stops") {
         controller.error(errorOf(chromium.errors["the stream as the server stops"]));
+        return undefined;
+      }
+      if (then.then === "the server ends it") {
+        controller.close();
         return undefined;
       }
       // Open until the page leaves it, as the browser then rejects the read with the abort.
@@ -120,7 +153,11 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   const recorded = server.replies[way.reply];
   const body =
     (recorded.headers as Record<string, string>)["content-type"] === "text/event-stream"
-      ? streamOf(recorded.body, way, init.signal ?? undefined)
+      ? streamOf(
+          way.changed === undefined ? recorded.body : changedIn(recorded.body, way.changed),
+          way,
+          init.signal ?? undefined,
+        )
       : recorded.status === 204
         ? null
         : recorded.body;

@@ -286,8 +286,9 @@ let settings: Settings;
 try {
   settings = settingsOf(process.env);
 } catch (error) {
-  if (error instanceof WrongSetting) fail(error.message);
-  throw error;
+  /* istanbul ignore if -- settingsOf() throws WrongSetting alone */
+  if (!(error instanceof WrongSetting)) throw error;
+  fail(error.message);
 }
 // The work is kept at the top of the repository that the page shows, and the preferences in spot's
 // data folder, the same in every repository.

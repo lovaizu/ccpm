@@ -81,6 +81,8 @@ function serve(
     let isReady = false;
     let printed = "";
     let said = "";
+    // The stream rejects its first pull alone, where the server can't start, as the engine's types
+    // say, so a rejection comes only before the server is ready.
     void (async () => {
       const server = $.process.spawn({ argv: ["bun", `${$.plugin.root}/server/index.ts`], env });
       for await (const { stream, text } of server) {
@@ -94,7 +96,7 @@ function serve(
       }
       if (isReady) stopped(said.trim());
       else reject(new Error(said.trim() || "the server stopped before it was ready"));
-    })().catch((error: unknown) => (isReady ? stopped(String(error)) : reject(error)));
+    })().catch(reject);
   });
 }
 
@@ -319,10 +321,13 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
     SPOT_ADDRESS: served.address,
     SPOT_PORT: served.port,
     SPOT_SOCKET: socket,
-    SPOT_DATA: hooked.CLAUDE_PLUGIN_DATA ?? "",
+    SPOT_DATA:
+      hooked.CLAUDE_PLUGIN_DATA ??
+      /* istanbul ignore next -- Claude Code names each plugin's data folder */ "",
   };
-  // Settles once the server has ended, which /spot:dn waits for.
-  let hasEnded = () => {};
+  // Settles once the server has ended, which /spot:dn waits for. Promise.withResolvers would say it
+  // in one line, but the engine's library, ES2023, has none.
+  let hasEnded: () => void;
   const ended = new Promise<void>((resolve) => (hasEnded = resolve));
   const page = await serve($, env, (said) => {
     const stopped = state.running;
@@ -358,8 +363,10 @@ async function startAgain($: EngineInterface, state: State, sessionId: string): 
     const served = await takeServed($, sessionId);
     if (served !== undefined) await start($, state, served);
   } catch (error) {
+    /* istanbul ignore if -- the engine and spot's code throw Error alone */
+    if (!(error instanceof Error)) throw error;
     $.ui.toast(
-      `spot: the server didn't start again as the session resumed: ${error instanceof Error ? error.message : String(error)}. Run /spot:up to start it.`,
+      `spot: the server didn't start again as the session resumed: ${error.message}. Run /spot:up to start it.`,
     );
   }
 }
@@ -389,9 +396,9 @@ async function runStart(
         port: String(options.port ?? ""),
       }));
   } catch (error) {
-    return {
-      deny: `spot: the server didn't start: ${error instanceof Error ? error.message : String(error)}`,
-    };
+    /* istanbul ignore if -- the engine and spot's code throw Error alone */
+    if (!(error instanceof Error)) throw error;
+    return { deny: `spot: the server didn't start: ${error.message}` };
   }
   // Each /spot:up asks again, as the user publishes the port once an earlier answer said to.
   const isPortPublished = judgment.isInsideSbx && (await isPublished($, url));

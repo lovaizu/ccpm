@@ -1,6 +1,6 @@
 {
  "claudeCode": "2.1.334",
- "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's.",
+ "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id.",
  "events": {
   "session.start": {
    "cwd": "/work/demo",
@@ -619,6 +619,12 @@
   "agent.spawn, no such agent": {
    "result": {
     "deny": "Agent type 'no-such-agent-of-spot' not found. Available agents: claude, Explore, general-purpose, Plan, rn:evaluator, rn:fixer, rn:generator, rn:inspector, rn:refactorer, statusline-setup, web-fetch"
+   }
+  },
+  "agent.spawn, started": {
+   "result": {
+    "model": "claude-sonnet-5-5",
+    "agentId": "a886c21a08b363afd"
    }
   },
   "store.get, the server kept": {

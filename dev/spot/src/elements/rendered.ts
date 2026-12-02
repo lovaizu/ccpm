@@ -94,7 +94,11 @@ const SCHEMA: Schema = {
   ...defaultSchema,
   attributes: {
     ...defaultSchema.attributes,
-    "*": [...(defaultSchema.attributes?.["*"] ?? []), "dataSpot"],
+    "*": [
+      ...(defaultSchema.attributes?.["*"] ??
+        /* istanbul ignore next -- GitHub's schema holds attributes for every element */ []),
+      "dataSpot",
+    ],
   },
 };
 
@@ -125,7 +129,9 @@ function alertOf(node: Blockquote): { alert: AlertKind; rest: Blockquote } | und
   const children = value === "" ? after : [{ ...lead, value }, ...after];
   const paragraph: Paragraph = { ...first, children };
   return {
-    alert: (found[1] ?? "note").toLowerCase() as AlertKind,
+    alert: (
+      found[1] ?? /* istanbul ignore next -- ALERT always captures the kind */ "note"
+    ).toLowerCase() as AlertKind,
     rest: { ...node, children: children.length === 0 ? others : [paragraph, ...others] },
   };
 }
@@ -244,12 +250,15 @@ function markRaw(tree: HastRoot, blocks: Html[], mark: (element: Element, what: 
     if (start === undefined || end === undefined) return undefined;
     return blocks.find(
       (block) =>
-        (block.position?.start.offset ?? Infinity) <= start &&
-        end <= (block.position?.end.offset ?? -Infinity),
+        (block.position?.start.offset ??
+          /* istanbul ignore next -- raw() places an element only in a placed block */ Infinity) <=
+          start &&
+        end <=
+          (block.position?.end.offset ??
+            /* istanbul ignore next -- raw() places an element only in a placed block */ -Infinity),
     );
   };
-  const visit = (node: HastNodes) => {
-    if (!("children" in node)) return;
+  const visit = (node: HastRoot | Element) => {
     for (const child of node.children) {
       if (child.type !== "element") continue;
       const block = child.properties.dataSpot === undefined ? holding(child) : undefined;

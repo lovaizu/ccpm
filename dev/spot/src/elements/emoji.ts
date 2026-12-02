@@ -32,7 +32,9 @@ export function putEmoji(tree: Root, emoji: Record<string, string>): void {
   const visit = (node: Nodes) => {
     if (node.type === "text") {
       node.value = node.value.replace(SHORTCODE, (code, name: string) =>
-        Object.hasOwn(emoji, name) ? (emoji[name] ?? code) : code,
+        Object.hasOwn(emoji, name)
+          ? (emoji[name] ?? /* istanbul ignore next -- hasOwn found the name */ code)
+          : code,
       );
     }
     if ("children" in node) node.children.forEach(visit);

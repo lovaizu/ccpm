@@ -1,4 +1,12 @@
-import { asked, bodyOf, failAsStopped, reply, replyThenStop, TOKEN } from "../browser";
+import {
+  asked,
+  bodyOf,
+  failAsStopped,
+  reply,
+  replyThenEnd,
+  replyThenStop,
+  TOKEN,
+} from "../browser";
 import { expect, test } from "bun:test";
 import {
   events,
@@ -167,6 +175,22 @@ test("Given a stream with a keep-alive comment, when the page follows it, then t
   expect([read, thrown]).toEqual([
     [{ event: "ready", data: JSON.parse(ready?.split("\n")[1]?.slice(6) ?? "") }],
     { type: TypeError, message: "network error" },
+  ]);
+});
+
+test("Given a stream that the server ends, when the page follows it, then it gives each event, then ends", async () => {
+  replyThenEnd("GET /api/events");
+  const read: string[] = [];
+  for await (const { event } of events(new AbortController().signal)) read.push(event);
+  expect(read).toEqual([
+    "ready",
+    "thread",
+    "result",
+    "thread",
+    "session",
+    "changed",
+    "result",
+    "resolved",
   ]);
 });
 

@@ -3,8 +3,7 @@
 // what the server kept, spot's version, the session as the header shows it, each command's result,
 // each change to a file, and the threads of feedback with each change to them.
 import { createSignal } from "solid-js";
-import { events, Refused } from "../api/server";
-import { MissingToken } from "../api/token";
+import { events } from "../api/server";
 import { t } from "../i18n/language";
 import { abandon, ask, open, settle } from "./commands";
 import { drop, put, setAll } from "./feedback";
@@ -40,6 +39,7 @@ function readSession(value: unknown): Session {
   try {
     return sessionOf(value);
   } catch (error) {
+    /* istanbul ignore if -- sessionOf() throws WrongMessage alone */
     if (!(error instanceof WrongMessage)) throw error;
     throw new Error(t("notice.badSession", error.message));
   }
@@ -78,18 +78,21 @@ function hear(event: string, data: unknown): void {
 }
 
 // Follows the stream once, until it ends. Gives whether to try again: false where the page has no
-// token, the server refuses it, or `signal` aborted.
+// token, the server refuses it or sends an event that the page can't read, or `signal` aborted.
 async function followOnce(signal: AbortSignal): Promise<boolean> {
   try {
     for await (const { event, data } of events(signal)) hear(event, data);
   } catch (error) {
     if (signal.aborted) return false;
-    if (error instanceof MissingToken || error instanceof Refused) {
+    /* istanbul ignore if -- events() and hear() throw Error alone */
+    if (!(error instanceof Error)) throw error;
+    // fetch throws a TypeError where it can't reach the server, or once the server has ended, which
+    // may run again. Any other error, such as a missing or refused token, or an event that the page
+    // can't read, comes again at each try.
+    if (!(error instanceof TypeError)) {
       lose(error.message);
       return false;
     }
-    // fetch throws a TypeError where it can't reach the server, or once the server has ended.
-    if (!(error instanceof TypeError)) throw error;
   }
   lose(t("notice.lost", t("notice.reopen")));
   return true;
@@ -135,9 +138,10 @@ export async function upkeep(command: "compact" | "clear"): Promise<void> {
  * Opens the stream of the server's events, keeping `link()` and `session()` up to date, handing
  * where the user stands to view.ts, their preferences to preferences.ts, each command's result to
  * commands.ts, each change to a file to files.ts and each thread to feedback.ts, and notifying the
- * user, with what to do, where the address has no token, the server refuses it, or the link ends.
- * Once the link ends, opens the stream again every 2 seconds, until the server takes it or refuses
- * the token. Gives the function that closes the stream.
+ * user, with what to do, where the address has no token, the server refuses it, or the link ends,
+ * and of why where the server sends an event that the page can't read, which ends the link too.
+ * Once the link ends, opens the stream again every 2 seconds, until the server takes it, refuses
+ * it, or sends such an event. Gives the function that closes the stream.
  */
 export function connect(): () => void {
   const stop = new AbortController();

@@ -43,6 +43,7 @@ export function imageOf(pathname: string, folder: string): Response {
   try {
     path = decodeURIComponent(pathname.slice(IMAGE_PATH.length));
   } catch (error) {
+    /* istanbul ignore if -- decodeURIComponent throws URIError alone */
     if (!(error instanceof URIError)) throw error;
     return refusal(400, `the image's path ${pathname} isn't URL-encoded`);
   }
