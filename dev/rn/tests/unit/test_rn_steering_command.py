@@ -19,6 +19,7 @@ import rn_files
 from host import run
 from place import WorkPlace
 from repo_files import git, write_files
+from repository.todo import MARK
 from steering.command import USAGE, main
 
 NAME = "20261126-invoice-from-statement"
@@ -134,14 +135,15 @@ def test_each_mark_is_written_and_gives_whats_due(made: WorkPlace, stage: str, l
 
 @pytest.mark.parametrize("stage", ["trying", "inspected"])
 def test_a_hand_over_or_an_end_with_a_todo_left_is_refused(made: WorkPlace, stage: str) -> None:
-    """Given a steering with no task left, and the work's guide still holding a TODO.
+    """Given a steering with no task left, and the work's guide still holding a `TODO(rn@ccpm):`.
     When the work is marked trying, or inspected.
-    Then it gives 1 naming the TODO's place, and changes nothing, as what it marks is still to
-    make."""
-    write_files(made.worktree, {rn_files.GUIDE: "# Guide\n\nTODO: the rules.\n"})
+    Then it gives 1 naming the mark and the TODO's place, and changes nothing, as what it marks is
+    still to make."""
+    write_files(made.worktree, {rn_files.GUIDE: f"# Guide\n\n{MARK} the rules.\n"})
     steering(made, rn_files.steering(ids=()))
     code, _, err = call(made, "mark", stage)
-    assert (code, f"{rn_files.GUIDE}:3: TODO" in err, unchanged(made)) == (1, True, True)
+    named = f"marked `{MARK}`, at {rn_files.GUIDE}:3: {MARK} the rules." in err
+    assert (code, named, unchanged(made)) == (1, True, True)
 
 
 def test_a_mark_that_can_not_be_is_refused_and_changes_nothing(made: WorkPlace) -> None:

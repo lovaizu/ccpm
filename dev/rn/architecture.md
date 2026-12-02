@@ -261,13 +261,14 @@ Strategies:
   Intent: a pick-up reads a whole steering and goes on from what was half made, and GitHub keeps
   the work so far as well as the user's computer.
 - Each deliverable of the target put in its place and its end shape by the first task, each part
-  that a later task makes marked `TODO:`, and filled by the tasks after it. [P1.2]\
+  that a later task makes marked `TODO(rn@ccpm):`, and filled by the tasks after it. [P1.2]\
   Intent: the work heads for the target from the start, what the user meets first leads what's
   built under it, each task's end passes the repository's checks, and the marks left show what's
   missing.
 - The hand-over and the end refused by `steering mark` while a line that the work adds holds a
-  `TODO:` mark. [P6.1]\
-  Intent: no part still to make reaches the user's try or the merge unseen.
+  `TODO(rn@ccpm):` mark. [P6.1]\
+  Intent: no part still to make reaches the user's try or the merge unseen, and a plain `TODO:`
+  that someone else wrote, such as one in a library that a build brings in, stops neither.
 - Each role's result checked against its schema by the hook before the role ends, the role kept
   going until it holds, and the work it served found by the result's path that the role names
   last. [P5.3]\

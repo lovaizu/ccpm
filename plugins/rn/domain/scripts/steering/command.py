@@ -39,8 +39,9 @@ def main(
     - `start <work> <id>`: starts the task's next role as `start.started` does, writing the
       steering where it changes, and gives 0 printing the line that gives the role.
     - `mark <work> <stage>`: marks the stage that the target reached as `record.marked` does, and
-      gives 0 printing what's due. The hand-over, `trying`, and the end, `inspected`, take no TODO
-      left of what the work makes, as `todo.left` finds them, as each is a part still to make.
+      gives 0 printing what's due. The hand-over, `trying`, and the end, `inspected`, take no
+      `TODO(rn@ccpm):` left of what the work makes, as `todo.left` finds them, as each is a part
+      still to make.
     - `due <work>`: gives 0 printing each line that `due.due` gives, a line each.
 
     Each first brings the work's records written by another version of rn into this rn's, as
@@ -129,7 +130,8 @@ def _mark(work: WorkPlace, stage: str, plugin_root: str, host: Host) -> Answer:
     steering = record.marked(_steering(work, schemas), stage)
     left = todo.left(work.worktree, host) if stage in _MADE else []
     if left:
-        raise Wrong(f"the work has a part still to make, marked `TODO:`, at {'; '.join(left)}")
+        places = "; ".join(left)
+        raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
     _written(work, steering)
     return 0, _lines(due.due(steering)), ""
 

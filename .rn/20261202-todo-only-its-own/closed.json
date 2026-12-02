@@ -1,0 +1,44 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make `plugins/rn/domain/scripts/repository/todo.py` take as left to make only a line that the work adds marked `TODO(rn@ccpm):`, so a plain `TODO:` that anyone else wrote passes, and make the refusal of `plugins/rn/domain/scripts/steering/command.py` name that mark, with the unit cases of `dev/rn/tests/unit/test_rn_repository_todo.py` and `dev/rn/tests/unit/test_rn_steering_command.py` showing both.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make rn's roles write and read each part that a later task makes as `TODO(rn@ccpm):`, in `plugins/rn/domain/orchestrator.md`, `generator.md`, `evaluator.md`, `fixer.md`, and `refactorer.md`, with no other change to what they do.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make `plugins/rn/domain/scripts/repository/todo.py` build its mark so that no line of rn's source reads `TODO(rn@ccpm):` whole, and make `dev/rn/tests/unit/test_rn_repository_todo.py` and `dev/rn/tests/unit/test_rn_steering_command.py` write each mark they use from `todo.MARK`, so that `todo.left` on this branch finds none, with no change to what it finds elsewhere.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Say the mark `TODO(rn@ccpm):` in `dev/rn/architecture.md` where it names rn's `TODO:` mark, and add to `plugins/rn/CHANGELOG.md` under Unreleased that only rn's own mark stops the hand-over, so a `TODO:` that someone else wrote, such as one in a library that a build brings in, no longer does.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}
