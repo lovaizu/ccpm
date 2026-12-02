@@ -13,7 +13,7 @@
               "Such a task runs one fixer, then closes as completed, with no generator, evaluator, or refactorer.",
               "A mend that changes a deliverable's shape still gets its refactoring, as the orchestrator gives the task a refactor."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
