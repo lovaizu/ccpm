@@ -393,8 +393,7 @@ async function runStart(
   }
   // A server this session already runs keeps the address it started on.
   const address =
-    state.running?.served.address ??
-    addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? "");
+    state.running?.served.address ?? addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? "");
   let url: string;
   try {
     url = state.running?.url ?? (await start($, state, { token: newToken(), address, port: "" }));
