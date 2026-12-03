@@ -126,5 +126,26 @@ export default defineConfig({
   ],
   // UI SDK's components and the app share one copy of its core, as UI SDK's installation says.
   optimizeDeps: { exclude: ["@ui-sdk/core"] },
-  build: { target: "esnext", assetsInlineLimit: 0, license: false },
+  build: {
+    target: "esnext",
+    assetsInlineLimit: 0,
+    license: false,
+    // The chunks that hold the code of packages, apart from the entry's chunk that holds the page's
+    // own. A chunk's name holds a hash of its content and of the names of the chunks that it imports,
+    // so a chunk that imports the entry's chunk, even through others, takes a new name at every change
+    // to the page. Vite's helper that loads a lazy chunk, which the lazy chunks of mermaid call, takes
+    // a chunk of its own, and so does Rolldown's runtime, which Rolldown splits off itself once a group
+    // is set. The packages that the page loads at its start, which a lazy chunk of a package such as
+    // UI SDK's sheet calls, take another.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "runtime", test: /^\0vite\/preload-helper\.js$/ },
+            { name: "vendor", test: /[\\/]node_modules[\\/]/, tags: ["$initial"] },
+          ],
+        },
+      },
+    },
+  },
 });
