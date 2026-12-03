@@ -152,6 +152,9 @@ the open card.
 
 - **The file tree counts the threads** in grays, not pink, as a thread is a place to come back to,
   not something to act on at once.
+- **A new answer shows in the file tree too,** as the lane's pink dot, after its file's count and
+  on each folder that holds it, in place of the gray mark, so the developer notices an answer on a
+  file they closed, its folder folded, and follows the dots to it.
 - **The selected lines' numbers turn into one solid pink stroke** down the margin, as a faint
   stripe alone doesn't read as a state.
 - **The comment form opens in the lane** beside what it's on, so every comment lies where the

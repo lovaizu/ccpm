@@ -2,8 +2,8 @@
 // on a file's lines or on the file as a whole, its comment and replies each with where it stands
 // until Claude Code's answer comes, then with the answer, Claude Code's quick word where one came
 // while it waited, what Claude Code said as it handed it to a subagent where it did, whether the
-// user has seen each answer, and how many lie on each file; and how the user opens one, replies in
-// it, and resolves it, or all on a file at once.
+// user has seen each answer, how many lie on each file, and which files hold an answer that the user
+// hasn't seen; and how the user opens one, replies in it, and resolves it, or all on a file at once.
 import { createStore } from "solid-js";
 import { resolveThread } from "../api/server";
 import { t } from "../i18n/language";
@@ -97,6 +97,18 @@ function answered(thread: Thread): Exchange[] {
 /** Gives whether `thread` holds an answer of Claude Code's that the user hasn't seen. */
 export function hasUnseenAnswer(thread: Thread): boolean {
   return answered(thread).some((exchange) => !isSeen(exchange.id));
+}
+
+/**
+ * Gives, tracked, the path of each file, from the repository's top, that holds a thread with an
+ * answer of Claude Code's that the user hasn't seen, as answers come and the user sees them.
+ */
+export function pathsWithUnseenAnswer(): ReadonlySet<string> {
+  return new Set(
+    Object.values(threads)
+      .filter((thread) => hasUnseenAnswer(thread))
+      .map((thread) => thread.path),
+  );
 }
 
 /** Counts each answer that `thread` holds now as seen by the user. */

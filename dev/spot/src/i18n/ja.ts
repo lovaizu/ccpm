@@ -12,6 +12,8 @@ const ja: Messages = {
     resize: "ファイル一覧の幅を変更",
     threads: (count) => `未解決のスレッド ${count} 件`,
     holdsThreads: "未解決のスレッドあり",
+    newAnswer: "新しい回答",
+    holdsNewAnswer: "新しい回答あり",
   },
   header: {
     branch: "現在のブランチ",
