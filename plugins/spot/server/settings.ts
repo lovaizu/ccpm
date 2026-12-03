@@ -1,6 +1,7 @@
 // What spot's server is started with, read from the environment that the mod gives it.
 import { isIP } from "node:net";
 import { isAbsolute } from "node:path";
+import { isEveryAddress } from "./every";
 
 // The longest path a Unix socket takes on macOS, whose limit is the lowest.
 const SOCKET_BYTES = 103;
@@ -93,7 +94,6 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
  * at the host's 127.0.0.1. An IPv6 address stands in brackets.
  */
 export function pageHostOf(settings: Settings): string {
-  const everywhere = settings.address === "0.0.0.0" || settings.address === "::";
-  const host = everywhere ? "127.0.0.1" : settings.address;
+  const host = isEveryAddress(settings.address) ? "127.0.0.1" : settings.address;
   return `${isIP(host) === 6 ? `[${host}]` : host}:${settings.port}`;
 }

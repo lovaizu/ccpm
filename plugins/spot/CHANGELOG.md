@@ -16,6 +16,7 @@
 
 - Each thread shows only what Claude Code says about its own question. The answer to one question no longer shows in the thread of another, as when it comes back while Claude Code works on the other comment.
 - A reply reaches Claude Code with its thread so far, so a short reply such as "yes" answers what the thread last asked.
+- Inside a Docker Sandbox, `/spot:up` gives the `sbx port publish` command only where the page then opens from the host's browser. Where `SPOT_ADDRESS` sets an address that the host's browser can't reach, such as `127.0.0.1`, it says why and what to do.
 
 ## [0.1.0] - 2026-12-03
 

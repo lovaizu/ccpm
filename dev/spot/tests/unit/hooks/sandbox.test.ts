@@ -3,6 +3,10 @@ import { addressOf, judgmentOf, startResultOf } from "../../../../../plugins/spo
 import { thrown } from "../thrown";
 
 const URL = "http://127.0.0.1:7612/#token=PM0mWATtMWrk8ORqrghs0A";
+const INSIDE = "spot found SANDBOX_NAME set to lovaizu, so this session runs inside the Docker Sandbox (sbx) lovaizu";
+/** What /spot:up tells the user inside sbx where the server listens on `address` alone, at `url`. */
+const ONE_ADDRESS = (address: string, url: string) =>
+  `${INSIDE}, and its server listens on ${address} alone, as SPOT_ADDRESS sets it. The host's browser opens the page through a port published to the host only where the server listens on every address of the sandbox, 0.0.0.0 or ::. To open the page from the host, run /spot:dn, remove SPOT_ADDRESS from the env of your Claude Code settings or set it to 0.0.0.0, then start a new session and run /spot:up. Inside the sandbox, open ${url}`;
 const REFUSAL =
   'spot: SANDBOX_NAME must be the name of the Docker Sandbox (sbx) that this session runs in, of letters, digits, "_", ".", and "-", or unset outside one, not ';
 
@@ -35,19 +39,45 @@ test("Given no setting, when the address is picked outside sbx, then it is 127.0
 });
 
 test("Given outside sbx, when /spot:up's answer is made, then it gives what spot found and the URL alone", () => {
-  expect(startResultOf({ isInsideSbx: false }, URL, true)).toBe(
+  expect(startResultOf({ isInsideSbx: false }, "127.0.0.1", URL, true)).toBe(
     `spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx). Open ${URL}`,
   );
 });
 
 test("Given inside sbx with the port published, when /spot:up's answer is made, then it gives what spot found, the published port and the URL", () => {
-  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, URL, true)).toBe(
+  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "0.0.0.0", URL, true)).toBe(
     `spot found SANDBOX_NAME set to lovaizu, so this session runs inside the Docker Sandbox (sbx) lovaizu, whose port 7612 is published to the host. Open ${URL}`,
   );
 });
 
 test("Given inside sbx with the port not published, when /spot:up's answer is made, then it gives what spot found, the command that publishes the port, then the URL", () => {
-  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, URL, false)).toBe(
+  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "0.0.0.0", URL, false)).toBe(
     `spot found SANDBOX_NAME set to lovaizu, so this session runs inside the Docker Sandbox (sbx) lovaizu. On the host, run:\n\nsbx port publish lovaizu 7612:7612\n\nThen open ${URL}`,
+  );
+});
+
+test("Given inside sbx with the server on every IPv6 address and the port not published, when /spot:up's answer is made, then it gives the command that publishes the port, then the URL", () => {
+  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "::", URL, false)).toBe(
+    `${INSIDE}. On the host, run:\n\nsbx port publish lovaizu 7612:7612\n\nThen open ${URL}`,
+  );
+});
+
+test("Given inside sbx with the server on 127.0.0.1, when /spot:up's answer is made, then it gives no command that publishes the port, but why the host's browser can't open the page, what to do, and the URL", () => {
+  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "127.0.0.1", URL, false)).toBe(
+    ONE_ADDRESS("127.0.0.1", URL),
+  );
+});
+
+test("Given inside sbx with the server on ::1, when /spot:up's answer is made, then it gives why the host's browser can't open the page, what to do, and the URL", () => {
+  const url = "http://[::1]:7612/#token=PM0mWATtMWrk8ORqrghs0A";
+  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "::1", url, false)).toBe(
+    ONE_ADDRESS("::1", url),
+  );
+});
+
+test("Given inside sbx with the server on the sandbox's own address and the port published, when /spot:up's answer is made, then it gives why the host's browser can't open the page, what to do, and the URL", () => {
+  const url = "http://172.17.0.1:7612/#token=PM0mWATtMWrk8ORqrghs0A";
+  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "172.17.0.1", url, true)).toBe(
+    ONE_ADDRESS("172.17.0.1", url),
   );
 });
