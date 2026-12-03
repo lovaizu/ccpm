@@ -142,8 +142,8 @@ sequenceDiagram
   Over: options in the manifest's `userConfig`, which Claude Code asks for at each install, even
   an option with a default.
 - **The server listens on port 7531 first, and on a free port only where another program uses
-  7531.** A port that stays the same is published to the host of a sandbox once, and a page left
-  open links to it again. A free port keeps a second server, as of another repository, from
+  7531.** The user publishes a port that stays the same to the host of a sandbox once, and a page
+  left open links to it again. A free port keeps a second server, as of another repository, from
   failing. The server started again by `claude --resume` takes the kept port alone.\
   Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
   each start too, which needs a new `sbx port publish` each time.
