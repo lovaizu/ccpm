@@ -445,14 +445,33 @@ test("Given the port of a server kept in use, when the server starts again on it
   });
 });
 
+/**
+ * Listens on `port` of `address`, waiting while another program holds it, and gives the listener,
+ * so that the port stays in use until the test closes it.
+ */
+async function hold(port: number, address: string) {
+  for (;;) {
+    const taken = createServer().listen(port, address);
+    const failed = await new Promise((resolve) => {
+      taken.once("listening", () => resolve(false));
+      taken.once("error", () => resolve(true));
+    });
+    if (!failed) return taken;
+    await Bun.sleep(50);
+  }
+}
+
 test("Given no port and port 7531 in use, when the server starts, then it listens on a free port, which it prints and answers the page on", async () => {
-  // Another program, or this test, holds 7531.
-  const taken = createServer().listen(7531, "127.0.0.1");
-  await new Promise((resolve) => {
-    taken.once("listening", resolve);
-    taken.once("error", resolve);
+  // The test holds 7531 itself, as another program that holds it, such as spot's server of another
+  // session or of another run of the tests, may let it go before the server starts, which would
+  // then take it. It holds the port on ::1, where a session's server, on 127.0.0.1 or 0.0.0.0,
+  // doesn't hold it, so that the test doesn't wait for a session that runs on.
+  const taken = await hold(7531, "::1");
+  const server = await startServer(newRepository(), {
+    ...settingsFor(freePort()),
+    SPOT_ADDRESS: "::1",
+    SPOT_PORT: "",
   });
-  const server = await startServer(newRepository(), { ...settingsFor(freePort()), SPOT_PORT: "" });
   const response = await server.ask("/");
   const ended = await server.stop();
   taken.close();
