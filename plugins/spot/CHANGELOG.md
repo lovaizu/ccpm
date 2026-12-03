@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Installing spot asks no questions, as spot no longer has the Address and Port options. To change the address or port of the page, set `SPOT_ADDRESS` or `SPOT_PORT` under `env` in your Claude Code settings file.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

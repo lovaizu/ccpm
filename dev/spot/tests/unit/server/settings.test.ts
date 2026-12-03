@@ -54,22 +54,22 @@ test("Given a token of 21 characters, when settingsOf reads it, then it refuses,
   });
 });
 
-test("Given an address that is a host name, when settingsOf reads it, then it refuses, naming the setting and where to change it", () => {
+test("Given an address that is a host name, when settingsOf reads it, then it refuses, naming SPOT_ADDRESS and where to change it", () => {
   expect(thrown(() => settingsOf({ ...ENV, SPOT_ADDRESS: "localhost" }))).toEqual({
     type: WrongSetting,
-    message: `the setting address must be an IPv4 or IPv6 address, such as 127.0.0.1, not "localhost"; change it by ${SETTINGS_PLACE}`,
+    message: `SPOT_ADDRESS must be an IPv4 or IPv6 address, such as 127.0.0.1, not "localhost"; change it in ${SETTINGS_PLACE}`,
   });
 });
 
 test("Given no address, when settingsOf reads the settings, then it refuses, naming the empty address", () => {
   expect(thrown(() => settingsOf({ ...ENV, SPOT_ADDRESS: undefined }))).toEqual({
     type: WrongSetting,
-    message: `the setting address must be an IPv4 or IPv6 address, such as 127.0.0.1, not ""; change it by ${SETTINGS_PLACE}`,
+    message: `SPOT_ADDRESS must be an IPv4 or IPv6 address, such as 127.0.0.1, not ""; change it in ${SETTINGS_PLACE}`,
   });
 });
 
 const port = (given: string) =>
-  `the setting port must be a whole number from 1 to 65535, not "${given}"; change it by ${SETTINGS_PLACE}`;
+  `SPOT_PORT must be a whole number from 1 to 65535, not "${given}"; change it in ${SETTINGS_PLACE}`;
 
 test("Given the port 0, when settingsOf reads it, then it refuses, naming the ports it takes", () => {
   expect(thrown(() => settingsOf({ ...ENV, SPOT_PORT: "0" }))).toEqual({

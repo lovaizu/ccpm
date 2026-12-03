@@ -441,7 +441,7 @@ test("Given the port in use, when the server starts on it, then it exits with 2,
   expect(ended).toEqual({
     exitCode: 2,
     stdout: "",
-    stderr: `spot: port ${port} of 127.0.0.1 is in use; set another port by running /plugin, choosing spot, then Configure options\n`,
+    stderr: `spot: port ${port} of 127.0.0.1 is in use; set another port as SPOT_PORT in the env of Claude Code's settings.json\n`,
   });
 });
 

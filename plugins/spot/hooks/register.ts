@@ -15,7 +15,6 @@
 import type {
   EngineInterface,
   ModelForkResult,
-  PluginOptions,
   PromptSubmitResult,
   Register,
   Timer,
@@ -37,6 +36,8 @@ const PULL_MS = 250;
 const SOCKET_URL = "http://spot";
 // What the server prints once it listens: `ready` and the page's address.
 const READY = /^ready (\S+)$/m;
+// The port that the page's server listens on where the user set no SPOT_PORT.
+const PORT = "7531";
 // The input schema of the tools start and stop, which take no input.
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
 
@@ -374,11 +375,11 @@ async function startAgain($: EngineInterface, state: State, sessionId: string): 
 }
 
 // SANDBOX_NAME comes from outside the mod, so a value that names no sandbox is refused, with what
-// it accepts, before the server starts.
+// it accepts, before the server starts. SPOT_ADDRESS and SPOT_PORT, where the user set them in
+// Claude Code's environment, go to the server as they stand, which refuses a wrong one.
 async function runStart(
   $: EngineInterface,
   state: State,
-  options: PluginOptions,
 ): Promise<{ result: string } | { deny: string }> {
   const sandboxName = await $.env.get("SANDBOX_NAME");
   let judgment: Judgment;
@@ -394,8 +395,8 @@ async function runStart(
       state.running?.url ??
       (await start($, state, {
         token: newToken(),
-        address: addressOf(judgment, String(options.address ?? "")),
-        port: String(options.port ?? ""),
+        address: addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? ""),
+        port: (await $.env.get("SPOT_PORT")) ?? PORT,
       }));
   } catch (error) {
     /* istanbul ignore if -- the engine and spot's code throw Error alone */
@@ -498,7 +499,7 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
  * background; keeps the server as the session ends, and starts it again as `claude --resume`
  * resumes that session.
  */
-export const register: Register = (on, options) => {
+export const register: Register = (on) => {
   const state: State = {
     session: { isBusy: false },
     isPulling: false,
@@ -524,7 +525,7 @@ export const register: Register = (on, options) => {
     return next(e);
   });
 
-  on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state, options));
+  on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
 
   // Each prompt of the page goes to the model with what HANDOFF tells it, unseen by the user.

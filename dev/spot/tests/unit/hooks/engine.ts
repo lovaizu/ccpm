@@ -4,7 +4,7 @@
 // how it was recorded, or with a field of the case's own where its Given names it. A call that the
 // test gave no answer fails, naming the call, so that a body that calls the engine once too often
 // shows it.
-import type { EngineInterface, PluginOptions, Register } from "claude-code";
+import type { EngineInterface, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
 
 /** A call that spot made on `$`, by its noun and verb, with what it was given. */
@@ -45,8 +45,10 @@ function errorOf(error: { name: string; message: string }): Error {
 }
 
 // Which answers a call takes, by its noun and verb and what tells its calls apart: the command of
-// process.run, the script that bun runs, or the path that http.fetch asks.
+// process.run, the script that bun runs, the path that http.fetch asks, or the variable that
+// env.get reads.
 function routeOf(call: string, args: unknown[]): string {
+  if (call === "env.get") return `env.get ${args[0] as string}`;
   if (call === "process.run") {
     const argv = args[0] as string[];
     const script = argv[0] === "bun" ? argv[1]?.match(/scripts\/\w+\.ts$/)?.[0] : undefined;
@@ -65,8 +67,8 @@ export type Engine = {
   /**
    * Has the next calls of `route` answer with the recorded `names`, one each, in order, before the
    * answer that `always` gave. `route` is the call's noun and verb, such as `model.fork`, then, for
-   * process.run, the command or `scripts/<script>.ts`, and for http.fetch, the path, such as
-   * `http.fetch /results`.
+   * process.run, the command or `scripts/<script>.ts`, for http.fetch, the path, such as
+   * `http.fetch /results`, and for env.get, the variable, such as `env.get SANDBOX_NAME`.
    */
   answer: (route: string, ...names: CallName[]) => void;
   /**
@@ -103,8 +105,8 @@ export async function settle(): Promise<void> {
   for (let round = 0; round < 1000; round++) await Promise.resolve();
 }
 
-/** Gives the engine, with spot's mod registered on it with `options`. */
-export function engineFor(register: Register, options: PluginOptions = {}): Engine {
+/** Gives the engine, with spot's mod registered on it. */
+export function engineFor(register: Register): Engine {
   const hooks = new Map<string, (...args: any[]) => unknown>();
   const calls: Call[] = [];
   const once = new Map<string, Array<{ name: CallName; more?: Record<string, unknown> }>>();
@@ -185,7 +187,7 @@ export function engineFor(register: Register, options: PluginOptions = {}): Engi
     const hook = rest.pop();
     hooks.set(rest.length > 0 ? `${name} ${rest[0].tool}` : name, hook);
   };
-  register(on as never, options);
+  register(on as never, {});
 
   return {
     $,

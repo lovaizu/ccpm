@@ -61,8 +61,20 @@ Run it in a terminal on the host, then open the address in the host's browser. O
 the port, `/spot:up` gives the address alone.
 
 Where something other than sbx sets `SANDBOX_NAME`, or Claude Code runs in another kind of
-container, run `/plugin`, choose spot, then **Configure options**, and set **Address**: `0.0.0.0` in
-a container, or `127.0.0.1` outside one. Set **Port** there too where another program uses 7531.
+container, set the address that the page listens on as `SPOT_ADDRESS` under
+[`env`](https://code.claude.com/docs/en/settings-reference#env) in a settings file of Claude Code,
+such as `~/.claude/settings.json`: `0.0.0.0` in a container, or `127.0.0.1` outside one. Where
+another program uses port 7531, set `SPOT_PORT` there too:
+
+```json
+{
+  "env": {
+    "SPOT_ADDRESS": "0.0.0.0",
+    "SPOT_PORT": "7600"
+  }
+}
+```
+
 Then start a new session and run `/spot:up`.
 
 When you're done, run `/spot:dn`. spot's server stops and frees its port. The next `/spot:up`, in

@@ -6,10 +6,10 @@ import { isAbsolute } from "node:path";
 const SOCKET_BYTES = 103;
 
 /**
- * Where the user changes spot's address and port in Claude Code 2.1.332, as plugins/spot/README.md
- * says, for a message that sends them there.
+ * Where the user sets SPOT_ADDRESS and SPOT_PORT, as plugins/spot/README.md says, for a message
+ * that sends them there.
  */
-export const SETTINGS_PLACE = "running /plugin, choosing spot, then Configure options";
+export const SETTINGS_PLACE = "the env of Claude Code's settings.json";
 
 /** The server's settings, each read and checked. */
 export type Settings = {
@@ -29,8 +29,9 @@ export type Settings = {
 };
 
 /**
- * A setting that the server can't start with, named with what it accepts: the address and the port
- * as the user sets them in Claude Code by SETTINGS_PLACE, the others as the mod gives them.
+ * A setting that the server can't start with, named with what it accepts: SPOT_ADDRESS and
+ * SPOT_PORT as the user sets them in SETTINGS_PLACE, or as the mod picks them, the others as the
+ * mod gives them.
  */
 export class WrongSetting extends Error {}
 
@@ -54,13 +55,13 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
   const address = env.SPOT_ADDRESS ?? "";
   if (isIP(address) === 0) {
     throw new WrongSetting(
-      `the setting address must be an IPv4 or IPv6 address, such as 127.0.0.1, not "${address}"; change it by ${SETTINGS_PLACE}`,
+      `SPOT_ADDRESS must be an IPv4 or IPv6 address, such as 127.0.0.1, not "${address}"; change it in ${SETTINGS_PLACE}`,
     );
   }
   const port = Number(env.SPOT_PORT ?? "");
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new WrongSetting(
-      `the setting port must be a whole number from 1 to 65535, not "${env.SPOT_PORT ?? ""}"; change it by ${SETTINGS_PLACE}`,
+      `SPOT_PORT must be a whole number from 1 to 65535, not "${env.SPOT_PORT ?? ""}"; change it in ${SETTINGS_PLACE}`,
     );
   }
   const socket = required(env, "SPOT_SOCKET");

@@ -320,7 +320,7 @@ try {
 } catch (error) {
   if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
   fail(
-    `port ${settings.port} of ${settings.address} is in use; set another port by ${SETTINGS_PLACE}`,
+    `port ${settings.port} of ${settings.address} is in use; set another port as SPOT_PORT in ${SETTINGS_PLACE}`,
   );
 }
 serveMod(settings, relay, threads, kept);

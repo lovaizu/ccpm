@@ -136,6 +136,11 @@ sequenceDiagram
   publishing need it. To learn whether the
   user published the port, the mod asks `/spot-probe` through `host.docker.internal`, and the server
   answers with a digest of the token, so the token itself goes nowhere.
+- **The user sets another address or port as `SPOT_ADDRESS` or `SPOT_PORT` in Claude Code's
+  environment.** Each has an answer without the user, so the install asks nothing, and a user who
+  needs another one sets it under `env` in a settings file.\
+  Over: options in the manifest's `userConfig`, which Claude Code asks for at each install, even
+  an option with a default.
 
 ## Related documents
 

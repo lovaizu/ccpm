@@ -37,7 +37,7 @@ const NOT_PUBLISHED = (token: string) =>
   `spot found SANDBOX_NAME set to lovaizu, so this session runs inside the Docker Sandbox (sbx) lovaizu. On the host, run:\n\nsbx port publish lovaizu 7612:7612\n\nThen open http://127.0.0.1:7612/#token=${token}`;
 
 test("Given a session that starts, when spot's mod hears it, then it registers the tools start and stop, then passes the start on", async () => {
-  const engine = engineFor(register, {});
+  const engine = engineFor(register);
   engine.always("tool.register", "tool.register");
   const passed: unknown[] = [];
   await engine.raise("session.start", eventOf("session.start"), (e) => passed.push(e));
@@ -66,7 +66,7 @@ test("Given a session that starts, when spot's mod hears it, then it registers t
 
 test("Given SANDBOX_NAME set to a value with a space, when start runs, then it refuses, naming the value and what it accepts, and starts nothing", async () => {
   const engine = await started();
-  engine.answer("env.get", "env.get SANDBOX_NAME, set to a value with a space");
+  engine.answer("env.get SANDBOX_NAME", "env.get SANDBOX_NAME, set to a value with a space");
   expect([
     await engine.raise("tool.run mcp__spot__start", eventOf("tool.run, start")),
     engine.argsOf("env.get"),
@@ -80,7 +80,7 @@ test("Given SANDBOX_NAME set to a value with a space, when start runs, then it r
   ]);
 });
 
-test("Given SANDBOX_NAME set and no Address set, when start runs and the port isn't published, then the server starts on 0.0.0.0 with a new token and the answer gives the publish command and the URL", async () => {
+test("Given SANDBOX_NAME set and no SPOT_ADDRESS set, when start runs and the port isn't published, then the server starts on 0.0.0.0 with a new token and the answer gives the publish command and the URL", async () => {
   const engine = await started();
   const result = await up(engine);
   const token = tokenOf(engine);
@@ -112,24 +112,29 @@ test("Given SANDBOX_NAME set and no Address set, when start runs and the port is
   ]);
 });
 
-test("Given an Address set and no port set, when start runs, then the server starts on that address with no port, which the server refuses", async () => {
-  const engine = await started({ address: "10.0.0.2" });
+test("Given SPOT_ADDRESS set and SPOT_PORT unset, when start runs, then the server starts on that address and port 7531", async () => {
+  const engine = await started();
+  engine.answer("env.get SPOT_ADDRESS", "env.get SPOT_ADDRESS, set to 10.0.0.2");
+  engine.answer("env.get SPOT_PORT", "env.get SPOT_PORT, unset");
   await up(engine);
-  expect(engine.argsOf("process.spawn")[0]?.[0]).toEqual({
-    argv: ["bun", SERVER],
-    env: {
-      SPOT_TOKEN: tokenOf(engine),
-      SPOT_ADDRESS: "10.0.0.2",
-      SPOT_PORT: "",
-      SPOT_SOCKET: SOCKET,
-      SPOT_DATA: DATA,
+  expect([engine.argsOf("env.get"), engine.argsOf("process.spawn")[0]?.[0]]).toEqual([
+    [["SANDBOX_NAME"], ["SPOT_ADDRESS"], ["SPOT_PORT"]],
+    {
+      argv: ["bun", SERVER],
+      env: {
+        SPOT_TOKEN: tokenOf(engine),
+        SPOT_ADDRESS: "10.0.0.2",
+        SPOT_PORT: "7531",
+        SPOT_SOCKET: SOCKET,
+        SPOT_DATA: DATA,
+      },
     },
-  });
+  ]);
 });
 
 test("Given SANDBOX_NAME unset, when start runs, then the server starts on 127.0.0.1, the port isn't probed, and the answer gives the URL alone", async () => {
   const engine = await started();
-  engine.answer("env.get", "env.get SANDBOX_NAME, unset");
+  engine.answer("env.get SANDBOX_NAME", "env.get SANDBOX_NAME, unset");
   engine.answer("process.hookEnv", "process.hookEnv");
   engine.answer("process.spawn", "process.spawn, the server ready, then stopped by /stop");
   const result = await engine.raise("tool.run mcp__spot__start", eventOf("tool.run, start"));
@@ -150,7 +155,7 @@ test("Given SANDBOX_NAME unset, when start runs, then the server starts on 127.0
 test("Given the server this session runs, when start runs again, then it gives the same URL and starts no other server", async () => {
   const engine = await started();
   await up(engine);
-  engine.answer("env.get", "env.get SANDBOX_NAME, inside the Docker Sandbox lovaizu");
+  engine.answer("env.get SANDBOX_NAME", "env.get SANDBOX_NAME, inside the Docker Sandbox lovaizu");
   engine.answer("http.fetch /spot-probe", "http.fetch, the probe of a port not published");
   const again = await engine.raise("tool.run mcp__spot__start", eventOf("tool.run, start"));
   expect([again, engine.argsOf("process.spawn").length]).toEqual([
