@@ -22,6 +22,7 @@ import type {
   Timer,
   TurnCompleteInput,
 } from "claude-code";
+import { isEveryAddress } from "../server/every";
 import type { Session } from "../server/session";
 import type { Progress as ThreadProgress } from "../server/thread";
 import { idOfPrompt, routeOf, type Params } from "./commands";
@@ -390,24 +391,22 @@ async function runStart(
   } catch (error) {
     return { deny: (error as Error).message };
   }
+  // A server this session already runs keeps the address it started on.
+  const address =
+    state.running?.served.address ?? addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? "");
   let url: string;
   try {
-    // A server this session already runs keeps the address it started on.
-    url =
-      state.running?.url ??
-      (await start($, state, {
-        token: newToken(),
-        address: addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? ""),
-        port: "",
-      }));
+    url = state.running?.url ?? (await start($, state, { token: newToken(), address, port: "" }));
   } catch (error) {
     /* istanbul ignore if -- the engine and spot's code throw Error alone */
     if (!(error instanceof Error)) throw error;
     return { deny: `spot: the server didn't start: ${error.message}` };
   }
-  // Each /spot:up asks again, as the user publishes the port once an earlier answer said to.
-  const isPortPublished = judgment.isInsideSbx && (await isPublished($, url));
-  return { result: startResultOf(judgment, url, isPortPublished) };
+  // Each /spot:up asks again, as the user publishes the port once an earlier answer said to. A
+  // published port can't open the page of a server on one address, so that asks nothing.
+  const isPortPublished =
+    judgment.isInsideSbx && isEveryAddress(address) && (await isPublished($, url));
+  return { result: startResultOf(judgment, address, url, isPortPublished) };
 }
 
 /**

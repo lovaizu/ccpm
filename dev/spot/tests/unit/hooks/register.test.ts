@@ -114,11 +114,20 @@ test("Given SANDBOX_NAME set and no SPOT_ADDRESS set, when start runs and the po
   ]);
 });
 
-test("Given SPOT_ADDRESS set, when start runs, then the server starts on that address", async () => {
+test("Given SANDBOX_NAME set and SPOT_ADDRESS set to one address, when start runs, then the server starts on that address, the port isn't probed, and the answer says why the host's browser can't open the page", async () => {
   const engine = await started();
   engine.answer("env.get SPOT_ADDRESS", "env.get SPOT_ADDRESS, set to 10.0.0.2");
-  await up(engine);
-  expect([engine.argsOf("env.get"), engine.argsOf("process.spawn")[0]?.[0]]).toEqual([
+  const result = await up(engine);
+  expect([
+    result,
+    engine.argsOf("http.fetch").filter(([url]) => String(url).includes("probe")),
+    engine.argsOf("env.get"),
+    engine.argsOf("process.spawn")[0]?.[0],
+  ]).toEqual([
+    {
+      result: `spot found SANDBOX_NAME set to lovaizu, so this session runs inside the Docker Sandbox (sbx) lovaizu, and its server listens on 10.0.0.2 alone, as SPOT_ADDRESS sets it. The host's browser opens the page through a port published to the host only where the server listens on every address of the sandbox, 0.0.0.0 or ::. To open the page from the host, run /spot:dn, remove SPOT_ADDRESS from the env of your Claude Code settings or set it to 0.0.0.0, then start a new session and run /spot:up. Inside the sandbox, open http://127.0.0.1:7612/#token=${tokenOf(engine)}`,
+    },
+    [],
     [["SANDBOX_NAME"], ["SPOT_ADDRESS"]],
     {
       argv: ["bun", SERVER],

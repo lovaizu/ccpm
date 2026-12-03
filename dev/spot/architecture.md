@@ -154,6 +154,13 @@ sequenceDiagram
   whose environment the judgment of sbx misreads sets it under `env` in a settings file.\
   Over: options in the manifest's `userConfig`, which Claude Code asks for at each install, even
   an option with a default.
+- **Inside a Docker Sandbox, `/spot:up` gives the `sbx port publish` command only where the server
+  listens on every address, `0.0.0.0` or `::`.** sbx forwards a published port to the sandbox's
+  network interface, so a server on the sandbox's loopback never gets the connection. The host's
+  browser reaches the port at the host's `127.0.0.1`, and a server on one address refuses that
+  `Host`. On any other address, `/spot:up` asks no probe, and says why the host's browser can't open
+  the page and how to set the address.\
+  Over: the command on every address, as spot 0.1.0 gave it, which the user ran to no end.
 - **The server listens on port 7531 first, and on a free port only where another program uses
   7531.** The user publishes a port that stays the same to the host of a sandbox once, and a page
   left open links to it again. A free port keeps a second server, as of another repository, from

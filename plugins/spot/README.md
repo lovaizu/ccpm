@@ -75,6 +75,10 @@ such as `~/.claude/settings.json`: `0.0.0.0` in a container, or `127.0.0.1` outs
 
 Then start a new session and run `/spot:up`.
 
+Inside sbx, the host's browser opens the page only where spot's server listens on every address,
+`0.0.0.0` or `::`. On any other address, such as `127.0.0.1`, `/spot:up` gives no `sbx port publish`
+command, but says why the host's browser can't open the page and what to do.
+
 When you're done, run `/spot:dn`. spot's server stops and frees its port. The next `/spot:up`, in
 this session or a later one, opens the page where you left off.
 

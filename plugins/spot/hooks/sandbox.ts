@@ -1,7 +1,8 @@
 // What spot's judgment of whether the session runs inside a Docker Sandbox (sbx), by SANDBOX_NAME in
 // the session's environment, changes: the address that spot's server listens on, and what /spot:up
-// tells the user to do to open the page, which inside sbx also turns on whether the page's port is
-// published to the host.
+// tells the user to do to open the page, which inside sbx also turns on the address that the server
+// listens on and whether the page's port is published to the host.
+import { isEveryAddress } from "../server/every";
 
 /**
  * spot's judgment of where the session runs: inside the sbx sandbox `sandboxName`, or outside sbx.
@@ -37,18 +38,30 @@ export function addressOf(judgment: Judgment, setting: string): string {
 }
 
 /**
- * Gives the result of the tool start, what /spot:up tells the user, for the page at `url`: what
- * spot found of SANDBOX_NAME and the judgment it makes of it, then, inside sbx, the page's URL alone
- * where `isPortPublished` says that the page's port is already published to the host, and else the
- * command that publishes it to the host's loopback alone, and the page's URL. Outside sbx,
- * `isPortPublished` changes nothing.
+ * Gives the result of the tool start, what /spot:up tells the user, for the page at `url` of the
+ * server that listens on `address`: what spot found of SANDBOX_NAME and the judgment it makes of it,
+ * then, inside sbx, where the server listens on an address other than every address, why the host's
+ * browser can't open the page, what to do instead, and the page's URL inside the sandbox; else the
+ * page's URL alone where `isPortPublished` says that the page's port is already published to the
+ * host, and else the command that publishes it to the host's loopback alone, and the page's URL.
+ * Outside sbx, `address` and `isPortPublished` change nothing.
  */
-export function startResultOf(judgment: Judgment, url: string, isPortPublished: boolean): string {
+export function startResultOf(
+  judgment: Judgment,
+  address: string,
+  url: string,
+  isPortPublished: boolean,
+): string {
   if (!judgment.isInsideSbx) {
     return `spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx). Open ${url}`;
   }
   const port = new URL(url).port;
   const inside = `spot found SANDBOX_NAME set to ${judgment.sandboxName}, so this session runs inside the Docker Sandbox (sbx) ${judgment.sandboxName}`;
+  // The host's browser reaches a published port at the host's 127.0.0.1, which the sandbox's
+  // loopback never answers, and the server answers only the host that it gave in the URL.
+  if (!isEveryAddress(address)) {
+    return `${inside}, and its server listens on ${address} alone, as SPOT_ADDRESS sets it. The host's browser opens the page through a port published to the host only where the server listens on every address of the sandbox, 0.0.0.0 or ::. To open the page from the host, run /spot:dn, remove SPOT_ADDRESS from the env of your Claude Code settings or set it to 0.0.0.0, then start a new session and run /spot:up. Inside the sandbox, open ${url}`;
+  }
   if (isPortPublished) {
     return `${inside}, whose port ${port} is published to the host. Open ${url}`;
   }
