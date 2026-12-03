@@ -17,6 +17,8 @@ dev = [
   "coverage>=7.10.7; python_full_version < '3.11'",
   "coverage>=7.17.2; python_full_version >= '3.11'",
   "pyrefly>=1.4.0",
+  # On Python 3.9, pytest 8.4.2 keeps GHSA-6w46-j5rx-g56g, as no fixed release runs there. The risk
+  # stays in the checks, which users never run.
   "pytest>=8.4",
   "pytest-xdist>=3.8.0",
   "ruff>=0.17.2",
