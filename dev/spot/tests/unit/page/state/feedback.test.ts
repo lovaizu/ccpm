@@ -7,6 +7,7 @@ import {
   countsByPath,
   drop,
   hasUnseenAnswer,
+  pathsWithUnseenAnswer,
   put,
   reply as replyIn,
   resolve,
@@ -133,6 +134,29 @@ test("Given a thread with an answer the user hasn't seen, when the user sees its
     ["t1"],
     false,
   ]);
+});
+
+test("Given threads on two files, one answered, when the user sees its answers, then only that file holds an unseen answer until then, and none after", async () => {
+  restoreView({ seen: [] });
+  setAll([
+    ANSWERED,
+    ON_FILE,
+    { ...OTHER, path: "dev/a.md", exchanges: [{ id: "o1", comment: "?" }] },
+  ]);
+  flush();
+  const before = [...pathsWithUnseenAnswer()];
+  reply("PUT /api/view");
+  seeAnswers(ANSWERED);
+  flush();
+  await settle();
+  expect([before, [...pathsWithUnseenAnswer()]]).toEqual([["README.md"], []]);
+});
+
+test("Given an answered question on no file and an answered thread on a file, when the page marks the files with unseen answers, then it marks the file alone", () => {
+  restoreView({ seen: [] });
+  setAll([ANSWERED, { id: "q1", exchanges: [{ id: "q1", comment: "Where?", answer: "Here." }] }]);
+  flush();
+  expect([...pathsWithUnseenAnswer()]).toEqual(["README.md"]);
 });
 
 test("Given a comment on lines, when the page sends it, then it resolves with the comment's id once the server holds it, and taken once the session takes it", async () => {

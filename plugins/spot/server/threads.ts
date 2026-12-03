@@ -51,9 +51,11 @@ export class Threads {
    * Takes the page's command `id` before the mod does, and gives what the mod is to take. A
    * `comment`, `{ path?, start?, end?, cell?, comment }`, opens a thread under `id`, on no file
    * where `path` and the lines are left out; a `reply`, `{ thread, comment }`, adds to the thread of
-   * that id, and the mod takes it as `{ path?, start?, end?, cell?, comment }` of that thread. Any
-   * other command passes as it came. Throws WrongMessage, naming what it accepts, for parameters of
-   * neither shape and for a reply to no thread on the page.
+   * that id, and the mod takes it as `{ path?, start?, end?, cell?, earlier, comment }` of that
+   * thread, `earlier` being each comment and reply in it before this one, oldest first, as
+   * `{ comment, answer? }`, with Claude Code's answer where it came. Any other command passes as it
+   * came. Throws WrongMessage, naming what it accepts, for parameters of neither shape and for a
+   * reply to no thread on the page.
    */
   take(id: string, asked: Asked): Asked {
     if (asked.command === "comment") return this.#open(id, asked.params);
@@ -90,9 +92,13 @@ export class Threads {
       throw new WrongMessage('a reply\'s "thread" must be the id of a thread on the page');
     }
     const comment = commentOf(params);
+    const earlier = thread.exchanges.map((exchange) => ({
+      comment: exchange.comment,
+      ...(exchange.answer !== undefined && { answer: exchange.answer }),
+    }));
     thread.exchanges.push({ id, comment, progress: "taken" });
     this.#tell("thread", thread);
-    return { command: "reply", params: { ...placeOf(thread), comment } };
+    return { command: "reply", params: { ...placeOf(thread), earlier, comment } };
   }
 
   // The comment or reply `id`, with the thread that holds it, where a thread on the page does.

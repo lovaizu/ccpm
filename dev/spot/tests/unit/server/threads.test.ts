@@ -105,11 +105,16 @@ test("Given a question on no file, when the server takes it, then it opens a thr
   expect(threads.all()).toEqual([opened as Thread]);
 });
 
-test("Given a question on no file, when the server takes a reply to it, then the mod gets the reply alone, with no place", () => {
-  const { threads } = threadsOf([{ id: "q1", exchanges: [] }]);
+test("Given an answered question on no file, when the server takes a reply to it, then the mod gets the thread before it and the reply, with no place", () => {
+  const { threads } = threadsOf([
+    { id: "q1", exchanges: [{ id: "q1", comment: "Where to start?", answer: "At README.md." }] },
+  ]);
   expect(
     threads.take("r1", { command: "reply", params: { thread: "q1", comment: "And?" } }),
-  ).toEqual({ command: "reply", params: { comment: "And?" } });
+  ).toEqual({
+    command: "reply",
+    params: { earlier: [{ comment: "Where to start?", answer: "At README.md." }], comment: "And?" },
+  });
 });
 
 test("Given a comment on lines with no path, when the server takes it, then it refuses, naming the path, and opens no thread", () => {
@@ -155,9 +160,13 @@ test("Given a comment that is no text, when the server takes it, then it refuses
   ).toEqual({ type: WrongMessage, message: COMMENT });
 });
 
-test("Given a thread on a cell, when the server takes a reply to it, then the thread gains the reply, tells it, and the mod gets the thread's place and the reply", () => {
+test("Given a thread on a cell with an answered comment and an interrupted reply, when the server takes a reply to it, then the thread gains the reply, tells it, and the mod gets the thread's place, each comment before with its answer where it came, and the reply", () => {
+  const before = [
+    { id: "t1", comment: "Why?", handoff: "Handed on.", answer: "Because." },
+    { id: "r0", comment: "And?", interrupted: true as const },
+  ];
   const { threads, told } = threadsOf([
-    { id: "t1", path: "a.md", lines: { start: 4, end: 4, cell: CELL }, exchanges: [] },
+    { id: "t1", path: "a.md", lines: { start: 4, end: 4, cell: CELL }, exchanges: [...before] },
   ]);
   const asked = threads.take("r1", {
     command: "reply",
@@ -167,10 +176,20 @@ test("Given a thread on a cell, when the server takes a reply to it, then the th
     id: "t1",
     path: "a.md",
     lines: { start: 4, end: 4, cell: CELL },
-    exchanges: [{ id: "r1", comment: "More", progress: "taken" }],
+    exchanges: [...before, { id: "r1", comment: "More", progress: "taken" }],
   };
   expect([asked, told]).toEqual([
-    { command: "reply", params: { path: "a.md", start: 4, end: 4, cell: CELL, comment: "More" } },
+    {
+      command: "reply",
+      params: {
+        path: "a.md",
+        start: 4,
+        end: 4,
+        cell: CELL,
+        earlier: [{ comment: "Why?", answer: "Because." }, { comment: "And?" }],
+        comment: "More",
+      },
+    },
     [["thread", changed]],
   ]);
 });

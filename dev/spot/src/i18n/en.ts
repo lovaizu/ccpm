@@ -13,6 +13,8 @@ const en = {
     threads: (count: number) =>
       count === 1 ? "1 unresolved thread" : `${count} unresolved threads`,
     holdsThreads: "Has unresolved threads",
+    newAnswer: "New answer",
+    holdsNewAnswer: "Has a new answer",
   },
   header: {
     branch: "Current branch",

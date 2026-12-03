@@ -1,5 +1,6 @@
 // Which command of the page goes where in Claude Code: to the session as a prompt, to a plugin's
 // agent, to one of Claude Code's slash commands, or to a script of scripts/, and what each is given.
+import { isObject } from "../server/message";
 import { linesIn, type Cell } from "../server/thread";
 
 /** A command's parameters, as the page sent them. */
@@ -68,6 +69,39 @@ function promptText(kind: "comment" | "reply"): (params: Params, id: string) => 
   };
 }
 
+// Whether `value` is one comment or reply of a thread as server/threads.ts gives it in a reply's
+// "earlier": what the user wrote, with Claude Code's answer where it came.
+function isSaid(value: unknown): value is { comment: string; answer?: string } {
+  return (
+    isObject(value) &&
+    typeof value.comment === "string" &&
+    (value.answer === undefined || typeof value.answer === "string")
+  );
+}
+
+// What the thread that a reply follows says before it, oldest first, from the reply's "earlier":
+// each comment and reply, and Claude Code's answer where it came. Claude Code then reads the reply
+// as one to that thread's question, whichever turn or subagent wrote the answers, and a reply such
+// as "yes" answers what the thread last asked.
+function earlierOf(params: Params): string {
+  const { earlier } = params;
+  if (!Array.isArray(earlier) || earlier.length === 0 || !earlier.every(isSaid)) {
+    throw new Error(
+      'a reply\'s "earlier" must be the comments and replies before it in its thread, oldest first, each { "comment": <text>, "answer"?: <text> }',
+    );
+  }
+  const said = earlier.flatMap(({ comment, answer }) => [
+    `<comment>\n${comment}\n</comment>`,
+    ...(answer === undefined ? [] : [`<answer>\n${answer}\n</answer>`]),
+  ]);
+  return `\n\nThe thread that this reply follows reads so far, oldest first:\n\n${said.join("\n\n")}`;
+}
+
+// The prompt of a reply: that of promptText, then the thread before it.
+function replyText(params: Params, id: string): string {
+  return promptText("reply")(params, id) + earlierOf(params);
+}
+
 // The line with which promptText starts, and the id that it names.
 const PROMPT_ID = /^A (?:comment|reply) from spot(?: on .+)? \(([0-9a-f-]{36})\):$/m;
 
@@ -76,7 +110,7 @@ const TABLE: Readonly<Record<string, Route>> = {
   file: { to: "script", script: "file" },
   keys: { to: "script", script: "keys" },
   comment: { to: "prompt", text: promptText("comment") },
-  reply: { to: "prompt", text: promptText("reply") },
+  reply: { to: "prompt", text: replyText },
   compact: { to: "slash", name: "compact" },
   clear: { to: "slash", name: "clear" },
 };
