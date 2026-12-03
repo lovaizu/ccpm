@@ -17,7 +17,9 @@ E2E
 # node, as `tree touched` lists them, not a tap on a screen.
 touch
 # The keywords of a test case's Given, When, and Then, after Gherkin, which
-# keep their capitals in a heading too.
-Given
-When
-Then
+# keep their capitals in a heading too. Each takes its lowercase as well, as
+# the ordinary words when, then, and given are in a heading, where Vale
+# counts a word that differs from an accepted term as a wrong capital.
+[Gg]iven
+[Ww]hen
+[Tt]hen
