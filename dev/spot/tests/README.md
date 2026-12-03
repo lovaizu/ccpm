@@ -13,9 +13,9 @@ types ask for but no caller leaves out.
 Run the tests and the report from the top of the repository:
 
 ```console
-bun install --frozen-lockfile
+(cd dev/checks && bun install --frozen-lockfile)
 export SPOT_COVERAGE="$(mktemp -d)"
-bun run test
+bun run --cwd dev/spot test
 bun dev/spot/tests/coverage/report.ts "$SPOT_COVERAGE"
 ```
 
@@ -23,7 +23,7 @@ bun dev/spot/tests/coverage/report.ts "$SPOT_COVERAGE"
 [coverage/report.ts](coverage/report.ts) prints the share of statements, branches, functions, and
 lines that the cases ran across all of spot's code. Where a module falls short of 100% in any of
 them, the report also lists that module with its shares and the lines that no case ran, and exits
-with 1. [dev/scripts/check.sh](../../scripts/check.sh) runs both on each
+with 1. [dev/checks/check.sh](../../checks/check.sh) runs both on each
 push. Bun's own coverage counts no branch, so [coverage/instrument.ts](coverage/instrument.ts)
 counts with Istanbul as Bun loads each module, in the tests' process and in each server and script
 process that a test starts.
@@ -38,7 +38,7 @@ Each run keeps its records in the folder that `SPOT_COVERAGE` names:
   loaded counted as unrun.
 
 A run takes Bun at the version that `oven-sh/setup-bun` installs in
-[tests.yml](../../../.github/workflows/tests.yml), and its packages from `bun.lock`.
+[tests.yml](../../../.github/workflows/tests.yml), and its packages from `dev/checks/bun.lock`.
 
 ## Checks of a run
 

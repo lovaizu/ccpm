@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "bun --bun vite",
-    "build": "bun --bun vite build"
+    "build": "bun --bun vite build",
+    "test": "bun test --isolate --conditions=browser"
   },
   "dependencies": {
     "@solid-primitives/i18n": "3.0.1",
@@ -39,6 +40,7 @@
     "@playwright/test": "1.65.2",
     "@solidjs/vite-plugin": "3.0.1",
     "@tailwindcss/vite": "4.3.5",
+    "@types/bun": "1.4.5",
     "@types/hast": "3.0.5",
     "@types/istanbul-lib-coverage": "2.0.6",
     "@types/istanbul-lib-instrument": "1.7.8",

@@ -4,8 +4,9 @@
 import solidV2 from "eslint-plugin-solid/configs/v2";
 import { defineConfig, type DummyRuleMap } from "oxlint";
 
-// The folder of spot's page, whose rules are set by its path.
-const PAGE = "dev/spot/src";
+// The folder of spot's page, whose rules are set by its path. Oxlint matches a path outside the
+// folder of its settings by a pattern that begins with **.
+const PAGE = "**/dev/spot/src";
 // The page's layers of components, from the top.
 const LAYERS = ["layouts", "routes", "features", "elements"];
 
@@ -18,8 +19,6 @@ function refusing(folders: string[], message: string): DummyRuleMap {
 export default defineConfig({
   plugins: ["typescript", "import"],
   jsPlugins: ["eslint-plugin-solid", "eslint-plugin-sonarjs"],
-  // What a tool writes: the page as built, and the routes' types that the build generates.
-  ignorePatterns: ["plugins/*/dist/**", "dev/spot/file-routes.d.ts"],
   settings: solidV2.settings,
   rules: {
     "import/no-cycle": "error",

@@ -23,12 +23,12 @@ CI runs these checks on every push:
 - Mermaid's parse of every diagram in the Markdown files
 - Claude Code's check of every manifest
 - that each plugin works from its own folder, uses another plugin only through `dependencies`, and
-  carries its LICENSE, by `dev/scripts/standalone.py`
+  carries its LICENSE, by `dev/checks/standalone.py`
 - each plugin's unit tests, and that they run every line and branch of the plugins' code
 - spot's E2E test, which plays the golden path of spot's README on its real server and page in
   Chromium
-- the checks of the TypeScript and JavaScript in `dev/` and `plugins/`, set in the files at the top
-  of the repository:
+- the checks of the TypeScript and JavaScript in `dev/` and `plugins/`, set in the files of
+  `dev/checks/`:
   - import cycles and a function more complex than one reading can follow, and, in spot's page, the
     rules of Solid 2 and each layer importing only from the layers below it, by Oxlint
   - the format, by oxfmt
@@ -43,29 +43,30 @@ Run the checks from the top of the repository:
 
 ```console
 mise install
-uv sync --locked
-(cd dev/scripts && npm ci --ignore-scripts && node node_modules/@anthropic-ai/claude-code/install.cjs)
-bun install --frozen-lockfile
+uv sync --locked --project dev/checks
+(cd dev/checks && bun install --frozen-lockfile && node node_modules/@anthropic-ai/claude-code/install.cjs)
 (cd dev/spot && node_modules/.bin/playwright install chromium)
-PATH="$PWD/dev/scripts/node_modules/.bin:$PATH" uv run sh dev/scripts/check.sh
+PATH="$PWD/dev/checks/node_modules/.bin:$PATH" uv run --project dev/checks sh dev/checks/check.sh
 ```
 
-`mise install` sets up uv, Node.js, and [Bun](https://bun.sh) at the versions of `mise.toml`, with
-[mise](https://mise.jdx.dev). `uv sync --locked` sets up the tools of `pyproject.toml`'s `dev` group
-in `.venv`, with [uv](https://docs.astral.sh/uv/). Run the checks there. `npm ci` sets up Claude
-Code and Mermaid's parser in `dev/scripts/node_modules`, and `install.cjs` links Claude Code's
-binary. Without them, the checks of the manifests and of the diagrams fail and say how to set them
-up, as a skipped check would pass what nobody checked. `bun install --frozen-lockfile` sets up the
-tools of the TypeScript checks and spot's page in `node_modules` and `dev/spot/node_modules`, from
-`bun.lock`. Without them, the checks of the TypeScript fail the same way. `playwright install
-chromium` downloads the Chromium of the Playwright in `bun.lock`, which spot's E2E test runs.
-Without it, the test fails, and Playwright says how to download it.
+`mise install` sets up uv, Node.js, and [Bun](https://bun.sh) at the versions of
+`.config/mise/config.toml`, with [mise](https://mise.jdx.dev). `uv sync --locked` sets up the tools
+of `dev/checks/pyproject.toml`'s `dev` group in `dev/checks/.venv`, with
+[uv](https://docs.astral.sh/uv/). Run the checks there. `bun install --frozen-lockfile` sets up
+Claude Code, Mermaid's parser, the tools of the TypeScript checks, and spot's page in
+`dev/checks/node_modules` and `dev/spot/node_modules`, from `dev/checks/bun.lock`, and
+`install.cjs` links Claude Code's binary. Without them, the checks of the manifests, of the
+diagrams, and of the TypeScript fail and say how to set them up, as a skipped check would pass what
+nobody checked. `playwright install chromium` downloads the Chromium of the Playwright in
+`dev/checks/bun.lock`, which spot's E2E test runs. Without it, the test fails, and Playwright says
+how to download it.
 
 Each tool the checks install must match the hashes of the files in its lock, so a version replaced
-on PyPI or npm after the lock doesn't install. uv, Node.js, and Bun come from `mise.lock`, and the
-Python tools from `uv.lock`. `uv lock` makes that file from `pyproject.toml`, with each tool at the
-newest version that runs on each Python. Claude Code and Mermaid's parser come from
-`dev/scripts/package-lock.json`, and the TypeScript checks' tools from `bun.lock`.
+on PyPI or npm after the lock doesn't install. uv, Node.js, and Bun come from
+`.config/mise/mise.lock`, and the Python tools from `dev/checks/uv.lock`. `uv lock --project
+dev/checks` makes that file from `dev/checks/pyproject.toml`, with each tool at the newest version
+that runs on each Python. Claude Code, Mermaid's parser, and the TypeScript checks' tools come from
+`dev/checks/bun.lock`.
 
 ## Before each commit and each push
 
@@ -77,10 +78,9 @@ or `gh pr` command, a hook of `.claude/settings.json` checks its title and body.
 lovaizu/repofiles puts these files, and `lefthook-repo.yml` and `.vale.ini` hold what ccpm
 changes.
 
-Before each push, lefthook sets up the packages of `dev/scripts/package-lock.json` and `bun.lock`
-and Playwright's Chromium, runs `sh dev/scripts/check.sh` once in the working tree, and stops the
-push on a failure.
+Before each push, lefthook sets up the packages of `dev/checks/bun.lock` and Playwright's Chromium,
+runs `sh dev/checks/check.sh` once in the working tree, and stops the push on a failure.
 
 Turn the hooks on once in a clone with `lefthook install`. They need mise, which runs uv, Node.js,
-and Bun of `mise.toml`, and what [lovaizu/repofiles](https://github.com/lovaizu/repofiles#readme)
+and Bun of `.config/mise/config.toml`, and what [lovaizu/repofiles](https://github.com/lovaizu/repofiles#readme)
 says it needs.

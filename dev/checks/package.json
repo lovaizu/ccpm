@@ -3,17 +3,17 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "dev/spot"
+    "../spot"
   ],
-  "scripts": {
-    "test": "bun test --isolate --conditions=browser"
-  },
   "devDependencies": {
+    "@anthropic-ai/claude-code": "2.1.334",
     "@types/bun": "1.4.5",
     "eslint-plugin-solid": "0.20.1",
     "eslint-plugin-sonarjs": "4.2.3",
     "jscpd": "5.4.3",
+    "jsdom": "25.0.1",
     "knip": "6.49.0",
+    "mermaid": "12.3.0",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0"
   }

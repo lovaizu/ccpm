@@ -2,7 +2,7 @@
 gets: `kinds` of rn's best practices, of a folder with none, and of a repository that keeps its
 own; `read` of a best practice, one
 missing, and one that isn't JSON; and `judged` without any practice.
-dev/scripts/practices.py holds each of rn's best practices to its schema."""
+dev/checks/practices.py holds each of rn's best practices to its schema."""
 
 from __future__ import annotations
 

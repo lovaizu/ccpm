@@ -160,15 +160,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "053",
-      "task": "Move the checks out of the top of the repository: what all of dev/ and plugins/ share for their checks into dev/checks/, flat, and what spot alone needs into dev/spot/, so that the top holds only what its users and GitHub read and what a tool reads from there alone; every check runs as before, on each push, in CI, and by the commands of dev/README.md.",
-      "kind": "code",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",

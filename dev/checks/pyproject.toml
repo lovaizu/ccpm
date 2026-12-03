@@ -1,5 +1,7 @@
-# The tools that build and check the plugins, set up by `uv sync --locked` from uv.lock, which holds
-# each at the version and hashes of its lock. The plugins' users install nothing here.
+# The tools that build and check the plugins, set up by `uv sync --locked --project dev/checks` from
+# uv.lock, which holds each at the version and hashes of its lock, and their settings, which each
+# tool takes by this file's path from the top of the repository, where the paths below begin. The
+# plugins' users install nothing here.
 [project]
 name = "ccpm"
 version = "0"
@@ -8,7 +10,7 @@ version = "0"
 requires-python = ">=3.9"
 
 [dependency-groups]
-# The checks of dev/scripts/check.sh, on every Python users run.
+# The checks of check.sh, on every Python users run.
 dev = [
   # coverage counts which lines the tests run on each machine that pushes, on every Python, so its
   # last release for each Python older than 3.11 serves there.
@@ -62,7 +64,12 @@ max-statements = 50
 [tool.vulture]
 # Each plugin's code and its tests, and the checks' own code, wherever a plugin adds them.
 paths = ["plugins", "dev"]
-exclude = ["dev/scripts/node_modules/", "dev/spot/node_modules/", "dev/rn/tests/invoicer/"]
+exclude = [
+  "dev/checks/.venv/",
+  "dev/checks/node_modules/",
+  "dev/spot/node_modules/",
+  "dev/rn/tests/invoicer/",
+]
 ignore_decorators = ["@pytest.fixture"]
 ignore_names = ["whitespace_split"]
 min_confidence = 60
@@ -78,7 +85,8 @@ python-version = "3.9"
 [tool.pytest.ini_options]
 # unittest's own pattern, which the names of the tests follow.
 python_files = ["test*.py"]
-# Each plugin's tests lie under dev/, as pytest finds them.
+# Each plugin's tests lie under dev/, as pytest finds them from the top of the repository, which
+# check.sh gives it as its root.
 testpaths = ["dev"]
 norecursedirs = [".*", "__pycache__", "node_modules"]
 addopts = ["-p", "no:cacheprovider"]

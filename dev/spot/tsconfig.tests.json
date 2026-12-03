@@ -12,6 +12,6 @@
     "resolveJsonModule": true,
     "types": ["bun"]
   },
-  "include": ["dev/spot/tests", "dev/spot/file-routes.d.ts"],
-  "exclude": ["dev/spot/tests/unit/hooks"]
+  "include": ["tests", "file-routes.d.ts"],
+  "exclude": ["tests/unit/hooks"]
 }

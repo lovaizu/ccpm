@@ -33,7 +33,7 @@ bun dev/spot/tests/e2e/report.ts "$SPOT_E2E_RECORDS"
 ```
 
 `--repeat-each=3` after `-c dev/spot/tests/e2e` runs the case three times.
-[dev/scripts/check.sh](../../../scripts/check.sh) runs the case once and the report on each push.
+[dev/checks/check.sh](../../../checks/check.sh) runs the case once and the report on each push.
 
 ## Records
 

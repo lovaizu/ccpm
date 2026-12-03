@@ -1,5 +1,5 @@
 // Each Mermaid diagram that GitHub can't draw, found by Mermaid's own parser, run from the top of
-// the repository by dev/scripts/mermaid.sh.
+// the repository by dev/checks/mermaid.sh.
 //
 // The check leaves out the session records in .rn/, as they hold what people said, not what a page
 // shows.

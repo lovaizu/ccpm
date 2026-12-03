@@ -1,10 +1,10 @@
 """Keeps every figure's look in one place, dev/images/figures.css: its colors in light and dark, its
 lines, and its fonts. Run it from the top of the repository as
-`python3 dev/scripts/figures.py write|check`.
+`python3 dev/checks/figures.py write|check`.
 
 A page shows a figure through `<img>`, which reads no other file, so each SVG that git holds
 carries a copy of the style in its own `<style>`. `write` puts the copy in each figure. `check`,
-which dev/scripts/check.sh runs, fails on any figure whose copy lags behind, and on any figure that
+which dev/checks/check.sh runs, fails on any figure whose copy lags behind, and on any figure that
 sets a font or a color of its own, as the figure would then look unlike the rest."""
 
 from __future__ import annotations
@@ -62,7 +62,7 @@ def main(argv: list[str]) -> int:
                 f.write(made)
         else:
             behind.append(
-                f"{path}: its style is not {STYLE}; run `python3 dev/scripts/figures.py write`"
+                f"{path}: its style is not {STYLE}; run `python3 dev/checks/figures.py write`"
             )
     for line in behind:
         print(f"figures.py: {line}", file=sys.stderr)

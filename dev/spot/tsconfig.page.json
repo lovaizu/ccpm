@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["dev/spot/src", "dev/spot/file-routes.d.ts", "dev/spot/vite.config.ts"]
+  "include": ["src", "file-routes.d.ts", "vite.config.ts"]
 }
