@@ -2,10 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- The file tree marks a new answer from Claude Code on its file and on each folder that holds it, so you notice it with the file closed and its folder folded.
+
 ### Changed
 
 - Installing spot asks no questions, as spot no longer has the Address and Port options. To change the address of the page, set `SPOT_ADDRESS` under `env` in your Claude Code settings file.
 - The page listens on a free port where another program uses port 7531, so spot runs in two repositories at once.
+
+### Fixed
+
+- Each thread shows only what Claude Code says about its own question. The answer to one question no longer shows in the thread of another, as when it comes back while Claude Code works on the other comment.
+- A reply reaches Claude Code with its thread so far, so a short reply such as "yes" answers what the thread last asked.
 
 ## [0.1.0] - 2026-12-03
 

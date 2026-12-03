@@ -104,14 +104,17 @@ thread: it proposes a line on Python 3.10, and asks whether to make the edit.
 
 You agree with what Claude Code proposes, so you reply "Fix it so." in the thread.
 
-The reply enters your session as your next prompt, which names the same lines, and Claude Code
-fixes the README. Your session's conversation holds the reply and the fix:
+The reply enters your session as your next prompt, which names the same lines and holds the thread
+so far, and Claude Code fixes the README. Your session's conversation holds the reply and the fix:
 
 ```console
 › Prompt from the spot plugin
 ❯ A reply from spot on README.md, lines 5-9 (b02c72ae-4762-490e-bb60-e05907edeb5e):
 
   Fix it so.
+
+  The thread that this reply follows reads so far, oldest first:
+  …
 
 ● Update(README.md)
   ⎿  Added 2 lines
@@ -149,13 +152,16 @@ them. To comment on a file as a whole, press the plus at the top of the lane.
 
 No. spot hands each comment and reply to the session that ran `/spot:up`, as your next prompt.
 Claude Code knows all that you've talked through so far, and the session's conversation keeps each
-message of the thread, as if you had typed it there.
+comment and reply of the thread, as if you had typed it there.
 
 ### "Does Claude Code's answer land in the right thread?"
 
 Yes. Each prompt names an id of its own, and spot shows the last answer of the turn that the
 prompt started in that prompt's thread alone. A turn that you interrupt shows as interrupted. A
-turn that you start in the terminal shows in no thread.
+turn that you start in the terminal shows in no thread. The answer of a subagent goes to the thread
+of its question alone, and your session never gets it, so Claude Code doesn't write of it while it
+works on another comment. A reply brings Claude Code its thread so far, so a short reply such as
+"yes" answers what the thread last asked.
 
 ### "What if Claude Code is still at work when you send a comment?"
 

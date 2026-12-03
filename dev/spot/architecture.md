@@ -26,7 +26,7 @@ flowchart LR
   D["spot's data folder: preferences.json and the socket"]
   SK -->|call| T
   T -->|served by| M
-  M <-->|"function hooks: prompt.submit, turn.start, turn.complete, agent.spawn"| S
+  M <-->|"function hooks: prompt.submit, turn.start, turn.complete, agent.spawn, agent.report"| S
   M -->|"spawns bun with SPOT_TOKEN, SPOT_ADDRESS, SPOT_PORT, SPOT_SOCKET, SPOT_DATA"| B
   M -->|"HTTP over a Unix socket: GET /commands every 250 ms, POST /results, /progress, /interims, /handoffs, /answers, /session, /stop"| B
   P -->|"HTTP with X-Spot-Token: POST /api/commands, PUT /api/view, PUT /api/preferences, DELETE /api/threads/id, GET /api/images/path"| B
@@ -72,8 +72,9 @@ sequenceDiagram
     S->>M: turn.complete, one sentence that hands the question on
     M->>B: POST /handoffs
     M->>S: submit the next prompt in the queue
-    A->>M: turn.complete, the report
+    A->>M: agent.report, the report
     M->>B: POST /answers
+    Note over M: The mod takes the report, so the main loop never gets it
   else the comment asks for a change
     S->>M: turn.complete, after the change
     M->>B: POST /answers
@@ -98,6 +99,18 @@ sequenceDiagram
   The sentence that hands the question on shows in the thread at once, so the user knows that an
   answer follows.\
   Over: the main loop answering every comment, as each question then waits behind each change.
+- **A subagent's report goes to its question's thread, and never to the main loop.** The mod takes
+  the report at `agent.report`. Claude Code delivers a report into the turn under way, or starts a
+  turn for it, and the main loop writes of it there, so what it wrote would show in the thread of
+  another prompt, or in none. Where the server no longer runs, the report goes to the main loop, so
+  that it isn't lost.\
+  Over: telling the main loop to write nothing of a report, as spot 0.1.0 did, which the main loop
+  didn't always follow: it asked the user about one question in the thread of another.
+- **A reply carries its thread so far: each comment and reply before it, with Claude Code's answer
+  where it came.** The main loop never gets a subagent's report, and a short reply such as "yes"
+  means nothing without what the thread last asked.\
+  Over: the thread's id alone, which leads the main loop to the comment but not to a subagent's
+  answer.
 - **A tool-less fork of the session's own conversation gives the quick word.** A comment sent
   while Claude Code is busy waits for the turn to end. The fork knows what the turn is doing, and
   has no tools, so it only answers and changes nothing. The fork names no effort, as a level other

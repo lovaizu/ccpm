@@ -37,8 +37,14 @@ export const MESSAGES: readonly Message[] = [
 /** What a recorded prompt holds in place of the id of the command that it names. */
 export const ID = "<id>";
 
-/** Gives the prompt that spot's mod submits for `message`, under the command's `id`. */
-export function promptOf(message: { command: string; params: Message["params"] }, id: string) {
+/**
+ * Gives the prompt that spot's mod submits for `message`, under the command's `id`, its parameters
+ * as the server hands them to the mod.
+ */
+export function promptOf(
+  message: { command: string; params: Record<string, unknown> },
+  id: string,
+) {
   const route = routeOf(message.command);
   if (route?.to !== "prompt") throw new Error(`spot's mod sends no prompt for ${message.command}`);
   return route.text(message.params, id);
