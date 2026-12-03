@@ -1,0 +1,527 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Put each deliverable in place in its final shape, each part a later task makes marked TODO: the plugin plugins/spot (manifest, mod hooks/register.ts with /spot and the command table hooks/commands.ts, Bun server server/index.ts bound to a configurable address with token, Host and Origin checks and SSE, scripts/, built front in dist/), the Solid 2 project dev/spot (layouts/, routes/, features/, elements/, state/, api/ under src/, Vite with @solidjs/vite-plugin and Tailwind v4, UI SDK), the five static checks in dev/scripts/check.sh, the marketplace entry and the root README's plugin list, and plugins/spot/README.md.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "05-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make the target's flow: the file tree and the picked file's view, selecting lines and sending a comment that enters the session as a prompt naming the file and lines, and the page showing each change to the file at once through SSE.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Write plugins/spot/README.md: what spot does for its user, its install, starting it by /spot, and reaching the page from a sandbox; and the first entry of plugins/spot/CHANGELOG.md.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend what writing the README found in spot's code: each message that sends the user to /config to change spot's address or port sends them where Claude Code 2.1.332 changes a plugin's options, /plugin, spot, Configure options; the built page in plugins/spot/dist carries the license texts and notices of the third-party code bundled in it, such as UI SDK's Apache-2.0; and the tsconfig.json that Claude Code lays in a plugin's folder as it loads the plugin from there stays out of git, for every plugin of plugins/.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make /spot have the session's Claude judge whether it runs inside sbx, start spot's server on 0.0.0.0 for that run inside sbx and on 127.0.0.1 outside, with the Address setting overriding the judgment where set, and answer with the judgment, the sbx port publish command with the sandbox's name and the port inside sbx, and the page's URL.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make dev/spot/scripts/try.sh, which a developer runs on the host from the worktree's root with the sandbox's name: it publishes the sandbox's port 7531 to the host where sbx port ls doesn't list it yet, then starts Claude Code in the sandbox by sbx exec -it, in the worktree, with --continue and --plugin-dir plugins/spot, so that trying spot takes one command.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Bring plugins/spot/README.md and plugins/spot/CHANGELOG.md to how /spot now reaches the page from a sandbox: no setting to change, /spot's answer giving the sbx port publish command to run on the host.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Make dev/spot/scripts/try.sh start Claude Code in a new session, without --continue, as rn's work goes on there by /rn:up from its commits.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "009",
+      "task": "Make dev/spot/scripts/try.sh take no argument: it finds the sandbox from sbx ls, the one whose workspace is the current folder or the nearest folder above it, and stops, naming the sandboxes it saw, where none or more than one fits.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "010",
+      "task": "Make dev/spot/scripts/try.sh stop before anything, saying to run it on the host, where sbx isn't found, as it is in the sandbox.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Make /spot, inside sbx, give the page's URL alone where its port is already published to the host, and the host's sbx port publish command with the URL where it isn't, telling the two apart by reaching its own server through host.docker.internal at that port. The user publishes the port only once /spot gives the command, so whether the sandbox reaches its server so is checked by the user's try, not before. The README shows both answers.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Make dev/spot/scripts/try.sh run in the sandbox, from the top of the worktree, and only start Claude Code there with spot loaded, by exec claude --plugin-dir plugins/spot, after checking that plugins/spot/.claude-plugin/plugin.json is there; it no longer looks for the sandbox, publishes the port or checks for sbx, and the docs that say it runs on the host change with it.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Make the comment form send by the key that the user's Claude Code submits a prompt with and break a line by the keys it inserts a newline with: those that ~/.claude/keybindings.json binds to chat:submit and chat:newline in its Chat context where it binds them, else Claude Code's defaults, Enter to send and Shift+Enter or Ctrl+J for a new line; an Enter that confirms the IME's conversion sends nothing; plugins/spot/README.md says which keys send.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Bring plugins/spot/README.md and plugins/spot/CHANGELOG.md to the threads: a comment on lines or on the whole file stays on the page as a thread, Claude Code's answer shows in it, the user replies and asks for the fix there, each reply also entering the session's conversation, and Resolve takes the thread off the page.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Make spot's page stand on a design system before the threads are built on it: a design plan for spot made by the frontend-design skill (its color, type, layout and principles, for a developer reviewing their own repository's files beside Claude Code), kept in dev/spot/; its tokens in dev/spot/src/App.css's Tailwind @theme, colors named by role with their dark-mode values, type, spacing and radius; an Element component in dev/spot/src/elements/ for each part the page uses, such as the button and the text field over UI SDK's; and every existing component built from those Elements and tokens, with no Tailwind palette color written outside the tokens.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Make spot's command /spot:up in place of /spot:spot, by naming its skill up, and bring each word of the repository that names the command, in plugins/spot/, dev/spot/ and the top README, to /spot:up.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Make /spot:up answer the user in the language of the conversation, saying all that mcp__spot__start's result says, with its URL and its sbx port publish command exactly as they stand, and bring plugins/spot/README.md's examples of the answer to it.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Make the token in the page's URL 128 random bits written in URL-safe Base64 without padding, 22 characters, in place of 256 bits in 64 hexadecimal digits, wherever spot makes, checks or shows it: the mod, the server, the page and plugins/spot/README.md's examples.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Make spot's page fun and pop, as the user asked of its design, by the frontend-design skill: dev/spot/DESIGN.md's direction, its tokens in dev/spot/src/App.css and its Elements brought to that look, keeping every role, the contrast DESIGN.md gives and the Element for each part; and a switch in the page's header between Light and Dark, which starts from the system's setting and keeps the user's choice across reloads.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "closed": "canceled"
+    },
+    {
+      "id": "015",
+      "task": "Make the threads on spot's page, on the element that the user points at, the same way for text now as for rendered slides and HTML later: the element under the mouse cursor, a line of a text file now, shows a faint glow on its frame; the user picks one element or a run of them and comments there, or comments on the file as a whole; each comment stays as a thread laid over its element, marked there once closed; the mod takes the answer of the turn that each prompt from spot started and the page shows it in that prompt's thread alone, with prompts and answers paired by id so that none goes to another thread; the user replies in a thread, by the same keys as the comment form, each reply submitted to the session as the next prompt naming the file and the lines; Resolve takes a thread off the page; the threads stay while spot's server runs, a reload of the page included.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 2,
+      "entry": "03-refactor",
+      "closed": "canceled"
+    },
+    {
+      "id": "022",
+      "task": "Bring spot's threads, as task 015 made them, to what the user found in their try: a thread opens in a conversation pane at the right of the page, not over the file, its element marked in the file while it is open, the speech bubble marks staying beside their elements; of an element's threads only the focused one is open, the others folded; a thread with an answer the user hasn't seen shows it on its row and on its speech bubble mark; Claude Code's answers show their Markdown rendered; Close and Resolve sit at a thread's bottom left; the borders between the file tree, the file and the conversation pane are dragged to resize them; and plugins/spot/README.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Make spot's page fun and pop, as the user asked of its design, by the frontend-design skill: dev/spot/DESIGN.md's direction, its tokens in dev/spot/src/App.css and its Elements brought to that look, keeping every role, the contrast DESIGN.md gives and the Element for each part; and a switch in the page's header between Light and Dark, which starts from the system's setting and keeps the user's choice across reloads.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Keep spot's conversation pane within its width and the page still as a thread scrolls: a long line in Claude Code's answer, such as in a code block, scrolls or wraps inside the thread in place of pushing the pane past the page's right edge, and a thread scrolling to its newest message moves only the thread, never the page sideways.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Fill the TODO: at plugins/spot/README.md:177 with the rest of the example run as screens of spot's page as it now looks, kept in plugins/spot/images/: Claude Code's answer in the comment's thread in the conversation pane, the user's reply there that asks for the fix, the same reply in the session's conversation, the fixed README, and Resolve taking the thread off the page; comment.png and fixed.png retaken in the page's new look.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Bring spot's threads to the lane that the user pictured in their try: a lane at the right of the file from the start, each thread a card beside its element and the file's own threads at the lane's top beside its path; only one card open at a time, as the panel where the user reads Claude Code's answers and replies, the others folded to a line beside their elements, of an element's several threads the focused one open and the rest folded under it; an open panel pushes the cards below it down and stays within the lane's width, so the file stays in view; a thread with an answer the user hasn't seen shows it on its card; the lane stays open at its width all the time, with no speech bubbles; a new comment's form opens as a card in the lane beside its lines, or at the lane's top for the whole file; the cards keep clear room from the page's right edge; the lane takes the place of the conversation pane; no file's lines wrap, and a line wider than the file pane scrolls sideways; the borders between the file tree, the file and the lane are still dragged to resize them; and plugins/spot/README.md's text, the images' alt text included, says so, its images retaken by task 026.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 2,
+      "entry": "07-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Retake the screens of plugins/spot/README.md's walkthrough, kept in plugins/spot/images/, on spot's page with the lane, and bring the walkthrough's words to what they show.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "closed": "canceled"
+    },
+    {
+      "id": "027",
+      "task": "Show under the comment form and under each thread's reply field the key that sends and the keys that break a line, as the form already takes them from ~/.claude/keybindings.json or Claude Code's defaults, quiet beside the input, and plugins/spot/README.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "Show under each comment or reply that the user sends, in its thread, at once that it was taken, then that it waits while Claude Code is busy, then a spinner with no percentage once the turn that the prompt started runs, until the answer, or the turn interrupted, takes its place; the server tells the page each change of the prompt's state, from what the mod hears; and plugins/spot/README.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "029",
+      "task": "Keep spot's state so that it outlives its server: the work's state, the threads with their answers, the answers seen, the file picked and the card open, in the worktree's .spot/, with a .gitignore there that ignores all of it, and the user's preferences, Light or Dark and the widths of the file tree and the lane, in CLAUDE_PLUGIN_DATA; the server reads them as it starts and writes each change; add /spot:dn, which stops the session's spot server and frees its port; and plugins/spot/README.md says how to stop spot and that the next /spot:up goes on where it left off, in place of saying that a thread is lost once the server stops.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "030",
+      "task": "Show in spot's header the branch checked out, the branch's pull request with a link to it where there is one, and the session's context used as a percentage, in another color past 85% with a word to compact; add Compact and Clear buttons there that do what /compact and /clear do, Compact once Claude Code is idle and saying so while it waits; keep the page working after a clear, a compact, or claude --resume, with its threads as they were; and plugins/spot/README.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "031",
+      "task": "When a comment or a reply comes from spot's page while Claude Code is busy with a turn, post at once in its thread a short answer, made by a quick tool-less completion over the session's own transcript, saying what Claude Code is busy with and that it answers once done, shown on the page apart from Claude Code's own answers; Claude Code's answer follows in that thread as now; where the completion fails or Claude Code is idle, nothing extra is posted; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "032",
+      "task": "Have Claude Code, on each comment or reply from spot's page, hand a question to a background subagent of its own that answers it, and make a request to change a file itself, one at a time; post each subagent's answer in the thread of the comment it answers, with its progress shown as now, so that answers to several questions come back side by side; each question and its answer stay in the terminal's conversation too; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "033",
+      "task": "Redesign spot's page as 'quiet pink' by the frontend-design skill, rewriting dev/spot/DESIGN.md first and the page's tokens and elements after it, so that the whole page follows one set of rules: one tinted neutral gray family, 1px lines in place of ink outlines and offset shadows, small radii, and pink, the one accent, only on the lines picked, the send button and new answers; in the header, no Connected, Light and Dark as one sun and moon icon button, the context used as a thin bar against the model's window with its tokens, such as 420K / 1M, in the warning color past 85%, and Compact and Clear as small icon buttons named on hover; a plus icon on the lane in place of Comment on the file, opening the whole-file comment in the lane; plugins/spot/README.md says so. On the user's try: Compact and Clear as small buttons with their words; the scheme button turning through System, Light and Dark, showing the one in use; icon buttons 32px with 16px icons, as GitHub's; the dark background lifted to about GitHub's dark dimmed; the palette looked over again by the frontend-design skill so that it reads as chosen, not plain, within one gray family and the one pink; the tokens past 85% in the warning color as the bar; spot showing the repository's root whatever folder the session is in; and a file the page restores that is no longer a file of the repository let go quietly.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "034",
+      "task": "Color the code of each file on spot's page by its language, line by line so that picking lines, threads at their lines and folds work as now, in token colors drawn from the page's palette for light and dark as dev/spot/DESIGN.md sets them, a file of no known language shown plain as now; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "035",
+      "task": "Give a Markdown file on spot's page a switch between its source lines and its rendered view, kept as the view is kept; a Mermaid block in the rendered view shows as its diagram, in the page's palette for light and dark, a block it can't draw shown as its source with why; in the rendered view, the user picks a block, such as a paragraph, a list item, a heading or a code block, and comments on the source lines it comes from, its threads shown beside the block as they are beside lines; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "05-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "036",
+      "task": "Show the lane at the right of spot's page from the start, before a file is picked, so that the page keeps one layout; draw the quieter buttons, such as Compact, Clear and Cancel, with no edge, on a light gray ground that darkens on hover, the send button keeping its pink; in a thread's card, Close as a fold mark at its top right, named on hover, that folds the card and keeps the thread, Resolve with its word and a check mark, saying on hover that it takes the thread off the page, and no Reply button, a reply sent by its key as the line under the field names it; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "037",
+      "task": "Show spot's page in English or Japanese: the words the page itself shows, such as its buttons, labels, hover names, confirmations and notices, come from one message file for each language, the Japanese one held to the English one's keys by its type so that a missing word fails the type check, by @solid-primitives/i18n; the page starts in the browser's language, English where it's neither, and an icon button in the header, beside the scheme's, switches the language, the choice kept where the scheme's is kept; Claude Code's own answers stay in the conversation's language; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "038",
+      "task": "Open a Markdown file on spot's page in its rendered view by default, its source lines a switch away, the user's switch kept as the view is kept; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "039",
+      "task": "Show in the file tree on the left of spot's page where threads are: a file with threads not yet resolved carries a badge with their count, and a folder that holds such a file a mark, so that a folded folder shows it too, each kept up as threads come and go; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 2,
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "042",
+      "task": "Place Resolve at the right of a thread's card on spot's page, where the user looks for it, as its word alone, with no check mark, as GitHub shows Resolve conversation; and drop the Send button of the comment form, a comment sent by its key as the line under the field names it, as a reply already is; and name the lane header's Resolve all Clear comments, as it deletes the open file's threads, not marks them resolved; where Claude Code's keys can't be read, the form still has a way to send, and its notice, now ending in a doubled stop after a reason that ends in one, reads cleanly; and show beside the header's globe the short code of the language in use, EN or JP, as Japanese sites name Japanese, so that the button shows the state the page is in, as the scheme's icon shows the scheme in use and its hover name the one a press turns to; and keep the context bar's count in English in either language, such as 420K / 1M, not 42万 / 100万; and close up the gaps between the items at the header's right, the language's and the scheme's buttons the closest, as one group; and drop the dot before spot's name in the header, which reads as a status light; and give the open file's header a close mark, an x at its right as an editor's tab has, named on hover, that closes the file and shows the page as before a file is picked, kept so across reloads; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "044",
+      "task": "Make every word of spot's page short and plain, in English first and then in Japanese, as a tool's UI says it: a label or a hover name a few words, a hint or a confirmation one or two short sentences, a notice what happened and what to do; in dev/spot/src/i18n/en.ts by the Google developer documentation style's UI text, and in dev/spot/src/i18n/ja.ts as natural Japanese that a Japanese developer would write, with the terms that GitHub's and VS Code's Japanese UI use for the same things, such as 解決 and コメント, the same term for the same thing throughout, keeping what each says.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "040",
+      "task": "Where Claude Code hands a question of spot's page to a subagent, show at once in its thread the sentence that Claude Code ends that turn with, saying it handed the question on, as a note beside the answer to come, and the subagent's report as the answer once it comes; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "041",
+      "task": "Give spot's page components their one place, one look and a name that says what each is, keeping what the page does: the file view of routes/index.tsx in features/file, the route only picking the path; pure logic, such as the lane's grouping of cards and Markdown's leaf lines, in .ts modules beside their components; the chevron from Icons, the card's look, the 40px header strip, picking a line or a block, and showing an error as a toast each written once; names that say what each is, such as Card for Panel, and one verb for each kind of callback; dev/spot/DESIGN.md says so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "043",
+      "task": "Color code on spot's page, in a file and in a Markdown code block, by Shiki's bundled Catppuccin themes, Latte in light and Mocha in dark, so that each kind of token, such as a keyword, a string, a function, a type, a number and a comment, reads apart from the others at a glance, in place of the page's own colors of code; plugins/spot/README.md, plugins/spot/dist/LICENSES.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "045",
+      "task": "Open plugins/spot/README.md with a concept clip of 10 to 15 seconds that shows at a glance what spot is for: a line of a file picked on the page, a comment on it, Claude Code's answer in its thread, and the fix showing on the page; recorded from the real page on a sample repository, without the user's own files, as an animated image in plugins/spot/images/, an animated WebP or GIF of a few MB, that plays inline on GitHub with no click and loops; and retake the README's screenshots to show the page as it now is.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "046",
+      "task": "Show in a rendered Markdown file on spot's page each image that the file names by a path in the repository, such as images/concept-model.svg, SVG, PNG, JPEG, GIF and WebP, as GitHub shows it, served by spot's server to the page's token alone and only from inside the repository; an image of another site keeps showing its alt text, as the page loads nothing from other sites; an image that can't be shown shows its alt text with why; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "047",
+      "task": "Let the user pick finer than a block in a rendered Markdown file on spot's page: a single cell of a table, whose comment names the source line of the cell's row and the cell, by its column's header and its text, so that Claude Code knows the very cell; and the lines of a code block, one or a range with Shift as in the source view, such as a line of a directory tree, whose comment names those source lines; each thread shows beside what it's on as a block's thread does; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "048",
+      "task": "Show at the lane's top and bottom edge on spot's page where threads of the open file lie out of view: an arrow up or down with how many threads lie that way, such as ↓ 3, shown only while some do, named on hover; a press scrolls the file to the nearest such thread and opens it, folding the one before, so that from a file just opened at its top the user reaches its threads at once; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "049",
+      "task": "Show the quick word that a fork of the session gives while Claude Code is busy as Claude Code's own on spot's page: no label naming another AI, in the muted text of the note a handed-on question shows, the fork asked to speak as Claude Code in the first person, saying what it's busy with and that it answers once done; plugins/spot/README.md and dev/spot/DESIGN.md say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "050",
+      "task": "Write the unit tests of spot's code by bun test: the server, the mod, the scripts in plugins/spot, and the page's .ts modules in dev/spot/src, running every line and branch, each case named by its Given, When and Then, with each double's result from a record of what the real thing gave, and the repository's checks running them on each push.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "052",
+      "task": "Have spot's mod judge whether the session runs inside sbx by SANDBOX_NAME in the session's environment, in place of Claude's judgment: /spot:up's skill and the start tool take no judgment, the answer says what spot found, and the README and the unit tests follow, every line and branch still run.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "051",
+      "task": "Write a Playwright E2E test of spot's golden path in dev/spot/tests/e2e: the real server on a demo repository and the page in Chromium, a double of the mod replaying recorded real replies; the user picks lines and comments, the prompt names the file and lines, the answer shows in its thread, a change to the file shows with no reload, and Resolve takes the thread off the page.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "053",
+      "task": "Move the checks out of the top of the repository: what all of dev/ and plugins/ share for their checks into dev/checks/, flat, and what spot alone needs into dev/spot/, so that the top holds only what its users and GitHub read and what a tool reads from there alone; every check runs as before, on each push, in CI, and by the commands of dev/README.md.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "054",
+      "task": "Split dev/checks/ into folders: check.sh at its top; scripts/ for the scripts of each check; typescript/ for the TypeScript checks, their tools, settings and lock; python/ for pyproject.toml and uv.lock; claude-code/ for the Claude Code that checks the manifests, with its package.json and lock; mermaid/ for Mermaid's parser with mermaid.sh and mermaid.mjs; every check runs as before, on each push, in CI, and by the commands of dev/README.md.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

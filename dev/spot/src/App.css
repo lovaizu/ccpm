@@ -1,0 +1,139 @@
+/* The page's tokens, as dev/spot/DESIGN.md plans them: its colors by role, each with its light and
+   dark value, its type, spacing, radius, glow and motion. They replace Tailwind's own, so a class
+   names only a token, and UI SDK's look takes them too, beneath Tailwind's utilities, as UI SDK's
+   installation says. Which of the two values shows follows the scheme that src/state/preferences.ts
+   puts on the page. */
+@layer ui-sdk;
+
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+
+@theme static {
+  --color-*: initial;
+  /* One gray family, a rose ash with a plum ink, its steps running the other way on dark, where
+     they lift to about the lightness of GitHub's dark dimmed. */
+  --color-canvas: light-dark(#f3ebef, #241e23);
+  --color-sheet: light-dark(#fdfafb, #2a2429);
+  --color-raised: light-dark(#fdfafb, #352e33);
+  --color-float: light-dark(#fdfafb, #322b31);
+  --color-bubble: light-dark(#efe3e9, #3f373d);
+  --color-ink: light-dark(#2b1f27, #e3d8de);
+  --color-ink-muted: light-dark(#6d5b66, #b0a1aa);
+  --color-rule: light-dark(#e5d8de, #4f454c);
+  --color-input: light-dark(#8c7884, #968893);
+  --color-hover: light-dark(#ebdfe5, #40373e);
+  /* A step past hover, for a quiet button, which rests on hover's gray, under the pointer. */
+  --color-hover-deep: light-dark(#dfd0d7, #4d434a);
+  --color-focus: light-dark(#2b1f27, #e3d8de);
+  /* The one accent, a peony, and the colors that only say a state. */
+  --color-spot: light-dark(#c4185f, #f574aa);
+  --color-on-spot: light-dark(#ffffff, #2a0716);
+  --color-mark: light-dark(#fbe3ed, #552a40);
+  --color-warn: light-dark(#9a4a00, #eba640);
+  --color-danger: light-dark(#b3261e, #ff9488);
+  /* The hues of GitHub's alerts of a note, a tip, and what's important, dulled toward the grays. */
+  --color-note: light-dark(#3b6597, #94b6e0);
+  --color-tip: light-dark(#3a734a, #8fc79c);
+  --color-important: light-dark(#7448a3, #c4a6ea);
+
+  /* Japanese comes in the comments, so each stack ends with faces that hold kana and kanji. */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", Menlo, Consolas, "Hiragino Sans", "Noto Sans Mono CJK JP", monospace;
+
+  --text-*: initial;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-code: 0.8125rem;
+  --text-code--line-height: 1.5rem;
+  --text-title: 1rem;
+  --text-title--line-height: 1.5rem;
+  /* A rendered document's text and its headings, at about GitHub's sizes, the lines a little apart
+     for kana and kanji. */
+  --text-document: 1rem;
+  --text-document--line-height: 1.75rem;
+  --text-heading-1: 1.875rem;
+  --text-heading-1--line-height: 2.5rem;
+  --text-heading-2: 1.5rem;
+  --text-heading-2--line-height: 2rem;
+  --text-heading-3: 1.25rem;
+  --text-heading-3--line-height: 1.75rem;
+
+  --spacing: 0.25rem;
+
+  /* Small corners, each a step rounder than the shape inside it. */
+  --radius-*: initial;
+  --radius-control: 0.25rem;
+  --radius-panel: 0.375rem;
+  --radius-bubble: 0.625rem;
+
+  --shadow-*: initial;
+  /* The faint glow on the frame of the element under the mouse cursor: the muted gray, thin. */
+  --shadow-glow:
+    0 0 0 1px light-dark(#6d5b6633, #b0a1aa33), 0 0 6px 1px light-dark(#6d5b6622, #b0a1aa22);
+
+  --animate-*: initial;
+  /* The two motions that come unasked: the dot of an answer not yet read pops in once, and the
+     ring turns while Claude Code works on a comment. */
+  --animate-pop: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-spin: spin 1s linear infinite;
+
+  @keyframes pop {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* The scheme that the page shows: the system's until the user picks one in the header. */
+:root,
+[data-color-scheme="system"] {
+  color-scheme: light dark;
+}
+
+[data-color-scheme="light"] {
+  color-scheme: light;
+}
+
+[data-color-scheme="dark"] {
+  color-scheme: dark;
+}
+
+:root {
+  --ui-background: var(--color-raised);
+  --ui-foreground: var(--color-ink);
+  --ui-muted: var(--color-hover);
+  --ui-muted-foreground: var(--color-ink-muted);
+  --ui-border: var(--color-rule);
+  --ui-input: var(--color-input);
+  --ui-primary: var(--color-spot);
+  --ui-primary-foreground: var(--color-on-spot);
+  --ui-destructive: var(--color-danger);
+  --ui-ring: var(--color-focus);
+  --ui-ring-border: var(--color-focus);
+  /* Lines draw the structure, so nothing of UI SDK casts a shadow. */
+  --ui-shadow: none;
+  --ui-radius: var(--radius-control);
+  --ui-spacing: var(--spacing);
+  --ui-font-size: var(--text-body);
+  --ui-font-sans: var(--font-sans);
+  --ui-font-mono: var(--font-mono);
+}
+
+/* A focus ring 2px wide, outside its control, in place of UI SDK's 4px one; a class of a control
+   still sets its own, as Tailwind's utilities come after this layer. */
+@layer components {
+  :where([data-slot]):focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+}

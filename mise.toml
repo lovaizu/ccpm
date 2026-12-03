@@ -1,6 +1,0 @@
-# The tools that the checks before each push need on the machine, which mise
-# installs on one that has none, such as a new sandbox. Node.js is of the
-# major version that the workflow Tests sets up.
-[tools]
-uv = "0.13.7"
-node = "24.23.0"

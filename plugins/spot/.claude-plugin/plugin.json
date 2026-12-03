@@ -1,0 +1,23 @@
+{
+  "name": "spot",
+  "description": "spot lets you give feedback on any file of your repository at the very place it's about, from a page in your browser, talk it through in the same Claude Code session, and see each fix on the page as Claude Code makes it.",
+  "version": "0.1.0",
+  "author": {
+    "name": "lovaizu"
+  },
+  "homepage": "https://github.com/lovaizu/ccpm/blob/main/plugins/spot/README.md",
+  "repository": "https://github.com/lovaizu/ccpm",
+  "userConfig": {
+    "address": {
+      "type": "string",
+      "title": "Address",
+      "description": "The IP address that spot's page listens on, in place of the one /spot:up picks: 0.0.0.0 where SANDBOX_NAME is set, as inside a Docker Sandbox (sbx), and 127.0.0.1 elsewhere. Leave it empty to let /spot:up pick."
+    },
+    "port": {
+      "type": "number",
+      "title": "Port",
+      "description": "The port that spot's page listens on, from 1 to 65535.",
+      "default": 7531
+    }
+  }
+}

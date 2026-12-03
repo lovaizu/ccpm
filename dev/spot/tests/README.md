@@ -1,0 +1,81 @@
+# Test implementation
+
+## Report
+
+The report serves one decision: whether every behavior of spot's code still holds, so that a
+change can go out. Every case passes, and the cases run every line and branch of spot's server,
+mod, scripts, and the page's `.ts` modules.
+
+Each branch that no input reaches carries an `istanbul ignore` hint, at that branch alone, that says
+why: a rethrow of an error of another kind than the one caught, and a default after `??` that the
+types ask for but no caller leaves out.
+
+Run the tests and the report from the top of the repository:
+
+```console
+(cd dev/checks/typescript && bun install --frozen-lockfile)
+export SPOT_COVERAGE="$(mktemp -d)"
+bun run --cwd dev/spot test
+bun dev/spot/tests/coverage/report.ts "$SPOT_COVERAGE"
+```
+
+`bun run test` prints each case that fails, with the file and the line where its check failed.
+[coverage/report.ts](coverage/report.ts) prints the share of statements, branches, functions, and
+lines that the cases ran across all of spot's code. Where a module falls short of 100% in any of
+them, the report also lists that module with its shares and the lines that no case ran, and exits
+with 1. [dev/checks/check.sh](../../checks/check.sh) runs both on each
+push. Bun's own coverage counts no branch, so [coverage/instrument.ts](coverage/instrument.ts)
+counts with Istanbul as Bun loads each module, in the tests' process and in each server and script
+process that a test starts.
+
+## Records
+
+Each run keeps its records in the folder that `SPOT_COVERAGE` names:
+
+- `<process>-<id>.json`: what one process of the run counted, by each module's path, in Istanbul's
+  form.
+- `coverage-final.json`: what every process counted, merged, with each module that no process
+  loaded counted as unrun.
+
+A run takes Bun at the version that `oven-sh/setup-bun` installs in
+[tests.yml](../../../.github/workflows/tests.yml), and its packages from
+`dev/checks/typescript/bun.lock`.
+
+## Checks of a run
+
+Each case is a test in [unit/](unit/), in the folder of the part it checks and the file of the
+module, named by its Given, When, and Then.
+
+## Checks and judges
+
+No case asks a judge. Each double of something outside spot gives each result from a record of
+what the real thing gave, and each record file names the real thing it comes from and the steps
+that made it:
+
+- [unit/hooks/engine.ts](unit/hooks/engine.ts), Claude Code's engine that the mod runs in, from
+  [claude-code-2.1.334.json](unit/hooks/recorded/claude-code-2.1.334.json).
+- [unit/page/browser.ts](unit/page/browser.ts), the browser's requests to spot's server, from
+  [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json) and
+  [chromium-159.json](unit/page/recorded/chromium-159.json).
+
+A case whose Given names what the real thing never gives, such as `gh` output that names no pull
+request, or an event that spot's server checks before it sends, changes only that field of a
+record, by the double's `answerWith` or `replyChanged`.
+
+Two doubles stand in for parts of spot that no test can load unchanged:
+
+- In [register-agent.test.ts](unit/hooks/register-agent.test.ts), the command table routes a
+  comment to a plugin's agent, as no command of spot's table takes the mod's agent route yet.
+- In [router.test.ts](unit/page/router.test.ts), `virtual:file-routes` holds the routes that
+  filesystem-routing's own scanner reads from `src/routes/`, and each page's module stands in by a
+  page that names its file, as only Vite's plugin serves the module and bun test doesn't compile
+  Solid's JSX.
+
+The tests run the server, the scripts, git, and the page's packages themselves, with no double.
+
+## Stages
+
+1. One module, `server/probe.ts`: its case passed, and the report counted it.
+2. Each part in turn, the server, the scripts, the mod, and the page: each case passed.
+3. Every case three times, each in a shuffled order, by `bun run test --randomize` with the seeds
+   11, 22, and 33: each case passed every time.

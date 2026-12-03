@@ -1,0 +1,14 @@
+{"at":1796210087972,"kind":"did","name":"open the page","passed":true}
+{"at":1796210088217,"kind":"did","name":"open README.md","passed":true}
+{"at":1796210088533,"kind":"did","name":"show its source","passed":true}
+{"at":1796210088595,"kind":"did","name":"press line 5","passed":true}
+{"at":1796210088629,"kind":"did","name":"press line 9 with Shift","passed":true}
+{"at":1796210088641,"kind":"did","name":"write the comment and send it","passed":true}
+{"at":1796210088747,"kind":"then","name":"the comment's prompt names the file and the lines","passed":true,"saw":"A comment from spot on README.md, lines 5-9 (6905f79e-614c-4346-a678-c04caee85516):\n\nWhich Python does tidy need? This section doesn't say."}
+{"at":1796210088758,"kind":"then","name":"the answer shows in the comment's thread","passed":true,"saw":"The repository doesn't say which Python tidy needs. No file declares a version. Going by what the code uses, tidy needs Python 3.6 or newer to run. Installing it from this source probably needs 3.7 or newer, but I haven't confirmed that."}
+{"at":1796210088778,"kind":"did","name":"write the reply and send it","passed":true}
+{"at":1796210089133,"kind":"then","name":"the reply's prompt names the same file and lines","passed":true,"saw":"A reply from spot on README.md, lines 5-9 (169b9f94-5fef-43a1-86c1-78829029cf3c):\n\nFix it so."}
+{"at":1796210089180,"kind":"then","name":"the fixed file shows with no reload","passed":true,"saw":{"added":"tidy needs Python 3.7 or later. Install it with pip:","load":"first"}}
+{"at":1796210089184,"kind":"then","name":"the reply's answer shows in the thread","passed":true,"saw":"The Installation section now says tidy needs Python 3.7 or later, and pyproject.toml declares the same limit with requires-python = \">=3.7\". I committed both as 28cb6ca. I didn't push it, because this repository has no remote."}
+{"at":1796210089231,"kind":"did","name":"press Resolve","passed":true}
+{"at":1796210089322,"kind":"then","name":"Resolve takes the thread off the page","passed":true,"saw":{"threads":0}}

@@ -2,7 +2,7 @@
 paths:
   - "**/*.svg"
   - "dev/images/**"
-  - "dev/scripts/figures.py"
+  - "dev/checks/scripts/figures.py"
 ---
 
 # Figures in ccpm
@@ -11,9 +11,9 @@ These rules make every figure of the repository look alike in light and dark the
 
 - **Take a figure's whole look from `dev/images/figures.css`: its colors in light and dark, its
   lines, its text sizes, and its fonts.** Put the style into each figure with
-  `python3 dev/scripts/figures.py write`, and give each shape and each text a class of that file.
-  `dev/scripts/check.sh` fails on a figure whose copy of the style differs from the file. It also
-  fails on a figure that sets a font or a color of its own.
+  `python3 dev/checks/scripts/figures.py write`, and give each shape and each text a class of that
+  file. `dev/checks/check.sh` fails on a figure whose copy of the style differs from the file. It
+  also fails on a figure that sets a font or a color of its own.
   - Rationale: a reader learns from one figure what a color or a dashed line means, and reads the
     next figure by it. With one file, one change reaches every figure.
 - **Give each new class its dark color as well, under the file's

@@ -1,0 +1,17 @@
+{
+ "case": "Given tidy's README, when the user comments on lines 5-9, replies Fix it so., and resolves the thread, then each step shows on the page",
+ "spot": "0.1.0",
+ "bun": "1.4.5",
+ "playwright": "1.65.2",
+ "chromium": "159.0.8154.6",
+ "claudeCode": "2.1.334",
+ "model": "claude-opus-5-5",
+ "start": {
+  "head": "e6e64c1bae144d37cba440fc65b122f9875d4065",
+  "isClean": true,
+  "isWorkKept": false
+ },
+ "end": {
+  "status": "passed"
+ }
+}

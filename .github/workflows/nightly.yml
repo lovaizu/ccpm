@@ -29,8 +29,8 @@ jobs:
           heads=$(gh pr list --repo "$REPO" --state open --json headRefName,isCrossRepository \
             --jq '.[] | select(.isCrossRepository | not) | .headRefName')
           for ref in main $heads; do
-            # Only a branch that holds dev/scripts/check.sh has the checks this run starts.
-            if gh api "repos/$REPO/contents/dev/scripts/check.sh?ref=$ref" --silent 2>/dev/null
+            # Only a branch that holds dev/checks/check.sh has the checks this run starts.
+            if gh api "repos/$REPO/contents/dev/checks/check.sh?ref=$ref" --silent 2>/dev/null
             then
               gh workflow run nightly.yml --repo "$REPO" --ref "$ref"
             fi
@@ -59,16 +59,27 @@ jobs:
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
       - env:
           UV_PYTHON: ${{ steps.python.outputs.python-path }}
-        run: uv sync --locked ${{ matrix.python == '3.x' && '--group test-quality' || '' }}
+        run: uv sync --locked --project dev/checks/python ${{ matrix.python == '3.x' && '--group test-quality' || '' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-      - working-directory: dev/scripts
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+      # This step installs the TypeScript checks' tools and spot's page, Claude Code, and Mermaid's
+      # parser for dev/checks/check.sh, each from the bun.lock of its folder in dev/checks/.
+      - working-directory: dev/checks
         run: |
-          npm ci --ignore-scripts
-          node node_modules/@anthropic-ai/claude-code/install.cjs
-          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
-      - run: uv run --no-sync sh dev/scripts/check.sh
+          for tools in typescript claude-code mermaid; do
+            bun install --cwd "$tools" --frozen-lockfile
+          done
+          node claude-code/node_modules/@anthropic-ai/claude-code/install.cjs
+          echo "$PWD/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
+      # This step installs the Chromium of the Playwright in dev/checks/typescript/bun.lock, with
+      # the system's libraries it needs, for spot's E2E test in dev/checks/check.sh.
+      - working-directory: dev/spot
+        run: node_modules/.bin/playwright install --with-deps chromium
+      - run: uv run --project dev/checks/python --no-sync sh dev/checks/check.sh
 
   prose:
     if: github.event_name == 'workflow_dispatch'

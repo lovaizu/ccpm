@@ -1,0 +1,223 @@
+import { expect, jest, test } from "bun:test";
+import { WrongMessage } from "../../../../../plugins/spot/server/message";
+import {
+  commandOf,
+  endingOf,
+  handoffOf,
+  interimOf,
+  isRefusal,
+  objectOf,
+  progressOf,
+  Relay,
+  resultOf,
+} from "../../../../../plugins/spot/server/relay";
+import { thrown } from "../thrown";
+
+test("Given a JSON object, when objectOf reads it, then it gives the object", () => {
+  expect(objectOf('{"a":1}', "a view")).toEqual({ a: 1 });
+});
+
+test("Given text that isn't JSON, when objectOf reads it, then it refuses, naming what must be JSON", () => {
+  expect(thrown(() => objectOf("{", "a view"))).toEqual({
+    type: WrongMessage,
+    message: "a view must be JSON",
+  });
+});
+
+test("Given a JSON list, when objectOf reads it, then it refuses, naming what must be an object", () => {
+  expect(thrown(() => objectOf("[]", "a view"))).toEqual({
+    type: WrongMessage,
+    message: "a view must be a JSON object",
+  });
+});
+
+test("Given a command of lowercase letters and hyphens with its parameters, when commandOf reads it, then it gives both alone", () => {
+  expect(commandOf('{"command":"keys-read","params":{"a":1},"x":2}')).toEqual({
+    command: "keys-read",
+    params: { a: 1 },
+  });
+});
+
+const NAME = 'a command\'s "command" must be a name of lowercase letters and hyphens';
+
+test("Given a command named in capitals, when commandOf reads it, then it refuses, naming the name's form", () => {
+  expect(thrown(() => commandOf('{"command":"Tree","params":{}}'))).toEqual({
+    type: WrongMessage,
+    message: NAME,
+  });
+});
+
+test("Given a command whose name is no text, when commandOf reads it, then it refuses, naming the name's form", () => {
+  expect(thrown(() => commandOf('{"command":1,"params":{}}'))).toEqual({
+    type: WrongMessage,
+    message: NAME,
+  });
+});
+
+test("Given a command with no parameters, when commandOf reads it, then it refuses, naming the parameters", () => {
+  expect(thrown(() => commandOf('{"command":"tree"}'))).toEqual({
+    type: WrongMessage,
+    message: 'a command\'s "params" must be a JSON object',
+  });
+});
+
+test("Given a result of any value under an id, when resultOf reads it, then it gives the id and the value", () => {
+  expect(resultOf('{"id":"c1","result":{"paths":["a"]}}')).toEqual({
+    id: "c1",
+    result: { paths: ["a"] },
+  });
+});
+
+test("Given a result whose id is a number, when resultOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => resultOf('{"id":1,"result":1}'))).toEqual({
+    type: WrongMessage,
+    message: "a result's \"id\" must be a command's id",
+  });
+});
+
+test("Given an answer, when endingOf reads it, then it gives the id and the answer", () => {
+  expect(endingOf('{"id":"c1","answer":"Done."}')).toEqual({
+    id: "c1",
+    ending: { answer: "Done." },
+  });
+});
+
+test("Given an interrupted turn, when endingOf reads it, then it gives the id and interrupted", () => {
+  expect(endingOf('{"id":"c1","interrupted":true}')).toEqual({
+    id: "c1",
+    ending: { interrupted: true },
+  });
+});
+
+const ENDING =
+  'an answer must hold either "answer", the text of Claude Code\'s answer, or "interrupted": true';
+
+test("Given both an answer and interrupted, when endingOf reads them, then it refuses, naming the two forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","answer":"a","interrupted":true}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given interrupted as false, when endingOf reads it, then it refuses, naming the two forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","interrupted":false}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given an answer with no id, when endingOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => endingOf('{"answer":"a"}'))).toEqual({
+    type: WrongMessage,
+    message: "an answer's \"id\" must be a command's id",
+  });
+});
+
+test("Given the step waiting, when progressOf reads it, then it gives the id and waiting", () => {
+  expect(progressOf('{"id":"c1","progress":"waiting"}')).toEqual({ id: "c1", progress: "waiting" });
+});
+
+test("Given the step running, when progressOf reads it, then it gives the id and running", () => {
+  expect(progressOf('{"id":"c1","progress":"running"}')).toEqual({ id: "c1", progress: "running" });
+});
+
+test("Given the step taken, when progressOf reads it, then it refuses, naming the mod's two steps", () => {
+  expect(thrown(() => progressOf('{"id":"c1","progress":"taken"}'))).toEqual({
+    type: WrongMessage,
+    message: 'a step\'s "progress" must be "waiting" or "running"',
+  });
+});
+
+test("Given a quick word with spaces at its ends, when interimOf reads it, then it gives the id and the word without them", () => {
+  expect(interimOf('{"id":"c1","interim":"  Busy.\\n"}')).toEqual({ id: "c1", interim: "Busy." });
+});
+
+test("Given a quick word of spaces alone, when interimOf reads it, then it refuses, naming its text", () => {
+  expect(thrown(() => interimOf('{"id":"c1","interim":"  "}'))).toEqual({
+    type: WrongMessage,
+    message: 'a quick word\'s "interim" must be its text',
+  });
+});
+
+test("Given a quick word that is no text, when interimOf reads it, then it refuses, naming its text", () => {
+  expect(thrown(() => interimOf('{"id":"c1","interim":1}'))).toEqual({
+    type: WrongMessage,
+    message: 'a quick word\'s "interim" must be its text',
+  });
+});
+
+test("Given a handoff with spaces at its ends, when handoffOf reads it, then it gives the id and the note without them", () => {
+  expect(handoffOf('{"id":"c1","handoff":" Handed on. "}')).toEqual({
+    id: "c1",
+    handoff: "Handed on.",
+  });
+});
+
+test("Given a handoff of no text, when handoffOf reads it, then it refuses, naming its text", () => {
+  expect(thrown(() => handoffOf('{"id":"c1","handoff":""}'))).toEqual({
+    type: WrongMessage,
+    message: 'a handoff\'s "handoff" must be the text that Claude Code handed the question on with',
+  });
+});
+
+test("Given an object whose error is text, when isRefusal reads it, then it is a refusal", () => {
+  expect(isRefusal({ error: "no" })).toBe(true);
+});
+
+test("Given an object whose error is no text, when isRefusal reads it, then it is no refusal", () => {
+  expect(isRefusal({ error: 1 })).toBe(false);
+});
+
+test("Given text, when isRefusal reads it, then it is no refusal", () => {
+  expect(isRefusal("error")).toBe(false);
+});
+
+test("Given two commands held, when the mod takes them twice, then the first take gives both in order and the second none", () => {
+  const relay = new Relay();
+  relay.hold({ id: "1", command: "tree", params: {} });
+  relay.hold({ id: "2", command: "keys", params: {} });
+  expect([relay.take(), relay.take()]).toEqual([
+    [
+      { id: "1", command: "tree", params: {} },
+      { id: "2", command: "keys", params: {} },
+    ],
+    [],
+  ]);
+});
+
+async function readAll(stream: ReadableStream<string>): Promise<string> {
+  let text = "";
+  for await (const chunk of stream) text += chunk;
+  return text;
+}
+
+test("Given a page that follows the stream, when an event is told and the page leaves, then the stream holds ready, then the event, and ends", async () => {
+  const relay = new Relay();
+  const leave = new AbortController();
+  const stream = relay.stream(leave.signal, { threads: [] });
+  relay.tell("changed", { path: "a.md" });
+  leave.abort();
+  expect(await readAll(stream)).toBe(
+    'event: ready\ndata: {"threads":[]}\n\nevent: changed\ndata: {"path":"a.md"}\n\n',
+  );
+});
+
+test("Given a page that has left the stream, when an event is told, then nothing reaches it", async () => {
+  const relay = new Relay();
+  const leave = new AbortController();
+  const stream = relay.stream(leave.signal, 1);
+  leave.abort();
+  relay.tell("changed", { path: "a.md" });
+  expect(await readAll(stream)).toBe("event: ready\ndata: 1\n\n");
+});
+
+test("Given a page that follows the stream with nothing told, when 10 seconds pass, then a keep-alive comment reaches it", async () => {
+  const relay = new Relay();
+  const leave = new AbortController();
+  jest.useFakeTimers();
+  const stream = relay.stream(leave.signal, 1);
+  jest.advanceTimersByTime(10_000);
+  jest.useRealTimers();
+  leave.abort();
+  expect(await readAll(stream)).toBe("event: ready\ndata: 1\n\n: keep-alive\n\n");
+});

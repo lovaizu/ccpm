@@ -1,0 +1,463 @@
+import { expect, test } from "bun:test";
+import { mkdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
+import { createServer } from "node:net";
+import { join } from "node:path";
+import { newRepository } from "../folders";
+import { PLUGIN } from "../processes";
+import { freePort, runServer, settingsFor, startServer, TOKEN, type Server } from "./server";
+
+const VERSION = JSON.parse(
+  readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf8"),
+).version;
+const INDEX = readFileSync(join(PLUGIN, "dist", "index.html"), "utf8");
+const PAGE_HEADERS = {
+  "content-security-policy":
+    "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+  "referrer-policy": "no-referrer",
+  "x-content-type-options": "nosniff",
+};
+
+async function answerOf(response: Response) {
+  return { status: response.status, text: await response.text() };
+}
+
+/** Reads the page's stream of events until it holds `count` of them, and gives each. */
+async function eventsOf(
+  server: Server,
+  count: number,
+  act: () => Promise<unknown> = async () => {},
+) {
+  const leave = new AbortController();
+  const response = await server.ask("/api/events", { signal: leave.signal });
+  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  const read = async () => {
+    while (text.split("\n\n").length - 1 < count)
+      text += decoder.decode((await reader.read()).value, { stream: true });
+  };
+  // The first event, ready, comes before the act, so that what it tells reaches the stream.
+  while (!text.includes("\n\n"))
+    text += decoder.decode((await reader.read()).value, { stream: true });
+  await act();
+  await read();
+  leave.abort();
+  return text
+    .split("\n\n")
+    .filter((block) => block !== "")
+    .map((block) => {
+      const [event, data] = block.split("\n");
+      return { event: event?.slice("event: ".length), data: JSON.parse(data?.slice(6) ?? "") };
+    });
+}
+
+const json = (value: unknown) => ({ body: JSON.stringify(value) });
+
+test("Given a repository with no work kept, when the server starts and the page follows its stream, then it prints ready with the page's address and the stream starts with no thread, no view, no preference, an idle session, and spot's version", async () => {
+  const top = newRepository();
+  const settings = settingsFor(freePort());
+  const server = await startServer(top, settings);
+  const events = await eventsOf(server, 1);
+  const ended = await server.stop();
+  expect([events, ended]).toEqual([
+    [
+      {
+        event: "ready",
+        data: {
+          threads: [],
+          view: { seen: [] },
+          preferences: {},
+          session: { isBusy: false },
+          version: VERSION,
+        },
+      },
+    ],
+    { exitCode: 0, stdout: `ready http://127.0.0.1:${settings.SPOT_PORT}/\n`, stderr: "" },
+  ]);
+});
+
+test("Given the work and the preferences that the last run kept, when the server starts, then the stream starts with them, each comment's step left out", async () => {
+  const top = newRepository();
+  const settings = settingsFor(freePort());
+  const thread = {
+    id: "t1",
+    path: "a.md",
+    exchanges: [{ id: "t1", comment: "Why?", progress: "running" }],
+  };
+  mkdirSync(join(top, ".spot"));
+  writeFileSync(
+    join(top, ".spot", "state.json"),
+    JSON.stringify({ threads: [thread], view: { seen: ["t1"], picked: "a.md" } }),
+  );
+  mkdirSync(settings.SPOT_DATA as string);
+  writeFileSync(join(settings.SPOT_DATA as string, "preferences.json"), '{"scheme":"dark"}');
+  const server = await startServer(top, settings);
+  const [ready] = await eventsOf(server, 1);
+  await server.stop();
+  expect(ready?.data).toEqual({
+    threads: [{ id: "t1", path: "a.md", exchanges: [{ id: "t1", comment: "Why?" }] }],
+    view: { seen: ["t1"], picked: "a.md" },
+    preferences: { scheme: "dark" },
+    session: { isBusy: false },
+    version: VERSION,
+  });
+});
+
+test("Given the page opened at its address, when it asks for / and for an address of the router, then each gets index.html with the page's headers", async () => {
+  const server = await startServer(newRepository());
+  const top = await fetch(`${server.page}/`);
+  const routed = await fetch(`${server.page}/files?path=a.md`);
+  const read = [
+    { status: top.status, headers: Object.fromEntries(top.headers), text: await top.text() },
+    { status: routed.status, text: await routed.text() },
+  ];
+  await server.stop();
+  expect(read).toEqual([
+    {
+      status: 200,
+      headers: {
+        ...PAGE_HEADERS,
+        "content-type": "text/html;charset=utf-8",
+        "content-length": String(Buffer.byteLength(INDEX)),
+        date: expect.any(String),
+      },
+      text: INDEX,
+    },
+    { status: 200, text: INDEX },
+  ]);
+});
+
+test("Given the licenses that the build writes, when the page asks for LICENSES.md, then it gets them as plain text", async () => {
+  const server = await startServer(newRepository());
+  const response = await fetch(`${server.page}/LICENSES.md`);
+  const read = [response.headers.get("content-type"), await response.text()];
+  await server.stop();
+  expect(read).toEqual([
+    "text/plain; charset=utf-8",
+    readFileSync(join(PLUGIN, "dist", "LICENSES.md"), "utf8"),
+  ]);
+});
+
+test("Given a path that leads out of the built page, when the page asks for it, then it gets index.html", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await fetch(`${server.page}/%2e%2e%2f.claude-plugin%2fplugin.json`));
+  await server.stop();
+  expect(read).toEqual({ status: 200, text: INDEX });
+});
+
+test("Given the mod's probe through the sandbox's proxy, when it asks /spot-probe with another Host, then it gets the token's digest", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(
+    await fetch(`${server.page}/spot-probe`, { headers: { Host: "host.docker.internal:1" } }),
+  );
+  await server.stop();
+  expect(read).toEqual({
+    status: 200,
+    text: new Bun.CryptoHasher("sha256").update(TOKEN).digest("hex"),
+  });
+});
+
+test("Given a request of another Host, when it asks for the page, then it is refused with 403", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await fetch(`${server.page}/`, { headers: { Host: "evil:1" } }));
+  await server.stop();
+  expect(read).toEqual({
+    status: 403,
+    text: `spot: refused the host evil:1; open ${server.page}/`,
+  });
+});
+
+test("Given a comment from the page, when the server takes it and the mod pulls, then the page gets 202 with an id, the stream tells the thread, and the mod gets the comment under that id", async () => {
+  const server = await startServer(newRepository());
+  let id = "";
+  const events = await eventsOf(server, 2, async () => {
+    const response = await server.ask("/api/commands", {
+      method: "POST",
+      ...json({ command: "comment", params: { path: "a.md", start: 1, end: 1, comment: "Why?" } }),
+    });
+    id = ((await response.json()) as { id: string }).id;
+  });
+  const pulled = await (await server.tell("/commands")).json();
+  const again = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect([events[1], pulled, again]).toEqual([
+    {
+      event: "thread",
+      data: {
+        id,
+        path: "a.md",
+        lines: { start: 1, end: 1 },
+        exchanges: [{ id, comment: "Why?", progress: "taken" }],
+      },
+    },
+    [{ id, command: "comment", params: { path: "a.md", start: 1, end: 1, comment: "Why?" } }],
+    [],
+  ]);
+});
+
+test("Given a command that isn't JSON, when the page sends it, then it is refused with 400, naming JSON", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.ask("/api/commands", { method: "POST", body: "{" }));
+  await server.stop();
+  expect(read).toEqual({ status: 400, text: "spot: a command must be JSON" });
+});
+
+test("Given where the user stands, when the page puts it, then the server answers 204 and keeps it in .spot/state.json", async () => {
+  const top = newRepository();
+  const server = await startServer(top);
+  const response = await server.ask("/api/view", {
+    method: "PUT",
+    ...json({ seen: ["a"], picked: "a.md", rendered: false }),
+  });
+  await server.stop();
+  expect([
+    response.status,
+    JSON.parse(readFileSync(join(top, ".spot", "state.json"), "utf8")),
+  ]).toEqual([204, { threads: [], view: { seen: ["a"], picked: "a.md", rendered: false } }]);
+});
+
+test("Given a view with no seen, when the page puts it, then it is refused with 400, naming seen", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.ask("/api/view", { method: "PUT", ...json({}) }));
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: a view\'s "seen" must be a list of the ids of comments and replies',
+  });
+});
+
+test("Given the user's preferences, when the page puts them, then the server answers 204 and keeps them in the data folder", async () => {
+  const server = await startServer(newRepository());
+  const response = await server.ask("/api/preferences", {
+    method: "PUT",
+    ...json({ language: "ja", lane: 300 }),
+  });
+  await server.stop();
+  expect([
+    response.status,
+    JSON.parse(readFileSync(join(server.data, "preferences.json"), "utf8")),
+  ]).toEqual([204, { language: "ja", lane: 300 }]);
+});
+
+test("Given a PUT to a path that keeps nothing, when the page sends it, then it is refused with 404 as no such API", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.ask("/api/other", { method: "PUT", body: "{}" }));
+  await server.stop();
+  expect(read).toEqual({ status: 404, text: "spot: no such API" });
+});
+
+test("Given a thread on the page, when the page resolves it, then the server answers 204 and the stream tells it resolved", async () => {
+  const top = newRepository();
+  mkdirSync(join(top, ".spot"));
+  writeFileSync(
+    join(top, ".spot", "state.json"),
+    JSON.stringify({ threads: [{ id: "t 1", path: "a.md", exchanges: [] }], view: { seen: [] } }),
+  );
+  const server = await startServer(top);
+  let status = 0;
+  const events = await eventsOf(server, 2, async () => {
+    status = (await server.ask("/api/threads/t%201", { method: "DELETE" })).status;
+  });
+  await server.stop();
+  expect([status, events[1]]).toEqual([204, { event: "resolved", data: { id: "t 1" } }]);
+});
+
+test("Given no thread of the id, when the page resolves it, then it is refused with 404", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.ask("/api/threads/none", { method: "DELETE" }));
+  await server.stop();
+  expect(read).toEqual({ status: 404, text: "spot: no such thread on the page" });
+});
+
+test("Given an image of the repository, when the page asks for it, then it gets the image", async () => {
+  const top = newRepository();
+  writeFileSync(join(top, "a.svg"), "<svg/>");
+  const server = await startServer(top);
+  const response = await server.ask("/api/images/a.svg");
+  const read = [response.headers.get("content-type"), await response.text()];
+  await server.stop();
+  expect(read).toEqual(["image/svg+xml", "<svg/>"]);
+});
+
+test("Given a POST to the images' path, when the page sends it, then it is refused with 404 as no such API", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.ask("/api/images/a.svg", { method: "POST" }));
+  await server.stop();
+  expect(read).toEqual({ status: 404, text: "spot: no such API" });
+});
+
+test("Given a file of the repository, when it is written, then the stream tells the page it changed", async () => {
+  const top = newRepository();
+  const server = await startServer(top);
+  const events = await eventsOf(server, 2, async () => writeFileSync(join(top, "a.md"), "x"));
+  await server.stop();
+  expect(events[1]).toEqual({ event: "changed", data: { path: "a.md" } });
+});
+
+/** Starts a server whose page has opened a comment, and gives it with the comment's id. */
+async function withComment(): Promise<{ server: Server; id: string }> {
+  const server = await startServer(newRepository());
+  const response = await server.ask("/api/commands", {
+    method: "POST",
+    ...json({ command: "comment", params: { path: "a.md", comment: "Why?" } }),
+  });
+  return { server, id: ((await response.json()) as { id: string }).id };
+}
+
+test("Given a comment, when the mod tells its result, then the stream tells the result and the thread stays", async () => {
+  const { server, id } = await withComment();
+  const events = await eventsOf(server, 2, () =>
+    server.tell("/results", { method: "POST", ...json({ id, result: { submitted: true } }) }),
+  );
+  await server.stop();
+  expect([events[0]?.data.threads.length, events[1]]).toEqual([
+    1,
+    { event: "result", data: { id, result: { submitted: true } } },
+  ]);
+});
+
+test("Given a comment, when the mod tells it was refused, then the stream tells it resolved, then the result", async () => {
+  const { server, id } = await withComment();
+  const events = await eventsOf(server, 3, () =>
+    server.tell("/results", { method: "POST", ...json({ id, result: { error: "no" } }) }),
+  );
+  await server.stop();
+  expect(events.slice(1)).toEqual([
+    { event: "resolved", data: { id } },
+    { event: "result", data: { id, result: { error: "no" } } },
+  ]);
+});
+
+test("Given a result with no id, when the mod tells it, then it is refused with 400, naming the id", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.tell("/results", { method: "POST", body: "{}" }));
+  await server.stop();
+  expect(read).toEqual({ status: 400, text: "spot: a result's \"id\" must be a command's id" });
+});
+
+test("Given a comment, when the mod tells its step, its quick word, its handoff and its answer, then the stream tells the thread after each", async () => {
+  const { server, id } = await withComment();
+  const events = await eventsOf(server, 5, async () => {
+    await server.tell("/progress", { method: "POST", ...json({ id, progress: "waiting" }) });
+    await server.tell("/interims", { method: "POST", ...json({ id, interim: "Busy." }) });
+    await server.tell("/handoffs", { method: "POST", ...json({ id, handoff: "Handed on." }) });
+    await server.tell("/answers", { method: "POST", ...json({ id, answer: "Because." }) });
+  });
+  await server.stop();
+  const exchange = { id, comment: "Why?" };
+  expect(events.slice(1).map((each) => each.data.exchanges)).toEqual([
+    [{ ...exchange, progress: "waiting" }],
+    [{ ...exchange, progress: "waiting", interim: "Busy." }],
+    [{ ...exchange, progress: "waiting", interim: "Busy.", handoff: "Handed on." }],
+    [{ ...exchange, interim: "Busy.", handoff: "Handed on.", answer: "Because." }],
+  ]);
+});
+
+test("Given a step that the mod doesn't take, when the mod tells it, then it is refused with 400, naming the steps", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(
+    await server.tell("/progress", { method: "POST", ...json({ id: "a", progress: "x" }) }),
+  );
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: a step\'s "progress" must be "waiting" or "running"',
+  });
+});
+
+test("Given the session, when the mod tells it, then the stream tells it and a page that opens later starts with it", async () => {
+  const server = await startServer(newRepository());
+  const session = { isBusy: true, branch: "main" };
+  const events = await eventsOf(server, 2, () =>
+    server.tell("/session", { method: "POST", ...json(session) }),
+  );
+  const [later] = await eventsOf(server, 1);
+  await server.stop();
+  expect([events[1], later?.data.session]).toEqual([{ event: "session", data: session }, session]);
+});
+
+test("Given a session with no isBusy, when the mod tells it, then it is refused with 400", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.tell("/session", { method: "POST", body: "{}" }));
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: a session must be a JSON object whose "isBusy" is true or false',
+  });
+});
+
+test("Given requests that the mod's side doesn't take, when the mod sends them, then each is refused with 404", async () => {
+  const server = await startServer(newRepository());
+  const posted = await answerOf(await server.tell("/other", { method: "POST" }));
+  const got = await answerOf(await server.tell("/session"));
+  await server.stop();
+  expect([posted, got]).toEqual([
+    { status: 404, text: "spot: no such request" },
+    { status: 404, text: "spot: no such request" },
+  ]);
+});
+
+test("Given the server running, when its socket is looked at and the mod stops it, then the socket is the user's alone while it runs, and gone once it ends with 0", async () => {
+  const server = await startServer(newRepository());
+  const mode = statSync(server.socket).mode & 0o777;
+  const ended = await server.stop();
+  expect([mode, ended.exitCode, existsSync(server.socket)]).toEqual([0o600, 0, false]);
+});
+
+test("Given a token of the wrong form, when the server starts, then it exits with 2, naming SPOT_TOKEN", async () => {
+  const ended = await runServer(newRepository(), { ...settingsFor(freePort()), SPOT_TOKEN: "x" });
+  expect(ended).toEqual({
+    exitCode: 2,
+    stdout: "",
+    stderr: "spot: SPOT_TOKEN must be 22 characters of URL-safe Base64 without padding\n",
+  });
+});
+
+test("Given a state.json that isn't JSON, when the server starts, then it exits with 2, naming the file and the fix", async () => {
+  const top = newRepository();
+  mkdirSync(join(top, ".spot"));
+  writeFileSync(join(top, ".spot", "state.json"), "{");
+  const ended = await runServer(top, settingsFor(freePort()));
+  expect(ended).toEqual({
+    exitCode: 2,
+    stdout: "",
+    stderr: `spot: ${join(top, ".spot", "state.json")} can't be read: it must be JSON. Fix the file or remove it, then run /spot:up again\n`,
+  });
+});
+
+test("Given a state.json that is a folder, when the server starts, then it stops with the read's error", async () => {
+  const top = newRepository();
+  mkdirSync(join(top, ".spot", "state.json"), { recursive: true });
+  const ended = await runServer(top, settingsFor(freePort()));
+  expect([ended.exitCode, ended.stderr.includes("EISDIR")]).toEqual([1, true]);
+});
+
+test("Given the port in use, when the server starts on it, then it exits with 2, naming the port and where to set another", async () => {
+  const taken = createServer().listen(0, "127.0.0.1");
+  await new Promise((resolve) => taken.once("listening", resolve));
+  const port = (taken.address() as { port: number }).port;
+  const ended = await runServer(newRepository(), settingsFor(port));
+  taken.close();
+  expect(ended).toEqual({
+    exitCode: 2,
+    stdout: "",
+    stderr: `spot: port ${port} of 127.0.0.1 is in use; set another port by running /plugin, choosing spot, then Configure options\n`,
+  });
+});
+
+test("Given an address that no interface of the machine holds, when the server starts on it, then it stops with the listen's error", async () => {
+  const ended = await runServer(newRepository(), {
+    ...settingsFor(freePort()),
+    SPOT_ADDRESS: "192.0.2.1",
+  });
+  expect([ended.exitCode, ended.stdout]).toEqual([1, ""]);
+});
+
+test("Given a .spot/ where state.json can't be written, when the page puts where the user stands, then the server answers 500", async () => {
+  const top = newRepository();
+  mkdirSync(join(top, ".spot", "state.json.new"), { recursive: true });
+  const server = await startServer(top);
+  const response = await server.ask("/api/view", { method: "PUT", ...json({ seen: [] }) });
+  await server.stop();
+  expect(response.status).toBe(500);
+});

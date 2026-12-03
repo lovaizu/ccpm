@@ -1,0 +1,198 @@
+import { expect, test } from "bun:test";
+import { WrongMessage } from "../../../../../plugins/spot/server/message";
+import { isLines, isThread, linesIn } from "../../../../../plugins/spot/server/thread";
+import { thrown } from "../thrown";
+
+const CELL = { column: 2, header: "Role", text: "Owner" };
+
+test("Given lines 3 to 5, when isLines reads them, then they are lines", () => {
+  expect(isLines({ start: 3, end: 5 })).toBe(true);
+});
+
+test("Given one line with a cell on it, when isLines reads it, then it is lines", () => {
+  expect(isLines({ start: 4, end: 4, cell: CELL })).toBe(true);
+});
+
+test("Given two lines with a cell, when isLines reads them, then they are no lines, as a cell lies on one line", () => {
+  expect(isLines({ start: 4, end: 5, cell: CELL })).toBe(false);
+});
+
+test("Given a cell whose column is 0, when isLines reads its line, then it is no lines", () => {
+  expect(isLines({ start: 4, end: 4, cell: { ...CELL, column: 0 } })).toBe(false);
+});
+
+test("Given a cell whose header is no text, when isLines reads its line, then it is no lines", () => {
+  expect(isLines({ start: 4, end: 4, cell: { ...CELL, header: 1 } })).toBe(false);
+});
+
+test("Given a cell whose text is no text, when isLines reads its line, then it is no lines", () => {
+  expect(isLines({ start: 4, end: 4, cell: { ...CELL, text: null } })).toBe(false);
+});
+
+test("Given a cell that is a list, when isLines reads its line, then it is no lines", () => {
+  expect(isLines({ start: 4, end: 4, cell: [] })).toBe(false);
+});
+
+test("Given an end before the start, when isLines reads them, then they are no lines", () => {
+  expect(isLines({ start: 5, end: 4 })).toBe(false);
+});
+
+test("Given a start of 0, when isLines reads it, then it is no lines, as lines count from 1", () => {
+  expect(isLines({ start: 0, end: 4 })).toBe(false);
+});
+
+test("Given a start of 1.5, when isLines reads it, then it is no lines", () => {
+  expect(isLines({ start: 1.5, end: 4 })).toBe(false);
+});
+
+test("Given an end that is text, when isLines reads it, then it is no lines", () => {
+  expect(isLines({ start: 1, end: "4" })).toBe(false);
+});
+
+test("Given a list, when isLines reads it, then it is no lines", () => {
+  expect(isLines([1, 2])).toBe(false);
+});
+
+test("Given no start, no end and no cell, when linesIn reads them, then they name the whole file", () => {
+  expect(linesIn({ comment: "x" })).toBeUndefined();
+});
+
+test("Given a start and an end, when linesIn reads them, then it gives those lines alone", () => {
+  expect(linesIn({ start: 2, end: 3, comment: "x" })).toEqual({ start: 2, end: 3 });
+});
+
+test("Given one line and a cell with more fields, when linesIn reads them, then it gives the line and the cell's three fields alone", () => {
+  expect(linesIn({ start: 2, end: 2, cell: { ...CELL, extra: true } })).toEqual({
+    start: 2,
+    end: 2,
+    cell: CELL,
+  });
+});
+
+const BOTH =
+  'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file';
+const CELL_FORM =
+  'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> } on one line, "start" and "end" the same, or left out';
+
+test("Given a start alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
+  expect(thrown(() => linesIn({ start: 2 }))).toEqual({ type: WrongMessage, message: BOTH });
+});
+
+test("Given a cell alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
+  expect(thrown(() => linesIn({ cell: CELL }))).toEqual({ type: WrongMessage, message: BOTH });
+});
+
+test("Given a start that is no line number, when linesIn reads it, then it refuses, naming both as line numbers", () => {
+  expect(thrown(() => linesIn({ start: 0, end: 2 }))).toEqual({
+    type: WrongMessage,
+    message: BOTH,
+  });
+});
+
+test("Given an end before the start, when linesIn reads them, then it refuses, naming the order", () => {
+  expect(thrown(() => linesIn({ start: 3, end: 2 }))).toEqual({
+    type: WrongMessage,
+    message: 'a comment\'s "end" must be no line before its "start"',
+  });
+});
+
+test("Given a cell on two lines, when linesIn reads it, then it refuses, naming the cell's form", () => {
+  expect(thrown(() => linesIn({ start: 2, end: 3, cell: CELL }))).toEqual({
+    type: WrongMessage,
+    message: CELL_FORM,
+  });
+});
+
+test("Given a cell that isn't one, when linesIn reads it, then it refuses, naming the cell's form", () => {
+  expect(thrown(() => linesIn({ start: 2, end: 2, cell: { column: 1 } }))).toEqual({
+    type: WrongMessage,
+    message: CELL_FORM,
+  });
+});
+
+const THREAD = {
+  id: "t1",
+  path: "README.md",
+  lines: { start: 1, end: 2 },
+  exchanges: [
+    {
+      id: "t1",
+      comment: "Why?",
+      progress: "waiting",
+      interim: "Busy.",
+      handoff: "Handed on.",
+      answer: "Because.",
+      interrupted: true,
+    },
+  ],
+};
+
+test("Given a thread with every field of an exchange, when isThread reads it, then it is a thread", () => {
+  expect(isThread(THREAD)).toBe(true);
+});
+
+test("Given a thread on the whole file whose exchange holds only its id and comment, when isThread reads it, then it is a thread", () => {
+  expect(isThread({ id: "t1", path: "a", exchanges: [{ id: "t1", comment: "" }] })).toBe(true);
+});
+
+test("Given a thread with no exchanges, when isThread reads it, then it is a thread", () => {
+  expect(isThread({ id: "t1", path: "a", exchanges: [] })).toBe(true);
+});
+
+test("Given a thread whose id is empty, when isThread reads it, then it is no thread", () => {
+  expect(isThread({ ...THREAD, id: "" })).toBe(false);
+});
+
+test("Given a thread whose path is empty, when isThread reads it, then it is no thread", () => {
+  expect(isThread({ ...THREAD, path: "" })).toBe(false);
+});
+
+test("Given a thread whose lines aren't lines, when isThread reads it, then it is no thread", () => {
+  expect(isThread({ ...THREAD, lines: { start: 2, end: 1 } })).toBe(false);
+});
+
+test("Given a thread whose exchanges aren't a list, when isThread reads it, then it is no thread", () => {
+  expect(isThread({ ...THREAD, exchanges: {} })).toBe(false);
+});
+
+test("Given a list, when isThread reads it, then it is no thread", () => {
+  expect(isThread([])).toBe(false);
+});
+
+const EXCHANGE = THREAD.exchanges[0];
+const withExchange = (change: Record<string, unknown>) => ({
+  ...THREAD,
+  exchanges: [{ ...EXCHANGE, ...change }],
+});
+
+test("Given an exchange that is no object, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread({ ...THREAD, exchanges: ["x"] })).toBe(false);
+});
+
+test("Given an exchange whose id is empty, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ id: "" }))).toBe(false);
+});
+
+test("Given an exchange whose comment is no text, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ comment: 1 }))).toBe(false);
+});
+
+test("Given an exchange whose progress is no step, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ progress: "done" }))).toBe(false);
+});
+
+test("Given an exchange whose interim is no text, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ interim: 1 }))).toBe(false);
+});
+
+test("Given an exchange whose handoff is no text, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ handoff: 1 }))).toBe(false);
+});
+
+test("Given an exchange whose answer is no text, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ answer: 1 }))).toBe(false);
+});
+
+test("Given an exchange whose interrupted is false, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ interrupted: false }))).toBe(false);
+});

@@ -1,0 +1,67 @@
+import "../browser";
+import { expect, test } from "bun:test";
+import en from "../../../../src/i18n/en";
+import ja from "../../../../src/i18n/ja";
+
+// Each word of a language that names something, by its path, as a function of what it names.
+function namingWords(words: object, under = ""): Array<[string, (...args: never[]) => unknown]> {
+  return Object.entries(words).flatMap(([key, value]) =>
+    typeof value === "function"
+      ? [[`${under}${key}`, value]]
+      : typeof value === "object"
+        ? namingWords(value, `${under}${key}.`)
+        : [],
+  );
+}
+
+// What each naming word is called with in these cases: a number, a second number, then a third
+// as true, as English and Japanese name the same things.
+const ARGS = [7, 9, true] as const;
+
+test.each([
+  ...namingWords(en).map(([path, word]) => ["English", path, word] as const),
+  ...namingWords(ja).map(([path, word]) => ["Japanese", path, word] as const),
+])(
+  "Given the %s word %s, when it names what it's given, then it gives text that holds each number given",
+  (_language, _path, word) => {
+    const text = (word as (...args: unknown[]) => unknown)(...ARGS);
+    expect([typeof text, String(text).includes("7")]).toEqual(["string", true]);
+  },
+);
+
+test("Given one unresolved thread and several, when the file tree names them, then it says 1 thread, and the count with threads", () => {
+  expect([en.files.threads(1), en.files.threads(3)]).toEqual([
+    "1 unresolved thread",
+    "3 unresolved threads",
+  ]);
+});
+
+test("Given a footnote referred to once and again, when the link back is named, then the second reference's number follows", () => {
+  expect([
+    en.markdown.backToReference(2, 0),
+    en.markdown.backToReference(2, 3),
+    ja.markdown.backToReference(2, 0),
+    ja.markdown.backToReference(2, 3),
+  ]).toEqual(["Back to reference 2", "Back to reference 2-3", "参照 2 に戻る", "参照 2-3 に戻る"]);
+});
+
+test("Given the context near full and not, when it's named, then near full adds that it's time to compact", () => {
+  expect([
+    en.context.said("1,000", 50, false),
+    en.context.said("9,000", 90, true),
+    ja.context.said("1,000", 50, false),
+    ja.context.said("9,000", 90, true),
+  ]).toEqual([
+    "1,000 tokens, 50% of the context window",
+    "9,000 tokens, 90% of the context window, time to compact",
+    "1,000 トークン、コンテキストウィンドウの 50%",
+    "9,000 トークン、コンテキストウィンドウの 90%。そろそろ圧縮してください",
+  ]);
+});
+
+test("Given one thread and several on a file, when the question that deletes them is named, then it says 1 thread, and the count with threads", () => {
+  expect([en.lane.askTitle(1), en.lane.askTitle(4)]).toEqual([
+    "Delete 1 thread?",
+    "Delete 4 threads?",
+  ]);
+});

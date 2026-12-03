@@ -1,0 +1,4 @@
+{
+  "description": "the tool that /spot:up calls, which starts spot's server and gives /spot:up's answer, the routing of each command that the page sends to the session, a background subagent of Claude Code's own that answers each question of the page in its thread, under the sentence that Claude Code hands the question on with, Claude Code's quick word in a comment's thread while it's busy, what the page's header shows of the session, and the start of the server again as the session resumes",
+  "modules": ["./register.ts"]
+}

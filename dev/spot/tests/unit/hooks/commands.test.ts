@@ -1,0 +1,113 @@
+import { expect, test } from "bun:test";
+import { idOfPrompt, routeOf } from "../../../../../plugins/spot/hooks/commands";
+import { thrown } from "../thrown";
+
+const ID = "16327cd5-aec0-48d6-8720-7627ac96265f";
+
+// The text of the prompt that the route of `command` makes of `params`.
+function promptOf(command: string, params: Record<string, unknown>): string {
+  const route = routeOf(command);
+  if (route?.to !== "prompt") throw new Error(`${command} goes to no prompt`);
+  return route.text(params, ID);
+}
+
+test("Given the scripts' commands, when their routes are read, then each runs its script", () => {
+  expect([routeOf("tree"), routeOf("file"), routeOf("keys")]).toEqual([
+    { to: "script", script: "tree" },
+    { to: "script", script: "file" },
+    { to: "script", script: "keys" },
+  ]);
+});
+
+test("Given compact and clear, when their routes are read, then each runs Claude Code's slash command of its name", () => {
+  expect([routeOf("compact"), routeOf("clear")]).toEqual([
+    { to: "slash", name: "compact" },
+    { to: "slash", name: "clear" },
+  ]);
+});
+
+test("Given a name the table has none of, when its route is read, then there is none", () => {
+  expect(routeOf("nope")).toBeUndefined();
+});
+
+test("Given a name of Object's own, when its route is read, then there is none", () => {
+  expect(routeOf("toString")).toBeUndefined();
+});
+
+test("Given a comment on one line, when its prompt is made, then it names the file, the line and the id, then the comment without its spaces at either end", () => {
+  expect(
+    promptOf("comment", {
+      path: "README.md",
+      start: 3,
+      end: 3,
+      comment: " Why does this line say 41? ",
+    }),
+  ).toBe(`A comment from spot on README.md, line 3 (${ID}):\n\nWhy does this line say 41?`);
+});
+
+test("Given a reply on lines, when its prompt is made, then it names the lines as a range", () => {
+  expect(promptOf("reply", { path: "calc.py", start: 1, end: 2, comment: "And?" })).toBe(
+    `A reply from spot on calc.py, lines 1-2 (${ID}):\n\nAnd?`,
+  );
+});
+
+test("Given a comment on the whole file, when its prompt is made, then it names the file alone", () => {
+  expect(promptOf("comment", { path: "calc.py", comment: "Docs?" })).toBe(
+    `A comment from spot on calc.py (${ID}):\n\nDocs?`,
+  );
+});
+
+test("Given a comment on a cell whose header has text, when its prompt is made, then it names the cell by its column's header and its text, as JSON quotes them", () => {
+  const cell = { column: 2, header: 'Ro"le', text: "Owner" };
+  expect(promptOf("comment", { path: "a.md", start: 4, end: 4, cell, comment: "Who?" })).toBe(
+    `A comment from spot on a.md, line 4, the cell in the column "Ro\\"le" that reads "Owner" (${ID}):\n\nWho?`,
+  );
+});
+
+test("Given a comment on an empty cell whose header is empty, when its prompt is made, then it names the empty cell by its column's number", () => {
+  const cell = { column: 3, header: "", text: "" };
+  expect(promptOf("comment", { path: "a.md", start: 4, end: 4, cell, comment: "Fill?" })).toBe(
+    `A comment from spot on a.md, line 4, the empty cell in column 3 (${ID}):\n\nFill?`,
+  );
+});
+
+test("Given a comment with no path, when its prompt is made, then it refuses, naming the path", () => {
+  expect(thrown(() => promptOf("comment", { comment: "x" }))).toEqual({
+    type: Error,
+    message: "a comment's \"path\" must be the path of a file from the repository's top",
+  });
+});
+
+test("Given a reply with an empty path, when its prompt is made, then it refuses, naming the reply's path", () => {
+  expect(thrown(() => promptOf("reply", { path: "", comment: "x" }))).toEqual({
+    type: Error,
+    message: "a reply's \"path\" must be the path of a file from the repository's top",
+  });
+});
+
+test("Given a comment of spaces alone, when its prompt is made, then it refuses, naming the comment", () => {
+  expect(thrown(() => promptOf("comment", { path: "a.md", comment: "  " }))).toEqual({
+    type: Error,
+    message: 'a comment\'s "comment" must be the text that the user wrote',
+  });
+});
+
+test("Given a reply whose comment is no text, when its prompt is made, then it refuses, naming the reply's comment", () => {
+  expect(thrown(() => promptOf("reply", { path: "a.md", comment: 1 }))).toEqual({
+    type: Error,
+    message: 'a reply\'s "comment" must be the text that the user wrote',
+  });
+});
+
+test("Given the text of a turn that a comment of spot's started, when its id is read, then it is the comment's", () => {
+  const text = `The spot plugin sent a message:\nA comment from spot on README.md, line 3 (${ID}):\n\nWhy?`;
+  expect(idOfPrompt(text)).toBe(ID);
+});
+
+test("Given the text of a turn that a reply of spot's started, when its id is read, then it is the reply's", () => {
+  expect(idOfPrompt(`A reply from spot on a.md (${ID}):\n\nAnd?`)).toBe(ID);
+});
+
+test("Given the text of the user's own prompt, when its id is read, then there is none", () => {
+  expect(idOfPrompt("Reply with the word ok only.")).toBeUndefined();
+});

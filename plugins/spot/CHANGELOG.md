@@ -1,0 +1,16 @@
+# Changelog
+
+## [0.1.0] - 2026-12-03
+
+### Added
+
+- `/spot:up` opens a page where you select lines of any file in your repository and send a comment on them to your Claude Code session.
+- Each comment becomes a thread beside its lines, where Claude Code answers and you reply.
+- The page shows the open file again each time it changes, so you see each fix with no reload.
+- Claude Code answers your questions in the background, so you go on commenting while it works.
+- Markdown files open rendered as GitHub renders them, and you comment on a block, a table cell, or a line of code.
+- The page colors code by its language, follows your light or dark scheme, and shows its words in English or Japanese.
+- The header shows the branch, its pull request, and the context in use, and lets you compact or clear the conversation.
+- A press on spot's name shows its version and its licenses.
+- `/spot:dn` stops the server, and the next `/spot:up` brings back your threads.
+- Inside a Docker Sandbox, `/spot:up` gives the `sbx port publish` command that lets your host's browser reach the page.

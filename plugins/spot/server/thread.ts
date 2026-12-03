@@ -1,0 +1,135 @@
+// The form of a thread of feedback, and its check: the lines it's on, with the cell of a table where
+// it's on one, and each comment and reply in it with where it stands, Claude Code's quick word,
+// what Claude Code said as it handed it to a subagent, and how its turn ended. The server, which
+// keeps it, and the page, which reads it, import it, so it uses only what JavaScript itself has.
+import { isObject, isText, WrongMessage } from "./message";
+
+/**
+ * Where a comment or reply stands before the turn that it started ends, in the order it goes on:
+ * `taken`, held by the server; `waiting`, with the mod while Claude Code is busy with another turn;
+ * `running`, in the turn that it started.
+ */
+export const PROGRESS = ["taken", "waiting", "running"] as const;
+export type Progress = (typeof PROGRESS)[number];
+
+/**
+ * A cell of a table in a rendered Markdown file: its column, counted from 1, the text of that
+ * column's header, and its own text, each as the page shows it, either text maybe empty.
+ */
+export type Cell = { column: number; header: string; text: string };
+
+/**
+ * The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later; with
+ * `cell`, where it's on one cell of the table's row that its one line holds.
+ */
+export type Lines = { start: number; end: number; cell?: Cell };
+
+/**
+ * One comment or reply of a thread, under the id of the command that took it to the session: with
+ * `progress`, where it stands, until the turn that it started ends; then with Claude Code's answer,
+ * or `interrupted` where the user interrupted that turn. `interim` is Claude Code's quick word of
+ * what it was busy with, said at once while the comment or reply waited, where it said one; it
+ * stays once Claude Code's answer comes, and is never that answer. `handoff` is the sentence that
+ * Claude Code ended its turn with, where it handed the comment or reply to a subagent, whose report
+ * is then `answer`; it stays once the report comes.
+ */
+export type Exchange = {
+  id: string;
+  comment: string;
+  progress?: Progress;
+  interim?: string;
+  handoff?: string;
+  answer?: string;
+  interrupted?: true;
+};
+
+/**
+ * A thread on the lines `lines` of the file at `path`, from the repository's top, or on the whole
+ * file where `lines` is absent. Its id is the id of the command of the comment that opened it.
+ */
+export type Thread = { id: string; path: string; lines?: Lines; exchanges: Exchange[] };
+
+/** Gives whether `value` is a line's number, counted from 1. */
+function isLine(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1;
+}
+
+/** Gives whether `value` is a cell in the form of Cell. */
+function isCell(value: unknown): value is Cell {
+  return (
+    isObject(value) &&
+    isLine(value.column) &&
+    typeof value.header === "string" &&
+    typeof value.text === "string"
+  );
+}
+
+// Whether lines from `start` to `end` may hold a cell: a cell lies on one line, its row's.
+function holdsCell(start: number, end: number): boolean {
+  return start === end;
+}
+
+/**
+ * Gives whether `value` is lines of a file: `start` and `end` lines, `end` no line before, and a
+ * cell as isCell takes it, or none, with `start` and `end` the same line where it has one.
+ */
+export function isLines(value: unknown): value is Lines {
+  return (
+    isObject(value) &&
+    isLine(value.start) &&
+    isLine(value.end) &&
+    value.end >= value.start &&
+    (value.cell === undefined || (isCell(value.cell) && holdsCell(value.start, value.end)))
+  );
+}
+
+/**
+ * Gives the lines that a comment's parameters `start`, `end` and `cell` name, as the page sends
+ * them, in the form of Lines, or undefined where all three are left out, as for the whole file.
+ * Throws WrongMessage, naming what it accepts, where they name no lines as isLines takes them.
+ */
+export function linesIn(params: Record<string, unknown>): Lines | undefined {
+  const { start, end, cell } = params;
+  if (start === undefined && end === undefined && cell === undefined) return undefined;
+  if (!isLine(start) || !isLine(end)) {
+    throw new WrongMessage(
+      'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file',
+    );
+  }
+  if (end < start) throw new WrongMessage('a comment\'s "end" must be no line before its "start"');
+  if (cell === undefined) return { start, end };
+  if (!isCell(cell) || !holdsCell(start, end)) {
+    throw new WrongMessage(
+      'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> } on one line, "start" and "end" the same, or left out',
+    );
+  }
+  return { start, end, cell: { column: cell.column, header: cell.header, text: cell.text } };
+}
+
+function isExchange(value: unknown): value is Exchange {
+  return (
+    isObject(value) &&
+    isText(value.id) &&
+    typeof value.comment === "string" &&
+    (value.progress === undefined || PROGRESS.includes(value.progress as never)) &&
+    (value.interim === undefined || typeof value.interim === "string") &&
+    (value.handoff === undefined || typeof value.handoff === "string") &&
+    (value.answer === undefined || typeof value.answer === "string") &&
+    (value.interrupted === undefined || value.interrupted === true)
+  );
+}
+
+/**
+ * Gives whether `value` is a thread in the form of Thread, with an id and a path that aren't empty,
+ * lines as isLines takes them or none, and each of its exchanges in the form of Exchange.
+ */
+export function isThread(value: unknown): value is Thread {
+  return (
+    isObject(value) &&
+    isText(value.id) &&
+    isText(value.path) &&
+    (value.lines === undefined || isLines(value.lines)) &&
+    Array.isArray(value.exchanges) &&
+    value.exchanges.every(isExchange)
+  );
+}

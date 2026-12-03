@@ -1,0 +1,14 @@
+// The code that runs on Bun: each plugin's server and scripts, and the checks' settings.
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "types": ["bun"]
+  },
+  "include": ["*.ts", "../../../plugins/*/server", "../../../plugins/*/scripts"]
+}

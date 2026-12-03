@@ -1,0 +1,144 @@
+# spot architecture
+
+spot has three parts:
+
+- A mod that runs inside Claude Code, in `plugins/spot/hooks`.
+- A server that runs on Bun, in `plugins/spot/server`.
+- A Solid page, built from `dev/spot/src` into `plugins/spot/dist`.
+
+This document is for anyone, human or Claude, who maintains spot. It shows how the parts connect
+and the reasons behind their shape, so that a change keeps what each choice protects. Each file's
+header comment says what that file does.
+
+## Components
+
+```mermaid
+flowchart LR
+  subgraph CC["Claude Code session"]
+    SK["/spot:up and /spot:dn skills"]
+    T["MCP tools mcp__spot__start and mcp__spot__stop"]
+    M["Mod: hooks/register.ts"]
+    S["Main loop and its subagents"]
+  end
+  B["Bun server: server/index.ts"]
+  P["Page in the browser"]
+  W[".spot/state.json at the repository's top"]
+  D["spot's data folder: preferences.json and the socket"]
+  SK -->|call| T
+  T -->|served by| M
+  M <-->|"function hooks: prompt.submit, turn.start, turn.complete, agent.spawn"| S
+  M -->|"spawns bun with SPOT_TOKEN, SPOT_ADDRESS, SPOT_PORT, SPOT_SOCKET, SPOT_DATA"| B
+  M -->|"HTTP over a Unix socket: GET /commands every 250 ms, POST /results, /progress, /interims, /handoffs, /answers, /session, /stop"| B
+  P -->|"HTTP with X-Spot-Token: POST /api/commands, PUT /api/view, PUT /api/preferences, DELETE /api/threads/id, GET /api/images/path"| B
+  B -->|"SSE on GET /api/events: ready, thread, result, session, changed, resolved"| P
+  B <-->|reads at start, writes at each change| W
+  B <-->|reads at start, writes at each change| D
+```
+
+As the session starts, the mod gives it the tools that the skills call. `mcp__spot__start` spawns
+the server and gives the page's address. The mod then pulls the page's commands and routes each by
+`hooks/commands.ts`: a comment or a reply becomes a prompt, `compact` and `clear` run as slash
+commands, and `tree`, `file`, and `keys` run as scripts of `plugins/spot/scripts`. Each result,
+step, and answer goes back to the server, which sends it to the page as an event.
+
+## A comment's way through the session
+
+```mermaid
+sequenceDiagram
+  participant P as Page
+  participant B as Bun server
+  participant M as Mod
+  participant F as Tool-less fork
+  participant S as Main loop
+  participant A as Background subagent
+  P->>B: POST /api/commands, comment on a file's lines
+  B-->>P: 202 with the command's id, then SSE thread, taken
+  M->>B: GET /commands
+  B-->>M: the comment, with its id
+  alt Claude Code is busy with a turn
+    M->>F: fork the conversation, ask what it's busy with
+    F-->>M: one or two sentences
+    M->>B: POST /interims
+    M->>B: POST /progress, waiting
+    Note over M: The comment waits in the mod's queue until the turn ends
+  end
+  M->>S: submit the prompt, which names the id, with HANDOFF beside it
+  M->>B: POST /results, submitted
+  S->>M: turn.start
+  M->>B: POST /progress, running
+  alt the comment only asks a question
+    S->>M: agent.spawn
+    M->>A: spawn, with background set to true
+    S->>M: turn.complete, one sentence that hands the question on
+    M->>B: POST /handoffs
+    M->>S: submit the next prompt in the queue
+    A->>M: turn.complete, the report
+    M->>B: POST /answers
+  else the comment asks for a change
+    S->>M: turn.complete, after the change
+    M->>B: POST /answers
+    M->>S: submit the next prompt in the queue
+  end
+  B-->>P: SSE thread, with the answer in its thread
+```
+
+## Decisions
+
+- **The mod submits the page's prompts one at a time.** The next goes only once the turn of the
+  one before ends. Claude Code can take prompts queued together in one turn, and then no thread
+  gets an answer of its own.\
+  Over: submitting each prompt as it comes, as Claude Code's queue merges them.
+- **Each prompt names its command's id in its first line.** `turn.start` carries the prompt's
+  text, so the mod ties the turn, and any subagent that the turn starts, to the thread by that id.\
+  Over: asking Claude Code to copy the comment's first line into the subagent's prompt, as the mod
+  already holds the id and the model may not copy it.
+- **A question goes to a background subagent, and a change stays in the main loop.** Subagents
+  answer several questions side by side, and the next prompt goes on while a subagent works. The
+  mod sets `background` to true whatever the call asked. Changes stay in one loop, one at a time.
+  The sentence that hands the question on shows in the thread at once, so the user knows that an
+  answer follows.\
+  Over: the main loop answering every comment, as each question then waits behind each change.
+- **A tool-less fork of the session's own conversation gives the quick word.** A comment sent
+  while Claude Code is busy waits for the turn to end. The fork knows what the turn is doing, and
+  has no tools, so it only answers and changes nothing. The fork names no effort, as a level other
+  than the session's may write the whole conversation to the cache again. The quick word speaks as
+  Claude Code, in the first person.\
+  Over: a reply labeled as another AI's, which the user found needless, as the fork is the same
+  conversation.
+- **The token sits after `#` in the address, and the page sends it in the `X-Spot-Token`
+  header.** A browser never sends the part after `#` in a request, so the token stays out of
+  request lines and logs. A header goes only with requests that the page's own code makes. The
+  server also refuses a `Host` or an `Origin` other than the exact one that `/spot:up` gave.\
+  Over: a query string, which goes with every request. Over a cookie too, as the browser sends
+  a cookie with requests that other sites start.
+- **The token is 128 random bits, in 22 characters of URL-safe Base64.** A guess stays out of
+  reach, and the address stays short.
+- **The mod reaches the server over a Unix socket of mode 0600.** The mod's side, which submits
+  prompts to the session and stops the server, stays off the network, even where the page listens
+  on `0.0.0.0` inside a Docker Sandbox. Only the user who started the session can open the socket.
+  Its path takes 8 characters of the session's id, as macOS allows a socket path of 103 bytes.\
+  Over: the mod's requests on the page's port, which anyone who reaches that port could try.
+- **The server is a Bun process of its own, and the mod pulls from it every 250 ms.** The mod's
+  engine gives `$.http.fetch` but nothing that listens, so the mod can't take a request from the
+  browser or the server.
+- **The server keeps the work in `.spot/` at the repository's top, and the preferences in spot's
+  data folder.** The threads and the view belong to one repository, so the next `/spot:up` there
+  goes on where the user left off. The scheme, the language, and the widths are the same in every
+  repository. `.spot/` holds a `.gitignore` of its own, `*`, and the server writes each file whole
+  through a `.new` file that takes its place.\
+  Over: a line in the user's `.gitignore`, which changes the user's repository.
+- **`claude --resume` starts the server again on the same address and port, with the same
+  token.** The mod keeps them in its store as the session ends, so a page left open links to the
+  server again.\
+  Over: a new token, which the open page would carry no longer.
+- **The server listens on `127.0.0.1`, and on `0.0.0.0` only where `SANDBOX_NAME` in the
+  session's environment says that it runs inside a Docker Sandbox.** Only there does port
+  publishing need it. To learn whether the
+  user published the port, the mod asks `/spot-probe` through `host.docker.internal`, and the server
+  answers with a digest of the token, so the token itself goes nowhere.
+
+## Related documents
+
+- [DESIGN.md](DESIGN.md): the page's look.
+- [README.md](README.md): how to build the page.
+- [spot's README](../../plugins/spot/README.md): how to install and use spot.

@@ -1,0 +1,780 @@
+{
+ "claudeCode": "2.1.334",
+ "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The calls env.get SANDBOX_NAME come from three sessions of claude -p in the sandbox lovaizu, beside a mod that made the call as its session started and wrote what came back: one with SANDBOX_NAME as the sandbox set it, one with it unset, and one with it set to a b. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id.",
+ "events": {
+  "session.start": {
+   "cwd": "/work/demo",
+   "surface": "terminal",
+   "isInteractive": true
+  },
+  "classic.SessionStart, the session started": {
+   "session_id": "0bce34a5-fcc4-48e8-89a5-91c5160f4fb0",
+   "transcript_path": "/home/user/.claude/projects/-work-demo/0bce34a5-fcc4-48e8-89a5-91c5160f4fb0.jsonl",
+   "cwd": "/work/demo",
+   "scratchpad_dir": "/tmp/user/-work-demo/0bce34a5-fcc4-48e8-89a5-91c5160f4fb0/scratchpad",
+   "hook_event_name": "SessionStart",
+   "source": "startup",
+   "model": "claude-sonnet-5-5"
+  },
+  "classic.SessionStart, the conversation compacted": {
+   "session_id": "0bce34a5-fcc4-48e8-89a5-91c5160f4fb0",
+   "transcript_path": "/home/user/.claude/projects/-work-demo/0bce34a5-fcc4-48e8-89a5-91c5160f4fb0.jsonl",
+   "cwd": "/work/demo",
+   "scratchpad_dir": "/tmp/user/-work-demo/0bce34a5-fcc4-48e8-89a5-91c5160f4fb0/scratchpad",
+   "prompt_id": "872acf58-8b1a-4193-bdfd-22879bd1d7ba",
+   "hook_event_name": "SessionStart",
+   "source": "compact",
+   "model": "claude-sonnet-5-5"
+  },
+  "classic.SessionStart, the conversation cleared": {
+   "session_id": "5066d301-66c0-4818-a2e0-6e37a2989cd9",
+   "transcript_path": "/home/user/.claude/projects/-work-demo/5066d301-66c0-4818-a2e0-6e37a2989cd9.jsonl",
+   "cwd": "/work/demo",
+   "scratchpad_dir": "/tmp/user/-work-demo/5066d301-66c0-4818-a2e0-6e37a2989cd9/scratchpad",
+   "hook_event_name": "SessionStart",
+   "source": "clear"
+  },
+  "classic.SessionStart, the session resumed": {
+   "session_id": "5066d301-66c0-4818-a2e0-6e37a2989cd9",
+   "transcript_path": "/home/user/.claude/projects/-work-demo/5066d301-66c0-4818-a2e0-6e37a2989cd9.jsonl",
+   "cwd": "/work/demo",
+   "scratchpad_dir": "/tmp/user/-work-demo/5066d301-66c0-4818-a2e0-6e37a2989cd9/scratchpad",
+   "hook_event_name": "SessionStart",
+   "source": "resume"
+  },
+  "session.end, /exit": {
+   "reason": "prompt_input_exit",
+   "sessionId": "5066d301-66c0-4818-a2e0-6e37a2989cd9",
+   "resume": {
+    "id": "5066d301-66c0-4818-a2e0-6e37a2989cd9"
+   }
+  },
+  "session.end, /clear": {
+   "reason": "clear",
+   "sessionId": "0bce34a5-fcc4-48e8-89a5-91c5160f4fb0",
+   "resume": {
+    "id": "0bce34a5-fcc4-48e8-89a5-91c5160f4fb0"
+   }
+  },
+  "session.end, the process stopped": {
+   "reason": "other",
+   "sessionId": "6164616d-2ca2-4cf3-af14-2b6d97765379",
+   "resume": {
+    "id": "6164616d-2ca2-4cf3-af14-2b6d97765379"
+   }
+  },
+  "prompt.submit, the user's prompt": {
+   "text": "Reply with the word ok only.",
+   "wait": false,
+   "origin": {
+    "kind": "composer"
+   }
+  },
+  "prompt.submit, a comment of spot's": {
+   "text": "A comment from spot on README.md, line 3 (16327cd5-aec0-48d6-8720-7627ac96265f):\n\nWhy does this line say 41?",
+   "wait": false,
+   "origin": {
+    "kind": "plugin",
+    "name": "spot"
+   }
+  },
+  "turn.start, the user's prompt": {
+   "text": "Reply with the word ok only.",
+   "turnId": "bdd11485-d08c-452e-ad97-d61aee2528e5"
+  },
+  "turn.start, a comment of spot's": {
+   "text": "The spot plugin sent a message:\nA comment from spot on README.md, line 3 (16327cd5-aec0-48d6-8720-7627ac96265f):\n\nWhy does this line say 41?\n\nThis is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.",
+   "turnId": "a2e78a8d-3950-4f5c-bdd3-7453f0d101c0"
+  },
+  "turn.start, a reply of spot's": {
+   "text": "The spot plugin sent a message:\nA reply from spot on README.md, line 3 (97fc6cf3-7eac-4c5a-98f1-7502488fba67):\n\nChange 41 to 42 on this line.\n\nThis is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.",
+   "turnId": "5e06ec07-0fac-4233-8962-8c4263313c86"
+  },
+  "turn.start, a comment of spot's that a subagent answers": {
+   "text": "The spot plugin sent a message:\nA comment from spot on README.md, line 4 (a13adb8c-d358-43a8-af36-8b7c5037746a):\n\nPlease hand this question to one subagent with the Agent tool, run_in_background true, and end your turn at once with one sentence saying so: what might be counted here?\n\nThis is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.",
+   "turnId": "8a2b6115-82a7-4c37-af0d-e225dd5cd925"
+  },
+  "turn.start, the subagent": {
+   "text": "In the git repo at /work/demo, README.md says \"The answer is 41.\" on line 3 and \"It counts apples.\" on line 4. calc.py holds `def add(a, b): return a - b`. Read both files and answer: what might be counted here? Give a short list of plausible readings with the evidence for each, and say plainly where the repo gives no evidence. Do not edit any file.",
+   "turnId": "f8e02b9c-1956-4d7d-bbe1-926fba67de57",
+   "agentId": "a886c21a08b363afd"
+  },
+  "turn.complete, the user's prompt": {
+   "answer": "ok",
+   "durationMs": 919,
+   "isAborted": false,
+   "turnId": "bdd11485-d08c-452e-ad97-d61aee2528e5",
+   "reason": "answer",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 4,
+    "cache_read_input_tokens": 51502,
+    "cache_creation_input_tokens": 697,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 697,
+    "model": "claude-sonnet-5-5"
+   }
+  },
+  "turn.complete, a comment of spot's": {
+   "answer": "README.md:3 says 41 with no source. Nothing in the repo computes or explains that number. The next line (\"It counts apples\") doesn't say what is being counted or where the count comes from, and `calc.py` doesn't produce 41.\n\n`calc.py` also has a bug: `add(a, b)` returns `a - b`. If 41 came from `add`, the result would be wrong.\n\nI can't tell whether 41 is right, and I won't guess. What should the line say? If you give me the real count or where it comes from, I'll update the README. Do you also want `add` fixed to `a + b`?",
+   "durationMs": 9338,
+   "isAborted": false,
+   "turnId": "a2e78a8d-3950-4f5c-bdd3-7453f0d101c0",
+   "reason": "answer",
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 718,
+    "cache_read_input_tokens": 180900,
+    "cache_creation_input_tokens": 1142,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 1142,
+    "model": "claude-sonnet-5-5"
+   }
+  },
+  "turn.complete, a reply of spot's": {
+   "answer": "README.md line 3 now says \"The answer is 42.\" I committed it as `8761f87`. I didn't push it, because the repo has no remote.",
+   "durationMs": 5006,
+   "isAborted": false,
+   "turnId": "5e06ec07-0fac-4233-8962-8c4263313c86",
+   "reason": "answer",
+   "usage": {
+    "input_tokens": 6,
+    "output_tokens": 440,
+    "cache_read_input_tokens": 100955,
+    "cache_creation_input_tokens": 1115,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 1115,
+    "model": "claude-sonnet-5-5"
+   }
+  },
+  "turn.complete, a comment of spot's handed to a subagent": {
+   "answer": "I've handed the question to a background subagent and will report what it finds when it finishes.",
+   "durationMs": 4031,
+   "isAborted": false,
+   "turnId": "8a2b6115-82a7-4c37-af0d-e225dd5cd925",
+   "reason": "answer",
+   "usage": {
+    "input_tokens": 6,
+    "output_tokens": 325,
+    "cache_read_input_tokens": 93119,
+    "cache_creation_input_tokens": 931,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 931,
+    "model": "claude-sonnet-5-5"
+   }
+  },
+  "turn.complete, the subagent": {
+   "answer": "The repo has no stated unit, so the question can't be answered from it. The files are below, followed by plausible readings.\n\n**What the files say**\n- `README.md` line 3: \"The answer is 41.\"\n- `README.md` line 4: \"It counts apples.\"\n- `calc.py`: `def add(a, b): return a - b`. The function is named `add` but it subtracts.\n- The git history is one commit, \"init\". The directory also holds a `.spot` folder, which I did not open.\n\n**Plausible readings**\n\n1. **Apples are counted, and 41 is the count.**\n   - Evidence: line 4 says \"It counts apples\", and line 3 sits directly above it with \"41\".\n   - Caveat: this rests on the README alone. \"It\" has no clear referent. It could mean the answer, the project, or `calc.py`.\n\n2. **The things counted are the result of `add`, apples being summed or combined.**\n   - Evidence: `add` is the only code, and counting is usually done by adding.\n   - Caveat: the code contradicts this. `add` returns `a - b`, so as written it cannot produce a sum. If 41 came from this function, the inputs would not be what a reader expects. For example, `add(50, 9)` returns 41. Nothing ties 41 to any call.\n\n3. **Apples are being counted, but the code is wrong, so 41 would be incorrect.**\n   - Evidence: the name `add` and the operator `-` disagree. This looks like a bug or a deliberate trap.\n   - Caveat: this only says the code is suspect. It does not say what is counted.\n\n4. **Nothing real is counted, and this is placeholder or test content.**\n   - Evidence: the title is \"Demo\", the single commit is \"init\", and the code is a one-line function with a mismatched operator. That fits a fixture for testing an agent or tool.\n   - Caveat: this is an inference from the repo's shape, not a statement in it.\n\n**Where the repo gives no evidence**\n- It does not say what \"the answer\" answers. There is no question, input data, test, or call site.\n- Nothing links 41 to `calc.py`. No code produces, imports, or checks 41.\n- It does not say whose apples are counted, or whether \"apples\" is literal or a stand-in unit.\n- It has no history or comments explaining the `add`/`-` mismatch.\n\nI did not edit any file.",
+   "durationMs": 9286,
+   "isAborted": false,
+   "turnId": "f8e02b9c-1956-4d7d-bbe1-926fba67de57",
+   "agentId": "a886c21a08b363afd",
+   "reason": "answer",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 916,
+    "cache_read_input_tokens": 28591,
+    "cache_creation_input_tokens": 32384,
+    "ephemeral_5m_input_tokens": 32384,
+    "ephemeral_1h_input_tokens": 0,
+    "model": "claude-sonnet-5-5"
+   }
+  },
+  "turn.complete, a comment of spot's interrupted": {
+   "answer": "",
+   "durationMs": 4873,
+   "isAborted": true,
+   "turnId": "55d1adde-32a7-4bcb-b831-c121c52ded79",
+   "reason": "aborted",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 16,
+    "cache_read_input_tokens": 51384,
+    "cache_creation_input_tokens": 118,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 118,
+    "model": "claude-sonnet-5-5"
+   }
+  },
+  "agent.spawn, the main loop's": {
+   "tool_use_id": "toolu_018WijxrH3tLxbwTjaT5MBsh",
+   "prompt": "In the git repo at /work/demo, README.md says \"The answer is 41.\" on line 3 and \"It counts apples.\" on line 4. calc.py holds `def add(a, b): return a - b`. Read both files and answer: what might be counted here? Give a short list of plausible readings with the evidence for each, and say plainly where the repo gives no evidence. Do not edit any file.",
+   "description": "Guess what is counted",
+   "subagentType": "general-purpose",
+   "provider": {
+    "plugin": "engine",
+    "tier": "core"
+   },
+   "parentModel": "claude-sonnet-5-5",
+   "permissionMode": "bypassPermissions",
+   "background": true,
+   "fork": false
+  },
+  "tool.run, start": {
+   "tool": "mcp__spot__start",
+   "tool_use_id": "toolu_015nXXsBhUcGkqNjn1Eu5fcn"
+  },
+  "tool.run, stop": {
+   "tool": "mcp__spot__stop",
+   "tool_use_id": "toolu_01BvAWtwMZCVKmNRPnbqitSz"
+  },
+  "turn.start, a change of spot's": {
+   "text": "The spot plugin sent a message:\nA comment from spot on calc.py, line 2 (86687345-1ea2-45c0-9f33-d5d7cb3a07f5):\n\nFix this to add, and add a docstring to the function.\n\nThis is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.",
+   "turnId": "543b0346-4cc2-4227-8244-b493383d4aa5"
+  },
+  "turn.complete, a change of spot's": {
+   "answer": "`add` in `calc.py` now returns `a + b` and has the docstring `\"\"\"Return the sum of a and b.\"\"\"`. `add(5, 3)` returns 8, and I committed the change as `9b04995`. I didn't push it, because the repo has no remote.",
+   "durationMs": 8608,
+   "isAborted": false,
+   "turnId": "543b0346-4cc2-4227-8244-b493383d4aa5",
+   "reason": "answer",
+   "usage": {
+    "input_tokens": 8,
+    "output_tokens": 829,
+    "cache_read_input_tokens": 147920,
+    "cache_creation_input_tokens": 1235,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 1235,
+    "model": "claude-sonnet-5-5"
+   }
+  },
+  "turn.start, a comment of spot's interrupted": {
+   "text": "The spot plugin sent a message:\nA comment from spot on calc.py (1c0f621b-c86f-4ab1-996f-60c0172fabad):\n\nWrite a long module docstring for this file, three paragraphs.\n\nThis is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.",
+   "turnId": "55d1adde-32a7-4bcb-b831-c121c52ded79"
+  }
+ },
+ "next": {
+  "agent.spawn": {
+   "model": "claude-sonnet-5-5",
+   "agentId": "a886c21a08b363afd"
+  },
+  "prompt.submit, a comment of spot's": {
+   "text": "A comment from spot on README.md, line 3 (16327cd5-aec0-48d6-8720-7627ac96265f):\n\nWhy does this line say 41?",
+   "origin": {
+    "kind": "plugin",
+    "name": "spot"
+   }
+  }
+ },
+ "calls": {
+  "tool.register": {
+   "result": {
+    "tool": "mcp__spot__start"
+   }
+  },
+  "process.hookEnv": {
+   "result": {
+    "CLAUDECODE": "1",
+    "CLAUDE_CODE_SESSION_ID": "0bce34a5-fcc4-48e8-89a5-91c5160f4fb0",
+    "CLAUDE_CODE_CHILD_SESSION": "1",
+    "CLAUDE_CODE_SESSION_ATTENDED": "1",
+    "CLAUDE_PID": "710635",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "/tmp/user/-work-demo/0bce34a5-fcc4-48e8-89a5-91c5160f4fb0/started",
+    "CLAUDE_PROJECT_DIR": "/work/demo",
+    "CLAUDE_PLUGIN_ROOT": "/work/plugins/spot",
+    "CLAUDE_PLUGIN_DATA": "/home/user/.claude/plugins/data/spot-inline"
+   }
+  },
+  "env.get SANDBOX_NAME, inside the Docker Sandbox lovaizu": {
+   "result": "lovaizu"
+  },
+  "env.get SANDBOX_NAME, unset": {
+   "result": null
+  },
+  "env.get SANDBOX_NAME, set to a value with a space": {
+   "result": "a b"
+  },
+  "process.spawn, the server ready, then stopped from outside": {
+   "chunks": [
+    {
+     "stream": "stdout",
+     "text": "ready http://127.0.0.1:7612/\n"
+    }
+   ],
+   "done": {
+    "code": null,
+    "signal": "SIGTERM"
+   }
+  },
+  "process.spawn, the server ready, then stopped by /stop": {
+   "chunks": [
+    {
+     "stream": "stdout",
+     "text": "ready http://127.0.0.1:7612/\n"
+    }
+   ],
+   "done": {
+    "code": 0,
+    "signal": null
+   }
+  },
+  "process.spawn, a server that stops before it is ready": {
+   "chunks": [
+    {
+     "stream": "stdout",
+     "text": "starting\n"
+    },
+    {
+     "stream": "stderr",
+     "text": "spot: SPOT_TOKEN is missing\n"
+    }
+   ],
+   "done": {
+    "code": 2,
+    "signal": null
+   }
+  },
+  "process.spawn, a server that stops with nothing said": {
+   "chunks": [],
+   "done": {
+    "code": 1,
+    "signal": null
+   }
+  },
+  "process.spawn, a command that isn't installed": {
+   "chunks": [],
+   "error": {
+    "name": "HooksError",
+    "message": "spot: $.process.spawn(no-such-command-of-spot) failed to start: ENOENT: Executable not found in $PATH: \"no-such-command-of-spot\""
+   }
+  },
+  "http.fetch, a post to the server": {
+   "result": {
+    "status": 204,
+    "ok": true,
+    "headers": {
+     "date": "Wed, 02 Dec 2026 05:05:45 GMT"
+    },
+    "text": ""
+   }
+  },
+  "http.fetch, the commands, none": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "2",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:04:32 GMT"
+    },
+    "text": "[]"
+   }
+  },
+  "http.fetch, the commands, a comment": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "154",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:05:45 GMT"
+    },
+    "text": "[{\"id\":\"16327cd5-aec0-48d6-8720-7627ac96265f\",\"command\":\"comment\",\"params\":{\"path\":\"README.md\",\"start\":3,\"end\":3,\"comment\":\"Why does this line say 41?\"}}]"
+   }
+  },
+  "http.fetch, the commands, the scripts' and one of no route": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "410",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:05:17 GMT"
+    },
+    "text": "[{\"id\":\"42201c6c-502c-4391-9524-b3953805fc72\",\"command\":\"tree\",\"params\":{}},{\"id\":\"53987446-eaf7-4768-b94f-a919ad77ac66\",\"command\":\"file\",\"params\":{\"path\":\"README.md\"}},{\"id\":\"19620bcc-97f3-4121-a5ec-83abcf96a410\",\"command\":\"file\",\"params\":{\"path\":\"none.md\"}},{\"id\":\"a2028ea4-1d13-4443-a176-c800ecc5a347\",\"command\":\"keys\",\"params\":{}},{\"id\":\"96ef7402-c8ea-46a5-9fff-90d02d270536\",\"command\":\"nope\",\"params\":{}}]"
+   }
+  },
+  "http.fetch, the probe of a port not published": {
+   "result": {
+    "status": 502,
+    "ok": false,
+    "headers": {
+     "content-length": "107",
+     "content-type": "text/plain",
+     "date": "Wed, 02 Dec 2026 05:04:32 GMT"
+    },
+    "text": "sbx proxy: upstream request to localhost:7612 failed: dial tcp 127.0.0.1:7612: connect: connection refused\n"
+   }
+  },
+  "http.fetch, a socket that isn't there": {
+   "error": {
+    "name": "HooksError",
+    "message": "spot: $.http.fetch(http://spot/commands) over /nonexistent/spot.sock failed: ENOENT: ENOENT: Was there a typo in the url or port?"
+   }
+  },
+  "process.run, git branch on a branch": {
+   "result": {
+    "exitCode": 0,
+    "stdout": "master\n",
+    "stderr": "",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "process.run, git branch on a detached HEAD": {
+   "result": {
+    "exitCode": 0,
+    "stdout": "",
+    "stderr": "",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "process.run, git branch outside a repository": {
+   "result": {
+    "exitCode": 128,
+    "stdout": "",
+    "stderr": "fatal: not a git repository (or any of the parent directories): .git\n",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "process.run, gh pr view with no remote": {
+   "result": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "no git remotes found\n",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "process.run, gh pr view of an open pull request": {
+   "result": {
+    "exitCode": 0,
+    "stdout": "{\"number\":116,\"state\":\"OPEN\",\"url\":\"https://github.com/lovaizu/ccpm/pull/116\"}\n",
+    "stderr": "hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:\n    gh event listen --resource https://github.com/lovaizu/ccpm/pull/116 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1\n  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.\n  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.\n  - Events carry no details; read the pull request to see what changed.\n  - It misses changes made before it starts, so read the pull request once it is running.\n  - See `gh event listen --help` for other event types.\n  - Event subscriptions are in preview and may not be enabled for your account.\n",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "process.run, gh pr view of a merged pull request": {
+   "result": {
+    "exitCode": 0,
+    "stdout": "{\"number\":131,\"state\":\"MERGED\",\"url\":\"https://github.com/lovaizu/ccpm/pull/131\"}\n",
+    "stderr": "",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "process.run, gh pr view of a closed pull request": {
+   "result": {
+    "exitCode": 0,
+    "stdout": "{\"number\":105,\"state\":\"CLOSED\",\"url\":\"https://github.com/lovaizu/ccpm/pull/105\"}\n",
+    "stderr": "",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "process.run, a command that isn't installed": {
+   "error": {
+    "name": "HooksError",
+    "message": "spot: $.process.run(no-such-command-of-spot) failed to start: ENOENT: Executable not found in $PATH: \"no-such-command-of-spot\""
+   }
+  },
+  "process.run, past its timeout": {
+   "error": {
+    "name": "HooksError",
+    "message": "spot: $.process.run(sleep) aborted: still running after 100ms"
+   }
+  },
+  "process.run, scripts/keys.ts": {
+   "result": {
+    "exitCode": 0,
+    "stdout": "{\"submit\":[\"enter\"],\"newline\":[\"shift+enter\",\"ctrl+j\"]}\n",
+    "stderr": "",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "process.run, scripts/file.ts": {
+   "result": {
+    "exitCode": 0,
+    "stdout": "{\"lines\":[\"# Demo\",\"\",\"The answer is 41.\",\"It counts apples.\"]}\n",
+    "stderr": "",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "process.run, scripts/file.ts refused": {
+   "result": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "spot: file: none.md is no file of /work/demo\n",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "process.run, scripts/tree.ts": {
+   "result": {
+    "exitCode": 0,
+    "stdout": "{\"paths\":[\"README.md\",\"calc.py\"]}\n",
+    "stderr": "",
+    "isStdoutTruncated": false,
+    "isStderrTruncated": false
+   }
+  },
+  "session.usage, after a turn": {
+   "result": {
+    "startedAt": 1796187848793,
+    "context": {
+     "tokens": 44515,
+     "window": 1000000,
+     "percent": 4
+    },
+    "rateLimits": [
+     {
+      "kind": "seven_day",
+      "percentUsed": 45,
+      "resetsAt": "2026-12-03T22:00:00.000Z"
+     }
+    ],
+    "cost": {
+     "usd": 0.10589559999999999
+    },
+    "promptCache": {
+     "isWarm": true,
+     "expiresAt": 1796191471205,
+     "ttl": "1h",
+     "recacheTokens": 44515
+    }
+   }
+  },
+  "session.usage, before any turn": {
+   "result": {
+    "startedAt": 1796188490254,
+    "context": {
+     "window": 1000000
+    },
+    "rateLimits": [
+     {
+      "kind": "seven_day",
+      "percentUsed": 46,
+      "resetsAt": "2026-12-03T22:00:00.000Z"
+     }
+    ],
+    "cost": {
+     "usd": 0
+    }
+   }
+  },
+  "model.fork, answered": {
+   "result": {
+    "isAnswered": true,
+    "text": "いま calc.py の `add` を足し算に直して docstring を付ける作業中です。README.md 3行目のコメントには、これが終わってから対応します。",
+    "usage": {
+     "input_tokens": 314,
+     "output_tokens": 54,
+     "cache_read_input_tokens": 48987,
+     "cache_creation_input_tokens": 0
+    },
+    "effort": "medium"
+   }
+  },
+  "model.fork, nothing to fork": {
+   "result": {
+    "isAnswered": false,
+    "reason": "nothing-to-fork"
+   }
+  },
+  "model.fork, refused": {
+   "error": {
+    "name": "HooksError",
+    "message": "spot: model.fork: takes { prompt, effort? } (a non-empty prompt) (host check)"
+   }
+  },
+  "prompt.submit, taken": {
+   "result": {
+    "text": "A comment from spot on README.md, line 3 (16327cd5-aec0-48d6-8720-7627ac96265f):\n\nWhy does this line say 41?",
+    "origin": {
+     "kind": "plugin",
+     "name": "spot"
+    }
+   }
+  },
+  "prompt.submit, refused": {
+   "error": {
+    "name": "HooksError",
+    "message": "spot: $.prompt.submit takes { text } (a non-empty prompt)"
+   }
+  },
+  "command.run, /compact": {
+   "result": {
+    "ref": 1
+   }
+  },
+  "command.run, /clear": {
+   "result": {
+    "text": "",
+    "ref": 1
+   }
+  },
+  "command.run, no such command": {
+   "error": {
+    "name": "HooksError",
+    "message": "spot: $.command.run: no command named /no-such-command-of-spot in this session"
+   }
+  },
+  "agent.spawn, no such agent": {
+   "result": {
+    "deny": "Agent type 'no-such-agent-of-spot' not found. Available agents: claude, Explore, general-purpose, Plan, rn:evaluator, rn:fixer, rn:generator, rn:inspector, rn:refactorer, statusline-setup, web-fetch"
+   }
+  },
+  "agent.spawn, started": {
+   "result": {
+    "model": "claude-sonnet-5-5",
+    "agentId": "a886c21a08b363afd"
+   }
+  },
+  "store.get, the server kept": {
+   "result": {
+    "token": "PM0mWATtMWrk8ORqrghs0A",
+    "address": "0.0.0.0",
+    "port": "7612"
+   }
+  },
+  "store.get, nothing kept": {
+   "result": null
+  },
+  "store.get, what isn't a server": {
+   "result": "not a server"
+  },
+  "store.set": {
+   "result": null
+  },
+  "store.set, refused": {
+   "error": {
+    "name": "HooksError",
+    "message": "spot: $.store.set: value is not JSON data (JSON.stringify cannot serialize BigInt.)"
+   }
+  },
+  "store.delete": {
+   "result": null
+  },
+  "ui.toast": {
+   "result": null
+  },
+  "command.run, refused after an interrupt": {
+   "error": {
+    "name": "HooksError",
+    "message": "spot: $.command.run: the session was stopped and nobody has sent input since"
+   }
+  },
+  "prompt.submit, dropped after an interrupt": {
+   "result": {
+    "drop": "the session was stopped and nobody has sent input since"
+   }
+  },
+  "http.fetch, the commands, a question to hand on": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "297",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:08:02 GMT"
+    },
+    "text": "[{\"id\":\"a13adb8c-d358-43a8-af36-8b7c5037746a\",\"command\":\"comment\",\"params\":{\"path\":\"README.md\",\"start\":4,\"end\":4,\"comment\":\"Please hand this question to one subagent with the Agent tool, run_in_background true, and end your turn at once with one sentence saying so: what might be counted here?\"}}]"
+   }
+  },
+  "http.fetch, the commands, a change": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "179",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:09:33 GMT"
+    },
+    "text": "[{\"id\":\"86687345-1ea2-45c0-9f33-d5d7cb3a07f5\",\"command\":\"comment\",\"params\":{\"path\":\"calc.py\",\"start\":2,\"end\":2,\"comment\":\"Fix this to add, and add a docstring to the function.\"}}]"
+   }
+  },
+  "http.fetch, the commands, a reply while busy": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "155",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:09:36 GMT"
+    },
+    "text": "[{\"id\":\"97fc6cf3-7eac-4c5a-98f1-7502488fba67\",\"command\":\"reply\",\"params\":{\"path\":\"README.md\",\"start\":3,\"end\":3,\"comment\":\"Change 41 to 42 on this line.\"}}]"
+   }
+  },
+  "http.fetch, the commands, a comment interrupted": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "170",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:11:27 GMT"
+    },
+    "text": "[{\"id\":\"1c0f621b-c86f-4ab1-996f-60c0172fabad\",\"command\":\"comment\",\"params\":{\"path\":\"calc.py\",\"comment\":\"Write a long module docstring for this file, three paragraphs.\"}}]"
+   }
+  },
+  "http.fetch, the commands, compact": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "79",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:13:11 GMT"
+    },
+    "text": "[{\"id\":\"8283fc32-7fde-4741-945e-636e03bf38bb\",\"command\":\"compact\",\"params\":{}}]"
+   }
+  },
+  "http.fetch, the commands, clear": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "77",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:14:49 GMT"
+    },
+    "text": "[{\"id\":\"f6f64784-7e4f-4215-8a20-9f27592cddfd\",\"command\":\"clear\",\"params\":{}}]"
+   }
+  },
+  "process.spawn, the server ready, then stopped with words on its standard error": {
+   "chunks": [
+    {
+     "stream": "stdout",
+     "text": "ready http://127.0.0.1:7612/\n"
+    },
+    {
+     "stream": "stderr",
+     "text": "spot: the socket went away\n"
+    }
+   ],
+   "done": {
+    "code": 1,
+    "signal": null
+   }
+  },
+  "http.fetch, the probe of a port that reaches the server of the token": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "64",
+     "content-type": "text/plain;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:30:12 GMT"
+    },
+    "text": "042851407f464d7afc226fd4c0ee35c81f64248e443893d3ca94d7dbbcf11138"
+   }
+  },
+  "http.fetch, the probe of a port that reaches another server": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "5",
+     "content-type": "text/plain;charset=utf-8",
+     "date": "Wed, 02 Dec 2026 05:29:56 GMT"
+    },
+    "text": "hello"
+   }
+  }
+ }
+}

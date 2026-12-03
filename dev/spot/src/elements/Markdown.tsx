@@ -1,0 +1,402 @@
+// How Markdown reads on the page, as Claude Code writes its answers, and a file of the repository is
+// written, in GitHub's Markdown, rendered as GitHub renders it, as rendered.ts turns it into
+// elements: headings, lists, emphasis, code, quotes, tables, links, raw HTML, footnotes, alerts,
+// math and emoji, in the look of a document or a compact one, as prose.ts gives them, and each leaf
+// block, as leaves.ts tells them, each table's cell, and each image of the repository shown as the
+// caller asks.
+import type { JSX } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
+import type { Element, ElementContent, Root as HastRoot } from "hast";
+import type { Code } from "mdast";
+import { find, html } from "property-information";
+import { createMemo, Show } from "solid-js";
+import { t } from "../i18n/language";
+import Alert from "./Alert";
+import CodeBlock from "./CodeBlock";
+import Diagram from "./Diagram";
+import { emojiOf, putEmoji } from "./emoji";
+import Formula from "./Formula";
+import { yamlReaderOf } from "./frontmatter";
+import { drawingOf, type Leaf, treeOf, unrenderedOf } from "./leaves";
+import { namedIn, repositoryPathOf, targetOf } from "./links";
+import { classOf, type Look } from "./prose";
+import RemoteImage from "./RemoteImage";
+import { type Mark, type Rendered, renderedOf } from "./rendered";
+import { isDark } from "./schemes";
+import UnshownImage from "./UnshownImage";
+
+/**
+ * What shows in place of a leaf block: given the leaf and a function that gives it as Markdown
+ * renders it.
+ */
+export type ShowLeaf = (leaf: Leaf, rendered: () => JSX.Element) => JSX.Element;
+
+/**
+ * What shows in a table's cell in place of its content: given the cell, by the line of the text that
+ * its row comes from, counted from 1, its column, counted from 1, and the plain text of its column's
+ * header and its own, and a function that gives its content as Markdown renders it.
+ */
+export type ShowCell = (
+  cell: { line: number; column: number; header: string; text: string },
+  rendered: () => JSX.Element,
+) => JSX.Element;
+
+/**
+ * What shows in place of an image of the repository: given the path of its file, from the
+ * repository's top, its alt text, its title, and the width and height that the text gives it, or
+ * undefined where it has none.
+ */
+export type ShowImage = (image: {
+  path: string;
+  alt: string;
+  title: string | undefined;
+  width: string | undefined;
+  height: string | undefined;
+}) => JSX.Element;
+
+/**
+ * Where a link to a file of the repository leads: `href`, the page's address that shows the file
+ * at `path`, from the repository's top, as a link opened in a tab of its own goes there, and
+ * `open`, which shows it in this page, at its heading `fragment` where the link names one.
+ */
+export type FileLinks = {
+  href: (path: string) => string;
+  open: (path: string, fragment: string | undefined) => void;
+};
+
+// How the caller shows each leaf block, each table's cell, each image of the repository and each
+// link to a file of it, the look, the path of the text that a path in it starts from, and what each
+// marked element is.
+type How = {
+  leaf?: ShowLeaf;
+  cell?: ShowCell;
+  image?: ShowImage;
+  files?: FileLinks;
+  look: Look;
+  path: string;
+  marks: Map<string, Mark>;
+};
+
+// The elements whose text runs between blocks only as space, which shows nothing there.
+const SPACED = new Set(["table", "thead", "tbody", "tfoot", "tr", "ul", "ol", "picture"]);
+
+// The attributes of `element`, as the HTML names them, each value as the HTML writes it, but `id`
+// set apart, and no class of the text's own, as prose.ts gives each element its look.
+function attributesOf(element: Element): Record<string, string> {
+  const attributes: Record<string, string> = {};
+  for (const [key, value] of Object.entries(element.properties)) {
+    if (key === "className" || key === "dataSpot" || value === null || value === undefined)
+      continue;
+    if (value === false) continue;
+    const info = find(html, key);
+    attributes[info.attribute] =
+      value === true
+        ? ""
+        : Array.isArray(value)
+          ? value.join(info.commaSeparated ? ", " : " ")
+          : String(value);
+  }
+  return attributes;
+}
+
+// The classes that `element` came with, which sanitizing kept, as GitHub's schema keeps a few.
+function classesOf(element: Element): string[] {
+  const value = element.properties.className;
+  return Array.isArray(value) ? value.map(String) : [];
+}
+
+// The kind of `element` that prose.ts gives the look of: its tag name, or a name for one kind of it.
+function kindOf(element: Element): string {
+  const classes = classesOf(element);
+  if (element.tagName === "li" && classes.includes("task-list-item")) return "li.task";
+  if (element.tagName === "input") return "input.task";
+  if (element.tagName === "h2" && classes.includes("sr-only")) return "h2.hidden";
+  return element.tagName;
+}
+
+function all(nodes: ElementContent[], how: How, spaced: boolean): JSX.Element {
+  return nodes.map((node) => {
+    if (node.type === "text") return spaced && node.value.trim() === "" ? undefined : node.value;
+    if (node.type === "element") return one(node, how);
+    return undefined;
+  });
+}
+
+// `element` as HTML makes it, with the look of its kind, `kind` where given, holding `children`.
+function plain(element: Element, how: How, children: JSX.Element, kind?: string): JSX.Element {
+  const Tag = dynamic(() => element.tagName);
+  return (
+    <Tag {...attributesOf(element)} class={classOf(kind ?? kindOf(element), how.look) || undefined}>
+      {children}
+    </Tag>
+  );
+}
+
+// A code block, as it shows where the caller doesn't show it its own way: a Mermaid diagram drawn,
+// a block of math typeset, and code as code, under a line that says GitHub would draw it where the
+// page can't.
+function codeOf(code: Code): JSX.Element {
+  const drawing = drawingOf(code);
+  if (drawing === "diagram") return <Diagram source={code.value} label={t("markdown.diagram")} />;
+  if (drawing === "formula") return <Formula tex={code.value} block />;
+  return (
+    <>
+      <Unrendered code={code} />
+      <CodeBlock>{code.value}</CodeBlock>
+    </>
+  );
+}
+
+/**
+ * Shows, above a code block that GitHub draws as a picture but the page can't, such as a GeoJSON
+ * map, that the page shows its source, or nothing for any other block.
+ */
+export function Unrendered(props: { code: Code }) {
+  return (
+    <Show when={unrenderedOf(props.code)}>
+      {(name) => <p class="mb-1 text-small text-ink-muted">{t("markdown.unrendered", name())}</p>}
+    </Show>
+  );
+}
+
+// The leaf of `element`, marked as `what`, as the caller shows it.
+function leafOf(element: Element, what: Extract<Mark, { kind: "leaf" }>, how: How): JSX.Element {
+  const leaf = what.leaf;
+  const show = (rendered: () => JSX.Element) =>
+    how.leaf === undefined ? rendered() : how.leaf(leaf, rendered);
+  if (leaf.type === "code" || leaf.type === "math") {
+    const rendered = () =>
+      leaf.type === "code" ? codeOf(leaf) : <Formula tex={leaf.value} block />;
+    return <div class={classOf("pre", how.look)}>{show(rendered)}</div>;
+  }
+  if (leaf.type === "yaml") {
+    const rendered = () =>
+      element.tagName === "table" ? (
+        plain(element, how, all(element.children, how, true))
+      ) : (
+        <CodeBlock>{leaf.value}</CodeBlock>
+      );
+    return <div class={classOf("table.frame", how.look)}>{show(rendered)}</div>;
+  }
+  // An element that stays with its parent, such as `<summary>`, holds what the caller shows.
+  if (what.inside)
+    return plain(
+      element,
+      how,
+      show(() => all(element.children, how, false)),
+    );
+  const kind = what.tight ? "p.tight" : undefined;
+  return show(() => plain(element, how, all(element.children, how, false), kind));
+}
+
+// A table's cell, marked as `what`, its content as the caller shows it.
+function cellOf(element: Element, what: Extract<Mark, { kind: "cell" }>, how: How): JSX.Element {
+  const rendered = () => (
+    <div class={classOf("td.content", how.look)}>{all(element.children, how, false)}</div>
+  );
+  const { kind: _, ...cell } = what;
+  const shown = how.cell === undefined ? rendered() : how.cell(cell, rendered);
+  return plain(element, how, shown, `${element.tagName}.cell`);
+}
+
+// A link: to another site, in a tab of its own; to a heading of the text, or to a file of the
+// repository, followed by the text's own handler of a press, as that knows where it lies.
+function linkOf(element: Element, how: How): JSX.Element {
+  const href = typeof element.properties.href === "string" ? element.properties.href : undefined;
+  const target = href === undefined ? undefined : targetOf(href, how.path);
+  const children = all(element.children, how, false);
+  const attributes = attributesOf(element);
+  const look = classOf("a", how.look);
+  if (target?.kind === "site") {
+    return (
+      <a {...attributes} class={look} target="_blank" rel="noreferrer">
+        {children}
+      </a>
+    );
+  }
+  if (target?.kind === "file" && how.files !== undefined) {
+    return (
+      <a {...attributes} class={look} href={how.files.href(target.path)} data-link={href}>
+        {children}
+      </a>
+    );
+  }
+  if (target?.kind === "heading") {
+    return (
+      <a {...attributes} class={look} href={href} data-link={href}>
+        {children}
+      </a>
+    );
+  }
+  return children;
+}
+
+// An image, of the repository as the caller shows it, of another site loaded from it, or its alt
+// text with why it can't show, at the address `source` where given, as a picture's source names it.
+function imageOf(element: Element, how: How, source?: string): JSX.Element {
+  const { src, alt, title, width, height } = attributesOf(element);
+  const url = source ?? src;
+  const text = alt ?? "";
+  if (url === undefined || url === "") return <UnshownImage alt={text} why={t("image.unsafe")} />;
+  const path = repositoryPathOf(url, how.path);
+  if (path === undefined) {
+    return <RemoteImage url={url} alt={text} title={title} width={width} height={height} />;
+  }
+  if (how.image === undefined) return <UnshownImage alt={text} why={t("image.nowhere")} />;
+  return how.image({ path, alt: text, title, width, height });
+}
+
+// Whether `media`, a source's media query, holds for the page as it shows, a scheme of the page's
+// taken in place of the system's, as GitHub takes its own.
+function holds(media: string): boolean {
+  const scheme = /prefers-color-scheme:\s*(dark|light)/i.exec(media)?.[1];
+  if (scheme !== undefined) return (scheme.toLowerCase() === "dark") === isDark();
+  return matchMedia(media).matches;
+}
+
+// A picture: its image at the address of its first source whose media holds, or its own.
+function pictureOf(element: Element, how: How): JSX.Element {
+  const children = element.children.filter((child) => child.type === "element");
+  const image = children.find((child) => child.tagName === "img");
+  if (image === undefined) return undefined;
+  // Chosen again as the scheme changes.
+  const chosen = () => {
+    const source = children.find((child) => {
+      const { media, srcset } = attributesOf(child);
+      return (
+        child.tagName === "source" && srcset !== undefined && (media === undefined || holds(media))
+      );
+    });
+    const first = attributesOf(source ?? image)
+      .srcset?.split(",")[0]
+      ?.trim()
+      .split(/\s+/)[0];
+    return imageOf(image, how, first);
+  };
+  return <>{chosen()}</>;
+}
+
+// Each element, as its mark says, or as its tag does.
+function one(element: Element, how: How): JSX.Element {
+  const key = element.properties.dataSpot;
+  const what = typeof key === "string" ? how.marks.get(key) : undefined;
+  switch (what?.kind) {
+    case "leaf":
+      return leafOf(element, what, how);
+    case "cell":
+      return cellOf(element, what, how);
+    case "formula":
+      return <Formula tex={what.tex} block={false} />;
+    case "alert":
+      return (
+        <div class={classOf("alert", how.look)}>
+          <Alert kind={what.alert}>
+            <div class={classOf("alert.body", how.look)}>{all(element.children, how, false)}</div>
+          </Alert>
+        </div>
+      );
+    default:
+      break;
+  }
+  switch (element.tagName) {
+    case "input":
+      return (
+        <input
+          type="checkbox"
+          class={classOf("input.task", how.look)}
+          checked={element.properties.checked === true}
+          disabled
+        />
+      );
+    case "a":
+      return linkOf(element, how);
+    case "img":
+      return imageOf(element, how);
+    case "picture":
+      return pictureOf(element, how);
+    case "table":
+      return (
+        <div class={classOf("table.frame", how.look)}>
+          {plain(element, how, all(element.children, how, true))}
+        </div>
+      );
+    default:
+      return plain(element, how, all(element.children, how, SPACED.has(element.tagName)));
+  }
+}
+
+/**
+ * Shows `text`, Markdown as GitHub reads it, rendered as GitHub renders it, in the look `look`,
+ * compact where it's not given, as prose.ts gives it. A path in it starts from the folder of the
+ * file at `path`, or from the repository's top where it's not given. Where `leaf` is given, each
+ * leaf block shows as `leaf` gives it, the leaf's `position` naming the lines of `text` it comes
+ * from, counted from 1, and where `cell` is given, each table's cell shows what `cell` gives in
+ * place of its content. Each image of the repository shows as `image` gives it, or as its alt text
+ * with why where it isn't given. A link to a heading of the text scrolls to it, and one to a file of
+ * the repository leads where `files` says, or shows as its text where it isn't given.
+ */
+export default function Markdown(props: {
+  text: string;
+  look?: Look;
+  path?: string;
+  leaf?: ShowLeaf;
+  cell?: ShowCell;
+  image?: ShowImage;
+  files?: FileLinks;
+}) {
+  const rendered = createMemo((): Rendered => {
+    const tree = treeOf(props.text);
+    const emoji = emojiOf(props.text);
+    if (emoji !== undefined) putEmoji(tree, emoji);
+    return renderedOf(tree, props.text, {
+      footnotes: t("markdown.footnotes"),
+      backToReference: (reference, again) => t("markdown.backToReference", reference, again ?? 0),
+      readYaml: yamlReaderOf(props.text),
+    });
+  });
+  const look = () => props.look ?? "compact";
+  let root: HTMLDivElement | undefined;
+  // A press on a link to a heading or a file, which the router of the page would take otherwise.
+  const follow = (event: MouseEvent) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    const link = (event.target as globalThis.Element | null)?.closest("a[data-link]");
+    const href = link?.getAttribute("data-link");
+    if (href === null || href === undefined || root === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const target = targetOf(href, props.path ?? "");
+    if (target?.kind === "heading") {
+      namedIn(root, target.fragment)?.scrollIntoView({ block: "start" });
+    } else if (target?.kind === "file") {
+      props.files?.open(target.path, target.fragment);
+    }
+  };
+  return (
+    <div
+      ref={(element) => {
+        root = element;
+        element.addEventListener("click", follow);
+      }}
+      class={classOf("root", look())}
+    >
+      {(() => {
+        const now = rendered();
+        return all(
+          (now.tree as HastRoot).children as ElementContent[],
+          {
+            leaf: props.leaf,
+            cell: props.cell,
+            image: props.image,
+            files: props.files,
+            look: look(),
+            path: props.path ?? "",
+            marks: now.marks,
+          },
+          false,
+        );
+      })()}
+    </div>
+  );
+}
