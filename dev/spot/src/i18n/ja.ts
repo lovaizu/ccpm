@@ -94,6 +94,7 @@ const ja: Messages = {
   },
   place: {
     file: "ファイル全体",
+    question: "質問",
     line: (line) => `${line} 行目`,
     lines: (start, end) => `${start}〜${end} 行目`,
     cell: (line, header) => `${line} 行目の「${header}」列`,
@@ -102,15 +103,20 @@ const ja: Messages = {
   lane: {
     threads: "スレッド",
     commentOnFile: "ファイル全体にコメント",
+    ask: "Claude Code に質問",
     clear: "コメントをクリア",
     clearing: "コメントをクリア中",
     empty: "送信したコメントは、対象の横にスレッドとして表示されます。",
+    noQuestion:
+      "+ を押すと、ファイルを開かずに Claude Code に何でも質問できます。回答はここにスレッドとして表示されます。",
     newAnswer: "新しい回答",
     fold: "スレッドを折りたたむ",
     above: (count) => `前のスレッド（上に ${count} 件）`,
     below: (count) => `次のスレッド（下に ${count} 件）`,
     askTitle: (count) => `${count} 件のスレッドを削除しますか？`,
     askDoes: (path) => `${path} のスレッドをすべて削除します。ほかのファイルのスレッドは残ります。`,
+    askDoesQuestions:
+      "ファイルを開かずにした質問をすべて削除します。ファイルのスレッドは残ります。",
     cancel: "キャンセル",
   },
   message: {
@@ -120,6 +126,7 @@ const ja: Messages = {
     reply: "返信",
     sending: "送信中",
     sent: (place) => `${place}へのコメントを Claude Code に送信しました`,
+    asked: "質問を Claude Code に送信しました",
     cancel: "キャンセル",
     or: " または ",
     toSend: "で送信",

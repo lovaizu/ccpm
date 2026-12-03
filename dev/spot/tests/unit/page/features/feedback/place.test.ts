@@ -2,7 +2,7 @@ import "../../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { setLanguage } from "../../../../../src/i18n/language";
-import { nameOf } from "../../../../../src/features/feedback/place";
+import { nameOf, nameOfThread } from "../../../../../src/features/feedback/place";
 
 test("Given each kind of place, when the page names it in English, then the file, a line, lines, a cell by its header, and a cell by its column", () => {
   expect([
@@ -21,4 +21,12 @@ test("Given Japanese, when the page names a line, then it names it in Japanese",
   setLanguage(undefined);
   flush();
   expect(named).toBe("5 行目");
+});
+
+test("Given a thread on a file's lines and a question on no file, when the page names each thread's place, then it names the lines and the question", () => {
+  expect([
+    nameOfThread({ id: "t1", path: "a.md", lines: { start: 5, end: 9 }, exchanges: [] }),
+    nameOfThread({ id: "t2", path: "a.md", exchanges: [] }),
+    nameOfThread({ id: "q1", exchanges: [] }),
+  ]).toEqual(["lines 5-9", "the file", "your question"]);
 });

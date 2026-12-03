@@ -1,7 +1,8 @@
-// The form of a thread of feedback, and its check: the lines it's on, with the cell of a table where
-// it's on one, and each comment and reply in it with where it stands, Claude Code's quick word,
-// what Claude Code said as it handed it to a subagent, and how its turn ended. The server, which
-// keeps it, and the page, which reads it, import it, so it uses only what JavaScript itself has.
+// The form of a thread of feedback, and its check: the file it's on, or none for a question asked
+// before any file, the lines it's on, with the cell of a table where it's on one, and each comment
+// and reply in it with where it stands, Claude Code's quick word, what Claude Code said as it
+// handed it to a subagent, and how its turn ended. The server, which keeps it, and the page, which
+// reads it, import it, so it uses only what JavaScript itself has.
 import { isObject, isText, WrongMessage } from "./message";
 
 /**
@@ -45,9 +46,10 @@ export type Exchange = {
 
 /**
  * A thread on the lines `lines` of the file at `path`, from the repository's top, or on the whole
- * file where `lines` is absent. Its id is the id of the command of the comment that opened it.
+ * file where `lines` is absent, or a question on no file where `path` is absent too. Its id is the
+ * id of the command of the comment that opened it.
  */
-export type Thread = { id: string; path: string; lines?: Lines; exchanges: Exchange[] };
+export type Thread = { id: string; path?: string; lines?: Lines; exchanges: Exchange[] };
 
 /** Gives whether `value` is a line's number, counted from 1. */
 function isLine(value: unknown): value is number {
@@ -120,14 +122,15 @@ function isExchange(value: unknown): value is Exchange {
 }
 
 /**
- * Gives whether `value` is a thread in the form of Thread, with an id and a path that aren't empty,
- * lines as isLines takes them or none, and each of its exchanges in the form of Exchange.
+ * Gives whether `value` is a thread in the form of Thread, with an id that isn't empty, a path that
+ * isn't empty or none, lines as isLines takes them or none, and none where it has no path, and each
+ * of its exchanges in the form of Exchange.
  */
 export function isThread(value: unknown): value is Thread {
   return (
     isObject(value) &&
     isText(value.id) &&
-    isText(value.path) &&
+    (value.path === undefined ? value.lines === undefined : isText(value.path)) &&
     (value.lines === undefined || isLines(value.lines)) &&
     Array.isArray(value.exchanges) &&
     value.exchanges.every(isExchange)

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- With no file open, the plus at the top of the lane asks Claude Code a question, and its answer shows in a thread there.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

@@ -156,6 +156,9 @@ the open card.
   stripe alone doesn't read as a state.
 - **The comment form opens in the lane** beside what it's on, so every comment lies where the
   threads do.
+- **With no file open, the lane holds the questions asked on no file,** and its plus asks Claude
+  Code a new one, so the developer asks at once, before they pick a file. A question is about no
+  element of a file, so it lies in no file's lane, and closing the file brings the questions back.
 - **Resolve lies at the card's bottom right as its word alone,** as GitHub's Resolve conversation
   does, and the fold mark at the other end, so the two aren't taken for each other.
 - **No field has a button to send,** as the line under it names the key that sends. A button shows

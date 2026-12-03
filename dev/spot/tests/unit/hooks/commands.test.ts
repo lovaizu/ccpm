@@ -71,8 +71,18 @@ test("Given a comment on an empty cell whose header is empty, when its prompt is
   );
 });
 
-test("Given a comment with no path, when its prompt is made, then it refuses, naming the path", () => {
-  expect(thrown(() => promptOf("comment", { comment: "x" }))).toEqual({
+test("Given a question on no file, when its prompt is made, then it names no file", () => {
+  expect(promptOf("comment", { comment: " Where to start? " })).toBe(
+    `A comment from spot (${ID}):\n\nWhere to start?`,
+  );
+});
+
+test("Given a reply to a question on no file, when its prompt is made, then it names no file", () => {
+  expect(promptOf("reply", { comment: "And?" })).toBe(`A reply from spot (${ID}):\n\nAnd?`);
+});
+
+test("Given a comment on lines with no path, when its prompt is made, then it refuses, naming the path", () => {
+  expect(thrown(() => promptOf("comment", { start: 1, end: 2, comment: "x" }))).toEqual({
     type: Error,
     message: "a comment's \"path\" must be the path of a file from the repository's top",
   });
@@ -106,6 +116,10 @@ test("Given the text of a turn that a comment of spot's started, when its id is 
 
 test("Given the text of a turn that a reply of spot's started, when its id is read, then it is the reply's", () => {
   expect(idOfPrompt(`A reply from spot on a.md (${ID}):\n\nAnd?`)).toBe(ID);
+});
+
+test("Given the text of a turn that a question of spot's on no file started, when its id is read, then it is the question's", () => {
+  expect(idOfPrompt(`A comment from spot (${ID}):\n\nWhere to start?`)).toBe(ID);
 });
 
 test("Given the text of the user's own prompt, when its id is read, then there is none", () => {

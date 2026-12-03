@@ -88,15 +88,41 @@ test("Given a comment on a cell, when the server takes it, then the mod gets the
   });
 });
 
-test("Given a comment with no path, when the server takes it, then it refuses, naming the path, and opens no thread", () => {
+test("Given a question on no file, when the server takes it, then it opens a thread with no path and no lines, tells it, and the mod gets the question alone", () => {
+  const { threads, told } = threadsOf();
+  const asked = threads.take("q1", {
+    command: "comment",
+    params: { comment: " Where to start? " },
+  });
+  const opened = {
+    id: "q1",
+    exchanges: [{ id: "q1", comment: "Where to start?", progress: "taken" }],
+  };
+  expect([asked, told]).toEqual([
+    { command: "comment", params: { comment: "Where to start?" } },
+    [["thread", opened]],
+  ]);
+  expect(threads.all()).toEqual([opened as Thread]);
+});
+
+test("Given a question on no file, when the server takes a reply to it, then the mod gets the reply alone, with no place", () => {
+  const { threads } = threadsOf([{ id: "q1", exchanges: [] }]);
+  expect(
+    threads.take("r1", { command: "reply", params: { thread: "q1", comment: "And?" } }),
+  ).toEqual({ command: "reply", params: { comment: "And?" } });
+});
+
+test("Given a comment on lines with no path, when the server takes it, then it refuses, naming the path, and opens no thread", () => {
   const { threads, told } = threadsOf();
   expect([
-    thrown(() => threads.take("c1", { command: "comment", params: { comment: "Hi" } })),
+    thrown(() =>
+      threads.take("c1", { command: "comment", params: { start: 1, end: 2, comment: "Hi" } }),
+    ),
     told,
   ]).toEqual([
     {
       type: WrongMessage,
-      message: "a comment's \"path\" must be the path of a file from the repository's top",
+      message: 'a comment on lines must name their file by its "path"',
     },
     [],
   ]);
@@ -108,7 +134,8 @@ test("Given a comment whose path is empty, when the server takes it, then it ref
     thrown(() => threads.take("c1", { command: "comment", params: { path: "", comment: "Hi" } })),
   ).toEqual({
     type: WrongMessage,
-    message: "a comment's \"path\" must be the path of a file from the repository's top",
+    message:
+      "a comment's \"path\" must be the path of a file from the repository's top, or left out for a question on no file",
   });
 });
 

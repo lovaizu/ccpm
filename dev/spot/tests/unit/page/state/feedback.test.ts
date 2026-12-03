@@ -36,6 +36,8 @@ const ON_FILE: Thread = {
   exchanges: [{ id: "t2", comment: "Title?" }],
 };
 const OTHER: Thread = READY.threads[0];
+const OTHER_PATH = OTHER.path as string;
+const QUESTION: Thread = { id: "q1", exchanges: [{ id: "q1", comment: "Where to start?" }] };
 const COMMENT = idOf("POST /api/commands, a comment");
 
 test("Given the threads the server tells as the stream stands, when the page takes them, then each file's threads and counts show, and answers seen of threads gone are forgotten", async () => {
@@ -46,7 +48,7 @@ test("Given the threads the server tells as the stream stands, when the page tak
   await settle();
   expect([
     threadsOn("README.md"),
-    threadsOn(OTHER.path),
+    threadsOn(OTHER_PATH),
     [...countsByPath()],
     keptView().seen,
   ]).toEqual([
@@ -54,9 +56,22 @@ test("Given the threads the server tells as the stream stands, when the page tak
     [OTHER],
     [
       ["README.md", 2],
-      [OTHER.path, 1],
+      [OTHER_PATH, 1],
     ],
     ["t1"],
+  ]);
+});
+
+test("Given a question on no file among threads on files, when the page takes them, then the questions alone show with no file, and no file counts the question", () => {
+  setAll([ANSWERED, QUESTION, OTHER]);
+  flush();
+  expect([threadsOn(undefined), threadsOn("README.md"), [...countsByPath()]]).toEqual([
+    [QUESTION],
+    [ANSWERED],
+    [
+      ["README.md", 1],
+      [OTHER_PATH, 1],
+    ],
   ]);
 });
 
@@ -64,7 +79,7 @@ test("Given threads on the page, when the server tells the list again, then the 
   setAll([ANSWERED, ON_FILE]);
   setAll([OTHER]);
   flush();
-  expect([threadsOn("README.md"), [...countsByPath()]]).toEqual([[], [[OTHER.path, 1]]]);
+  expect([threadsOn("README.md"), [...countsByPath()]]).toEqual([[], [[OTHER_PATH, 1]]]);
 });
 
 test("Given no list, when the page takes it as the threads, then it refuses, saying the server sent no list", () => {
@@ -141,6 +156,14 @@ test("Given a comment on the whole file, when the page sends it, then it names t
   expect(asked[0]?.body).toBe(
     '{"command":"comment","params":{"path":"README.md","comment":"Title?"}}',
   );
+});
+
+test("Given a question on no file, when the page sends it, then it names no file and no lines", async () => {
+  open();
+  asked.length = 0;
+  reply("POST /api/commands, a comment");
+  await comment(undefined, undefined, "Where to start?");
+  expect(asked[0]?.body).toBe('{"command":"comment","params":{"comment":"Where to start?"}}');
 });
 
 test("Given a comment the session doesn't take, when its result comes, then taken fails with spot's message", async () => {

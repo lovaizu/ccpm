@@ -147,6 +147,14 @@ test("Given a thread whose path is empty, when isThread reads it, then it is no 
   expect(isThread({ ...THREAD, path: "" })).toBe(false);
 });
 
+test("Given a question on no file, when isThread reads it, then it is a thread", () => {
+  expect(isThread({ id: "q1", exchanges: [{ id: "q1", comment: "Where to start?" }] })).toBe(true);
+});
+
+test("Given a thread with lines and no path, when isThread reads it, then it is no thread, as lines lie in a file", () => {
+  expect(isThread({ ...THREAD, path: undefined })).toBe(false);
+});
+
 test("Given a thread whose lines aren't lines, when isThread reads it, then it is no thread", () => {
   expect(isThread({ ...THREAD, lines: { start: 2, end: 1 } })).toBe(false);
 });

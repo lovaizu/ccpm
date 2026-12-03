@@ -135,6 +135,12 @@ You select the lines on the page, and spot writes the file's path and the line n
 prompt. Claude Code reads exactly the lines that you mean, and you write only what's wrong with
 them. To comment on a file as a whole, press the plus at the top of the lane.
 
+### "Can you ask Claude Code something before you open a file?"
+
+Yes. With no file open, the plus at the top of the lane asks Claude Code a question on no file.
+The question enters your session as `A comment from spot (<id>):`, and its answer shows in a thread
+in that lane. Close the file to see those threads again.
+
 ### "Does the comment start a conversation of its own?"
 
 No. spot hands each comment and reply to the session that ran `/spot:up`, as your next prompt.

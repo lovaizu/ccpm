@@ -1,7 +1,8 @@
-// How the threads of a file show in the lane at the right of the file: under the lane's header,
-// which holds the plus that comments on the whole file and Clear comments, which deletes every
-// thread of the file once the user agrees, each a card beside its element, the file's
-// own at the lane's top, the new comment's form among them as a card of its own; at most one thread
+// How the threads of a file show in the lane at the right of the file, or with no file open the
+// questions on no file: under the lane's header, which holds the plus that comments on the whole
+// file, or with no file open asks Claude Code a question, and Clear comments, which deletes every
+// thread of the lane once the user agrees, each a card beside its element, the file's own and the
+// questions at the lane's top, the new comment's form among them as a card of its own; at most one thread
 // open, as the panel where the user reads Claude Code's answers and replies, and the others folded
 // to a row, of an element's threads the open one first and the rest folded under it; each row
 // marked where its thread holds an answer that the user hasn't seen; and at the lane's top and
@@ -26,12 +27,14 @@ import { beyondOf, type View } from "./edges";
 import { nameOf } from "./place";
 import ThreadChat from "./ThreadChat";
 
-// A thread's row: the place it's on and the start of its comment, and whether it holds an answer
-// that the user hasn't seen.
+// A thread's row: the place it's on, where it's on a file, and the start of its comment, and
+// whether it holds an answer that the user hasn't seen.
 function Row(props: { thread: Thread }) {
   return (
     <span class="flex min-w-0 flex-1 items-center gap-2 py-2">
-      <span class="shrink-0 font-semibold">{nameOf(props.thread.lines)}</span>
+      <Show when={props.thread.path !== undefined}>
+        <span class="shrink-0 font-semibold">{nameOf(props.thread.lines)}</span>
+      </Show>
       <span class="min-w-0 flex-1 truncate font-normal text-ink-muted">
         {props.thread.exchanges[0]?.comment}
       </span>
@@ -45,11 +48,12 @@ function Row(props: { thread: Thread }) {
   );
 }
 
-// The question that Clear comments asks before it deletes `count` threads of the file at `path`.
-function questionOf(count: number, path: string) {
+// The question that Clear comments asks before it deletes `count` threads of the file at `path`, or
+// the questions on no file where `path` is undefined.
+function questionOf(count: number, path: string | undefined) {
   return {
     title: t("lane.askTitle", count),
-    description: t("lane.askDoes", path),
+    description: path === undefined ? t("lane.askDoesQuestions") : t("lane.askDoes", path),
     agree: t("lane.clear"),
   };
 }
@@ -99,19 +103,20 @@ function Edge(props: {
 }
 
 /**
- * Shows `threads`, the threads on the file that `file` names, each as a card in the lane beside the
+ * Shows `threads`, the threads on the file at `path`, or the questions on no file where `path` is
+ * undefined, each as a card in the lane beside the
  * element that `elementOf` gives for it, the line it shows on or 0 for the file's header, whose top
  * lies `topOf(element)` pixels below the lane's top. The thread `open` is open beside its element
  * and the others folded to their rows, or all folded where `open` is undefined. `form.view`, where
  * `form` is given, is a card of its own beside `form.element`, before that element's threads. A
  * press on a folded row calls `onOpen` with its thread's id, and a press on the open row or on its
  * fold mark, named Collapse thread, calls it with undefined. The lane's header, a pane's header as
- * the file's beside it is, lies over the lane's top while the lane holds a card. Where `file` is
- * given, the header holds a plus, named Comment on the file, that calls `file.onPick`, as the whole
- * file picked to comment on, and, while the lane holds a thread, Clear comments, which asks the
- * user whether to delete them all, saying how many, and takes each off the page once they agree,
- * notifying them of why where any stays. With no thread and no form, the lane says under its
- * header where the threads will show. The lane keeps room at its right for a scrollbar that lies
+ * the file's beside it is, lies over the lane's top while the lane holds a card. The header holds a
+ * plus that calls `onPick`, named Comment on the file, as the whole file picked to comment on, or
+ * Ask Claude Code where `path` is undefined, and, while the lane holds a thread, Clear comments,
+ * which asks the user whether to delete them all, saying how many, and takes each off the page once
+ * they agree, notifying them of why where any stays. With no thread and no form, the lane says
+ * under its header where the threads will show, or, where `path` is undefined, how to ask. The lane keeps room at its right for a scrollbar that lies
  * over it, as a Mac's does. While threads lie above the part of the lane that shows, by where
  * their elements start, an arrow up under the lane's header shows how many, named Previous thread
  * on hover, and while threads lie below it, an arrow down at its bottom; a press on either calls
@@ -119,7 +124,8 @@ function Edge(props: {
  * there, and scrolls the page as little as it takes to show that element's card.
  */
 export default function ThreadLane(props: {
-  file?: { path: string; onPick: () => void };
+  path: string | undefined;
+  onPick: () => void;
   threads: Thread[];
   elementOf: (thread: Thread) => number;
   topOf: (element: number) => number;
@@ -172,9 +178,9 @@ export default function ThreadLane(props: {
     requestAnimationFrame(() => boxes.get(group.key)?.scrollIntoView({ block: "nearest" }));
   };
   const asker = createAsker();
-  const clearFile = async (path: string) => {
+  const clear = async () => {
     const ids = props.threads.map((thread) => thread.id);
-    if (!(await asker(questionOf(ids.length, path)))) return;
+    if (!(await asker(questionOf(ids.length, props.path)))) return;
     await resolveAll(ids).catch(showError);
   };
   return (
@@ -185,24 +191,17 @@ export default function ThreadLane(props: {
     >
       {/* Over the lane's top while it holds a card, so each card stays beside its element. */}
       <PaneHeader overlay={cards().length > 0} class={["gap-2 bg-canvas", SIDES]}>
-        <Show when={props.file}>
-          {(file) => (
-            <>
-              <IconButton label={t("lane.commentOnFile")} onClick={() => file().onPick()}>
-                <Plus />
-              </IconButton>
-              <span class="flex-1" />
-              <Show when={props.threads.length > 0}>
-                <Button
-                  small
-                  onClick={() => clearFile(file().path)}
-                  pendingAnnouncement={t("lane.clearing")}
-                >
-                  {t("lane.clear")}
-                </Button>
-              </Show>
-            </>
-          )}
+        <IconButton
+          label={props.path === undefined ? t("lane.ask") : t("lane.commentOnFile")}
+          onClick={() => props.onPick()}
+        >
+          <Plus />
+        </IconButton>
+        <span class="flex-1" />
+        <Show when={props.threads.length > 0}>
+          <Button small onClick={clear} pendingAnnouncement={t("lane.clearing")}>
+            {t("lane.clear")}
+          </Button>
         </Show>
       </PaneHeader>
       <Edge
@@ -215,7 +214,10 @@ export default function ThreadLane(props: {
         <ArrowUp />
       </Edge>
       <Confirm asker={asker} />
-      <Show when={cards().length > 0} fallback={<Hint>{t("lane.empty")}</Hint>}>
+      <Show
+        when={cards().length > 0}
+        fallback={<Hint>{props.path === undefined ? t("lane.noQuestion") : t("lane.empty")}</Hint>}
+      >
         <div class={SIDES}>
           <Folds open={props.open} onOpen={(id) => props.onOpen(id)}>
             <Lane cards={cards()} anchor={anchorOf(groups(), props.open, props.form !== undefined)}>
