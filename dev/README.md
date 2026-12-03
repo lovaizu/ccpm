@@ -39,6 +39,11 @@ CI runs these checks on every push:
 Each night, CI runs the checks again on the oldest Python and the newest, of `main` and of each
 branch an open pull request comes from.
 
+CI alone also checks on every push that `plugins/spot/dist` holds what spot's page builds from its
+source after a clean install, as users run the page from that folder. The check before each push
+leaves this build out, so that a push takes no longer. Where the folder differs, the message of the
+failure names [the steps that build the page and commit it](spot/README.md).
+
 Run the checks from the top of the repository:
 
 ```console

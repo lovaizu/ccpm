@@ -58,13 +58,37 @@ jobs:
         run: node_modules/.bin/playwright install --with-deps chromium
       - run: uv run --project dev/checks/python --no-sync sh dev/checks/check.sh
 
+  # That plugins/spot/dist holds what spot's page builds from its source, from a clean install, as
+  # users run the page from that folder and a person builds and commits it by hand. It runs here
+  # only, not before each push, so that a push takes no longer. intent-to-add makes git diff show a
+  # file that the build adds, and ignore-removal keeps a file that it removes in the diff too.
+  dist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+      - run: bun install --cwd dev/checks/typescript --frozen-lockfile
+      - working-directory: dev/spot
+        run: bun run build
+      - run: |
+          git add --intent-to-add --ignore-removal plugins/spot/dist
+          if ! git diff --exit-code --stat plugins/spot/dist; then
+            echo "::error::plugins/spot/dist differs from what spot's page builds. Build the page and commit plugins/spot/dist, as dev/spot/README.md says."
+            exit 1
+          fi
+
   # What main requires: every job passed. The prose checks run in Lint, which lovaizu/repofiles
   # puts.
   tests:
-    needs: [check]
+    needs: [check, dist]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
           CHECKED: ${{ needs.check.result }}
-        run: '[ "$CHECKED" = success ]'
+          BUILT: ${{ needs.dist.result }}
+        run: '[ "$CHECKED" = success ] && [ "$BUILT" = success ]'
