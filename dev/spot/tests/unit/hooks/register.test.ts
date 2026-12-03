@@ -80,7 +80,7 @@ test("Given SANDBOX_NAME set to a value with a space, when start runs, then it r
   ]);
 });
 
-test("Given SANDBOX_NAME set and no SPOT_ADDRESS set, when start runs and the port isn't published, then the server starts on 0.0.0.0 with a new token and the answer gives the publish command and the URL", async () => {
+test("Given SANDBOX_NAME set and no SPOT_ADDRESS set, when start runs and the port isn't published, then the server starts on 0.0.0.0 with a new token and the port that it picks, and the answer gives the publish command and the URL", async () => {
   const engine = await started();
   const result = await up(engine);
   const token = tokenOf(engine);
@@ -100,7 +100,7 @@ test("Given SANDBOX_NAME set and no SPOT_ADDRESS set, when start runs and the po
           env: {
             SPOT_TOKEN: token,
             SPOT_ADDRESS: "0.0.0.0",
-            SPOT_PORT: "7612",
+            SPOT_PORT: "",
             SPOT_SOCKET: SOCKET,
             SPOT_DATA: DATA,
           },
@@ -112,19 +112,18 @@ test("Given SANDBOX_NAME set and no SPOT_ADDRESS set, when start runs and the po
   ]);
 });
 
-test("Given SPOT_ADDRESS set and SPOT_PORT unset, when start runs, then the server starts on that address and port 7531", async () => {
+test("Given SPOT_ADDRESS set, when start runs, then the server starts on that address", async () => {
   const engine = await started();
   engine.answer("env.get SPOT_ADDRESS", "env.get SPOT_ADDRESS, set to 10.0.0.2");
-  engine.answer("env.get SPOT_PORT", "env.get SPOT_PORT, unset");
   await up(engine);
   expect([engine.argsOf("env.get"), engine.argsOf("process.spawn")[0]?.[0]]).toEqual([
-    [["SANDBOX_NAME"], ["SPOT_ADDRESS"], ["SPOT_PORT"]],
+    [["SANDBOX_NAME"], ["SPOT_ADDRESS"]],
     {
       argv: ["bun", SERVER],
       env: {
         SPOT_TOKEN: tokenOf(engine),
         SPOT_ADDRESS: "10.0.0.2",
-        SPOT_PORT: "7531",
+        SPOT_PORT: "",
         SPOT_SOCKET: SOCKET,
         SPOT_DATA: DATA,
       },
@@ -817,7 +816,7 @@ test("Given what isn't a server kept, when claude --resume resumes the session, 
   ]);
 });
 
-test("Given the server running, when the session ends by /exit, then the store keeps the server for claude --resume", async () => {
+test("Given the server running, when the session ends by /exit, then the store keeps the server, with the port that it took, for claude --resume", async () => {
   const engine = await started();
   await up(engine);
   engine.answer("store.set", "store.set");

@@ -4,7 +4,8 @@
 
 ### Changed
 
-- Installing spot asks no questions, as spot no longer has the Address and Port options. To change the address or port of the page, set `SPOT_ADDRESS` or `SPOT_PORT` under `env` in your Claude Code settings file.
+- Installing spot asks no questions, as spot no longer has the Address and Port options. To change the address of the page, set `SPOT_ADDRESS` under `env` in your Claude Code settings file.
+- The page listens on a free port where another program uses port 7531, so spot runs in two repositories at once.
 
 ## [0.1.0] - 2026-12-03
 

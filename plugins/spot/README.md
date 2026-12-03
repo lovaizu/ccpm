@@ -52,7 +52,7 @@ Start Claude Code in your repository and run `/spot:up`. The answer gives the pa
 ```
 
 Open the address as it stands, with `127.0.0.1`, not `localhost`, as the server answers at that
-address alone.
+address alone. The page listens on port 7531, or on a free port where another program uses 7531.
 
 spot takes the session to run inside a Docker Sandbox (sbx) wherever Claude Code's environment
 holds the variable `SANDBOX_NAME`, which sbx sets to the sandbox's name. Inside sbx, the answer
@@ -63,14 +63,12 @@ the port, `/spot:up` gives the address alone.
 Where something other than sbx sets `SANDBOX_NAME`, or Claude Code runs in another kind of
 container, set the address that the page listens on as `SPOT_ADDRESS` under
 [`env`](https://code.claude.com/docs/en/settings-reference#env) in a settings file of Claude Code,
-such as `~/.claude/settings.json`: `0.0.0.0` in a container, or `127.0.0.1` outside one. Where
-another program uses port 7531, set `SPOT_PORT` there too:
+such as `~/.claude/settings.json`: `0.0.0.0` in a container, or `127.0.0.1` outside one.
 
 ```json
 {
   "env": {
-    "SPOT_ADDRESS": "0.0.0.0",
-    "SPOT_PORT": "7600"
+    "SPOT_ADDRESS": "0.0.0.0"
   }
 }
 ```

@@ -432,7 +432,7 @@ test("Given a state.json that is a folder, when the server starts, then it stops
   expect([ended.exitCode, ended.stderr.includes("EISDIR")]).toEqual([1, true]);
 });
 
-test("Given the port in use, when the server starts on it, then it exits with 2, naming the port and where to set another", async () => {
+test("Given the port of a server kept in use, when the server starts again on it, then it exits with 2, naming the port", async () => {
   const taken = createServer().listen(0, "127.0.0.1");
   await new Promise((resolve) => taken.once("listening", resolve));
   const port = (taken.address() as { port: number }).port;
@@ -441,8 +441,26 @@ test("Given the port in use, when the server starts on it, then it exits with 2,
   expect(ended).toEqual({
     exitCode: 2,
     stdout: "",
-    stderr: `spot: port ${port} of 127.0.0.1 is in use; set another port as SPOT_PORT in the env of Claude Code's settings.json\n`,
+    stderr: `spot: port ${port} of 127.0.0.1 is in use\n`,
   });
+});
+
+test("Given no port and port 7531 in use, when the server starts, then it listens on a free port, which it prints and answers the page on", async () => {
+  // Another program, or this test, holds 7531.
+  const taken = createServer().listen(7531, "127.0.0.1");
+  await new Promise((resolve) => {
+    taken.once("listening", resolve);
+    taken.once("error", resolve);
+  });
+  const server = await startServer(newRepository(), { ...settingsFor(freePort()), SPOT_PORT: "" });
+  const response = await server.ask("/");
+  const ended = await server.stop();
+  taken.close();
+  expect([new URL(server.page).port === "7531", response.status, ended.exitCode]).toEqual([
+    false,
+    200,
+    0,
+  ]);
 });
 
 test("Given an address that no interface of the machine holds, when the server starts on it, then it stops with the listen's error", async () => {

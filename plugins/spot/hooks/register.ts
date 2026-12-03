@@ -36,8 +36,6 @@ const PULL_MS = 250;
 const SOCKET_URL = "http://spot";
 // What the server prints once it listens: `ready` and the page's address.
 const READY = /^ready (\S+)$/m;
-// The port that the page's server listens on where the user set no SPOT_PORT.
-const PORT = "7531";
 // The input schema of the tools start and stop, which take no input.
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
 
@@ -312,7 +310,8 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
 
 /**
  * Starts the server on the address and port of `served`, admitting the page by its token, and gives
- * the page's address. Rejects with what the server said where it doesn't start.
+ * the page's address. An empty port has the server pick one, which the server this session runs
+ * keeps. Rejects with what the server said where it doesn't start.
  */
 async function start($: EngineInterface, state: State, served: Served): Promise<string> {
   const hooked = await $.process.hookEnv();
@@ -345,7 +344,7 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
   });
   const url = `${page}#token=${served.token}`;
   state.running = {
-    served,
+    served: { ...served, port: new URL(page).port },
     url,
     socket,
     pull: $.clock.every(PULL_MS, () => void pull($, state, socket)),
@@ -375,8 +374,9 @@ async function startAgain($: EngineInterface, state: State, sessionId: string): 
 }
 
 // SANDBOX_NAME comes from outside the mod, so a value that names no sandbox is refused, with what
-// it accepts, before the server starts. SPOT_ADDRESS and SPOT_PORT, where the user set them in
-// Claude Code's environment, go to the server as they stand, which refuses a wrong one.
+// it accepts, before the server starts. SPOT_ADDRESS, where the user set it in Claude Code's
+// environment, goes to the server as it stands, which refuses a wrong one. The server picks the
+// port of a new start.
 async function runStart(
   $: EngineInterface,
   state: State,
@@ -396,7 +396,7 @@ async function runStart(
       (await start($, state, {
         token: newToken(),
         address: addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? ""),
-        port: (await $.env.get("SPOT_PORT")) ?? PORT,
+        port: "",
       }));
   } catch (error) {
     /* istanbul ignore if -- the engine and spot's code throw Error alone */

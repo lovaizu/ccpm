@@ -1,6 +1,6 @@
 {
  "claudeCode": "2.1.334",
- "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The calls env.get SANDBOX_NAME come from three sessions of claude -p in the sandbox lovaizu, beside a mod that made the call as its session started and wrote what came back: one with SANDBOX_NAME as the sandbox set it, one with it unset, and one with it set to a b. The calls env.get SPOT_ADDRESS and env.get SPOT_PORT come the same way from two sessions of claude -p of Claude Code 2.1.335: one with neither variable set, and one with SPOT_ADDRESS set to 10.0.0.2 and SPOT_PORT to 7612. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id.",
+ "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The calls env.get SANDBOX_NAME come from three sessions of claude -p in the sandbox lovaizu, beside a mod that made the call as its session started and wrote what came back: one with SANDBOX_NAME as the sandbox set it, one with it unset, and one with it set to a b. The calls env.get SPOT_ADDRESS come the same way from two sessions of claude -p of Claude Code 2.1.335: one with SPOT_ADDRESS unset, and one with it set to 10.0.0.2. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id.",
  "events": {
   "session.start": {
    "cwd": "/work/demo",
@@ -289,12 +289,6 @@
   },
   "env.get SPOT_ADDRESS, set to 10.0.0.2": {
    "result": "10.0.0.2"
-  },
-  "env.get SPOT_PORT, unset": {
-   "result": null
-  },
-  "env.get SPOT_PORT, set to 7612": {
-   "result": "7612"
   },
   "process.spawn, the server ready, then stopped from outside": {
    "chunks": [

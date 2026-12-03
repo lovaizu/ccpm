@@ -12,14 +12,13 @@ export function postedTo(engine: Engine, path: string): unknown[] {
 }
 
 /**
- * Gives the engine with spot's mod, as a session has started: the environment holds SPOT_PORT 7612
- * and no SPOT_ADDRESS, the header reads a branch with no remote and a turn's usage, each post
- * reaches the server, and each notice shows.
+ * Gives the engine with spot's mod, as a session has started: the environment holds no
+ * SPOT_ADDRESS, the header reads a branch with no remote and a turn's usage, each post reaches the
+ * server, and each notice shows.
  */
 export async function started(): Promise<Engine> {
   const engine = engineFor(register);
   engine.always("env.get SPOT_ADDRESS", "env.get SPOT_ADDRESS, unset");
-  engine.always("env.get SPOT_PORT", "env.get SPOT_PORT, set to 7612");
   engine.always("tool.register", "tool.register");
   engine.always("process.run git", "process.run, git branch on a branch");
   engine.always("process.run gh", "process.run, gh pr view with no remote");
