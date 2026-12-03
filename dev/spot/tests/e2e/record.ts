@@ -1,5 +1,5 @@
-// Records Claude Code's real replies to the golden path of case.ts, which the double of the mod
-// replays: runs `claude -p` in the demo project, one session, on each message as Claude Code's own
+// Records Claude Code's real replies to a case of case.ts, which the double of the mod replays:
+// runs `claude -p` in the demo project, one session, on each message as Claude Code's own
 // session gets a prompt that spot's mod submits, framed as Claude Code frames a plugin's prompt,
 // by the turn that the unit tests' record of Claude Code shows, with spot's note beside it, as the
 // mod adds it. Keeps what each turn ended with, the report of the subagent that it handed the
@@ -7,20 +7,23 @@
 // and the model that gave them. The demo project must be fresh, as demo.sh makes it, and the run
 // changes it, as Claude Code makes the fix.
 //
-//   bun dev/spot/tests/e2e/record.ts <demo project> <record.json>
+//   bun dev/spot/tests/e2e/record.ts <case's slug> <demo project> <record.json>
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HANDOFF } from "../../../../plugins/spot/hooks/handoff";
 import engine from "../unit/hooks/recorded/claude-code-2.1.334.json" with { type: "json" };
-import { ID, MESSAGES, promptOf } from "./case";
+import { CASES, ID, promptOf } from "./case";
 import type { Recording, Reply } from "./recorded";
 
-const [given, out] = Bun.argv.slice(2);
-if (given === undefined || out === undefined) {
-  console.error("Usage: bun dev/spot/tests/e2e/record.ts <demo project> <record.json>");
+const [slug, given, out] = Bun.argv.slice(2);
+const played = CASES.find((each) => each.slug === slug);
+if (played === undefined || given === undefined || out === undefined) {
+  const slugs = CASES.map((each) => each.slug).join(" or ");
+  console.error(`Usage: bun dev/spot/tests/e2e/record.ts <${slugs}> <demo project> <record.json>`);
   process.exit(2);
 }
 const project = given;
+const { messages } = played;
 
 // How Claude Code frames a prompt that a plugin submits, as the turn that it starts shows it: the
 // text before and after the prompt in the recorded turn of a comment of spot's.
@@ -68,12 +71,12 @@ const version = Bun.spawnSync(["claude", "--version"]).stdout.toString().split("
 const session = crypto.randomUUID();
 const replies: Reply[] = [];
 let model = "";
-for (const [index, message] of MESSAGES.entries()) {
+for (const [index, message] of messages.entries()) {
   const id = crypto.randomUUID();
   // The server hands a reply to the mod with each message before it in its thread and the answer
   // that the page shows for it, as server/threads.ts does.
   const earlier = replies.map((reply, before) => ({
-    comment: MESSAGES[before]?.params.comment,
+    comment: messages[before]?.params.comment,
     answer: reply.answer,
   }));
   const params = message.command === "reply" ? { ...message.params, earlier } : message.params;
@@ -112,7 +115,7 @@ for (const [index, message] of MESSAGES.entries()) {
 const recording: Recording = {
   claudeCode: version,
   model,
-  how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${version} in one session, on tidy as dev/spot/video/demo.sh makes it, with --permission-mode bypassPermissions: each message of case.ts as spot's mod submits it, framed as Claude Code frames a plugin's prompt, with hooks/handoff.ts's note beside it in a system reminder; each turn's last text, the report of the subagent it handed the message to where it did, and each tracked file that the turn changed, with its text after the turn.`,
+  how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${version} in one session, on tidy as dev/spot/video/demo.sh makes it, with --permission-mode bypassPermissions: each message of the case ${played.slug} of case.ts as spot's mod submits it, framed as Claude Code frames a plugin's prompt, with hooks/handoff.ts's note beside it in a system reminder; each turn's last text, the report of the subagent it handed the message to where it did, and each tracked file that the turn changed, with its text after the turn.`,
   replies,
 };
 writeFileSync(out, `${JSON.stringify(recording, null, 1)}\n`);

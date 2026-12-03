@@ -2,13 +2,15 @@
 
 ## Report
 
-The report serves one decision: whether spot's golden path holds on its real server and page, so
-that the developers can release spot. The golden path is the one in the Walkthrough of
-[spot's README](../../../../plugins/spot/README.md#walkthrough). On tidy, the demo project of
-[demo.sh](../../video/demo.sh), the user comments on lines 5-9 of `README.md` and replies
-"Fix it so." in the comment's thread. Then the user resolves the thread.
-[case.ts](case.ts) holds the case, and [golden-path.spec.ts](golden-path.spec.ts) plays it in
-Chromium. Each Then of the case is one value of the report:
+The report serves one decision: whether spot's cases hold on its real server and page, so that the
+developers can release spot. [case.ts](case.ts) holds the cases, on tidy, the demo project of
+[demo.sh](../../video/demo.sh), and a spec of each plays it in Chromium. Each Then of a case is one
+value of the report.
+
+The golden path is the one in the Walkthrough of
+[spot's README](../../../../plugins/spot/README.md#walkthrough). The user comments on lines 5-9 of
+`README.md` and replies "Fix it so." in the comment's thread. Then the user resolves the thread.
+[golden-path.spec.ts](golden-path.spec.ts) checks these Thens:
 
 - the comment's prompt names the file and the lines
 - the answer shows in the comment's thread
@@ -17,11 +19,24 @@ Chromium. Each Then of the case is one value of the report:
 - the reply's answer shows in the thread
 - Resolve takes the thread off the page
 
-For each Then, [report.ts](report.ts) counts the runs that it held in, out of the runs that ran as
-the case means. For each counted run, it gives the line of the run's `page.jsonl` that shows the
-Then, or says that the run didn't reach it. It lists each other run apart, with the check that the
-run failed and the place in its records. The answer is yes only where each Then held in every run,
-and every run ran as the case means. Where the answer is no, the report exits with 1.
+The question is the one of
+[spot's README](../../../../plugins/spot/README.md#can-you-ask-claude-code-something-before-you-open-a-file).
+With no file open, the user asks Claude Code a question, and replies "And with --check?" in its
+thread, which Claude Code can answer only with the thread before it. The question is a case of its
+own, as the golden path follows the Walkthrough, which opens a file first.
+[question.spec.ts](question.spec.ts) checks these Thens:
+
+- the question's prompt names no file
+- the answer shows in the question's thread
+- the reply's prompt holds the thread so far
+- the reply's answer shows in the question's thread
+
+For each Then of each case, [report.ts](report.ts) counts the runs of the case that it held in, out
+of the runs that ran as the case means. For each counted run, it gives the line of the run's
+`page.jsonl` that shows the Then, or says that the run didn't reach it. It lists each other run
+apart, with the check that the run failed and the place in its records. The answer is yes only where
+each case ran, each Then held in every run of its case, and every run ran as its case means. Where
+the answer is no, the report exits with 1.
 
 Run the test and the report from the top of the repository, once you set up the tools as
 [dev/README.md](../../../README.md) says:
@@ -32,8 +47,8 @@ dev/spot/node_modules/.bin/playwright test -c dev/spot/tests/e2e
 bun dev/spot/tests/e2e/report.ts "$SPOT_E2E_RECORDS"
 ```
 
-`--repeat-each=3` after `-c dev/spot/tests/e2e` runs the case three times.
-[dev/checks/check.sh](../../../checks/check.sh) runs the case once and the report on each push.
+`--repeat-each=3` after `-c dev/spot/tests/e2e` runs each case three times.
+[dev/checks/check.sh](../../../checks/check.sh) runs each case once and the report on each push.
 
 ## Records
 
@@ -42,9 +57,10 @@ the system's temporary folder where `SPOT_E2E_RECORDS` is unset. Playwright name
 folder by the case and the repeat, and empties the records' folder as a test starts. A run that
 stops at a failed step keeps each record up to that step.
 
-- `run.json`: what the run took and how it went. It holds the versions of spot, Bun, Playwright,
-  and Chromium, and the Claude Code and the model of the replies that the double replays. It also
-  holds how the demo project stood as the run started, and how the run ended, with its error.
+- `run.json`: what the run took and how it went. It holds the run's case, by the title of its
+  spec's test, the versions of spot, Bun, Playwright, and Chromium, and the Claude Code and the
+  model of the replies that the double replays. It also holds how the demo project stood as the
+  run started, and how the run ended, with its error.
 - `page.jsonl`: one line for each step of the case that the run took, in order, by its name in
   `case.ts`. Each line holds the step's time and whether it passed. The line of a Then also holds
   what the Then saw, or its error.
@@ -61,7 +77,7 @@ The harness, [harness.ts](harness.ts), removes it however the run ends.
 
 ## Checks of a run
 
-[checks.ts](checks.ts) checks, from a run's records alone, that the run ran as the case means:
+[checks.ts](checks.ts) checks, from a run's records alone, that the run ran as its case means:
 
 - the run started from a fresh demo project, with no change and no work of spot's kept
 - the run ended by its own result, passed, failed, or timed out
@@ -86,10 +102,11 @@ each prompt by that table too, so that the prompt that the Thens check is the on
 submits. It replays each reply only to the very prompt of its record, so a page that sends other
 lines gets no answer.
 
-The replies come from [recorded/claude-code-2.1.334.json](recorded/claude-code-2.1.334.json), whose
-`how` says how [record.ts](record.ts) got them from `claude -p` on the case's own prompts. The
-double posts them in the forms and the order of `hooks/register.ts` for a prompt that comes while
-the session is idle:
+The replies come from a record of each case in [recorded/](recorded/), whose `how` says how
+[record.ts](record.ts) got them from `claude -p` on the case's own prompts, each case in a session
+of its own on a fresh demo project, as each run starts from one. The double replays only the
+replies of its run's case, and posts them in the forms and the order of `hooks/register.ts` for a
+prompt that comes while the session is idle:
 
 1. the turn's start, as the session takes the prompt at once
 2. the prompt taken
@@ -98,15 +115,17 @@ the session is idle:
 5. the sentence that the turn ended with, where it handed the comment to a subagent
 6. the answer
 
-It leaves out what the golden path doesn't show: the header's branch, pull request, and context,
-which the mod reads after each turn, and a quick word, which the mod asks for only while Claude Code
-is busy. The pilot's [mod.jsonl](records/pilot/mod.jsonl) shows each post, and the server's status.
+It leaves out what the cases don't show: the header's branch, pull request, and context, which the
+mod reads after each turn, and a quick word, which the mod asks for only while Claude Code is busy.
+The golden path's pilot's [mod.jsonl](records/pilot/golden-path/mod.jsonl) shows each post, and the
+server's status.
 
-Make the record again with the Claude Code that changes it, from the top of the repository:
+Make a case's record again with the Claude Code that changes it, from the top of the repository,
+with the case's slug in `case.ts`, `golden-path` or `question`:
 
 ```console
 sh dev/spot/video/demo.sh /tmp/tidy-record
-bun dev/spot/tests/e2e/record.ts /tmp/tidy-record dev/spot/tests/e2e/recorded/claude-code-<version>.json
+bun dev/spot/tests/e2e/record.ts <slug> /tmp/tidy-record dev/spot/tests/e2e/recorded/<slug>/claude-code-<version>.json
 ```
 
 Then have [recorded.ts](recorded.ts) import the new file in place of the old one, and remove the
@@ -114,9 +133,11 @@ old one.
 
 ## Stages
 
-1. One run of the case, which is also each case once, as the test holds one case: each check passed,
-   and the report counted each Then from its records, as reading them shows.
-   [records/pilot/](records/pilot/)
-2. Three runs of the case, by `--repeat-each=3`: each check passed, and each Then held in all
-   three. The runs didn't differ, so one run on each push is enough.
+1. One run of each case: each check passed, and the report counted each Then from its records, as
+   reading them shows. [records/pilot/](records/pilot/) holds each case's run in a folder named by
+   its slug.
+2. Three runs of each case, by `--repeat-each=3`: each check passed, and each Then held in all
+   three runs of its case. The runs didn't differ, so one run of each case on each push is enough.
    [records/three-runs/](records/three-runs/)
+
+The report on either folder answers yes.

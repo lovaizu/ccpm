@@ -11,9 +11,11 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
-import { DEMO, PLUGIN, type StepName } from "./case";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { toString } from "mdast-util-to-string";
+import { caseOf, DEMO, PLUGIN, type StepName } from "./case";
 import { ModDouble } from "./mod";
-import { RECORDING } from "./recorded";
+import { recordingOf, type Recording } from "./recorded";
 import { RECORDS, type PageLine, type RunRecord } from "./records";
 
 /** The run as the spec drives it. */
@@ -22,8 +24,13 @@ export type Spot = {
   url: string;
   /** The top of the demo project. */
   project: string;
-  /** The double of the mod. */
-  mod: ModDouble;
+  /** The record of the replies that the double of the mod replays in this run's case. */
+  recording: Recording;
+  /**
+   * Gives the prompt that the double made for the message at `index` of the case, counted from 0,
+   * once it has made it.
+   */
+  promptAt: (index: number) => Promise<string>;
   /** Does a step of the user's, `name`, and keeps it in the record of the page. */
   did: (name: StepName, act: () => Promise<unknown>) => Promise<void>;
   /** Checks a Then, `name`, and keeps it with what `check` saw in the record of the page. */
@@ -70,9 +77,9 @@ function git(project: string, ...args: string[]): string {
   return spawnSync("git", args, { cwd: project, encoding: "utf-8" }).stdout.trim();
 }
 
-// What the run of the case `title` took, in Chromium `chromium`, and how the demo project
-// `project` stood as it started.
-function tookOf(title: string, chromium: string, project: string): RunRecord {
+// What the run of the case `title`, whose replies come from `recording`, took, in Chromium
+// `chromium`, and how the demo project `project` stood as it started.
+function tookOf(title: string, recording: Recording, chromium: string, project: string): RunRecord {
   return {
     case: title,
     spot: JSON.parse(readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf-8")).version,
@@ -81,8 +88,8 @@ function tookOf(title: string, chromium: string, project: string): RunRecord {
       readFileSync(join(import.meta.dirname, "..", "..", "package.json"), "utf-8"),
     ).devDependencies["@playwright/test"],
     chromium,
-    claudeCode: RECORDING.claudeCode,
-    model: RECORDING.model,
+    claudeCode: recording.claudeCode,
+    model: recording.model,
     start: {
       head: git(project, "rev-parse", "HEAD"),
       isClean: git(project, "status", "--porcelain") === "",
@@ -113,6 +120,12 @@ function stepper(info: TestInfo, kind: PageLine["kind"]) {
     });
 }
 
+/** Gives the first paragraph of the Markdown `answer` as the page shows it rendered: its text. */
+export function shownStart(answer: string): string {
+  const [first] = fromMarkdown(answer).children;
+  return toString(first);
+}
+
 export const test = base.extend<{ spot: Spot }>({
   spot: async ({ browser }, use, info) => {
     const clean = realpathSync(mkdtempSync(join(tmpdir(), "spot-e2e-")));
@@ -127,9 +140,10 @@ export const test = base.extend<{ spot: Spot }>({
     let run: RunRecord | undefined;
     let mod: ModDouble | undefined;
     let server: ChildProcess | undefined;
+    const recording = recordingOf(caseOf(info.title).slug);
     try {
       spawnSync("sh", [DEMO, project], { stdio: "ignore" });
-      run = tookOf(info.title, browser.version(), project);
+      run = tookOf(info.title, recording, browser.version(), project);
       writeFileSync(runRecord, `${JSON.stringify(run, null, 1)}\n`);
       const token = randomBytes(16).toString("base64url");
       const port = await freePort();
@@ -147,12 +161,17 @@ export const test = base.extend<{ spot: Spot }>({
         },
         info.outputPath(RECORDS.server),
       );
-      mod = new ModDouble(socket, project, env, info.outputPath(RECORDS.mod));
-      await mod.start();
+      const double = new ModDouble(socket, project, env, recording, info.outputPath(RECORDS.mod));
+      mod = double;
+      await double.start();
       await use({
         url: `http://127.0.0.1:${port}/#token=${token}`,
         project,
-        mod,
+        recording,
+        promptAt: async (index) => {
+          await expect.poll(() => double.prompts.length).toBeGreaterThan(index);
+          return double.prompts[index]?.text ?? "";
+        },
         did: stepper(info, "did"),
         then: stepper(info, "then"),
       });

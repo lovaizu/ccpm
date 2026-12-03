@@ -11,7 +11,7 @@ import { request } from "node:http";
 import { join } from "node:path";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
 import { PLUGIN } from "./case";
-import { replyTo, type Reply } from "./recorded";
+import { replyTo, type Recording, type Reply } from "./recorded";
 import type { ModLine } from "./records";
 
 // How often the mod asks the server for the page's commands, as hooks/register.ts's PULL_MS.
@@ -28,6 +28,7 @@ export class ModDouble {
   readonly #project: string;
   readonly #record: string;
   readonly #env: Record<string, string>;
+  readonly #recording: Recording;
   #pull: ReturnType<typeof setInterval> | undefined;
   #isPulling = false;
   /** Each prompt that the double made, in order, with its command's id. */
@@ -35,12 +36,20 @@ export class ModDouble {
 
   /**
    * A double that reaches the server at `socket`, runs the scripts in the repository `project`
-   * with the environment `env`, and keeps its record at `record`.
+   * with the environment `env`, replays the replies of `recording`, and keeps its record at
+   * `record`.
    */
-  constructor(socket: string, project: string, env: Record<string, string>, record: string) {
+  constructor(
+    socket: string,
+    project: string,
+    env: Record<string, string>,
+    recording: Recording,
+    record: string,
+  ) {
     this.#socket = socket;
     this.#project = project;
     this.#env = env;
+    this.#recording = recording;
     this.#record = record;
     writeFileSync(record, "");
   }
@@ -119,7 +128,7 @@ export class ModDouble {
       return;
     }
     const text = route.text(command.params, command.id);
-    const reply = replyTo(text, command.id);
+    const reply = replyTo(this.#recording, text, command.id);
     this.prompts.push({ id: command.id, text });
     this.#keep({ kind: "prompt", id: command.id, text, reply: reply?.name ?? null });
     if (reply === undefined) {

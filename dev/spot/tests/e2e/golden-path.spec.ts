@@ -2,34 +2,16 @@
 // Chromium, with the double of the mod replaying Claude Code's recorded replies.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { toString } from "mdast-util-to-string";
-import { MESSAGES, PLACE } from "./case";
-import { expect, test } from "./harness";
+import { GOLDEN_PATH, PLACE } from "./case";
+import { expect, shownStart, test } from "./harness";
 import { replyOf } from "./recorded";
 
-const [COMMENT, REPLY] = MESSAGES as [(typeof MESSAGES)[0], (typeof MESSAGES)[1]];
+const [COMMENT, REPLY] = GOLDEN_PATH.messages;
 const LINES = `lines ${PLACE.start}-${PLACE.end}`;
 
-// The first paragraph of the Markdown `answer` as the page shows it rendered: its text alone.
-function shownStart(answer: string): string {
-  const [first] = fromMarkdown(answer).children;
-  return toString(first);
-}
-
-test("Given tidy's README, when the user comments on lines 5-9, replies Fix it so., and resolves the thread, then each step shows on the page", async ({
-  page,
-  spot,
-}) => {
+test(GOLDEN_PATH.title, async ({ page, spot }) => {
   const before = readFileSync(join(spot.project, PLACE.path), "utf-8").split("\n");
   const thread = page.getByRole("region", { name: `Thread on ${LINES}` });
-
-  // The prompt that the double made for the message at `index`, 0 for the comment and 1 for the
-  // reply, once it has made it.
-  async function promptAt(index: number): Promise<string> {
-    await expect.poll(() => spot.mod.prompts.length).toBeGreaterThan(index);
-    return spot.mod.prompts[index]?.text ?? "";
-  }
 
   await spot.did("open the page", async () => {
     await page.goto(spot.url);
@@ -55,12 +37,12 @@ test("Given tidy's README, when the user comments on lines 5-9, replies Fix it s
   });
 
   await spot.then("the comment's prompt names the file and the lines", async () => {
-    const prompt = await promptAt(0);
+    const prompt = await spot.promptAt(0);
     expect(prompt).toMatch(new RegExp(`^A comment from spot on ${PLACE.path}, ${LINES} \\(`));
     return prompt;
   });
   await spot.then("the answer shows in the comment's thread", async () => {
-    const shown = shownStart(replyOf(COMMENT.name).answer);
+    const shown = shownStart(replyOf(spot.recording, COMMENT.name).answer);
     await expect(thread).toContainText(shown);
     return shown;
   });
@@ -71,12 +53,12 @@ test("Given tidy's README, when the user comments on lines 5-9, replies Fix it s
     await field.press("Enter");
   });
   await spot.then("the reply's prompt names the same file and lines", async () => {
-    const prompt = await promptAt(1);
+    const prompt = await spot.promptAt(1);
     expect(prompt).toMatch(new RegExp(`^A reply from spot on ${PLACE.path}, ${LINES} \\(`));
     return prompt;
   });
   await spot.then("the fixed file shows with no reload", async () => {
-    const fixed = replyOf(REPLY.name).files[PLACE.path] ?? "";
+    const fixed = replyOf(spot.recording, REPLY.name).files[PLACE.path] ?? "";
     const added = fixed.split("\n").find((line) => line !== "" && !before.includes(line)) ?? "";
     expect(added).not.toBe("");
     await expect(page.getByText(added, { exact: true })).toBeVisible();
@@ -85,7 +67,7 @@ test("Given tidy's README, when the user comments on lines 5-9, replies Fix it s
     return { added, load };
   });
   await spot.then("the reply's answer shows in the thread", async () => {
-    const shown = shownStart(replyOf(REPLY.name).answer);
+    const shown = shownStart(replyOf(spot.recording, REPLY.name).answer);
     await expect(thread).toContainText(shown);
     return shown;
   });
