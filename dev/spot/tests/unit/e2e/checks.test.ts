@@ -1,15 +1,17 @@
-// The checks of a run of the E2E test, on the records of its pilot run, which ran as the case
-// means, and on copies of them broken in each way that a check must catch.
+// The checks of a run of the E2E test, on the records of each case's pilot run, which ran as the
+// case means, and on copies of them broken in each way that a check must catch.
 import { expect, test } from "bun:test";
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CHECKS, faultsOf } from "../../e2e/checks";
 import { newFolder } from "../folders";
 
-const PILOT = join(import.meta.dir, "..", "..", "e2e", "records", "pilot");
+const PILOTS = join(import.meta.dir, "..", "..", "e2e", "records", "pilot");
+const PILOT = join(PILOTS, "golden-path");
+const QUESTION_PILOT = join(PILOTS, "question");
 
-// Gives a copy of the pilot's records, with the record `file` changed by `change`, line by line
-// for a record of lines of JSON, or as one object for run.json.
+// Gives a copy of the golden path's pilot's records, with the record `file` changed by `change`,
+// line by line for a record of lines of JSON, or as one object for run.json.
 function broken(file: string, change: (records: any) => any): string {
   const folder = newFolder();
   cpSync(PILOT, folder, { recursive: true });
@@ -38,8 +40,20 @@ function at(lines: any[], is: (line: any) => boolean): number {
   return lines.findIndex(is);
 }
 
-test("Given the pilot's records, when the checks read them, then they find no fault", () => {
+test("Given the golden path's pilot's records, when the checks read them, then they find no fault", () => {
   expect(faultsOf(PILOT)).toEqual([]);
+});
+
+test("Given the question's pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(QUESTION_PILOT)).toEqual([]);
+});
+
+test("Given a run of the question whose page took the golden path's steps, when the checks read it, then the order fails at the first step of the golden path's own", () => {
+  const folder = broken("run.json", (run) => ({
+    ...run,
+    case: JSON.parse(readFileSync(join(QUESTION_PILOT, "run.json"), "utf-8")).case,
+  }));
+  expect(found(folder)).toContainEqual({ check: CHECKS.order, place: "page.jsonl:2" });
 });
 
 test("Given a run that started in a project with changes, when the checks read it, then the clean start fails at run.json", () => {

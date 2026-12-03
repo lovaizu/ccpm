@@ -1,25 +1,31 @@
 // The report of the E2E test, made from the records of its runs: the decision it serves, and, for
-// each Then of the golden path, how many of the runs that ran as the case means it held in, with
-// the line of each run's record that shows it; each other run apart, with where it went otherwise.
-// It exits with 1 where the answer is no.
+// each case and each of its Thens, how many of the case's runs that ran as the case means it held
+// in, with the line of each run's record that shows it; each other run apart, with where it went
+// otherwise. It exits with 1 where the answer is no.
 //
 //   bun dev/spot/tests/e2e/report.ts <records, the folder that SPOT_E2E_RECORDS named>
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { STEPS } from "./case";
-import { faultsOf, type Fault } from "./checks";
+import { CASES, caseOf } from "./case";
+import { faultsOf, runOf, type Fault } from "./checks";
 import { linesOf, RECORDS, type PageLine } from "./records";
 
 /** The decision that the report serves. */
 export const DECISION =
-  "Decision: whether spot's golden path holds on its real server and page, so that spot can be released.";
+  "Decision: whether spot's golden path and a question with no file open hold on its real server and page, so that spot can be released.";
 
-/** What the report counted: whether the answer is yes, the runs counted, each other, and values. */
+/** How a Then of a case held: in how many of the case's counted runs, and where in each. */
+type Value = { step: string; passed: number; places: string[] };
+
+/**
+ * What the report counted: whether the answer is yes, the runs counted, each other, and, for each
+ * case by its slug, its runs, counted or not, and its values.
+ */
 export type Report = {
   holds: boolean;
   counted: string[];
   leftOut: { run: string; faults: Fault[] }[];
-  values: { step: string; passed: number; places: string[] }[];
+  cases: { slug: string; runs: number; counted: number; values: Value[] }[];
 };
 
 // Each run's folder in `records`, by its name: a folder that holds a run's run.json.
@@ -45,42 +51,54 @@ function placeOf(run: string, lines: PageLine[], step: string): { passed: boolea
 export function reportOf(records: string): Report {
   const counted: string[] = [];
   const leftOut: Report["leftOut"] = [];
+  const slugOf = new Map<string, string>();
   for (const run of runsIn(records)) {
-    const faults = faultsOf(join(records, run));
+    const folder = join(records, run);
+    slugOf.set(run, caseOf(runOf(folder).case).slug);
+    const faults = faultsOf(folder);
     if (faults.length === 0) counted.push(run);
     else leftOut.push({ run, faults: faults.map((f) => ({ ...f, place: `${run}/${f.place}` })) });
   }
-  const pages = counted.map((run) => ({
-    run,
-    lines: linesOf<PageLine>(join(records, run), RECORDS.page),
-  }));
-  const values = STEPS.filter((step) => step.kind === "then").map(({ name }) => {
-    const found = pages.map(({ run, lines }) => placeOf(run, lines, name));
-    return {
-      step: name,
-      passed: found.filter((each) => each.passed).length,
-      places: found.map((each) => each.place),
-    };
+  const cases = CASES.map((played) => {
+    const pages = counted
+      .filter((run) => slugOf.get(run) === played.slug)
+      .map((run) => ({ run, lines: linesOf<PageLine>(join(records, run), RECORDS.page) }));
+    const values = played.steps
+      .filter((step) => step.kind === "then")
+      .map(({ name }) => {
+        const found = pages.map(({ run, lines }) => placeOf(run, lines, name));
+        return {
+          step: name,
+          passed: found.filter((each) => each.passed).length,
+          places: found.map((each) => each.place),
+        };
+      });
+    const runs = [...slugOf.values()].filter((slug) => slug === played.slug).length;
+    return { slug: played.slug, runs, counted: pages.length, values };
   });
   const holds =
-    counted.length > 0 &&
     leftOut.length === 0 &&
-    values.every(({ passed }) => passed === counted.length);
-  return { holds, counted, leftOut, values };
+    cases.every(
+      ({ counted: runs, values }) => runs > 0 && values.every(({ passed }) => passed === runs),
+    );
+  return { holds, counted, leftOut, cases };
 }
 
 /** Gives the report as the developer reads it. */
 export function textOf(report: Report): string {
   const runs = report.counted.length + report.leftOut.length;
   const answer = report.holds
-    ? `Answer: yes. Each Then held in ${runs === 1 ? "the one run" : `all ${runs} runs`}, which ran as the case means.`
-    : "Answer: no. A Then didn't hold, a run went otherwise than the case means, or no run was found.";
+    ? `Answer: yes. Each Then held in ${runs === 1 ? "the one run" : `all ${runs} runs`}, which ran as their case means.`
+    : "Answer: no. A Then didn't hold, a run went otherwise than its case means, or a case ran in no run.";
   const lines = [DECISION, answer, "", `Runs counted: ${report.counted.length} of ${runs}`];
-  for (const { step, passed, places } of report.values) {
-    lines.push(`${step}: ${passed} of ${report.counted.length}`, ...places.map((p) => `  ${p}`));
+  for (const { slug, runs: all, counted, values } of report.cases) {
+    lines.push("", `${slug}: ${counted} of ${all} runs counted`);
+    for (const { step, passed, places } of values) {
+      lines.push(`${step}: ${passed} of ${counted}`, ...places.map((p) => `  ${p}`));
+    }
   }
   if (report.leftOut.length > 0) {
-    lines.push("", "Runs left out, as they went otherwise than the case means:");
+    lines.push("", "Runs left out, as they went otherwise than their case means:");
     for (const { run, faults } of report.leftOut) {
       lines.push(`  ${run}:`, ...faults.map((f) => `    ${f.place}: ${f.check}: ${f.said}`));
     }
