@@ -160,7 +160,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "054",
+      "task": "Split dev/checks/ into folders: check.sh at its top; scripts/ for the scripts of each check; typescript/ for the TypeScript checks, their tools, settings and lock; python/ for pyproject.toml and uv.lock; claude-code/ for the Claude Code that checks the manifests, with its package.json and lock; mermaid/ for Mermaid's parser with mermaid.sh and mermaid.mjs; every check runs as before, on each push, in CI, and by the commands of dev/README.md.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The plugin is named spot; what Claude Code installs lies in plugins/spot/, and what only its development needs, such as the front end's source, its build settings, the architecture document and the E2E tests, in dev/spot/.",
@@ -296,7 +304,8 @@
     "The CHANGELOG rule of .claude/rules/plugin-development.md, changed in this work on the user's word, stays in this pull request, as the user chose over its own issue and pull request from main.",
     "The pull request's body holds the work's purpose, intent, and what's notable, such as that the session commits and pushes and that the walkthrough ran on a real Claude Code session, never what the diff shows, as the user said.",
     "Stopping a long piece of work and going on from where it stopped, and the grounds lit up on the page, are not made, as the user decided: Esc in the terminal stops the work, and the same session goes on from its conversation; the choices on a card, the Local and PR modes, and slides and diagrams in HTML are kept in #132, #133 and #134.",
-    "The top of the repository holds only what its users and GitHub read, and what a tool reads from there alone, such as lefthook.yml, lefthook-repo.yml and .vale.ini of lovaizu/repofiles, as the user wants as few files there as can be: what all of dev/ and plugins/ share for their checks lies in one folder, dev/checks/, flat, holding the scripts that run the checks, now dev/scripts/, each tool list with its lock, the Python tools of pyproject.toml and uv.lock among them, and the tools settings, each tool given its settings by path; what one plugin alone needs lies in dev/<plugin>/, such as spot page and tests tsconfig and bunfig.toml. All of it is done in this pull request, as the user chose over a pull request of its own."
+    "The top of the repository holds only what its users and GitHub read, and what a tool reads from there alone, such as lefthook.yml, lefthook-repo.yml and .vale.ini of lovaizu/repofiles, as the user wants as few files there as can be: what all of dev/ and plugins/ share for their checks lies in one folder, dev/checks/, flat, holding the scripts that run the checks, now dev/scripts/, each tool list with its lock, the Python tools of pyproject.toml and uv.lock among them, and the tools settings, each tool given its settings by path; what one plugin alone needs lies in dev/<plugin>/, such as spot page and tests tsconfig and bunfig.toml. All of it is done in this pull request, as the user chose over a pull request of its own.",
+    "dev/checks/ is split into folders, replacing flat, as the user found a flat folder hard to read: check.sh, the entry of all the checks, at its top; scripts/, the scripts of each check; typescript/, the TypeScript checks with their tools, settings and lock; python/, the Python tools of pyproject.toml and uv.lock; claude-code/, the Claude Code that checks the manifests, with its package.json and lock; mermaid/, Mermaid's parser with mermaid.sh and mermaid.mjs that call it. Each folder's name says what it holds, even at the cost of one more list and lock for each."
   ],
   "rn": "0.14.1"
 }
