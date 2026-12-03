@@ -45,10 +45,46 @@ test("Given a comment on one line, when its prompt is made, then it names the fi
   ).toBe(`A comment from spot on README.md, line 3 (${ID}):\n\nWhy does this line say 41?`);
 });
 
-test("Given a reply on lines, when its prompt is made, then it names the lines as a range", () => {
-  expect(promptOf("reply", { path: "calc.py", start: 1, end: 2, comment: "And?" })).toBe(
-    `A reply from spot on calc.py, lines 1-2 (${ID}):\n\nAnd?`,
+// What a reply's thread holds before it: a comment with its answer, then a reply that has none.
+const EARLIER = [{ comment: "Why 41?", answer: "Shall I make it 42?" }, { comment: "Wait." }];
+
+test("Given a reply on lines, when its prompt is made, then it names the lines as a range, then the reply, then the thread before it, oldest first, each answer after its comment", () => {
+  expect(
+    promptOf("reply", { path: "calc.py", start: 1, end: 2, earlier: EARLIER, comment: "Yes" }),
+  ).toBe(
+    `A reply from spot on calc.py, lines 1-2 (${ID}):\n\nYes\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhy 41?\n</comment>\n\n<answer>\nShall I make it 42?\n</answer>\n\n<comment>\nWait.\n</comment>`,
   );
+});
+
+const EARLIER_REFUSED =
+  'a reply\'s "earlier" must be the comments and replies before it in its thread, oldest first, each { "comment": <text>, "answer"?: <text> }';
+
+test("Given a reply with no thread before it, when its prompt is made, then it refuses, naming what earlier takes", () => {
+  expect(thrown(() => promptOf("reply", { path: "a.md", comment: "Yes" }))).toEqual({
+    type: Error,
+    message: EARLIER_REFUSED,
+  });
+});
+
+test("Given a reply whose thread before it is empty, when its prompt is made, then it refuses, naming what earlier takes", () => {
+  expect(thrown(() => promptOf("reply", { path: "a.md", earlier: [], comment: "Yes" }))).toEqual({
+    type: Error,
+    message: EARLIER_REFUSED,
+  });
+});
+
+test("Given a reply whose thread before it holds an answer that is no text, when its prompt is made, then it refuses, naming what earlier takes", () => {
+  const earlier = [{ comment: "Why?", answer: 1 }];
+  expect(thrown(() => promptOf("reply", { path: "a.md", earlier, comment: "Yes" }))).toEqual({
+    type: Error,
+    message: EARLIER_REFUSED,
+  });
+});
+
+test("Given a reply whose thread before it holds what is no comment, when its prompt is made, then it refuses, naming what earlier takes", () => {
+  expect(
+    thrown(() => promptOf("reply", { path: "a.md", earlier: ["Why?"], comment: "Yes" })),
+  ).toEqual({ type: Error, message: EARLIER_REFUSED });
 });
 
 test("Given a comment on the whole file, when its prompt is made, then it names the file alone", () => {

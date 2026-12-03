@@ -70,7 +70,14 @@ const replies: Reply[] = [];
 let model = "";
 for (const [index, message] of MESSAGES.entries()) {
   const id = crypto.randomUUID();
-  const prompt = promptOf(message, id);
+  // The server hands a reply to the mod with each message before it in its thread and the answer
+  // that the page shows for it, as server/threads.ts does.
+  const earlier = replies.map((reply, before) => ({
+    comment: MESSAGES[before]?.params.comment,
+    answer: reply.answer,
+  }));
+  const params = message.command === "reply" ? { ...message.params, earlier } : message.params;
+  const prompt = promptOf({ command: message.command, params }, id);
   const text = `${before}${prompt}${after}\n\n<system-reminder>\n${HANDOFF}\n</system-reminder>`;
   const kept = files();
   const ran = Bun.spawnSync(

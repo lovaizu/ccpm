@@ -1,6 +1,6 @@
 {
  "claudeCode": "2.1.334",
- "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The calls env.get SANDBOX_NAME come from three sessions of claude -p in the sandbox lovaizu, beside a mod that made the call as its session started and wrote what came back: one with SANDBOX_NAME as the sandbox set it, one with it unset, and one with it set to a b. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id.",
+ "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The calls env.get SANDBOX_NAME come from three sessions of claude -p in the sandbox lovaizu, beside a mod that made the call as its session started and wrote what came back: one with SANDBOX_NAME as the sandbox set it, one with it unset, and one with it set to a b. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id. The events agent.report come from two sessions of claude -p 2.1.334 beside a mod that logged each agent.report that reached it, with what next gave: one whose main loop handed a question to a background subagent, and one whose main loop stopped its background subagent by the tool TaskStop. The commands' reply while busy holds the earlier comment and answer of its thread, as server/threads.ts gives them since spot 0.1.0: the comment of the record on README.md line 3, with its turn's answer.",
  "events": {
   "session.start": {
    "cwd": "/work/demo",
@@ -180,6 +180,26 @@
     "model": "claude-sonnet-5-5"
    }
   },
+  "agent.report, the subagent": {
+   "agentId": "ae5a2613ed07bfe4e",
+   "subagentType": "general-purpose",
+   "status": "completed",
+   "provider": {
+    "plugin": "engine",
+    "tier": "core"
+   },
+   "text": "17 × 23 = 391 です。"
+  },
+  "agent.report, the subagent stopped": {
+   "agentId": "a2b40c914afcb477e",
+   "subagentType": "general-purpose",
+   "status": "stopped",
+   "provider": {
+    "plugin": "engine",
+    "tier": "core"
+   },
+   "text": ""
+  },
   "turn.complete, a comment of spot's interrupted": {
    "answer": "",
    "durationMs": 4873,
@@ -254,6 +274,10 @@
     "kind": "plugin",
     "name": "spot"
    }
+  },
+  "agent.report": {
+   "text": "17 × 23 = 391 です。",
+   "review": "off"
   }
  },
  "calls": {
@@ -693,11 +717,11 @@
     "status": 200,
     "ok": true,
     "headers": {
-     "content-length": "155",
+     "content-length": "754",
      "content-type": "application/json;charset=utf-8",
      "date": "Wed, 02 Dec 2026 05:09:36 GMT"
     },
-    "text": "[{\"id\":\"97fc6cf3-7eac-4c5a-98f1-7502488fba67\",\"command\":\"reply\",\"params\":{\"path\":\"README.md\",\"start\":3,\"end\":3,\"comment\":\"Change 41 to 42 on this line.\"}}]"
+    "text": "[{\"id\":\"97fc6cf3-7eac-4c5a-98f1-7502488fba67\",\"command\":\"reply\",\"params\":{\"path\":\"README.md\",\"start\":3,\"end\":3,\"earlier\":[{\"comment\":\"Why does this line say 41?\",\"answer\":\"README.md:3 says 41 with no source. Nothing in the repo computes or explains that number. The next line (\\\"It counts apples\\\") doesn't say what is being counted or where the count comes from, and `calc.py` doesn't produce 41.\\n\\n`calc.py` also has a bug: `add(a, b)` returns `a - b`. If 41 came from `add`, the result would be wrong.\\n\\nI can't tell whether 41 is right, and I won't guess. What should the line say? If you give me the real count or where it comes from, I'll update the README. Do you also want `add` fixed to `a + b`?\"}],\"comment\":\"Change 41 to 42 on this line.\"}}]"
    }
   },
   "http.fetch, the commands, a comment interrupted": {

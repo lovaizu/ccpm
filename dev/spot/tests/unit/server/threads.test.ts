@@ -128,9 +128,13 @@ test("Given a comment that is no text, when the server takes it, then it refuses
   ).toEqual({ type: WrongMessage, message: COMMENT });
 });
 
-test("Given a thread on a cell, when the server takes a reply to it, then the thread gains the reply, tells it, and the mod gets the thread's place and the reply", () => {
+test("Given a thread on a cell with an answered comment and an interrupted reply, when the server takes a reply to it, then the thread gains the reply, tells it, and the mod gets the thread's place, each comment before with its answer where it came, and the reply", () => {
+  const before = [
+    { id: "t1", comment: "Why?", handoff: "Handed on.", answer: "Because." },
+    { id: "r0", comment: "And?", interrupted: true as const },
+  ];
   const { threads, told } = threadsOf([
-    { id: "t1", path: "a.md", lines: { start: 4, end: 4, cell: CELL }, exchanges: [] },
+    { id: "t1", path: "a.md", lines: { start: 4, end: 4, cell: CELL }, exchanges: [...before] },
   ]);
   const asked = threads.take("r1", {
     command: "reply",
@@ -140,10 +144,20 @@ test("Given a thread on a cell, when the server takes a reply to it, then the th
     id: "t1",
     path: "a.md",
     lines: { start: 4, end: 4, cell: CELL },
-    exchanges: [{ id: "r1", comment: "More", progress: "taken" }],
+    exchanges: [...before, { id: "r1", comment: "More", progress: "taken" }],
   };
   expect([asked, told]).toEqual([
-    { command: "reply", params: { path: "a.md", start: 4, end: 4, cell: CELL, comment: "More" } },
+    {
+      command: "reply",
+      params: {
+        path: "a.md",
+        start: 4,
+        end: 4,
+        cell: CELL,
+        earlier: [{ comment: "Why?", answer: "Because." }, { comment: "And?" }],
+        comment: "More",
+      },
+    },
     [["thread", changed]],
   ]);
 });
