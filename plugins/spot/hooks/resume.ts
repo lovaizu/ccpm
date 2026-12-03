@@ -4,7 +4,10 @@
 import type { EngineInterface } from "claude-code";
 import { isObject } from "../server/message";
 
-/** Where a server listened, and its token, as the mod gives them to it in its environment. */
+/**
+ * Where a server listened, and its token, as the mod gives them to it in its environment: an empty
+ * port where the server picks one.
+ */
 export type Served = { token: string; address: string; port: string };
 
 // One key for each session, as several sessions may end with a server each.

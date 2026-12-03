@@ -28,8 +28,8 @@ export function judgmentOf(sandboxName: string | undefined): Judgment {
 }
 
 /**
- * Gives the address that spot's server listens on: the Address setting where the user set one,
- * else 0.0.0.0 inside sbx, so that a port published to the host reaches it, and 127.0.0.1 outside.
+ * Gives the address that spot's server listens on: `setting`, the value of SPOT_ADDRESS in the
+ * session's environment, where the user set one, else 0.0.0.0 inside sbx, so that a port published to the host reaches it, and 127.0.0.1 outside.
  */
 export function addressOf(judgment: Judgment, setting: string): string {
   if (setting !== "") return setting;

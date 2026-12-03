@@ -25,7 +25,7 @@ import {
 } from "./relay";
 import { rootOf } from "./root";
 import { sessionOf, type Session } from "./session";
-import { pageHostOf, SETTINGS_PLACE, settingsOf, WrongSetting, type Settings } from "./settings";
+import { pageHostOf, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
 import { readWork, viewOf, writeWork, type View, type Work } from "./work";
 
@@ -145,14 +145,19 @@ function serveFile(
   return file(pathname);
 }
 
+/**
+ * Serves the page on the address and port of `settings`, port 0 taking a free one, and gives the
+ * port that it listens on.
+ */
 function servePage(
   settings: Settings,
   relay: Relay,
   threads: Threads,
   kept: Kept,
   folder: string,
-): void {
-  const expected = { host: pageHostOf(settings), token: settings.token };
+): number {
+  // The host is known once the server listens, before any request comes.
+  const expected = { host: "", token: settings.token };
   const server = Bun.serve({
     hostname: settings.address,
     port: settings.port,
@@ -198,6 +203,10 @@ function servePage(
       return serveFile(request, pathname, folder);
     },
   });
+  // Bun types the port as undefined for a server on a Unix socket, which this one isn't.
+  const port = server.port as number;
+  expected.host = pageHostOf({ ...settings, port });
+  return port;
 }
 
 /**
@@ -315,15 +324,17 @@ const threads = new Threads(work.threads, (event, data) => {
   relay.tell(event, data);
   kept.keepWork();
 });
+// Where another program uses the first port, the server takes a free one, unless it starts again on
+// the port that a page left open links to.
+let port: number;
 try {
-  servePage(settings, relay, threads, kept, folder);
+  port = servePage(settings, relay, threads, kept, folder);
 } catch (error) {
   if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
-  fail(
-    `port ${settings.port} of ${settings.address} is in use; set another port by ${SETTINGS_PLACE}`,
-  );
+  if (settings.isPortFixed) fail(`port ${settings.port} of ${settings.address} is in use`);
+  port = servePage({ ...settings, port: 0 }, relay, threads, kept, folder);
 }
 serveMod(settings, relay, threads, kept);
 // The page reads a file again once it's told that the file changed.
 watchFiles(folder, (path) => relay.tell("changed", { path }));
-console.log(`ready http://${pageHostOf(settings)}/`);
+console.log(`ready http://${pageHostOf({ ...settings, port })}/`);

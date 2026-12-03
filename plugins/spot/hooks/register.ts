@@ -17,7 +17,6 @@ import type {
   AgentReportInput,
   EngineInterface,
   ModelForkResult,
-  PluginOptions,
   PromptSubmitResult,
   Register,
   Timer,
@@ -313,7 +312,8 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
 
 /**
  * Starts the server on the address and port of `served`, admitting the page by its token, and gives
- * the page's address. Rejects with what the server said where it doesn't start.
+ * the page's address. An empty port has the server pick one, which the server this session runs
+ * keeps. Rejects with what the server said where it doesn't start.
  */
 async function start($: EngineInterface, state: State, served: Served): Promise<string> {
   const hooked = await $.process.hookEnv();
@@ -346,7 +346,7 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
   });
   const url = `${page}#token=${served.token}`;
   state.running = {
-    served,
+    served: { ...served, port: new URL(page).port },
     url,
     socket,
     pull: $.clock.every(PULL_MS, () => void pull($, state, socket)),
@@ -376,11 +376,12 @@ async function startAgain($: EngineInterface, state: State, sessionId: string): 
 }
 
 // SANDBOX_NAME comes from outside the mod, so a value that names no sandbox is refused, with what
-// it accepts, before the server starts.
+// it accepts, before the server starts. SPOT_ADDRESS, where the user set it in Claude Code's
+// environment, goes to the server as it stands, which refuses a wrong one. The server picks the
+// port of a new start.
 async function runStart(
   $: EngineInterface,
   state: State,
-  options: PluginOptions,
 ): Promise<{ result: string } | { deny: string }> {
   const sandboxName = await $.env.get("SANDBOX_NAME");
   let judgment: Judgment;
@@ -396,8 +397,8 @@ async function runStart(
       state.running?.url ??
       (await start($, state, {
         token: newToken(),
-        address: addressOf(judgment, String(options.address ?? "")),
-        port: String(options.port ?? ""),
+        address: addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? ""),
+        port: "",
       }));
   } catch (error) {
     /* istanbul ignore if -- the engine and spot's code throw Error alone */
@@ -506,7 +507,7 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
  * background; keeps the server as the session ends, and starts it again as `claude --resume`
  * resumes that session.
  */
-export const register: Register = (on, options) => {
+export const register: Register = (on) => {
   const state: State = {
     session: { isBusy: false },
     isPulling: false,
@@ -532,7 +533,7 @@ export const register: Register = (on, options) => {
     return next(e);
   });
 
-  on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state, options));
+  on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
 
   // Each prompt of the page goes to the model with what HANDOFF tells it, unseen by the user.

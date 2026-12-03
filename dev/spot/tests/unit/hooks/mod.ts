@@ -12,11 +12,13 @@ export function postedTo(engine: Engine, path: string): unknown[] {
 }
 
 /**
- * Gives the engine with spot's mod, as a session has started: the header reads a branch with no
- * remote and a turn's usage, each post reaches the server, and each notice shows.
+ * Gives the engine with spot's mod, as a session has started: the environment holds no
+ * SPOT_ADDRESS, the header reads a branch with no remote and a turn's usage, each post reaches the
+ * server, and each notice shows.
  */
-export async function started(options: Record<string, unknown> = { port: 7612 }): Promise<Engine> {
-  const engine = engineFor(register, options as never);
+export async function started(): Promise<Engine> {
+  const engine = engineFor(register);
+  engine.always("env.get SPOT_ADDRESS", "env.get SPOT_ADDRESS, unset");
   engine.always("tool.register", "tool.register");
   engine.always("process.run git", "process.run, git branch on a branch");
   engine.always("process.run gh", "process.run, gh pr view with no remote");
@@ -34,7 +36,7 @@ export async function up(
   engine: Engine,
   spawned: CallName = "process.spawn, the server ready, then stopped by /stop",
 ): Promise<unknown> {
-  engine.answer("env.get", "env.get SANDBOX_NAME, inside the Docker Sandbox lovaizu");
+  engine.answer("env.get SANDBOX_NAME", "env.get SANDBOX_NAME, inside the Docker Sandbox lovaizu");
   engine.answer("process.hookEnv", "process.hookEnv");
   engine.answer("process.spawn", spawned);
   engine.answer("http.fetch /spot-probe", "http.fetch, the probe of a port not published");

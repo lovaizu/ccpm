@@ -149,6 +149,17 @@ sequenceDiagram
   publishing need it. To learn whether the
   user published the port, the mod asks `/spot-probe` through `host.docker.internal`, and the server
   answers with a digest of the token, so the token itself goes nowhere.
+- **The user sets another address as `SPOT_ADDRESS` in Claude Code's environment, and no
+  port.** The address has an answer without the user, so the install asks nothing, and a user
+  whose environment the judgment of sbx misreads sets it under `env` in a settings file.\
+  Over: options in the manifest's `userConfig`, which Claude Code asks for at each install, even
+  an option with a default.
+- **The server listens on port 7531 first, and on a free port only where another program uses
+  7531.** The user publishes a port that stays the same to the host of a sandbox once, and a page
+  left open links to it again. A free port keeps a second server, as of another repository, from
+  failing. The server started again by `claude --resume` takes the kept port alone.\
+  Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
+  each start too, which needs a new `sbx port publish` each time.
 
 ## Related documents
 

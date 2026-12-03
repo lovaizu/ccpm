@@ -5,11 +5,15 @@ import { isAbsolute } from "node:path";
 // The longest path a Unix socket takes on macOS, whose limit is the lowest.
 const SOCKET_BYTES = 103;
 
+// The port that the page's server listens on first where the mod gives no port, as a port that
+// stays the same is published to the host of a sandbox once.
+const FIRST_PORT = 7531;
+
 /**
- * Where the user changes spot's address and port in Claude Code 2.1.332, as plugins/spot/README.md
- * says, for a message that sends them there.
+ * Where the user sets SPOT_ADDRESS, as plugins/spot/README.md says, for a message that sends them
+ * there.
  */
-export const SETTINGS_PLACE = "running /plugin, choosing spot, then Configure options";
+export const SETTINGS_PLACE = "the env of Claude Code's settings.json";
 
 /** The server's settings, each read and checked. */
 export type Settings = {
@@ -22,6 +26,11 @@ export type Settings = {
   address: string;
   /** The port that the page's server listens on, from 1 to 65535. */
   port: number;
+  /**
+   * Whether the server listens on `port` alone, as where the mod gives the port that a server
+   * kept, or else takes a free port where another program uses `port`.
+   */
+  isPortFixed: boolean;
   /** The absolute path, of at most 103 bytes, of the Unix socket that the mod reaches the server on. */
   socket: string;
   /** The absolute path of spot's data folder, where the user's preferences are kept. */
@@ -29,8 +38,8 @@ export type Settings = {
 };
 
 /**
- * A setting that the server can't start with, named with what it accepts: the address and the port
- * as the user sets them in Claude Code by SETTINGS_PLACE, the others as the mod gives them.
+ * A setting that the server can't start with, named with what it accepts: SPOT_ADDRESS as the
+ * user sets it in SETTINGS_PLACE, or as the mod picks it, the others as the mod gives them.
  */
 export class WrongSetting extends Error {}
 
@@ -42,7 +51,8 @@ function required(env: Record<string, string | undefined>, name: string): string
 
 /**
  * Gives the settings of SPOT_TOKEN, SPOT_ADDRESS, SPOT_PORT, SPOT_SOCKET, and SPOT_DATA in
- * `env`.
+ * `env`: where SPOT_PORT is unset or empty, port 7531, which the server leaves for a free one where
+ * it's in use.
  * Throws WrongSetting, naming the setting or the variable and what it accepts, where one is
  * missing or wrong.
  */
@@ -54,13 +64,15 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
   const address = env.SPOT_ADDRESS ?? "";
   if (isIP(address) === 0) {
     throw new WrongSetting(
-      `the setting address must be an IPv4 or IPv6 address, such as 127.0.0.1, not "${address}"; change it by ${SETTINGS_PLACE}`,
+      `SPOT_ADDRESS must be an IPv4 or IPv6 address, such as 127.0.0.1, not "${address}"; change it in ${SETTINGS_PLACE}`,
     );
   }
-  const port = Number(env.SPOT_PORT ?? "");
+  const given = env.SPOT_PORT ?? "";
+  const isPortFixed = given !== "";
+  const port = isPortFixed ? Number(given) : FIRST_PORT;
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new WrongSetting(
-      `the setting port must be a whole number from 1 to 65535, not "${env.SPOT_PORT ?? ""}"; change it by ${SETTINGS_PLACE}`,
+      `SPOT_PORT must be empty or a whole number from 1 to 65535, not "${given}"`,
     );
   }
   const socket = required(env, "SPOT_SOCKET");
@@ -72,7 +84,7 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
   const data = required(env, "SPOT_DATA");
   if (!isAbsolute(data))
     throw new WrongSetting(`SPOT_DATA must be an absolute path, not "${data}"`);
-  return { token, address, port, socket, data };
+  return { token, address, port, isPortFixed, socket, data };
 }
 
 /**

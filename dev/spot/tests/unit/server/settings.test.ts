@@ -21,6 +21,7 @@ test("Given every setting as the mod gives them, when settingsOf reads them, the
     token: TOKEN,
     address: "127.0.0.1",
     port: 4100,
+    isPortFixed: true,
     socket: "/tmp/spot/abcd1234.sock",
     data: "/home/u/.claude/plugins/data/spot",
   });
@@ -54,22 +55,22 @@ test("Given a token of 21 characters, when settingsOf reads it, then it refuses,
   });
 });
 
-test("Given an address that is a host name, when settingsOf reads it, then it refuses, naming the setting and where to change it", () => {
+test("Given an address that is a host name, when settingsOf reads it, then it refuses, naming SPOT_ADDRESS and where to change it", () => {
   expect(thrown(() => settingsOf({ ...ENV, SPOT_ADDRESS: "localhost" }))).toEqual({
     type: WrongSetting,
-    message: `the setting address must be an IPv4 or IPv6 address, such as 127.0.0.1, not "localhost"; change it by ${SETTINGS_PLACE}`,
+    message: `SPOT_ADDRESS must be an IPv4 or IPv6 address, such as 127.0.0.1, not "localhost"; change it in ${SETTINGS_PLACE}`,
   });
 });
 
 test("Given no address, when settingsOf reads the settings, then it refuses, naming the empty address", () => {
   expect(thrown(() => settingsOf({ ...ENV, SPOT_ADDRESS: undefined }))).toEqual({
     type: WrongSetting,
-    message: `the setting address must be an IPv4 or IPv6 address, such as 127.0.0.1, not ""; change it by ${SETTINGS_PLACE}`,
+    message: `SPOT_ADDRESS must be an IPv4 or IPv6 address, such as 127.0.0.1, not ""; change it in ${SETTINGS_PLACE}`,
   });
 });
 
 const port = (given: string) =>
-  `the setting port must be a whole number from 1 to 65535, not "${given}"; change it by ${SETTINGS_PLACE}`;
+  `SPOT_PORT must be empty or a whole number from 1 to 65535, not "${given}"`;
 
 test("Given the port 0, when settingsOf reads it, then it refuses, naming the ports it takes", () => {
   expect(thrown(() => settingsOf({ ...ENV, SPOT_PORT: "0" }))).toEqual({
@@ -92,11 +93,16 @@ test("Given the port 80.5, when settingsOf reads it, then it refuses, naming the
   });
 });
 
-test("Given no port, when settingsOf reads the settings, then it refuses, naming the empty port", () => {
-  expect(thrown(() => settingsOf({ ...ENV, SPOT_PORT: undefined }))).toEqual({
-    type: WrongSetting,
-    message: port(""),
-  });
+test("Given no port or an empty one, when settingsOf reads the settings, then it gives port 7531, which the server may leave for a free one", () => {
+  expect(
+    [undefined, ""].map((given) => {
+      const { port, isPortFixed } = settingsOf({ ...ENV, SPOT_PORT: given });
+      return { port, isPortFixed };
+    }),
+  ).toEqual([
+    { port: 7531, isPortFixed: false },
+    { port: 7531, isPortFixed: false },
+  ]);
 });
 
 test("Given no socket, when settingsOf reads the settings, then it refuses, naming SPOT_SOCKET as missing", () => {

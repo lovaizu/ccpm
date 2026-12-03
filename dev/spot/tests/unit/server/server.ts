@@ -105,7 +105,8 @@ export async function startServer(
     if (done) throw new Error(`the server ended: ${await new Response(server.stderr).text()}`);
     printed += new TextDecoder().decode(value);
   }
-  const page = `http://127.0.0.1:${settings.SPOT_PORT}`;
+  // The port that the server took, which it picks where SPOT_PORT is empty.
+  const page = /^ready (\S+)\/$/m.exec(printed)?.[1] ?? "";
   const socket = settings.SPOT_SOCKET as string;
   return {
     page,
