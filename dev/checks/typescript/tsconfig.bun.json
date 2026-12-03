@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["bun"]
   },
-  "include": ["*.ts", "../../plugins/*/server", "../../plugins/*/scripts"]
+  "include": ["*.ts", "../../../plugins/*/server", "../../../plugins/*/scripts"]
 }

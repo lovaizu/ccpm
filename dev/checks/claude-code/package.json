@@ -1,0 +1,7 @@
+{
+  "name": "ccpm-claude-code-check",
+  "private": true,
+  "devDependencies": {
+    "@anthropic-ai/claude-code": "2.1.334"
+  }
+}

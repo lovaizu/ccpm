@@ -1,5 +1,5 @@
 """Checks that each plugin of plugins/ works from its own folder. Run it from the top of the
-repository as `python3 dev/checks/standalone.py check`.
+repository as `python3 dev/checks/scripts/standalone.py check`.
 
 Claude Code copies only a plugin's folder when it installs the plugin, so a link, a path, or a file
 link that leads out of the folder finds nothing there, as .claude/rules/plugin-development.md says

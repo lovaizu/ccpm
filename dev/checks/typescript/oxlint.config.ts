@@ -22,7 +22,7 @@ export default defineConfig({
   settings: solidV2.settings,
   rules: {
     "import/no-cycle": "error",
-    // As complexipy's limit for the repository's Python, in pyproject.toml.
+    // As complexipy's limit for the repository's Python, in dev/checks/python/pyproject.toml.
     "sonarjs/cognitive-complexity": ["error", 15],
   },
   overrides: [

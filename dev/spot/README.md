@@ -18,13 +18,13 @@ Build the page after each change to it, from this folder, and commit what it wri
 `plugins/spot/dist`:
 
 ```console
-(cd ../checks && bun install --frozen-lockfile)
+(cd ../checks/typescript && bun install --frozen-lockfile)
 bun run build
 ```
 
-`bun install` sets up the page's packages from `dev/checks/bun.lock`, which holds this folder as
-one of its workspaces.
+`bun install` sets up the page's packages from `dev/checks/typescript/bun.lock`, which holds this
+folder as one of its workspaces.
 [The checks on every push](../README.md#the-checks-on-every-push) check the page's code and the
-plugin's, by the settings in `dev/checks/`, and run spot's unit tests, as
+plugin's, by the settings in `dev/checks/typescript/`, and run spot's unit tests, as
 [tests/README.md](tests/README.md) says, and its E2E test, as
 [tests/e2e/README.md](tests/e2e/README.md) says.

@@ -5,4 +5,4 @@ its tests check it, is in [architecture.md](architecture.md).
 
 The best practice of each kind lies in
 [plugins/rn/domain/best-practices](../../plugins/rn/domain/best-practices/).
-`python3 dev/checks/practices.py <its JSON>` checks it against its schema.
+`python3 dev/checks/scripts/practices.py <its JSON>` checks it against its schema.

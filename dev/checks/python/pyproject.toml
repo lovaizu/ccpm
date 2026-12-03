@@ -1,7 +1,7 @@
-# The tools that build and check the plugins, set up by `uv sync --locked --project dev/checks` from
-# uv.lock, which holds each at the version and hashes of its lock, and their settings, which each
-# tool takes by this file's path from the top of the repository, where the paths below begin. The
-# plugins' users install nothing here.
+# The Python tools that build and check the plugins, set up by
+# `uv sync --locked --project dev/checks/python` from uv.lock, which holds each at the version and
+# hashes of its lock, and their settings, which each tool takes by this file's path from the top of
+# the repository, where the paths below begin. The plugins' users install nothing here.
 [project]
 name = "ccpm"
 version = "0"
@@ -65,8 +65,10 @@ max-statements = 50
 # Each plugin's code and its tests, and the checks' own code, wherever a plugin adds them.
 paths = ["plugins", "dev"]
 exclude = [
-  "dev/checks/.venv/",
-  "dev/checks/node_modules/",
+  "dev/checks/python/.venv/",
+  "dev/checks/typescript/node_modules/",
+  "dev/checks/claude-code/node_modules/",
+  "dev/checks/mermaid/node_modules/",
   "dev/spot/node_modules/",
   "dev/rn/tests/invoicer/",
 ]

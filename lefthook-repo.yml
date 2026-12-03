@@ -36,8 +36,9 @@ pre-push:
       run: >-
         unset $(git rev-parse --local-env-vars);
         mise exec uv node bun -- sh -c '
-        bun install --cwd dev/checks --frozen-lockfile --silent &&
-        node dev/checks/node_modules/@anthropic-ai/claude-code/install.cjs &&
+        for tools in typescript claude-code mermaid; do
+        bun install --cwd dev/checks/$tools --frozen-lockfile --silent || exit; done &&
+        node dev/checks/claude-code/node_modules/@anthropic-ai/claude-code/install.cjs &&
         dev/spot/node_modules/.bin/playwright install chromium &&
-        PATH="$PWD/dev/checks/node_modules/.bin:$PATH"
-        uv run --project dev/checks --locked --group test-quality sh dev/checks/check.sh'
+        PATH="$PWD/dev/checks/claude-code/node_modules/.bin:$PATH"
+        uv run --project dev/checks/python --locked --group test-quality sh dev/checks/check.sh'

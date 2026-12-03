@@ -514,6 +514,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "054",
+      "task": "Split dev/checks/ into folders: check.sh at its top; scripts/ for the scripts of each check; typescript/ for the TypeScript checks, their tools, settings and lock; python/ for pyproject.toml and uv.lock; claude-code/ for the Claude Code that checks the manifests, with its package.json and lock; mermaid/ for Mermaid's parser with mermaid.sh and mermaid.mjs; every check runs as before, on each push, in CI, and by the commands of dev/README.md.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

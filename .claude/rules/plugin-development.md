@@ -73,7 +73,13 @@ sequenceDiagram
 └── dev/                                what only the developers need, never installed
     ├── README.md                       how to build and check the plugins <Markdown>
     ├── images/                         the figures' style, and this document's figures <CSS, SVG>
-    ├── checks/                         what the plugins' checks share: their scripts, tools, locks, and settings
+    ├── checks/                         what the plugins' checks share
+    │   ├── check.sh                    the entry of all the checks <POSIX sh>
+    │   ├── scripts/                    the scripts of each check <Python 3, POSIX sh>
+    │   ├── typescript/                 the TypeScript checks: their tools, settings, and lock
+    │   ├── python/                     the Python tools and their settings: pyproject.toml, uv.lock
+    │   ├── claude-code/                the Claude Code that checks the manifests, with its lock
+    │   └── mermaid/                    Mermaid's parser, with its lock, and the check that calls it
     └── <plugin>/                       one for each folder in plugins/
         ├── README.md                   how to build and check the plugin <Markdown>
         ├── product-vision.md           the plugin's product vision, where it keeps one <Markdown>

@@ -13,7 +13,7 @@ types ask for but no caller leaves out.
 Run the tests and the report from the top of the repository:
 
 ```console
-(cd dev/checks && bun install --frozen-lockfile)
+(cd dev/checks/typescript && bun install --frozen-lockfile)
 export SPOT_COVERAGE="$(mktemp -d)"
 bun run --cwd dev/spot test
 bun dev/spot/tests/coverage/report.ts "$SPOT_COVERAGE"
@@ -38,7 +38,8 @@ Each run keeps its records in the folder that `SPOT_COVERAGE` names:
   loaded counted as unrun.
 
 A run takes Bun at the version that `oven-sh/setup-bun` installs in
-[tests.yml](../../../.github/workflows/tests.yml), and its packages from `dev/checks/bun.lock`.
+[tests.yml](../../../.github/workflows/tests.yml), and its packages from
+`dev/checks/typescript/bun.lock`.
 
 ## Checks of a run
 
