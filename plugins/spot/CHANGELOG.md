@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- The file tree marks a new answer from Claude Code on its file and on each folder that holds it, so you notice it with the file closed and its folder folded.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

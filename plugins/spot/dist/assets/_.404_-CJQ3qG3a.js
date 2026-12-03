@@ -1,1 +1,0 @@
-import{O as e,Yn as t,rr as n}from"./virtual_solid-ssr-entry-client-DlEPPPby.js";var r=n(`<section class=p-4><h2 class=font-semibold></h2><p class=text-ink-muted> <!>`);function i(){var n=r(),i=n.firstChild,a=i.nextSibling,o=a.firstChild,s=o.nextSibling;return t(i,()=>e(`notice.notFound`)),t(a,()=>e(`notice.noPage`),o),t(a,()=>e(`notice.reopen`),s),n}export{i as default};
