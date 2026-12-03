@@ -1,7 +1,9 @@
 // How a tree of paths looks: folders first, each with the indicator of whether it's open, the
-// current item marked in the grays, as the pink marks only what the user acts on, and an item with
-// something to note carrying a count in a gray badge at its row's end, or a gray dot where it holds
-// such an item, so that a folded folder shows it too.
+// current item marked in the grays, and an item with something to note carrying a count in a gray
+// badge at its row's end, or a gray dot where it holds such an item, so that a folded folder shows
+// it too. An item with something new to act on, and each folder that holds it, carries the pink dot
+// of a new answer in place of the gray one, and beside its count, as the pink marks only what the
+// user acts on.
 import {
   Tree as UiTree,
   TreeGroup,
@@ -12,6 +14,7 @@ import {
   type TreeItemData,
 } from "@ui-sdk/solid/tree";
 import { For, Match, type ParentProps, Show, Switch } from "solid-js";
+import Dot from "./Dot";
 
 // What each row shows at its end, and the words that say it to a screen reader.
 type RowEnds = {
@@ -19,14 +22,17 @@ type RowEnds = {
   marked: ReadonlySet<string>;
   countLabel: (count: number) => string;
   markLabel: string;
+  fresh: ReadonlySet<string>;
+  freshLabel: string;
+  holdsFreshLabel: string;
 };
 
 // A sign at a row's end, styled by `class`, which shows to the eye alone and says itself to a screen
 // reader as `label`, after a space that keeps it apart from the item's name.
-function Sign(props: ParentProps<{ class: string; label: string }>) {
+function Sign(props: ParentProps<{ class?: string; label: string }>) {
   return (
     <>
-      <span class={["ml-auto shrink-0 rounded-full", props.class]} aria-hidden="true">
+      <span class={["shrink-0", props.class]} aria-hidden="true">
         {props.children}
       </span>
       <span class="sr-only">{` ${props.label}`}</span>
@@ -34,24 +40,40 @@ function Sign(props: ParentProps<{ class: string; label: string }>) {
   );
 }
 
-// The end of the row of `value`: its count where it has one, else its dot where it's marked.
+// The end of the row of `value`: its count where it has one, with the pink dot after it where it's
+// fresh; else the pink dot where it holds a fresh item, or the gray dot where it's marked.
 function RowEnd(props: { value: string; ends: RowEnds }) {
+  const fresh = () => props.ends.fresh.has(props.value);
   return (
-    <Switch>
-      <Match when={props.ends.counts.get(props.value)}>
-        {(count) => (
-          <Sign
-            class="bg-hover-deep px-1.5 text-small font-medium text-ink tabular-nums"
-            label={props.ends.countLabel(count())}
-          >
-            {count()}
+    <span class="ml-auto flex shrink-0 items-center gap-1.5">
+      <Switch>
+        <Match when={props.ends.counts.get(props.value)}>
+          {(count) => (
+            <>
+              <Sign
+                class="rounded-full bg-hover-deep px-1.5 text-small font-medium text-ink tabular-nums"
+                label={props.ends.countLabel(count())}
+              >
+                {count()}
+              </Sign>
+              <Show when={fresh()}>
+                <Sign label={props.ends.freshLabel}>
+                  <Dot />
+                </Sign>
+              </Show>
+            </>
+          )}
+        </Match>
+        <Match when={fresh()}>
+          <Sign label={props.ends.holdsFreshLabel}>
+            <Dot />
           </Sign>
-        )}
-      </Match>
-      <Match when={props.ends.marked.has(props.value)}>
-        <Sign class="block size-1.5 bg-ink-muted" label={props.ends.markLabel} />
-      </Match>
-    </Switch>
+        </Match>
+        <Match when={props.ends.marked.has(props.value)}>
+          <Sign class="block size-1.5 rounded-full bg-ink-muted" label={props.ends.markLabel} />
+        </Match>
+      </Switch>
+    </span>
   );
 }
 
@@ -87,8 +109,10 @@ function Rows(props: { items: TreeItemData[]; ends: RowEnds }) {
  * Shows `paths` as a tree named by `label`, each folder a branch that opens and closes, marking the
  * path at `current` and opening its folders. `onChoose` gets the path of each item the user opens,
  * a folder's among them. The item of each path in `counts` carries its count at its row's end, said
- * to a screen reader as `countLabel` gives it, and each other item whose path is in `marked` a dot,
- * said as `markLabel`; a count of 0 shows as none. Each shows, goes, or changes as they do.
+ * to a screen reader as `countLabel` gives it, and each other item whose path is in `marked` a gray
+ * dot, said as `markLabel`; a count of 0 shows as none. Each item whose path is in `fresh` carries
+ * the pink dot of a new answer, after its count, said as `freshLabel`, or, with no count, in place of
+ * the gray dot, said as `holdsFreshLabel`. Each shows, goes, or changes as they do.
  */
 export default function Tree(props: {
   label: string;
@@ -99,6 +123,9 @@ export default function Tree(props: {
   marked: ReadonlySet<string>;
   countLabel: (count: number) => string;
   markLabel: string;
+  fresh: ReadonlySet<string>;
+  freshLabel: string;
+  holdsFreshLabel: string;
 }) {
   return (
     <UiTree

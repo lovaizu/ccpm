@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- The file tree marks a new answer from Claude Code on its file and on each folder that holds it, so you notice it with the file closed and its folder folded.
+
 ### Fixed
 
 - Each thread shows only what Claude Code says about its own question. The answer to one question no longer shows in the thread of another, as when it comes back while Claude Code works on the other comment.
