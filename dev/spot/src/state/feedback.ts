@@ -1,9 +1,10 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs: each
-// on a file's lines or on the file as a whole, its comment and replies each with where it stands
-// until Claude Code's answer comes, then with the answer, Claude Code's quick word where one came
-// while it waited, what Claude Code said as it handed it to a subagent where it did, whether the
-// user has seen each answer, how many lie on each file, and which files hold an answer that the user
-// hasn't seen; and how the user opens one, replies in it, and resolves it, or all on a file at once.
+// on a file's lines, on the file as a whole, or on no file, as a question, its comment and replies
+// each with where it stands until Claude Code's answer comes, then with the answer, Claude Code's
+// quick word where one came while it waited, what Claude Code said as it handed it to a subagent
+// where it did, whether the user has seen each answer, how many lie on each file, and which files
+// hold an answer that the user hasn't seen; and how the user opens one, replies in it, and resolves
+// it, or all on a file at once.
 import { createStore } from "solid-js";
 import { resolveThread } from "../api/server";
 import { t } from "../i18n/language";
@@ -13,7 +14,10 @@ import { isSeen, keepOnly, see } from "./seen";
 // A thread's form and its check, which spot's server takes too.
 import { isThread, type Thread } from "../../../../plugins/spot/server/thread";
 
-/** A thread on the lines `lines` of the file at `path`, or on the whole file where it has none. */
+/**
+ * A thread on the lines `lines` of the file at `path`, on the whole file where it has no lines, or a
+ * question on no file where it has no path either.
+ */
 export type { Thread };
 
 /**
@@ -71,8 +75,11 @@ export function drop(id: string): void {
   });
 }
 
-/** Gives the threads on the file at `path`, in the order they were opened. */
-export function threadsOn(path: string): Thread[] {
+/**
+ * Gives the threads on the file at `path`, or the questions on no file where `path` is undefined, in
+ * the order they were opened.
+ */
+export function threadsOn(path: string | undefined): Thread[] {
   return Object.values(threads).filter((thread) => thread.path === path);
 }
 
@@ -83,8 +90,8 @@ export function threadsOn(path: string): Thread[] {
  */
 export function countsByPath(): ReadonlyMap<string, number> {
   const counts = new Map<string, number>();
-  for (const thread of Object.values(threads)) {
-    counts.set(thread.path, (counts.get(thread.path) ?? 0) + 1);
+  for (const { path } of Object.values(threads)) {
+    if (path !== undefined) counts.set(path, (counts.get(path) ?? 0) + 1);
   }
   return counts;
 }
@@ -101,13 +108,14 @@ export function hasUnseenAnswer(thread: Thread): boolean {
 
 /**
  * Gives, tracked, the path of each file, from the repository's top, that holds a thread with an
- * answer of Claude Code's that the user hasn't seen, as answers come and the user sees them.
+ * answer of Claude Code's that the user hasn't seen, as answers come and the user sees them. A
+ * question on no file lies on no file, so it marks none.
  */
 export function pathsWithUnseenAnswer(): ReadonlySet<string> {
   return new Set(
     Object.values(threads)
       .filter((thread) => hasUnseenAnswer(thread))
-      .map((thread) => thread.path),
+      .flatMap(({ path }) => (path === undefined ? [] : [path])),
   );
 }
 
@@ -134,16 +142,17 @@ async function sent(command: string, params: Record<string, unknown>): Promise<S
 /**
  * Sends `text` to the session as a prompt that names the file at `path`, from the repository's top,
  * and its lines in `range`, with its cell where it has one, or the file alone where `range` is
- * undefined, and opens a thread of it, whose id is the comment's. Resolves once the server holds
+ * undefined, or no file where `path` is undefined too, as a question, and opens a thread of it,
+ * whose id is the comment's. Resolves once the server holds
  * it, as the session may take it only once it's done with what it's doing. Throws what `ask()` of commands.ts throws where the server
  * never held it.
  */
 export async function comment(
-  path: string,
+  path: string | undefined,
   range: LineRange | undefined,
   text: string,
 ): Promise<Sent> {
-  return sent("comment", { path, ...range, comment: text });
+  return sent("comment", { ...(path !== undefined && { path }), ...range, comment: text });
 }
 
 /**

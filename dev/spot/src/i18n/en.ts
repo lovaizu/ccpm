@@ -97,6 +97,7 @@ const en = {
   },
   place: {
     file: "the file",
+    question: "your question",
     line: (line: number) => `line ${line}`,
     lines: (start: number, end: number) => `lines ${start}-${end}`,
     cell: (line: number, header: string) => `line ${line}, column "${header}"`,
@@ -105,15 +106,19 @@ const en = {
   lane: {
     threads: "Threads",
     commentOnFile: "Comment on the file",
+    ask: "Ask Claude Code",
     clear: "Clear comments",
     clearing: "Clearing comments",
     empty: "Comments you send show here as threads, next to what they're about.",
+    noQuestion:
+      "Press + to ask Claude Code anything, with no file open. Its answer shows here in a thread.",
     newAnswer: "New answer",
     fold: "Collapse thread",
     above: (count: number) => `Previous thread (${count} above)`,
     below: (count: number) => `Next thread (${count} below)`,
     askTitle: (count: number) => `Delete ${count === 1 ? "1 thread" : `${count} threads`}?`,
     askDoes: (path: string) => `Deletes every thread on ${path}. Threads on other files stay.`,
+    askDoesQuestions: "Deletes every question asked with no file open. Threads on files stay.",
     cancel: "Cancel",
   },
   message: {
@@ -123,6 +128,7 @@ const en = {
     reply: "Reply",
     sending: "Sending",
     sent: (place: string) => `Comment on ${place} sent to Claude Code`,
+    asked: "Question sent to Claude Code",
     cancel: "Cancel",
     or: " or ",
     toSend: "to send",

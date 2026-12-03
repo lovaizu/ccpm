@@ -4,6 +4,7 @@
 
 ### Added
 
+- With no file open, the plus at the top of the lane asks Claude Code a question, and its answer shows in a thread there.
 - The file tree marks a new answer from Claude Code on its file and on each folder that holds it, so you notice it with the file closed and its folder folded.
 
 ### Changed

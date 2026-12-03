@@ -15,7 +15,7 @@ import { showError } from "../../state/notices";
 import { useFileLinks } from "../../state/picked";
 import FileImage from "../file/FileImage";
 import MessageForm from "./MessageForm";
-import { nameOf } from "./place";
+import { nameOfThread } from "./place";
 
 // A quiet line under a comment or reply, in the place of its answer.
 function Note(props: { text: string }) {
@@ -82,7 +82,7 @@ function Answer(props: { exchange: Exchange }) {
  */
 export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   const [draft, setDraft] = createSignal("");
-  const place = () => nameOf(props.thread.lines);
+  const place = () => nameOfThread(props.thread);
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
   // What's shown of the thread while it's open: each message sent, where each stands, and each

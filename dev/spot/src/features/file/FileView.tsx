@@ -5,9 +5,18 @@
 // thread on the file, and the comment being written, beside its element; the card open and the
 // switch kept with where the user stands in the work; the x at the right of the file's header
 // closes the file, as an editor's tab does. Before a file is picked, or once it's closed, the page
-// lays out the same, saying what to do where the file goes and where the threads go in the lane.
+// lays out the same, saying what to do where the file goes, and the lane holds the questions asked
+// on no file, the plus at its top asking Claude Code a new one.
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  Errored,
+  Loading,
+  onSettled,
+  Show,
+  type Accessor,
+} from "solid-js";
 import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
@@ -66,6 +75,63 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
   );
 }
 
+/**
+ * Gives the card open in the lane of the file at `path()`, or of the questions on no file where it
+ * gives undefined, as `kept` gives it, with the threads `threads` of that lane: `open`, the card;
+ * `openThread`, the open thread, while it's still on the page; `onOpen`, which opens the thread of
+ * an id, or folds them all where it's undefined; `openForm`, which opens the comment form on `range`,
+ * or on the whole file or no file where it's undefined; and `form`, the form's card, beside the
+ * element that `elementOn` gives for its range, made again only as what it's on or the view changes,
+ * so a draft in it stays as threads change. Once sent, the form gives its place to its thread.
+ */
+function useCards(
+  path: Accessor<string | undefined>,
+  threads: Accessor<Thread[]>,
+  kept: Accessor<Open | undefined>,
+  elementOn: (range: LineRange | undefined) => number,
+) {
+  // A memo, so that what reads it runs again only as the card changes, not as each answer is seen.
+  const open = createMemo(kept);
+  const setOpen = (card: Open | undefined) => keepView({ open: card });
+  const [draft, setDraft] = createSignal("");
+  const openThread = (): Thread | undefined => {
+    const now = open();
+    return now?.kind === "thread" ? threads().find((thread) => thread.id === now.id) : undefined;
+  };
+  const close = () => {
+    setOpen(undefined);
+    setDraft("");
+  };
+  const form = createMemo(() => {
+    const now = open();
+    if (now?.kind !== "form") return undefined;
+    return {
+      element: elementOn(now.range),
+      view: (
+        <CommentForm
+          path={path()}
+          range={now.range}
+          draft={draft()}
+          onDraft={setDraft}
+          onSent={(id) => {
+            setDraft("");
+            setOpen({ kind: "thread", id });
+          }}
+          onCancel={close}
+        />
+      ),
+    };
+  });
+  return {
+    open,
+    openThread,
+    onOpen: (id: string | undefined) =>
+      id === undefined ? close() : setOpen({ kind: "thread", id }),
+    openForm: (range?: LineRange) => setOpen({ kind: "form", ...(range && { range }) }),
+    form,
+  };
+}
+
 function OpenFile(props: { path: string; onClose: () => void }) {
   // Read again on each change to the file that the server tells, as Claude Code edits it.
   const lines = createMemo(() => {
@@ -79,15 +145,12 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   const elements = createMemo(() => (isRendered() ? elementsOf(lines().join("\n")) : undefined));
   const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
   // The card open in the lane, as kept, so that the page of the server's next run opens it again.
-  // A memo, so that what reads it runs again only as the card changes, not as each answer is seen.
-  const open = createMemo(() => keptView().open);
-  const setOpen = (card: Open | undefined) => keepView({ open: card });
-  const [draft, setDraft] = createSignal("");
-  // The open thread, while it's still on the page.
-  const openThread = (): Thread | undefined => {
-    const now = open();
-    return now?.kind === "thread" ? threads().find((thread) => thread.id === now.id) : undefined;
-  };
+  const { open, openThread, onOpen, openForm, form } = useCards(
+    () => props.path,
+    threads,
+    () => keptView().open,
+    elementOn,
+  );
   // The lines that the open form or the open thread is on, up to its element.
   const selected = (): LineRange | undefined => {
     const now = open();
@@ -112,37 +175,10 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     if (element === 0) return line.offsetHeight + CARD_GAP;
     return line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
   };
-  const close = () => {
-    setOpen(undefined);
-    setDraft("");
-  };
   // Whether what is open, a form or a thread, is on the file as a whole, which marks the file's
   // header.
   const isOnFile = () =>
     (open()?.kind === "form" || openThread() !== undefined) && selected() === undefined;
-  // The comment form's card in the lane, beside the element of the last line it's on, or 0 for the
-  // whole file, made again only as what it's on or the view changes, so a draft in it stays as
-  // threads change.
-  const form = createMemo(() => {
-    const now = open();
-    if (now?.kind !== "form") return undefined;
-    return {
-      element: elementOn(now.range),
-      view: (
-        <CommentForm
-          path={props.path}
-          range={now.range}
-          draft={draft()}
-          onDraft={setDraft}
-          onSent={(id) => {
-            setDraft("");
-            setOpen({ kind: "thread", id });
-          }}
-          onCancel={close}
-        />
-      ),
-    };
-  });
   return (
     <section class="h-full">
       <Errored fallback={(error) => <Failure error={error} />}>
@@ -182,7 +218,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
                       path={props.path}
                       lines={lines()}
                       selected={selected()}
-                      onPick={(range) => setOpen({ kind: "form", range })}
+                      onPick={openForm}
                     />
                   }
                 >
@@ -190,7 +226,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
                     path={props.path}
                     text={lines().join("\n")}
                     selected={selected()}
-                    onPick={(range) => setOpen({ kind: "form", range })}
+                    onPick={openForm}
                   />
                 </Show>
               </div>
@@ -200,12 +236,13 @@ function OpenFile(props: { path: string; onClose: () => void }) {
           lane={
             <Loading>
               <ThreadLane
-                file={{ path: props.path, onPick: () => setOpen({ kind: "form" }) }}
+                path={props.path}
+                onPick={() => openForm()}
                 threads={threads()}
                 elementOf={(thread) => elementOn(thread.lines)}
                 topOf={topOf}
                 open={openThread()?.id}
-                onOpen={(id) => (id === undefined ? close() : setOpen({ kind: "thread", id }))}
+                onOpen={onOpen}
                 form={form()}
               />
             </Loading>
@@ -216,38 +253,58 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   );
 }
 
+// The layout with no file open: what to do in place of the file, and the lane of the questions on
+// no file, all beside the file pane's header, as a file's own threads lie beside its header.
+function NoFile() {
+  const threads = () => threadsOn(undefined);
+  // The card open in the lane, as kept, while no file is kept as picked, as the card of a file kept
+  // as picked is that file's, which the page opens next.
+  const { openThread, onOpen, openForm, form } = useCards(
+    () => undefined,
+    threads,
+    () => (keptView().picked === undefined ? keptView().open : undefined),
+    () => 0,
+  );
+  // The height of the file pane's header, which the questions lie below, by the room between cards,
+  // measured as the page lays it out, as it has none yet as the lane first lays out its cards.
+  const [header, setHeader] = createSignal(0);
+  const observer = new ResizeObserver(([entry]) =>
+    setHeader(entry?.borderBoxSize[0]?.blockSize ?? 0),
+  );
+  onSettled(() => () => observer.disconnect());
+  return (
+    <FileAndLane
+      file={
+        <>
+          <PaneHeader ref={(element) => observer.observe(element)} />
+          <Hint>{t("file.pick")}</Hint>
+        </>
+      }
+      lane={
+        <ThreadLane
+          path={undefined}
+          onPick={() => openForm()}
+          threads={threads()}
+          elementOf={() => 0}
+          topOf={() => header() + CARD_GAP}
+          open={openThread()?.id}
+          onOpen={onOpen}
+          form={form()}
+        />
+      }
+    />
+  );
+}
+
 /**
  * Shows the file at `path`, from the repository's top, beside the lane of its threads, as this
  * module says, its header's x calling `onClose`; or, where `path` is undefined, the same layout
- * with what to do in place of the file and an empty lane. Each other file starts afresh, with no
- * draft of a comment.
+ * with what to do in place of the file, beside the lane of the questions on no file. Each other
+ * file starts afresh, with no draft of a comment.
  */
 export default function FileView(props: { path: string | undefined; onClose: () => void }) {
   return (
-    <Show
-      when={props.path}
-      keyed
-      fallback={
-        <FileAndLane
-          file={
-            <>
-              <PaneHeader />
-              <Hint>{t("file.pick")}</Hint>
-            </>
-          }
-          lane={
-            <ThreadLane
-              threads={[]}
-              elementOf={() => 0}
-              topOf={() => 0}
-              open={undefined}
-              onOpen={() => undefined}
-              form={undefined}
-            />
-          }
-        />
-      }
-    >
+    <Show when={props.path} keyed fallback={<NoFile />}>
       {(path) => <OpenFile path={path} onClose={() => props.onClose()} />}
     </Show>
   );

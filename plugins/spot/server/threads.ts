@@ -1,8 +1,8 @@
-// Which threads of feedback the page shows: each opened by a comment on a file's lines or on the
-// file as a whole, the comments and replies in it each with where it stands until Claude Code's
-// answer comes, then with the answer, with Claude Code's quick word where one came while it
-// waited, and with what Claude Code said as it handed it to a subagent where it did, until the user
-// resolves the thread.
+// Which threads of feedback the page shows: each opened by a comment on a file's lines, on the file
+// as a whole, or on no file, as a question asked before any file, the comments and replies in it
+// each with where it stands until Claude Code's answer comes, then with the answer, with Claude
+// Code's quick word where one came while it waited, and with what Claude Code said as it handed it
+// to a subagent where it did, until the user resolves the thread.
 import { WrongMessage } from "./message";
 import type { Ending } from "./relay";
 import { linesIn, PROGRESS, type Exchange, type Progress, type Thread } from "./thread";
@@ -18,9 +18,9 @@ function commentOf(params: Record<string, unknown>): string {
   return comment.trim();
 }
 
-// The parameters that the mod's hooks/commands.ts names the place by.
+// The parameters that the mod's hooks/commands.ts names the place by, none for a thread on no file.
 function placeOf(thread: Thread): Record<string, unknown> {
-  return { path: thread.path, ...thread.lines };
+  return { ...(thread.path !== undefined && { path: thread.path }), ...thread.lines };
 }
 
 /** The threads that the page shows, each told to the pages as it changes. */
@@ -49,12 +49,13 @@ export class Threads {
 
   /**
    * Takes the page's command `id` before the mod does, and gives what the mod is to take. A
-   * `comment`, `{ path, start?, end?, cell?, comment }`, opens a thread under `id`; a `reply`,
-   * `{ thread, comment }`, adds to the thread of that id, and the mod takes it as `{ path, start?,
-   * end?, cell?, earlier, comment }` of that thread, `earlier` being each comment and reply in it
-   * before this one, oldest first, as `{ comment, answer? }`, with Claude Code's answer where it
-   * came. Any other command passes as it came. Throws WrongMessage, naming what it accepts, for
-   * parameters of neither shape and for a reply to no thread on the page.
+   * `comment`, `{ path?, start?, end?, cell?, comment }`, opens a thread under `id`, on no file
+   * where `path` and the lines are left out; a `reply`, `{ thread, comment }`, adds to the thread of
+   * that id, and the mod takes it as `{ path?, start?, end?, cell?, earlier, comment }` of that
+   * thread, `earlier` being each comment and reply in it before this one, oldest first, as
+   * `{ comment, answer? }`, with Claude Code's answer where it came. Any other command passes as it
+   * came. Throws WrongMessage, naming what it accepts, for parameters of neither shape and for a
+   * reply to no thread on the page.
    */
   take(id: string, asked: Asked): Asked {
     if (asked.command === "comment") return this.#open(id, asked.params);
@@ -64,16 +65,19 @@ export class Threads {
 
   #open(id: string, params: Record<string, unknown>): Asked {
     const { path } = params;
-    if (typeof path !== "string" || path === "") {
+    if (path !== undefined && (typeof path !== "string" || path === "")) {
       throw new WrongMessage(
-        "a comment's \"path\" must be the path of a file from the repository's top",
+        "a comment's \"path\" must be the path of a file from the repository's top, or left out for a question on no file",
       );
     }
     const lines = linesIn(params);
+    if (path === undefined && lines !== undefined) {
+      throw new WrongMessage('a comment on lines must name their file by its "path"');
+    }
     const comment = commentOf(params);
     const thread: Thread = {
       id,
-      path,
+      ...(path !== undefined && { path }),
       ...(lines && { lines }),
       exchanges: [{ id, comment, progress: "taken" }],
     };
