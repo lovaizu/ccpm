@@ -123,6 +123,8 @@ test("Given what isn't a thread told, when the page takes it, then it refuses, s
 
 test("Given a thread with an answer the user hasn't seen, when the user sees its answers, then it holds none unseen, and a thread with no answer never does", async () => {
   restoreView({ seen: [] });
+  // Until Solid flushes, the view reads as a case before left it, which may have seen t1.
+  flush();
   const before = hasUnseenAnswer(ANSWERED);
   reply("PUT /api/view");
   seeAnswers(ANSWERED);
