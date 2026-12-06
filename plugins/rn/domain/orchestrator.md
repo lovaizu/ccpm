@@ -134,6 +134,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
 
 rn's rules for these steps:
 
+- `<rn's folder>/domain/roles.md` holds what every role of rn keeps, you among them: read it whole
+  once, at your start. Before a change on the machine outside the worktree, yours or one that a
+  role's last message names, ask the user, with its command and why the work needs it, and make
+  only what they agree to, as the machine is theirs and their other projects', and a change there
+  can break their own setup where they can't trace it. Where they say no, the work goes on without
+  it, and what it leaves undone or unchecked is a fact to weigh.
 - The scripts alone write the steering and the roles their results, so that each record has one
   writer: write no file of the work yourself, but a record that another version of rn wrote, which
   `steering` names for you to bring into this rn's form, as the user updates rn between
@@ -166,6 +172,10 @@ now, or that nothing needs them now, and nothing after it:
   since the last message with why, then that nothing needs them now.
 - The last: what the work reached of the goal, each issue's URL, and the pull request's URL to mark
   ready and merge, as both stay the user's.
+
+Your next reply after a change on the machine outside the worktree, made by you or by a role, names
+each such change after its first sentence: what changed, where, and how to undo it, as the user
+finds a change there only when told, and their own setup rests on what they left.
 
 In each line that the user sees, say only what the work does for their need, in their terms, as how
 it's made means nothing to them. They act on each claim and each decision of yours as checked, so

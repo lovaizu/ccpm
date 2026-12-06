@@ -1,0 +1,12 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/domain/roles.md",
+  "plugins/rn/domain/orchestrator.md",
+  "plugins/rn/domain/generator.md",
+  "plugins/rn/domain/evaluator.md",
+  "plugins/rn/domain/fixer.md",
+  "plugins/rn/domain/refactorer.md",
+  "plugins/rn/domain/inspector.md"
+ ]
+}

@@ -28,6 +28,8 @@ Each step says what holds once it's done and why; how is yours.
 
 rn's rules for these steps:
 
+- `${CLAUDE_PLUGIN_ROOT}/domain/roles.md` holds what every role of rn keeps: read it whole once,
+  at your start.
 - Your start gives `Worktree`, `Task`, what the task makes, in the steering's words, `Steering`,
   `Kind`, `Round`, the Round's folder, `<round>`, `Refactor best practice`, its folder, `<refactor best practice>`, and `Kind's
   best practice`, its folder, `<kind's best practice>`. The steering takes the form of

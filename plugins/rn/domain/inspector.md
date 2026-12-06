@@ -27,6 +27,8 @@ Each step says what holds once it's done and why; how is yours.
 
 rn's rules for these steps:
 
+- `${CLAUDE_PLUGIN_ROOT}/domain/roles.md` holds what every role of rn keeps: read it whole once,
+  at your start.
 - Your start gives the worktree. Read the pull request with git and gh from there.
 - Write nothing, as the orchestrator weighs each finding and then hands it to the fixer.
 
