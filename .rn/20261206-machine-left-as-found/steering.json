@@ -19,7 +19,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "008",
+      "task": "Say the fix in plugins/rn/CHANGELOG.md under Unreleased in one short sentence bounded by the work, not the worktree, that rn asks before a change on the user's machine outside the work and tells them of each one made.",
+      "kind": "general",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #143.",
@@ -33,7 +40,8 @@
     "Round 1 of task 002 holds but for the evaluator's two points, both kept: P8.1 names the home folder as outside the work while the Strategy counts the repository's own commands filling their caches, often under home, as the work's, so P8.1 says that what the repository's own commands do is the work's; and S1 shows the user hearing of a change only after agreeing, so it also shows a change that a role made anyway, or the orchestrator made, named in the orchestrator's next reply with where it lies and how to undo it. Round 2 mends both in dev/rn/architecture.md.",
     "Round 2 of task 002 holds but for the evaluator's three points, all kept, as a developer building from the document would be at a loss without them: the work's bounds, the worktree, each folder rn's scripts give a role, and what the repository's own commands do, are settled only in the Strategy, while S1 asks before and tells of every change outside the worktree, which would ask the user of each cache a check fills; so a fixer says the bounds once in P8.1 and S1 says outside the work. And P8 rests on no user story; so new task 004 gives it one, by a fixer. Task 002's Rounds are at their limit, so both go to fixers.",
     "A trial in this conversation, in a clone of the branch at the target's last commit, gave a fixer started by the branch's own rn a typo to mend in a TOML file, where the repository's pre-push check ran taplo, which the machine lacks: the fixer mended the typo, installed nothing, and named in its last message the install it would take, such as `mise use -g taplo`, why step 3 needs it, and that taplo's check went unchecked. The global config of mise, the tools mise installed, ~/.local/bin, ~/.config, and the home folder's entries were the same before and after. The orchestrator's question to the user on such a change is shown in the hand-over; a run of main's rn on the same trial wasn't made.",
-    "The inspector found four points, all kept, as each disagrees with a rule or a decision that a reader would follow: roles.md and orchestrator.md bound the rule by the worktree, widening it by exceptions, while P8.1 bounds it by the work, so read literally the orchestrator would ask of each cache a check fills, and the repository's rules take no exceptions; the Output of the generator and the evaluator fix their last message's content, so a role can't tell where a change outside goes; roles.md lies in domain/, where the repository's rules keep a role's part alone, so it moves to domain/references/; and the CHANGELOG's entry takes four sentences and says how it works, while the repository's rule asks one short sentence. Each is a mend of what a closed task made, so tasks 005 to 007 each go to one fixer."
+    "The inspector found four points, all kept, as each disagrees with a rule or a decision that a reader would follow: roles.md and orchestrator.md bound the rule by the worktree, widening it by exceptions, while P8.1 bounds it by the work, so read literally the orchestrator would ask of each cache a check fills, and the repository's rules take no exceptions; the Output of the generator and the evaluator fix their last message's content, so a role can't tell where a change outside goes; roles.md lies in domain/, where the repository's rules keep a role's part alone, so it moves to domain/references/; and the CHANGELOG's entry takes four sentences and says how it works, while the repository's rule asks one short sentence. Each is a mend of what a closed task made, so tasks 005 to 007 each go to one fixer.",
+    "The second inspection found two points. The CHANGELOG's one sentence holds the point: it bounds by the worktree, where the rule bounds by the work, and says the machine stays as the user left it with no condition, while rn makes what the user agrees to and tells them of it, so a user reads the change wrongly; task 008 gives it to one fixer. The other point, that a role's own files in the system's temporary folder fall outside the work as every-role.md bounds it, needs nothing: the rule's examples are a tool's global config, the tools installed for every project, and the home folder, and in this work's trial and Rounds no role named a temporary file as a change outside, so the case it guards against didn't happen."
   ],
   "rn": "0.14.2"
 }
