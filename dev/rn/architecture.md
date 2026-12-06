@@ -7,6 +7,9 @@
 - S2: the user wants to stop rn's work and go on with it later, in any conversation, losing nothing.
 - S3: the user wants to call rn's work off and have nothing of it stay on their computer or on
   GitHub.
+- S4: the user wants their machine outside rn's work, such as a tool's settings for every project,
+  the tools installed for every project, and the home folder, as they left it unless they agreed
+  to a change, and to hear of each change made there, so that their own setup keeps working.
 
 ## Solution strategy
 
@@ -387,14 +390,7 @@ sequenceDiagram
     U->>O: the question, in their own words [P2.7]
     O->>U: the answer with why, from the steering, the deliverables, and the Rounds of the tasks under way, changing nothing [P2.7]
   end
-  opt a step of the orchestrator's own seems to need a change on the machine outside the work, at any point [P8.1]
-    O->>U: the change, why, and what goes undone or unchecked without it, for the user to decide [P8.1]
-    U->>O: decides [P8.1]
-    opt the user agrees [P8.1]
-      O->>O: makes only what they agreed to [P8.1]
-      O->>U: in its next reply, each change made outside the work, where it lies, and how to undo it [P8.2]
-    end
-  end
+  Note over U,O: a change on the machine outside the work, at any point and for any role, goes as S4 shows [S4]
   loop each task, first to last, the orchestrator adding and dropping tasks as the work shows what the solution takes [P1.2]
     Note over O,R: at each role's end, the orchestrator commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P6.1]
     loop each Round, until each condition is good or the limit is reached [P3.1]
@@ -412,22 +408,12 @@ sequenceDiagram
             G->>G: leaves the act undone, goes on with the rest, and asks for it in its reply, saying what it would do and why [P2.1]
           end
         end
-        opt the task seems to need a change on the machine outside the work, such as a tool that a check runs [P8.1]
-          G->>G: leaves the change unmade, goes on with the rest, and names it in its reply, with the command, why, and what went undone or unchecked for its lack [P8.1]
-        end
         G-->>O: ends, with the Round written (Round) [P5.2]
         H->>S: checks the result against its schema, and moves the task on to its evaluator (Round, Steering) [P5.3]
-        opt the generator's reply asks for an act left undone, or names a change outside the work that it needs [P2.1, P8.1]
-          O->>U: what the act or the change would do and why, weighed first, for the user to decide in the conversation [P4.1, P8.1]
-          U->>O: decides [P2.1, P8.1]
-          opt the user agrees to a change outside the work [P8.1]
-            O->>O: makes only what they agreed to [P8.1]
-          end
+        opt the generator's reply asks for an act left undone [P2.1]
+          O->>U: what the act would do and why, weighed first, for the user to decide in the conversation [P4.1]
+          U->>O: decides [P2.1]
         end
-        opt a change made outside the work, one that the user agreed to, or one that the generator's reply names as made anyway [P8.2]
-          O->>U: in its next reply, each change made outside the work, where it lies, and how to undo it [P8.2]
-        end
-        Note over G,I: every role of the work names a change outside the work in its reply the same way, and the orchestrator meets it the same way [P8.1, P8.2]
         O->>E: starts one with the deliverable and what it judges by, the outcome and the target solution among it (Round, Best practice) [P3.2]
         E->>S: makes a folder of the people's starting state, a clone of the worktree as it stands [P3.2]
         E->>E: tries it there as its people would, and names for each condition what's good or what would make it good [P3.2]
@@ -544,6 +530,29 @@ sequenceDiagram
   O->>O: stops each role at work [S3]
   O->>O: removes what the user confirmed, by gh and git [S3]
   O->>U: what went, and what couldn't, with why [P2.3]
+```
+
+#### S4: the machine outside the work as the user left it
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant O as orchestrator
+  participant W as each role of the work
+  opt a role's task seems to need a change on the machine outside the work, such as a tool that a check runs [S4]
+    W->>W: leaves the change unmade, and goes on with the rest [P8.1]
+    W-->>O: ends, naming in its reply each change it needs outside the work, or made there anyway, with the command, why, and what went undone or unchecked for its lack [P8.1]
+  end
+  opt a change outside the work that a role's reply needs, or that a step of the orchestrator's own needs [S4]
+    O->>U: the change, why, and what goes undone or unchecked without it, weighed first, for the user to decide [P4.1, P8.1]
+    U->>O: decides [S4]
+    opt the user agrees [P8.1]
+      O->>O: makes only what they agreed to [P8.1]
+    end
+  end
+  opt a change made outside the work, one that the user agreed to, or one that a role's reply names as made anyway [P8.2]
+    O->>U: in its next reply, each change made outside the work, where it lies, and how to undo it [P8.2]
+  end
 ```
 
 ### Deployment

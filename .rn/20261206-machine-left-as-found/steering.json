@@ -20,12 +20,6 @@
   },
   "tasks": [
     {
-      "id": "004",
-      "task": "Say in the user stories of dev/rn/architecture.md that the user wants their machine outside the work, such as a tool's settings for every project, the tools installed for every project, and the home folder, as they left it unless they agreed to a change, and to hear of each change made there, so that P8 rests on a story.",
-      "kind": "architecture",
-      "next": "fixer"
-    },
-    {
       "id": "003",
       "task": "Say under Unreleased in plugins/rn/CHANGELOG.md, in the user's terms, that rn leaves the machine outside the work as the user left it, asks before a change there, and tells them of each one made.",
       "kind": "general"
