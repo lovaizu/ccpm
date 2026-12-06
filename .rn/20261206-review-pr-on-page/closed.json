@@ -45,6 +45,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "spot's architecture document, dev/spot/architecture.md, tells PR mode as built: the scripts pr and diff, the side of a comment's lines, and how the page switches between Local and PR.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
     }
   ]
 }

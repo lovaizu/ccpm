@@ -21,14 +21,6 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "spot's architecture document, dev/spot/architecture.md, tells PR mode as built: the scripts pr and diff, the side of a comment's lines, and how the page switches between Local and PR.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "004",
       "task": "spot's Playwright E2E tests cover the golden path of PR mode: switch to PR, open a changed file's diff, comment on a removed and an added line with each thread beside its line, and see the fix in the diff, so that an update of @pierre/diffs that breaks the page fails a test.",
       "kind": "test-implementation"
