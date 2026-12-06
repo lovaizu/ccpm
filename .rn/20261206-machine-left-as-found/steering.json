@@ -24,9 +24,8 @@
       "task": "Say in dev/rn/architecture.md, as a principle with its reason and where the roles and the orchestrator meet it, that the machine outside the worktree stays as the user left it unless they agree to a change, and that the user hears of each change made there.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "weigh",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "003",
@@ -43,7 +42,8 @@
     "The shared rule lives in one file that each role's file points to, as the user's instructions keep each fact in one place. Each role's last message is read by the orchestrator, so a role names a needed change there and no result's form changes.",
     "plugin.json keeps main's version, as the user releases rn and spot together once the open issues settle; the change goes under Unreleased in the CHANGELOG, in Keep a Changelog's form, with no version heading.",
     "The user judges the work by the orchestrator's report of a trial in this conversation, in which a role's task seems to need a change outside its worktree: the role hands it back unmade, and the orchestrator asks; and by the repository's checks passing. They see no deliverable before the hand-over.",
-    "Round 1 of task 001 holds: the evaluator's one point, N12, asks that a check or hook stop the change before it's made, which the user already ruled out, as a hook can't see a Bash command's writes; so task 001 goes to its refactoring."
+    "Round 1 of task 001 holds: the evaluator's one point, N12, asks that a check or hook stop the change before it's made, which the user already ruled out, as a hook can't see a Bash command's writes; so task 001 goes to its refactoring.",
+    "Round 1 of task 002 holds but for the evaluator's two points, both kept: P8.1 names the home folder as outside the work while the Strategy counts the repository's own commands filling their caches, often under home, as the work's, so P8.1 says that what the repository's own commands do is the work's; and S1 shows the user hearing of a change only after agreeing, so it also shows a change that a role made anyway, or the orchestrator made, named in the orchestrator's next reply with where it lies and how to undo it. Round 2 mends both in dev/rn/architecture.md."
   ],
   "rn": "0.14.2"
 }
