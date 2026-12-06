@@ -19,19 +19,33 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Keep rn's version at 0.14.2 in plugin.json, and give the fix in the CHANGELOG under Unreleased in place of 0.14.3.",
+      "kind": "general",
+      "next": "fixer"
+    },
+    {
+      "id": "005",
+      "task": "Say an older rn in place of an rn before 0.14.3 in older.py, steering.schema.json, and the docstrings of the unit cases, so that no comment names a version.",
+      "kind": "code",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #139.",
     "Where the weighing finds that no point needs a mend, the aim's next in aim.schema.json takes completed, and record.py closes the task as completed by the same way that closes a task left out as canceled; where the task still has its refactoring to take, the orchestrator gives refactorer. A unit test shows that a task given completed starts no role and closes as completed. No file or role is added.",
     "The state weigh is renamed orchestrator, so that every value of next names the role that takes the task next; a weigh left in an older rn's records is still read.",
-    "rn's version is raised, and the CHANGELOG says the change; it is a fix that users see only in the records, so the patch part rises, to 0.14.3, under Fixed.",
+    "This pull request doesn't raise rn's version, as a raised version reaches rn's users once merged, and the user raises it for several changes together when they choose: plugin.json stays at 0.14.2, and the CHANGELOG gives the fix under Unreleased. This replaces the earlier decision to raise it to 0.14.3.",
     "The user checks the work by the unit tests; no deliverable is shown to them before the hand-over.",
     "The line `weigh` that `steering due` prints where no solution of the tree is the target stays as it is: it names no value of a task's next, so the rename of next leaves it.",
     "Round 1 of task 001 holds, and goes to its refactoring: the evaluator's one point, that the tests of reading an older rn's weigh check a task's next alone and not the rest of the task, needs nothing, as older.py changes only next by building each task from the one it reads, and a record with weigh meets only a work under way when rn is updated. A task given completed while its refactoring is left is closed as the orchestrator says, as the user decided that the orchestrator gives refactorer where refactoring is left. What the evaluator found left for the prompts and the release is the work of tasks 002 and 003.",
     "Round 1 of task 002 holds but for one point, which holds: in S1 of dev/rn/architecture.md, the new break inside the Round loop reads as leaving that loop alone, after which the figure still starts a refactorer and the hook drops the task, against the strategy's task closed with no role started. Round 2 removes the break and the loop's added end, and after the Round loop shows the refactorer only where the task gives a refactor, else the scripts closing the task as completed with no role started, as the code does; the steering decided the prompts need no change.",
     "Round 2 of task 002 holds but for one point, which a fixer mends: in S1 of dev/rn/architecture.md, the branch where the task gives no refactor shows the scripts closing the task by themselves, so a developer can't tell who closes it, while two do: the hook where the evaluator found nothing, and the orchestrator where its weighing finds the Round holding and gives it completed. The fixer names both in that branch. The evaluator's other point, that the hook's line and the orchestrator's weighing above the branch leave out a task that ends, was in main before this work, and the branch now shows where it ends.",
-    "The inspector found two points, which hold, both of the pull request: its title takes the version, as rn 0.14.3:, and its description says what changed, how it was checked, and that the work ran on the released rn 0.14.2, in the shape of #135 and #131; the orchestrator wrote both. The rest of the pull request holds. The check lint fails on files that this pull request doesn't change, since lovaizu/repofiles changed the files that its checks take, after main's last lint passed."
+    "The inspector found two points, which hold, both of the pull request: its title takes the version, as rn 0.14.3:, and its description says what changed, how it was checked, and that the work ran on the released rn 0.14.2, in the shape of #135 and #131; the orchestrator wrote both. The rest of the pull request holds. The check lint fails on files that this pull request doesn't change, since lovaizu/repofiles changed the files that its checks take, after main's last lint passed.",
+    "A comment, a docstring, or a schema's description says why the code is as it is, not the version in which it changed, which git and the CHANGELOG hold, so that a change of the version changes no comment: the words 'rn before 0.14.3' become an older rn's."
   ],
   "rn": "0.14.2"
 }
