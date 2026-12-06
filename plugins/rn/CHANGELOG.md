@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- From the first version you see, the code and the tests that rn makes hold a comment only for what the code can't say, such as the reason for a choice, so you change the code without changing a comment that only said it again.
+
 ## [0.14.2] - 2026-12-02
 
 ### Fixed
