@@ -21,7 +21,9 @@
     {
       "id": "002",
       "task": "Add to plugins/rn/domain/best-practices/test-implementation/best-practice.json, and to its template where the template names the part, the same condition for the test code it makes.",
-      "kind": "meta"
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "003",
