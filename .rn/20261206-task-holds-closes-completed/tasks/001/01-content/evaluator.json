@@ -1,0 +1,76 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "\"\"\"Decides how this rn reads the words that an older rn wrote in a work's steering and closed",
+        "tasks: a task's next weigh, as rn before 0.14.3 named the orchestrator's weighing, is read as",
+        "orchestrator, so that each value of next names who takes the task next.\"\"\"",
+        "each that the aim says is completed closed as completed, and each left out canceled; each task moved"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "    Takes: the file's path, its schema's path, what the file is, such as `the steering`, for",
+        "    the message, and what brings its JSON into the schema's form before it's checked, such as an",
+        "    older rn's words into this one's; absent, the JSON is checked as it is.",
+        "    Gives: a copy in which each task's next that an older rn wrote is this rn's, weigh as",
+        "    each task that the aim says is completed, by next completed, in the aim's order, then each",
+        "    that the steering holds and the aim leaves out, each as the steering held it, with `closed`",
+        "    completed or canceled, as no role starts for either.",
+        "    with no next to make it again from its first Round; where a new task's next is completed, as"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "      \"description\": \"Where the weighing decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it; completed, where what it made holds and no refactoring is left for it, to close it as completed, with no role started. Absent, it goes on as the steering holds it, and a new task starts at its first Round, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer.\",",
+        "     \"description\": \"Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; orchestrator, to weigh the result of its entry, as an rn before 0.14.3 wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it where its weighing decides it, and rn's hook where nothing is to weigh.\",",
+        "      \"description\": \"How the task closed: completed, once its last role's result ended it or the orchestrator's aim said so; canceled, once the orchestrator's aim left it out.\","
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "def test_a_task_the_aim_says_is_completed_closes_as_completed() -> None:",
+        "def test_a_task_completed_closes_before_a_task_left_out() -> None:",
+        "def test_a_new_task_that_is_completed_is_refused() -> None:",
+        "def test_a_task_the_aim_says_is_completed_closes_into_the_closed_tasks(made: WorkPlace) -> None:",
+        "def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: WorkPlace) -> None:",
+        "def test_a_closed_task_that_an_older_rn_wrote_with_weigh_is_read(made: WorkPlace) -> None:",
+        "def test_a_file_is_checked_as_read_as_brings_it(tmp_path: Any) -> None:"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "    made, closed = taken_in(held, told(\"completed\"), [])",
+        "    assert call(made, \"aim\", words=json.dumps(aim)) == (",
+        "    assert ended(\"rn:generator\", said) == (0, \"\", \"\")",
+        "    found = held("
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "COVERAGE_FILE=\"$scratch/.coverage\" coverage run --rcfile=\"$python\" -m pytest -c \"$python\" \\",
+        "  --rootdir . -q -n auto -p no:cacheprovider"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "            \"a new task has made nothing to complete; say completed only of a task that's left,\"",
+        "            \" by its id\""
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N6",
+      "good_when": "A maintainer who changes how an older rn's weigh is read learns from the tests whether every other field of each task survives the reading and the write that follows it: the hook's case shows the whole steering it writes back, not only each task's next, and a closed.json that holds weigh, once a later task closes, is shown written back whole with orchestrator in its place, so that a reading that dropped a task's entry or evaluated fails a test instead of passing unseen."
+    }
+  ]
+}
