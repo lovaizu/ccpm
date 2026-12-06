@@ -24,8 +24,8 @@
       "task": "Bring dev/rn/architecture.md and rn's prompts in step with the next value completed and the state named orchestrator, where their words no longer match.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "003",
@@ -41,7 +41,8 @@
     "rn's version is raised, and the CHANGELOG says the change; it is a fix that users see only in the records, so the patch part rises, to 0.14.3, under Fixed.",
     "The user checks the work by the unit tests; no deliverable is shown to them before the hand-over.",
     "The line `weigh` that `steering due` prints where no solution of the tree is the target stays as it is: it names no value of a task's next, so the rename of next leaves it.",
-    "Round 1 of task 001 holds, and goes to its refactoring: the evaluator's one point, that the tests of reading an older rn's weigh check a task's next alone and not the rest of the task, needs nothing, as older.py changes only next by building each task from the one it reads, and a record with weigh meets only a work under way when rn is updated. A task given completed while its refactoring is left is closed as the orchestrator says, as the user decided that the orchestrator gives refactorer where refactoring is left. What the evaluator found left for the prompts and the release is the work of tasks 002 and 003."
+    "Round 1 of task 001 holds, and goes to its refactoring: the evaluator's one point, that the tests of reading an older rn's weigh check a task's next alone and not the rest of the task, needs nothing, as older.py changes only next by building each task from the one it reads, and a record with weigh meets only a work under way when rn is updated. A task given completed while its refactoring is left is closed as the orchestrator says, as the user decided that the orchestrator gives refactorer where refactoring is left. What the evaluator found left for the prompts and the release is the work of tasks 002 and 003.",
+    "Round 1 of task 002 holds but for one point, which holds: in S1 of dev/rn/architecture.md, the new break inside the Round loop reads as leaving that loop alone, after which the figure still starts a refactorer and the hook drops the task, against the strategy's task closed with no role started. Round 2 removes the break and the loop's added end, and after the Round loop shows the refactorer only where the task gives a refactor, else the scripts closing the task as completed with no role started, as the code does; the steering decided the prompts need no change."
   ],
   "rn": "0.14.2"
 }
