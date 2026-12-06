@@ -34,7 +34,6 @@ export default {
         "src/routes/**/*.tsx",
         "tests/unit/**/*.test.ts",
         "tests/coverage/{test,process,report}.ts",
-        "tests/unit/page/jsx.ts",
         "tests/e2e/{record,report}.ts",
       ],
       playwright: { config: ["tests/e2e/playwright.config.ts"] },

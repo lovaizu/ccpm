@@ -38,6 +38,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "knip's settings take no entry for spot's JSX preload of the unit tests, which knip already finds.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
