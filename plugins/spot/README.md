@@ -8,6 +8,10 @@ what it made. You point at the exact lines that your feedback is about, talk the
 thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a
 pull request review.
 
+<!-- TODO(rn@ccpm): the HTML view of tasks 002 to 004 makes this paragraph true. -->
+That goes for slides and diagrams that Claude Code makes in HTML, too: you point at a slide or a
+part of a diagram as it looks, and spot finds the source lines for you.
+
 spot is in development, at version 0.2.0.
 
 ## Non-goals
@@ -193,6 +197,19 @@ math, Mermaid diagrams, and images, and a link to another file of your repositor
 There you comment on a paragraph, a diagram, or another block, on lines of a code block, or on one
 cell of a table, and the prompt names the source lines it comes from. **Source** in the file's
 header shows its numbered lines.
+
+<!-- TODO(rn@ccpm): the HTML view of tasks 002 to 004 makes this section true. -->
+### "Can you review slides or a diagram made in HTML as it looks?"
+
+Yes. An HTML file opens as your browser shows it, with its own styles, scripts, and images from
+your repository. You click a slide or a part of a diagram, and the comment form opens. The prompt
+names the source lines of what you clicked, so the thread and the fix go as on lines of text. Once
+Claude Code changes the file or a file that it uses, the page shows the new version at once and
+keeps you on the slide and at the place where you were. **Source** in the file's header shows its
+numbered lines.
+
+The file's scripts run apart from the page, so they can't reach spot's server or the rest of your
+repository.
 
 ### "Does the page fit how you work?"
 

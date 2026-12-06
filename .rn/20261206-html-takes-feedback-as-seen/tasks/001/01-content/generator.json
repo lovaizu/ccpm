@@ -1,0 +1,4 @@
+{
+  "result": "point",
+  "point": "Should an HTML file that loads a part of how it looks from another site, such as a slide framework like reveal.js, a Mermaid script, or a web font from a CDN, show with that part on spot's page? Claude Code often writes slides and diagrams that way, and a reader who makes them would decide against spot if they showed broken. Yes has the HTML load what it names from the web, as the user's browser would, while spot's own page still loads nothing from other sites, and the README's line on that in \"Can someone else read your code through the page?\" says so. No lists it in Non-goals, with the way around it: keep the framework and fonts in the repository. I recommend yes, as the steering's decision says the HTML's own CSS and JS run so that it shows as it looks, and the isolation it asks keeps the HTML from spot's API and the rest of the repository, not from the web."
+}

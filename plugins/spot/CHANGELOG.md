@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+<!-- TODO(rn@ccpm): the HTML view of tasks 002 to 004 makes this entry true. -->
+- An HTML file, such as a slide deck or a diagram, opens as it looks. You click a slide or a part of a diagram to comment on its source lines, and after each fix the page shows it again on the same slide and at the same place.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
