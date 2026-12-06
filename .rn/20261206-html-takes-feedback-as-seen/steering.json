@@ -20,6 +20,13 @@
   },
   "tasks": [
     {
+      "id": "008",
+      "task": "knip's settings take no entry for spot's JSX preload of the unit tests, which knip already finds.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
       "id": "004",
       "task": "When the open HTML file or a file it uses changes, the shown page reloads at once and keeps the slide and scroll place the user was on.",
       "kind": "code",

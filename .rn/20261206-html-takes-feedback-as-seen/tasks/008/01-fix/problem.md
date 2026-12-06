@@ -1,0 +1,1 @@
+dev/checks/typescript/knip.ts holds the entry "tests/unit/page/jsx.ts", which knip reports as a redundant pattern, as it already finds the file through dev/spot/bunfig.toml's preload. Remove that entry, and confirm that knip passes with no such hint and spot's unit tests still pass.
