@@ -24,8 +24,8 @@
       "task": "An HTML file of the repository opens on spot's page as it looks, its CSS, JS and images served from the repository and kept apart from spot's API and the rest of the repository.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 1,
+      "next": "refactorer"
     },
     {
       "id": "003",
@@ -40,8 +40,14 @@
       "refactor": "refactor-code"
     },
     {
+      "id": "007",
+      "task": "spot's README says that an HTML file loads from the repository only the files of its own folder and the folders under it.",
+      "kind": "readme",
+      "next": "fixer"
+    },
+    {
       "id": "005",
-      "task": "Unit tests cover how spot serves an HTML file and its resources apart from its API, and how a picked part maps to its source lines.",
+      "task": "Unit tests cover how spot serves an HTML file and its resources apart from its API, how the page shows an HTML file in its frame and switches it to Source, and how a picked part maps to its source lines.",
       "kind": "test-implementation"
     },
     {
@@ -64,7 +70,9 @@
     "A click on a part that a script drew, such as a node of a Mermaid diagram or a slide that a framework built, points at the source lines of the nearest element that the file's source holds, such as the Mermaid block or the slide's section, as the source holds nothing finer; the README says so, as it names such scripts and its reader decides on that ground whether a click points at what they mean.",
     "The shown HTML works as in a browser, its links, buttons, keys, and a framework's slide controls included, so that the user turns slides and uses what reacts to a click; a Point toggle in the file's header, as a browser's element picker does, makes a click pick the part under it, with the part lit as the pointer passes over it, and a pick or Esc turns it off; the README says so, as a reader of a deck asks how a click picks and still turns slides.",
     "The Walkthrough keeps its Markdown run and gets no HTML run, as the HTML comment goes as on lines of text and the How it works section says how it starts; a run of its own comes back if the user's try shows a reader at a loss without it.",
-    "An HTML file shown on spot's page loads from the repository only the files of its own folder and the folders under it, as a browser long kept a local HTML file to them, so that a script it loads from another site can't read the repository's code outside that folder, which is the rest of the repository the user agreed to keep it from; a deck that loads a file from above its folder through ../ comes back to be weighed if the user's try meets one."
+    "An HTML file shown on spot's page loads from the repository only the files of its own folder and the folders under it, as a browser long kept a local HTML file to them, so that a script it loads from another site can't read the repository's code outside that folder, which is the rest of the repository the user agreed to keep it from; a deck that loads a file from above its folder through ../ comes back to be weighed if the user's try meets one.",
+    "A refusal of a file outside the HTML's folder stays as it is, with no message of its own in the browser's console, as the README saying the folder limit tells the user why a part is missing; the README says it, by a fix to its HTML section.",
+    "The page's showing of an HTML file in its frame and its switch to Source get unit tests, in the task of the tests, as tasks 003 and 004 change the same view."
   ],
   "rn": "0.14.2"
 }
