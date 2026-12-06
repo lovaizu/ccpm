@@ -1,0 +1,48 @@
+{
+  "result": "evaluated",
+  "good": [
+    {"condition": "N1", "lines": [
+      "spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from",
+      "a page in your browser, and sends each comment to your Claude Code session.",
+      "spot is for you when you have Claude Code make a document or code in your repository and you review",
+      "what it made. You point at the exact lines that your feedback is about, talk the fix through in a",
+      "thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a"
+    ]},
+    {"condition": "N3", "lines": ["spot is in development, at version 0.2.0."]},
+    {"condition": "N4", "lines": ["[MIT](LICENSE)"]},
+    {"condition": "N5", "lines": [
+      "### \"Does Claude Code's answer land in the right thread?\"",
+      "### \"Do you go back to the terminal when Claude Code asks you to choose?\"",
+      "### \"What if Claude Code is still at work when you send a comment?\""
+    ]},
+    {"condition": "N6", "lines": [
+      "https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba",
+      "At the end, you have the README of your project fixed where you pointed, after one comment on five",
+      "of its lines and one reply in its thread, and the page holds no thread left open."
+    ]},
+    {"condition": "N7", "lines": [
+      "spot sends your comment into your Claude Code session as a prompt that names the file and the",
+      "lines, keeps the talk as a thread beside them, and shows the file again each time it changes."
+    ]},
+    {"condition": "N8", "lines": [
+      "No. When Claude Code asks you to choose in a turn that a comment or reply started, the question",
+      "shows as a card in that comment's thread. The card lists every option with its description, none",
+      "that you don't know. Your answer reaches Claude Code as if you had given it in the terminal, and the",
+      "turn goes on in the same thread. The terminal shows the same question meanwhile, and an answer",
+      "there closes the card, so you answer each question once. A turn that you start in the terminal has",
+      "no thread, so you answer its questions in the terminal alone."
+    ]},
+    {"condition": "N9", "lines": [
+      "claude plugin marketplace add lovaizu/ccpm",
+      "claude plugin install spot@ccpm",
+      "Start Claude Code in your repository and run `/spot:up`. The answer gives the page's address:"
+    ]},
+    {"condition": "N10", "lines": [
+      "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+      "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+    ]}
+  ],
+  "more": [
+    {"condition": "N2", "good_when": "A reader who has just read that they don't go back to the terminal when Claude Code asks them to choose knows before they start whether Claude Code's requests for permission, such as the one to edit a file in the walkthrough's fix, are answered on the page too or still only in the terminal, so they don't count on staying on the page for every question Claude Code puts to them."}
+  ]
+}

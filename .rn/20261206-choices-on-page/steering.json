@@ -24,8 +24,8 @@
       "task": "Say in spot's README that Claude Code's choices in a turn from the page are answered on a card in its thread, and that the terminal answers them too and alone answers those from a terminal request; add the change under ## [Unreleased] in spot's CHANGELOG.",
       "kind": "readme",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "002",
@@ -48,7 +48,8 @@
     "The deliverables follow the repository's plugin rules: spot's code with unit tests under dev/spot/tests/unit/, its README, its CHANGELOG under ## [Unreleased] with no version heading, and dev/spot/architecture.md.",
     "plugin.json's version stays as it is: the user releases rn and spot together once the open issues settle.",
     "The user checks it as in the earlier spot work: they try spot in this session from the Mac's browser, having Claude Code ask a choice in a thread, and leaving one unanswered on the page to answer it in the terminal.",
-    "The user is reached through a go-between session that reads this session's output and sends back their answers; questions and reports are written here, each standing on its own."
+    "The user is reached through a go-between session that reads this session's output and sends back their answers; questions and reports are written here, each standing on its own.",
+    "The README's answer that the user needn't go back to the terminal for a choice also says, in a sentence, that Claude Code's requests for permission, such as to edit a file, still show in the terminal alone, as spot handles none of them and a reader told \"No\" would wait for them on the page (task 001, Round 1)."
   ],
   "rn": "0.14.2"
 }
