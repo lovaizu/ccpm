@@ -5,6 +5,7 @@
 ### Fixed
 
 - Where rn weighs what its AI evaluator found in a part and finds the part ready, rn now records it as completed and starts no role only to close it, so rn's records show each finished part as completed. rn no longer makes that part again, mends it with nothing to mend, or records it as canceled, so a finished part costs no extra time or usage. Work that you started with an older rn goes on after you update rn.
+- rn now leaves your machine outside the work's worktree as you left it, such as a tool's global config like what `mise use -g` writes, the tools installed for all your projects, and your home folder, so your own setup, such as dotfiles that chezmoi keeps, goes on working. Where the work seems to need a change there, such as a tool that a check runs and your machine lacks, rn asks you first, with the command and why, and makes only what you agree to. After each change there, rn's next reply shows you what changed, where, and how to undo it. What your repository's own commands do, such as its checks filling their caches, counts as the work's, so rn asks nothing of it.
 
 ## [0.14.2] - 2026-12-02
 
