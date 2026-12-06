@@ -34,6 +34,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Narrow the new N6 of plugins/rn/domain/best-practices/test-implementation/best-practice.json to its two items, the name in place of words and the removal of a restating comment once the tests pass, and give the notes of plugins/rn/domain/best-practices/test-implementation/template.md back as main holds them.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

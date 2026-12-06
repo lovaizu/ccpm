@@ -7,8 +7,7 @@
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
 > - `<report>`: the code that makes the report from the records, how to run it, and the decision
->   the report serves, such as `whether KR1.1 came closer`. A comment in the code says only what
->   the code can't, such as the reason for a choice, a measured fact, or a step to take by hand.
+>   the report serves, such as `whether KR1.1 came closer`.
 
 ## Records
 
@@ -25,8 +24,7 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<checks>`: one test for each thing a run as meant does, named by it, in the test code, with
->   a comment only for what the code can't say.
+> - `<checks>`: one test for each thing a run as meant does, named by it, in the test code.
 
 ## Checks and judges
 
@@ -35,8 +33,7 @@
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
 > - `<judges>`: each judge's prompt with its one point, and the messages the developer marked
->   with their marks, beside the tests of the checks. A comment in those tests says only what their
->   code can't.
+>   with their marks, beside the tests of the checks.
 
 ## Stages
 
