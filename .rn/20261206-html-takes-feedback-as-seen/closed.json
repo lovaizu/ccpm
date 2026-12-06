@@ -29,6 +29,15 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Unit tests cover how spot serves an HTML file and its resources apart from its API, how the page shows an HTML file in its frame and switches it to Source, and how the page puts a pick together: Point and a click open the comment form on the part's lines and turn Point off, Esc and Source turn it off, a changed file or a pick outside the source tells why, and a message from another window opens nothing.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
