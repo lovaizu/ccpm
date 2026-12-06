@@ -25,8 +25,8 @@
       "task": "spot's README tells PR mode for its user: the non-goal on diffs goes, and How it works answers how they review a pull request's diff on the page; the CHANGELOG adds 0.3.0, and plugin.json and the README say version 0.3.0.",
       "kind": "readme",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer"
     },
     {
       "id": "002",
@@ -53,7 +53,8 @@
     "PR mode shows the unified diff alone, as the least that serves the review.",
     "A comment on the diff names its file, its lines, and the side they're on, old for removed lines and new for the rest, and says it's on the pull request's diff, so that Claude Code commits and pushes the fix to the pull request.",
     "spot's version rises to 0.3.0, as PR mode is a feature that users see; the release stays the user's to call.",
-    "The user checks the work by running /spot:up on a real pull request, such as this work's, reviewing its diff in PR mode, and seeing each fix reach the pull request."
+    "The user checks the work by running /spot:up on a real pull request, such as this work's, reviewing its diff in PR mode, and seeing each fix reach the pull request.",
+    "The README's Walkthrough stays on Local mode, as How it works tells PR mode and a walkthrough of it would need a real run of PR mode, which no reader is at a loss without."
   ],
   "rn": "0.14.2"
 }
