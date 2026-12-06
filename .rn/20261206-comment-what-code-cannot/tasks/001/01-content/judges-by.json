@@ -1,0 +1,61 @@
+{
+ "what": "A maker who follows a best practice builds each deliverable up from only what its people need to reach their aim soonest, and cuts everything else.",
+ "critical_success_factors": [
+  {
+   "what": "The best practice names the few states of the deliverable that its people need to reach their aim soonest.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "goal",
+     "what": "Does the goal state, in one sentence, who uses the deliverable and what purpose it serves for them?"
+    },
+    {
+     "id": "N2",
+     "about": "critical_success_factors",
+     "what": "Do the critical success factors name the few things that must all hold for the users to reach the goal?"
+    },
+    {
+     "id": "N3",
+     "about": "necessary_conditions",
+     "what": "Does each necessary condition ask, as a yes-or-no question, whether the deliverable holds a state that its factor needs?"
+    }
+   ]
+  },
+  {
+   "what": "Following the best practice, the maker thinks from the people's aim toward each of those states, and piles up those alone.",
+   "necessary_conditions": [
+    {
+     "id": "N4",
+     "about": "template",
+     "what": "Does the template place each necessary condition in a section, and give each slot a note on what it holds and in what form?"
+    },
+    {
+     "id": "N5",
+     "about": "why, items",
+     "what": "Does each practice lead its maker toward its condition's state from what the people are after, by the steps that practitioners of the kind take on site, each stating what it's for before its act on something at hand, with the question to think through, and, where there are options, the criterion that picks the one bringing the people closer?"
+    },
+    {
+     "id": "N6",
+     "about": "the whole",
+     "what": "Does following the best practice put into the deliverable only the parts without which its users fail their goal or reach it later?"
+    }
+   ]
+  },
+  {
+   "what": "Each deliverable stays consistent with what it rests on and with what rests on it.",
+   "necessary_conditions": [
+    {
+     "id": "N7",
+     "about": "necessary_conditions",
+     "what": "Does a condition ask for each thing that the deliverable rests on and its users need, named as what it is, such as the users' objectives, and never as another kind's document or section that may hold it?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A maintainer of code that rn makes changes what the code does without also changing a comment that only said the code again, as the code holds a comment only for what the code can't say, such as the reason for a choice, a measured fact, or a step to take by hand, from its first Round.",
+ "solution": "The code and test-implementation best practices each ask, for the code that their generator writes, that a comment says only what the code can't, such as the reason for a choice, a measured fact, or a step to take by hand, so that the generator writes no restating comment from the first Round and the evaluator judges the Round by it. refactor-code stays as it is.",
+ "assumptions": [
+  "Read as the generator reads it, the condition added to the code and test-implementation best practices leads it to write in the code no comment that says only what the code says, from the first Round, while keeping each that the code can't say.",
+  "The condition stands beside refactor-code N9 without a second place for the same fact: the generator's condition keeps restating comments out of what it writes, and N9 still handles code rn didn't write, comments on code taken out of use, and comments that no longer match the code."
+ ]
+}
