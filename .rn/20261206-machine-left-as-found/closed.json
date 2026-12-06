@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Write the rule that every role of rn reads once, in plugins/rn/domain/roles.md, pointed to from each role's file in plugins/rn/domain/ and from orchestrator.md: the machine outside the worktree, such as a tool's global config, installed tools, and the home directory, is the user's and other projects'; a goal such as passing the repository's checks doesn't make a change there the role's; a change it needs there goes unmade, named with its command and why in the role's last message. Say in orchestrator.md that the orchestrator asks the user before such a change, makes only what they agree to, and tells them in its next reply of each change made outside the work, by itself or by a role.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}
