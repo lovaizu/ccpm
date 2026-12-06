@@ -25,14 +25,20 @@
       "task": "spot's mod, scripts, and server give the page the files that the branch's pull request changes and each file's unified diff, from the merge base with the pull request's base branch to the working tree, and a comment on the diff carries the side of its lines into a prompt that says it's on the pull request's diff, with unit tests at the coverage the checks take.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "003",
       "task": "spot's page switches between Local and PR in its header; in PR mode, its file tree lists the changed files and a file opens as its unified diff drawn by @pierre/diffs with the page's Shiki colors, where the user selects added or removed lines and comments on them as on a file, the diff updating on each change; with unit tests at the coverage the checks take, and dist/ rebuilt.",
       "kind": "code",
       "refactor": "refactor-code"
+    },
+    {
+      "id": "006",
+      "task": "spot's architecture document, dev/spot/architecture.md, tells PR mode as built: the scripts pr and diff, the side of a comment's lines, and how the page switches between Local and PR.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
     },
     {
       "id": "004",
@@ -49,7 +55,12 @@
     "The user checks the work by running /spot:up on a real pull request, such as this work's, reviewing its diff in PR mode, and seeing each fix reach the pull request.",
     "The README's Walkthrough stays on Local mode, as How it works tells PR mode and a walkthrough of it would need a real run of PR mode, which no reader is at a loss without.",
     "spot's version stays 0.2.0 in plugin.json and the README until the user releases rn and spot together once the open issues settle; the CHANGELOG gives each change that users see under ## [Unreleased], in Keep a Changelog form, with no heading of a version.",
-    "The user talks with this session through another session that reads its output and brings the user's answers here; questions and confirmations are written here, each whole on its own."
+    "The user talks with this session through another session that reads its output and brings the user's answers here; questions and confirmations are written here, each whole on its own.",
+    "PR mode lists and diffs a file that git doesn't track yet, as Local mode lists it, so that a new file that a fix makes shows the moment Claude Code makes it, before its commit.",
+    "The diff's paths are written by git as they are, with none of git's quoting of unusual characters, so that the page reads each path as the file list gives it.",
+    "pr and diff are tested from a subfolder of the repository and on a path with unusual characters, as tree and file are, so that a change that breaks either fails a test.",
+    "pr takes the base branch's remote branch as the local branch of that name follows it; a base branch with no local branch of its name is refused with git's words, as no use of this repository has met it.",
+    "A comment on a whole file in PR mode is settled with the page, in task 003."
   ],
   "rn": "0.14.2"
 }
