@@ -8,7 +8,6 @@ what it made. You point at the exact lines that your feedback is about, talk the
 thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a
 pull request review.
 
-<!-- TODO(rn@ccpm): the HTML view of tasks 002 to 004 makes this paragraph true. -->
 That goes for slides and diagrams that Claude Code makes in HTML, too: you point at a slide or a
 part of a diagram as it looks, and spot finds the source lines for you.
 
@@ -198,7 +197,6 @@ There you comment on a paragraph, a diagram, or another block, on lines of a cod
 cell of a table, and the prompt names the source lines it comes from. **Source** in the file's
 header shows its numbered lines.
 
-<!-- TODO(rn@ccpm): the HTML view of tasks 002 to 004 makes this section true. -->
 ### "Can you review slides or diagrams made in HTML as they look?"
 
 Yes. An HTML file opens as your browser shows it, with its own styles, scripts, and images from your

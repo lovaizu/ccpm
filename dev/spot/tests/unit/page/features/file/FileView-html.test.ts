@@ -10,8 +10,13 @@ import { flush } from "solid-js";
 import { htmlFileOf } from "../../../../../../../plugins/spot/server/html";
 import FileView from "../../../../../src/features/file/FileView";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
+import { markChanged } from "../../../../../src/state/files";
 import { keepView, keptView } from "../../../../../src/state/view";
 import { newFolder } from "../../../folders";
+
+// The address of the deck's folder, docs/, that the frame loads it and each file beside it at, by
+// the key that the server makes for that folder with the token.
+const FOLDER = "/html/zyf-nyuFHdv3X25H_IVRB0/";
 
 // The deck that the frame shows, its h1 starting on line 2 at column 3, and a part that its own
 // script draws, which no element of its source holds.
@@ -111,6 +116,32 @@ function postsAsTheFrame(): void {
   };
 }
 
+// Has the page hear the message `data` from the frame, as the picker in it sends one.
+function fromFrame(data: unknown): void {
+  frame()?.contentWindow?.parent.postMessage(data, "*");
+}
+
+// Writes `text` as docs/deck.html, then has the server tell the page of a change to `path`, a file
+// beside the deck, so that the frame shows the deck again only where it watches that file.
+async function changeBeside(text: string, path: string): Promise<void> {
+  writeFileSync(join(top, "docs", "deck.html"), text);
+  await after(() => markChanged(path));
+  await after(() => {});
+}
+
+// Writes `text` as docs/deck.html, then has the server tell the page of the change, and give the
+// deck's lines as the page reads them again.
+async function changeDeck(text: string): Promise<void> {
+  writeFileSync(join(top, "docs", "deck.html"), text);
+  reply("POST /api/commands, tree");
+  await after(() => markChanged("docs/deck.html"));
+  settleResult(idOf("POST /api/commands, tree"), { lines: text.split("\n").slice(0, -1) });
+  await after(() => {});
+}
+
+// What the frame's deck says in its h1.
+const shownTitle = () => frameDocument().querySelector("h1")?.textContent;
+
 // Chooses the view `name` in the file's header.
 function choose(name: "Source" | "Rendered"): void {
   const option = [...(page?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])].find(
@@ -136,7 +167,7 @@ test("Given an HTML file picked, when the page shows it, then a frame at the add
     view: page?.querySelector('[role="radio"][aria-checked="true"]')?.textContent,
     asked: asked.map((each) => each.path),
   }).toEqual({
-    address: "/html/zyf-nyuFHdv3X25H_IVRB0/docs/deck.html",
+    address: `${FOLDER}docs/deck.html`,
     title: "docs/deck.html",
     shown: "Deck",
     drawn: true,
@@ -237,7 +268,7 @@ test("Given the file changed after the frame showed it, when a part is picked, t
       {
         type: "info",
         title:
-          "spot: this file changed after the page showed it, so the part you picked may be on other lines now. To show the file as it is, switch to Source and back to Rendered, then pick again.",
+          "spot: this file changed after the page showed it, so the part you picked may be on other lines now. Pick again once the page shows the file as it is now.",
       },
     ],
     pointing: false,
@@ -273,4 +304,72 @@ test("Given Point on, when a message in the picker's form comes from another win
     ),
   );
   expect([keptView().open, isPointing()]).toEqual([undefined, true]);
+});
+
+test("Given an HTML file shown, scrolled and on a slide that the address's # holds, when the server tells a change to it, then the frame shows the new version at once, on that slide and scrolled where the user had it", async () => {
+  await showDeck();
+  frameDocument().documentElement.scrollTop = 300;
+  frame()?.contentWindow?.location.assign(`${frame()?.src}#/2`);
+  await changeDeck("<section>\n  <h1>Fixed</h1>\n</section>\n");
+  expect({
+    shown: shownTitle(),
+    slide: frame()?.contentWindow?.location.hash,
+    top: frameDocument().documentElement.scrollTop,
+  }).toEqual({ shown: "Fixed", slide: "#/2", top: 300 });
+});
+
+test("Given the frame shown again after a change, when the server tells another change to the file, then the frame shows that version too", async () => {
+  await showDeck();
+  await changeDeck("<h1>Second</h1>\n");
+  await changeDeck("<h1>Third</h1>\n");
+  expect(shownTitle()).toBe("Third");
+});
+
+test("Given Point on, when the file changes, then the new version shows with Point still on, and a part clicked opens the form on its lines", async () => {
+  await showDeck();
+  await after(() => point()?.click());
+  await changeDeck("<section>\n\n  <h1>Fixed</h1>\n</section>\n");
+  postsAsTheFrame();
+  await after(() => clickInFrame("h1"));
+  expect([shownTitle(), keptView().open]).toEqual([
+    "Fixed",
+    { kind: "form", range: { start: 3, end: 3 } },
+  ]);
+});
+
+test("Given the frame loaded a stylesheet beside the deck, when the server tells a change to the stylesheet, then the frame shows the deck again", async () => {
+  await showDeck();
+  await after(() => fromFrame({ spot: "used", addresses: [`${FOLDER}docs/deck.css`] }));
+  await changeBeside("<h1>Restyled</h1>\n", "docs/deck.css");
+  expect(shownTitle()).toBe("Restyled");
+});
+
+test("Given a file that the frame never loaded, when the server tells a change to it, then the frame keeps the deck as it showed it", async () => {
+  await showDeck();
+  await changeBeside("<h1>Unseen</h1>\n", "docs/notes.css");
+  expect(shownTitle()).toBe("Deck");
+});
+
+test("Given the frame told of a file at the address of another folder, when the server tells a change to that file's path, then the frame keeps the deck as it showed it", async () => {
+  await showDeck();
+  await after(() => fromFrame({ spot: "used", addresses: ["/html/other/docs/deck.css"] }));
+  await changeBeside("<h1>Unseen</h1>\n", "docs/deck.css");
+  expect(shownTitle()).toBe("Deck");
+});
+
+test("Given the frame told of an address that isn't URL-encoded beside a stylesheet, when the server tells a change to the stylesheet, then the frame shows the deck again", async () => {
+  await showDeck();
+  await after(() =>
+    fromFrame({ spot: "used", addresses: [`${FOLDER}docs/%E0.css`, `${FOLDER}docs/deck.css`] }),
+  );
+  await changeBeside("<h1>Restyled</h1>\n", "docs/deck.css");
+  expect(shownTitle()).toBe("Restyled");
+});
+
+test("Given a change that the page didn't tell the frame of, when the frame tells a place, then the frame keeps the deck as it showed it", async () => {
+  await showDeck();
+  writeFileSync(join(top, "docs", "deck.html"), "<h1>Unseen</h1>\n");
+  await after(() => fromFrame({ spot: "place", hash: "#/9", scrolls: [] }));
+  await after(() => {});
+  expect([shownTitle(), new URL(frame()?.src ?? "").hash]).toEqual(["Deck", ""]);
 });

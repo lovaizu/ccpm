@@ -76,7 +76,13 @@ point that a case rests on, the case puts the standard's way back for that point
 section. In [FileView-html.test.ts](unit/page/features/file/FileView-html.test.ts), a message that
 the picker in an HTML file's frame posts to the page carries the frame's window as its source, as
 [posting messages](https://html.spec.whatwg.org/multipage/web-messaging.html#posting-messages)
-says, where happy-dom gives the page's own window.
+says, where happy-dom gives the page's own window. happy-dom records no entry of
+[Resource Timing](https://www.w3.org/TR/resource-timing/) for a file that a frame loads, so in
+[picker.test.ts](unit/server/picker.test.ts) the browser's `PerformanceObserver` hands the picker
+the entries that a case names, and in FileView-html.test.ts a case posts to the page, as the frame,
+the picker's message that names the files the frame loaded. happy-dom lays nothing out, so in picker.test.ts a part that a case
+makes scrolls no further than its content reaches, as
+[`scrollTop`](https://drafts.csswg.org/cssom-view/#dom-element-scrolltop) says.
 
 The tests run the server, the scripts, git, and the page's packages themselves, with no double. A
 case mounts a part of the page as compiled by Solid's own JSX compiler, the one that the page's

@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { heardOf, pointMessage } from "../../../../../src/features/file/htmlPicker";
+import {
+  heardOf,
+  pointMessage,
+  reloadMessage,
+  restoreMessage,
+} from "../../../../../src/features/file/htmlPicker";
 
 test("Given Point turned on, when the page tells the picker, then the message says point, on", () => {
   expect(pointMessage(true)).toEqual({ spot: "point", on: true });
@@ -59,4 +64,49 @@ test("Given a message that isn't an object, when the page hears it, then it hear
 
 test("Given a message of null, when the page hears it, then it hears nothing", () => {
   expect(heardOf(null)).toBeUndefined();
+});
+
+test("Given a change to the file, when the page tells the picker that it shows the file again, then the message says reload", () => {
+  expect(reloadMessage()).toEqual({ spot: "reload" });
+});
+
+test("Given the scrolls that the picker told, when the page sends them back, then the message says restore with them as they were", () => {
+  const scrolls = [{ at: [1], left: 0, top: 40 }];
+  expect(restoreMessage(scrolls)).toEqual({ spot: "restore", scrolls });
+});
+
+test("Given the frame loaded files, when the page hears the picker, then it hears their addresses", () => {
+  expect(heardOf({ spot: "used", addresses: ["/html/key/deck.css"] })).toEqual({
+    kind: "used",
+    addresses: ["/html/key/deck.css"],
+  });
+});
+
+test("Given files used whose addresses hold other than text, when the page hears it, then it hears nothing", () => {
+  expect(heardOf({ spot: "used", addresses: ["/html/key/deck.css", 1] })).toBeUndefined();
+});
+
+test("Given the place of the file shown, when the page hears the picker, then it hears the # and the scrolls as they were", () => {
+  const scrolls = [{ at: [], left: 0, top: 120 }];
+  expect(heardOf({ spot: "place", hash: "#/3", scrolls })).toEqual({
+    kind: "place",
+    hash: "#/3",
+    scrolls,
+  });
+});
+
+test("Given a place with no # in the address, when the page hears it, then it hears an empty #", () => {
+  expect(heardOf({ spot: "place", hash: "", scrolls: [] })).toEqual({
+    kind: "place",
+    hash: "",
+    scrolls: [],
+  });
+});
+
+test("Given a place whose # doesn't start with #, when the page hears it, then it hears nothing, as it would name another file", () => {
+  expect(heardOf({ spot: "place", hash: "/../other.html", scrolls: [] })).toBeUndefined();
+});
+
+test("Given a place whose # isn't text, when the page hears it, then it hears nothing", () => {
+  expect(heardOf({ spot: "place", hash: 3, scrolls: [] })).toBeUndefined();
 });

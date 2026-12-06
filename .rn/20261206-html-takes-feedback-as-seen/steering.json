@@ -23,7 +23,9 @@
       "id": "004",
       "task": "When the open HTML file or a file it uses changes, the shown page reloads at once and keeps the slide and scroll place the user was on.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "007",
