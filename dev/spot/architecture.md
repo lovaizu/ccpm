@@ -14,6 +14,8 @@ header comment says what that file does.
 
 ```mermaid
 flowchart LR
+  %% TODO(rn@ccpm): the way of a question to choose, which task 003 of the steering makes: the
+  %% tool.call hook on AskUserQuestion, POST /questions and /choices, and POST /api/choices.
   subgraph CC["Claude Code session"]
     SK["/spot:up and /spot:dn skills"]
     T["MCP tools mcp__spot__start and mcp__spot__stop"]
@@ -26,10 +28,10 @@ flowchart LR
   D["spot's data folder: preferences.json and the socket"]
   SK -->|call| T
   T -->|served by| M
-  M <-->|"function hooks: prompt.submit, turn.start, turn.complete, agent.spawn, agent.report"| S
+  M <-->|"function hooks: prompt.submit, turn.start, turn.complete, agent.spawn, agent.report, tool.call of AskUserQuestion"| S
   M -->|"spawns bun with SPOT_TOKEN, SPOT_ADDRESS, SPOT_PORT, SPOT_SOCKET, SPOT_DATA"| B
-  M -->|"HTTP over a Unix socket: GET /commands every 250 ms, POST /results, /progress, /interims, /handoffs, /answers, /session, /stop"| B
-  P -->|"HTTP with X-Spot-Token: POST /api/commands, PUT /api/view, PUT /api/preferences, DELETE /api/threads/id, GET /api/images/path"| B
+  M -->|"HTTP over a Unix socket: GET /commands every 250 ms, POST /results, /progress, /interims, /handoffs, /answers, /questions, /choices, /session, /stop"| B
+  P -->|"HTTP with X-Spot-Token: POST /api/commands, PUT /api/view, PUT /api/preferences, POST /api/choices, DELETE /api/threads/id, GET /api/images/path"| B
   B -->|"SSE on GET /api/events: ready, thread, result, session, changed, resolved"| P
   B <-->|reads at start, writes at each change| W
   B <-->|reads at start, writes at each change| D
@@ -40,6 +42,13 @@ the server and gives the page's address. The mod then pulls the page's commands 
 `hooks/commands.ts`: a comment or a reply becomes a prompt, `compact` and `clear` run as slash
 commands, and `tree`, `file`, and `keys` run as scripts of `plugins/spot/scripts`. Each result,
 step, and answer goes back to the server, which sends it to the page as an event.
+
+<!-- TODO(rn@ccpm): the way of a question to choose, which task 003 of the steering makes, so that
+the paragraph below holds. -->
+
+A question to choose that the main loop asks in the turn of a comment or reply goes to the server
+too, which shows it as a card in that comment's thread. The page's answer comes back to the mod by
+the same pull.
 
 ## A comment's way through the session
 
@@ -81,6 +90,50 @@ sequenceDiagram
     M->>S: submit the next prompt in the queue
   end
   B-->>P: SSE thread, with the answer in its thread
+```
+
+## A question to choose, from the call to its answer
+
+<!-- TODO(rn@ccpm): the way of a question to choose, which task 003 of the steering makes, so that
+the sequence below holds. -->
+
+```mermaid
+sequenceDiagram
+  participant P as Page
+  participant B as Bun server
+  participant M as Mod
+  participant D as Terminal's dialog
+  participant S as Main loop
+  S->>M: tool.call of AskUserQuestion, with its questions
+  alt the turn is no comment's or reply's, or the server doesn't run
+    M->>D: open the dialog, by next
+    D-->>M: the tool's result
+    M->>S: the tool's result
+  else the turn is a comment's or reply's
+    M->>B: POST /questions, the comment's id and the questions
+    B-->>P: SSE thread, with the card in its thread
+    M->>D: open the dialog, by next
+    alt the page answers first
+      P->>B: POST /api/choices, the comment's id and the answers
+      B-->>P: 202
+      M->>B: GET /commands
+      B-->>M: the answers, with the comment's id
+      M->>D: close the dialog, by returning with next pending
+      M->>S: the tool's result, with the page's answers
+    else the terminal answers first
+      D-->>M: the tool's result, with the terminal's answers
+      M->>S: the tool's result
+    else the dialog closes with no answer
+      D-->>M: the refusal, or the turn interrupted
+      M->>S: the refusal
+    end
+    M->>B: POST /choices, the comment's id and the answers, or none
+    B-->>P: SSE thread, with the card ended and its answers
+    opt the page answers after the card ended
+      P->>B: POST /api/choices
+      B-->>P: 409, as the card ended
+    end
+  end
 ```
 
 ## Decisions
@@ -167,6 +220,43 @@ sequenceDiagram
   failing. The server started again by `claude --resume` takes the kept port alone.\
   Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
   each start too, which needs a new `sbx port publish` each time.
+
+<!-- TODO(rn@ccpm): the way of a question to choose, which task 003 of the steering makes, so that
+the decisions below hold. -->
+
+- **A question to choose shows on the page only where the main loop asks it in the turn of a
+  comment or reply, as a card in that comment's thread.** The user is talking in that thread then,
+  so the card shows beside what the question comes from. A turn that the user starts in the
+  terminal has no thread, so its questions stay in the terminal's dialog alone.
+- **The mod hears the question at `tool.call`, and leaves the terminal's dialog open beside the
+  card.** `next` opens the dialog, and the mod takes whichever answer comes first, the page's or
+  the dialog's. Where the page's comes first, the mod returns it as the tool's result with `next`
+  still pending, which closes the dialog. The engine stops a hook's clock while `next` is pending,
+  so a question waits as long as the user takes. A user at the terminal answers there as before.\
+  Over: a tool that replaces the dialog or drives the terminal, as askq, tlive, ccgram, and
+  cc-remote-approval each do, as the user then can't answer in the dialog.
+- **The page's answer reaches Claude Code as the tool's own result, in the form that the dialog
+  gives.** Each question's text maps to its answer, with the options picked joined by commas. Where
+  the user writes an answer on the card or says that they don't know, the answer is those words.
+  Claude Code reads the answer
+  as the user's, and goes on with the turn.\
+  Over: the answer as a prompt, which would wait in the mod's queue for the end of the turn that
+  the question holds open.
+- **The mod alone decides which answer ends the question, and posts to the server how the card
+  ends.** Only the mod holds the call, so the card ends by its word: with the page's answers, the
+  terminal's, or none where the dialog closed with no answer. The server keeps the card in its
+  thread and takes one answer for it. The server refuses an answer sent after the card ended, and
+  the mod drops one that comes after the call ended, so the card and the terminal never disagree,
+  and the user answers each question once.
+- **The page's answer comes to the mod in the pull of `GET /commands`.** The mod can take no
+  request, as the decision on the server says, and it pulls the page's commands already, so the
+  answer reaches the waiting call within one pull.\
+  Over: a pull of its own, which would double the mod's requests to the server for what one pull
+  carries.
+- **The page shows the option whose label ends in `(Recommended)` with a tag, in place of those
+  words.** AskUserQuestion has no field for a recommendation. Claude Code puts the option it
+  recommends first, with `(Recommended)` at the end of its label, so the page marks that option
+  apart from its name.
 
 ## Related documents
 
