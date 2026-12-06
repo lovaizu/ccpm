@@ -25,7 +25,8 @@
       "task": "spot's architecture document, dev/spot/architecture.md, tells PR mode as built: the scripts pr and diff, the side of a comment's lines, and how the page switches between Local and PR.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "004",

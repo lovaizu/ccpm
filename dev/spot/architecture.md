@@ -38,8 +38,18 @@ flowchart LR
 As the session starts, the mod gives it the tools that the skills call. `mcp__spot__start` spawns
 the server and gives the page's address. The mod then pulls the page's commands and routes each by
 `hooks/commands.ts`: a comment or a reply becomes a prompt, `compact` and `clear` run as slash
-commands, and `tree`, `file`, and `keys` run as scripts of `plugins/spot/scripts`. Each result,
-step, and answer goes back to the server, which sends it to the page as an event.
+commands, and `tree`, `file`, `keys`, `pr`, and `diff` run as scripts of `plugins/spot/scripts`.
+Each result, step, and answer goes back to the server, which sends it to the page as an event.
+
+The switch in the page's header shows the repository's files as they stand, Local, or the files
+that the branch's pull request changes, PR. In PR mode, the page asks `pr` for the pull request's
+files and the commit where the branch left its base branch, and asks `diff` for an opened file's
+unified diff from that commit to the working tree. `pr` takes the base branch's name from gh and
+the rest from git. The page asks `pr` again on each `changed` event, and the open file's `diff`
+again on each change to that file, so that a fix shows in the list and the diff as Claude Code
+writes it, a file that the fix adds to the pull request or takes out of it among them. A
+comment on the diff carries `diff` and the side of its lines, which its thread keeps, so that each
+mode shows its own threads, and a question on no file shows in both.
 
 ## A comment's way through the session
 
@@ -51,7 +61,7 @@ sequenceDiagram
   participant F as Tool-less fork
   participant S as Main loop
   participant A as Background subagent
-  P->>B: POST /api/commands, comment on a file's lines
+  P->>B: POST /api/commands, comment on a file's lines or on one side of its diff
   B-->>P: 202 with the command's id, then SSE thread, taken
   M->>B: GET /commands
   B-->>M: the comment, with its id
@@ -167,6 +177,41 @@ sequenceDiagram
   failing. The server started again by `claude --resume` takes the kept port alone.\
   Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
   each start too, which needs a new `sbx port publish` each time.
+- **PR mode's diff runs from where the branch left the pull request's base branch to the working
+  tree, read by git on the user's machine.** GitHub's Files changed starts at the same place, and a
+  fix shows the moment Claude Code writes it, before its push. gh gives only the base branch's
+  name. `pr` takes the merge base of HEAD and the remote branch that the local branch of that name
+  follows, as the remote branch stands where the base stood at the last fetch, where the local one
+  may lag. `pr` refuses a base branch with no local branch of its name, in git's words, as no use
+  of spot has met it.\
+  Over: `gh pr diff`, which gives what GitHub holds, so a fix would show only after its push.
+- **PR mode lists and diffs a file that git doesn't track yet, as Local mode lists it.** A new file
+  that a fix makes shows the moment Claude Code makes it, before its commit.
+- **`pr` and `diff` give each path unchanged, with none of git's quoting.** `diff` writes the path
+  that `pr` gave into its header, so the page reads each path as the file list gives it.\
+  Over: git's quoted paths, which name a path with an unusual character otherwise than the file
+  list does.
+- **`diff` refuses a binary file and a diff of more than 1 MiB.** A larger diff would make the page
+  slow to draw, and the mod reads at most 4 MiB of what a script writes.
+- **`@pierre/diffs` draws the diff, at a pinned version, as the unified diff alone.** It
+  highlights with Shiki, which the page already uses, and takes a unified patch as git gives it.
+  The threads lie in the page's own lane beside their lines, as for a file. The page sets its look
+  by the library's own CSS variables and reads its kinds of lines, which an update may change. The
+  unified diff alone is the least that serves the review.
+- **A comment's lines lie on one side of the diff: `old` for removed lines, counted in the file
+  where the branch left the base branch, and `new` for added and unchanged lines, counted in the
+  working tree.** A line's number names a line only in its version of the file, and the prompt names
+  the side, so Claude Code counts the lines in that version. A line of the other side picked with
+  Shift starts a new selection.\
+  Over: a selection across both sides, which no one range of numbers names.
+- **A comment in PR mode says that it's on the pull request's diff, whether it names lines or the
+  file alone.** Claude Code then commits and pushes its fix to the pull request, so the fix
+  reaches the pull request with no word from the user beyond the talk.
+- **The page keeps the mode in the address, as its search parameter `mode`.** A reload or a step
+  back shows the same mode, and the address keeps its token and the file that it names.
+- **The page asks `pr` one asking at a time, and the changes that come while one runs share the
+  next.** Each asking runs gh over the network, and a fix writes many files at once, which would
+  start an asking each.
 
 ## Related documents
 
