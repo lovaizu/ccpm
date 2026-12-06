@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "Bound the rule of the machine by the work in plugins/rn/domain/roles.md and orchestrator.md, as dev/rn/architecture.md's P8.1 does, and say where in a role's last message a change outside the work goes beside what its Output asks.",
-      "kind": "prompt",
-      "next": "fixer"
-    },
-    {
       "id": "006",
       "task": "Move plugins/rn/domain/roles.md to plugins/rn/domain/references/every-role.md, with each pointer to it in plugins/rn/domain/ and in dev/rn/architecture.md, as domain/ holds a part per role alone.",
       "kind": "prompt",

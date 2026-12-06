@@ -36,6 +36,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Bound the rule of the machine by the work in plugins/rn/domain/roles.md and orchestrator.md, as dev/rn/architecture.md's P8.1 does, and say where in a role's last message a change outside the work goes beside what its Output asks.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
