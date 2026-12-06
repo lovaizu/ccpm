@@ -23,7 +23,9 @@
       "id": "001",
       "task": "Say in spot's README that Claude Code's choices in a turn from the page are answered on a card in its thread, and that the terminal answers them too and alone answers those from a terminal request; add the change under ## [Unreleased] in spot's CHANGELOG.",
       "kind": "readme",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "002",

@@ -173,6 +173,20 @@ of its question alone, and your session never gets it, so Claude Code doesn't wr
 works on another comment. A reply brings Claude Code its thread so far, so a short reply such as
 "yes" answers what the thread last asked.
 
+### "Do you go back to the terminal when Claude Code asks you to choose?"
+
+<!-- TODO(rn@ccpm): the card for Claude Code's choices, which task 003 of the steering makes, so
+that the answer below holds. -->
+
+No. When Claude Code asks you to choose in a turn that a comment or reply started, the question
+shows as a card in that comment's thread. The card lists every option with its description, none
+of them chosen yet, and a tag marks the option that Claude Code recommends. Where a question takes
+more than one option, you pick each that applies. You can also write an answer of your own, or say
+that you don't know. Your answer reaches Claude Code as if you had given it in the terminal, and the
+turn goes on in the same thread. The terminal shows the same question meanwhile, and an answer
+there closes the card, so you answer each question once. A turn that you start in the terminal has
+no thread, so you answer its questions in the terminal alone.
+
 ### "What if Claude Code is still at work when you send a comment?"
 
 The comment waits, and Claude Code takes it once it's done, so you can comment on several places in
