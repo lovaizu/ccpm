@@ -25,9 +25,8 @@
       "task": "spot's architecture document, dev/spot/architecture.md, tells PR mode as built: the scripts pr and diff, the side of a comment's lines, and how the page switches between Local and PR.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "03-content"
+      "evaluated": 2,
+      "next": "refactorer"
     },
     {
       "id": "004",
@@ -54,7 +53,8 @@
     "A comment's lines lie on one side of the diff: a selection holds removed lines alone or added and unchanged lines alone, as the prompt names one side, and a line of the other side picked with Shift starts a new selection.",
     "The E2E test of PR mode stands for the page's .tsx parts, which unit tests leave out, so it checks that each thread sits beside its line of the diff.",
     "dev/spot/architecture.md keeps its own form, Components, the sequence of a comment, and Decisions, and takes PR mode into it; no rewrite into the architecture best practice's template, as spot isn't a plugin of roles, which .claude/rules/dev.md says to build simply, and no maintainer is at a loss without the template's sections. Its Rounds are judged on how they tell PR mode.",
-    "The mode, Local or PR, stays in the view in .spot/ with the file picked and the card open, as the user asked in .rn/20261129-spot/steering.json that the next /spot:up open where they left off, the mode included; the architecture document says so."
+    "The mode, Local or PR, stays in the view in .spot/ with the file picked and the card open, as the user asked in .rn/20261129-spot/steering.json that the next /spot:up open where they left off, the mode included; the architecture document says so.",
+    "The architecture document doesn't add what PR mode shows on a branch with no pull request: the page shows gh's refusal in the file list, a unit test holds it, and no maintainer is at a loss without a Decision on it."
   ],
   "rn": "0.14.2"
 }
