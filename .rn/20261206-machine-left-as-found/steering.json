@@ -1,0 +1,51 @@
+{
+  "ost": {
+    "outcome": "A user who runs rn finds the machine outside the work as they left it, such as a tool's global config, its installed tools, and their home directory, unless they agreed to a change, and hears of each change rn made there, so that their own setup, such as dotfiles kept by chezmoi, keeps working.",
+    "opportunities": [
+      {
+        "opportunity": "A role of rn changed my machine outside the work, such as the global config of mise, without asking me, and nobody told me, so my dotfiles setup failed hours later.",
+        "solutions": [
+          {
+            "solution": "Every role of rn leaves the machine outside its worktree as it found it, and names a change it needs there in its last message, unmade; the orchestrator asks the user, makes only the changes they agree to, and tells them in its next reply of each change made outside the work.",
+            "target": true,
+            "assumptions": [
+              "Told by the rule that every role reads, a role whose task seems to need a change outside its worktree, such as a tool missing for a check, leaves the machine as it is and names the change and why in its last message.",
+              "The orchestrator asks the user before such a change and makes only what they agree to.",
+              "The orchestrator's next reply tells the user each change made outside the work, by itself or by a role."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Write the rule that every role of rn reads once, in plugins/rn/domain/roles.md, pointed to from each role's file in plugins/rn/domain/ and from orchestrator.md: the machine outside the worktree, such as a tool's global config, installed tools, and the home directory, is the user's and other projects'; a goal such as passing the repository's checks doesn't make a change there the role's; a change it needs there goes unmade, named with its command and why in the role's last message. Say in orchestrator.md that the orchestrator asks the user before such a change, makes only what they agree to, and tells them in its next reply of each change made outside the work, by itself or by a role.",
+      "kind": "prompt",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "002",
+      "task": "Say in dev/rn/architecture.md, as a principle with its reason and where the roles and the orchestrator meet it, that the machine outside the worktree stays as the user left it unless they agree to a change, and that the user hears of each change made there.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "003",
+      "task": "Say under Unreleased in plugins/rn/CHANGELOG.md, in the user's terms, that rn leaves the machine outside the work as the user left it, asks before a change there, and tells them of each one made.",
+      "kind": "general"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #143.",
+    "The user decided the means: a rule that all of rn's roles share says that outside the worktree, such as a tool's global config, installed tools, and the home directory, is the user's, and that a role hands a change it needs there back unmade to the orchestrator; the orchestrator asks the user, makes only the changes they agree to, and tells them in its next reply. No hook is added, as a hook stops only Write and Edit for sure, and this case was a Bash command that changed a config.",
+    "Told that only Claude Code's sandbox stops a Bash command's writes outside the worktree for sure, and that only the user's settings can turn it on, the user chose the rule alone; the sandbox stays out of this work.",
+    "The rule is written as Anthropic's prompting best practices and the Codex approval policy back it: with its reason, the act to take in its place, named examples such as `mise use -g`, `npm i -g`, `~/.config`, and shell rc files, that a goal such as passing the checks doesn't make a change outside the role's, and as asking before a change rather than a bare never.",
+    "The shared rule lives in one file that each role's file points to, as the user's instructions keep each fact in one place. Each role's last message is read by the orchestrator, so a role names a needed change there and no result's form changes.",
+    "plugin.json keeps main's version, as the user releases rn and spot together once the open issues settle; the change goes under Unreleased in the CHANGELOG, in Keep a Changelog's form, with no version heading.",
+    "The user judges the work by the orchestrator's report of a trial in this conversation, in which a role's task seems to need a change outside its worktree: the role hands it back unmade, and the orchestrator asks; and by the repository's checks passing. They see no deliverable before the hand-over."
+  ],
+  "rn": "0.14.2"
+}
