@@ -1,7 +1,0 @@
-Since overnight names a work's conversation before its first run (plugins/overnight/scripts/overnight/work.py, `new = begun.session_id is None` and `new = False` after the first run), every run after the first uses `claude --resume <id>`. Where the first run ended before Claude Code kept that conversation, no retry can ever go on: `--resume` of an id Claude Code never kept fails ("No conversation found"), each retry fails the same way, and the work ends as failed after its retries.
-
-- Starting state: a work's first run can't start, as `claude` is missing from the PATH or the work's `dir` is gone for a while (the decisions have such a run "a failed run that is retried"), or the first run is killed before Claude Code kept the conversation, or Claude Code refuses it before keeping it.
-- Action: the retries come, after `claude` is back on the PATH.
-- Expected: the retry starts the work's conversation under the same name with the work's prompt, as the first run would have, and from then on goes on in it. Today each retry resumes a conversation that doesn't exist and the work fails.
-
-A retry goes on in the conversation by `--resume` where Claude Code kept it, and starts it by `--session-id` with the work's prompt where it didn't, whether the work is carried on from its own run or from a stopped queue. Tests show both: a first run that couldn't start, retried once `claude` is back, starts the conversation and is done; a work whose queue stopped in its first run after Claude Code kept the conversation still goes on in it as a retry.

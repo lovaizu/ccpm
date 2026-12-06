@@ -1,7 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "plugins/overnight/scripts/overnight/command.py",
-    "dev/overnight/tests/unit/test_overnight_command.py"
-  ]
-}
