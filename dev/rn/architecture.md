@@ -357,7 +357,7 @@ sequenceDiagram
   end
   loop each task, first to last, the orchestrator adding and dropping tasks as the work shows what the solution takes [P1.2]
     Note over O,R: at each role's end, the orchestrator commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P6.1]
-    loop each Round, until each condition is good, the orchestrator weighs the Round as holding, or the limit is reached [P3.1]
+    loop each Round, until each condition is good or the limit is reached [P3.1]
       O->>S: starts the task's next role, as the steering names it, in a new Round (Task, Deliverable, Round) [P5.3]
       O->>G: starts one with the steering, the deliverable, and its best practice (Deliverable, Best practice) [P5.1]
       alt a point the user's purpose leaves open [P2.1]
@@ -384,9 +384,6 @@ sequenceDiagram
         E-->>O: ends, with the Round judged (Round) [P5.2]
         H->>S: moves the task on, to the orchestrator's weighing of what was found, else to its refactoring (Steering) [P5.3]
         O->>S: weighs the judged Round, and takes in each remedy that the measure keeps as a decision, and what the task takes next (Round, Steering) [P3.3]
-        break the orchestrator weighs the Round as holding, and the task has no refactoring left [P5.1]
-          S->>S: closes the task as completed, with its Rounds, and starts no role (Steering, Task, Round) [P5.3]
-        end
       end
     end
     opt what the Rounds leave at the limit [P3.3]
@@ -398,10 +395,14 @@ sequenceDiagram
         F-->>O: ends, mended, or with a point for the orchestrator to weigh (Fix) [P5.2]
       end
     end
-    O->>R: starts one with the refactor best practice of its kind (Best practice) [P3.1]
-    R->>R: refactors the whole, keeping what it does for its people [P3.1]
-    R-->>O: ends, which ends the deliverable's Rounds (Round) [P5.2]
-    H->>S: drops the task, as it's done, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]
+    alt the task gives a refactor [P3.1]
+      O->>R: starts one with the refactor best practice of its kind (Best practice) [P3.1]
+      R->>R: refactors the whole, keeping what it does for its people [P3.1]
+      R-->>O: ends, which ends the deliverable's Rounds (Round) [P5.2]
+      H->>S: drops the task, as it's done, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]
+    else it gives none [P5.2]
+      S->>S: closes the task as completed, with its Rounds and Fixes, and starts no role (Steering, Task, Round, Fix) [P5.3]
+    end
     O->>O: commits and pushes it in the draft pull request [P6.1]
     O->>U: what was done, the tasks left, and each change to them with why [P2.3]
     opt a deliverable the user chose to see [P2.6]
