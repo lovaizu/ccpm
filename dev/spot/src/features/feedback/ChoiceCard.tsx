@@ -13,8 +13,8 @@ import {
   answersOf,
   NOTHING,
   optionOf,
-  UNKNOWN,
   withOption,
+  withUnknown,
   withWritten,
   type Pick,
 } from "./choices";
@@ -77,7 +77,7 @@ function Asked(props: {
           name={props.name}
           class="accent-spot"
           checked={props.pick.isUnknown}
-          onChange={() => props.onPick(UNKNOWN)}
+          onChange={() => props.onPick(withUnknown(props.pick))}
         />
         {t("choice.unknown")}
       </label>

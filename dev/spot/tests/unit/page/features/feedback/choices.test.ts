@@ -6,6 +6,7 @@ import {
   optionOf,
   UNKNOWN,
   withOption,
+  withUnknown,
   withWritten,
 } from "../../../../../src/features/feedback/choices";
 import type { Question } from "../../../../../src/state/feedback";
@@ -82,6 +83,22 @@ test("Given a question that takes several with one picked and I don't know said,
   expect(withWritten(FRUITS, { labels: ["Pear"], written: "", isUnknown: true }, "Fig")).toEqual({
     labels: ["Pear"],
     written: "Fig",
+    isUnknown: false,
+  });
+});
+
+test("Given a question that takes several with an option picked and an answer written, when the user ticks I don't know, then I don't know alone is said", () => {
+  expect(withUnknown({ labels: ["Pear"], written: "Fig", isUnknown: false })).toEqual({
+    labels: [],
+    written: "",
+    isUnknown: true,
+  });
+});
+
+test("Given a question that takes several with I don't know said, when the user unticks it, then nothing is picked", () => {
+  expect(withUnknown({ labels: [], written: "", isUnknown: true })).toEqual({
+    labels: [],
+    written: "",
     isUnknown: false,
   });
 });

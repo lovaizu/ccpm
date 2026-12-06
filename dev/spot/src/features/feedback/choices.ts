@@ -50,6 +50,15 @@ export function withWritten(question: Question, pick: Pick, written: string): Pi
 export const UNKNOWN: Pick = { labels: [], written: "", isUnknown: true };
 
 /**
+ * Gives what the user picked for a question once they press "I don't know": where `pick` doesn't
+ * say it, that alone, in place of the options picked and what they wrote; where it does, as when
+ * they untick it on a question that takes several, nothing, so that the question has no answer.
+ */
+export function withUnknown(pick: Pick): Pick {
+  return pick.isUnknown ? NOTHING : UNKNOWN;
+}
+
+/**
  * Gives the answer that `pick` gives `question`, as the terminal's dialog gives it: `unknown`, the
  * words of "I don't know" in the page's language, where the user said so; else the labels picked,
  * in the order of the question's options, then what they wrote, its spaces at either end left off,
