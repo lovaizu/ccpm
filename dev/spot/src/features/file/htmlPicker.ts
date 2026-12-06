@@ -1,10 +1,14 @@
 // What the page and the picker in the frame of an HTML file say to each other, the picker that
 // spot's server/picker.ts holds and puts into the file, each a message whose `spot` names what it is:
 // the page tells it that Point turned on or off, and it tells the page the part that a click picked,
-// or that Esc turned Point off.
+// with the source of the file that the frame shows, or that Esc turned Point off.
 
-/** What the picker told the page: `picked`, with the marks of the part and of each element that holds it, nearest first; or `stopped`, as Esc turned Point off. */
-export type Heard = { kind: "picked"; marks: string[] } | { kind: "stopped" };
+/**
+ * What the picker told the page: `picked`, with the marks of the part and of each element that
+ * holds it, nearest first, and `shown`, the source of the file that the frame shows, which the
+ * marks lie in; or `stopped`, as Esc turned Point off.
+ */
+export type Heard = { kind: "picked"; marks: string[]; shown: string } | { kind: "stopped" };
 
 /** Gives the message that tells the picker that Point turned on, where `on` is true, or off. */
 export function pointMessage(on: boolean): { spot: "point"; on: boolean } {
@@ -17,13 +21,14 @@ export function pointMessage(on: boolean): { spot: "point"; on: boolean } {
  */
 export function heardOf(data: unknown): Heard | undefined {
   if (typeof data !== "object" || data === null) return undefined;
-  const { spot, marks, on } = data as Record<string, unknown>;
+  const { spot, marks, shown, on } = data as Record<string, unknown>;
   if (
     spot === "picked" &&
     Array.isArray(marks) &&
-    marks.every((mark) => typeof mark === "string")
+    marks.every((mark) => typeof mark === "string") &&
+    typeof shown === "string"
   ) {
-    return { kind: "picked", marks };
+    return { kind: "picked", marks, shown };
   }
   if (spot === "point" && on === false) return { kind: "stopped" };
   return undefined;

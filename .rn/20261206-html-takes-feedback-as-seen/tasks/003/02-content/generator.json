@@ -1,0 +1,21 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/server/html.ts",
+    "plugins/spot/server/picker.ts",
+    "dev/spot/src/features/file/htmlLines.ts",
+    "dev/spot/src/features/file/htmlPicker.ts",
+    "dev/spot/src/features/file/FileHtml.tsx",
+    "dev/spot/src/features/file/FileView.tsx",
+    "dev/spot/src/i18n/en.ts",
+    "dev/spot/src/i18n/ja.ts",
+    "dev/spot/tests/unit/server/html.test.ts",
+    "dev/spot/tests/unit/server/picker.test.ts",
+    "dev/spot/tests/unit/page/features/file/htmlLines.test.ts",
+    "dev/spot/tests/unit/page/features/file/htmlPicker.test.ts",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-Bgqc4u0O.js",
+    "plugins/spot/dist/assets/index-B8C12Dw0.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-1MGfj3it.js"
+  ]
+}

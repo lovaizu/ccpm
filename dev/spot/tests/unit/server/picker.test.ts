@@ -6,7 +6,13 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 // The picker, which holds no module's exports, as it runs in the frame by no module.
 const PICKER = "../../../../../plugins/spot/server/picker";
 
+// The source of the file that the frame shows, which the server puts in the picker's element.
+const SHOWN = '<section>\n  <h1><em>Deck</em></h1>\n</section>\n<p title="a &amp; b">plain</p>\n';
+
 GlobalRegistrator.register({ url: "http://127.0.0.1:7612/html/key/deck.html" });
+const pickerElement = document.createElement("script");
+pickerElement.setAttribute("data-spot-shown", SHOWN);
+document.head.append(pickerElement);
 await import(PICKER);
 
 // What the file's own handlers heard, and what the picker told the page.
@@ -60,9 +66,11 @@ test("Given Point off, when a part is clicked, then the file's own handler hears
   expect(heard).toEqual(["click"]);
 });
 
-test("Given Point on, when a part inside a marked element is clicked, then the page is told the marks of the elements that hold it, nearest first, and the file's own handler hears nothing", async () => {
+test("Given Point on, when a part inside a marked element is clicked, then the page is told the marks of the elements that hold it, nearest first, with the source the frame shows, and the file's own handler hears nothing", async () => {
   fromPage({ spot: "point", on: true });
-  expect(await toldAfter(() => em().click())).toEqual([{ spot: "picked", marks: ["2:3", "1:1"] }]);
+  expect(await toldAfter(() => em().click())).toEqual([
+    { spot: "picked", marks: ["2:3", "1:1"], shown: SHOWN },
+  ]);
   expect(heard).toEqual([]);
 });
 
@@ -75,7 +83,9 @@ test("Given a part picked, when another is clicked, then the file's own handler 
 
 test("Given Point on, when an element that no marked element holds is clicked, then the page is told no marks", async () => {
   fromPage({ spot: "point", on: true });
-  expect(await toldAfter(() => plain().click())).toEqual([{ spot: "picked", marks: [] }]);
+  expect(await toldAfter(() => plain().click())).toEqual([
+    { spot: "picked", marks: [], shown: SHOWN },
+  ]);
 });
 
 test("Given Point on, when a part is pressed, then the file's own handler hears no press", () => {

@@ -2,13 +2,14 @@
 // first into the file, so that it runs in the file's frame before the file's own: while the page
 // turns Point on, the part under the pointer, the nearest element that the file's source writes,
 // lights up, and a click picks it in place of what the click would do, telling the page where it
-// and each element that holds it start; a pick, or Esc, turns Point off. While Point is off, it
-// lets every event pass, so the file works as in a browser.
+// and each element that holds it start, with the source of the file that the frame shows, so that
+// the page finds those places in that version of the file alone; a pick, or Esc, turns Point off.
+// While Point is off, it lets every event pass, so the file works as in a browser.
 //
 // What it says to the page and hears from it, each a message whose `spot` names what it is:
 // - from the page, `{ spot: "point", on }`: Point turned on or off;
-// - to the page, `{ spot: "picked", marks }`: the marks of the part picked and of each element that
-//   holds it, nearest first;
+// - to the page, `{ spot: "picked", marks, shown }`: the marks of the part picked and of each element
+//   that holds it, nearest first, and the source of the file that the frame shows;
 // - to the page, `{ spot: "point", on: false }`: Esc turned Point off.
 // Also in the page's features/file/htmlPicker.ts.
 //
@@ -16,6 +17,9 @@
 (() => {
   // The attribute that carries where an element starts in the source. Also in marks.ts.
   const MARK = "data-spot-at";
+  // The source of the file that the frame shows, which html.ts puts in this script's element, the
+  // first in the file, by an attribute that html.ts names too.
+  const shown = document.querySelector("script[data-spot-shown]")?.getAttribute("data-spot-shown");
   // The presses that, while Point is on, reach none of the file's own handlers, so that a slide
   // framework turns no slide and a link leads nowhere on a pick.
   const PRESSES = ["pointerdown", "pointerup", "mousedown", "mouseup"];
@@ -110,7 +114,7 @@
       hold(event);
       const marks = partsOf(event).map((part) => part.mark);
       turn(false);
-      window.parent.postMessage({ spot: "picked", marks }, "*");
+      window.parent.postMessage({ spot: "picked", marks, shown }, "*");
     },
     true,
   );

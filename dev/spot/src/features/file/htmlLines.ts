@@ -1,8 +1,17 @@
 // Which source lines a part picked in an HTML file shown as it looks stands for: the lines from the
 // start tag of the nearest element that the source writes for it to its end tag, or to where the
-// browser ends it, as parse5, the parser of the HTML standard, reads the file.
+// browser ends it, as parse5, the parser of the HTML standard, reads the file; or why it stands for
+// none, as the file changed after the frame showed it, or as no element that the source writes holds
+// the part.
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import type { LineRange } from "../../state/feedback";
+
+/**
+ * What a picked part stands for: `lines`, its `range` of source lines; `changed`, none, as the file
+ * changed after the frame showed it, so that its marks may name other elements now; or `outside`,
+ * none, as no element that the source writes holds the part.
+ */
+export type Part = { kind: "lines"; range: LineRange } | { kind: "changed" } | { kind: "outside" };
 
 // The lines of each element that the source writes under `node`, the content of a template among
 // them, by where its start tag starts, as `<line>:<column>`.
@@ -26,17 +35,29 @@ function linesOfElements(
   return lines;
 }
 
+// Whether `shown`, a file's source, holds the lines `lines`, each without its line ending, split as
+// spot's scripts/file.ts splits the file for the page.
+function holdsLines(shown: string, lines: readonly string[]): boolean {
+  const split = shown.split(/\r?\n/);
+  // The line ending of the last line starts no line of its own.
+  if (split.at(-1) === "") split.pop();
+  return split.length === lines.length && split.every((line, index) => line === lines[index]);
+}
+
 /**
- * Gives the lines, counted from 1, that a part picked in the HTML file whose source is `text` stands
- * for, by `marks`, where the part and each element that holds it start, nearest first, each as
- * `<line>:<column>`: those of the first mark that starts an element of `text`, or undefined where
- * none does, as when the file changed after the page showed it.
+ * Gives what a part picked in an HTML file stands for, by `lines`, the file's lines as the page has
+ * them, each without its line ending; `shown`, the source of the file that the frame shows; and
+ * `marks`, where the part and each element that holds it start in `shown`, nearest first, each as
+ * `<line>:<column>`: the lines, counted from 1, of the first mark that starts an element of
+ * `shown`; `changed` where `shown` holds other lines than `lines`; or `outside` where no mark
+ * starts an element, none among them.
  */
-export function linesOfPart(text: string, marks: readonly string[]): LineRange | undefined {
-  const lines = linesOfElements(parse(text, { sourceCodeLocationInfo: true }), new Map());
+export function partOf(lines: readonly string[], shown: string, marks: readonly string[]): Part {
+  if (!holdsLines(shown, lines)) return { kind: "changed" };
+  const ranges = linesOfElements(parse(shown, { sourceCodeLocationInfo: true }), new Map());
   for (const mark of marks) {
-    const found = lines.get(mark);
-    if (found) return found;
+    const range = ranges.get(mark);
+    if (range) return { kind: "lines", range };
   }
-  return undefined;
+  return { kind: "outside" };
 }

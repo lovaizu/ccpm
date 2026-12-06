@@ -2,13 +2,15 @@
 // on each change to it, where they pick lines or the whole file and comment there, a Markdown file
 // shown rendered, its blocks, its code's lines and its tables' cells picked in place of lines, and
 // an HTML file shown as it looks, its threads beside its header, a part of it picked with Point in
-// the header, which a pick or Esc turns off, each until the user switches it to its source lines; and the lane at the right of the file, at the width the user picked, which holds
-// each thread on the file, and the comment being written, beside its element; the card open and the
+// the header, which a pick or Esc turns off, each until the user switches it to its source lines;
+// and the lane at the right of the file, at the width the user picked, which holds each thread on
+// the file, and the comment being written, beside its element; the card open and the
 // switch kept with where the user stands in the work; the x at the right of the file's header
 // closes the file, as an editor's tab does. Before a file is picked, or once it's closed, the page
 // lays out the same, saying what to do where the file goes, and the lane holds the questions asked
 // on no file, the plus at its top asking Claude Code a new one.
 import type { JSX } from "@solidjs/web";
+import { toast } from "@ui-sdk/solid/toast";
 import {
   createMemo,
   createSignal,
@@ -35,7 +37,7 @@ import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
 import { elementOf, elementsOf, markedOf } from "./element";
-import { linesOfPart } from "./htmlLines";
+import { partOf } from "./htmlLines";
 import FileLines from "./FileLines";
 import FileHtml from "./FileHtml";
 import FileMarkdown from "./FileMarkdown";
@@ -270,10 +272,13 @@ function OpenFile(props: { path: string; onClose: () => void }) {
                     <FileHtml
                       path={props.path}
                       pointing={pointing()}
-                      // A part whose element the source no longer holds picks nothing.
-                      onPick={(marks) => {
-                        const range = linesOfPart(lines().join("\n"), marks);
-                        if (range !== undefined) openForm(range);
+                      // A part opens the form on its lines only in the version of the file that the
+                      // frame shows, and tells the user why where it opens none.
+                      onPick={(marks, shown) => {
+                        const part = partOf(lines(), shown, marks);
+                        if (part.kind === "lines") openForm(part.range);
+                        else if (part.kind === "changed") toast.info(t("file.pickedChanged"));
+                        else toast.info(t("file.pickedOutside"));
                       }}
                       onStop={() => setPointing(false)}
                     />

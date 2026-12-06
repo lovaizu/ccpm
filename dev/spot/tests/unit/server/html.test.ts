@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from "bun:test";
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { parse, type DefaultTreeAdapterMap } from "parse5";
 import { addressOf, htmlFileOf } from "../../../../../plugins/spot/server/html";
 import { newFolder } from "../folders";
 
@@ -63,14 +64,26 @@ test("Given one HTML file, when servers of two tokens give its address, then eac
   expect(addressOf("docs/a.html", TOKEN)).not.toBe(addressOf("docs/a.html", OTHER_TOKEN));
 });
 
-test("Given an HTML file, when the browser asks for it at its address, then it gets the file as text/html with headers that sandbox it, the picker first and each start tag marked", async () => {
+test("Given an HTML file, when the browser asks for it at its address, then it gets the file as text/html with headers that sandbox it, the picker first carrying the source, and each start tag marked", async () => {
   writeFileSync(join(top, "docs", "slides", "a b.html"), "<h1>Deck</h1>");
   const address = addressOf("docs/slides/a b.html", TOKEN);
   expect(await answerOf(htmlFileOf(address, top, TOKEN))).toEqual({
     status: 200,
     headers: { ...HEADERS, "content-type": "text/html;charset=utf-8" },
-    text: `<script>${PICKER}</script><h1 data-spot-at="1:1">Deck</h1>`,
+    text: `<script data-spot-shown="<h1>Deck</h1>">${PICKER}</script><h1 data-spot-at="1:1">Deck</h1>`,
   });
+});
+
+test("Given an HTML file whose source holds quotes, an ampersand and CR LF, when the browser reads the picker's element, then it reads the source as it is", async () => {
+  const source = '<p title="a">Q&amp;A\r\n&quot;b\' &</p>\r\n';
+  writeFileSync(join(top, "docs", "a.html"), source);
+  const page = parse(
+    (await answerOf(htmlFileOf(addressOf("docs/a.html", TOKEN), top, TOKEN))).text,
+  );
+  const html = page.childNodes[0] as DefaultTreeAdapterMap["element"];
+  const head = html.childNodes[0] as DefaultTreeAdapterMap["element"];
+  const picker = head.childNodes[0] as DefaultTreeAdapterMap["element"];
+  expect(picker.attrs).toEqual([{ name: "data-spot-shown", value: source }]);
 });
 
 test("Given a stylesheet in a folder under the HTML file's, when the HTML file asks for it by a relative address, then it gets it as text/css", async () => {

@@ -65,6 +65,10 @@ const en = {
     rendered: "Rendered",
     point: "Point",
     pointDoes: "Click a part of the page to comment on its source lines. Esc stops.",
+    pickedChanged:
+      "spot: this file changed after the page showed it, so the part you picked may be on other lines now. To show the file as it is, switch to Source and back to Rendered, then pick again.",
+    pickedOutside:
+      "spot: the part you picked lies in no element that the file's source writes, so it has no lines to comment on. Pick a part inside one, or press + for the whole file.",
     resizeThreads: "Resize threads",
     line: (line: number) => `Line ${line}`,
     lines: (start: number, end: number) => `Lines ${start}-${end}`,

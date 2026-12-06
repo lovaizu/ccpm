@@ -10,13 +10,14 @@ import { heardOf, pointMessage } from "./htmlPicker";
  * Shows the HTML file at `path`, from the repository's top, as a browser shows it, in a frame that
  * fills the rest of the height of the box it lies in, a box laid out as a column. While `pointing`
  * is true, a click in the frame picks a part, and calls `onPick` with the marks of the part and of
- * each element that holds it, nearest first, as htmlPicker.ts gives them; a pick, or Esc in the
- * frame, calls `onStop`, as the picker turns Point off.
+ * each element that holds it, nearest first, and the source of the file that the frame shows, as
+ * htmlPicker.ts gives them; a pick, or Esc in the frame, calls `onStop`, as the picker turns Point
+ * off.
  */
 export default function FileHtml(props: {
   path: string;
   pointing: boolean;
-  onPick: (marks: string[]) => void;
+  onPick: (marks: string[], shown: string) => void;
   onStop: () => void;
 }) {
   const address = createMemo(() => htmlAddressOf(props.path));
@@ -27,7 +28,7 @@ export default function FileHtml(props: {
   const hear = (event: MessageEvent) => {
     if (frame === undefined || event.source !== frame.contentWindow) return;
     const heard = heardOf(event.data);
-    if (heard?.kind === "picked") props.onPick(heard.marks);
+    if (heard?.kind === "picked") props.onPick(heard.marks, heard.shown);
     if (heard !== undefined) props.onStop();
   };
   onSettled(() => {
