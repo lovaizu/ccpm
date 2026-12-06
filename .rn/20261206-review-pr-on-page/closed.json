@@ -37,6 +37,14 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "The page keeps its mode, Local or PR, in the view in .spot/, with the file picked and the card open, so that the next /spot:up opens a review in PR mode where the user left it.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

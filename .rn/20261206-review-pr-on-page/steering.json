@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "007",
-      "task": "The page keeps its mode, Local or PR, in the view in .spot/, with the file picked and the card open, so that the next /spot:up opens a review in PR mode where the user left it.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "006",
       "task": "spot's architecture document, dev/spot/architecture.md, tells PR mode as built: the scripts pr and diff, the side of a comment's lines, and how the page switches between Local and PR.",
       "kind": "architecture",

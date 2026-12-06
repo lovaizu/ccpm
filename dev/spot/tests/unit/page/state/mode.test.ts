@@ -1,8 +1,9 @@
-import { settle } from "../browser";
+import { asked, reply, settle } from "../browser";
 import { mountAt } from "../router";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
-import { useMode, type Mode } from "../../../../src/state/mode";
+import { useKeptMode, useMode, type Mode } from "../../../../src/state/mode";
+import { keptView, restoreView } from "../../../../src/state/view";
 
 // The mode at the address `url`, and the function that chooses another, under the router.
 async function modeAt(url: string) {
@@ -40,4 +41,48 @@ test("Given PR, when the user chooses Local, then it's Local and the address nam
   flush();
   await settle();
   expect([mode(), history.get()]).toEqual(["local", "/?path=a.md"]);
+});
+
+test("Given a restored page that kept PR, when the address names no mode, then the address names PR in place of the one in history", async () => {
+  restoreView({ seen: [], picked: "a.md", mode: "pr" });
+  asked.length = 0;
+  const history = await mountAt("/?path=a.md", useKeptMode);
+  const named = history.get();
+  history.back();
+  expect([named, history.get(), asked]).toEqual(["/?path=a.md&mode=pr", "/?path=a.md&mode=pr", []]);
+});
+
+test("Given a restored page that kept no mode, when the address names none, then nothing changes", async () => {
+  restoreView({ seen: [] });
+  asked.length = 0;
+  const history = await mountAt("/", useKeptMode);
+  expect([history.get(), asked]).toEqual(["/", []]);
+});
+
+test("Given a restored page that kept PR, when the address names PR, then nothing changes", async () => {
+  restoreView({ seen: [], mode: "pr" });
+  asked.length = 0;
+  const history = await mountAt("/?mode=pr", useKeptMode);
+  expect([history.get(), asked]).toEqual(["/?mode=pr", []]);
+});
+
+test("Given a restored page that kept no mode, when the address names PR, then the page keeps PR", async () => {
+  restoreView({ seen: [], picked: "a.md" });
+  reply("PUT /api/view");
+  await mountAt("/?path=a.md&mode=pr", useKeptMode);
+  expect(keptView()).toEqual({ seen: [], picked: "a.md", mode: "pr" });
+});
+
+test("Given a page opened in the PR it kept, when the user chooses Local, then the address names no mode and the page keeps none", async () => {
+  restoreView({ seen: [], mode: "pr" });
+  reply("PUT /api/view");
+  let choose: (mode: Mode) => void = () => {};
+  const history = await mountAt("/", () => {
+    useKeptMode();
+    [, choose] = useMode();
+  });
+  choose("local");
+  flush();
+  await settle();
+  expect([history.get(), keptView()]).toEqual(["/", { seen: [], mode: undefined }]);
 });

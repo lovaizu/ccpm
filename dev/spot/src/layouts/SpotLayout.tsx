@@ -21,7 +21,7 @@ import SessionLink from "../features/session/SessionLink";
 import { LANGUAGE_NAMES, nextLanguage, t } from "../i18n/language";
 import { pathsOfFiles } from "../state/files";
 import { readKeys } from "../state/keys";
-import { useMode } from "../state/mode";
+import { useKeptMode, useMode } from "../state/mode";
 import { useKeptPick, usePicked } from "../state/picked";
 import {
   keepWidth,
@@ -57,7 +57,7 @@ function nameOfScheme(name: SchemeName): string {
  * turns the page to the next of them. The switch beside spot's name shows the files of the
  * repository as they stand, Local, or those that the branch's pull request changes, PR, asked again
  * on each change that the server tells. An address that names no file shows the file that the user
- * picked last.
+ * picked last, and the page opens in the mode that the user left.
  */
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();
@@ -68,6 +68,7 @@ export default function SpotLayout(props: ParentProps) {
   const [inUse, turnScheme] = useScheme();
   const [language, turnLanguage] = useLanguage();
   useKeptPick();
+  useKeptMode();
   onSettled(() => {
     const disconnect = connect();
     void readKeys();

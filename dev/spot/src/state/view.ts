@@ -1,7 +1,7 @@
 // Where the user stands in the work: the answers they've seen, the file they picked, the card open
-// in that file's lane, and whether a Markdown file shows rendered, as spot's server keeps them in
-// the repository's .spot/, so that a reload, or the page of the server's next run, goes on where the
-// user left off.
+// in that file's lane, whether a Markdown file shows rendered, and the mode, Local or PR, as spot's
+// server keeps them in the repository's .spot/, so that a reload, or the page of the server's next
+// run, goes on where the user left off.
 import { createSignal } from "solid-js";
 import { isObject, keep } from "../api/server";
 import { t } from "../i18n/language";
@@ -36,7 +36,8 @@ function viewOf(value: unknown): View {
     !value.seen.every((id) => typeof id === "string") ||
     (value.picked !== undefined && typeof value.picked !== "string") ||
     (value.open !== undefined && !isObject(value.open)) ||
-    (value.rendered !== undefined && typeof value.rendered !== "boolean")
+    (value.rendered !== undefined && typeof value.rendered !== "boolean") ||
+    (value.mode !== undefined && value.mode !== "pr")
   ) {
     throw new Error(t("notice.badView"));
   }
