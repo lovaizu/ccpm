@@ -67,9 +67,10 @@ everything else thoroughly.
 - P8: the user's machine as they left it
   - P8.1: what lies outside the work, such as a tool's settings for every project, the tools
     installed for every project, and the home folder, changes only where the user agrees to the
-    change, as their own setup rests on it and no aim of the work makes it the work's, while what
-    the repository's own commands do as the repository sets them, such as its checks filling a
-    cache in the home folder, is the work's, as the user set the repository up to do it.
+    change, as their own setup rests on it and no aim of the work makes it the work's. The work is
+    the worktree, each folder that rn gives a role for its task, such as the one where a trial
+    runs, and what the repository's own commands do as the repository sets them, such as its
+    checks filling a cache in the home folder, as the user set the repository up to do it.
   - P8.2: the user hears of each change made outside the work in rn's next message to them, with
     how to undo it.
 
@@ -322,9 +323,8 @@ Strategies:
   the script gets the path after the shell expands it, and so brings back the danger that the
   prompt guards against.
 - One rule of the machine outside the work, which every role reads at its start, the orchestrator
-  among them. The work is the worktree, each folder that rn's scripts give a role, such as the
-  evaluator's trial folder, and what the repository's own commands do as the repository writes
-  them, such as its checks filling their caches. A role leaves the machine outside it as it found
+  among them. The work is as P8.1 bounds it, and rn's scripts make each folder that it gives a
+  role, such as the evaluator's trial folder. A role leaves the machine outside it as it found
   it, even where a goal of its task, such as passing the repository's checks, seems to need a
   change there. It does the rest of its task, and names in its last message each change that it
   needs there, or made there anyway, with the command, why, and what went undone or unchecked for
@@ -386,12 +386,12 @@ sequenceDiagram
     U->>O: the question, in their own words [P2.7]
     O->>U: the answer with why, from the steering, the deliverables, and the Rounds of the tasks under way, changing nothing [P2.7]
   end
-  opt a step of the orchestrator's own seems to need a change on the machine outside the worktree, at any point [P8.1]
+  opt a step of the orchestrator's own seems to need a change on the machine outside the work, at any point [P8.1]
     O->>U: the change, why, and what goes undone or unchecked without it, for the user to decide [P8.1]
     U->>O: decides [P8.1]
     opt the user agrees [P8.1]
       O->>O: makes only what they agreed to [P8.1]
-      O->>U: in its next reply, each change made outside the worktree, where it lies, and how to undo it [P8.2]
+      O->>U: in its next reply, each change made outside the work, where it lies, and how to undo it [P8.2]
     end
   end
   loop each task, first to last, the orchestrator adding and dropping tasks as the work shows what the solution takes [P1.2]
@@ -411,22 +411,22 @@ sequenceDiagram
             G->>G: leaves the act undone, goes on with the rest, and asks for it in its reply, saying what it would do and why [P2.1]
           end
         end
-        opt the task seems to need a change on the machine outside the worktree, such as a tool that a check runs [P8.1]
+        opt the task seems to need a change on the machine outside the work, such as a tool that a check runs [P8.1]
           G->>G: leaves the change unmade, goes on with the rest, and names it in its reply, with the command, why, and what went undone or unchecked for its lack [P8.1]
         end
         G-->>O: ends, with the Round written (Round) [P5.2]
         H->>S: checks the result against its schema, and moves the task on to its evaluator (Round, Steering) [P5.3]
-        opt the generator's reply asks for an act left undone, or names a change outside the worktree that it needs [P2.1, P8.1]
+        opt the generator's reply asks for an act left undone, or names a change outside the work that it needs [P2.1, P8.1]
           O->>U: what the act or the change would do and why, weighed first, for the user to decide in the conversation [P4.1, P8.1]
           U->>O: decides [P2.1, P8.1]
-          opt the user agrees to a change outside the worktree [P8.1]
+          opt the user agrees to a change outside the work [P8.1]
             O->>O: makes only what they agreed to [P8.1]
           end
         end
-        opt a change made outside the worktree, one that the user agreed to, or one that the generator's reply names as made anyway [P8.2]
-          O->>U: in its next reply, each change made outside the worktree, where it lies, and how to undo it [P8.2]
+        opt a change made outside the work, one that the user agreed to, or one that the generator's reply names as made anyway [P8.2]
+          O->>U: in its next reply, each change made outside the work, where it lies, and how to undo it [P8.2]
         end
-        Note over G,I: every role of the work names a change outside its worktree in its reply the same way, and the orchestrator meets it the same way [P8.1, P8.2]
+        Note over G,I: every role of the work names a change outside the work in its reply the same way, and the orchestrator meets it the same way [P8.1, P8.2]
         O->>E: starts one with the deliverable and what it judges by, the outcome and the target solution among it (Round, Best practice) [P3.2]
         E->>S: makes a folder of the people's starting state, a clone of the worktree as it stands [P3.2]
         E->>E: tries it there as its people would, and names for each condition what's good or what would make it good [P3.2]
