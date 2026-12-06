@@ -7,7 +7,7 @@ line below holds. -->
 
 ### Added
 
-- **PR** in the page's header shows the files that your branch's pull request changes, each as its diff, where you comment on added or removed lines, and Claude Code commits and pushes each fix to the pull request. **Local** brings back your repository's files as they stand.
+- **PR** in the page's header lists the files that your branch's pull request changes, and opens each as its diff. You comment on added or removed lines, and Claude Code commits and pushes each fix to the pull request. **Local** brings back your repository's files as they stand.
 
 ## [0.2.0] - 2026-12-03
 

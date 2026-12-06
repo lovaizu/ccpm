@@ -18,8 +18,9 @@ the two items below and the README's lines on the pull request's diff hold. -->
 
 - spot doesn't review a pull request other than your branch's: check out the other one's branch,
   such as by `gh pr checkout <number>`, and run `/spot:up` there.
-- spot doesn't post your comments on the pull request: they and their threads stay in your session
-  and on the page, and only the fixes reach the pull request, as commits that Claude Code pushes.
+- spot doesn't post your comments on the pull request: the comments and their threads stay in your
+  session and on the page, and only the fixes reach the pull request, as commits that Claude Code
+  pushes.
 - spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.
 - spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'
   reviews, use the pull request.
@@ -199,17 +200,18 @@ itself, one at a time, so that two changes never undo each other.
 two answers below hold. -->
 
 Yes. **PR** in the page's header lists the files that your branch's pull request changes, and a
-file opens as its diff, colored by its language. There you select added or removed lines and
-comment on them, as on a file. The prompt names the file, the lines, and their side of the diff,
-old for removed lines and new for the rest, and says that the comment is on the pull request's
-diff, so Claude Code commits and pushes each fix to the pull request. The diff shows each fix with
-no reload. **Local** brings back your repository's files as they stand.
+file opens as its diff, colored by its language. In the diff, you select added or removed lines and
+comment on them, as on a file. The prompt names the file, the lines, and their side of the diff:
+old for removed lines, and new for the rest. The prompt also says that the comment is on the pull
+request's diff, so Claude Code commits and pushes each fix to the pull request. **Local** brings
+back your repository's files as they stand.
 
 ### "Does the diff show what the pull request holds?"
 
 Yes, and each fix not yet pushed. git on your machine reads the diff from where your branch left
-the pull request's base branch, as GitHub's **Files changed** does, to your working tree, so a fix
-shows the moment Claude Code makes it. `gh` gives only the name of the base branch.
+the pull request's base branch to your working tree. GitHub's **Files changed** starts its diff at
+the same place. As the diff ends at your working tree, the page shows each fix the moment Claude
+Code makes it, with no reload. spot asks `gh` only for the name of the base branch.
 
 ### "Can you review a Markdown file as it reads?"
 

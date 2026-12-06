@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "spot's README tells PR mode for its user: the non-goal on diffs goes, and How it works answers how they review a pull request's diff on the page; the CHANGELOG adds 0.3.0, and plugin.json and the README say version 0.3.0.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}

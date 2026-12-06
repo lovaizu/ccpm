@@ -1,8 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "plugins/spot/README.md",
-    "plugins/spot/CHANGELOG.md",
-    "plugins/spot/.claude-plugin/plugin.json"
-  ]
-}
