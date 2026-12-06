@@ -21,6 +21,12 @@
   },
   "tasks": [
     {
+      "id": "005",
+      "task": "spot's version stays 0.2.0 in plugin.json and the README, and the CHANGELOG gives PR mode under ## [Unreleased] with no heading of a version.",
+      "kind": "readme",
+      "next": "fixer"
+    },
+    {
       "id": "002",
       "task": "spot's mod, scripts, and server give the page the files that the branch's pull request changes and each file's unified diff, from the merge base with the pull request's base branch to the working tree, and a comment on the diff carries the side of its lines into a prompt that says it's on the pull request's diff, with unit tests at the coverage the checks take.",
       "kind": "code",
@@ -44,9 +50,10 @@
     "The diff is drawn by @pierre/diffs (Apache-2.0), as it highlights with Shiki, which the page already uses, takes a unified patch as git gives it, and has line annotations for comment cards; its version is pinned.",
     "PR mode shows the unified diff alone, as the least that serves the review.",
     "A comment on the diff names its file, its lines, and the side they're on, old for removed lines and new for the rest, and says it's on the pull request's diff, so that Claude Code commits and pushes the fix to the pull request.",
-    "spot's version rises to 0.3.0, as PR mode is a feature that users see; the release stays the user's to call.",
     "The user checks the work by running /spot:up on a real pull request, such as this work's, reviewing its diff in PR mode, and seeing each fix reach the pull request.",
-    "The README's Walkthrough stays on Local mode, as How it works tells PR mode and a walkthrough of it would need a real run of PR mode, which no reader is at a loss without."
+    "The README's Walkthrough stays on Local mode, as How it works tells PR mode and a walkthrough of it would need a real run of PR mode, which no reader is at a loss without.",
+    "spot's version stays 0.2.0 in plugin.json and the README until the user releases rn and spot together once the open issues settle; the CHANGELOG gives each change that users see under ## [Unreleased], in Keep a Changelog form, with no heading of a version.",
+    "The user talks with this session through another session that reads its output and brings the user's answers here; questions and confirmations are written here, each whole on its own."
   ],
   "rn": "0.14.2"
 }
