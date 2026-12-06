@@ -1,0 +1,49 @@
+{
+  "ost": {
+    "outcome": "A user who reads rn's records of a work sees each task whose deliverable rn's orchestrator weighed as holding as it is recorded as completed, and no role runs only to close it, as issue #139 asks.",
+    "opportunities": [
+      {
+        "opportunity": "A task whose evaluator's points the orchestrator weighs as needing nothing can't close as completed: it is made again, mended with nothing to mend, or recorded as canceled though its deliverable is made.",
+        "solutions": [
+          {
+            "solution": "The aim's next takes completed, and `steering aim` closes a task given it as completed, by the same way that closes a task left out as canceled, with no role started; where the task still has its refactoring to take, the orchestrator gives refactorer instead. The task's state that waits on the orchestrator's weighing, weigh, is renamed orchestrator, so that each value of next names who takes the task next, and a record of an older rn that holds weigh is still read.",
+            "target": true,
+            "assumptions": [
+              "A task that the aim gives next completed closes as completed, with no role started, as the unit tests show.",
+              "Each value of next that the scripts write and read names who takes the task next, orchestrator in place of weigh, as the unit tests show.",
+              "A steering or a closed task that an older rn wrote with next weigh is still read, as the unit tests show."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Give the aim's next the value completed, closed as completed by `steering aim` the way a task left out is closed as canceled, rename the next value weigh to orchestrator in the schemas and scripts, read weigh in an older rn's records as orchestrator, and show each with unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "002",
+      "task": "Bring dev/rn/architecture.md and rn's prompts in step with the next value completed and the state named orchestrator, where their words no longer match.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "003",
+      "task": "Raise rn's version to 0.14.3 in plugin.json, and say in the CHANGELOG what the change is worth to rn's users.",
+      "kind": "general"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #139.",
+    "Where the weighing finds that no point needs a mend, the aim's next in aim.schema.json takes completed, and record.py closes the task as completed by the same way that closes a task left out as canceled; where the task still has its refactoring to take, the orchestrator gives refactorer. A unit test shows that a task given completed starts no role and closes as completed. No file or role is added.",
+    "The state weigh is renamed orchestrator, so that every value of next names the role that takes the task next; a weigh left in an older rn's records is still read.",
+    "rn's version is raised, and the CHANGELOG says the change; it is a fix that users see only in the records, so the patch part rises, to 0.14.3, under Fixed.",
+    "The user checks the work by the unit tests; no deliverable is shown to them before the hand-over."
+  ],
+  "rn": "0.14.2"
+}
