@@ -24,7 +24,8 @@
       "task": "dev/spot/architecture.md says, in the document's present shape, how the HTML view is served, kept apart, picked, and reloaded, and why; only its part of the HTML view is judged by the architecture best practice.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
