@@ -145,10 +145,11 @@ sequenceDiagram
   engine gives `$.http.fetch` but nothing that listens, so the mod can't take a request from the
   browser or the server.
 - **The server keeps the work in `.spot/` at the repository's top, and the preferences in spot's
-  data folder.** The threads and the view belong to one repository, so the next `/spot:up` there
-  goes on where the user left off. The scheme, the language, and the widths are the same in every
-  repository. `.spot/` holds a `.gitignore` of its own, `*`, and the server writes each file whole
-  through a `.new` file that takes its place.\
+  data folder.** The threads and the view, the file picked, the card open, and the mode among them,
+  belong to one repository, so the next `/spot:up` there goes on where the user left off. The
+  scheme, the language, and the widths are the same in every repository. `.spot/` holds a
+  `.gitignore` of its own, `*`, and the server writes each file whole through a `.new` file that
+  takes its place.\
   Over: a line in the user's `.gitignore`, which changes the user's repository.
 - **`claude --resume` starts the server again on the same address and port, with the same
   token.** The mod keeps them in its store as the session ends, so a page left open links to the
@@ -207,8 +208,13 @@ sequenceDiagram
 - **A comment in PR mode says that it's on the pull request's diff, whether it names lines or the
   file alone.** Claude Code then commits and pushes its fix to the pull request, so the fix
   reaches the pull request with no word from the user beyond the talk.
-- **The page keeps the mode in the address, as its search parameter `mode`.** A reload or a step
-  back shows the same mode, and the address keeps its token and the file that it names.
+- **The page keeps the mode in the address, as its search parameter `mode`, and in the view in
+  `.spot/`.** A reload or a step back shows the same mode, and the address keeps its token and the
+  file that it names. The address that `/spot:up` gives names no mode, so the page that it opens
+  takes the mode from the view, as it takes the file picked. From then on, the view keeps each mode
+  that the address names, so that a Local chosen or reached by a step back holds.\
+  Over: the address alone, which opens each `/spot:up` in Local, though the user asked that the next
+  `/spot:up` open where they left off, the mode included.
 - **The page asks `pr` one asking at a time, and the changes that come while one runs share the
   next.** Each asking runs gh over the network, and a fix writes many files at once, which would
   start an asking each.
