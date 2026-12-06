@@ -1,6 +1,6 @@
 {
  "spot": "0.1.0",
- "how": "Recorded from spot's real server, started from plugins/spot/server/index.ts on a repository of its own, as the page asked each request with the token of the server and the mod posted each step to its socket; then curated: the repository's path put as /work/demo, the date header left out, and the body of Bun's page of an error left out.",
+ "how": "Recorded from spot's real server, started from plugins/spot/server/index.ts on a repository of its own, as the page asked each request with the token of the server and the mod posted each step to its socket; then curated: the repository's path put as /work/demo, the date header left out, and the body of Bun's page of an error left out. The replies POST /api/choices come the same way from the server of spot 0.2.0 with the card for Claude Code's choices, once the page sent a comment and the mod posted a question of its turn: the page's answer, then the same answer again.",
  "replies": {
   "POST /api/commands, a comment": {
    "request": {
@@ -236,6 +236,29 @@
     "transfer-encoding": "chunked"
    },
    "body": "event: ready\ndata: {\"threads\":[{\"id\":\"c2f228bc-c376-45e8-b6a0-6fa871c8f79f\",\"path\":\"docs/a.svg\",\"exchanges\":[{\"id\":\"c2f228bc-c376-45e8-b6a0-6fa871c8f79f\",\"comment\":\"Bigger?\",\"progress\":\"taken\"}]}],\"view\":{\"seen\":[\"4e3a84e1-4c39-47bd-ac54-59271cfaab02\"],\"picked\":\"README.md\",\"open\":{\"kind\":\"form\",\"range\":{\"start\":1,\"end\":1}},\"rendered\":false},\"preferences\":{\"scheme\":\"dark\",\"language\":\"ja\",\"files\":240,\"lane\":320},\"session\":{\"isBusy\":false,\"branch\":\"main\"},\"version\":\"0.1.0\"}\n\n: keep-alive\n\n"
+  },
+  "POST /api/choices": {
+   "request": {
+    "method": "POST",
+    "path": "/api/choices"
+   },
+   "status": 202,
+   "headers": {
+    "content-length": "0"
+   },
+   "body": ""
+  },
+  "POST /api/choices, the card took an answer": {
+   "request": {
+    "method": "POST",
+    "path": "/api/choices"
+   },
+   "status": 409,
+   "headers": {
+    "content-length": "51",
+    "content-type": "text/plain;charset=utf-8"
+   },
+   "body": "spot: the card has ended, or already took an answer"
   }
  }
 }

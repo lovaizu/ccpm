@@ -1,5 +1,7 @@
 // What passes between the page and the mod: each command that the page sends, held until the mod
-// takes it, and each event that the page is sent on its stream.
+// takes it, each answer to a card that the page gives, held for the mod the same way, and each
+// event that the page is sent on its stream.
+import { isAnswers, questionsIn, type Answers, type Question } from "./choice";
 import { isObject, WrongMessage } from "./message";
 import type { Progress } from "./thread";
 
@@ -136,6 +138,53 @@ export function handoffOf(text: string): { id: string; handoff: string } {
     'a handoff\'s "handoff" must be the text that Claude Code handed the question on with',
   );
   return { id, handoff };
+}
+
+/**
+ * Gives the id and the questions of the mod's JSON, `{ "id": <a command's id>, "questions": [...] }`,
+ * with AskUserQuestion's questions that the turn of that command's prompt asks, as questionsIn of
+ * choice.ts reads them. Throws WrongMessage, naming what it accepts, for any other text.
+ */
+export function askedOf(text: string): { id: string; questions: Question[] } {
+  const message = objectOf(text, "a question");
+  return { id: idOf(message.id, "a question"), questions: questionsIn(message.questions) };
+}
+
+// The answers of `what`'s JSON, as choice.ts's isAnswers takes them. Throws WrongMessage, saying
+// that the "answers" of `what` must be such, for any other value.
+function answersOf(answers: unknown, what: string): Answers {
+  if (!isAnswers(answers)) {
+    throw new WrongMessage(
+      `${what}'s "answers" must be an object that maps each question's text to its answer's text`,
+    );
+  }
+  return answers;
+}
+
+/**
+ * Gives the id and the answers of the mod's JSON, `{ "id": <a command's id>, "answers": {...} }`,
+ * with the answers that reached Claude Code for the open card of that command's comment or reply,
+ * or `{ "id": <a command's id> }` where its question closed with no answer. Throws WrongMessage,
+ * naming what it accepts, for any other text.
+ */
+export function choiceEndOf(text: string): { id: string; answers?: Answers } {
+  const message = objectOf(text, "an ended card");
+  const id = idOf(message.id, "an ended card");
+  if (message.answers === undefined) return { id };
+  return { id, answers: answersOf(message.answers, "an ended card") };
+}
+
+/**
+ * Gives the id and the answers of the page's JSON, `{ "id": <a command's id>, "answers": {...} }`,
+ * with what the user answered on the open card of that command's comment or reply. Throws
+ * WrongMessage, naming what it accepts, for any other text.
+ */
+export function chosenOf(text: string): { id: string; answers: Answers } {
+  const message = objectOf(text, "a choice");
+  return {
+    id: idOf(message.id, "a choice"),
+    answers: answersOf(message.answers, "a choice"),
+  };
 }
 
 /** Gives whether a command's result is a refusal, `{ "error": <why> }`, as the mod writes one. */

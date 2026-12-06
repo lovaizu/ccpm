@@ -2,11 +2,12 @@
 // on a file's lines, on the file as a whole, or on no file, as a question, its comment and replies
 // each with where it stands until Claude Code's answer comes, then with the answer, Claude Code's
 // quick word where one came while it waited, what Claude Code said as it handed it to a subagent
-// where it did, whether the user has seen each answer, how many lie on each file, and which files
-// hold an answer that the user hasn't seen; and how the user opens one, replies in it, and resolves
-// it, or all on a file at once.
+// where it did, each card of questions to choose that its turn asked, whether the user has seen
+// each answer, how many lie on each file, and which files hold an answer that the user hasn't seen;
+// and how the user opens one, replies in it, answers its card, and resolves it, or all on a file at
+// once.
 import { createStore } from "solid-js";
-import { resolveThread } from "../api/server";
+import { answerChoice, resolveThread } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
@@ -31,9 +32,18 @@ export type LineRange = NonNullable<Thread["lines"]>;
  * Code's answer to it, or `interrupted` where the user interrupted that turn; with `interim`, Claude
  * Code's quick word of what it was busy with, where one came while it waited; with `handoff`, the
  * sentence that Claude Code ended its turn with as it handed it to a subagent, whose report is then
- * the answer.
+ * the answer; with `choices`, each card of questions to choose that its turn asked.
  */
 export type Exchange = Thread["exchanges"][number];
+
+/**
+ * A card of questions to choose, open while it has no `ended`, then with the answers that reached
+ * Claude Code, or none.
+ */
+export type Choice = NonNullable<Exchange["choices"]>[number];
+
+/** A question of a card: its text, its header, its options, and whether it takes several. */
+export type Question = Choice["questions"][number];
 
 const [threads, setThreads] = createStore<Record<string, Thread>>({});
 
@@ -162,6 +172,15 @@ export async function comment(
  */
 export async function reply(thread: string, text: string): Promise<Sent> {
   return sent("reply", { thread, comment: text });
+}
+
+/**
+ * Sends `answers`, each question's text mapped to its answer, for the open card of the comment or
+ * reply `id`, which the thread shows ended once Claude Code takes them. Throws what
+ * `answerChoice()` of api/server.ts throws.
+ */
+export async function choose(id: string, answers: Record<string, string>): Promise<void> {
+  await answerChoice(id, answers);
 }
 
 /** Takes the thread `id` off the page. Throws what `resolveThread()` of api/server.ts throws. */

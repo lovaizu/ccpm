@@ -14,8 +14,6 @@ header comment says what that file does.
 
 ```mermaid
 flowchart LR
-  %% TODO(rn@ccpm): the way of a question to choose, which task 003 of the steering makes: the
-  %% tool.call hook on AskUserQuestion, POST /questions and /choices, and POST /api/choices.
   subgraph CC["Claude Code session"]
     SK["/spot:up and /spot:dn skills"]
     T["MCP tools mcp__spot__start and mcp__spot__stop"]
@@ -42,9 +40,6 @@ the server and gives the page's address. The mod then pulls the page's commands 
 `hooks/commands.ts`: a comment or a reply becomes a prompt, `compact` and `clear` run as slash
 commands, and `tree`, `file`, and `keys` run as scripts of `plugins/spot/scripts`. Each result,
 step, and answer goes back to the server, which sends it to the page as an event.
-
-<!-- TODO(rn@ccpm): the way of a question to choose, which task 003 of the steering makes, so that
-the paragraph below holds. -->
 
 A question to choose that the main loop asks in the turn of a comment or reply goes to the server
 too. The server shows the question as a card in that comment's thread. The page's answer comes back
@@ -93,9 +88,6 @@ sequenceDiagram
 ```
 
 ## A question to choose, from the call to its answer
-
-<!-- TODO(rn@ccpm): the way of a question to choose, which task 003 of the steering makes, so that
-the sequence below holds. -->
 
 ```mermaid
 sequenceDiagram
@@ -223,9 +215,6 @@ sequenceDiagram
   failing. The server started again by `claude --resume` takes the kept port alone.\
   Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
   each start too, which needs a new `sbx port publish` each time.
-
-<!-- TODO(rn@ccpm): the way of a question to choose, which task 003 of the steering makes, so that
-the decisions below hold. -->
 
 - **A question to choose shows on the page only where the main loop asks it in the turn of a
   comment or reply, as a card in that comment's thread.** The user is talking in that thread then,

@@ -53,7 +53,8 @@ what the real thing gave, and each record file names the real thing it comes fro
 that made it:
 
 - [unit/hooks/engine.ts](unit/hooks/engine.ts), Claude Code's engine that the mod runs in, from
-  [claude-code-2.1.334.json](unit/hooks/recorded/claude-code-2.1.334.json).
+  [claude-code-2.1.334.json](unit/hooks/recorded/claude-code-2.1.334.json), and for a question to
+  choose, from [claude-code-2.1.337.json](unit/hooks/recorded/claude-code-2.1.337.json).
 - [unit/page/browser.ts](unit/page/browser.ts), the browser's requests to spot's server, from
   [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json) and
   [chromium-159.json](unit/page/recorded/chromium-159.json).

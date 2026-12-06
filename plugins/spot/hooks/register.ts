@@ -10,9 +10,11 @@
 // handed it on ends with, as a note beside that answer to come, as soon as that turn ends; when
 // Claude Code's quick word is
 // asked for a prompt of the page, at once while it's busy with a turn, which goes to the server
-// under that prompt's id too; and when the session that the page's header shows is told to
-// the server: as the server starts, as each turn starts and ends, and once the conversation is
-// cleared or compacted.
+// under that prompt's id too; which question to choose that the main loop asks shows on the page as
+// a card in that prompt's thread, beside the terminal's dialog, and which answer, the page's or the
+// dialog's, ends it and reaches Claude Code; and when the session that the page's header shows is
+// told to the server: as the server starts, as each turn starts and ends, and once the conversation
+// is cleared or compacted.
 import type {
   AgentReportInput,
   EngineInterface,
@@ -22,6 +24,7 @@ import type {
   Timer,
   TurnCompleteInput,
 } from "claude-code";
+import type { Answers } from "../server/choice";
 import { isEveryAddress } from "../server/every";
 import type { Session } from "../server/session";
 import type { Progress as ThreadProgress } from "../server/thread";
@@ -107,12 +110,17 @@ function serve(
 /** A prompt of the page waiting to go to the session, and what hears whether the session took it. */
 type Waiting = { id: string; text: string; command: string; taken: (result: unknown) => void };
 
+/** How a card of questions ended, which goes to the server under its prompt's id. */
+type Ended = { id: string; answers?: Answers };
+
 /**
  * The server this session runs, where /spot:up started one, the session as the page's header shows
  * it, whether a pull is under way, the prompts of the page waiting to go to the session, the id of
  * the one in the session whose turn hasn't ended, the id of the prompt that each turn under way
  * started, by the turn's id, the ids of the prompts whose turn under way handed them to a
- * subagent, and the id of the prompt that each such subagent answers, by the subagent's id.
+ * subagent, the id of the prompt that each such subagent answers, by the subagent's id, what takes
+ * the page's answer to the card that waits in the thread of each prompt, by the prompt's id, and
+ * each card that ended since the last pull.
  */
 type State = {
   running?: Running;
@@ -123,6 +131,8 @@ type State = {
   turns: Map<string, string>;
   handed: Set<string>;
   answering: Map<string, string>;
+  asking: Map<string, (answers: Answers) => void>;
+  ended: Ended[];
 };
 
 /** Whether the turn of the main loop that the page's prompt `id` starts has started. */
@@ -299,13 +309,28 @@ async function runCommand(
   });
 }
 
+/**
+ * Posts to the server how each card that ended since the last pull ended, then takes the page's
+ * commands: a `choice`, the page's answers to the card in the thread of the prompt of its id, goes
+ * to the question that waits there, and is dropped where none waits, as once the dialog answered;
+ * every other command runs, its result going to the server. The cards' ends go from here, as the
+ * engine refuses each call of a hook whose dispatch the user ended, as by closing the dialog.
+ */
 async function pull($: EngineInterface, state: State, socket: string): Promise<void> {
   if (state.isPulling) return;
   state.isPulling = true;
+  for (const ended of state.ended.splice(0)) {
+    void postToPage($, state, "/choices", ended, "how Claude Code's question ended");
+  }
   try {
     const taken = await $.http.fetch(`${SOCKET_URL}/commands`, { socketPath: socket });
-    for (const command of JSON.parse(taken.text) as Command[])
-      void runCommand($, state, socket, command);
+    for (const command of JSON.parse(taken.text) as Command[]) {
+      if (command.command === "choice") {
+        state.asking.get(command.id)?.(command.params.answers as Answers);
+      } else {
+        void runCommand($, state, socket, command);
+      }
+    }
   } finally {
     state.isPulling = false;
   }
@@ -499,8 +524,10 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
  * busy with, where the prompt came while a turn ran and the fork gave one, whether it waits
  * while Claude Code is busy, once the turn of the main loop that it started runs, and how that turn
  * ended, or, where the turn handed the prompt to a subagent, the sentence that the turn ends with
- * and the subagent's report, which the main loop then never gets, and the session as the page's
- * header shows it; tells the model,
+ * and the subagent's report, which the main loop then never gets, each question to choose that the
+ * main loop asks in that turn, with how it ended, and the session as the page's header shows it;
+ * answers such a question with the page's answers where they come before the terminal's dialog
+ * answers, which closes the dialog; tells the model,
  * beside each prompt of the page, to hand a question to a subagent in the background and to make a
  * change itself, and runs each subagent that the main loop starts in such a prompt's turn in the
  * background; keeps the server as the session ends, and starts it again as `claude --resume`
@@ -514,6 +541,8 @@ export const register: Register = (on) => {
     turns: new Map(),
     handed: new Set(),
     answering: new Map(),
+    asking: new Map(),
+    ended: [],
   };
 
   on("session.start", async ($, e, next) => {
@@ -554,6 +583,40 @@ export const register: Register = (on) => {
       state.answering.set(spawned.agentId, id);
     }
     return spawned;
+  });
+
+  // A question to choose that the main loop asks in the turn of a prompt of the page shows as a card
+  // in that prompt's thread, while the terminal's dialog, which `next` opens, shows it too. The
+  // first answer ends the question: the page's, returned as the dialog's result while `next` is
+  // pending, which closes the dialog, or the dialog's, which a later answer of the page's finds no
+  // question for. A question of a turn that the user started in the terminal has no thread, so it
+  // stays in the dialog alone.
+  on("tool.call", { tool: "AskUserQuestion" }, async ($, e, next) => {
+    const id = e.agentId === undefined ? state.inSession : undefined;
+    if (id === undefined || !hasStarted(state, id) || state.running === undefined) return next(e);
+    await postToPage(
+      $,
+      state,
+      "/questions",
+      { id, questions: e.questions },
+      "Claude Code's question",
+    );
+    const fromPage = new Promise<Answers>((resolve) => state.asking.set(id, resolve));
+    const dialog = next(e);
+    const first = await Promise.race([
+      fromPage.then((answers) => ({ answers })),
+      dialog.then((result) => ({ result })),
+    ]);
+    state.asking.delete(id);
+    if ("answers" in first) {
+      state.ended.push({ id, answers: first.answers });
+      return { result: { questions: e.questions, answers: first.answers } };
+    }
+    // A dialog closed with no answer, as by Esc, gives an error in place of the answers.
+    const { result } = first;
+    const answered = result.deny === undefined && result.isError !== true;
+    state.ended.push(answered ? { id, answers: result.result.answers as Answers } : { id });
+    return result;
   });
 
   // A turn of the main loop that a prompt of the page started names the prompt's id in its text.

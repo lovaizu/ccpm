@@ -2,9 +2,6 @@
 
 ## [Unreleased]
 
-<!-- TODO(rn@ccpm): the card for Claude Code's choices, which task 003 of the steering makes, so
-that the line below holds. -->
-
 ### Added
 
 - When Claude Code asks you to choose in a turn that a comment or reply started, you answer on a card in that comment's thread, or in the terminal as before.

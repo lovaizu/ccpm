@@ -23,7 +23,16 @@ export async function started(): Promise<Engine> {
   engine.always("process.run git", "process.run, git branch on a branch");
   engine.always("process.run gh", "process.run, gh pr view with no remote");
   engine.always("session.usage", "session.usage, after a turn");
-  for (const path of ["/session", "/progress", "/results", "/answers", "/handoffs", "/interims"]) {
+  for (const path of [
+    "/session",
+    "/progress",
+    "/results",
+    "/answers",
+    "/handoffs",
+    "/interims",
+    "/questions",
+    "/choices",
+  ]) {
     engine.always(`http.fetch ${path}`, "http.fetch, a post to the server");
   }
   engine.always("ui.toast", "ui.toast");

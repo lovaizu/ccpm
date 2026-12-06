@@ -56,6 +56,23 @@ export async function resolveThread(id: string): Promise<void> {
 }
 
 /**
+ * Sends the user's `answers`, each question's text mapped to its answer, to the server for the open
+ * card in the thread of the comment or reply `id`, which goes to Claude Code where its question
+ * still waits. Throws Refused where the server refuses the page's token, and Error, naming the status
+ * and the server's answer, where the card has ended or took an answer already, or where the server
+ * refuses the answers for another reason.
+ */
+export async function answerChoice(id: string, answers: Record<string, string>): Promise<void> {
+  await checked(
+    await fetch("/api/choices", {
+      method: "POST",
+      headers: { ...headers(), "Content-Type": "application/json" },
+      body: JSON.stringify({ id, answers }),
+    }),
+  );
+}
+
+/**
  * Asks the server for the image at `path`, from the repository's top, and gives its answer as it
  * comes: the image, with its type, or, by its status, why the server refused it, as spot's
  * server/image.ts and server/guard.ts say. Throws MissingToken of token.ts where the address holds

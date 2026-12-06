@@ -121,6 +121,19 @@ const THREAD = {
       progress: "waiting",
       interim: "Busy.",
       handoff: "Handed on.",
+      choices: [
+        {
+          questions: [
+            {
+              question: "Which color do you prefer?",
+              header: "Color",
+              options: [{ label: "Blue", description: "A cool, calm color." }],
+              multiSelect: false,
+            },
+          ],
+          ended: true,
+        },
+      ],
       answer: "Because.",
       interrupted: true,
     },
@@ -203,4 +216,12 @@ test("Given an exchange whose answer is no text, when isThread reads its thread,
 
 test("Given an exchange whose interrupted is false, when isThread reads its thread, then it is no thread", () => {
   expect(isThread(withExchange({ interrupted: false }))).toBe(false);
+});
+
+test("Given an exchange whose choices aren't a list, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ choices: {} }))).toBe(false);
+});
+
+test("Given an exchange with a card of no question, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ choices: [{ questions: [] }] }))).toBe(false);
 });

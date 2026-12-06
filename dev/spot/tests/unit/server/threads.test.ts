@@ -356,3 +356,199 @@ test("Given no thread of the id, when it is resolved, then it gives false and no
   const { threads, told } = openedTaken();
   expect([threads.resolve("x"), told]).toEqual([false, []]);
 });
+
+const COLOR = {
+  question: "Which color do you prefer?",
+  header: "Color",
+  options: [
+    { label: "Red (Recommended)", description: "A warm, bold color." },
+    { label: "Blue", description: "A cool, calm color." },
+  ],
+  multiSelect: false,
+};
+const FRUITS = {
+  question: "Which fruits do you like?",
+  header: "Fruits",
+  options: [
+    { label: "Apple", description: "Crisp and sweet." },
+    { label: "Plum", description: "Tart and rich." },
+  ],
+  multiSelect: true,
+};
+
+// The threads with the comment c1 running, as its turn asks a question, and nothing told yet.
+function running(): { threads: Threads; told: Told[] } {
+  const made = threadsOf();
+  made.threads.take("c1", { command: "comment", params: { comment: "Pick one." } });
+  made.threads.advance("c1", "running");
+  made.told.length = 0;
+  return made;
+}
+
+test("Given threads that the last run left with a card still open and one ended, when the server starts with them, then the open card ends with no answers and the ended one stays", () => {
+  const ended = { questions: [COLOR], answers: { [COLOR.question]: "Blue" }, ended: true as const };
+  const { threads } = threadsOf([
+    {
+      id: "c1",
+      exchanges: [
+        {
+          id: "c1",
+          comment: "Pick one.",
+          progress: "running",
+          choices: [ended, { questions: [FRUITS] }],
+        },
+      ],
+    },
+  ]);
+  expect(threads.all()).toEqual([
+    {
+      id: "c1",
+      exchanges: [
+        { id: "c1", comment: "Pick one.", choices: [ended, { questions: [FRUITS], ended: true }] },
+      ],
+    },
+  ]);
+});
+
+test("Given a comment running, when its turn asks questions, then it holds an open card of them and the thread is told", () => {
+  const { threads, told } = running();
+  threads.ask("c1", [COLOR, FRUITS]);
+  const thread = {
+    id: "c1",
+    exchanges: [
+      {
+        id: "c1",
+        comment: "Pick one.",
+        progress: "running",
+        choices: [{ questions: [COLOR, FRUITS] }],
+      },
+    ],
+  };
+  expect([told, threads.all()] as unknown).toEqual([[["thread", thread]], [thread]]);
+});
+
+test("Given a comment with an ended card, when its turn asks again, then the new card opens after it", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  threads.endChoice("c1", undefined);
+  threads.ask("c1", [FRUITS]);
+  expect(threads.all()[0]?.exchanges[0]?.choices).toEqual([
+    { questions: [COLOR], ended: true },
+    { questions: [FRUITS] },
+  ]);
+});
+
+test("Given no thread holds the id, when a question comes, then nothing is told", () => {
+  const { threads, told } = threadsOf();
+  threads.ask("c1", [COLOR]);
+  expect([told, threads.all()]).toEqual([[], []]);
+});
+
+test("Given an open card, when the page answers each of its questions, then it takes the answers, telling nothing, as the mod ends the card", () => {
+  const { threads, told } = running();
+  threads.ask("c1", [COLOR, FRUITS]);
+  told.length = 0;
+  expect([
+    threads.choose("c1", { [COLOR.question]: "Blue", [FRUITS.question]: "Apple, Plum" }),
+    told,
+  ]).toEqual([true, []]);
+});
+
+test("Given an open card that took the page's answer, when the page answers again, then it takes none", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  threads.choose("c1", { [COLOR.question]: "Blue" });
+  expect(threads.choose("c1", { [COLOR.question]: "Red (Recommended)" })).toBe(false);
+});
+
+test("Given a card that ended, when the page answers it, then it takes none", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  threads.endChoice("c1", { [COLOR.question]: "Blue" });
+  expect(threads.choose("c1", { [COLOR.question]: "Blue" })).toBe(false);
+});
+
+test("Given a comment with no card, when the page answers it, then it takes none", () => {
+  const { threads } = running();
+  expect(threads.choose("c1", { [COLOR.question]: "Blue" })).toBe(false);
+});
+
+test("Given no thread holds the id, when the page answers a card, then it takes none", () => {
+  const { threads } = threadsOf();
+  expect(threads.choose("c1", { [COLOR.question]: "Blue" })).toBe(false);
+});
+
+test("Given an open card of two questions, when the page answers one, then it refuses, naming the card's questions, and takes none", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR, FRUITS]);
+  expect([
+    thrown(() => threads.choose("c1", { [COLOR.question]: "Blue" })),
+    threads.choose("c1", { [COLOR.question]: "Blue", [FRUITS.question]: "Apple" }),
+  ]).toEqual([
+    {
+      type: WrongMessage,
+      message:
+        'an answer to a card must answer each of its questions, and no other, with text: ["Which color do you prefer?","Which fruits do you like?"]',
+    },
+    true,
+  ]);
+});
+
+test("Given an open card, when the page answers a question it doesn't hold, then it refuses, naming the card's questions", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  expect(thrown(() => threads.choose("c1", { "Which size?": "Large" }))).toEqual({
+    type: WrongMessage,
+    message:
+      'an answer to a card must answer each of its questions, and no other, with text: ["Which color do you prefer?"]',
+  });
+});
+
+test("Given an open card, when the page answers with spaces alone, then it refuses, naming the card's questions", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  expect(thrown(() => threads.choose("c1", { [COLOR.question]: " " }))).toEqual({
+    type: WrongMessage,
+    message:
+      'an answer to a card must answer each of its questions, and no other, with text: ["Which color do you prefer?"]',
+  });
+});
+
+test("Given an open card, when the mod ends it with answers, then the card holds them, ended, and the thread is told", () => {
+  const { threads, told } = running();
+  threads.ask("c1", [COLOR]);
+  told.length = 0;
+  threads.endChoice("c1", { [COLOR.question]: "Green" });
+  const choices = [{ questions: [COLOR], answers: { [COLOR.question]: "Green" }, ended: true }];
+  expect(told).toEqual([
+    [
+      "thread",
+      { id: "c1", exchanges: [{ id: "c1", comment: "Pick one.", progress: "running", choices }] },
+    ],
+  ]);
+});
+
+test("Given an open card, when the mod ends it with no answers, then the card is ended with none", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  threads.endChoice("c1", undefined);
+  expect(threads.all()[0]?.exchanges[0]?.choices).toEqual([{ questions: [COLOR], ended: true }]);
+});
+
+test("Given a card that took the page's answer and ended, when the turn asks again and the page answers, then the new card takes the answer", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  threads.choose("c1", { [COLOR.question]: "Blue" });
+  threads.endChoice("c1", { [COLOR.question]: "Blue" });
+  threads.ask("c1", [FRUITS]);
+  expect(threads.choose("c1", { [FRUITS.question]: "Plum" })).toBe(true);
+});
+
+test("Given a card that ended, when the mod ends it again, then nothing is told", () => {
+  const { threads, told } = running();
+  threads.ask("c1", [COLOR]);
+  threads.endChoice("c1", undefined);
+  told.length = 0;
+  threads.endChoice("c1", { [COLOR.question]: "Blue" });
+  expect(told).toEqual([]);
+});

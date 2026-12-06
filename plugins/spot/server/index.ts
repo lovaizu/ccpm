@@ -13,6 +13,9 @@ import { Unreadable } from "./kept";
 import { WrongMessage } from "./message";
 import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
 import {
+  askedOf,
+  choiceEndOf,
+  chosenOf,
   commandOf,
   endingOf,
   handoffOf,
@@ -146,6 +149,39 @@ function serveFile(
 }
 
 /**
+ * Holds for the mod what the page sends to `pathname` by POST, where it's what the mod takes: a
+ * command, at /api/commands, which the server gives an id of its own, answered with that id; or the
+ * answers to the open card of a comment or reply, at /api/choices, which the mod takes as the command
+ * `choice` under that comment's or reply's id, and which decides the answer that ends the card.
+ * Refuses the answers, with 409, where the card has ended or took an answer already. Gives
+ * undefined for any other path.
+ */
+function hold(
+  request: Request,
+  pathname: string,
+  relay: Relay,
+  threads: Threads,
+): Promise<Response> | undefined {
+  if (pathname === "/api/commands") {
+    return answerMessage(request, commandOf, (command) => {
+      const id = crypto.randomUUID();
+      relay.hold({ id, ...threads.take(id, command) });
+      return Response.json({ id }, { status: 202 });
+    });
+  }
+  if (pathname === "/api/choices") {
+    return answerMessage(request, chosenOf, ({ id, answers }) => {
+      if (!threads.choose(id, answers)) {
+        return new Response("spot: the card has ended, or already took an answer", { status: 409 });
+      }
+      relay.hold({ id, command: "choice", params: { answers } });
+      return new Response(null, { status: 202 });
+    });
+  }
+  return undefined;
+}
+
+/**
  * Serves the page on the address and port of `settings`, port 0 taking a free one, and gives the
  * port that it listens on.
  */
@@ -183,13 +219,8 @@ function servePage(
           headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
         });
       }
-      if (pathname === "/api/commands" && request.method === "POST") {
-        return answerMessage(request, commandOf, (command) => {
-          const id = crypto.randomUUID();
-          relay.hold({ id, ...threads.take(id, command) });
-          return Response.json({ id }, { status: 202 });
-        });
-      }
+      const held = request.method === "POST" ? hold(request, pathname, relay, threads) : undefined;
+      if (held !== undefined) return held;
       if (request.method === "PUT") {
         const answer = keep(request, pathname, kept);
         if (answer !== undefined) return answer;
@@ -212,7 +243,8 @@ function servePage(
 /**
  * Answers what the mod tells at `pathname` of a comment or reply of the page, putting it in its
  * thread: where it stands, Claude Code's quick word, what Claude Code said as it handed it to a
- * subagent, and how its turn ended. Gives undefined for any other path.
+ * subagent, a question to choose that its turn asks and how that card ended, and how its turn
+ * ended. Gives undefined for any other path.
  */
 function tellThread(
   request: Request,
@@ -234,6 +266,18 @@ function tellThread(
   if (pathname === "/handoffs") {
     return answerMessage(request, handoffOf, ({ id, handoff }) => {
       threads.putHandoff(id, handoff);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/questions") {
+    return answerMessage(request, askedOf, ({ id, questions }) => {
+      threads.ask(id, questions);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/choices") {
+    return answerMessage(request, choiceEndOf, ({ id, answers }) => {
+      threads.endChoice(id, answers);
       return NO_CONTENT();
     });
   }

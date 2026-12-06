@@ -1,8 +1,10 @@
 // The form of a thread of feedback, and its check: the file it's on, or none for a question asked
 // before any file, the lines it's on, with the cell of a table where it's on one, and each comment
 // and reply in it with where it stands, Claude Code's quick word, what Claude Code said as it
-// handed it to a subagent, and how its turn ended. The server, which keeps it, and the page, which
-// reads it, import it, so it uses only what JavaScript itself has.
+// handed it to a subagent, each card of questions to choose that its turn asked, and how its turn
+// ended. The server, which keeps it, and the page, which reads it, import it, so it uses only what
+// JavaScript itself has.
+import { isChoice, type Choice } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
 
 /**
@@ -32,7 +34,9 @@ export type Lines = { start: number; end: number; cell?: Cell };
  * what it was busy with, said at once while the comment or reply waited, where it said one; it
  * stays once Claude Code's answer comes, and is never that answer. `handoff` is the sentence that
  * Claude Code ended its turn with, where it handed the comment or reply to a subagent, whose report
- * is then `answer`; it stays once the report comes.
+ * is then `answer`; it stays once the report comes. `choices` are the cards of questions to choose
+ * that its turn asked, in the order asked, each but the last ended, as Claude Code asks one at a
+ * time.
  */
 export type Exchange = {
   id: string;
@@ -40,6 +44,7 @@ export type Exchange = {
   progress?: Progress;
   interim?: string;
   handoff?: string;
+  choices?: Choice[];
   answer?: string;
   interrupted?: true;
 };
@@ -116,6 +121,8 @@ function isExchange(value: unknown): value is Exchange {
     (value.progress === undefined || PROGRESS.includes(value.progress as never)) &&
     (value.interim === undefined || typeof value.interim === "string") &&
     (value.handoff === undefined || typeof value.handoff === "string") &&
+    (value.choices === undefined ||
+      (Array.isArray(value.choices) && value.choices.every(isChoice))) &&
     (value.answer === undefined || typeof value.answer === "string") &&
     (value.interrupted === undefined || value.interrupted === true)
   );

@@ -175,9 +175,6 @@ works on another comment. A reply brings Claude Code its thread so far, so a sho
 
 ### "Do you go back to the terminal when Claude Code asks you to choose?"
 
-<!-- TODO(rn@ccpm): the card for Claude Code's choices, which task 003 of the steering makes, so
-that the answer below holds. -->
-
 No. When Claude Code asks you to choose in a turn that a comment or reply started, the question
 shows as a card in that comment's thread. The card lists every option with its description, none
 of them chosen yet. A tag marks the option that Claude Code recommends. Where a question takes more

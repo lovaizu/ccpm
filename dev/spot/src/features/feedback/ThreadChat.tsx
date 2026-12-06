@@ -1,7 +1,8 @@
 // How a thread shows in its open card in the lane: a chat, the user's comment and replies in bubbles
 // at the right and, under each, Claude Code's quick word of what it's busy with where one came, then
-// what it said as it handed it to a subagent where it did, both muted at the left, then where it
-// stands until Claude Code's answer to it takes that place at the left across the card's width,
+// what it said as it handed it to a subagent where it did, both muted at the left, then each card of
+// questions to choose that its turn asked, then where it stands until Claude Code's answer to it
+// takes that place at the left across the card's width,
 // its Markdown rendered, scrolled within the card to the newest message; the field to reply in,
 // which sends by its key, and Resolve, its word alone, at its bottom right.
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
@@ -14,6 +15,7 @@ import { reply, resolve, seeAnswers, type Exchange, type Thread } from "../../st
 import { showError } from "../../state/notices";
 import { useFileLinks } from "../../state/picked";
 import FileImage from "../file/FileImage";
+import ChoiceCard from "./ChoiceCard";
 import MessageForm from "./MessageForm";
 import { nameOfThread } from "./place";
 
@@ -65,7 +67,8 @@ function Answer(props: { exchange: Exchange }) {
 /**
  * Shows `thread`: each comment and reply in the order sent, each followed by Claude Code's quick
  * word of what it's busy with, where one came, then by the sentence that Claude Code handed it to a
- * subagent with, where it did, both in muted text with no label, then by Claude Code's answer, the
+ * subagent with, where it did, both in muted text with no label, then by each card of questions to
+ * choose that its turn asked, as ChoiceCard shows it, then by Claude Code's answer, the
  * subagent's report where it handed it on, or by a line that says the user interrupted its turn;
  * before that, by a line that says the server took it, then one that says it waits while Claude
  * Code is busy, where it does, then by a spinner with no percentage while the turn that it started
@@ -86,12 +89,12 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
   // What's shown of the thread while it's open: each message sent, where each stands, and each
-  // quick word, handoff, answer or interruption that came.
+  // quick word, handoff, card, card's end, answer or interruption that came.
   const shown = () =>
     props.open
       ? props.thread.exchanges.map(
           (each) =>
-            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.answer ?? ""}:${each.interrupted}`,
+            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.answer ?? ""}:${each.interrupted}`,
         )
       : [];
   createEffect(shown, (now) => {
@@ -122,6 +125,9 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
               <Bubble>{exchange.comment}</Bubble>
               <Show when={exchange.interim}>{(interim) => <Aside text={interim()} />}</Show>
               <Show when={exchange.handoff}>{(handoff) => <Aside text={handoff()} />}</Show>
+              <For each={exchange.choices ?? []}>
+                {(choice) => <ChoiceCard id={exchange.id} choice={choice} />}
+              </For>
               <Answer exchange={exchange} />
             </li>
           )}

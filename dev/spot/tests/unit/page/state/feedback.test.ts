@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import {
+  choose,
   comment,
   countsByPath,
   drop,
@@ -241,4 +242,12 @@ test("Given one of three threads the server can't delete, when the page resolves
     message:
       "spot: couldn't delete 1 of 3 threads: spot: the server returned 404: spot: no such thread on the page",
   });
+});
+
+test("Given an open card, when the page answers it, then it posts the answers for the comment on the server", async () => {
+  reply("POST /api/choices");
+  await choose("c1", { "Which color do you prefer?": "Blue" });
+  expect(asked.map((each) => [each.method, each.path, each.body])).toEqual([
+    ["POST", "/api/choices", '{"id":"c1","answers":{"Which color do you prefer?":"Blue"}}'],
+  ]);
 });
