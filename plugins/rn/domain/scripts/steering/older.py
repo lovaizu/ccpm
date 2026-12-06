@@ -1,5 +1,5 @@
 """Decides how this rn reads the words that an older rn wrote in a work's steering and closed
-tasks: a task's next weigh, as rn before 0.14.3 named the orchestrator's weighing, is read as
+tasks: a task's next weigh, as an older rn named the orchestrator's weighing, is read as
 orchestrator, so that each value of next names who takes the task next."""
 
 from __future__ import annotations

@@ -107,7 +107,7 @@ def test_a_task_that_ends_is_completed_into_the_closed_tasks(made: WorkPlace) ->
 
 
 def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: WorkPlace) -> None:
-    """Given a steering whose command waits on next weigh, as an rn before 0.14.3 wrote the
+    """Given a steering whose command waits on next weigh, as an older rn wrote the
     orchestrator's weighing, and whose guide works in 01-content, its generator's result made.
     When the generator ends.
     Then the steering has the guide's evaluator next, and the command's next as orchestrator."""

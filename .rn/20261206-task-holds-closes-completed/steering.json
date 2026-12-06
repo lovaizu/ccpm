@@ -19,20 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "004",
-      "task": "Keep rn's version at 0.14.2 in plugin.json, and give the fix in the CHANGELOG under Unreleased in place of 0.14.3.",
-      "kind": "general",
-      "next": "fixer"
-    },
-    {
-      "id": "005",
-      "task": "Say an older rn in place of an rn before 0.14.3 in older.py, steering.schema.json, and the docstrings of the unit cases, so that no comment names a version.",
-      "kind": "code",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #139.",

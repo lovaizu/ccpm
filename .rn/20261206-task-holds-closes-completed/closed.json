@@ -28,6 +28,22 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Keep rn's version at 0.14.2 in plugin.json, and give the fix in the CHANGELOG under Unreleased in place of 0.14.3.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Say an older rn in place of an rn before 0.14.3 in older.py, steering.schema.json, and the docstrings of the unit cases, so that no comment names a version.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

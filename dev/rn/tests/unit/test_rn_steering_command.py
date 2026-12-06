@@ -429,8 +429,8 @@ def test_closed_tasks_of_another_version_out_of_this_rns_form_are_named(made: Wo
 
 
 def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: WorkPlace) -> None:
-    """Given a steering of another version whose command waits on next weigh, as an rn before
-    0.14.3 wrote the orchestrator's weighing, in 01-content.
+    """Given a steering of another version whose command waits on next weigh, as an older rn
+    wrote the orchestrator's weighing, in 01-content.
     When `steering due` runs, then the command's next role is started.
     Then the command is due to the orchestrator, which is given the folder of its Rounds, and the
     steering stays as it was."""
@@ -449,7 +449,7 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: Wo
 
 def test_a_closed_task_that_an_older_rn_wrote_with_weigh_is_read(made: WorkPlace) -> None:
     """Given a steering of another version, and closed.json whose task closed with next weigh,
-    as an rn before 0.14.3 wrote it.
+    as an older rn wrote it.
     When an aim that adds a task is given to `steering aim`.
     Then the new task takes the id past the closed one, and closed.json keeps it as it was."""
     steering(made, {**rn_files.steering(ids=()), "rn": "0.14.1"})
