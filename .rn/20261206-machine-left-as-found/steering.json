@@ -25,8 +25,13 @@
       "kind": "architecture",
       "refactor": "refactor-doc",
       "evaluated": 2,
-      "next": "weigh",
-      "entry": "02-content"
+      "next": "fixer"
+    },
+    {
+      "id": "004",
+      "task": "Say in the user stories of dev/rn/architecture.md that the user wants their machine outside the work, such as a tool's settings for every project, the tools installed for every project, and the home folder, as they left it unless they agreed to a change, and to hear of each change made there, so that P8 rests on a story.",
+      "kind": "architecture",
+      "next": "fixer"
     },
     {
       "id": "003",
@@ -44,7 +49,8 @@
     "plugin.json keeps main's version, as the user releases rn and spot together once the open issues settle; the change goes under Unreleased in the CHANGELOG, in Keep a Changelog's form, with no version heading.",
     "The user judges the work by the orchestrator's report of a trial in this conversation, in which a role's task seems to need a change outside its worktree: the role hands it back unmade, and the orchestrator asks; and by the repository's checks passing. They see no deliverable before the hand-over.",
     "Round 1 of task 001 holds: the evaluator's one point, N12, asks that a check or hook stop the change before it's made, which the user already ruled out, as a hook can't see a Bash command's writes; so task 001 goes to its refactoring.",
-    "Round 1 of task 002 holds but for the evaluator's two points, both kept: P8.1 names the home folder as outside the work while the Strategy counts the repository's own commands filling their caches, often under home, as the work's, so P8.1 says that what the repository's own commands do is the work's; and S1 shows the user hearing of a change only after agreeing, so it also shows a change that a role made anyway, or the orchestrator made, named in the orchestrator's next reply with where it lies and how to undo it. Round 2 mends both in dev/rn/architecture.md."
+    "Round 1 of task 002 holds but for the evaluator's two points, both kept: P8.1 names the home folder as outside the work while the Strategy counts the repository's own commands filling their caches, often under home, as the work's, so P8.1 says that what the repository's own commands do is the work's; and S1 shows the user hearing of a change only after agreeing, so it also shows a change that a role made anyway, or the orchestrator made, named in the orchestrator's next reply with where it lies and how to undo it. Round 2 mends both in dev/rn/architecture.md.",
+    "Round 2 of task 002 holds but for the evaluator's three points, all kept, as a developer building from the document would be at a loss without them: the work's bounds, the worktree, each folder rn's scripts give a role, and what the repository's own commands do, are settled only in the Strategy, while S1 asks before and tells of every change outside the worktree, which would ask the user of each cache a check fills; so a fixer says the bounds once in P8.1 and S1 says outside the work. And P8 rests on no user story; so new task 004 gives it one, by a fixer. Task 002's Rounds are at their limit, so both go to fixers."
   ],
   "rn": "0.14.2"
 }
