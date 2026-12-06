@@ -49,12 +49,12 @@ export class Threads {
 
   /**
    * Takes the page's command `id` before the mod does, and gives what the mod is to take. A
-   * `comment`, `{ path?, start?, end?, cell?, comment }`, opens a thread under `id`, on no file
-   * where `path` and the lines are left out; a `reply`, `{ thread, comment }`, adds to the thread of
-   * that id, and the mod takes it as `{ path?, start?, end?, cell?, earlier, comment }` of that
-   * thread, `earlier` being each comment and reply in it before this one, oldest first, as
-   * `{ comment, answer? }`, with Claude Code's answer where it came. Any other command passes as it
-   * came. Throws WrongMessage, naming what it accepts, for parameters of neither shape and for a
+   * `comment`, `{ path?, start?, end?, side?, cell?, comment }`, opens a thread under `id`, on no
+   * file where `path` and the lines are left out; a `reply`, `{ thread, comment }`, adds to the
+   * thread of that id, and the mod takes it as `{ path?, start?, end?, side?, cell?, earlier,
+   * comment }` of that thread, `earlier` being each comment and reply in it before this one, oldest
+   * first, as `{ comment, answer? }`, with Claude Code's answer where it came. Any other command
+   * passes as it came. Throws WrongMessage, naming what it accepts, for parameters of neither shape and for a
    * reply to no thread on the page.
    */
   take(id: string, asked: Asked): Asked {

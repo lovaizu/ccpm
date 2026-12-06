@@ -88,6 +88,28 @@ test("Given a comment on a cell, when the server takes it, then the mod gets the
   });
 });
 
+test("Given a comment on removed lines of the pull request's diff, when the server takes it, then the thread is on those lines of the old side and the mod gets the side", () => {
+  const { threads } = threadsOf();
+  const asked = threads.take("c1", {
+    command: "comment",
+    params: { path: "a.ts", start: 3, end: 4, side: "old", comment: "Why?" },
+  });
+  expect([asked, threads.all()] as unknown).toEqual([
+    {
+      command: "comment",
+      params: { path: "a.ts", start: 3, end: 4, side: "old", comment: "Why?" },
+    },
+    [
+      {
+        id: "c1",
+        path: "a.ts",
+        lines: { start: 3, end: 4, side: "old" },
+        exchanges: [{ id: "c1", comment: "Why?", progress: "taken" }],
+      },
+    ],
+  ]);
+});
+
 test("Given a question on no file, when the server takes it, then it opens a thread with no path and no lines, tells it, and the mod gets the question alone", () => {
   const { threads, told } = threadsOf();
   const asked = threads.take("q1", {

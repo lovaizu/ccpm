@@ -30,14 +30,17 @@ function cellOf(cell: Cell): string {
     : `, the cell in ${column} that reads ${JSON.stringify(cell.text)}`;
 }
 
-// How the lines of a comment or reply are named, with the cell of a table where it's on one, its
-// parameters read as server/thread.ts reads them: also in the page's features/feedback/place.ts.
+// How the lines of a comment or reply are named, with the side of the pull request's diff where
+// they're on it, so that Claude Code counts them in that version of the file and takes the fix to
+// the pull request, and with the cell of a table where it's on one, its parameters read as
+// server/thread.ts reads them: also in the page's features/feedback/place.ts.
 function linesOf(params: Params): string {
   const lines = linesIn(params);
   if (lines === undefined) return "";
-  const { start, end, cell } = lines;
+  const { start, end, side, cell } = lines;
   return (
     (start === end ? `, line ${start}` : `, lines ${start}-${end}`) +
+    (side === undefined ? "" : ` of the ${side} side of the pull request's diff`) +
     (cell === undefined ? "" : cellOf(cell))
   );
 }
@@ -55,8 +58,9 @@ function placeOf(kind: "comment" | "reply", params: Params): string {
 
 // The prompt of a comment or a reply, its parameters as server/threads.ts gives them: the file's
 // path from the repository's top, or none for a question on no file, its lines from `start` to
-// `end`, counted from 1, or neither for the whole file, the `cell` of a table on that line where
-// it's on one, and what the user wrote. The prompt names the command's id, by which the answer of
+// `end`, counted from 1, or neither for the whole file, the `side` of the pull request's diff that
+// they're on where they're lines of the diff, the `cell` of a table on that line where it's on one,
+// and what the user wrote. The prompt names the command's id, by which the answer of
 // the turn that it starts goes to its thread.
 function promptText(kind: "comment" | "reply"): (params: Params, id: string) => string {
   return (params, id) => {
@@ -109,6 +113,8 @@ const TABLE: Readonly<Record<string, Route>> = {
   tree: { to: "script", script: "tree" },
   file: { to: "script", script: "file" },
   keys: { to: "script", script: "keys" },
+  pr: { to: "script", script: "pr" },
+  diff: { to: "script", script: "diff" },
   comment: { to: "prompt", text: promptText("comment") },
   reply: { to: "prompt", text: replyText },
   compact: { to: "slash", name: "compact" },

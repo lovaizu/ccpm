@@ -12,10 +12,18 @@ function promptOf(command: string, params: Record<string, unknown>): string {
 }
 
 test("Given the scripts' commands, when their routes are read, then each runs its script", () => {
-  expect([routeOf("tree"), routeOf("file"), routeOf("keys")]).toEqual([
+  expect([
+    routeOf("tree"),
+    routeOf("file"),
+    routeOf("keys"),
+    routeOf("pr"),
+    routeOf("diff"),
+  ]).toEqual([
     { to: "script", script: "tree" },
     { to: "script", script: "file" },
     { to: "script", script: "keys" },
+    { to: "script", script: "pr" },
+    { to: "script", script: "diff" },
   ]);
 });
 
@@ -43,6 +51,29 @@ test("Given a comment on one line, when its prompt is made, then it names the fi
       comment: " Why does this line say 41? ",
     }),
   ).toBe(`A comment from spot on README.md, line 3 (${ID}):\n\nWhy does this line say 41?`);
+});
+
+test("Given a comment on removed lines of the pull request's diff, when its prompt is made, then it names the file, the lines on the old side, and that they're of the pull request's diff", () => {
+  expect(
+    promptOf("comment", { path: "a.ts", start: 3, end: 4, side: "old", comment: "Why?" }),
+  ).toBe(
+    `A comment from spot on a.ts, lines 3-4 of the old side of the pull request's diff (${ID}):\n\nWhy?`,
+  );
+});
+
+test("Given a reply on an added line of the pull request's diff, when its prompt is made, then it names the line on the new side, and that it's of the pull request's diff", () => {
+  expect(
+    promptOf("reply", {
+      path: "a.ts",
+      start: 7,
+      end: 7,
+      side: "new",
+      earlier: [{ comment: "Why?" }],
+      comment: "Yes",
+    }),
+  ).toBe(
+    `A reply from spot on a.ts, line 7 of the new side of the pull request's diff (${ID}):\n\nYes\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhy?\n</comment>`,
+  );
 });
 
 // What a reply's thread holds before it: a comment with its answer, then a reply that has none.
@@ -158,6 +189,11 @@ test("Given the text of a turn that a reply of spot's started, when its id is re
 
 test("Given the text of a turn that a question of spot's on no file started, when its id is read, then it is the question's", () => {
   expect(idOfPrompt(`A comment from spot (${ID}):\n\nWhere to start?`)).toBe(ID);
+});
+
+test("Given the text of a turn that a comment of spot's on the pull request's diff started, when its id is read, then it is the comment's", () => {
+  const text = `A comment from spot on a.ts, lines 3-4 of the old side of the pull request's diff (${ID}):\n\nWhy?`;
+  expect(idOfPrompt(text)).toBe(ID);
 });
 
 test("Given the text of the user's own prompt, when its id is read, then there is none", () => {

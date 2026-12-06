@@ -1,5 +1,6 @@
 // The form of a thread of feedback, and its check: the file it's on, or none for a question asked
-// before any file, the lines it's on, with the cell of a table where it's on one, and each comment
+// before any file, the lines it's on, with the side of the pull request's diff where they're on it
+// and the cell of a table where it's on one, and each comment
 // and reply in it with where it stands, Claude Code's quick word, what Claude Code said as it
 // handed it to a subagent, and how its turn ended. The server, which keeps it, and the page, which
 // reads it, import it, so it uses only what JavaScript itself has.
@@ -20,10 +21,19 @@ export type Progress = (typeof PROGRESS)[number];
 export type Cell = { column: number; header: string; text: string };
 
 /**
- * The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later; with
- * `cell`, where it's on one cell of the table's row that its one line holds.
+ * The side of the pull request's diff that lines are on: `old`, the file where the branch left the
+ * pull request's base branch, which removed lines are counted on; `new`, the file in the working
+ * tree, which every other line of the diff is counted on.
  */
-export type Lines = { start: number; end: number; cell?: Cell };
+const SIDES = ["old", "new"] as const;
+export type Side = (typeof SIDES)[number];
+
+/**
+ * The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later; with
+ * `side`, where they're lines of the pull request's diff, counted on that side; with `cell`, where
+ * it's on one cell of the table's row that its one line holds.
+ */
+export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
 
 /**
  * One comment or reply of a thread, under the id of the command that took it to the session: with
@@ -71,9 +81,15 @@ function holdsCell(start: number, end: number): boolean {
   return start === end;
 }
 
+/** Gives whether `value` is a side of the pull request's diff, or none. */
+function isSideOrNone(value: unknown): value is Side | undefined {
+  return value === undefined || SIDES.includes(value as never);
+}
+
 /**
- * Gives whether `value` is lines of a file: `start` and `end` lines, `end` no line before, and a
- * cell as isCell takes it, or none, with `start` and `end` the same line where it has one.
+ * Gives whether `value` is lines of a file: `start` and `end` lines, `end` no line before, a side
+ * of the diff or none, and a cell as isCell takes it, or none, with `start` and `end` the same line
+ * where it has one.
  */
 export function isLines(value: unknown): value is Lines {
   return (
@@ -81,31 +97,40 @@ export function isLines(value: unknown): value is Lines {
     isLine(value.start) &&
     isLine(value.end) &&
     value.end >= value.start &&
+    isSideOrNone(value.side) &&
     (value.cell === undefined || (isCell(value.cell) && holdsCell(value.start, value.end)))
   );
 }
 
 /**
- * Gives the lines that a comment's parameters `start`, `end` and `cell` name, as the page sends
- * them, in the form of Lines, or undefined where all three are left out, as for the whole file.
- * Throws WrongMessage, naming what it accepts, where they name no lines as isLines takes them.
+ * Gives the lines that a comment's parameters `start`, `end`, `side` and `cell` name, as the page
+ * sends them, in the form of Lines, or undefined where all four are left out, as for the whole
+ * file. Throws WrongMessage, naming what it accepts, where they name no lines as isLines takes them.
  */
 export function linesIn(params: Record<string, unknown>): Lines | undefined {
-  const { start, end, cell } = params;
-  if (start === undefined && end === undefined && cell === undefined) return undefined;
+  const { start, end, side, cell } = params;
+  if (start === undefined && end === undefined && side === undefined && cell === undefined) {
+    return undefined;
+  }
   if (!isLine(start) || !isLine(end)) {
     throw new WrongMessage(
       'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file',
     );
   }
   if (end < start) throw new WrongMessage('a comment\'s "end" must be no line before its "start"');
-  if (cell === undefined) return { start, end };
+  if (!isSideOrNone(side)) {
+    throw new WrongMessage(
+      'a comment\'s "side" must be "old" for removed lines of the pull request\'s diff or "new" for its other lines, or left out for lines of a file',
+    );
+  }
+  const lines: Lines = { start, end, ...(side !== undefined && { side }) };
+  if (cell === undefined) return lines;
   if (!isCell(cell) || !holdsCell(start, end)) {
     throw new WrongMessage(
       'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> } on one line, "start" and "end" the same, or left out',
     );
   }
-  return { start, end, cell: { column: cell.column, header: cell.header, text: cell.text } };
+  return { ...lines, cell: { column: cell.column, header: cell.header, text: cell.text } };
 }
 
 function isExchange(value: unknown): value is Exchange {

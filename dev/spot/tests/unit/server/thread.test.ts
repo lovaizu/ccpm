@@ -13,6 +13,14 @@ test("Given one line with a cell on it, when isLines reads it, then it is lines"
   expect(isLines({ start: 4, end: 4, cell: CELL })).toBe(true);
 });
 
+test("Given removed lines of the pull request's diff, on its old side, when isLines reads them, then they are lines", () => {
+  expect(isLines({ start: 3, end: 5, side: "old" })).toBe(true);
+});
+
+test("Given lines on a side of the diff other than old or new, when isLines reads them, then they are no lines", () => {
+  expect(isLines({ start: 3, end: 5, side: "both" })).toBe(false);
+});
+
 test("Given two lines with a cell, when isLines reads them, then they are no lines, as a cell lies on one line", () => {
   expect(isLines({ start: 4, end: 5, cell: CELL })).toBe(false);
 });
@@ -69,6 +77,14 @@ test("Given one line and a cell with more fields, when linesIn reads them, then 
   });
 });
 
+test("Given a start, an end and the new side of the pull request's diff, when linesIn reads them, then it gives those lines on that side", () => {
+  expect(linesIn({ start: 2, end: 3, side: "new", comment: "x" })).toEqual({
+    start: 2,
+    end: 3,
+    side: "new",
+  });
+});
+
 const BOTH =
   'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file';
 const CELL_FORM =
@@ -80,6 +96,18 @@ test("Given a start alone, when linesIn reads it, then it refuses, naming both a
 
 test("Given a cell alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
   expect(thrown(() => linesIn({ cell: CELL }))).toEqual({ type: WrongMessage, message: BOTH });
+});
+
+test("Given a side of the diff alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
+  expect(thrown(() => linesIn({ side: "old" }))).toEqual({ type: WrongMessage, message: BOTH });
+});
+
+test("Given lines on a side of the diff other than old or new, when linesIn reads them, then it refuses, naming the sides", () => {
+  expect(thrown(() => linesIn({ start: 2, end: 3, side: "left" }))).toEqual({
+    type: WrongMessage,
+    message:
+      'a comment\'s "side" must be "old" for removed lines of the pull request\'s diff or "new" for its other lines, or left out for lines of a file',
+  });
 });
 
 test("Given a start that is no line number, when linesIn reads it, then it refuses, naming both as line numbers", () => {

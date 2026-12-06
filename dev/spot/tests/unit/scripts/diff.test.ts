@@ -1,0 +1,206 @@
+import { expect, test } from "bun:test";
+import { rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { GIT_ENV, newRepository } from "../folders";
+import { runScript } from "./scripts";
+
+// Runs git in `top`, as a user with a name, and gives what it wrote.
+function git(top: string, ...args: string[]): string {
+  const ran = Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", ...args], {
+    cwd: top,
+    env: GIT_ENV,
+  });
+  if (ran.exitCode !== 0) throw new Error(ran.stderr.toString());
+  return ran.stdout.toString().trim();
+}
+
+/**
+ * Gives a repository whose first commit, `base`, holds each file of `files` by its path and text,
+ * as where the branch left the pull request's base branch.
+ */
+function newBase(files: Record<string, string>): { top: string; base: string } {
+  const top = newRepository();
+  for (const [path, text] of Object.entries(files)) writeFileSync(join(top, path), text);
+  git(top, "add", "-A");
+  git(top, "commit", "-q", "--allow-empty", "-m", "base");
+  return { top, base: git(top, "rev-parse", "HEAD") };
+}
+
+function run(top: string, params: unknown) {
+  return runScript("diff", top, JSON.stringify(params), GIT_ENV);
+}
+
+// The diff of a.txt from "one" to "two", as git writes it with no setting of the user's.
+const ONE_TO_TWO =
+  "diff --git a/a.txt b/a.txt\nindex 5626abf..f719efd 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-one\n+two\n";
+
+// A repository whose a.txt reads "one" at `base` and "two" in the working tree.
+function oneToTwo(): { top: string; base: string } {
+  const made = newBase({ "a.txt": "one\n" });
+  writeFileSync(join(made.top, "a.txt"), "two\n");
+  return made;
+}
+
+test("Given a file changed in a commit since the base and again in the working tree, when diff runs, then it writes the unified diff from the base to the working tree", () => {
+  const { top, base } = newBase({ "a.txt": "one\ntwo\nthree\n" });
+  writeFileSync(join(top, "a.txt"), "one\n2\nthree\n");
+  git(top, "commit", "-q", "-am", "fix");
+  writeFileSync(join(top, "a.txt"), "one\n2\nthree\nfour\n");
+  expect(run(top, { base, path: "a.txt" })).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({
+      diff: "diff --git a/a.txt b/a.txt\nindex 4cb29ea..ea14db2 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1,3 +1,4 @@\n one\n-two\n+2\n three\n+four\n",
+    })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a file removed since the base, when diff runs, then it writes each of its lines as removed", () => {
+  const { top, base } = newBase({ "gone.txt": "one\n" });
+  rmSync(join(top, "gone.txt"));
+  expect(run(top, { base, path: "gone.txt" })).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({
+      diff: "diff --git a/gone.txt b/gone.txt\ndeleted file mode 100644\nindex 5626abf..0000000\n--- a/gone.txt\n+++ /dev/null\n@@ -1 +0,0 @@\n-one\n",
+    })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a file the same at the base and in the working tree, when diff runs, then it writes an empty diff", () => {
+  const { top, base } = newBase({ "a.txt": "one\n" });
+  expect(run(top, { base, path: "a.txt" })).toEqual({
+    exitCode: 0,
+    stdout: '{"diff":""}\n',
+    stderr: "",
+  });
+});
+
+test("Given a path with a character that a pathspec takes as a wildcard, when diff runs, then it writes the diff of that file alone", () => {
+  const { top, base } = newBase({ "a*.txt": "one\n", "ab.txt": "one\n" });
+  writeFileSync(join(top, "a*.txt"), "two\n");
+  writeFileSync(join(top, "ab.txt"), "two\n");
+  expect(run(top, { base, path: "a*.txt" })).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({ diff: ONE_TO_TWO.replaceAll("a.txt", "a*.txt") })}\n`,
+    stderr: "",
+  });
+});
+
+test.each([
+  ["color its output always", "color.ui", "always"],
+  ["write no a/ and b/ before the paths", "diff.noprefix", "true"],
+  ["show diffs by an external program", "diff.external", "echo external"],
+])(
+  "Given git set to %s, when diff runs, then it writes git's own unified diff, with no color and with a/ and b/ before the paths",
+  (_setting, name, value) => {
+    const { top, base } = oneToTwo();
+    git(top, "config", name, value);
+    expect(run(top, { base, path: "a.txt" })).toEqual({
+      exitCode: 0,
+      stdout: `${JSON.stringify({ diff: ONE_TO_TWO })}\n`,
+      stderr: "",
+    });
+  },
+);
+
+// What git writes of a file big.txt added since the base before its one line: its six lines of
+// header, of 117 bytes, then the + that marks the line added. The line's end follows the line.
+const ADDED_HEADER_BYTES = 118;
+const ADDED_END_BYTES = 1;
+
+// A repository with big.txt added since the base, its diff holding `bytes`, with its added line.
+function withAddedDiffOf(bytes: number): { top: string; base: string; line: string } {
+  const made = newBase({});
+  const line = "a".repeat(bytes - ADDED_HEADER_BYTES - ADDED_END_BYTES);
+  writeFileSync(join(made.top, "big.txt"), `${line}\n`);
+  git(made.top, "add", "big.txt");
+  return { ...made, line };
+}
+
+test("Given a diff of 1 MiB, when diff runs, then it writes the diff", () => {
+  const { top, base, line } = withAddedDiffOf(1024 * 1024);
+  const blob = git(top, "rev-parse", "--short", ":big.txt");
+  const diff = `diff --git a/big.txt b/big.txt\nnew file mode 100644\nindex 0000000..${blob}\n--- /dev/null\n+++ b/big.txt\n@@ -0,0 +1 @@\n+${line}\n`;
+  expect([Buffer.byteLength(diff), run(top, { base, path: "big.txt" })]).toEqual([
+    1024 * 1024,
+    { exitCode: 0, stdout: `${JSON.stringify({ diff })}\n`, stderr: "" },
+  ]);
+});
+
+test("Given a diff of 1 MiB and a byte, when diff runs, then it exits with 1, naming its size and the most", () => {
+  const { top, base } = withAddedDiffOf(1024 * 1024 + 1);
+  expect(run(top, { base, path: "big.txt" })).toEqual({
+    exitCode: 1,
+    stdout: "",
+    stderr:
+      "spot: diff: the diff of big.txt holds 1048577 bytes; spot shows diffs of at most 1048576\n",
+  });
+});
+
+test("Given a binary file changed since the base, when diff runs, then it exits with 1, naming a binary file", () => {
+  const { top, base } = newBase({ "a.bin": "one\0" });
+  writeFileSync(join(top, "a.bin"), "two\0");
+  expect(run(top, { base, path: "a.bin" })).toEqual({
+    exitCode: 1,
+    stdout: "",
+    stderr: "spot: diff: a.bin is a binary file; spot shows the diffs of text files only\n",
+  });
+});
+
+test("Given parameters that aren't JSON, when diff runs, then it exits with 1, saying they must be JSON", () => {
+  const { top } = newBase({});
+  expect(runScript("diff", top, "{", GIT_ENV)).toEqual({
+    exitCode: 1,
+    stdout: "",
+    stderr: "spot: diff: the parameters must be JSON\n",
+  });
+});
+
+test("Given a base that is no commit's full hash, when diff runs, then it exits with 1, naming what base takes", () => {
+  const { top } = newBase({ "a.txt": "one\n" });
+  expect(run(top, { base: "--output=x", path: "a.txt" })).toEqual({
+    exitCode: 1,
+    stdout: "",
+    stderr:
+      'spot: diff: "base" must be the full hash of the commit that pr gives, not "--output=x"\n',
+  });
+});
+
+test("Given parameters that are no object, when diff runs, then it exits with 1, naming what base takes", () => {
+  const { top } = newBase({});
+  expect(runScript("diff", top, "null", GIT_ENV)).toEqual({
+    exitCode: 1,
+    stdout: "",
+    stderr: 'spot: diff: "base" must be the full hash of the commit that pr gives, not undefined\n',
+  });
+});
+
+test("Given a path that is no text, when diff runs, then it exits with 1, naming what path takes", () => {
+  const { top, base } = newBase({ "a.txt": "one\n" });
+  expect(run(top, { base, path: 1 })).toEqual({
+    exitCode: 1,
+    stdout: "",
+    stderr:
+      'spot: diff: "path" must be the path of a file from the repository\'s top, such as "README.md", not 1\n',
+  });
+});
+
+test("Given a base that names no commit of the repository, when diff runs, then it exits with 1, giving git's words", () => {
+  const { top } = newBase({ "a.txt": "one\n" });
+  const base = "0".repeat(40);
+  expect(run(top, { base, path: "a.txt" })).toEqual({
+    exitCode: 1,
+    stdout: "",
+    stderr: `spot: diff: git can't give the diff of a.txt since ${base}: fatal: bad object ${base}\n`,
+  });
+});
+
+test("Given a path outside the repository, when diff runs, then it exits with 1, giving git's words", () => {
+  const { top, base } = newBase({ "a.txt": "one\n" });
+  expect(run(top, { base, path: "../a.txt" })).toEqual({
+    exitCode: 1,
+    stdout: "",
+    stderr: `spot: diff: git can't give the diff of ../a.txt since ${base}: fatal: ../a.txt: '../a.txt' is outside repository at '${top}'\n`,
+  });
+});
