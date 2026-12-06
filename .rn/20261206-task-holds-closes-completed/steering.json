@@ -13,7 +13,7 @@
               "Each value of next that the scripts write and read names who takes the task next, orchestrator in place of weigh, as the unit tests show.",
               "A steering or a closed task that an older rn wrote with next weigh is still read, as the unit tests show."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
@@ -30,7 +30,8 @@
     "The line `weigh` that `steering due` prints where no solution of the tree is the target stays as it is: it names no value of a task's next, so the rename of next leaves it.",
     "Round 1 of task 001 holds, and goes to its refactoring: the evaluator's one point, that the tests of reading an older rn's weigh check a task's next alone and not the rest of the task, needs nothing, as older.py changes only next by building each task from the one it reads, and a record with weigh meets only a work under way when rn is updated. A task given completed while its refactoring is left is closed as the orchestrator says, as the user decided that the orchestrator gives refactorer where refactoring is left. What the evaluator found left for the prompts and the release is the work of tasks 002 and 003.",
     "Round 1 of task 002 holds but for one point, which holds: in S1 of dev/rn/architecture.md, the new break inside the Round loop reads as leaving that loop alone, after which the figure still starts a refactorer and the hook drops the task, against the strategy's task closed with no role started. Round 2 removes the break and the loop's added end, and after the Round loop shows the refactorer only where the task gives a refactor, else the scripts closing the task as completed with no role started, as the code does; the steering decided the prompts need no change.",
-    "Round 2 of task 002 holds but for one point, which a fixer mends: in S1 of dev/rn/architecture.md, the branch where the task gives no refactor shows the scripts closing the task by themselves, so a developer can't tell who closes it, while two do: the hook where the evaluator found nothing, and the orchestrator where its weighing finds the Round holding and gives it completed. The fixer names both in that branch. The evaluator's other point, that the hook's line and the orchestrator's weighing above the branch leave out a task that ends, was in main before this work, and the branch now shows where it ends."
+    "Round 2 of task 002 holds but for one point, which a fixer mends: in S1 of dev/rn/architecture.md, the branch where the task gives no refactor shows the scripts closing the task by themselves, so a developer can't tell who closes it, while two do: the hook where the evaluator found nothing, and the orchestrator where its weighing finds the Round holding and gives it completed. The fixer names both in that branch. The evaluator's other point, that the hook's line and the orchestrator's weighing above the branch leave out a task that ends, was in main before this work, and the branch now shows where it ends.",
+    "The inspector found two points, which hold, both of the pull request: its title takes the version, as rn 0.14.3:, and its description says what changed, how it was checked, and that the work ran on the released rn 0.14.2, in the shape of #135 and #131; the orchestrator wrote both. The rest of the pull request holds. The check lint fails on files that this pull request doesn't change, since lovaizu/repofiles changed the files that its checks take, after main's last lint passed."
   ],
   "rn": "0.14.2"
 }
