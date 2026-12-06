@@ -1,0 +1,85 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// The diff of one file of the branch's pull request, which the page shows in PR mode. The command",
+        "// Which files the pull request of the branch checked out changes, which the page lists in PR mode,",
+        "// and where its diff starts. The command table runs it as `bun scripts/pr.ts` in the session's",
+        "// before any file, the lines it's on, with the side of the pull request's diff where they're on it"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "// It takes `{ \"base\": <the commit's full hash that scripts/pr.ts gives>, \"path\": <a file's path",
+        "// from the repository's top, as scripts/pr.ts gives it> }` and writes `{ \"diff\": <text> }`: the",
+        "// It writes `{ \"base\": <a commit's full hash>, \"paths\": [...] }`. `base` is where HEAD left the",
+        " * The side of the pull request's diff that lines are on: `old`, the file where the branch left the",
+        " * pull request's base branch, which removed lines are counted on; `new`, the file in the working",
+        "   * `comment`, `{ path?, start?, end?, side?, cell?, comment }`, opens a thread under `id`, on no"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "  const base = git(\n    [\"merge-base\", \"HEAD\", upstream],",
+        "    added: listed([\"ls-files\", \"-z\", \"--others\", \"--exclude-standard\"]),",
+        "  const look = [\"--no-color\", \"--no-ext-diff\", \"--src-prefix=a/\", \"--dst-prefix=b/\"];",
+        "    (side === undefined ? \"\" : ` of the ${side} side of the pull request's diff`) +",
+        "  pr: { to: \"script\", script: \"pr\" },",
+        "  diff: { to: \"script\", script: \"diff\" },"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "test(\"Given main moved on past where the branch left it, when pr runs, then it writes where the branch left main, and none of the files that main changed since\", () => {",
+        "test(\"Given a file renamed on the branch, when pr runs, then it writes its old path and its new path\", () => {",
+        "test(\"Given a branch that no pull request comes from, when pr runs, then it exits with 1, giving gh's words\", () => {",
+        "test(\"Given a file that git doesn't hold yet, when diff runs, then it writes each of its lines as added\", () => {",
+        "test(\"Given a diff of 1 MiB and a byte, when diff runs, then it exits with 1, naming its size and the most\", () => {",
+        "test(\"Given a comment on removed lines of the pull request's diff, when its prompt is made, then it names the file, the lines on the old side, and that they're of the pull request's diff\", () => {",
+        "test(\"Given lines on a side of the diff other than old or new, when linesIn reads them, then it refuses, naming the sides\", () => {"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "  return runScript(\"pr\", top, \"{}\", { ...GIT_ENV, ...env });",
+        "  return runScript(\"diff\", top, JSON.stringify(params), GIT_ENV);",
+        "  const route = routeOf(command);",
+        "  const asked = threads.take(\"c1\", {"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  expect(run(top)).toEqual({\n    exitCode: 0,\n    stdout: `${JSON.stringify({ base, paths: [\"gone.md\", \"kept.md\", \"new.md\", \"old.md\"] })}\\n`,\n    stderr: \"\",\n  });",
+        "  expect(run(top, { base, path: \"gone.txt\" })).toEqual({",
+        "  /* istanbul ignore if -- the checks and git refuse by Refusal alone */",
+        "  /* istanbul ignore if -- Bun throws ENOENT alone where it starts no program */"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "(cd dev/checks/typescript && bun install --frozen-lockfile)",
+        "3. Every case three times, each in a shuffled order, by `bun run test --randomize` with the seeds",
+        "  const ran = Bun.spawnSync([\"git\", \"-c\", \"user.name=t\", \"-c\", \"user.email=t@t\", ...args], {\n    cwd: folder,\n    env: GIT_ENV,"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "      `\"base\" must be the full hash of the commit that pr gives, not ${JSON.stringify(base)}`,",
+        "      `\"path\" must be the path of a file from the repository's top, such as \"README.md\", not ${JSON.stringify(path)}`,",
+        "      \"gh, which names the pull request's base branch, isn't on the PATH: install GitHub CLI, as https://cli.github.com says\",",
+        "    `git finds no commit where HEAD left ${upstream}, the remote branch that the pull request's base branch ${branch} follows`,",
+        "      'a comment\\'s \"side\" must be \"old\" for removed lines of the pull request\\'s diff or \"new\" for its other lines, or left out for lines of a file',"
+      ]
+    }
+  ],
+  "more": []
+}

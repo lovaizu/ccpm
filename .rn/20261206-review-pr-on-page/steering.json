@@ -25,9 +25,8 @@
       "task": "spot's mod, scripts, and server give the page the files that the branch's pull request changes and each file's unified diff, from the merge base with the pull request's base branch to the working tree, and a comment on the diff carries the side of its lines into a prompt that says it's on the pull request's diff, with unit tests at the coverage the checks take.",
       "kind": "code",
       "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "refactorer"
     },
     {
       "id": "003",
@@ -61,7 +60,8 @@
     "The diff's paths are written by git as they are, with none of git's quoting of unusual characters, so that the page reads each path as the file list gives it.",
     "pr and diff are tested from a subfolder of the repository and on a path with unusual characters, as tree and file are, so that a change that breaks either fails a test.",
     "pr takes the base branch's remote branch as the local branch of that name follows it; a base branch with no local branch of its name is refused with git's words, as no use of this repository has met it.",
-    "A comment on a whole file in PR mode is settled with the page, in task 003."
+    "A comment on a whole file in PR mode is settled with the page, in task 003.",
+    "diff's opening comment says what diff does with a folder's path as it is: it refuses a folder that holds a change and gives \"\" for one that holds none, as the page passes only the paths that pr gives."
   ],
   "rn": "0.14.2"
 }
