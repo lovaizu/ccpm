@@ -60,6 +60,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Say the fix in plugins/rn/CHANGELOG.md under Unreleased in one short sentence bounded by the work, not the worktree, that rn asks before a change on the user's machine outside the work and tells them of each one made.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

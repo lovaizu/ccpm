@@ -5,7 +5,7 @@
 ### Fixed
 
 - Where rn weighs what its AI evaluator found in a part and finds the part ready, rn now records it as completed and starts no role only to close it, so rn's records show each finished part as completed. rn no longer makes that part again, mends it with nothing to mend, or records it as canceled, so a finished part costs no extra time or usage. Work that you started with an older rn goes on after you update rn.
-- rn now leaves your machine outside the work's worktree, such as your home folder and a tool's global config, as you left it.
+- rn now asks you before it changes your machine outside the work, such as a tool's global config, and lists each change it made there in its next reply.
 
 ## [0.14.2] - 2026-12-02
 

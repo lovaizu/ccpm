@@ -19,14 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "008",
-      "task": "Say the fix in plugins/rn/CHANGELOG.md under Unreleased in one short sentence bounded by the work, not the worktree, that rn asks before a change on the user's machine outside the work and tells them of each one made.",
-      "kind": "general",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #143.",
