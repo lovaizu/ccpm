@@ -1,0 +1,82 @@
+{
+ "what": "A newcomer decides from the README alone whether the product fits their work, and if it does, starts using it, as the README holds only what brings them to that decision and that start.",
+ "critical_success_factors": [
+  {
+   "what": "The reader knows whether the product fits their work.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "the opening",
+     "what": "Does the opening say what the product is, who it's for, and what it lets them achieve?"
+    },
+    {
+     "id": "N2",
+     "about": "Non-goals",
+     "what": "Does the README list what a reader bringing the role's work would count on the product to do but it doesn't?"
+    },
+    {
+     "id": "N3",
+     "about": "the opening",
+     "what": "Does the README say at the top where the product isn't ready for use yet?"
+    },
+    {
+     "id": "N4",
+     "about": "License",
+     "what": "Does the README name the license and link its full text?"
+    },
+    {
+     "id": "N5",
+     "about": "the whole",
+     "what": "Does the README answer each question in the order a reader comes to ask it?"
+    }
+   ]
+  },
+  {
+   "what": "The reader learns what they get from the product in work like their own.",
+   "necessary_conditions": [
+    {
+     "id": "N6",
+     "about": "Walkthrough",
+     "what": "Does the walkthrough show a real run on typical work that delivers what the product promises by the key results of its users' objectives, in a form the reader can see?"
+    }
+   ]
+  },
+  {
+   "what": "The reader understands why the product can give it, and trusts that it does.",
+   "necessary_conditions": [
+    {
+     "id": "N7",
+     "about": "How it works",
+     "what": "Does How it works state first, in the reader's words, the one way by which the product brings its users to their objectives, and build the rest of its explanation from it?"
+    },
+    {
+     "id": "N8",
+     "about": "How it works",
+     "what": "Does How it works answer the problems and doubts that bring readers to the product, each by the part of the product that answers it and how that part follows from the one way?"
+    }
+   ]
+  },
+  {
+   "what": "The reader installs the product and starts using it without help.",
+   "necessary_conditions": [
+    {
+     "id": "N9",
+     "about": "Requirements, Installation",
+     "what": "Can a reader with nothing set up install the product by the README alone, and see that it works?"
+    },
+    {
+     "id": "N10",
+     "about": "Documentation",
+     "what": "Does the README link where to go for fuller use and for help?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A user who talks with Claude Code on spot's page answers Claude Code's choices there too, beside the thread the question comes from, so that the talk stays on the page and they no longer leave it for the terminal's dialog.",
+ "solution": "When Claude Code, in a turn that a comment or reply from spot's page started, asks the user to choose, the question shows as a card in that comment's thread: each question with every option and its description, none chosen at first, the option Claude Code recommends marked by a tag, several picked where the question takes several, a field to write another answer, and \"I don't know\". The answer the user sends reaches Claude Code as their answer and the turn goes on, its answer showing in the same thread. The terminal's dialog shows the same question meanwhile, and an answer there ends the card; a question from a request made in the terminal stays in the terminal alone.",
+ "assumptions": [
+  "spot's mod sees Claude Code's question to choose in a turn that a page thread started, and an answer from the page reaches Claude Code as the user's answer, while the terminal's dialog shows the same question and closes once the page answers.",
+  "An answer given in the terminal's dialog ends the card on the page, so the user never answers one question twice.",
+  "Answering on a card in the thread is easier for the user than going to the terminal, and they keep talking on the page."
+ ]
+}
