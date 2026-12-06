@@ -208,6 +208,11 @@ Claude Code changes the file or a file that it uses, the page shows the new vers
 keeps you on the slide and at the place where you were. **Source** in the file's header shows its
 numbered lines.
 
+A part that a script in the file draws, such as a node of a Mermaid diagram or a slide that a
+framework builds, has no lines of its own in the source. When you click it, the prompt names the
+lines of the nearest element that the source holds, such as the Mermaid block or the slide's
+section, so say in your comment which node or slide you mean.
+
 The file loads what it names from other sites, such as a slide framework, a Mermaid script, or a
 web font, as your browser would. Its scripts run apart from the page, so they can't reach spot's
 server or the rest of your repository.
