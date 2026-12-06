@@ -23,7 +23,9 @@
     {
       "id": "004",
       "task": "spot's Playwright E2E tests cover the golden path of PR mode: switch to PR, open a changed file's diff, comment on a removed and an added line with each thread beside its line, and see the fix in the diff, so that an update of @pierre/diffs that breaks the page fails a test.",
-      "kind": "test-implementation"
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

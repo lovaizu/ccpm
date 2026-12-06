@@ -31,6 +31,25 @@ own, as the golden path follows the Walkthrough, which opens a file first.
 - the reply's prompt holds the thread so far
 - the reply's answer shows in the question's thread
 
+The pull request's diff is PR mode's golden path, the review of a pull request that
+[How it works in spot's README](../../../../plugins/spot/README.md#how-it-works) describes. It runs on tidy checked out
+on a pull request's branch, as [pull-request.sh](pull-request.sh) makes it, whose one commit has
+`README.md` install tidy with pipx in place of pip. The user switches to PR and opens `README.md`'s
+diff, which @pierre/diffs draws. The user comments on the removed line 10, then asks a fix on the
+added line 7. The case stands for the page's parts that draw the diff and lay the threads beside
+it, which the unit tests leave out, so that an update of @pierre/diffs that breaks them fails it.
+[pr-diff.spec.ts](pr-diff.spec.ts) checks these Thens:
+
+- the comment's prompt names the removed line of the old side of the diff
+- the answer shows in the thread beside the removed line
+- the comment's prompt names the added line of the new side of the diff
+- the answer shows in the thread beside the added line
+- the fix shows in the diff with no reload
+
+A thread is beside its line where the top of its card lies within the line's height of the line's
+top, as the lane puts the open thread's card at its line's top. Each such Then keeps that distance
+as `offset`.
+
 For each Then of each case, [report.ts](report.ts) counts the runs of the case that it held in, out
 of the runs that ran as the case means. For each counted run, it gives the line of the run's
 `page.jsonl` that shows the Then, or says that the run didn't reach it. It lists each other run
@@ -59,8 +78,9 @@ stops at a failed step keeps each record up to that step.
 
 - `run.json`: what the run took and how it went. It holds the run's case, by the title of its
   spec's test, the versions of spot, Bun, Playwright, and Chromium, and the Claude Code and the
-  model of the replies that the double replays. It also holds how the demo project stood as the
-  run started, and how the run ended, with its error.
+  model of the replies that the double replays, and, for the pull request's diff, the version of
+  gh whose record the double of gh replays. It also holds how the demo project stood as the run
+  started, and how the run ended, with its error.
 - `page.jsonl`: one line for each step of the case that the run took, in order, by its name in
   `case.ts`. Each line holds the step's time and whether it passed. The line of a Then also holds
   what the Then saw, or its error.
@@ -72,7 +92,9 @@ stops at a failed step keeps each record up to that step.
   the page as it stood.
 
 Each run starts from a clean environment of its own, in the system's temporary folder: a fresh demo
-project, a home of its own, spot's data folder, and the socket between the server and the double.
+project, made by its case's script, a home of its own, spot's data folder, and the socket between
+the server and the double. For the pull request's diff, it also holds the pull request's origin and
+the double of gh.
 The harness, [harness.ts](harness.ts), removes it however the run ends.
 
 ## Checks of a run
@@ -102,6 +124,12 @@ each prompt by that table too, so that the prompt that the Thens check is the on
 submits. It replays each reply only to the very prompt of its record, so a page that sends other
 lines gets no answer.
 
+The double of gh stands in for GitHub's `gh` command in the pull request's diff, as no pull request on GitHub
+comes from the demo project. It answers `gh pr view --json baseRefName`, the one call of
+`scripts/pr.ts`, as gh 2.105.0 did for a branch with an open pull request to main, by the record
+that the unit tests' double of gh replays,
+[gh-2.105.0.json](../unit/scripts/recorded/gh-2.105.0.json), and refuses any other call.
+
 The replies come from a record of each case in [recorded/](recorded/), whose `how` says how
 [record.ts](record.ts) got them from `claude -p` on the case's own prompts, each case in a session
 of its own on a fresh demo project, as each run starts from one. The double replays only the
@@ -115,16 +143,20 @@ prompt that comes while the session is idle:
 5. the sentence that the turn ended with, where it handed the comment to a subagent
 6. the answer
 
-It leaves out what the cases don't show: the header's branch, pull request, and context, which the
+Where Claude Code committed and pushed a fix to the pull request, the double writes the files
+alone, as the diff runs to the working tree and shows the fix the same either way. It leaves out
+what the cases don't show: the header's branch, pull request, and context, which the
 mod reads after each turn, and a quick word, which the mod asks for only while Claude Code is busy.
 The golden path's pilot's [mod.jsonl](records/pilot/golden-path/mod.jsonl) shows each post, and the
 server's status.
 
 Make a case's record again with the Claude Code that changes it, from the top of the repository,
-with the case's slug in `case.ts`, `golden-path` or `question`:
+with the case's slug in `case.ts`, `golden-path`, `question`, or `pr-diff`, and the script that
+makes its demo project, `dev/spot/tests/e2e/pull-request.sh` for `pr-diff` and
+`dev/spot/video/demo.sh` for the others:
 
 ```console
-sh dev/spot/video/demo.sh /tmp/tidy-record
+sh <script> /tmp/tidy-record
 bun dev/spot/tests/e2e/record.ts <slug> /tmp/tidy-record dev/spot/tests/e2e/recorded/<slug>/claude-code-<version>.json
 ```
 
@@ -139,5 +171,9 @@ old one.
 2. Three runs of each case, by `--repeat-each=3`: each check passed, and each Then held in all
    three runs of its case. The runs didn't differ, so one run of each case on each push is enough.
    [records/three-runs/](records/three-runs/)
+
+The pull request's diff came after the other two, through the same stages: its pilot is in
+[records/pilot/pr-diff/](records/pilot/pr-diff/), and its three runs are in
+[records/three-runs/](records/three-runs/), each thread 1 pixel from its line's top in every run.
 
 The report on either folder answers yes.

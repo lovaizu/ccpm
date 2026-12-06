@@ -2,8 +2,11 @@
 // The golden path is the one of spot's README, its Walkthrough: the user comments on lines 5-9 of
 // README.md, replies "Fix it so." in that comment's thread, and resolves it. The question is the
 // one of spot's README that comes before a file is open: the user asks Claude Code a question with
-// no file open, and replies in its thread. record.ts gets Claude Code's real replies to each case's
-// messages, the double of the mod replays them, and each case's spec sends them from the page.
+// no file open, and replies in its thread. The pull request's diff is PR mode's golden path, on
+// tidy checked out on a pull request's branch, as pull-request.sh makes it: the user switches to
+// PR, opens README.md's diff, comments on a removed line and on an added line, and sees the fix in
+// the diff. record.ts gets Claude Code's real replies to each case's messages, the double of the
+// mod replays them, and each case's spec sends them from the page.
 import { join } from "node:path";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
 
@@ -11,19 +14,31 @@ import { routeOf } from "../../../../plugins/spot/hooks/commands";
 export const PLUGIN = join(import.meta.dirname, "..", "..", "..", "..", "plugins", "spot");
 
 /** The script that makes the demo project in the folder that it's given. */
-export const DEMO = join(import.meta.dirname, "..", "..", "video", "demo.sh");
+const DEMO = join(import.meta.dirname, "..", "..", "video", "demo.sh");
+
+/** The script that makes the demo project on the branch of a pull request, with its origin. */
+export const PULL_REQUEST = join(import.meta.dirname, "pull-request.sh");
 
 /** The file that the golden path's comment is on, and its lines, as the user picks them. */
 export const PLACE = { path: "README.md", start: 5, end: 9 } as const;
 
 /**
  * A message that the user sends from the page: its `name` in the recording, the page's command for
- * it, and what the page sends with it, the place, none for a question, and what the user wrote.
+ * it, and what the page sends with it, the place, none for a question, with the side of the pull
+ * request's diff that its lines lie on and `diff` true where it's on the diff, and what the user
+ * wrote.
  */
 type Message = {
   name: string;
   command: "comment" | "reply";
-  params: { path?: string; start?: number; end?: number; comment: string };
+  params: {
+    path?: string;
+    start?: number;
+    end?: number;
+    side?: "old" | "new";
+    diff?: true;
+    comment: string;
+  };
 };
 
 /** A step of a case: what the user does on the page, `did`, or a Then that the test checks. */
@@ -31,12 +46,14 @@ type Step = { kind: "did" | "then"; name: string };
 
 /**
  * A case: its `slug`, which names its recording, its `title`, the title of its spec's test, which
- * each run's run.json keeps, the messages that the user sends in order, and each step in order,
- * as the spec takes them and its record keeps them.
+ * each run's run.json keeps, `project`, the script that makes its demo project, DEMO or
+ * PULL_REQUEST, the messages that the user sends in order, and each step in order, as the spec
+ * takes them and its record keeps them.
  */
 export type Case = {
   slug: string;
   title: string;
+  project: string;
   messages: readonly Message[];
   steps: readonly Step[];
 };
@@ -46,6 +63,7 @@ export const GOLDEN_PATH = {
   slug: "golden-path",
   title:
     "Given tidy's README, when the user comments on lines 5-9, replies Fix it so., and resolves the thread, then each step shows on the page",
+  project: DEMO,
   messages: [
     {
       name: "comment",
@@ -77,6 +95,7 @@ export const QUESTION = {
   slug: "question",
   title:
     "Given tidy with no file open, when the user asks Claude Code a question and replies in its thread, then each step shows on the page",
+  project: DEMO,
   messages: [
     {
       name: "question",
@@ -97,8 +116,52 @@ export const QUESTION = {
   ],
 } as const satisfies Case;
 
+/**
+ * The lines of README.md's diff that the pull request's comments are on: the removed line 10 of the
+ * old side, `pip install tidy`, and the added line 7 of the new side, which says why pipx.
+ */
+export const REMOVED = { path: "README.md", start: 10, end: 10, side: "old", diff: true } as const;
+export const ADDED = { path: "README.md", start: 7, end: 7, side: "new", diff: true } as const;
+
+/** The pull request's diff: a comment on a removed line, then one on an added line that asks a fix. */
+export const PR_DIFF = {
+  slug: "pr-diff",
+  title:
+    "Given tidy on a pull request that installs it with pipx, when the user opens README.md's diff in PR mode and comments on a removed line and on an added line, then each thread sits beside its line and the fix shows in the diff",
+  project: PULL_REQUEST,
+  messages: [
+    {
+      name: "removed line's comment",
+      command: "comment",
+      params: { ...REMOVED, comment: "Does pip install tidy still work?" },
+    },
+    {
+      name: "added line's comment",
+      command: "comment",
+      params: { ...ADDED, comment: "Say here which Python tidy needs. Fix it so." },
+    },
+  ],
+  steps: [
+    { kind: "did", name: "open the page" },
+    { kind: "did", name: "switch to PR" },
+    { kind: "did", name: "open README.md's diff" },
+    { kind: "did", name: "press the removed line 10" },
+    { kind: "did", name: "write the comment on the removed line and send it" },
+    {
+      kind: "then",
+      name: "the comment's prompt names the removed line of the old side of the diff",
+    },
+    { kind: "then", name: "the answer shows in the thread beside the removed line" },
+    { kind: "did", name: "press the added line 7" },
+    { kind: "did", name: "write the comment on the added line and send it" },
+    { kind: "then", name: "the comment's prompt names the added line of the new side of the diff" },
+    { kind: "then", name: "the answer shows in the thread beside the added line" },
+    { kind: "then", name: "the fix shows in the diff with no reload" },
+  ],
+} as const satisfies Case;
+
 /** Each case, in the order the report gives them. */
-export const CASES: readonly Case[] = [GOLDEN_PATH, QUESTION];
+export const CASES: readonly Case[] = [GOLDEN_PATH, QUESTION, PR_DIFF];
 
 /** Gives the case whose spec's test bears the title `title`. */
 export function caseOf(title: string): Case {
@@ -126,4 +189,5 @@ export function promptOf(
 /** The name of a step of a case. */
 export type StepName =
   | (typeof GOLDEN_PATH.steps)[number]["name"]
-  | (typeof QUESTION.steps)[number]["name"];
+  | (typeof QUESTION.steps)[number]["name"]
+  | (typeof PR_DIFF.steps)[number]["name"];
