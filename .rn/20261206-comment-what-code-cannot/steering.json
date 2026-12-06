@@ -23,7 +23,8 @@
       "task": "Add to plugins/rn/domain/best-practices/code/best-practice.json, and to its template.md where the template names the part, a condition that the code holds a comment only for what the code can't say.",
       "kind": "meta",
       "evaluated": 1,
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "002",

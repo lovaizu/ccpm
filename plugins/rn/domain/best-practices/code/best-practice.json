@@ -51,7 +51,7 @@
        "To know what a comment in the code holds, take from the decisions agreed for the code and from what the repository already holds the facts that the code rests on and that no name, type, or test can say, such as the reason a principle gives for a choice, a limit measured on a service that the code calls, or a step that whoever runs the code takes by hand.",
        "Where a piece of code that you write needs words to tell the maintainer what it does, say it in the code: extract the piece into a function, or a value into a constant, whose name of a few words says it, such as `wait_out_rate_limit()` in place of `# wait for the rate limit`, since a name changes with the code that it names.",
        "So that the maintainer keeps what the code is there for, write a comment right beside the code that each of those facts bears on, saying the reason, the fact with where it comes from, or the step, such as `# The service refuses a second call within 2 s, so the retry waits it out.`",
-       "Once the tests pass, read each comment with the code under it as a maintainer who knows the language but not the purpose, and ask whether the code alone tells them what the comment says. Where it does, remove the comment."
+       "So that the maintainer has no comment to change along with the code it says again, once the tests pass, read each comment in a body or a test with the code beside it as a maintainer who knows the language but not the purpose, and ask whether the code alone tells them what the comment says. Where it does, remove the comment. Keep each module's opening sentence and each offered name's doc comment, since they're written for a reader who doesn't open the body."
       ]
      }
     ]
