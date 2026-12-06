@@ -1,0 +1,79 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N3",
+      "lines": [
+        "- **A question to choose shows on the page only where the main loop asks it in the turn of a",
+        "  comment or reply, as a card in that comment's thread.** The user is talking in that thread then,",
+        "  so the card shows beside what the question comes from. A turn that the user starts in the",
+        "  terminal has no thread, so its questions stay in the terminal's dialog alone."
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "- **The mod alone decides which answer ends the question, and posts to the server how the card",
+        "  ends.** Only the mod holds the call, so the card ends by its word: with the page's answers, the",
+        "  terminal's, or none where the dialog closed with no answer. The server keeps the card in its",
+        "  thread and takes one answer for it. The server refuses an answer sent after the card ended, and",
+        "- **The page shows the option whose label ends in `(Recommended)` with a tag, in place of those"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "  S->>M: tool.call of AskUserQuestion, with its questions",
+        "  alt the turn is no comment's or reply's, or the server doesn't run",
+        "    M->>B: POST /questions, the comment's id and the questions",
+        "    alt the page answers first",
+        "      M->>D: close the dialog, by returning with next pending",
+        "    else the terminal answers first",
+        "    else the dialog closes with no answer",
+        "    M->>B: POST /choices, the comment's id and the answers, or none",
+        "    B-->>P: SSE thread, with the card ended and its answers"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "  the mod drops one that comes after the call ended, so the card and the terminal never disagree,",
+        "  and the user answers each question once.",
+        "- **The server ends each open card, with no answers, as it starts.** A card's call ends with",
+        "    B-->>P: 409, as the card ended"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "  M <-->|\"function hooks: prompt.submit, turn.start, turn.complete, agent.spawn, agent.report, tool.call of AskUserQuestion\"| S",
+        "  M -->|\"HTTP over a Unix socket: GET /commands every 250 ms, POST /results, /progress, /interims, /handoffs, /answers, /questions, /choices, /session, /stop\"| B",
+        "  P -->|\"HTTP with X-Spot-Token: POST /api/commands, PUT /api/view, PUT /api/preferences, POST /api/choices, DELETE /api/threads/id, GET /api/images/path\"| B",
+        "  still pending, which closes the dialog. The engine stops a hook's clock while `next` is pending,",
+        "- **The page's answer reaches Claude Code as the tool's own result, in the form that the dialog",
+        "  gives.** Each question's text maps to its answer, with the options picked joined by commas. Where"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "  thread and takes one answer for it. The server refuses an answer sent after the card ended, and",
+        "- **A card goes by its comment's id.** Claude Code asks one question to choose at a time, so a",
+        "- **The page's answer comes to the mod in the pull of `GET /commands`.** The mod can take no"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "  Over: a tool that replaces the dialog or drives the terminal, as askq, tlive, ccgram, and",
+        "  cc-remote-approval each do, as the user then can't answer in the dialog.",
+        "  Over: the answer as a prompt, which would wait in the mod's queue for the end of the turn that",
+        "  the question holds open.",
+        "  Over: an id for each card, which guards only an answer that the user sends on the page just after",
+        "  Over: a pull of its own, which would double the mod's requests to the server for what one pull",
+        "  carries."
+      ]
+    }
+  ],
+  "more": []
+}

@@ -24,9 +24,8 @@
       "task": "Say in dev/spot/architecture.md how a question to choose goes from Claude Code's call through the mod and the server to the page's card, and how the page's or the terminal's answer comes back and ends the other.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "03-content"
+      "evaluated": 2,
+      "next": "refactorer"
     },
     {
       "id": "003",
