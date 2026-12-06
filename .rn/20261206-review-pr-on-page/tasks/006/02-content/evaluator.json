@@ -1,0 +1,63 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N6",
+      "lines": [
+        "commands, and `tree`, `file`, `keys`, `pr`, and `diff` run as scripts of `plugins/spot/scripts`.",
+        "files and the commit where the branch left its base branch, and asks `diff` for an opened file's",
+        "unified diff from that commit to the working tree. `pr` takes the base branch's name from gh and",
+        "comment on the diff carries `diff` and the side of its lines, which its thread keeps, so that each",
+        "- **The page asks `pr` one asking at a time, and the changes that come while one runs share the"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "- A mod that runs inside Claude Code, in `plugins/spot/hooks`.",
+        "- A server that runs on Bun, in `plugins/spot/server`.",
+        "- A Solid page, built from `dev/spot/src` into `plugins/spot/dist`.",
+        "commands, and `tree`, `file`, `keys`, `pr`, and `diff` run as scripts of `plugins/spot/scripts`."
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "- **PR mode's diff runs from where the branch left the pull request's base branch to the working",
+        "- **PR mode lists and diffs a file that git doesn't track yet, as Local mode lists it.** A new file",
+        "- **`pr` and `diff` give each path unchanged, with none of git's quoting.** `diff` writes the path",
+        "- **`diff` refuses a binary file and a diff of more than 1 MiB.** A larger diff would make the page",
+        "- **`@pierre/diffs` draws the diff, at a pinned version, as the unified diff alone.** It",
+        "- **A comment's lines lie on one side of the diff: `old` for removed lines, counted in the file",
+        "- **The page asks `pr` one asking at a time, and the changes that come while one runs share the"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "the rest from git. The page asks `pr` again on each `changed` event, and the open file's `diff`",
+        "again on each change to that file, so that a fix shows in the list and the diff as Claude Code",
+        "mode shows its own threads, and a question on no file shows in both.",
+        "  P->>B: POST /api/commands, comment on a file's lines or on one side of its diff",
+        "  may lag. `pr` refuses a base branch with no local branch of its name, in git's words, as no use",
+        "  the side, so Claude Code counts the lines in that version. A line of the other side picked with",
+        "  Shift starts a new selection.\\"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "files and the commit where the branch left its base branch, and asks `diff` for an opened file's",
+        "- **`diff` refuses a binary file and a diff of more than 1 MiB.** A larger diff would make the page",
+        "- **A comment in PR mode says that it's on the pull request's diff, whether it names lines or the",
+        "- **The page keeps the mode in the address, as its search parameter `mode`.** A reload or a step"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N16",
+      "good_when": "A maintainer who changes where the page keeps what the user looks at reads why the mode lives in the address alone, while the file picked and the open card are also kept in `.spot/` so that the next `/spot:up` goes on where the user left off (\"the threads and the view belong to one repository, so the next `/spot:up` there goes on where the user left off\"). Today a user who reviewed in PR mode and runs `/spot:up` again gets the file they picked back, but in Local. The maintainer can't tell from the document whether that's meant, and whether to keep the mode with the view or to leave it out, and the evidence for that choice."
+    }
+  ]
+}
