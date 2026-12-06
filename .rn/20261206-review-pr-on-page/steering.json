@@ -25,8 +25,8 @@
       "task": "spot's page switches between Local and PR in its header; in PR mode, its file tree lists the changed files and a file opens as its unified diff drawn by @pierre/diffs with the page's Shiki colors, where the user selects added or removed lines and comments on them as on a file, the diff updating on each change; with unit tests at the coverage the checks take, and dist/ rebuilt.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer"
     },
     {
       "id": "006",
@@ -36,7 +36,7 @@
     },
     {
       "id": "004",
-      "task": "spot's Playwright E2E tests cover the golden path of PR mode: switch to PR, open a changed file's diff, comment on a removed and an added line, and see the fix in the diff.",
+      "task": "spot's Playwright E2E tests cover the golden path of PR mode: switch to PR, open a changed file's diff, comment on a removed and an added line with each thread beside its line, and see the fix in the diff, so that an update of @pierre/diffs that breaks the page fails a test.",
       "kind": "test-implementation"
     }
   ],
@@ -56,7 +56,8 @@
     "pr takes the base branch's remote branch as the local branch of that name follows it; a base branch with no local branch of its name is refused with git's words, as no use of this repository has met it.",
     "diff's opening comment says what diff does with a folder's path as it is: it refuses a folder that holds a change and gives \"\" for one that holds none, as the page passes only the paths that pr gives.",
     "In PR mode, a comment on a whole file says too that it's on the pull request's diff, so that Claude Code commits and pushes its fix to the pull request as for a comment on lines.",
-    "A comment's lines lie on one side of the diff: a selection holds removed lines alone or added and unchanged lines alone, as the prompt names one side, and a line of the other side picked with Shift starts a new selection."
+    "A comment's lines lie on one side of the diff: a selection holds removed lines alone or added and unchanged lines alone, as the prompt names one side, and a line of the other side picked with Shift starts a new selection.",
+    "The E2E test of PR mode stands for the page's .tsx parts, which unit tests leave out, so it checks that each thread sits beside its line of the diff."
   ],
   "rn": "0.14.2"
 }
