@@ -45,6 +45,9 @@ export type Choice = NonNullable<Exchange["choices"]>[number];
 /** A question of a card: its text, its header, its options, and whether it takes several. */
 export type Question = Choice["questions"][number];
 
+/** The answers to a card's questions, each question's text mapped to its answer. */
+export type Answers = NonNullable<Choice["answers"]>;
+
 const [threads, setThreads] = createStore<Record<string, Thread>>({});
 
 // A thread in the form that spot's server/thread.ts gives it.
@@ -179,7 +182,7 @@ export async function reply(thread: string, text: string): Promise<Sent> {
  * reply `id`, which the thread shows ended once Claude Code takes them. Throws what
  * `answerChoice()` of api/server.ts throws.
  */
-export async function choose(id: string, answers: Record<string, string>): Promise<void> {
+export async function choose(id: string, answers: Answers): Promise<void> {
   await answerChoice(id, answers);
 }
 

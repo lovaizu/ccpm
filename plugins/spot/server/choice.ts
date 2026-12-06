@@ -47,6 +47,12 @@ function isQuestion(value: unknown): value is Question {
   );
 }
 
+// Whether `value` is a list of one question or more, each in the form of Question with one option
+// or more, as a card holds them.
+function isQuestions(value: unknown): value is Question[] {
+  return Array.isArray(value) && value.length > 0 && value.every(isQuestion);
+}
+
 /** Gives whether `value` is answers in the form of Answers: an object of text alone. */
 export function isAnswers(value: unknown): value is Answers {
   return isObject(value) && Object.values(value).every((answer) => typeof answer === "string");
@@ -58,7 +64,7 @@ export function isAnswers(value: unknown): value is Answers {
  * of one question or more in that form, each with one option or more.
  */
 export function questionsIn(value: unknown): Question[] {
-  if (!Array.isArray(value) || value.length === 0 || !value.every(isQuestion)) {
+  if (!isQuestions(value)) {
     throw new WrongMessage(
       'a question\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false> }, each with one option or more',
     );
@@ -78,9 +84,7 @@ export function questionsIn(value: unknown): Question[] {
 export function isChoice(value: unknown): value is Choice {
   return (
     isObject(value) &&
-    Array.isArray(value.questions) &&
-    value.questions.length > 0 &&
-    value.questions.every(isQuestion) &&
+    isQuestions(value.questions) &&
     (value.answers === undefined || isAnswers(value.answers)) &&
     (value.ended === undefined || value.ended === true)
   );

@@ -1,7 +1,7 @@
 // What a card of questions to choose works out without drawing: how an option shows, its name apart
 // from Claude Code's mark of the one it recommends, what the user picked for each question as they
 // pick, and the answers that the picks give, in the form that the terminal's dialog gives them.
-import type { Question } from "../../state/feedback";
+import type { Answers, Question } from "../../state/feedback";
 
 /**
  * What the user picked for a question: the labels of the options picked, the answer they wrote,
@@ -11,6 +11,9 @@ export type Pick = { labels: string[]; written: string; isUnknown: boolean };
 
 /** A question that the user hasn't answered yet: no option picked, none written, and no "I don't know". */
 export const NOTHING: Pick = { labels: [], written: "", isUnknown: false };
+
+/** What the user picked for a question once they say that they don't know: that alone. */
+export const UNKNOWN: Pick = { labels: [], written: "", isUnknown: true };
 
 // The words that Claude Code ends the label of the option it recommends with, as AskUserQuestion
 // has no field for a recommendation.
@@ -46,9 +49,6 @@ export function withWritten(question: Question, pick: Pick, written: string): Pi
   return { labels: question.multiSelect ? pick.labels : [], written, isUnknown: false };
 }
 
-/** What the user picked for a question once they say that they don't know: that alone. */
-export const UNKNOWN: Pick = { labels: [], written: "", isUnknown: true };
-
 /**
  * Gives what the user picked for a question once they press "I don't know": where `pick` doesn't
  * say it, that alone, in place of the options picked and what they wrote; where it does, as when
@@ -83,8 +83,8 @@ export function answersOf(
   questions: Question[],
   picks: Pick[],
   unknown: string,
-): Record<string, string> | undefined {
-  const answers: Record<string, string> = {};
+): Answers | undefined {
+  const answers: Answers = {};
   for (const [index, question] of questions.entries()) {
     const answer = answerOf(question, picks[index] ?? NOTHING, unknown);
     if (answer === undefined) return undefined;

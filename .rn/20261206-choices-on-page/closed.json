@@ -19,6 +19,16 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Build the card end to end with unit tests: the mod takes the main loop's AskUserQuestion in a turn from a page thread to the server, holds the terminal's dialog open beside it, and answers with whichever of the page or the dialog comes first; the server keeps the question on its thread and takes the page's answer; the page shows the card in the thread and sends the answer.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }
