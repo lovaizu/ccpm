@@ -10,8 +10,9 @@
 // same in both, whatever folder of the repository the session is in. The header's lines name the
 // file by `path` as it is, after a/ on the old side and b/ on the new, with none of git's quoting
 // and nothing after it. It refuses, writing why to its standard error and exiting with 1, a base or
-// a path that git can't diff, the path of a folder, and the diff of a binary file or of more than
-// 1 MiB.
+// a path that git can't diff, the path of a folder that holds a change, and the diff of a binary
+// file or of more than 1 MiB. The path of a folder that holds no change gives "", as the page
+// passes only the paths that pr gives.
 import { rootOf } from "../server/root";
 
 // A larger diff would make the page slow to draw, and the mod reads at most 4 MiB of what a script
@@ -59,8 +60,10 @@ function git(args: string[], { base, path }: { base: string; path: string }): Bu
 }
 
 // The files that `path` names, which a folder's path names each of: the ones changed since `base`,
-// and the ones git doesn't hold yet. --literal-pathspecs takes the path as it is, where a pathspec
-// would take * for any text, and -z keeps each path as it is, where git would quote it.
+// and the ones git doesn't hold yet, by the git commands that list the pull request's files in
+// scripts/pr.ts, so that a change to them changes both. --literal-pathspecs takes the path as it
+// is, where a pathspec would take * for any text, and -z keeps each path as it is, where git would
+// quote it.
 function filesOf(params: { base: string; path: string }): { changed: string[]; added: string[] } {
   const listed = (args: string[]) =>
     git(["--literal-pathspecs", ...args, "--", params.path], params)

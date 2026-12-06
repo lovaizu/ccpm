@@ -90,6 +90,8 @@ function pullRequestOf(): { base: string; paths: string[] } {
     `git can't list the files changed since ${base}`,
   );
   // git diff leaves out the files git doesn't hold yet, which a fix may have just made.
+  // scripts/diff.ts runs these two commands on one path too, to tell a file from a folder and to
+  // find a file that git doesn't hold yet, so that a change to them changes both.
   const added = git(
     ["ls-files", "-z", "--others", "--exclude-standard"],
     "git can't list the files it doesn't hold yet",

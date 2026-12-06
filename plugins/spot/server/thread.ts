@@ -1,9 +1,9 @@
 // The form of a thread of feedback, and its check: the file it's on, or none for a question asked
 // before any file, the lines it's on, with the side of the pull request's diff where they're on it
-// and the cell of a table where it's on one, and each comment
-// and reply in it with where it stands, Claude Code's quick word, what Claude Code said as it
-// handed it to a subagent, and how its turn ended. The server, which keeps it, and the page, which
-// reads it, import it, so it uses only what JavaScript itself has.
+// and the cell of a table where it's on one, and each comment and reply in it with where it stands,
+// Claude Code's quick word, what Claude Code said as it handed it to a subagent, and how its turn
+// ended. The server, which keeps it, and the page, which reads it, import it, so it uses only what
+// JavaScript itself has.
 import { isObject, isText, WrongMessage } from "./message";
 
 /**

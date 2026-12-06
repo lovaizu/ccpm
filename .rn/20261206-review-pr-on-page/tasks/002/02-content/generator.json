@@ -1,9 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "plugins/spot/scripts/pr.ts",
-    "plugins/spot/scripts/diff.ts",
-    "dev/spot/tests/unit/scripts/pr.test.ts",
-    "dev/spot/tests/unit/scripts/diff.test.ts"
-  ]
-}

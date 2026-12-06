@@ -1,18 +1,8 @@
 import { expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { GIT_ENV, newRepository } from "../folders";
+import { GIT_ENV, git, newRepository } from "../folders";
 import { runScript } from "./scripts";
-
-// Runs git in `top`, as a user with a name, and gives what it wrote.
-function git(top: string, ...args: string[]): string {
-  const ran = Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", ...args], {
-    cwd: top,
-    env: GIT_ENV,
-  });
-  if (ran.exitCode !== 0) throw new Error(ran.stderr.toString());
-  return ran.stdout.toString().trim();
-}
 
 /**
  * Gives a repository whose first commit, `base`, holds each file of `files` by its path and text,
@@ -248,6 +238,17 @@ test("Given the path of a folder that holds a changed file, when diff runs, then
     stdout: "",
     stderr:
       'spot: diff: docs is a folder; "path" must be the path of a file from the repository\'s top, as pr gives it\n',
+  });
+});
+
+test("Given the path of a folder that holds no change, when diff runs, then it writes an empty diff", () => {
+  const { top } = inDocs();
+  git(top, "commit", "-q", "-am", "fix");
+  const later = git(top, "rev-parse", "HEAD");
+  expect(run(top, { base: later, path: "docs" })).toEqual({
+    exitCode: 0,
+    stdout: '{"diff":""}\n',
+    stderr: "",
   });
 });
 

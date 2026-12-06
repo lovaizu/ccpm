@@ -60,8 +60,8 @@ function placeOf(kind: "comment" | "reply", params: Params): string {
 // path from the repository's top, or none for a question on no file, its lines from `start` to
 // `end`, counted from 1, or neither for the whole file, the `side` of the pull request's diff that
 // they're on where they're lines of the diff, the `cell` of a table on that line where it's on one,
-// and what the user wrote. The prompt names the command's id, by which the answer of
-// the turn that it starts goes to its thread.
+// and what the user wrote. The prompt names the command's id, by which the answer of the turn that
+// it starts goes to its thread.
 function promptText(kind: "comment" | "reply"): (params: Params, id: string) => string {
   return (params, id) => {
     const { comment } = params;

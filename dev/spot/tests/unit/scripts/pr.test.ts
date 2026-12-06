@@ -1,19 +1,9 @@
 import { expect, test } from "bun:test";
 import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { GIT_ENV, newFolder, newRepository } from "../folders";
+import { GIT_ENV, git, newFolder, newRepository } from "../folders";
 import { ghAnswering, ghHanging, ghMissing } from "./gh";
 import { runScript } from "./scripts";
-
-// Runs git in `folder`, as a user with a name, and gives what it wrote.
-function git(folder: string, ...args: string[]): string {
-  const ran = Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", ...args], {
-    cwd: folder,
-    env: GIT_ENV,
-  });
-  if (ran.exitCode !== 0) throw new Error(ran.stderr.toString());
-  return ran.stdout.toString().trim();
-}
 
 /**
  * Gives a clone, whose main follows origin's main, of a repository whose main holds kept.md,

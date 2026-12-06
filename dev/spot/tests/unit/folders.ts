@@ -28,6 +28,19 @@ export function newRepository(): string {
   return top;
 }
 
+/**
+ * Runs git in `folder`, as a user with a name, set as GIT_ENV sets it, and gives what it wrote,
+ * with no space or line ending around it. Throws, with git's words, where git fails.
+ */
+export function git(folder: string, ...args: string[]): string {
+  const ran = Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", ...args], {
+    cwd: folder,
+    env: GIT_ENV,
+  });
+  if (ran.exitCode !== 0) throw new Error(ran.stderr.toString());
+  return ran.stdout.toString().trim();
+}
+
 /** The environment in which git reads none of the machine's or the user's settings. */
 export const GIT_ENV = {
   ...(process.env as Record<string, string>),
