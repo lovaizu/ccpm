@@ -1,12 +1,13 @@
 // What the page knows of the files of the session's repository: their paths, the lines of
-// each, an image's picture, and how often each has changed since the page opened, as the server
-// tells it.
-import { createStore } from "solid-js";
+// each, an image's picture, and how often each, and any, has changed since the page opened, as the
+// server tells it.
+import { createSignal, createStore } from "solid-js";
 import { fetchImage } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 
 const [changes, setChanges] = createStore<Record<string, number>>({});
+const [anyChanges, setAnyChanges] = createSignal(0);
 
 // The result's field of strings, as spot's scripts/tree.ts and scripts/file.ts write it.
 function stringsOf(result: unknown, field: string, command: string): string[] {
@@ -79,6 +80,7 @@ export function markChanged(path: string): void {
   setChanges((draft) => {
     draft[path] = (draft[path] ?? 0) + 1;
   });
+  setAnyChanges((count) => count + 1);
 }
 
 /**
@@ -87,4 +89,12 @@ export function markChanged(path: string): void {
  */
 export function changesOf(path: string): number {
   return changes[path] ?? 0;
+}
+
+/**
+ * Gives how many changes to any file or folder the server has told since the page opened, so that
+ * a computation that reads it runs again on each.
+ */
+export function changesOfAny(): number {
+  return anyChanges();
 }

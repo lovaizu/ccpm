@@ -1,7 +1,7 @@
 // Which command of the page goes where in Claude Code: to the session as a prompt, to a plugin's
 // agent, to one of Claude Code's slash commands, or to a script of scripts/, and what each is given.
 import { isObject } from "../server/message";
-import { linesIn, type Cell } from "../server/thread";
+import { linesIn, onDiffIn, type Cell } from "../server/thread";
 
 /** A command's parameters, as the page sent them. */
 export type Params = Record<string, unknown>;
@@ -32,11 +32,13 @@ function cellOf(cell: Cell): string {
 
 // How the lines of a comment or reply are named, with the side of the pull request's diff where
 // they're on it, so that Claude Code counts them in that version of the file and takes the fix to
-// the pull request, and with the cell of a table where it's on one, its parameters read as
-// server/thread.ts reads them: also in the page's features/feedback/place.ts.
+// the pull request, and with the cell of a table where it's on one, or, for the whole file, that
+// it's on the pull request's diff where it is, so that Claude Code takes that fix to the pull
+// request too, its parameters read as server/thread.ts reads them: also in the page's
+// features/feedback/place.ts.
 function linesOf(params: Params): string {
   const lines = linesIn(params);
-  if (lines === undefined) return "";
+  if (lines === undefined) return onDiffIn(params, lines) ? " in the pull request's diff" : "";
   const { start, end, side, cell } = lines;
   return (
     (start === end ? `, line ${start}` : `, lines ${start}-${end}`) +
@@ -57,10 +59,10 @@ function placeOf(kind: "comment" | "reply", params: Params): string {
 }
 
 // The prompt of a comment or a reply, its parameters as server/threads.ts gives them: the file's
-// path from the repository's top, or none for a question on no file, its lines from `start` to
-// `end`, counted from 1, or neither for the whole file, the `side` of the pull request's diff that
-// they're on where they're lines of the diff, the `cell` of a table on that line where it's on one,
-// and what the user wrote. The prompt names the command's id, by which the answer of the turn that
+// path from the repository's top, or none for a question on no file, `diff`, true where it's on the
+// pull request's diff, its lines from `start` to `end`, counted from 1, or neither for the whole
+// file, the `side` of the pull request's diff that they're on where they're lines of the diff, the
+// `cell` of a table on that line where it's on one, and what the user wrote. The prompt names the command's id, by which the answer of the turn that
 // it starts goes to its thread.
 function promptText(kind: "comment" | "reply"): (params: Params, id: string) => string {
   return (params, id) => {

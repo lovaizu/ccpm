@@ -1,5 +1,6 @@
-// How the user writes a comment on a file's lines, on the file as a whole, or on no file, as a
-// question, and sends it to the Claude Code session, which opens its thread.
+// How the user writes a comment on a file's lines, on the file as a whole, either as it stands or in
+// the pull request's diff, or on no file, as a question, and sends it to the Claude Code session,
+// which opens its thread.
 import { toast } from "@ui-sdk/solid/toast";
 import Card from "../../elements/Card";
 import { t } from "../../i18n/language";
@@ -9,8 +10,10 @@ import MessageForm from "./MessageForm";
 import { nameOf } from "./place";
 
 /**
- * Shows the comment `draft` on the lines in `range` of the file at `path`, on the whole file where
- * `range` is undefined, or, named Ask Claude Code, on no file where `path` is undefined too, calling `onDraft` with each change the user makes to it. Sending it
+ * Shows the comment `draft` on the lines in `range` of the file at `path`, of its pull request's
+ * diff where `onDiff` is true, on the whole file where `range` is undefined, or, named Ask Claude
+ * Code, on no file where `path` is undefined too, calling `onDraft` with each change the user makes
+ * to it. Sending it
  * by its key, as MessageForm sends, calls `onSent` with the id of the thread it opened once the
  * server holds it, and notifies the user once the session has taken it, or of why where it didn't.
  * Cancel calls `onCancel`.
@@ -18,6 +21,7 @@ import { nameOf } from "./place";
 export default function CommentForm(props: {
   path: string | undefined;
   range: LineRange | undefined;
+  onDiff: boolean;
   draft: string;
   onDraft: (draft: string) => void;
   onSent: (thread: string) => void;
@@ -26,7 +30,7 @@ export default function CommentForm(props: {
   const isQuestion = () => props.path === undefined;
   const send = async () => {
     const said = isQuestion() ? t("message.asked") : t("message.sent", nameOf(props.range));
-    const { id, taken } = await comment(props.path, props.range, props.draft);
+    const { id, taken } = await comment(props.path, props.range, props.draft, props.onDiff);
     props.onSent(id);
     void taken.then(() => toast.success(said), showError);
   };

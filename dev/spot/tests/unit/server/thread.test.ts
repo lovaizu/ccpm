@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
-import { isLines, isThread, linesIn } from "../../../../../plugins/spot/server/thread";
+import { isLines, isThread, linesIn, onDiffIn } from "../../../../../plugins/spot/server/thread";
 import { thrown } from "../thrown";
 
 const CELL = { column: 2, header: "Role", text: "Owner" };
@@ -138,6 +138,43 @@ test("Given a cell that isn't one, when linesIn reads it, then it refuses, namin
   });
 });
 
+test("Given lines on no side and no diff, when onDiffIn reads them, then the comment is on the file as it stands", () => {
+  expect(onDiffIn({ start: 1, end: 2 }, { start: 1, end: 2 })).toBe(false);
+});
+
+test("Given the diff and lines on its old side, when onDiffIn reads them, then the comment is on the pull request's diff", () => {
+  expect(onDiffIn({ diff: true }, { start: 1, end: 2, side: "old" })).toBe(true);
+});
+
+test("Given the diff and no lines, when onDiffIn reads it, then the comment is on the pull request's diff of the whole file", () => {
+  expect(onDiffIn({ diff: true }, undefined)).toBe(true);
+});
+
+test("Given a diff that is text, when onDiffIn reads it, then it refuses, naming true or left out", () => {
+  expect(thrown(() => onDiffIn({ diff: "yes" }, undefined))).toEqual({
+    type: WrongMessage,
+    message:
+      "a comment's \"diff\" must be true for a comment on the pull request's diff, or left out for one on a file as it stands",
+  });
+});
+
+const DIFF_AND_SIDE =
+  'a comment on lines of the pull request\'s diff must have "diff" true and the "side" of its lines, and a comment on lines of a file neither';
+
+test("Given lines on a side of the diff with no diff, when onDiffIn reads them, then it refuses, naming both together", () => {
+  expect(thrown(() => onDiffIn({}, { start: 1, end: 2, side: "new" }))).toEqual({
+    type: WrongMessage,
+    message: DIFF_AND_SIDE,
+  });
+});
+
+test("Given the diff and lines on no side, when onDiffIn reads them, then it refuses, naming both together", () => {
+  expect(thrown(() => onDiffIn({ diff: true }, { start: 1, end: 2 }))).toEqual({
+    type: WrongMessage,
+    message: DIFF_AND_SIDE,
+  });
+});
+
 const THREAD = {
   id: "t1",
   path: "README.md",
@@ -185,6 +222,30 @@ test("Given a thread with lines and no path, when isThread reads it, then it is 
 
 test("Given a thread whose lines aren't lines, when isThread reads it, then it is no thread", () => {
   expect(isThread({ ...THREAD, lines: { start: 2, end: 1 } })).toBe(false);
+});
+
+test("Given a thread on lines of the old side of the pull request's diff, when isThread reads it, then it is a thread", () => {
+  expect(isThread({ ...THREAD, diff: true, lines: { start: 1, end: 2, side: "old" } })).toBe(true);
+});
+
+test("Given a thread on the pull request's diff of a whole file, when isThread reads it, then it is a thread", () => {
+  expect(isThread({ id: "t1", path: "a", diff: true, exchanges: [] })).toBe(true);
+});
+
+test("Given a thread on lines of a side of the diff with no diff, when isThread reads it, then it is no thread", () => {
+  expect(isThread({ ...THREAD, lines: { start: 1, end: 2, side: "new" } })).toBe(false);
+});
+
+test("Given a thread on the pull request's diff whose lines lie on no side, when isThread reads it, then it is no thread", () => {
+  expect(isThread({ ...THREAD, diff: true })).toBe(false);
+});
+
+test("Given a thread whose diff is false, when isThread reads it, then it is no thread", () => {
+  expect(isThread({ id: "t1", path: "a", diff: false, exchanges: [] })).toBe(false);
+});
+
+test("Given a question on no file that is on the pull request's diff, when isThread reads it, then it is no thread, as a diff is of a file", () => {
+  expect(isThread({ id: "q1", diff: true, exchanges: [] })).toBe(false);
 });
 
 test("Given a thread whose exchanges aren't a list, when isThread reads it, then it is no thread", () => {

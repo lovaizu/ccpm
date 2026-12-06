@@ -1,0 +1,1 @@
+throw Error(`spot's page doesn't carry ./backends/highlights.js, which @pierre/diffs asked for`);

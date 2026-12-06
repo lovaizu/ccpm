@@ -4,9 +4,11 @@
 // the user switches it to its source lines; and the lane at the right of the file, at the width the user picked, which holds each
 // thread on the file, and the comment being written, beside its element; the card open and the
 // switch kept with where the user stands in the work; the x at the right of the file's header
-// closes the file, as an editor's tab does. Before a file is picked, or once it's closed, the page
-// lays out the same, saying what to do where the file goes, and the lane holds the questions asked
-// on no file, the plus at its top asking Claude Code a new one.
+// closes the file, as an editor's tab does. In PR mode, the file shows as its pull request's diff,
+// shown again on each change, where the user picks lines of either side or the whole file, beside
+// the lane of the threads on the diff. Before a file is picked, or once it's closed, the page lays
+// out the same, saying what to do where the file goes, and the lane holds the questions asked on no
+// file, the plus at its top asking Claude Code a new one.
 import type { JSX } from "@solidjs/web";
 import {
   createMemo,
@@ -29,7 +31,10 @@ import { t } from "../../i18n/language";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
 import { changesOf, linesOf } from "../../state/files";
 import { keepWidth, widthOf } from "../../state/preferences";
+import { diffOf, pullRequest } from "../../state/pullRequest";
 import { keepView, keptView, type Open } from "../../state/view";
+import DiffLines from "../diff/DiffLines";
+import { rowOf, rowsOf, type Row } from "../diff/rows";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
 import { elementOf, elementsOf, markedOf } from "./element";
@@ -76,8 +81,8 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
 }
 
 /**
- * Gives the card open in the lane of the file at `path()`, or of the questions on no file where it
- * gives undefined, as `kept` gives it, with the threads `threads` of that lane: `open`, the card;
+ * Gives the card open in the lane of the file at `path()`, of its pull request's diff where
+ * `onDiff()` is true, or of the questions on no file where it gives undefined, as `kept` gives it, with the threads `threads` of that lane: `open`, the card;
  * `openThread`, the open thread, while it's still on the page; `onOpen`, which opens the thread of
  * an id, or folds them all where it's undefined; `openForm`, which opens the comment form on `range`,
  * or on the whole file or no file where it's undefined; and `form`, the form's card, beside the
@@ -86,6 +91,7 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
  */
 function useCards(
   path: Accessor<string | undefined>,
+  onDiff: Accessor<boolean>,
   threads: Accessor<Thread[]>,
   kept: Accessor<Open | undefined>,
   elementOn: (range: LineRange | undefined) => number,
@@ -111,6 +117,7 @@ function useCards(
         <CommentForm
           path={path()}
           range={now.range}
+          onDiff={onDiff()}
           draft={draft()}
           onDraft={setDraft}
           onSent={(id) => {
@@ -132,103 +139,115 @@ function useCards(
   };
 }
 
-function OpenFile(props: { path: string; onClose: () => void }) {
-  // Read again on each change to the file that the server tells, as Claude Code edits it.
-  const lines = createMemo(() => {
-    changesOf(props.path);
-    return linesOf(props.path);
-  });
-  const threads = () => threadsOn(props.path);
-  // Whether the file shows rendered: a Markdown file, unless the user turned the switch to Source.
-  const isRendered = () => MARKDOWN.test(props.path) && keptView().rendered !== false;
-  // The lines that each element of the rendered file comes from, in their order, while it shows so.
-  const elements = createMemo(() => (isRendered() ? elementsOf(lines().join("\n")) : undefined));
-  const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
-  // The card open in the lane, as kept, so that the page of the server's next run opens it again.
-  const { open, openThread, onOpen, openForm, form } = useCards(
-    () => props.path,
-    threads,
-    () => keptView().open,
-    elementOn,
-  );
-  // The lines that the open form or the open thread is on, up to its element.
-  const selected = (): LineRange | undefined => {
-    const now = open();
-    if (now?.kind === "form") return now.range;
-    const thread = openThread();
-    return markedOf(thread?.lines, elementOn(thread?.lines));
-  };
-  // The file's lines as laid out, which the lane measures its elements' tops in, and a count of
-  // each change to their size, as a drag of a border or an edit moves the lines.
-  let sheet: HTMLDivElement | undefined;
+// A count of each change to the size of the element that `observe` is given, as a drag of a border
+// or an edit moves what it lays out, until the component that calls it goes.
+function useResized(): { observe: (element: Element) => void; resized: Accessor<number> } {
   const [resized, setResized] = createSignal(0);
   const observer = new ResizeObserver(() => setResized((count) => count + 1));
   onSettled(() => () => observer.disconnect());
+  return { observe: (element) => observer.observe(element), resized };
+}
+
+// The distance from the top of `sheet`, which lays out a file and its header, to its element
+// `element`, laid out as `line`: for the file's own, 0, its header's height and the room between
+// cards, as the header sticks at the top of the sheet as the file scrolls, and the lane's header
+// beside it as tall, so the threads on the file start below both.
+function topIn(sheet: HTMLElement, element: number, line: HTMLElement): number {
+  if (element === 0) return line.offsetHeight + CARD_GAP;
+  return line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+}
+
+// Whether what is open, a form or a thread, is on the file as a whole, which marks the file's
+// header: `open`, the card open, `thread`, the open thread, and `selected`, the lines it's on.
+function isOnWhole(
+  open: Open | undefined,
+  thread: Thread | undefined,
+  selected: LineRange | undefined,
+): boolean {
+  return (open?.kind === "form" || thread !== undefined) && selected === undefined;
+}
+
+// The file's header, its own element, 0, which its threads lie beside, as its lines carry theirs:
+// its path, `children`, and the x that calls `onClose`, marked while what's open is on the whole
+// file.
+function FileHeader(props: {
+  path: string;
+  marked: boolean;
+  onClose: () => void;
+  children?: JSX.Element;
+}) {
+  return (
+    <PaneHeader class={["gap-3 pr-2 pl-4", props.marked ? "bg-mark" : "bg-sheet"]} data-line={0}>
+      <h2 class="min-w-0 flex-1 truncate font-mono text-code">{props.path}</h2>
+      {props.children}
+      <IconButton label={t("file.close")} onClick={() => props.onClose()}>
+        <Cross />
+      </IconButton>
+    </PaneHeader>
+  );
+}
+
+// The file at `path`, or its pull request's diff where `onDiff` is true, under its header, beside
+// the lane of its threads, while `loading` says what comes until the body can show, the file lying
+// on the chrome's gray where `rendered` is true, and `header` in its header beside its path:
+// `body`, given the lines selected, tracked, and the function that opens the comment form on lines, shows
+// the file; `elementOn` gives the element that what's on lines lies beside, `topOf` the distance
+// from the top of `sheet`, which lays out the header and the body, to an element, and `selectedOf`
+// the lines that the body marks while the card `open`, or the thread `thread`, is open. The card
+// open in the lane is kept, so that the page of the server's next run opens it again.
+function OpenSheet(props: {
+  path: string;
+  onDiff: boolean;
+  onClose: () => void;
+  loading: string;
+  rendered?: boolean;
+  header?: JSX.Element;
+  body: (
+    selected: Accessor<LineRange | undefined>,
+    onPick: (range: LineRange) => void,
+  ) => JSX.Element;
+  elementOn: (range: LineRange | undefined) => number;
+  topOf: (sheet: HTMLElement, element: number) => number;
+  selectedOf: (open: Open | undefined, thread: Thread | undefined) => LineRange | undefined;
+}) {
+  const threads = () => threadsOn(props.path, props.onDiff);
+  const { open, openThread, onOpen, openForm, form } = useCards(
+    () => props.path,
+    () => props.onDiff,
+    threads,
+    () => keptView().open,
+    (range) => props.elementOn(range),
+  );
+  const selected = () => props.selectedOf(open(), openThread());
+  // The file as laid out, which the lane measures its elements' tops in, and a count of each change
+  // to its size, as a drag of a border or an edit moves the lines.
+  let sheet: HTMLDivElement | undefined;
+  const { observe, resized } = useResized();
   const topOf = (element: number): number => {
     resized();
-    lines();
-    if (sheet === undefined) return 0;
-    const line = sheet.querySelector<HTMLElement>(`[data-line="${element}"]`);
-    if (line === null) return 0;
-    // The file's header sticks at the top of the sheet as the file scrolls, and the lane's header
-    // beside it as tall, so the threads on the file start below both, by the room between cards.
-    if (element === 0) return line.offsetHeight + CARD_GAP;
-    return line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+    return sheet === undefined ? 0 : props.topOf(sheet, element);
   };
-  // Whether what is open, a form or a thread, is on the file as a whole, which marks the file's
-  // header.
-  const isOnFile = () =>
-    (open()?.kind === "form" || openThread() !== undefined) && selected() === undefined;
   return (
     <section class="h-full">
       <Errored fallback={(error) => <Failure error={error} />}>
         <FileAndLane
-          rendered={isRendered()}
+          rendered={props.rendered}
           file={
-            <Loading fallback={<Hint>{t("file.loading")}</Hint>}>
+            <Loading fallback={<Hint>{props.loading}</Hint>}>
               <div
                 ref={(element) => {
                   sheet = element;
-                  observer.observe(element);
+                  observe(element);
                 }}
               >
-                {/* The file's own element, 0, which its threads lie beside, as the lines carry
-                    theirs. */}
-                <PaneHeader
-                  class={["gap-3 pr-2 pl-4", isOnFile() ? "bg-mark" : "bg-sheet"]}
-                  data-line={0}
+                <FileHeader
+                  path={props.path}
+                  marked={isOnWhole(open(), openThread(), selected())}
+                  onClose={() => props.onClose()}
                 >
-                  <h2 class="min-w-0 flex-1 truncate font-mono text-code">{props.path}</h2>
-                  <Show when={MARKDOWN.test(props.path)}>
-                    <Segments
-                      label={t("file.view")}
-                      options={views()}
-                      value={isRendered() ? "rendered" : "source"}
-                      onChoose={(view) => keepView({ rendered: view === "rendered" })}
-                    />
-                  </Show>
-                  <IconButton label={t("file.close")} onClick={() => props.onClose()}>
-                    <Cross />
-                  </IconButton>
-                </PaneHeader>
-                <Show
-                  when={isRendered()}
-                  fallback={
-                    <FileLines
-                      path={props.path}
-                      lines={lines()}
-                      selected={selected()}
-                      onPick={openForm}
-                    />
-                  }
-                >
-                  <FileMarkdown
-                    path={props.path}
-                    text={lines().join("\n")}
-                    selected={selected()}
-                    onPick={openForm}
-                  />
-                </Show>
+                  {props.header}
+                </FileHeader>
+                {props.body(selected, openForm)}
               </div>
             </Loading>
           }
@@ -239,7 +258,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
                 path={props.path}
                 onPick={() => openForm()}
                 threads={threads()}
-                elementOf={(thread) => elementOn(thread.lines)}
+                elementOf={(thread) => props.elementOn(thread.lines)}
                 topOf={topOf}
                 open={openThread()?.id}
                 onOpen={onOpen}
@@ -253,14 +272,115 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   );
 }
 
+function OpenFile(props: { path: string; onClose: () => void }) {
+  // Read again on each change to the file that the server tells, as Claude Code edits it.
+  const lines = createMemo(() => {
+    changesOf(props.path);
+    return linesOf(props.path);
+  });
+  // Whether the file shows rendered: a Markdown file, unless the user turned the switch to Source.
+  const isRendered = () => MARKDOWN.test(props.path) && keptView().rendered !== false;
+  // The lines that each element of the rendered file comes from, in their order, while it shows so.
+  const elements = createMemo(() => (isRendered() ? elementsOf(lines().join("\n")) : undefined));
+  const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
+  return (
+    <OpenSheet
+      path={props.path}
+      onDiff={false}
+      onClose={() => props.onClose()}
+      loading={t("file.loading")}
+      rendered={isRendered()}
+      header={
+        <Show when={MARKDOWN.test(props.path)}>
+          <Segments
+            label={t("file.view")}
+            options={views()}
+            value={isRendered() ? "rendered" : "source"}
+            onChoose={(view) => keepView({ rendered: view === "rendered" })}
+          />
+        </Show>
+      }
+      body={(selected, onPick) => (
+        <Show
+          when={isRendered()}
+          fallback={
+            <FileLines path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
+          }
+        >
+          <FileMarkdown
+            path={props.path}
+            text={lines().join("\n")}
+            selected={selected()}
+            onPick={onPick}
+          />
+        </Show>
+      )}
+      elementOn={elementOn}
+      topOf={(sheet, element) => {
+        lines();
+        const line = sheet.querySelector<HTMLElement>(`[data-line="${element}"]`);
+        return line === null ? 0 : topIn(sheet, element, line);
+      }}
+      // The lines that the open form or the open thread is on, up to its element.
+      selectedOf={(open, thread) =>
+        open?.kind === "form" ? open.range : markedOf(thread?.lines, elementOn(thread?.lines))
+      }
+    />
+  );
+}
+
+// The diff of the file at `path` beside the lane of its threads on the diff, read again on each
+// change to the file, and on a new base of the pull request.
+function OpenDiff(props: { path: string; onClose: () => void }) {
+  const base = createMemo(async () => (await pullRequest()).base);
+  const diff = createMemo(() => {
+    changesOf(props.path);
+    return diffOf(base(), props.path);
+  });
+  const rows = createMemo(() => rowsOf(diff()));
+  // The element of each row, as the diff last showed, and a count of each time it showed.
+  let rowAt = (_row: Row): HTMLElement | undefined => undefined;
+  const [shown, setShown] = createSignal(0);
+  return (
+    <OpenSheet
+      path={props.path}
+      onDiff
+      onClose={() => props.onClose()}
+      loading={t("diff.loading")}
+      body={(selected, onPick) => (
+        <DiffLines
+          path={props.path}
+          diff={diff()}
+          selected={selected()}
+          onPick={onPick}
+          onRows={(find) => {
+            rowAt = find;
+            setShown((count) => count + 1);
+          }}
+        />
+      )}
+      elementOn={(range) => rowOf(rows(), range)}
+      topOf={(sheet, element) => {
+        shown();
+        const row = rows()[element - 1];
+        const line =
+          row === undefined ? sheet.querySelector<HTMLElement>('[data-line="0"]') : rowAt(row);
+        return line === null || line === undefined ? 0 : topIn(sheet, element, line);
+      }}
+      selectedOf={(open, thread) => (open?.kind === "form" ? open.range : thread?.lines)}
+    />
+  );
+}
+
 // The layout with no file open: what to do in place of the file, and the lane of the questions on
 // no file, all beside the file pane's header, as a file's own threads lie beside its header.
-function NoFile() {
-  const threads = () => threadsOn(undefined);
+function NoFile(props: { onDiff: boolean }) {
+  const threads = () => threadsOn(undefined, false);
   // The card open in the lane, as kept, while no file is kept as picked, as the card of a file kept
   // as picked is that file's, which the page opens next.
   const { openThread, onOpen, openForm, form } = useCards(
     () => undefined,
+    () => false,
     threads,
     () => (keptView().picked === undefined ? keptView().open : undefined),
     () => 0,
@@ -277,7 +397,7 @@ function NoFile() {
       file={
         <>
           <PaneHeader ref={(element) => observer.observe(element)} />
-          <Hint>{t("file.pick")}</Hint>
+          <Hint>{props.onDiff ? t("diff.pick") : t("file.pick")}</Hint>
         </>
       }
       lane={
@@ -298,14 +418,26 @@ function NoFile() {
 
 /**
  * Shows the file at `path`, from the repository's top, beside the lane of its threads, as this
- * module says, its header's x calling `onClose`; or, where `path` is undefined, the same layout
+ * module says, or, where `onDiff` is true, its pull request's diff beside the lane of the threads
+ * on the diff, its header's x calling `onClose`; or, where `path` is undefined, the same layout
  * with what to do in place of the file, beside the lane of the questions on no file. Each other
- * file starts afresh, with no draft of a comment.
+ * file, and each switch between the file and its diff, starts afresh, with no draft of a comment.
  */
-export default function FileView(props: { path: string | undefined; onClose: () => void }) {
+export default function FileView(props: {
+  path: string | undefined;
+  onDiff: boolean;
+  onClose: () => void;
+}) {
   return (
-    <Show when={props.path} keyed fallback={<NoFile />}>
-      {(path) => <OpenFile path={path} onClose={() => props.onClose()} />}
+    <Show when={props.path} keyed fallback={<NoFile onDiff={props.onDiff} />}>
+      {(path) => (
+        <Show
+          when={props.onDiff}
+          fallback={<OpenFile path={path} onClose={() => props.onClose()} />}
+        >
+          <OpenDiff path={path} onClose={() => props.onClose()} />
+        </Show>
+      )}
     </Show>
   );
 }

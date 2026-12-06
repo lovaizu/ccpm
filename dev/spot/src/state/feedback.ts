@@ -1,5 +1,6 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs: each
-// on a file's lines, on the file as a whole, or on no file, as a question, its comment and replies
+// on a file's lines, on the file as a whole, either as it stands or in the pull request's diff, or on
+// no file, as a question, its comment and replies
 // each with where it stands until Claude Code's answer comes, then with the answer, Claude Code's
 // quick word where one came while it waited, what Claude Code said as it handed it to a subagent
 // where it did, whether the user has seen each answer, how many lie on each file, and which files
@@ -16,13 +17,15 @@ import { isThread, type Thread } from "../../../../plugins/spot/server/thread";
 
 /**
  * A thread on the lines `lines` of the file at `path`, on the whole file where it has no lines, or a
- * question on no file where it has no path either.
+ * question on no file where it has no path either; with `diff`, on the pull request's diff of the
+ * file.
  */
 export type { Thread };
 
 /**
  * The lines a comment is on, from `start` to `end`, both counted from 1 and `start` no later, with
- * `cell` where it's on one cell of a table on its one line.
+ * `side` where they're lines of the pull request's diff, counted on that side, and `cell` where
+ * it's on one cell of a table on its one line.
  */
 export type LineRange = NonNullable<Thread["lines"]>;
 
@@ -75,23 +78,35 @@ export function drop(id: string): void {
   });
 }
 
-/**
- * Gives the threads on the file at `path`, or the questions on no file where `path` is undefined, in
- * the order they were opened.
- */
-export function threadsOn(path: string | undefined): Thread[] {
-  return Object.values(threads).filter((thread) => thread.path === path);
+// The threads on files, on the pull request's diff where `onDiff` is true, else as the files stand.
+function threadsOnFiles(onDiff: boolean): Array<Thread & { path: string }> {
+  return Object.values(threads).filter(
+    (thread): thread is Thread & { path: string } =>
+      thread.path !== undefined && (thread.diff === true) === onDiff,
+  );
 }
 
 /**
- * Gives, tracked, how many threads lie on each file that holds one, by the file's path from the
- * repository's top, as threads open and are resolved; a file with none has no entry. Every thread
- * that the page holds is one not yet resolved, as a resolved thread leaves the page.
+ * Gives the threads on the file at `path`, on its pull request's diff where `onDiff` is true, else
+ * on the file as it stands, or the questions on no file where `path` is undefined, whatever
+ * `onDiff`, in the order they were opened.
  */
-export function countsByPath(): ReadonlyMap<string, number> {
+export function threadsOn(path: string | undefined, onDiff: boolean): Thread[] {
+  return path === undefined
+    ? Object.values(threads).filter((thread) => thread.path === undefined)
+    : threadsOnFiles(onDiff).filter((thread) => thread.path === path);
+}
+
+/**
+ * Gives, tracked, how many threads lie on each file that holds one, on its pull request's diff
+ * where `onDiff` is true, else on the file as it stands, by the file's path from the repository's
+ * top, as threads open and are resolved; a file with none has no entry. Every thread that the page
+ * holds is one not yet resolved, as a resolved thread leaves the page.
+ */
+export function countsByPath(onDiff: boolean): ReadonlyMap<string, number> {
   const counts = new Map<string, number>();
-  for (const { path } of Object.values(threads)) {
-    if (path !== undefined) counts.set(path, (counts.get(path) ?? 0) + 1);
+  for (const { path } of threadsOnFiles(onDiff)) {
+    counts.set(path, (counts.get(path) ?? 0) + 1);
   }
   return counts;
 }
@@ -108,14 +123,15 @@ export function hasUnseenAnswer(thread: Thread): boolean {
 
 /**
  * Gives, tracked, the path of each file, from the repository's top, that holds a thread with an
- * answer of Claude Code's that the user hasn't seen, as answers come and the user sees them. A
- * question on no file lies on no file, so it marks none.
+ * answer of Claude Code's that the user hasn't seen, on its pull request's diff where `onDiff` is
+ * true, else on the file as it stands, as answers come and the user sees them. A question on no
+ * file lies on no file, so it marks none.
  */
-export function pathsWithUnseenAnswer(): ReadonlySet<string> {
+export function pathsWithUnseenAnswer(onDiff: boolean): ReadonlySet<string> {
   return new Set(
-    Object.values(threads)
+    threadsOnFiles(onDiff)
       .filter((thread) => hasUnseenAnswer(thread))
-      .flatMap(({ path }) => (path === undefined ? [] : [path])),
+      .map(({ path }) => path),
   );
 }
 
@@ -141,18 +157,25 @@ async function sent(command: string, params: Record<string, unknown>): Promise<S
 
 /**
  * Sends `text` to the session as a prompt that names the file at `path`, from the repository's top,
- * and its lines in `range`, with its cell where it has one, or the file alone where `range` is
- * undefined, or no file where `path` is undefined too, as a question, and opens a thread of it,
- * whose id is the comment's. Resolves once the server holds
- * it, as the session may take it only once it's done with what it's doing. Throws what `ask()` of commands.ts throws where the server
+ * and its lines in `range`, with its side or its cell where it has one, or the file alone where
+ * `range` is undefined, or no file where `path` is undefined too, as a question, and opens a thread
+ * of it, whose id is the comment's. Where `onDiff` is true, the file is the pull request's diff of
+ * it, and `range` takes a side. Resolves once the server holds it, as the session may take it only
+ * once it's done with what it's doing. Throws what `ask()` of commands.ts throws where the server
  * never held it.
  */
 export async function comment(
   path: string | undefined,
   range: LineRange | undefined,
   text: string,
+  onDiff: boolean,
 ): Promise<Sent> {
-  return sent("comment", { ...(path !== undefined && { path }), ...range, comment: text });
+  return sent("comment", {
+    ...(path !== undefined && { path }),
+    ...(onDiff && { diff: true }),
+    ...range,
+    comment: text,
+  });
 }
 
 /**

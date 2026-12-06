@@ -1,22 +1,27 @@
-// Where each part of the page sits: in the header, spot's name, which opens its About, the
-// session's branch and pull request, its context used with Compact and Clear, its link while it
-// isn't up, and the buttons of the language and of the scheme; the repository's files at the side, at the width the user picked; and the page
-// the address names in the rest, with a border between them that the user drags.
+// Where each part of the page sits: in the header, spot's name, which opens its About, the switch
+// between Local and PR, the session's branch and pull request, its context used with Compact and
+// Clear, its link while it isn't up, and the buttons of the language and of the scheme; at the side,
+// at the width the user picked, the repository's files, or in PR mode those that its pull request
+// changes; and the page the address names in the rest, with a border between them that the user
+// drags.
 import { Preferences } from "@ui-sdk/solid/preferences";
-import { Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
+import { createMemo, Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
 import IconButton from "../elements/IconButton";
 import { Globe, Moon, Screen, Sun } from "../elements/Icons";
 import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
+import Segments from "../elements/Segments";
 import About from "../features/about/About";
 import FileTree from "../features/file/FileTree";
 import ContextUsed from "../features/session/ContextUsed";
 import SessionBranch from "../features/session/SessionBranch";
 import SessionLink from "../features/session/SessionLink";
 import { LANGUAGE_NAMES, nextLanguage, t } from "../i18n/language";
+import { pathsOfFiles } from "../state/files";
 import { readKeys } from "../state/keys";
+import { useMode } from "../state/mode";
 import { useKeptPick, usePicked } from "../state/picked";
 import {
   keepWidth,
@@ -27,7 +32,16 @@ import {
   useScheme,
   widthOf,
 } from "../state/preferences";
+import { pullRequest } from "../state/pullRequest";
 import { connect } from "../state/session";
+
+// The two modes, as the switch in the header names them, in the language in use.
+function modes() {
+  return [
+    { value: "local", name: t("header.local") },
+    { value: "pr", name: t("header.pr") },
+  ] as const;
+}
 
 // Each scheme as the header's button names it, in the language in use.
 function nameOfScheme(name: SchemeName): string {
@@ -40,11 +54,17 @@ function nameOfScheme(name: SchemeName): string {
  * a globe, shows beside it the short code of the language in use, EN or JP, names that language
  * and the next, each in itself, and turns the page's words to the next. The button of the scheme
  * beside it shows the scheme in use, a screen for System, a sun for Light, and a moon for Dark, and
- * turns the page to the next of them. An address that names no file shows the file that the user
+ * turns the page to the next of them. The switch beside spot's name shows the files of the
+ * repository as they stand, Local, or those that the branch's pull request changes, PR, asked again
+ * on each change that the server tells. An address that names no file shows the file that the user
  * picked last.
  */
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();
+  const [mode, chooseMode] = useMode();
+  const paths = createMemo(async () =>
+    mode() === "pr" ? (await pullRequest()).paths : pathsOfFiles(),
+  );
   const [inUse, turnScheme] = useScheme();
   const [language, turnLanguage] = useLanguage();
   useKeptPick();
@@ -60,6 +80,12 @@ export default function SpotLayout(props: ParentProps) {
           <h1>
             <About />
           </h1>
+          <Segments
+            label={t("header.mode")}
+            options={modes()}
+            value={mode()}
+            onChoose={chooseMode}
+          />
           <div class="flex min-w-0 flex-1">
             <SessionBranch />
           </div>
@@ -107,7 +133,12 @@ export default function SpotLayout(props: ParentProps) {
               <nav aria-label={t("files.label")}>
                 <Errored fallback={(error) => <Failure error={error} />}>
                   <Loading fallback={<Hint>{t("files.loading")}</Hint>}>
-                    <FileTree picked={picked()} onPick={pick} />
+                    <FileTree
+                      paths={paths()}
+                      onDiff={mode() === "pr"}
+                      picked={picked()}
+                      onPick={pick}
+                    />
                   </Loading>
                 </Errored>
               </nav>

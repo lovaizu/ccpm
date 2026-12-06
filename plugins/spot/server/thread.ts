@@ -1,6 +1,7 @@
 // The form of a thread of feedback, and its check: the file it's on, or none for a question asked
-// before any file, the lines it's on, with the side of the pull request's diff where they're on it
-// and the cell of a table where it's on one, and each comment and reply in it with where it stands,
+// before any file, whether it's on the pull request's diff of that file, the lines it's on, with the
+// side of the diff where they're on it and the cell of a table where it's on one, and each comment
+// and reply in it with where it stands,
 // Claude Code's quick word, what Claude Code said as it handed it to a subagent, and how its turn
 // ended. The server, which keeps it, and the page, which reads it, import it, so it uses only what
 // JavaScript itself has.
@@ -56,10 +57,18 @@ export type Exchange = {
 
 /**
  * A thread on the lines `lines` of the file at `path`, from the repository's top, or on the whole
- * file where `lines` is absent, or a question on no file where `path` is absent too. Its id is the
- * id of the command of the comment that opened it.
+ * file where `lines` is absent, or a question on no file where `path` is absent too. With `diff`,
+ * it's on the pull request's diff of the file, its lines each on their side of the diff; without,
+ * on the file as it stands, its lines on no side. Its id is the id of the command of the comment
+ * that opened it.
  */
-export type Thread = { id: string; path?: string; lines?: Lines; exchanges: Exchange[] };
+export type Thread = {
+  id: string;
+  path?: string;
+  diff?: true;
+  lines?: Lines;
+  exchanges: Exchange[];
+};
 
 /** Gives whether `value` is a line's number, counted from 1. */
 function isLine(value: unknown): value is number {
@@ -133,6 +142,40 @@ export function linesIn(params: Record<string, unknown>): Lines | undefined {
   return { ...lines, cell: { column: cell.column, header: cell.header, text: cell.text } };
 }
 
+/**
+ * Gives whether the comment of the parameters `params`, on `lines` as linesIn gives them from the
+ * same parameters, is on the pull request's diff: true where `diff` is true, false where it's left
+ * out. Throws WrongMessage, naming what it accepts, where `diff` is neither, and where `lines` have a
+ * side but `diff` is left out, or `diff` is true but `lines` have no side.
+ */
+export function onDiffIn(params: Record<string, unknown>, lines: Lines | undefined): boolean {
+  const { diff } = params;
+  if (diff !== undefined && diff !== true) {
+    throw new WrongMessage(
+      "a comment's \"diff\" must be true for a comment on the pull request's diff, or left out for one on a file as it stands",
+    );
+  }
+  const onDiff = diff === true;
+  if (lines !== undefined && (lines.side !== undefined) !== onDiff) {
+    throw new WrongMessage(
+      'a comment on lines of the pull request\'s diff must have "diff" true and the "side" of its lines, and a comment on lines of a file neither',
+    );
+  }
+  return onDiff;
+}
+
+// Whether a thread's `diff` and its lines go together, its lines as isLines takes them or none: no
+// `diff` and lines on no side, or `diff` true, a path, and lines on a side.
+function holdsDiff(value: Record<string, unknown>): boolean {
+  const lines = value.lines as Lines | undefined;
+  if (value.diff === undefined) return lines?.side === undefined;
+  return (
+    value.diff === true &&
+    value.path !== undefined &&
+    (lines === undefined || lines.side !== undefined)
+  );
+}
+
 function isExchange(value: unknown): value is Exchange {
   return (
     isObject(value) &&
@@ -148,8 +191,9 @@ function isExchange(value: unknown): value is Exchange {
 
 /**
  * Gives whether `value` is a thread in the form of Thread, with an id that isn't empty, a path that
- * isn't empty or none, lines as isLines takes them or none, and none where it has no path, and each
- * of its exchanges in the form of Exchange.
+ * isn't empty or none, lines as isLines takes them or none, and none where it has no path, `diff`
+ * true, with a path and lines on a side where it has lines, or none, with lines on no side, and
+ * each of its exchanges in the form of Exchange.
  */
 export function isThread(value: unknown): value is Thread {
   return (
@@ -157,6 +201,7 @@ export function isThread(value: unknown): value is Thread {
     isText(value.id) &&
     (value.path === undefined ? value.lines === undefined : isText(value.path)) &&
     (value.lines === undefined || isLines(value.lines)) &&
+    holdsDiff(value) &&
     Array.isArray(value.exchanges) &&
     value.exchanges.every(isExchange)
   );

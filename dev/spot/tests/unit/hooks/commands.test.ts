@@ -55,9 +55,22 @@ test("Given a comment on one line, when its prompt is made, then it names the fi
 
 test("Given a comment on removed lines of the pull request's diff, when its prompt is made, then it names the file, the lines on the old side, and that they're of the pull request's diff", () => {
   expect(
-    promptOf("comment", { path: "a.ts", start: 3, end: 4, side: "old", comment: "Why?" }),
+    promptOf("comment", {
+      path: "a.ts",
+      diff: true,
+      start: 3,
+      end: 4,
+      side: "old",
+      comment: "Why?",
+    }),
   ).toBe(
     `A comment from spot on a.ts, lines 3-4 of the old side of the pull request's diff (${ID}):\n\nWhy?`,
+  );
+});
+
+test("Given a comment on a whole file of the pull request's diff, when its prompt is made, then it names the file and that it's in the pull request's diff", () => {
+  expect(promptOf("comment", { path: "a.ts", diff: true, comment: "Split it." })).toBe(
+    `A comment from spot on a.ts in the pull request's diff (${ID}):\n\nSplit it.`,
   );
 });
 
@@ -65,6 +78,7 @@ test("Given a reply on an added line of the pull request's diff, when its prompt
   expect(
     promptOf("reply", {
       path: "a.ts",
+      diff: true,
       start: 7,
       end: 7,
       side: "new",

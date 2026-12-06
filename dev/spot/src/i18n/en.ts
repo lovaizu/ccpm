@@ -15,6 +15,7 @@ const en = {
     holdsThreads: "Has unresolved threads",
     newAnswer: "New answer",
     holdsNewAnswer: "Has a new answer",
+    noChanges: "Your pull request changes no file yet.",
   },
   header: {
     branch: "Current branch",
@@ -31,6 +32,9 @@ const en = {
     scheme: (inUse: string, next: string) => `Scheme: ${inUse} (click for ${next})`,
     language: (inUse: string, next: string) => `Language: ${inUse} (click for ${next})`,
     languageCode: "EN",
+    mode: "Files shown",
+    local: "Local",
+    pr: "PR",
   },
   about: {
     open: "About spot",
@@ -68,6 +72,11 @@ const en = {
     lines: (start: number, end: number) => `Lines ${start}-${end}`,
     diagramFailed: "Can't draw this Mermaid diagram:",
   },
+  diff: {
+    pick: "Select a changed file, then click a line of its diff to comment, Shift+click for a range on the same side, or + for the whole file.",
+    loading: "Loading diff",
+    same: "This file has no change in the pull request.",
+  },
   markdown: {
     diagram: "Mermaid diagram",
     formulaFailed: (why: string) => `Can't render this formula: ${why}`,
@@ -102,6 +111,9 @@ const en = {
     lines: (start: number, end: number) => `lines ${start}-${end}`,
     cell: (line: number, header: string) => `line ${line}, column "${header}"`,
     column: (line: number, column: number) => `line ${line}, column ${column}`,
+    side: (place: string, side: string) => `${place} of the ${side} side`,
+    old: "old",
+    new: "new",
   },
   lane: {
     threads: "Threads",
@@ -168,6 +180,8 @@ const en = {
     noKeys: (field: string) => `spot: the keys result has no "${field}" list of keystrokes`,
     noStrings: (command: string, field: string) =>
       `spot: the ${command} result has no "${field}" list of strings`,
+    noText: (command: string, field: string) =>
+      `spot: the ${command} result has no "${field}" text`,
   },
 };
 

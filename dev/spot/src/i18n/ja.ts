@@ -14,6 +14,7 @@ const ja: Messages = {
     holdsThreads: "未解決のスレッドあり",
     newAnswer: "新しい回答",
     holdsNewAnswer: "新しい回答あり",
+    noChanges: "プルリクエストで変更されたファイルはまだありません。",
   },
   header: {
     branch: "現在のブランチ",
@@ -30,6 +31,9 @@ const ja: Messages = {
     scheme: (inUse, next) => `配色: ${inUse}（クリックで${next}に切り替え）`,
     language: (inUse, next) => `言語: ${inUse}（クリックで ${next} に切り替え）`,
     languageCode: "JP",
+    mode: "表示するファイル",
+    local: "ローカル",
+    pr: "PR",
   },
   about: {
     open: "spot について",
@@ -67,6 +71,11 @@ const ja: Messages = {
     lines: (start, end) => `${start}〜${end} 行目`,
     diagramFailed: "この Mermaid 図を描画できません:",
   },
+  diff: {
+    pick: "変更されたファイルを選び、差分の行をクリックしてコメントします（Shift+クリックで同じ側の範囲、+ でファイル全体）。",
+    loading: "差分を読み込み中",
+    same: "このファイルはプルリクエストで変更されていません。",
+  },
   markdown: {
     diagram: "Mermaid 図",
     formulaFailed: (why) => `この数式を表示できません: ${why}`,
@@ -101,6 +110,9 @@ const ja: Messages = {
     lines: (start, end) => `${start}〜${end} 行目`,
     cell: (line, header) => `${line} 行目の「${header}」列`,
     column: (line, column) => `${line} 行目の ${column} 列目`,
+    side: (place, side) => `${side}側の ${place}`,
+    old: "旧",
+    new: "新",
   },
   lane: {
     threads: "スレッド",
@@ -167,6 +179,7 @@ const ja: Messages = {
     noField: (event, field) => `spot: イベント ${event} に "${field}" がありません`,
     noKeys: (field) => `spot: keys の結果にキー操作の "${field}" 一覧がありません`,
     noStrings: (command, field) => `spot: ${command} の結果に文字列の "${field}" 一覧がありません`,
+    noText: (command, field) => `spot: ${command} の結果に文字列の "${field}" がありません`,
   },
 };
 

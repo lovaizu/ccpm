@@ -1,7 +1,7 @@
 import { settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRoot, createSignal, flush } from "solid-js";
-import { useRuns } from "../../../../../src/features/file/highlight";
+import { languageIdOf, useRuns } from "../../../../../src/features/file/highlight";
 
 // The runs of each line of the file named `path` once they've come.
 async function runsOf(path: string, lines: string[]) {
@@ -115,3 +115,11 @@ test.each([
     expect(line?.map((run) => run.text).join("")).toBe("x");
   },
 );
+
+test("Given a file named by an extension the page carries, when its language's id is asked, then it's Shiki's id of it", () => {
+  expect(languageIdOf("src/App.TSX")).toBe("tsx");
+});
+
+test("Given a file in a language the page doesn't carry, when its language's id is asked, then there's none", () => {
+  expect(languageIdOf("a.zig")).toBeUndefined();
+});

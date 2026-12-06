@@ -13,9 +13,6 @@ spot is in development, at version 0.2.0.
 
 ## Non-goals
 
-<!-- TODO(rn@ccpm): PR mode on the page, which tasks 002 and 003 of the steering make, so that
-the two items below and the README's lines on the pull request's diff hold. -->
-
 - spot doesn't review a pull request other than your branch's: check out the other one's branch,
   such as by `gh pr checkout <number>`, and run `/spot:up` there.
 - spot doesn't post your comments on the pull request: the comments and their threads stay in your
@@ -195,9 +192,6 @@ questions come back side by side, each in its own thread. Claude Code makes each
 itself, one at a time, so that two changes never undo each other.
 
 ### "Can you review what a pull request changes?"
-
-<!-- TODO(rn@ccpm): PR mode on the page, which tasks 002 and 003 of the steering make, so that the
-two answers below hold. -->
 
 Yes. **PR** in the page's header lists the files that your branch's pull request changes, and a
 file opens as its diff, colored by its language. In the diff, you select added or removed lines and

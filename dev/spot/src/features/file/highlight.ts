@@ -1,7 +1,7 @@
 // Which language a file of the page is in, as its name tells, of the languages that the page
 // carries, and the color of each run of its lines, as Shiki's grammar of the language reads them, in
 // the colors of Catppuccin's themes that Shiki bundles, Latte in the light scheme and Mocha in the
-// dark.
+// dark, which the diff of a file takes too.
 import type { JSX } from "@solidjs/web";
 import type { BundledLanguage } from "shiki";
 import { createEffect, createSignal } from "solid-js";
@@ -25,13 +25,17 @@ type Language = {
   grammar: () => Promise<{ default: LanguageRegistration[] }>;
 };
 
+/**
+ * The languages that the page colors, each by its id in Shiki, the other names that Shiki gives it,
+ * and the import of its grammar.
+ */
 // The languages common in repositories: the ten most used on GitHub, as GitHub's Octoverse 2024
 // counts them, then Rust, Ruby, Kotlin, and Swift, then the languages of a repository's
 // documents, data, and builds. Every installed copy of spot carries each grammar listed here, and
 // all of Shiki's grew the page from about 0.56 MB to 8.9 MB, so a file in another language shows
 // plain. The aliases are Shiki's own. Each grammar's import names its module in full, not by the
 // id, as the bundler makes a grammar a file of the page only from an import that names it.
-const BUNDLED: Language[] = [
+export const BUNDLED: Language[] = [
   { id: "python", aliases: ["py"], grammar: () => import("shiki/langs/python.mjs") },
   {
     id: "javascript",
@@ -84,9 +88,10 @@ const LANGUAGES = new Map(
   ),
 );
 
-// The theme of each scheme, by Shiki's names, chosen for the reasons that the Color section of
-// dev/spot/DESIGN.md gives. highlighterOf() imports each by a module path that names it again.
-const THEMES = { light: "catppuccin-latte", dark: "catppuccin-mocha" } as const;
+/** The theme of each scheme, by Shiki's names. */
+// Chosen for the reasons that the Color section of dev/spot/DESIGN.md gives. highlighterOf() imports
+// each by a module path that names it again.
+export const THEMES = { light: "catppuccin-latte", dark: "catppuccin-mocha" } as const;
 
 // A line longer than this, such as one of a minified bundle, takes the grammar long enough to hold
 // up the page, so it comes as one run in the themes' color of text.
@@ -113,6 +118,14 @@ function highlighterOf(): Promise<HighlighterCore> {
 function languageOf(path: string): Language | undefined {
   const name = path.slice(path.lastIndexOf("/") + 1).toLowerCase();
   return LANGUAGES.get(name) ?? LANGUAGES.get(name.slice(name.lastIndexOf(".") + 1));
+}
+
+/**
+ * Gives the id in Shiki of the language that the file at `path` is in, by its whole name, such as
+ * `Dockerfile`, or else its extension, case aside, or undefined where the page carries none.
+ */
+export function languageIdOf(path: string): BundledLanguage | undefined {
+  return languageOf(path)?.id;
 }
 
 // The runs of each of `lines`, in their order, as the language of the file at `path` reads them, or

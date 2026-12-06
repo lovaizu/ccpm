@@ -2,9 +2,6 @@
 
 ## [Unreleased]
 
-<!-- TODO(rn@ccpm): PR mode on the page, which tasks 002 and 003 of the steering make, so that the
-line below holds. -->
-
 ### Added
 
 - **PR** in the page's header lists the files that your branch's pull request changes, and opens each as its diff. You comment on added or removed lines, and Claude Code commits and pushes each fix to the pull request. **Local** brings back your repository's files as they stand.
