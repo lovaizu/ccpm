@@ -24,8 +24,8 @@
       "task": "Say in dev/spot/architecture.md how a question to choose goes from Claude Code's call through the mod and the server to the page's card, and how the page's or the terminal's answer comes back and ends the other.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "003",
@@ -45,7 +45,8 @@
     "The user is reached through a go-between session that reads this session's output and sends back their answers; questions and reports are written here, each standing on its own.",
     "The README's answer that the user needn't go back to the terminal for a choice also says, in a sentence, that Claude Code's requests for permission, such as to edit a file, still show in the terminal alone, as spot handles none of them and a reader told \"No\" would wait for them on the page (task 001, Round 1).",
     "Permission requests stay out of the README's Non-goals: spot never claimed them, and the one sentence beside the answer on choices, where the expectation arises, says they stay in the terminal, so the fact keeps one place (task 001, Round 2).",
-    "dev/spot/architecture.md keeps its present form, and task 002 adds to it only the way of a question to choose: a sequence beside \"A comment's way through the session\", its decisions in the Decisions list, and its part in the Components figure; it's judged only by the conditions of the architecture best practice that bear on what it adds. .claude/rules/dev.md builds a plugin without roles, such as spot, as simply as Claude Code's plugin documentation lets it, so the template made for plugins of roles is no need of spot's and takes no issue (task 002, Round 1)."
+    "dev/spot/architecture.md keeps its present form, and task 002 adds to it only the way of a question to choose: a sequence beside \"A comment's way through the session\", its decisions in the Decisions list, and its part in the Components figure; it's judged only by the conditions of the architecture best practice that bear on what it adds. .claude/rules/dev.md builds a plugin without roles, such as spot, as simply as Claude Code's plugin documentation lets it, so the template made for plugins of roles is no need of spot's and takes no issue (task 002, Round 1).",
+    "A card whose call can no longer come back ends too: the server ends every open card when it starts, as when the session resumes, so the page never takes an answer that no call waits for (task 002, Round 2). A card stays keyed by its comment, as Claude Code asks one question at a time and a late answer meeting a second card in the same thread takes the user answering on the page after the terminal within the moment the page shows the first card ended."
   ],
   "rn": "0.14.2"
 }
