@@ -46,6 +46,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "When the open HTML file or a file it uses changes, the shown page reloads at once and keeps the slide and scroll place the user was on.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

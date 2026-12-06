@@ -9,11 +9,12 @@ import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from
 import { changesOf, htmlAddressOf } from "../../state/files";
 import { heardOf, pointMessage, reloadMessage, restoreMessage } from "./htmlPicker";
 
-// The path, from the repository's top, of the file that the frame loaded at `address`, from the
-// server's top, or undefined where it isn't one under `top`, the address of the HTML file's folder:
-// the HTML path, then the folder's key, as spot's server/html.ts gives it, followed by the path,
-// each part URL-encoded.
-function pathAt(address: string, top: string): string | undefined {
+// The path, from the repository's top, of the file at `address`, from the server's top, that the
+// frame at `frameAddress` loaded, or undefined where it lies under the key of another folder than
+// the frame's own. Each address is the HTML path, the key of the HTML file's folder, then the path,
+// each part URL-encoded. Also in spot's server/html.ts, as addressOf().
+function pathAt(address: string, frameAddress: string): string | undefined {
+  const top = `${new URL(frameAddress).pathname.split("/").slice(0, 3).join("/")}/`;
   if (!address.startsWith(top)) return undefined;
   try {
     return decodeURIComponent(address.slice(top.length));
@@ -51,8 +52,8 @@ export default function FileHtml(props: {
   const [used, setUsed] = createSignal<ReadonlyMap<string, number>>(
     untrack(() => new Map([[props.path, changesOf(props.path)]])),
   );
-  // The frame shown, by the # of its address; a new one for each time the file shows again.
-  const [shown, setShown] = createSignal({ hash: "" });
+  // The frame to show, by the # of its address; a new one for each time the file shows again.
+  const [showing, showAgain] = createSignal({ hash: "" });
   // Whether the page has asked the picker where the user is, and where they had scrolled the
   // file's parts, as the picker told it, until the new frame scrolls them back.
   let asked = false;
@@ -66,11 +67,9 @@ export default function FileHtml(props: {
       send(reloadMessage());
     },
   );
-  // Watches each file at `addresses` that the frame at `at`, the frame's address, loaded.
-  const addUsed = (addresses: string[], at: string) => {
-    // The address of the HTML file's folder: the HTML path and the folder's key, up to the path.
-    const top = `${new URL(at).pathname.split("/").slice(0, 3).join("/")}/`;
-    const added = addresses.flatMap((each) => pathAt(each, top) ?? []);
+  // Watches each file at `addresses` that the frame at `frameAddress` loaded.
+  const addUsed = (addresses: string[], frameAddress: string) => {
+    const added = addresses.flatMap((each) => pathAt(each, frameAddress) ?? []);
     setUsed((was) => {
       const next = new Map(was);
       for (const path of added) if (!next.has(path)) next.set(path, changesOf(path));
@@ -87,7 +86,7 @@ export default function FileHtml(props: {
     if (heard?.kind === "place" && asked) {
       asked = false;
       scrollsBack = heard.scrolls;
-      setShown({ hash: heard.hash });
+      showAgain({ hash: heard.hash });
     }
   };
   onSettled(() => {
@@ -95,7 +94,7 @@ export default function FileHtml(props: {
     return () => window.removeEventListener("message", hear);
   });
   return (
-    <Show when={shown()} keyed>
+    <Show when={showing()} keyed>
       {(each) => (
         <iframe
           ref={(element) => {

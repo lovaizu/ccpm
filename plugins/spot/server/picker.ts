@@ -164,6 +164,13 @@
     return fine ? (items as Scroll[]) : undefined;
   };
 
+  // Starts scrolling each part back to where `back` says, for RESTORE_MS at most.
+  const restore = (back: Scroll[]) => {
+    restoring = back;
+    restoringUntil = performance.now() + RESTORE_MS;
+    restoreStep();
+  };
+
   window.addEventListener("message", (event: MessageEvent) => {
     const data: unknown = event.data;
     if (event.source !== window.parent || typeof data !== "object" || data === null) return;
@@ -173,11 +180,7 @@
       window.parent.postMessage({ spot: "place", hash: location.hash, scrolls: scrolls() }, "*");
     }
     const back = spot === "restore" ? scrollsOf(sent) : undefined;
-    if (back !== undefined) {
-      restoring = back;
-      restoringUntil = performance.now() + RESTORE_MS;
-      restoreStep();
-    }
+    if (back !== undefined) restore(back);
   });
 
   for (const act of ACTS) {

@@ -12,7 +12,8 @@ import { realOrRefusal, realPathOf, refusal } from "./root";
 
 /**
  * Where the HTML file and the files it loads lie: this, the key of the HTML file's folder, then
- * the path of the file from the repository's top, each part URL-encoded.
+ * the path of the file from the repository's top, each part URL-encoded. Also in the page's
+ * features/file/FileHtml.tsx.
  */
 export const HTML_PATH = "/html/";
 
