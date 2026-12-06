@@ -208,8 +208,9 @@ Claude Code changes the file or a file that it uses, the page shows the new vers
 keeps you on the slide and at the place where you were. **Source** in the file's header shows its
 numbered lines.
 
-The file's scripts run apart from the page, so they can't reach spot's server or the rest of your
-repository.
+The file loads what it names from other sites, such as a slide framework, a Mermaid script, or a
+web font, as your browser would. Its scripts run apart from the page, so they can't reach spot's
+server or the rest of your repository.
 
 ### "Does the page fit how you work?"
 
@@ -234,6 +235,10 @@ Sandbox, behind a port that the command publishes to the host's `127.0.0.1` alon
 a request from the page at the address that `/spot:up` gave, carrying the random token after its
 `#`. The token stays in your browser, never in a request's address, and the page loads nothing from
 other sites.
+
+<!-- TODO(rn@ccpm): the HTML view of task 002 makes this paragraph true. -->
+An HTML file that you open is the one thing that loads from other sites. It runs apart from the
+page, so those sites never get the token.
 
 ## Documentation
 
