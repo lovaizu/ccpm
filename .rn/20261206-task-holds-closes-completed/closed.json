@@ -19,6 +19,15 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Raise rn's version to 0.14.3 in plugin.json, and say in the CHANGELOG what the change is worth to rn's users.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
