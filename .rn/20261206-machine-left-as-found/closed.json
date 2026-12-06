@@ -27,6 +27,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Say under Unreleased in plugins/rn/CHANGELOG.md, in the user's terms, that rn leaves the machine outside the work as the user left it, asks before a change there, and tells them of each one made.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
