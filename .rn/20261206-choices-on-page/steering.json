@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Say in spot's README that Claude Code's choices in a turn from the page are answered on a card in its thread, and that the terminal answers them too and alone answers those from a terminal request; add the change under ## [Unreleased] in spot's CHANGELOG.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "002",
       "task": "Say in dev/spot/architecture.md how a question to choose goes from Claude Code's call through the mod and the server to the page's card, and how the page's or the terminal's answer comes back and ends the other.",
       "kind": "architecture",
