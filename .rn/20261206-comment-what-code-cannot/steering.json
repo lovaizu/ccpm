@@ -12,7 +12,7 @@
               "Read as the generator reads it, the condition added to the code and test-implementation best practices leads it to write in the code no comment that says only what the code says, from the first Round, while keeping each that the code can't say.",
               "The condition stands beside refactor-code N9 without a second place for the same fact: the generator's condition keeps restating comments out of what it writes, and N9 still handles code rn didn't write, comments on code taken out of use, and comments that no longer match the code."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
