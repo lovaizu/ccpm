@@ -12,7 +12,8 @@
               "spot's mod sees Claude Code's question to choose in a turn that a page thread started, and an answer from the page reaches Claude Code as the user's answer, while the terminal's dialog shows the same question and closes once the page answers.",
               "An answer given in the terminal's dialog ends the card on the page, so the user never answers one question twice.",
               "Answering on a card in the thread is easier for the user than going to the terminal, and they keep talking on the page."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
