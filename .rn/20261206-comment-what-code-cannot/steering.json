@@ -18,7 +18,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Narrow the new N4 of plugins/rn/domain/best-practices/code/best-practice.json to its two items, the name in place of words and the removal of a restating comment once the tests pass, and give the notes of plugins/rn/domain/best-practices/code/template.md back as main holds them.",
+      "kind": "meta",
+      "next": "fixer"
+    },
+    {
+      "id": "005",
+      "task": "Narrow the new N6 of plugins/rn/domain/best-practices/test-implementation/best-practice.json to its two items, the name in place of words and the removal of a restating comment once the tests pass, and give the notes of plugins/rn/domain/best-practices/test-implementation/template.md back as main holds them.",
+      "kind": "meta",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #137.",
@@ -28,7 +41,8 @@
     "Round 1 of task 001 holds but for one point: the last item of the new N4 removes each comment whose content the code already says, which read as written also removes the module's opening sentence of N1 and the doc comment of each offered name of N2, both written for a reader who doesn't open the body; Round 2 leaves those two out of the removal and says, as the other items do, what the check is for before the act. The unit tests stay under the condition, as the code that rn makes holds them and the issue's desired state names that code whole.",
     "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json at 0.14.2 and gives its change to the CHANGELOG under Unreleased, as Keep a Changelog keeps a change not yet released and .claude/rules/plugin-development.md names that form.",
     "The user agreed to the condition added to the code best practice as shown once task 001 was made, and task 002 went on to the same condition for test-implementation.",
-    "The inspector found two points. The pull request's description said less than the diff and than #171 to #173, so the orchestrator wrote it in their shape. The Records named in the about of test-implementation N6 while the Records note gains no sentence needs nothing: the note lists record files, not code, while the harness that writes them falls under Records as N2 says, and N6's items name the harness itself."
+    "The inspector found two points. The pull request's description said less than the diff and than #171 to #173, so the orchestrator wrote it in their shape. The Records named in the about of test-implementation N6 while the Records note gains no sentence needs nothing: the note lists record files, not code, while the harness that writes them falls under Records as N2 says, and N6's items name the harness itself.",
+    "The user narrowed the addition: the new condition of code and of test-implementation keeps two items, saying in a name, of a function or a constant, what a piece of code needs words for, and removing, once the tests pass, each comment that only says the code again; the items that gather the facts and that write each fact beside its code go, as they're self-evident. The four sentences added to the notes of code/template.md and test-implementation/template.md go back to main's, as they say what the condition says in a second place. The CHANGELOG and the version stay as decided. Each is a mend of what a closed task made, so each best practice goes to one fixer, with no refactor."
   ],
   "rn": "0.14.2"
 }
