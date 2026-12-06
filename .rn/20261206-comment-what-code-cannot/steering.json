@@ -19,13 +19,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Add to plugins/rn/domain/best-practices/test-implementation/best-practice.json, and to its template where the template names the part, the same condition for the test code it makes.",
-      "kind": "meta",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "003",
       "task": "Add the change to plugins/rn/CHANGELOG.md under a section for unreleased changes, in Keep a Changelog form, leaving the version in plugins/rn/.claude-plugin/plugin.json as it is.",
       "kind": "general"
