@@ -201,12 +201,15 @@ header shows its numbered lines.
 <!-- TODO(rn@ccpm): the HTML view of tasks 002 to 004 makes this section true. -->
 ### "Can you review slides or a diagram made in HTML as it looks?"
 
-Yes. An HTML file opens as your browser shows it, with its own styles, scripts, and images from
-your repository. You click a slide or a part of a diagram, and the comment form opens. The prompt
-names the source lines of what you clicked, so the thread and the fix go as on lines of text. Once
-Claude Code changes the file or a file that it uses, the page shows the new version at once and
-keeps you on the slide and at the place where you were. **Source** in the file's header shows its
-numbered lines.
+Yes. An HTML file opens as your browser shows it, with its own styles, scripts, and images from your
+repository, and it works as it does there: its links, buttons, keys, and a slide framework's
+controls respond as usual, so you turn slides as you always do. To comment, press **Point** in the
+file's header, as you would a browser's element picker. Each part lights up as the pointer passes
+over it. You click the slide or the part of a diagram that you mean, and the comment form opens.
+That click turns **Point** off, as Esc does. The prompt names the source lines of what you clicked,
+so the thread and the fix go as on lines of text. Once Claude Code changes the file or a file that
+it uses, the page shows the new version at once and keeps you on the slide and at the place where
+you were. **Source** in the file's header shows its numbered lines.
 
 A part that a script in the file draws, such as a node of a Mermaid diagram or a slide that a
 framework builds, has no lines of its own in the source. When you click it, the prompt names the
