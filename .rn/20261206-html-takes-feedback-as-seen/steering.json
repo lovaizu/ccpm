@@ -25,8 +25,7 @@
       "kind": "readme",
       "refactor": "refactor-doc",
       "evaluated": 2,
-      "next": "weigh",
-      "entry": "03-content"
+      "next": "fixer"
     },
     {
       "id": "002",
@@ -68,7 +67,9 @@
     "The HTML's own CSS and JS run, so that it shows as it looks, kept apart so that they can't reach spot's API or the rest of the repository.",
     "A pick on the HTML becomes a comment on its source lines, so that the thread and the fix go as on lines of text.",
     "An HTML file shown on spot's page loads what it names from other sites, such as a slide framework, a Mermaid script, or a web font from a CDN, as the user's browser would, so that the slides and diagrams Claude Code writes that way show as they look; spot's own page still loads nothing from other sites, as the isolation the work asks keeps the HTML from spot's API and the rest of the repository, not from the web.",
-    "A click on a part that a script drew, such as a node of a Mermaid diagram or a slide that a framework built, points at the source lines of the nearest element that the file's source holds, such as the Mermaid block or the slide's section, as the source holds nothing finer; the README says so, as it names such scripts and its reader decides on that ground whether a click points at what they mean."
+    "A click on a part that a script drew, such as a node of a Mermaid diagram or a slide that a framework built, points at the source lines of the nearest element that the file's source holds, such as the Mermaid block or the slide's section, as the source holds nothing finer; the README says so, as it names such scripts and its reader decides on that ground whether a click points at what they mean.",
+    "The shown HTML works as in a browser, its links, buttons, keys, and a framework's slide controls included, so that the user turns slides and uses what reacts to a click; a Point toggle in the file's header, as a browser's element picker does, makes a click pick the part under it, with the part lit as the pointer passes over it, and a pick or Esc turns it off; the README says so, as a reader of a deck asks how a click picks and still turns slides.",
+    "The Walkthrough keeps its Markdown run and gets no HTML run, as the HTML comment goes as on lines of text and the How it works section says how it starts; a run of its own comes back if the user's try shows a reader at a loss without it."
   ],
   "rn": "0.14.2"
 }
