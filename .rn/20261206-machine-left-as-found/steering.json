@@ -23,7 +23,9 @@
       "id": "002",
       "task": "Say in dev/rn/architecture.md, as a principle with its reason and where the roles and the orchestrator meet it, that the machine outside the worktree stays as the user left it unless they agree to a change, and that the user hears of each change made there.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "003",

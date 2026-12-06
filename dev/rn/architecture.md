@@ -64,6 +64,12 @@ everything else thoroughly.
   - P7.1: each piece of work lies where the user starts it, on a branch for the work, and rn
     makes a branch or a worktree only on their words.
   - P7.2: the ready mark and the merge stay the user's.
+- P8: the user's machine as they left it
+  - P8.1: what lies outside the work, such as a tool's settings for every project, the tools
+    installed for every project, and the home folder, changes only where the user agrees to the
+    change, as their own setup rests on it and no aim of the work makes it the work's.
+  - P8.2: the user hears of each change made outside the work in rn's next message to them, with
+    how to undo it.
 
 ### Concept model
 
@@ -155,6 +161,9 @@ Strategies:
   named kept for the user to decide.
 - references (document)\
   Hold how a maker and an evaluator use a best practice.
+- rules of every role (document)\
+  Hold what every role keeps alike toward the user, the orchestrator among them, so that no role
+  meets the user's machine in a way of its own.
 - generator (prompt)\
   Makes a deliverable with which its people reach their aim, by its kind's best practice.
 - evaluator (prompt)\
@@ -310,6 +319,26 @@ Strategies:
   can't tell whether one in an rm is empty; a script of rn's that deletes in the agent's place, as
   the script gets the path after the shell expands it, and so brings back the danger that the
   prompt guards against.
+- One rule of the machine outside the work, which every role reads at its start, the orchestrator
+  among them. The work is the worktree, each folder that rn's scripts give a role, such as the
+  evaluator's trial folder, and what the repository's own commands do as the repository writes
+  them, such as its checks filling their caches. A role leaves the machine outside it as it found
+  it, even where a goal of its task, such as passing the repository's checks, seems to need a
+  change there. It does the rest of its task, and names in its last message each change that it
+  needs there, or made there anyway, with the command, why, and what went undone or unchecked for
+  its lack. The orchestrator asks the user before each change there, whether the change is its own
+  or one that a role names. It makes only what they agree to, and its next reply names each change
+  made, where it lies, and how to undo it. [P8.1, P8.2]\
+  Intent: the user's own setup, such as dotfiles that a tool keeps for them, keeps working, as a
+  change on their machine that no one told them of breaks it where they can't trace it, often
+  hours later. Every role meets the machine the same way, as one rule holds it in one place. A
+  role hands each change back to the orchestrator, as only the orchestrator talks with the user,
+  and the user agrees in a moment where the work needs a change. A change refused leaves the work
+  checked on less, which the orchestrator weighs as a fact.\
+  Over: a hook that stops the change, as a hook stops for sure only a write by Claude Code's own
+  file tools, and can't tell from a shell command, such as one that sets a tool's settings for
+  every project, what it writes; Claude Code's sandbox, which stops a shell command's writes
+  outside the worktree for sure, as only the user's own settings turn it on.
 - The work committed and pushed by the orchestrator at each role's end, and at each other end of a
   purpose, such as the aim agreed, the hand-over, or a stop, in the repository's shape of commits.
   [P6.1]\
@@ -372,12 +401,20 @@ sequenceDiagram
             G->>G: leaves the act undone, goes on with the rest, and asks for it in its reply, saying what it would do and why [P2.1]
           end
         end
+        opt the task seems to need a change on the machine outside the worktree, such as a tool that a check runs [P8.1]
+          G->>G: leaves the change unmade, goes on with the rest, and names it in its reply, with the command, why, and what went undone or unchecked for its lack [P8.1]
+        end
         G-->>O: ends, with the Round written (Round) [P5.2]
         H->>S: checks the result against its schema, and moves the task on to its evaluator (Round, Steering) [P5.3]
-        opt the generator's reply asks for an act left undone [P2.1]
-          O->>U: what the act would do and why, weighed first, for the user to decide in the conversation [P4.1]
-          U->>O: decides [P2.1]
+        opt the generator's reply asks for an act left undone, or names a change outside the worktree [P2.1, P8.1]
+          O->>U: what the act or the change would do and why, weighed first, for the user to decide in the conversation [P4.1, P8.1]
+          U->>O: decides [P2.1, P8.1]
+          opt the user agrees to a change outside the worktree [P8.1]
+            O->>O: makes only what they agreed to [P8.1]
+            O->>U: in its next reply, each change made outside the worktree, where it lies, and how to undo it [P8.2]
+          end
         end
+        Note over G,I: every role of the work names a change outside its worktree in its reply the same way, and the orchestrator meets it the same way [P8.1, P8.2]
         O->>E: starts one with the deliverable and what it judges by, the outcome and the target solution among it (Round, Best practice) [P3.2]
         E->>S: makes a folder of the people's starting state, a clone of the worktree as it stands [P3.2]
         E->>E: tries it there as its people would, and names for each condition what's good or what would make it good [P3.2]
@@ -526,6 +563,7 @@ plugins/rn/                        what Claude Code installs for the user
     ├── fixer.md                   what the fixer does
     ├── refactorer.md              what the refactorer does
     ├── inspector.md               what the inspector does
+    ├── roles.md                   what every role keeps alike, the orchestrator among them
     ├── references/                how a maker and an evaluator use a best practice
     ├── schemas/                   the form of the steering and of each role's result
     ├── best-practices/            rn's best practice of each kind

@@ -55,6 +55,9 @@
   <rect class="box" x="640" y="40" width="180" height="70" rx="6"/>
   <text class="name" x="730.0" y="71.0">references</text>
   <text class="kind" x="730.0" y="91.0">[document]</text>
+  <rect class="box" x="880" y="40" width="190" height="70" rx="6"/>
+  <text class="name" x="975.0" y="71.0">rules of every role</text>
+  <text class="kind" x="975.0" y="91.0">[document]</text>
   <rect class="box" x="40" y="220" width="160" height="70" rx="6"/>
   <text class="name" x="120.0" y="251.0">hook</text>
   <text class="kind" x="120.0" y="271.0">[hook]</text>
@@ -124,6 +127,10 @@
   <text class="data halo start" x="420" y="560">mends by</text>
   <path class="line" d="M575,490 L480,600" marker-end="url(#arrow)"/>
   <text class="data halo start" x="540" y="545">refactors by</text>
+  <path class="line" d="M470,40 L470,20 L1000,20 L1000,40" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="735" y="16">keeps</text>
+  <path class="line" d="M820,400 L950,400 L950,110" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="958" y="250">each keeps</text>
   <text class="label" x="860" y="560">Legend</text>
   <rect class="box" x="860" y="572" width="22" height="16" rx="3"/>
   <text class="label small" x="892" y="585">a role</text>
