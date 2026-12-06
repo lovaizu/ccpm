@@ -40,17 +40,22 @@ export function realPathOf(path: string, folder: string): string {
   return real;
 }
 
+/** Gives the refusal of a request, with `status` and the text `spot: ` and `message`. */
+export function refusal(status: number, message: string): Response {
+  return new Response(`spot: ${message}`, { status });
+}
+
 /**
  * Gives what `read` gives, such as the real path that realPathOf() gives, or, where it throws, the
- * refusal of the request for that file, its text `spot: ` and the error's message: with 404 for
- * NoSuchFile, and with 403 for Outside. Any other error passes as it is.
+ * refusal of the request for that file with the error's message: with 404 for NoSuchFile, and with
+ * 403 for Outside. Any other error passes as it is.
  */
 export function realOrRefusal(read: () => string): string | Response {
   try {
     return read();
   } catch (error) {
-    if (error instanceof NoSuchFile) return new Response(`spot: ${error.message}`, { status: 404 });
-    if (error instanceof Outside) return new Response(`spot: ${error.message}`, { status: 403 });
+    if (error instanceof NoSuchFile) return refusal(404, error.message);
+    if (error instanceof Outside) return refusal(403, error.message);
     throw error;
   }
 }

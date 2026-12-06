@@ -1,21 +1,13 @@
 // Which requests of a browser the page's server lets in: only those to the exact host that /spot:up
 // gave, from a page of that host, or, for a file that an HTML file shown on the page loads, from
 // that HTML file, which its sandbox gives an origin of no site; and, for the API, with the token.
-import { timingSafeEqual } from "node:crypto";
-import { HTML_PATH } from "./html";
+import { HTML_PATH, sameInConstantTime } from "./html";
 
 /** What the guard compares each request with. */
 export type Expected = { host: string; token: string };
 
 // The header that carries the token. Also in the page's api/server.ts.
 const TOKEN_HEADER = "X-Spot-Token";
-
-// The time a refusal takes tells nothing of how much of the token a guess got right.
-function sameInConstantTime(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
-}
 
 /**
  * Gives the refusal of a request that the server must not answer, or undefined for one it may.

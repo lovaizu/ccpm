@@ -2,8 +2,8 @@
 // on each change to it, where they pick lines or the whole file and comment there, a Markdown file
 // shown rendered, its blocks, its code's lines and its tables' cells picked in place of lines, and
 // an HTML file shown as it looks, its threads beside its header, each until the user switches it to
-// its source lines; and the lane at the right of the file, at the width the user picked, which holds each
-// thread on the file, and the comment being written, beside its element; the card open and the
+// its source lines; and the lane at the right of the file, at the width the user picked, which holds
+// each thread on the file, and the comment being written, beside its element; the card open and the
 // switch kept with where the user stands in the work; the x at the right of the file's header
 // closes the file, as an editor's tab does. Before a file is picked, or once it's closed, the page
 // lays out the same, saying what to do where the file goes, and the lane holds the questions asked
@@ -43,8 +43,8 @@ const MARKDOWN = /\.(?:md|markdown)$/i;
 // The names of an HTML file, as a browser opens one from the disk: its extension, case aside.
 const HTML = /\.html?$/i;
 
-// The two views of a Markdown or an HTML file, as the switch in the file's header names them, in the language
-// in use.
+// The two views of a Markdown or an HTML file, as the switch in the file's header names them, in
+// the language in use.
 function views() {
   return [
     { value: "source", name: t("file.source") },

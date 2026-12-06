@@ -2,7 +2,7 @@
 // file, told by its name's ending as GitHub tells it, from inside the repository alone, sent so that
 // an SVG runs no script and loads nothing, wherever the browser shows it.
 import { extname } from "node:path";
-import { realOrRefusal, realPathOf } from "./root";
+import { realOrRefusal, realPathOf, refusal } from "./root";
 
 /** Where the page asks for an image: this, then the image's path from the repository's top. */
 export const IMAGE_PATH = "/api/images/";
@@ -26,10 +26,6 @@ const IMAGE_HEADERS = {
   // The page reads the image again as the file changes, and gets it as it is then.
   "Cache-Control": "no-store",
 };
-
-function refusal(status: number, message: string): Response {
-  return new Response(`spot: ${message}`, { status });
-}
 
 /**
  * Answers the page's request for `pathname`, IMAGE_PATH followed by the URL-encoded path of an image

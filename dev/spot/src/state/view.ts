@@ -1,7 +1,7 @@
 // Where the user stands in the work: the answers they've seen, the file they picked, the card open
-// in that file's lane, and whether a Markdown or an HTML file shows rendered, as spot's server keeps
-// them in the repository's .spot/, so that a reload, or the page of the server's next run, goes on
-// where the user left off.
+// in that file's lane, and whether a Markdown or an HTML file shows rendered, as spot's server
+// keeps them in the repository's .spot/, so that a reload, or the page of the server's next run,
+// goes on where the user left off.
 import { createSignal } from "solid-js";
 import { isObject, keep } from "../api/server";
 import { t } from "../i18n/language";

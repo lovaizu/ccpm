@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "An HTML file of the repository opens on spot's page as it looks, its CSS, JS and images served from the repository and kept apart from spot's API and the rest of the repository.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "refactorer"
-    },
-    {
       "id": "003",
       "task": "A click on a slide or a part of a diagram in the shown HTML picks its source lines and opens the comment form, so that the comment and its thread go as on lines of text.",
       "kind": "code",

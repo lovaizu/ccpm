@@ -4,7 +4,7 @@
 // it runs takes no origin of its own and so reaches neither the page nor spot's API.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { posix } from "node:path";
-import { realOrRefusal, realPathOf } from "./root";
+import { realOrRefusal, realPathOf, refusal } from "./root";
 
 /**
  * Where the HTML file and the files it loads lie: this, the key of the HTML file's folder, then
@@ -35,15 +35,14 @@ function keyOf(folder: string, token: string): string {
   return createHmac("sha256", token).update(`html ${folder}`).digest("base64url").slice(0, 22);
 }
 
-// The time a refusal takes tells nothing of how much of the key a guess got right.
-function isKeyOf(key: string, folder: string, token: string): boolean {
-  const left = Buffer.from(key);
-  const right = Buffer.from(keyOf(folder, token));
+/**
+ * Gives whether `guess` is `secret`, such as a folder's key or the token, which guard.ts compares
+ * too, in a time that tells nothing of how much of `secret` the guess got right.
+ */
+export function sameInConstantTime(guess: string, secret: string): boolean {
+  const left = Buffer.from(guess);
+  const right = Buffer.from(secret);
   return left.length === right.length && timingSafeEqual(left, right);
-}
-
-function refusal(status: number, message: string): Response {
-  return new Response(`spot: ${message}`, { status });
 }
 
 /**
@@ -61,7 +60,7 @@ export function addressOf(path: string, token: string): string {
 // undefined where it's none of theirs.
 function folderOf(path: string, key: string, token: string): string | undefined {
   for (let folder = posix.dirname(path); ; folder = posix.dirname(folder)) {
-    if (isKeyOf(key, folder, token)) return folder;
+    if (sameInConstantTime(key, keyOf(folder, token))) return folder;
     if (posix.dirname(folder) === folder) return undefined;
   }
 }
