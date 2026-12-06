@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { GIT_ENV, newFolder, newRepository } from "../folders";
 import { ghAnswering, ghHanging, ghMissing } from "./gh";
@@ -47,6 +47,55 @@ test("Given a branch that changes a file in a commit, adds one, removes one, and
   expect(run(top)).toEqual({
     exitCode: 0,
     stdout: `${JSON.stringify({ base, paths: ["gone.md", "kept.md", "new.md", "old.md"] })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a file that git doesn't hold yet and one that .gitignore leaves out, when pr runs, then it writes the one git doesn't hold yet alone", () => {
+  const { top, base } = newClone();
+  writeFileSync(join(top, ".gitignore"), "ignored.md\n");
+  writeFileSync(join(top, "ignored.md"), "one\n");
+  writeFileSync(join(top, "untracked.md"), "one\n");
+  expect(run(top)).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({ base, paths: [".gitignore", "untracked.md"] })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a file taken out of git's index but kept in the working tree, which git lists as removed and as not held yet, when pr runs, then it writes the file once", () => {
+  const { top, base } = newClone();
+  git(top, "rm", "-q", "--cached", "kept.md");
+  expect(run(top)).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({ base, paths: ["kept.md"] })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a changed file in a folder and the session in another folder of the repository, when pr runs, then it writes the file by its path from the top", () => {
+  const { top, base } = newClone();
+  mkdirSync(join(top, "docs"));
+  mkdirSync(join(top, "elsewhere"));
+  writeFileSync(join(top, "docs", "guide.md"), "one\n");
+  writeFileSync(join(top, "elsewhere", "other.md"), "one\n");
+  git(top, "add", "-A");
+  git(top, "commit", "-q", "-m", "docs");
+  expect(run(join(top, "elsewhere"))).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({ base, paths: ["docs/guide.md", "elsewhere/other.md"] })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a changed file whose path holds a space, a quote, and a letter past ASCII, which git would quote, when pr runs, then it writes the path as it is", () => {
+  const { top, base } = newClone();
+  writeFileSync(join(top, 'my "file" é.md'), "one\n");
+  git(top, "add", "-A");
+  git(top, "commit", "-q", "-m", "unusual");
+  expect(run(top)).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({ base, paths: ['my "file" é.md'] })}\n`,
     stderr: "",
   });
 });
@@ -139,6 +188,17 @@ test("Given a base branch that follows no remote branch, when pr runs, then it e
     stdout: "",
     stderr:
       "spot: pr: git finds no commit where HEAD left main@{upstream}, the remote branch that the pull request's base branch main follows: fatal: no upstream configured for branch 'main'\n",
+  });
+});
+
+test("Given a base branch with no local branch of its name, when pr runs, then it exits with 1, naming the branch and giving git's words", () => {
+  const { top } = newClone();
+  git(top, "branch", "-q", "-D", "main");
+  expect(run(top)).toEqual({
+    exitCode: 1,
+    stdout: "",
+    stderr:
+      "spot: pr: git finds no commit where HEAD left main@{upstream}, the remote branch that the pull request's base branch main follows: fatal: no such branch: 'main'\n",
   });
 });
 

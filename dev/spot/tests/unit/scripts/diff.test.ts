@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { GIT_ENV, newRepository } from "../folders";
 import { runScript } from "./scripts";
@@ -41,6 +41,18 @@ function oneToTwo(): { top: string; base: string } {
   return made;
 }
 
+// A repository whose docs/a.txt reads "one" at `base` and "two" in the working tree.
+function inDocs(): { top: string; base: string } {
+  const top = newRepository();
+  mkdirSync(join(top, "docs"));
+  writeFileSync(join(top, "docs", "a.txt"), "one\n");
+  git(top, "add", "-A");
+  git(top, "commit", "-q", "-m", "base");
+  const base = git(top, "rev-parse", "HEAD");
+  writeFileSync(join(top, "docs", "a.txt"), "two\n");
+  return { top, base };
+}
+
 test("Given a file changed in a commit since the base and again in the working tree, when diff runs, then it writes the unified diff from the base to the working tree", () => {
   const { top, base } = newBase({ "a.txt": "one\ntwo\nthree\n" });
   writeFileSync(join(top, "a.txt"), "one\n2\nthree\n");
@@ -63,6 +75,39 @@ test("Given a file removed since the base, when diff runs, then it writes each o
     stdout: `${JSON.stringify({
       diff: "diff --git a/gone.txt b/gone.txt\ndeleted file mode 100644\nindex 5626abf..0000000\n--- a/gone.txt\n+++ /dev/null\n@@ -1 +0,0 @@\n-one\n",
     })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a file that git doesn't hold yet, when diff runs, then it writes each of its lines as added", () => {
+  const { top, base } = newBase({});
+  writeFileSync(join(top, "new.txt"), "one\n");
+  expect(run(top, { base, path: "new.txt" })).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({
+      diff: "diff --git a/new.txt b/new.txt\nnew file mode 100644\nindex 0000000..5626abf\n--- /dev/null\n+++ b/new.txt\n@@ -0,0 +1 @@\n+one\n",
+    })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a changed file in a folder and the session in another folder of the repository, when diff runs on its path from the top, then it writes its diff", () => {
+  const { top, base } = inDocs();
+  mkdirSync(join(top, "elsewhere"));
+  expect(run(join(top, "elsewhere"), { base, path: "docs/a.txt" })).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({ diff: ONE_TO_TWO.replaceAll("a.txt", "docs/a.txt") })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a changed file whose path holds a space, a quote, and a letter past ASCII, which git would quote, when diff runs, then it writes the path as it is in each line of the diff's header", () => {
+  const path = 'my "file" é.txt';
+  const { top, base } = newBase({ [path]: "one\n" });
+  writeFileSync(join(top, path), "two\n");
+  expect(run(top, { base, path })).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({ diff: ONE_TO_TWO.replaceAll("a.txt", path) })}\n`,
     stderr: "",
   });
 });
@@ -193,6 +238,16 @@ test("Given a base that names no commit of the repository, when diff runs, then 
     exitCode: 1,
     stdout: "",
     stderr: `spot: diff: git can't give the diff of a.txt since ${base}: fatal: bad object ${base}\n`,
+  });
+});
+
+test("Given the path of a folder that holds a changed file, when diff runs, then it exits with 1, naming a folder", () => {
+  const { top, base } = inDocs();
+  expect(run(top, { base, path: "docs" })).toEqual({
+    exitCode: 1,
+    stdout: "",
+    stderr:
+      'spot: diff: docs is a folder; "path" must be the path of a file from the repository\'s top, as pr gives it\n',
   });
 });
 

@@ -6,10 +6,11 @@
 // It writes `{ "base": <a commit's full hash>, "paths": [...] }`. `base` is where HEAD left the
 // pull request's base branch, as GitHub's Files changed starts there: the merge base of HEAD and
 // the remote branch that the local branch of that name follows, gh naming the base branch alone.
-// `paths` are each file that differs between `base` and the working tree, by its path from the
-// repository's top, whatever folder of it the session is in, once each, in order, a renamed file by
-// its old path and its new. Where it can't tell them, as where the branch has no pull request, it
-// writes why to its standard error and exits with 1.
+// `paths` are each file that differs between `base` and the working tree, git's files not yet added
+// among them, but those that .gitignore leaves out, as tree lists them, by its path from the
+// repository's top as it is, with none of git's quoting, whatever folder of it the session is in,
+// once each, in order, a renamed file by its old path and its new. Where it can't tell them, as
+// where the branch has no pull request, it writes why to its standard error and exits with 1.
 import { rootOf } from "../server/root";
 
 // GitHub CLI asks GitHub over the network, which may hang, and the page waits for the result.
@@ -84,16 +85,19 @@ function pullRequestOf(): { base: string; paths: string[] } {
   ).trim();
   // -z keeps each path as it is, where git would quote one with an unusual character.
   // --no-renames lists a renamed file by both its paths, as each opens as a diff of its own.
-  const listed = git(
+  const changed = git(
     ["diff", "--name-only", "-z", "--no-renames", base],
     `git can't list the files changed since ${base}`,
   );
+  // git diff leaves out the files git doesn't hold yet, which a fix may have just made.
+  const added = git(
+    ["ls-files", "-z", "--others", "--exclude-standard"],
+    "git can't list the files it doesn't hold yet",
+  );
   return {
     base,
-    paths: listed
-      .split("\0")
-      .filter((path) => path !== "")
-      .sort(),
+    // A file taken out of the index alone, by `git rm --cached`, is in both lists.
+    paths: [...new Set(`${changed}${added}`.split("\0"))].filter((path) => path !== "").sort(),
   };
 }
 
