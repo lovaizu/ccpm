@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "Move plugins/rn/domain/roles.md to plugins/rn/domain/references/every-role.md, with each pointer to it in plugins/rn/domain/ and in dev/rn/architecture.md, as domain/ holds a part per role alone.",
-      "kind": "prompt",
-      "next": "fixer"
-    },
-    {
       "id": "007",
       "task": "Say the fix in plugins/rn/CHANGELOG.md under Unreleased in one short sentence of what changed for the user, as the repository's rule asks, leaving how it works out.",
       "kind": "general",

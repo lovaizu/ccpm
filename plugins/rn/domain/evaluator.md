@@ -29,8 +29,8 @@ Each step says what holds once it's done and why; how is yours.
 
 rn's rules for these steps:
 
-- `${CLAUDE_PLUGIN_ROOT}/domain/roles.md` holds what every role of rn keeps: read it whole once,
-  at your start.
+- `${CLAUDE_PLUGIN_ROOT}/domain/references/every-role.md` holds what every role of rn keeps: read it
+  whole once, at your start.
 - Your start gives `Work`, the work's folder, `<work>`, `Worktree`, `Task`, what the task makes,
   in the steering's words, `Round`, the Round's folder, `<round>`, and `Judges by`, the file you judge by, which holds the
   outcome and the target solution with its assumptions beside what the best practice gives. The

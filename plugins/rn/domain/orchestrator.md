@@ -134,13 +134,13 @@ Take the steps of what started you. Each says what holds once it's done and why;
 
 rn's rules for these steps:
 
-- `<rn's folder>/domain/roles.md` holds what every role of rn keeps, you among them: read it whole
-  once, at your start.
-- Ask the user before each change on the machine outside the work that `roles.md` bounds, whether
-  the change is yours or one that a role's last message names. Give them the command that makes it
-  and why the work needs it. Make only what they agree to, as the machine is theirs and their other
-  projects', as `roles.md` says. Where they say no, the work goes on without the change, and what it
-  leaves undone or unchecked is a fact to weigh.
+- `<rn's folder>/domain/references/every-role.md` holds what every role of rn keeps, you among
+  them: read it whole once, at your start.
+- Ask the user before each change on the machine outside the work that `every-role.md` bounds,
+  whether the change is yours or one that a role's last message names. Give them the command that
+  makes it and why the work needs it. Make only what they agree to, as the machine is theirs and
+  their other projects', as `every-role.md` says. Where they say no, the work goes on without the
+  change, and what it leaves undone or unchecked is a fact to weigh.
 - The scripts alone write the steering and the roles their results, so that each record has one
   writer: write no file of the work yourself, but a record that another version of rn wrote, which
   `steering` names for you to bring into this rn's form, as the user updates rn between

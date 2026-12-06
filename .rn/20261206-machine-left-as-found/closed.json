@@ -44,6 +44,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Move plugins/rn/domain/roles.md to plugins/rn/domain/references/every-role.md, with each pointer to it in plugins/rn/domain/ and in dev/rn/architecture.md, as domain/ holds a part per role alone.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

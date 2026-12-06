@@ -585,8 +585,9 @@ plugins/rn/                        what Claude Code installs for the user
     ├── fixer.md                   what the fixer does
     ├── refactorer.md              what the refactorer does
     ├── inspector.md               what the inspector does
-    ├── roles.md                   what every role keeps alike, the orchestrator among them
-    ├── references/                how a maker and an evaluator use a best practice
+    ├── references/                what more than one role reads
+    │   ├── every-role.md          what every role keeps alike, the orchestrator among them
+    │   └── *-with-best-practices.md  how a maker and an evaluator use a best practice
     ├── schemas/                   the form of the steering and of each role's result
     ├── best-practices/            rn's best practice of each kind
     └── scripts/                   each step with one right result, as a role runs it
