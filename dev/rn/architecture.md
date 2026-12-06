@@ -401,7 +401,11 @@ sequenceDiagram
       R-->>O: ends, which ends the deliverable's Rounds (Round) [P5.2]
       H->>S: drops the task, as it's done, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]
     else it gives none [P5.2]
-      S->>S: closes the task as completed, with its Rounds and Fixes, and starts no role (Steering, Task, Round, Fix) [P5.3]
+      alt the evaluator found nothing to weigh [P5.3]
+        H->>S: closes the task as completed, with its Rounds and Fixes, and starts no role (Steering, Task, Round, Fix) [P5.3]
+      else the orchestrator's weighing finds the Round holding [P5.2]
+        O->>S: gives the task completed, which closes it as completed, with its Rounds and Fixes, and starts no role (Steering, Task, Round, Fix) [P5.2]
+      end
     end
     O->>O: commits and pushes it in the draft pull request [P6.1]
     O->>U: what was done, the tasks left, and each change to them with why [P2.3]

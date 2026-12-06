@@ -1,0 +1,1 @@
+In S1 of dev/rn/architecture.md, the branch where the task gives no refactor shows the scripts closing the task by themselves (S->>S), so a developer can't tell who closes it, while two do: the hook where the evaluator found nothing, and the orchestrator where its weighing finds the Round holding and gives it completed. Name both in that branch.
