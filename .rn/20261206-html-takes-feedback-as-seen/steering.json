@@ -21,9 +21,10 @@
   "tasks": [
     {
       "id": "006",
-      "task": "dev/spot/architecture.md says how the HTML view is served, kept apart, picked, and reloaded, and why.",
+      "task": "dev/spot/architecture.md says, in the document's present shape, how the HTML view is served, kept apart, picked, and reloaded, and why; only its part of the HTML view is judged by the architecture best practice.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -48,7 +49,8 @@
     "A UTF-8 file with a BOM, which a pick always finds changed, stays as it is, as HTML that Claude Code writes rarely has one; it comes back if the user's try meets one.",
     "knip.ts takes no entry for tests/unit/page/jsx.ts, as knip finds it through bunfig.toml's preload and calls the entry a redundant pattern; picker.ts's entry waits on the user's word.",
     "A deck that keeps its slide only in its own script starts again at its first slide after a reload, as no general way brings it back, and the README and CHANGELOG claim the slide kept only where the deck keeps it in the address after #; framework-specific code comes back if the user's try shows a deck they use losing its slide.",
-    "The keys and touches that stop the scroll's return after a reload get no tests of their own beyond the wheel's, as the user's try shows a pull back to the old place."
+    "The keys and touches that stop the scroll's return after a reload get no tests of their own beyond the wheel's, as the user's try shows a pull back to the old place.",
+    "dev/spot/architecture.md takes the HTML view in its present shape, a components diagram, a sequence, and its decisions, and isn't rewritten into the architecture best practice's whole shape, as the work's purpose needs only the HTML view's part; only that part is judged by the best practice."
   ],
   "rn": "0.14.2"
 }
