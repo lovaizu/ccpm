@@ -12,7 +12,7 @@
               "Read as the generator reads it, the condition added to the code and test-implementation best practices leads it to write in the code no comment that says only what the code says, from the first Round, while keeping each that the code can't say.",
               "The condition stands beside refactor-code N9 without a second place for the same fact: the generator's condition keeps restating comments out of what it writes, and N9 still handles code rn didn't write, comments on code taken out of use, and comments that no longer match the code."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
@@ -27,7 +27,8 @@
     "The user judges the work by reading the condition added to the two best practices, each shown once its task is made; no E2E run of rn checks it.",
     "Round 1 of task 001 holds but for one point: the last item of the new N4 removes each comment whose content the code already says, which read as written also removes the module's opening sentence of N1 and the doc comment of each offered name of N2, both written for a reader who doesn't open the body; Round 2 leaves those two out of the removal and says, as the other items do, what the check is for before the act. The unit tests stay under the condition, as the code that rn makes holds them and the issue's desired state names that code whole.",
     "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json at 0.14.2 and gives its change to the CHANGELOG under Unreleased, as Keep a Changelog keeps a change not yet released and .claude/rules/plugin-development.md names that form.",
-    "The user agreed to the condition added to the code best practice as shown once task 001 was made, and task 002 went on to the same condition for test-implementation."
+    "The user agreed to the condition added to the code best practice as shown once task 001 was made, and task 002 went on to the same condition for test-implementation.",
+    "The inspector found two points. The pull request's description said less than the diff and than #171 to #173, so the orchestrator wrote it in their shape. The Records named in the about of test-implementation N6 while the Records note gains no sentence needs nothing: the note lists record files, not code, while the harness that writes them falls under Records as N2 says, and N6's items name the harness itself."
   ],
   "rn": "0.14.2"
 }
