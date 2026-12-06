@@ -44,6 +44,7 @@ function linesOf(path: string): string[] {
   if (bytes.subarray(0, SNIFF_BYTES).includes(0)) {
     throw new Refusal(`${path} is a binary file; spot shows text files only`);
   }
+  // Also in the page's features/file/htmlLines.ts, which compares a file's source with these lines.
   const lines = new TextDecoder().decode(bytes).split(/\r?\n/);
   // The line ending of the last line starts no line of its own.
   if (lines.at(-1) === "") lines.pop();

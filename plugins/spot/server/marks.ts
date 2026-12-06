@@ -4,7 +4,8 @@
 
 /**
  * The attribute that carries where an element starts in its file's source, as `<line>:<column>`,
- * each counted from 1, as parse5 counts them, a CR LF ending one line. Also in picker.ts.
+ * each counted from 1, as parse5 counts them, a CR LF ending one line. The attribute's name is also
+ * in picker.ts, and its value's form in the page's features/file/htmlLines.ts.
  */
 export const MARK = "data-spot-at";
 
@@ -80,7 +81,8 @@ export function markedHtml(html: string, script: string): string {
   }
   pieces.push(html.slice(copied));
   const marked = pieces.join("");
-  // The marks lie after the script's place, which so stays where it was in the source.
+  // Each mark lies after the script's place, so the place found in the source is the same in the
+  // marked text.
   const at = scriptAt ?? 0;
   return marked.slice(0, at) + script + marked.slice(at);
 }

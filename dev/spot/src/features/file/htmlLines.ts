@@ -14,7 +14,8 @@ import type { LineRange } from "../../state/feedback";
 export type Part = { kind: "lines"; range: LineRange } | { kind: "changed" } | { kind: "outside" };
 
 // The lines of each element that the source writes under `node`, the content of a template among
-// them, by where its start tag starts, as `<line>:<column>`.
+// them, by where its start tag starts, as `<line>:<column>`, the form of spot's server/marks.ts's
+// MARK.
 function linesOfElements(
   node: DefaultTreeAdapterMap["parentNode"],
   lines: Map<string, LineRange>,

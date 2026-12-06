@@ -177,6 +177,15 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     () => keptView().open,
     elementOn,
   );
+  // Opens the form on the lines of a part picked in the HTML file, by its marks in `shown`, the
+  // source of the file that the frame shows, only where the file still holds that source, and tells
+  // the user why where it opens none.
+  const openFormOnPart = (marks: string[], shown: string) => {
+    const part = partOf(lines(), shown, marks);
+    if (part.kind === "lines") openForm(part.range);
+    else if (part.kind === "changed") toast.info(t("file.pickedChanged"));
+    else toast.info(t("file.pickedOutside"));
+  };
   // The lines that the open form or the open thread is on, up to its element.
   const selected = (): LineRange | undefined => {
     const now = open();
@@ -272,14 +281,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
                     <FileHtml
                       path={props.path}
                       pointing={pointing()}
-                      // A part opens the form on its lines only in the version of the file that the
-                      // frame shows, and tells the user why where it opens none.
-                      onPick={(marks, shown) => {
-                        const part = partOf(lines(), shown, marks);
-                        if (part.kind === "lines") openForm(part.range);
-                        else if (part.kind === "changed") toast.info(t("file.pickedChanged"));
-                        else toast.info(t("file.pickedOutside"));
-                      }}
+                      onPick={openFormOnPart}
                       onStop={() => setPointing(false)}
                     />
                   </Show>

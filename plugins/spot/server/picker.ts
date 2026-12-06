@@ -17,9 +17,10 @@
 (() => {
   // The attribute that carries where an element starts in the source. Also in marks.ts.
   const MARK = "data-spot-at";
-  // The source of the file that the frame shows, which html.ts puts in this script's element, the
-  // first in the file, by an attribute that html.ts names too.
-  const shown = document.querySelector("script[data-spot-shown]")?.getAttribute("data-spot-shown");
+  // The attribute of this script's element, the first in the file, that carries the source of the
+  // file that the frame shows, which html.ts puts there. Also in html.ts.
+  const SHOWN = "data-spot-shown";
+  const shown = document.querySelector(`script[${SHOWN}]`)?.getAttribute(SHOWN);
   // The presses that, while Point is on, reach none of the file's own handlers, so that a slide
   // framework turns no slide and a link leads nowhere on a pick.
   const PRESSES = ["pointerdown", "pointerup", "mousedown", "mouseup"];
@@ -44,7 +45,7 @@
       });
 
   // Lays the light over the part lit, or takes it away where none is.
-  const show = () => {
+  const showLight = () => {
     if (lit === undefined) {
       light.remove();
       return;
@@ -59,10 +60,11 @@
     document.documentElement.append(light);
   };
 
-  const turn = (on: boolean) => {
+  // Turns Point on or off, with no part lit until the pointer passes over one.
+  const setPointing = (on: boolean) => {
     pointing = on;
     lit = undefined;
-    show();
+    showLight();
   };
 
   // Keeps the event from the file's own handlers and from what the browser would do with it.
@@ -75,7 +77,7 @@
     const data: unknown = event.data;
     if (event.source !== window.parent || typeof data !== "object" || data === null) return;
     const { spot, on } = data as Record<string, unknown>;
-    if (spot === "point" && typeof on === "boolean") turn(on);
+    if (spot === "point" && typeof on === "boolean") setPointing(on);
   });
 
   window.addEventListener(
@@ -83,7 +85,7 @@
     (event) => {
       if (!pointing) return;
       lit = partsOf(event)[0]?.element;
-      show();
+      showLight();
     },
     true,
   );
@@ -92,7 +94,7 @@
   window.addEventListener(
     "scroll",
     () => {
-      if (pointing) show();
+      if (pointing) showLight();
     },
     true,
   );
@@ -113,7 +115,7 @@
       if (!pointing) return;
       hold(event);
       const marks = partsOf(event).map((part) => part.mark);
-      turn(false);
+      setPointing(false);
       window.parent.postMessage({ spot: "picked", marks, shown }, "*");
     },
     true,
@@ -124,7 +126,7 @@
     (event) => {
       if (!pointing || event.key !== "Escape") return;
       hold(event);
-      turn(false);
+      setPointing(false);
       window.parent.postMessage({ spot: "point", on: false }, "*");
     },
     true,

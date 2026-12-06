@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "A click on a slide or a part of a diagram in the shown HTML picks its source lines and opens the comment form, so that the comment and its thread go as on lines of text.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "005",
       "task": "Unit tests cover how spot serves an HTML file and its resources apart from its API, how the page shows an HTML file in its frame and switches it to Source, and how the page puts a pick together: Point and a click open the comment form on the part's lines and turn Point off, Esc and Source turn it off, a changed file or a pick outside the source tells why, and a message from another window opens nothing.",
       "kind": "test-implementation"

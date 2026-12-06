@@ -19,6 +19,16 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "A click on a slide or a part of a diagram in the shown HTML picks its source lines and opens the comment form, so that the comment and its thread go as on lines of text.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }
