@@ -24,8 +24,8 @@
       "task": "Build the card end to end with unit tests: the mod takes the main loop's AskUserQuestion in a turn from a page thread to the server, holds the terminal's dialog open beside it, and answers with whichever of the page or the dialog comes first; the server keeps the question on its thread and takes the page's answer; the page shows the card in the thread and sends the answer.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -40,7 +40,8 @@
     "The README's answer that the user needn't go back to the terminal for a choice also says, in a sentence, that Claude Code's requests for permission, such as to edit a file, still show in the terminal alone, as spot handles none of them and a reader told \"No\" would wait for them on the page (task 001, Round 1).",
     "Permission requests stay out of the README's Non-goals: spot never claimed them, and the one sentence beside the answer on choices, where the expectation arises, says they stay in the terminal, so the fact keeps one place (task 001, Round 2).",
     "dev/spot/architecture.md keeps its present form, and task 002 adds to it only the way of a question to choose: a sequence beside \"A comment's way through the session\", its decisions in the Decisions list, and its part in the Components figure; it's judged only by the conditions of the architecture best practice that bear on what it adds. .claude/rules/dev.md builds a plugin without roles, such as spot, as simply as Claude Code's plugin documentation lets it, so the template made for plugins of roles is no need of spot's and takes no issue (task 002, Round 1).",
-    "A card whose call can no longer come back ends too: the server ends every open card when it starts, as when the session resumes, so the page never takes an answer that no call waits for (task 002, Round 2). A card stays keyed by its comment, as Claude Code asks one question at a time and a late answer meeting a second card in the same thread takes the user answering on the page after the terminal within the moment the page shows the first card ended."
+    "A card whose call can no longer come back ends too: the server ends every open card when it starts, as when the session resumes, so the page never takes an answer that no call waits for (task 002, Round 2). A card stays keyed by its comment, as Claude Code asks one question at a time and a late answer meeting a second card in the same thread takes the user answering on the page after the terminal within the moment the page shows the first card ended.",
+    "On a card's question that takes several options, unticking \"I don't know\" clears it, so the card sends only what it shows picked; at dev/spot/src/features/feedback/ChoiceCard.tsx:79-80 both ticking and unticking gave UNKNOWN, and Send then sent \"I don't know\" that the card no longer showed (task 003, Round 1). The other gaps the trial named stay as they are: a turn interrupted with the dialog open, and a next question reaching the server within 250 ms of the last card's end, wait on what the user's try shows."
   ],
   "rn": "0.14.2"
 }
