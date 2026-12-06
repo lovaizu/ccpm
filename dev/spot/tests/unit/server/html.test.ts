@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { addressOf, htmlFileOf } from "../../../../../plugins/spot/server/html";
 import { newFolder } from "../folders";
@@ -15,6 +15,11 @@ beforeEach(() => {
   mkdirSync(join(top, "docs", "slides", "assets"), { recursive: true });
   mkdirSync(join(top, "docs", "images"), { recursive: true });
 });
+
+// The script that picks a part, as the browser runs it.
+const PICKER = new Bun.Transpiler({ loader: "ts" }).transformSync(
+  readFileSync(join(import.meta.dir, "../../../../../plugins/spot/server/picker.ts"), "utf-8"),
+);
 
 const HEADERS = {
   "access-control-allow-origin": "*",
@@ -58,13 +63,13 @@ test("Given one HTML file, when servers of two tokens give its address, then eac
   expect(addressOf("docs/a.html", TOKEN)).not.toBe(addressOf("docs/a.html", OTHER_TOKEN));
 });
 
-test("Given an HTML file, when the browser asks for it at its address, then it gets the file as text/html with headers that sandbox it", async () => {
+test("Given an HTML file, when the browser asks for it at its address, then it gets the file as text/html with headers that sandbox it, the picker first and each start tag marked", async () => {
   writeFileSync(join(top, "docs", "slides", "a b.html"), "<h1>Deck</h1>");
   const address = addressOf("docs/slides/a b.html", TOKEN);
   expect(await answerOf(htmlFileOf(address, top, TOKEN))).toEqual({
     status: 200,
     headers: { ...HEADERS, "content-type": "text/html;charset=utf-8" },
-    text: "<h1>Deck</h1>",
+    text: `<script>${PICKER}</script><h1 data-spot-at="1:1">Deck</h1>`,
   });
 });
 

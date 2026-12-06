@@ -29,6 +29,7 @@
     "micromark-extension-frontmatter": "2.0.0",
     "micromark-extension-gfm": "3.0.0",
     "micromark-extension-math": "3.1.0",
+    "parse5": "8.1.1",
     "property-information": "7.2.0",
     "shiki": "4.6.0",
     "solid-js": "2.0.4",

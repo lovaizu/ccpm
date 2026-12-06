@@ -1,9 +1,13 @@
 // Which files of the repository an HTML file shown on spot's page loads, and how each is sent: only
 // the files of the HTML file's own folder and the folders under it, as a browser long kept a local
 // HTML file to them, each at an address whose key the token alone makes, and each sent so that what
-// it runs takes no origin of its own and so reaches neither the page nor spot's API.
+// it runs takes no origin of its own and so reaches neither the page nor spot's API; an HTML file
+// among them sent with the marks of where its elements start and the script that picks a part, as
+// marks.ts and picker.ts say.
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { posix } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, posix } from "node:path";
+import { markedHtml } from "./marks";
 import { realOrRefusal, realPathOf, refusal } from "./root";
 
 /**
@@ -27,6 +31,14 @@ const HTML_HEADERS = {
   "Cache-Control": "no-store",
   "Access-Control-Allow-Origin": "*",
 };
+
+// The type that Bun gives an HTML file by its name's ending, which the browser reads as a page.
+const HTML_TYPE = "text/html;charset=utf-8";
+
+// The script that picks a part, as JavaScript, which the browser runs, in a <script> element.
+const PICKER = `<script>${new Bun.Transpiler({ loader: "ts" }).transformSync(
+  readFileSync(join(import.meta.dir, "picker.ts"), "utf-8"),
+)}</script>`;
 
 // The key of the folder `folder`, a path from the repository's top, `.` for the top: 132 bits of an
 // HMAC that the token keys, in 22 characters of URL-safe Base64, which no one without the token
@@ -71,7 +83,8 @@ function folderOf(path: string, key: string, token: string): string | undefined 
  * by its name's ending, and headers that sandbox what it runs. Refuses with 400 an address that
  * isn't URL-encoded, with 403 one that its key doesn't let in, such as a file above the folder of
  * the HTML file that the key is for, or one that leads out of that folder or the repository, by
- * `..` or a link, and with 404 one that names no file, each with a text that says why.
+ * `..` or a link, and with 404 one that names no file, each with a text that says why. An HTML file
+ * comes with MARK of marks.ts in each start tag and the script of picker.ts first.
  */
 export function htmlFileOf(pathname: string, top: string, token: string): Response {
   const [first, ...parts] = pathname.slice(HTML_PATH.length).split("/");
@@ -94,5 +107,9 @@ export function htmlFileOf(pathname: string, top: string, token: string): Respon
     return realPathOf(posix.relative(folder, path), posix.join(top, folder));
   });
   if (real instanceof Response) return real;
-  return new Response(Bun.file(real), { headers: HTML_HEADERS });
+  const file = Bun.file(real);
+  if (file.type !== HTML_TYPE) return new Response(file, { headers: HTML_HEADERS });
+  return new Response(markedHtml(readFileSync(real, "utf-8"), PICKER), {
+    headers: { ...HTML_HEADERS, "Content-Type": HTML_TYPE },
+  });
 }

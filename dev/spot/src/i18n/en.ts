@@ -63,6 +63,8 @@ const en = {
     close: "Close file",
     source: "Source",
     rendered: "Rendered",
+    point: "Point",
+    pointDoes: "Click a part of the page to comment on its source lines. Esc stops.",
     resizeThreads: "Resize threads",
     line: (line: number) => `Line ${line}`,
     lines: (start: number, end: number) => `Lines ${start}-${end}`,

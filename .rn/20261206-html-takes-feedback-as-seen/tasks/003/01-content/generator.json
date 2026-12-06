@@ -1,0 +1,30 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/server/marks.ts",
+    "plugins/spot/server/picker.ts",
+    "plugins/spot/server/html.ts",
+    "dev/spot/src/features/file/htmlLines.ts",
+    "dev/spot/src/features/file/htmlPicker.ts",
+    "dev/spot/src/features/file/FileHtml.tsx",
+    "dev/spot/src/features/file/FileView.tsx",
+    "dev/spot/src/elements/Toggle.tsx",
+    "dev/spot/src/i18n/en.ts",
+    "dev/spot/src/i18n/ja.ts",
+    "dev/spot/package.json",
+    "dev/checks/typescript/bun.lock",
+    "dev/checks/typescript/knip.ts",
+    "dev/spot/tests/unit/server/marks.test.ts",
+    "dev/spot/tests/unit/server/picker.test.ts",
+    "dev/spot/tests/unit/server/html.test.ts",
+    "dev/spot/tests/unit/page/features/file/htmlLines.test.ts",
+    "dev/spot/tests/unit/page/features/file/htmlPicker.test.ts",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-LB23pNQL.js",
+    "plugins/spot/dist/assets/index-D_w6Ulyz.js",
+    "plugins/spot/dist/assets/sheet-presentation-eT8zvZMb.js",
+    "plugins/spot/dist/assets/vendor-db8xHiAe.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-C22shCTp.css",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-_T7HT7xq.js"
+  ]
+}

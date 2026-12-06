@@ -1,8 +1,8 @@
 // How the page shows a file beside the lane of its threads: the file the user picked, shown again
 // on each change to it, where they pick lines or the whole file and comment there, a Markdown file
 // shown rendered, its blocks, its code's lines and its tables' cells picked in place of lines, and
-// an HTML file shown as it looks, its threads beside its header, each until the user switches it to
-// its source lines; and the lane at the right of the file, at the width the user picked, which holds
+// an HTML file shown as it looks, its threads beside its header, a part of it picked with Point in
+// the header, which a pick or Esc turns off, each until the user switches it to its source lines; and the lane at the right of the file, at the width the user picked, which holds
 // each thread on the file, and the comment being written, beside its element; the card open and the
 // switch kept with where the user stands in the work; the x at the right of the file's header
 // closes the file, as an editor's tab does. Before a file is picked, or once it's closed, the page
@@ -26,6 +26,7 @@ import { CARD_GAP } from "../../elements/stack";
 import PaneHeader from "../../elements/PaneHeader";
 import { Pane, PaneBorder, Panes } from "../../elements/Panes";
 import Segments from "../../elements/Segments";
+import Toggle from "../../elements/Toggle";
 import { t } from "../../i18n/language";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
 import { changesOf, linesOf } from "../../state/files";
@@ -34,6 +35,7 @@ import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
 import { elementOf, elementsOf, markedOf } from "./element";
+import { linesOfPart } from "./htmlLines";
 import FileLines from "./FileLines";
 import FileHtml from "./FileHtml";
 import FileMarkdown from "./FileMarkdown";
@@ -148,6 +150,17 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   const isHtml = () => HTML.test(props.path);
   const canRender = () => MARKDOWN.test(props.path) || isHtml();
   const isRendered = () => canRender() && keptView().rendered !== false;
+  // Whether Point is on, so that a click on the HTML file picks a part of it.
+  const [pointing, setPointing] = createSignal(false);
+  // Esc turns Point off where focus lies on the page, as the picker in the frame does where it lies
+  // there.
+  const stopOnEsc = (event: KeyboardEvent) => {
+    if (event.key === "Escape") setPointing(false);
+  };
+  onSettled(() => {
+    document.addEventListener("keydown", stopOnEsc);
+    return () => document.removeEventListener("keydown", stopOnEsc);
+  });
   // The lines that each element of the rendered file comes from, in their order, while it shows so;
   // none for an HTML file, whose threads lie beside its header.
   const elements = createMemo(() => {
@@ -212,12 +225,20 @@ function OpenFile(props: { path: string; onClose: () => void }) {
                   data-line={0}
                 >
                   <h2 class="min-w-0 flex-1 truncate font-mono text-code">{props.path}</h2>
+                  <Show when={isRendered() && isHtml()}>
+                    <Toggle pressed={pointing()} onPressed={setPointing} hint={t("file.pointDoes")}>
+                      {t("file.point")}
+                    </Toggle>
+                  </Show>
                   <Show when={canRender()}>
                     <Segments
                       label={t("file.view")}
                       options={views()}
                       value={isRendered() ? "rendered" : "source"}
-                      onChoose={(view) => keepView({ rendered: view === "rendered" })}
+                      onChoose={(view) => {
+                        setPointing(false);
+                        keepView({ rendered: view === "rendered" });
+                      }}
                     />
                   </Show>
                   <IconButton label={t("file.close")} onClick={() => props.onClose()}>
@@ -246,7 +267,16 @@ function OpenFile(props: { path: string; onClose: () => void }) {
                       />
                     }
                   >
-                    <FileHtml path={props.path} />
+                    <FileHtml
+                      path={props.path}
+                      pointing={pointing()}
+                      // A part whose element the source no longer holds picks nothing.
+                      onPick={(marks) => {
+                        const range = linesOfPart(lines().join("\n"), marks);
+                        if (range !== undefined) openForm(range);
+                      }}
+                      onStop={() => setPointing(false)}
+                    />
                   </Show>
                 </Show>
               </div>

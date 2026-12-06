@@ -62,6 +62,8 @@ const ja: Messages = {
     close: "ファイルを閉じる",
     source: "ソース",
     rendered: "プレビュー",
+    point: "ポイント",
+    pointDoes: "ページの部分をクリックして、そのソース行にコメントします。Esc でやめます。",
     resizeThreads: "スレッド欄の幅を変更",
     line: (line) => `${line} 行目`,
     lines: (start, end) => `${start}〜${end} 行目`,
