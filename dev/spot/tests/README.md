@@ -68,10 +68,19 @@ Two doubles stand in for parts of spot that no test can load unchanged:
   comment to a plugin's agent, as no command of spot's table takes the mod's agent route yet.
 - In [router.test.ts](unit/page/router.test.ts), `virtual:file-routes` holds the routes that
   filesystem-routing's own scanner reads from `src/routes/`, and each page's module stands in by a
-  page that names its file, as only Vite's plugin serves the module and bun test doesn't compile
-  Solid's JSX.
+  page that names its file, as only Vite's plugin serves a route's module, by the query of its
+  address.
 
-The tests run the server, the scripts, git, and the page's packages themselves, with no double.
+Where happy-dom, the browser that the page's tests run in, departs from the HTML standard on a
+point that a case rests on, the case puts the standard's way back for that point alone, naming its
+section. In [FileView-html.test.ts](unit/page/features/file/FileView-html.test.ts), a message that
+the picker in an HTML file's frame posts to the page carries the frame's window as its source, as
+[posting messages](https://html.spec.whatwg.org/multipage/web-messaging.html#posting-messages)
+says, where happy-dom gives the page's own window.
+
+The tests run the server, the scripts, git, and the page's packages themselves, with no double. A
+case mounts a part of the page as compiled by Solid's own JSX compiler, the one that the page's
+build runs, by [unit/page/jsx.ts](unit/page/jsx.ts).
 
 ## Stages
 
