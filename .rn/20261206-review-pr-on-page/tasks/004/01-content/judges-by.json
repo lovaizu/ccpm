@@ -1,0 +1,53 @@
+{
+ "what": "The developers learn from a test that runs the product whole, such as an E2E test or a performance test, what the product does, as each run ran as they meant and measured what their decision takes.",
+ "critical_success_factors": [
+  {
+   "what": "The test is built back from the decision that its report serves.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Report",
+     "what": "Does the report state the decision it serves, and give each value for it with the runs it's counted from and the place in each run's records?"
+    },
+    {
+     "id": "N2",
+     "about": "Records",
+     "what": "Does each run keep, in a form a program reads, every record that a value of the report is counted or checked from, with what the run took?"
+    }
+   ]
+  },
+  {
+   "what": "Each value counts only runs that ran as meant, by checks that are themselves shown right.",
+   "necessary_conditions": [
+    {
+     "id": "N3",
+     "about": "Checks of a run",
+     "what": "Does a check by code show, for each run from its records, that it ran as the case means, and does the report count a value only from the runs that pass it?"
+    },
+    {
+     "id": "N4",
+     "about": "Checks and judges",
+     "what": "Does each check by code, each judge, and each stand-in give the right result on kept records whose answer is known, before any run relies on it?"
+    }
+   ]
+  },
+  {
+   "what": "The test grows to its full size only on stages that held.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "Stages",
+     "what": "Did each stage, from one pilot run to the size that the agreed testing sets, start only once the stage before showed each run running as meant and each value matching its records?"
+    }
+   ]
+  }
+ ],
+ "outcome": "The user reviews what a pull request changes on spot's page and has each fix reach the pull request, with no wait for a person's review.",
+ "solution": "In the page's header, the user switches between Local, the repository's files as they stand, and PR, the files that the branch's pull request changes; in PR mode, a file opens as its unified diff from where the branch left the pull request's base to the working tree, colored by its language as now; the user selects added or removed lines of the diff and comments on them, and the comment enters this session as a prompt that names the file, the lines, which side of the diff they're on, and that it's on the pull request's diff, so that Claude Code commits and pushes each fix to the pull request; the diff shows each fix with no reload.",
+ "assumptions": [
+  "The user reviews a pull request on the page in less time than in GitHub's Files changed, as each comment points at the lines of the diff and the talk stays in the session.",
+  "A comment on a line of the diff lands on the lines that the user means, removed lines included.",
+  "Each fix that the talk settles reaches the pull request with no word from the user beyond the talk.",
+  "The diff on the page shows the same changes as the pull request, plus each fix not yet pushed."
+ ]
+}

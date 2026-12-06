@@ -1,0 +1,49 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "The report serves one decision: whether spot's cases hold on its real server and page, so that the",
+    "For each Then of each case, [report.ts](report.ts) counts the runs of the case that it held in, out",
+    "of the runs that ran as the case means. For each counted run, it gives the line of the run's",
+    "`page.jsonl` that shows the Then, or says that the run didn't reach it. It lists each other run",
+    "- the comment's prompt names the removed line of the old side of the diff",
+    "- the answer shows in the thread beside the removed line"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "- the run started from a fresh demo project, with no change and no work of spot's kept",
+    "- the run ended by its own result, passed, failed, or timed out",
+    "- the user took the case's steps in order, and none after a Then that failed",
+    "The report counts a run only where it passes them all."
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "Code decides each Then and each check, so no step asks a judge. The tests of the checks and of the",
+    "[checks.test.ts](../unit/e2e/checks.test.ts) on the pilot's records and on copies broken in each way",
+    "that a check catches, and [report.test.ts](../unit/e2e/report.test.ts) on copies of the pilot's",
+    "test(\"Given the pull request's diff's pilot's records, when the checks read them, then they find no fault\", () => {"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "1. One run of each case: each check passed, and the report counted each Then from its records, as",
+    "2. Three runs of each case, by `--repeat-each=3`: each check passed, and each Then held in all",
+    "The pull request's diff came after the other two, through the same stages: its pilot is in",
+    "[records/three-runs/](records/three-runs/), each thread 1 pixel from its line's top in every run."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N2",
+   "good_when": "A developer who reads a run's records, such as a failed CI run after a dependency update or the kept pilot and three runs, sees which version of @pierre/diffs drew the diff on the page in that run, beside the versions of spot, Bun, Playwright, and Chromium that run.json already names. Then the developer can tell from the records alone which version held and which version broke the page. The case exists to catch exactly that kind of update, and today run.json leaves the version out."
+  }
+ ]
+}
