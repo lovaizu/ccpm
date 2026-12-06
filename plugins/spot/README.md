@@ -185,7 +185,8 @@ more than one option, you pick each that applies. You can also write an answer o
 that you don't know. Your answer reaches Claude Code as if you had given it in the terminal, and the
 turn goes on in the same thread. The terminal shows the same question meanwhile, and an answer
 there closes the card, so you answer each question once. A turn that you start in the terminal has
-no thread, so you answer its questions in the terminal alone.
+no thread, so you answer its questions in the terminal alone. Claude Code's requests for permission,
+such as to edit a file, still show in the terminal alone, as spot doesn't handle them.
 
 ### "What if Claude Code is still at work when you send a comment?"
 
