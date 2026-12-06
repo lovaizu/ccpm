@@ -24,9 +24,8 @@ spot is in development, at version 0.2.0.
 
 - macOS or Linux: `uname` shows it.
 - Claude Code 2.1.332 or later: `claude --version` shows it.
-- Plugins' function hooks, which `/spot:up` runs on, turned on for your account by Claude Code,
-  as you can't turn them on yourself: once you install spot, typing `/spot:up` in Claude Code lists
-  spot's command.
+- Mods, the plugin hooks that `/spot:up` runs on, left on, as they are by default: in a folder that
+  holds no mod, `claude plugin test` prints `no hooks module to load`.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
   `bun --version` shows it.
 - Git, as spot lists your repository's files with it: `git --version` shows it.
