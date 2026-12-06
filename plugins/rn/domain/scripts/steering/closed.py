@@ -1,7 +1,7 @@
-"""Decides how the work keeps its closed tasks: each task that a role's result completed or the
-orchestrator's aim canceled, at `closed.json` beside its steering in the order it closed, so that
-no id is given again, and none of its Rounds and Fixes, as no step reads them once the task closes
-and the pull request holds only the work's changes."""
+"""Decides how the work keeps its closed tasks: each task that a role's result or the
+orchestrator's aim completed, or the aim canceled, at `closed.json` beside its steering in the
+order it closed, so that no id is given again, and none of its Rounds and Fixes, as no step reads
+them once the task closes and the pull request holds only the work's changes."""
 
 from __future__ import annotations
 
@@ -13,20 +13,22 @@ from typing import Any
 import form
 from place import WorkPlace
 
-from steering import rounds
+from steering import older, rounds
 
 
 def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
     """The work's closed tasks.
 
     Takes: the work, and the folder of rn's schemas.
-    Gives: each closed task, in the order it closed; none where no task has closed yet.
+    Gives: each closed task, in the order it closed, in this rn's words, as `older.read` gives
+    them; none where no task has closed yet.
     Changes: nothing.
     Refuses: Wrong where closed.json isn't JSON or leaves its schema, as `form.held` names it.
     """
     if not os.path.isfile(work.closed):
         return []
-    found = form.held(work.closed, os.path.join(schemas, "closed.schema.json"), "closed tasks")
+    schema = os.path.join(schemas, "closed.schema.json")
+    found = form.held(work.closed, schema, "closed tasks", older.read)
     return list(found["tasks"])
 
 

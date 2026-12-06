@@ -14,7 +14,7 @@
    "$ref": "steering.schema.json#/properties/ost"
   },
   "tasks": {
-   "description": "What's left to do for the target solution, in the order the tasks are worked. A task that the steering holds and the aim leaves out is canceled.",
+   "description": "What's left to do for the target solution, in the order the tasks are worked. A task that the steering holds and the aim leaves out is canceled, and one whose next is completed is completed.",
    "type": "array",
    "items": {
     "type": "object",
@@ -38,11 +38,12 @@
       "$ref": "steering.schema.json#/definitions/task/properties/refactor"
      },
      "next": {
-      "description": "Where the weighing decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it. Absent, it goes on as the steering holds it, and a new task starts at its first Round, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer.",
+      "description": "Where the weighing decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it; completed, where what it made holds and no refactoring is left for it, to close it as completed, with no role started. Absent, it goes on as the steering holds it, and a new task starts at its first Round, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer.",
       "enum": [
        "generator",
        "fixer",
-       "refactorer"
+       "refactorer",
+       "completed"
       ]
      }
     }

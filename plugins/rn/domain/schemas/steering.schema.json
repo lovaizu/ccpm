@@ -152,11 +152,11 @@
      ]
     },
     "next": {
-     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; weigh, for the orchestrator to weigh the result of its entry; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it where its weighing decides it, and rn's hook where nothing is to weigh.",
+     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; orchestrator, to weigh the result of its entry, as an rn before 0.14.3 wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it where its weighing decides it, and rn's hook where nothing is to weigh.",
      "enum": [
       "generator",
       "evaluator",
-      "weigh",
+      "orchestrator",
       "fixer",
       "refactorer"
      ]
