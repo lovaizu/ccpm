@@ -52,6 +52,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Say the fix in plugins/rn/CHANGELOG.md under Unreleased in one short sentence of what changed for the user, as the repository's rule asks, leaving how it works out.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

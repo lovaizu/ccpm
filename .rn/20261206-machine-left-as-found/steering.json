@@ -19,14 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "007",
-      "task": "Say the fix in plugins/rn/CHANGELOG.md under Unreleased in one short sentence of what changed for the user, as the repository's rule asks, leaving how it works out.",
-      "kind": "general",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #143.",
