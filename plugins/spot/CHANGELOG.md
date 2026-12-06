@@ -4,7 +4,7 @@
 
 ### Added
 
-- An HTML file, such as a slide deck or a diagram, opens as it looks and works as in your browser, so you still turn its slides. With **Point** in the file's header on, you click a slide or a part of a diagram to comment on its source lines, and after each fix the page shows it again on the same slide and at the same place.
+- An HTML file, such as a slide deck or a diagram, opens as it looks and works as in your browser, so you still turn its slides. With **Point** in the file's header on, you click a slide or a part of a diagram to comment on its source lines, and after each fix the page shows it again at the same place, and on the same slide where the deck keeps its slide in the address after `#`. The file loads from your repository only the files of its own folder and the folders under it.
 
 ## [0.2.0] - 2026-12-03
 

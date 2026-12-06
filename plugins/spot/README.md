@@ -212,8 +212,10 @@ would with a browser's element picker:
 
 The prompt names the source lines of what you clicked, so the thread and the fix go as on lines of
 text. Once Claude Code changes the file or a file that it uses, the page shows the new version at
-once and keeps you on the slide and at the place where you were. **Source** in the file's header
-shows its numbered lines.
+once, scrolled to where you were. It keeps you on the same slide where the deck keeps its slide in
+the address after `#`. A deck that keeps its slide only in its own script, such as reveal.js on its
+default settings, starts again at its first slide. **Source** in the file's header shows its
+numbered lines.
 
 A part that a script in the file draws, such as a node of a Mermaid diagram or a slide that a
 framework builds, has no lines of its own in the source. When you click it, the prompt names the
@@ -221,7 +223,9 @@ lines of the nearest element that the source holds, such as the Mermaid block or
 section, so say in your comment which node or slide you mean.
 
 The file loads what it names from other sites, such as a slide framework, a Mermaid script, or a
-web font, as your browser would. For what keeps its scripts away from spot's server and the rest of
+web font, as your browser would. From your repository, it loads only the files of its own folder
+and the folders under it, so a file that it names through `../` doesn't load, and the part that
+uses that file is missing. For what keeps its scripts away from spot's server and the rest of
 your repository, see
 [how spot keeps others from reading your code](#can-someone-else-read-your-code-through-the-page).
 

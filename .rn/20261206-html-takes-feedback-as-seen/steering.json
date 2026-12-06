@@ -20,12 +20,6 @@
   },
   "tasks": [
     {
-      "id": "007",
-      "task": "spot's README says that an HTML file loads from the repository only the files of its own folder and the folders under it, and that a reload keeps the slide only where the deck keeps it in the address after #, as a deck that keeps it in its script alone starts again at its first slide; the CHANGELOG claims no more.",
-      "kind": "readme",
-      "next": "fixer"
-    },
-    {
       "id": "006",
       "task": "dev/spot/architecture.md says how the HTML view is served, kept apart, picked, and reloaded, and why.",
       "kind": "architecture",
