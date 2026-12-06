@@ -1,0 +1,50 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N3",
+   "lines": [
+    "  A task that the orchestrator weighs as holding, with no refactoring left, closed as completed,",
+    "  with no role started. [P5.2]\\",
+    "  dropped solution, and the record shows each task whose deliverable holds as completed."
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "  A task that the orchestrator weighs as holding, with no refactoring left, closed as completed,",
+    "  with no role started. [P5.2]\\",
+    "- The version of rn that the work is caught up to kept in the steering, written by the aim alone,",
+    "  and a work of another version brought into this rn's form before any step, then caught up to"
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "- Each task's next role kept in the steering, said by the orchestrator where its weighing",
+    "  A task that the orchestrator weighs as holding, with no refactoring left, closed as completed,",
+    "  with no role started. [P5.2]\\",
+    "  Intent: the steering alone says what comes next, nothing outside it keeps a deliverable on a",
+    "  dropped solution, and the record shows each task whose deliverable holds as completed."
+   ]
+  },
+  {
+   "condition": "N17",
+   "lines": [
+    "- Each task's next role kept in the steering, said by the orchestrator where its weighing",
+    "  decides it, and by the hook where nothing is to weigh, a new task where its solution changed.",
+    "  A task that the orchestrator weighs as holding, with no refactoring left, closed as completed,"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N8",
+   "good_when": "A developer reading S1 sees who closes a task that gives no refactor, in each case that closes it: the hook, once the evaluator finds nothing more, and the orchestrator, once its weighing of what was found says the deliverable holds. Today the branch 'else it gives none' shows only the scripts closing the task by themselves, with no component handing them the close, so a developer changing how a held task closes can't find in the figure which of the two starts it."
+  },
+  {
+   "condition": "N10",
+   "good_when": "S1's figure agrees with the strategy 'by the hook where nothing is to weigh' and with what the product does once a Round is judged: where the evaluator finds nothing more, the hook ends a task that gives no refactor, and the orchestrator weighs only a Round with something found. Today the hook's arrow says it moves the task on 'to the orchestrator's weighing of what was found, else to its refactoring', naming no end, and the orchestrator's next arrow weighs every judged Round, so a developer reads that a task always passes through the orchestrator's weighing before it closes."
+  }
+ ]
+}
