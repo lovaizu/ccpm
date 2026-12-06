@@ -9,6 +9,14 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "spot's version stays 0.2.0 in plugin.json and the README, and the CHANGELOG gives PR mode under ## [Unreleased] with no heading of a version.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

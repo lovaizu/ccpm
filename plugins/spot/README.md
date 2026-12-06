@@ -9,7 +9,7 @@ what it made. You point at the exact lines that your feedback is about, talk the
 thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a
 pull request review.
 
-spot is in development, at version 0.3.0.
+spot is in development, at version 0.2.0.
 
 ## Non-goals
 

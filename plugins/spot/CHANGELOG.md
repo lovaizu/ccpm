@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.3.0] - 2026-12-06
+## [Unreleased]
 
 <!-- TODO(rn@ccpm): PR mode on the page, which tasks 002 and 003 of the steering make, so that the
 line below holds. -->

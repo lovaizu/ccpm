@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "spot's version stays 0.2.0 in plugin.json and the README, and the CHANGELOG gives PR mode under ## [Unreleased] with no heading of a version.",
-      "kind": "readme",
-      "next": "fixer"
-    },
-    {
       "id": "002",
       "task": "spot's mod, scripts, and server give the page the files that the branch's pull request changes and each file's unified diff, from the merge base with the pull request's base branch to the working tree, and a comment on the diff carries the side of its lines into a prompt that says it's on the pull request's diff, with unit tests at the coverage the checks take.",
       "kind": "code",
