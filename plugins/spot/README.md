@@ -1,19 +1,25 @@
 # spot
 
-spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from
-a page in your browser, and sends each comment to your Claude Code session.
+spot is a Claude Code plugin that lets you comment on any lines of any file in your repository, or
+of the diff of your branch's pull request, from a page in your browser, and sends each comment to
+your Claude Code session.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. You point at the exact lines that your feedback is about, talk the fix through in a
 thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a
 pull request review.
 
-spot is in development, at version 0.2.0.
+spot is in development, at version 0.3.0.
 
 ## Non-goals
 
-- spot doesn't show a diff or review a pull request: it shows each file as it stands. Review the
-  diff in the pull request.
+<!-- TODO(rn@ccpm): PR mode on the page, which tasks 002 and 003 of the steering make, so that
+the two items below and the README's lines on the pull request's diff hold. -->
+
+- spot doesn't review a pull request other than your branch's: check out the other one's branch,
+  such as by `gh pr checkout <number>`, and run `/spot:up` there.
+- spot doesn't post your comments on the pull request: they and their threads stay in your session
+  and on the page, and only the fixes reach the pull request, as commits that Claude Code pushes.
 - spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.
 - spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'
   reviews, use the pull request.
@@ -31,7 +37,8 @@ spot is in development, at version 0.2.0.
   `bun --version` shows it.
 - Git, as spot lists your repository's files with it: `git --version` shows it.
 - Optionally, [`gh`](https://cli.github.com/), for the page's header to show the pull request of
-  your branch: `gh pr view` in your repository shows the pull request.
+  your branch, and for you to review its diff: `gh pr view` in your repository shows the pull
+  request.
 
 ## Installation
 
@@ -185,6 +192,24 @@ full answer follows in the same thread.
 No. Claude Code hands each question to a subagent in the background, so answers to several
 questions come back side by side, each in its own thread. Claude Code makes each change to a file
 itself, one at a time, so that two changes never undo each other.
+
+### "Can you review what a pull request changes?"
+
+<!-- TODO(rn@ccpm): PR mode on the page, which tasks 002 and 003 of the steering make, so that the
+two answers below hold. -->
+
+Yes. **PR** in the page's header lists the files that your branch's pull request changes, and a
+file opens as its diff, colored by its language. There you select added or removed lines and
+comment on them, as on a file. The prompt names the file, the lines, and their side of the diff,
+old for removed lines and new for the rest, and says that the comment is on the pull request's
+diff, so Claude Code commits and pushes each fix to the pull request. The diff shows each fix with
+no reload. **Local** brings back your repository's files as they stand.
+
+### "Does the diff show what the pull request holds?"
+
+Yes, and each fix not yet pushed. git on your machine reads the diff from where your branch left
+the pull request's base branch, as GitHub's **Files changed** does, to your working tree, so a fix
+shows the moment Claude Code makes it. `gh` gives only the name of the base branch.
 
 ### "Can you review a Markdown file as it reads?"
 
