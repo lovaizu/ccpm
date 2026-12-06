@@ -120,9 +120,10 @@ Strategies:
   Intent: the next Round and each later mend rest on what was weighed.
 - Each task's next role kept in the steering, said by the orchestrator where its weighing
   decides it, and by the hook where nothing is to weigh, a new task where its solution changed.
-  [P5.2]\
-  Intent: the steering alone says what comes next, and nothing outside it keeps a deliverable on a
-  dropped solution.
+  A task that the orchestrator weighs as holding, with no refactoring left, closed as completed,
+  with no role started. [P5.2]\
+  Intent: the steering alone says what comes next, nothing outside it keeps a deliverable on a
+  dropped solution, and the record shows each task whose deliverable holds as completed.
 - Each task named by an id that the script gives in order and never gives again, its place in the
   steering's list its order of work, and each task closed, completed or canceled, moved to its own
   record. [P5.2]\
@@ -356,7 +357,7 @@ sequenceDiagram
   end
   loop each task, first to last, the orchestrator adding and dropping tasks as the work shows what the solution takes [P1.2]
     Note over O,R: at each role's end, the orchestrator commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P6.1]
-    loop each Round, until each condition is good or the limit is reached [P3.1]
+    loop each Round, until each condition is good, the orchestrator weighs the Round as holding, or the limit is reached [P3.1]
       O->>S: starts the task's next role, as the steering names it, in a new Round (Task, Deliverable, Round) [P5.3]
       O->>G: starts one with the steering, the deliverable, and its best practice (Deliverable, Best practice) [P5.1]
       alt a point the user's purpose leaves open [P2.1]
@@ -383,6 +384,9 @@ sequenceDiagram
         E-->>O: ends, with the Round judged (Round) [P5.2]
         H->>S: moves the task on, to the orchestrator's weighing of what was found, else to its refactoring (Steering) [P5.3]
         O->>S: weighs the judged Round, and takes in each remedy that the measure keeps as a decision, and what the task takes next (Round, Steering) [P3.3]
+        break the orchestrator weighs the Round as holding, and the task has no refactoring left [P5.1]
+          S->>S: closes the task as completed, with its Rounds, and starts no role (Steering, Task, Round) [P5.3]
+        end
       end
     end
     opt what the Rounds leave at the limit [P3.3]
