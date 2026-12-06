@@ -24,8 +24,8 @@
       "task": "A click on a slide or a part of a diagram in the shown HTML picks its source lines and opens the comment form, so that the comment and its thread go as on lines of text.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "004",
@@ -41,7 +41,7 @@
     },
     {
       "id": "005",
-      "task": "Unit tests cover how spot serves an HTML file and its resources apart from its API, how the page shows an HTML file in its frame and switches it to Source, and how a picked part maps to its source lines.",
+      "task": "Unit tests cover how spot serves an HTML file and its resources apart from its API, how the page shows an HTML file in its frame and switches it to Source, how a pick in the frame opens the comment form on its lines, Esc and the reload included, and how a picked part maps to its source lines.",
       "kind": "test-implementation"
     },
     {
@@ -66,7 +66,9 @@
     "The Walkthrough keeps its Markdown run and gets no HTML run, as the HTML comment goes as on lines of text and the How it works section says how it starts; a run of its own comes back if the user's try shows a reader at a loss without it.",
     "An HTML file shown on spot's page loads from the repository only the files of its own folder and the folders under it, as a browser long kept a local HTML file to them, so that a script it loads from another site can't read the repository's code outside that folder, which is the rest of the repository the user agreed to keep it from; a deck that loads a file from above its folder through ../ comes back to be weighed if the user's try meets one.",
     "A refusal of a file outside the HTML's folder stays as it is, with no message of its own in the browser's console, as the README saying the folder limit tells the user why a part is missing; the README says it, by a fix to its HTML section.",
-    "The page's showing of an HTML file in its frame and its switch to Source get unit tests, in the task of the tests, as tasks 003 and 004 change the same view."
+    "The page's showing of an HTML file in its frame and its switch to Source get unit tests, in the task of the tests, as tasks 003 and 004 change the same view.",
+    "A pick names the source lines of the version of the file that the frame shows, or opens no form when the file changed since, so that a comment never lands on lines the user didn't see; the trial showed a pick in a frame older than the file opening the form on another element's line, which happens while Claude Code edits the file the user looks at.",
+    "The page's wiring of a pick, Esc, the switch to Source and the reload get unit tests in the task of the tests; the highlight's place gets none of its own, as the user's try shows it."
   ],
   "rn": "0.14.2"
 }
