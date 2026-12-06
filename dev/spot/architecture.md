@@ -129,10 +129,13 @@ sequenceDiagram
     end
     M->>B: POST /choices, the comment's id and the answers, or none
     B-->>P: SSE thread, with the card ended and its answers
-    opt the page answers after the card ended
-      P->>B: POST /api/choices
-      B-->>P: 409, as the card ended
-    end
+  end
+  opt the server starts while a card is open, as after Claude Code quit with a question waiting
+    B-->>P: SSE thread, with the card ended and no answers
+  end
+  opt the page answers after the card ended
+    P->>B: POST /api/choices
+    B-->>P: 409, as the card ended
   end
 ```
 
@@ -248,6 +251,15 @@ the decisions below hold. -->
   thread and takes one answer for it. The server refuses an answer sent after the card ended, and
   the mod drops one that comes after the call ended, so the card and the terminal never disagree,
   and the user answers each question once.
+- **The server ends each open card, with no answers, as it starts.** A card's call ends with
+  Claude Code's process, as where the user quits while a question waits, so a server that starts,
+  as `claude --resume` starts it again, finds no call waiting for any card that `.spot/` kept. The
+  page then never takes an answer that reaches no one.
+- **A card goes by its comment's id.** Claude Code asks one question to choose at a time, so a
+  thread holds one open card at most.\
+  Over: an id for each card, which guards only an answer that the user sends on the page just after
+  answering in the terminal, before the page shows the first card ended, and that meets a second
+  card in the same thread.
 - **The page's answer comes to the mod in the pull of `GET /commands`.** The mod can take no
   request, as the decision on the server says, and it pulls the page's commands already, so the
   answer reaches the waiting call within one pull.\
