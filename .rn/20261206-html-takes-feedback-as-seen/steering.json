@@ -18,14 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "009",
-      "task": "dev/spot/architecture.md claims of the messages between the page and the picker only what holds: a script of the file, which shares the frame's window with the picker, can send a message of the picker's form, which opens at most the comment form.",
-      "kind": "architecture",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The user doesn't talk in this session: a go-between session reads the output and relays the user's answers here, so each question is written to stand on its own.",

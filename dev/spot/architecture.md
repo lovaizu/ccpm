@@ -286,8 +286,10 @@ sequenceDiagram
   button of the file.
 - **The page and the picker talk by messages whose `spot` names what each is, sent to any origin,
   and each side hears only the other's window and only a message of the form it knows.** The
-  frame has no origin to name, and a message that a script of the file sends opens no form and
-  shows nothing again.
+  frame has no origin to name. The file's scripts share the frame's window with the picker, so
+  the page takes a message of the picker's form that one of them sends, such as `picked`, as the
+  picker's. Such a message opens at most the comment form, as a pick does, and reaches nothing
+  else outside the frame.
 - **The page shows the file again in a new frame once the server reports a change to the file or
   to any file that the frame loaded from the server, at the `#` that the frame's address had, with
   each scrolled element back where it was.** The picker reports to the page each file that the

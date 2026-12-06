@@ -74,6 +74,14 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "dev/spot/architecture.md claims of the messages between the page and the picker only what holds: a script of the file, which shares the frame's window with the picker, can send a message of the picker's form, which opens at most the comment form.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
