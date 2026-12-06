@@ -120,9 +120,10 @@ Strategies:
   Intent: the next Round and each later mend rest on what was weighed.
 - Each task's next role kept in the steering, said by the orchestrator where its weighing
   decides it, and by the hook where nothing is to weigh, a new task where its solution changed.
-  [P5.2]\
-  Intent: the steering alone says what comes next, and nothing outside it keeps a deliverable on a
-  dropped solution.
+  A task that the orchestrator weighs as holding, with no refactoring left, closed as completed,
+  with no role started. [P5.2]\
+  Intent: the steering alone says what comes next, nothing outside it keeps a deliverable on a
+  dropped solution, and the record shows as completed each task whose deliverable holds.
 - Each task named by an id that the script gives in order and never gives again, its place in the
   steering's list its order of work, and each task closed, completed or canceled, moved to its own
   record. [P5.2]\
@@ -394,10 +395,18 @@ sequenceDiagram
         F-->>O: ends, mended, or with a point for the orchestrator to weigh (Fix) [P5.2]
       end
     end
-    O->>R: starts one with the refactor best practice of its kind (Best practice) [P3.1]
-    R->>R: refactors the whole, keeping what it does for its people [P3.1]
-    R-->>O: ends, which ends the deliverable's Rounds (Round) [P5.2]
-    H->>S: drops the task, as it's done, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]
+    alt the task gives a refactor [P3.1]
+      O->>R: starts one with the refactor best practice of its kind (Best practice) [P3.1]
+      R->>R: refactors the whole, keeping what it does for its people [P3.1]
+      R-->>O: ends, which ends the deliverable's Rounds (Round) [P5.2]
+      H->>S: closes the task as completed, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]
+    else it gives none [P5.2]
+      alt the evaluator found nothing to weigh [P5.3]
+        H->>S: closes the task as completed, with its Rounds and Fixes, and starts no role (Steering, Task, Round, Fix) [P5.3]
+      else the orchestrator's weighing finds the Round holding [P5.2]
+        O->>S: gives the task completed, which closes it as completed, with its Rounds and Fixes, and starts no role (Steering, Task, Round, Fix) [P5.2]
+      end
+    end
     O->>O: commits and pushes it in the draft pull request [P6.1]
     O->>U: what was done, the tasks left, and each change to them with why [P2.3]
     opt a deliverable the user chose to see [P2.6]

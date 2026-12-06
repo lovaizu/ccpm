@@ -1,9 +1,9 @@
 """Decides what each change makes of the work's steering: the orchestrator's aim taken in, the tree,
 the tasks, and the decisions whole, each task that the steering already holds by its id keeping
 where it is on its way, unless the aim says what it takes next, each new task given the next id,
-and each left out canceled; each task moved on by the result of its next role, where nothing is to
-weigh, and completed once it's done; and the stage that the target reaches once no task is left,
-which the target holds."""
+each that the aim says is completed closed as completed, and each left out canceled; each task moved
+on by the result of its next role, where nothing is to weigh, and completed once it's done; and the
+stage that the target reaches once no task is left, which the target holds."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ _WAY = ("next", "evaluated", "entry")
 def taken_in(
     steering: Steering | None, aim: dict[str, Any], closed: list[dict[str, Any]]
 ) -> tuple[Steering, list[dict[str, Any]]]:
-    """The steering with the orchestrator's aim taken in, and each task that it cancels.
+    """The steering with the orchestrator's aim taken in, and each task that it closes.
 
     Takes: the steering as it stands, or None where the work has none yet, the aim in its
     schema's form, and the work's closed tasks.
@@ -34,15 +34,17 @@ def taken_in(
     keeping where the steering holds it on its way; each new one with the next id, one past the
     highest that the steering and the closed tasks hold, as an id is never given again; and each
     task whose next the aim says taking it with no entry, as its next role starts its own. Then
-    each task that the steering holds and the aim leaves out, as the steering held it, with
-    `closed` canceled.
+    each task that the aim says is completed, by next completed, in the aim's order, then each
+    that the steering holds and the aim leaves out, each as the steering held it, with `closed`
+    completed or canceled, as no role starts for either.
     Changes: nothing.
     Refuses: Wrong where the aim gives a solution a stage other than the one that the steering
     holds on the solution of its words, none where it holds none, as only `marked` writes a stage,
     naming the solution; where an aim's id names no task that the steering holds, naming the id
     and the new task to give instead, whose next is fixer to mend what a closed task made, or
-    with no next to make it again from its first Round; or where it would make a task again past
-    LIMIT evaluated Rounds, naming the task and what it takes instead.
+    with no next to make it again from its first Round; where a new task's next is completed, as
+    it has made nothing; or where it would make a task again past LIMIT evaluated Rounds, naming
+    the task and what it takes instead.
     """
     held_stages = _stages(steering["ost"]["opportunities"]) if steering else {}
     for words, stage in _stages(aim["ost"]["opportunities"]).items():
@@ -53,7 +55,7 @@ def taken_in(
             )
     held = {each["id"]: each for each in (steering["tasks"] if steering else [])}
     last = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
-    tasks = []
+    tasks, completed = [], []
     for each in aim["tasks"]:
         if "id" in each and each["id"] not in held:
             raise Wrong(
@@ -61,13 +63,16 @@ def taken_in(
                 " new one with no id: to mend what a closed task made, a new one whose next is"
                 " fixer, and to make it again from its first Round, a new one with no next"
             )
+        if each.get("next") == "completed":
+            completed.append(_completed(each, held))
+            continue
         if "id" not in each:
             last += 1
         tasks.append(_task(each, held.get(each.get("id", "")), f"{last:03d}"))
-    kept = {each["id"] for each in tasks}
+    kept = {each["id"] for each in [*tasks, *completed]}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
     told = {"ost": copy.deepcopy(aim["ost"]), "tasks": tasks, "decisions": list(aim["decisions"])}
-    return told, canceled
+    return told, [*completed, *canceled]
 
 
 def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -90,6 +95,16 @@ def _stages(opportunities: list[dict[str, Any]]) -> dict[str, str | None]:
             found[solution["solution"]] = solution.get("stage")
         found.update(_stages(each.get("children", [])))
     return found
+
+
+def _completed(told: dict[str, Any], held: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """The task that the aim says is completed, as the steering held it, closed as completed."""
+    if "id" not in told:
+        raise Wrong(
+            "a new task has made nothing to complete; say completed only of a task that's left,"
+            " by its id"
+        )
+    return {**held[told["id"]], "closed": "completed"}
 
 
 def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
@@ -143,7 +158,7 @@ def moved(
 def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
     """Moves the task on by its next role's result, and says whether that ends it."""
     if found["result"] == "point":
-        each["next"] = "weigh"
+        each["next"] = "orchestrator"
         return False
     if role == "generator":
         each["next"] = "evaluator"
@@ -151,7 +166,7 @@ def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
     if role == "evaluator":
         each["evaluated"] = each.get("evaluated", 0) + 1
         if found["more"]:
-            each["next"] = "weigh"
+            each["next"] = "orchestrator"
             return False
     if role == "refactorer" or "refactor" not in each:
         return True

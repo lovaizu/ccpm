@@ -15,7 +15,7 @@ import form
 from fault import Answer, Wrong
 from place import WorkPlace, of_folder
 from repository import trial
-from steering import closed, record, rounds
+from steering import closed, older, record, rounds
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
 # The roles of rn that write a result, as Claude Code names a plugin's agent in `agent_type`.
@@ -119,4 +119,6 @@ def _results(work: WorkPlace, steering: dict[str, Any], schemas: str) -> dict[st
 def _steering(work: WorkPlace, schemas: str) -> dict[str, Any] | None:
     if not os.path.isfile(work.steering):
         return None
-    return form.held(work.steering, os.path.join(schemas, "steering.schema.json"), "the steering")
+    return form.held(
+        work.steering, os.path.join(schemas, "steering.schema.json"), "the steering", older.read
+    )
