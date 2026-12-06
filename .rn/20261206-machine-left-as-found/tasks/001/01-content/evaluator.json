@@ -1,0 +1,81 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N2",
+      "lines": [
+        "The machine outside your worktree belongs to the user and their other projects: a tool's global",
+        "doesn't make a change there yours, as your task is the work's, and the machine isn't.",
+        "leave it unmade, do the rest of the task, and name the change in your last message: the command that",
+        "once, at your start. Before a change on the machine outside the worktree, yours or one that a",
+        "Your next reply after a change on the machine outside the worktree, made by you or by a role, names"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "- `${CLAUDE_PLUGIN_ROOT}/domain/roles.md` holds what every role of rn keeps: read it whole once,",
+        "- `<rn's folder>/domain/roles.md` holds what every role of rn keeps, you among them: read it whole",
+        "config, such as what `mise use -g` writes, the tools installed for every project, such as by",
+        "`npm i -g` or `brew install`, and the home directory, such as `~/.config` and shell rc files like",
+        "The worktree and each folder that rn's scripts give you, such as the evaluator's trial folder, are"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "made there anyway goes in your last message the same way. Only the orchestrator reaches the",
+        "user, so the user agrees to such a change or not, and hears of each one made, through the",
+        "only what they agree to, as the machine is theirs and their other projects', and a change there",
+        "it, and what it leaves undone or unchecked is a fact to weigh."
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "`~/.zshrc`. The user's own setup rests on it, such as dotfiles that a tool like chezmoi keeps, and a",
+        "change there that no one told them of breaks that setup where they can't trace it, often hours",
+        "later. So leave it as you found it. A goal of your task, such as passing the repository's checks,",
+        "the work's to change. So is what the repository's own commands do as the repository writes them,",
+        "such as its checks filling their caches, as the user set the repository up to do so."
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "Where your task seems to need such a change, such as a tool that a check runs and the machine lacks,",
+        "would make it, why the task needs it, and what went undone or unchecked for its lack. A change you",
+        "each such change after its first sentence: what changed, where, and how to undo it, as the user"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "leave it unmade, do the rest of the task, and name the change in your last message: the command that",
+        "role's last message names, ask the user, with its command and why the work needs it, and make"
+      ]
+    },
+    {
+      "condition": "N13",
+      "lines": [
+        "leave it unmade, do the rest of the task, and name the change in your last message: the command that",
+        "would make it, why the task needs it, and what went undone or unchecked for its lack. A change you",
+        "role's last message names, ask the user, with its command and why the work needs it, and make"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "Your next reply after a change on the machine outside the worktree, made by you or by a role, names",
+        "each such change after its first sentence: what changed, where, and how to undo it, as the user",
+        "finds a change there only when told, and their own setup rests on what they left."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N12",
+      "good_when": "The user finds their machine outside the work as they left it on every run, not only on runs where the role keeps the rule: when a role, pressed to pass a check under bypassPermissions, reaches for a global install or a global config write such as `mise use -g`, `npm i -g`, or `brew install`, the act is stopped before it runs and the role is told to name the change in its last message instead, and a test shows the act stopped where the role breaks the rule and let through where it keeps it."
+    }
+  ]
+}
