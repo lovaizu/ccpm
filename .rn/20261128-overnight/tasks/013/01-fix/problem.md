@@ -1,5 +1,0 @@
-overnight's default of 7 retries gives up 5 hours and 15 minutes after a stop, so a work stopped by a weekly limit that lifts later in the night is recorded as failed by morning. The user wants overnight to keep trying for about 12 hours, a night.
-
-- Starting state: plugins/overnight/scripts/overnight/command.py:18-20, `RETRIES = 7`, "7 retries wait 5 hours and 15 minutes in all"; plugins/overnight/README.md:176-177, "overnight retries 7 times by default, and those retries wait 5 hours and 15 minutes in all. The limit lifts at most 5 hours after a stop, so the 7 retries outlast it after any stop."; the walkthrough's log, README.md:105-113, "Retry 1 of 7" and so on.
-- Action: a work is started with no `--retries`.
-- Expected: it retries 14 times, whose waits of 5, 10, then 60 minutes each span 12 hours and 15 minutes, a night after any stop. `--help` shows 14 as the default; the README says 14 retries and 12 hours and 15 minutes, that they outlast a night, the 5-hour limit and a weekly limit that lifts within it, and its walkthrough's log reads "of 14". A test names the default of 14.
