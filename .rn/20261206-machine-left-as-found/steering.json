@@ -13,7 +13,7 @@
               "The orchestrator asks the user before such a change and makes only what they agree to.",
               "The orchestrator's next reply tells the user each change made outside the work, by itself or by a role."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
