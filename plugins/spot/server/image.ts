@@ -2,7 +2,7 @@
 // file, told by its name's ending as GitHub tells it, from inside the repository alone, sent so that
 // an SVG runs no script and loads nothing, wherever the browser shows it.
 import { extname } from "node:path";
-import { NoSuchFile, Outside, realPathOf } from "./root";
+import { realOrRefusal, realPathOf } from "./root";
 
 /** Where the page asks for an image: this, then the image's path from the repository's top. */
 export const IMAGE_PATH = "/api/images/";
@@ -51,13 +51,7 @@ export function imageOf(pathname: string, folder: string): Response {
   if (type === undefined) {
     return refusal(415, `${path} is no SVG, PNG, JPEG, GIF or WebP file, by its name's ending`);
   }
-  let real: string;
-  try {
-    real = realPathOf(path, folder);
-  } catch (error) {
-    if (error instanceof NoSuchFile) return refusal(404, error.message);
-    if (error instanceof Outside) return refusal(403, error.message);
-    throw error;
-  }
+  const real = realOrRefusal(() => realPathOf(path, folder));
+  if (real instanceof Response) return real;
   return new Response(Bun.file(real), { headers: { ...IMAGE_HEADERS, "Content-Type": type } });
 }

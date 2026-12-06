@@ -7,6 +7,7 @@ import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
+import { addressOf, HTML_PATH, htmlFileOf } from "./html";
 import { IMAGE_PATH, imageOf } from "./image";
 import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
@@ -35,7 +36,8 @@ const DIST = join(import.meta.dir, "..", "dist");
 const VERSION: unknown = JSON.parse(
   readFileSync(join(import.meta.dir, "..", ".claude-plugin", "plugin.json"), "utf-8"),
 ).version;
-// The page loads its code, styles and fonts from the server alone, and no other site may frame it.
+// The page loads its code, styles and fonts, and frames an HTML file of the repository, from the
+// server alone, and no other site may frame it.
 // It shows a diagram as a `data:` image, an image of the repository as a `blob:` one, which it
 // makes of what it fetched with its token, as an image's own request carries no token, and an
 // image of another site from that site over `https:` alone, as rendered Markdown on GitHub shows
@@ -130,16 +132,28 @@ function keep(request: Request, pathname: string, kept: Kept): Promise<Response>
 
 /**
  * Answers a request for a file at `pathname`: an image of the repository `folder` under IMAGE_PATH,
- * as image.ts answers it, or a file of the page as built; and refuses, with 404, any other path of
- * the API.
+ * as image.ts answers it; the address of an HTML file at /api/html, its path from the repository's
+ * top given as `path` in the query, and a file that it loads under HTML_PATH, as html.ts answers
+ * them; or a file of the page as built; and refuses, with 404, any other path of the API.
  */
 function serveFile(
   request: Request,
   pathname: string,
   folder: string,
+  token: string,
 ): Response | Promise<Response> {
   if (pathname.startsWith(IMAGE_PATH) && request.method === "GET") {
     return imageOf(pathname, folder);
+  }
+  if (pathname === "/api/html" && request.method === "GET") {
+    const path = new URL(request.url).searchParams.get("path");
+    if (path === null) {
+      return new Response("spot: name the HTML file as path in the query", { status: 400 });
+    }
+    return Response.json({ address: addressOf(path, token) });
+  }
+  if (pathname.startsWith(HTML_PATH) && request.method === "GET") {
+    return htmlFileOf(pathname, folder, token);
   }
   if (pathname.startsWith("/api/")) return new Response("spot: no such API", { status: 404 });
   return file(pathname);
@@ -200,7 +214,7 @@ function servePage(
           ? NO_CONTENT()
           : new Response("spot: no such thread on the page", { status: 404 });
       }
-      return serveFile(request, pathname, folder);
+      return serveFile(request, pathname, folder, settings.token);
     },
   });
   // Bun types the port as undefined for a server on a Unix socket, which this one isn't.

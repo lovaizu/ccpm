@@ -286,6 +286,48 @@ test("Given a POST to the images' path, when the page sends it, then it is refus
   expect(read).toEqual({ status: 404, text: "spot: no such API" });
 });
 
+test("Given an HTML file of the repository, when the page asks for its address, then it gets an address under /html/ for that file", async () => {
+  const server = await startServer(newRepository());
+  const response = await server.ask("/api/html?path=docs%2Fa%20b.html");
+  const read = { status: response.status, body: await response.json() };
+  await server.stop();
+  expect(read).toEqual({
+    status: 200,
+    body: { address: expect.stringMatching(/^\/html\/[A-Za-z0-9_-]{22}\/docs\/a%20b\.html$/) },
+  });
+});
+
+test("Given no path in the query, when the page asks for an HTML file's address, then it is refused with 400, naming path", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.ask("/api/html"));
+  await server.stop();
+  expect(read).toEqual({ status: 400, text: "spot: name the HTML file as path in the query" });
+});
+
+test("Given an HTML file's address, when the HTML file's sandbox asks for a stylesheet beside it with no token and Origin null, then it gets the stylesheet", async () => {
+  const top = newRepository();
+  mkdirSync(join(top, "docs"));
+  writeFileSync(join(top, "docs", "deck.css"), "h1 {}");
+  const server = await startServer(top);
+  const { address } = await (await server.ask("/api/html?path=docs%2Fdeck.html")).json();
+  const response = await fetch(`${server.page}${address.replace(/deck\.html$/, "deck.css")}`, {
+    headers: { Origin: "null" },
+  });
+  const read = [response.status, response.headers.get("content-type"), await response.text()];
+  await server.stop();
+  expect(read).toEqual([200, "text/css;charset=utf-8", "h1 {}"]);
+});
+
+test("Given an HTML file of the repository, when the page POSTs to its address, then it gets index.html, as for any address that names no file of the page", async () => {
+  const top = newRepository();
+  writeFileSync(join(top, "a.html"), "<p>a</p>");
+  const server = await startServer(top);
+  const { address } = await (await server.ask("/api/html?path=a.html")).json();
+  const read = await answerOf(await server.ask(address, { method: "POST" }));
+  await server.stop();
+  expect(read).toEqual({ status: 200, text: INDEX });
+});
+
 test("Given a file of the repository, when it is written, then the stream tells the page it changed", async () => {
   const top = newRepository();
   const server = await startServer(top);

@@ -1,7 +1,8 @@
 // How the page shows a file beside the lane of its threads: the file the user picked, shown again
 // on each change to it, where they pick lines or the whole file and comment there, a Markdown file
-// shown rendered, its blocks, its code's lines and its tables' cells picked in place of lines, until
-// the user switches it to its source lines; and the lane at the right of the file, at the width the user picked, which holds each
+// shown rendered, its blocks, its code's lines and its tables' cells picked in place of lines, and
+// an HTML file shown as it looks, its threads beside its header, each until the user switches it to
+// its source lines; and the lane at the right of the file, at the width the user picked, which holds each
 // thread on the file, and the comment being written, beside its element; the card open and the
 // switch kept with where the user stands in the work; the x at the right of the file's header
 // closes the file, as an editor's tab does. Before a file is picked, or once it's closed, the page
@@ -34,12 +35,15 @@ import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
 import { elementOf, elementsOf, markedOf } from "./element";
 import FileLines from "./FileLines";
+import FileHtml from "./FileHtml";
 import FileMarkdown from "./FileMarkdown";
 
 // The names of a Markdown file, as GitHub renders one: its extension, case aside.
 const MARKDOWN = /\.(?:md|markdown)$/i;
+// The names of an HTML file, as a browser opens one from the disk: its extension, case aside.
+const HTML = /\.html?$/i;
 
-// The two views of a Markdown file, as the switch in the file's header names them, in the language
+// The two views of a Markdown or an HTML file, as the switch in the file's header names them, in the language
 // in use.
 function views() {
   return [
@@ -139,10 +143,17 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     return linesOf(props.path);
   });
   const threads = () => threadsOn(props.path);
-  // Whether the file shows rendered: a Markdown file, unless the user turned the switch to Source.
-  const isRendered = () => MARKDOWN.test(props.path) && keptView().rendered !== false;
-  // The lines that each element of the rendered file comes from, in their order, while it shows so.
-  const elements = createMemo(() => (isRendered() ? elementsOf(lines().join("\n")) : undefined));
+  // Whether the file can show rendered, and whether it does: a Markdown or an HTML file, unless
+  // the user turned the switch to Source.
+  const isHtml = () => HTML.test(props.path);
+  const canRender = () => MARKDOWN.test(props.path) || isHtml();
+  const isRendered = () => canRender() && keptView().rendered !== false;
+  // The lines that each element of the rendered file comes from, in their order, while it shows so;
+  // none for an HTML file, whose threads lie beside its header.
+  const elements = createMemo(() => {
+    if (!isRendered()) return undefined;
+    return isHtml() ? [] : elementsOf(lines().join("\n"));
+  });
   const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
   // The card open in the lane, as kept, so that the page of the server's next run opens it again.
   const { open, openThread, onOpen, openForm, form } = useCards(
@@ -186,11 +197,13 @@ function OpenFile(props: { path: string; onClose: () => void }) {
           rendered={isRendered()}
           file={
             <Loading fallback={<Hint>{t("file.loading")}</Hint>}>
+              {/* An HTML file fills the height of the pane below the header. */}
               <div
                 ref={(element) => {
                   sheet = element;
                   observer.observe(element);
                 }}
+                class={isRendered() && isHtml() ? "flex h-full flex-col" : undefined}
               >
                 {/* The file's own element, 0, which its threads lie beside, as the lines carry
                     theirs. */}
@@ -199,7 +212,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
                   data-line={0}
                 >
                   <h2 class="min-w-0 flex-1 truncate font-mono text-code">{props.path}</h2>
-                  <Show when={MARKDOWN.test(props.path)}>
+                  <Show when={canRender()}>
                     <Segments
                       label={t("file.view")}
                       options={views()}
@@ -222,12 +235,19 @@ function OpenFile(props: { path: string; onClose: () => void }) {
                     />
                   }
                 >
-                  <FileMarkdown
-                    path={props.path}
-                    text={lines().join("\n")}
-                    selected={selected()}
-                    onPick={openForm}
-                  />
+                  <Show
+                    when={isHtml()}
+                    fallback={
+                      <FileMarkdown
+                        path={props.path}
+                        text={lines().join("\n")}
+                        selected={selected()}
+                        onPick={openForm}
+                      />
+                    }
+                  >
+                    <FileHtml path={props.path} />
+                  </Show>
                 </Show>
               </div>
             </Loading>

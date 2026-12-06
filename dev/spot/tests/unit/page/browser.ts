@@ -21,7 +21,7 @@ GlobalRegistrator.register({ url: PAGE });
 /** The name of a recorded reply of spot's server. */
 export type ReplyName = keyof typeof server.replies;
 
-/** A request that the page made, as the test reads it. */
+/** A request that the page made, as the test reads it, `path` holding its query, where it has one. */
 export type Asked = {
   method: string;
   path: string;
@@ -156,7 +156,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   );
   asked.push({
     method: init.method ?? "GET",
-    path: url.pathname,
+    path: `${url.pathname}${url.search}`,
     headers,
     ...(init.body !== undefined && { body: String(init.body) }),
   });

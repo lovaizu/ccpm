@@ -251,7 +251,6 @@ a request from the page at the address that `/spot:up` gave, carrying the random
 `#`. The token stays in your browser, never in a request's address, and the page loads nothing from
 other sites.
 
-<!-- TODO(rn@ccpm): the HTML view of task 002 makes this paragraph true. -->
 An HTML file that you open is the one thing that loads from other sites. Its scripts run apart from
 the page, so they can't reach spot's server or the rest of your repository, and the sites that it
 loads from never get the token.

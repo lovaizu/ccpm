@@ -1,7 +1,7 @@
 // What spot keeps of the work in the repository's .spot/, so that the next run of its server
 // goes on where the user left off: the threads, and where the user stands among them, the answers
-// they've seen, the file they picked, the card open in the lane, and whether a Markdown file shows
-// rendered; and its form on disk, a
+// they've seen, the file they picked, the card open in the lane, and whether a Markdown or an HTML
+// file shows rendered; and its form on disk, a
 // .gitignore that keeps all of .spot/ out of git and state.json with the rest.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -21,8 +21,8 @@ export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: strin
 /**
  * Where the user stands in the work, as the page tells it: the ids of the comments and replies
  * whose answers the user has seen, the path of the file picked, from the repository's top, the
- * card open in the lane of that file, and whether a Markdown file shows rendered, true or absent,
- * or as its source lines, false.
+ * card open in the lane of that file, and whether a Markdown or an HTML file shows rendered, true
+ * or absent, or as its source lines, false.
  */
 export type View = { seen: string[]; picked?: string; open?: Open; rendered?: boolean };
 
@@ -63,7 +63,7 @@ export function viewOf(value: unknown): View {
   }
   if (rendered !== undefined && typeof rendered !== "boolean") {
     throw new WrongMessage(
-      'a view\'s "rendered" must be false where a Markdown file shows its source lines, true or left out where it shows rendered',
+      'a view\'s "rendered" must be false where a Markdown or an HTML file shows its source lines, true or left out where it shows rendered',
     );
   }
   const open = openOf(value.open);
