@@ -1,11 +1,10 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs: each
 // on a file's lines, on the file as a whole, either as it stands or in the pull request's diff, or on
-// no file, as a question, its comment and replies
-// each with where it stands until Claude Code's answer comes, then with the answer, Claude Code's
-// quick word where one came while it waited, what Claude Code said as it handed it to a subagent
-// where it did, whether the user has seen each answer, how many lie on each file, and which files
-// hold an answer that the user hasn't seen; and how the user opens one, replies in it, and resolves
-// it, or all on a file at once.
+// no file, as a question, its comment and replies each with where it stands until Claude Code's
+// answer comes, then with the answer, Claude Code's quick word where one came while it waited, what
+// Claude Code said as it handed it to a subagent where it did, whether the user has seen each
+// answer, how many lie on each file, and which files hold an answer that the user hasn't seen; and
+// how the user opens one, replies in it, and resolves it, or all on a file at once.
 import { createStore } from "solid-js";
 import { resolveThread } from "../api/server";
 import { t } from "../i18n/language";

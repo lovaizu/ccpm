@@ -27,6 +27,3 @@ export function languageOfDiff(path: string): string {
   if (!registered) register();
   return languageIdOf(path) ?? "text";
 }
-
-/** The theme of each scheme that @pierre/diffs colors a diff in, by Shiki's names. */
-export { THEMES };

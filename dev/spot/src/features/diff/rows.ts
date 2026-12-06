@@ -20,18 +20,26 @@ const HUNK = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
  */
 export function rowsOf(diff: string): Row[] {
   const rows: Row[] = [];
-  let old = 0;
-  let next = 0;
+  // The number of the next line of each side, from the header of the hunk that holds it.
+  let oldLine = 0;
+  let newLine = 0;
   let inHunk = false;
   for (const line of diff.split("\n")) {
     const hunk = HUNK.exec(line);
     if (hunk !== null) {
-      [old, next, inHunk] = [Number(hunk[1]), Number(hunk[2]), true];
-    } else if (inHunk && line.startsWith("-")) {
-      rows.push({ side: "old", line: old++ });
-    } else if (inHunk && (line.startsWith("+") || line.startsWith(" "))) {
-      if (line.startsWith(" ")) old++;
-      rows.push({ side: "new", line: next++ });
+      [oldLine, newLine, inHunk] = [Number(hunk[1]), Number(hunk[2]), true];
+      continue;
+    }
+    // The lines before the first hunk are the header, whose names of the file start with - and +.
+    if (!inHunk) continue;
+    if (line.startsWith("-")) {
+      rows.push({ side: "old", line: oldLine++ });
+    } else if (line.startsWith("+")) {
+      rows.push({ side: "new", line: newLine++ });
+    } else if (line.startsWith(" ")) {
+      // An unchanged line is on both sides, so it moves the old side on too.
+      oldLine++;
+      rows.push({ side: "new", line: newLine++ });
     }
   }
   return rows;

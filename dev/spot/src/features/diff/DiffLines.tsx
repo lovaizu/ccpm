@@ -13,7 +13,8 @@ import Hint from "../../elements/Hint";
 import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
 import { useScheme } from "../../state/preferences";
-import { languageOfDiff, THEMES } from "./colors";
+import { THEMES } from "../file/highlight";
+import { languageOfDiff } from "./colors";
 import { diffPicker } from "./diffPick";
 import type { Row } from "./rows";
 

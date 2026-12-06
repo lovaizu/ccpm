@@ -1,14 +1,15 @@
 // How the page shows a file beside the lane of its threads: the file the user picked, shown again
 // on each change to it, where they pick lines or the whole file and comment there, a Markdown file
-// shown rendered, its blocks, its code's lines and its tables' cells picked in place of lines, until
-// the user switches it to its source lines; and the lane at the right of the file, at the width the user picked, which holds each
-// thread on the file, and the comment being written, beside its element; the card open and the
-// switch kept with where the user stands in the work; the x at the right of the file's header
-// closes the file, as an editor's tab does. In PR mode, the file shows as its pull request's diff,
-// shown again on each change, where the user picks lines of either side or the whole file, beside
-// the lane of the threads on the diff. Before a file is picked, or once it's closed, the page lays
-// out the same, saying what to do where the file goes, and the lane holds the questions asked on no
-// file, the plus at its top asking Claude Code a new one.
+// shown rendered, its blocks, its code's lines and its tables' cells picked in place of lines,
+// until the user switches it to its source lines; and the lane at the right of the file, at the
+// width the user picked, which holds each thread on the file, and the comment being written, beside
+// its element; the card open and the switch kept with where the user stands in the work; the x at
+// the right of the file's header closes the file, as an editor's tab does. In PR mode, the file
+// shows as its pull request's diff, shown again on each change, where the user picks lines of
+// either side or the whole file, beside the lane of the threads on the diff. Before a file is
+// picked, or once it's closed, the page lays out the same, saying what to do where the file goes,
+// and the lane holds the questions asked on no file, the plus at its top asking Claude Code a new
+// one.
 import type { JSX } from "@solidjs/web";
 import {
   createMemo,
@@ -82,12 +83,13 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
 
 /**
  * Gives the card open in the lane of the file at `path()`, of its pull request's diff where
- * `onDiff()` is true, or of the questions on no file where it gives undefined, as `kept` gives it, with the threads `threads` of that lane: `open`, the card;
- * `openThread`, the open thread, while it's still on the page; `onOpen`, which opens the thread of
- * an id, or folds them all where it's undefined; `openForm`, which opens the comment form on `range`,
- * or on the whole file or no file where it's undefined; and `form`, the form's card, beside the
- * element that `elementOn` gives for its range, made again only as what it's on or the view changes,
- * so a draft in it stays as threads change. Once sent, the form gives its place to its thread.
+ * `onDiff()` is true, or of the questions on no file where it gives undefined, as `kept` gives it,
+ * with the threads `threads` of that lane: `open`, the card; `openThread`, the open thread, while
+ * it's still on the page; `onOpen`, which opens the thread of an id, or folds them all where it's
+ * undefined; `openForm`, which opens the comment form on `range`, or on the whole file or no file
+ * where it's undefined; and `form`, the form's card, beside the element that `elementOn` gives for
+ * its range, made again only as what it's on or the view changes, so a draft in it stays as threads
+ * change. Once sent, the form gives its place to its thread.
  */
 function useCards(
   path: Accessor<string | undefined>,
@@ -190,11 +192,12 @@ function FileHeader(props: {
 // The file at `path`, or its pull request's diff where `onDiff` is true, under its header, beside
 // the lane of its threads, while `loading` says what comes until the body can show, the file lying
 // on the chrome's gray where `rendered` is true, and `header` in its header beside its path:
-// `body`, given the lines selected, tracked, and the function that opens the comment form on lines, shows
-// the file; `elementOn` gives the element that what's on lines lies beside, `topOf` the distance
-// from the top of `sheet`, which lays out the header and the body, to an element, and `selectedOf`
-// the lines that the body marks while the card `open`, or the thread `thread`, is open. The card
-// open in the lane is kept, so that the page of the server's next run opens it again.
+// `body`, given the lines selected, tracked, and the function that opens the comment form on lines,
+// shows the file; `elementOn` gives the element that what's on lines lies beside, `topOf` the
+// distance from the top of `sheet`, which lays out the header and the body, to an element, and
+// `selectedOf` the lines that the body marks while the card `open`, or the thread `thread`, is
+// open. The card open in the lane is kept, so that the page of the server's next run opens it
+// again.
 function OpenSheet(props: {
   path: string;
   onDiff: boolean;
@@ -364,8 +367,10 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
         shown();
         const row = rows()[element - 1];
         const line =
-          row === undefined ? sheet.querySelector<HTMLElement>('[data-line="0"]') : rowAt(row);
-        return line === null || line === undefined ? 0 : topIn(sheet, element, line);
+          row === undefined
+            ? (sheet.querySelector<HTMLElement>('[data-line="0"]') ?? undefined)
+            : rowAt(row);
+        return line === undefined ? 0 : topIn(sheet, element, line);
       }}
       selectedOf={(open, thread) => (open?.kind === "form" ? open.range : thread?.lines)}
     />

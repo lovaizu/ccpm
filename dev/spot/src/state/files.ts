@@ -4,19 +4,10 @@
 import { createSignal, createStore } from "solid-js";
 import { fetchImage } from "../api/server";
 import { t } from "../i18n/language";
-import { ask } from "./commands";
+import { ask, stringsOf } from "./commands";
 
 const [changes, setChanges] = createStore<Record<string, number>>({});
 const [anyChanges, setAnyChanges] = createSignal(0);
-
-// The result's field of strings, as spot's scripts/tree.ts and scripts/file.ts write it.
-function stringsOf(result: unknown, field: string, command: string): string[] {
-  const value = (result as Record<string, unknown> | null)?.[field];
-  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
-    throw new Error(t("notice.noStrings", command, field));
-  }
-  return value;
-}
 
 /**
  * Gives the path, from the repository's top, of each file that git holds or would add there. Throws

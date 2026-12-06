@@ -3,7 +3,7 @@
 // branch to the working tree, as spot's scripts/pr.ts and scripts/diff.ts give them, asked again
 // as the server tells changes, one asking at a time.
 import { t } from "../i18n/language";
-import { ask } from "./commands";
+import { ask, stringsOf } from "./commands";
 import { changesOfAny } from "./files";
 
 /**
@@ -13,25 +13,16 @@ import { changesOfAny } from "./files";
  */
 export type PullRequest = { base: string; paths: string[] };
 
-// The result's field, as spot's scripts/pr.ts and scripts/diff.ts write it.
-function fieldOf(result: unknown, field: string): unknown {
-  return (result as Record<string, unknown> | null)?.[field];
-}
-
+// The result's field of text, as spot's scripts/pr.ts and scripts/diff.ts write it.
 function textOf(result: unknown, field: string, command: string): string {
-  const value = fieldOf(result, field);
+  const value = (result as Record<string, unknown> | null)?.[field];
   if (typeof value !== "string") throw new Error(t("notice.noText", command, field));
   return value;
 }
 
 async function askPullRequest(): Promise<PullRequest> {
   const result = await ask("pr", {});
-  const base = textOf(result, "base", "pr");
-  const paths = fieldOf(result, "paths");
-  if (!Array.isArray(paths) || !paths.every((path) => typeof path === "string")) {
-    throw new Error(t("notice.noStrings", "pr", "paths"));
-  }
-  return { base, paths };
+  return { base: textOf(result, "base", "pr"), paths: stringsOf(result, "paths", "pr") };
 }
 
 // The count of changes that the page asked at last, with what it gives at that count.

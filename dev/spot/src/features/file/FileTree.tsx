@@ -1,9 +1,9 @@
 // How the page shows the files of the session's repository, or those that its pull request changes:
-// as a tree of folders, with the file
-// the page shows marked and its folders open, and where the threads not yet resolved lie: on each
-// file their count, and on each folder that holds such a file a mark; and where an answer of Claude
-// Code's waits that the user hasn't seen, on its file and on each folder that holds it, so that the
-// user notices it with the file closed and its folder folded, and follows it to the file.
+// as a tree of folders, with the file the page shows marked and its folders open, and where the
+// threads not yet resolved lie: on each file their count, and on each folder that holds such a file
+// a mark; and where an answer of Claude Code's waits that the user hasn't seen, on its file and on
+// each folder that holds it, so that the user notices it with the file closed and its folder
+// folded, and follows it to the file.
 import { createMemo, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import Tree from "../../elements/Tree";

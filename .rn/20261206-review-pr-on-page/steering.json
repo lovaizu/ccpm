@@ -21,14 +21,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "spot's page switches between Local and PR in its header; in PR mode, its file tree lists the changed files and a file opens as its unified diff drawn by @pierre/diffs with the page's Shiki colors, where the user selects added or removed lines and comments on them as on a file, the diff updating on each change; with unit tests at the coverage the checks take, and dist/ rebuilt.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "refactorer"
-    },
-    {
       "id": "006",
       "task": "spot's architecture document, dev/spot/architecture.md, tells PR mode as built: the scripts pr and diff, the side of a comment's lines, and how the page switches between Local and PR.",
       "kind": "architecture",
