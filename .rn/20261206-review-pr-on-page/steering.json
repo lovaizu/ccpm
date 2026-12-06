@@ -1,0 +1,57 @@
+{
+  "ost": {
+    "outcome": "The user reviews what a pull request changes on spot's page and has each fix reach the pull request, with no wait for a person's review.",
+    "opportunities": [
+      {
+        "opportunity": "I switch the page between a Local mode, as now, on the files of the repository, and a PR mode, on the pull request's changed files and their diff, where I comment on the diff's lines and talk it through in this session, each fix reaching the pull request by a commit and a push, as a review that needs no wait for a person.",
+        "solutions": [
+          {
+            "solution": "In the page's header, the user switches between Local, the repository's files as they stand, and PR, the files that the branch's pull request changes; in PR mode, a file opens as its unified diff from where the branch left the pull request's base to the working tree, colored by its language as now; the user selects added or removed lines of the diff and comments on them, and the comment enters this session as a prompt that names the file, the lines, which side of the diff they're on, and that it's on the pull request's diff, so that Claude Code commits and pushes each fix to the pull request; the diff shows each fix with no reload.",
+            "target": true,
+            "assumptions": [
+              "The user reviews a pull request on the page in less time than in GitHub's Files changed, as each comment points at the lines of the diff and the talk stays in the session.",
+              "A comment on a line of the diff lands on the lines that the user means, removed lines included.",
+              "Each fix that the talk settles reaches the pull request with no word from the user beyond the talk.",
+              "The diff on the page shows the same changes as the pull request, plus each fix not yet pushed."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "spot's README tells PR mode for its user: the non-goal on diffs goes, and How it works answers how they review a pull request's diff on the page; the CHANGELOG adds 0.3.0, and plugin.json and the README say version 0.3.0.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "002",
+      "task": "spot's mod, scripts, and server give the page the files that the branch's pull request changes and each file's unified diff, from the merge base with the pull request's base branch to the working tree, and a comment on the diff carries the side of its lines into a prompt that says it's on the pull request's diff, with unit tests at the coverage the checks take.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "003",
+      "task": "spot's page switches between Local and PR in its header; in PR mode, its file tree lists the changed files and a file opens as its unified diff drawn by @pierre/diffs with the page's Shiki colors, where the user selects added or removed lines and comments on them as on a file, the diff updating on each change; with unit tests at the coverage the checks take, and dist/ rebuilt.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "004",
+      "task": "spot's Playwright E2E tests cover the golden path of PR mode: switch to PR, open a changed file's diff, comment on a removed and an added line, and see the fix in the diff.",
+      "kind": "test-implementation"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese; the deliverables are written in English, the repository's language.",
+    "PR mode's diff runs from the merge base of the branch and the pull request's base branch to the working tree, read by git on the user's machine, so that each fix shows at once, before its push; gh gives only the base branch's name.",
+    "The diff is drawn by @pierre/diffs (Apache-2.0), as it highlights with Shiki, which the page already uses, takes a unified patch as git gives it, and has line annotations for comment cards; its version is pinned.",
+    "PR mode shows the unified diff alone, as the least that serves the review.",
+    "A comment on the diff names its file, its lines, and the side they're on, old for removed lines and new for the rest, and says it's on the pull request's diff, so that Claude Code commits and pushes the fix to the pull request.",
+    "spot's version rises to 0.3.0, as PR mode is a feature that users see; the release stays the user's to call.",
+    "The user checks the work by running /spot:up on a real pull request, such as this work's, reviewing its diff in PR mode, and seeing each fix reach the pull request."
+  ],
+  "rn": "0.14.2"
+}
