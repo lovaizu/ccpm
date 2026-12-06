@@ -123,7 +123,7 @@ Strategies:
   A task that the orchestrator weighs as holding, with no refactoring left, closed as completed,
   with no role started. [P5.2]\
   Intent: the steering alone says what comes next, nothing outside it keeps a deliverable on a
-  dropped solution, and the record shows each task whose deliverable holds as completed.
+  dropped solution, and the record shows as completed each task whose deliverable holds.
 - Each task named by an id that the script gives in order and never gives again, its place in the
   steering's list its order of work, and each task closed, completed or canceled, moved to its own
   record. [P5.2]\
@@ -399,7 +399,7 @@ sequenceDiagram
       O->>R: starts one with the refactor best practice of its kind (Best practice) [P3.1]
       R->>R: refactors the whole, keeping what it does for its people [P3.1]
       R-->>O: ends, which ends the deliverable's Rounds (Round) [P5.2]
-      H->>S: drops the task, as it's done, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]
+      H->>S: closes the task as completed, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]
     else it gives none [P5.2]
       alt the evaluator found nothing to weigh [P5.3]
         H->>S: closes the task as completed, with its Rounds and Fixes, and starts no role (Steering, Task, Round, Fix) [P5.3]

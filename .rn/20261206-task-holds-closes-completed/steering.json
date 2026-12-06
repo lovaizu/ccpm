@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Bring dev/rn/architecture.md and rn's prompts in step with the next value completed and the state named orchestrator, where their words no longer match.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "003",
       "task": "Raise rn's version to 0.14.3 in plugin.json, and say in the CHANGELOG what the change is worth to rn's users.",
       "kind": "general"
