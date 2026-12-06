@@ -41,6 +41,18 @@
        "Write the body one test at a time, once you see the test fail for the reason its Then names: under the interface that the test calls, write the least code that makes it pass, such as `return []` for a test of an empty file before any code that reads an entry, and leave each other behavior to the test of its own case.",
        "Run the tests once you write the code for a test, and take the next failing test only once all of them pass. Where a test that passed before fails, mend the body before you go on."
       ]
+     },
+     {
+      "id": "N4",
+      "about": "Body, Tests",
+      "what": "Does each comment in the code say only what the code can't, such as the reason for a choice, a measured fact, or a step to take by hand?",
+      "why": "A comment that says again what the code under it does is a second place that the maintainer must change with each change of the code, and misleads them once it no longer matches, while a comment on what the code can't say, such as why it waits before a retry, keeps them from undoing what the code is there for. The items follow the practice of Fowler's smell Comments in Refactoring: say in the code what a comment would explain, and keep a comment for what no code can say.",
+      "items": [
+       "To know what a comment in the code holds, take from the decisions agreed for the code and from what the repository already holds the facts that the code rests on and that no name, type, or test can say, such as the reason a principle gives for a choice, a limit measured on a service that the code calls, or a step that whoever runs the code takes by hand.",
+       "Where a piece of code that you write needs words to tell the maintainer what it does, say it in the code: extract the piece into a function, or a value into a constant, whose name of a few words says it, such as `wait_out_rate_limit()` in place of `# wait for the rate limit`, since a name changes with the code that it names.",
+       "So that the maintainer keeps what the code is there for, write a comment right beside the code that each of those facts bears on, saying the reason, the fact with where it comes from, or the step, such as `# The service refuses a second call within 2 s, so the retry waits it out.`",
+       "Once the tests pass, read each comment with the code under it as a maintainer who knows the language but not the purpose, and ask whether the code alone tells them what the comment says. Where it does, remove the comment."
+      ]
      }
     ]
    },
@@ -48,7 +60,7 @@
     "what": "The tests show whether every behavior still holds.",
     "necessary_conditions": [
      {
-      "id": "N4",
+      "id": "N5",
       "about": "Tests",
       "what": "Does each case of the specification, its edges and refusals included, have one test whose name says the case?",
       "why": "A maintainer whose test fails knows from its name which case of the specification broke, and so what to mend.",
@@ -62,7 +74,7 @@
       ]
      },
      {
-      "id": "N5",
+      "id": "N6",
       "about": "Interface, Tests",
       "what": "Do the tests call the code only as its callers do, through its interfaces?",
       "why": "A test that calls the code as its callers do fails only where a caller would break, so the maintainer can improve a body without rewriting a test.",
@@ -73,7 +85,7 @@
       ]
      },
      {
-      "id": "N6",
+      "id": "N7",
       "about": "Body, Tests",
       "what": "Does each test assert the whole result of its case, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?",
       "why": "The maintainer knows that every behavior still holds only where breaking any of them makes a test fail. The cases, designed before the code, catch each break where each test asserts its whole Then, and coverage shows each line that no test runs, which either lacks its case or does what no case asks.",
@@ -85,7 +97,7 @@
       ]
      },
      {
-      "id": "N7",
+      "id": "N8",
       "about": "Manifest, Tests",
       "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?",
       "why": "When a test fails, the maintainer finds the cause in the code, never in the machine or in the order the tests ran, and so can trust each failure.",
@@ -103,7 +115,7 @@
     "what": "Whoever runs the code can fix a wrong input from outside.",
     "necessary_conditions": [
      {
-      "id": "N8",
+      "id": "N9",
       "about": "Body",
       "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?",
       "why": "Whoever ran the code fixes a wrong input from the message alone, and never finds their data half changed by a run that went on with it.",
