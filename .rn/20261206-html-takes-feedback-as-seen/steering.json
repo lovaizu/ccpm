@@ -24,8 +24,8 @@
       "task": "spot's README tells how to give feedback on an HTML slide deck or diagram as it looks, and spot's CHANGELOG says so under [Unreleased].",
       "kind": "readme",
       "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
+      "evaluated": 2,
+      "next": "weigh",
       "entry": "03-content"
     },
     {

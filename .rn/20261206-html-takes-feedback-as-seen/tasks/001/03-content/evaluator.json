@@ -1,0 +1,77 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from",
+        "a page in your browser, and sends each comment to your Claude Code session.",
+        "spot is for you when you have Claude Code make a document or code in your repository and you review",
+        "That goes for slides and diagrams that Claude Code makes in HTML, too: you point at a slide or a",
+        "part of a diagram as it looks, and spot finds the source lines for you."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "- spot doesn't show a diff or review a pull request: it shows each file as it stands. Review the",
+        "- spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.",
+        "- spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "spot is in development, at version 0.2.0."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "[MIT](LICENSE)"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "### \"Can you review a Markdown file as it reads?\"",
+        "### \"Can you review slides or a diagram made in HTML as it looks?\"",
+        "### \"Can someone else read your code through the page?\"",
+        "An HTML file that you open is the one thing that loads from other sites. It runs apart from the"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "spot sends your comment into your Claude Code session as a prompt that names the file and the",
+        "lines, keeps the talk as a thread beside them, and shows the file again each time it changes.",
+        "names the source lines of what you clicked, so the thread and the fix go as on lines of text. Once",
+        "Claude Code changes the file or a file that it uses, the page shows the new version at once and"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "claude plugin install spot@ccpm",
+        "Start Claude Code in your repository and run `/spot:up`. The answer gives the page's address:"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+        "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N6",
+      "good_when": "A reader who has Claude Code make slides or diagrams in HTML sees, in the walkthrough, a real run on such a deck: they click a slide or a part of a diagram as it looks, the comment names its source lines, Claude Code fixes it, and the page shows the fix on the same slide. Today the walkthrough shows only a comment on lines of a Markdown README, so the opening's promise for slides and diagrams has nothing they can see behind it."
+    },
+    {
+      "condition": "N8",
+      "good_when": "A reader with a slide deck knows how they still move through the deck and use what in it reacts to a click, such as a framework's next-slide arrows, a link, or a button, while a click on a slide or a part starts a comment. Today the README says only that a click opens the comment form, so they can't tell whether a click on the deck's own controls turns the slide or opens a comment."
+    }
+  ]
+}
