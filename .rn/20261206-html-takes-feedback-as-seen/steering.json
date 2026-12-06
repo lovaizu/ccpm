@@ -1,0 +1,69 @@
+{
+  "ost": {
+    "outcome": "The user reviews slides and diagrams that Claude makes in HTML on spot's page as they look, pointing at what they see in place of hunting for its source lines, so that feedback on visual work goes as quickly as feedback on text.",
+    "opportunities": [
+      {
+        "opportunity": "In the future, I want to give feedback on slides and diagrams made in HTML too, not only on text.",
+        "solutions": [
+          {
+            "solution": "An HTML file opens on spot's page as it looks, its own CSS and JS running, kept apart so that they can't reach spot or the repository; a click on a slide or a part of a diagram points at its source lines and starts a comment that's talked through as on a line of text; after a fix the page reloads at once and keeps the slide and place the user was looking at.",
+            "target": true,
+            "assumptions": [
+              "Pointing at the HTML as it looks gives feedback quicker than finding its source lines.",
+              "The source lines that a click on a part leads to are the ones the user means.",
+              "A reload after a fix keeps the slide and place the user was looking at."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "spot's README tells how to give feedback on an HTML slide deck or diagram as it looks, and spot's CHANGELOG says so under [Unreleased].",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "002",
+      "task": "An HTML file of the repository opens on spot's page as it looks, its CSS, JS and images served from the repository and kept apart from spot's API and the rest of the repository.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "003",
+      "task": "A click on a slide or a part of a diagram in the shown HTML picks its source lines and opens the comment form, so that the comment and its thread go as on lines of text.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "004",
+      "task": "When the open HTML file or a file it uses changes, the shown page reloads at once and keeps the slide and scroll place the user was on.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "005",
+      "task": "Unit tests cover how spot serves an HTML file and its resources apart from its API, and how a picked part maps to its source lines.",
+      "kind": "test-implementation"
+    },
+    {
+      "id": "006",
+      "task": "dev/spot/architecture.md says how the HTML view is served, kept apart, picked, and reloaded, and why.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese; the deliverables are written in English, the repository's language.",
+    "The user doesn't talk in this session: a go-between session reads the output and relays the user's answers here, so each question is written to stand on its own.",
+    "Ask the user only what they alone decide; what the issue, the decisions, or the repository's rules settle goes ahead without asking.",
+    "The deliverables are spot's code, its unit tests, its README, its CHANGELOG, and dev/spot/architecture.md.",
+    "plugin.json's version of spot stays as it is, as the user releases rn and spot together once the open issues settle; spot's CHANGELOG gives each change that users see under ## [Unreleased] in Keep a Changelog form, with no version heading.",
+    "The user checks the work by trying spot in this session, with a sample HTML slide deck and diagram that the orchestrator makes for the try and doesn't commit.",
+    "The HTML's own CSS and JS run, so that it shows as it looks, kept apart so that they can't reach spot's API or the rest of the repository.",
+    "A pick on the HTML becomes a comment on its source lines, so that the thread and the fix go as on lines of text."
+  ],
+  "rn": "0.14.2"
+}
