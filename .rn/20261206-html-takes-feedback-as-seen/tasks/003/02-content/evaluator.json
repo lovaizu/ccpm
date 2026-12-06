@@ -1,0 +1,76 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// How a part of an HTML file shown on spot's page is picked, by this script, which spot's server puts",
+    "// Where each element that an HTML file's source writes starts, which the file carries as spot sends",
+    "// Which source lines a part picked in an HTML file shown as it looks stands for: the lines from the",
+    "// What the page and the picker in the frame of an HTML file say to each other, the picker that",
+    "// and how the page talks with the picker in the frame, which picks a part while Point is on."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * Gives `html`, the text of an HTML file, with MARK written right after the name of each start tag,",
+    " * Gives what a part picked in an HTML file stands for, by `lines`, the file's lines as the page has",
+    "export function partOf(lines: readonly string[], shown: string, marks: readonly string[]): Part {",
+    " * Gives what the message `data` that came from the frame tells, or undefined where it's none of",
+    "// - to the page, `{ spot: \"picked\", marks, shown }`: the marks of the part picked and of each element",
+    " * comes with MARK of marks.ts in each start tag and the script of picker.ts first, its element"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "1. Press **Point**. Each part lights up as the pointer passes over it.",
+    "2. Click the slide or the part of a diagram that you mean. The comment form opens, and **Point**",
+    "   turns off. Esc also turns it off.",
+    "lines of the nearest element that the source holds, such as the Mermaid block or the slide's",
+    "if (part.kind === \"lines\") openForm(part.range);",
+    "window.parent.postMessage({ spot: \"picked\", marks, shown }, \"*\");"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "await import(PICKER);",
+    "fromPage({ spot: \"point\", on: true });",
+    "expect(partOf(LINES, DECK, [\"4:3\", \"3:1\", \"2:1\"])).toEqual({",
+    "expect(heardOf({ spot: \"point\", on: false })).toEqual({ kind: \"stopped\" });"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "{ spot: \"picked\", marks: [\"2:3\", \"1:1\"], shown: SHOWN },",
+    "expect({ lit: lit(), heard }).toEqual({ lit: false, heard: [\"click\"] });",
+    "text: `<script data-spot-shown=\"<h1>Deck</h1>\">${PICKER}</script><h1 data-spot-at=\"1:1\">Deck</h1>`,",
+    "expect(picker.attrs).toEqual([{ name: \"data-spot-shown\", value: source }]);"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "(cd dev/checks/typescript && bun install --frozen-lockfile)",
+    "3. Every case three times, each in a shuffled order, by `bun run test --randomize` with the seeds"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "\"spot: this file changed after the page showed it, so the part you picked may be on other lines now. To show the file as it is, switch to Source and back to Rendered, then pick again.\",",
+    "\"spot: the part you picked lies in no element that the file's source writes, so it has no lines to comment on. Pick a part inside one, or press + for the whole file.\",",
+    "return refusal(400, `the address ${pathname} isn't URL-encoded`);"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "A maintainer who changes how the page frames the HTML file or handles a pick, as making the page reload after a fix will, has a test that fails when the README's case no longer holds on the page itself: a click with Point on opens the comment form on the lines of what was clicked and turns Point off, Esc on the page or a switch to Source turns Point off, a pick in a file that changed or outside every source element shows its reason in place of a form, and a message from any window other than the file's frame opens nothing. Today every test still passes when any of these breaks, as the only tests check the picker in the frame, the marks, and the reading of lines, each alone."
+  }
+ ]
+}
