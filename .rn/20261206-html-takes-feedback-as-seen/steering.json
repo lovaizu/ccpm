@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "dev/spot/architecture.md says, in the document's present shape, how the HTML view is served, kept apart, picked, and reloaded, and why; only its part of the HTML view is judged by the architecture best practice.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "refactorer"
-    },
-    {
       "id": "009",
       "task": "dev/spot/architecture.md claims of the messages between the page and the picker only what holds: a script of the file, which shares the frame's window with the picker, can send a message of the picker's form, which opens at most the comment form.",
       "kind": "architecture",
