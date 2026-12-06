@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Add to plugins/rn/domain/best-practices/code/best-practice.json, and to its template.md where the template names the part, a condition that the code holds a comment only for what the code can't say.",
-      "kind": "meta",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "002",
       "task": "Add to plugins/rn/domain/best-practices/test-implementation/best-practice.json, and to its template where the template names the part, the same condition for the test code it makes.",
       "kind": "meta"
