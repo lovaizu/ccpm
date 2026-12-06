@@ -1,0 +1,52 @@
+{
+  "ost": {
+    "outcome": "A user who talks with Claude Code on spot's page answers Claude Code's choices there too, beside the thread the question comes from, so that the talk stays on the page and they no longer leave it for the terminal's dialog.",
+    "opportunities": [
+      {
+        "opportunity": "What the AI wants me to choose, it asks on a card on the page, showing every option, none chosen at first, its recommendation marked by a tag, with \"write another answer\" and \"I don't know\"; with no answer, the question goes back to the terminal's dialog.",
+        "solutions": [
+          {
+            "solution": "When Claude Code, in a turn that a comment or reply from spot's page started, asks the user to choose, the question shows as a card in that comment's thread: each question with every option and its description, none chosen at first, the option Claude Code recommends marked by a tag, several picked where the question takes several, a field to write another answer, and \"I don't know\". The answer the user sends reaches Claude Code as their answer and the turn goes on, its answer showing in the same thread. The terminal's dialog shows the same question meanwhile, and an answer there ends the card; a question from a request made in the terminal stays in the terminal alone.",
+            "target": true,
+            "assumptions": [
+              "spot's mod sees Claude Code's question to choose in a turn that a page thread started, and an answer from the page reaches Claude Code as the user's answer, while the terminal's dialog shows the same question and closes once the page answers.",
+              "An answer given in the terminal's dialog ends the card on the page, so the user never answers one question twice.",
+              "Answering on a card in the thread is easier for the user than going to the terminal, and they keep talking on the page."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in spot's README that Claude Code's choices in a turn from the page are answered on a card in its thread, and that the terminal answers them too and alone answers those from a terminal request; add the change under ## [Unreleased] in spot's CHANGELOG.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "002",
+      "task": "Say in dev/spot/architecture.md how a question to choose goes from Claude Code's call through the mod and the server to the page's card, and how the page's or the terminal's answer comes back and ends the other.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "003",
+      "task": "Build the card end to end with unit tests: the mod takes the main loop's AskUserQuestion in a turn from a page thread to the server, holds the terminal's dialog open beside it, and answers with whichever of the page or the dialog comes first; the server keeps the question on its thread and takes the page's answer; the page shows the card in the thread and sends the answer.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese; the deliverables are written in English, the repository's language.",
+    "The work answers issue #132, which the user asked for at .rn/20261129-spot/steering.json:97 in #116.",
+    "Only a question in a turn that a comment or reply from spot's page started shows on the page, in that comment's thread; a question from a request made in the terminal stays in the terminal, as it has no thread to show beside, as the issue settles.",
+    "spot builds it in its own mod, as no existing tool answers Claude Code's questions beside the terminal's dialog: askq, tlive, ccgram and cc-remote-approval each replace the dialog or drive the terminal.",
+    "The deliverables follow the repository's plugin rules: spot's code with unit tests under dev/spot/tests/unit/, its README, its CHANGELOG under ## [Unreleased] with no version heading, and dev/spot/architecture.md.",
+    "plugin.json's version stays as it is: the user releases rn and spot together once the open issues settle.",
+    "The user checks it as in the earlier spot work: they try spot in this session from the Mac's browser, having Claude Code ask a choice in a thread, and leaving one unanswered on the page to answer it in the terminal.",
+    "The user is reached through a go-between session that reads this session's output and sends back their answers; questions and reports are written here, each standing on its own."
+  ],
+  "rn": "0.14.2"
+}
