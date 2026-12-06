@@ -1,0 +1,4 @@
+{
+  "result": "point",
+  "point": "Which files of your repository may an HTML file that you open on spot's page load: only the files in its own folder and the folders under it, so that docs/slides/deck.html loads docs/slides/assets/style.css but not docs/images/logo.png through `../`, and an HTML file at the repository's top loads any file; or any file of the repository, so that `../` works too, but the HTML's scripts, including those it loads from other sites such as a CDN, can read any file of the repository and send it out? I recommend its own folder and the folders under it, as a deck and its assets are usually made in one folder, browsers long kept a local HTML file to its own folder and those under it in the same way (Firefox's strict origin policy for file: addresses), and a script that a deck loads from another site then can't read the repository's code outside that folder."
+}
