@@ -26,6 +26,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Narrow the new N4 of plugins/rn/domain/best-practices/code/best-practice.json to its two items, the name in place of words and the removal of a restating comment once the tests pass, and give the notes of plugins/rn/domain/best-practices/code/template.md back as main holds them.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
