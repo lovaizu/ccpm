@@ -65,12 +65,12 @@ everything else thoroughly.
     makes a branch or a worktree only on their words.
   - P7.2: the ready mark and the merge stay the user's.
 - P8: the user's machine as they left it
-  - P8.1: what lies outside the work, such as a tool's settings for every project, the tools
+  - P8.1: the work is the worktree, each folder that rn gives a role for its task, such as the one
+    where a trial runs, and what the repository's own commands do as the repository sets them,
+    such as its checks filling a cache in the home folder, as the user set the repository up to do
+    it. What lies outside the work, such as a tool's settings for every project, the tools
     installed for every project, and the home folder, changes only where the user agrees to the
-    change, as their own setup rests on it and no aim of the work makes it the work's. The work is
-    the worktree, each folder that rn gives a role for its task, such as the one where a trial
-    runs, and what the repository's own commands do as the repository sets them, such as its
-    checks filling a cache in the home folder, as the user set the repository up to do it.
+    change, as their own setup rests on it and no aim of the work makes it the work's.
   - P8.2: the user hears of each change made outside the work in rn's next message to them, with
     how to undo it.
 
@@ -322,18 +322,19 @@ Strategies:
   can't tell whether one in an rm is empty; a script of rn's that deletes in the agent's place, as
   the script gets the path after the shell expands it, and so brings back the danger that the
   prompt guards against.
-- One rule of the machine outside the work, which every role reads at its start, the orchestrator
-  among them. The work is as P8.1 bounds it, and rn's scripts make each folder that it gives a
-  role, such as the evaluator's trial folder. A role leaves the machine outside it as it found
-  it, even where a goal of its task, such as passing the repository's checks, seems to need a
-  change there. It does the rest of its task, and names in its last message each change that it
-  needs there, or made there anyway, with the command, why, and what went undone or unchecked for
-  its lack. The orchestrator asks the user before each change there, whether the change is its own
-  or one that a role names as needed. It makes only what they agree to, and its next reply names each change
-  made, where it lies, and how to undo it. [P8.1, P8.2]\
+- One rule of the machine outside the work, kept in the rules of every role, which every role
+  reads at its start, the orchestrator among them. The work is as P8.1 bounds it, and rn's scripts
+  make each folder that rn gives a role, such as the evaluator's trial folder. A role leaves the
+  machine outside the work as it found it, even where a goal of its task, such as passing the
+  repository's checks, seems to need a change there. The role does the rest of its task. In its
+  reply, it names each change that it needs outside the work, or made there anyway, with the
+  command, why, and what went undone or unchecked for its lack. The orchestrator asks the user
+  before each change outside the work, whether the change is its own or one that a role names as
+  needed. The orchestrator makes only the changes that the user agrees to. Its next reply to the
+  user names each change made, where it lies, and how to undo it. [P8.1, P8.2]\
   Intent: the user's own setup, such as dotfiles that a tool keeps for them, keeps working, as a
-  change on their machine that no one told them of breaks it where they can't trace it, often
-  hours later. Every role meets the machine the same way, as one rule holds it in one place. A
+  change on their machine that no one told them of breaks the setup where they can't trace it,
+  often hours later. Every role meets the machine the same way, as one rule holds it in one place. A
   role hands each change back to the orchestrator, as only the orchestrator talks with the user,
   and the user agrees in a moment where the work needs a change. A change refused leaves the work
   checked on less, which the orchestrator weighs as a fact.\
