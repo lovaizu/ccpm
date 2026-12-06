@@ -14,7 +14,7 @@ from host import Host
 from place import WorkPlace, of_folder, version
 from repository import todo
 
-from steering import closed, due, record, rounds, start
+from steering import closed, due, older, record, rounds, start
 
 USAGE = """\
 usage: steering aim <work>   (the aim on stdin)
@@ -35,7 +35,7 @@ def main(
 
     - `aim <work>`: takes the aim on stdin, in the form of `aim.schema.json`, into the steering
       as `record.taken_in` makes it, the steering made where the work has none yet, adds each
-      task it cancels to the closed tasks as `closed.added` does, and gives 0 printing what's due.
+      task it closes to the closed tasks as `closed.added` does, and gives 0 printing what's due.
     - `start <work> <id>`: starts the task's next role as `start.started` does, writing the
       steering where it changes, and gives 0 printing the line that gives the role.
     - `mark <work> <stage>`: marks the stage that the target reached as `record.marked` does, and
@@ -45,7 +45,8 @@ def main(
     - `due <work>`: gives 0 printing each line that `due.due` gives, a line each.
 
     Each first brings the work's records written by another version of rn into this rn's, as
-    `_aligned` does, so that no step meets a record of another form part way.
+    `_aligned` does, so that no step meets a record of another form part way, and reads the
+    steering and the closed tasks in this rn's words, as `older.read` does.
 
     `<work>` is the work's folder, as `place.of_folder` takes it. 1 with `steering: <what's wrong>`,
     changing nothing, where the input is Wrong: a result or a steering that's missing, isn't JSON,
@@ -93,7 +94,7 @@ def _aligned(work: WorkPlace, plugin_root: str) -> Answer:
     now = version(plugin_root)
     if held.get("rn") == now:
         return 0, "", ""
-    marked = {**held, "rn": now}
+    marked = {**older.read(held), "rn": now}
     found = form.faults(marked, os.path.join(schemas, "steering.schema.json"))
     found = [f"{work.steering}: {each}" for each in found] + rounds.faults(work, schemas)
     try:
@@ -119,9 +120,9 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     if found:
         raise Wrong("the aim leaves its schema, aim.schema.json: " + "; ".join(found))
     held = _steering(work, schemas) if os.path.isfile(work.steering) else None
-    steering, canceled = record.taken_in(held, aim, closed.held(work, schemas))
+    steering, ended = record.taken_in(held, aim, closed.held(work, schemas))
     _written(work, {**steering, "rn": version(plugin_root)})
-    closed.added(work, canceled, schemas)
+    closed.added(work, ended, schemas)
     return 0, _lines(due.due(steering)), ""
 
 
@@ -158,7 +159,9 @@ def _due(work: WorkPlace, given: list[str], schemas: str) -> Answer:
 
 
 def _steering(work: WorkPlace, schemas: str) -> dict[str, Any]:
-    return form.held(work.steering, os.path.join(schemas, "steering.schema.json"), "the steering")
+    return form.held(
+        work.steering, os.path.join(schemas, "steering.schema.json"), "the steering", older.read
+    )
 
 
 def _written(work: WorkPlace, steering: dict[str, Any]) -> None:

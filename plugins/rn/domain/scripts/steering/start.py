@@ -27,17 +27,17 @@ def started(
 
     Takes: the work, its steering, the task's id as the steering names it, the problem's words
     for a Fix, and rn's folder.
-    Gives: the steering as it is, and for a weighing, `weigh\\t<folder>`, the folder of the task's
-    Rounds and Fixes, as the orchestrator weighs each fact of them and what was made itself; else
-    the role's name on a line, then a line `<name>: <value>` for each thing the role is given: the
-    worktree and the task's words; for its evaluator, the work's folder, its Round, and
-    `judges-by.json` written there with what `practice.judged` gives and the outcome, the target
-    solution, and its assumptions, word for word, as it meets only what the people would; for each
-    other role, the steering with its entry, the steering's path, the task's kind, the folder
-    made one past the task's last entry, or its entry where a stop left the role there with
-    no result, a Fix's with `problem.md` holding the words, and the best practice of its kind, or
-    for its refactorer, that of its refactoring and that of its kind, as a refactoring keeps the
-    form that its kind's template gives.
+    Gives: the steering as it is, and for the orchestrator's weighing, `orchestrator\\t<folder>`,
+    the folder of the task's Rounds and Fixes, as the orchestrator weighs each fact of them and what
+    was made itself; else the role's name on a line, then a line `<name>: <value>` for each thing
+    the role is given: the worktree and the task's words; for its evaluator, the work's folder, its
+    Round, and `judges-by.json` written there with what `practice.judged` gives and the outcome, the
+    target solution, and its assumptions, word for word, as it meets only what the people would; for
+    each other role, the steering with its entry, the steering's path, the task's kind, the folder
+    made one past the task's last entry, or its entry where a stop left the role there with no
+    result, a Fix's with `problem.md` holding the words, and the best practice of its kind, or for
+    its refactorer, that of its refactoring and that of its kind, as a refactoring keeps the form
+    that its kind's template gives.
     Changes: makes the folder, and writes judges-by.json or problem.md in it.
     Refuses: Wrong where no task has the id, where its evaluator has no Round to
     judge, where a Fix's words are empty, or where rn has no best practice of the kind.
@@ -45,8 +45,8 @@ def started(
     each = _task(steering, task)
     root = rounds.folder_of(work, task)
     role = each.get("next", "generator")
-    if role == "weigh":
-        return steering, f"weigh\t{root}{os.sep}\n"
+    if role == "orchestrator":
+        return steering, f"orchestrator\t{root}{os.sep}\n"
     given = [("Worktree", work.worktree), ("Task", each["task"])]
     if role == "evaluator":
         if "entry" not in each:

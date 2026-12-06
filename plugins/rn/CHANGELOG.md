@@ -6,6 +6,10 @@
 
 - From the first version you see, the code and the tests that rn makes hold a comment only for what the code can't say, such as the reason for a choice, so you change the code without changing a comment that only said it again.
 
+### Fixed
+
+- Where rn weighs what its AI evaluator found in a part and finds the part ready, rn now records it as completed and starts no role only to close it, so rn's records show each finished part as completed. rn no longer makes that part again, mends it with nothing to mend, or records it as canceled, so a finished part costs no extra time or usage. Work that you started with an older rn goes on after you update rn.
+
 ## [0.14.2] - 2026-12-02
 
 ### Fixed

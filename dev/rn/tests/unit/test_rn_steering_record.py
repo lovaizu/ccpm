@@ -1,8 +1,8 @@
 """The unit cases of steering/record.py, what each change makes of the work's steering: the
-orchestrator's first aim, each new task given the next id, a later aim that keeps where each task
-is on its way and the target's stage as told, a task the aim leaves out canceled, what the aim says
-comes next, each result moving a task on or completing it, and each mark of the target's stage,
-with each refusal."""
+orchestrator's first aim, each new task given the next id, a later aim that keeps where each task is
+on its way and the target's stage as told, a task the aim leaves out canceled, a task the aim says
+is completed closed as completed, what the aim says comes next, each result moving a task on or
+completing it, and each mark of the target's stage, with each refusal."""
 
 from __future__ import annotations
 
@@ -78,6 +78,47 @@ def test_a_task_the_aim_leaves_out_is_canceled() -> None:
     made, canceled = taken_in(held, rn_files.aim(rn_files.tasks((rn_files.GUIDE_ID,))), [])
     assert made["tasks"] == rn_files.tasks((rn_files.GUIDE_ID,))
     assert canceled == [{**command(held), "closed": "canceled"}]
+
+
+def test_a_task_the_aim_says_is_completed_closes_as_completed() -> None:
+    """Given a steering whose command waits on the orchestrator's weighing of 02-content, its one
+    evaluated Round.
+    When an aim that keeps both tasks and says the command is completed is taken in.
+    Then the steering holds the guide alone, and the command comes back as it was held,
+    completed, with no role to start."""
+    held = holding(next="orchestrator", evaluated=1, entry="02-content")
+    made, closed = taken_in(held, told("completed"), [])
+    assert made["tasks"] == rn_files.tasks((rn_files.GUIDE_ID,))
+    assert closed == [{**command(held), "closed": "completed"}]
+
+
+def test_a_task_completed_closes_before_a_task_left_out() -> None:
+    """Given a steering holding the command and the guide.
+    When an aim that says the command is completed and leaves the guide out is taken in.
+    Then the steering holds no task, and the command comes back completed, then the guide
+    canceled, in the order the aim took them."""
+    held = rn_files.steering()
+    aim = rn_files.aim([{**rn_files.tasks()[0], "next": "completed"}])
+    made, closed = taken_in(held, aim, [])
+    assert made["tasks"] == []
+    assert closed == [
+        {**rn_files.tasks()[0], "closed": "completed"},
+        {**rn_files.tasks()[1], "closed": "canceled"},
+    ]
+
+
+def test_a_new_task_that_is_completed_is_refused() -> None:
+    """Given a steering holding the command and the guide.
+    When an aim that keeps both and adds a task with no id whose next is completed is taken in.
+    Then Wrong is raised, as a new task has made nothing to complete."""
+    aim = rn_files.aim(rn_files.tasks())
+    aim["tasks"].append({"task": "Print.", "kind": "code", "next": "completed"})
+    with pytest.raises(Wrong) as refused:
+        taken_in(rn_files.steering(), aim, [])
+    assert str(refused.value) == (
+        "a new task has made nothing to complete; say completed only of a task that's left, by"
+        " its id"
+    )
 
 
 def test_a_new_task_that_mends_what_a_closed_task_made_starts_at_its_fixer() -> None:
@@ -163,7 +204,7 @@ def test_what_the_aim_says_comes_next_is_taken_in(
     """Given a steering whose command waits on the orchestrator's weighing of 02-content.
     When an aim that says what the command takes next is taken in.
     Then the command holds it, with no entry, as its next role starts its own."""
-    held = holding(next="weigh", entry="02-content", **fields)
+    held = holding(next="orchestrator", entry="02-content", **fields)
     made, _ = taken_in(held, told(next_), [])
     assert command(made) == {**rn_files.tasks()[0], **kept}
 
@@ -172,7 +213,7 @@ def test_a_round_past_the_limit_is_refused() -> None:
     """Given a steering whose command has its LIMIT Rounds evaluated.
     When an aim that has it made again on what was weighed is taken in.
     Then Wrong is raised, saying that a fixer mends what's left or a new task makes it again."""
-    held = holding(next="weigh", evaluated=LIMIT, entry="02-content")
+    held = holding(next="orchestrator", evaluated=LIMIT, entry="02-content")
     with pytest.raises(Wrong, match="say fixer to mend what they left, or leave it out"):
         taken_in(held, told("generator"), [])
 
@@ -181,9 +222,9 @@ def test_a_weighing_that_says_nothing_of_its_task_leaves_it_waiting() -> None:
     """Given a steering whose command waits on the orchestrator's weighing.
     When an aim that says nothing of what the command takes next is taken in.
     Then the command still waits on the weighing, as `steering due` keeps showing it."""
-    held = holding(next="weigh", entry="01-content")
+    held = holding(next="orchestrator", entry="01-content")
     made, _ = taken_in(held, rn_files.aim(rn_files.tasks()), [])
-    assert command(made)["next"] == "weigh"
+    assert command(made)["next"] == "orchestrator"
 
 
 def results(**by_role: Any) -> dict[str, dict[str, Any]]:
@@ -201,11 +242,11 @@ FIXED = {"result": "made", "files": []}
     ("fields", "by_role", "kept"),
     [
         ({}, {"generator": MADE}, {"next": "evaluator"}),
-        ({"next": "generator"}, {"generator": POINT}, {"next": "weigh"}),
+        ({"next": "generator"}, {"generator": POINT}, {"next": "orchestrator"}),
         (
             {"next": "evaluator"},
             {"generator": MADE, "evaluator": MORE},
-            {"next": "weigh", "evaluated": 1},
+            {"next": "orchestrator", "evaluated": 1},
         ),
         (
             {"next": "evaluator", "evaluated": 1},
@@ -213,8 +254,8 @@ FIXED = {"result": "made", "files": []}
             {"next": "refactorer", "evaluated": 2, "entry": None},
         ),
         ({"next": "fixer"}, {"fixer": FIXED}, {"next": "refactorer", "entry": None}),
-        ({"next": "refactorer"}, {"refactorer": POINT}, {"next": "weigh"}),
-        ({"next": "fixer"}, {"fixer": POINT}, {"next": "weigh"}),
+        ({"next": "refactorer"}, {"refactorer": POINT}, {"next": "orchestrator"}),
+        ({"next": "fixer"}, {"fixer": POINT}, {"next": "orchestrator"}),
         ({"next": "evaluator"}, {"generator": MADE}, {}),
     ],
     ids=["made", "point", "more", "good", "fixed", "refactor-point", "fix-point", "no-result"],
