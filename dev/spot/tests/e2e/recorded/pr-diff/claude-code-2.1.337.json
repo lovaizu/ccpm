@@ -1,7 +1,7 @@
 {
  "claudeCode": "2.1.337",
  "model": "claude-opus-5-5",
- "how": "Recorded by dev/spot/tests/e2e/record.ts from claude -p 2.1.337 in one session, on tidy as dev/spot/video/demo.sh makes it, with --permission-mode bypassPermissions: each message of the case pr-diff of case.ts as spot's mod submits it, framed as Claude Code frames a plugin's prompt, with hooks/handoff.ts's note beside it in a system reminder; each turn's last text, the report of the subagent it handed the message to where it did, and each tracked file that the turn changed, with its text after the turn.",
+ "how": "Recorded by dev/spot/tests/e2e/record.ts from claude -p 2.1.337 in one session, on tidy as dev/spot/tests/e2e/pull-request.sh makes it, with --permission-mode bypassPermissions: each message of the case pr-diff of case.ts as spot's mod submits it, framed as Claude Code frames a plugin's prompt, with hooks/handoff.ts's note beside it in a system reminder; each turn's last text, the report of the subagent it handed the message to where it did, and each tracked file that the turn changed, with its text after the turn.",
  "replies": [
   {
    "name": "removed line's comment",

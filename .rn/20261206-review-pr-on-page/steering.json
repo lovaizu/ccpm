@@ -19,16 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "004",
-      "task": "spot's Playwright E2E tests cover the golden path of PR mode: switch to PR, open a changed file's diff, comment on a removed and an added line with each thread beside its line, and see the fix in the diff, so that an update of @pierre/diffs that breaks the page fails a test.",
-      "kind": "test-implementation",
-      "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "PR mode's diff runs from the merge base of the branch and the pull request's base branch to the working tree, read by git on the user's machine, so that each fix shows at once, before its push; gh gives only the base branch's name.",

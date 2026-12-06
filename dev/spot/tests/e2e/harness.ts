@@ -7,8 +7,7 @@ import { test as base, expect, type Page, type TestInfo } from "@playwright/test
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { appendFileSync, chmodSync, createWriteStream, existsSync, mkdirSync } from "node:fs";
-import { mkdtempSync } from "node:fs";
-import { readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -178,6 +177,8 @@ export const test = base.extend<{ spot: Spot }>({
     const project = join(clean, "tidy");
     const home = join(clean, "home");
     const data = join(clean, "data");
+    // The folder of the double of GitHub CLI, where the case has one.
+    const bin = join(clean, "bin");
     mkdirSync(home);
     mkdirSync(data);
     mkdirSync(info.outputDir, { recursive: true });
@@ -191,7 +192,7 @@ export const test = base.extend<{ spot: Spot }>({
     const hasGh = played.project === PULL_REQUEST;
     try {
       spawnSync("sh", [played.project, project], { stdio: "ignore" });
-      if (hasGh) putGh(join(clean, "bin"));
+      if (hasGh) putGh(bin);
       run = tookOf(info.title, recording, browser.version(), project, hasGh);
       writeFileSync(runRecord, `${JSON.stringify(run, null, 1)}\n`);
       const token = randomBytes(16).toString("base64url");
@@ -200,7 +201,7 @@ export const test = base.extend<{ spot: Spot }>({
       const env = {
         ...(process.env as Record<string, string>),
         HOME: home,
-        ...(hasGh ? { PATH: `${join(clean, "bin")}:${process.env.PATH}` } : {}),
+        ...(hasGh ? { PATH: `${bin}:${process.env.PATH}` } : {}),
       };
       server = await serve(
         project,

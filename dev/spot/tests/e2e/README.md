@@ -32,12 +32,13 @@ own, as the golden path follows the Walkthrough, which opens a file first.
 - the reply's answer shows in the question's thread
 
 The pull request's diff is PR mode's golden path, the review of a pull request that
-[How it works in spot's README](../../../../plugins/spot/README.md#how-it-works) describes. It runs on tidy checked out
-on a pull request's branch, as [pull-request.sh](pull-request.sh) makes it, whose one commit has
-`README.md` install tidy with pipx in place of pip. The user switches to PR and opens `README.md`'s
-diff, which @pierre/diffs draws. The user comments on the removed line 10, then asks a fix on the
-added line 7. The case stands for the page's parts that draw the diff and lay the threads beside
-it, which the unit tests leave out, so that an update of @pierre/diffs that breaks them fails it.
+[How it works in spot's README](../../../../plugins/spot/README.md#how-it-works) describes. It
+runs on tidy checked out on a pull request's branch, as [pull-request.sh](pull-request.sh) makes
+it, whose one commit has `README.md` install tidy with pipx in place of pip. The user switches to
+PR and opens `README.md`'s diff, which @pierre/diffs draws. The user comments on the removed line
+10, then asks a fix on the added line 7. The case stands for the page's parts that draw the diff
+and lay the threads beside it, which the unit tests leave out, so that an update of @pierre/diffs
+that breaks them fails it.
 [pr-diff.spec.ts](pr-diff.spec.ts) checks these Thens:
 
 - the comment's prompt names the removed line of the old side of the diff
@@ -94,8 +95,7 @@ stops at a failed step keeps each record up to that step.
 Each run starts from a clean environment of its own, in the system's temporary folder: a fresh demo
 project, made by its case's script, a home of its own, spot's data folder, and the socket between
 the server and the double. For the pull request's diff, it also holds the pull request's origin and
-the double of gh.
-The harness, [harness.ts](harness.ts), removes it however the run ends.
+the double of gh. The harness, [harness.ts](harness.ts), removes it however the run ends.
 
 ## Checks of a run
 
@@ -124,10 +124,10 @@ each prompt by that table too, so that the prompt that the Thens check is the on
 submits. It replays each reply only to the very prompt of its record, so a page that sends other
 lines gets no answer.
 
-The double of gh stands in for GitHub's `gh` command in the pull request's diff, as no pull request on GitHub
-comes from the demo project. It answers `gh pr view --json baseRefName`, the one call of
-`scripts/pr.ts`, as gh 2.105.0 did for a branch with an open pull request to main, by the record
-that the unit tests' double of gh replays,
+The double of gh stands in for GitHub's `gh` command in the pull request's diff, as no pull
+request on GitHub comes from the demo project. It answers `gh pr view --json baseRefName`, the
+one call of `scripts/pr.ts`, as gh 2.105.0 did for a branch with an open pull request to main, by
+the record that the unit tests' double of gh replays,
 [gh-2.105.0.json](../unit/scripts/recorded/gh-2.105.0.json), and refuses any other call.
 
 The replies come from a record of each case in [recorded/](recorded/), whose `how` says how
@@ -145,8 +145,8 @@ prompt that comes while the session is idle:
 
 Where Claude Code committed and pushed a fix to the pull request, the double writes the files
 alone, as the diff runs to the working tree and shows the fix the same either way. It leaves out
-what the cases don't show: the header's branch, pull request, and context, which the
-mod reads after each turn, and a quick word, which the mod asks for only while Claude Code is busy.
+what the cases don't show: the header's branch, pull request, and context, which the mod reads
+after each turn, and a quick word, which the mod asks for only while Claude Code is busy.
 The golden path's pilot's [mod.jsonl](records/pilot/golden-path/mod.jsonl) shows each post, and the
 server's status.
 
