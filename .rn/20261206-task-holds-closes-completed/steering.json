@@ -12,7 +12,8 @@
               "A task that the aim gives next completed closes as completed, with no role started, as the unit tests show.",
               "Each value of next that the scripts write and read names who takes the task next, orchestrator in place of weigh, as the unit tests show.",
               "A steering or a closed task that an older rn wrote with next weigh is still read, as the unit tests show."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
