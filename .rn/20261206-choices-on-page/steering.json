@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Say in dev/spot/architecture.md how a question to choose goes from Claude Code's call through the mod and the server to the page's card, and how the page's or the terminal's answer comes back and ends the other.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "003",
       "task": "Build the card end to end with unit tests: the mod takes the main loop's AskUserQuestion in a turn from a page thread to the server, holds the terminal's dialog open beside it, and answers with whichever of the page or the dialog comes first; the server keeps the question on its thread and takes the page's answer; the page shows the card in the thread and sends the answer.",
       "kind": "code",

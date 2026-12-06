@@ -47,8 +47,8 @@ step, and answer goes back to the server, which sends it to the page as an event
 the paragraph below holds. -->
 
 A question to choose that the main loop asks in the turn of a comment or reply goes to the server
-too, which shows it as a card in that comment's thread. The page's answer comes back to the mod by
-the same pull.
+too. The server shows the question as a card in that comment's thread. The page's answer comes back
+to the mod by the same pull.
 
 ## A comment's way through the session
 
@@ -202,9 +202,9 @@ sequenceDiagram
   Over: a new token, which the open page would carry no longer.
 - **The server listens on `127.0.0.1`, and on `0.0.0.0` only where `SANDBOX_NAME` in the
   session's environment says that it runs inside a Docker Sandbox.** Only there does port
-  publishing need it. To learn whether the
-  user published the port, the mod asks `/spot-probe` through `host.docker.internal`, and the server
-  answers with a digest of the token, so the token itself goes nowhere.
+  publishing need it. To learn whether the user published the port, the mod asks `/spot-probe`
+  through `host.docker.internal`, and the server answers with a digest of the token, so the token
+  itself goes nowhere.
 - **The user sets another address as `SPOT_ADDRESS` in Claude Code's environment, and no
   port.** The address has an answer without the user, so the install asks nothing, and a user
   whose environment the judgment of sbx misreads sets it under `env` in a settings file.\
@@ -231,44 +231,44 @@ the decisions below hold. -->
   comment or reply, as a card in that comment's thread.** The user is talking in that thread then,
   so the card shows beside what the question comes from. A turn that the user starts in the
   terminal has no thread, so its questions stay in the terminal's dialog alone.
-- **The mod hears the question at `tool.call`, and leaves the terminal's dialog open beside the
+- **The mod takes the question at `tool.call`, and leaves the terminal's dialog open beside the
   card.** `next` opens the dialog, and the mod takes whichever answer comes first, the page's or
-  the dialog's. Where the page's comes first, the mod returns it as the tool's result with `next`
-  still pending, which closes the dialog. The engine stops a hook's clock while `next` is pending,
-  so a question waits as long as the user takes. A user at the terminal answers there as before.\
+  the dialog's. Where the page's answer comes first, the mod returns it as the tool's result with
+  `next` still pending, which closes the dialog. The mod's engine stops a hook's clock while `next`
+  is pending, so a question waits as long as the user takes. A user at the terminal answers there
+  as before.\
   Over: a tool that replaces the dialog or drives the terminal, as askq, tlive, ccgram, and
-  cc-remote-approval each do, as the user then can't answer in the dialog.
+  cc-remote-approval each do, because the user then can't answer in the dialog.
 - **The page's answer reaches Claude Code as the tool's own result, in the form that the dialog
   gives.** Each question's text maps to its answer, with the options picked joined by commas. Where
   the user writes an answer on the card or says that they don't know, the answer is those words.
-  Claude Code reads the answer
-  as the user's, and goes on with the turn.\
+  Claude Code reads the answer as the user's, and goes on with the turn.\
   Over: the answer as a prompt, which would wait in the mod's queue for the end of the turn that
   the question holds open.
 - **The mod alone decides which answer ends the question, and posts to the server how the card
-  ends.** Only the mod holds the call, so the card ends by its word: with the page's answers, the
+  ends.** Only the mod holds the call, so the mod ends the card: with the page's answers, the
   terminal's, or none where the dialog closed with no answer. The server keeps the card in its
-  thread and takes one answer for it. The server refuses an answer sent after the card ended, and
-  the mod drops one that comes after the call ended, so the card and the terminal never disagree,
-  and the user answers each question once.
-- **The server ends each open card, with no answers, as it starts.** A card's call ends with
-  Claude Code's process, as where the user quits while a question waits, so a server that starts,
-  as `claude --resume` starts it again, finds no call waiting for any card that `.spot/` kept. The
-  page then never takes an answer that reaches no one.
-- **A card goes by its comment's id.** Claude Code asks one question to choose at a time, so a
-  thread holds one open card at most.\
-  Over: an id for each card, which guards only an answer that the user sends on the page just after
-  answering in the terminal, before the page shows the first card ended, and that meets a second
-  card in the same thread.
+  thread and takes one answer for it. The server refuses an answer sent after the card ended. The
+  mod drops an answer that comes after the call ended. The card and the terminal thus never
+  disagree, and the user answers each question once.
+- **The server ends each open card, with no answers, when it starts.** A card's call ends with
+  Claude Code's process, such as when the user quits while a question waits. When the server
+  starts, such as when `claude --resume` starts it again, no call waits for any card that `.spot/`
+  kept. The page then never takes an answer that reaches no one.
+- **Each card takes its comment's id as its own.** Claude Code asks one question to choose at a
+  time, so a thread holds one open card at most.\
+  Over: an id of each card's own, which guards against one case alone. The user answers in the
+  terminal, and then answers the same card on the page before the page shows that card ended. By
+  then a second card is open in the same thread, and the late answer meets it.
 - **The page's answer comes to the mod in the pull of `GET /commands`.** The mod can take no
   request, as the decision on the server says, and it pulls the page's commands already, so the
   answer reaches the waiting call within one pull.\
   Over: a pull of its own, which would double the mod's requests to the server for what one pull
   carries.
-- **The page shows the option whose label ends in `(Recommended)` with a tag, in place of those
-  words.** AskUserQuestion has no field for a recommendation. Claude Code puts the option it
-  recommends first, with `(Recommended)` at the end of its label, so the page marks that option
-  apart from its name.
+- **The page marks with a tag the option whose label ends in `(Recommended)`, and shows the label
+  without those words.** AskUserQuestion has no field for a recommendation. Claude Code puts the
+  option it recommends first, with `(Recommended)` at the end of its label, so the page marks that
+  option apart from its name.
 
 ## Related documents
 
