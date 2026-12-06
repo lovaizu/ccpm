@@ -1,7 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "plugins/rn/domain/scripts/steering/command.py",
-    "plugins/rn/domain/scripts/repository/trial.py"
-  ]
-}
