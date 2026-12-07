@@ -18,14 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "006",
-      "task": "Mend the exception in the second item of N4 of plugins/rn/domain/best-practices/code/best-practice.json so that each offered name's doc comment stays for whoever calls it, and each module's opening sentence says only what the module is for, never what the code does.",
-      "kind": "meta",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #137.",
