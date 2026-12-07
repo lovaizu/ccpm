@@ -1,0 +1,36 @@
+{
+  "ost": {
+    "outcome": "A maintainer of code that rn makes changes what the code does without also changing a comment that only said the code again, as the code holds a comment only for what the code can't say, such as the reason for a choice, a measured fact, or a step to take by hand, from its first Round.",
+    "opportunities": [
+      {
+        "opportunity": "The code of each Round can hold comments that say again what the code under them does, until the refactor removes them, so each change to the code takes a change to its comment too.",
+        "solutions": [
+          {
+            "solution": "The code and test-implementation best practices each ask, for the code that their generator writes, that a comment says only what the code can't, such as the reason for a choice, a measured fact, or a step to take by hand, so that the generator writes no restating comment from the first Round and the evaluator judges the Round by it. refactor-code stays as it is.",
+            "target": true,
+            "assumptions": [
+              "Read as the generator reads it, the condition added to the code and test-implementation best practices leads it to write in the code no comment that says only what the code says, from the first Round, while keeping each that the code can't say.",
+              "The condition stands beside refactor-code N9 without a second place for the same fact: the generator's condition keeps restating comments out of what it writes, and N9 still handles code rn didn't write, comments on code taken out of use, and comments that no longer match the code."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #137.",
+    "The user chose to add the condition to the code and test-implementation best practices, the two kinds whose generator writes bodies of code; software-design writes only interfaces with their contracts in doc comments, so it stays.",
+    "refactor-code stays as it is, as the user said: its N9 also handles code that rn didn't write, comments on code taken out of use, and comments that no longer match the code.",
+    "The user judges the work by reading the condition added to the two best practices, each shown once its task is made; no E2E run of rn checks it.",
+    "Round 1 of task 001 holds but for one point: the last item of the new N4 removes each comment whose content the code already says, which read as written also removes the module's opening sentence of N1 and the doc comment of each offered name of N2, both written for a reader who doesn't open the body; Round 2 leaves those two out of the removal and says, as the other items do, what the check is for before the act. The unit tests stay under the condition, as the code that rn makes holds them and the issue's desired state names that code whole.",
+    "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json at 0.14.2 and gives its change to the CHANGELOG under Unreleased, as Keep a Changelog keeps a change not yet released and .claude/rules/plugin-development.md names that form.",
+    "The user agreed to the condition added to the code best practice as shown once task 001 was made, and task 002 went on to the same condition for test-implementation.",
+    "The inspector found two points. The pull request's description said less than the diff and than #171 to #173, so the orchestrator wrote it in their shape. The Records named in the about of test-implementation N6 while the Records note gains no sentence needs nothing: the note lists record files, not code, while the harness that writes them falls under Records as N2 says, and N6's items name the harness itself.",
+    "The user narrowed the addition: the new condition of code and of test-implementation keeps two items, saying in a name, of a function or a constant, what a piece of code needs words for, and removing, once the tests pass, each comment that only says the code again; the items that gather the facts and that write each fact beside its code go, as they're self-evident. The four sentences added to the notes of code/template.md and test-implementation/template.md go back to main's, as they say what the condition says in a second place. The CHANGELOG and the version stay as decided. Each is a mend of what a closed task made, so each best practice goes to one fixer, with no refactor.",
+    "The user mended the exception in the second item of code N4: each offered name's doc comment stays for whoever calls it, while each module's opening sentence says only what the module is for and never says again what the code does, as in #172 opening sentences that said the code again took a rewrite in seven files with a change of the code. test-implementation N6 holds no such exception, so it stays. The version stays. It's a mend of what a closed task made, so it goes to one fixer, with no refactor."
+  ],
+  "rn": "0.14.2"
+}
