@@ -24,7 +24,8 @@
       "id": "010",
       "task": "Shorten what dev/rn/architecture.md says of the machine outside the work, in S4, P8, the rules of every role, the strategy, and the S4 sequence, dropping what plugins/rn/domain/references/every-role.md already says, such as the list of what the work holds and its examples, while each keeps its shape.",
       "kind": "architecture",
-      "next": "fixer"
+      "next": "fixer",
+      "entry": "01-fix"
     }
   ],
   "decisions": [
