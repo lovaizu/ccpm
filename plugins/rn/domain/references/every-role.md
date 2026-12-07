@@ -7,13 +7,11 @@ This file holds what every role of rn keeps alike, the orchestrator among them.
 The work is your worktree, each folder that rn's scripts give you, such as the evaluator's trial
 folder, and what the repository's own commands do as the repository writes them, such as its checks
 filling their caches, as the user set the repository up to do so. The machine outside the work
-belongs to the user and their other projects: a tool's global config, such as what `mise use -g`
-writes, the tools installed for every project, such as by `npm i -g` or `brew install`, and the rest
-of the home directory, such as `~/.config` and shell rc files like `~/.zshrc`. The user's own setup
-rests on it, such as dotfiles that a tool like chezmoi keeps. A change there that no one told them
-of breaks that setup where they can't trace it, often hours later. So leave it as you found it. A
-goal of your task, such as passing the repository's checks, doesn't make a change there yours, as
-your task is the work's, and the machine isn't.
+belongs to the user and their other projects, such as a tool's global config that `mise use -g`
+writes, or a file of the home directory like `~/.zshrc`, and the user's own setup rests on it. A
+change there that no one told them of breaks that setup where they can't trace it, often hours
+later. So leave it as you found it. A goal of your task, such as passing the repository's checks,
+doesn't make a change there yours, as your task is the work's, and the machine isn't.
 
 Where your task seems to need a change on the machine outside the work, such as a tool that a check
 runs and the machine lacks, leave it unmade, do the rest of the task, and name the change in your

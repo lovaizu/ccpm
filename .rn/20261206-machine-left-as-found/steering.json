@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "009",
-      "task": "Cut plugins/rn/domain/references/every-role.md's examples to one or two that show the bound of the work, and drop from plugins/rn/domain/orchestrator.md that a refusal leaves the work going on and the rest a fact to weigh, keeping the vital few and that a needed change goes before the last line of a role's message.",
-      "kind": "prompt",
-      "next": "fixer"
-    },
-    {
       "id": "010",
       "task": "Shorten what dev/rn/architecture.md says of the machine outside the work, in S4, P8, the rules of every role, the strategy, and the S4 sequence, dropping what plugins/rn/domain/references/every-role.md already says, such as the list of what the work holds and its examples, while each keeps its shape.",
       "kind": "architecture",

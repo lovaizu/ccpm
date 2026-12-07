@@ -68,6 +68,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Cut plugins/rn/domain/references/every-role.md's examples to one or two that show the bound of the work, and drop from plugins/rn/domain/orchestrator.md that a refusal leaves the work going on and the rest a fact to weigh, keeping the vital few and that a needed change goes before the last line of a role's message.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
