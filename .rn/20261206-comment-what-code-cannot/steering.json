@@ -18,7 +18,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "006",
+      "task": "Mend the exception in the second item of N4 of plugins/rn/domain/best-practices/code/best-practice.json so that each offered name's doc comment stays for whoever calls it, and each module's opening sentence says only what the module is for, never what the code does.",
+      "kind": "meta",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #137.",
@@ -29,7 +36,8 @@
     "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json at 0.14.2 and gives its change to the CHANGELOG under Unreleased, as Keep a Changelog keeps a change not yet released and .claude/rules/plugin-development.md names that form.",
     "The user agreed to the condition added to the code best practice as shown once task 001 was made, and task 002 went on to the same condition for test-implementation.",
     "The inspector found two points. The pull request's description said less than the diff and than #171 to #173, so the orchestrator wrote it in their shape. The Records named in the about of test-implementation N6 while the Records note gains no sentence needs nothing: the note lists record files, not code, while the harness that writes them falls under Records as N2 says, and N6's items name the harness itself.",
-    "The user narrowed the addition: the new condition of code and of test-implementation keeps two items, saying in a name, of a function or a constant, what a piece of code needs words for, and removing, once the tests pass, each comment that only says the code again; the items that gather the facts and that write each fact beside its code go, as they're self-evident. The four sentences added to the notes of code/template.md and test-implementation/template.md go back to main's, as they say what the condition says in a second place. The CHANGELOG and the version stay as decided. Each is a mend of what a closed task made, so each best practice goes to one fixer, with no refactor."
+    "The user narrowed the addition: the new condition of code and of test-implementation keeps two items, saying in a name, of a function or a constant, what a piece of code needs words for, and removing, once the tests pass, each comment that only says the code again; the items that gather the facts and that write each fact beside its code go, as they're self-evident. The four sentences added to the notes of code/template.md and test-implementation/template.md go back to main's, as they say what the condition says in a second place. The CHANGELOG and the version stay as decided. Each is a mend of what a closed task made, so each best practice goes to one fixer, with no refactor.",
+    "The user mended the exception in the second item of code N4: each offered name's doc comment stays for whoever calls it, while each module's opening sentence says only what the module is for and never says again what the code does, as in #172 opening sentences that said the code again took a rewrite in seven files with a change of the code. test-implementation N6 holds no such exception, so it stays. The version stays. It's a mend of what a closed task made, so it goes to one fixer, with no refactor."
   ],
   "rn": "0.14.2"
 }
