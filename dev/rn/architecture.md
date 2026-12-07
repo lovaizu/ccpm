@@ -7,9 +7,8 @@
 - S2: the user wants to stop rn's work and go on with it later, in any conversation, losing nothing.
 - S3: the user wants to call rn's work off and have nothing of it stay on their computer or on
   GitHub.
-- S4: the user wants their machine outside rn's work, such as a tool's settings for every project,
-  the tools installed for every project, and the home folder, as they left it unless they agreed
-  to a change, and to hear of each change made there, so that their own setup keeps working.
+- S4: the user wants their machine outside rn's work as they left it unless they agreed to a
+  change, and to hear of each change made there, so that their own setup keeps working.
 
 ## Solution strategy
 
@@ -68,12 +67,9 @@ everything else thoroughly.
     makes a branch or a worktree only on their words.
   - P7.2: the ready mark and the merge stay the user's.
 - P8: the user's machine as they left it
-  - P8.1: the work is the worktree, each folder that rn gives a role for its task, such as the one
-    where a trial runs, and what the repository's own commands do as the repository sets them,
-    such as its checks filling a cache in the home folder, as the user set the repository up to do
-    it. What lies outside the work, such as a tool's settings for every project, the tools
-    installed for every project, and the home folder, changes only where the user agrees to the
-    change, as their own setup rests on it and no aim of the work makes it the work's.
+  - P8.1: [the rules of every role](../../plugins/rn/domain/references/every-role.md) bound the
+    work. The machine outside it changes only where the user agrees to the change, as their own
+    setup rests on it and no aim of the work makes it the work's.
   - P8.2: the user hears of each change made outside the work in rn's next message to them, with
     how to undo it.
 
@@ -326,21 +322,15 @@ Strategies:
   the script gets the path after the shell expands it, and so brings back the danger that the
   prompt guards against.
 - One rule of the machine outside the work, kept in the rules of every role, which every role
-  reads at its start, the orchestrator among them. The work is as P8.1 bounds it, and rn's scripts
-  make each folder that rn gives a role, such as the evaluator's trial folder. A role leaves the
-  machine outside the work as it found it, even where a goal of its task, such as passing the
-  repository's checks, seems to need a change there. The role does the rest of its task. In its
-  reply, it names each change that it needs outside the work, or made there anyway, with the
-  command, why, and what went undone or unchecked for its lack. The orchestrator asks the user
-  before each change outside the work, whether the change is its own or one that a role names as
-  needed. The orchestrator makes only the changes that the user agrees to. Its next reply to the
-  user names each change made, where it lies, and how to undo it. [P8.1, P8.2]\
-  Intent: the user's own setup, such as dotfiles that a tool keeps for them, keeps working, as a
-  change on their machine that no one told them of breaks the setup where they can't trace it,
-  often hours later. Every role meets the machine the same way, as one rule holds it in one place. A
-  role hands each change back to the orchestrator, as only the orchestrator talks with the user,
-  and the user agrees in a moment where the work needs a change. A change refused leaves the work
-  checked on less, which the orchestrator weighs as a fact.\
+  reads at its start, the orchestrator among them. A role leaves a change outside the work unmade
+  and names it in its reply. The orchestrator asks the user before each change outside the work,
+  its own or one that a role names, and makes only the changes that the user agrees to. Its next
+  reply to the user names each change made, where it lies, and how to undo it. [P8.1, P8.2]\
+  Intent: the user's own setup keeps working, as a change on their machine that no one told them
+  of breaks the setup where they can't trace it, often hours later. Every role meets the machine
+  the same way, as one rule holds it in one place. A role hands each change back to the
+  orchestrator, as only the orchestrator talks with the user, and the user agrees in a moment where
+  the work needs a change.\
   Over: a hook that stops the change, as a hook stops for sure only a write by Claude Code's own
   file tools, and can't tell from a shell command, such as one that sets a tool's settings for
   every project, what it writes; Claude Code's sandbox, which stops a shell command's writes
@@ -539,12 +529,12 @@ sequenceDiagram
   actor U as user
   participant O as orchestrator
   participant W as each role of the work
-  opt a role's task seems to need a change on the machine outside the work, such as a tool that a check runs [S4]
-    W->>W: leaves the change unmade, and goes on with the rest [P8.1]
-    W-->>O: ends, naming in its reply each change it needs outside the work, or made there anyway, with the command, why, and what went undone or unchecked for its lack [P8.1]
+  opt a role's task seems to need a change on the machine outside the work [S4]
+    W->>W: leaves the change unmade [P8.1]
+    W-->>O: ends, naming in its reply each change it needs outside the work, or made there anyway [P8.1]
   end
   opt a change outside the work that a role's reply needs, or that a step of the orchestrator's own needs [S4]
-    O->>U: the change, why, and what goes undone or unchecked without it, weighed first, for the user to decide [P4.1, P8.1]
+    O->>U: the change and why, for the user to decide [P8.1]
     U->>O: decides [S4]
     opt the user agrees [P8.1]
       O->>O: makes only what they agreed to [P8.1]
