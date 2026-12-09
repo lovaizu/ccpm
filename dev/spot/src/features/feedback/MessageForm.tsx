@@ -29,8 +29,8 @@ function KeyList(props: { keys: string[] }) {
   );
 }
 
-// A quiet line under the field naming the keys that send and those that break a line, as
-// `actionOf()` takes them, and nothing of an action that no key does.
+// Quiet words naming the keys that send and those that break a line, as `actionOf()` takes them,
+// and nothing of an action that no key does.
 function KeysHint(props: { id: string }) {
   const phrases = () => {
     const keys = keysShown();
@@ -41,7 +41,7 @@ function KeysHint(props: { id: string }) {
   };
   return (
     <Show when={phrases().length > 0}>
-      <p id={props.id} class="mt-1 text-ink-muted">
+      <p id={props.id} class="flex-1 text-right text-ink-muted">
         <For each={phrases()}>
           {(phrase, index) => (
             <>
@@ -62,10 +62,11 @@ function KeysHint(props: { id: string }) {
  * of `onSend` is under way, so that one send makes one message, and notifies the user of the
  * message of an Error that `onSend` throws. While no key sends, as where the page couldn't read the
  * keys, a button named `sendLabel` sends in its place. A key with which Claude Code inserts a
- * newline breaks the line. A quiet line under the field names these keys once the page has read
- * them. Where `onCancel` is given, a Cancel button calls it. The buttons, `actions` first, lie at
- * the right, under the field, and wrap to a row below where the width they're given holds no more
- * of them, so none passes its right edge.
+ * newline breaks the line. Where `onCancel` is given, a Cancel button calls it. Under the field, at
+ * the right, quiet words name these keys once the page has read them, then come the buttons,
+ * `actions` first, so the way to send is always at the bottom right. The words break their lines
+ * to leave the buttons room, and a button that the width they're given holds no more of wraps to a
+ * row below, still at the right, so none passes its right edge.
  */
 export default function MessageForm(props: {
   label: string;
@@ -106,9 +107,9 @@ export default function MessageForm(props: {
         }}
         ref={(element) => queueMicrotask(() => element.focus())}
       />
-      <KeysHint id={hint} />
       {/* A button that the row has no room for wraps to the row below, still at the right. */}
-      <div class="mt-2 flex flex-wrap justify-end gap-2">
+      <div class="mt-2 flex flex-wrap items-center justify-end gap-2">
+        <KeysHint id={hint} />
         {props.actions}
         <Show when={props.onCancel}>
           {(cancel) => <Button onClick={() => cancel()()}>{t("message.cancel")}</Button>}

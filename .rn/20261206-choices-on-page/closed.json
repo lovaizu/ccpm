@@ -29,6 +29,14 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Put the keys' hint under a message field on the row of its buttons, right-aligned, at the left of Resolve, where the send button stands when no key sends, in dev/spot/src/features/feedback/MessageForm.tsx.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -19,14 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "004",
-      "task": "Put the keys' hint under a message field on the row of its buttons, right-aligned, at the left of Resolve, where the send button stands when no key sends, in dev/spot/src/features/feedback/MessageForm.tsx.",
-      "kind": "code",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The work answers issue #132, which the user asked for at .rn/20261129-spot/steering.json:97 in #116.",
