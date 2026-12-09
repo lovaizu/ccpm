@@ -7,7 +7,6 @@
         "solutions": [
           {
             "solution": "A Markdown or plain-text file that spot opens, written in the other language than the page shows, reads in the page's language in its rendered view soon after it opens, even while Claude Code is busy. Its code, diagrams, and formulas stay as written, and a comment on a translated block points to the source lines that the block comes from.",
-            "target": true,
             "assumptions": [
               "The translation reads well enough that the developer no longer turns to the browser's translator.",
               "It comes soon enough after the file opens that the developer waits for it rather than reading the source, even while Claude Code is busy.",
@@ -15,12 +14,42 @@
               "A comment on a translated block reaches Claude Code naming the source lines the block comes from."
             ],
             "stage": "trying"
+          },
+          {
+            "solution": "A Markdown file, or any other file that spot shows as text and isn't code, such as a .txt or .log file or one with no extension, written in the other language than the page shows, opens as written and reads in the page's language once the developer turns on a toggle of translation beside Source and the rendered view, soon after, even while Claude Code is busy. Its code, diagrams, and formulas stay as written, code files stay as written, and a comment on a translated block points to the source lines that the block comes from.",
+            "target": true,
+            "assumptions": [
+              "The translation reads well enough that the developer no longer turns to the browser's translator.",
+              "It comes soon enough after the developer turns the toggle on that they wait for it rather than reading the source, even while Claude Code is busy.",
+              "Code, diagrams, and formulas stay exactly as written.",
+              "A comment on a translated block reaches Claude Code naming the source lines the block comes from.",
+              "A file that opens as written, with a toggle to read it translated, serves the developer better than one that is always translated."
+            ]
           }
         ]
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "009",
+      "task": "Make the translation the developer's choice and widen it to every text file that isn't code: a toggle of translation beside Source and the rendered view shows a file in the page's language, and each file starts as written, so no block goes to Haiku until the toggle is on. A Markdown file translates in its rendered view; any other file that the page shows as text and that isn't code, such as .txt, .log, or a file with no extension, translates by its paragraphs, as .txt files do now, and keeps the page's view of it as written while the toggle is off; a code file, as the page's choice of a language to highlight tells it, stays as written and shows no toggle. The page's build in plugins/spot/dist is made anew.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "010",
+      "task": "Bring plugins/spot/README.md and its line in plugins/spot/CHANGELOG.md under Unreleased in step with the toggle of translation and the text files that it translates: a file opens as written, the toggle shows it in the page's language, and every text file that isn't code translates; the Non-goals keep only code files and HTML files as not translated.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "011",
+      "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the toggle of translation and the text files that it translates: why a file opens as written and translates only once the developer turns the toggle on, and how the page tells a text file from a code file.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #186.",
@@ -40,7 +69,8 @@
     "Round 1 of task 005 holds but for one point: the failure branch of the sequence of a file's prose joins Haiku giving no translation with the ended link to the session, and shows both posted by the mod through POST /results, while the page fails each waiting block itself where the link ends (lost in dev/spot/src/state/commands.ts); Round 2 parts the two alone. The architecture document keeps its form, as the task brings it in step with the translation only.",
     "Task 005's Round 2 found that a link that ends while blocks wait shows the same notice twice, against the decision that one notice says it; a task mends the page, as the decision has one right answer.",
     "Round 2 of task 005 holds: architecture.md and DESIGN.md say what the code of the translation does. main's changes to both files since the branch started come in when the branch takes main in.",
-    "On trying the work, the user asked for a toggle of translation beside Source and the rendered view, as they sometimes want to read a file as written: a file opens as written, and the toggle shows it in the page's language. The user also asked why only .txt files among text files are translated, as a file that the user reads as text should be translated; that choice came from the generator, not from the user's words."
+    "On trying the work, the user asked for a toggle of translation beside Source and the rendered view, as they sometimes want to read a file as written: a file opens as written, and the toggle shows it in the page's language. The user also asked why only .txt files among text files are translated, as a file that the user reads as text should be translated; that choice came from the generator, not from the user's words.",
+    "The user chose that every file that spot shows as text and that isn't code translates, .txt, .log, and files with no extension among them, while code files stay as written as the issue asks, and HTML files stay as written. With the toggle, the target becomes a new solution: a file that opens as written and translates once the developer turns the toggle on; the user agreed to it."
   ],
   "rn": "0.15.0"
 }
