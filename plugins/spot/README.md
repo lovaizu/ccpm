@@ -177,9 +177,9 @@ comment and reply of the thread, as if you had typed it there.
 ### "Who answers you in a thread?"
 
 The session that you talk with, every time, as one person who has others do the work. Claude Code
-hands each question and each change that you ask on the page to a subagent in the background,
-reads what the subagent gives back, and writes the answer, or what it changed, in your thread
-itself. Each answer gives its conclusion and one reason in one to three plain sentences, in your
+hands each question and each change that you ask on the page to a subagent in the background. It
+reads what the subagent gives back, and writes the answer, or what the subagent changed, in your
+thread itself. Each answer gives its conclusion and one reason in one to three plain sentences, in your
 language, and names files or code only when you ask. Where a subagent needs you to decide, Claude
 Code asks you in the thread and passes your answer on.
 
@@ -215,8 +215,8 @@ it in either place, and the first answer counts.
 
 ### "What if Claude Code is still at work when you send a comment?"
 
-Claude Code answers it at once, as subagents do the work and leave the session that you talk with
-free, so you can comment on several places in a row. The thread says where each comment stands,
+Claude Code answers it at once. Subagents do the work, so the session that you talk with stays
+free, and you can comment on several places in a row. The thread says where each comment stands,
 from received, through waiting while the session finishes what it's writing, to under way. Where
 the session is still writing, a quick word within seconds says what it's busy with. The full answer
 follows in the same thread once a subagent gives back what it found or changed.
@@ -230,9 +230,8 @@ go one at a time, in the order you asked for them, so that two changes never und
 
 ### "What if Claude Code fails or you interrupt it?"
 
-The thread says so, where the answer would show, and gives you a way to send the comment again, so
-you don't write it anew. This goes for a turn that you interrupt, and for a turn or a subagent that
-fails.
+When you interrupt a turn, or a turn or a subagent fails, the thread says so where the answer would
+show. The thread gives you a way to send the comment again, so you don't write it anew.
 
 <!-- TODO(rn@ccpm): the failed state in the thread and the way to send the comment again, made by task 004 -->
 

@@ -12,7 +12,7 @@
 
 ### Changed
 
-- The session that you talk with writes every answer in a thread itself, in one to three plain sentences, as it hands each question and change to a subagent and reads what the subagent gives back. It answers each comment at once, questions run side by side, and changes run one at a time in the order you asked for them.
+- The session that you talk with writes every answer in a thread itself, in one to three plain sentences, as it hands each question and change to a subagent and reads what the subagent gives back. It answers each comment at once. Questions run side by side, and changes run one at a time in the order you asked for them.
 - The keys that send a comment or a reply show at the bottom right of its field, where a button to send shows when no key sends.
 - spot needs Claude Code 2.1.337 or later, in place of 2.1.332, as the card for choices was tried on 2.1.337 and on no older version.
 

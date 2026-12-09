@@ -22,14 +22,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Say in spot's README, under How it works, that the session on the page is the one contact that answers each comment itself while subagents do the work, that Claude Code's requests for permission in a turn from the page are answered on a card in its thread, and that a failure or an interruption shows in the thread with a way to send the comment again; add the change under ## [Unreleased] in spot's CHANGELOG.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "002",
       "task": "Say in dev/spot/architecture.md how a comment goes from the session to a background subagent and back through the session to its thread, how changes are taken one at a time in order, how a permission request goes to the page's card and back, and how a failure reaches the thread.",
       "kind": "architecture",
