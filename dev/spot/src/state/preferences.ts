@@ -1,7 +1,5 @@
-// What the user prefers of the page's look, its scheme, System, Light, or Dark, its language,
-// English or Japanese, and the widths of the file tree and of the lane, as spot's server keeps it in
-// spot's data folder, the same in every repository: the system's scheme, the browser's language, and
-// the panes' own widths, until the user picks their own.
+// What the user prefers of the page's look, its scheme, its language, and the widths of its panes,
+// as spot's server keeps it in spot's data folder, the same in every repository.
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { createSignal } from "solid-js";
@@ -26,7 +24,6 @@ export type PaneName = "files" | "lane";
 /** A scheme that the user picks: the system's, light, or dark. */
 export type SchemeName = NonNullable<Preferences["scheme"]>;
 
-// The schemes in the order that the header's button turns through them.
 const SCHEMES: readonly SchemeName[] = ["system", "light", "dark"];
 
 const [preferences, setPreferences] = createSignal<Preferences>({});
@@ -44,7 +41,6 @@ let isRestored = false;
  */
 export const scheme = createColorScheme({ global: true });
 
-// The preferences, as spot's server/preferences.ts checks them before it keeps them.
 function preferencesOf(value: unknown): Preferences {
   const isWidth = (width: unknown) => width === undefined || typeof width === "number";
   if (

@@ -14,6 +14,7 @@ import {
   answerChoice,
   events,
   fetchImage,
+  htmlAddressOf,
   isObject,
   keep,
   Refused,
@@ -93,6 +94,29 @@ test("Given an image of the repository, when the page fetches it, then it asks i
     "image/svg+xml",
     bodyOf("GET /api/images, an SVG"),
   ]);
+});
+
+test("Given an HTML file of the repository, when the page asks for its address, then it asks by the file's path in the query, with the token, and gives the address that the server gave", async () => {
+  reply("GET /api/html, a deck");
+  const address = await htmlAddressOf("docs/deck.html");
+  expect([address, asked]).toEqual([
+    JSON.parse(bodyOf("GET /api/html, a deck")).address,
+    [
+      {
+        method: "GET",
+        path: "/api/html?path=docs%2Fdeck.html",
+        headers: { "x-spot-token": TOKEN },
+      },
+    ],
+  ]);
+});
+
+test("Given the server refuses the token, when the page asks for an HTML file's address, then it refuses as Refused, saying to open the address again", async () => {
+  reply("GET /api/html, no token");
+  expect(await rejected(htmlAddressOf("docs/deck.html"))).toEqual({
+    type: Refused,
+    message: REFUSED,
+  });
 });
 
 test("Given where the user stands, when the page has the server keep it, then it puts the value as JSON with the token", async () => {

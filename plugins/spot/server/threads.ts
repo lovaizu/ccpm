@@ -1,13 +1,10 @@
-// Which threads of feedback the page shows: each opened by a comment on a file's lines, on the file
-// as a whole, or on no file, as a question asked before any file, the comments and replies in it
-// each with where it stands until Claude Code's answer comes, then with the answer, with Claude
-// Code's quick word where one came while it waited, with what Claude Code said as it handed it to a
-// subagent where it did, and with each card of questions to choose that its turn asked, which takes
-// one answer of the page's while it's open, until the user resolves the thread.
+// Which threads of feedback the page shows, and where each comment and reply in them stands, with
+// each card of questions to choose that its turn asked, which takes one answer of the page's while
+// it's open, until the user resolves the thread.
 import type { Answers, Choice, Question } from "./choice";
 import { WrongMessage } from "./message";
 import type { Ending } from "./relay";
-import { linesIn, PROGRESS, type Exchange, type Progress, type Thread } from "./thread";
+import { linesIn, onDiffIn, PROGRESS, type Exchange, type Progress, type Thread } from "./thread";
 
 /** A command of the page, without the id that the relay gives it. */
 type Asked = { command: string; params: Record<string, unknown> };
@@ -22,7 +19,11 @@ function commentOf(params: Record<string, unknown>): string {
 
 // The parameters that the mod's hooks/commands.ts names the place by, none for a thread on no file.
 function placeOf(thread: Thread): Record<string, unknown> {
-  return { ...(thread.path !== undefined && { path: thread.path }), ...thread.lines };
+  return {
+    ...(thread.path !== undefined && { path: thread.path }),
+    ...(thread.diff !== undefined && { diff: thread.diff }),
+    ...thread.lines,
+  };
 }
 
 // The open card of `exchange`, its last, where that one hasn't ended.
@@ -79,13 +80,14 @@ export class Threads {
 
   /**
    * Takes the page's command `id` before the mod does, and gives what the mod is to take. A
-   * `comment`, `{ path?, start?, end?, cell?, comment }`, opens a thread under `id`, on no file
-   * where `path` and the lines are left out; a `reply`, `{ thread, comment }`, adds to the thread of
-   * that id, and the mod takes it as `{ path?, start?, end?, cell?, earlier, comment }` of that
-   * thread, `earlier` being each comment and reply in it before this one, oldest first, as
-   * `{ comment, answer? }`, with Claude Code's answer where it came. Any other command passes as it
-   * came. Throws WrongMessage, naming what it accepts, for parameters of neither shape and for a
-   * reply to no thread on the page.
+   * `comment`, `{ path?, diff?, start?, end?, side?, cell?, comment }`, opens a thread under `id`,
+   * on the pull request's diff where `diff` is true, on no file where `path` and the lines are left
+   * out; a `reply`, `{ thread, comment }`, adds to the thread of that id, and the mod takes it as
+   * `{ path?, diff?, start?, end?, side?, cell?, earlier, comment }` of that thread, `earlier`
+   * being each comment and reply in it before this one, oldest first, as `{ comment, answer? }`,
+   * with Claude Code's answer where it came. Any other command passes as it came. Throws
+   * WrongMessage, naming what it accepts, for parameters of neither shape, for `diff` and a side of
+   * the lines that don't go together, and for a reply to no thread on the page.
    */
   take(id: string, asked: Asked): Asked {
     if (asked.command === "comment") return this.#open(id, asked.params);
@@ -104,10 +106,17 @@ export class Threads {
     if (path === undefined && lines !== undefined) {
       throw new WrongMessage('a comment on lines must name their file by its "path"');
     }
+    const diff = onDiffIn(params, lines);
+    if (path === undefined && diff) {
+      throw new WrongMessage(
+        'a comment on the pull request\'s diff must name its file by its "path"',
+      );
+    }
     const comment = commentOf(params);
     const thread: Thread = {
       id,
       ...(path !== undefined && { path }),
+      ...(diff && { diff }),
       ...(lines && { lines }),
       exchanges: [{ id, comment, progress: "taken" }],
     };
@@ -131,7 +140,6 @@ export class Threads {
     return { command: "reply", params: { ...placeOf(thread), earlier, comment } };
   }
 
-  // The comment or reply `id`, with the thread that holds it, where a thread on the page does.
   #exchange(id: string): { thread: Thread; exchange: Exchange } | undefined {
     for (const thread of this.#threads.values()) {
       const exchange = thread.exchanges.find((each) => each.id === id);
@@ -140,8 +148,6 @@ export class Threads {
     return undefined;
   }
 
-  // Changes the comment or reply `id` by `change`, where a thread on the page holds it, and tells
-  // the pages of its thread where `change` gives true, as it changed it.
   #change(id: string, change: (exchange: Exchange) => boolean): void {
     const held = this.#exchange(id);
     if (held !== undefined && change(held.exchange)) this.#tell("thread", held.thread);

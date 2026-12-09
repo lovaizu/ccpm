@@ -29,8 +29,8 @@ def test_a_task_on_its_way_is_due_to_its_next_role() -> None:
     When what's due is asked.
     Then the command is due to its weighing."""
     held = rn_files.steering()
-    held["tasks"][0]["next"] = "weigh"
-    assert due(held) == [f"make\t{rn_files.COMMAND_ID}\tcode\tweigh"]
+    held["tasks"][0]["next"] = "orchestrator"
+    assert due(held) == [f"make\t{rn_files.COMMAND_ID}\tcode\torchestrator"]
 
 
 def test_a_target_deep_in_the_tree_is_found() -> None:

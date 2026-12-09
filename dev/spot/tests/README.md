@@ -56,8 +56,13 @@ that made it:
   [claude-code-2.1.334.json](unit/hooks/recorded/claude-code-2.1.334.json), and for a question to
   choose, from [claude-code-2.1.337.json](unit/hooks/recorded/claude-code-2.1.337.json).
 - [unit/page/browser.ts](unit/page/browser.ts), the browser's requests to spot's server, from
-  [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json) and
-  [chromium-159.json](unit/page/recorded/chromium-159.json).
+  [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json), from
+  [spot-server-0.2.0-html-view.json](unit/page/recorded/spot-server-0.2.0-html-view.json) for the
+  HTML view, and from [chromium-159.json](unit/page/recorded/chromium-159.json).
+- [unit/scripts/gh.ts](unit/scripts/gh.ts), the `gh` that `scripts/pr.ts` runs to learn the pull
+  request's base branch, from [gh-2.105.0.json](unit/scripts/recorded/gh-2.105.0.json). Where the
+  case's Given names a gh that never answers, or none on the `PATH`, the double stands in for that
+  machine, as no record holds a hang or a missing program.
 
 A case whose Given names what the real thing never gives, such as `gh` output that names no pull
 request, or an event that spot's server checks before it sends, changes only that field of a
@@ -69,10 +74,25 @@ Two doubles stand in for parts of spot that no test can load unchanged:
   comment to a plugin's agent, as no command of spot's table takes the mod's agent route yet.
 - In [router.test.ts](unit/page/router.test.ts), `virtual:file-routes` holds the routes that
   filesystem-routing's own scanner reads from `src/routes/`, and each page's module stands in by a
-  page that names its file, as only Vite's plugin serves the module and bun test doesn't compile
-  Solid's JSX.
+  page that names its file, as only Vite's plugin serves a route's module, by the query of its
+  address.
 
-The tests run the server, the scripts, git, and the page's packages themselves, with no double.
+Where happy-dom, the browser that the page's tests run in, departs from the HTML standard on a
+point that a case rests on, the case puts the standard's way back for that point alone, naming its
+section. In [FileView-html.test.ts](unit/page/features/file/FileView-html.test.ts), a message that
+the picker in an HTML file's frame posts to the page carries the frame's window as its source, as
+[posting messages](https://html.spec.whatwg.org/multipage/web-messaging.html#posting-messages)
+says, where happy-dom gives the page's own window. happy-dom records no entry of
+[Resource Timing](https://www.w3.org/TR/resource-timing/) for a file that a frame loads, so in
+[picker.test.ts](unit/server/picker.test.ts) the browser's `PerformanceObserver` hands the picker
+the entries that a case names, and in FileView-html.test.ts a case posts to the page, as the frame,
+the picker's message that names the files the frame loaded. happy-dom lays nothing out, so in
+picker.test.ts a part that a case makes scrolls no further than its content reaches, as
+[`scrollTop`](https://drafts.csswg.org/cssom-view/#dom-element-scrolltop) says.
+
+The tests run the server, the scripts, git, and the page's packages themselves, with no double. A
+case mounts a part of the page as compiled by Solid's own JSX compiler, the one that the page's
+build runs, by [unit/page/jsx.ts](unit/page/jsx.ts).
 
 ## Stages
 

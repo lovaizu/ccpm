@@ -1,9 +1,6 @@
-// How a tree of paths looks: folders first, each with the indicator of whether it's open, the
-// current item marked in the grays, and an item with something to note carrying a count in a gray
-// badge at its row's end, or a gray dot where it holds such an item, so that a folded folder shows
-// it too. An item with something new to act on, and each folder that holds it, carries the pink dot
-// of a new answer in place of the gray one, and beside its count, as the pink marks only what the
-// user acts on.
+// How a tree of paths looks: folders first, the current item marked, and an item with something to
+// note carrying a count or a dot at its row's end, the pink dot of a new answer for what the user
+// acts on alone.
 import {
   Tree as UiTree,
   TreeGroup,
@@ -16,7 +13,6 @@ import {
 import { For, Match, type ParentProps, Show, Switch } from "solid-js";
 import Dot from "./Dot";
 
-// What each row shows at its end, and the words that say it to a screen reader.
 type RowEnds = {
   counts: ReadonlyMap<string, number>;
   marked: ReadonlySet<string>;
@@ -40,8 +36,6 @@ function Sign(props: ParentProps<{ class?: string; label: string }>) {
   );
 }
 
-// The end of the row of `value`: its count where it has one, with the pink dot after it where it's
-// fresh; else the pink dot where it holds a fresh item, or the gray dot where it's marked.
 function RowEnd(props: { value: string; ends: RowEnds }) {
   const fresh = () => props.ends.fresh.has(props.value);
   return (

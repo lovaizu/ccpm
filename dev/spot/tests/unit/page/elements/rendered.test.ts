@@ -37,6 +37,11 @@ function elementsOf(
   return found;
 }
 
+// The marks of `marks` that are leaves, in the order they were made.
+function leavesOf(marks: Map<string, Mark>): Extract<Mark, { kind: "leaf" }>[] {
+  return [...marks.values()].filter((mark) => mark.kind === "leaf");
+}
+
 const kindsOf = (text: string) => {
   const { tree, marks } = render(text);
   return elementsOf(tree, marks).map(({ tag, mark }) =>
@@ -99,31 +104,36 @@ test("Given front matter that the reader can't read, when the Markdown is render
 
 test("Given a tight list with a task, when the Markdown is rendered, then the task's box leads its paragraph and each paragraph is a tight leaf", () => {
   const { tree, marks } = render("- [x] done\n- plain\n");
-  const leaves = [...marks.values()].filter((mark) => mark.kind === "leaf");
   expect([
     elementsOf(tree, marks).map((each) => each.tag),
-    leaves.map((mark) => mark.kind === "leaf" && mark.tight),
+    leavesOf(marks).map((mark) => mark.tight),
   ]).toEqual([
     ["ul", "li", "p", "input", "li", "p"],
     [true, true],
   ]);
 });
 
+test("Given a list whose second item starts a nested list on its own line, when the Markdown is rendered, then each item is marked with the line and the column it starts at, in its order down the text", () => {
+  const { tree, marks } = render("- a\n- - b\n");
+  expect(
+    elementsOf(tree, marks)
+      .filter((each) => each.mark?.kind === "item")
+      .map((each) => each.mark),
+  ).toEqual([
+    { kind: "item", start: { line: 1, column: 1 } },
+    { kind: "item", start: { line: 2, column: 1 } },
+    { kind: "item", start: { line: 2, column: 3 } },
+  ]);
+});
+
 test("Given a loose list, when the Markdown is rendered, then its paragraphs aren't tight", () => {
   const { marks } = render("- one\n\n- two\n");
-  expect([...marks.values()].map((mark) => mark.kind === "leaf" && mark.tight)).toEqual([
-    false,
-    false,
-  ]);
+  expect(leavesOf(marks).map((mark) => mark.tight)).toEqual([false, false]);
 });
 
 test("Given an item of two paragraphs in a tight-looking list, when the Markdown is rendered, then its paragraphs aren't tight", () => {
   const { marks } = render("- one\n\n  more\n- two\n");
-  expect([...marks.values()].map((mark) => mark.kind === "leaf" && mark.tight)).toEqual([
-    false,
-    false,
-    false,
-  ]);
+  expect(leavesOf(marks).map((mark) => mark.tight)).toEqual([false, false, false]);
 });
 
 test("Given alerts named in any case, one empty, a marker with text after it, and a quote of a list, when the Markdown is rendered, then each alert is a marked div without its first line and the others stay quotes", () => {
@@ -190,17 +200,12 @@ test("Given a table row with more cells than its header, when the Markdown is re
 
 test("Given a tight list that holds a list, when the Markdown is rendered, then the paragraphs are tight leaves and the inner list is no leaf", () => {
   const { marks } = render("- a\n  - b\n");
-  expect([...marks.values()].map((mark) => mark.kind === "leaf" && mark.tight)).toEqual([
-    true,
-    true,
-  ]);
+  expect(leavesOf(marks).map((mark) => mark.tight)).toEqual([true, true]);
 });
 
 test("Given a tight list whose item holds a block of raw HTML, when the Markdown is rendered, then the block is a leaf that isn't tight, as only a paragraph of a tight item is", () => {
   const { marks } = render("- <div>x</div>\n- b\n");
-  expect(
-    [...marks.values()].map((mark) => mark.kind === "leaf" && [mark.leaf.type, mark.tight]),
-  ).toEqual([
+  expect(leavesOf(marks).map((mark) => [mark.leaf.type, mark.tight])).toEqual([
     ["html", false],
     ["paragraph", true],
   ]);

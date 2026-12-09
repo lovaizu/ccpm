@@ -30,7 +30,6 @@ import {
 // A drawing of Lucide's: each shape, by its SVG tag, with its attributes.
 type Drawing = [tag: string, attributes: Record<string, string | number | undefined>][];
 
-// The icon of `drawing`, in `class` where given, as the text's color otherwise.
 function Icon(props: { drawing: Drawing; class?: string }): JSX.Element {
   return (
     <svg
@@ -53,52 +52,36 @@ function Icon(props: { drawing: Drawing; class?: string }): JSX.Element {
   );
 }
 
-/** A sun: a disc and its rays. */
 export const Sun = () => <Icon drawing={SunNode} />;
 
-/** A crescent moon. */
 export const Moon = () => <Icon drawing={MoonNode} />;
 
-/** A screen on its stand, as the page follows the system. */
 export const Screen = () => <Icon drawing={Monitor} />;
 
-/** A globe, as the page speaks one language of the world's. */
 export const Globe = () => <Icon drawing={GlobeNode} />;
 
-/** A plus, as something is added. */
 export const Plus = () => <Icon drawing={PlusNode} />;
 
-/** An x, as something closes. */
 export const Cross = () => <Icon drawing={X} />;
 
-/** A chevron pointing down, as something folded opens under it. */
 export const ChevronDown = () => <Icon drawing={ChevronDownNode} />;
 
-/** A chevron pointing up, as something folds away. */
 export const ChevronUp = () => <Icon drawing={ChevronUpNode} />;
 
-/** An arrow pointing up, as something lies above. */
 export const ArrowUp = () => <Icon drawing={ArrowUpNode} />;
 
-/** An arrow pointing down, as something lies below. */
 export const ArrowDown = () => <Icon drawing={ArrowDownNode} />;
 
-/** A circle with an i, as an alert gives a note. */
 export const Info = () => <Icon drawing={InfoNode} />;
 
-/** A light bulb, as an alert gives a tip. */
 export const Bulb = () => <Icon drawing={Lightbulb} />;
 
-/** A speech bubble with an exclamation mark, as an alert says what's important. */
 export const Speech = () => <Icon drawing={MessageSquareWarning} />;
 
-/** A triangle with an exclamation mark, as an alert warns. */
 export const Warning = () => <Icon drawing={TriangleAlert} />;
 
-/** An octagon with an exclamation mark, as an alert cautions. */
 export const Stop = () => <Icon drawing={OctagonAlert} />;
 
-/** A branch of git, as the header shows the one checked out. */
 export const Branch = () => <Icon drawing={GitBranch} />;
 
 /**

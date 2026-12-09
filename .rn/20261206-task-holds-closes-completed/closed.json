@@ -1,0 +1,49 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Give the aim's next the value completed, closed as completed by `steering aim` the way a task left out is closed as canceled, rename the next value weigh to orchestrator in the schemas and scripts, read weigh in an older rn's records as orchestrator, and show each with unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Bring dev/rn/architecture.md and rn's prompts in step with the next value completed and the state named orchestrator, where their words no longer match.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Raise rn's version to 0.14.3 in plugin.json, and say in the CHANGELOG what the change is worth to rn's users.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Keep rn's version at 0.14.2 in plugin.json, and give the fix in the CHANGELOG under Unreleased in place of 0.14.3.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Say an older rn in place of an rn before 0.14.3 in older.py, steering.schema.json, and the docstrings of the unit cases, so that no comment names a version.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

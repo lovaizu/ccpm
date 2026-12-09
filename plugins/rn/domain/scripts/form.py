@@ -1,14 +1,14 @@
-"""Decides whether a JSON value holds to the form that one of rn's schemas gives, by the keywords
-of JSON Schema that rn's schemas use: `type`, `required`, `properties`, `additionalProperties`,
-`items`, `minItems`, `enum`, `const`, `minLength`, `pattern`, and `$ref`, to a definition
-in the same schema or to a part of another schema beside it. A schema that uses another keyword is
-a fault of rn's own, so it refuses that schema rather than pass what it didn't check."""
+"""Decides whether a JSON value holds to the form that one of rn's schemas gives, once its reader
+brings it into that form, such as an older rn's words into this one's, by the keywords of JSON
+Schema that rn's schemas use. A schema that uses another keyword is a fault of rn's own, so it
+refuses that schema rather than pass what it didn't check."""
 
 from __future__ import annotations
 
 import json
 import os
 import re
+from collections.abc import Callable
 from typing import Any
 
 from fault import Wrong
@@ -40,12 +40,15 @@ _CHECKED = {
 _TOLD = {"$schema", "title", "description", "definitions", "$defs"}
 
 
-def held(path: str, schema_path: str, what: str) -> dict[str, Any]:
+def held(
+    path: str, schema_path: str, what: str, read_as: Callable[[Any], Any] | None = None
+) -> dict[str, Any]:
     """A file that one of rn's roles or scripts wrote, read and checked against its schema.
 
-    Takes: the file's path, its schema's path, and what the file is, such as `the steering`, for
-    the message.
-    Gives: the file's JSON.
+    Takes: the file's path, its schema's path, what the file is, such as `the steering`, for
+    the message, and what brings its JSON into the schema's form before it's checked, such as an
+    older rn's words into this one's; absent, the JSON is checked as it is.
+    Gives: the file's JSON, as `read_as` brought it.
     Changes: nothing.
     Refuses: Wrong where no file lies there, it isn't JSON, or it leaves its schema, naming each
     place as `faults` does.
@@ -57,6 +60,8 @@ def held(path: str, schema_path: str, what: str) -> dict[str, Any]:
         raise Wrong(f"{path}: no {what} lies there") from None
     except json.JSONDecodeError as error:
         raise Wrong(f"{path}: {what} isn't JSON: {error}") from None
+    if read_as is not None:
+        value = read_as(value)
     found = faults(value, schema_path)
     if found:
         name = os.path.basename(schema_path)

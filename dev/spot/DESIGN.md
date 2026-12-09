@@ -24,7 +24,12 @@ skill, says why the page looks as it does. The values are in the tokens of
   knows what a press picks. A press picks the unit that says one thing, such as a cell of a table,
   and the comment still names its source lines, so Claude Code finds the place. Each thread is a card in a
   lane beside its element, as Google Docs keeps its comments, and the lane lies beside the file, not
-  over it, so a long talk never hides what it's about.
+  over it, so a long talk never hides what it's about. An HTML file keeps its clicks, so its links
+  and a deck's slides work as in a browser, and **Point** in the file's header makes the next click
+  a pick, as a browser's element picker does. While it's on, the element under the pointer lights
+  in the pink with a 2px edge, as it marks what a press picks, and a pick or Esc turns it off. The
+  threads of an HTML file lie beside the file's header, as the page can't see where the frame lays
+  out each element.
 - **The code reads as it does in the developer's editor.** The code takes the system's monospace
   face and Catppuccin's colors, Latte on a light page and Mocha on a dark one, as an editor colors
   it. The page carries only the languages common in repositories, so every copy of spot stays small.
@@ -39,7 +44,9 @@ skill, says why the page looks as it does. The values are in the tokens of
   with a 1px edge, on the chrome's gray, with GitHub's heading scale and a line under the first two
   levels, so the two views differ at a glance. Its line numbers stay in the margin left of the
   sheet, as they number the source, not the document. Claude Code's answers keep the chrome's
-  compact type, as a card in the lane has no room for a document's.
+  compact type, as a card in the lane has no room for a document's. An HTML file takes neither the
+  sheet nor the line numbers: it fills the pane in a frame, on the browser's own light canvas
+  unless it asks for a dark one, as its own styles say how it looks.
 - **A link in a document takes an underline, not the pink,** as a page full of links would spend
   the pink that marks what the developer acts on.
 - **The page starts in the system's light or dark,** as the terminal beside it does. The dark page
@@ -88,8 +95,9 @@ the pink read as one palette.
 | `mark`             | The selected lines, blocks, and cells, and the open thread's element    |
 | `focus`            | The keyboard focus                                                      |
 | `warn`             | The context used past 85%                                               |
-| `danger`           | What failed, a caution, and a closed pull request's icon                |
-| `note`, `tip`      | The alerts of a note and of a tip, and an open pull request's icon      |
+| `danger`           | What failed, a caution, a closed pull request's icon, a removed block   |
+| `note`             | The alert of a note                                                     |
+| `tip`              | The alert of a tip, an open pull request's icon, and an added block     |
 | `important`        | The alert of what's important, and a merged pull request's icon         |
 
 The alerts take GitHub's hues, blue, green, and purple, dulled toward the grays, as a reader knows

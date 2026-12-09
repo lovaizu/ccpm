@@ -1,0 +1,1 @@
+export{v as createJavaScriptRegexEngine}from"./index-Db1hSse1.js";

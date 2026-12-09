@@ -41,6 +41,48 @@ const OTHER: Thread = READY.threads[0];
 const OTHER_PATH = OTHER.path as string;
 const QUESTION: Thread = { id: "q1", exchanges: [{ id: "q1", comment: "Where to start?" }] };
 const COMMENT = idOf("POST /api/commands, a comment");
+// A thread on a removed line of README.md's diff, answered and not yet seen.
+const ON_DIFF: Thread = {
+  id: "d1",
+  path: "README.md",
+  diff: true,
+  lines: { start: 3, end: 3, side: "old" },
+  exchanges: [{ id: "d1", comment: "Why gone?", answer: "It was stale." }],
+};
+
+test("Given a thread on a file's lines and one on its diff, when the page reads the threads on the diff, then the diff's alone show", () => {
+  setAll([ANSWERED, ON_DIFF]);
+  flush();
+  expect(threadsOn("README.md", true)).toEqual([ON_DIFF]);
+});
+
+test("Given a thread on a file's lines and one on its diff, when the page reads the threads on the file, then the file's alone show", () => {
+  setAll([ANSWERED, ON_DIFF]);
+  flush();
+  expect(threadsOn("README.md", false)).toEqual([ANSWERED]);
+});
+
+test("Given a question on no file and a thread on a diff, when the page reads the questions in PR mode, then the question shows", () => {
+  setAll([QUESTION, ON_DIFF]);
+  flush();
+  expect(threadsOn(undefined, true)).toEqual([QUESTION]);
+});
+
+test("Given threads on a file and on its diff, when the page counts the threads on the diff, then it counts the diff's alone", () => {
+  setAll([ANSWERED, ON_FILE, ON_DIFF]);
+  flush();
+  expect([...countsByPath(true)]).toEqual([["README.md", 1]]);
+});
+
+test("Given an answer not yet seen on a diff and none on the files, when the page lists the files with a new answer on the diff, then it lists the diff's file", () => {
+  restoreView({ seen: ["t1"] });
+  setAll([ANSWERED, ON_DIFF]);
+  flush();
+  expect([[...pathsWithUnseenAnswer(true)], [...pathsWithUnseenAnswer(false)]]).toEqual([
+    ["README.md"],
+    [],
+  ]);
+});
 
 test("Given the threads the server tells as the stream stands, when the page takes them, then each file's threads and counts show, and answers seen of threads gone are forgotten", async () => {
   restoreView({ seen: ["t1", "gone"] });
@@ -49,9 +91,9 @@ test("Given the threads the server tells as the stream stands, when the page tak
   flush();
   await settle();
   expect([
-    threadsOn("README.md"),
-    threadsOn(OTHER_PATH),
-    [...countsByPath()],
+    threadsOn("README.md", false),
+    threadsOn(OTHER_PATH, false),
+    [...countsByPath(false)],
     keptView().seen,
   ]).toEqual([
     [ANSWERED, ON_FILE],
@@ -67,7 +109,11 @@ test("Given the threads the server tells as the stream stands, when the page tak
 test("Given a question on no file among threads on files, when the page takes them, then the questions alone show with no file, and no file counts the question", () => {
   setAll([ANSWERED, QUESTION, OTHER]);
   flush();
-  expect([threadsOn(undefined), threadsOn("README.md"), [...countsByPath()]]).toEqual([
+  expect([
+    threadsOn(undefined, false),
+    threadsOn("README.md", false),
+    [...countsByPath(false)],
+  ]).toEqual([
     [QUESTION],
     [ANSWERED],
     [
@@ -81,7 +127,10 @@ test("Given threads on the page, when the server tells the list again, then the 
   setAll([ANSWERED, ON_FILE]);
   setAll([OTHER]);
   flush();
-  expect([threadsOn("README.md"), [...countsByPath()]]).toEqual([[], [[OTHER_PATH, 1]]]);
+  expect([threadsOn("README.md", false), [...countsByPath(false)]]).toEqual([
+    [],
+    [[OTHER_PATH, 1]],
+  ]);
 });
 
 test("Given no list, when the page takes it as the threads, then it refuses, saying the server sent no list", () => {
@@ -102,13 +151,13 @@ test("Given a thread told opened, then changed, then resolved, when the page tak
   setAll([]);
   put(ON_FILE);
   flush();
-  const opened = threadsOn("README.md");
+  const opened = threadsOn("README.md", false);
   put({ ...ON_FILE, exchanges: [...ON_FILE.exchanges, { id: "r2", comment: "More" }] });
   flush();
-  const changed = threadsOn("README.md");
+  const changed = threadsOn("README.md", false);
   drop("t2");
   flush();
-  expect([opened, changed[0]?.exchanges.length, threadsOn("README.md")]).toEqual([
+  expect([opened, changed[0]?.exchanges.length, threadsOn("README.md", false)]).toEqual([
     [ON_FILE],
     2,
     [],
@@ -147,26 +196,26 @@ test("Given threads on two files, one answered, when the user sees its answers, 
     { ...OTHER, path: "dev/a.md", exchanges: [{ id: "o1", comment: "?" }] },
   ]);
   flush();
-  const before = [...pathsWithUnseenAnswer()];
+  const before = [...pathsWithUnseenAnswer(false)];
   reply("PUT /api/view");
   seeAnswers(ANSWERED);
   flush();
   await settle();
-  expect([before, [...pathsWithUnseenAnswer()]]).toEqual([["README.md"], []]);
+  expect([before, [...pathsWithUnseenAnswer(false)]]).toEqual([["README.md"], []]);
 });
 
 test("Given an answered question on no file and an answered thread on a file, when the page marks the files with unseen answers, then it marks the file alone", () => {
   restoreView({ seen: [] });
   setAll([ANSWERED, { id: "q1", exchanges: [{ id: "q1", comment: "Where?", answer: "Here." }] }]);
   flush();
-  expect([...pathsWithUnseenAnswer()]).toEqual(["README.md"]);
+  expect([...pathsWithUnseenAnswer(false)]).toEqual(["README.md"]);
 });
 
 test("Given a comment on lines, when the page sends it, then it resolves with the comment's id once the server holds it, and taken once the session takes it", async () => {
   open();
   asked.length = 0;
   reply("POST /api/commands, a comment");
-  const sent = await comment("README.md", { start: 1, end: 2 }, "Why?");
+  const sent = await comment("README.md", { start: 1, end: 2 }, "Why?", false);
   settleResult(COMMENT, { submitted: true });
   expect([sent.id, await sent.taken, asked[0]?.body]).toEqual([
     COMMENT,
@@ -175,11 +224,21 @@ test("Given a comment on lines, when the page sends it, then it resolves with th
   ]);
 });
 
+test("Given a comment on removed lines of the pull request's diff, when the page sends it, then it names the file, the diff, the lines, and their side", async () => {
+  open();
+  asked.length = 0;
+  reply("POST /api/commands, a comment");
+  await comment("README.md", { start: 3, end: 4, side: "old" }, "Why?", true);
+  expect(asked[0]?.body).toBe(
+    '{"command":"comment","params":{"path":"README.md","diff":true,"start":3,"end":4,"side":"old","comment":"Why?"}}',
+  );
+});
+
 test("Given a comment on the whole file, when the page sends it, then it names the file alone", async () => {
   open();
   asked.length = 0;
   reply("POST /api/commands, a comment");
-  await comment("README.md", undefined, "Title?");
+  await comment("README.md", undefined, "Title?", false);
   expect(asked[0]?.body).toBe(
     '{"command":"comment","params":{"path":"README.md","comment":"Title?"}}',
   );
@@ -189,14 +248,14 @@ test("Given a question on no file, when the page sends it, then it names no file
   open();
   asked.length = 0;
   reply("POST /api/commands, a comment");
-  await comment(undefined, undefined, "Where to start?");
+  await comment(undefined, undefined, "Where to start?", false);
   expect(asked[0]?.body).toBe('{"command":"comment","params":{"comment":"Where to start?"}}');
 });
 
 test("Given a comment the session doesn't take, when its result comes, then taken fails with spot's message", async () => {
   open();
   reply("POST /api/commands, a comment");
-  const sent = await comment("README.md", undefined, "Title?");
+  const sent = await comment("README.md", undefined, "Title?", false);
   settleResult(COMMENT, {
     error: "spot: Claude Code didn't take the comment: the session was stopped",
   });

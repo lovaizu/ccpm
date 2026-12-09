@@ -83,6 +83,20 @@ export function fetchImage(path: string): Promise<Response> {
   return fetch(`/api/images/${encoded}`, { headers: headers() });
 }
 
+/**
+ * Gives the address, from the server's top, at which the HTML file at `path`, from the
+ * repository's top, shows sandboxed and loads the files of its own folder and the folders under it,
+ * as spot's server/html.ts gives it. Throws Refused where the server refuses the page's token, and
+ * Error, naming the status and the server's answer, where it refuses for another reason.
+ */
+export async function htmlAddressOf(path: string): Promise<string> {
+  const response = await checked(
+    await fetch(`/api/html?${new URLSearchParams({ path })}`, { headers: headers() }),
+  );
+  const { address } = (await response.json()) as { address: string };
+  return address;
+}
+
 // The last value sent to each path that the server keeps a value at, settled once it's answered.
 const keeping = new Map<string, Promise<void>>();
 

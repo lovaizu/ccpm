@@ -135,9 +135,9 @@ COVERAGE_FILE="$scratch/.coverage" held tests coverage report --rcfile="$python"
 SPOT_COVERAGE="$scratch/spot" bun run --cwd dev/spot --silent test
 held tests bun dev/spot/tests/coverage/report.ts "$scratch/spot"
 
-# spot's E2E test plays each of its cases, the golden path of spot's README and a question with no
-# file open, once on each push, on spot's real server and page in Chromium, and its report, which
-# counts each run's records, decides whether they held, as dev/spot/tests/e2e/README.md says. The report runs whether or not Playwright passed, so that it
+# spot's E2E test plays each of its cases once on each push, on spot's real server and page in
+# Chromium, and its report, which counts each run's records, decides whether they held, as
+# dev/spot/tests/e2e/README.md says. The report runs whether or not Playwright passed, so that it
 # says which Then failed and where its record shows it.
 SPOT_E2E_RECORDS="$scratch/e2e" dev/spot/node_modules/.bin/playwright test \
   -c dev/spot/tests/e2e || :
