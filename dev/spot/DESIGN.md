@@ -53,8 +53,14 @@ skill, says why the page looks as it does. The values are in the tokens of
   is a dimmed one, about as light as GitHub's dark dimmed, as a lifted dark reads easier over hours
   than a near-black.
 - **The page speaks the developer's language.** Its own words come in English or Japanese, starting
-  in the browser's language. Claude Code's answers stay in the language of the developer's
-  conversation, as the page only shows them.
+  in the browser's language. A Markdown or `.txt` file written in the other of the two reads in
+  the page's language in its rendered view, as a developer reviews a document by its prose. Each
+  paragraph and heading shows its translation in its own place once it comes, and its words as
+  written until then, so the file reads at once and keeps its layout. Code, diagrams, formulas,
+  tables, and the Source view stay as written, as the review of them rests on the exact text. A
+  `.txt` file opens rendered for this, on the sheet of a document, each paragraph a block that a
+  press picks. Claude Code's answers stay in the language of the developer's conversation, as the
+  page only shows them.
 - **An icon button shows the state in use, and its name on hover the state that a press turns to,**
   as the scheme's icon and the language's EN or JP do. An icon button is 32px with a 16px icon, as
   GitHub's are, so it lines up with a button with words. The icons are Lucide's, a common open set
