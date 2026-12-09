@@ -21,7 +21,9 @@
     {
       "id": "002",
       "task": "Say in the CHANGELOG under Unreleased, Fixed, what the fix is worth to rn's users, keeping rn's version in plugin.json at 0.14.2.",
-      "kind": "general"
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
