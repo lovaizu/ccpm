@@ -13,7 +13,8 @@
               "It comes soon enough after the file opens that the developer waits for it rather than reading the source, even while Claude Code is busy.",
               "Code, diagrams, and formulas stay exactly as written.",
               "A comment on a translated block reaches Claude Code naming the source lines the block comes from."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
