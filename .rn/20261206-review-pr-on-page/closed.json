@@ -140,6 +140,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "plugins/spot/scripts/diff.ts's opening comment says that it refuses a folder that holds a change and gives \"\" with no sides for one that holds none, as the decision on it says; and spot's short description in plugins/spot/.claude-plugin/plugin.json, .claude-plugin/marketplace.json, and the repository's README.md names the diff of the branch's pull request as spot's README's opening sentence does.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

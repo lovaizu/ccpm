@@ -6,8 +6,8 @@
 // null }`: the file's unified diff from `base` to the working tree, or "" where the file is the same
 // in both, and the file's whole text at `base` and in the working tree, from which the page shows the
 // lines that the diff leaves out, or null where it has none to show. It refuses, writing why to its
-// standard error and exiting with 1, what git can't diff, a folder, and a binary diff or one of more
-// than 1 MiB.
+// standard error and exiting with 1, what git can't diff, a folder that holds a change, and a binary
+// diff or one of more than 1 MiB, and gives "" with no sides for a folder that holds none.
 import { rootOf } from "../server/root";
 
 // A larger diff would make the page slow to draw, and the mod reads at most 4 MiB of what a script
