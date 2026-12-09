@@ -21,14 +21,6 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the translation: how a file's prose reaches Haiku through the mod and back with its source lines, and why the page keeps the translations in the browser's storage, replacing DESIGN.md's statement that the page translates only its own words.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "008",
       "task": "Mend the page so that a link to the session that ends while blocks wait for their translation shows its notice once: lose() in dev/spot/src/state/session.ts shows it, and translate() in dev/spot/src/state/translations.ts shows the same message again for the blocks that abandon() fails, though architecture.md's decision says one notice says it.",
       "kind": "code",

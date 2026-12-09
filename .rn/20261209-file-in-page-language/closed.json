@@ -55,6 +55,16 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the translation: how a file's prose reaches Haiku through the mod and back with its source lines, and why the page keeps the translations in the browser's storage, replacing DESIGN.md's statement that the page translates only its own words.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

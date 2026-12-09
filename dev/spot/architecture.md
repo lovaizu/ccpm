@@ -83,10 +83,11 @@ again.
 
 Where the prose of a Markdown or `.txt` file is in the other of English and Japanese, the page
 shows it in its own language. The page answers for which language the file's prose is in, which of
-its blocks are prose, and where each translation shows. The mod answers for what it asks Haiku of
-a block, and Haiku puts the block's words into the page's language. Each translation shows in the
-element of its block, which still names the block's source lines, so a comment on it goes on as
-one on the block as written does.
+its blocks are prose, and where each translation shows. A block's form says whether the block is
+Markdown or plain text. The mod answers for what it asks Haiku of a block, and Haiku puts the
+block's words into the page's language. Each translation shows in the element of its block, which
+still names the block's source lines, so a comment on it goes on as one on the block as written
+does.
 
 ## A comment's way through the session
 
@@ -434,9 +435,8 @@ sequenceDiagram
 - **The page runs no more than one `pr` at a time, and the changes that come during a run share
   the next run.** Each run asks gh over the network. A fix writes many files at once, and each file
   would otherwise start a run of its own.
-
-- **Haiku translates a file's prose, asked by the mod through `$.model.complete`, in one call with
-  no tools on Claude Code's own credentials.** The call starts sooner and costs less than a
+- **The mod asks Haiku to translate a file's prose through `$.model.complete`, in one call with no
+  tools on Claude Code's own credentials.** The call starts sooner and costs less than a
   subagent, and shows neither in the session's conversation nor in its list of agents, so the
   user's talk with Claude Code holds none of it. The file's text goes only to Claude Code, which
   already holds the user's work. Each call counts toward the session's cost, which spot's README
@@ -454,23 +454,23 @@ sequenceDiagram
   and Claude Code finds what the user read.
 - **The page judges the language of a file over all its prose, counting each Japanese character
   as much as an English word, and sends no block of a file written in the page's language.** A
-  sentence in Japanese takes several characters where one in English takes as many words, so a
-  word of the other language among the prose doesn't change the file's language, and a file that
-  the user already reads costs nothing.
+  sentence in Japanese holds about as many characters as the same sentence in English holds words.
+  So a word of the other language among the prose doesn't change the file's language, and a file
+  that the user already reads costs nothing.
 - **The page asks Haiku for at most 8 blocks at once, in the order that the file reads.** The top
-  of the file reads in the page's language first, and a long file comes in no burst that the API's
-  rate limit turns away.
+  of the file reads in the page's language first, and a long file sends no burst of requests that
+  the API's rate limit turns away.
 - **The browser's localStorage keeps each translation, by the page's language, the block's form,
   and the block's text, beyond the page's life.** A translation is the page's alone: the page asks
   for it and reads it, and it rests on the block's text and the page's language, not on the work
   that `.spot/` keeps. So the browser keeps it with no route of the server and no file of its own.
   Each block goes to Haiku once in each language, and a file opened again, or edited by Claude
-  Code, sends only the blocks whose text Haiku hasn't translated yet. Where the browser's room for
-  the page is full, the translations kept before give way, as a block read again only goes to
-  Haiku once more.
+  Code, sends only the blocks whose text Haiku hasn't translated yet. Where the browser's storage
+  for the page is full, the page clears the translations that it kept, as a block read again only
+  goes to Haiku once more.
 - **A block whose translation fails stays as written, and a notice gives the reason, once for each
-  reason.** The file still reads whole. A link to the session that ends fails every block
-  alike, so one notice says it.
+  reason.** The file still reads whole. When the link to the session ends, every waiting block
+  fails for that one reason, so one notice says it.
 
 ## Related documents
 
