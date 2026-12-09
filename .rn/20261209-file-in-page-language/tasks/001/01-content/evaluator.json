@@ -1,0 +1,69 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// Which leaf blocks of Markdown are prose that the page shows translated, the Markdown of the words",
+    "// What the page knows of the translations of a file's prose into the language that it shows: each",
+    "// What Haiku is asked to put a block of a file's prose into the page's language, and which of its",
+    "// How the page shows a Markdown file rendered, as a document on a sheet of its own, its prose in the"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * Gives, tracked, the translation of `source`, the Markdown of a block of a file's prose, into the",
+    " * time that a block is read in a language, it goes to Haiku, after the blocks read before it, at",
+    " * most 8 at a time; where its translation fails, the page notifies the user of why, once for each",
+    " * Gives what Haiku is asked of the page's `params`, `{ \"text\": <a block of Markdown>, \"language\":",
+    " * \"en\" | \"ja\" }`: the block put into the language that the page shows, English or Japanese. Throws",
+    " * Gives the Markdown of the words of `leaf`, a leaf block as rendered.ts marks it, where it's a",
+    " * Gives, tracked, the translation of a block of prose, given the Markdown of its words as"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    " * or undefined for any other block, as code, diagrams, formulas, tables, and raw HTML stay as",
+    "// At most this many blocks go to Haiku at once, in the order the page reads them, the first ones",
+    "// down the file first, so that the top of the file reads in the page's language soonest and the",
+    "  translate: { to: \"model\", request: translateRequest, result: translatedOf },",
+    "  return show(() => plain(element, how, wordsIn(element, leaf, how), kind));"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "import { translationOf } from \"../../../../src/state/translations\";",
+    "          createComponent(FileMarkdown, {",
+    "  await pull(engine, \"http.fetch, the commands, a translation\");"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "(cd dev/checks/typescript && bun install --frozen-lockfile)",
+    "bun run --cwd dev/spot test",
+    "    \"test\": \"bun test --isolate --conditions=browser\""
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "    throw new Error('a translation\\'s \"text\" must be the block of Markdown to translate');",
+    "  if (name === undefined) throw new Error('a translation\\'s \"language\" must be \"en\" or \"ja\"');"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "A reader of a translated paragraph that holds a reference link such as [the guide][guide] or a footnote mark such as [^1], whose definition lies elsewhere in the file, still gets a working link and footnote, and a test named for that edge shows the maintainer it holds. Now proseOf gives \"詳しくは[手引き][guide]と脚注[^1]を見てください。\", and wordsOf of a translation \"See [the guide][guide] and the note[^1].\" gives one plain text node, so the block shows the raw brackets and loses the link and the footnote, and no test names the case."
+  },
+  {
+   "condition": "N6",
+   "good_when": "Every line of the translated words' rendering in Markdown.tsx is one that a case calls for and a test fails without: now dropping the emoji of a translation (`if (emoji !== undefined) putEmoji(tree, emoji);` in translatedIn) or the fallback `paragraph === undefined ? translation` leaves all 505 of the page's tests passing, and the coverage report, which counts only .ts modules, doesn't flag either, so a maintainer who changes them learns nothing from the tests. The case that the code block stays as written is asserted in whole rather than by `sheet.textContent?.includes(\"tidy --check\")`."
+  }
+ ]
+}
