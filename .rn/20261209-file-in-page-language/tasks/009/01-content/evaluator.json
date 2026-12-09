@@ -1,0 +1,69 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// What the page makes of a file by its name: a Markdown or an HTML file, which it renders; code,",
+        "// which it colors and leaves as written; or text, whose prose the developer can read translated.",
+        "// How the page shows a file, or in PR mode its pull request's diff, beside the lane of its threads,",
+        "// and what it shows in their place before a file is picked."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "  return languageIdOf(path) === undefined ? \"text\" : \"code\";",
+        "  const isParagraphs = () => kind() === \"text\" && translated();",
+        "            when={kind() === \"text\" || (kind() === \"markdown\" && isRendered())}",
+        "        props.translated ? (prose: string[]) => translatorOf(prose, \"markdown\") : undefined",
+        "  const [translated, setTranslated] = createSignal(false);"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "// A file and its diff start as written, so that none of the prose goes to Haiku until the developer",
+        "// asks.",
+        "  // A text file shows its lines as written, and by its paragraphs only while translated, as only a",
+        "  // paragraph goes to Haiku whole."
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  page = await mount(() => createComponent(FileView, { path, onDiff: false, onClose: () => {} }));",
+        "          createComponent(FileView, { path: \"docs/a.md\", onDiff, onClose: () => {} }),",
+        "  expect(kindOf(path)).toBe(kind);"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "    expect(shown()).toEqual({",
+        "      lines: [\"1一行目と\", \"2二行目です。\"],",
+        "      paragraphs: [],",
+        "      toggle: [\"Translate\", \"false\"],",
+        "      switch: false,",
+        "      asked: [{ command: \"file\", params: { path } }],"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    \"test\": \"bun test --isolate --conditions=browser\"",
+        "(cd ../checks/typescript && bun install --frozen-lockfile)"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N2",
+      "good_when": "A maintainer who reads FileView's doc to call it in PR mode learns what the diff of a text file such as a .log or .txt shows: the doc now says any file that kindOf() reads as \"text\" has a toggle of translation in its header, yet the diff of such a file opens with none and shows only its lines, so the doc and the page tell the maintainer two things."
+    },
+    {
+      "condition": "N5",
+      "good_when": "A maintainer who moves where the toggle's state lives learns from a failing test, named for its case, when a file picked after another was translated, or a switch between a file and its diff, no longer starts as written, and when the diff of a text file starts showing a toggle or stops showing its lines; today no test says those cases, so such a change passes every test."
+    }
+  ]
+}
