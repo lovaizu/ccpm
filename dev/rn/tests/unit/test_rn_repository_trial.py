@@ -20,6 +20,8 @@ from repo_files import git, write_files
 from repository.trial import folder, removed, starting_state
 
 NAME = "20261126-invoice-from-statement"
+PRACTICE = ".rn/best-practices/invoice/best-practice.json"
+TEMPLATE = ".rn/best-practices/invoice/template.md"
 
 
 @pytest.fixture
@@ -40,6 +42,23 @@ def made(tmp_path: Any) -> WorkPlace:
 
 def round_of(work: WorkPlace) -> str:
     return os.path.join(work.tasks, rn_files.COMMAND_ID, "01-content")
+
+
+def committed_practice(work: WorkPlace) -> None:
+    """Commits a best practice of invoices that the repository keeps for its later work."""
+    write_files(work.worktree, {PRACTICE: '{"goal": {}}\n', TEMPLATE: "# Invoice\n"})
+    git(work.worktree, "add", PRACTICE, TEMPLATE)
+    git(work.worktree, "commit", "-q", "-m", "the best practice of invoices")
+
+
+def files_under(folder: str) -> dict[str, str]:
+    """Each file under the folder by its path there, with its text."""
+    held = {}
+    for top, _, names in os.walk(folder):
+        for name in names:
+            with open(os.path.join(top, name), encoding="utf-8") as f:
+                held[os.path.relpath(os.path.join(top, name), folder)] = f.read()
+    return held
 
 
 def test_the_folder_lies_in_the_temporary_folder_by_its_round(made: WorkPlace, temp: str) -> None:
@@ -86,27 +105,6 @@ def test_a_file_renamed_or_deleted_in_the_index_is_gone_by_its_old_name(made: Wo
     made_at = starting_state(made, round_of(made), run)
     assert sorted(os.listdir(os.path.join(made_at, "invoice"))) == ["print.py"]
     assert not os.path.exists(os.path.join(made_at, ".gitignore"))
-
-
-PRACTICE = ".rn/best-practices/invoice/best-practice.json"
-TEMPLATE = ".rn/best-practices/invoice/template.md"
-
-
-def committed_practice(work: WorkPlace) -> None:
-    """Commits a best practice of invoices that the repository keeps for its later work."""
-    write_files(work.worktree, {PRACTICE: '{"goal": {}}\n', TEMPLATE: "# Invoice\n"})
-    git(work.worktree, "add", PRACTICE, TEMPLATE)
-    git(work.worktree, "commit", "-q", "-m", "the best practice of invoices")
-
-
-def files_under(folder: str) -> dict[str, str]:
-    """Each file under the folder by its path there, with its text."""
-    held = {}
-    for top, _, names in os.walk(folder):
-        for name in names:
-            with open(os.path.join(top, name), encoding="utf-8") as f:
-                held[os.path.relpath(os.path.join(top, name), folder)] = f.read()
-    return held
 
 
 def test_the_starting_state_keeps_the_best_practices_as_committed(made: WorkPlace) -> None:

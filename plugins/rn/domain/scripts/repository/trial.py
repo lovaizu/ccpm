@@ -83,9 +83,9 @@ def _records_removed(made: str) -> None:
         shutil.rmtree(rn, ignore_errors=True)
         return
     for each in os.listdir(rn):
-        path = os.path.join(rn, each)
         if each == _KEPT:
             continue
+        path = os.path.join(rn, each)
         if os.path.isdir(path):
             shutil.rmtree(path)
         else:
