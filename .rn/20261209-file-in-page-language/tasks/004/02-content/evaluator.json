@@ -1,0 +1,79 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "spot is a Claude Code plugin that lets you comment on any lines of any file in your repository, or",
+        "spot is for you when you have Claude Code make a document or code in your repository and you review",
+        "what it made. You point at the exact lines that your feedback is about, talk the fix through in a"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "- spot doesn't translate a file other than Markdown or `.txt` into the page's language: an HTML",
+        "  file, such as a slide deck or a diagram, and a code file, comments and all, open as written."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "spot is in development, at version 0.2.0."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "[MIT](LICENSE)"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "At the end, you have the README of your project fixed where you pointed, after one comment on five",
+        "The page shows the fixed file with no reload, and Claude Code's answer under your reply."
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "spot sends your comment into your Claude Code session as a prompt that names the file and the",
+        "lines, keeps the talk as a thread beside them, and shows the file again each time it changes."
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "### \"Can you review a Japanese file on an English page, or the other way round?\"",
+        "Yes. A Markdown file, or a plain-text file ending in `.txt`, opens rendered, and each of its paragraphs",
+        "until its translation comes. Code blocks, diagrams, math, tables, and raw HTML stay as written, and",
+        "so do the code, math, and URLs within a paragraph. **Source** in the file's header shows the file",
+        "translated block names the source lines it comes from, so Claude Code reads what you read in the",
+        "Claude Haiku translates each block through your Claude Code, apart from the session's",
+        "conversation, so the translation comes while Claude Code is busy, and your conversation never",
+        "holds it. Each block that Haiku translates counts toward the session's cost. Your browser keeps"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "claude plugin install spot@ccpm",
+        "Start Claude Code in your repository and run `/spot:up`. The answer gives the page's address:"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+        "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N5",
+      "good_when": "A reader who reviews files written in the other of English and Japanese learns that spot shows such a file in the page's language before the README tells them which files it doesn't translate. As it stands, nothing above Non-goals says that spot translates, so the reader first meets the translation as a limit in Non-goals, and only learns what it does much further down, in How it works."
+    }
+  ]
+}
