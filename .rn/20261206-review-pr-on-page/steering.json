@@ -20,7 +20,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "013",
+      "task": "Every comment in the repository's source code, its TypeScript, Python, and shell scripts under plugins/, dev/, and .claude/hooks/, says only what a maintainer would be at a loss without: an offered name's interface, what it takes, gives, and refuses, where its types don't say it, and the reason for code that looks odd; each comment that says what the code or its tests already show is cut, and each that says what the code no longer does is corrected. The code's behavior stays as it is, as its unit and E2E tests show, and plugins/spot/dist/ is rebuilt.",
+      "kind": "code",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "PR mode's diff runs from the merge base of the branch and the pull request's base branch to the working tree, read by git on the user's machine, so that each fix shows at once, before its push; gh gives only the base branch's name.",
@@ -48,7 +55,8 @@
     "A comment on an expanded line of a diff keeps its thread beside the line, as the user expands lines to read and comment on them as in GitHub's Files changed; the fixer of the expansion found the thread lands beside the file's header.",
     "PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered, so the user reviews it as they read it; the user asked for it while trying, as it's PR mode's own need. Its Source shows the unified diff. This replaces the decision that PR mode shows the unified diff alone.",
     "The E2E test of PR mode keeps covering the unified diff, a comment on a line of it and its thread beside the line, as well as the rendered diff of a Markdown file, as the E2E test stands for the page's .tsx parts and the unified diff is still what Source and every other file show; the evaluator of task 011's first Round found it covered the rendered diff alone.",
-    "A removed item of a Markdown list shows on the rendered diff as a removed item where it stood in the list, as the CHANGELOG, a list, is what a pull request changes most; the evaluator found it nests inside the next item, unseen on a page."
+    "A removed item of a Markdown list shows on the rendered diff as a removed item where it stood in the list, as the CHANGELOG, a list, is what a pull request changes most; the evaluator found it nests inside the next item, unseen on a page.",
+    "Every comment in the repository's source code is reviewed in this pull request, as the user chose over its own issue: each says only what a maintainer would be at a loss without, by the code best practice's interface note and the refactor-code best practice's rule on comments, as the user found plugins/spot/scripts/diff.ts's opening comment says far more. Only comments change, and the unit and E2E tests show the behavior stays."
   ],
   "rn": "0.14.2"
 }
