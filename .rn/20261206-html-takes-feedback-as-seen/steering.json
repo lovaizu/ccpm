@@ -19,7 +19,26 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "018",
+      "task": "plugins/spot/dist is built from the packages that dev/checks/typescript/bun.lock holds, so that CI's dist check passes.",
+      "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "019",
+      "task": "spot's README claims of what loads from other sites only what holds: an image in a Markdown file and an HTML file that the user opens.",
+      "kind": "readme",
+      "next": "fixer"
+    },
+    {
+      "id": "020",
+      "task": "dev/spot/architecture.md names each permission of the HTML file's sandbox, allow-popups-to-escape-sandbox included, with why.",
+      "kind": "architecture",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The user doesn't talk in this session: a go-between session reads the output and relays the user's answers here, so each question is written to stand on its own.",
@@ -49,7 +68,8 @@
     "The inspector's findings that a change after a review would take are mended before the pull request is asked for review: the CHANGELOG to one short sentence, the architecture document's guard written as its one rule with no exception, DESIGN.md and the page's hint before a file is opened brought to the HTML view, and the pull request's title and description to what the diff holds, in the shape of the recent ones.",
     "try-html/, the samples for the user's try, is deleted, as the try is over.",
     "The branch takes origin/main before the pull request is asked for review, as it conflicts with main and CI can't run; the HTML view is brought to main's comment style and test records in their own mends.",
-    "The HTML view gets no E2E case in this work, as no rule asks one for each feature and the user judged it by their try; it comes back if the user asks."
+    "The HTML view gets no E2E case in this work, as no rule asks one for each feature and the user judged it by their try; it comes back if the user asks.",
+    "The third inspection's findings are mended before the pull request is asked for review: the page built from the lockfile's packages, the README's claim of what loads from other sites, and the reason for each sandbox permission."
   ],
   "rn": "0.14.2"
 }
