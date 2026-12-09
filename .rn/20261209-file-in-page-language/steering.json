@@ -25,8 +25,8 @@
       "task": "Say in plugins/spot/README.md that a file in the other language reads in the page's language, what stays as written, and that it counts toward the session's cost, and add its line to plugins/spot/CHANGELOG.md under Unreleased.",
       "kind": "readme",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "005",
@@ -48,7 +48,8 @@
     "Round 2 of task 002 holds: a plain-text paragraph comes back as plain text. A test that names editing a file and sending only its changed blocks goes to task 003, as the behavior already holds. Only .txt files read as plain text, as the request names plain-text files and nothing has shown a need for others.",
     "Task 003's tests found that the first paragraph of an alert, such as > [!NOTE], is never translated, though alerts are common in the documents a developer reviews; a task mends it, with its test. Its fallback in translatedIn that no translation reaches goes, as no reader meets it and it costs upkeep.",
     "Round 1 of task 003 holds but for one point: comments in FileMarkdown.test.ts that say again what the code shows, such as the file's header listing the tests and the comments on shownBy(), fileOf() and show(); Round 2 takes those out alone and keeps each comment that gives a reason the code can't show. translatedIn's fallback gets no test, as task 007 takes it out.",
-    "Round 2 of task 003 holds: each comment left in the translation's tests gives a reason the code can't show."
+    "Round 2 of task 003 holds: each comment left in the translation's tests gives a reason the code can't show.",
+    "Round 1 of task 004 holds but for one point: the README's Non-goals don't say that only Markdown and .txt files are translated, while its opening suggests HTML slides and diagrams, so a reader expects an HTML file or a code file's comments to read in the page's language too; Round 2 adds that line alone. The README keeps Claude Code 2.1.332 as its requirement, as Claude Code updates itself and no use has shown an older one without $.model.complete."
   ],
   "rn": "0.15.0"
 }
