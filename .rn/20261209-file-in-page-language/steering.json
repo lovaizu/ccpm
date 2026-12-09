@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "007",
-      "task": "Take out the branch of translatedIn in dev/spot/src/elements/Markdown.tsx that shows a translation as it stands where its rendered words hold no paragraph, as wordsOf always gives a paragraph first and no translation reaches that branch.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "004",
       "task": "Say in plugins/spot/README.md that a file in the other language reads in the page's language, what stays as written, and that it counts toward the session's cost, and add its line to plugins/spot/CHANGELOG.md under Unreleased.",
       "kind": "readme",

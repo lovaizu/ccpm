@@ -208,9 +208,9 @@ function translatedIn(translation: string, written: ElementContent[], how: How):
   putEmojiOf(translation, tree);
   const words = renderedOf(tree, translation, how.labels);
   const paragraph = words.tree.children.find((child) => child.type === "element");
-  return paragraph === undefined
-    ? translation
-    : all(footnotesKept(paragraph.children, written), { ...how, marks: words.marks }, false);
+  const said =
+    paragraph?.children ?? /* istanbul ignore next -- wordsOf() gives a paragraph first */ [];
+  return all(footnotesKept(said, written), { ...how, marks: words.marks }, false);
 }
 
 // The words of `leaf`, rendered as `element`: in the translation that `how` gives, once it has

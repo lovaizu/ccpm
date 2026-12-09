@@ -37,6 +37,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Take out the branch of translatedIn in dev/spot/src/elements/Markdown.tsx that shows a translation as it stands where its rendered words hold no paragraph, as wordsOf always gives a paragraph first and no translation reaches that branch.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
