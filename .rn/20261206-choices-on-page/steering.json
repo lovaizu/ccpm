@@ -19,7 +19,26 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "005",
+      "task": "Merge origin/main into the branch, resolving the conflicts in dev/spot/architecture.md, MessageForm.tsx, ThreadChat.tsx and state/feedback.ts so each keeps main's change and the card's, and build plugins/spot/dist/ again.",
+      "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "006",
+      "task": "Bring the comments that this pull request adds or lengthens in step with #175's rule, that a comment says only what a maintainer would be at a loss without.",
+      "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "007",
+      "task": "Say in dev/spot/DESIGN.md and spot's CHANGELOG where the keys' hint now stands and why, and put back main's form of the SANDBOX_NAME paragraph in dev/spot/architecture.md.",
+      "kind": "architecture",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The work answers issue #132, which the user asked for at .rn/20261129-spot/steering.json:97 in #116.",
@@ -35,7 +54,8 @@
     "A card whose call can no longer come back ends too: the server ends every open card when it starts, as when the session resumes, so the page never takes an answer that no call waits for (task 002, Round 2). A card stays keyed by its comment, as Claude Code asks one question at a time and a late answer meeting a second card in the same thread takes the user answering on the page after the terminal within the moment the page shows the first card ended.",
     "On a card's question that takes several options, unticking \"I don't know\" clears it, so the card sends only what it shows picked; at dev/spot/src/features/feedback/ChoiceCard.tsx:79-80 both ticking and unticking gave UNKNOWN, and Send then sent \"I don't know\" that the card no longer showed (task 003, Round 1). The other gaps the trial named stay as they are: a turn interrupted with the dialog open, and a next question reaching the server within 250 ms of the last card's end, wait on what the user's try shows.",
     "ChoiceCard.tsx takes no test of its own: the repository counts unit tests on .ts modules alone and keeps the E2E test to the golden path and the question, and the user's try in the browser shows the card (task 003, Round 2).",
-    "The keys' hint under a message field, such as \"↩ to send · ⇧↩ or ⌃J for a new line\", stands on one row with the field's buttons, right-aligned, at the left of Resolve, where the send button stands when no key sends, so the way to send is always at the bottom right; the user asked for it on the page in this pull request, choosing it over Slack's and GitHub's layouts (user's try, 2026-12-09)."
+    "The keys' hint under a message field, such as \"↩ to send · ⇧↩ or ⌃J for a new line\", stands on one row with the field's buttons, right-aligned, at the left of Resolve, where the send button stands when no key sends, so the way to send is always at the bottom right; the user asked for it on the page in this pull request, choosing it over Slack's and GitHub's layouts (user's try, 2026-12-09).",
+    "Of the inspection's findings: the keys' hint stays in this pull request, as the user chose \"細かいのこのPRで\" on the page; the branch takes main (#175, #179, #181, #172, #174, #183) with its conflicts and the build made again; the comments this pull request lengthens come in step with #175's rule that a comment says only what a maintainer would be at a loss without; the reflow of the SANDBOX_NAME paragraph at dev/spot/architecture.md:195-199 goes back to main's; DESIGN.md's line on the field's send button and its Layout list, and the CHANGELOG, say where the hint now stands and why (inspection, 2026-12-09)."
   ],
   "rn": "0.14.2"
 }
