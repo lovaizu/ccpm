@@ -147,8 +147,6 @@ so far, and Claude Code fixes the README. Your session's conversation holds the 
 
 The page shows the fixed file with no reload, and Claude Code's answer under your reply.
 
-<!-- TODO(rn@ccpm): the run again, once the session hands the fix to a subagent and writes the short report in the thread itself, made by tasks 003 and 004 -->
-
 You press **Resolve** at the bottom right of the thread, and the thread leaves the lane.
 
 ## How it works
@@ -174,26 +172,16 @@ No. spot hands each comment and reply to the session that ran `/spot:up`, as you
 Claude Code knows all that you've talked through so far, and the session's conversation keeps each
 comment and reply of the thread, as if you had typed it there.
 
-### "Who answers you in a thread?"
-
-The session that you talk with, every time, as one person who has others do the work. Claude Code
-hands each question and each change that you ask on the page to a subagent in the background. It
-reads what the subagent gives back, and writes the answer, or what the subagent changed, in your
-thread itself. Each answer gives its conclusion and one reason in one to three plain sentences, in your
-language, and names files or code only when you ask. Where a subagent needs you to decide, Claude
-Code asks you in the thread and passes your answer on.
-
-<!-- TODO(rn@ccpm): the session's instructions, made by task 003, and the report of each subagent going to the session in place of the thread, made by task 004 -->
-
 ### "Does Claude Code's answer land in the right thread?"
 
 Yes. Each prompt names an id of its own, and spot shows the last answer of the turn that the
-prompt started in that prompt's thread alone. Once a subagent gives back what it found or changed,
-the answer that the session writes from it shows in the same thread. A turn that you start in the
-terminal shows in no thread. A reply brings Claude Code its thread so far, so a short reply such as
+prompt started in that prompt's thread alone. A turn that you interrupt shows as interrupted. A
+turn that you start in the terminal shows in no thread. The answer of a subagent goes to the thread
+of its question alone, and your session never gets it, so Claude Code doesn't write of it while it
+works on another comment. A reply brings Claude Code its thread so far, so a short reply such as
 "yes" answers what the thread last asked.
 
-### "Do you go back to the terminal when Claude Code asks you to choose or for permission?"
+### "Do you go back to the terminal when Claude Code asks you to choose?"
 
 No. When Claude Code asks you to choose in a turn that a comment or reply started, the question
 shows as a card in that comment's thread. The card lists every option with its description, none
@@ -204,36 +192,21 @@ you don't know.
 Your answer reaches Claude Code as if you had given it in the terminal. Claude Code then goes on
 with the turn in the same thread. The terminal shows the same question meanwhile. An answer there
 closes the card, so you answer each question once. A turn that you start in the terminal has no
-thread, so you answer its questions in the terminal alone.
-
-Claude Code's requests for permission, such as to edit a file, go the same way. A request in a turn
-that a comment or reply started, or in the subagent at work on it, shows as a card in that
-comment's thread, where you allow or deny it. Where the terminal shows the same request, you answer
-it in either place, and the first answer counts.
-
-<!-- TODO(rn@ccpm): the card that answers a request for permission on the page, made by task 005 -->
+thread, so you answer its questions in the terminal alone. Claude Code's requests for permission,
+such as to edit a file, still show in the terminal alone, as spot doesn't handle them.
 
 ### "What if Claude Code is still at work when you send a comment?"
 
-Claude Code answers it at once. Subagents do the work, so the session that you talk with stays
-free, and you can comment on several places in a row. The thread says where each comment stands,
-from received, through waiting while the session finishes what it's writing, to under way. Where
-the session is still writing, a quick word within seconds says what it's busy with. The full answer
-follows in the same thread once a subagent gives back what it found or changed.
+The comment waits, and Claude Code takes it once it's done, so you can comment on several places in
+a row. The thread says where each comment stands, from received, through waiting while Claude Code
+is busy, to under way. Within seconds, a quick word from Claude Code says what it's busy with, and its
+full answer follows in the same thread.
 
 ### "Do you wait for one answer before you ask the next?"
 
-No. Answers to several questions come back side by side, each in its own thread. Changes to files
-go one at a time, in the order you asked for them, so that two changes never undo each other.
-
-<!-- TODO(rn@ccpm): changes started one at a time in the order they came, made by task 004 -->
-
-### "What if Claude Code fails or you interrupt it?"
-
-When you interrupt a turn, or a turn or a subagent fails, the thread says so where the answer would
-show. The thread gives you a way to send the comment again, so you don't write it anew.
-
-<!-- TODO(rn@ccpm): the failed state in the thread and the way to send the comment again, made by task 004 -->
+No. Claude Code hands each question to a subagent in the background, so answers to several
+questions come back side by side, each in its own thread. Claude Code makes each change to a file
+itself, one at a time, so that two changes never undo each other.
 
 ### "Can you review what a pull request changes?"
 

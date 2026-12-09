@@ -22,12 +22,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Say in dev/spot/architecture.md how a comment goes from the session to a background subagent and back through the session to its thread, how changes are taken one at a time in order, how a permission request goes to the page's card and back, and how a failure reaches the thread.",
-      "kind": "architecture",
-      "refactor": "refactor-doc"
-    },
-    {
       "id": "003",
       "task": "Rewrite the session's instructions in plugins/spot/hooks/handoff.ts so that the session hands each question and change from the page to a background subagent, answers the comment at once, reads each report and writes the answer or the report of the change to the thread itself in one to three plain sentences, and asks in the thread any decision a subagent stops on.",
       "kind": "prompt",
@@ -35,13 +29,13 @@
     },
     {
       "id": "004",
-      "task": "Build with unit tests: the mod gives each subagent's report to the session instead of the thread, posts the session's answer to the thread, starts changes one at a time in the order they came, and reports a failed turn or subagent to the server; the server keeps a failed state on the thread and takes the comment sent again; the page shows the failure in the thread with a way to send the comment again.",
+      "task": "Build with unit tests: the mod gives each subagent's report to the session instead of the thread, posts the session's answer to the thread, starts changes one at a time in the order they came, and reports a failed turn or subagent to the server; the server keeps a failed state on the thread and takes the comment sent again; the page shows the failure in the thread with a way to send the comment again. Add the change that the user meets, the failed state and sending again, under ## [Unreleased] in spot's CHANGELOG.",
       "kind": "code",
       "refactor": "refactor-code"
     },
     {
       "id": "005",
-      "task": "Build with unit tests: the mod takes a permission request in a turn or subagent from a page thread to the server by classic.PermissionRequest, leaves the terminal's dialog open beside it where there is one, and answers with whichever comes first; the server keeps it on its thread; the page shows a card in the thread to allow or deny it.",
+      "task": "Build with unit tests: the mod takes a permission request in a turn or subagent from a page thread to the server by classic.PermissionRequest, leaves the terminal's dialog open beside it where there is one, and answers with whichever comes first; the server keeps it on its thread; the page shows a card in the thread to allow or deny it. Add the card under ## [Unreleased] in spot's CHANGELOG.",
       "kind": "code",
       "refactor": "refactor-code"
     }
@@ -58,9 +52,9 @@
     "The user checks the work by trying it on spot's page, several questions and changes in a row as comments, seeing that each answer comes back at once in its thread from the session, short and plain, and reads spot's README on the page too.",
     "A background subagent has no one to ask for permission, so its request is denied unless a hook answers it; Claude Code's mod event classic.PermissionRequest lets spot answer it from the page, returning allow or deny, or next(e) to leave it to the terminal (plugin-authoring 2.1.337 types/claude-code.d.ts:11099-11115, 24520-24521). Answering permission requests on the page is therefore part of this work, as without it a change handed to a subagent can't go through.",
     "The deliverables, agreed by the user: plugins/spot/README.md, saying in How it works that the session is the one contact, that permission requests are answered on the page, and that a failure shows in the thread and the comment can be sent again, replacing its sentence that permission requests stay in the terminal; plugins/spot/hooks/handoff.ts, the session's instructions; plugins/spot/hooks/register.ts, routing each subagent's report to the session, sending changes one at a time in order, and taking permission requests and failures to the page; plugins/spot/server/ and dev/spot/src/features/feedback/, a card to answer a permission request and a failed state in the thread with a way to send the comment again; dev/spot/architecture.md, unit tests under dev/spot/tests/unit/, and spot's CHANGELOG under ## [Unreleased].",
-    "The user sees the README first, once made, and the rest starts on their word.",
     "As in #178, plugin.json's version stays as it is, and the E2E test stays to the golden path and the question; the user's try on the page shows the rest.",
-    "Of task 001's first trial, both findings go in, as each leaves a reader with two answers to one question: How it works says one thing on when Claude Code takes a comment, so \"What if Claude Code is still at work when you send a comment?\" says the session answers at once while subagents work, and \"Does Claude Code's answer land in the right thread?\" says that the answer the session writes after a subagent's report lands in the comment's thread; the Walkthrough's run, in which the session edits a file itself, is a record of a real run, so it stays until tasks 003 and 004 let it be taken again, and a TODO(rn@ccpm) mark says so (task 001, Round 1)."
+    "Of task 001's first trial, both findings go in, as each leaves a reader with two answers to one question: How it works says one thing on when Claude Code takes a comment, so \"What if Claude Code is still at work when you send a comment?\" says the session answers at once while subagents work, and \"Does Claude Code's answer land in the right thread?\" says that the answer the session writes after a subagent's report lands in the comment's thread; the Walkthrough's run, in which the session edits a file itself, is a record of a real run, so it stays until tasks 003 and 004 let it be taken again, and a TODO(rn@ccpm) mark says so (task 001, Round 1).",
+    "The user decided that neither the README nor dev/spot/architecture.md states a specification: this work changes how spot works inside, and what the user meets of it is the small UX they leave to the work, so the README's changes of task 001 go back to main's, task 002 is dropped, and the work goes straight to the code. spot's CHANGELOG takes only what the user meets, the permission card and the failed state with sending again, each with the task that makes it. Bringing both documents to what they should hold, without specification, is the user's request too, and where it's done is theirs to decide (2026-12-09)."
   ],
-  "rn": "0.14.2"
+  "rn": "0.15.0"
 }

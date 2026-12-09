@@ -9,6 +9,13 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Say in dev/spot/architecture.md how a comment goes from the session to a background subagent and back through the session to its thread, how changes are taken one at a time in order, how a permission request goes to the page's card and back, and how a failure reaches the thread.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "closed": "canceled"
     }
   ]
 }
