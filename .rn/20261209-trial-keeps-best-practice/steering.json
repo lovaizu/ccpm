@@ -18,14 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Rewrite the opening sentence of plugins/rn/domain/scripts/repository/trial.py so that it says only what the module is for, not what its code does, as code N4 asks.",
-      "kind": "code",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #182.",

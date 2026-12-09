@@ -1,8 +1,5 @@
-"""Decides where the folder of the people's starting state lies and what it holds, in which an
-evaluator tries a deliverable: a folder named by its Round in the system's temporary folder,
-holding the work as it stands in its worktree, as its people would get it, and nothing of how rn
-made it but the best practices that the repository keeps for its later work, removed once the role
-that tried it ends."""
+"""Decides the folder in which an evaluator tries a deliverable as its people would meet it: where
+it lies and what it holds."""
 
 from __future__ import annotations
 

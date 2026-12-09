@@ -18,6 +18,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Rewrite the opening sentence of plugins/rn/domain/scripts/repository/trial.py so that it says only what the module is for, not what its code does, as code N4 asks.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
