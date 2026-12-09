@@ -1,10 +1,5 @@
-# Proper nouns that keep their capitals in a heading, as the Google style
-# says of names. lovaizu/repofiles accepts the first two in its own StylesPath,
-# which the StylesPath of ccpm replaces.
-# MIT and SPDX are the names that license readers know a license and its list
-# by, so a README writes them unchanged. rn and spot are product names, and
-# ccpm names this repository and its marketplace, which begins the title of an
-# issue that no one plugin holds. Each is lowercase in its own headings too.
+# lovaizu/repofiles accepts the first two in its own StylesPath, which the
+# StylesPath of ccpm replaces.
 Claude Code
 README
 MIT
@@ -12,16 +7,13 @@ SPDX
 ccpm
 rn
 spot
-# The abbreviation of end-to-end, which the architecture best practice names
-# a test level by, in a heading too.
 E2E
 # The verb by which rn's design tree best practice says a change reaches a
 # node, as `tree touched` lists them, not a tap on a screen.
 touch
-# The keywords of a test case's Given, When, and Then, after Gherkin, which
-# keep their capitals in a heading too. Each takes its lowercase as well, as
-# the ordinary words when, then, and given are in a heading, where Vale
-# counts a word that differs from an accepted term as a wrong capital.
+# Each takes its lowercase as well, as the ordinary words when, then, and
+# given are in a heading, where Vale counts a word that differs from an
+# accepted term as a wrong capital.
 [Gg]iven
 [Ww]hen
 [Tt]hen
