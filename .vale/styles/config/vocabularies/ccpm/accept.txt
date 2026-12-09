@@ -2,12 +2,14 @@
 # says of names. lovaizu/repofiles accepts the first two in its own StylesPath,
 # which the StylesPath of ccpm replaces.
 # MIT and SPDX are the names that license readers know a license and its list
-# by, so a README writes them unchanged. rn and spot are product names,
-# lowercase in their own headings too.
+# by, so a README writes them unchanged. rn and spot are product names, and
+# ccpm names this repository and its marketplace, which begins the title of an
+# issue that no one plugin holds. Each is lowercase in its own headings too.
 Claude Code
 README
 MIT
 SPDX
+ccpm
 rn
 spot
 # The abbreviation of end-to-end, which the architecture best practice names

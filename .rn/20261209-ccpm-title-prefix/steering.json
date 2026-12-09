@@ -24,7 +24,10 @@
     "The user chose `ccpm:` as the first word of the title of an issue that no one plugin holds, as it is the repository's name and stands beside `rn:` and `spot:`.",
     "The user chose to change only the titles of issues; the titles of pull requests and commits stay as the recent ones are, as the issue's desired state names issues alone.",
     "The user chose to put `ccpm:` at the head of the titles of the open issues with no prefix, #176, #177, and #185, once the rule is made; a new title keeps each issue's link and number.",
-    "The user judges the work by reading the changed line of the rule and the list of issues; no other check is run."
+    "The user judges the work by reading the changed line of the rule and the list of issues; no other check is run.",
+    "Round 1 of task 001 holds: the rule gives an issue that no one plugin holds the title `ccpm: <what it should be>`, with the reason in its rationale.",
+    "The English check stopped the new titles of #176, #177, and #185, as Google.Headings reads the lowercase ccpm as a wrong capital, while rn and spot pass as names in the vocabulary. ccpm is the name of the repository and its marketplace, so the user agreed to accept it in the vocabulary beside rn and spot, in this pull request, before the titles change. It is a small mend, so it goes to one fixer, with no refactor.",
+    "The titles after ccpm: begin in lowercase, as those after rn: and spot: do, and #176 drops its second ccpm."
   ],
   "rn": "0.14.2"
 }
