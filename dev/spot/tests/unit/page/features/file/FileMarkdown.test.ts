@@ -23,7 +23,11 @@ const FOURTH = "00000000-0000-4000-8000-000000000004";
 
 // FileMarkdown reads the address for its links, so it mounts under a router as on the page. A
 // function as `text` stands for an edit to the file on the disk reaching the page.
-async function show(text: string | (() => string), ids = [FIRST, SECOND]): Promise<HTMLElement> {
+async function show(
+  text: string | (() => string),
+  ids = [FIRST, SECOND],
+  translated = true,
+): Promise<HTMLElement> {
   setLanguage("en");
   flush();
   open();
@@ -40,6 +44,7 @@ async function show(text: string | (() => string), ids = [FIRST, SECOND]): Promi
             },
             selected: undefined,
             onPick: () => {},
+            translated,
           }),
       },
     ],
@@ -62,6 +67,15 @@ function shownBy(sheet: HTMLElement, selector: string): Array<[string | null, st
     element.textContent ?? "",
   ]);
 }
+
+test("Given a Markdown file in Japanese on a page in English with translation off, when it opens, then its blocks show as written, and the page asks for no translation", async () => {
+  const sheet = await show(fileOf("原文", "そのまま読みます。"), [], false);
+  expect([shownBy(sheet, "h1"), shownBy(sheet, "p"), asked]).toEqual([
+    [["1", "原文"]],
+    [["3", "そのまま読みます。"]],
+    [],
+  ]);
+});
 
 test("Given a Markdown file in Japanese on a page in English, when it opens, then its blocks show as written, and the page asks for the translation of its heading and its paragraph alone", async () => {
   const sheet = await show(fileOf("見出し", "`tidy` を**今**実行します。"));

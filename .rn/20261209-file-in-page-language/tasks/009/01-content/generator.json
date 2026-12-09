@@ -1,0 +1,28 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/features/diff/DiffMarkdown.tsx",
+    "dev/spot/src/features/file/FileMarkdown.tsx",
+    "dev/spot/src/features/file/FileView.tsx",
+    "dev/spot/src/features/file/kinds.ts",
+    "dev/spot/src/i18n/en.ts",
+    "dev/spot/src/i18n/ja.ts",
+    "dev/spot/tests/unit/page/features/file/FileMarkdown.test.ts",
+    "dev/spot/tests/unit/page/features/file/FileView-markdown.test.ts",
+    "dev/spot/tests/unit/page/features/file/FileView-text.test.ts",
+    "dev/spot/tests/unit/page/features/file/kinds.test.ts",
+    "plugins/spot/dist/assets/_.404_-C3W4BuqF.js",
+    "plugins/spot/dist/assets/_.404_-VS6jbpQB.js",
+    "plugins/spot/dist/assets/core-DNqJhVlO.js",
+    "plugins/spot/dist/assets/core-Duzn5uZ9.js",
+    "plugins/spot/dist/assets/engine-javascript-BU62mMG1.js",
+    "plugins/spot/dist/assets/engine-javascript-ZGe8IFg9.js",
+    "plugins/spot/dist/assets/index-CRQwMaPj.js",
+    "plugins/spot/dist/assets/index-wk-WBnGb.js",
+    "plugins/spot/dist/assets/shiki-BsEeaRXS.js",
+    "plugins/spot/dist/assets/shiki-N-vVHXls.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CSOBfq3U.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CisdKttA.js",
+    "plugins/spot/dist/index.html"
+  ]
+}

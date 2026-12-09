@@ -1,5 +1,5 @@
 // How the page shows a Markdown file rendered, as a document on a sheet of its own, its prose in the
-// page's language, each leaf block, each line of a code block, and each table cell an element that
+// page's language once the developer asks for it, each leaf block, each line of a code block, and each table cell an element that
 // the user picks for a comment on the source lines it comes from.
 import type { JSX } from "@solidjs/web";
 import type { Code } from "mdast";
@@ -57,9 +57,10 @@ function CodeLines(props: {
 }
 
 /**
- * Shows `text`, Markdown of the file at `path`, rendered, the words of each paragraph and heading in
- * the page's language once Haiku has translated them, where the file's prose is written in the
- * other language, as translatorOf() of state/translations.ts says, each leaf block an element picked
+ * Shows `text`, Markdown of the file at `path`, rendered: where `translated` is true, the words of
+ * each paragraph and heading in the page's language once Haiku has translated them, where the
+ * file's prose is written in the other language, as translatorOf() of state/translations.ts says,
+ * and where it's false, as written, none of them going to Haiku. Each leaf block an element picked
  * for a comment on the lines that it comes from, as FileMarkdown says, each pick on `side` of the
  * pull request's diff where `side` is given, and each element marked only where `selected` lies on
  * that side too. Where `around` is given, each leaf block shows as `around` gives it, given its lines
@@ -71,6 +72,7 @@ export function PickedMarkdown(props: {
   text: string;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
+  translated: boolean;
   side?: "old" | "new";
   around?: (lines: { start: number; end: number }, block: JSX.Element) => JSX.Element;
   item?: ShowItem;
@@ -138,7 +140,9 @@ export function PickedMarkdown(props: {
       cell={cell}
       image={image}
       files={files}
-      translating={(prose) => translatorOf(prose, "markdown")}
+      translating={
+        props.translated ? (prose: string[]) => translatorOf(prose, "markdown") : undefined
+      }
     />
   );
 }
@@ -176,7 +180,7 @@ export function MarkdownSheet(props: ParentProps<{ path: string }>) {
 
 /**
  * Shows `text`, the Markdown file at `path`, rendered on a sheet of its own, its prose in the page's
- * language, as PickedMarkdown says. Each leaf block, each line of a code block's code, and each
+ * language where `translated` is true, or as written where it's false, as PickedMarkdown says. Each leaf block, each line of a code block's code, and each
  * table cell is an element that a press picks, calling `onPick` with the source lines it comes
  * from, a cell's with the cell, and a line of code's, with Shift held, with the lines from the one
  * of that block picked before. Each element is marked where `selected` holds its lines, a cell only
@@ -188,6 +192,7 @@ export default function FileMarkdown(props: {
   text: string;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
+  translated: boolean;
 }) {
   return (
     <Show when={props.text.trim() !== ""} fallback={<Hint>{t("file.empty")}</Hint>}>
@@ -197,6 +202,7 @@ export default function FileMarkdown(props: {
           text={props.text}
           selected={props.selected}
           onPick={props.onPick}
+          translated={props.translated}
         />
       </MarkdownSheet>
     </Show>

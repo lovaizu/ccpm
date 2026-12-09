@@ -46,13 +46,7 @@ import FileLines from "./FileLines";
 import FileHtml from "./FileHtml";
 import FileMarkdown from "./FileMarkdown";
 import FileText from "./FileText";
-
-// The names of a Markdown file, as GitHub renders one: its extension, case aside.
-const MARKDOWN = /\.(?:md|markdown)$/i;
-// The names of an HTML file, as a browser opens one from the disk: its extension, case aside.
-const HTML = /\.html?$/i;
-// The names of a plain-text file: its extension, case aside.
-const TEXT = /\.txt$/i;
+import { kindOf } from "./kinds";
 
 function views() {
   return [
@@ -62,7 +56,23 @@ function views() {
 }
 
 function isRenderedAt(path: string): boolean {
-  return MARKDOWN.test(path) && keptView().rendered !== false;
+  return kindOf(path) === "markdown" && keptView().rendered !== false;
+}
+
+// A file and its diff start as written, so that none of the prose goes to Haiku until the developer
+// asks.
+function TranslateToggle(props: {
+  when: boolean;
+  pressed: boolean;
+  onPressed: (on: boolean) => void;
+}) {
+  return (
+    <Show when={props.when}>
+      <Toggle pressed={props.pressed} onPressed={props.onPressed} hint={t("file.translateDoes")}>
+        {t("file.translate")}
+      </Toggle>
+    </Show>
+  );
 }
 
 function ViewSwitch(props: { when: boolean; rendered: boolean; onChoose?: () => void }) {
@@ -288,12 +298,15 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     changesOf(props.path);
     return linesOf(props.path);
   });
-  // A Markdown, an HTML, or a plain-text file shows rendered, unless the user turned the switch to
-  // Source.
-  const isHtml = () => HTML.test(props.path);
-  const isText = () => TEXT.test(props.path);
-  const canRender = () => MARKDOWN.test(props.path) || isHtml() || isText();
+  // A Markdown or an HTML file shows rendered, unless the user turned the switch to Source.
+  const kind = () => kindOf(props.path);
+  const isHtml = () => kind() === "html";
+  const canRender = () => kind() === "markdown" || isHtml();
   const isRendered = () => canRender() && keptView().rendered !== false;
+  const [translated, setTranslated] = createSignal(false);
+  // A text file shows its lines as written, and by its paragraphs only while translated, as only a
+  // paragraph goes to Haiku whole.
+  const isParagraphs = () => kind() === "text" && translated();
   // Whether Point is on, so that a click on the HTML file picks a part of it.
   const [pointing, setPointing] = createSignal(false);
   // Esc turns Point off where focus lies on the page, as the picker in the frame does where it lies
@@ -308,8 +321,8 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   // The lines that each element of the rendered file comes from, in their order, while it shows so;
   // none for an HTML file, whose threads lie beside its header.
   const elements = createMemo(() => {
+    if (isParagraphs()) return textElementsOf(lines());
     if (!isRendered()) return undefined;
-    if (isText()) return textElementsOf(lines());
     return isHtml() ? [] : elementsOf(lines().join("\n"));
   });
   const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
@@ -325,10 +338,15 @@ function OpenFile(props: { path: string; onClose: () => void }) {
       onDiff={false}
       onClose={() => props.onClose()}
       loading={t("file.loading")}
-      rendered={isRendered()}
+      rendered={isRendered() || isParagraphs()}
       fill={isRendered() && isHtml()}
       header={
         <>
+          <TranslateToggle
+            when={kind() === "text" || (kind() === "markdown" && isRendered())}
+            pressed={translated()}
+            onPressed={setTranslated}
+          />
           <Show when={isRendered() && isHtml()}>
             <Toggle pressed={pointing()} onPressed={setPointing} hint={t("file.pointDoes")}>
               {t("file.point")}
@@ -355,7 +373,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
               onStop={() => setPointing(false)}
             />
           </Match>
-          <Match when={isRendered() && isText()}>
+          <Match when={isParagraphs()}>
             <FileText path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
           </Match>
           <Match when={isRendered()}>
@@ -364,6 +382,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
               text={lines().join("\n")}
               selected={selected()}
               onPick={onPick}
+              translated={translated()}
             />
           </Match>
         </Switch>
@@ -395,6 +414,7 @@ function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElem
 // A Markdown file shows rendered, unless the user turned the switch to Source or the diff gives
 // neither side of the file whole.
 function OpenDiff(props: { path: string; onClose: () => void }) {
+  const [translated, setTranslated] = createSignal(false);
   const base = createMemo(async () => (await pullRequest()).base);
   const diff = createMemo(() => {
     changesOf(props.path);
@@ -425,7 +445,19 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
       onClose={() => props.onClose()}
       loading={t("diff.loading")}
       rendered={rendered() !== undefined}
-      header={<ViewSwitch when={MARKDOWN.test(props.path)} rendered={isRenderedAt(props.path)} />}
+      header={
+        <>
+          <TranslateToggle
+            when={rendered() !== undefined}
+            pressed={translated()}
+            onPressed={setTranslated}
+          />
+          <ViewSwitch
+            when={kindOf(props.path) === "markdown"}
+            rendered={isRenderedAt(props.path)}
+          />
+        </>
+      }
       body={(selected, onPick) => (
         <Show
           when={rendered()}
@@ -449,6 +481,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
               shown={shownDiff()}
               selected={selected()}
               onPick={onPick}
+              translated={translated()}
             />
           )}
         </Show>
@@ -520,7 +553,12 @@ function NoFile(props: { onDiff: boolean }) {
  * Shows the file at `path`, from the repository's top, or its pull request's diff where `onDiff` is
  * true, beside the lane of its threads, its header's x calling `onClose`; or, where `path` is
  * undefined, what to do in its place, beside the lane of the questions on no file. Each other file,
- * and each switch between the file and its diff, starts afresh, with no draft of a comment.
+ * and each switch between the file and its diff, starts afresh, with no draft of a comment, and as
+ * written, translation off. A Markdown file in its rendered view, and any file that kindOf() of
+ * kinds.ts reads as "text", has a toggle of translation in its header. While it's on, the file's
+ * prose shows in the page's language: a Markdown file's in the rendered view, and a text file's by
+ * its paragraphs, each an element picked for a comment on its lines. While it's off, a text file
+ * shows by its lines. A code or an HTML file has no toggle and stays as written.
  */
 export default function FileView(props: {
   path: string | undefined;
