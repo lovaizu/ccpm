@@ -1,0 +1,45 @@
+{
+  "result": "evaluated",
+  "good": [
+    {"condition": "N1", "lines": [
+      "spot is a Claude Code plugin that lets you comment on any lines of any file in your repository, or",
+      "spot is for you when you have Claude Code make a document or code in your repository and you review",
+      "what it made. You point at the exact lines that your feedback is about, talk the fix through in a",
+      "thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a"
+    ]},
+    {"condition": "N2", "lines": [
+      "- spot doesn't post your comments on the pull request: the comments and their threads stay in your",
+      "- spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.",
+      "- spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'"
+    ]},
+    {"condition": "N3", "lines": [
+      "spot is in development, at version 0.2.0."
+    ]},
+    {"condition": "N4", "lines": [
+      "[MIT](LICENSE)"
+    ]},
+    {"condition": "N5", "lines": [
+      "### \"Who answers you in a thread?\"",
+      "### \"Do you go back to the terminal when Claude Code asks you to choose or for permission?\"",
+      "### \"Do you wait for one answer before you ask the next?\"",
+      "### \"What if Claude Code fails or you interrupt it?\""
+    ]},
+    {"condition": "N7", "lines": [
+      "spot sends your comment into your Claude Code session as a prompt that names the file and the",
+      "lines, keeps the talk as a thread beside them, and shows the file again each time it changes."
+    ]},
+    {"condition": "N9", "lines": [
+      "- Claude Code 2.1.337 or later: `claude --version` shows it.",
+      "claude plugin install spot@ccpm",
+      "Start Claude Code in your repository and run `/spot:up`. The answer gives the page's address:"
+    ]},
+    {"condition": "N10", "lines": [
+      "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+      "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+    ]}
+  ],
+  "more": [
+    {"condition": "N8", "good_when": "A reader who wonders whether a second comment has to wait gets one answer from How it works. Now \"What if Claude Code is still at work when you send a comment?\" says the comment waits and Claude Code takes it once it's done, while \"Do you wait for one answer before you ask the next?\" says Claude Code answers each comment at once as subagents do the work. Once it's good, the reader reads that the session answers a new comment at once while subagents work, and the statuses the thread shows fit that. In the same way, \"Does Claude Code's answer land in the right thread?\" still speaks of the last answer of the turn that the prompt started, and the reader also learns there that the answer the session writes after a subagent comes back lands in the same thread."},
+    {"condition": "N6", "good_when": "The reader sees in the walkthrough the run that How it works now promises: the session hands the fix to a subagent and writes the short report in the thread itself. Now the session's conversation in the walkthrough shows the session make the edit itself, which the reader takes as the opposite of \"Claude Code hands each question and each change that you ask on the page to a subagent\"."}
+  ]
+}
