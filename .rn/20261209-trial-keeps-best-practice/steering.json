@@ -29,7 +29,8 @@
     "The work answers issue #182.",
     "The trial's folder keeps .rn/best-practices/ for every Round, not only a best practice's, as it's the repository's, which its people meet once merged and which practice.py reads as the project's own, not a work's record; the issue's desired state keeps out only the work's own records.",
     "The user judges the work by reading the diff of trial.py and its unit tests, shown once the code task is made; no E2E run of rn checks it.",
-    "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json at 0.14.2 and gives its change to the CHANGELOG under Unreleased."
+    "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json at 0.14.2 and gives its change to the CHANGELOG under Unreleased.",
+    "The user agreed to the diff of trial.py and its unit tests as shown once task 001 was made, and task 002 went on to the CHANGELOG."
   ],
   "rn": "0.14.2"
 }
