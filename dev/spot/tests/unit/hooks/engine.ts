@@ -2,9 +2,8 @@
 // which a test raises with the events that a real session raised, and a `$` whose every call gives
 // what the real engine gave, each from a record of recorded/claude-code-2.1.334.json, or of
 // recorded/claude-code-2.1.337.json for a question to choose, each saying how it was recorded, or
-// with a field of the case's own where its Given names it. A call that the
-// test gave no answer fails, naming the call, so that a body that calls the engine once too often
-// shows it.
+// with a field of the case's own where its Given names it. A call that the test gave no answer
+// fails, naming the call, so that a body that calls the engine once too often shows it.
 import type { EngineInterface, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
 import asked from "./recorded/claude-code-2.1.337.json";
@@ -86,8 +85,9 @@ export type Engine = {
   /** Has every call of `route` that no `answer` is left for answer with the recorded `name`. */
   always: (route: string, name: CallName) => void;
   /**
-   * Raises the event `name`, or, for tool.run and tool.call, `<event> <tool>`, with `e`, and gives what spot's
-   * hook gave; `next(e)` gives what `next` returns, or else the event as the hook passed it on.
+   * Raises the event `name`, or, for tool.run and tool.call, `<event> <tool>`, with `e`, and gives
+   * what spot's hook gave; `next(e)` gives what `next` returns, or else the event as the hook
+   * passed it on.
    */
   raise: (name: string, e: unknown, next?: (e: unknown) => unknown) => Promise<unknown>;
   /** Runs, once, each timer that `$.clock.every` set and that wasn't cancelled. */
