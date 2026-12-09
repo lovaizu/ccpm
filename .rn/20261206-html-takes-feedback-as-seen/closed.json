@@ -106,6 +106,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "dev/spot/DESIGN.md says why the page shows an HTML file as it looks in its frame, and how Point lights the element under the pointer, beside its principles for lines and rendered Markdown.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

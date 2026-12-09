@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "013",
-      "task": "dev/spot/DESIGN.md says why the page shows an HTML file as it looks in its frame, and how Point lights the element under the pointer, beside its principles for lines and rendered Markdown.",
-      "kind": "general",
-      "next": "fixer"
-    },
-    {
       "id": "014",
       "task": "The page's hint before a file is opened, file.pick in en.ts and ja.ts, says that an HTML file opens as it looks and that Point picks an element to comment on.",
       "kind": "code",
