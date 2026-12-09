@@ -61,6 +61,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Raise the Claude Code that spot's README says it needs to 2.1.337 or later, and say so under ## [Unreleased] in spot's CHANGELOG.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -31,7 +31,7 @@ spot is in development, at version 0.2.0.
 ## Requirements
 
 - macOS or Linux: `uname` shows it.
-- Claude Code 2.1.332 or later: `claude --version` shows it.
+- Claude Code 2.1.337 or later: `claude --version` shows it.
 - Mods, the plugin hooks that `/spot:up` runs on, kept on as Claude Code sets them by default: in
   a folder that holds no mod, `claude plugin test` prints `no hooks module to load`.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:

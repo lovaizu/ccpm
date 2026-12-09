@@ -11,6 +11,7 @@
 ### Changed
 
 - The keys that send a comment or a reply show at the bottom right of its field, where a button to send shows when no key sends.
+- spot needs Claude Code 2.1.337 or later, in place of 2.1.332, as the card for choices relies on how that version closes the terminal's dialog once you answer on the page.
 
 ## [0.2.0] - 2026-12-03
 
