@@ -69,6 +69,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Make the reason for 2.1.337 in spot's CHANGELOG say only what is known: the card was tried on 2.1.337, and on an older one it wasn't.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
