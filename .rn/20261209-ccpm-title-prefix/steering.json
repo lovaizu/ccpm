@@ -12,7 +12,7 @@
               "Read as whoever opens an issue reads it, the rule leads them to begin the title of an issue that no one plugin holds with `ccpm:`.",
               "With `ccpm:` beside `rn:` and `spot:`, a reader of the list sees where each piece of work lies from the first word alone."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
@@ -29,7 +29,8 @@
     "Round 1 of task 001 holds: the rule gives an issue that no one plugin holds the title `ccpm: <what it should be>`, with the reason in its rationale.",
     "The English check stopped the new titles of #176, #177, and #185, as Google.Headings reads the lowercase ccpm as a wrong capital, while rn and spot pass as names in the vocabulary. ccpm is the name of the repository and its marketplace, so the user agreed to accept it in the vocabulary beside rn and spot, in this pull request, before the titles change. It is a small mend, so it goes to one fixer, with no refactor.",
     "The titles after ccpm: begin in lowercase, as those after rn: and spot: do, and #176 drops its second ccpm.",
-    "The user found the sentence that task 002 added to the comment of accept.txt says nothing the list doesn't show, and only makes each change of the list change its comment too. The user asked for each comment of the file to be reviewed and each such one removed. A comment stays only where it holds a reason that the list can't show, such as why a term that lovaizu/repofiles accepts is accepted again, why the verb touch is accepted, and why given, when, and then are accepted in lowercase too. It is a mend of what a closed task made, so it goes to one fixer, with no refactor."
+    "The user found the sentence that task 002 added to the comment of accept.txt says nothing the list doesn't show, and only makes each change of the list change its comment too. The user asked for each comment of the file to be reviewed and each such one removed. A comment stays only where it holds a reason that the list can't show, such as why a term that lovaizu/repofiles accepts is accepted again, why the verb touch is accepted, and why given, when, and then are accepted in lowercase too. It is a mend of what a closed task made, so it goes to one fixer, with no refactor.",
+    "The inspector found three points. The pull request held only Closes #185, so the orchestrator wrote its description in the shape of #183 and #175. Its title names the rule alone, which is what the work is for; the vocabulary is the means the rule takes, so the title stays. The cut of the comments of accept.txt stays in this pull request, as the user asked for it here while trying the work."
   ],
   "rn": "0.14.2"
 }
