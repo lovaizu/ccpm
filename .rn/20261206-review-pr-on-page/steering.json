@@ -20,14 +20,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "012",
-      "task": "spot's README, CHANGELOG, and dev/spot/architecture.md tell that PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered, and the architecture's Decision on the unified diff alone says why it now holds for Source only.",
-      "kind": "readme",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "PR mode's diff runs from the merge base of the branch and the pull request's base branch to the working tree, read by git on the user's machine, so that each fix shows at once, before its push; gh gives only the base branch's name.",

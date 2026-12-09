@@ -193,10 +193,14 @@ itself, one at a time, so that two changes never undo each other.
 
 ### "Can you review what a pull request changes?"
 
-Yes. **PR** in the page's header lists the files that your branch's pull request changes, and a
-file opens as its diff, colored by its language. In the diff, you select added or removed lines and
-comment on them, as on a file. The prompt names the file, the lines, and their side of the diff:
-old for removed lines, and new for the rest. The prompt also says that the comment is on the pull
+Yes. **PR** in the page's header lists the files that your branch's pull request changes. A
+Markdown file opens rendered with its diff on it, as **Local** opens it rendered: the page marks
+each block that the pull request adds to as added, and shows each block that it removes where it
+stood, marked as removed. **Source** in the file's header, and any other file, shows the diff,
+colored by its language, and a press beside a change shows the unchanged lines around it. You
+select added or removed lines of the diff, or blocks of the rendered file, and comment on them, as
+on a file. The prompt names the file, the lines, and their side of the diff: old for removed lines,
+and new for the rest. The prompt also says that the comment is on the pull
 request's diff, so Claude Code commits and pushes each fix to the pull request. **Local** brings
 back your repository's files as they stand.
 

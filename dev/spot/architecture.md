@@ -45,7 +45,9 @@ A switch in the page's header picks one of two modes. Local shows the repository
 stand, and PR shows the files that the branch's pull request changes. In PR mode, the page asks
 `pr` for the pull request's files and for the commit where the branch left its base branch. When
 the user opens a file, the page asks `diff` for the file's unified diff from that commit to the
-working tree. `pr` takes the base branch's name from gh and the rest from git.
+working tree, and for the file's whole text on each side. The page shows a Markdown file rendered
+with its diff on it, and Source and every other file as the unified diff. `pr` takes the base
+branch's name from gh and the rest from git.
 
 The page asks `pr` again on each `changed` event, and asks `diff` again on each change to the open
 file. Each fix then shows in the file list and in the diff as Claude Code writes it. The file list
@@ -198,12 +200,23 @@ sequenceDiagram
   list does.
 - **`diff` refuses a binary file and a diff of more than 1 MiB.** A larger diff would make the page
   slow to draw, and the mod reads at most 4 MiB of what a script writes.
-- **`@pierre/diffs` draws the diff, at a pinned version, as the unified diff alone.** It
-  highlights with Shiki, which the page already uses, and takes a unified patch as git gives it.
-  The threads lie in the page's own lane beside their lines, as they do beside a file's lines in
-  Local mode. The page sets its look by the library's own CSS variables and reads the library's
-  kinds of lines, and an update of the library may change both. The unified diff alone is the
-  least that serves the review.
+- **`@pierre/diffs`, at a pinned version, draws the unified diff that Source and every file that
+  isn't Markdown show.** It highlights with Shiki, which the page already uses, and takes a unified
+  patch as git gives it. With the whole text of each side that `diff` gives, it shows the unchanged
+  lines around a change on the user's press, so the user reads a change in its context. The threads
+  lie in the page's own lane beside their lines, as they do beside a file's lines in Local mode. The
+  page sets its look by the library's own CSS variables and reads the library's kinds of lines, and
+  an update of the library may change both. Source shows a Markdown file's numbered lines in Local
+  mode, and a file that isn't Markdown has no rendered view, so the unified diff is the least that
+  serves the review of each.
+- **PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered.**
+  The user reviews a Markdown file as they read it. The page renders the file in the working tree
+  and marks each block that the diff adds lines to as added. Before such a block, the page shows
+  the blocks that the diff removes in its place, rendered from the side where the branch left the
+  base branch and marked as removed. A removed item of a list shows among the items of its list, as
+  a list such as the CHANGELOG is what a pull request changes most. A comment on a block names its
+  lines and its side, as one on lines of the unified diff does.\
+  Over: the unified diff alone, which shows a Markdown file's source, not how it reads.
 - **A comment's lines lie on one side of the diff: `old` for removed lines, counted in the file
   where the branch left the base branch, and `new` for added and unchanged lines, counted in the
   working tree.** A line's number names a line only in its version of the file, and the prompt names

@@ -100,6 +100,14 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "spot's README, CHANGELOG, and dev/spot/architecture.md tell that PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered, and the architecture's Decision on the unified diff alone says why it now holds for Source only.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
