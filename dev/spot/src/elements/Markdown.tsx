@@ -2,8 +2,8 @@
 // written, in GitHub's Markdown, rendered as GitHub renders it, as rendered.ts turns it into
 // elements: headings, lists, emphasis, code, quotes, tables, links, raw HTML, footnotes, alerts,
 // math and emoji, in the look of a document or a compact one, as prose.ts gives them, and each leaf
-// block, as leaves.ts tells them, each table's cell, and each image of the repository shown as the
-// caller asks.
+// block, as leaves.ts tells them, each item of a list, each table's cell, and each image of the
+// repository shown as the caller asks.
 import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
 import type { Element, ElementContent, Root as HastRoot } from "hast";
@@ -30,6 +30,15 @@ import UnshownImage from "./UnshownImage";
  * renders it.
  */
 export type ShowLeaf = (leaf: Leaf, rendered: () => JSX.Element) => JSX.Element;
+
+/**
+ * What shows in place of an item of a list: given where it starts in the text, its line and its
+ * column, each counted from 1, and a function that gives it as Markdown renders it, as `<li>`.
+ */
+export type ShowItem = (
+  start: { line: number; column: number },
+  rendered: () => JSX.Element,
+) => JSX.Element;
 
 /**
  * What shows in a table's cell in place of its content: given the cell, by the line of the text that
@@ -64,11 +73,12 @@ export type FileLinks = {
   open: (path: string, fragment: string | undefined) => void;
 };
 
-// How the caller shows each leaf block, each table's cell, each image of the repository and each
+// How the caller shows each leaf block, each item of a list, each table's cell, each image of the repository and each
 // link to a file of it, the look, the path of the text that a path in it starts from, and what each
 // marked element is.
 type How = {
   leaf?: ShowLeaf;
+  item?: ShowItem;
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
@@ -283,6 +293,10 @@ function one(element: Element, how: How): JSX.Element {
   switch (what?.kind) {
     case "leaf":
       return leafOf(element, what, how);
+    case "item": {
+      const rendered = () => plain(element, how, all(element.children, how, false));
+      return how.item === undefined ? rendered() : how.item(what.start, rendered);
+    }
     case "cell":
       return cellOf(element, what, how);
     case "formula":
@@ -330,7 +344,8 @@ function one(element: Element, how: How): JSX.Element {
  * compact where it's not given, as prose.ts gives it. A path in it starts from the folder of the
  * file at `path`, or from the repository's top where it's not given. Where `leaf` is given, each
  * leaf block shows as `leaf` gives it, the leaf's `position` naming the lines of `text` it comes
- * from, counted from 1, and where `cell` is given, each table's cell shows what `cell` gives in
+ * from, counted from 1, where `item` is given, each item of a list shows as `item` gives it, and
+ * where `cell` is given, each table's cell shows what `cell` gives in
  * place of its content. Each image of the repository shows as `image` gives it, or as its alt text
  * with why where it isn't given. A link to a heading of the text scrolls to it, and one to a file of
  * the repository leads where `files` says, or shows as its text where it isn't given.
@@ -340,6 +355,7 @@ export default function Markdown(props: {
   look?: Look;
   path?: string;
   leaf?: ShowLeaf;
+  item?: ShowItem;
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
@@ -387,6 +403,7 @@ export default function Markdown(props: {
           (now.tree as HastRoot).children as ElementContent[],
           {
             leaf: props.leaf,
+            item: props.item,
             cell: props.cell,
             image: props.image,
             files: props.files,

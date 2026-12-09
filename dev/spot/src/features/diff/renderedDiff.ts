@@ -1,9 +1,10 @@
 // Which blocks the diff of a Markdown file shows rendered, in their order down the page: each leaf
-// block of the file in the working tree, added where the diff adds any of its lines; before it, the
-// blocks of the file where the branch left the base branch that the diff removes in its place, each
-// run of them as a text of its own; and which of those elements a comment or a thread on lines of a
-// side lies beside.
-import type { Leaf } from "../../elements/leaves";
+// block of the file in the working tree, added where the diff adds any of its lines; before it, or
+// before the item of a list that it starts, the blocks of the file where the branch left the base
+// branch that the diff removes in its place, each run of them as a text of its own; and which of
+// those elements a comment or a thread on lines of a side lies beside.
+import type { Nodes } from "mdast";
+import { type Leaf, treeOf } from "../../elements/leaves";
 import type { LineRange } from "../../state/feedback";
 import type { Diff } from "../../state/pullRequest";
 import { elementsOf, leavesShownIn, markedOf } from "../file/element";
@@ -23,17 +24,25 @@ export type DiffElement = {
   at: number;
 };
 
+/** Where a node of Markdown starts: its line and its column, each counted from 1. */
+type Start = { line: number; column: number };
+
 /**
  * The rendered diff: `removedAt(line)`, the texts of the runs of removed blocks that show before
- * the new side's block whose first line is `line`, or after the last block where `line` is
- * undefined, in order, or [] where none does; each text holds its blocks' lines of the old side
- * with each line before them blank, so that each block keeps its line's number, and with the
- * indent that its lines share taken off, so that an item of a list nested deep reads as an item.
- * `isAdded(lines)`, whether the diff adds any of `lines` of the new side; and `elements`, each
- * element of the page in its order down the page.
+ * the new side's block whose first line is `line`, where no item of a list starts on that line, or
+ * after the last block where `line` is undefined, in order, or [] where none does; each text holds
+ * its blocks' lines of the old side with each line before them blank, so that each block keeps its
+ * line's number, and with the indent that its lines share taken off, so that an item of a list
+ * nested deep reads as an item. `removedBeforeItem(start)`, the texts of the runs that show before
+ * the new side's item of a list that starts at `start`, as removedAt() gives them, where it's the
+ * outermost of the items that start on that line, so that a removed item shows among the items of
+ * its list, not inside the next one; or [] for any other item. `isAdded(lines)`, whether the diff
+ * adds any of `lines` of the new side; and `elements`, each element of the page in its order down
+ * the page.
  */
 export type RenderedDiff = {
   removedAt: (line: number | undefined) => string[];
+  removedBeforeItem: (start: Start) => string[];
   isAdded: (lines: { start: number; end: number }) => boolean;
   elements: DiffElement[];
 };
@@ -47,12 +56,26 @@ export function sidesOfDiff(diff: Diff): Sides | undefined {
   return diff.sides ?? wholeSidesOf(diff.diff);
 }
 
-// The lines of `leaf`, counted from 1.
-function linesOf(leaf: Leaf): { start: number; end: number } {
+// The lines of `node`, counted from 1.
+function linesOf(node: Nodes): { start: number; end: number } {
   return {
-    start: leaf.position?.start.line ?? /* istanbul ignore next -- treeOf() places each leaf */ 1,
-    end: leaf.position?.end.line ?? /* istanbul ignore next -- treeOf() places each leaf */ 1,
+    start: node.position?.start.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
+    end: node.position?.end.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
   };
+}
+
+// The column that the outermost item of a list within `node` that starts on each line starts at,
+// by that line, as an item that starts on the line of another, as in `- - a`, lies within it.
+function itemsIn(node: Nodes, columns = new Map<number, number>()): Map<number, number> {
+  if ("children" in node) for (const child of node.children) itemsIn(child, columns);
+  // Set after the items within it, so that the outermost one stays.
+  if (node.type === "listItem") {
+    columns.set(
+      linesOf(node).start,
+      node.position?.start.column ?? /* istanbul ignore next -- treeOf() places each node */ 1,
+    );
+  }
+  return columns;
 }
 
 // The line of the new side that the line `old` of the old side lies at, by `hunks`: the line itself
@@ -126,7 +149,8 @@ function holdsAny(lines: Set<number>, start: number, end: number): boolean {
  * whose whole text on each side is `sides`, as RenderedDiff says. A removed block is a leaf block of
  * the old side, as leaves.ts tells them, that holds a removed line; it shows before the first block
  * of the new side that ends at or after the line that its first line lies at there, as the diff
- * lines the sides up, or after the last block where none does. Removed blocks in a row that show
+ * lines the sides up, or before the outermost item of a list that starts on that block's first
+ * line, or after the last block where none does. Removed blocks in a row that show
  * before the same block make one run, and a block that the diff keeps, or one that shows before
  * another block, starts a new run.
  */
@@ -138,7 +162,9 @@ export function renderedDiffOf(diff: string, sides: Sides): RenderedDiff {
     ),
   );
   const runs = runsOf(hunks, sides, leavesShownIn(sides.new));
-  const removedAt = (line: number | undefined) =>
+  const items = itemsIn(treeOf(sides.new));
+  // The texts of the runs that show before the new side's block whose first line is `line`.
+  const before = (line: number | undefined) =>
     runs
       .filter((run) => run.before === line)
       .map((run) => runTextOf(sides.old, run.start, run.end));
@@ -148,13 +174,14 @@ export function renderedDiffOf(diff: string, sides: Sides): RenderedDiff {
     );
   // A leaf's first element starts on the leaf's first line, before which its removed runs show.
   const elements = elementsOf(sides.new).flatMap((element): DiffElement[] => [
-    ...oldIn(removedAt(element.lines.start)),
+    ...oldIn(before(element.lines.start)),
     { side: "new", ...element },
   ]);
   return {
-    removedAt,
+    removedAt: (line) => (line !== undefined && items.has(line) ? [] : before(line)),
+    removedBeforeItem: ({ line, column }) => (items.get(line) === column ? before(line) : []),
     isAdded: ({ start, end }) => holdsAny(added, start, end),
-    elements: [...elements, ...oldIn(removedAt(undefined))],
+    elements: [...elements, ...oldIn(before(undefined))],
   };
 }
 

@@ -10,6 +10,7 @@ const PILOTS = join(import.meta.dir, "..", "..", "e2e", "records", "pilot");
 const PILOT = join(PILOTS, "golden-path");
 const QUESTION_PILOT = join(PILOTS, "question");
 const PR_DIFF_PILOT = join(PILOTS, "pr-diff");
+const PR_RENDERED_PILOT = join(PILOTS, "pr-diff-rendered");
 
 // Gives a copy of the golden path's pilot's records, with the record `file` changed by `change`,
 // line by line for a record of lines of JSON, or as one object for run.json.
@@ -51,6 +52,10 @@ test("Given the question's pilot's records, when the checks read them, then they
 
 test("Given the pull request's diff's pilot's records, when the checks read them, then they find no fault", () => {
   expect(faultsOf(PR_DIFF_PILOT)).toEqual([]);
+});
+
+test("Given the rendered diff's pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(PR_RENDERED_PILOT)).toEqual([]);
 });
 
 test("Given a run of the question whose page took the golden path's steps, when the checks read it, then the order fails at the first step of the golden path's own", () => {

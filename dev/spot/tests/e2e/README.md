@@ -35,11 +35,15 @@ The pull request's diff is PR mode's golden path, the review of a pull request t
 [How it works in spot's README](../../../../plugins/spot/README.md#how-it-works) describes. It
 runs on tidy checked out on a pull request's branch, as [pull-request.sh](pull-request.sh) makes
 it, whose one commit has `README.md` install tidy with pipx in place of pip. The user switches to
-PR and opens `README.md`'s diff, which shows rendered, with the blocks that the diff removes and
-adds marked. The user comments on line 10, in the removed code block, then asks a fix on the added
-paragraph of line 7. The case stands for the page's parts that render the diff and lay the threads
-beside its blocks, which the unit tests leave out.
-[pr-diff.spec.ts](pr-diff.spec.ts) checks these Thens:
+PR, opens `README.md`'s diff, and shows its source, the unified diff that @pierre/diffs draws. The
+user comments on the removed line 10, then asks a fix on the added line 7. The rendered diff is the
+same review on `README.md`'s diff as it opens, rendered, with the blocks that the diff removes and
+adds marked: the user comments on line 10 in the removed code block, then on the added paragraph
+of line 7. The two cases stand for the page's parts that draw each view of the diff and lay the
+threads beside its lines and blocks, which the unit tests leave out, so that an update of
+@pierre/diffs that breaks them fails one. They send the same messages, so the rendered diff
+replays the pull request's diff's record. [pr-diff.spec.ts](pr-diff.spec.ts) plays each, and
+checks these Thens in each:
 
 - the comment's prompt names the removed line of the old side of the diff
 - the answer shows in the thread beside the removed line
@@ -47,9 +51,10 @@ beside its blocks, which the unit tests leave out.
 - the answer shows in the thread beside the added line
 - the fix shows in the diff with no reload
 
-A thread is beside its line where its card's top and the top of the line's element lie less than
-the element's height apart, as the lane puts the open thread's card at its element's top. Each such
-Then keeps that distance as `offset`.
+A thread is beside its line where its card's top and the top of the line's element, its number in
+the unified diff and its block in the rendered one, lie less than the element's height apart, as
+the lane puts the open thread's card at its element's top. Each such Then keeps that distance as
+`offset`.
 
 For each Then of each case, [report.ts](report.ts) counts the runs of the case that it held in, out
 of the runs that ran as the case means. For each counted run, it gives the line of the run's
@@ -79,7 +84,7 @@ stops at a failed step keeps each record up to that step.
 
 - `run.json`: what the run took and how it went. It holds the run's case, by the title of its
   spec's test, the versions of spot, Bun, Playwright, and Chromium, and the Claude Code and the
-  model of the replies that the double replays, and, for the pull request's diff, the version of
+  model of the replies that the double replays, and, for a case on a pull request, the version of
   gh whose record the double of gh replays. It also holds how the demo project stood as the run
   started, and how the run ended, with its error.
 - `page.jsonl`: one line for each step of the case that the run took, in order, by its name in
@@ -94,8 +99,8 @@ stops at a failed step keeps each record up to that step.
 
 Each run starts from a clean environment of its own, in the system's temporary folder: a fresh demo
 project, made by its case's script, a home of its own, spot's data folder, and the socket between
-the server and the double. For the pull request's diff, it also holds the pull request's origin and
-the double of gh. The harness, [harness.ts](harness.ts), removes it however the run ends.
+the server and the double. For a case on a pull request, it also holds the pull request's origin
+and the double of gh. The harness, [harness.ts](harness.ts), removes it however the run ends.
 
 ## Checks of a run
 
@@ -124,7 +129,7 @@ each prompt by that table too, so that the prompt that the Thens check is the on
 submits. It replays each reply only to the very prompt of its record, so a page that sends other
 lines gets no answer.
 
-The double of gh stands in for GitHub's `gh` command in the pull request's diff, as no pull
+The double of gh stands in for GitHub's `gh` command in the cases on a pull request, as no pull
 request on GitHub comes from the demo project. It answers `gh pr view --json baseRefName`, the
 one call of `scripts/pr.ts`, as gh 2.105.0 did for a branch with an open pull request to main, by
 the record that the unit tests' double of gh replays,
@@ -151,9 +156,9 @@ The golden path's pilot's [mod.jsonl](records/pilot/golden-path/mod.jsonl) shows
 server's status.
 
 Make a case's record again with the Claude Code that changes it, from the top of the repository,
-with the case's slug in `case.ts`, `golden-path`, `question`, or `pr-diff`, and the script that
-makes its demo project, `dev/spot/tests/e2e/pull-request.sh` for `pr-diff` and
-`dev/spot/video/demo.sh` for the others:
+with the case's slug in `case.ts`, `golden-path`, `question`, or `pr-diff`, whose record the
+rendered diff replays too, and the script that makes its demo project,
+`dev/spot/tests/e2e/pull-request.sh` for `pr-diff` and `dev/spot/video/demo.sh` for the others:
 
 ```console
 sh <script> /tmp/tidy-record
@@ -172,8 +177,9 @@ old one.
    three runs of its case. The runs didn't differ, so one run of each case on each push is enough.
    [records/three-runs/](records/three-runs/)
 
-The pull request's diff came after the other two, through the same stages: its pilot is in
-[records/pilot/pr-diff/](records/pilot/pr-diff/), and its three runs are in
+The pull request's diff and the rendered diff came after the other two, through the same stages:
+their pilots are in [records/pilot/pr-diff/](records/pilot/pr-diff/) and
+[records/pilot/pr-diff-rendered/](records/pilot/pr-diff-rendered/), and their three runs are in
 [records/three-runs/](records/three-runs/), each thread 1 pixel from its element's top in every run.
 
 The report on either folder answers yes.

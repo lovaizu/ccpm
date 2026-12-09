@@ -1,14 +1,15 @@
 // PR mode's golden path, on spot's real server and page in Chromium, with the double of the mod
 // replaying Claude Code's recorded replies and the double of GitHub CLI naming the pull request's
-// base branch: the user switches to PR, opens README.md's diff, rendered with the blocks that it
-// removes and adds marked, and comments on a line of a removed code block and on an added
-// paragraph, each thread beside its block, and the fix that the second comment asks shows in the
-// rendered diff as an added block.
+// base branch, in each view of README.md's diff: the user switches to PR, opens README.md's diff,
+// as its source, the unified diff that @pierre/diffs draws, or rendered, with the blocks that it
+// removes and adds marked, and comments on the removed line 10 and on the added line 7, each thread
+// beside its line, or the block that holds it, and the fix that the second comment asks shows in
+// the diff.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
-import { ADDED, PR_DIFF, REMOVED } from "./case";
-import { expect, loadOf, openMarked, shownStart, test } from "./harness";
+import { ADDED, PR_DIFF, PR_RENDERED, REMOVED } from "./case";
+import { expect, loadOf, openMarked, shownStart, test, type Spot } from "./harness";
 import { replyOf } from "./recorded";
 
 const [ON_REMOVED, ON_ADDED] = PR_DIFF.messages;
@@ -16,30 +17,67 @@ const [ON_REMOVED, ON_ADDED] = PR_DIFF.messages;
 const ON_OLD = `line ${REMOVED.start} of the old side`;
 const ON_NEW = `line ${ADDED.start} of the new side`;
 
-// The rendered element of the line `start` on its side, `old` for a removed block and `new` for an
-// added one: the frame that carries its line, inside the run of removed blocks, `<del>`, or the
-// added block, `<ins>`, that holds it.
-function elementOf(page: Page, { start, side }: { start: number; side: "old" | "new" }): Locator {
-  const block = side === "old" ? '[data-side="old"]' : "ins";
-  return page.locator(`${block} [data-line="${start}"]`);
-}
+/** A commented line: its number, and its side, `old` for a removed line and `new` for an added one. */
+type Place = { start: number; side: "old" | "new" };
 
-// The number of the element `element` of the line `start`, which the user clicks to pick it.
-function numberOf(element: Locator, { start }: { start: number }): Locator {
-  return element.getByRole("button", { name: `Line ${start}`, exact: true });
-}
+/**
+ * A view of the diff: the case played in it; `show`, what the user does to show it once the diff
+ * opens; `elementOf`, the element of a commented line, beside which its thread lies; `numberOf`,
+ * the number of that element, which the user clicks to pick it; and `addedOf`, the added line or
+ * block that shows `line`.
+ */
+type View = {
+  played: typeof PR_DIFF | typeof PR_RENDERED;
+  show: (spot: Spot, page: Page) => Promise<void>;
+  elementOf: (page: Page, place: Place) => Locator;
+  numberOf: (element: Locator, place: Place) => Locator;
+  addedOf: (page: Page, line: string) => Locator;
+};
+
+// The unified diff, as @pierre/diffs draws it in its shadow tree, which Playwright's selectors reach
+// into: each line's element is its number, which the user clicks, as a click on the line's code
+// would have Playwright scroll the code sideways to the code's middle first, which a user's click
+// doesn't.
+const UNIFIED: View = {
+  played: PR_DIFF,
+  show: (spot, page) =>
+    spot.did("show its source", () => page.getByRole("radio", { name: "Source" }).click()),
+  elementOf: (page, { start, side }) => {
+    const kind = side === "old" ? "change-deletion" : "change-addition";
+    return page.locator(
+      `[data-gutter] > [data-column-number="${start}"][data-line-type="${kind}"]`,
+    );
+  },
+  numberOf: (element) => element,
+  addedOf: (page, line) =>
+    page.locator('[data-content] > [data-line-type="change-addition"]', { hasText: line }),
+};
+
+// The rendered diff: each line's element is the frame that carries its line, inside the run of
+// removed blocks, `<del>`, or the added block, `<ins>`, that holds it, with its number.
+const RENDERED: View = {
+  played: PR_RENDERED,
+  show: async () => {},
+  elementOf: (page, { start, side }) => {
+    const block = side === "old" ? '[data-side="old"]' : "ins";
+    return page.locator(`${block} [data-line="${start}"]`);
+  },
+  numberOf: (element, { start }) =>
+    element.getByRole("button", { name: `Line ${start}`, exact: true }),
+  addedOf: (page, line) => page.locator("ins", { hasText: line }),
+};
 
 // How far, in pixels, the top of the thread's row, `row`, which tops its card, lies from the top of
-// the element, `line`, once both show.
+// the line's element, `line`, once both show.
 async function offsetOf(row: Locator, line: Locator): Promise<number> {
   const [card, number] = [await row.boundingBox(), await line.boundingBox()];
   if (card === null || number === null) throw new Error("the thread or its line isn't shown");
   return card.y - number.y;
 }
 
-// A thread lies beside its line where its row's top lies within the line's height of the line's
-// top, as the lane puts the open thread's card at its line's top, and a thread beside another line
-// lies a line's height or more away. Gives how far it lies.
+// A thread lies beside its line where its row's top lies within the height of the line's element
+// of its top, as the lane puts the open thread's card at its element's top, and a thread beside
+// another element lies an element's height or more away. Gives how far it lies.
 async function expectBeside(row: Locator, line: Locator): Promise<number> {
   const height = (await line.boundingBox())?.height ?? 0;
   expect(height).toBeGreaterThan(0);
@@ -47,10 +85,11 @@ async function expectBeside(row: Locator, line: Locator): Promise<number> {
   return offsetOf(row, line);
 }
 
-test(PR_DIFF.title, async ({ page, spot }) => {
+// The case of `view`: the review of README.md's diff in it.
+async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
   const before = readFileSync(join(spot.project, ADDED.path), "utf-8").split("\n");
-  const removed = elementOf(page, REMOVED);
-  const added = elementOf(page, ADDED);
+  const removed = view.elementOf(page, REMOVED);
+  const added = view.elementOf(page, ADDED);
   // Each thread's text, and its row, which names its place and tops its card.
   const removedThread = page.getByRole("region", { name: `Thread on ${ON_OLD}` });
   const removedRow = page.getByRole("button", { name: new RegExp(`^${ON_OLD}`) });
@@ -62,13 +101,13 @@ test(PR_DIFF.title, async ({ page, spot }) => {
   await spot.did("open README.md's diff", () =>
     page.getByRole("treeitem", { name: new RegExp(`^${REMOVED.path}`) }).click(),
   );
-  await spot.did("press the removed line 10", () => numberOf(removed, REMOVED).click());
+  await view.show(spot, page);
+  await spot.did("press the removed line 10", () => view.numberOf(removed, REMOVED).click());
   await spot.did("write the comment on the removed line and send it", async () => {
     const field = page.getByRole("textbox", { name: `Comment on ${ON_OLD}` });
     await field.fill(ON_REMOVED.params.comment);
     await field.press("Enter");
   });
-
   await spot.then(
     "the comment's prompt names the removed line of the old side of the diff",
     async () => {
@@ -87,7 +126,7 @@ test(PR_DIFF.title, async ({ page, spot }) => {
     return { shown, offset: await expectBeside(removedRow, removed) };
   });
 
-  await spot.did("press the added line 7", () => numberOf(added, ADDED).click());
+  await spot.did("press the added line 7", () => view.numberOf(added, ADDED).click());
   await spot.did("write the comment on the added line and send it", async () => {
     const field = page.getByRole("textbox", { name: `Comment on ${ON_NEW}` });
     await field.fill(ON_ADDED.params.comment);
@@ -114,10 +153,13 @@ test(PR_DIFF.title, async ({ page, spot }) => {
     const fixed = replyOf(spot.recording, ON_ADDED.name).files[ADDED.path] ?? "";
     const line = fixed.split("\n").find((each) => each !== "" && !before.includes(each)) ?? "";
     expect(line).not.toBe("");
-    // The fixed line, in an added block of the rendered diff.
-    await expect(page.locator("ins", { hasText: line })).toHaveCount(1);
+    await expect(view.addedOf(page, line)).toHaveCount(1);
     const load = await loadOf(page);
     expect(load).toBe("first");
     return { line, load };
   });
-});
+}
+
+test(PR_DIFF.title, ({ page, spot }) => reviewIn(UNIFIED, page, spot));
+
+test(PR_RENDERED.title, ({ page, spot }) => reviewIn(RENDERED, page, spot));

@@ -14,7 +14,12 @@ import CodeBlock from "../../elements/CodeBlock";
 import Hint from "../../elements/Hint";
 import { codeStartOf, drawingOf, type Leaf } from "../../elements/leaves";
 import { namedIn } from "../../elements/links";
-import Markdown, { type ShowCell, type ShowImage, Unrendered } from "../../elements/Markdown";
+import Markdown, {
+  type ShowCell,
+  type ShowImage,
+  type ShowItem,
+  Unrendered,
+} from "../../elements/Markdown";
 import Pickable from "../../elements/Pickable";
 import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
@@ -62,7 +67,8 @@ function CodeLines(props: {
  * Shows `text`, Markdown of the file at `path`, rendered, each leaf block an element picked for a
  * comment, as FileMarkdown says, each pick on `side` of the pull request's diff where `side` is
  * given, and each element marked only where `selected` lies on that side too. Where `around` is
- * given, each leaf block shows as `around` gives it, given its lines and the block as it shows.
+ * given, each leaf block shows as `around` gives it, given its lines and the block as it shows, and
+ * where `item` is given, each item of a list shows as `item` gives it, as Markdown says.
  */
 export function PickedMarkdown(props: {
   path: string;
@@ -71,6 +77,7 @@ export function PickedMarkdown(props: {
   onPick: (range: LineRange) => void;
   side?: "old" | "new";
   around?: (lines: { start: number; end: number }, block: JSX.Element) => JSX.Element;
+  item?: ShowItem;
 }) {
   const files = useFileLinks();
   const pick = (range: LineRange) =>
@@ -133,6 +140,7 @@ export function PickedMarkdown(props: {
       look="document"
       path={props.path}
       leaf={block}
+      item={props.item}
       cell={cell}
       image={image}
       files={files}

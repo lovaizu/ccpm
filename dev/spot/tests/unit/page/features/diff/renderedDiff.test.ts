@@ -115,6 +115,28 @@ test("Given a removed item of a list nested deep enough to read alone as code, w
   expect(shown.removedAt(undefined)).toEqual([after(1, "- b")]);
 });
 
+test("Given an item removed from between two items of a list, when the rendered diff is laid out, then it shows before the item that follows it, not inside it before its paragraph", () => {
+  const shown = renderedDiffOf("@@ -1,3 +1,2 @@\n - a\n-- b\n - c\n", {
+    old: "- a\n- b\n- c\n",
+    new: "- a\n- c\n",
+  });
+  expect([shown.removedBeforeItem({ line: 2, column: 1 }), shown.removedAt(2)]).toEqual([
+    [after(1, "- b")],
+    [],
+  ]);
+});
+
+test("Given a removed item before an item whose own first line starts a nested list, when the rendered diff is laid out, then it shows before the outer item alone", () => {
+  const shown = renderedDiffOf("@@ -1,2 +1 @@\n-- b\n - - c\n", {
+    old: "- b\n- - c\n",
+    new: "- - c\n",
+  });
+  expect([
+    shown.removedBeforeItem({ line: 1, column: 1 }),
+    shown.removedBeforeItem({ line: 1, column: 3 }),
+  ]).toEqual([["- b"], []]);
+});
+
 test("Given a paragraph whose last line alone the diff changes, with no context, when the rendered diff is laid out, then the old paragraph shows before the new one from its first line, which lies before the hunk", () => {
   const diff = "@@ -3 +3 @@\n-c\n+C\n";
   expect(renderedDiffOf(diff, { old: "a\nb\nc\n", new: "a\nb\nC\n" }).removedAt(1)).toEqual([

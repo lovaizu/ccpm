@@ -3,7 +3,7 @@
 import { expect, test } from "bun:test";
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { GOLDEN_PATH, PR_DIFF, QUESTION, type Case } from "../../e2e/case";
+import { GOLDEN_PATH, PR_DIFF, PR_RENDERED, QUESTION, type Case } from "../../e2e/case";
 import { CHECKS } from "../../e2e/checks";
 import { DECISION, reportOf, textOf } from "../../e2e/report";
 import { newFolder } from "../folders";
@@ -34,6 +34,11 @@ function reviewed(records: string, name: string): void {
   run(records, name, PR_DIFF);
 }
 
+// Puts a copy of the rendered diff's pilot's records in `records` as the run `name`.
+function rendered(records: string, name: string): void {
+  run(records, name, PR_RENDERED);
+}
+
 // Has the run in `folder` fail at its line `failed` of page.jsonl, counted from 1, and stop there.
 function failAt(folder: string, failed: number): void {
   const page = join(folder, "page.jsonl");
@@ -52,9 +57,23 @@ test("Given three runs of each case that ran as meant and passed, when the repor
   for (const name of ["a", "b", "c"]) run(records, name);
   for (const name of ["q-a", "q-b", "q-c"]) asked(records, name);
   for (const name of ["r-a", "r-b", "r-c"]) reviewed(records, name);
+  for (const name of ["s-a", "s-b", "s-c"]) rendered(records, name);
   const report = reportOf(records);
   expect(report.holds).toBe(true);
-  expect(report.counted).toEqual(["a", "b", "c", "q-a", "q-b", "q-c", "r-a", "r-b", "r-c"]);
+  expect(report.counted).toEqual([
+    "a",
+    "b",
+    "c",
+    "q-a",
+    "q-b",
+    "q-c",
+    "r-a",
+    "r-b",
+    "r-c",
+    "s-a",
+    "s-b",
+    "s-c",
+  ]);
   expect(report.leftOut).toEqual([]);
   expect(
     report.cases.map(({ slug, values }) => ({
@@ -62,7 +81,7 @@ test("Given three runs of each case that ran as meant and passed, when the repor
       values: values.map(({ step, passed }) => ({ step, passed })),
     })),
   ).toEqual(
-    [GOLDEN_PATH, QUESTION, PR_DIFF].map((played) => ({
+    [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED].map((played) => ({
       slug: played.slug,
       values: thensOf(played).map((step) => ({ step, passed: 3 })),
     })),
@@ -78,9 +97,14 @@ test("Given three runs of each case that ran as meant and passed, when the repor
     "q-c/page.jsonl:4 passed",
   ]);
   expect(report.cases[2]?.values[0]?.places).toEqual([
-    "r-a/page.jsonl:6 passed",
-    "r-b/page.jsonl:6 passed",
-    "r-c/page.jsonl:6 passed",
+    "r-a/page.jsonl:7 passed",
+    "r-b/page.jsonl:7 passed",
+    "r-c/page.jsonl:7 passed",
+  ]);
+  expect(report.cases[3]?.values[0]?.places).toEqual([
+    "s-a/page.jsonl:6 passed",
+    "s-b/page.jsonl:6 passed",
+    "s-c/page.jsonl:6 passed",
   ]);
 });
 
@@ -93,6 +117,7 @@ test("Given runs of the golden path alone, when the report counts them, then it 
     { slug: GOLDEN_PATH.slug, runs: 1 },
     { slug: QUESTION.slug, runs: 0 },
     { slug: PR_DIFF.slug, runs: 0 },
+    { slug: PR_RENDERED.slug, runs: 0 },
   ]);
 });
 
@@ -101,12 +126,13 @@ test("Given a run that stopped before its end beside one that passed, when the r
   run(records, "a");
   asked(records, "q");
   reviewed(records, "r");
+  rendered(records, "s");
   const stopped = run(records, "b");
   const { end: _end, ...ran } = JSON.parse(readFileSync(join(stopped, "run.json"), "utf-8"));
   writeFileSync(join(stopped, "run.json"), JSON.stringify(ran));
   const report = reportOf(records);
   expect(report.holds).toBe(false);
-  expect(report.counted).toEqual(["a", "q", "r"]);
+  expect(report.counted).toEqual(["a", "q", "r", "s"]);
   expect(report.leftOut).toEqual([
     { run: "b", faults: [{ check: CHECKS.ended, place: "b/run.json:end", said: "ended as none" }] },
   ]);
@@ -145,9 +171,10 @@ test("Given a run of each case that passed, when the report is written, then it 
   run(records, "a");
   asked(records, "q");
   reviewed(records, "r");
+  rendered(records, "s");
   const text = textOf(reportOf(records));
   expect(text).toStartWith(`${DECISION}\nAnswer: yes`);
-  for (const played of [GOLDEN_PATH, QUESTION, PR_DIFF]) {
+  for (const played of [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED]) {
     const at = text.indexOf(`${played.slug}: 1 of 1 runs counted`);
     expect(at).toBeGreaterThan(-1);
     for (const step of thensOf(played))
@@ -155,5 +182,6 @@ test("Given a run of each case that passed, when the report is written, then it 
   }
   expect(text).toContain("  a/page.jsonl:14 passed");
   expect(text).toContain("  q/page.jsonl:8 passed");
-  expect(text).toContain("  r/page.jsonl:12 passed");
+  expect(text).toContain("  r/page.jsonl:13 passed");
+  expect(text).toContain("  s/page.jsonl:12 passed");
 });

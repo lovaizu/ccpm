@@ -4,9 +4,11 @@
 // one of spot's README that comes before a file is open: the user asks Claude Code a question with
 // no file open, and replies in its thread. The pull request's diff is PR mode's golden path, on
 // tidy checked out on a pull request's branch, as pull-request.sh makes it: the user switches to
-// PR, opens README.md's diff, comments on a removed line and on an added line, and sees the fix in
-// the diff. record.ts gets Claude Code's real replies to each case's messages, the double of the
-// mod replays them, and each case's spec sends them from the page.
+// PR, opens README.md's diff, shows its source, the unified diff, comments on a removed line and on
+// an added line, and sees the fix in the diff. The rendered diff is the same review on README.md's
+// diff as it opens, rendered, the comments on the removed block and the added block that hold those
+// lines. record.ts gets Claude Code's real replies to each case's messages, the double of the mod
+// replays them, and each case's spec sends them from the page.
 import { join } from "node:path";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
 
@@ -127,7 +129,7 @@ export const ADDED = { path: "README.md", start: 7, end: 7, side: "new", diff: t
 export const PR_DIFF = {
   slug: "pr-diff",
   title:
-    "Given tidy on a pull request that installs it with pipx, when the user opens README.md's diff in PR mode and comments on a removed line and on an added line, then each thread sits beside its line and the fix shows in the diff",
+    "Given tidy on a pull request that installs it with pipx, when the user opens README.md's diff in PR mode, shows its source, and comments on a removed line and on an added line, then each thread sits beside its line and the fix shows in the diff",
   project: PULL_REQUEST,
   messages: [
     {
@@ -145,6 +147,7 @@ export const PR_DIFF = {
     { kind: "did", name: "open the page" },
     { kind: "did", name: "switch to PR" },
     { kind: "did", name: "open README.md's diff" },
+    { kind: "did", name: "show its source" },
     { kind: "did", name: "press the removed line 10" },
     { kind: "did", name: "write the comment on the removed line and send it" },
     {
@@ -160,8 +163,21 @@ export const PR_DIFF = {
   ],
 } as const satisfies Case;
 
+/**
+ * The rendered diff: the pull request's diff as it opens, rendered, its messages the same, so that
+ * it replays the same record, each line pressed in the block that holds it.
+ */
+export const PR_RENDERED = {
+  slug: "pr-diff-rendered",
+  title:
+    "Given tidy on a pull request that installs it with pipx, when the user opens README.md's diff in PR mode, rendered, and comments on a removed block and on an added block, then each thread sits beside its block and the fix shows in the rendered diff",
+  project: PULL_REQUEST,
+  messages: PR_DIFF.messages,
+  steps: PR_DIFF.steps.filter((step) => step.name !== "show its source"),
+} as const satisfies Case;
+
 /** Each case, in the order the report gives them. */
-export const CASES: readonly Case[] = [GOLDEN_PATH, QUESTION, PR_DIFF];
+export const CASES: readonly Case[] = [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED];
 
 /** Gives the case whose spec's test bears the title `title`. */
 export function caseOf(title: string): Case {
