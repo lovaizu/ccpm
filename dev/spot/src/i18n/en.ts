@@ -56,7 +56,7 @@ const en = {
     clearing: "Clearing",
   },
   file: {
-    pick: "Select a file, then click a line to comment, Shift+click for a range, or + for the whole file. Markdown opens rendered: click a block or a table cell to comment, or switch to Source.",
+    pick: "Select a file, then click a line to comment, Shift+click for a range, or + for the whole file. Markdown opens rendered: click a block or a table cell to comment, or switch to Source. An HTML file opens as it looks: turn on Point in its header, then click an element to comment.",
     loading: "Loading file",
     empty: "This file is empty.",
     view: "File view",

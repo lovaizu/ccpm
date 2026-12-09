@@ -114,6 +114,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "The page's hint before a file is opened, file.pick in en.ts and ja.ts, says that an HTML file opens as it looks and that Point picks an element to comment on.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
