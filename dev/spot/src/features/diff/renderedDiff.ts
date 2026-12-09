@@ -4,11 +4,11 @@
 // branch that the diff removes in its place, each run of them as a text of its own; and which of
 // those elements a comment or a thread on lines of a side lies beside.
 import type { Nodes } from "mdast";
-import { type Leaf, treeOf } from "../../elements/leaves";
+import { type Leaf, linesOf, treeOf } from "../../elements/leaves";
 import type { LineRange } from "../../state/feedback";
 import type { Diff } from "../../state/pullRequest";
 import { elementsOf, leavesShownIn, markedOf } from "../file/element";
-import { type Hunk, hunksOf, wholeSidesOf } from "./patch";
+import { countOn, type Hunk, hunksOf, isOn, wholeSidesOf } from "./patch";
 
 /** The whole text of a file on each side of the diff. */
 type Sides = { old: string; new: string };
@@ -56,18 +56,10 @@ export function sidesOfDiff(diff: Diff): Sides | undefined {
   return diff.sides ?? wholeSidesOf(diff.diff);
 }
 
-// The lines of `node`, counted from 1.
-function linesOf(node: Nodes): { start: number; end: number } {
-  return {
-    start: node.position?.start.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
-    end: node.position?.end.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
-  };
-}
-
 // The column that the outermost item of a list within `node` that starts on each line starts at,
 // by that line, as an item that starts on the line of another, as in `- - a`, lies within it.
-function itemsIn(node: Nodes, columns = new Map<number, number>()): Map<number, number> {
-  if ("children" in node) for (const child of node.children) itemsIn(child, columns);
+function itemColumnsIn(node: Nodes, columns = new Map<number, number>()): Map<number, number> {
+  if ("children" in node) for (const child of node.children) itemColumnsIn(child, columns);
   // Set after the items within it, so that the outermost one stays.
   if (node.type === "listItem") {
     columns.set(
@@ -78,6 +70,18 @@ function itemsIn(node: Nodes, columns = new Map<number, number>()): Map<number, 
   return columns;
 }
 
+// The numbers of the lines of `side` that `hunks` change: each line they remove on the old side,
+// and each they add on the new.
+function changedOn(hunks: Hunk[], side: "old" | "new"): Set<number> {
+  return new Set(
+    hunks.flatMap((hunk) =>
+      hunk.lines
+        .filter((line) => line.kind !== "unchanged" && isOn(line.kind, side))
+        .map((line) => line[side]),
+    ),
+  );
+}
+
 // The line of the new side that the line `old` of the old side lies at, by `hunks`: the line itself
 // where it's unchanged, the line that comes next there where it's removed, and, outside the hunks,
 // the line moved by the lines that the hunks before it added and removed.
@@ -85,11 +89,9 @@ function newLineOf(hunks: Hunk[], old: number): number {
   let shift = 0;
   for (const hunk of hunks) {
     if (old < hunk.old) break;
-    const line = hunk.lines.find((each) => each.old === old && each.kind !== "added");
+    const line = hunk.lines.find((each) => each.old === old && isOn(each.kind, "old"));
     if (line !== undefined) return line.new;
-    const onNew = hunk.lines.filter((each) => each.kind !== "removed").length;
-    const onOld = hunk.lines.filter((each) => each.kind !== "added").length;
-    shift = hunk.new + onNew - (hunk.old + onOld);
+    shift = hunk.new + countOn(hunk, "new") - (hunk.old + countOn(hunk, "old"));
   }
   return old + shift;
 }
@@ -103,22 +105,17 @@ function runTextOf(text: string, start: number, end: number): string {
   return "\n".repeat(start - 1) + lines.map((line) => line.slice(indent)).join("\n");
 }
 
-// The runs of the old side's removed leaves, by the first line of the new side's leaf that each
-// shows before, or undefined for after the last: each run of removed leaves in a row that show
-// before the same leaf, as its first and its last line.
-function runsOf(
-  hunks: Hunk[],
-  sides: Sides,
-  newLeaves: Leaf[],
-): { before: number | undefined; start: number; end: number }[] {
-  const removed = new Set(
-    hunks.flatMap((hunk) =>
-      hunk.lines.filter((line) => line.kind === "removed").map((line) => line.old),
-    ),
-  );
-  const runs: { before: number | undefined; start: number; end: number }[] = [];
+// A run of removed leaves of the old side in a row that show before the same leaf of the new side:
+// `before`, the first line of that leaf, or undefined for after the last; and `start` and `end`, the
+// run's first and last line of the old side.
+type Run = { before: number | undefined; start: number; end: number };
+
+// The runs of the old side's removed leaves, in their order down the old side.
+function runsOf(hunks: Hunk[], sides: Sides, newLeaves: Leaf[]): Run[] {
+  const removed = changedOn(hunks, "old");
+  const runs: Run[] = [];
   // The run that the next removed leaf joins where it shows before the same leaf.
-  let open: (typeof runs)[number] | undefined;
+  let open: Run | undefined;
   for (const leaf of leavesShownIn(sides.old)) {
     const { start, end } = linesOf(leaf);
     if (!holdsAny(removed, start, end)) {
@@ -156,32 +153,29 @@ function holdsAny(lines: Set<number>, start: number, end: number): boolean {
  */
 export function renderedDiffOf(diff: string, sides: Sides): RenderedDiff {
   const hunks = hunksOf(diff);
-  const added = new Set(
-    hunks.flatMap((hunk) =>
-      hunk.lines.filter((line) => line.kind === "added").map((line) => line.new),
-    ),
-  );
+  const added = changedOn(hunks, "new");
   const runs = runsOf(hunks, sides, leavesShownIn(sides.new));
-  const items = itemsIn(treeOf(sides.new));
+  const itemColumns = itemColumnsIn(treeOf(sides.new));
   // The texts of the runs that show before the new side's block whose first line is `line`.
-  const before = (line: number | undefined) =>
+  const removedBefore = (line: number | undefined) =>
     runs
       .filter((run) => run.before === line)
       .map((run) => runTextOf(sides.old, run.start, run.end));
-  const oldIn = (texts: string[]): DiffElement[] =>
+  const oldElementsOf = (texts: string[]): DiffElement[] =>
     texts.flatMap((text) =>
       elementsOf(text).map((element) => ({ side: "old" as const, ...element })),
     );
   // A leaf's first element starts on the leaf's first line, before which its removed runs show.
   const elements = elementsOf(sides.new).flatMap((element): DiffElement[] => [
-    ...oldIn(before(element.lines.start)),
+    ...oldElementsOf(removedBefore(element.lines.start)),
     { side: "new", ...element },
   ]);
   return {
-    removedAt: (line) => (line !== undefined && items.has(line) ? [] : before(line)),
-    removedBeforeItem: ({ line, column }) => (items.get(line) === column ? before(line) : []),
+    removedAt: (line) => (line !== undefined && itemColumns.has(line) ? [] : removedBefore(line)),
+    removedBeforeItem: ({ line, column }) =>
+      itemColumns.get(line) === column ? removedBefore(line) : [],
     isAdded: ({ start, end }) => holdsAny(added, start, end),
-    elements: [...elements, ...oldIn(before(undefined))],
+    elements: [...elements, ...oldElementsOf(removedBefore(undefined))],
   };
 }
 

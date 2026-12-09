@@ -1,5 +1,6 @@
 // How the page reads the unified diff of a file as git writes it: its hunks, each line of them with
-// its kind and its number on each side, and the text of each side where the diff holds it whole.
+// its kind and its number on each side, which side each kind of line is on, and the text of each
+// side where the diff holds it whole.
 
 /**
  * A line of a hunk: `kind`, whether the diff removes it, adds it, or leaves it unchanged; `old` and
@@ -31,6 +32,19 @@ const KINDS: Readonly<Record<string, PatchLine["kind"]>> = {
   " ": "unchanged",
 };
 
+/**
+ * Gives whether a line of the kind `kind` is on `side` of the diff: a removed line on the old side
+ * alone, an added line on the new alone, and an unchanged line on both.
+ */
+export function isOn(kind: PatchLine["kind"], side: "old" | "new"): boolean {
+  return kind !== (side === "old" ? "added" : "removed");
+}
+
+/** Gives the count of the lines of `hunk` that are on `side`, as isOn() tells them. */
+export function countOn(hunk: Hunk, side: "old" | "new"): number {
+  return hunk.lines.filter((line) => isOn(line.kind, side)).length;
+}
+
 // The number of a side's first line in a hunk, from the start and the count that its header gives,
 // where a side of no line names the line it follows.
 function firstOf(start: string | undefined, count: string | undefined): number {
@@ -58,8 +72,8 @@ export function hunksOf(diff: string): Hunk[] {
     const kind = KINDS[line.slice(0, 1)];
     if (hunk === undefined || kind === undefined) continue;
     hunk.lines.push({ kind, old, new: next, text: line.slice(1) });
-    if (kind !== "added") old++;
-    if (kind !== "removed") next++;
+    if (isOn(kind, "old")) old++;
+    if (isOn(kind, "new")) next++;
   }
   return hunks;
 }

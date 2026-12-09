@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { hunksOf, wholeSidesOf } from "../../../../../src/features/diff/patch";
+import { countOn, hunksOf, isOn, wholeSidesOf } from "../../../../../src/features/diff/patch";
 
 test("Given a hunk that changes a line between two unchanged ones, when its hunks are read, then each line has its kind, its text, and its number on each side, the side it isn't on giving the line that comes next there", () => {
   const diff = "--- a/a.md\n+++ b/a.md\n@@ -4,3 +4,3 @@ title\n one\n-two\n+2\n three\n";
@@ -79,4 +79,23 @@ test("Given the diff of a change of a file's mode alone, which has no hunk, when
   expect(
     wholeSidesOf("diff --git a/a.md b/a.md\nold mode 100644\nnew mode 100755\n"),
   ).toBeUndefined();
+});
+
+test("Given each kind of line, when the side it's on is asked, then a removed line is on the old side alone, an added line on the new alone, and an unchanged line on both", () => {
+  expect([
+    [isOn("removed", "old"), isOn("removed", "new")],
+    [isOn("added", "old"), isOn("added", "new")],
+    [isOn("unchanged", "old"), isOn("unchanged", "new")],
+  ]).toEqual([
+    [true, false],
+    [false, true],
+    [true, true],
+  ]);
+});
+
+test("Given a hunk of an unchanged line, two removed lines, and an added one, when the count of its lines on each side is asked, then the old side holds three and the new two", () => {
+  const [hunk] = hunksOf("@@ -1,3 +1,2 @@\n a\n-b\n-c\n+d\n");
+  expect(hunk === undefined ? undefined : [countOn(hunk, "old"), countOn(hunk, "new")]).toEqual([
+    3, 2,
+  ]);
 });

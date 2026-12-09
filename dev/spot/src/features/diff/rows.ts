@@ -1,7 +1,7 @@
 // Which rows the unified diff of a file shows, in their order down the diff, and which row a comment
 // or a thread on its lines lies beside.
 import type { LineRange } from "../../state/feedback";
-import { hunksOf } from "./patch";
+import { countOn, hunksOf } from "./patch";
 
 /**
  * A row of the diff: a line of one side, `old` for a removed line, by its number in the file where
@@ -41,7 +41,7 @@ export function rowsOf(diff: string, whole?: string): Row[] {
         line.kind === "removed" ? { side: "old", line: line.old } : { side: "new", line: line.new },
       );
     }
-    next = hunk.new + hunk.lines.filter((line) => line.kind !== "removed").length;
+    next = hunk.new + countOn(hunk, "new");
   }
   if (hunks.length > 0) leftOut(countOf(whole ?? ""));
   return rows;

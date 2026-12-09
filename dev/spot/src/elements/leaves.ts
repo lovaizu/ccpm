@@ -1,5 +1,5 @@
-// Which blocks of Markdown, as GitHub reads it, are leaves, those that hold no other block, and the
-// line of the text that a code block's code starts on.
+// Which blocks of Markdown, as GitHub reads it, are leaves, those that hold no other block, the
+// lines of the text that a node comes from, and the line that a code block's code starts on.
 import type { Code, Nodes, Root } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
@@ -45,6 +45,17 @@ export function treeOf(text: string): Root {
     extensions: [frontmatter(["yaml"]), gfm(), math()],
     mdastExtensions: [frontmatterFromMarkdown(["yaml"]), gfmFromMarkdown(), mathFromMarkdown()],
   });
+}
+
+/**
+ * Gives the lines of the text that `node`, a node of a tree that treeOf() gives, comes from, its
+ * first and its last, each counted from 1.
+ */
+export function linesOf(node: Nodes): { start: number; end: number } {
+  return {
+    start: node.position?.start.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
+    end: node.position?.end.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
+  };
 }
 
 /**

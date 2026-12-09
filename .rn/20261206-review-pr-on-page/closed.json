@@ -90,6 +90,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "In PR mode, a Markdown file opens rendered as in Local mode, its diff shown on the rendered page: the new side's blocks whose lines were added marked as added, the old side's removed blocks rendered in place and marked as removed, each picked for a comment on its source lines and side as a line of the diff is; Source shows the unified diff as now; with unit tests at the coverage the checks take, the E2E test of PR mode covering a comment on a rendered added block and a rendered removed block, and dist/ rebuilt.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

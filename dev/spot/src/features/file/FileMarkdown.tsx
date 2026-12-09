@@ -12,7 +12,7 @@ import type { Code } from "mdast";
 import { createEffect, For, type ParentProps, Show } from "solid-js";
 import CodeBlock from "../../elements/CodeBlock";
 import Hint from "../../elements/Hint";
-import { codeStartOf, drawingOf, type Leaf } from "../../elements/leaves";
+import { codeStartOf, drawingOf, type Leaf, linesOf } from "../../elements/leaves";
 import { namedIn } from "../../elements/links";
 import Markdown, {
   type ShowCell,
@@ -118,7 +118,7 @@ export function PickedMarkdown(props: {
     </Pickable>
   );
   const block = (leaf: Leaf, rendered: () => JSX.Element): JSX.Element => {
-    const range = { start: leaf.position?.start.line ?? 1, end: leaf.position?.end.line ?? 1 };
+    const range = linesOf(leaf);
     const shown =
       leaf.type === "code" && drawingOf(leaf) === undefined ? (
         codeOf(leaf)

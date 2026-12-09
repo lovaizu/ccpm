@@ -2,7 +2,7 @@
 // comment or a thread lies beside: in the source view, the last line it's on, and in the rendered
 // view, the element that holds that line, or the row of the cell it's on; and which lines the file
 // marks while it's open.
-import { codeStartOf, drawingOf, type Leaf, treeOf } from "../../elements/leaves";
+import { codeStartOf, drawingOf, type Leaf, linesOf, treeOf } from "../../elements/leaves";
 import { renderedOf } from "../../elements/rendered";
 import type { LineRange } from "../../state/feedback";
 
@@ -19,10 +19,7 @@ type Element = { lines: LineRange; at: number };
 // its lines are picked one by one, its first line holding the opening fence and its last the
 // closing one, which show nothing of their own; or else the whole block.
 function elementsIn(leaf: Leaf, text: string): Element[] {
-  const block = {
-    start: leaf.position?.start.line ?? /* istanbul ignore next -- treeOf() places each leaf */ 1,
-    end: leaf.position?.end.line ?? /* istanbul ignore next -- treeOf() places each leaf */ 1,
-  };
+  const block = linesOf(leaf);
   if (leaf.type !== "code" || drawingOf(leaf) !== undefined) {
     return [{ lines: block, at: block.start }];
   }
