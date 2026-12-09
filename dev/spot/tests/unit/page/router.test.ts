@@ -20,8 +20,8 @@ const scanned = await new PageFileSystemRouter({
 }).buildRoutes();
 
 // A page's route as the plugin delivers it in the virtual module, its module a lazy ref named by its file
-// and the exports it picks, whose import the double has load nothing, as bun test doesn't compile
-// Solid's JSX, and give a page that names its file.
+// and the exports it picks, whose import the double has load nothing, as only Vite's plugin serves
+// a module by the query of its address, and give a page that names its file.
 function delivered(entry: RouteManifestEntry & { children?: RouteManifestEntry[] }): unknown {
   const page = entry.$component as { src: string; pick: string[] };
   const file = relative(PAGE, page.src);

@@ -15,6 +15,7 @@ const en = {
     holdsThreads: "Has unresolved threads",
     newAnswer: "New answer",
     holdsNewAnswer: "Has a new answer",
+    noChanges: "Your pull request changes no file yet.",
   },
   header: {
     branch: "Current branch",
@@ -31,6 +32,9 @@ const en = {
     scheme: (inUse: string, next: string) => `Scheme: ${inUse} (click for ${next})`,
     language: (inUse: string, next: string) => `Language: ${inUse} (click for ${next})`,
     languageCode: "EN",
+    mode: "Files shown",
+    local: "Local",
+    pr: "PR",
   },
   about: {
     open: "About spot",
@@ -56,17 +60,28 @@ const en = {
     clearing: "Clearing",
   },
   file: {
-    pick: "Select a file, then click a line to comment, Shift+click for a range, or + for the whole file. Markdown opens rendered: click a block or a table cell to comment, or switch to Source.",
+    pick: "Select a file, then click a line to comment, Shift+click for a range, or + for the whole file. Markdown opens rendered: click a block or a table cell to comment, or switch to Source. An HTML file opens as it looks: turn on Point in its header, then click an element to comment.",
     loading: "Loading file",
     empty: "This file is empty.",
     view: "File view",
     close: "Close file",
     source: "Source",
     rendered: "Rendered",
+    point: "Point",
+    pointDoes: "Click a part of the page to comment on its source lines. Esc stops.",
+    pickedChanged:
+      "spot: this file changed after the page showed it, so the part you picked may be on other lines now. Pick again once the page shows the file as it is now.",
+    pickedOutside:
+      "spot: the part you picked lies in no element that the file's source writes, so it has no lines to comment on. Pick a part inside one, or press + for the whole file.",
     resizeThreads: "Resize threads",
     line: (line: number) => `Line ${line}`,
     lines: (start: number, end: number) => `Lines ${start}-${end}`,
     diagramFailed: "Can't draw this Mermaid diagram:",
+  },
+  diff: {
+    pick: "Select a changed file, then click a line of its diff to comment, Shift+click for a range on the same side, or + for the whole file.",
+    loading: "Loading diff",
+    same: "This file has no change in the pull request.",
   },
   markdown: {
     diagram: "Mermaid diagram",
@@ -102,6 +117,9 @@ const en = {
     lines: (start: number, end: number) => `lines ${start}-${end}`,
     cell: (line: number, header: string) => `line ${line}, column "${header}"`,
     column: (line: number, column: number) => `line ${line}, column ${column}`,
+    side: (place: string, side: string) => `${place} of the ${side} side`,
+    old: "old",
+    new: "new",
   },
   lane: {
     threads: "Threads",
@@ -144,6 +162,15 @@ const en = {
     resolving: "Resolving",
     resolveDoes: "Removes the thread from the page",
   },
+  choice: {
+    card: "Claude Code's question",
+    recommended: "Recommended",
+    write: "Write another answer",
+    unknown: "I don't know",
+    send: "Send answer",
+    sending: "Sending answer",
+    closed: "The question closed without an answer.",
+  },
   notice: {
     region: "Notifications",
     close: "Close",
@@ -168,6 +195,9 @@ const en = {
     noKeys: (field: string) => `spot: the keys result has no "${field}" list of keystrokes`,
     noStrings: (command: string, field: string) =>
       `spot: the ${command} result has no "${field}" list of strings`,
+    noText: (command: string, field: string) =>
+      `spot: the ${command} result has no "${field}" text`,
+    noSides: 'spot: the diff result has no "sides" of null or of "old" and "new" text',
   },
 };
 

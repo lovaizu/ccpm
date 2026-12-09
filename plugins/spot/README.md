@@ -1,19 +1,27 @@
 # spot
 
-spot is a Claude Code plugin that lets you comment on any lines of any file in your repository from
-a page in your browser, and sends each comment to your Claude Code session.
+spot is a Claude Code plugin that lets you comment on any lines of any file in your repository, or
+of the diff of your branch's pull request, from a page in your browser, and sends each comment to
+your Claude Code session.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. You point at the exact lines that your feedback is about, talk the fix through in a
 thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a
 pull request review.
 
+That goes for any HTML file, too, such as a slide deck or a diagram that Claude Code makes: it
+opens as it looks, and you point at an element of it as you see it, while spot finds the source
+lines for you.
+
 spot is in development, at version 0.2.0.
 
 ## Non-goals
 
-- spot doesn't show a diff or review a pull request: it shows each file as it stands. Review the
-  diff in the pull request.
+- spot doesn't review a pull request other than your branch's: check out the other one's branch,
+  such as by `gh pr checkout <number>`, and run `/spot:up` there.
+- spot doesn't post your comments on the pull request: the comments and their threads stay in your
+  session and on the page, and only the fixes reach the pull request, as commits that Claude Code
+  pushes.
 - spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.
 - spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'
   reviews, use the pull request.
@@ -23,14 +31,15 @@ spot is in development, at version 0.2.0.
 ## Requirements
 
 - macOS or Linux: `uname` shows it.
-- Claude Code 2.1.332 or later: `claude --version` shows it.
+- Claude Code 2.1.337 or later: `claude --version` shows it.
 - Mods, the plugin hooks that `/spot:up` runs on, kept on as Claude Code sets them by default: in
   a folder that holds no mod, `claude plugin test` prints `no hooks module to load`.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
   `bun --version` shows it.
 - Git, as spot lists your repository's files with it: `git --version` shows it.
 - Optionally, [`gh`](https://cli.github.com/), for the page's header to show the pull request of
-  your branch: `gh pr view` in your repository shows the pull request.
+  your branch, and for you to review its diff: `gh pr view` in your repository shows the pull
+  request.
 
 ## Installation
 
@@ -172,6 +181,20 @@ of its question alone, and your session never gets it, so Claude Code doesn't wr
 works on another comment. A reply brings Claude Code its thread so far, so a short reply such as
 "yes" answers what the thread last asked.
 
+### "Do you go back to the terminal when Claude Code asks you to choose?"
+
+No. When Claude Code asks you to choose in a turn that a comment or reply started, the question
+shows as a card in that comment's thread. The card lists every option with its description, none
+of them chosen yet. A tag marks the option that Claude Code recommends. Where a question takes more
+than one option, you pick each that applies. You can also write an answer of your own, or say that
+you don't know.
+
+Your answer reaches Claude Code as if you had given it in the terminal. Claude Code then goes on
+with the turn in the same thread. The terminal shows the same question meanwhile. An answer there
+closes the card, so you answer each question once. A turn that you start in the terminal has no
+thread, so you answer its questions in the terminal alone. Claude Code's requests for permission,
+such as to edit a file, still show in the terminal alone, as spot doesn't handle them.
+
 ### "What if Claude Code is still at work when you send a comment?"
 
 The comment waits, and Claude Code takes it once it's done, so you can comment on several places in
@@ -185,6 +208,26 @@ No. Claude Code hands each question to a subagent in the background, so answers 
 questions come back side by side, each in its own thread. Claude Code makes each change to a file
 itself, one at a time, so that two changes never undo each other.
 
+### "Can you review what a pull request changes?"
+
+Yes. **PR** in the page's header lists the files that your branch's pull request changes. A
+Markdown file opens rendered with its diff on it, as **Local** opens it rendered: the page marks
+each block that the pull request adds to as added, and shows each block that it removes where it
+stood, marked as removed. **Source** in the file's header, and any other file, shows the diff,
+colored by its language, and a press beside a change shows the unchanged lines around it. You
+select added or removed lines of the diff, or blocks of the rendered file, and comment on them, as
+on a file. The prompt names the file, the lines, and their side of the diff: old for removed lines,
+and new for the rest. The prompt also says that the comment is on the pull request's diff, so Claude
+Code commits and pushes each fix to the pull request. **Local** brings back your repository's files
+as they stand.
+
+### "Does the diff show what the pull request holds?"
+
+Yes, and each fix not yet pushed. git on your machine reads the diff from where your branch left
+the pull request's base branch to your working tree. GitHub's **Files changed** starts its diff at
+the same place. As the diff ends at your working tree, the page shows each fix the moment Claude
+Code makes it, with no reload. spot asks `gh` only for the name of the base branch.
+
 ### "Can you review a Markdown file as it reads?"
 
 Yes. A Markdown file opens rendered, as GitHub renders it, with its raw HTML, alerts, footnotes,
@@ -192,6 +235,38 @@ math, Mermaid diagrams, and images, and a link to another file of your repositor
 There you comment on a paragraph, a diagram, or another block, on lines of a code block, or on one
 cell of a table, and the prompt names the source lines it comes from. **Source** in the file's
 header shows its numbered lines.
+
+### "Can you review an HTML file as it looks?"
+
+Yes. An HTML file opens as your browser shows it, with its own styles, scripts, and images from your
+repository, and it works as it does there: its links, buttons, keys, and a slide framework's
+controls respond as usual, so you still turn a deck's slides as you always do.
+
+To comment on an element of the file, such as a slide or a part of a diagram, pick it with
+**Point** in the file's header, as you would with a browser's element picker:
+
+1. Press **Point**. Each element lights up as the pointer passes over it.
+2. Click the element that you mean. The comment form opens, and **Point** turns off. Esc also
+   turns it off.
+
+The prompt names the source lines of what you clicked, so the thread and the fix go as on lines of
+text. Once Claude Code changes the file or a file that it uses, the page shows the new version at
+once, scrolled to where you were. A slide deck shows the same slide again where it keeps its slide
+in the address after `#`. A deck that keeps its slide only in its own script, such as reveal.js on
+its default settings, starts again at its first slide. **Source** in the file's header shows its
+numbered lines.
+
+An element that a script in the file draws, such as a node of a Mermaid diagram or a slide that a
+framework builds, has no lines of its own in the source. When you click it, the prompt names the
+lines of the nearest element that the source holds, such as the Mermaid block or the slide's
+section, so say in your comment which node or slide you mean.
+
+The file loads what it names from other sites, such as a slide framework, a Mermaid script, or a
+web font, as your browser would. From your repository, it loads only the files of its own folder
+and the folders under it, so a file that it names through `../` doesn't load, and the part that
+uses that file is missing. For what keeps its scripts away from spot's server and the rest of
+your repository, see
+[how spot keeps others from reading your code](#can-someone-else-read-your-code-through-the-page).
 
 ### "Does the page fit how you work?"
 
@@ -214,8 +289,12 @@ address, and the page that you left open links to it again.
 No one on another machine can. spot's server listens on `127.0.0.1` alone, or, inside a Docker
 Sandbox, behind a port that the command publishes to the host's `127.0.0.1` alone. It answers only
 a request from the page at the address that `/spot:up` gave, carrying the random token after its
-`#`. The token stays in your browser, never in a request's address, and the page loads nothing from
-other sites.
+`#`. The token stays in your browser, never in a request's address.
+
+Two things load from other sites: an image that a Markdown file shows from another site, as GitHub
+shows it, and what an HTML file that you open names there, such as a slide framework, a Mermaid
+script, or a web font. Neither request carries the token to those sites. The HTML file's scripts
+run apart from the page, so they can't reach spot's server or the rest of your repository.
 
 ## Documentation
 

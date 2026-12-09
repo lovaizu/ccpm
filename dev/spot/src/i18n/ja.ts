@@ -14,6 +14,7 @@ const ja: Messages = {
     holdsThreads: "未解決のスレッドあり",
     newAnswer: "新しい回答",
     holdsNewAnswer: "新しい回答あり",
+    noChanges: "プルリクエストで変更されたファイルはまだありません。",
   },
   header: {
     branch: "現在のブランチ",
@@ -30,6 +31,9 @@ const ja: Messages = {
     scheme: (inUse, next) => `配色: ${inUse}（クリックで${next}に切り替え）`,
     language: (inUse, next) => `言語: ${inUse}（クリックで ${next} に切り替え）`,
     languageCode: "JP",
+    mode: "表示するファイル",
+    local: "ローカル",
+    pr: "PR",
   },
   about: {
     open: "spot について",
@@ -55,17 +59,28 @@ const ja: Messages = {
     clearing: "クリア中",
   },
   file: {
-    pick: "ファイルを選び、行をクリックしてコメントします（Shift+クリックで範囲、+ でファイル全体）。Markdown はプレビューで開き、ブロックや表のセルをクリックしてコメントするか、「ソース」に切り替えます。",
+    pick: "ファイルを選び、行をクリックしてコメントします（Shift+クリックで範囲、+ でファイル全体）。Markdown はプレビューで開き、ブロックや表のセルをクリックしてコメントするか、「ソース」に切り替えます。HTML ファイルは見たままの姿で開き、ヘッダーの「ポイント」をオンにして要素をクリックするとコメントできます。",
     loading: "ファイルを読み込み中",
     empty: "このファイルは空です。",
     view: "ファイルの表示",
     close: "ファイルを閉じる",
     source: "ソース",
     rendered: "プレビュー",
+    point: "ポイント",
+    pointDoes: "ページの部分をクリックして、そのソース行にコメントします。Esc でやめます。",
+    pickedChanged:
+      "spot: ページが表示したあとにこのファイルが変わったため、選んだ部分は今は別の行にあるかもしれません。ページが今のファイルを表示してから、もう一度選んでください。",
+    pickedOutside:
+      "spot: 選んだ部分は、ファイルのソースが書くどの要素にも入っていないため、コメントする行がありません。要素の中の部分を選ぶか、+ でファイル全体にコメントしてください。",
     resizeThreads: "スレッド欄の幅を変更",
     line: (line) => `${line} 行目`,
     lines: (start, end) => `${start}〜${end} 行目`,
     diagramFailed: "この Mermaid 図を描画できません:",
+  },
+  diff: {
+    pick: "変更されたファイルを選び、差分の行をクリックしてコメントします（Shift+クリックで同じ側の範囲、+ でファイル全体）。",
+    loading: "差分を読み込み中",
+    same: "このファイルはプルリクエストで変更されていません。",
   },
   markdown: {
     diagram: "Mermaid 図",
@@ -101,6 +116,9 @@ const ja: Messages = {
     lines: (start, end) => `${start}〜${end} 行目`,
     cell: (line, header) => `${line} 行目の「${header}」列`,
     column: (line, column) => `${line} 行目の ${column} 列目`,
+    side: (place, side) => `${side}側の ${place}`,
+    old: "旧",
+    new: "新",
   },
   lane: {
     threads: "スレッド",
@@ -144,6 +162,15 @@ const ja: Messages = {
     resolving: "解決中",
     resolveDoes: "スレッドをページから消します",
   },
+  choice: {
+    card: "Claude Code からの質問",
+    recommended: "おすすめ",
+    write: "別の答えを書く",
+    unknown: "わからない",
+    send: "答えを送る",
+    sending: "答えを送信中",
+    closed: "答えのないまま質問が閉じました。",
+  },
   notice: {
     region: "通知",
     close: "閉じる",
@@ -167,6 +194,8 @@ const ja: Messages = {
     noField: (event, field) => `spot: イベント ${event} に "${field}" がありません`,
     noKeys: (field) => `spot: keys の結果にキー操作の "${field}" 一覧がありません`,
     noStrings: (command, field) => `spot: ${command} の結果に文字列の "${field}" 一覧がありません`,
+    noText: (command, field) => `spot: ${command} の結果に文字列の "${field}" がありません`,
+    noSides: 'spot: diff の結果に null か文字列の "old" と "new" を持つ "sides" がありません',
   },
 };
 

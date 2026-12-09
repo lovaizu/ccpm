@@ -1,11 +1,16 @@
 // The double of Claude Code's engine that spot's mod runs in: an `on` that takes the mod's hooks,
 // which a test raises with the events that a real session raised, and a `$` whose every call gives
-// what the real engine gave, each from a record of recorded/claude-code-2.1.334.json, which says
-// how it was recorded, or with a field of the case's own where its Given names it. A call that the
-// test gave no answer fails, naming the call, so that a body that calls the engine once too often
-// shows it.
+// what the real engine gave, each from a record of recorded/claude-code-2.1.334.json, or of
+// recorded/claude-code-2.1.337.json for a question to choose, each saying how it was recorded, or
+// with a field of the case's own where its Given names it. A call that the test gave no answer
+// fails, naming the call, so that a body that calls the engine once too often shows it.
 import type { EngineInterface, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
+import asked from "./recorded/claude-code-2.1.337.json";
+
+// The events, and what `next` gave the hooks, of both records.
+const events = { ...recorded.events, ...asked.events };
+const nexts = { ...recorded.next, ...asked.next };
 
 /** A call that spot made on `$`, by its noun and verb, with what it was given. */
 type Call = { call: string; args: unknown[] };
@@ -18,7 +23,7 @@ type Answer =
 /** The name of a recorded call's answer. */
 export type CallName = keyof typeof recorded.calls;
 /** The name of a recorded event. */
-export type EventName = keyof typeof recorded.events;
+export type EventName = keyof typeof events;
 
 /**
  * Gives the event `name` as the real session raised it, with `more` in it, as where a case's Given
@@ -26,12 +31,12 @@ export type EventName = keyof typeof recorded.events;
  * always comes from a record as it is.
  */
 export function eventOf(name: EventName, more: Record<string, unknown> = {}): any {
-  return { ...structuredClone(recorded.events[name]), ...more };
+  return { ...structuredClone(events[name]), ...more };
 }
 
 /** Gives what `next` gave the hook of the event `name` in the real session. */
-export function nextOf(name: keyof typeof recorded.next): any {
-  return structuredClone(recorded.next[name]);
+export function nextOf(name: keyof typeof nexts): any {
+  return structuredClone(nexts[name]);
 }
 
 /** Gives the value of the recorded call `name`, as the caller of `$` gets it. */
@@ -80,8 +85,9 @@ export type Engine = {
   /** Has every call of `route` that no `answer` is left for answer with the recorded `name`. */
   always: (route: string, name: CallName) => void;
   /**
-   * Raises the event `name`, or, for tool.run, `tool.run <tool>`, with `e`, and gives what spot's
-   * hook gave; `next(e)` gives what `next` returns, or else the event as the hook passed it on.
+   * Raises the event `name`, or, for tool.run and tool.call, `<event> <tool>`, with `e`, and gives
+   * what spot's hook gave; `next(e)` gives what `next` returns, or else the event as the hook
+   * passed it on.
    */
   raise: (name: string, e: unknown, next?: (e: unknown) => unknown) => Promise<unknown>;
   /** Runs, once, each timer that `$.clock.every` set and that wasn't cancelled. */

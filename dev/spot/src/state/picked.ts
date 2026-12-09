@@ -1,14 +1,11 @@
 // Which file the page shows: the one that the address names by its search parameter `path`, so that
-// a reload or a step back shows the same file, kept with where the user stands in the work, so that
-// an address that names none, as the one /spot:up gives, shows the file picked last, while it's
-// still a file of the repository, until the user closes it; and where a link to a file of the
-// repository leads, at the heading it names.
+// a reload or a step back shows the same file, else the one picked last, kept with where the user
+// stands in the work; and where a link to a file of the repository leads.
 import { useSearchParams } from "@solidjs/router";
 import { createEffect, createSignal } from "solid-js";
 import { pathsOfFiles } from "./files";
 import { isRestored, keepView, keptView } from "./view";
 
-// The path of the file that the address's search parameters name, or undefined where they name none.
 function namedIn(search: { path?: string | string[] }): string | undefined {
   return typeof search.path === "string" ? search.path : undefined;
 }

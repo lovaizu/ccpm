@@ -39,6 +39,8 @@ export type RunRecord = {
   chromium: string;
   claudeCode: string;
   model: string;
+  /** The version of the gh whose record the double of GitHub CLI replays, where the case has one. */
+  gh?: string;
   start: { head: string; isClean: boolean; isWorkKept: boolean };
   end?: { status: string; error?: string };
 };

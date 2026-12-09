@@ -1,0 +1,57 @@
+{
+  "ost": {
+    "outcome": "The user reviews what a pull request changes on spot's page and has each fix reach the pull request, with no wait for a person's review.",
+    "opportunities": [
+      {
+        "opportunity": "I switch the page between a Local mode, as now, on the files of the repository, and a PR mode, on the pull request's changed files and their diff, where I comment on the diff's lines and talk it through in this session, each fix reaching the pull request by a commit and a push, as a review that needs no wait for a person.",
+        "solutions": [
+          {
+            "solution": "In the page's header, the user switches between Local, the repository's files as they stand, and PR, the files that the branch's pull request changes; in PR mode, a file opens as its unified diff from where the branch left the pull request's base to the working tree, colored by its language as now; the user selects added or removed lines of the diff and comments on them, and the comment enters this session as a prompt that names the file, the lines, which side of the diff they're on, and that it's on the pull request's diff, so that Claude Code commits and pushes each fix to the pull request; the diff shows each fix with no reload.",
+            "target": true,
+            "assumptions": [
+              "The user reviews a pull request on the page in less time than in GitHub's Files changed, as each comment points at the lines of the diff and the talk stays in the session.",
+              "A comment on a line of the diff lands on the lines that the user means, removed lines included.",
+              "Each fix that the talk settles reaches the pull request with no word from the user beyond the talk.",
+              "The diff on the page shows the same changes as the pull request, plus each fix not yet pushed."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese; the deliverables are written in English, the repository's language.",
+    "PR mode's diff runs from the merge base of the branch and the pull request's base branch to the working tree, read by git on the user's machine, so that each fix shows at once, before its push; gh gives only the base branch's name.",
+    "The diff is drawn by @pierre/diffs (Apache-2.0), as it highlights with Shiki, which the page already uses, takes a unified patch as git gives it, and has line annotations for comment cards; its version is pinned.",
+    "A comment on the diff names its file, its lines, and the side they're on, old for removed lines and new for the rest, and says it's on the pull request's diff, so that Claude Code commits and pushes the fix to the pull request.",
+    "The user checks the work by running /spot:up on a real pull request, such as this work's, reviewing its diff in PR mode, and seeing each fix reach the pull request.",
+    "The README's Walkthrough stays on Local mode, as How it works tells PR mode and a walkthrough of it would need a real run of PR mode, which no reader is at a loss without.",
+    "spot's version stays 0.2.0 in plugin.json and the README until the user releases rn and spot together once the open issues settle; the CHANGELOG gives each change that users see under ## [Unreleased], in Keep a Changelog form, with no heading of a version.",
+    "The user talks with this session through another session that reads its output and brings the user's answers here; questions and confirmations are written here, each whole on its own.",
+    "PR mode lists and diffs a file that git doesn't track yet, as Local mode lists it, so that a new file that a fix makes shows the moment Claude Code makes it, before its commit.",
+    "The diff's paths are written by git as they are, with none of git's quoting of unusual characters, so that the page reads each path as the file list gives it.",
+    "pr and diff are tested from a subfolder of the repository and on a path with unusual characters, as tree and file are, so that a change that breaks either fails a test.",
+    "pr takes the base branch's remote branch as the local branch of that name follows it; a base branch with no local branch of its name is refused with git's words, as no use of this repository has met it.",
+    "diff's opening comment says what diff does with a folder's path as it is: it refuses a folder that holds a change and gives \"\" for one that holds none, as the page passes only the paths that pr gives.",
+    "In PR mode, a comment on a whole file says too that it's on the pull request's diff, so that Claude Code commits and pushes its fix to the pull request as for a comment on lines.",
+    "A comment's lines lie on one side of the diff: a selection holds removed lines alone or added and unchanged lines alone, as the prompt names one side, and a line of the other side picked with Shift starts a new selection.",
+    "The E2E test of PR mode stands for the page's .tsx parts, which unit tests leave out, so it checks that each thread sits beside its line of the diff.",
+    "dev/spot/architecture.md keeps its own form, Components, the sequence of a comment, and Decisions, and takes PR mode into it; no rewrite into the architecture best practice's template, as spot isn't a plugin of roles, which .claude/rules/dev.md says to build simply, and no maintainer is at a loss without the template's sections. Its Rounds are judged on how they tell PR mode.",
+    "The mode, Local or PR, stays in the view in .spot/ with the file picked and the card open, as the user asked in .rn/20261129-spot/steering.json that the next /spot:up open where they left off, the mode included; the architecture document says so.",
+    "The architecture document doesn't add what PR mode shows on a branch with no pull request: the page shows gh's refusal in the file list, a unit test holds it, and no maintainer is at a loss without a Decision on it.",
+    "The E2E records don't add the version of @pierre/diffs: the commit that a record lies in pins it in package.json and the lock, so no developer is at a loss without it.",
+    "The E2E tests are refactored as code once their Rounds end, as they're TypeScript and a shell script that developers change.",
+    "In PR mode, the unchanged lines of a diff that git leaves out expand on the user's press, as the user found while trying that they want to read the lines around a change; @pierre/diffs expands them once it has both sides of the file. The work makes it once the user says to, as a change to the code during the try ends the page's link.",
+    "The switch between Local and PR is restyled, as the user found its chosen option's square corners and dark line ugly while trying: its corners follow DESIGN.md's hierarchy, the track a step rounder than the option, and its line is the faint one, with no shadow, as DESIGN.md says lines draw the structure, not shadows, as GitHub's and macOS's segmented controls draw it.",
+    "A comment on an expanded line of a diff keeps its thread beside the line, as the user expands lines to read and comment on them as in GitHub's Files changed; the fixer of the expansion found the thread lands beside the file's header.",
+    "PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered, so the user reviews it as they read it; the user asked for it while trying, as it's PR mode's own need. Its Source shows the unified diff. This replaces the decision that PR mode shows the unified diff alone.",
+    "The E2E test of PR mode keeps covering the unified diff, a comment on a line of it and its thread beside the line, as well as the rendered diff of a Markdown file, as the E2E test stands for the page's .tsx parts and the unified diff is still what Source and every other file show; the evaluator of task 011's first Round found it covered the rendered diff alone.",
+    "A removed item of a Markdown list shows on the rendered diff as a removed item where it stood in the list, as the CHANGELOG, a list, is what a pull request changes most; the evaluator found it nests inside the next item, unseen on a page.",
+    "Every comment in the repository's source code is reviewed in this pull request, as the user chose over its own issue: each says only what a maintainer would be at a loss without, by the code best practice's interface note and the refactor-code best practice's rule on comments, as the user found plugins/spot/scripts/diff.ts's opening comment says far more. Only comments change, and the unit and E2E tests show the behavior stays.",
+    "The branch merges origin/main before it's asked for review, as the inspector found record.py conflicting with main's #172, which the comment review trimmed.",
+    "The switch's chosen option has no shadow, as the user chose to keep DESIGN.md's rule that lines draw the structure, not shadows, once the inspector found the shadow against it."
+  ],
+  "rn": "0.14.2"
+}

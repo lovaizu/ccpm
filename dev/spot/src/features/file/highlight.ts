@@ -1,7 +1,6 @@
-// Which language a file of the page is in, as its name tells, of the languages that the page
-// carries, and the color of each run of its lines, as Shiki's grammar of the language reads them, in
-// the colors of Catppuccin's themes that Shiki bundles, Latte in the light scheme and Mocha in the
-// dark.
+// Which language a file of the page is in, as its name tells, and the color of each run of its lines,
+// as Shiki's grammar of the language reads them, in Catppuccin's themes, which the diff of a file
+// takes too.
 import type { JSX } from "@solidjs/web";
 import type { BundledLanguage } from "shiki";
 import { createEffect, createSignal } from "solid-js";
@@ -17,8 +16,7 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 /** A run of a line's text in one color and face. */
 export type Run = { text: string; style: JSX.CSSProperties };
 
-// A language that the page colors: its id in Shiki, the other names that Shiki gives it, and its
-// grammar, which the page fetches only once a file in it opens.
+// The grammar is fetched only once a file in its language opens.
 type Language = {
   id: BundledLanguage;
   aliases: string[];
@@ -31,7 +29,7 @@ type Language = {
 // all of Shiki's grew the page from about 0.56 MB to 8.9 MB, so a file in another language shows
 // plain. The aliases are Shiki's own. Each grammar's import names its module in full, not by the
 // id, as the bundler makes a grammar a file of the page only from an import that names it.
-const BUNDLED: Language[] = [
+export const BUNDLED: Language[] = [
   { id: "python", aliases: ["py"], grammar: () => import("shiki/langs/python.mjs") },
   {
     id: "javascript",
@@ -76,17 +74,16 @@ const BUNDLED: Language[] = [
   { id: "diff", aliases: [], grammar: () => import("shiki/langs/diff.mjs") },
 ];
 
-// Each language under its id and each of its aliases, which are the extensions and names of its
-// files.
 const LANGUAGES = new Map(
   BUNDLED.flatMap((language) =>
     [language.id, ...language.aliases].map((name) => [name, language] as const),
   ),
 );
 
-// The theme of each scheme, by Shiki's names, chosen for the reasons that the Color section of
-// dev/spot/DESIGN.md gives. highlighterOf() imports each by a module path that names it again.
-const THEMES = { light: "catppuccin-latte", dark: "catppuccin-mocha" } as const;
+/** The theme of each scheme, by Shiki's names. */
+// Chosen for the reasons that the Color section of dev/spot/DESIGN.md gives. highlighterOf() imports
+// each by a module path that names it again.
+export const THEMES = { light: "catppuccin-latte", dark: "catppuccin-mocha" } as const;
 
 // A line longer than this, such as one of a minified bundle, takes the grammar long enough to hold
 // up the page, so it comes as one run in the themes' color of text.
@@ -109,14 +106,19 @@ function highlighterOf(): Promise<HighlighterCore> {
   return highlighter;
 }
 
-// The language that the file's whole name names, such as `Dockerfile`, or else its extension.
 function languageOf(path: string): Language | undefined {
   const name = path.slice(path.lastIndexOf("/") + 1).toLowerCase();
   return LANGUAGES.get(name) ?? LANGUAGES.get(name.slice(name.lastIndexOf(".") + 1));
 }
 
-// The runs of each of `lines`, in their order, as the language of the file at `path` reads them, or
-// undefined where the page doesn't carry the language or its grammar doesn't load. Never rejects.
+/**
+ * Gives the id in Shiki of the language that the file at `path` is in, by its whole name, such as
+ * `Dockerfile`, or else its extension, case aside, or undefined where the page carries none.
+ */
+export function languageIdOf(path: string): BundledLanguage | undefined {
+  return languageOf(path)?.id;
+}
+
 async function runsOf(path: string, lines: string[]): Promise<Run[][] | undefined> {
   const language = languageOf(path);
   if (language === undefined) return undefined;
@@ -138,8 +140,7 @@ async function runsOf(path: string, lines: string[]): Promise<Run[][] | undefine
   );
 }
 
-// A run's color in light-dark(), which shows Latte's or Mocha's as the page's scheme is light or
-// dark, and its face, Latte's, as Latte and Mocha give each token the same.
+// Latte and Mocha give each token the same face, so the face is Latte's alone.
 function styleOf(variants: Record<keyof typeof THEMES, TokenStyles>): JSX.CSSProperties {
   return {
     ...getTokenStyleObject(variants.light),
@@ -149,15 +150,11 @@ function styleOf(variants: Record<keyof typeof THEMES, TokenStyles>): JSX.CSSPro
 
 /**
  * Gives, for `lines()`, the lines of a file named `path()`, a function that gives the runs of the
- * line at `index`, from 0, whose text is `line`, in their order, joined being that line, as the
- * file's language reads them. The function gives undefined, so the line shows plain, until they
- * come, for a line whose text isn't what they were read from, as once Claude Code changes it, and
- * for good where the file's name, whole or by its extension, case aside, names none of the
- * languages that the page carries, such as `ts`, `py`, `md` or `Dockerfile`, or where the
- * language's grammar doesn't load from the server. A run's style gives its color for the light and
- * the dark scheme alike, by CSS's light-dark(). A line longer than 1000 characters comes as one run
- * in the color of text. Call it where a component runs, as it reads them again on
- * each change to `path()` or `lines()`.
+ * line at `index`, from 0, whose text is `line`, as the file's language reads them, each colored for
+ * either scheme by CSS's light-dark(). The function gives undefined, so the line shows plain, until
+ * they come, for a line whose text isn't what they were read from, as once Claude Code changes it,
+ * and for good where the page carries no grammar of the file's language or it doesn't load. Call it
+ * where a component runs, as it reads them again on each change to `path()` or `lines()`.
  */
 export function useRuns(
   path: () => string,

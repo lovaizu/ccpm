@@ -1,8 +1,6 @@
-// Which elements a rendered Markdown file holds, and which element of a file a comment or a thread
-// lies beside: in the source view, the last line it's on, and in the rendered view, the element
-// that holds that line, or the row of the cell it's on; and which lines the file marks while it's
-// open.
-import { codeStartOf, drawingOf, type Leaf, treeOf } from "../../elements/leaves";
+// Which elements a rendered Markdown file holds, which of them a comment or a thread lies beside, and
+// which lines the file marks while it's open.
+import { codeStartOf, drawingOf, type Leaf, linesOf, treeOf } from "../../elements/leaves";
 import { renderedOf } from "../../elements/rendered";
 import type { LineRange } from "../../state/feedback";
 
@@ -15,14 +13,10 @@ const NO_LABELS = { footnotes: "", backToReference: () => "" };
  */
 type Element = { lines: LineRange; at: number };
 
-// The elements of `leaf`: each line of the code of a code block that shows as code, not drawn, as
-// its lines are picked one by one, its first line holding the opening fence and its last the
-// closing one, which show nothing of their own; or else the whole block.
+// A code block that shows as code is picked line by line, its first and last elements holding its
+// fences, which show nothing of their own.
 function elementsIn(leaf: Leaf, text: string): Element[] {
-  const block = {
-    start: leaf.position?.start.line ?? /* istanbul ignore next -- treeOf() places each leaf */ 1,
-    end: leaf.position?.end.line ?? /* istanbul ignore next -- treeOf() places each leaf */ 1,
-  };
+  const block = linesOf(leaf);
   if (leaf.type !== "code" || drawingOf(leaf) !== undefined) {
     return [{ lines: block, at: block.start }];
   }
@@ -41,18 +35,21 @@ function elementsIn(leaf: Leaf, text: string): Element[] {
 }
 
 /**
- * Gives each element of the rendered view of `text`, Markdown as GitHub reads it, in their order
- * down the text: each leaf block that shows, as rendered.ts tells them, but each line of the code
- * of a code block that shows as code, not drawn as a diagram or a formula, the fences with its
- * first and its last line; or [] where it holds none, as in an empty text.
+ * Gives each leaf block of `text`, Markdown as GitHub reads it, that shows rendered, as rendered.ts
+ * tells them, in their order down the text; or [] where it holds none, as in an empty text.
  */
-export function elementsOf(text: string): Element[] {
-  return renderedOf(treeOf(text), text, NO_LABELS).shown.flatMap((leaf) => elementsIn(leaf, text));
+export function leavesShownIn(text: string): Leaf[] {
+  return renderedOf(treeOf(text), text, NO_LABELS).shown;
 }
 
-// The line that the element of `elements` that `line` lies in is known by, or that of the last
-// element before it, as a blank line between two lies in none, or that of the first element for a
-// line above every element, or 0, the file's header, where the file holds no element.
+/**
+ * Gives each element of the rendered view of `text`, in their order down the text: each leaf block
+ * that shows, but each line of a code block that shows as code; or [] where it holds none.
+ */
+export function elementsOf(text: string): Element[] {
+  return leavesShownIn(text).flatMap((leaf) => elementsIn(leaf, text));
+}
+
 function elementHolding(elements: Element[], line: number): number {
   const before = elements.findLast((element) => element.lines.start <= line) ?? elements[0];
   return before?.at ?? 0;
@@ -60,12 +57,11 @@ function elementHolding(elements: Element[], line: number): number {
 
 /**
  * Gives the element, by its line counted from 1, that what's on `lines` of a file of `length` lines
- * lies beside: the last of `lines`, or the file's last where the file has grown shorter since; or,
- * where `elements` is given, the elements of the rendered file in their order, as elementsOf()
- * gives them, the line that the element that holds that line is known by, or that of the last
- * element before it, or of the first element for a line above every element, but the line itself
- * where `lines` is on a cell, as a cell's thread lies beside its row; or 0, the file's header,
- * where `lines` is undefined, as for the whole file, or where the file holds no line or no element.
+ * lies beside: the last of `lines`, or the file's last where the file has grown shorter since; where
+ * `elements` of the rendered file are given, the element that holds that line, or the last before
+ * it, as a blank line between two lies in none, but the line itself on a cell, as a cell's thread
+ * lies beside its row; or 0, the file's header, where `lines` is undefined or the file holds no
+ * element.
  */
 export function elementOf(
   lines: LineRange | undefined,

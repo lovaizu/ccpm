@@ -1,0 +1,45 @@
+{
+  "ost": {
+    "outcome": "A user who talks with Claude Code on spot's page answers Claude Code's choices there too, beside the thread the question comes from, so that the talk stays on the page and they no longer leave it for the terminal's dialog.",
+    "opportunities": [
+      {
+        "opportunity": "What the AI wants me to choose, it asks on a card on the page, showing every option, none chosen at first, its recommendation marked by a tag, with \"write another answer\" and \"I don't know\"; with no answer, the question goes back to the terminal's dialog.",
+        "solutions": [
+          {
+            "solution": "When Claude Code, in a turn that a comment or reply from spot's page started, asks the user to choose, the question shows as a card in that comment's thread: each question with every option and its description, none chosen at first, the option Claude Code recommends marked by a tag, several picked where the question takes several, a field to write another answer, and \"I don't know\". The answer the user sends reaches Claude Code as their answer and the turn goes on, its answer showing in the same thread. The terminal's dialog shows the same question meanwhile, and an answer there ends the card; a question from a request made in the terminal stays in the terminal alone.",
+            "target": true,
+            "assumptions": [
+              "spot's mod sees Claude Code's question to choose in a turn that a page thread started, and an answer from the page reaches Claude Code as the user's answer, while the terminal's dialog shows the same question and closes once the page answers.",
+              "An answer given in the terminal's dialog ends the card on the page, so the user never answers one question twice.",
+              "Answering on a card in the thread is easier for the user than going to the terminal, and they keep talking on the page."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese; the deliverables are written in English, the repository's language.",
+    "The work answers issue #132, which the user asked for at .rn/20261129-spot/steering.json:97 in #116.",
+    "Only a question in a turn that a comment or reply from spot's page started shows on the page, in that comment's thread; a question from a request made in the terminal stays in the terminal, as it has no thread to show beside, as the issue settles.",
+    "spot builds it in its own mod, as no existing tool answers Claude Code's questions beside the terminal's dialog: askq, tlive, ccgram and cc-remote-approval each replace the dialog or drive the terminal.",
+    "The deliverables follow the repository's plugin rules: spot's code with unit tests under dev/spot/tests/unit/, its README, its CHANGELOG under ## [Unreleased] with no version heading, and dev/spot/architecture.md.",
+    "plugin.json's version stays as it is: the user releases rn and spot together once the open issues settle.",
+    "The user checks it as in the earlier spot work: they try spot in this session from the Mac's browser, having Claude Code ask a choice in a thread, and leaving one unanswered on the page to answer it in the terminal.",
+    "The user is reached through a go-between session that reads this session's output and sends back their answers; questions and reports are written here, each standing on its own.",
+    "The README's answer that the user needn't go back to the terminal for a choice also says, in a sentence, that Claude Code's requests for permission, such as to edit a file, still show in the terminal alone, as spot handles none of them and a reader told \"No\" would wait for them on the page (task 001, Round 1).",
+    "Permission requests stay out of the README's Non-goals: spot never claimed them, and the one sentence beside the answer on choices, where the expectation arises, says they stay in the terminal, so the fact keeps one place (task 001, Round 2).",
+    "dev/spot/architecture.md keeps its present form, and task 002 adds to it only the way of a question to choose: a sequence beside \"A comment's way through the session\", its decisions in the Decisions list, and its part in the Components figure; it's judged only by the conditions of the architecture best practice that bear on what it adds. .claude/rules/dev.md builds a plugin without roles, such as spot, as simply as Claude Code's plugin documentation lets it, so the template made for plugins of roles is no need of spot's and takes no issue (task 002, Round 1).",
+    "A card whose call can no longer come back ends too: the server ends every open card when it starts, as when the session resumes, so the page never takes an answer that no call waits for (task 002, Round 2). A card stays keyed by its comment, as Claude Code asks one question at a time and a late answer meeting a second card in the same thread takes the user answering on the page after the terminal within the moment the page shows the first card ended.",
+    "On a card's question that takes several options, unticking \"I don't know\" clears it, so the card sends only what it shows picked; at dev/spot/src/features/feedback/ChoiceCard.tsx:79-80 both ticking and unticking gave UNKNOWN, and Send then sent \"I don't know\" that the card no longer showed (task 003, Round 1). The other gaps the trial named stay as they are: a turn interrupted with the dialog open, and a next question reaching the server within 250 ms of the last card's end, wait on what the user's try shows.",
+    "ChoiceCard.tsx takes no test of its own: the repository counts unit tests on .ts modules alone and keeps the E2E test to the golden path and the question, and the user's try in the browser shows the card (task 003, Round 2).",
+    "The keys' hint under a message field, such as \"↩ to send · ⇧↩ or ⌃J for a new line\", stands on one row with the field's buttons, right-aligned, at the left of Resolve, where the send button stands when no key sends, so the way to send is always at the bottom right; the user asked for it on the page in this pull request, choosing it over Slack's and GitHub's layouts (user's try, 2026-12-09).",
+    "Of the inspection's findings: the keys' hint stays in this pull request, as the user chose \"細かいのこのPRで\" on the page; the branch takes main (#175, #179, #181, #172, #174, #183) with its conflicts and the build made again; the comments this pull request lengthens come in step with #175's rule that a comment says only what a maintainer would be at a loss without; the reflow of the SANDBOX_NAME paragraph at dev/spot/architecture.md:195-199 goes back to main's; DESIGN.md's line on the field's send button and its Layout list, and the CHANGELOG, say where the hint now stands and why (inspection, 2026-12-09).",
+    "spot needs Claude Code 2.1.337 or later, raised from 2.1.332, as the card was checked on 2.1.337 alone, and on an older one the terminal's dialog may stay open after the page answers; the user chose it over noting the card alone or trying 2.1.332 (2026-12-09).",
+    "Of the second inspection's findings: the CHANGELOG's reason for 2.1.337 says only what is known, that the card was tried on 2.1.337, not that it relies on that version; the Claude Code that the checks pin, 2.1.334, stays, as it checks the mod's types and no user meets it; the E2E time-out on one runner of three, which passed on the others and before, is taken as flaky, and the next push runs it again (2026-12-09).",
+    "Of the third inspection's findings, both go in as mends, as each is a file that says otherwise than the repository: the card's server replies move from the record of spot 0.1.0 to one of their own, named by version as spot-server-0.2.0-html-view.json is; the comment on hold in plugins/spot/server/index.ts says what ends a card as dev/spot/architecture.md does (2026-12-09)."
+  ],
+  "rn": "0.14.2"
+}

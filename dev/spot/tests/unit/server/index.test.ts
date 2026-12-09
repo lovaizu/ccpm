@@ -286,6 +286,48 @@ test("Given a POST to the images' path, when the page sends it, then it is refus
   expect(read).toEqual({ status: 404, text: "spot: no such API" });
 });
 
+test("Given an HTML file of the repository, when the page asks for its address, then it gets an address under /html/ for that file", async () => {
+  const server = await startServer(newRepository());
+  const response = await server.ask("/api/html?path=docs%2Fa%20b.html");
+  const read = { status: response.status, body: await response.json() };
+  await server.stop();
+  expect(read).toEqual({
+    status: 200,
+    body: { address: expect.stringMatching(/^\/html\/[A-Za-z0-9_-]{22}\/docs\/a%20b\.html$/) },
+  });
+});
+
+test("Given no path in the query, when the page asks for an HTML file's address, then it is refused with 400, naming path", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.ask("/api/html"));
+  await server.stop();
+  expect(read).toEqual({ status: 400, text: "spot: name the HTML file as path in the query" });
+});
+
+test("Given an HTML file's address, when the HTML file's sandbox asks for a stylesheet beside it with no token and Origin null, then it gets the stylesheet", async () => {
+  const top = newRepository();
+  mkdirSync(join(top, "docs"));
+  writeFileSync(join(top, "docs", "deck.css"), "h1 {}");
+  const server = await startServer(top);
+  const { address } = await (await server.ask("/api/html?path=docs%2Fdeck.html")).json();
+  const response = await fetch(`${server.page}${address.replace(/deck\.html$/, "deck.css")}`, {
+    headers: { Origin: "null" },
+  });
+  const read = [response.status, response.headers.get("content-type"), await response.text()];
+  await server.stop();
+  expect(read).toEqual([200, "text/css;charset=utf-8", "h1 {}"]);
+});
+
+test("Given an HTML file of the repository, when the page POSTs to its address, then it gets index.html, as for any address that names no file of the page", async () => {
+  const top = newRepository();
+  writeFileSync(join(top, "a.html"), "<p>a</p>");
+  const server = await startServer(top);
+  const { address } = await (await server.ask("/api/html?path=a.html")).json();
+  const read = await answerOf(await server.ask(address, { method: "POST" }));
+  await server.stop();
+  expect(read).toEqual({ status: 200, text: INDEX });
+});
+
 test("Given a file of the repository, when it is written, then the stream tells the page it changed", async () => {
   const top = newRepository();
   const server = await startServer(top);
@@ -350,6 +392,126 @@ test("Given a comment, when the mod tells its step, its quick word, its handoff 
     [{ ...exchange, progress: "waiting", interim: "Busy." }],
     [{ ...exchange, progress: "waiting", interim: "Busy.", handoff: "Handed on." }],
     [{ ...exchange, interim: "Busy.", handoff: "Handed on.", answer: "Because." }],
+  ]);
+});
+
+const COLOR = {
+  question: "Which color do you prefer?",
+  header: "Color",
+  options: [
+    { label: "Red (Recommended)", description: "A warm, bold color." },
+    { label: "Blue", description: "A cool, calm color." },
+  ],
+  multiSelect: false,
+};
+
+test("Given a comment, when the mod tells a question of its turn and then the card's end, then the stream tells the thread with the open card, then with the card ended with its answers", async () => {
+  const { server, id } = await withComment();
+  const events = await eventsOf(server, 3, async () => {
+    await server.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
+    await server.tell("/choices", {
+      method: "POST",
+      ...json({ id, answers: { [COLOR.question]: "Blue" } }),
+    });
+  });
+  await server.stop();
+  expect(events.slice(1).map((each) => each.data.exchanges[0].choices)).toEqual([
+    [{ questions: [COLOR] }],
+    [{ questions: [COLOR], answers: { [COLOR.question]: "Blue" }, ended: true }],
+  ]);
+});
+
+test("Given an open card, when the page answers it and the mod pulls, then the page gets 202, and the mod gets the answers under the comment's id", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/commands");
+  await server.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
+  const answers = { [COLOR.question]: "Blue" };
+  const answered = await answerOf(
+    await server.ask("/api/choices", { method: "POST", ...json({ id, answers }) }),
+  );
+  const pulled = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect([answered, pulled]).toEqual([
+    { status: 202, text: "" },
+    [{ id, command: "choice", params: { answers } }],
+  ]);
+});
+
+test("Given a card that ended, when the page answers it, then it is refused with 409 and the mod gets nothing", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/commands");
+  await server.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
+  await server.tell("/choices", { method: "POST", ...json({ id }) });
+  const answered = await answerOf(
+    await server.ask("/api/choices", {
+      method: "POST",
+      ...json({ id, answers: { [COLOR.question]: "Blue" } }),
+    }),
+  );
+  const pulled = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect([answered, pulled]).toEqual([
+    { status: 409, text: "spot: the card has ended, or already took an answer" },
+    [],
+  ]);
+});
+
+test("Given an open card, when the page answers a question it doesn't hold, then it is refused with 400, naming the card's questions", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
+  const answered = await answerOf(
+    await server.ask("/api/choices", {
+      method: "POST",
+      ...json({ id, answers: { "Which size?": "Large" } }),
+    }),
+  );
+  await server.stop();
+  expect(answered).toEqual({
+    status: 400,
+    text: 'spot: an answer to a card must answer each of its questions, and no other, with text: ["Which color do you prefer?"]',
+  });
+});
+
+test("Given a question with no questions, when the mod tells it, then it is refused with 400, naming the questions' form", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(
+    await server.tell("/questions", { method: "POST", ...json({ id: "a", questions: [] }) }),
+  );
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: a question\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false> }, each with one option or more',
+  });
+});
+
+test("Given a card's end with no id, when the mod tells it, then it is refused with 400, naming the id", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.tell("/choices", { method: "POST", body: "{}" }));
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: "spot: an ended card's \"id\" must be a command's id",
+  });
+});
+
+test("Given a card that the last run left open, when the server starts again, then the stream starts with the card ended with no answers", async () => {
+  const top = newRepository();
+  const first = await startServer(top);
+  const response = await first.ask("/api/commands", {
+    method: "POST",
+    ...json({ command: "comment", params: { comment: "Pick one." } }),
+  });
+  const { id } = (await response.json()) as { id: string };
+  await first.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
+  await first.stop();
+  const again = await startServer(top);
+  const events = await eventsOf(again, 1);
+  await again.stop();
+  expect(events[0]?.data.threads).toEqual([
+    {
+      id,
+      exchanges: [{ id, comment: "Pick one.", choices: [{ questions: [COLOR], ended: true }] }],
+    },
   ]);
 });
 

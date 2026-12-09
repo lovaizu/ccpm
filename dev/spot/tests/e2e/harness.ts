@@ -1,19 +1,21 @@
 // The fixture of each run of the E2E test: a clean environment, made afresh and removed however the
-// run ends, of the demo project as demo.sh makes it, a home and a data folder of spot's of its own,
-// spot's real server started on it, and the double of the mod; and the run's records, in the
-// folder of its own that Playwright gives each run, which stay once the run has ended or stopped.
-import { test as base, expect, type TestInfo } from "@playwright/test";
+// run ends, of the demo project as its case's script makes it, a home and a data folder of spot's
+// of its own, for a case on a pull request a double of GitHub CLI, spot's real server started on
+// it, and the double of the mod; and the run's records, in the folder of its own that Playwright
+// gives each run, which stay once the run has ended or stopped.
+import { test as base, expect, type Page, type TestInfo } from "@playwright/test";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { appendFileSync, createWriteStream, existsSync, mkdirSync, mkdtempSync } from "node:fs";
-import { readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, createWriteStream, existsSync, mkdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
-import { caseOf, DEMO, PLUGIN, type StepName } from "./case";
+import gh from "../unit/scripts/recorded/gh-2.105.0.json" with { type: "json" };
+import { caseOf, PLUGIN, PULL_REQUEST, type StepName } from "./case";
 import { ModDouble } from "./mod";
 import { recordingOf, type Recording } from "./recorded";
 import { RECORDS, type PageLine, type RunRecord } from "./records";
@@ -77,9 +79,37 @@ function git(project: string, ...args: string[]): string {
   return spawnSync("git", args, { cwd: project, encoding: "utf-8" }).stdout.trim();
 }
 
+// Puts in the folder `bin` a double of GitHub CLI that answers `gh pr view --json baseRefName`, as
+// scripts/pr.ts asks it, as the real gh did for a branch with an open pull request to main, by the
+// record that the unit tests' double of gh replays too, and refuses any other call, exiting with 2.
+function putGh(bin: string): void {
+  const { exitCode, stdout, stderr } = gh.calls["an open pull request"];
+  mkdirSync(bin);
+  writeFileSync(join(bin, "stdout"), stdout);
+  writeFileSync(join(bin, "stderr"), stderr);
+  writeFileSync(
+    join(bin, "gh"),
+    [
+      "#!/bin/sh",
+      '[ "$*" = "pr view --json baseRefName" ] || { echo "gh double: no record of gh $*" >&2; exit 2; }',
+      `cat '${bin}/stdout'`,
+      `cat '${bin}/stderr' >&2`,
+      `exit ${exitCode}`,
+    ].join("\n"),
+  );
+  chmodSync(join(bin, "gh"), 0o755);
+}
+
 // What the run of the case `title`, whose replies come from `recording`, took, in Chromium
-// `chromium`, and how the demo project `project` stood as it started.
-function tookOf(title: string, recording: Recording, chromium: string, project: string): RunRecord {
+// `chromium`, with the version of the gh that its double replays where it has one, and how the
+// demo project `project` stood as it started.
+function tookOf(
+  title: string,
+  recording: Recording,
+  chromium: string,
+  project: string,
+  hasGh: boolean,
+): RunRecord {
   return {
     case: title,
     spot: JSON.parse(readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf-8")).version,
@@ -90,6 +120,7 @@ function tookOf(title: string, recording: Recording, chromium: string, project: 
     chromium,
     claudeCode: recording.claudeCode,
     model: recording.model,
+    ...(hasGh ? { gh: gh.gh } : {}),
     start: {
       head: git(project, "rev-parse", "HEAD"),
       isClean: git(project, "status", "--porcelain") === "",
@@ -120,6 +151,20 @@ function stepper(info: TestInfo, kind: PageLine["kind"]) {
     });
 }
 
+/**
+ * Opens the page at `url`, and marks it as the first load, a mark that a reload of the page would
+ * take away, as loadOf() reads it.
+ */
+export async function openMarked(page: Page, url: string): Promise<void> {
+  await page.goto(url);
+  await page.evaluate(() => Object.assign(window, { spotE2eLoad: "first" }));
+}
+
+/** Gives the mark of openMarked(), `first` where the page hasn't loaded again since. */
+export function loadOf(page: Page): Promise<string | undefined> {
+  return page.evaluate(() => (window as { spotE2eLoad?: string }).spotE2eLoad);
+}
+
 /** Gives the first paragraph of the Markdown `answer` as the page shows it rendered: its text. */
 export function shownStart(answer: string): string {
   const [first] = fromMarkdown(answer).children;
@@ -132,6 +177,8 @@ export const test = base.extend<{ spot: Spot }>({
     const project = join(clean, "tidy");
     const home = join(clean, "home");
     const data = join(clean, "data");
+    // The folder of the double of GitHub CLI, where the case has one.
+    const bin = join(clean, "bin");
     mkdirSync(home);
     mkdirSync(data);
     mkdirSync(info.outputDir, { recursive: true });
@@ -140,15 +187,22 @@ export const test = base.extend<{ spot: Spot }>({
     let run: RunRecord | undefined;
     let mod: ModDouble | undefined;
     let server: ChildProcess | undefined;
-    const recording = recordingOf(caseOf(info.title).slug);
+    const played = caseOf(info.title);
+    const recording = recordingOf(played.slug);
+    const hasGh = played.project === PULL_REQUEST;
     try {
-      spawnSync("sh", [DEMO, project], { stdio: "ignore" });
-      run = tookOf(info.title, recording, browser.version(), project);
+      spawnSync("sh", [played.project, project], { stdio: "ignore" });
+      if (hasGh) putGh(bin);
+      run = tookOf(info.title, recording, browser.version(), project, hasGh);
       writeFileSync(runRecord, `${JSON.stringify(run, null, 1)}\n`);
       const token = randomBytes(16).toString("base64url");
       const port = await freePort();
       const socket = join(clean, "spot.sock");
-      const env = { ...(process.env as Record<string, string>), HOME: home };
+      const env = {
+        ...(process.env as Record<string, string>),
+        HOME: home,
+        ...(hasGh ? { PATH: `${bin}:${process.env.PATH}` } : {}),
+      };
       server = await serve(
         project,
         {

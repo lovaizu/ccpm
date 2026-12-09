@@ -1,13 +1,10 @@
 // Which keys of the user's Claude Code submit a prompt and insert a newline, which the page's comment
-// form takes as its own. The command table runs it as `bun scripts/keys.ts` in the session's working
-// folder, with the command's parameters as JSON on its standard input, which it doesn't read, and
-// takes what it writes to its standard output, as JSON, as the result.
+// form takes as its own, as a script of hooks/commands.ts's table.
 //
-// It writes `{ "submit": [...], "newline": [...] }`, each a keystroke such as "ctrl+j" whose
-// modifiers are among ctrl, shift, alt, and cmd, in that order, and whose key is in lowercase.
-// They're Claude Code's defaults, Enter to submit and Shift+Enter or Ctrl+J for a newline, as
-// ~/.claude/keybindings.json changes them in its Chat context, where it does. Where the file isn't
-// one that Claude Code reads, it writes why to its standard error and exits with 1.
+// It writes `{ "submit": [...], "newline": [...] }`, each a keystroke such as "ctrl+j", its
+// modifiers among ctrl, shift, alt, and cmd in that order: Claude Code's defaults, as
+// ~/.claude/keybindings.json changes them in its Chat context. Where the file isn't one that Claude
+// Code reads, it writes why to its standard error and exits with 1.
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -63,8 +60,6 @@ function keystrokeOf(written: string): string | undefined {
   return [...ORDER.filter((modifier) => modifiers.has(modifier)), named].join("+");
 }
 
-// Each binding of the Chat context, by its keystroke as written out and its action, or null where
-// the file unbinds it, in the order of the file, a later one of a keystroke taking its place.
 function chatBindingsOf(text: string): Array<[string, string | null]> {
   let file: unknown;
   try {

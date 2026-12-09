@@ -24,7 +24,12 @@ skill, says why the page looks as it does. The values are in the tokens of
   knows what a press picks. A press picks the unit that says one thing, such as a cell of a table,
   and the comment still names its source lines, so Claude Code finds the place. Each thread is a card in a
   lane beside its element, as Google Docs keeps its comments, and the lane lies beside the file, not
-  over it, so a long talk never hides what it's about.
+  over it, so a long talk never hides what it's about. An HTML file keeps its clicks, so its links
+  and a deck's slides work as in a browser, and **Point** in the file's header makes the next click
+  a pick, as a browser's element picker does. While it's on, the element under the pointer lights
+  in the pink with a 2px edge, as it marks what a press picks, and a pick or Esc turns it off. The
+  threads of an HTML file lie beside the file's header, as the page can't see where the frame lays
+  out each element.
 - **The code reads as it does in the developer's editor.** The code takes the system's monospace
   face and Catppuccin's colors, Latte on a light page and Mocha on a dark one, as an editor colors
   it. The page carries only the languages common in repositories, so every copy of spot stays small.
@@ -39,7 +44,9 @@ skill, says why the page looks as it does. The values are in the tokens of
   with a 1px edge, on the chrome's gray, with GitHub's heading scale and a line under the first two
   levels, so the two views differ at a glance. Its line numbers stay in the margin left of the
   sheet, as they number the source, not the document. Claude Code's answers keep the chrome's
-  compact type, as a card in the lane has no room for a document's.
+  compact type, as a card in the lane has no room for a document's. An HTML file takes neither the
+  sheet nor the line numbers: it fills the pane in a frame, on the browser's own light canvas
+  unless it asks for a dark one, as its own styles say how it looks.
 - **A link in a document takes an underline, not the pink,** as a page full of links would spend
   the pink that marks what the developer acts on.
 - **The page starts in the system's light or dark,** as the terminal beside it does. The dark page
@@ -88,8 +95,9 @@ the pink read as one palette.
 | `mark`             | The selected lines, blocks, and cells, and the open thread's element    |
 | `focus`            | The keyboard focus                                                      |
 | `warn`             | The context used past 85%                                               |
-| `danger`           | What failed, a caution, and a closed pull request's icon                |
-| `note`, `tip`      | The alerts of a note and of a tip, and an open pull request's icon      |
+| `danger`           | What failed, a caution, a closed pull request's icon, a removed block   |
+| `note`             | The alert of a note                                                     |
+| `tip`              | The alert of a tip, an open pull request's icon, and an added block     |
 | `important`        | The alert of what's important, and a merged pull request's icon         |
 
 The alerts take GitHub's hues, blue, green, and purple, dulled toward the grays, as a reader knows
@@ -164,8 +172,12 @@ the open card.
   element of a file, so it lies in no file's lane, and closing the file brings the questions back.
 - **Resolve lies at the card's bottom right as its word alone,** as GitHub's Resolve conversation
   does, and the fold mark at the other end, so the two aren't taken for each other.
-- **No field has a button to send,** as the line under it names the key that sends. A button shows
-  only where no key sends.
+- **No field has a button to send,** as the hint of its keys names the key that sends. A button
+  shows only where no key sends.
+- **The hint of a field's keys lies at the right of the row of its buttons, before any such as
+  Resolve,** in the place of the button to send where no key sends. The way to send thus lies at
+  the bottom right of every field. The developer chose it on the page over the layouts of Slack and
+  GitHub.
 - **The lane's arrows point to threads out of view,** with their count, as a file opens at its top
   where nothing says that threads lie below. Google Docs and Word step between comments the same
   way.

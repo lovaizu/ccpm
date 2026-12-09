@@ -56,6 +56,21 @@ export async function resolveThread(id: string): Promise<void> {
 }
 
 /**
+ * Sends the user's `answers` for the open card of the comment or reply `id` to the server, for
+ * Claude Code. Throws Refused where the server refuses the page's token, and Error, naming the
+ * status and the server's answer, where it refuses the answers, as once the card ended.
+ */
+export async function answerChoice(id: string, answers: Record<string, string>): Promise<void> {
+  await checked(
+    await fetch("/api/choices", {
+      method: "POST",
+      headers: { ...headers(), "Content-Type": "application/json" },
+      body: JSON.stringify({ id, answers }),
+    }),
+  );
+}
+
+/**
  * Asks the server for the image at `path`, from the repository's top, and gives its answer as it
  * comes: the image, with its type, or, by its status, why the server refused it, as spot's
  * server/image.ts and server/guard.ts say. Throws MissingToken of token.ts where the address holds
@@ -64,6 +79,20 @@ export async function resolveThread(id: string): Promise<void> {
 export function fetchImage(path: string): Promise<Response> {
   const encoded = path.split("/").map(encodeURIComponent).join("/");
   return fetch(`/api/images/${encoded}`, { headers: headers() });
+}
+
+/**
+ * Gives the address, from the server's top, at which the HTML file at `path`, from the
+ * repository's top, shows sandboxed and loads the files of its own folder and the folders under it,
+ * as spot's server/html.ts gives it. Throws Refused where the server refuses the page's token, and
+ * Error, naming the status and the server's answer, where it refuses for another reason.
+ */
+export async function htmlAddressOf(path: string): Promise<string> {
+  const response = await checked(
+    await fetch(`/api/html?${new URLSearchParams({ path })}`, { headers: headers() }),
+  );
+  const { address } = (await response.json()) as { address: string };
+  return address;
 }
 
 // The last value sent to each path that the server keeps a value at, settled once it's answered.

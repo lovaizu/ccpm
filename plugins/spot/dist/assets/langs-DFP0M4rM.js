@@ -1,0 +1,1 @@
+throw Error(`spot's page doesn't carry shiki/langs, which @pierre/diffs asked for`);

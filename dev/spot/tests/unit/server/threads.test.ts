@@ -88,6 +88,74 @@ test("Given a comment on a cell, when the server takes it, then the mod gets the
   });
 });
 
+test("Given a comment on removed lines of the pull request's diff, when the server takes it, then the thread is on those lines of the old side of the diff and the mod gets the diff and the side", () => {
+  const { threads } = threadsOf();
+  const asked = threads.take("c1", {
+    command: "comment",
+    params: { path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" },
+  });
+  expect([asked, threads.all()] as unknown).toEqual([
+    {
+      command: "comment",
+      params: { path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" },
+    },
+    [
+      {
+        id: "c1",
+        path: "a.ts",
+        diff: true,
+        lines: { start: 3, end: 4, side: "old" },
+        exchanges: [{ id: "c1", comment: "Why?", progress: "taken" }],
+      },
+    ],
+  ]);
+});
+
+test("Given a comment on a whole file of the pull request's diff, when the server takes it, then the thread is on the diff with no lines and the mod gets the path and the diff", () => {
+  const { threads } = threadsOf();
+  const asked = threads.take("c1", {
+    command: "comment",
+    params: { path: "a.ts", diff: true, comment: "Split it." },
+  });
+  expect([asked, threads.all()] as unknown).toEqual([
+    { command: "comment", params: { path: "a.ts", diff: true, comment: "Split it." } },
+    [
+      {
+        id: "c1",
+        path: "a.ts",
+        diff: true,
+        exchanges: [{ id: "c1", comment: "Split it.", progress: "taken" }],
+      },
+    ],
+  ]);
+});
+
+test("Given a thread on an added line of the pull request's diff, when the server takes a reply to it, then the mod gets the diff and the side with the reply", () => {
+  const { threads } = threadsOf([
+    {
+      id: "t1",
+      path: "a.ts",
+      diff: true,
+      lines: { start: 7, end: 7, side: "new" },
+      exchanges: [{ id: "t1", comment: "Why?", answer: "Because." }],
+    },
+  ]);
+  expect(threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Ok" } })).toEqual(
+    {
+      command: "reply",
+      params: {
+        path: "a.ts",
+        diff: true,
+        start: 7,
+        end: 7,
+        side: "new",
+        earlier: [{ comment: "Why?", answer: "Because." }],
+        comment: "Ok",
+      },
+    },
+  );
+});
+
 test("Given a question on no file, when the server takes it, then it opens a thread with no path and no lines, tells it, and the mod gets the question alone", () => {
   const { threads, told } = threadsOf();
   const asked = threads.take("q1", {
@@ -128,6 +196,20 @@ test("Given a comment on lines with no path, when the server takes it, then it r
     {
       type: WrongMessage,
       message: 'a comment on lines must name their file by its "path"',
+    },
+    [],
+  ]);
+});
+
+test("Given a comment on the pull request's diff with no path, when the server takes it, then it refuses, naming the path, and opens no thread", () => {
+  const { threads, told } = threadsOf();
+  expect([
+    thrown(() => threads.take("c1", { command: "comment", params: { diff: true, comment: "Hi" } })),
+    told,
+  ]).toEqual([
+    {
+      type: WrongMessage,
+      message: 'a comment on the pull request\'s diff must name its file by its "path"',
     },
     [],
   ]);
@@ -355,4 +437,200 @@ test("Given a thread, when it is resolved, then it leaves the page, resolved is 
 test("Given no thread of the id, when it is resolved, then it gives false and nothing is told", () => {
   const { threads, told } = openedTaken();
   expect([threads.resolve("x"), told]).toEqual([false, []]);
+});
+
+const COLOR = {
+  question: "Which color do you prefer?",
+  header: "Color",
+  options: [
+    { label: "Red (Recommended)", description: "A warm, bold color." },
+    { label: "Blue", description: "A cool, calm color." },
+  ],
+  multiSelect: false,
+};
+const FRUITS = {
+  question: "Which fruits do you like?",
+  header: "Fruits",
+  options: [
+    { label: "Apple", description: "Crisp and sweet." },
+    { label: "Plum", description: "Tart and rich." },
+  ],
+  multiSelect: true,
+};
+
+// The threads with the comment c1 running, as its turn asks a question, and nothing told yet.
+function running(): { threads: Threads; told: Told[] } {
+  const made = threadsOf();
+  made.threads.take("c1", { command: "comment", params: { comment: "Pick one." } });
+  made.threads.advance("c1", "running");
+  made.told.length = 0;
+  return made;
+}
+
+test("Given threads that the last run left with a card still open and one ended, when the server starts with them, then the open card ends with no answers and the ended one stays", () => {
+  const ended = { questions: [COLOR], answers: { [COLOR.question]: "Blue" }, ended: true as const };
+  const { threads } = threadsOf([
+    {
+      id: "c1",
+      exchanges: [
+        {
+          id: "c1",
+          comment: "Pick one.",
+          progress: "running",
+          choices: [ended, { questions: [FRUITS] }],
+        },
+      ],
+    },
+  ]);
+  expect(threads.all()).toEqual([
+    {
+      id: "c1",
+      exchanges: [
+        { id: "c1", comment: "Pick one.", choices: [ended, { questions: [FRUITS], ended: true }] },
+      ],
+    },
+  ]);
+});
+
+test("Given a comment running, when its turn asks questions, then it holds an open card of them and the thread is told", () => {
+  const { threads, told } = running();
+  threads.ask("c1", [COLOR, FRUITS]);
+  const thread = {
+    id: "c1",
+    exchanges: [
+      {
+        id: "c1",
+        comment: "Pick one.",
+        progress: "running",
+        choices: [{ questions: [COLOR, FRUITS] }],
+      },
+    ],
+  };
+  expect([told, threads.all()] as unknown).toEqual([[["thread", thread]], [thread]]);
+});
+
+test("Given a comment with an ended card, when its turn asks again, then the new card opens after it", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  threads.endChoice("c1", undefined);
+  threads.ask("c1", [FRUITS]);
+  expect(threads.all()[0]?.exchanges[0]?.choices).toEqual([
+    { questions: [COLOR], ended: true },
+    { questions: [FRUITS] },
+  ]);
+});
+
+test("Given no thread holds the id, when a question comes, then nothing is told", () => {
+  const { threads, told } = threadsOf();
+  threads.ask("c1", [COLOR]);
+  expect([told, threads.all()]).toEqual([[], []]);
+});
+
+test("Given an open card, when the page answers each of its questions, then it takes the answers, telling nothing, as the mod ends the card", () => {
+  const { threads, told } = running();
+  threads.ask("c1", [COLOR, FRUITS]);
+  told.length = 0;
+  expect([
+    threads.choose("c1", { [COLOR.question]: "Blue", [FRUITS.question]: "Apple, Plum" }),
+    told,
+  ]).toEqual([true, []]);
+});
+
+test("Given an open card that took the page's answer, when the page answers again, then it takes none", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  threads.choose("c1", { [COLOR.question]: "Blue" });
+  expect(threads.choose("c1", { [COLOR.question]: "Red (Recommended)" })).toBe(false);
+});
+
+test("Given a card that ended, when the page answers it, then it takes none", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  threads.endChoice("c1", { [COLOR.question]: "Blue" });
+  expect(threads.choose("c1", { [COLOR.question]: "Blue" })).toBe(false);
+});
+
+test("Given a comment with no card, when the page answers it, then it takes none", () => {
+  const { threads } = running();
+  expect(threads.choose("c1", { [COLOR.question]: "Blue" })).toBe(false);
+});
+
+test("Given no thread holds the id, when the page answers a card, then it takes none", () => {
+  const { threads } = threadsOf();
+  expect(threads.choose("c1", { [COLOR.question]: "Blue" })).toBe(false);
+});
+
+test("Given an open card of two questions, when the page answers one, then it refuses, naming the card's questions, and takes none", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR, FRUITS]);
+  expect([
+    thrown(() => threads.choose("c1", { [COLOR.question]: "Blue" })),
+    threads.choose("c1", { [COLOR.question]: "Blue", [FRUITS.question]: "Apple" }),
+  ]).toEqual([
+    {
+      type: WrongMessage,
+      message:
+        'an answer to a card must answer each of its questions, and no other, with text: ["Which color do you prefer?","Which fruits do you like?"]',
+    },
+    true,
+  ]);
+});
+
+test("Given an open card, when the page answers a question it doesn't hold, then it refuses, naming the card's questions", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  expect(thrown(() => threads.choose("c1", { "Which size?": "Large" }))).toEqual({
+    type: WrongMessage,
+    message:
+      'an answer to a card must answer each of its questions, and no other, with text: ["Which color do you prefer?"]',
+  });
+});
+
+test("Given an open card, when the page answers with spaces alone, then it refuses, naming the card's questions", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  expect(thrown(() => threads.choose("c1", { [COLOR.question]: " " }))).toEqual({
+    type: WrongMessage,
+    message:
+      'an answer to a card must answer each of its questions, and no other, with text: ["Which color do you prefer?"]',
+  });
+});
+
+test("Given an open card, when the mod ends it with answers, then the card holds them, ended, and the thread is told", () => {
+  const { threads, told } = running();
+  threads.ask("c1", [COLOR]);
+  told.length = 0;
+  threads.endChoice("c1", { [COLOR.question]: "Green" });
+  const choices = [{ questions: [COLOR], answers: { [COLOR.question]: "Green" }, ended: true }];
+  expect(told).toEqual([
+    [
+      "thread",
+      { id: "c1", exchanges: [{ id: "c1", comment: "Pick one.", progress: "running", choices }] },
+    ],
+  ]);
+});
+
+test("Given an open card, when the mod ends it with no answers, then the card is ended with none", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  threads.endChoice("c1", undefined);
+  expect(threads.all()[0]?.exchanges[0]?.choices).toEqual([{ questions: [COLOR], ended: true }]);
+});
+
+test("Given a card that took the page's answer and ended, when the turn asks again and the page answers, then the new card takes the answer", () => {
+  const { threads } = running();
+  threads.ask("c1", [COLOR]);
+  threads.choose("c1", { [COLOR.question]: "Blue" });
+  threads.endChoice("c1", { [COLOR.question]: "Blue" });
+  threads.ask("c1", [FRUITS]);
+  expect(threads.choose("c1", { [FRUITS.question]: "Plum" })).toBe(true);
+});
+
+test("Given a card that ended, when the mod ends it again, then nothing is told", () => {
+  const { threads, told } = running();
+  threads.ask("c1", [COLOR]);
+  threads.endChoice("c1", undefined);
+  told.length = 0;
+  threads.endChoice("c1", { [COLOR.question]: "Blue" });
+  expect(told).toEqual([]);
 });

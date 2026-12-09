@@ -6,23 +6,18 @@ import { isPullRequest, type PullRequest, type Session } from "../server/session
 // GitHub CLI asks GitHub over the network, which may hang; the header waits no longer for it.
 const GH_TIMEOUT_MS = 10_000;
 
-// The state of a pull request as `gh pr view --json state` writes it, and as the header names it.
 const GH_STATES: Readonly<Record<string, PullRequest["state"]>> = {
   OPEN: "open",
   CLOSED: "closed",
   MERGED: "merged",
 };
 
-// The branch checked out, or undefined on a detached HEAD or outside a repository.
 async function branchOf($: EngineInterface): Promise<string | undefined> {
   const ran = await $.process.run(["git", "branch", "--show-current"]);
   const branch = ran.stdout.trim();
   return ran.exitCode === 0 && branch !== "" ? branch : undefined;
 }
 
-// The pull request of the branch checked out, as GitHub CLI finds it, or undefined where the branch
-// has none, GitHub CLI isn't installed or can't reach GitHub, or what it gives isn't a pull request
-// as server/session.ts checks one.
 async function pullRequestOf($: EngineInterface): Promise<PullRequest | undefined> {
   let ran: { exitCode: number; stdout: string };
   try {

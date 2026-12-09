@@ -12,6 +12,7 @@ test("Given a view that isn't one, when the page takes it as what the server kep
     { seen: [], picked: 1 },
     { seen: [], open: "form" },
     { seen: [], rendered: "yes" },
+    { seen: [], mode: "local" },
   ];
   expect(bad.map((value) => thrown(() => restoreView(value)))).toEqual(
     bad.map(() => ({
@@ -27,6 +28,7 @@ test("Given what the server kept, when the page takes it, then the page stands t
     picked: "README.md",
     open: { kind: "thread", id: "c1" },
     rendered: false,
+    mode: "pr",
   };
   restoreView(kept);
   flush();

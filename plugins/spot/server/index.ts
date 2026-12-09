@@ -1,18 +1,21 @@
-// spot's server: which answer each request gets, on the address the page is reached at and on the
-// Unix socket that the mod reaches it on, and when what it keeps is read and written: read as it
-// starts, and written at each change. Run it with Bun in the session's working folder, as the mod
-// does, with the settings that settings.ts reads from the environment; it prints `ready` and the
-// page's address once both listen, and ends once the mod asks it to stop.
+// spot's server: which answer each request gets, from the page on its address and from the mod on
+// the Unix socket, and when what it keeps is read and written. Run it with Bun in the session's
+// working folder, with the settings that settings.ts reads from the environment; it prints `ready`
+// and the page's address once both listen.
 import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
+import { addressOf, HTML_PATH, htmlFileOf } from "./html";
 import { IMAGE_PATH, imageOf } from "./image";
 import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
 import { WrongMessage } from "./message";
 import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
 import {
+  askedOf,
+  choiceEndOf,
+  chosenOf,
   commandOf,
   endingOf,
   handoffOf,
@@ -35,7 +38,8 @@ const DIST = join(import.meta.dir, "..", "dist");
 const VERSION: unknown = JSON.parse(
   readFileSync(join(import.meta.dir, "..", ".claude-plugin", "plugin.json"), "utf-8"),
 ).version;
-// The page loads its code, styles and fonts from the server alone, and no other site may frame it.
+// The page loads its code, styles and fonts, and frames an HTML file of the repository, from the
+// server alone, and no other site may frame it.
 // It shows a diagram as a `data:` image, an image of the repository as a `blob:` one, which it
 // makes of what it fetched with its token, as an image's own request carries no token, and an
 // image of another site from that site over `https:` alone, as rendered Markdown on GitHub shows
@@ -79,14 +83,9 @@ async function answerMessage<T>(
   }
 }
 
-// The path of a thread's own address, `/api/threads/<id>`.
 const THREAD_PATH = /^\/api\/threads\/([^/]+)$/;
 
-/**
- * What the server holds besides the threads, as it stands now: the session as the mod last told it,
- * held for this run alone; where the user stands in the work, kept with the threads by `keepWork`;
- * and the user's preferences, kept by `keepPreferences`.
- */
+/** What the server holds besides the threads. The session is held for this run alone. */
 type Kept = {
   session: Session;
   view: View;
@@ -97,11 +96,6 @@ type Kept = {
 
 const NO_CONTENT = () => new Response(null, { status: 204 });
 
-/**
- * Keeps what the page sends to `pathname` by PUT, where it's a value that the server keeps: where
- * the user stands in the work, at /api/view, or their preferences, at /api/preferences. Gives
- * undefined for any other path.
- */
 function keep(request: Request, pathname: string, kept: Kept): Promise<Response> | undefined {
   if (pathname === "/api/view") {
     return answerMessage(
@@ -128,27 +122,59 @@ function keep(request: Request, pathname: string, kept: Kept): Promise<Response>
   return undefined;
 }
 
-/**
- * Answers a request for a file at `pathname`: an image of the repository `folder` under IMAGE_PATH,
- * as image.ts answers it, or a file of the page as built; and refuses, with 404, any other path of
- * the API.
- */
 function serveFile(
   request: Request,
   pathname: string,
   folder: string,
+  token: string,
 ): Response | Promise<Response> {
   if (pathname.startsWith(IMAGE_PATH) && request.method === "GET") {
     return imageOf(pathname, folder);
+  }
+  if (pathname === "/api/html" && request.method === "GET") {
+    const path = new URL(request.url).searchParams.get("path");
+    if (path === null) {
+      return new Response("spot: name the HTML file as path in the query", { status: 400 });
+    }
+    return Response.json({ address: addressOf(path, token) });
+  }
+  if (pathname.startsWith(HTML_PATH) && request.method === "GET") {
+    return htmlFileOf(pathname, folder, token);
   }
   if (pathname.startsWith("/api/")) return new Response("spot: no such API", { status: 404 });
   return file(pathname);
 }
 
 /**
- * Serves the page on the address and port of `settings`, port 0 taking a free one, and gives the
- * port that it listens on.
+ * Holds for the mod what the page POSTs for it, or gives undefined for any other path. A card takes
+ * the page's first answers and stays open until the mod posts how it ends, so answers that come
+ * after the first, or after the card ended, get 409.
  */
+function hold(
+  request: Request,
+  pathname: string,
+  relay: Relay,
+  threads: Threads,
+): Promise<Response> | undefined {
+  if (pathname === "/api/commands") {
+    return answerMessage(request, commandOf, (command) => {
+      const id = crypto.randomUUID();
+      relay.hold({ id, ...threads.take(id, command) });
+      return Response.json({ id }, { status: 202 });
+    });
+  }
+  if (pathname === "/api/choices") {
+    return answerMessage(request, chosenOf, ({ id, answers }) => {
+      if (!threads.choose(id, answers)) {
+        return new Response("spot: the card has ended, or already took an answer", { status: 409 });
+      }
+      relay.hold({ id, command: "choice", params: { answers } });
+      return new Response(null, { status: 202 });
+    });
+  }
+  return undefined;
+}
+
 function servePage(
   settings: Settings,
   relay: Relay,
@@ -183,13 +209,8 @@ function servePage(
           headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
         });
       }
-      if (pathname === "/api/commands" && request.method === "POST") {
-        return answerMessage(request, commandOf, (command) => {
-          const id = crypto.randomUUID();
-          relay.hold({ id, ...threads.take(id, command) });
-          return Response.json({ id }, { status: 202 });
-        });
-      }
+      const held = request.method === "POST" ? hold(request, pathname, relay, threads) : undefined;
+      if (held !== undefined) return held;
       if (request.method === "PUT") {
         const answer = keep(request, pathname, kept);
         if (answer !== undefined) return answer;
@@ -200,7 +221,7 @@ function servePage(
           ? NO_CONTENT()
           : new Response("spot: no such thread on the page", { status: 404 });
       }
-      return serveFile(request, pathname, folder);
+      return serveFile(request, pathname, folder, settings.token);
     },
   });
   // Bun types the port as undefined for a server on a Unix socket, which this one isn't.
@@ -209,11 +230,6 @@ function servePage(
   return port;
 }
 
-/**
- * Answers what the mod tells at `pathname` of a comment or reply of the page, putting it in its
- * thread: where it stands, Claude Code's quick word, what Claude Code said as it handed it to a
- * subagent, and how its turn ended. Gives undefined for any other path.
- */
 function tellThread(
   request: Request,
   pathname: string,
@@ -234,6 +250,18 @@ function tellThread(
   if (pathname === "/handoffs") {
     return answerMessage(request, handoffOf, ({ id, handoff }) => {
       threads.putHandoff(id, handoff);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/questions") {
+    return answerMessage(request, askedOf, ({ id, questions }) => {
+      threads.ask(id, questions);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/choices") {
+    return answerMessage(request, choiceEndOf, ({ id, answers }) => {
+      threads.endChoice(id, answers);
       return NO_CONTENT();
     });
   }
