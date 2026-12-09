@@ -147,6 +147,8 @@ so far, and Claude Code fixes the README. Your session's conversation holds the 
 
 The page shows the fixed file with no reload, and Claude Code's answer under your reply.
 
+<!-- TODO(rn@ccpm): the run again, once the session hands the fix to a subagent and writes the short report in the thread itself, made by tasks 003 and 004 -->
+
 You press **Resolve** at the bottom right of the thread, and the thread leaves the lane.
 
 ## How it works
@@ -186,9 +188,10 @@ Code asks you in the thread and passes your answer on.
 ### "Does Claude Code's answer land in the right thread?"
 
 Yes. Each prompt names an id of its own, and spot shows the last answer of the turn that the
-prompt started in that prompt's thread alone. A turn that you start in the terminal shows in no
-thread. A reply brings Claude Code its thread so far, so a short reply such as "yes" answers what
-the thread last asked.
+prompt started in that prompt's thread alone. Once a subagent gives back what it found or changed,
+the answer that the session writes from it shows in the same thread. A turn that you start in the
+terminal shows in no thread. A reply brings Claude Code its thread so far, so a short reply such as
+"yes" answers what the thread last asked.
 
 ### "Do you go back to the terminal when Claude Code asks you to choose or for permission?"
 
@@ -212,16 +215,16 @@ it in either place, and the first answer counts.
 
 ### "What if Claude Code is still at work when you send a comment?"
 
-The comment waits, and Claude Code takes it once it's done, so you can comment on several places in
-a row. The thread says where each comment stands, from received, through waiting while Claude Code
-is busy, to under way. Within seconds, a quick word from Claude Code says what it's busy with, and its
-full answer follows in the same thread.
+Claude Code answers it at once, as subagents do the work and leave the session that you talk with
+free, so you can comment on several places in a row. The thread says where each comment stands,
+from received, through waiting while the session finishes what it's writing, to under way. Where
+the session is still writing, a quick word within seconds says what it's busy with. The full answer
+follows in the same thread once a subagent gives back what it found or changed.
 
 ### "Do you wait for one answer before you ask the next?"
 
-No. As subagents do the work, Claude Code is free to answer each comment at once. Answers to
-several questions come back side by side, each in its own thread. Changes to files go one at a time,
-in the order you asked for them, so that two changes never undo each other.
+No. Answers to several questions come back side by side, each in its own thread. Changes to files
+go one at a time, in the order you asked for them, so that two changes never undo each other.
 
 <!-- TODO(rn@ccpm): changes started one at a time in the order they came, made by task 004 -->
 
