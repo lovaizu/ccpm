@@ -26,13 +26,15 @@ stays as it was asked, and nothing piles up in it or beside it.
 
 ## 2. Form
 
-- **Write an issue in English with the title `<plugin>: <what it should be>`, or `<what it should
-  be>` where no one plugin holds it, then two headings.**
+- **Write an issue in English with the title `<plugin>: <what it should be>`, or `ccpm: <what it
+  should be>` where no one plugin holds it, then two headings.**
   - `## Situation`: the trouble as it happened, and where it was seen, such as the plugin's version
     and commit, the Claude Code version, and the session or pull request.
   - `## Desired state`: the state wanted, for those it's for. No means, plan, or order: the
     development settles those, in the run's steering.
-  - Rationale: an issue is the request that starts the work. The reader finds the same thing under
-    the same heading in every issue, and the development stays free to choose the means.
+  - Rationale: an issue is the request that starts the work. From the first word of each title,
+    the reader of the list sees whether the work lies in one plugin or across ccpm. The reader of
+    an issue finds the same thing under the same heading in every issue, and the development stays
+    free to choose the means.
 - **Name each place a claim rests on as `path:line`, with the words quoted.**
   - Rationale: the reader checks the claim against the source without searching.
