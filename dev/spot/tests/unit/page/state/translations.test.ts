@@ -1,9 +1,13 @@
 import { asked, notices, replyWithId, settle } from "../browser";
-import { expect, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 import { createMemo, createRoot, flush } from "solid-js";
 import { setLanguage } from "../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../src/state/commands";
-import { translationOf } from "../../../../src/state/translations";
+import { translationOf, translatorOf } from "../../../../src/state/translations";
+
+// What the browser keeps for the page goes with each case, as a case that reads a block kept
+// before says so.
+afterEach(() => localStorage.clear());
 
 // Has the page show `name`, once Solid has flushed the change.
 function inLanguage(name: "en" | "ja"): void {
@@ -128,5 +132,93 @@ test("Given a result with no text, when it comes, then the block stays as writte
   expect([translationOf("結果に訳がありません。"), (await notices()).at(-1)]).toEqual([
     undefined,
     { type: "error", title: 'spot: the translate result has no "text" text' },
+  ]);
+});
+
+test("Given prose in the language in use, when the page asks how to read it, then it reads as written, and no block of it goes to Haiku", async () => {
+  inLanguage("en");
+  const translator = translatorOf(["Read it as written.", "Usage"]);
+  await settle();
+  expect([translator, asked]).toEqual([undefined, []]);
+});
+
+test("Given prose in the other language, when the page asks how to read it, then each block reads in the translation that Haiku gives into the language in use", async () => {
+  inLanguage("ja");
+  open();
+  replyWithId("POST /api/commands, tree", idAt(0));
+  const translator = translatorOf(["Read it in Japanese."]);
+  translator?.("Read it in Japanese.");
+  await settle();
+  const params = asked.map(({ body }) => JSON.parse(body ?? "{}"));
+  settleResult(idAt(0), { text: "日本語で読みます。" });
+  await settle();
+  expect([params, translator?.("Read it in Japanese.")]).toEqual([
+    [{ command: "translate", params: { text: "Read it in Japanese.", language: "ja" } }],
+    "日本語で読みます。",
+  ]);
+  inLanguage("en");
+});
+
+test("Given prose with no letter, when the page asks how to read it, then it reads as written", () => {
+  inLanguage("en");
+  expect(translatorOf(["123"])).toBeUndefined();
+});
+
+test("Given a block translated on a page before, when a page opened again reads it, then it reads in its translation at once, and the page asks for it no more", async () => {
+  inLanguage("en");
+  await read(["前のページで訳しました。"]);
+  settleResult(idAt(0), { text: "It was translated on the page before." });
+  await settle();
+  asked.length = 0;
+  // The module anew, as a page opened again loads it.
+  const again: typeof import("../../../../src/state/translations") = await import(
+    `../../../../src/state/translations.ts?${"again"}`
+  );
+  const shown = again.translationOf("前のページで訳しました。");
+  await settle();
+  expect([shown, asked]).toEqual(["It was translated on the page before.", []]);
+});
+
+test("Given the browser's room for the page full, when a translation comes, then the page forgets the translations it kept before, keeps the new one, and leaves what another page of its address keeps", async () => {
+  inLanguage("en");
+  localStorage.setItem("another page", "its own");
+  await read(["先に訳しました。"]);
+  settleResult(idAt(0), { text: "It was translated first." });
+  await settle();
+  // happy-dom keeps whatever it's given, where the HTML standard has the browser refuse a value
+  // past its room with QuotaExceededError
+  // (https://html.spec.whatwg.org/multipage/webstorage.html#dom-storage-setitem), so the case puts
+  // the refusal back for the next value.
+  const room = localStorage;
+  let refused = false;
+  const full = new Proxy(room, {
+    get(target, name) {
+      if (name !== "setItem" || refused) {
+        const value = Reflect.get(target, name);
+        return typeof value === "function" ? value.bind(target) : value;
+      }
+      return () => {
+        refused = true;
+        throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+      };
+    },
+  });
+  Object.defineProperty(globalThis, "localStorage", { value: full, configurable: true });
+  asked.length = 0;
+  await read(["後で訳しました。"], 1);
+  settleResult(idAt(1), { text: "It was translated later." });
+  await settle();
+  Object.defineProperty(globalThis, "localStorage", { value: room, configurable: true });
+  const again: typeof import("../../../../src/state/translations") = await import(
+    `../../../../src/state/translations.ts?${"full"}`
+  );
+  replyWithId("POST /api/commands, tree", idAt(2));
+  const shown = [again.translationOf("先に訳しました。"), again.translationOf("後で訳しました。")];
+  settleResult(idAt(2), { text: "It was translated first." });
+  await settle();
+  expect([...shown, localStorage.getItem("another page")]).toEqual([
+    undefined,
+    "It was translated later.",
+    "its own",
   ]);
 });

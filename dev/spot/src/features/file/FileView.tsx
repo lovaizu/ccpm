@@ -38,16 +38,19 @@ import {
 import { rowOf, rowsOf, type Row } from "../diff/rows";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
-import { elementOf, elementsOf, markedOf } from "./element";
+import { elementOf, elementsOf, markedOf, textElementsOf } from "./element";
 import { partOf } from "./htmlLines";
 import FileLines from "./FileLines";
 import FileHtml from "./FileHtml";
 import FileMarkdown from "./FileMarkdown";
+import FileText from "./FileText";
 
 // The names of a Markdown file, as GitHub renders one: its extension, case aside.
 const MARKDOWN = /\.(?:md|markdown)$/i;
 // The names of an HTML file, as a browser opens one from the disk: its extension, case aside.
 const HTML = /\.html?$/i;
+// The names of a plain-text file: its extension, case aside.
+const TEXT = /\.txt$/i;
 
 function views() {
   return [
@@ -283,9 +286,11 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     changesOf(props.path);
     return linesOf(props.path);
   });
-  // A Markdown or an HTML file shows rendered, unless the user turned the switch to Source.
+  // A Markdown, an HTML, or a plain-text file shows rendered, unless the user turned the switch to
+  // Source.
   const isHtml = () => HTML.test(props.path);
-  const canRender = () => MARKDOWN.test(props.path) || isHtml();
+  const isText = () => TEXT.test(props.path);
+  const canRender = () => MARKDOWN.test(props.path) || isHtml() || isText();
   const isRendered = () => canRender() && keptView().rendered !== false;
   // Whether Point is on, so that a click on the HTML file picks a part of it.
   const [pointing, setPointing] = createSignal(false);
@@ -302,6 +307,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   // none for an HTML file, whose threads lie beside its header.
   const elements = createMemo(() => {
     if (!isRendered()) return undefined;
+    if (isText()) return textElementsOf(lines());
     return isHtml() ? [] : elementsOf(lines().join("\n"));
   });
   const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
@@ -337,20 +343,25 @@ function OpenFile(props: { path: string; onClose: () => void }) {
         <Show
           when={isRendered()}
           fallback={
-            // TODO(rn@ccpm): a plain-text file reads in the page's language too, its prose
-            // translated by blocks as a Markdown file's is, each block keeping its source lines.
             <FileLines path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
           }
         >
           <Show
             when={isHtml()}
             fallback={
-              <FileMarkdown
-                path={props.path}
-                text={lines().join("\n")}
-                selected={selected()}
-                onPick={onPick}
-              />
+              <Show
+                when={isText()}
+                fallback={
+                  <FileMarkdown
+                    path={props.path}
+                    text={lines().join("\n")}
+                    selected={selected()}
+                    onPick={onPick}
+                  />
+                }
+              >
+                <FileText path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
+              </Show>
             }
           >
             <FileHtml

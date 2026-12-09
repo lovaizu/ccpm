@@ -4,6 +4,7 @@ import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
 import type { Element, ElementContent, Root as HastRoot } from "hast";
 import type { Code, Root } from "mdast";
+import { toString } from "mdast-util-to-string";
 import { find, html } from "property-information";
 import { createMemo, Show } from "solid-js";
 import { t } from "../i18n/language";
@@ -13,7 +14,7 @@ import Diagram from "./Diagram";
 import { emojiOf, putEmoji } from "./emoji";
 import Formula from "./Formula";
 import { yamlReaderOf } from "./frontmatter";
-import { drawingOf, type Leaf, treeOf, unrenderedOf } from "./leaves";
+import { drawingOf, type Leaf, leavesIn, treeOf, unrenderedOf } from "./leaves";
 import { namedIn, repositoryPathOf, targetOf } from "./links";
 import { classOf, type Look } from "./prose";
 import RemoteImage from "./RemoteImage";
@@ -64,7 +65,14 @@ export type ShowImage = (image: {
  * Gives, tracked, the translation of a block of prose, given the Markdown of its words as
  * proseOf() of translation.ts gives it, or undefined where the block shows as written.
  */
-export type Translated = (source: string) => string | undefined;
+type Translated = (source: string) => string | undefined;
+
+/**
+ * How the prose of a text shows: given the text of each of its paragraphs and headings as it reads,
+ * in their order down the text, the translation of each block, as Translated gives it, or undefined
+ * where the text shows as written.
+ */
+export type Translating = (prose: string[]) => Translated | undefined;
 
 /**
  * Where a link to a file of the repository leads: `href`, the page's address that shows the file
@@ -83,6 +91,7 @@ type How = {
   image?: ShowImage;
   files?: FileLinks;
   translated?: Translated;
+  prose: Map<Leaf, string>;
   look: Look;
   path: string;
   marks: Map<string, Mark>;
@@ -168,6 +177,23 @@ export function Unrendered(props: { code: Code }) {
   );
 }
 
+/** The prose of a text: the Markdown of the words of each block of it, and its text as it reads. */
+type Prose = { sources: Map<Leaf, string>; texts: string[] };
+
+// Read before the emoji of each shortcode go in, so that a block goes to be translated as written,
+// whether the emoji have come or not.
+function proseIn(tree: Root): Prose {
+  const sources = new Map<Leaf, string>();
+  const texts: string[] = [];
+  for (const leaf of leavesIn(tree)) {
+    const source = proseOf(leaf);
+    if (source === undefined) continue;
+    sources.set(leaf, source);
+    texts.push(toString(leaf));
+  }
+  return { sources, texts };
+}
+
 // Puts in `tree`, read from `text`, the emoji of each shortcode, once emojiOf() of emoji.ts has
 // them.
 function putEmojiOf(text: string, tree: Root): void {
@@ -192,7 +218,7 @@ function translatedIn(translation: string, written: ElementContent[], how: How):
 // starts an item of a task list.
 function wordsIn(element: Element, leaf: Leaf, how: How): JSX.Element {
   const translated = how.translated;
-  const source = translated === undefined ? undefined : proseOf(leaf);
+  const source = how.prose.get(leaf);
   if (translated === undefined || source === undefined) return all(element.children, how, false);
   const [first] = element.children;
   const boxed = first?.type === "element" && first.tagName === "input";
@@ -390,7 +416,7 @@ function one(element: Element, how: How): JSX.Element {
  * repository shows as `image` gives it, or as its alt text with why where it isn't given. A link to
  * a heading of the text scrolls to it, and one to a file of the repository leads where `files` says,
  * or shows as its text where it isn't given. Where `translated` is given, the words of each paragraph
- * and heading show in the translation that it gives, once that has come.
+ * and heading show in the translation that it gives for the text's prose, once that has come.
  */
 export default function Markdown(props: {
   text: string;
@@ -401,18 +427,19 @@ export default function Markdown(props: {
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
-  translated?: Translated;
+  translated?: Translating;
 }) {
   const labels = (): Labels => ({
     footnotes: t("markdown.footnotes"),
     backToReference: (reference, again) => t("markdown.backToReference", reference, again ?? 0),
     readYaml: yamlReaderOf(props.text),
   });
-  const rendered = createMemo((): Rendered & { definitions: string } => {
+  const rendered = createMemo((): Rendered & { definitions: string; prose?: Prose } => {
     const tree = treeOf(props.text);
     const definitions = definitionsOf(tree);
+    const prose = props.translated === undefined ? undefined : proseIn(tree);
     putEmojiOf(props.text, tree);
-    return { ...renderedOf(tree, props.text, labels()), definitions };
+    return { ...renderedOf(tree, props.text, labels()), definitions, prose };
   });
   const look = () => props.look ?? "compact";
   let root: HTMLDivElement | undefined;
@@ -451,7 +478,8 @@ export default function Markdown(props: {
             cell: props.cell,
             image: props.image,
             files: props.files,
-            translated: props.translated,
+            translated: now.prose === undefined ? undefined : props.translated?.(now.prose.texts),
+            prose: now.prose?.sources ?? new Map(),
             look: look(),
             path: props.path ?? "",
             marks: now.marks,

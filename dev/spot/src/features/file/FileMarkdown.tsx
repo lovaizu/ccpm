@@ -18,7 +18,7 @@ import Pickable from "../../elements/Pickable";
 import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
 import { headingOn, landed, useFileLinks } from "../../state/picked";
-import { translationOf } from "../../state/translations";
+import { translatorOf } from "../../state/translations";
 import ColoredLine from "./ColoredLine";
 import FileImage from "./FileImage";
 import { useRuns } from "./highlight";
@@ -58,7 +58,8 @@ function CodeLines(props: {
 
 /**
  * Shows `text`, Markdown of the file at `path`, rendered, the words of each paragraph and heading in
- * the page's language once Haiku has translated them, each leaf block an element picked for a
+ * the page's language once Haiku has translated them, where the file's prose is written in the
+ * other language, as translatorOf() of state/translations.ts says, each leaf block an element picked for a
  * comment on the lines that it comes from, as FileMarkdown says, each pick on `side` of the pull
  * request's diff where `side` is given, and each element marked only where `selected` lies on that
  * side too. Where `around` is given, each leaf block shows as `around` gives it, given its lines and
@@ -127,8 +128,6 @@ export function PickedMarkdown(props: {
       );
     return props.around === undefined ? shown : props.around(range, shown);
   };
-  // TODO(rn@ccpm): leave a file already in the page's language as written, so that none of its
-  // blocks goes to Haiku.
   return (
     <Markdown
       text={props.text}
@@ -139,7 +138,7 @@ export function PickedMarkdown(props: {
       cell={cell}
       image={image}
       files={files}
-      translated={translationOf}
+      translated={translatorOf}
     />
   );
 }

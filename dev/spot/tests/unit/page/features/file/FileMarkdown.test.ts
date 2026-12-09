@@ -2,13 +2,14 @@
 // file asks for each block's translation, and shows it where the block's words were, while its code
 // stays as written and each block keeps the lines of the source that it comes from.
 import { asked, replyWithId, settle } from "../../browser";
-import { afterEach, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
-import { createComponent, render } from "@solidjs/web";
+import { createComponent } from "@solidjs/web";
 import { flush } from "solid-js";
 import FileMarkdown from "../../../../../src/features/file/FileMarkdown";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
+import { mount } from "./mount";
 
 // A file in Japanese of the heading `heading`, the paragraph `paragraph`, and a code block, as each
 // case reads blocks of its own, since the page asks for each block's translation once while it
@@ -25,13 +26,6 @@ const PARAGRAPH = "00000000-0000-4000-8000-000000000002";
 const FIRST_NOTE = "00000000-0000-4000-8000-000000000003";
 const SECOND_NOTE = "00000000-0000-4000-8000-000000000004";
 
-let page: HTMLElement | undefined;
-let dispose: (() => void) | undefined;
-afterEach(() => {
-  dispose?.();
-  page?.remove();
-});
-
 // Mounts the file docs/a.md of `text` rendered, as the page mounts it under its router, in English,
 // the commands that it asks for given the ids `ids`, in order.
 async function show(text: string, ids = [HEADING, PARAGRAPH]): Promise<HTMLElement> {
@@ -39,9 +33,6 @@ async function show(text: string, ids = [HEADING, PARAGRAPH]): Promise<HTMLEleme
   flush();
   open();
   for (const id of ids) replyWithId("POST /api/commands, tree", id);
-  const shown = document.createElement("div");
-  page = shown;
-  document.body.append(shown);
   const Router = createRouter({
     routes: [
       {
@@ -57,10 +48,7 @@ async function show(text: string, ids = [HEADING, PARAGRAPH]): Promise<HTMLEleme
     ],
     history: memoryHistory("/"),
   });
-  dispose = render(() => createComponent(Router, {}), shown);
-  flush();
-  await settle();
-  return shown;
+  return mount(() => createComponent(Router, {}));
 }
 
 // The text of each element of `sheet` that `selector` finds, in order, with the line it comes from.
@@ -150,5 +138,33 @@ test("Given the translation of a paragraph with a reference link and the file's 
       ["1", "#fn-a", "user-content-fnref-a"],
       ["the guide", "https://example.com/guide", ""],
     ],
+  ]);
+});
+
+test("Given a Markdown file in English on a page in English, when it opens, then its blocks show as written, and the page asks for no translation", async () => {
+  const sheet = await show(fileOf("Getting started", "Run `tidy` **now**."), []);
+  expect([shownBy(sheet, "h1"), shownBy(sheet, "p"), asked]).toEqual([
+    [["1", "Getting started"]],
+    [["3", "Run tidy now."]],
+    [],
+  ]);
+});
+
+test("Given a Markdown file in Japanese whose paragraph holds an emoji's shortcode, when the emoji come, then the page has asked for the paragraph's translation once, as written", async () => {
+  const sheet = await show(fileOf("お祝い", "できました :tada:"));
+  // The emoji come as the page settles.
+  await settle();
+  flush();
+  const params = asked.map(({ body }) => JSON.parse(body ?? "{}"));
+  settleResult(HEADING, { text: "Celebration" });
+  settleResult(PARAGRAPH, { text: "It's done :tada:" });
+  await settle();
+  flush();
+  expect([params, shownBy(sheet, "p")]).toEqual([
+    [
+      { command: "translate", params: { text: "お祝い", language: "en" } },
+      { command: "translate", params: { text: "できました :tada:", language: "en" } },
+    ],
+    [["3", "It's done 🎉"]],
   ]);
 });

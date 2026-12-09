@@ -1,8 +1,9 @@
-// Which elements a rendered Markdown file holds, which of them a comment or a thread lies beside, and
-// which lines the file marks while it's open.
+// Which elements a rendered Markdown or plain-text file holds, which of them a comment or a thread
+// lies beside, and which lines the file marks while it's open.
 import { codeStartOf, drawingOf, type Leaf, linesOf, treeOf } from "../../elements/leaves";
 import { renderedOf } from "../../elements/rendered";
 import type { LineRange } from "../../state/feedback";
+import { blocksOf } from "./textBlocks";
 
 // The words of the rendered elements, which show nowhere here, as only which leaves show counts.
 const NO_LABELS = { footnotes: "", backToReference: () => "" };
@@ -48,6 +49,15 @@ export function leavesShownIn(text: string): Leaf[] {
  */
 export function elementsOf(text: string): Element[] {
   return leavesShownIn(text).flatMap((leaf) => elementsIn(leaf, text));
+}
+
+/**
+ * Gives each element of the rendered view of the plain-text file whose lines are `lines`, in their
+ * order down the file: each block that blocksOf() of textBlocks.ts gives, known by its first line;
+ * or [] where it holds none.
+ */
+export function textElementsOf(lines: string[]): Element[] {
+  return blocksOf(lines).map((block) => ({ lines: block.lines, at: block.lines.start }));
 }
 
 function elementHolding(elements: Element[], line: number): number {
