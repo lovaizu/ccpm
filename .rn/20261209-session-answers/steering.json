@@ -13,13 +13,45 @@
               "Changes asked on the page don't clash, as they run one at a time in the order they came.",
               "Each answer gives its conclusion and one reason in one to three plain sentences in the user's language, with no paths or code names unless the user asks.",
               "Where a subagent needs the user's choice or permission, the user answers it in the thread on the page."
-            ]
+            ],
+            "target": true
           }
         ]
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in spot's README, under How it works, that the session on the page is the one contact that answers each comment itself while subagents do the work, that Claude Code's requests for permission in a turn from the page are answered on a card in its thread, and that a failure or an interruption shows in the thread with a way to send the comment again; add the change under ## [Unreleased] in spot's CHANGELOG.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "002",
+      "task": "Say in dev/spot/architecture.md how a comment goes from the session to a background subagent and back through the session to its thread, how changes are taken one at a time in order, how a permission request goes to the page's card and back, and how a failure reaches the thread.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "003",
+      "task": "Rewrite the session's instructions in plugins/spot/hooks/handoff.ts so that the session hands each question and change from the page to a background subagent, answers the comment at once, reads each report and writes the answer or the report of the change to the thread itself in one to three plain sentences, and asks in the thread any decision a subagent stops on.",
+      "kind": "prompt",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "004",
+      "task": "Build with unit tests: the mod gives each subagent's report to the session instead of the thread, posts the session's answer to the thread, starts changes one at a time in the order they came, and reports a failed turn or subagent to the server; the server keeps a failed state on the thread and takes the comment sent again; the page shows the failure in the thread with a way to send the comment again.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "005",
+      "task": "Build with unit tests: the mod takes a permission request in a turn or subagent from a page thread to the server by classic.PermissionRequest, leaves the terminal's dialog open beside it where there is one, and answers with whichever comes first; the server keeps it on its thread; the page shows a card in the thread to allow or deny it.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #184.",
@@ -29,7 +61,11 @@
     "Subagents can't use AskUserQuestion (https://code.claude.com/docs/en/sub-agents), and a background subagent's permission prompt shows in the main session; so where a subagent needs the user's decision, it stops and reports what to decide, the session asks it in the thread, and passes the answer to a subagent that goes on.",
     "The card on which the user answers a choice on the page is #178's (issue #132), not made again here: this work waits for #178 to merge, then takes main and links the session's questions to that card. Letting the user answer a permission request on the page is this work's.",
     "#178 has merged into main, and this branch took main; the card on which the user answers a choice on the page is now in this branch.",
-    "The user checks the work by trying it on spot's page, several questions and changes in a row as comments, seeing that each answer comes back at once in its thread from the session, short and plain, and reads spot's README on the page too."
+    "The user checks the work by trying it on spot's page, several questions and changes in a row as comments, seeing that each answer comes back at once in its thread from the session, short and plain, and reads spot's README on the page too.",
+    "A background subagent has no one to ask for permission, so its request is denied unless a hook answers it; Claude Code's mod event classic.PermissionRequest lets spot answer it from the page, returning allow or deny, or next(e) to leave it to the terminal (plugin-authoring 2.1.337 types/claude-code.d.ts:11099-11115, 24520-24521). Answering permission requests on the page is therefore part of this work, as without it a change handed to a subagent can't go through.",
+    "The deliverables, agreed by the user: plugins/spot/README.md, saying in How it works that the session is the one contact, that permission requests are answered on the page, and that a failure shows in the thread and the comment can be sent again, replacing its sentence that permission requests stay in the terminal; plugins/spot/hooks/handoff.ts, the session's instructions; plugins/spot/hooks/register.ts, routing each subagent's report to the session, sending changes one at a time in order, and taking permission requests and failures to the page; plugins/spot/server/ and dev/spot/src/features/feedback/, a card to answer a permission request and a failed state in the thread with a way to send the comment again; dev/spot/architecture.md, unit tests under dev/spot/tests/unit/, and spot's CHANGELOG under ## [Unreleased].",
+    "The user sees the README first, once made, and the rest starts on their word.",
+    "As in #178, plugin.json's version stays as it is, and the E2E test stays to the golden path and the question; the user's try on the page shows the rest."
   ],
   "rn": "0.14.2"
 }
