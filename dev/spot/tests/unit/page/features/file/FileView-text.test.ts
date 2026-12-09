@@ -1,13 +1,14 @@
 // How the page shows a text file picked that isn't code: its lines as written, until the user turns
-// translation on, which shows it by paragraphs in the page's language; and a code file, which has
-// no toggle of translation.
+// translation on, which shows it by paragraphs in the page's language, and as written again once
+// they pick another; its diff, and a code file, which have no toggle of translation.
 import { asked, idOf, reply, replyWithId, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import FileView from "../../../../../src/features/file/FileView";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
+import { markChanged } from "../../../../../src/state/files";
 import { mount } from "./mount";
 
 // The page that each test mounts, which goes once it ends, as mount() of mount.ts says.
@@ -115,4 +116,63 @@ test("Given a text file translated, when the user turns translation off, then it
 test("Given a code file in Japanese picked, when the page shows it, then it shows its lines with no toggle of translation", async () => {
   await show("src/a.ts", ["// 日本語のコメントです。"]);
   expect([shown().lines, toggle()]).toEqual([["1// 日本語のコメントです。"], null]);
+});
+
+test("Given a text file translated, when the user picks another text file, then the other shows its lines as written with translation off, and none of it goes to be translated", async () => {
+  setLanguage("en");
+  open();
+  reply("POST /api/commands, tree");
+  replyWithId("POST /api/commands, tree", PARAGRAPH);
+  reply("POST /api/commands, tree");
+  const [path, setPath] = createSignal("NOTES");
+  page = await mount(() =>
+    createComponent(FileView, {
+      get path() {
+        return path();
+      },
+      onDiff: false,
+      onClose: () => {},
+    }),
+  );
+  settleResult(idOf("POST /api/commands, tree"), { lines: ["最初のファイルです。"] });
+  await after(() => {});
+  await after(() => toggle()?.click());
+  settleResult(PARAGRAPH, { text: "The first file." });
+  await after(() => {});
+  asked.length = 0;
+  await after(() => setPath("logs/run.log"));
+  settleResult(idOf("POST /api/commands, tree"), { lines: ["別のファイルです。"] });
+  await after(() => {});
+  expect(shown()).toEqual({
+    lines: ["1別のファイルです。"],
+    paragraphs: [],
+    toggle: ["Translate", "false"],
+    switch: false,
+    asked: [{ command: "file", params: { path: "logs/run.log" } }],
+  });
+});
+
+test("Given the diff of a text file in Japanese, when the page shows it, then it shows the diff's lines with no toggle of translation, and none goes to be translated", async () => {
+  setLanguage("en");
+  open();
+  markChanged("logs/run.log");
+  reply("POST /api/commands, tree", "POST /api/commands, tree");
+  page = await mount(() =>
+    createComponent(FileView, { path: "logs/run.log", onDiff: true, onClose: () => {} }),
+  );
+  settleResult(idOf("POST /api/commands, tree"), { base: "abc123", paths: ["logs/run.log"] });
+  await after(() => {});
+  settleResult(idOf("POST /api/commands, tree"), {
+    diff: "diff --git a/logs/run.log b/logs/run.log\n--- a/logs/run.log\n+++ b/logs/run.log\n@@ -1 +1,2 @@\n 一行目と\n+二行目です。\n",
+    sides: { old: "一行目と\n", new: "一行目と\n二行目です。\n" },
+  });
+  await after(() => {});
+  const diff = page.querySelector("diffs-container")?.shadowRoot;
+  expect([
+    [...(diff?.querySelectorAll("[data-content] > [data-line]") ?? [])].map(
+      (each) => each.textContent,
+    ),
+    toggle(),
+    asked.map((each) => JSON.parse(each.body ?? "{}").command),
+  ]).toEqual([["一行目と", "二行目です。"], null, ["pr", "diff"]]);
 });

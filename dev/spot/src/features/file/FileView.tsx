@@ -554,11 +554,12 @@ function NoFile(props: { onDiff: boolean }) {
  * true, beside the lane of its threads, its header's x calling `onClose`; or, where `path` is
  * undefined, what to do in its place, beside the lane of the questions on no file. Each other file,
  * and each switch between the file and its diff, starts afresh, with no draft of a comment, and as
- * written, translation off. A Markdown file in its rendered view, and any file that kindOf() of
- * kinds.ts reads as "text", has a toggle of translation in its header. While it's on, the file's
- * prose shows in the page's language: a Markdown file's in the rendered view, and a text file's by
- * its paragraphs, each an element picked for a comment on its lines. While it's off, a text file
- * shows by its lines. A code or an HTML file has no toggle and stays as written.
+ * written, translation off. A Markdown file or its diff in the rendered view, and a file that
+ * kindOf() of kinds.ts reads as "text", has a toggle of translation in its header. While it's on,
+ * the prose shows in the page's language: a Markdown file's in the rendered view, and a text file's
+ * by its paragraphs, each an element picked for a comment on its lines. While it's off, a text file
+ * shows by its lines. The diff of a text file shows its lines with no toggle, and a code or an HTML
+ * file, or its diff, has no toggle and stays as written.
  */
 export default function FileView(props: {
   path: string | undefined;
