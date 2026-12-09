@@ -92,9 +92,9 @@ this session or a later one, opens the page where you left off.
 
 ## Walkthrough
 
-<!-- TODO(rn@ccpm): the video and the session's conversation below come from a run in which the
-session edits the file itself; take them again from a run once tasks 004 and 005 hand each comment's
-work to a subagent and bring its answer to the thread. -->
+<!-- TODO(rn@ccpm): the video and the session's conversation below come from a run before this
+work, in which the session's conversation shows the edit and a long answer; take them again from a
+run on the version that tasks 004 and 005 make, with a short answer in the thread. -->
 
 https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba
 
@@ -177,22 +177,17 @@ comment and reply of the thread, as if you had typed it there.
 
 ### "Do you wait for one answer before you send the next comment?"
 
-No. Claude Code answers each comment at once with where it stands, and hands the work on it, such
-as reading code or changing a file, to a subagent in the background, so the session stays free for
-your next comment. Answers to several questions come back side by side, each in its own thread.
-Changes to files go one at a time in the order you asked them, so two changes never undo each
-other.
+No. Claude Code answers each comment at once with a sentence on where it stands, then works on it
+while you go on commenting. Answers to several questions come back side by side, each in its own
+thread. Changes to files go one at a time in the order you asked them, so two changes never undo
+each other.
 
-<!-- TODO(rn@ccpm): task 004 makes this paragraph true. -->
+### "Do you read long reports in the thread?"
 
-### "Do you have to read through what the subagents say?"
-
-No. Every word in a thread comes from the session that you talk with, after it has read what the
-subagent found: the conclusion and one reason, in a few plain sentences in the language of your
-comment. After a change, it says what now reads differently, and the page shows the file anew.
-Where the subagent left something unchecked or open, the session says so.
-
-<!-- TODO(rn@ccpm): task 004 makes this section true. -->
+No. Each answer gives the conclusion and one reason, in one to three plain sentences in the
+language of your comment, and names paths and code only when you ask. After a change, it says what
+now reads differently, and the page shows the file anew. Where Claude Code left something
+unchecked or open, the answer says so.
 
 ### "Does Claude Code's answer land in the right thread?"
 
@@ -220,9 +215,7 @@ the terminal alone.
 ### "What if the work on a comment fails?"
 
 The thread shows that the work failed, or that you interrupted it, so you never wait on a comment
-whose work has stopped. You can send the comment again from the thread.
-
-<!-- TODO(rn@ccpm): task 004 makes this section true. -->
+whose work has stopped. **Send again** in the thread sends the comment once more.
 
 ### "Can you review what a pull request changes?"
 
