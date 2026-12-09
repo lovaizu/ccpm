@@ -17,15 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "002",
-      "task": "Say in the CHANGELOG under Unreleased, Fixed, what the fix is worth to rn's users, keeping rn's version in plugin.json at 0.14.2.",
-      "kind": "general",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #182.",
