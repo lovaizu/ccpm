@@ -1,0 +1,96 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "spot is a Claude Code plugin that lets you comment on any lines of any file in your repository, or",
+        "spot is for you when you have Claude Code make a document or code in your repository and you review",
+        "what it made. You point at the exact lines that your feedback is about, talk the fix through in a",
+        "thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "- spot doesn't review a pull request other than your branch's: check out the other one's branch,",
+        "- spot doesn't post your comments on the pull request: the comments and their threads stay in your",
+        "- spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.",
+        "- spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "spot is in development, at version 0.2.0."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "[MIT](LICENSE)"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "### \"Does the comment start a conversation of its own?\"",
+        "### \"Who answers you in a thread?\"",
+        "### \"Does Claude Code's answer land in the right thread?\"",
+        "### \"Do you go back to the terminal when Claude Code asks you to choose or for permission?\"",
+        "### \"What if Claude Code is still at work when you send a comment?\"",
+        "### \"Do you wait for one answer before you ask the next?\"",
+        "### \"What if Claude Code fails or you interrupt it?\""
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba",
+        "At the end, you have the README of your project fixed where you pointed, after one comment on five",
+        "The page shows the fixed file with no reload, and Claude Code's answer under your reply."
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "spot sends your comment into your Claude Code session as a prompt that names the file and the",
+        "lines, keeps the talk as a thread beside them, and shows the file again each time it changes."
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "The session that you talk with, every time, as one person who has others do the work. Claude Code",
+        "hands each question and each change that you ask on the page to a subagent in the background,",
+        "reads what the subagent gives back, and writes the answer, or what it changed, in your thread",
+        "itself. Each answer gives its conclusion and one reason in one to three plain sentences, in your",
+        "Claude Code's requests for permission, such as to edit a file, go the same way. A request in a turn",
+        "that a comment or reply started, or in the subagent at work on it, shows as a card in that",
+        "comment's thread, where you allow or deny it. Where the terminal shows the same request, you answer",
+        "The thread says so, where the answer would show, and gives you a way to send the comment again, so",
+        "you don't write it anew. This goes for a turn that you interrupt, and for a turn or a subagent that",
+        "No. Answers to several questions come back side by side, each in its own thread. Changes to files",
+        "go one at a time, in the order you asked for them, so that two changes never undo each other."
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "- Mods, the plugin hooks that `/spot:up` runs on, kept on as Claude Code sets them by default: in",
+        "  a folder that holds no mod, `claude plugin test` prints `no hooks module to load`.",
+        "claude plugin marketplace add lovaizu/ccpm",
+        "claude plugin install spot@ccpm",
+        "Start Claude Code in your repository and run `/spot:up`. The answer gives the page's address:"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+        "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+      ]
+    }
+  ],
+  "more": []
+}

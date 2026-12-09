@@ -26,9 +26,8 @@
       "task": "Say in spot's README, under How it works, that the session on the page is the one contact that answers each comment itself while subagents do the work, that Claude Code's requests for permission in a turn from the page are answered on a card in its thread, and that a failure or an interruption shows in the thread with a way to send the comment again; add the change under ## [Unreleased] in spot's CHANGELOG.",
       "kind": "readme",
       "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "refactorer"
     },
     {
       "id": "002",
