@@ -26,8 +26,8 @@
       "task": "Rewrite the session's instructions in plugins/spot/hooks/handoff.ts so that the session hands each question and change from the page to a background subagent, answers the comment at once, reads each report and writes the answer or the report of the change to the thread itself in one to three plain sentences, and asks in the thread any decision a subagent stops on.",
       "kind": "prompt",
       "refactor": "refactor-doc",
-      "evaluated": 1,
       "next": "evaluator",
+      "evaluated": 1,
       "entry": "02-content"
     },
     {
@@ -41,6 +41,20 @@
       "task": "Build with unit tests: the mod takes a permission request in a turn or subagent from a page thread to the server by classic.PermissionRequest, leaves the terminal's dialog open beside it where there is one, and answers with whichever comes first; the server keeps it on its thread; the page shows a card in the thread to allow or deny it. Add the card under ## [Unreleased] in spot's CHANGELOG.",
       "kind": "code",
       "refactor": "refactor-code"
+    },
+    {
+      "id": "006",
+      "task": "Bring spot's README to what a newcomer needs to decide whether spot fits their work and to start, stating no specification, so that no line says how spot works inside and none is untrue once this work is merged, such as that permission requests show in the terminal alone.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "entry": "01-content"
+    },
+    {
+      "id": "007",
+      "task": "Bring dev/spot/architecture.md to the purpose, intent, and decisions with their reasons that its developers need, stating no specification that the code shows, with this work's decisions: the session talks and subagents do the work, changes go one at a time, and permission requests and failures reach the thread.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -58,7 +72,8 @@
     "As in #178, plugin.json's version stays as it is, and the E2E test stays to the golden path and the question; the user's try on the page shows the rest.",
     "Of task 001's first trial, both findings go in, as each leaves a reader with two answers to one question: How it works says one thing on when Claude Code takes a comment, so \"What if Claude Code is still at work when you send a comment?\" says the session answers at once while subagents work, and \"Does Claude Code's answer land in the right thread?\" says that the answer the session writes after a subagent's report lands in the comment's thread; the Walkthrough's run, in which the session edits a file itself, is a record of a real run, so it stays until tasks 003 and 004 let it be taken again, and a TODO(rn@ccpm) mark says so (task 001, Round 1).",
     "The user decided that neither the README nor dev/spot/architecture.md states a specification: this work changes how spot works inside, and what the user meets of it is the small UX they leave to the work, so the README's changes of task 001 go back to main's, task 002 is dropped, and the work goes straight to the code. spot's CHANGELOG takes only what the user meets, the permission card and the failed state with sending again, each with the task that makes it. Bringing both documents to what they should hold, without specification, is the user's request too, and where it's done is theirs to decide (2026-12-09).",
-    "Of task 003's first trial: the session's instructions tell each subagent to try its change and to say in its report what it didn't check, as the user takes the session's report as done and checked; a permission request takes no instruction, as task 005's mod takes it to the page's card, whoever raises it; the out-of-date comment in hooks/register.ts and description in hooks/hooks.json, a question asked in a report's turn showing in the thread, and a subagent started in that turn being tracked go to task 004, which changes those files (task 003, Round 1)."
+    "Of task 003's first trial: the session's instructions tell each subagent to try its change and to say in its report what it didn't check, as the user takes the session's report as done and checked; a permission request takes no instruction, as task 005's mod takes it to the page's card, whoever raises it; the out-of-date comment in hooks/register.ts and description in hooks/hooks.json, a question asked in a report's turn showing in the thread, and a subagent started in that turn being tracked go to task 004, which changes those files (task 003, Round 1).",
+    "The user chose to bring the README and dev/spot/architecture.md to what they should hold in this pull request, at once, by roles of their own beside the code's tasks (2026-12-09)."
   ],
   "rn": "0.15.0"
 }
