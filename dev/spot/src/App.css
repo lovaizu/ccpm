@@ -74,9 +74,6 @@
   /* The faint glow on the frame of the element under the mouse cursor: the muted gray, thin. */
   --shadow-glow:
     0 0 0 1px light-dark(#6d5b6633, #b0a1aa33), 0 0 6px 1px light-dark(#6d5b6622, #b0a1aa22);
-  /* The slight shadow that lifts the chosen option of a switch off its track, as GitHub's and
-     macOS's segmented controls draw it, so the switch reads as one control. */
-  --shadow-lift: 0 1px 2px light-dark(#2b1f271f, #0000004d);
 
   --animate-*: initial;
   /* The two motions that come unasked: the dot of an answer not yet read pops in once, and the

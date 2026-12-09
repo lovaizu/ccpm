@@ -28,7 +28,7 @@ export default function Segments<T extends string>(props: {
         if (value !== null) props.onChoose(value as T);
       }}
     >
-      <SegmentedControlIndicator class="rounded-control border-rule shadow-lift" />
+      <SegmentedControlIndicator class="rounded-control border-rule" />
       <For each={props.options}>
         {(option) => (
           <SegmentedControlItem class="h-6 rounded-control px-2 text-small" value={option.value}>
