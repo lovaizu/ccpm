@@ -22,12 +22,6 @@
   },
   "tasks": [
     {
-      "id": "009",
-      "task": "The switch between Local and PR in the page's header reads as one control: the chosen option's raised ground has the corners of the page's other controls inside a track a step rounder, as a card's, and lies within the page's faint line with a slight shadow, in place of square corners and a dark line that read as a text field; with dist/ rebuilt.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "010",
       "task": "In PR mode, a thread on a line that the user expanded sits beside that line, as one on a line of git's diff does, in place of beside the file's header.",
       "kind": "code",

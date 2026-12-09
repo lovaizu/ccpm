@@ -1,5 +1,7 @@
 // How a choice of one among a few looks: a row of its options, in the small size, the one chosen
-// raised on the gray of hover, as UI SDK's segmented control draws it.
+// raised on the gray of hover, as UI SDK's segmented control draws it, within the faint line and
+// lifted by a slight shadow, as GitHub's and macOS's segmented controls draw it, so the row reads as
+// one control. The option's corners are a control's, and the track's a step rounder, a card's.
 import {
   SegmentedControl,
   SegmentedControlIndicator,
@@ -21,16 +23,16 @@ export default function Segments<T extends string>(props: {
   return (
     <SegmentedControl
       aria-label={props.label}
-      class="rounded-control"
+      class="rounded-panel"
       value={props.value}
       onValueChange={(value) => {
         if (value !== null) props.onChoose(value as T);
       }}
     >
-      <SegmentedControlIndicator />
+      <SegmentedControlIndicator class="rounded-control border-rule shadow-lift" />
       <For each={props.options}>
         {(option) => (
-          <SegmentedControlItem class="h-6 px-2 text-small" value={option.value}>
+          <SegmentedControlItem class="h-6 rounded-control px-2 text-small" value={option.value}>
             {option.name}
           </SegmentedControlItem>
         )}
