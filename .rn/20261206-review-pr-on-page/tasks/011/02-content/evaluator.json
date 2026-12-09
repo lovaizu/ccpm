@@ -1,0 +1,72 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// Which blocks the diff of a Markdown file shows rendered, in their order down the page: each leaf",
+    "// How the page shows the diff of a Markdown file rendered: the file in the working tree rendered as",
+    "// How the page reads the unified diff of a file as git writes it: its hunks, each line of them with"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * The rendered diff: `removedAt(line)`, the texts of the runs of removed blocks that show before",
+    " * Gives the rendered diff of a Markdown file whose unified diff, as git writes it, is `diff`, and",
+    " * Gives the element, counted from 1 down `elements`, as renderedDiffOf() gives them, that what's",
+    " * Shows the diff of the Markdown file at `path` rendered, on a sheet of its own, from `text`, its",
+    " * What shows in place of an item of a list: given where it starts in the text, its line and its"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "// Whether the file at `path` shows rendered: a Markdown file, unless the user turned the switch to",
+    "            {props.shown.isAdded(lines) ? (",
+    "    <del data-side=\"old\" class={[CHANGE, REMOVED, look]}>",
+    "    props.onPick(props.side === undefined ? range : { ...range, side: props.side });"
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "test(\"Given a README whose paragraph and code changed, when its rendered diff is laid out, then each removed block shows before the new block that takes its place, by its lines of the old side\", () => {",
+    "test(\"Given an item removed from between two items of a list, when the rendered diff is laid out, then it shows before the item that follows it, not inside it before its paragraph\", () => {",
+    "test(\"Given a file removed whole, when the element that a line of the new side lies beside is asked, then it's the file's header, 0\", () => {",
+    "    \"Given tidy on a pull request that installs it with pipx, when the user opens README.md's diff in PR mode, rendered, and comments on a removed block and on an added block, then each thread sits beside its block and the fix shows in the rendered diff\","
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "} from \"../../../../../src/features/diff/renderedDiff\";",
+    "  await spot.did(\"press the removed line 10\", () => view.numberOf(removed, REMOVED).click());"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "  expect(renderedDiffOf(DIFF, { old: OLD, new: NEW }).elements).toEqual([",
+    "Each branch that no input reaches carries an `istanbul ignore` hint, at that branch alone, that says",
+    "    start: node.position?.start.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "(cd dev/checks/typescript && bun install --frozen-lockfile)",
+    "bun run --cwd dev/spot test",
+    "dev/spot/node_modules/.bin/playwright test -c dev/spot/tests/e2e"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "  if (typeof given.old !== \"string\" || typeof given.new !== \"string\") {",
+    "    throw new Error(t(\"notice.noSides\"));"
+   ]
+  }
+ ],
+ "more": []
+}
