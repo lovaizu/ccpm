@@ -7,7 +7,7 @@ your Claude Code session.
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. You point at the exact lines that your feedback is about, talk the fix through in a
 thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a
-pull request review.
+pull request review, or for one answer before you send the next comment.
 
 That goes for any HTML file, too, such as a slide deck or a diagram that Claude Code makes: it
 opens as it looks, and you point at an element of it as you see it, while spot finds the source
@@ -92,6 +92,10 @@ this session or a later one, opens the page where you left off.
 
 ## Walkthrough
 
+<!-- TODO(rn@ccpm): the video and the session's conversation below come from a run in which the
+session edits the file itself; take them again from a run once tasks 004 and 005 hand each comment's
+work to a subagent and bring its answer to the thread. -->
+
 https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba
 
 The video shows spot at work on tidy, the project below, with Claude Code's real answers. The
@@ -162,9 +166,8 @@ them. To comment on a file as a whole, press the plus at the top of the lane.
 
 ### "Can you ask Claude Code something before you open a file?"
 
-Yes. With no file open, the plus at the top of the lane asks Claude Code a question on no file.
-The question enters your session as `A comment from spot (<id>):`, and its answer shows in a thread
-in that lane. Close the file to see those threads again.
+Yes. With no file open, the plus at the top of the lane asks Claude Code a question on no file, and
+its answer shows in a thread in that lane. Close the file to see those threads again.
 
 ### "Does the comment start a conversation of its own?"
 
@@ -172,41 +175,54 @@ No. spot hands each comment and reply to the session that ran `/spot:up`, as you
 Claude Code knows all that you've talked through so far, and the session's conversation keeps each
 comment and reply of the thread, as if you had typed it there.
 
+### "Do you wait for one answer before you send the next comment?"
+
+No. Claude Code answers each comment at once with where it stands, and hands the work on it, such
+as reading code or changing a file, to a subagent in the background, so the session stays free for
+your next comment. Answers to several questions come back side by side, each in its own thread.
+Changes to files go one at a time in the order you asked them, so two changes never undo each
+other.
+
+<!-- TODO(rn@ccpm): task 004 makes this paragraph true. -->
+
+### "Do you have to read through what the subagents say?"
+
+No. Every word in a thread comes from the session that you talk with, after it has read what the
+subagent found: the conclusion and one reason, in a few plain sentences in the language of your
+comment. After a change, it says what now reads differently, and the page shows the file anew.
+Where the subagent left something unchecked or open, the session says so.
+
+<!-- TODO(rn@ccpm): task 004 makes this section true. -->
+
 ### "Does Claude Code's answer land in the right thread?"
 
-Yes. Each prompt names an id of its own, and spot shows the last answer of the turn that the
-prompt started in that prompt's thread alone. A turn that you interrupt shows as interrupted. A
-turn that you start in the terminal shows in no thread. The answer of a subagent goes to the thread
-of its question alone, and your session never gets it, so Claude Code doesn't write of it while it
-works on another comment. A reply brings Claude Code its thread so far, so a short reply such as
-"yes" answers what the thread last asked.
+Yes. Each answer, and each question that Claude Code asks you, shows in the thread of the comment
+that it's about, even while it works on several comments. A turn that you start in the terminal
+shows in no thread. A reply brings Claude Code its thread so far, so a short reply such as "yes"
+answers what the thread last asked.
 
 ### "Do you go back to the terminal when Claude Code asks you to choose?"
 
-No. When Claude Code asks you to choose in a turn that a comment or reply started, the question
-shows as a card in that comment's thread. The card lists every option with its description, none
-of them chosen yet. A tag marks the option that Claude Code recommends. Where a question takes more
-than one option, you pick each that applies. You can also write an answer of your own, or say that
-you don't know.
+No. When Claude Code asks you to choose for a comment, the question shows as a card in that
+comment's thread, with every option and the one that Claude Code recommends. You pick the options
+that apply, or write an answer of your own, and Claude Code goes on in the same thread. The terminal
+shows the same question meanwhile, and the first answer, there or on the card, counts.
 
-Your answer reaches Claude Code as if you had given it in the terminal. Claude Code then goes on
-with the turn in the same thread. The terminal shows the same question meanwhile. An answer there
-closes the card, so you answer each question once. A turn that you start in the terminal has no
-thread, so you answer its questions in the terminal alone. Claude Code's requests for permission,
-such as to edit a file, still show in the terminal alone, as spot doesn't handle them.
+When Claude Code asks for permission for a comment's work, such as to edit a file or to run a
+command, a card in that comment's thread lets you allow or deny it. Where the terminal shows the
+same request, the first answer counts.
 
-### "What if Claude Code is still at work when you send a comment?"
+<!-- TODO(rn@ccpm): task 005 makes this paragraph true. -->
 
-The comment waits, and Claude Code takes it once it's done, so you can comment on several places in
-a row. The thread says where each comment stands, from received, through waiting while Claude Code
-is busy, to under way. Within seconds, a quick word from Claude Code says what it's busy with, and its
-full answer follows in the same thread.
+A turn that you start in the terminal has no thread, so you answer its questions and requests in
+the terminal alone.
 
-### "Do you wait for one answer before you ask the next?"
+### "What if the work on a comment fails?"
 
-No. Claude Code hands each question to a subagent in the background, so answers to several
-questions come back side by side, each in its own thread. Claude Code makes each change to a file
-itself, one at a time, so that two changes never undo each other.
+The thread shows that the work failed, or that you interrupted it, so you never wait on a comment
+whose work has stopped. You can send the comment again from the thread.
+
+<!-- TODO(rn@ccpm): task 004 makes this section true. -->
 
 ### "Can you review what a pull request changes?"
 
@@ -216,17 +232,15 @@ each block that the pull request adds to as added, and shows each block that it 
 stood, marked as removed. **Source** in the file's header, and any other file, shows the diff,
 colored by its language, and a press beside a change shows the unchanged lines around it. You
 select added or removed lines of the diff, or blocks of the rendered file, and comment on them, as
-on a file. The prompt names the file, the lines, and their side of the diff: old for removed lines,
-and new for the rest. The prompt also says that the comment is on the pull request's diff, so Claude
-Code commits and pushes each fix to the pull request. **Local** brings back your repository's files
-as they stand.
+on a file. Claude Code learns which side of the diff you mean and that the comment is on the pull
+request, so it commits and pushes each fix to the pull request. **Local** brings back your
+repository's files as they stand.
 
 ### "Does the diff show what the pull request holds?"
 
-Yes, and each fix not yet pushed. git on your machine reads the diff from where your branch left
-the pull request's base branch to your working tree. GitHub's **Files changed** starts its diff at
-the same place. As the diff ends at your working tree, the page shows each fix the moment Claude
-Code makes it, with no reload. spot asks `gh` only for the name of the base branch.
+Yes, and each fix not yet pushed. The diff starts where GitHub's **Files changed** starts it, and
+ends at the files on your machine, so the page shows each fix the moment Claude Code makes it, with
+no reload.
 
 ### "Can you review a Markdown file as it reads?"
 

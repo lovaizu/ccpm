@@ -164,6 +164,15 @@ export async function reply(thread: string, text: string): Promise<Sent> {
 }
 
 /**
+ * Sends the comment or reply `id` to the session again, whose work was interrupted or failed, under
+ * its own id. Resolves once the server holds it. Throws what `ask()` of commands.ts throws where the
+ * server never held it, as where its work isn't interrupted or failed.
+ */
+export async function sendAgain(id: string): Promise<Sent> {
+  return sent("again", { exchange: id });
+}
+
+/**
  * Sends `answers` for the open card of the comment or reply `id`. Throws what `answerChoice()` of
  * api/server.ts throws.
  */

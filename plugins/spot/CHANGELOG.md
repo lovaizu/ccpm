@@ -7,6 +7,7 @@
 - When Claude Code asks you to choose in a turn that a comment or reply started, you answer on a card in that comment's thread, or in the terminal as before.
 - PR in the page's header lets you comment on what your branch's pull request changes, and Claude Code commits and pushes each fix to it.
 - An HTML file opens as it looks and works in your browser, and you comment on an element of it, such as a slide or a part of a diagram, by picking it with **Point**.
+- When Claude Code's work on a comment or reply fails, its thread says so, and **Send again** there sends it once more, as it does after you interrupt Claude Code.
 
 ### Changed
 

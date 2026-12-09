@@ -6,7 +6,14 @@ import Button from "../../elements/Button";
 import Markdown, { type ShowImage } from "../../elements/Markdown";
 import Spinner from "../../elements/Spinner";
 import { t } from "../../i18n/language";
-import { reply, resolve, seeAnswers, type Exchange, type Thread } from "../../state/feedback";
+import {
+  reply,
+  resolve,
+  seeAnswers,
+  sendAgain,
+  type Exchange,
+  type Thread,
+} from "../../state/feedback";
 import { showError } from "../../state/notices";
 import { useFileLinks } from "../../state/picked";
 import FileImage from "../file/FileImage";
@@ -41,6 +48,9 @@ function Answer(props: { exchange: Exchange }) {
       <Match when={props.exchange.interrupted}>
         <Note text={t("thread.interrupted")} />
       </Match>
+      <Match when={props.exchange.failed}>
+        {(failed) => <Note text={t("thread.failed", failed())} />}
+      </Match>
       <Match when={props.exchange.progress === "running"}>
         <Spinner label={t("thread.working")} />
       </Match>
@@ -54,11 +64,31 @@ function Answer(props: { exchange: Exchange }) {
   );
 }
 
+function SendAgain(props: { exchange: Exchange }) {
+  const send = async () => {
+    const { taken } = await sendAgain(props.exchange.id);
+    void taken.catch(showError);
+  };
+  return (
+    <Show when={props.exchange.interrupted === true || props.exchange.failed !== undefined}>
+      <div>
+        <Button
+          onClick={() => send().catch(showError)}
+          pendingAnnouncement={t("thread.sendingAgain")}
+          hint={t("thread.sendAgainDoes")}
+        >
+          {t("thread.sendAgain")}
+        </Button>
+      </div>
+    </Show>
+  );
+}
+
 /**
  * Shows `thread` as a chat: each comment and reply in the order sent, each followed by Claude Code's
- * quick word and its handoff, where they came, muted, then by each card of questions that its turn
- * asked, then by its answer, or that the user interrupted its turn, and before that by where it
- * stands. While `open` is true, as the user sees it, its messages scroll within it to the newest,
+ * quick word and its handoff, where they came, muted, then by each card of questions that its turns
+ * asked, then by its answer, or that the user interrupted its work or why it failed, with a button
+ * to send it again, and before that by where it stands. While `open` is true, as the user sees it, its messages scroll within it to the newest,
  * and it counts each answer in it as seen. A reply, sent as MessageForm sends, goes to the session
  * as the thread's next prompt, and Resolve takes the thread off the page, each notifying the user
  * of why where it fails.
@@ -72,7 +102,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
     props.open
       ? props.thread.exchanges.map(
           (each) =>
-            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.answer ?? ""}:${each.interrupted}`,
+            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.answer ?? ""}:${each.interrupted}:${each.failed ?? ""}`,
         )
       : [];
   createEffect(shown, (now) => {
@@ -107,6 +137,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
                 {(choice) => <ChoiceCard id={exchange.id} choice={choice} />}
               </For>
               <Answer exchange={exchange} />
+              <SendAgain exchange={exchange} />
             </li>
           )}
         </For>

@@ -155,6 +155,10 @@ const ja: Messages = {
   thread: {
     on: (place) => `${place}のスレッド`,
     interrupted: "Claude Code を中断しました。",
+    failed: (why) => `Claude Code はこれを終えられませんでした。${why}`,
+    sendAgain: "もう一度送信",
+    sendingAgain: "もう一度送信中",
+    sendAgainDoes: "これを Claude Code にもう一度送ります",
     working: "Claude Code が対応中",
     waiting: "Claude Code は作業中です。終わったら渡します。",
     taken: "受け付けました。次に Claude Code に渡します。",

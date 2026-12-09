@@ -2,7 +2,7 @@
 // of questions stand, until the user resolves the thread.
 import type { Answers, Choice, Question } from "./choice";
 import { WrongMessage } from "./message";
-import type { Ending } from "./relay";
+import type { Command, Ending } from "./relay";
 import { linesIn, onDiffIn, PROGRESS, type Exchange, type Progress, type Thread } from "./thread";
 
 /** A command of the page, without the id that the relay gives it. */
@@ -25,6 +25,15 @@ function placeOf(thread: Thread): Record<string, unknown> {
   };
 }
 
+// Each comment and reply of `exchanges`, oldest first, with Claude Code's answer where it came, as
+// the mod gives a reply the thread before it.
+function earlierOf(exchanges: Exchange[]): Array<{ comment: string; answer?: string }> {
+  return exchanges.map((exchange) => ({
+    comment: exchange.comment,
+    ...(exchange.answer !== undefined && { answer: exchange.answer }),
+  }));
+}
+
 function openChoiceOf(exchange: Exchange): Choice | undefined {
   const last = exchange.choices?.at(-1);
   return last?.ended === true ? undefined : last;
@@ -43,11 +52,17 @@ function checkAnswers(choice: Choice, answers: Answers): void {
   }
 }
 
+function isUnfinished(exchange: Exchange): boolean {
+  return exchange.interrupted === true || exchange.failed !== undefined;
+}
+
 /** The threads that the page shows, each told to the pages as it changes. */
 export class Threads {
   #threads = new Map<string, Thread>();
   // The ids of the comments and replies whose open card took the page's answer.
   #chosen = new Set<string>();
+  // The ids of the comments and replies sent again whose work hasn't ended.
+  #sentAgain = new Set<string>();
   #tell: (event: string, data: unknown) => void;
 
   /**
@@ -127,13 +142,38 @@ export class Threads {
       throw new WrongMessage('a reply\'s "thread" must be the id of a thread on the page');
     }
     const comment = commentOf(params);
-    const earlier = thread.exchanges.map((exchange) => ({
-      comment: exchange.comment,
-      ...(exchange.answer !== undefined && { answer: exchange.answer }),
-    }));
+    const earlier = earlierOf(thread.exchanges);
     thread.exchanges.push({ id, comment, progress: "taken" });
     this.#tell("thread", thread);
     return { command: "reply", params: { ...placeOf(thread), earlier, comment } };
+  }
+
+  /**
+   * Takes the page's command to send again, `{ exchange: <id> }`, the comment or reply of that id
+   * whose work was interrupted or failed, and gives what the mod is to take: under that id, the
+   * comment or reply as take gives the mod a new one, a reply with only what comes before it in its
+   * thread. The comment or reply stands at `taken` again, with none of what its last work said, and
+   * its thread is told. Throws WrongMessage, naming what it accepts, where no comment or reply of
+   * that id on the page was interrupted or failed.
+   */
+  sendAgain(params: Record<string, unknown>): Command {
+    const id = params.exchange;
+    const held = typeof id === "string" ? this.#exchange(id) : undefined;
+    if (held === undefined || !isUnfinished(held.exchange)) {
+      throw new WrongMessage(
+        'a command to send again must name by its "exchange" the id of a comment or reply on the page whose work was interrupted or failed',
+      );
+    }
+    const { thread, exchange } = held;
+    const at = thread.exchanges.indexOf(exchange);
+    const { comment } = exchange;
+    thread.exchanges[at] = { id: exchange.id, comment, progress: "taken" };
+    this.#sentAgain.add(exchange.id);
+    this.#tell("thread", thread);
+    const place = placeOf(thread);
+    if (at === 0) return { id: exchange.id, command: "comment", params: { ...place, comment } };
+    const earlier = earlierOf(thread.exchanges.slice(0, at));
+    return { id: exchange.id, command: "reply", params: { ...place, earlier, comment } };
   }
 
   #exchange(id: string): { thread: Thread; exchange: Exchange } | undefined {
@@ -191,11 +231,12 @@ export class Threads {
   }
 
   /**
-   * Puts how the turn of the comment or reply `id` ended with it, in place of where it stood:
-   * Claude Code's answer, or that the user interrupted the turn. Leaves the threads alone where
-   * none holds it, as once its thread was resolved.
+   * Puts how the work on the comment or reply `id` ended with it, in place of where it stood:
+   * Claude Code's answer, that the user interrupted it, or why it failed. Leaves the threads alone
+   * where none holds it, as once its thread was resolved.
    */
   end(id: string, ending: Ending): void {
+    this.#sentAgain.delete(id);
     this.#change(id, (exchange) => {
       delete exchange.progress;
       Object.assign(exchange, ending);
@@ -246,10 +287,15 @@ export class Threads {
   }
 
   /**
-   * Takes the comment or reply `id` back, as it never reached the session, and with it the thread
-   * that it opened. Leaves the threads alone where none holds it.
+   * Takes the comment or reply `id` back, as it never reached the session for `why`, and with it
+   * the thread that it opened; one that the page sent again stays, failed for `why`, as its thread
+   * held it before. Leaves the threads alone where none holds it.
    */
-  withdraw(id: string): void {
+  withdraw(id: string, why: string): void {
+    if (this.#sentAgain.has(id)) {
+      this.end(id, { failed: why });
+      return;
+    }
     const thread = this.#exchange(id)?.thread;
     if (thread === undefined) return;
     if (thread.id === id) {

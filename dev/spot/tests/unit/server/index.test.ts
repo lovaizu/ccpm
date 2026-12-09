@@ -358,12 +358,18 @@ test("Given a comment, when the mod tells its result, then the stream tells the 
   ]);
 });
 
-test("Given a comment, when the mod tells it was refused, then the stream tells it resolved, then the result", async () => {
-  const { server, id } = await withComment();
+/** Has the mod tell that the session refused the comment `id`, and gives what the stream told. */
+async function refusedOf(server: Server, id: string) {
   const events = await eventsOf(server, 3, () =>
     server.tell("/results", { method: "POST", ...json({ id, result: { error: "no" } }) }),
   );
   await server.stop();
+  return events;
+}
+
+test("Given a comment, when the mod tells it was refused, then the stream tells it resolved, then the result", async () => {
+  const { server, id } = await withComment();
+  const events = await refusedOf(server, id);
   expect(events.slice(1)).toEqual([
     { event: "resolved", data: { id } },
     { event: "result", data: { id, result: { error: "no" } } },
@@ -393,6 +399,62 @@ test("Given a comment, when the mod tells its step, its quick word, its handoff 
     [{ ...exchange, progress: "waiting", interim: "Busy.", handoff: "Handed on." }],
     [{ ...exchange, interim: "Busy.", handoff: "Handed on.", answer: "Because." }],
   ]);
+});
+
+test("Given a comment whose work failed, when the page sends it again and the mod pulls, then the page gets 202 with the comment's id, the stream tells the thread failed and then taken, and the mod gets the comment again under its id", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/commands");
+  let sent: unknown;
+  const events = await eventsOf(server, 3, async () => {
+    await server.tell("/answers", { method: "POST", ...json({ id, failed: "spot: it failed." }) });
+    const response = await server.ask("/api/commands", {
+      method: "POST",
+      ...json({ command: "again", params: { exchange: id } }),
+    });
+    sent = { status: response.status, body: await response.json() };
+  });
+  const pulled = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect([sent, events.slice(1).map((each) => each.data.exchanges), pulled]).toEqual([
+    { status: 202, body: { id } },
+    [
+      [{ id, comment: "Why?", failed: "spot: it failed." }],
+      [{ id, comment: "Why?", progress: "taken" }],
+    ],
+    [{ id, command: "comment", params: { path: "a.md", comment: "Why?" } }],
+  ]);
+});
+
+test("Given a comment sent again, when the mod tells the session refused it, then the stream tells the thread with the comment failed for why, then the result", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/answers", { method: "POST", ...json({ id, interrupted: true }) });
+  await server.ask("/api/commands", {
+    method: "POST",
+    ...json({ command: "again", params: { exchange: id } }),
+  });
+  const events = await refusedOf(server, id);
+  expect(events.slice(1)).toEqual([
+    {
+      event: "thread",
+      data: { id, path: "a.md", exchanges: [{ id, comment: "Why?", failed: "no" }] },
+    },
+    { event: "result", data: { id, result: { error: "no" } } },
+  ]);
+});
+
+test("Given a comment still at work, when the page sends it again, then it is refused with 400, naming what it sends again", async () => {
+  const { server, id } = await withComment();
+  const read = await answerOf(
+    await server.ask("/api/commands", {
+      method: "POST",
+      ...json({ command: "again", params: { exchange: id } }),
+    }),
+  );
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: a command to send again must name by its "exchange" the id of a comment or reply on the page whose work was interrupted or failed',
+  });
 });
 
 const COLOR = {

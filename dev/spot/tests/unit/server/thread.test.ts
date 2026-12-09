@@ -201,6 +201,7 @@ const THREAD = {
       ],
       answer: "Because.",
       interrupted: true,
+      failed: "spot: the subagent that worked on it failed.",
     },
   ],
 };
@@ -301,6 +302,10 @@ test("Given an exchange whose handoff is no text, when isThread reads its thread
 
 test("Given an exchange whose answer is no text, when isThread reads its thread, then it is no thread", () => {
   expect(isThread(withExchange({ answer: 1 }))).toBe(false);
+});
+
+test("Given an exchange whose failed is no text, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ failed: true }))).toBe(false);
 });
 
 test("Given an exchange whose interrupted is false, when isThread reads its thread, then it is no thread", () => {

@@ -34,8 +34,10 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
 
 /**
  * One comment or reply of a thread, under the id of the command that took it to the session: with
- * `progress`, where it stands, until the turn that it started ends; then with Claude Code's answer,
- * or `interrupted` where the user interrupted that turn. `interim` is Claude Code's quick word of
+ * `progress`, where it stands, until the work on it ends; then with Claude Code's answer,
+ * `interrupted` where the user interrupted the turn or the subagent that worked on it, or `failed`,
+ * why that turn or subagent failed, as the mod says it; once interrupted or failed, the page may send
+ * it again, which takes it back to `taken` with none of what its last work said. `interim` is Claude Code's quick word of
  * what it was busy with, said at once while the comment or reply waited, where it said one; it
  * stays once Claude Code's answer comes, and is never that answer. `handoff` is the sentence that
  * Claude Code ended its turn with, where it handed the comment or reply to a subagent, whose report
@@ -51,6 +53,7 @@ export type Exchange = {
   choices?: Choice[];
   answer?: string;
   interrupted?: true;
+  failed?: string;
 };
 
 /**
@@ -176,7 +179,8 @@ function isExchange(value: unknown): value is Exchange {
     (value.choices === undefined ||
       (Array.isArray(value.choices) && value.choices.every(isChoice))) &&
     (value.answer === undefined || typeof value.answer === "string") &&
-    (value.interrupted === undefined || value.interrupted === true)
+    (value.interrupted === undefined || value.interrupted === true) &&
+    (value.failed === undefined || typeof value.failed === "string")
   );
 }
 

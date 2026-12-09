@@ -1,0 +1,9 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/architecture.md",
+    "dev/spot/images/concept-model.svg",
+    "dev/spot/images/components.svg",
+    "dev/spot/images/deployment.svg"
+  ]
+}

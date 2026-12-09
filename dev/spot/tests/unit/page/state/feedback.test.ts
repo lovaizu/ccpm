@@ -14,6 +14,7 @@ import {
   resolve,
   resolveAll,
   seeAnswers,
+  sendAgain,
   setAll,
   threadsOn,
   type Thread,
@@ -280,6 +281,17 @@ test("Given a thread, when the page replies in it, then it sends the reply by th
   reply("POST /api/commands, a comment");
   await replyIn("t1", "And?");
   expect(asked[0]?.body).toBe('{"command":"reply","params":{"thread":"t1","comment":"And?"}}');
+});
+
+test("Given a comment whose work failed, when the page sends it again, then it names the comment, and resolves with the id that the server gave once the server holds it", async () => {
+  open();
+  asked.length = 0;
+  reply("POST /api/commands, a comment");
+  const sent = await sendAgain("t1");
+  expect([sent.id, asked[0]?.body]).toEqual([
+    COMMENT,
+    '{"command":"again","params":{"exchange":"t1"}}',
+  ]);
 });
 
 test("Given a thread, when the page resolves it, then it deletes the thread on the server", async () => {

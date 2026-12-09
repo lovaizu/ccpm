@@ -92,17 +92,59 @@ test("Given an interrupted turn, when endingOf reads it, then it gives the id an
   });
 });
 
-const ENDING =
-  'an answer must hold either "answer", the text of Claude Code\'s answer, or "interrupted": true';
+test("Given a failure with spaces at its ends, when endingOf reads it, then it gives the id and why it failed without them", () => {
+  expect(endingOf('{"id":"c1","failed":" spot: it failed. "}')).toEqual({
+    id: "c1",
+    ending: { failed: "spot: it failed." },
+  });
+});
 
-test("Given both an answer and interrupted, when endingOf reads them, then it refuses, naming the two forms", () => {
+const ENDING =
+  'an answer must hold one of "answer", the text of Claude Code\'s answer, "interrupted": true, or "failed", the text of why the work failed';
+
+test("Given a failure of spaces alone, when endingOf reads it, then it refuses, naming the three forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","failed":" "}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given a failure that is no text, when endingOf reads it, then it refuses, naming the three forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","failed":true}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given an answer that is no text, when endingOf reads it, then it refuses, naming the three forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","answer":1}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given neither an answer, interrupted, nor a failure, when endingOf reads it, then it refuses, naming the three forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1"}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given both an answer and a failure, when endingOf reads them, then it refuses, naming the three forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","answer":"a","failed":"b"}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given both an answer and interrupted, when endingOf reads them, then it refuses, naming the three forms", () => {
   expect(thrown(() => endingOf('{"id":"c1","answer":"a","interrupted":true}'))).toEqual({
     type: WrongMessage,
     message: ENDING,
   });
 });
 
-test("Given interrupted as false, when endingOf reads it, then it refuses, naming the two forms", () => {
+test("Given interrupted as false, when endingOf reads it, then it refuses, naming the three forms", () => {
   expect(thrown(() => endingOf('{"id":"c1","interrupted":false}'))).toEqual({
     type: WrongMessage,
     message: ENDING,

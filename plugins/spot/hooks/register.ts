@@ -1,9 +1,11 @@
 // How spot meets the Claude Code session: the tools of /spot:up and /spot:dn, the server's start
 // again as the session resumes, and the way each command, prompt, and answer to a card of the page
-// goes to the session and each prompt's progress, questions to choose, and answer go back to the
-// server.
+// goes to the session, each subagent's report goes back to it, and each prompt's progress,
+// questions to choose, and answer or failure go back to the server.
 import type {
   AgentReportInput,
+  AgentSpawnArgs,
+  AgentSpawnInput,
   EngineInterface,
   ModelForkResult,
   PromptSubmitResult,
@@ -15,7 +17,8 @@ import type { Answers } from "../server/choice";
 import { isEveryAddress } from "../server/every";
 import type { Session } from "../server/session";
 import type { Progress as ThreadProgress } from "../server/thread";
-import { idOfPrompt, routeOf, type Params } from "./commands";
+import { Changes, isChange } from "./changes";
+import { idOfPrompt, reportText, routeOf, type Params } from "./commands";
 import { HANDOFF } from "./handoff";
 import { headerOf } from "./header";
 import { interimAsk, interimText } from "./interim";
@@ -80,17 +83,26 @@ function serve(
   });
 }
 
-type Waiting = { id: string; text: string; command: string; taken: (result: unknown) => void };
+type Taken = { submitted: true } | { error: string };
+type Waiting = { id: string; text: string; command: string; taken: (result: Taken) => void };
 
 /** How a card of questions ended, which goes to the server under its prompt's id. */
 type Ended = { id: string; answers?: Answers };
 
+/** A change that waits for the one before it to end, and the prompt whose turn asked for it. */
+type HeldChange = { id: string; spawn: AgentSpawnArgs };
+
+/** How the work on a prompt of the page ended, as the server's /answers takes it. */
+type Ending = { answer: string } | { interrupted: true } | { failed: string };
+
 /**
- * `turns` holds the id of the page's prompt that started each turn under way, by the turn's id,
- * `handed` the ids of the prompts whose turn handed them to a subagent, `answering` the id of
- * the prompt that each such subagent answers, by the subagent's id, `asking` what takes the page's
- * answer to each prompt's waiting card, by the prompt's id, and `ended` each card that ended since
- * the last pull.
+ * `prompts` holds the text of each prompt of the page, by its id, `turns` the id of the page's
+ * prompt that each turn under way works on, by the turn's id, `handed` the ids of the prompts whose
+ * turn handed them to a subagent, `answering` the id of the prompt that each such subagent works
+ * on, by the subagent's id, `changes` the change that runs and those held behind it,
+ * `isStartingChange` whether the mod itself is starting a held change, `asking` what takes the
+ * page's answer to each prompt's waiting card, by the prompt's id, and `ended` each card that ended
+ * since the last pull.
  */
 type State = {
   running?: Running;
@@ -98,12 +110,19 @@ type State = {
   isPulling: boolean;
   waiting: Waiting[];
   inSession?: string;
+  prompts: Map<string, string>;
   turns: Map<string, string>;
   handed: Set<string>;
   answering: Map<string, string>;
+  changes: Changes<HeldChange>;
+  isStartingChange: boolean;
   asking: Map<string, (answers: Answers) => void>;
   ended: Ended[];
 };
+
+// The spawn that the mod refuses for a change that waits, as the session's Agent call reads it.
+const HELD =
+  "spot holds this change until the change before it ends, as changes run one at a time in the order they came, and then starts it; its report comes to you as any subagent's does. End your turn as the comment's instructions say, saying it waits behind an earlier change.";
 
 function hasStarted(state: State, id: string): boolean {
   return [...state.turns.values()].includes(id);
@@ -126,6 +145,10 @@ async function postToPage(
   } catch (error) {
     $.ui.toast(`spot: ${lost} didn't reach the page: ${String(error)}`);
   }
+}
+
+function postEnded($: EngineInterface, state: State, id: string, ending: Ending): Promise<void> {
+  return postToPage($, state, "/answers", { id, ...ending }, "how Claude Code's work ended");
 }
 
 function postProgress($: EngineInterface, state: State, id: string, progress: Progress): void {
@@ -210,6 +233,7 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
   if (route === undefined) return { error: `spot: no command "${command.command}"` };
   if (route.to === "prompt") {
     const text = route.text(command.params, command.id);
+    state.prompts.set(command.id, text);
     // Only while a turn runs, as an idle Claude Code takes the prompt at once.
     if (state.session.isBusy) void postInterim($, state, command.id, text);
     const taken = new Promise<unknown>((resolve) => {
@@ -387,18 +411,72 @@ async function runStop($: EngineInterface, state: State): Promise<{ result: stri
   };
 }
 
-function endingOf(e: TurnCompleteInput): { interrupted: true } | { answer: string } {
+const TURN_FAILED = {
+  error: "spot: an error ended Claude Code's turn.",
+  refusal: "spot: the model refused to go on with the turn.",
+};
+
+function endingOf(e: TurnCompleteInput): Ending {
   if (e.reason === "aborted") return { interrupted: true };
+  if (e.reason !== "answer") return { failed: TURN_FAILED[e.reason] };
   return {
     answer: e.answer === "" ? `spot: the turn ended without an answer, by ${e.reason}.` : e.answer,
   };
 }
 
-function reportedOf(e: AgentReportInput): { interrupted: true } | { answer: string } {
-  if (e.status === "stopped") return { interrupted: true };
+function unfinishedOf(e: AgentReportInput): Ending {
+  return e.status === "stopped"
+    ? { interrupted: true }
+    : { failed: "spot: the subagent that worked on it failed." };
+}
+
+function promptOf(state: State, id: string): string {
+  return state.prompts.get(id) ?? /* istanbul ignore next -- dispatch keeps each prompt */ "";
+}
+
+// The report goes to the session in a turn of its own, after the turn under way, and that turn
+// works on the prompt as the prompt's own turn did.
+function giveReport($: EngineInterface, state: State, id: string, report: string): void {
+  state.waiting.push({
+    id,
+    text: reportText(id, promptOf(state, id), report),
+    command: "report",
+    taken: (result) => {
+      if ("error" in result) void postEnded($, state, id, { failed: result.error });
+    },
+  });
+  void submitNext($, state);
+}
+
+async function startNextChange($: EngineInterface, state: State): Promise<void> {
+  const held = state.changes.next();
+  if (held === undefined) return;
+  state.isStartingChange = true;
+  let spawned: Awaited<ReturnType<EngineInterface["agent"]["spawn"]>>;
+  try {
+    spawned = await $.agent.spawn(held.spawn);
+  } finally {
+    state.isStartingChange = false;
+  }
+  if (spawned.agentId !== undefined) {
+    state.changes.started(spawned.agentId);
+    state.answering.set(spawned.agentId, held.id);
+    return;
+  }
+  const why =
+    spawned.deny ??
+    /* istanbul ignore next -- Claude Code starts a subagent or refuses it */ "none started";
+  await postEnded($, state, held.id, { failed: `spot: the change didn't start: ${why}` });
+  return startNextChange($, state);
+}
+
+// The Agent call's own words, for the mod to start the change with once its turn comes.
+function spawnOf(e: AgentSpawnInput): AgentSpawnArgs {
   return {
-    answer:
-      e.text === "" ? `spot: the subagent ended without a report, as it ${e.status}.` : e.text,
+    prompt: e.prompt,
+    description: e.description,
+    subagentType: e.subagentType,
+    model: e.model,
   };
 }
 
@@ -416,7 +494,7 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
   if (ended === undefined) return;
   const { id, isHanded } = ended;
   if (!isHanded) {
-    await postToPage($, state, "/answers", { id, ...endingOf(e) }, "Claude Code's answer");
+    await postEnded($, state, id, endingOf(e));
     return;
   }
   // A note of no text the server refuses, by server/relay.ts's noteOf.
@@ -433,21 +511,27 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
 /**
  * spot's mod: gives the session the tools mcp__spot__start and mcp__spot__stop, which /spot:up's and
  * /spot:dn's skills call. Once the server runs, it submits the page's prompts one at a time, tells
- * the model beside each to hand a question to a subagent in the background, and posts to the server,
- * under each prompt's id, Claude Code's quick word, where the prompt came while a turn ran, where
- * the prompt stands, each question to choose that its turn asks and how it ended, and how its turn
- * ended, or the report of the subagent that it was handed to, which the main loop then never gets;
- * and posts the session as the page's header shows it. It keeps the server as the session ends, and
- * starts it again as `claude --resume` resumes that session.
+ * the model beside each to hand its work to a subagent in the background, runs the subagents of
+ * changes one at a time in the order they came, and gives each subagent's report back to the
+ * session in a turn of its own that works on the prompt. It posts to the server, under each
+ * prompt's id, Claude Code's quick word, where the prompt came while a turn ran, where the prompt
+ * stands, each question to choose that its turns ask and how it ended, the sentence a turn ended
+ * with as it handed the prompt on, and the answer that the session ended a turn with, or that the
+ * turn or the subagent was interrupted or failed; and posts the session as the page's header shows
+ * it. It keeps the server as the session ends, and starts it again as `claude --resume` resumes
+ * that session.
  */
 export const register: Register = (on) => {
   const state: State = {
     session: { isBusy: false },
     isPulling: false,
     waiting: [],
+    prompts: new Map(),
     turns: new Map(),
     handed: new Set(),
     answering: new Map(),
+    changes: new Changes(),
+    isStartingChange: false,
     asking: new Map(),
     ended: [],
   };
@@ -477,18 +561,28 @@ export const register: Register = (on) => {
     return next({ ...e, context: [...(e.context ?? []), HANDOFF] });
   });
 
-  // A subagent that the main loop starts in the turn of a prompt of the page answers that prompt,
-  // as HANDOFF asks for one for a question and none for a change; the main loop runs one turn at a
+  // A subagent that the main loop starts in the turn of a prompt of the page works on that prompt,
+  // as HANDOFF asks for one for each comment that needs work; the main loop runs one turn at a
   // time, so the turn is that of the prompt in the session, once it has started. It runs in the
-  // background, whatever the call asked, so that the next prompt goes on.
+  // background, whatever the call asked, so that the next prompt goes on. A change that comes while
+  // another runs waits behind it, and the mod starts it, with this hook passing that start on.
   on("agent.spawn", async ($, e, next) => {
-    const id = e.parentAgentId === undefined ? state.inSession : undefined;
+    const id =
+      e.parentAgentId === undefined && !state.isStartingChange ? state.inSession : undefined;
     if (id === undefined || !hasStarted(state, id)) return next(e);
-    const spawned = await next({ ...e, background: true });
-    if (spawned.agentId !== undefined) {
+    const change = isChange(e.description);
+    if (change && !state.changes.runOrHold({ id, spawn: spawnOf(e) })) {
       state.handed.add(id);
-      state.answering.set(spawned.agentId, id);
+      return { deny: HELD };
     }
+    const spawned = await next({ ...e, background: true });
+    if (spawned.agentId === undefined) {
+      if (change) void startNextChange($, state);
+      return spawned;
+    }
+    if (change) state.changes.started(spawned.agentId);
+    state.handed.add(id);
+    state.answering.set(spawned.agentId, id);
     return spawned;
   });
 
@@ -534,16 +628,23 @@ export const register: Register = (on) => {
     return next(e);
   });
 
-  // The report of a subagent that answers a prompt of the page goes to that prompt's thread, and
-  // the main loop never gets it, so that what the main loop would write of it shows neither in the
-  // thread of another prompt whose turn runs as it comes nor in a turn of its own. Where the server
-  // no longer runs, the report goes to the main loop as Claude Code delivers it, so it isn't lost.
+  // The report of a subagent that works on a prompt of the page goes to the session in a turn of
+  // its own, not into the turn of another prompt that runs as it comes, so that the answer the
+  // session writes of it goes to its prompt's thread. A subagent that was stopped or failed has no
+  // report to write from, so its thread shows that. Where the server no longer runs, the report
+  // goes to the main loop as Claude Code delivers it, so it isn't lost.
   on("agent.report", async ($, e, next) => {
     const id = state.answering.get(e.agentId);
-    if (id === undefined || state.running === undefined) return next(e);
+    if (id === undefined) return next(e);
     state.answering.delete(e.agentId);
-    await postToPage($, state, "/answers", { id, ...reportedOf(e) }, "Claude Code's answer");
-    return { consumed: "spot showed the report in the thread of the comment that it answers" };
+    if (state.changes.isRunning(e.agentId)) void startNextChange($, state);
+    if (state.running === undefined) return next(e);
+    if (e.status === "completed") {
+      giveReport($, state, id, e.text);
+      return { consumed: "spot gives the report to the session in a turn of its own" };
+    }
+    await postEnded($, state, id, unfinishedOf(e));
+    return { consumed: "spot showed in the comment's thread how the subagent ended" };
   });
 
   on("turn.complete", async ($, e, next) => {

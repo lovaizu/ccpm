@@ -7,8 +7,11 @@ import type { Progress } from "./thread";
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
 
-/** How the turn that a comment or reply started ended: with Claude Code's answer, or interrupted. */
-export type Ending = { answer: string } | { interrupted: true };
+/**
+ * How the work on a comment or reply ended: with Claude Code's answer, interrupted, or failed, with
+ * why.
+ */
+export type Ending = { answer: string } | { interrupted: true } | { failed: string };
 
 const NAME = /^[a-z][a-z-]*$/;
 // A stream with nothing to send is cut by proxies and browsers that wait too long, so a comment
@@ -71,23 +74,34 @@ export function resultOf(text: string): { id: string; result: unknown } {
   return { id: idOf(id, "a result"), result };
 }
 
+// The one field of an answer that says how the work ended, or undefined where it holds none or more.
+function endingIn(message: Record<string, unknown>): Ending | undefined {
+  const { answer, interrupted, failed } = message;
+  const given = [answer, interrupted, failed].filter((field) => field !== undefined);
+  if (given.length !== 1) return undefined;
+  if (typeof answer === "string") return { answer };
+  if (interrupted === true) return { interrupted };
+  if (typeof failed === "string" && failed.trim() !== "") return { failed: failed.trim() };
+  return undefined;
+}
+
 /**
- * Gives the id and how the turn ended of the mod's JSON, `{ "id": <a command's id>, "answer": <text>
- * }` with Claude Code's answer to the prompt of that command, or `{ "id": <a command's id>,
- * "interrupted": true }` where the user interrupted the turn. Throws WrongMessage, naming what it
- * accepts, for any other text.
+ * Gives the id and how the work ended of the mod's JSON, `{ "id": <a command's id>, "answer": <text>
+ * }` with Claude Code's answer to the prompt of that command, `{ "id": <a command's id>,
+ * "interrupted": true }` where the user interrupted the work, or `{ "id": <a command's id>,
+ * "failed": <text> }` with why it failed, its spaces at either end left off. Throws WrongMessage,
+ * naming what it accepts, for any other text, and for a failure of no text.
  */
 export function endingOf(text: string): { id: string; ending: Ending } {
   const message = objectOf(text, "an answer");
   const id = idOf(message.id, "an answer");
-  const { answer, interrupted } = message;
-  if (interrupted === true && answer === undefined) return { id, ending: { interrupted } };
-  if (typeof answer !== "string" || interrupted !== undefined) {
+  const ending = endingIn(message);
+  if (ending === undefined) {
     throw new WrongMessage(
-      'an answer must hold either "answer", the text of Claude Code\'s answer, or "interrupted": true',
+      'an answer must hold one of "answer", the text of Claude Code\'s answer, "interrupted": true, or "failed", the text of why the work failed',
     );
   }
-  return { id, ending: { answer } };
+  return { id, ending };
 }
 
 /**
@@ -179,7 +193,7 @@ export function chosenOf(text: string): { id: string; answers: Answers } {
 }
 
 /** Gives whether a command's result is a refusal, `{ "error": <why> }`, as the mod writes one. */
-export function isRefusal(result: unknown): boolean {
+export function isRefusal(result: unknown): result is { error: string } {
   return isObject(result) && typeof result.error === "string";
 }
 

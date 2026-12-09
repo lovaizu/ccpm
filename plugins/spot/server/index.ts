@@ -146,7 +146,8 @@ function serveFile(
 }
 
 /**
- * Holds for the mod what the page POSTs for it, or gives undefined for any other path. A card takes
+ * Holds for the mod what the page POSTs for it, or gives undefined for any other path. A command
+ * gets a new id, but for `again`, which sends a comment or reply again under its own. A card takes
  * the page's first answers and stays open until the mod posts how it ends, so answers that come
  * after the first, or after the card ended, get 409.
  */
@@ -159,8 +160,12 @@ function hold(
   if (pathname === "/api/commands") {
     return answerMessage(request, commandOf, (command) => {
       const id = crypto.randomUUID();
-      relay.hold({ id, ...threads.take(id, command) });
-      return Response.json({ id }, { status: 202 });
+      const held =
+        command.command === "again"
+          ? threads.sendAgain(command.params)
+          : { id, ...threads.take(id, command) };
+      relay.hold(held);
+      return Response.json({ id: held.id }, { status: 202 });
     });
   }
   if (pathname === "/api/choices") {
@@ -284,7 +289,7 @@ function serveMod(settings: Settings, relay: Relay, threads: Threads, kept: Kept
       if (pathname === "/results" && request.method === "POST") {
         return answerMessage(request, resultOf, (result) => {
           // A comment or reply that never reached the session leaves no trace in its thread.
-          if (isRefusal(result.result)) threads.withdraw(result.id);
+          if (isRefusal(result.result)) threads.withdraw(result.id, result.result.error);
           relay.tell("result", result);
           return NO_CONTENT();
         });

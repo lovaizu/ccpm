@@ -155,6 +155,10 @@ const en = {
   thread: {
     on: (place: string) => `Thread on ${place}`,
     interrupted: "You interrupted Claude Code.",
+    failed: (why: string) => `Claude Code couldn't finish this. ${why}`,
+    sendAgain: "Send again",
+    sendingAgain: "Sending again",
+    sendAgainDoes: "Sends this to Claude Code once more",
     working: "Claude Code is working on it",
     waiting: "Claude Code is busy. It takes this when it's done.",
     taken: "Received. Claude Code takes it next.",
