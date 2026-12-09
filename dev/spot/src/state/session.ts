@@ -1,7 +1,6 @@
-// What the page knows of the Claude Code session that spot serves: whether its link to the session
-// stands, made again once it ends, as the stream of the server's events says, which also brings
-// what the server kept, spot's version, the session as the header shows it, each command's result,
-// each change to a file, and the threads of feedback with each change to them.
+// What the page knows of the Claude Code session that spot serves, by the stream of the server's
+// events: whether its link to the session stands, made again once it ends, and what each event
+// brings.
 import { createSignal } from "solid-js";
 import { events } from "../api/server";
 import { t } from "../i18n/language";
@@ -34,7 +33,6 @@ function lose(message: string): void {
   showError(new Error(message));
 }
 
-// The session as spot's server tells it, checked as the server checks it before it tells it.
 function readSession(value: unknown): Session {
   try {
     return sessionOf(value);
@@ -45,7 +43,6 @@ function readSession(value: unknown): Session {
   }
 }
 
-// The data of an event, as spot's server/index.ts tells it, with the field that the page reads.
 function fieldOf(data: unknown, field: string, event: string): string {
   const value = (data as Record<string, unknown> | null)?.[field];
   if (typeof value !== "string") throw new Error(t("notice.noField", event, field));
@@ -98,7 +95,6 @@ async function followOnce(signal: AbortSignal): Promise<boolean> {
   return true;
 }
 
-// Resolves once `ms` have passed or `signal` aborted.
 function pause(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     const timer = setTimeout(resolve, ms);
@@ -135,13 +131,11 @@ export async function upkeep(command: "compact" | "clear"): Promise<void> {
 }
 
 /**
- * Opens the stream of the server's events, keeping `link()` and `session()` up to date, handing
- * where the user stands to view.ts, their preferences to preferences.ts, each command's result to
- * commands.ts, each change to a file to files.ts and each thread to feedback.ts, and notifying the
- * user, with what to do, where the address has no token, the server refuses it, or the link ends,
- * and of why where the server sends an event that the page can't read, which ends the link too.
- * Once the link ends, opens the stream again every 2 seconds, until the server takes it, refuses
- * it, or sends such an event. Gives the function that closes the stream.
+ * Opens the stream of the server's events, keeping `link()` and `session()` up to date and handing
+ * each event to the state that takes it, and notifies the user, with what to do, where the address
+ * has no token, the server refuses it, an event can't be read, or the link ends. Once the link ends,
+ * opens the stream again every 2 seconds, until the server takes it, refuses it, or sends an event
+ * that the page can't read. Gives the function that closes the stream.
  */
 export function connect(): () => void {
   const stop = new AbortController();

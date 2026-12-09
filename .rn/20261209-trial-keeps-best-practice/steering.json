@@ -1,0 +1,32 @@
+{
+  "ost": {
+    "outcome": "The evaluator of a best practice that a work makes tries it in its trial's folder as its people would meet it, without copying it in by hand, so that what it finds speaks of the best practice as the repository keeps it, while the trial's folder still holds none of the work's own records.",
+    "opportunities": [
+      {
+        "opportunity": "The evaluator of a best practice that a work makes at .rn/best-practices/<kind>/ finds it gone from the trial's folder, and copies it in by hand from the worktree before it tries it.",
+        "solutions": [
+          {
+            "solution": "The trial's folder keeps the repository's .rn/best-practices/ as the worktree holds it, changes not yet committed included, and removes the rest of .rn/, each work's records with it.",
+            "target": true,
+            "assumptions": [
+              "The evaluator of a best practice that a work makes finds its files in the trial's folder at .rn/best-practices/<kind>/, as the worktree holds them.",
+              "The trial's folder holds no file of .rn/ outside .rn/best-practices/, so no work's records reach the evaluator."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #182.",
+    "The trial's folder keeps .rn/best-practices/ for every Round, not only a best practice's, as it's the repository's, which its people meet once merged and which practice.py reads as the project's own, not a work's record; the issue's desired state keeps out only the work's own records.",
+    "The user judges the work by reading the diff of trial.py and its unit tests, shown once the code task is made; no E2E run of rn checks it.",
+    "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json at 0.14.2 and gives its change to the CHANGELOG under Unreleased.",
+    "The user agreed to the diff of trial.py and its unit tests as shown once task 001 was made, and task 002 went on to the CHANGELOG.",
+    "The inspector found two points. The pull request description was still a placeholder, so the orchestrator writes it in the shape of #174. The opening sentence of trial.py said again what the code does and grew with this change, which code N4 asks to rewrite so that it says only what the module is for; it is a mend of what a closed task made, so it goes to one fixer, with no refactor. The opening sentence of the test module lists its cases as every test module of main does, so it stays."
+  ],
+  "rn": "0.14.2"
+}

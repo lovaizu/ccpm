@@ -1,7 +1,6 @@
-// What spot's judgment of whether the session runs inside a Docker Sandbox (sbx), by SANDBOX_NAME in
-// the session's environment, changes: the address that spot's server listens on, and what /spot:up
-// tells the user to do to open the page, which inside sbx also turns on the address that the server
-// listens on and whether the page's port is published to the host.
+// What the judgment of whether the session runs inside a Docker Sandbox (sbx), by SANDBOX_NAME,
+// changes: the address that spot's server listens on, and what /spot:up tells the user to open the
+// page.
 import { isEveryAddress } from "../server/every";
 
 /**
@@ -13,10 +12,9 @@ export type Judgment = { isInsideSbx: true; sandboxName: string } | { isInsideSb
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 
 /**
- * Gives the judgment of `sandboxName`, the value of SANDBOX_NAME in the session's environment, or
- * undefined where it's unset: outside sbx where it's unset, and else inside the sandbox it names.
- * Throws Error, naming the value as JSON and what it accepts, where the value isn't a name of
- * letters, digits, `_`, `.`, and `-`, the empty value included.
+ * Gives the judgment of `sandboxName`, the value of SANDBOX_NAME: outside sbx where it's unset, and
+ * else inside the sandbox it names. Throws Error, naming the value and what it accepts, where the
+ * value isn't a name of letters, digits, `_`, `.`, and `-`.
  */
 export function judgmentOf(sandboxName: string | undefined): Judgment {
   if (sandboxName === undefined) return { isInsideSbx: false };
@@ -29,8 +27,9 @@ export function judgmentOf(sandboxName: string | undefined): Judgment {
 }
 
 /**
- * Gives the address that spot's server listens on: `setting`, the value of SPOT_ADDRESS in the
- * session's environment, where the user set one, else 0.0.0.0 inside sbx, so that a port published to the host reaches it, and 127.0.0.1 outside.
+ * Gives the address that spot's server listens on: `setting`, the value of SPOT_ADDRESS, where the
+ * user set one, else 0.0.0.0 inside sbx, so that a port published to the host reaches it, and
+ * 127.0.0.1 outside.
  */
 export function addressOf(judgment: Judgment, setting: string): string {
   if (setting !== "") return setting;
@@ -38,13 +37,8 @@ export function addressOf(judgment: Judgment, setting: string): string {
 }
 
 /**
- * Gives the result of the tool start, what /spot:up tells the user, for the page at `url` of the
- * server that listens on `address`: what spot found of SANDBOX_NAME and the judgment it makes of it,
- * then, inside sbx, where the server listens on an address other than every address, why the host's
- * browser can't open the page, what to do instead, and the page's URL inside the sandbox; else the
- * page's URL alone where `isPortPublished` says that the page's port is already published to the
- * host, and else the command that publishes it to the host's loopback alone, and the page's URL.
- * Outside sbx, `address` and `isPortPublished` change nothing.
+ * Gives what /spot:up tells the user to open the page at `url`. Inside sbx, it says how the host's
+ * browser reaches the page, as `address` and `isPortPublished` decide; outside, they change nothing.
  */
 export function startResultOf(
   judgment: Judgment,

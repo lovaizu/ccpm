@@ -1,9 +1,7 @@
 // How Markdown, as GitHub reads it, turns into the elements that the page shows, as GitHub turns it
-// into HTML: each node of the syntax tree into its HTML element by mdast-util-to-hast, the raw HTML
-// among it parsed by hast-util-raw, and the whole sanitized by hast-util-sanitize, whose default
-// schema is GitHub's, so that no script, no handler of an event, no frame and no style of the text
-// reaches the page. Each element that the page shows its own way carries a mark, which names what
-// it is: a leaf block, as leaves.ts tells them, a table's cell, a formula, or an alert.
+// into HTML, sanitized by GitHub's schema, so that no script, no handler of an event, no frame and no
+// style of the text reaches the page; each element that the page shows its own way carries a mark of
+// what it is.
 import GithubSlugger from "github-slugger";
 import type { Element, ElementContent, Nodes as HastNodes, Root as HastRoot } from "hast";
 import { raw } from "hast-util-raw";
@@ -38,12 +36,14 @@ export type AlertKind = "note" | "tip" | "important" | "warning" | "caution";
  * What a marked element is: a leaf block, `tight` where it's a paragraph of an item of a tight
  * list, which GitHub shows with no room around it, and `inside` where the element is one of the
  * raw HTML of the leaf that stays with its parent, such as `<summary>`, so that what the page puts
- * around a leaf goes inside it; a table's cell, by the line of the text that its row comes from,
+ * around a leaf goes inside it; an item of a list, by the line and the column that it starts at,
+ * each counted from 1; a table's cell, by the line of the text that its row comes from,
  * counted from 1, its column, counted from 1, and the plain text of its column's header and its
  * own; a formula within a line, by its TeX; or an alert of its kind.
  */
 export type Mark =
   | { kind: "leaf"; leaf: Leaf; tight: boolean; inside: boolean }
+  | { kind: "item"; start: { line: number; column: number } }
   | { kind: "cell"; line: number; column: number; header: string; text: string }
   | { kind: "formula"; tex: string }
   | { kind: "alert"; alert: AlertKind };
@@ -102,7 +102,6 @@ const SCHEMA: Schema = {
   },
 };
 
-// Gives a nonce, which the marks of one text start with.
 function nonce(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(8));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -116,8 +115,7 @@ function isLoose(list: Parents | undefined, item: ListItem): boolean {
   return (list as List).spread === true || (list as List).children.some(looseItem);
 }
 
-// The quote `node` without its first line, and the kind of alert that the line names, or undefined
-// where it's no alert. A first paragraph left empty goes too.
+// A first paragraph that the alert's line leaves empty goes too.
 function alertOf(node: Blockquote): { alert: AlertKind; rest: Blockquote } | undefined {
   const [first, ...others] = node.children;
   if (first?.type !== "paragraph") return undefined;
@@ -144,8 +142,6 @@ function emptyFor(state: State, node: Nodes, tagName: string): Element {
   return element;
 }
 
-// The handlers that turn each node of mdast into hast, as mdast-util-to-hast's own do, each mark
-// put on the element by `mark`, each heading given GitHub's id by `slugger`.
 function handlersOf(
   mark: (element: Element, what: Mark) => Element,
   markOf: (element: ElementContent | undefined) => Mark | undefined,
@@ -227,7 +223,13 @@ function handlersOf(
         children: state.wrap(results, true),
       };
       state.patch(node, element);
-      return state.applyData(node, element);
+      const start = {
+        line:
+          node.position?.start.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
+        column:
+          node.position?.start.column ?? /* istanbul ignore next -- treeOf() places each node */ 1,
+      };
+      return state.applyData(node, mark(element, { kind: "item", start }));
     },
     blockquote: (state: State, node: Blockquote) => {
       const found = alertOf(node);

@@ -72,3 +72,25 @@ test("Given a GET of the API with a shorter token, when the guard reads it, then
     text: "spot: refused a request without this session's token",
   });
 });
+
+test("Given a GET under /html/ from an HTML file's sandbox, whose Origin is null, when the guard reads it, then it lets it in", () => {
+  expect(
+    refusalOf(request("/html/key/deck.css", "GET", { Origin: "null" }), EXPECTED),
+  ).toBeUndefined();
+});
+
+test("Given a GET of the API from an HTML file's sandbox, whose Origin is null, when the guard reads it, then it refuses with 403", async () => {
+  const sent = request("/api/events", "GET", { Origin: "null", "X-Spot-Token": EXPECTED.token });
+  expect(await answerOf(refusalOf(sent, EXPECTED))).toEqual({
+    status: 403,
+    text: "spot: refused a request from null",
+  });
+});
+
+test("Given a POST under /html/ whose Origin is null, when the guard reads it, then it refuses with 403", async () => {
+  const sent = request("/html/key/deck.html", "POST", { Origin: "null" });
+  expect(await answerOf(refusalOf(sent, EXPECTED))).toEqual({
+    status: 403,
+    text: "spot: refused a request from null",
+  });
+});

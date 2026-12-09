@@ -1,6 +1,7 @@
-// How each command that the page sends gets its result: sent while the stream of the server's
-// events stands, and paired, by the id the server gave it, with the result that the stream brings.
+// How each command that the page sends gets its result, paired by the id that the server gave it
+// with the result that the stream brings, and how the page reads a list of strings in a result.
 import { send } from "../api/server";
+import { t } from "../i18n/language";
 
 type Waiter = { resolve: (result: unknown) => void; reject: (error: Error) => void };
 
@@ -77,4 +78,17 @@ export function abandon(message: string): void {
   opened = untilOpen();
   for (const waiter of waiting.values()) waiter.reject(new Error(message));
   waiting.clear();
+}
+
+/**
+ * Gives the list of strings in the field `field` of `result`, the result of the command `command`,
+ * as spot's scripts write it. Throws Error, naming the command and the field, where the field holds
+ * no list of strings.
+ */
+export function stringsOf(result: unknown, field: string, command: string): string[] {
+  const value = (result as Record<string, unknown> | null)?.[field];
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
+    throw new Error(t("notice.noStrings", command, field));
+  }
+  return value;
 }

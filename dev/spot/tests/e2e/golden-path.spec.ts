@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GOLDEN_PATH, PLACE } from "./case";
-import { expect, shownStart, test } from "./harness";
+import { expect, loadOf, openMarked, shownStart, test } from "./harness";
 import { replyOf } from "./recorded";
 
 const [COMMENT, REPLY] = GOLDEN_PATH.messages;
@@ -13,11 +13,7 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
   const before = readFileSync(join(spot.project, PLACE.path), "utf-8").split("\n");
   const thread = page.getByRole("region", { name: `Thread on ${LINES}` });
 
-  await spot.did("open the page", async () => {
-    await page.goto(spot.url);
-    // A mark that a reload of the page would take away.
-    await page.evaluate(() => Object.assign(window, { spotE2eLoad: "first" }));
-  });
+  await spot.did("open the page", () => openMarked(page, spot.url));
   await spot.did("open README.md", () =>
     page.getByRole("treeitem", { name: new RegExp(`^${PLACE.path}`) }).click(),
   );
@@ -62,7 +58,7 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
     const added = fixed.split("\n").find((line) => line !== "" && !before.includes(line)) ?? "";
     expect(added).not.toBe("");
     await expect(page.getByText(added, { exact: true })).toBeVisible();
-    const load = await page.evaluate(() => (window as { spotE2eLoad?: string }).spotE2eLoad);
+    const load = await loadOf(page);
     expect(load).toBe("first");
     return { added, load };
   });

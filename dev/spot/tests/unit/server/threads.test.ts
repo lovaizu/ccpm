@@ -88,6 +88,74 @@ test("Given a comment on a cell, when the server takes it, then the mod gets the
   });
 });
 
+test("Given a comment on removed lines of the pull request's diff, when the server takes it, then the thread is on those lines of the old side of the diff and the mod gets the diff and the side", () => {
+  const { threads } = threadsOf();
+  const asked = threads.take("c1", {
+    command: "comment",
+    params: { path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" },
+  });
+  expect([asked, threads.all()] as unknown).toEqual([
+    {
+      command: "comment",
+      params: { path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" },
+    },
+    [
+      {
+        id: "c1",
+        path: "a.ts",
+        diff: true,
+        lines: { start: 3, end: 4, side: "old" },
+        exchanges: [{ id: "c1", comment: "Why?", progress: "taken" }],
+      },
+    ],
+  ]);
+});
+
+test("Given a comment on a whole file of the pull request's diff, when the server takes it, then the thread is on the diff with no lines and the mod gets the path and the diff", () => {
+  const { threads } = threadsOf();
+  const asked = threads.take("c1", {
+    command: "comment",
+    params: { path: "a.ts", diff: true, comment: "Split it." },
+  });
+  expect([asked, threads.all()] as unknown).toEqual([
+    { command: "comment", params: { path: "a.ts", diff: true, comment: "Split it." } },
+    [
+      {
+        id: "c1",
+        path: "a.ts",
+        diff: true,
+        exchanges: [{ id: "c1", comment: "Split it.", progress: "taken" }],
+      },
+    ],
+  ]);
+});
+
+test("Given a thread on an added line of the pull request's diff, when the server takes a reply to it, then the mod gets the diff and the side with the reply", () => {
+  const { threads } = threadsOf([
+    {
+      id: "t1",
+      path: "a.ts",
+      diff: true,
+      lines: { start: 7, end: 7, side: "new" },
+      exchanges: [{ id: "t1", comment: "Why?", answer: "Because." }],
+    },
+  ]);
+  expect(threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Ok" } })).toEqual(
+    {
+      command: "reply",
+      params: {
+        path: "a.ts",
+        diff: true,
+        start: 7,
+        end: 7,
+        side: "new",
+        earlier: [{ comment: "Why?", answer: "Because." }],
+        comment: "Ok",
+      },
+    },
+  );
+});
+
 test("Given a question on no file, when the server takes it, then it opens a thread with no path and no lines, tells it, and the mod gets the question alone", () => {
   const { threads, told } = threadsOf();
   const asked = threads.take("q1", {
@@ -128,6 +196,20 @@ test("Given a comment on lines with no path, when the server takes it, then it r
     {
       type: WrongMessage,
       message: 'a comment on lines must name their file by its "path"',
+    },
+    [],
+  ]);
+});
+
+test("Given a comment on the pull request's diff with no path, when the server takes it, then it refuses, naming the path, and opens no thread", () => {
+  const { threads, told } = threadsOf();
+  expect([
+    thrown(() => threads.take("c1", { command: "comment", params: { diff: true, comment: "Hi" } })),
+    told,
+  ]).toEqual([
+    {
+      type: WrongMessage,
+      message: 'a comment on the pull request\'s diff must name its file by its "path"',
     },
     [],
   ]);

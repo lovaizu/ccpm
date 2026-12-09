@@ -1,13 +1,6 @@
-// How the threads of a file show in the lane at the right of the file, or with no file open the
-// questions on no file: under the lane's header, which holds the plus that comments on the whole
-// file, or with no file open asks Claude Code a question, and Clear comments, which deletes every
-// thread of the lane once the user agrees, each a card beside its element, the file's own and the
-// questions at the lane's top, the new comment's form among them as a card of its own; at most one thread
-// open, as the panel where the user reads Claude Code's answers and replies, and the others folded
-// to a row, of an element's threads the open one first and the rest folded under it; each row
-// marked where its thread holds an answer that the user hasn't seen; and at the lane's top and
-// bottom edges, while threads lie out of view that way, an arrow with their count that goes to the
-// nearest.
+// How the threads of a file, or with no file open the questions on no file, show in the lane at the
+// right of the file: each a card beside its element, at most one open, and an arrow at each edge to
+// the threads out of view that way.
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import Button from "../../elements/Button";
@@ -27,8 +20,6 @@ import { beyondOf, type View } from "./edges";
 import { nameOf } from "./place";
 import ThreadChat from "./ThreadChat";
 
-// A thread's row: the place it's on, where it's on a file, and the start of its comment, and
-// whether it holds an answer that the user hasn't seen.
 function Row(props: { thread: Thread }) {
   return (
     <span class="flex min-w-0 flex-1 items-center gap-2 py-2">
@@ -48,8 +39,6 @@ function Row(props: { thread: Thread }) {
   );
 }
 
-// The question that Clear comments asks before it deletes `count` threads of the file at `path`, or
-// the questions on no file where `path` is undefined.
 function questionOf(count: number, path: string | undefined) {
   return {
     title: t("lane.askTitle", count),
@@ -70,9 +59,6 @@ const EDGE_PLACES = {
   bottom: { edge: "bottom-0 mt-auto", arrow: "bottom-2" },
 };
 
-// An edge of the part of the lane that shows, at its `side`, which takes no room, holding, while
-// `count` threads lie out of view that way, an arrow showing the count, named by `label`, which
-// calls `onClick`.
 function Edge(props: {
   side: keyof typeof EDGE_PLACES;
   ref: (element: HTMLDivElement) => void;
@@ -104,24 +90,13 @@ function Edge(props: {
 
 /**
  * Shows `threads`, the threads on the file at `path`, or the questions on no file where `path` is
- * undefined, each as a card in the lane beside the
- * element that `elementOf` gives for it, the line it shows on or 0 for the file's header, whose top
- * lies `topOf(element)` pixels below the lane's top. The thread `open` is open beside its element
- * and the others folded to their rows, or all folded where `open` is undefined. `form.view`, where
- * `form` is given, is a card of its own beside `form.element`, before that element's threads. A
- * press on a folded row calls `onOpen` with its thread's id, and a press on the open row or on its
- * fold mark, named Collapse thread, calls it with undefined. The lane's header, a pane's header as
- * the file's beside it is, lies over the lane's top while the lane holds a card. The header holds a
- * plus that calls `onPick`, named Comment on the file, as the whole file picked to comment on, or
- * Ask Claude Code where `path` is undefined, and, while the lane holds a thread, Clear comments,
- * which asks the user whether to delete them all, saying how many, and takes each off the page once
- * they agree, notifying them of why where any stays. With no thread and no form, the lane says
- * under its header where the threads will show, or, where `path` is undefined, how to ask. The lane keeps room at its right for a scrollbar that lies
- * over it, as a Mac's does. While threads lie above the part of the lane that shows, by where
- * their elements start, an arrow up under the lane's header shows how many, named Previous thread
- * on hover, and while threads lie below it, an arrow down at its bottom; a press on either calls
- * `onOpen` with the first thread on the nearest element that way, the open one where it lies
- * there, and scrolls the page as little as it takes to show that element's card.
+ * undefined, each as a card beside the element that `elementOf` gives for it, 0 being the file's
+ * header, whose top lies `topOf(element)` pixels below the lane's top. The thread `open` is open and
+ * the others folded to their rows, or all folded where `open` is undefined; `form.view`, where `form`
+ * is given, is a card of its own beside `form.element`, before that element's threads. A press on a
+ * folded row, or on an edge's arrow for the nearest thread that way, calls `onOpen` with its thread's
+ * id, and a press on the open row calls it with undefined. The header's plus calls `onPick`, and its
+ * Clear comments takes every thread of the lane off the page once the user agrees.
  */
 export default function ThreadLane(props: {
   path: string | undefined;

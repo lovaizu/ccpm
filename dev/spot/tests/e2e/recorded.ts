@@ -2,6 +2,7 @@
 // each case, and the double of the mod replays.
 import { ID } from "./case";
 import goldenPath from "./recorded/golden-path/claude-code-2.1.334.json" with { type: "json" };
+import prDiff from "./recorded/pr-diff/claude-code-2.1.337.json" with { type: "json" };
 import question from "./recorded/question/claude-code-2.1.335.json" with { type: "json" };
 
 /**
@@ -23,13 +24,16 @@ export type Reply = {
 export type Recording = { claudeCode: string; model: string; how: string; replies: Reply[] };
 
 /**
- * The record that the test replays for each case, by the case's slug. TypeScript reads a reply
- * that changed no file as one whose files may name the paths of another's with no text, so each
- * record is read in this form.
+ * The record that the test replays for each case, by the case's slug, the rendered diff's that of
+ * the pull request's diff, as it sends the same messages. TypeScript reads a reply that changed no
+ * file as one whose files may name the paths of another's with no text, so each record is read in
+ * this form.
  */
 const RECORDINGS: Readonly<Record<string, Recording>> = {
   "golden-path": goldenPath as Recording,
   question: question as Recording,
+  "pr-diff": prDiff as Recording,
+  "pr-diff-rendered": prDiff as Recording,
 };
 
 /** Gives the record of the case whose slug is `slug`. */

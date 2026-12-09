@@ -1,6 +1,7 @@
 // How the page is built: Solid in client mode, with the routes of src/routes/ and Tailwind's
 // classes, into the plugin's dist/, which spot's server hands to the browser, with the licenses of
-// the packages that the page bundles and of the works that they copy in.
+// the packages that the page bundles and of the works that they copy in, and none of the modules
+// that a package loads only for what the page never asks of it.
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -26,6 +27,21 @@ const LICENSE_FILE = /^(?:licen[cs]e|copying)/i;
 const LICENSE_ONLY = /^(?:licen[cs]e|copying)(?:\.(?:md|txt))?$/i;
 // The folder of the package that holds a bundled module, its name and its scope's in the path.
 const PACKAGE_FOLDER = /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//;
+// The modules that @pierre/diffs loads only for what the page never asks of it: every grammar and
+// theme that Shiki bundles, and Shiki's engine in WebAssembly, as the page hands it its own grammars
+// and Catppuccin's themes and the page's Content-Security-Policy runs no WebAssembly; and the
+// Highlights highlighter and its themes, as the page highlights with Shiki. Each would make files of
+// the page that no one loads, the grammars alone doubling it.
+const UNLOADED = [
+  /^shiki\/langs$/,
+  /^shiki\/wasm$/,
+  /^shiki\/engine\/oniguruma$/,
+  /^@pierre\/theming\/themes$/,
+  /^@pierre\/highlights\/themes\/loader$/,
+  /^\.\/backends\/highlights\.js$/,
+];
+// The start of the id of the module that stands in for each of UNLOADED.
+const UNLOADED_ID = "\0spot-unloaded:";
 // The works of other authors that a bundled package copies in, whose licenses the package's own
 // license file leaves out: the section of each, by the modules that hold it, its source, and the
 // file of its license text in licenses/. @shikijs/themes copies its Catppuccin themes from
@@ -71,7 +87,6 @@ function copiedSections(moduleIds: string[]): [string, string][] {
   });
 }
 
-// The folder of each package that the page bundles, its JavaScript's and its CSS's.
 function bundledFolders(moduleIds: string[]): string[] {
   const require = createRequire(import.meta.url);
   const css = CSS_PACKAGES.map((name) => dirname(require.resolve(`${name}/package.json`)));
@@ -90,6 +105,22 @@ export default defineConfig({
       enforce: "pre",
       transform(code, id) {
         return KATEX_STYLES.test(id) ? code.replace(OLD_FONTS, "") : undefined;
+      },
+    },
+    {
+      // A module of UNLOADED, imported from @pierre/diffs, which fails where it's ever loaded.
+      name: "spot:diffs-unloaded",
+      enforce: "pre",
+      resolveId(id, importer) {
+        const fromDiffs = importer?.includes("/node_modules/@pierre/diffs/") === true;
+        return fromDiffs && UNLOADED.some((module) => module.test(id))
+          ? `${UNLOADED_ID}${id}`
+          : undefined;
+      },
+      load(id) {
+        if (!id.startsWith(UNLOADED_ID)) return undefined;
+        const message = `spot's page doesn't carry ${id.slice(UNLOADED_ID.length)}, which @pierre/diffs asked for`;
+        return `throw new Error(${JSON.stringify(message)});`;
       },
     },
     {
