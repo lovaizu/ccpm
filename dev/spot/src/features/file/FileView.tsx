@@ -238,7 +238,6 @@ function OpenSheet(props: {
           rendered={props.rendered}
           file={
             <Loading fallback={<Hint>{props.loading}</Hint>}>
-              {/* An HTML file fills the height of the pane below the header. */}
               <div
                 ref={(element) => {
                   sheet = element;
@@ -306,9 +305,6 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     return isHtml() ? [] : elementsOf(lines().join("\n"));
   });
   const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
-  // Opens the form on the lines of a part picked in the HTML file, by its marks in `shown`, the
-  // source of the file that the frame shows, only where the file still holds that source, and tells
-  // the user why where it opens none.
   const openFormOnPart = (onPick: (range: LineRange) => void, marks: string[], shown: string) => {
     const part = partOf(lines(), shown, marks);
     if (part.kind === "lines") onPick(part.range);

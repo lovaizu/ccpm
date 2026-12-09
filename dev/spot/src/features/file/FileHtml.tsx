@@ -1,18 +1,12 @@
-// How the page shows an HTML file of the repository as it looks: in a frame that fills the file's
-// pane below its header, at the address that spot's server gives, where its own styles, scripts and
-// images load and it works as in a browser, apart from the page, as spot's server/html.ts keeps it;
-// how the page talks with the picker in the frame, which picks a part while Point is on; and when and
-// how the page shows the file again: at once as the file or a file that the frame loaded from the
-// repository changes, in a new frame at the address's # that the picker told, where a slide
-// framework keeps its slide, with each part scrolled back to where the user had it.
+// How the page shows an HTML file of the repository as a browser does, apart from the page, as
+// spot's server/html.ts keeps it, and shows it again where the user was as it or a file it loads
+// changes.
 import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
 import { changesOf, htmlAddressOf } from "../../state/files";
 import { heardOf, pointMessage, reloadMessage, restoreMessage } from "./htmlPicker";
 
-// The path, from the repository's top, of the file at `address`, from the server's top, that the
-// frame at `frameAddress` loaded, or undefined where it lies under the key of another folder than
-// the frame's own. Each address is the HTML path, the key of the HTML file's folder, then the path,
-// each part URL-encoded. Also in spot's server/html.ts, as addressOf().
+// The form of an address is also in spot's server/html.ts, as addressOf(): the HTML path, the key
+// of the HTML file's folder, then the path from the repository's top, each part URL-encoded.
 function pathAt(address: string, frameAddress: string): string | undefined {
   const top = `${new URL(frameAddress).pathname.split("/").slice(0, 3).join("/")}/`;
   if (!address.startsWith(top)) return undefined;
@@ -67,7 +61,6 @@ export default function FileHtml(props: {
       send(reloadMessage());
     },
   );
-  // Watches each file at `addresses` that the frame at `frameAddress` loaded.
   const addUsed = (addresses: string[], frameAddress: string) => {
     const added = addresses.flatMap((each) => pathAt(each, frameAddress) ?? []);
     setUsed((was) => {

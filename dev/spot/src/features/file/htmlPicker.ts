@@ -1,9 +1,5 @@
-// What the page and the picker in the frame of an HTML file say to each other, the picker that
-// spot's server/picker.ts holds and puts into the file, each a message whose `spot` names what it is:
-// the page tells it that Point turned on or off, that the page shows the file again, and to scroll
-// its parts back; it tells the page the part that a click picked, with the source of the file that
-// the frame shows, that Esc turned Point off, the files that the frame loads, and, as the page shows
-// the file again, where the user was in it.
+// What the page and the picker in the frame of an HTML file, spot's server/picker.ts, say to each
+// other.
 
 /**
  * What the picker told the page: `picked`, with the marks of the part and of each element that
@@ -38,7 +34,6 @@ export function restoreMessage(scrolls: unknown): { spot: "restore"; scrolls: un
   return { spot: "restore", scrolls };
 }
 
-// Whether `value` is a list of strings.
 function isStrings(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }

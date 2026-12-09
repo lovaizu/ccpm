@@ -1,9 +1,6 @@
 // Which files of the repository an HTML file shown on spot's page loads, and how each is sent: only
-// the files of the HTML file's own folder and the folders under it, as a browser long kept a local
-// HTML file to them, each at an address whose key the token alone makes, and each sent so that what
-// it runs takes no origin of its own and so reaches neither the page nor spot's API; an HTML file
-// among them sent with the marks of where its elements start and the script that picks a part, which
-// carries the file's source as the server read it, as marks.ts and picker.ts say.
+// those of its own folder and the folders under it, as a browser long kept a local HTML file to
+// them, and each so that what it runs reaches neither the page nor spot's API.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
@@ -36,7 +33,7 @@ const HTML_HEADERS = {
 // The type that Bun gives an HTML file by its name's ending, which the browser reads as a page.
 const HTML_TYPE = "text/html;charset=utf-8";
 
-// The script that picks a part, as JavaScript, which the browser runs.
+// The browser runs no TypeScript.
 const PICKER = new Bun.Transpiler({ loader: "ts" }).transformSync(
   readFileSync(join(import.meta.dir, "picker.ts"), "utf-8"),
 );
@@ -46,17 +43,16 @@ const PICKER = new Bun.Transpiler({ loader: "ts" }).transformSync(
 // shows. Also in picker.ts.
 const SHOWN = "data-spot-shown";
 
-// The picker's <script> element for the HTML file whose source is `source`: the source in SHOWN,
-// written so that the browser reads it back as it is, a CR among it, which the browser's reading of
-// a page turns into LF, written as a reference.
+// A CR in the source goes as a reference, as the browser's reading of a page turns a CR into LF,
+// so that the browser reads the source back as it is.
 function pickerFor(source: string): string {
   const value = source.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("\r", "&#13;");
   return `<script ${SHOWN}="${value}">${PICKER}</script>`;
 }
 
-// The key of the folder `folder`, a path from the repository's top, `.` for the top: 132 bits of an
-// HMAC that the token keys, in 22 characters of URL-safe Base64, which no one without the token
-// makes, and which the server makes again for each request, so that it keeps no key.
+// `folder` is a path from the repository's top, `.` for the top. No one without the token makes its
+// key, and the server makes it again for each request, so that it keeps no key. 22 characters of
+// Base64 hold 132 bits.
 function keyOf(folder: string, token: string): string {
   return createHmac("sha256", token).update(`html ${folder}`).digest("base64url").slice(0, 22);
 }
@@ -82,8 +78,6 @@ export function addressOf(path: string, token: string): string {
   return `${HTML_PATH}${keyOf(posix.dirname(normal), token)}/${encoded}`;
 }
 
-// The folder, of `path` and those that hold it up to the repository's top, whose key `key` is, or
-// undefined where it's none of theirs.
 function folderOf(path: string, key: string, token: string): string | undefined {
   for (let folder = posix.dirname(path); ; folder = posix.dirname(folder)) {
     if (sameInConstantTime(key, keyOf(folder, token))) return folder;

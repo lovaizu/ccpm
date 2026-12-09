@@ -1,30 +1,7 @@
-// How a part of an HTML file shown on spot's page is picked, and where the user was in it, by this
-// script, which spot's server puts first into the file, so that it runs in the file's frame before
-// the file's own: while the page turns Point on, the part under the pointer, the nearest element that
-// the file's source writes, lights up, and a click picks it in place of what the click would do,
-// telling the page where it and each element that holds it start, with the source of the file that
-// the frame shows, so that the page finds those places in that version of the file alone; a pick, or
-// Esc, turns Point off. While Point is off, it lets every event pass, so the file works as in a
-// browser. It tells the page each file that the frame loads from spot's server, so that the page
-// shows the file again as one of them changes, and where the user was as the page does: the
-// address's #, where a slide framework keeps its slide, and how far each part is scrolled, which it
-// scrolls back in the file shown again.
-//
-// What it says to the page and hears from it, each a message whose `spot` names what it is:
-// - from the page, `{ spot: "point", on }`: Point turned on or off;
-// - from the page, `{ spot: "reload" }`: the page shows the file again;
-// - from the page, `{ spot: "restore", scrolls }`: scroll each part back, as `place` told them;
-// - to the page, `{ spot: "picked", marks, shown }`: the marks of the part picked and of each element
-//   that holds it, nearest first, and the source of the file that the frame shows;
-// - to the page, `{ spot: "point", on: false }`: Esc turned Point off;
-// - to the page, `{ spot: "used", addresses }`: the address, from the server's top, of each file
-//   that the frame loaded from spot's server, as the browser loads it;
-// - to the page, `{ spot: "place", hash, scrolls }`, as the page shows the file again: the
-//   address's #, "" where it has none, and where each part that the user scrolled lies, each as
-//   `{ at, left, top }`: `at`, the place of the element among the children of each element above
-//   it, from the file's root, [] for the root itself, and `left` and `top`, how far it's scrolled,
-//   in CSS pixels.
-// Also in the page's features/file/htmlPicker.ts.
+// How the user picks a part of an HTML file shown on spot's page, and keeps their place in it as the
+// page shows the file again. spot's server puts this script first into the file, so that it runs in
+// the file's frame before the file's own. The messages it trades with the page are in the page's
+// features/file/htmlPicker.ts.
 //
 // It runs as it stands, by no module, so it names nothing outside itself.
 (() => {
@@ -46,7 +23,7 @@
 
   let pointing = false;
   let lit: Element | undefined;
-  // The light over the part under the pointer, in spot's pink, which takes no event.
+  // The light over the part under the pointer, in spot's pink.
   const light = document.createElement("div");
   light.style.cssText =
     "position:fixed;z-index:2147483647;pointer-events:none;box-sizing:border-box;" +
@@ -63,7 +40,6 @@
         return mark === null ? [] : [{ element, mark }];
       });
 
-  // Lays the light over the part lit, or takes it away where none is.
   const showLight = () => {
     if (lit === undefined) {
       light.remove();
@@ -79,14 +55,12 @@
     document.documentElement.append(light);
   };
 
-  // Turns Point on or off, with no part lit until the pointer passes over one.
   const setPointing = (on: boolean) => {
     pointing = on;
     lit = undefined;
     showLight();
   };
 
-  // Keeps the event from the file's own handlers and from what the browser would do with it.
   const hold = (event: Event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -110,7 +84,6 @@
       document.documentElement,
     );
 
-  // The parts being scrolled back, while they are, and until when.
   let restoring: Scroll[] | undefined;
   let restoringUntil = 0;
 
@@ -139,8 +112,6 @@
     );
   };
 
-  // Scrolls each part back, and again at each frame that the browser draws until all are there, the
-  // user acts, or RESTORE_MS passes.
   const restoreStep = () => {
     if (restoring === undefined) return;
     const there = restoring.map(reach).every(Boolean);
@@ -148,7 +119,6 @@
     else requestAnimationFrame(restoreStep);
   };
 
-  // The scrolls of `value`, as the page sent them back, or undefined where it isn't a list of them.
   const scrollsOf = (value: unknown): Scroll[] | undefined => {
     if (!Array.isArray(value)) return undefined;
     const items = value as Partial<Scroll>[];
@@ -164,7 +134,6 @@
     return fine ? (items as Scroll[]) : undefined;
   };
 
-  // Starts scrolling each part back to where `back` says, for RESTORE_MS at most.
   const restore = (back: Scroll[]) => {
     restoring = back;
     restoringUntil = performance.now() + RESTORE_MS;

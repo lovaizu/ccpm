@@ -1,6 +1,5 @@
-// Where each element that an HTML file's source writes starts, which the file carries as spot sends
-// it to the page's frame, so that a part picked there names its source lines; and where the script
-// that picks a part goes in the file, so that it runs before any of the file's own.
+// The marks that an HTML file carries as spot sends it to the page's frame, so that a part picked
+// there names its source lines, and the place in the file of the script that picks it.
 
 /**
  * The attribute that carries where an element starts in its file's source, as `<line>:<column>`,

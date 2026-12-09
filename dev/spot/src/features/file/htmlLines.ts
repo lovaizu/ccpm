@@ -1,8 +1,5 @@
-// Which source lines a part picked in an HTML file shown as it looks stands for: the lines from the
-// start tag of the nearest element that the source writes for it to its end tag, or to where the
-// browser ends it, as parse5, the parser of the HTML standard, reads the file; or why it stands for
-// none, as the file changed after the frame showed it, or as no element that the source writes holds
-// the part.
+// Which source lines a part picked in an HTML file shown as it looks stands for, as parse5, the
+// parser of the HTML standard, reads the file.
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import type { LineRange } from "../../state/feedback";
 

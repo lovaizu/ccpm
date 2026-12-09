@@ -130,6 +130,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "The opening comments of the HTML view's modules say only what each module is for, as main's code best practice N4 and its trimmed spot code ask.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

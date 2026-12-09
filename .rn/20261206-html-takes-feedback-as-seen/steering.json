@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "016",
-      "task": "The opening comments of the HTML view's modules say only what each module is for, as main's code best practice N4 and its trimmed spot code ask.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "017",
       "task": "The page tests' record of the HTML replies lies in a file named for the server it comes from, and dev/spot/tests/README.md wraps at 100 columns, as its Checks and judges section and the rest of the file keep.",
       "kind": "test-implementation",
