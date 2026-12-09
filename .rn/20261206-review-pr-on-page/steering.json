@@ -14,7 +14,7 @@
               "Each fix that the talk settles reaches the pull request with no word from the user beyond the talk.",
               "The diff on the page shows the same changes as the pull request, plus each fix not yet pushed."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
