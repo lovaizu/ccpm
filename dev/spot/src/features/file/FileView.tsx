@@ -340,7 +340,8 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
     changesOf(props.path);
     return diffOf(base(), props.path);
   });
-  const rows = createMemo(() => rowsOf(diff().diff));
+  // The rows of the diff, each unchanged line that it leaves out among them where it can expand.
+  const rows = createMemo(() => rowsOf(diff().diff, diff().sides?.new));
   // The element of each row, as the diff last showed, and a count of each time it showed.
   let rowAt = (_row: Row): HTMLElement | undefined => undefined;
   const [shown, setShown] = createSignal(0);
@@ -366,11 +367,11 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
       topOf={(sheet, element) => {
         shown();
         const row = rows()[element - 1];
-        const line =
-          row === undefined
-            ? (sheet.querySelector<HTMLElement>('[data-line="0"]') ?? undefined)
-            : rowAt(row);
-        return line === undefined ? 0 : topIn(sheet, element, line);
+        const line = row === undefined ? undefined : rowAt(row);
+        if (line !== undefined) return topIn(sheet, element, line);
+        // The file's header, for its own threads, and for each line the diff folds until it expands.
+        const header = sheet.querySelector<HTMLElement>('[data-line="0"]');
+        return header === null ? 0 : topIn(sheet, 0, header);
       }}
       selectedOf={(open, thread) => (open?.kind === "form" ? open.range : thread?.lines)}
     />

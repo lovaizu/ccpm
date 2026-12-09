@@ -82,6 +82,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "In PR mode, a thread on a line that the user expanded sits beside that line, as one on a line of git's diff does, in place of beside the file's header.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

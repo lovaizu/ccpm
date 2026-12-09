@@ -43,6 +43,34 @@ test("Given a file added whole, when its rows are read, then each line is on the
   ]);
 });
 
+test("Given a diff of two hunks with the file's new side, when its rows are read, then the unchanged lines that the diff leaves out are on the new side too, before, between, and after the hunks, in order", () => {
+  const diff = "@@ -2,2 +2,2 @@\n-two\n+2\n three\n@@ -5,1 +5,1 @@\n-five\n+5\n";
+  expect(rowsOf(diff, "one\n2\nthree\nfour\n5\nsix\n")).toEqual([
+    { side: "new", line: 1 },
+    { side: "old", line: 2 },
+    { side: "new", line: 2 },
+    { side: "new", line: 3 },
+    { side: "new", line: 4 },
+    { side: "old", line: 5 },
+    { side: "new", line: 5 },
+    { side: "new", line: 6 },
+  ]);
+});
+
+test("Given a hunk that only removes lines with the file's new side, when its rows are read, then the unchanged line it follows comes before it and the next after it", () => {
+  const diff = "@@ -2,1 +1,0 @@\n-two\n";
+  expect(rowsOf(diff, "one\nthree")).toEqual([
+    { side: "new", line: 1 },
+    { side: "old", line: 2 },
+    { side: "new", line: 2 },
+  ]);
+});
+
+test("Given an expanded line's lines, when the row they lie beside is asked, then it's that line's row among the hunks' rows", () => {
+  const diff = "@@ -2,2 +2,2 @@\n-two\n+2\n three\n";
+  expect(rowOf(rowsOf(diff, "one\n2\nthree\nfour\n"), { start: 4, end: 4, side: "new" })).toBe(5);
+});
+
 test("Given no diff, when its rows are read, then there are none", () => {
   expect(rowsOf("")).toEqual([]);
 });
