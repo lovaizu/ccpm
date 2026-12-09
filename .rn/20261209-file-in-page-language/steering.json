@@ -1,0 +1,63 @@
+{
+  "ost": {
+    "outcome": "A developer who reviews a file on spot's page reads its prose in the language that the page shows, English or Japanese, soon after the file opens and even while Claude Code is busy, and comments on what they read point to the source lines it comes from, so that they review a file written in another language without a browser translator whose result reads poorly.",
+    "opportunities": [
+      {
+        "opportunity": "I read a file in the other language through the browser's Google Translate, and the result reads poorly.",
+        "solutions": [
+          {
+            "solution": "A Markdown or plain-text file that spot opens, written in the other language than the page shows, reads in the page's language in its rendered view soon after it opens, even while Claude Code is busy. Its code, diagrams, and formulas stay as written, and a comment on a translated block points to the source lines that the block comes from.",
+            "target": true,
+            "assumptions": [
+              "The translation reads well enough that the developer no longer turns to the browser's translator.",
+              "It comes soon enough after the file opens that the developer waits for it rather than reading the source, even while Claude Code is busy.",
+              "Code, diagrams, and formulas stay exactly as written.",
+              "A comment on a translated block reaches Claude Code naming the source lines the block comes from."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make the least that runs: a Markdown file whose prose is in the other language than the page shows reads in the page's language in its rendered view, each prose block translated by Haiku through the mod's $.model.complete while code, diagrams, and formulas stay, each translated block keeping its source lines for comments, the page's build in plugins/spot/dist made anew; mark with TODO(rn@ccpm): plain-text files, skipping a file already in the page's language, and keeping translations so that reopening and editing a file translate only what changed.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "002",
+      "task": "Fill the TODO(rn@ccpm): marks of the translation: plain-text files read in the page's language too, a file already in the page's language isn't translated, and translations are kept per block so that reopening a file or editing it translates only the blocks that changed.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "003",
+      "task": "Write the unit tests of the translation's code in dev/spot/tests/unit, as the repository's checks and coverage ask.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "004",
+      "task": "Say in plugins/spot/README.md that a file in the other language reads in the page's language, what stays as written, and that it counts toward the session's cost, and add its line to plugins/spot/CHANGELOG.md under Unreleased.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "005",
+      "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the translation: how a file's prose reaches Haiku through the mod and back with its source lines, and why, replacing DESIGN.md's statement that the page translates only its own words.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #186.",
+    "The user chose to translate with Haiku through the mod's $.model.complete, a single tool-less call on Claude Code's own credentials, over a subagent, as it starts sooner, costs less, and shows neither in the conversation nor in the agent list; it keeps .claude/rules/dev.md, as the text goes to Claude Code alone.",
+    "The purpose is reading a file written in the other of English and Japanese in the language the page shows, so the prose of Markdown and plain-text files is translated in the rendered view; code, diagrams, formulas, code files, and the source view stay as written, as the issue asks, and a file already in the page's language isn't translated.",
+    "The user judges the work by trying it on spot's page as it goes: with the page in English they open a Japanese document, and the other way round, checking that it reads soon, that code and diagrams stay, and that a comment on a translated block points to its source lines.",
+    "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json as it is and adds its CHANGELOG line under Unreleased."
+  ],
+  "rn": "0.14.2"
+}
