@@ -90,6 +90,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "dev/spot/architecture.md names what the user picks in the HTML view as an element of any HTML file, slides and diagrams only as examples where a reason rests on them.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

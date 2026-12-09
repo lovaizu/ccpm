@@ -21,9 +21,21 @@
   },
   "tasks": [
     {
-      "id": "011",
-      "task": "dev/spot/architecture.md names what the user picks in the HTML view as an element of any HTML file, slides and diagrams only as examples where a reason rests on them.",
-      "kind": "architecture",
+      "id": "012",
+      "task": "spot's CHANGELOG gives the HTML view one short sentence that a user notices, leaving how it works to the README, as .claude/rules/plugin-development.md asks.",
+      "kind": "readme",
+      "next": "fixer"
+    },
+    {
+      "id": "013",
+      "task": "dev/spot/DESIGN.md says why the page shows an HTML file as it looks in its frame, and how Point lights the element under the pointer, beside its principles for lines and rendered Markdown.",
+      "kind": "general",
+      "next": "fixer"
+    },
+    {
+      "id": "014",
+      "task": "The page's hint before a file is opened, file.pick in en.ts and ja.ts, says that an HTML file opens as it looks and that Point picks an element to comment on.",
+      "kind": "code",
       "next": "fixer"
     }
   ],
@@ -52,7 +64,9 @@
     "The keys and touches that stop the scroll's return after a reload get no tests of their own beyond the wheel's, as the user's try shows a pull back to the old place.",
     "dev/spot/architecture.md takes the HTML view in its present shape, a components diagram, a sequence, and its decisions, and isn't rewritten into the architecture best practice's whole shape, as the work's purpose needs only the HTML view's part; only that part is judged by the best practice.",
     "The architecture document's claim that a message a script of the file sends opens no form is mended to what holds, as a maintainer acts on it; the Referrer-Policy's reason stays unsaid, as a site that gets the key can't reach the local server.",
-    "The README, CHANGELOG, architecture document, and pull request say what the work changed as it is, spot taking HTML files: an HTML file opens as it looks and an element picked on it takes a comment on its source lines; slides and diagrams stay only as examples, as the user said after the try that the work is HTML support, not a slide feature. Code and tests keep their names, such as a test deck, as a maintainer meets them as examples."
+    "The README, CHANGELOG, architecture document, and pull request say what the work changed as it is, spot taking HTML files: an HTML file opens as it looks and an element picked on it takes a comment on its source lines; slides and diagrams stay only as examples, as the user said after the try that the work is HTML support, not a slide feature. Code and tests keep their names, such as a test deck, as a maintainer meets them as examples.",
+    "The inspector's findings that a change after a review would take are mended before the pull request is asked for review: the CHANGELOG to one short sentence, the architecture document's guard written as its one rule with no exception, DESIGN.md and the page's hint before a file is opened brought to the HTML view, and the pull request's title and description to what the diff holds, in the shape of the recent ones.",
+    "try-html/, the samples for the user's try, is deleted, as the try is over."
   ],
   "rn": "0.14.2"
 }

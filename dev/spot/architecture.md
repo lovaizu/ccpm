@@ -127,13 +127,13 @@ sequenceDiagram
   H->>P: used, each address it loaded from the server
   U->>P: press Point
   P->>H: point, on
-  U->>H: click a slide or a part of a diagram
-  H->>P: picked, the marks of the part and of each element that holds it, and the source shown
+  U->>H: click an element of the file
+  H->>P: picked, the marks of the element and of each element that holds it, and the source shown
   Note over P,H: Point turns off. Esc in the page or the frame also turns it off
   alt the file's lines differ from the source shown
     Note over P: a note says the file changed, and no form opens
   else no mark starts an element of the source
-    Note over P: a note says the part lies outside the source, and no form opens
+    Note over P: a note says the element lies outside the source, and no form opens
   else
     Note over P: the comment form opens on the lines of the nearest marked element
   end
@@ -184,9 +184,9 @@ sequenceDiagram
 - **The token sits after `#` in the address, and the page sends it in the `X-Spot-Token`
   header.** A browser never sends the part after `#` in a request, so the token stays out of
   request lines and logs. A header goes only with requests that the page's own code makes. The
-  server also refuses a `Host` or an `Origin` other than the exact one that `/spot:up` gave. The
-  one exception is the `null` origin of a shown HTML file's reads, which the decision on reads
-  under `/html/` explains.\
+  server also takes a request only from what it serves: a `Host` and an `Origin` of the exact
+  address that `/spot:up` gave, or, for a read under `/html/`, the `null` origin that the sandbox
+  of a shown HTML file gives it, as the decision on reads there explains.\
   Over: a query string, which goes with every request. Over a cookie too, as the browser sends
   a cookie with requests that other sites start.
 - **The token is 128 random bits, in 22 characters of URL-safe Base64.** A guess stays out of
@@ -245,9 +245,9 @@ sequenceDiagram
 - **The server lets in a read under `/html/` from the `null` origin, and sends each file there
   readable by any origin.** The requests that a sandboxed file makes for what it loads come from
   the `null` origin. A browser lets the file read a module or a font only where any origin may read
-  it. The server allows both, so the deck's own files load as in a browser. The rest of the guard
-  stays: such a request reads a file and changes nothing, and the API still
-  asks for the token.
+  it. The server allows both, so what the file loads from its folder loads as in a browser. The
+  rest of the guard stays: such a request reads a file and changes nothing, and the API still asks
+  for the token.
 - **An HTML file loads from the repository only the files of its own folder and the folders under
   it, at an address that holds a key of that folder: 132 bits of a hash of the folder keyed by the
   token.** A script that the file loads from another site reads only that folder, so the rest of
@@ -260,16 +260,17 @@ sequenceDiagram
   the token in the address too, as the file's scripts read their address and could hand it to the
   sites they load from.
 - **An HTML file loads what it names from other sites, as the user's browser would, while spot's
-  own page still loads its code and styles from the server alone.** Slides and diagrams that
-  Claude Code writes take a slide framework, a Mermaid script, or a web font from a content
-  delivery network, and show as they look only with what they take. The isolation keeps the file
-  from the page and the repository, not from the web, and the sites never get the token.
+  own page still loads its code and styles from the server alone.** An HTML file that Claude
+  Code writes may take a slide framework, a Mermaid script, or a web font from a content delivery
+  network, and shows as it looks only with what it takes. The isolation keeps the file from the
+  page and the repository, not from the web, and the sites never get the token.
 - **The server marks each start tag of an HTML file with where it starts in the source, and puts
-  the picker first, after the doctype where one leads.** A part picked in the frame then names its
-  place in the source. The picker hears each event before the file's own scripts do. With the
-  picker after the doctype, the browser keeps the mode that the doctype sets. A part that a script
-  draws, such as a node of a Mermaid diagram, carries no mark, so a pick on it names the nearest
-  element that the source holds, such as the Mermaid block, as the source holds nothing finer.
+  the picker first, after the doctype where one leads.** An element picked in the frame then names
+  its place in the source. The picker hears each event before the file's own scripts do. With the
+  picker after the doctype, the browser keeps the mode that the doctype sets. An element that a
+  script draws, such as a node of a Mermaid diagram, carries no mark, so a pick on it names the
+  nearest element that the source holds, such as the Mermaid block, as the source holds nothing
+  finer.
 - **The page finds a pick's lines from its marks in the source that the frame shows, read as the
   HTML standard's parser reads it, and opens no form where the file's lines are no longer that
   source.** An element runs from its start tag to its end tag, or to where the browser ends it.
@@ -279,9 +280,9 @@ sequenceDiagram
   frame older than the file opening the form on another element's line while Claude Code edited
   the file.
 - **A click works as in a browser, and only while Point in the file's header is on does it pick
-  the part under it, and the file's own handlers don't get that click. A pick or Esc turns Point
-  off.** The user turns slides and uses what reacts to a click as usual, and picks as with a
-  browser's element picker, with the part lit as the pointer passes over it.\
+  the element under it, and the file's own handlers don't get that click. A pick or Esc turns Point
+  off.** The user uses what reacts to a click as usual, such as a deck's slides or a link, and
+  picks as with a browser's element picker, with the element lit as the pointer passes over it.\
   Over: a pick on each click, as the user could then neither turn a slide nor use a link or a
   button of the file.
 - **The page and the picker talk by messages whose `spot` names what each is, sent to any origin,
@@ -293,11 +294,11 @@ sequenceDiagram
 - **The page shows the file again in a new frame once the server reports a change to the file or
   to any file that the frame loaded from the server, at the `#` that the frame's address had, with
   each scrolled element back where it was.** The picker reports to the page each file that the
-  frame loads, so a change to the deck's styles or scripts shows too. The user stays on the same
-  slide where the deck keeps it after `#`, and at the same place. While the file lays out, the
-  picker keeps scrolling each element back, because a diagram that a script draws makes the file
-  longer a moment after the file loads. The picker stops at the user's first scroll, key, or touch,
-  so it pulls the user nowhere they didn't go.\
+  frame loads, so a change to the file's styles or scripts shows too. The user stays where the file
+  keeps its place after `#`, such as a deck's slide, and at the same place. While the file lays
+  out, the picker keeps scrolling each element back, because a diagram that a script draws makes
+  the file longer a moment after the file loads. The picker stops at the user's first scroll, key,
+  or touch, so it pulls the user nowhere they didn't go.\
   Over: code for each slide framework, as no general way brings back a slide that a deck keeps in
   its script alone. Such a deck starts again at its first slide.
 
