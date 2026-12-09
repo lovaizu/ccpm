@@ -1,0 +1,7 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/hooks/handoff.ts",
+    "dev/spot/tests/unit/hooks/handoff.test.ts"
+  ]
+}
