@@ -138,6 +138,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "The page tests' record of the HTML replies lies in a file named for the server it comes from, and dev/spot/tests/README.md wraps at 100 columns, as its Checks and judges section and the rest of the file keep.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

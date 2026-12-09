@@ -19,14 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "017",
-      "task": "The page tests' record of the HTML replies lies in a file named for the server it comes from, and dev/spot/tests/README.md wraps at 100 columns, as its Checks and judges section and the rest of the file keep.",
-      "kind": "test-implementation",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The user doesn't talk in this session: a go-between session reads the output and relays the user's answers here, so each question is written to stand on its own.",

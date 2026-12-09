@@ -55,8 +55,9 @@ that made it:
 - [unit/hooks/engine.ts](unit/hooks/engine.ts), Claude Code's engine that the mod runs in, from
   [claude-code-2.1.334.json](unit/hooks/recorded/claude-code-2.1.334.json).
 - [unit/page/browser.ts](unit/page/browser.ts), the browser's requests to spot's server, from
-  [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json) and
-  [chromium-159.json](unit/page/recorded/chromium-159.json).
+  [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json), from
+  [spot-server-0.2.0-html-view.json](unit/page/recorded/spot-server-0.2.0-html-view.json) for the
+  HTML view, and from [chromium-159.json](unit/page/recorded/chromium-159.json).
 - [unit/scripts/gh.ts](unit/scripts/gh.ts), the `gh` that `scripts/pr.ts` runs to learn the pull
   request's base branch, from [gh-2.105.0.json](unit/scripts/recorded/gh-2.105.0.json). Where the
   case's Given names a gh that never answers, or none on the `PATH`, the double stands in for that
@@ -84,8 +85,8 @@ says, where happy-dom gives the page's own window. happy-dom records no entry of
 [Resource Timing](https://www.w3.org/TR/resource-timing/) for a file that a frame loads, so in
 [picker.test.ts](unit/server/picker.test.ts) the browser's `PerformanceObserver` hands the picker
 the entries that a case names, and in FileView-html.test.ts a case posts to the page, as the frame,
-the picker's message that names the files the frame loaded. happy-dom lays nothing out, so in picker.test.ts a part that a case
-makes scrolls no further than its content reaches, as
+the picker's message that names the files the frame loaded. happy-dom lays nothing out, so in
+picker.test.ts a part that a case makes scrolls no further than its content reaches, as
 [`scrollTop`](https://drafts.csswg.org/cssom-view/#dom-element-scrolltop) says.
 
 The tests run the server, the scripts, git, and the page's packages themselves, with no double. A

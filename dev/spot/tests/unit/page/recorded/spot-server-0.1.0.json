@@ -1,6 +1,6 @@
 {
  "spot": "0.1.0",
- "how": "Recorded from spot's real server, started from plugins/spot/server/index.ts on a repository of its own, as the page asked each request with the token of the server and the mod posted each step to its socket; then curated: the repository's path put as /work/demo, the date header left out, and the body of Bun's page of an error left out. The replies of GET /api/html, which spot 0.1.0 lacks, recorded the same way from the server as spot's HTML view added it.",
+ "how": "Recorded from spot's real server, started from plugins/spot/server/index.ts on a repository of its own, as the page asked each request with the token of the server and the mod posted each step to its socket; then curated: the repository's path put as /work/demo, the date header left out, and the body of Bun's page of an error left out.",
  "replies": {
   "POST /api/commands, a comment": {
    "request": {
@@ -236,30 +236,6 @@
     "transfer-encoding": "chunked"
    },
    "body": "event: ready\ndata: {\"threads\":[{\"id\":\"c2f228bc-c376-45e8-b6a0-6fa871c8f79f\",\"path\":\"docs/a.svg\",\"exchanges\":[{\"id\":\"c2f228bc-c376-45e8-b6a0-6fa871c8f79f\",\"comment\":\"Bigger?\",\"progress\":\"taken\"}]}],\"view\":{\"seen\":[\"4e3a84e1-4c39-47bd-ac54-59271cfaab02\"],\"picked\":\"README.md\",\"open\":{\"kind\":\"form\",\"range\":{\"start\":1,\"end\":1}},\"rendered\":false},\"preferences\":{\"scheme\":\"dark\",\"language\":\"ja\",\"files\":240,\"lane\":320},\"session\":{\"isBusy\":false,\"branch\":\"main\"},\"version\":\"0.1.0\"}\n\n: keep-alive\n\n"
-  },
-  "GET /api/html, a deck": {
-   "request": {
-    "method": "GET",
-    "path": "/api/html?path=docs%2Fdeck.html"
-   },
-   "status": 200,
-   "headers": {
-    "content-length": "57",
-    "content-type": "application/json;charset=utf-8"
-   },
-   "body": "{\"address\":\"/html/zyf-nyuFHdv3X25H_IVRB0/docs/deck.html\"}"
-  },
-  "GET /api/html, no token": {
-   "request": {
-    "method": "GET",
-    "path": "/api/html?path=docs%2Fdeck.html"
-   },
-   "status": 401,
-   "headers": {
-    "content-length": "52",
-    "content-type": "text/plain;charset=utf-8"
-   },
-   "body": "spot: refused a request without this session's token"
   }
  }
 }
