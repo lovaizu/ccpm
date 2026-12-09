@@ -61,9 +61,9 @@ function CodeLines(props: {
  * the page's language once Haiku has translated them, each leaf block an element picked for a
  * comment on the lines that it comes from, as FileMarkdown says, each pick on `side` of the pull
  * request's diff where `side` is given, and each element marked only where `selected` lies on that
- * side too. Where `around` is
- * given, each leaf block shows as `around` gives it, given its lines and the block as it shows, and
- * where `item` is given, each item of a list shows as `item` gives it, as Markdown says.
+ * side too. Where `around` is given, each leaf block shows as `around` gives it, given its lines and
+ * the block as it shows, and where `item` is given, each item of a list shows as `item` gives it, as
+ * Markdown says.
  */
 export function PickedMarkdown(props: {
   path: string;

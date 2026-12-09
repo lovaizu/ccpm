@@ -3,7 +3,7 @@
 import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
 import type { Element, ElementContent, Root as HastRoot } from "hast";
-import type { Code } from "mdast";
+import type { Code, Root } from "mdast";
 import { find, html } from "property-information";
 import { createMemo, Show } from "solid-js";
 import { t } from "../i18n/language";
@@ -168,12 +168,18 @@ export function Unrendered(props: { code: Code }) {
   );
 }
 
+// Puts in `tree`, read from `text`, the emoji of each shortcode, once emojiOf() of emoji.ts has
+// them.
+function putEmojiOf(text: string, tree: Root): void {
+  const emoji = emojiOf(text);
+  if (emoji !== undefined) putEmoji(tree, emoji);
+}
+
 // The words of a paragraph or a heading in `translation`, each footnote mark as `written`, its
 // words as written, marks the footnote.
 function translatedIn(translation: string, written: ElementContent[], how: How): JSX.Element {
   const tree = wordsOf(translation, how.definitions);
-  const emoji = emojiOf(translation);
-  if (emoji !== undefined) putEmoji(tree, emoji);
+  putEmojiOf(translation, tree);
   const words = renderedOf(tree, translation, how.labels);
   const paragraph = words.tree.children.find((child) => child.type === "element");
   return paragraph === undefined
@@ -405,8 +411,7 @@ export default function Markdown(props: {
   const rendered = createMemo((): Rendered & { definitions: string } => {
     const tree = treeOf(props.text);
     const definitions = definitionsOf(tree);
-    const emoji = emojiOf(props.text);
-    if (emoji !== undefined) putEmoji(tree, emoji);
+    putEmojiOf(props.text, tree);
     return { ...renderedOf(tree, props.text, labels()), definitions };
   });
   const look = () => props.look ?? "compact";

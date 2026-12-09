@@ -4,8 +4,8 @@
 // TODO(rn@ccpm): keep each block's translation beyond the page's life, so that reopening a file in
 // a page opened again, or editing it, translates only the blocks that changed.
 import { createStore } from "solid-js";
-import { language, type LanguageName, t } from "../i18n/language";
-import { ask } from "./commands";
+import { language, type LanguageName } from "../i18n/language";
+import { ask, textOf } from "./commands";
 import { showError } from "./notices";
 
 // At most this many blocks go to Haiku at once, in the order the page reads them, the first ones
@@ -24,15 +24,13 @@ let running = 0;
 // alike, such as where the link to the session ended.
 const told = new Set<string>();
 
-function textOf(result: unknown): string {
-  const text = (result as Record<string, unknown> | null)?.text;
-  if (typeof text !== "string") throw new Error(t("notice.noText", "translate", "text"));
-  return text;
-}
-
 async function translate(block: Block): Promise<void> {
   try {
-    const text = textOf(await ask("translate", { text: block.source, language: block.to }));
+    const text = textOf(
+      await ask("translate", { text: block.source, language: block.to }),
+      "text",
+      "translate",
+    );
     setTranslated((draft) => {
       draft[block.key] = text;
     });

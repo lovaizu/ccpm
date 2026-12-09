@@ -9,6 +9,11 @@ import { toMarkdown } from "mdast-util-to-markdown";
 import { toString } from "mdast-util-to-string";
 import { type Leaf, treeOf } from "./leaves";
 
+// The Markdown of `node`, its marks of GitHub and its math as treeOf() of leaves.ts reads them.
+function markdownOf(node: Nodes): string {
+  return toMarkdown(node, { extensions: [gfmToMarkdown(), mathToMarkdown()] }).trim();
+}
+
 /**
  * Gives the Markdown of the words of `leaf`, a leaf block as rendered.ts marks it, where it's a
  * paragraph or a heading whose words hold any text: its inline code, math, links, and marks
@@ -19,10 +24,7 @@ import { type Leaf, treeOf } from "./leaves";
 export function proseOf(leaf: Leaf): string | undefined {
   if (leaf.type !== "paragraph" && leaf.type !== "heading") return undefined;
   if (toString(leaf).trim() === "") return undefined;
-  return toMarkdown(
-    { type: "paragraph", children: leaf.children },
-    { extensions: [gfmToMarkdown(), mathToMarkdown()] },
-  ).trim();
+  return markdownOf({ type: "paragraph", children: leaf.children });
 }
 
 // The definitions of links and footnotes within `node`, in their order down the text.
@@ -39,10 +41,7 @@ function definitionsIn(node: Nodes): Array<Definition | FootnoteDefinition> {
 export function definitionsOf(tree: Root): string {
   const definitions = definitionsIn(tree);
   if (definitions.length === 0) return "";
-  return toMarkdown(
-    { type: "root", children: definitions },
-    { extensions: [gfmToMarkdown(), mathToMarkdown()] },
-  ).trim();
+  return markdownOf({ type: "root", children: definitions });
 }
 
 /**

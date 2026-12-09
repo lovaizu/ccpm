@@ -1,5 +1,7 @@
 // What Haiku is asked to put a block of a file's prose into the page's language, and which of its
-// replies goes back to the page.
+// replies goes back to the page. Its types write out the engine's own, ModelCompleteRequest and
+// ModelCompleteResult of "claude-code", as commands.ts, which spot's E2E tests and video read,
+// imports this module, and their type checks have none of Claude Code's declarations.
 
 /**
  * A completion that a model is asked, as the engine's `$.model.complete` takes it: the model, the

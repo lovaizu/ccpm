@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make the least that runs: a Markdown file whose prose is in the other language than the page shows reads in the page's language in its rendered view, each prose block translated by Haiku through the mod's $.model.complete while code, diagrams, and formulas stay, each translated block keeping its source lines for comments, the page's build in plugins/spot/dist made anew; mark with TODO(rn@ccpm): plain-text files, skipping a file already in the page's language, and keeping translations so that reopening and editing a file translate only what changed.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    }
+  ]
+}
