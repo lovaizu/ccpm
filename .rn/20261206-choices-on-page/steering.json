@@ -19,7 +19,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Put the keys' hint under a message field on the row of its buttons, right-aligned, at the left of Resolve, where the send button stands when no key sends, in dev/spot/src/features/feedback/MessageForm.tsx.",
+      "kind": "code",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The work answers issue #132, which the user asked for at .rn/20261129-spot/steering.json:97 in #116.",
@@ -34,7 +41,8 @@
     "dev/spot/architecture.md keeps its present form, and task 002 adds to it only the way of a question to choose: a sequence beside \"A comment's way through the session\", its decisions in the Decisions list, and its part in the Components figure; it's judged only by the conditions of the architecture best practice that bear on what it adds. .claude/rules/dev.md builds a plugin without roles, such as spot, as simply as Claude Code's plugin documentation lets it, so the template made for plugins of roles is no need of spot's and takes no issue (task 002, Round 1).",
     "A card whose call can no longer come back ends too: the server ends every open card when it starts, as when the session resumes, so the page never takes an answer that no call waits for (task 002, Round 2). A card stays keyed by its comment, as Claude Code asks one question at a time and a late answer meeting a second card in the same thread takes the user answering on the page after the terminal within the moment the page shows the first card ended.",
     "On a card's question that takes several options, unticking \"I don't know\" clears it, so the card sends only what it shows picked; at dev/spot/src/features/feedback/ChoiceCard.tsx:79-80 both ticking and unticking gave UNKNOWN, and Send then sent \"I don't know\" that the card no longer showed (task 003, Round 1). The other gaps the trial named stay as they are: a turn interrupted with the dialog open, and a next question reaching the server within 250 ms of the last card's end, wait on what the user's try shows.",
-    "ChoiceCard.tsx takes no test of its own: the repository counts unit tests on .ts modules alone and keeps the E2E test to the golden path and the question, and the user's try in the browser shows the card (task 003, Round 2)."
+    "ChoiceCard.tsx takes no test of its own: the repository counts unit tests on .ts modules alone and keeps the E2E test to the golden path and the question, and the user's try in the browser shows the card (task 003, Round 2).",
+    "The keys' hint under a message field, such as \"↩ to send · ⇧↩ or ⌃J for a new line\", stands on one row with the field's buttons, right-aligned, at the left of Resolve, where the send button stands when no key sends, so the way to send is always at the bottom right; the user asked for it on the page in this pull request, choosing it over Slack's and GitHub's layouts (user's try, 2026-12-09)."
   ],
   "rn": "0.14.2"
 }
