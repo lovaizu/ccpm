@@ -32,7 +32,7 @@ spot is in development, at version 0.2.0.
 - spot doesn't add to its file list the files made after the page opened. Reload the page to see
   them.
 - spot doesn't translate a file other than Markdown or `.txt` into the page's language: an HTML
-  file, such as a slide deck or a diagram, and a code file, comments and all, open as written.
+  file, such as a slide deck or a diagram, and a code file with its comments open as written.
 
 ## Requirements
 
@@ -230,8 +230,8 @@ header shows its numbered lines.
 
 ### "Can you review a Japanese file on an English page, or the other way round?"
 
-Yes. A Markdown file, or a plain-text file ending in `.txt`, opens rendered, and each of its paragraphs
-and headings reads in the page's language, the blocks at the top first. A block shows as written
+Yes. A Markdown file, or a plain-text file ending in `.txt`, opens rendered. Its paragraphs and
+headings then read in the page's language, from the top of the file down. A block shows as written
 until its translation comes. Code blocks, diagrams, math, tables, and raw HTML stay as written, and
 so do the code, math, and URLs within a paragraph. **Source** in the file's header shows the file
 as written, and so does the page once you switch it to the file's language. A comment on a
@@ -239,10 +239,11 @@ translated block names the source lines it comes from, so Claude Code reads what
 words of the file.
 
 Claude Haiku translates each block through your Claude Code, apart from the session's
-conversation, so the translation comes while Claude Code is busy, and your conversation never
+conversation. So the translation comes even while Claude Code is busy, and your conversation never
 holds it. Each block that Haiku translates counts toward the session's cost. Your browser keeps
-each translation, so Haiku translates a block once in each language, and a file that you open
-again or that Claude Code edits sends Haiku only the blocks that it hasn't translated yet.
+each translation, so Haiku translates a block only once for each language. When you open a file
+again, or Claude Code edits it, the page sends Haiku only the blocks that Haiku hasn't translated
+yet.
 
 ### "Can you review an HTML file as it looks?"
 

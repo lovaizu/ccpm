@@ -6,7 +6,7 @@
 
 - PR in the page's header lets you comment on what your branch's pull request changes, and Claude Code commits and pushes each fix to it.
 - An HTML file opens as it looks and works in your browser, and you comment on an element of it, such as a slide or a part of a diagram, by picking it with **Point**.
-- A Markdown or plain-text file written in the other of English and Japanese reads in the page's language, with its code, diagrams, and math as written, and Claude Haiku's translation counts toward the session's cost.
+- A Markdown or `.txt` file in Japanese reads in English on a page in English, and the other way round, with its code, diagrams, and math as written. Claude Haiku translates it, and the translation counts toward the session's cost.
 
 ## [0.2.0] - 2026-12-03
 

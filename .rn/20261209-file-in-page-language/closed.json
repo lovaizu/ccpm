@@ -45,6 +45,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Say in plugins/spot/README.md that a file in the other language reads in the page's language, what stays as written, and that it counts toward the session's cost, and add its line to plugins/spot/CHANGELOG.md under Unreleased.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
     }
   ]
 }
