@@ -28,7 +28,8 @@
     "The user chose that subagents do all the work, questions and changes alike, in the background, and the main session only talks with the user and passes on what the subagents give back after reading it, as it leaves the session free to answer each comment at once and keeps its conversation clear.",
     "Subagents can't use AskUserQuestion (https://code.claude.com/docs/en/sub-agents), and a background subagent's permission prompt shows in the main session; so where a subagent needs the user's decision, it stops and reports what to decide, the session asks it in the thread, and passes the answer to a subagent that goes on.",
     "The card on which the user answers a choice on the page is #178's (issue #132), not made again here: this work waits for #178 to merge, then takes main and links the session's questions to that card. Letting the user answer a permission request on the page is this work's.",
-    "The user stopped the work until #178 is done; it goes on from the open question of how the user checks the work, the recommendation being that the user tries it on the page with several questions and changes in a row, reading the README there too."
+    "#178 has merged into main, and this branch took main; the card on which the user answers a choice on the page is now in this branch.",
+    "The user checks the work by trying it on spot's page, several questions and changes in a row as comments, seeing that each answer comes back at once in its thread from the session, short and plain, and reads spot's README on the page too."
   ],
   "rn": "0.14.2"
 }
