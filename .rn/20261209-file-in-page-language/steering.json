@@ -25,9 +25,8 @@
       "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the translation: how a file's prose reaches Haiku through the mod and back with its source lines, and why the page keeps the translations in the browser's storage, replacing DESIGN.md's statement that the page translates only its own words.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "refactorer"
     },
     {
       "id": "008",
@@ -53,7 +52,8 @@
     "Round 1 of task 004 holds but for one point: the README's Non-goals don't say that only Markdown and .txt files are translated, while its opening suggests HTML slides and diagrams, so a reader expects an HTML file or a code file's comments to read in the page's language too; Round 2 adds that line alone. The README keeps Claude Code 2.1.332 as its requirement, as Claude Code updates itself and no use has shown an older one without $.model.complete.",
     "Round 2 of task 004 holds but for one point: nothing above Non-goals says that spot translates, so a reader who reviews files in the other of English and Japanese meets it first as a limit; a fix says it in the README's opening, beside its paragraph on HTML files, as the outcome's people decide by the opening whether spot is for them.",
     "Round 1 of task 005 holds but for one point: the failure branch of the sequence of a file's prose joins Haiku giving no translation with the ended link to the session, and shows both posted by the mod through POST /results, while the page fails each waiting block itself where the link ends (lost in dev/spot/src/state/commands.ts); Round 2 parts the two alone. The architecture document keeps its form, as the task brings it in step with the translation only.",
-    "Task 005's Round 2 found that a link that ends while blocks wait shows the same notice twice, against the decision that one notice says it; a task mends the page, as the decision has one right answer."
+    "Task 005's Round 2 found that a link that ends while blocks wait shows the same notice twice, against the decision that one notice says it; a task mends the page, as the decision has one right answer.",
+    "Round 2 of task 005 holds: architecture.md and DESIGN.md say what the code of the translation does. main's changes to both files since the branch started come in when the branch takes main in."
   ],
   "rn": "0.15.0"
 }

@@ -1,0 +1,48 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N3",
+   "lines": [
+    "Where the prose of a Markdown or `.txt` file is in the other of English and Japanese, the page",
+    "shows it in its own language. The page answers for which language the file's prose is in, which of",
+    "    L[\"The browser's localStorage: each translation\"]",
+    "  HK[\"Claude Haiku, through Claude Code's own client\"]",
+    "  U->>P: open a Markdown or .txt file in its rendered view"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "shows it in its own language. The page answers for which language the file's prose is in, which of",
+    "its blocks are prose, and where each translation shows. The mod answers for what it asks Haiku of",
+    "a block, and Haiku puts the block's words into the page's language. Each translation shows in the",
+    "- **The browser's localStorage keeps each translation, by the page's language, the block's form,",
+    "  and the block's text, beyond the page's life.** A translation is the page's alone: the page asks"
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "- **Haiku translates a file's prose, asked by the mod through `$.model.complete`, in one call with",
+    "- **The mod asks Haiku for a translation on taking the command, even while a turn runs.** A",
+    "- **The page asks Haiku for at most 8 blocks at once, in the order that the file reads.** The top",
+    "- **The browser's localStorage keeps each translation, by the page's language, the block's form,",
+    "- **A block whose translation fails stays as written, and a notice gives the reason, once for each"
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "  M -->|\"$.model.complete: one block of a file's prose, the page's language, and the block's form\"| HK",
+    "  P <-->|\"reads a block's translation before asking for it, writes each that comes\"| L",
+    "`translate` goes to Haiku as one completion. Each result, step, and answer goes back to the server,",
+    "          P->>B: POST /api/commands, translate: the block, the page's language, and its form",
+    "      Note over P: the translation shows in place of the block's words, in the element that names the block's source lines",
+    "  in the browser's language. A Markdown or `.txt` file written in the other of the two reads in",
+    "  tables, and the Source view stay as written, as the review of them rests on the exact text. A"
+   ]
+  }
+ ],
+ "more": []
+}
