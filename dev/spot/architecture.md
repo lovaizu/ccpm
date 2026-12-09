@@ -38,8 +38,24 @@ flowchart LR
 As the session starts, the mod gives it the tools that the skills call. `mcp__spot__start` spawns
 the server and gives the page's address. The mod then pulls the page's commands and routes each by
 `hooks/commands.ts`: a comment or a reply becomes a prompt, `compact` and `clear` run as slash
-commands, and `tree`, `file`, and `keys` run as scripts of `plugins/spot/scripts`. Each result,
-step, and answer goes back to the server, which sends it to the page as an event.
+commands, and `tree`, `file`, `keys`, `pr`, and `diff` run as scripts of `plugins/spot/scripts`.
+Each result, step, and answer goes back to the server, which sends it to the page as an event.
+
+A switch in the page's header picks one of two modes. Local shows the repository's files as they
+stand, and PR shows the files that the branch's pull request changes. In PR mode, the page asks
+`pr` for the pull request's files and for the commit where the branch left its base branch. When
+the user opens a file, the page asks `diff` for the file's unified diff from that commit to the
+working tree, and for the file's whole text on each side. The page shows a Markdown file rendered
+with its diff on it, and Source and every other file as the unified diff. `pr` takes the base
+branch's name from gh and the rest from git.
+
+The page asks `pr` again on each `changed` event, and asks `diff` again on each change to the open
+file. Each fix then shows in the file list and in the diff as Claude Code writes it. The file list
+also gains each file that a fix adds to the pull request, and drops each file that a fix takes out
+of it.
+
+A comment on the diff carries the `diff` flag and the side of its lines, and its thread keeps both.
+Each mode then shows its own threads. A question on no file shows in both modes.
 
 ## A comment's way through the session
 
@@ -51,7 +67,7 @@ sequenceDiagram
   participant F as Tool-less fork
   participant S as Main loop
   participant A as Background subagent
-  P->>B: POST /api/commands, comment on a file's lines
+  P->>B: POST /api/commands, comment on a file's lines or on one side of its diff
   B-->>P: 202 with the command's id, then SSE thread, taken
   M->>B: GET /commands
   B-->>M: the comment, with its id
@@ -135,10 +151,11 @@ sequenceDiagram
   engine gives `$.http.fetch` but nothing that listens, so the mod can't take a request from the
   browser or the server.
 - **The server keeps the work in `.spot/` at the repository's top, and the preferences in spot's
-  data folder.** The threads and the view belong to one repository, so the next `/spot:up` there
-  goes on where the user left off. The scheme, the language, and the widths are the same in every
-  repository. `.spot/` holds a `.gitignore` of its own, `*`, and the server writes each file whole
-  through a `.new` file that takes its place.\
+  data folder.** The threads and the view, the file picked, the card open, and the mode among them,
+  belong to one repository, so the next `/spot:up` there goes on where the user left off. The
+  scheme, the language, and the widths are the same in every repository. `.spot/` holds a
+  `.gitignore` of its own, `*`, and the server writes each file whole through a `.new` file that
+  takes its place.\
   Over: a line in the user's `.gitignore`, which changes the user's repository.
 - **`claude --resume` starts the server again on the same address and port, with the same
   token.** The mod keeps them in its store as the session ends, so a page left open links to the
@@ -146,9 +163,9 @@ sequenceDiagram
   Over: a new token, which the open page would carry no longer.
 - **The server listens on `127.0.0.1`, and on `0.0.0.0` only where `SANDBOX_NAME` in the
   session's environment says that it runs inside a Docker Sandbox.** Only there does port
-  publishing need it. To learn whether the
-  user published the port, the mod asks `/spot-probe` through `host.docker.internal`, and the server
-  answers with a digest of the token, so the token itself goes nowhere.
+  publishing need it. To learn whether the user published the port, the mod asks `/spot-probe`
+  through `host.docker.internal`, and the server answers with a digest of the token, so the token
+  itself goes nowhere.
 - **The user sets another address as `SPOT_ADDRESS` in Claude Code's environment, and no
   port.** The address has an answer without the user, so the install asks nothing, and a user
   whose environment the judgment of sbx misreads sets it under `env` in a settings file.\
@@ -167,6 +184,59 @@ sequenceDiagram
   failing. The server started again by `claude --resume` takes the kept port alone.\
   Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
   each start too, which needs a new `sbx port publish` each time.
+- **PR mode's diff runs from where the branch left the pull request's base branch to the working
+  tree, read by git on the user's machine.** GitHub's Files changed starts at the same place, and a
+  fix shows the moment Claude Code writes it, before its push. `pr` takes the merge base of HEAD
+  and the base branch's upstream, the remote-tracking branch that the local branch of that name
+  follows. The upstream stands where the remote's base branch stood at the last fetch, and the
+  local branch may lag behind it. If the base branch has no local branch of its name, `pr` refuses
+  with git's error, as no use of spot has met that case.\
+  Over: `gh pr diff`, which gives what GitHub holds, so a fix would show only after its push.
+- **PR mode lists and diffs a file that git doesn't track yet, as Local mode lists it.** A new file
+  that a fix makes shows the moment Claude Code makes it, before its commit.
+- **`pr` and `diff` give each path unchanged, with none of git's quoting.** `diff` writes the path
+  that `pr` gave into its header, so the page reads each path as the file list gives it.\
+  Over: git's quoted paths, which name a path with an unusual character otherwise than the file
+  list does.
+- **`diff` refuses a binary file and a diff of more than 1 MiB.** A larger diff would make the page
+  slow to draw, and the mod reads at most 4 MiB of what a script writes.
+- **`@pierre/diffs`, at a pinned version, draws the unified diff that Source and every file that
+  isn't Markdown show.** It highlights with Shiki, which the page already uses, and takes a unified
+  patch as git gives it. With the whole text of each side that `diff` gives, it shows the unchanged
+  lines around a change on the user's press, so the user reads a change in its context. The threads
+  lie in the page's own lane beside their lines, as they do beside a file's lines in Local mode. The
+  page sets its look by the library's own CSS variables and reads the library's kinds of lines, and
+  an update of the library may change both. Source shows a Markdown file's numbered lines in Local
+  mode, and a file that isn't Markdown has no rendered view, so the unified diff is the least that
+  serves the review of each.
+- **PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered.**
+  The user reviews a Markdown file as they read it. The page renders the file in the working tree
+  and marks each block that the diff adds lines to as added. Before such a block, the page shows
+  the blocks that the diff removes in its place, rendered from the side where the branch left the
+  base branch and marked as removed. A removed item of a list shows among the items of its list, as
+  a list such as the CHANGELOG is what a pull request changes most. A comment on a block names its
+  lines and its side, as one on lines of the unified diff does.\
+  Over: the unified diff alone, which shows a Markdown file's source, not how it reads.
+- **A comment's lines lie on one side of the diff: `old` for removed lines, counted in the file
+  where the branch left the base branch, and `new` for added and unchanged lines, counted in the
+  working tree.** A line's number names a line only in its version of the file, and the prompt names
+  the side, so Claude Code counts the lines in that version. A line of the other side that the
+  user picks with Shift starts a new selection.\
+  Over: a selection across both sides, which no single range of line numbers names.
+- **A comment in PR mode says that it's on the pull request's diff, whether it names lines or the
+  file alone.** Claude Code then commits and pushes its fix to the pull request, so the fix
+  reaches the pull request with no word from the user beyond the talk.
+- **The page keeps the mode in the address, as its search parameter `mode`, and in the view in
+  `.spot/`.** A reload or a step back shows the same mode, and the address still holds its token
+  and the file that it names. The address that `/spot:up` gives names no mode, so the page that it
+  opens takes the mode from the view, as it takes the file picked. From then on, the view keeps
+  each mode that the address names, so that Local holds whether the user picked it or reached it by
+  a step back.\
+  Over: the address alone, which opens each `/spot:up` in Local, though the user asked that the next
+  `/spot:up` open where they left off, the mode included.
+- **The page runs no more than one `pr` at a time, and the changes that come during a run share
+  the next run.** Each run asks gh over the network. A fix writes many files at once, and each file
+  would otherwise start a run of its own.
 
 ## Related documents
 

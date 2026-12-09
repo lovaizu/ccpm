@@ -88,8 +88,9 @@ the pink read as one palette.
 | `mark`             | The selected lines, blocks, and cells, and the open thread's element    |
 | `focus`            | The keyboard focus                                                      |
 | `warn`             | The context used past 85%                                               |
-| `danger`           | What failed, a caution, and a closed pull request's icon                |
-| `note`, `tip`      | The alerts of a note and of a tip, and an open pull request's icon      |
+| `danger`           | What failed, a caution, a closed pull request's icon, a removed block   |
+| `note`             | The alert of a note                                                     |
+| `tip`              | The alert of a tip, an open pull request's icon, and an added block     |
 | `important`        | The alert of what's important, and a merged pull request's icon         |
 
 The alerts take GitHub's hues, blue, green, and purple, dulled toward the grays, as a reader knows

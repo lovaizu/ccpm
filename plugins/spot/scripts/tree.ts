@@ -1,11 +1,8 @@
-// The repository's files, which the page shows as a tree. The command table runs it as
-// `bun scripts/tree.ts` in the session's working folder, with the command's parameters as JSON on
-// its standard input, and takes what it writes to its standard output, as JSON, as the result.
+// The repository's files, which the page shows as a tree, as a script of hooks/commands.ts's table.
 //
-// It writes `{ "paths": [...] }`: each file that git holds or would add in the repository, by its
-// path from the repository's top, whatever folder of it the session is in, once each, in order.
-// Where git can't list them, as outside a repository, it writes why to its standard error and exits
-// with 1.
+// It writes `{ "paths": [...] }`: each file that git holds or would add, by its path from the
+// repository's top. Where git can't list them, as outside a repository, it writes why to its
+// standard error and exits with 1.
 import { rootOf } from "../server/root";
 
 const root = rootOf();

@@ -1,0 +1,1 @@
+throw Error(`spot's page doesn't carry @pierre/theming/themes, which @pierre/diffs asked for`);

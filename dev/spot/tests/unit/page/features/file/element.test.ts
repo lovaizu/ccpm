@@ -1,6 +1,11 @@
 import "../../browser";
 import { expect, test } from "bun:test";
-import { elementOf, elementsOf, markedOf } from "../../../../../src/features/file/element";
+import {
+  elementOf,
+  elementsOf,
+  leavesShownIn,
+  markedOf,
+} from "../../../../../src/features/file/element";
 
 const TEXT = [
   "# Title",
@@ -27,6 +32,21 @@ test("Given Markdown of a heading, a paragraph, a code block, a diagram and a co
     { lines: { start: 6, end: 7 }, at: 7 },
     { lines: { start: 8, end: 9 }, at: 8 },
     { lines: { start: 11, end: 13 }, at: 11 },
+  ]);
+});
+
+test("Given Markdown of a heading, a paragraph, a code block, a diagram and a comment, when its leaf blocks that show are listed, then each block but the comment, by its lines, in order", () => {
+  expect(
+    leavesShownIn(TEXT).map((leaf) => [
+      leaf.type,
+      leaf.position?.start.line,
+      leaf.position?.end.line,
+    ]),
+  ).toEqual([
+    ["heading", 1, 1],
+    ["paragraph", 3, 4],
+    ["code", 6, 9],
+    ["code", 11, 13],
   ]);
 });
 

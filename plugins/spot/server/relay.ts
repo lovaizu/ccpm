@@ -34,16 +34,12 @@ export function objectOf(text: string, what: string): Record<string, unknown> {
   return value;
 }
 
-// The id of a command that the mod's JSON names under "id". Throws WrongMessage, saying that the
-// "id" of `what` must be one, for any other value.
 function idOf(id: unknown, what: string): string {
   if (typeof id !== "string") throw new WrongMessage(`${what}'s "id" must be a command's id`);
   return id;
 }
 
-// The text of a note that the mod's JSON holds, its spaces at either end left off. Throws
-// WrongMessage, with `refusal`, for any other value, and for text of spaces alone. Also in the mod,
-// which posts no handoff of no text, in hooks/register.ts's postEnding.
+// Also in the mod, which posts no handoff of no text, in hooks/register.ts's postEnding.
 function noteOf(note: unknown, refusal: string): string {
   if (typeof note !== "string" || note.trim() === "") throw new WrongMessage(refusal);
   return note.trim();

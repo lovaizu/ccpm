@@ -6,16 +6,13 @@ import UnshownImage from "../../elements/UnshownImage";
 import { t } from "../../i18n/language";
 import { changesOf, imageOf, Unshown } from "../../state/files";
 
-// What shows in the image's place: the address of the image made from what came, or why it can't
-// show, in the language in use.
 type Shown = { source: string } | { why: () => string };
 
 /**
  * Shows the image at `path`, from the repository's top, named `alt` to screen readers and `title`
  * on hover, at the `width` and `height` that the text gives, where it gives them, read again as the
- * server tells a change to it, and nothing until it comes. Where it
- * can't be shown, as for no such file, a file outside the repository or of another kind, a file
- * that isn't a readable image, or a server out of reach, shows `alt` with why.
+ * server tells a change to it, and nothing until it comes. Where it can't be shown, shows `alt` with
+ * why.
  */
 export default function FileImage(props: {
   path: string;

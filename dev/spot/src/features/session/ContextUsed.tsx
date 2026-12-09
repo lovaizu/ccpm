@@ -1,7 +1,5 @@
 // How the user looks after Claude Code's conversation from the page: how much of its context is
-// used, as a bar against the model's window with its tokens, in `warn` once it runs past 85%, and,
-// in a menu that the bar opens, Compact conversation and Clear conversation, which do what /compact
-// and /clear do.
+// used, and Compact conversation and Clear conversation in a menu that the bar opens.
 import { createSignal, Show } from "solid-js";
 import ActionMenu, { type Action } from "../../elements/ActionMenu";
 import Gauge from "../../elements/Gauge";
@@ -20,7 +18,6 @@ function short(tokens: number): string {
   return new Intl.NumberFormat("en", { notation: "compact" }).format(tokens);
 }
 
-// The bar of the context used against the model's window, with its tokens, or that it isn't known.
 function UsedGauge() {
   const context = () => session()?.context;
   return (
@@ -48,9 +45,6 @@ function UsedGauge() {
   );
 }
 
-// What each command does to Claude Code's conversation, as its action in the menu says it, and what
-// shows beside the bar while it waits for Claude Code to be idle and while it runs, each the key of
-// its words in the message files.
 const COMMANDS = {
   compact: {
     name: "context.compact",
@@ -68,7 +62,6 @@ const COMMANDS = {
 
 type Command = keyof typeof COMMANDS;
 
-// The menu's actions, in the language in use.
 function actions(): Action[] {
   return (Object.keys(COMMANDS) as Command[]).map((command) => ({
     value: command,
@@ -78,14 +71,11 @@ function actions(): Action[] {
 }
 
 /**
- * Shows how much of the session's context is used, as a bar against the model's window with its
- * tokens, such as 420K / 1M, in `warn` past 85%, saying to compact to screen readers and while the
- * pointer rests on it; or that it isn't known yet, as after a clear or a compaction until Claude
- * Code's next answer. The bar is a button that opens a menu under it of Compact conversation and
- * Clear conversation, each with a line on what it does to Claude Code's conversation, which has
- * Claude Code run `/compact` or `/clear` once the session is idle, saying beside the bar that it
- * waits while a turn runs, and with a turning ring there while it runs after. While one is asked,
- * the menu runs neither.
+ * Shows how much of the session's context is used, as a bar against the model's window, in `warn`
+ * past 85%, or that it isn't known yet, as after a clear or a compaction until Claude Code's next
+ * answer. The bar opens a menu of Compact conversation and Clear conversation, which has Claude Code
+ * run `/compact` or `/clear` once the session is idle, saying beside the bar that it waits and that
+ * it runs; while one is asked, the menu runs neither.
  */
 export default function ContextUsed() {
   const [asked, setAsked] = createSignal<Command | undefined>(undefined);

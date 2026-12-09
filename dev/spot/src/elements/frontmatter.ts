@@ -30,7 +30,6 @@ function element(tagName: string, children: ElementContent[]): Element {
   return { type: "element", tagName, properties: {}, children };
 }
 
-// The cell content of `value`: a table of its own for a list or a mapping, or else its text.
 function contentOf(value: unknown): ElementContent {
   if (Array.isArray(value)) {
     return element("table", [
@@ -46,7 +45,6 @@ function contentOf(value: unknown): ElementContent {
   return { type: "text", value: value === null || value === undefined ? "" : String(value) };
 }
 
-// The table of `mapping`: its keys the header, their values the row under it.
 function tableOf(mapping: Record<string, unknown>): Element {
   const entries = Object.entries(mapping);
   return element("table", [

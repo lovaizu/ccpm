@@ -1,5 +1,4 @@
-// How the number in a file's margin looks, of a line or of a rendered block: in the code's face,
-// right-aligned in the margin's width, muted, and, while selected, bold on the spot's pink.
+// How the number in a file's margin looks, of a line or of a rendered block.
 import type { JSX } from "@solidjs/web";
 import { t } from "../i18n/language";
 

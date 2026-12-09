@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- PR in the page's header lets you comment on what your branch's pull request changes, and Claude Code commits and pushes each fix to it.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

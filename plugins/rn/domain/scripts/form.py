@@ -1,8 +1,7 @@
-"""Decides whether a JSON value holds to the form that one of rn's schemas gives, by the keywords
-of JSON Schema that rn's schemas use: `type`, `required`, `properties`, `additionalProperties`,
-`items`, `minItems`, `enum`, `const`, `minLength`, `pattern`, and `$ref`, to a definition
-in the same schema or to a part of another schema beside it. A schema that uses another keyword is
-a fault of rn's own, so it refuses that schema rather than pass what it didn't check."""
+"""Decides whether a JSON value holds to the form that one of rn's schemas gives, once its reader
+brings it into that form, such as an older rn's words into this one's, by the keywords of JSON
+Schema that rn's schemas use. A schema that uses another keyword is a fault of rn's own, so it
+refuses that schema rather than pass what it didn't check."""
 
 from __future__ import annotations
 

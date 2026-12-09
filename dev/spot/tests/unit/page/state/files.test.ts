@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import {
   changesOf,
+  changesOfAny,
   imageOf,
   linesOf,
   markChanged,
@@ -145,4 +146,12 @@ test("Given a file the server told changed twice and another not, when the page 
   markChanged("README.md");
   flush();
   expect([changesOf("README.md"), changesOf("calc.py")]).toEqual([2, 0]);
+});
+
+test("Given changes told to two files, when the page asks how often any changed, then it counts each", () => {
+  const before = changesOfAny();
+  markChanged("docs/a.md");
+  markChanged("docs/b.md");
+  flush();
+  expect(changesOfAny() - before).toBe(2);
 });

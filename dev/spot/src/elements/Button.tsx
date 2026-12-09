@@ -1,8 +1,5 @@
-// How a button with a word looks: small corners, filled with the spot's pink for the action that
-// sends or confirms, or else quiet, with no edge, on a light gray that deepens while the pointer
-// rests on it, in the body's size or, small, in the small one, and it gives a little as it's
-// pressed; and where it says more than its word, saying it in a tooltip as the pointer rests on it
-// or focus reaches it, as UI SDK's tooltip does.
+// How a button with a word looks and acts: filled with the spot's pink for the action that sends or
+// confirms, else quiet, and saying what it says beyond its word in a tooltip.
 import { Button as UiButton } from "@ui-sdk/solid/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
 import { type ComponentProps, type ParentProps, Show } from "solid-js";

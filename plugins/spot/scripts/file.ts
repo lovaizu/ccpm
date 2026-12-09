@@ -1,11 +1,9 @@
-// The lines of one file of the repository, which the page shows. The command table runs it as
-// `bun scripts/file.ts` in the session's working folder, with the command's parameters as JSON on
-// its standard input, and takes what it writes to its standard output, as JSON, as the result.
+// The lines of one file of the repository, which the page shows, as a script of hooks/commands.ts's
+// table.
 //
 // It takes `{ "path": <a file's path from the repository's top> }` and writes `{ "lines": [...] }`,
-// each line without its line ending, and none for an empty file, whatever folder of the repository
-// the session is in. It refuses, writing why to its standard error and exiting with 1, a path that
-// isn't a text file of at most 1 MiB inside the repository.
+// each line without its line ending. It refuses, writing why to its standard error and exiting with
+// 1, a path that isn't a text file of at most 1 MiB inside the repository.
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { NoSuchFile, Outside, realPathOf, rootOf } from "../server/root";

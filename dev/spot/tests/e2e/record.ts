@@ -4,12 +4,12 @@
 // by the turn that the unit tests' record of Claude Code shows, with spot's note beside it, as the
 // mod adds it. Keeps what each turn ended with, the report of the subagent that it handed the
 // message to where it did, and each file that the turn changed, with the version of Claude Code
-// and the model that gave them. The demo project must be fresh, as demo.sh makes it, and the run
-// changes it, as Claude Code makes the fix.
+// and the model that gave them. The demo project must be fresh, as the case's script makes it, and
+// the run changes it, as Claude Code makes the fix.
 //
 //   bun dev/spot/tests/e2e/record.ts <case's slug> <demo project> <record.json>
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { HANDOFF } from "../../../../plugins/spot/hooks/handoff";
 import engine from "../unit/hooks/recorded/claude-code-2.1.334.json" with { type: "json" };
 import { CASES, ID, promptOf } from "./case";
@@ -23,6 +23,8 @@ if (played === undefined || given === undefined || out === undefined) {
   process.exit(2);
 }
 const project = given;
+// The top of the repository, from which the record names the case's script.
+const REPOSITORY = join(import.meta.dirname, "..", "..", "..", "..");
 const { messages } = played;
 
 // How Claude Code frames a prompt that a plugin submits, as the turn that it starts shows it: the
@@ -115,7 +117,7 @@ for (const [index, message] of messages.entries()) {
 const recording: Recording = {
   claudeCode: version,
   model,
-  how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${version} in one session, on tidy as dev/spot/video/demo.sh makes it, with --permission-mode bypassPermissions: each message of the case ${played.slug} of case.ts as spot's mod submits it, framed as Claude Code frames a plugin's prompt, with hooks/handoff.ts's note beside it in a system reminder; each turn's last text, the report of the subagent it handed the message to where it did, and each tracked file that the turn changed, with its text after the turn.`,
+  how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${version} in one session, on tidy as ${relative(REPOSITORY, played.project)} makes it, with --permission-mode bypassPermissions: each message of the case ${played.slug} of case.ts as spot's mod submits it, framed as Claude Code frames a plugin's prompt, with hooks/handoff.ts's note beside it in a system reminder; each turn's last text, the report of the subagent it handed the message to where it did, and each tracked file that the turn changed, with its text after the turn.`,
   replies,
 };
 writeFileSync(out, `${JSON.stringify(recording, null, 1)}\n`);

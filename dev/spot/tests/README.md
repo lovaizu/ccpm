@@ -57,6 +57,10 @@ that made it:
 - [unit/page/browser.ts](unit/page/browser.ts), the browser's requests to spot's server, from
   [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json) and
   [chromium-159.json](unit/page/recorded/chromium-159.json).
+- [unit/scripts/gh.ts](unit/scripts/gh.ts), the `gh` that `scripts/pr.ts` runs to learn the pull
+  request's base branch, from [gh-2.105.0.json](unit/scripts/recorded/gh-2.105.0.json). Where the
+  case's Given names a gh that never answers, or none on the `PATH`, the double stands in for that
+  machine, as no record holds a hang or a missing program.
 
 A case whose Given names what the real thing never gives, such as `gh` output that names no pull
 request, or an event that spot's server checks before it sends, changes only that field of a

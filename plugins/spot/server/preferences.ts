@@ -1,6 +1,5 @@
-// What spot keeps of the user's preferences in its data folder, the same in every repository: the
-// scheme, System, Light, or Dark, the language of the page, English or Japanese, and the widths of
-// the file tree and of the lane; and its form on disk, preferences.json.
+// What spot keeps of the user's preferences in its data folder, the same in every repository, and
+// its form on disk, preferences.json.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";

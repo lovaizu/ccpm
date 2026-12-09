@@ -1,5 +1,5 @@
-// Which blocks of Markdown, as GitHub reads it, are leaves, those that hold no other block, and the
-// line of the text that a code block's code starts on.
+// Which blocks of Markdown, as GitHub reads it, are leaves, those that hold no other block, the
+// lines of the text that a node comes from, and the line that a code block's code starts on.
 import type { Code, Nodes, Root } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
@@ -9,7 +9,6 @@ import { frontmatter } from "micromark-extension-frontmatter";
 import { gfm } from "micromark-extension-gfm";
 import { math } from "micromark-extension-math";
 
-// The kinds of leaf block, as mdast names them.
 const LEAF_KINDS = [
   "yaml",
   "paragraph",
@@ -22,16 +21,13 @@ const LEAF_KINDS = [
 ] as const;
 
 /**
- * A leaf block, as CommonMark names a block that holds no other block, the front matter, a table and
- * a block of math of GitHub's counted among them: the front matter, a paragraph, a heading, a code
- * block, a block of math, a thematic break, a block of raw HTML, or a table. A list's items and a quote hold leaves, so each text of
- * the Markdown lies in one leaf.
+ * A leaf block, as CommonMark names a block that holds no other block, GitHub's front matter, tables,
+ * and blocks of math among them, so that each text of the Markdown lies in one leaf.
  */
 export type Leaf = Extract<Nodes, { type: (typeof LEAF_KINDS)[number] }>;
 
 const LEAVES: ReadonlySet<string> = new Set(LEAF_KINDS);
 
-// Whether `node` is a leaf block.
 function isLeaf(node: Nodes): node is Leaf {
   return LEAVES.has(node.type);
 }
@@ -45,6 +41,17 @@ export function treeOf(text: string): Root {
     extensions: [frontmatter(["yaml"]), gfm(), math()],
     mdastExtensions: [frontmatterFromMarkdown(["yaml"]), gfmFromMarkdown(), mathFromMarkdown()],
   });
+}
+
+/**
+ * Gives the lines of the text that `node`, a node of a tree that treeOf() gives, comes from, its
+ * first and its last, each counted from 1.
+ */
+export function linesOf(node: Nodes): { start: number; end: number } {
+  return {
+    start: node.position?.start.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
+    end: node.position?.end.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
+  };
 }
 
 /**
