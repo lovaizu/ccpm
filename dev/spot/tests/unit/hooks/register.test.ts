@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { HANDOFF } from "../../../../../plugins/spot/hooks/handoff";
 import { interimAsk } from "../../../../../plugins/spot/hooks/interim";
 import { register } from "../../../../../plugins/spot/hooks/register";
+import { translateRequest } from "../../../../../plugins/spot/hooks/translate";
 import { engineFor, eventOf, nextOf, resultOf, settle, type CallName, type Engine } from "./engine";
 import { postedTo, pull, started, up } from "./mod";
 
@@ -324,6 +325,69 @@ test("Given the scripts' commands and one of no route, when the mod pulls, then 
       },
       { id: "96ef7402-c8ea-46a5-9fff-90d02d270536", result: { error: 'spot: no command "nope"' } },
     ]),
+  ]);
+});
+
+test("Given a block to translate, when the mod pulls it, then Haiku translates it, and its translation goes back under the command's id", async () => {
+  const engine = await started();
+  await up(engine);
+  engine.answer("model.complete", "model.complete, English into Japanese");
+  await pull(engine, "http.fetch, the commands, a translation");
+  expect([engine.argsOf("model.complete"), postedTo(engine, "/results")]).toEqual([
+    [
+      [
+        translateRequest({
+          text: "Run `tidy --check` to see what [tidy](https://example.com/tidy) would change,\nwithout writing any file.",
+          language: "ja",
+        }),
+      ],
+    ],
+    [
+      {
+        id: "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21",
+        result: { text: resultOf("model.complete, English into Japanese").text },
+      },
+    ],
+  ]);
+});
+
+test("Given a block whose translation is cut short, when the mod pulls it, then the refusal that names the reason goes back under the command's id", async () => {
+  const engine = await started();
+  await up(engine);
+  engine.answer("model.complete", "model.complete, cut short");
+  await pull(engine, "http.fetch, the commands, a translation");
+  expect(postedTo(engine, "/results")).toEqual([
+    {
+      id: "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21",
+      result: { error: "spot: Haiku didn't translate the block: aborted" },
+    },
+  ]);
+});
+
+test("Given translations of no text and of a language that the page doesn't show, when the mod pulls them, then no model is asked, and each refusal goes back under its command's id", async () => {
+  const engine = await started();
+  await up(engine);
+  await pull(
+    engine,
+    "http.fetch, the commands, translations of no text and of no language of the page",
+  );
+  expect([engine.argsOf("model.complete"), postedTo(engine, "/results")]).toEqual([
+    [],
+    [
+      {
+        id: "0d8f4b8e-37a4-4d55-8f0e-0c9b1f6a2d47",
+        result: {
+          error:
+            'spot: translate failed: Error: a translation\'s "text" must be the block of Markdown to translate',
+        },
+      },
+      {
+        id: "e2a6c1d9-4b7f-4c3e-a8d0-6f5e2b9c1a33",
+        result: {
+          error: 'spot: translate failed: Error: a translation\'s "language" must be "en" or "ja"',
+        },
+      },
+    ],
   ]);
 });
 

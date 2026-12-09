@@ -337,6 +337,8 @@ function OpenFile(props: { path: string; onClose: () => void }) {
         <Show
           when={isRendered()}
           fallback={
+            // TODO(rn@ccpm): a plain-text file reads in the page's language too, its prose
+            // translated by blocks as a Markdown file's is, each block keeping its source lines.
             <FileLines path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
           }
         >

@@ -17,8 +17,9 @@ import { drawingOf, type Leaf, treeOf, unrenderedOf } from "./leaves";
 import { namedIn, repositoryPathOf, targetOf } from "./links";
 import { classOf, type Look } from "./prose";
 import RemoteImage from "./RemoteImage";
-import { type Mark, type Rendered, renderedOf } from "./rendered";
+import { type Labels, type Mark, type Rendered, renderedOf } from "./rendered";
 import { isDark } from "./schemes";
+import { proseOf, wordsOf } from "./translation";
 import UnshownImage from "./UnshownImage";
 
 /**
@@ -60,6 +61,12 @@ export type ShowImage = (image: {
 }) => JSX.Element;
 
 /**
+ * Gives, tracked, the translation of a block of prose, given the Markdown of its words as
+ * proseOf() of translation.ts gives it, or undefined where the block shows as written.
+ */
+export type Translated = (source: string) => string | undefined;
+
+/**
  * Where a link to a file of the repository leads: `href`, the page's address that shows the file
  * at `path`, from the repository's top, as a link opened in a tab of its own goes there, and
  * `open`, which shows it in this page, at its heading `fragment` where the link names one.
@@ -75,9 +82,11 @@ type How = {
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
+  translated?: Translated;
   look: Look;
   path: string;
   marks: Map<string, Mark>;
+  labels: Labels;
 };
 
 // The elements whose text runs between blocks only as space, which shows nothing there.
@@ -158,6 +167,46 @@ export function Unrendered(props: { code: Code }) {
   );
 }
 
+// The words of a paragraph or a heading in `translation`.
+function translatedIn(translation: string, how: How): JSX.Element {
+  const tree = wordsOf(translation);
+  const emoji = emojiOf(translation);
+  if (emoji !== undefined) putEmoji(tree, emoji);
+  const words = renderedOf(tree, translation, how.labels);
+  const paragraph = words.tree.children.find((child) => child.type === "element");
+  return paragraph === undefined
+    ? translation
+    : all(paragraph.children, { ...how, marks: words.marks }, false);
+}
+
+// The words of `leaf`, rendered as `element`: in the translation that `how` gives, once it has
+// come, for a block of prose, or as written; after the box of a task, which stays, where the block
+// starts an item of a task list.
+function wordsIn(element: Element, leaf: Leaf, how: How): JSX.Element {
+  const translated = how.translated;
+  const source = translated === undefined ? undefined : proseOf(leaf);
+  if (translated === undefined || source === undefined) return all(element.children, how, false);
+  const [first] = element.children;
+  const boxed = first?.type === "element" && first.tagName === "input";
+  // The space after the box goes with the words, as text beside text of another insert would join
+  // it into one node that the words can't take back.
+  const box = boxed ? element.children.slice(0, 1) : [];
+  const written = boxed ? element.children.slice(1) : element.children;
+  const space = boxed ? " " : "";
+  const words = () => {
+    const translation = translated(source);
+    return translation === undefined
+      ? all(written, how, false)
+      : [space, translatedIn(translation, how)];
+  };
+  return (
+    <>
+      {all(box, how, false)}
+      {words()}
+    </>
+  );
+}
+
 function leafOf(element: Element, what: Extract<Mark, { kind: "leaf" }>, how: How): JSX.Element {
   const leaf = what.leaf;
   const show = (rendered: () => JSX.Element) =>
@@ -184,7 +233,7 @@ function leafOf(element: Element, what: Extract<Mark, { kind: "leaf" }>, how: Ho
       show(() => all(element.children, how, false)),
     );
   const kind = what.tight ? "p.tight" : undefined;
-  return show(() => plain(element, how, all(element.children, how, false), kind));
+  return show(() => plain(element, how, wordsIn(element, leaf, how), kind));
 }
 
 function cellOf(element: Element, what: Extract<Mark, { kind: "cell" }>, how: How): JSX.Element {
@@ -332,7 +381,8 @@ function one(element: Element, how: How): JSX.Element {
  * a leaf's `position` naming the lines of `text` it comes from, counted from 1. Each image of the
  * repository shows as `image` gives it, or as its alt text with why where it isn't given. A link to
  * a heading of the text scrolls to it, and one to a file of the repository leads where `files` says,
- * or shows as its text where it isn't given.
+ * or shows as its text where it isn't given. Where `translated` is given, the words of each paragraph
+ * and heading show in the translation that it gives, once that has come.
  */
 export default function Markdown(props: {
   text: string;
@@ -343,16 +393,18 @@ export default function Markdown(props: {
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
+  translated?: Translated;
 }) {
+  const labels = (): Labels => ({
+    footnotes: t("markdown.footnotes"),
+    backToReference: (reference, again) => t("markdown.backToReference", reference, again ?? 0),
+    readYaml: yamlReaderOf(props.text),
+  });
   const rendered = createMemo((): Rendered => {
     const tree = treeOf(props.text);
     const emoji = emojiOf(props.text);
     if (emoji !== undefined) putEmoji(tree, emoji);
-    return renderedOf(tree, props.text, {
-      footnotes: t("markdown.footnotes"),
-      backToReference: (reference, again) => t("markdown.backToReference", reference, again ?? 0),
-      readYaml: yamlReaderOf(props.text),
-    });
+    return renderedOf(tree, props.text, labels());
   });
   const look = () => props.look ?? "compact";
   let root: HTMLDivElement | undefined;
@@ -391,9 +443,11 @@ export default function Markdown(props: {
             cell: props.cell,
             image: props.image,
             files: props.files,
+            translated: props.translated,
             look: look(),
             path: props.path ?? "",
             marks: now.marks,
+            labels: labels(),
           },
           false,
         );

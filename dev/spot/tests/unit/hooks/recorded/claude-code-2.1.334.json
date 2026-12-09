@@ -1,6 +1,6 @@
 {
  "claudeCode": "2.1.334",
- "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The calls env.get SANDBOX_NAME come from three sessions of claude -p in the sandbox lovaizu, beside a mod that made the call as its session started and wrote what came back: one with SANDBOX_NAME as the sandbox set it, one with it unset, and one with it set to a b. The calls env.get SPOT_ADDRESS come the same way from two sessions of claude -p of Claude Code 2.1.335: one with SPOT_ADDRESS unset, and one with it set to 10.0.0.2. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id. The events agent.report come from two sessions of claude -p 2.1.334 beside a mod that logged each agent.report that reached it, with what next gave: one whose main loop handed a question to a background subagent, and one whose main loop stopped its background subagent by the tool TaskStop. The commands' reply while busy holds the earlier comment and answer of its thread, as server/threads.ts gives them since spot 0.1.0: the comment of the record on README.md line 3, with its turn's answer.",
+ "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The calls env.get SANDBOX_NAME come from three sessions of claude -p in the sandbox lovaizu, beside a mod that made the call as its session started and wrote what came back: one with SANDBOX_NAME as the sandbox set it, one with it unset, and one with it set to a b. The calls env.get SPOT_ADDRESS come the same way from two sessions of claude -p of Claude Code 2.1.335: one with SPOT_ADDRESS unset, and one with it set to 10.0.0.2. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id. The events agent.report come from two sessions of claude -p 2.1.334 beside a mod that logged each agent.report that reached it, with what next gave: one whose main loop handed a question to a background subagent, and one whose main loop stopped its background subagent by the tool TaskStop. The commands' reply while busy holds the earlier comment and answer of its thread, as server/threads.ts gives them since spot 0.1.0: the comment of the record on README.md line 3, with its turn's answer. The calls model.complete come from a session of claude -p of Claude Code 2.1.340 beside a mod that, as its session started, asked $.model.complete what spot's hooks/translate.ts asks of a block of English for a page in Japanese and of a block of Japanese for a page in English, and of one more block of English for a page in Japanese with timeoutMs 1, which cut it short, and wrote what came back. The commands of translations are the page's, as spot's server hands them to the mod: one of the block of English for a page in Japanese, and two that the page never sends, one of no text and one of a language that the page doesn't show.",
  "events": {
   "session.start": {
    "cwd": "/work/demo",
@@ -804,6 +804,69 @@
      "date": "Wed, 02 Dec 2026 05:29:56 GMT"
     },
     "text": "hello"
+   }
+  },
+  "model.complete, English into Japanese": {
+   "result": {
+    "isAnswered": true,
+    "text": "`tidy --check` を実行すると、[tidy](https://example.com/tidy) が何を変更するかを、ファイルへの書き込みを行わずに確認できます。",
+    "usage": {
+     "input_tokens": 201,
+     "output_tokens": 59,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0
+    },
+    "model": "claude-haiku-5-5"
+   }
+  },
+  "model.complete, Japanese into English": {
+   "result": {
+    "isAnswered": true,
+    "text": "This file can be read in the page's language as soon as it is **opened**.",
+    "usage": {
+     "input_tokens": 183,
+     "output_tokens": 23,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0
+    },
+    "model": "claude-haiku-5-5"
+   }
+  },
+  "model.complete, cut short": {
+   "result": {
+    "isAnswered": false,
+    "reason": "aborted",
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0
+    },
+    "model": "claude-haiku-5-5"
+   }
+  },
+  "http.fetch, the commands, a translation": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "210",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 09 Dec 2026 06:12:40 GMT"
+    },
+    "text": "[{\"id\":\"5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21\",\"command\":\"translate\",\"params\":{\"text\":\"Run `tidy --check` to see what [tidy](https://example.com/tidy) would change,\\nwithout writing any file.\",\"language\":\"ja\"}}]"
+   }
+  },
+  "http.fetch, the commands, translations of no text and of no language of the page": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "227",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Wed, 09 Dec 2026 06:12:41 GMT"
+    },
+    "text": "[{\"id\":\"0d8f4b8e-37a4-4d55-8f0e-0c9b1f6a2d47\",\"command\":\"translate\",\"params\":{\"text\":\" \",\"language\":\"ja\"}},{\"id\":\"e2a6c1d9-4b7f-4c3e-a8d0-6f5e2b9c1a33\",\"command\":\"translate\",\"params\":{\"text\":\"One more block.\",\"language\":\"fr\"}}]"
    }
   }
  }

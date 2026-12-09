@@ -1,6 +1,6 @@
-// How the page shows a Markdown file rendered, as a document on a sheet of its own, each leaf block,
-// each line of a code block, and each table cell an element that the user picks for a comment on the
-// source lines it comes from.
+// How the page shows a Markdown file rendered, as a document on a sheet of its own, its prose in the
+// page's language, each leaf block, each line of a code block, and each table cell an element that
+// the user picks for a comment on the source lines it comes from.
 import type { JSX } from "@solidjs/web";
 import type { Code } from "mdast";
 import { createEffect, For, type ParentProps, Show } from "solid-js";
@@ -18,6 +18,7 @@ import Pickable from "../../elements/Pickable";
 import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
 import { headingOn, landed, useFileLinks } from "../../state/picked";
+import { translationOf } from "../../state/translations";
 import ColoredLine from "./ColoredLine";
 import FileImage from "./FileImage";
 import { useRuns } from "./highlight";
@@ -56,9 +57,11 @@ function CodeLines(props: {
 }
 
 /**
- * Shows `text`, Markdown of the file at `path`, rendered, each leaf block an element picked for a
- * comment, as FileMarkdown says, each pick on `side` of the pull request's diff where `side` is
- * given, and each element marked only where `selected` lies on that side too. Where `around` is
+ * Shows `text`, Markdown of the file at `path`, rendered, the words of each paragraph and heading in
+ * the page's language once Haiku has translated them, each leaf block an element picked for a
+ * comment on the lines that it comes from, as FileMarkdown says, each pick on `side` of the pull
+ * request's diff where `side` is given, and each element marked only where `selected` lies on that
+ * side too. Where `around` is
  * given, each leaf block shows as `around` gives it, given its lines and the block as it shows, and
  * where `item` is given, each item of a list shows as `item` gives it, as Markdown says.
  */
@@ -124,6 +127,8 @@ export function PickedMarkdown(props: {
       );
     return props.around === undefined ? shown : props.around(range, shown);
   };
+  // TODO(rn@ccpm): leave a file already in the page's language as written, so that none of its
+  // blocks goes to Haiku.
   return (
     <Markdown
       text={props.text}
@@ -134,6 +139,7 @@ export function PickedMarkdown(props: {
       cell={cell}
       image={image}
       files={files}
+      translated={translationOf}
     />
   );
 }
@@ -170,12 +176,13 @@ export function MarkdownSheet(props: ParentProps<{ path: string }>) {
 }
 
 /**
- * Shows `text`, the Markdown file at `path`, rendered on a sheet of its own. Each leaf block, each
- * line of a code block's code, and each table cell is an element that a press picks, calling
- * `onPick` with the source lines it comes from, a cell's with the cell, and a line of code's, with
- * Shift held, with the lines from the one of that block picked before. Each element is marked where
- * `selected` holds its lines, a cell only where `selected` is on it, and carries `data-line` with
- * its first line, so that what lies beside the file finds where it is.
+ * Shows `text`, the Markdown file at `path`, rendered on a sheet of its own, its prose in the page's
+ * language, as PickedMarkdown says. Each leaf block, each line of a code block's code, and each
+ * table cell is an element that a press picks, calling `onPick` with the source lines it comes
+ * from, a cell's with the cell, and a line of code's, with Shift held, with the lines from the one
+ * of that block picked before. Each element is marked where `selected` holds its lines, a cell only
+ * where `selected` is on it, and carries `data-line` with its first line, so that what lies beside
+ * the file finds where it is.
  */
 export default function FileMarkdown(props: {
   path: string;
