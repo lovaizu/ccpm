@@ -101,13 +101,37 @@ test("Given a result whose paths aren't all text, when the page asks for the pul
   });
 });
 
-test("Given the diff of a file, when the page asks for it, then it asks diff by the base and the path and gives it", async () => {
+test("Given the diff of a file and its sides, when the page asks for it, then it asks diff by the base and the path and gives both", async () => {
   const diff = "--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-a\n+b\n";
-  const given = await withResult(() => diffOf(BASE, "a.ts"), { diff });
+  const sides = { old: "a\n", new: "b\n" };
+  const given = await withResult(() => diffOf(BASE, "a.ts"), { diff, sides });
   expect([given, asked[0]?.body]).toEqual([
-    diff,
+    { diff, sides },
     `{"command":"diff","params":{"base":"${BASE}","path":"a.ts"}}`,
   ]);
+});
+
+test("Given the diff of a file with no sides, when the page asks for it, then it gives the diff with no sides", async () => {
+  const diff = "--- /dev/null\n+++ b/a.ts\n@@ -0,0 +1 @@\n+b\n";
+  expect(await withResult(() => diffOf(BASE, "a.ts"), { diff, sides: null })).toEqual({
+    diff,
+    sides: null,
+  });
+});
+
+test("Given a diff's result with no sides field, when the page asks for a diff, then it fails, saying the result has no sides", async () => {
+  expect(await rejected(withResult(() => diffOf(BASE, "a.ts"), { diff: "" }))).toEqual({
+    type: Error,
+    message: 'spot: the diff result has no "sides" of null or of "old" and "new" text',
+  });
+});
+
+test("Given a diff's result whose new side isn't text, when the page asks for a diff, then it fails, saying the result has no sides", async () => {
+  const sides = { old: "a\n", new: 1 };
+  expect(await rejected(withResult(() => diffOf(BASE, "a.ts"), { diff: "", sides }))).toEqual({
+    type: Error,
+    message: 'spot: the diff result has no "sides" of null or of "old" and "new" text',
+  });
 });
 
 test("Given a result of null, when the page asks for a diff, then it fails, saying the result has no diff", async () => {

@@ -53,11 +53,28 @@ export function pullRequest(): Promise<PullRequest> {
 }
 
 /**
- * Gives the unified diff of the file at `path`, from the repository's top, from the commit `base`
- * to the working tree, as git writes it, or "" where the file is the same in both. Throws what
- * `ask()` of commands.ts throws, such as spot's refusal of a binary file, and Error where the
- * result holds no diff.
+ * The diff of a file as the page shows it: `diff`, its unified diff as git writes it, or "" where
+ * the file is the same on both sides; and `sides`, the file's whole text where the diff starts,
+ * `old`, and in the working tree, `new`, from which the page shows the unchanged lines that the
+ * diff leaves out, or null where spot gives none, as for a file added or removed.
  */
-export async function diffOf(base: string, path: string): Promise<string> {
-  return textOf(await ask("diff", { base, path }), "diff", "diff");
+export type Diff = { diff: string; sides: { old: string; new: string } | null };
+
+// The sides of `result`, which holds a diff, as spot's scripts/diff.ts writes them.
+function sidesOf(result: unknown): Diff["sides"] {
+  const { sides } = result as Record<string, unknown>;
+  if (sides === null) return null;
+  const { old, new: now } = (sides ?? {}) as Record<string, unknown>;
+  if (typeof old !== "string" || typeof now !== "string") throw new Error(t("notice.noSides"));
+  return { old, new: now };
+}
+
+/**
+ * Gives the diff of the file at `path`, from the repository's top, from the commit `base` to the
+ * working tree. Throws what `ask()` of commands.ts throws, such as spot's refusal of a binary file,
+ * and Error where the result holds no diff, or no sides of null or of old and new text.
+ */
+export async function diffOf(base: string, path: string): Promise<Diff> {
+  const result = await ask("diff", { base, path });
+  return { diff: textOf(result, "diff", "diff"), sides: sidesOf(result) };
 }

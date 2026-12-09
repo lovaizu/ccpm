@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { GIT_ENV, git, newRepository } from "../folders";
 import { runScript } from "./scripts";
@@ -23,6 +23,8 @@ function run(top: string, params: unknown) {
 // The diff of a.txt from "one" to "two", as git writes it with no setting of the user's.
 const ONE_TO_TWO =
   "diff --git a/a.txt b/a.txt\nindex 5626abf..f719efd 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-one\n+two\n";
+// The sides of a file that reads "one" at the base and "two" in the working tree.
+const ONE_AND_TWO = { old: "one\n", new: "two\n" };
 
 // A repository whose a.txt reads "one" at `base` and "two" in the working tree.
 function oneToTwo(): { top: string; base: string } {
@@ -43,7 +45,7 @@ function inDocs(): { top: string; base: string } {
   return { top, base };
 }
 
-test("Given a file changed in a commit since the base and again in the working tree, when diff runs, then it writes the unified diff from the base to the working tree", () => {
+test("Given a file changed in a commit since the base and again in the working tree, when diff runs, then it writes the unified diff from the base to the working tree, with the file's text on each side", () => {
   const { top, base } = newBase({ "a.txt": "one\ntwo\nthree\n" });
   writeFileSync(join(top, "a.txt"), "one\n2\nthree\n");
   git(top, "commit", "-q", "-am", "fix");
@@ -52,30 +54,33 @@ test("Given a file changed in a commit since the base and again in the working t
     exitCode: 0,
     stdout: `${JSON.stringify({
       diff: "diff --git a/a.txt b/a.txt\nindex 4cb29ea..ea14db2 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1,3 +1,4 @@\n one\n-two\n+2\n three\n+four\n",
+      sides: { old: "one\ntwo\nthree\n", new: "one\n2\nthree\nfour\n" },
     })}\n`,
     stderr: "",
   });
 });
 
-test("Given a file removed since the base, when diff runs, then it writes each of its lines as removed", () => {
+test("Given a file removed since the base, when diff runs, then it writes each of its lines as removed, with no sides", () => {
   const { top, base } = newBase({ "gone.txt": "one\n" });
   rmSync(join(top, "gone.txt"));
   expect(run(top, { base, path: "gone.txt" })).toEqual({
     exitCode: 0,
     stdout: `${JSON.stringify({
       diff: "diff --git a/gone.txt b/gone.txt\ndeleted file mode 100644\nindex 5626abf..0000000\n--- a/gone.txt\n+++ /dev/null\n@@ -1 +0,0 @@\n-one\n",
+      sides: null,
     })}\n`,
     stderr: "",
   });
 });
 
-test("Given a file that git doesn't hold yet, when diff runs, then it writes each of its lines as added", () => {
+test("Given a file that git doesn't hold yet, when diff runs, then it writes each of its lines as added, with no sides", () => {
   const { top, base } = newBase({});
   writeFileSync(join(top, "new.txt"), "one\n");
   expect(run(top, { base, path: "new.txt" })).toEqual({
     exitCode: 0,
     stdout: `${JSON.stringify({
       diff: "diff --git a/new.txt b/new.txt\nnew file mode 100644\nindex 0000000..5626abf\n--- /dev/null\n+++ b/new.txt\n@@ -0,0 +1 @@\n+one\n",
+      sides: null,
     })}\n`,
     stderr: "",
   });
@@ -86,7 +91,7 @@ test("Given a changed file in a folder and the session in another folder of the 
   mkdirSync(join(top, "elsewhere"));
   expect(run(join(top, "elsewhere"), { base, path: "docs/a.txt" })).toEqual({
     exitCode: 0,
-    stdout: `${JSON.stringify({ diff: ONE_TO_TWO.replaceAll("a.txt", "docs/a.txt") })}\n`,
+    stdout: `${JSON.stringify({ diff: ONE_TO_TWO.replaceAll("a.txt", "docs/a.txt"), sides: ONE_AND_TWO })}\n`,
     stderr: "",
   });
 });
@@ -97,16 +102,16 @@ test("Given a changed file whose path holds a space, a quote, and a letter past 
   writeFileSync(join(top, path), "two\n");
   expect(run(top, { base, path })).toEqual({
     exitCode: 0,
-    stdout: `${JSON.stringify({ diff: ONE_TO_TWO.replaceAll("a.txt", path) })}\n`,
+    stdout: `${JSON.stringify({ diff: ONE_TO_TWO.replaceAll("a.txt", path), sides: ONE_AND_TWO })}\n`,
     stderr: "",
   });
 });
 
-test("Given a file the same at the base and in the working tree, when diff runs, then it writes an empty diff", () => {
+test("Given a file the same at the base and in the working tree, when diff runs, then it writes an empty diff, with no sides", () => {
   const { top, base } = newBase({ "a.txt": "one\n" });
   expect(run(top, { base, path: "a.txt" })).toEqual({
     exitCode: 0,
-    stdout: '{"diff":""}\n',
+    stdout: '{"diff":"","sides":null}\n',
     stderr: "",
   });
 });
@@ -117,7 +122,7 @@ test("Given a path with a character that a pathspec takes as a wildcard, when di
   writeFileSync(join(top, "ab.txt"), "two\n");
   expect(run(top, { base, path: "a*.txt" })).toEqual({
     exitCode: 0,
-    stdout: `${JSON.stringify({ diff: ONE_TO_TWO.replaceAll("a.txt", "a*.txt") })}\n`,
+    stdout: `${JSON.stringify({ diff: ONE_TO_TWO.replaceAll("a.txt", "a*.txt"), sides: ONE_AND_TWO })}\n`,
     stderr: "",
   });
 });
@@ -127,13 +132,13 @@ test.each([
   ["write no a/ and b/ before the paths", "diff.noprefix", "true"],
   ["show diffs by an external program", "diff.external", "echo external"],
 ])(
-  "Given git set to %s, when diff runs, then it writes git's own unified diff, with no color and with a/ and b/ before the paths",
+  "Given git set to %s, when diff runs, then it writes git's own unified diff and sides, with no color and with a/ and b/ before the paths",
   (_setting, name, value) => {
     const { top, base } = oneToTwo();
     git(top, "config", name, value);
     expect(run(top, { base, path: "a.txt" })).toEqual({
       exitCode: 0,
-      stdout: `${JSON.stringify({ diff: ONE_TO_TWO })}\n`,
+      stdout: `${JSON.stringify({ diff: ONE_TO_TWO, sides: ONE_AND_TWO })}\n`,
       stderr: "",
     });
   },
@@ -159,7 +164,7 @@ test("Given a diff of 1 MiB, when diff runs, then it writes the diff", () => {
   const diff = `diff --git a/big.txt b/big.txt\nnew file mode 100644\nindex 0000000..${blob}\n--- /dev/null\n+++ b/big.txt\n@@ -0,0 +1 @@\n+${line}\n`;
   expect([Buffer.byteLength(diff), run(top, { base, path: "big.txt" })]).toEqual([
     1024 * 1024,
-    { exitCode: 0, stdout: `${JSON.stringify({ diff })}\n`, stderr: "" },
+    { exitCode: 0, stdout: `${JSON.stringify({ diff, sides: null })}\n`, stderr: "" },
   ]);
 });
 
@@ -171,6 +176,109 @@ test("Given a diff of 1 MiB and a byte, when diff runs, then it exits with 1, na
     stderr:
       "spot: diff: the diff of big.txt holds 1048577 bytes; spot shows diffs of at most 1048576\n",
   });
+});
+
+test("Given a changed file whose last line has no line's end at the base, when diff runs, then it writes each side's text as it is, the old with no line's end after its last line", () => {
+  const { top, base } = newBase({ "a.txt": "one\ntwo" });
+  writeFileSync(join(top, "a.txt"), "one\ntwo\n");
+  expect(run(top, { base, path: "a.txt" })).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({
+      diff: "diff --git a/a.txt b/a.txt\nindex 9ed40b4..814f4a4 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1,2 +1,2 @@\n one\n-two\n\\ No newline at end of file\n+two\n",
+      sides: { old: "one\ntwo", new: "one\ntwo\n" },
+    })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a changed file whose last line, the same on both sides, has no line's end, when diff runs, then it writes each side with no line's end after its last line", () => {
+  const { top, base } = newBase({ "a.txt": "one\nend" });
+  writeFileSync(join(top, "a.txt"), "two\nend");
+  expect(run(top, { base, path: "a.txt" })).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({
+      diff: "diff --git a/a.txt b/a.txt\nindex a94ae13..74395bb 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1,2 +1,2 @@\n-one\n+two\n end\n\\ No newline at end of file\n",
+      sides: { old: "one\nend", new: "two\nend" },
+    })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a changed file whose unchanged lines lie farther from its change than the diff shows, when diff runs, then it writes the sides whole, each unchanged line among them", () => {
+  const lines = (middle: string) => `1\n2\n3\n4\n${middle}\n6\n7\n8\n9\n10\n`;
+  const { top, base } = newBase({ "a.txt": lines("5") });
+  writeFileSync(join(top, "a.txt"), lines("five"));
+  expect(run(top, { base, path: "a.txt" })).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({
+      diff: "diff --git a/a.txt b/a.txt\nindex f00c965..33011fd 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -2,7 +2,7 @@\n 2\n 3\n 4\n-5\n+five\n 6\n 7\n 8\n",
+      sides: { old: lines("5"), new: lines("five") },
+    })}\n`,
+    stderr: "",
+  });
+});
+
+test("Given a file whose mode alone changed since the base, when diff runs, then it writes the diff of its mode, with no sides", () => {
+  const { top, base } = newBase({ "a.sh": "one\n" });
+  chmodSync(join(top, "a.sh"), 0o755);
+  expect(run(top, { base, path: "a.sh" })).toEqual({
+    exitCode: 0,
+    stdout: `${JSON.stringify({
+      diff: "diff --git a/a.sh b/a.sh\nold mode 100644\nnew mode 100755\n",
+      sides: null,
+    })}\n`,
+    stderr: "",
+  });
+});
+
+// A repository whose big.txt holds a long line, then "one" at the base and `last` in the working
+// tree, its two sides holding `bytes` together.
+function withSidesOf(bytes: number, last: string): { top: string; base: string; long: string } {
+  const long = "a".repeat((bytes - "one\n".length - `${last}\n`.length) / 2 - 1);
+  const made = newBase({ "big.txt": `${long}\none\n` });
+  writeFileSync(join(made.top, "big.txt"), `${long}\n${last}\n`);
+  git(made.top, "add", "big.txt");
+  return { ...made, long };
+}
+
+// The diff of big.txt of withSidesOf(), its line "one" turned to `last`.
+function bigDiffOf(top: string, long: string, last: string): string {
+  const [from, to] = [
+    git(top, "rev-parse", "--short", "HEAD:big.txt"),
+    git(top, "rev-parse", "--short", ":big.txt"),
+  ];
+  return `diff --git a/big.txt b/big.txt\nindex ${from}..${to} 100644\n--- a/big.txt\n+++ b/big.txt\n@@ -1,2 +1,2 @@\n ${long}\n-one\n+${last}\n`;
+}
+
+test("Given a changed file whose two sides hold 1 MiB together, when diff runs, then it writes the diff with both sides", () => {
+  const { top, base, long } = withSidesOf(1024 * 1024, "two");
+  const sides = { old: `${long}\none\n`, new: `${long}\ntwo\n` };
+  expect([
+    Buffer.byteLength(sides.old) + Buffer.byteLength(sides.new),
+    run(top, { base, path: "big.txt" }),
+  ]).toEqual([
+    1024 * 1024,
+    {
+      exitCode: 0,
+      stdout: `${JSON.stringify({ diff: bigDiffOf(top, long, "two"), sides })}\n`,
+      stderr: "",
+    },
+  ]);
+});
+
+test("Given a changed file whose two sides hold 1 MiB and a byte together, when diff runs, then it writes the diff with no sides", () => {
+  const { top, base, long } = withSidesOf(1024 * 1024 + 1, "four");
+  expect([
+    `${long}\none\n`.length + `${long}\nfour\n`.length,
+    run(top, { base, path: "big.txt" }),
+  ]).toEqual([
+    1024 * 1024 + 1,
+    {
+      exitCode: 0,
+      stdout: `${JSON.stringify({ diff: bigDiffOf(top, long, "four"), sides: null })}\n`,
+      stderr: "",
+    },
+  ]);
 });
 
 test("Given a binary file changed since the base, when diff runs, then it exits with 1, naming a binary file", () => {
@@ -241,13 +349,13 @@ test("Given the path of a folder that holds a changed file, when diff runs, then
   });
 });
 
-test("Given the path of a folder that holds no change, when diff runs, then it writes an empty diff", () => {
+test("Given the path of a folder that holds no change, when diff runs, then it writes an empty diff, with no sides", () => {
   const { top } = inDocs();
   git(top, "commit", "-q", "-am", "fix");
   const later = git(top, "rev-parse", "HEAD");
   expect(run(top, { base: later, path: "docs" })).toEqual({
     exitCode: 0,
-    stdout: '{"diff":""}\n',
+    stdout: '{"diff":"","sides":null}\n',
     stderr: "",
   });
 });

@@ -4,20 +4,31 @@
 // JSON, as the result.
 //
 // It takes `{ "base": <the commit's full hash that scripts/pr.ts gives>, "path": <a file's path
-// from the repository's top, as scripts/pr.ts gives it> }` and writes `{ "diff": <text> }`: the
-// file's unified diff from `base` to the working tree, as git writes it with none of the user's
-// settings of its look, a file that git doesn't hold yet as added whole, or "" where the file is the
-// same in both, whatever folder of the repository the session is in. The header's lines name the
-// file by `path` as it is, after a/ on the old side and b/ on the new, with none of git's quoting
-// and nothing after it. It refuses, writing why to its standard error and exiting with 1, a base or
+// from the repository's top, as scripts/pr.ts gives it> }` and writes `{ "diff": <text>, "sides":
+// { "old": <text>, "new": <text> } or null }`, whatever folder of the repository the session is in.
+// `diff` is the file's unified diff from `base` to the working tree, as git writes it with none of
+// the user's settings of its look, a file that git doesn't hold yet as added whole, or "" where the
+// file is the same in both. The header's lines name the file by `path` as it is, after a/ on the
+// old side and b/ on the new, with none of git's quoting and nothing after it. `sides` is the
+// file's whole text at `base`, `old`, and in the working tree, `new`, as git reads them for the
+// diff, from which the page shows the unchanged lines that the diff leaves out. It is null where
+// the diff holds the file's one side whole, as for a file added or removed, where it shows no
+// lines of the file, as for a change of its mode alone or for "", and where the two sides hold more
+// than 1 MiB together. It refuses, writing why to its standard error and exiting with 1, a base or
 // a path that git can't diff, the path of a folder that holds a change, and the diff of a binary
 // file or of more than 1 MiB. The path of a folder that holds no change gives "", as the page
 // passes only the paths that pr gives.
 import { rootOf } from "../server/root";
 
 // A larger diff would make the page slow to draw, and the mod reads at most 4 MiB of what a script
-// writes, which a diff as JSON may pass.
+// writes, which a diff and the sides of its file as JSON may pass.
 const MOST_BYTES = 1024 * 1024;
+// The most lines of context that git takes, which holds every line of a file, so that the diff with
+// it holds each side of the file whole.
+const WHOLE = "--unified=2147483647";
+// --no-color, --no-ext-diff and the prefixes undo the user's settings that would change what the
+// page reads.
+const LOOK = ["--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"];
 // A commit's full hash, in SHA-1 or SHA-256, as scripts/pr.ts gives it, which git can't take for an
 // option either.
 const FULL_HASH = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -25,6 +36,9 @@ const FULL_HASH = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const BINARY = /^Binary files .* differ$/m;
 
 class Refusal extends Error {}
+
+/** The file's whole text at the base, `old`, and in the working tree, `new`. */
+type Sides = { old: string; new: string };
 
 function paramsOf(text: string): { base: string; path: string } {
   let params: unknown;
@@ -93,7 +107,48 @@ function withPath(diff: string, path: string): string {
     .join("\n");
 }
 
-function diffOf(params: { base: string; path: string }): string {
+// The sides that a line of a hunk lies on, by the character that marks its kind.
+const SIDES_OF: Record<string, (keyof Sides)[]> = {
+  "-": ["old"],
+  "+": ["new"],
+  " ": ["old", "new"],
+};
+
+// The text of each side that the lines of a hunk, `body`, hold: each line but an added one on the
+// old side, and each but a removed one on the new, each with its line's end but where git notes
+// that it has none.
+function sidesIn(body: string[]): Sides {
+  const sides: Sides = { old: "", new: "" };
+  // The sides of the line before, which git's note of a missing line's end is on.
+  let on: (keyof Sides)[] = [];
+  for (const line of body) {
+    if (line.startsWith("\\")) {
+      for (const side of on) sides[side] = sides[side].slice(0, -1);
+      continue;
+    }
+    // The diff's text ends with a line's end, after which "" lies on no side.
+    on = SIDES_OF[line.slice(0, 1)] ?? [];
+    for (const side of on) sides[side] += `${line.slice(1)}\n`;
+  }
+  return sides;
+}
+
+// The sides of the file whose diff, with every line of the file as context, is `whole`, read from
+// its one hunk; or null where the diff has no hunk, as for a change of the file's mode alone, or
+// holds one side alone, as /dev/null names the side where the file isn't, or where the sides hold
+// more than MOST_BYTES together.
+function sidesOf(whole: string): Sides | null {
+  const lines = whole.split("\n");
+  const hunk = lines.findIndex((line) => line.startsWith("@@ "));
+  const header = lines.slice(0, hunk);
+  if (hunk === -1 || header.includes("--- /dev/null") || header.includes("+++ /dev/null")) {
+    return null;
+  }
+  const sides = sidesIn(lines.slice(hunk + 1));
+  return Buffer.byteLength(sides.old) + Buffer.byteLength(sides.new) > MOST_BYTES ? null : sides;
+}
+
+function diffOf(params: { base: string; path: string }): { diff: string; sides: Sides | null } {
   const { base, path } = params;
   const { changed, added } = filesOf(params);
   if ([...changed, ...added].some((file) => file !== path)) {
@@ -101,14 +156,13 @@ function diffOf(params: { base: string; path: string }): string {
       `${path} is a folder; "path" must be the path of a file from the repository's top, as pr gives it`,
     );
   }
-  // --no-color, --no-ext-diff and the prefixes undo the user's settings that would change what the
-  // page reads. git diff leaves out a file that git doesn't hold yet, which --no-index diffs from
-  // nothing.
-  const look = ["--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"];
+  const tracked = (context: string[]) =>
+    git(["--literal-pathspecs", "diff", ...LOOK, ...context, base, "--", path], params);
+  // git diff leaves out a file that git doesn't hold yet, which --no-index diffs from nothing.
   const stdout =
     added.length === 0
-      ? git(["--literal-pathspecs", "diff", ...look, base, "--", path], params)
-      : git(["diff", "--no-index", ...look, "--", "/dev/null", path], params);
+      ? tracked([])
+      : git(["diff", "--no-index", ...LOOK, "--", "/dev/null", path], params);
   const bytes = stdout.byteLength;
   if (bytes > MOST_BYTES) {
     throw new Refusal(
@@ -119,11 +173,13 @@ function diffOf(params: { base: string; path: string }): string {
   if (BINARY.test(diff)) {
     throw new Refusal(`${path} is a binary file; spot shows the diffs of text files only`);
   }
-  return withPath(diff, path);
+  // A file that git doesn't hold yet is added whole, and "" shows no line of the file.
+  const sides = added.length === 0 && diff !== "" ? sidesOf(tracked([WHOLE]).toString()) : null;
+  return { diff: withPath(diff, path), sides };
 }
 
 try {
-  console.log(JSON.stringify({ diff: diffOf(paramsOf(await Bun.stdin.text())) }));
+  console.log(JSON.stringify(diffOf(paramsOf(await Bun.stdin.text()))));
 } catch (error) {
   /* istanbul ignore if -- the checks and git refuse by Refusal alone */
   if (!(error instanceof Refusal)) throw error;

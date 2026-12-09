@@ -180,6 +180,7 @@ const ja: Messages = {
     noKeys: (field) => `spot: keys の結果にキー操作の "${field}" 一覧がありません`,
     noStrings: (command, field) => `spot: ${command} の結果に文字列の "${field}" 一覧がありません`,
     noText: (command, field) => `spot: ${command} の結果に文字列の "${field}" がありません`,
+    noSides: 'spot: diff の結果に null か文字列の "old" と "new" を持つ "sides" がありません',
   },
 };
 

@@ -340,7 +340,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
     changesOf(props.path);
     return diffOf(base(), props.path);
   });
-  const rows = createMemo(() => rowsOf(diff()));
+  const rows = createMemo(() => rowsOf(diff().diff));
   // The element of each row, as the diff last showed, and a count of each time it showed.
   let rowAt = (_row: Row): HTMLElement | undefined => undefined;
   const [shown, setShown] = createSignal(0);

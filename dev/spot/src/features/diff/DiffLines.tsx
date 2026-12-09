@@ -1,9 +1,10 @@
 // How the page shows the diff of a file of the pull request: its unified diff as @pierre/diffs draws
 // it, each line with its number on its side, colored by the file's language in the page's colors on
-// the page's own ground, where the user picks a line of either side for a comment, and the selected
-// lines marked.
+// the page's own ground, the unchanged lines that it leaves out expanding on the user's press, where
+// the user picks a line of either side for a comment, and the selected lines marked.
 import {
   FileDiff,
+  hydratePartialDiff,
   parsePatchFiles,
   type OnDiffLineClickProps,
   type SupportedLanguages,
@@ -13,6 +14,7 @@ import Hint from "../../elements/Hint";
 import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
 import { useScheme } from "../../state/preferences";
+import type { Diff } from "../../state/pullRequest";
 import { THEMES } from "../file/highlight";
 import { languageOfDiff } from "./colors";
 import { diffPicker } from "./diffPick";
@@ -34,7 +36,9 @@ const SIDES = { old: "deletions", new: "additions" } as const;
 
 /**
  * Shows `diff`, the unified diff of the file at `path` as git writes it, with `selected` marked, or
- * says that the file has no change where `diff` is "". A pick of a line, on its number or on its
+ * says that the file has no change where it's "". Where `diff` holds the file's sides, a press
+ * beside a hunk shows the unchanged lines that the diff leaves out there, as GitHub's Files changed
+ * does, the sides holding the lines of the file that the hunks name. A pick of a line, on its number or on its
  * code where it ends no drag that selects text, calls `onPick` with that line alone and its side,
  * `old` for a removed line and `new` for any other; with Shift held, with the lines on that side
  * from the one picked before to this one, or the line alone where that one lies on the other side.
@@ -46,7 +50,7 @@ const SIDES = { old: "deletions", new: "additions" } as const;
  */
 export default function DiffLines(props: {
   path: string;
-  diff: string;
+  diff: Diff;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
   onRows: (rowAt: (row: Row) => HTMLElement | undefined) => void;
@@ -72,10 +76,17 @@ export default function DiffLines(props: {
   onSettled(() => () => view.cleanUp());
   createEffect(
     () => ({ diff: props.diff, path: props.path }),
-    ({ diff, path }) => {
+    ({ diff: { diff, sides }, path }) => {
       const file = parsePatchFiles(diff)[0]?.files[0];
       if (file === undefined || host === undefined) return;
       file.lang = languageOfDiff(path) as SupportedLanguages;
+      // The sides give @pierre/diffs the whole file, which it then expands between the hunks.
+      if (sides !== null) {
+        hydratePartialDiff("merge", file, {
+          oldFile: { name: path, contents: sides.old },
+          newFile: { name: path, contents: sides.new },
+        });
+      }
       view.render({ fileDiff: file, containerWrapper: host });
       props.onRows((row) => {
         // @pierre/diffs draws its rows in a shadow tree of its own, each line's code carrying its
@@ -106,7 +117,7 @@ export default function DiffLines(props: {
   );
   createEffect(inUse, (scheme) => view.setThemeType(scheme));
   return (
-    <Show when={props.diff !== ""} fallback={<Hint>{t("diff.same")}</Hint>}>
+    <Show when={props.diff.diff !== ""} fallback={<Hint>{t("diff.same")}</Hint>}>
       <div
         class="py-2"
         ref={(element) => {

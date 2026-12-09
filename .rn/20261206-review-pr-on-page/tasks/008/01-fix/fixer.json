@@ -1,0 +1,26 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/spot/scripts/diff.ts",
+  "dev/spot/tests/unit/scripts/diff.test.ts",
+  "dev/spot/src/state/pullRequest.ts",
+  "dev/spot/tests/unit/page/state/pullRequest.test.ts",
+  "dev/spot/src/i18n/en.ts",
+  "dev/spot/src/i18n/ja.ts",
+  "dev/spot/src/features/diff/DiffLines.tsx",
+  "dev/spot/src/features/file/FileView.tsx",
+  "plugins/spot/dist/index.html",
+  "plugins/spot/dist/assets/_.404_-BxL3ZQmX.js",
+  "plugins/spot/dist/assets/core-jbhXDxJn.js",
+  "plugins/spot/dist/assets/engine-javascript-6hCY8lgo.js",
+  "plugins/spot/dist/assets/index-B0mBusKh.js",
+  "plugins/spot/dist/assets/shiki-CnmR2eBi.js",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-D1aK8Jed.js",
+  "plugins/spot/dist/assets/_.404_-D_CbbunL.js",
+  "plugins/spot/dist/assets/core-CNP5IFfI.js",
+  "plugins/spot/dist/assets/engine-javascript-BZF2CWVc.js",
+  "plugins/spot/dist/assets/index-CQ4TM3HA.js",
+  "plugins/spot/dist/assets/shiki-CTN0qIAy.js",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-BlwEfwE_.js"
+ ]
+}

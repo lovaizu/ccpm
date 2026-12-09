@@ -182,6 +182,7 @@ const en = {
       `spot: the ${command} result has no "${field}" list of strings`,
     noText: (command: string, field: string) =>
       `spot: the ${command} result has no "${field}" text`,
+    noSides: 'spot: the diff result has no "sides" of null or of "old" and "new" text',
   },
 };
 
