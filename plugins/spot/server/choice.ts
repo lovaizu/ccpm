@@ -1,17 +1,11 @@
-// The form of a card that shows a question to choose, which Claude Code asks in the turn of a
-// comment or reply, and its checks: each question with the options it offers, and how the card
-// ended, with the answers that reached Claude Code. The server, which keeps it, the mod, which
-// sends its questions, and the page, which reads it, import it, so it uses only what JavaScript
-// itself has.
+// The form of a card of questions to choose, and its checks. The server, the mod, and the page
+// import it, so it uses only what JavaScript itself has.
 import { isObject, isText, WrongMessage } from "./message";
 
-/** An option of a question: its label, as Claude Code wrote it, and what it means. */
+/** An option of a question, its label as Claude Code wrote it. */
 export type Option = { label: string; description: string };
 
-/**
- * A question of AskUserQuestion, as the card shows it: its text, its short header, its options, and
- * whether the user picks more than one.
- */
+/** A question of AskUserQuestion, with only what the card shows of it. */
 export type Question = {
   question: string;
   header: string;
@@ -47,21 +41,19 @@ function isQuestion(value: unknown): value is Question {
   );
 }
 
-// Whether `value` is a list of one question or more, each in the form of Question with one option
-// or more, as a card holds them.
 function isQuestions(value: unknown): value is Question[] {
   return Array.isArray(value) && value.length > 0 && value.every(isQuestion);
 }
 
-/** Gives whether `value` is answers in the form of Answers: an object of text alone. */
+/** Gives whether `value` is in the form of Answers. */
 export function isAnswers(value: unknown): value is Answers {
   return isObject(value) && Object.values(value).every((answer) => typeof answer === "string");
 }
 
 /**
- * Gives the questions of AskUserQuestion's input `value`, each with only what the card shows of
- * it, as Question holds it. Throws WrongMessage, naming what it accepts, where `value` isn't a list
- * of one question or more in that form, each with one option or more.
+ * Gives the questions of AskUserQuestion's input `value`, with only what Question holds of each.
+ * Throws WrongMessage, naming what it accepts, where `value` isn't one question or more, each with
+ * one option or more.
  */
 export function questionsIn(value: unknown): Question[] {
   if (!isQuestions(value)) {
@@ -77,10 +69,7 @@ export function questionsIn(value: unknown): Question[] {
   }));
 }
 
-/**
- * Gives whether `value` is a card in the form of Choice: one question or more, as questionsIn takes
- * them, answers as isAnswers takes them or none, and `ended` true or none.
- */
+/** Gives whether `value` is in the form of Choice, its questions as questionsIn takes them. */
 export function isChoice(value: unknown): value is Choice {
   return (
     isObject(value) &&

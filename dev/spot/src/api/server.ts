@@ -56,11 +56,9 @@ export async function resolveThread(id: string): Promise<void> {
 }
 
 /**
- * Sends the user's `answers`, each question's text mapped to its answer, to the server for the open
- * card in the thread of the comment or reply `id`, which goes to Claude Code where its question
- * still waits. Throws Refused where the server refuses the page's token, and Error, naming the status
- * and the server's answer, where the card has ended or took an answer already, or where the server
- * refuses the answers for another reason.
+ * Sends the user's `answers` for the open card of the comment or reply `id` to the server, for
+ * Claude Code. Throws Refused where the server refuses the page's token, and Error, naming the
+ * status and the server's answer, where it refuses the answers, as once the card ended.
  */
 export async function answerChoice(id: string, answers: Record<string, string>): Promise<void> {
   await checked(

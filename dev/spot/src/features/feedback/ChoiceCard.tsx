@@ -1,8 +1,4 @@
-// How a card of questions to choose shows in its thread: each question under its header's tag, with
-// every option and what it means, none picked at first, the one that Claude Code recommends marked
-// by a tag, a field to write another answer, and "I don't know"; Send answer once every question has
-// an answer; and, once the card ends, the answers that reached Claude Code, or a line that says the
-// question closed without one.
+// How a card of questions to choose shows in its thread, open and once ended.
 import { createSignal, For, type ParentProps, Show } from "solid-js";
 import Button from "../../elements/Button";
 import TextField from "../../elements/TextField";
@@ -19,14 +15,10 @@ import {
   type Pick,
 } from "./choices";
 
-// A short word in a small gray tag, as a question's header and the mark of a recommendation.
 function Tag(props: ParentProps) {
   return <span class="rounded-control bg-hover-deep px-1.5 text-small">{props.children}</span>;
 }
 
-// One question of an open card, its options picked as `pick` holds them, a press or a word written
-// calling `onPick` with what the user picked then. Its radios, for a question that takes one
-// answer, are one group by `name`.
 function Asked(props: {
   question: Question;
   name: string;
@@ -85,8 +77,6 @@ function Asked(props: {
   );
 }
 
-// The answers of an ended card, each under its question, or a line that says that the question
-// closed without one.
 function Ended(props: { choice: Choice }) {
   return (
     <Show
@@ -111,13 +101,12 @@ function Ended(props: { choice: Choice }) {
 
 /**
  * Shows `choice`, a card of questions that the turn of the comment or reply `id` asked. While it's
- * open, each question takes the user's picks as choices.ts works them out, and Send answer, enabled
- * once every question has an answer, sends the answers, notifying the user of why where the server
- * refuses them, as once the terminal answered first. Once it has ended, it shows the answers that
- * reached Claude Code, or that the question closed without one.
+ * open, it takes the user's picks as choices.ts works them out, and Send answer sends the answers
+ * once every question has one, notifying the user of why where the server refuses them, as once the
+ * terminal answered first. Once ended, it shows the answers that reached Claude Code, or that the
+ * question closed without one.
  */
 export default function ChoiceCard(props: { id: string; choice: Choice }) {
-  // What the user picked for each question, by its place; a question with no pick yet has none.
   const [picks, setPicks] = createSignal<Pick[]>([]);
   const answers = () => answersOf(props.choice.questions, picks(), t("choice.unknown"));
   const send = () => {

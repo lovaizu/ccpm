@@ -58,10 +58,7 @@ function KeysHint(props: { id: string }) {
  * `onSend` where the draft holds more than spaces and no call of it is under way, so that one send
  * makes one message, and notifies the user of an Error that it throws; while no key sends, a button
  * named `sendLabel` sends in its place. A key with which Claude Code inserts a newline breaks the
- * line. Where `onCancel` is given, a Cancel button calls it, after `actions`. Under the field, at
- * the right, quiet words name these keys once the page has read them, then come the buttons, so
- * the way to send is always at the bottom right. The words break their lines to leave the buttons
- * room, and a button that no longer fits wraps to a row below, still at the right.
+ * line. Where `onCancel` is given, a Cancel button calls it, after `actions`.
  */
 export default function MessageForm(props: {
   label: string;

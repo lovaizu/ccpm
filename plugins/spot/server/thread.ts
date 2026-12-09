@@ -1,6 +1,5 @@
-// The form of a thread of feedback, with each card of questions to choose that a turn asked, and
-// its check. The server, which keeps it, and the page, which reads it, import it, so it uses only
-// what JavaScript itself has.
+// The form of a thread of feedback, and its check. The server, which keeps it, and the page, which
+// reads it, import it, so it uses only what JavaScript itself has.
 import { isChoice, type Choice } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
 
@@ -40,9 +39,8 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
  * what it was busy with, said at once while the comment or reply waited, where it said one; it
  * stays once Claude Code's answer comes, and is never that answer. `handoff` is the sentence that
  * Claude Code ended its turn with, where it handed the comment or reply to a subagent, whose report
- * is then `answer`; it stays once the report comes. `choices` are the cards of questions to choose
- * that its turn asked, in the order asked, each but the last ended, as Claude Code asks one at a
- * time.
+ * is then `answer`; it stays once the report comes. `choices` are the cards of questions that its
+ * turn asked, in the order asked, each but the last ended, as Claude Code asks one at a time.
  */
 export type Exchange = {
   id: string;

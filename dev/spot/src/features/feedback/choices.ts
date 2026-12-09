@@ -1,6 +1,5 @@
-// What a card of questions to choose works out without drawing: how an option shows, its name apart
-// from Claude Code's mark of the one it recommends, what the user picked for each question as they
-// pick, and the answers that the picks give, in the form that the terminal's dialog gives them.
+// What a card of questions to choose works out without drawing: the user's picks, and the answers
+// that they give, in the form that the terminal's dialog gives them.
 import type { Answers, Question } from "../../state/feedback";
 
 /**
@@ -9,10 +8,10 @@ import type { Answers, Question } from "../../state/feedback";
  */
 export type Pick = { labels: string[]; written: string; isUnknown: boolean };
 
-/** A question that the user hasn't answered yet: no option picked, none written, and no "I don't know". */
+/** What the user picked for a question that they haven't answered yet. */
 export const NOTHING: Pick = { labels: [], written: "", isUnknown: false };
 
-/** What the user picked for a question once they say that they don't know: that alone. */
+/** What the user picked for a question once they say that they don't know. */
 export const UNKNOWN: Pick = { labels: [], written: "", isUnknown: true };
 
 // The words that Claude Code ends the label of the option it recommends with, as AskUserQuestion

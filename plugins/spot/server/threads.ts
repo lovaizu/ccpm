@@ -1,6 +1,5 @@
-// Which threads of feedback the page shows, and where each comment and reply in them stands, with
-// each card of questions to choose that its turn asked, which takes one answer of the page's while
-// it's open, until the user resolves the thread.
+// Which threads of feedback the page shows, and where each comment and reply in them and its cards
+// of questions stand, until the user resolves the thread.
 import type { Answers, Choice, Question } from "./choice";
 import { WrongMessage } from "./message";
 import type { Ending } from "./relay";
@@ -26,14 +25,11 @@ function placeOf(thread: Thread): Record<string, unknown> {
   };
 }
 
-// The open card of `exchange`, its last, where that one hasn't ended.
 function openChoiceOf(exchange: Exchange): Choice | undefined {
   const last = exchange.choices?.at(-1);
   return last?.ended === true ? undefined : last;
 }
 
-// Throws WrongMessage, naming what it accepts, where `answers` don't give each question of `choice`
-// an answer of text, and no other.
 function checkAnswers(choice: Choice, answers: Answers): void {
   const asked = choice.questions.map(({ question }) => question);
   const given = Object.keys(answers);
@@ -57,9 +53,9 @@ export class Threads {
   /**
    * Starts with `kept`, the threads that the server's last run left, in the order they were
    * opened, each comment or reply that still stood where it was without an answer, and each card
-   * still open ended with no answers, as the end of its turn, and of the call that asked the card,
-   * never reaches this run. Tells `tell` each change: the event `thread` with a thread
-   * opened or changed, and `resolved` with `{ id }` of a thread that left the page.
+   * still open ended with no answers, as the end of neither its turn nor its card reaches this run.
+   * Tells `tell` each change: the event `thread` with a thread opened or changed, and `resolved`
+   * with `{ id }` of a thread that left the page.
    */
   constructor(kept: Thread[], tell: (event: string, data: unknown) => void) {
     for (const thread of kept) {
@@ -220,10 +216,9 @@ export class Threads {
 
   /**
    * Takes the page's `answers` for the open card of the comment or reply `id`, for the mod, and
-   * gives true; gives false, taking none, where no thread holds an open card under `id`, as once
-   * the card ended, and where the card took an answer already, as the mod decides which answer ends
-   * it. Throws WrongMessage, naming the card's questions, where `answers` don't answer each of them,
-   * and no other, with text.
+   * gives true; gives false, taking none, where no open card under `id` waits for an answer, as once
+   * it ended or took one already. Throws WrongMessage, naming the card's questions, where `answers`
+   * don't answer each of them, and no other, with text.
    */
   choose(id: string, answers: Answers): boolean {
     const exchange = this.#exchange(id)?.exchange;

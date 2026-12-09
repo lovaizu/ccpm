@@ -1,6 +1,5 @@
-// How a thread shows in its open card in the lane: a chat of the user's comments and replies, of
-// Claude Code's words on each, and of each card of questions to choose that a turn asked, and the
-// field to reply in, with Resolve at its bottom right.
+// How a thread shows in its open card in the lane: a chat of the user's comments and replies and of
+// Claude Code's words and questions on each, and the field to reply in.
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
@@ -57,13 +56,12 @@ function Answer(props: { exchange: Exchange }) {
 
 /**
  * Shows `thread` as a chat: each comment and reply in the order sent, each followed by Claude Code's
- * quick word and its handoff, where they came, muted, then by each card of questions to choose that
- * its turn asked, as ChoiceCard shows it, then by its answer, or that the user interrupted its turn,
- * and before that by where it stands. While `open` is true, as the user sees it, its messages
- * scroll within it to the newest, and it counts each answer in it as seen. A reply, sent as
- * MessageForm sends, goes to the session as the thread's next prompt, and Resolve, its word alone
- * at the card's bottom right, takes the thread off the page, each notifying the user of why where
- * it fails.
+ * quick word and its handoff, where they came, muted, then by each card of questions that its turn
+ * asked, then by its answer, or that the user interrupted its turn, and before that by where it
+ * stands. While `open` is true, as the user sees it, its messages scroll within it to the newest,
+ * and it counts each answer in it as seen. A reply, sent as MessageForm sends, goes to the session
+ * as the thread's next prompt, and Resolve takes the thread off the page, each notifying the user
+ * of why where it fails.
  */
 export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   const [draft, setDraft] = createSignal("");

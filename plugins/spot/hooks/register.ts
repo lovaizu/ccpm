@@ -1,8 +1,7 @@
 // How spot meets the Claude Code session: the tools of /spot:up and /spot:dn, the server's start
-// again as the session resumes, the way each command and prompt of the page goes to the session
-// and each prompt's progress and answer go back to the server, and the way a question to choose
-// that a prompt's turn asks shows as a card in its thread and takes the page's answer or the
-// terminal's.
+// again as the session resumes, and the way each command, prompt, and answer to a card of the page
+// goes to the session and each prompt's progress, questions to choose, and answer go back to the
+// server.
 import type {
   AgentReportInput,
   EngineInterface,
@@ -87,12 +86,11 @@ type Waiting = { id: string; text: string; command: string; taken: (result: unkn
 type Ended = { id: string; answers?: Answers };
 
 /**
-/**
  * `turns` holds the id of the page's prompt that started each turn under way, by the turn's id,
  * `handed` the ids of the prompts whose turn handed them to a subagent, `answering` the id of
  * the prompt that each such subagent answers, by the subagent's id, `asking` what takes the page's
- * answer to the card that waits in each prompt's thread, by the prompt's id, and `ended` each card
- * that ended since the last pull.
+ * answer to each prompt's waiting card, by the prompt's id, and `ended` each card that ended since
+ * the last pull.
  */
 type State = {
   running?: Running;
@@ -260,13 +258,8 @@ async function runCommand(
   });
 }
 
-/**
- * Posts to the server how each card that ended since the last pull ended, then takes the page's
- * commands: a `choice`, the page's answers to the card in the thread of the prompt of its id, goes
- * to the question that waits there, and is dropped where none waits, as once the dialog answered;
- * every other command runs, its result going to the server. The cards' ends go from here, as the
- * engine refuses each call of a hook whose dispatch the user ended, as by closing the dialog.
- */
+// The cards' ends go to the server from here, not from the call that asked them, as the engine
+// refuses each call of a hook whose dispatch the user ended, as by closing the dialog.
 async function pull($: EngineInterface, state: State, socket: string): Promise<void> {
   if (state.isPulling) return;
   state.isPulling = true;
@@ -438,17 +431,14 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
 }
 
 /**
-/**
  * spot's mod: gives the session the tools mcp__spot__start and mcp__spot__stop, which /spot:up's and
  * /spot:dn's skills call. Once the server runs, it submits the page's prompts one at a time, tells
  * the model beside each to hand a question to a subagent in the background, and posts to the server,
  * under each prompt's id, Claude Code's quick word, where the prompt came while a turn ran, where
- * the prompt stands, each question to choose that its turn asks and how that card ended, and how
- * its turn ended, or the report of the subagent that it was handed to, which the main loop then
- * never gets; and posts the session as the page's header shows it. It answers such a question with
- * the page's answers where they come before the terminal's dialog answers, which closes the dialog.
- * It keeps the server as the session ends, and starts it again as `claude --resume` resumes that
- * session.
+ * the prompt stands, each question to choose that its turn asks and how it ended, and how its turn
+ * ended, or the report of the subagent that it was handed to, which the main loop then never gets;
+ * and posts the session as the page's header shows it. It keeps the server as the session ends, and
+ * starts it again as `claude --resume` resumes that session.
  */
 export const register: Register = (on) => {
   const state: State = {
@@ -502,12 +492,9 @@ export const register: Register = (on) => {
     return spawned;
   });
 
-  // A question to choose that the main loop asks in the turn of a prompt of the page shows as a card
-  // in that prompt's thread, while the terminal's dialog, which `next` opens, shows it too. The
-  // first answer ends the question: the page's, returned as the dialog's result while `next` is
-  // pending, which closes the dialog, or the dialog's, which a later answer of the page's finds no
-  // question for. A question of a turn that the user started in the terminal has no thread, so it
-  // stays in the dialog alone.
+  // The terminal's dialog, which `next` opens, shows the question beside the page's card, and the
+  // first answer ends it: the page's, returned while `next` is pending, closes the dialog. A
+  // question of a turn that the user started in the terminal has no thread, so it stays there.
   on("tool.call", { tool: "AskUserQuestion" }, async ($, e, next) => {
     const id = e.agentId === undefined ? state.inSession : undefined;
     if (id === undefined || !hasStarted(state, id) || state.running === undefined) return next(e);
