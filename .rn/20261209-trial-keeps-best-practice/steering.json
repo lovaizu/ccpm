@@ -12,7 +12,7 @@
               "The evaluator of a best practice that a work makes finds its files in the trial's folder at .rn/best-practices/<kind>/, as the worktree holds them.",
               "The trial's folder holds no file of .rn/ outside .rn/best-practices/, so no work's records reach the evaluator."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
