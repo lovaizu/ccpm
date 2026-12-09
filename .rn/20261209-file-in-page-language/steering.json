@@ -21,14 +21,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Write the unit tests that the translation's code still lacks in dev/spot/tests/unit, as the repository's checks and coverage ask, including the .tsx code that coverage doesn't count, such as translatedIn in Markdown.tsx, a check that a code block stays exactly as written, and a check that editing a file sends only its changed blocks to Haiku.",
-      "kind": "test-implementation",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "006",
       "task": "Mend the translation of a Markdown file so that the first paragraph of an alert, such as > [!NOTE] followed by a line of prose, reads in the page's language like any other paragraph, with a test that shows it: proseIn in dev/spot/src/elements/Markdown.tsx keys each block by the paragraph that leavesIn gives, while the page renders an alert's first paragraph as a new object (dev/spot/src/elements/rendered.ts:128), so the page never asks for its translation.",
       "kind": "code",
