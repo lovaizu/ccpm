@@ -65,6 +65,15 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "In PR mode, the user expands the unchanged lines between and around the diff's hunks, as in GitHub's Files changed, so they read a changed line in the rest of its file; the server gives the page both sides of a changed file for it, with unit tests at the coverage the checks take, and dist/ rebuilt.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

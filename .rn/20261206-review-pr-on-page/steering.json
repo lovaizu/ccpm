@@ -22,14 +22,6 @@
   },
   "tasks": [
     {
-      "id": "008",
-      "task": "In PR mode, the user expands the unchanged lines between and around the diff's hunks, as in GitHub's Files changed, so they read a changed line in the rest of its file; the server gives the page both sides of a changed file for it, with unit tests at the coverage the checks take, and dist/ rebuilt.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer",
-      "entry": "02-refactor"
-    },
-    {
       "id": "009",
       "task": "The switch between Local and PR in the page's header reads as one control: the chosen option's raised ground has the corners of the page's other controls inside a track a step rounder, as a card's, and lies within the page's faint line with a slight shadow, in place of square corners and a dark line that read as a text field; with dist/ rebuilt.",
       "kind": "code",

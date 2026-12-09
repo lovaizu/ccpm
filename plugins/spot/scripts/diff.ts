@@ -25,7 +25,7 @@ import { rootOf } from "../server/root";
 const MOST_BYTES = 1024 * 1024;
 // The most lines of context that git takes, which holds every line of a file, so that the diff with
 // it holds each side of the file whole.
-const WHOLE = "--unified=2147483647";
+const WHOLE_FILE = "--unified=2147483647";
 // --no-color, --no-ext-diff and the prefixes undo the user's settings that would change what the
 // page reads.
 const LOOK = ["--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"];
@@ -90,12 +90,17 @@ function filesOf(params: { base: string; path: string }): { changed: string[]; a
   };
 }
 
+// Where the first hunk of the diff's `lines` starts, which ends its header, or -1 where it has none.
+function firstHunk(lines: string[]): number {
+  return lines.findIndex((line) => line.startsWith("@@ "));
+}
+
 // `diff` with each line of its header naming the file by `path`, where git quotes a path with an
-// unusual character and puts a tab after one with a space. The header runs to the first hunk, and
-// /dev/null stands for the side where the file isn't.
+// unusual character and puts a tab after one with a space. /dev/null stands for the side where the
+// file isn't.
 function withPath(diff: string, path: string): string {
   const lines = diff.split("\n");
-  const hunk = lines.findIndex((line) => line.startsWith("@@ "));
+  const hunk = firstHunk(lines);
   return lines
     .map((line, at) => {
       if (hunk !== -1 && at >= hunk) return line;
@@ -139,11 +144,10 @@ function sidesIn(body: string[]): Sides {
 // more than MOST_BYTES together.
 function sidesOf(whole: string): Sides | null {
   const lines = whole.split("\n");
-  const hunk = lines.findIndex((line) => line.startsWith("@@ "));
+  const hunk = firstHunk(lines);
+  if (hunk === -1) return null;
   const header = lines.slice(0, hunk);
-  if (hunk === -1 || header.includes("--- /dev/null") || header.includes("+++ /dev/null")) {
-    return null;
-  }
+  if (header.includes("--- /dev/null") || header.includes("+++ /dev/null")) return null;
   const sides = sidesIn(lines.slice(hunk + 1));
   return Buffer.byteLength(sides.old) + Buffer.byteLength(sides.new) > MOST_BYTES ? null : sides;
 }
@@ -156,12 +160,12 @@ function diffOf(params: { base: string; path: string }): { diff: string; sides: 
       `${path} is a folder; "path" must be the path of a file from the repository's top, as pr gives it`,
     );
   }
-  const tracked = (context: string[]) =>
+  const sinceBase = (context: string[]) =>
     git(["--literal-pathspecs", "diff", ...LOOK, ...context, base, "--", path], params);
   // git diff leaves out a file that git doesn't hold yet, which --no-index diffs from nothing.
   const stdout =
     added.length === 0
-      ? tracked([])
+      ? sinceBase([])
       : git(["diff", "--no-index", ...LOOK, "--", "/dev/null", path], params);
   const bytes = stdout.byteLength;
   if (bytes > MOST_BYTES) {
@@ -174,7 +178,8 @@ function diffOf(params: { base: string; path: string }): { diff: string; sides: 
     throw new Refusal(`${path} is a binary file; spot shows the diffs of text files only`);
   }
   // A file that git doesn't hold yet is added whole, and "" shows no line of the file.
-  const sides = added.length === 0 && diff !== "" ? sidesOf(tracked([WHOLE]).toString()) : null;
+  const sides =
+    added.length === 0 && diff !== "" ? sidesOf(sinceBase([WHOLE_FILE]).toString()) : null;
   return { diff: withPath(diff, path), sides };
 }
 

@@ -64,9 +64,11 @@ export type Diff = { diff: string; sides: { old: string; new: string } | null };
 function sidesOf(result: unknown): Diff["sides"] {
   const { sides } = result as Record<string, unknown>;
   if (sides === null) return null;
-  const { old, new: now } = (sides ?? {}) as Record<string, unknown>;
-  if (typeof old !== "string" || typeof now !== "string") throw new Error(t("notice.noSides"));
-  return { old, new: now };
+  const given = (sides ?? {}) as Record<string, unknown>;
+  if (typeof given.old !== "string" || typeof given.new !== "string") {
+    throw new Error(t("notice.noSides"));
+  }
+  return { old: given.old, new: given.new };
 }
 
 /**
