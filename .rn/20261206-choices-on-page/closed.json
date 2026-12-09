@@ -37,6 +37,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Merge origin/main into the branch, resolving the conflicts in dev/spot/architecture.md, MessageForm.tsx, ThreadChat.tsx and state/feedback.ts so each keeps main's change and the card's, and build plugins/spot/dist/ again.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
