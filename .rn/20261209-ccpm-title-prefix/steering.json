@@ -17,15 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Change the title rule at .claude/rules/issue.md:29 so that an issue that no one plugin holds takes the title `ccpm: <what it should be>`.",
-      "kind": "general",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #185.",
