@@ -26,8 +26,7 @@
       "kind": "readme",
       "refactor": "refactor-doc",
       "evaluated": 2,
-      "next": "orchestrator",
-      "entry": "02-content"
+      "next": "fixer"
     },
     {
       "id": "005",
@@ -50,7 +49,8 @@
     "Task 003's tests found that the first paragraph of an alert, such as > [!NOTE], is never translated, though alerts are common in the documents a developer reviews; a task mends it, with its test. Its fallback in translatedIn that no translation reaches goes, as no reader meets it and it costs upkeep.",
     "Round 1 of task 003 holds but for one point: comments in FileMarkdown.test.ts that say again what the code shows, such as the file's header listing the tests and the comments on shownBy(), fileOf() and show(); Round 2 takes those out alone and keeps each comment that gives a reason the code can't show. translatedIn's fallback gets no test, as task 007 takes it out.",
     "Round 2 of task 003 holds: each comment left in the translation's tests gives a reason the code can't show.",
-    "Round 1 of task 004 holds but for one point: the README's Non-goals don't say that only Markdown and .txt files are translated, while its opening suggests HTML slides and diagrams, so a reader expects an HTML file or a code file's comments to read in the page's language too; Round 2 adds that line alone. The README keeps Claude Code 2.1.332 as its requirement, as Claude Code updates itself and no use has shown an older one without $.model.complete."
+    "Round 1 of task 004 holds but for one point: the README's Non-goals don't say that only Markdown and .txt files are translated, while its opening suggests HTML slides and diagrams, so a reader expects an HTML file or a code file's comments to read in the page's language too; Round 2 adds that line alone. The README keeps Claude Code 2.1.332 as its requirement, as Claude Code updates itself and no use has shown an older one without $.model.complete.",
+    "Round 2 of task 004 holds but for one point: nothing above Non-goals says that spot translates, so a reader who reviews files in the other of English and Japanese meets it first as a limit; a fix says it in the README's opening, beside its paragraph on HTML files, as the outcome's people decide by the opening whether spot is for them."
   ],
   "rn": "0.15.0"
 }
