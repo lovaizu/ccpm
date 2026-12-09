@@ -25,9 +25,9 @@
       "task": "Make the least that runs: a Markdown file whose prose is in the other language than the page shows reads in the page's language in its rendered view, each prose block translated by Haiku through the mod's $.model.complete while code, diagrams, and formulas stay, each translated block keeping its source lines for comments, the page's build in plugins/spot/dist made anew; mark with TODO(rn@ccpm): plain-text files, skipping a file already in the page's language, and keeping translations so that reopening and editing a file translate only what changed.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "weigh",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "002",
@@ -37,7 +37,7 @@
     },
     {
       "id": "003",
-      "task": "Write the unit tests of the translation's code in dev/spot/tests/unit, as the repository's checks and coverage ask.",
+      "task": "Write the unit tests that the translation's code still lacks in dev/spot/tests/unit, as the repository's checks and coverage ask, including the .tsx code that coverage doesn't count, such as translatedIn in Markdown.tsx and its fallback, and a check that a code block stays exactly as written.",
       "kind": "test-implementation",
       "refactor": "refactor-code"
     },
@@ -60,7 +60,8 @@
     "The user chose to translate with Haiku through the mod's $.model.complete, a single tool-less call on Claude Code's own credentials, over a subagent, as it starts sooner, costs less, and shows neither in the conversation nor in the agent list; it keeps .claude/rules/dev.md, as the text goes to Claude Code alone.",
     "The purpose is reading a file written in the other of English and Japanese in the language the page shows, so the prose of Markdown and plain-text files is translated in the rendered view; code, diagrams, formulas, code files, and the source view stay as written, as the issue asks, and a file already in the page's language isn't translated.",
     "The user judges the work by trying it on spot's page as it goes: with the page in English they open a Japanese document, and the other way round, checking that it reads soon, that code and diagrams stay, and that a comment on a translated block points to its source lines.",
-    "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json as it is and adds its CHANGELOG line under Unreleased."
+    "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json as it is and adds its CHANGELOG line under Unreleased.",
+    "Round 1 of task 001 holds but for one point: a translated block that holds a reference link such as [the guide][guide] or a footnote mark such as [^1], whose definition lies elsewhere in the file, shows raw brackets and loses its link, as wordsOf reads the translation without the file's definitions; Round 2 mends that alone. The .tsx code that no test checks goes to task 003, as it changes nothing that the developer reads."
   ],
   "rn": "0.14.2"
 }

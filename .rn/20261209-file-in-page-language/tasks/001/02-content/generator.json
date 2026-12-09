@@ -1,0 +1,22 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/src/elements/Markdown.tsx",
+  "dev/spot/src/elements/translation.ts",
+  "dev/spot/tests/unit/page/elements/translation.test.ts",
+  "dev/spot/tests/unit/page/features/file/FileMarkdown.test.ts",
+  "plugins/spot/dist/assets/_.404_-BfeQBFtB.js",
+  "plugins/spot/dist/assets/core-CNFVNd7P.js",
+  "plugins/spot/dist/assets/engine-javascript-BQHDEZS1.js",
+  "plugins/spot/dist/assets/index-ffpFl6Qz.js",
+  "plugins/spot/dist/assets/shiki-BprUDs9y.js",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-C48yPdaQ.js",
+  "plugins/spot/dist/index.html",
+  "plugins/spot/dist/assets/_.404_-Dcbk4xBB.js",
+  "plugins/spot/dist/assets/core-EjPh5uGW.js",
+  "plugins/spot/dist/assets/engine-javascript-DLsMS5wR.js",
+  "plugins/spot/dist/assets/index-BUkz3cgs.js",
+  "plugins/spot/dist/assets/shiki--ipv1toj.js",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-Dw19td81.js"
+ ]
+}

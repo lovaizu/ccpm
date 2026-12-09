@@ -19,7 +19,7 @@ import { classOf, type Look } from "./prose";
 import RemoteImage from "./RemoteImage";
 import { type Labels, type Mark, type Rendered, renderedOf } from "./rendered";
 import { isDark } from "./schemes";
-import { proseOf, wordsOf } from "./translation";
+import { definitionsOf, footnotesKept, proseOf, wordsOf } from "./translation";
 import UnshownImage from "./UnshownImage";
 
 /**
@@ -87,6 +87,7 @@ type How = {
   path: string;
   marks: Map<string, Mark>;
   labels: Labels;
+  definitions: string;
 };
 
 // The elements whose text runs between blocks only as space, which shows nothing there.
@@ -167,16 +168,17 @@ export function Unrendered(props: { code: Code }) {
   );
 }
 
-// The words of a paragraph or a heading in `translation`.
-function translatedIn(translation: string, how: How): JSX.Element {
-  const tree = wordsOf(translation);
+// The words of a paragraph or a heading in `translation`, each footnote mark as `written`, its
+// words as written, marks the footnote.
+function translatedIn(translation: string, written: ElementContent[], how: How): JSX.Element {
+  const tree = wordsOf(translation, how.definitions);
   const emoji = emojiOf(translation);
   if (emoji !== undefined) putEmoji(tree, emoji);
   const words = renderedOf(tree, translation, how.labels);
   const paragraph = words.tree.children.find((child) => child.type === "element");
   return paragraph === undefined
     ? translation
-    : all(paragraph.children, { ...how, marks: words.marks }, false);
+    : all(footnotesKept(paragraph.children, written), { ...how, marks: words.marks }, false);
 }
 
 // The words of `leaf`, rendered as `element`: in the translation that `how` gives, once it has
@@ -197,7 +199,7 @@ function wordsIn(element: Element, leaf: Leaf, how: How): JSX.Element {
     const translation = translated(source);
     return translation === undefined
       ? all(written, how, false)
-      : [space, translatedIn(translation, how)];
+      : [space, translatedIn(translation, written, how)];
   };
   return (
     <>
@@ -400,11 +402,12 @@ export default function Markdown(props: {
     backToReference: (reference, again) => t("markdown.backToReference", reference, again ?? 0),
     readYaml: yamlReaderOf(props.text),
   });
-  const rendered = createMemo((): Rendered => {
+  const rendered = createMemo((): Rendered & { definitions: string } => {
     const tree = treeOf(props.text);
+    const definitions = definitionsOf(tree);
     const emoji = emojiOf(props.text);
     if (emoji !== undefined) putEmoji(tree, emoji);
-    return renderedOf(tree, props.text, labels());
+    return { ...renderedOf(tree, props.text, labels()), definitions };
   });
   const look = () => props.look ?? "compact";
   let root: HTMLDivElement | undefined;
@@ -448,6 +451,7 @@ export default function Markdown(props: {
             path: props.path ?? "",
             marks: now.marks,
             labels: labels(),
+            definitions: now.definitions,
           },
           false,
         );

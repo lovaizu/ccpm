@@ -20,6 +20,10 @@ function fileOf(heading: string, paragraph: string): string {
 // The ids that the server gives the commands of the heading's and the paragraph's translations.
 const HEADING = "00000000-0000-4000-8000-000000000001";
 const PARAGRAPH = "00000000-0000-4000-8000-000000000002";
+// The ids of the commands of the translations of the paragraphs of two footnotes, which come after
+// the file's own blocks.
+const FIRST_NOTE = "00000000-0000-4000-8000-000000000003";
+const SECOND_NOTE = "00000000-0000-4000-8000-000000000004";
 
 let page: HTMLElement | undefined;
 let dispose: (() => void) | undefined;
@@ -28,13 +32,13 @@ afterEach(() => {
   page?.remove();
 });
 
-// Mounts the file docs/a.md of `text` rendered, as the page mounts it under its router, in English.
-async function show(text: string): Promise<HTMLElement> {
+// Mounts the file docs/a.md of `text` rendered, as the page mounts it under its router, in English,
+// the commands that it asks for given the ids `ids`, in order.
+async function show(text: string, ids = [HEADING, PARAGRAPH]): Promise<HTMLElement> {
   setLanguage("en");
   flush();
   open();
-  replyWithId("POST /api/commands, tree", HEADING);
-  replyWithId("POST /api/commands, tree", PARAGRAPH);
+  for (const id of ids) replyWithId("POST /api/commands, tree", id);
   const shown = document.createElement("div");
   page = shown;
   document.body.append(shown);
@@ -108,4 +112,43 @@ test("Given the translation of a task of a list, when it comes, then the task's 
     shownBy(sheet, "li p"),
     sheet.querySelector<HTMLInputElement>("li p > input:first-child")?.checked,
   ]).toEqual([[["1", " Check it"]], true]);
+});
+
+test("Given the translation of a paragraph with a reference link and the file's footnote marks in another order, when it comes, then the link leads where the file defines it, and each mark shows the number that the file gives its footnote", async () => {
+  const sheet = await show(
+    [
+      "# 案内",
+      "",
+      "[手引き][guide]の一[^a]と二[^b]。",
+      "",
+      "[guide]: https://example.com/guide",
+      "",
+      "[^a]: 一つ目。",
+      "",
+      "[^b]: 二つ目。",
+    ].join("\n"),
+    [HEADING, PARAGRAPH, FIRST_NOTE, SECOND_NOTE],
+  );
+  settleResult(HEADING, { text: "Guide" });
+  settleResult(PARAGRAPH, { text: "Two[^b] and one[^a] of [the guide][guide]." });
+  settleResult(FIRST_NOTE, { text: "The first." });
+  settleResult(SECOND_NOTE, { text: "The second." });
+  await settle();
+  flush();
+  const paragraph = sheet.querySelector<HTMLElement>('p[data-line="3"], [data-line="3"] p');
+  expect([
+    paragraph?.textContent,
+    [...(paragraph?.querySelectorAll("a") ?? [])].map((link) => [
+      link.textContent,
+      link.getAttribute("href"),
+      link.id,
+    ]),
+  ]).toEqual([
+    "Two2 and one1 of the guide.",
+    [
+      ["2", "#fn-b", "user-content-fnref-b"],
+      ["1", "#fn-a", "user-content-fnref-a"],
+      ["the guide", "https://example.com/guide", ""],
+    ],
+  ]);
 });
