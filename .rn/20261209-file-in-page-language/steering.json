@@ -25,7 +25,8 @@
       "task": "Fill the TODO(rn@ccpm): marks of the translation: plain-text files read in the page's language too, a file already in the page's language isn't translated, and translations are kept per block so that reopening a file or editing it translates only the blocks that changed. A block that holds an emoji shortcode, such as :tada:, goes to Haiku once, not again once the emoji load.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "003",
@@ -41,7 +42,7 @@
     },
     {
       "id": "005",
-      "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the translation: how a file's prose reaches Haiku through the mod and back with its source lines, and why, replacing DESIGN.md's statement that the page translates only its own words.",
+      "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the translation: how a file's prose reaches Haiku through the mod and back with its source lines, and why the page keeps the translations in the browser's storage, replacing DESIGN.md's statement that the page translates only its own words.",
       "kind": "architecture",
       "refactor": "refactor-doc"
     }
@@ -54,7 +55,8 @@
     "The user judges the work by trying it on spot's page as it goes: with the page in English they open a Japanese document, and the other way round, checking that it reads soon, that code and diagrams stay, and that a comment on a translated block points to its source lines.",
     "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json as it is and adds its CHANGELOG line under Unreleased.",
     "Round 1 of task 001 holds but for one point: a translated block that holds a reference link such as [the guide][guide] or a footnote mark such as [^1], whose definition lies elsewhere in the file, shows raw brackets and loses its link, as wordsOf reads the translation without the file's definitions; Round 2 mends that alone. The .tsx code that no test checks goes to task 003, as it changes nothing that the developer reads.",
-    "Round 2 of task 001 holds: its reference links and footnote marks work in a translated block. What the evaluator found left goes to the tasks whose part it is: the translate route and the CHANGELOG line to tasks 004 and 005, a block with an emoji shortcode that goes to Haiku twice to task 002, which keeps translations per block, and translatedIn's untested branches to task 003."
+    "Round 2 of task 001 holds: its reference links and footnote marks work in a translated block. What the evaluator found left goes to the tasks whose part it is: the translate route and the CHANGELOG line to tasks 004 and 005, a block with an emoji shortcode that goes to Haiku twice to task 002, which keeps translations per block, and translatedIn's untested branches to task 003.",
+    "Round 1 of task 002 holds but for one point: a plain-text paragraph goes to Haiku with the request for a block of Markdown, so Haiku may join its lines or wrap names in backticks, which the plain-text view shows as written; Round 2 mends that alone, so that a plain-text paragraph comes back as plain text with its line breaks kept. Its choices stand: translations kept in the browser's storage, the file's language judged over the whole file, and .txt files opening in the rendered view; task 005 says why the browser keeps them."
   ],
   "rn": "0.14.2"
 }
