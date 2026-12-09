@@ -19,14 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "011",
-      "task": "Make the comment on hold in plugins/spot/server/index.ts say what ends a card as dev/spot/architecture.md does.",
-      "kind": "code",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The work answers issue #132, which the user asked for at .rn/20261129-spot/steering.json:97 in #116.",

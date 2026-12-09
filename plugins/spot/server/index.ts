@@ -146,8 +146,9 @@ function serveFile(
 }
 
 /**
- * Holds for the mod what the page POSTs for it, or gives undefined for any other path. The first
- * answers to a card end it, so answers that come after, or after the card ended, get 409.
+ * Holds for the mod what the page POSTs for it, or gives undefined for any other path. A card takes
+ * the page's first answers and stays open until the mod posts how it ends, so answers that come
+ * after the first, or after the card ended, get 409.
  */
 function hold(
   request: Request,
