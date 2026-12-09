@@ -1,0 +1,61 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// How the page reads the unified diff of a file as git writes it: its hunks, each line of them with",
+        "// Which blocks the diff of a Markdown file shows rendered, in their order down the page: each leaf",
+        "// How the page shows the diff of a Markdown file rendered: the file in the working tree rendered as"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * Gives the hunks of `diff`, a file's unified diff as git writes it, in their order, the lines of",
+        " * its header aside; or [] for a diff of no hunk, as \"\" or a change of the file's mode alone.",
+        " * Gives the rendered diff of a Markdown file whose unified diff, as git writes it, is `diff`, and",
+        " * Gives the element, counted from 1 down `elements`, as renderedDiffOf() gives them, that what's",
+        " * Shows the diff of the Markdown file at `path` rendered, on a sheet of its own, from `text`, its"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "// change to the file, and on a new base of the pull request: a Markdown file rendered, with the",
+        "// blocks that the diff adds and removes marked, unless the user turned the switch to Source, or",
+        "// where the diff gives neither side of the file whole, and any other file as its unified diff.",
+        " * whose whole text on each side is `sides`, as RenderedDiff says. A removed block is a leaf block of"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "import { hunksOf, wholeSidesOf } from \"../../../../../src/features/diff/patch\";",
+        "} from \"../../../../../src/features/diff/renderedDiff\";",
+        "  await spot.did(\"press the removed line 10\", () => numberOf(removed, REMOVED).click());"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  expect(renderedDiffOf(DIFF, { old: OLD, new: NEW }).elements).toEqual([",
+        "  expect(hunksOf(diff)).toEqual([",
+        "  expect(markedOnDiff(ELEMENTS, { start: 9, end: 11, side: \"old\" })).toEqual({"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "    \"test\": \"bun test --isolate --conditions=browser\"",
+        "const ELEMENTS = renderedDiffOf(DIFF, { old: OLD, new: NEW }).elements;"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes PR mode's unified diff, the Source side of a Markdown file's diff or the diff of any other file, or who updates @pierre/diffs, learns from a failing case when the diff no longer draws, no longer takes a pick of a removed or added line, or no longer lays a thread beside its line; today the E2E case that checked this now checks only the rendered diff, and no other case draws the unified diff on the page."
+    }
+  ]
+}
