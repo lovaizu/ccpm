@@ -146,6 +146,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "plugins/spot/dist is built from the packages that dev/checks/typescript/bun.lock holds, so that CI's dist check passes.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

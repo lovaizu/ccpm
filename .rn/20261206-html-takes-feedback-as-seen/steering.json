@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "018",
-      "task": "plugins/spot/dist is built from the packages that dev/checks/typescript/bun.lock holds, so that CI's dist check passes.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "019",
       "task": "spot's README claims of what loads from other sites only what holds: an image in a Markdown file and an HTML file that the user opens.",
       "kind": "readme",
