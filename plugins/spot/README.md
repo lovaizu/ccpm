@@ -28,9 +28,8 @@ spot is in development, at version 0.2.0.
 
 - macOS or Linux: `uname` shows it.
 - Claude Code 2.1.332 or later: `claude --version` shows it.
-- Plugins' function hooks, which `/spot:up` runs on, turned on for your account by Claude Code,
-  as you can't turn them on yourself: once you install spot, typing `/spot:up` in Claude Code lists
-  spot's command.
+- Mods, the plugin hooks that `/spot:up` runs on, kept on as Claude Code sets them by default: in
+  a folder that holds no mod, `claude plugin test` prints `no hooks module to load`.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
   `bun --version` shows it.
 - Git, as spot lists your repository's files with it: `git --version` shows it.
@@ -200,9 +199,9 @@ stood, marked as removed. **Source** in the file's header, and any other file, s
 colored by its language, and a press beside a change shows the unchanged lines around it. You
 select added or removed lines of the diff, or blocks of the rendered file, and comment on them, as
 on a file. The prompt names the file, the lines, and their side of the diff: old for removed lines,
-and new for the rest. The prompt also says that the comment is on the pull
-request's diff, so Claude Code commits and pushes each fix to the pull request. **Local** brings
-back your repository's files as they stand.
+and new for the rest. The prompt also says that the comment is on the pull request's diff, so Claude
+Code commits and pushes each fix to the pull request. **Local** brings back your repository's files
+as they stand.
 
 ### "Does the diff show what the pull request holds?"
 

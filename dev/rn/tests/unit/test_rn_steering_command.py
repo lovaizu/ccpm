@@ -1,11 +1,12 @@
 """The unit cases of steering/command.py, steering's command line as the orchestrator runs it: each
-aim taken in, a task it leaves out canceled into closed.json, each mark of the target's stage, each
-written to the steering alone, what's due read, each start of a task's next role by its id with
-what it's given, the weighing given the task's Rounds, the records of another version of rn brought
-into this one, and each refusal: a steering missing or out of its schema, an aim that isn't JSON,
-leaves its schema, or that the steering refuses, a mark that the steering refuses, a hand-over or
-an end with a TODO left, a start that can't be, records of another version out of this rn's form,
-and arguments of another form."""
+aim taken in, a task it leaves out canceled and one it says is completed closed into closed.json,
+each mark of the target's stage, each written to the steering alone, what's due read, each start of
+a task's next role by its id with what it's given, the weighing given the task's Rounds, the records
+of another version of rn brought into this one, an older rn's next weigh read as orchestrator, and
+each refusal: a steering missing or out of its schema, an aim that isn't JSON, leaves its schema, or
+that the steering refuses, a mark that the steering refuses, a hand-over or an end with a TODO left,
+a start that can't be, records of another version out of this rn's form, and arguments of another
+form."""
 
 from __future__ import annotations
 
@@ -98,6 +99,27 @@ def test_a_task_the_aim_leaves_out_is_canceled_into_the_closed_tasks(made: WorkP
     assert (code, closed) == (0, [earlier, {**rn_files.tasks()[0], "closed": "canceled"}])
 
 
+def test_a_task_the_aim_says_is_completed_closes_into_the_closed_tasks(made: WorkPlace) -> None:
+    """Given a steering whose command waits on the orchestrator's weighing of 01-content.
+    When an aim that keeps both tasks and says the command is completed is given to `steering
+    aim`.
+    Then the guide is due to make, closed.json holds the command, completed, and the command's
+    Rounds are gone, as no role starts for it."""
+    at(made, next="orchestrator", entry="01-content", evaluated=1)
+    rn_files.write_json(os.path.join(rounds_of(made), "01-content", "generator.json"), MADE)
+    aim = rn_files.aim([{**rn_files.tasks()[0], "next": "completed"}, rn_files.tasks()[1]])
+    assert call(made, "aim", words=json.dumps(aim)) == (
+        0,
+        f"make\t{rn_files.GUIDE_ID}\treadme\tgenerator\n",
+        "",
+    )
+    with open(made.closed, encoding="utf-8") as f:
+        closed = json.load(f)["tasks"]
+    command = {**rn_files.tasks()[0], "next": "orchestrator", "entry": "01-content"}
+    assert closed == [{**command, "evaluated": 1, "closed": "completed"}]
+    assert not os.path.exists(rounds_of(made))
+
+
 @pytest.mark.parametrize(
     ("words", "says"),
     [
@@ -115,7 +137,7 @@ def test_an_aim_that_can_not_be_taken_in_is_refused_and_changes_nothing(
     leaves its schema, makes the command again, or names an id that no task left has.
     When it's given to `steering aim`.
     Then it gives 1 saying why, and changes nothing."""
-    at(made, next="weigh", entry="02-content", evaluated=2)
+    at(made, next="orchestrator", entry="02-content", evaluated=2)
     code, _, err = call(made, "aim", words=words)
     assert (code, says in err, unchanged(made)) == (1, True, True)
 
@@ -280,14 +302,14 @@ def test_a_weighing_takes_the_folder_of_the_tasks_rounds(made: WorkPlace) -> Non
     When its next role is started.
     Then it gives the weighing, with the folder of all the task's Rounds, as the orchestrator
     weighs each fact of them itself, and changes nothing."""
-    at(made, next="weigh", entry="01-content")
+    at(made, next="orchestrator", entry="01-content")
     folder = os.path.join(rounds_of(made), "01-content")
     for role in ("generator", "evaluator"):
         rn_files.write_json(os.path.join(folder, f"{role}.json"), {"result": "x"})
     before = held(made)
     assert call(made, "start", rn_files.COMMAND_ID) == (
         0,
-        f"weigh\t{rounds_of(made)}{os.sep}\n",
+        f"orchestrator\t{rounds_of(made)}{os.sep}\n",
         "",
     )
     assert held(made) == before
@@ -404,3 +426,36 @@ def test_closed_tasks_of_another_version_out_of_this_rns_form_are_named(made: Wo
     git(made.worktree, "commit", "-q", "-m", "closed")
     code, _, err = call(made, "due")
     assert (code, "closed.json" in err, unchanged(made)) == (1, True, True)
+
+
+def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: WorkPlace) -> None:
+    """Given a steering of another version whose command waits on next weigh, as an older rn
+    wrote the orchestrator's weighing, in 01-content.
+    When `steering due` runs, then the command's next role is started.
+    Then the command is due to the orchestrator, which is given the folder of its Rounds, and the
+    steering stays as it was."""
+    value = rn_files.steering()
+    value["rn"] = "0.14.1"
+    value["tasks"][0].update(next="weigh", entry="01-content")
+    steering(made, value)
+    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\torchestrator\n", "")
+    assert call(made, "start", rn_files.COMMAND_ID) == (
+        0,
+        f"orchestrator\t{rounds_of(made)}{os.sep}\n",
+        "",
+    )
+    assert unchanged(made)
+
+
+def test_a_closed_task_that_an_older_rn_wrote_with_weigh_is_read(made: WorkPlace) -> None:
+    """Given a steering of another version, and closed.json whose task closed with next weigh,
+    as an older rn wrote it.
+    When an aim that adds a task is given to `steering aim`.
+    Then the new task takes the id past the closed one, and closed.json keeps it as it was."""
+    steering(made, {**rn_files.steering(ids=()), "rn": "0.14.1"})
+    earlier = {**rn_files.tasks()[0], "next": "weigh", "closed": "canceled"}
+    rn_files.write_json(made.closed, {"tasks": [earlier]})
+    code, _, _ = call(made, "aim", words=json.dumps(rn_files.aim(rn_files.TASKS[:1])))
+    assert (code, [each["id"] for each in held(made)["tasks"]]) == (0, ["002"])
+    with open(made.closed, encoding="utf-8") as f:
+        assert json.load(f) == {"tasks": [earlier]}

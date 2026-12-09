@@ -20,14 +20,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "014",
-      "task": "The branch takes in origin/main with no conflict left: plugins/rn/domain/scripts/steering/record.py's and form.py's opening docstrings, cut by the comment review, tell what main added to them (record.py: each task that the aim says is completed closed as completed; form.py: read_as), in the trimmed form; and plugins/spot/README.md's paragraph at line 203 wraps as the paragraphs around it.",
-      "kind": "code",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "PR mode's diff runs from the merge base of the branch and the pull request's base branch to the working tree, read by git on the user's machine, so that each fix shows at once, before its push; gh gives only the base branch's name.",

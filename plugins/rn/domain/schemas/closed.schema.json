@@ -43,7 +43,7 @@
       "$ref": "steering.schema.json#/definitions/task/properties/entry"
      },
      "closed": {
-      "description": "How the task closed: completed, once its last role's result ended it; canceled, once the orchestrator's aim left it out.",
+      "description": "How the task closed: completed, once its last role's result ended it or the orchestrator's aim said so; canceled, once the orchestrator's aim left it out.",
       "enum": [
        "completed",
        "canceled"
