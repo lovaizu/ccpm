@@ -11,7 +11,8 @@
             "assumptions": [
               "Read as whoever opens an issue reads it, the rule leads them to begin the title of an issue that no one plugin holds with `ccpm:`.",
               "With `ccpm:` beside `rn:` and `spot:`, a reader of the list sees where each piece of work lies from the first word alone."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
