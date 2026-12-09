@@ -19,14 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "020",
-      "task": "dev/spot/architecture.md names each permission of the HTML file's sandbox, allow-popups-to-escape-sandbox included, with why.",
-      "kind": "architecture",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The user doesn't talk in this session: a go-between session reads the output and relays the user's answers here, so each question is written to stand on its own.",

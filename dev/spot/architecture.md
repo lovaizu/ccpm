@@ -250,13 +250,16 @@ sequenceDiagram
   Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
   each start too, which needs a new `sbx port publish` each time.
 - **An HTML file shows in a frame, sent with a `Content-Security-Policy` that sandboxes it with
-  scripts, forms, dialogs, pop-ups, and downloads allowed, but no origin of its own, and with
-  `frame-ancestors 'self'`.** The file's own styles and scripts run, so the file shows as it looks
-  and works as in a browser. The frame keeps the file's styles off the page's. With no origin of its
-  own, what the file runs reads neither the page, which holds the token, nor spot's API. Each file
-  that it loads from the server goes out with the same policy, so a module, a page that it opens, or
-  the file opened in a tab of its own runs sandboxed too. Only spot's page can frame the file. The
-  server reads each file again for each request, because Claude Code changes it.\
+  scripts, forms, dialogs, pop-ups, and downloads allowed, pop-ups free of the sandbox, but no
+  origin of its own, and with `frame-ancestors 'self'`.** The file's own styles and scripts run, so
+  the file shows as it looks and works as in a browser. The frame keeps the file's styles off the
+  page's. With no origin of its own, what the file runs reads neither the page, which holds the
+  token, nor spot's API. Each file that it loads from the server goes out with the same policy, so a
+  module, a page that it opens, or the file opened in a tab of its own runs sandboxed too. A pop-up
+  leaves the sandbox, so that a link that opens another site in a new tab works there as in a
+  browser, while a file of spot's server that opens in it still runs sandboxed by the policy that
+  it comes with. Only spot's page can frame the file. The server reads each file again for each
+  request, because Claude Code changes it.\
   Over: the frame's `sandbox` attribute alone, as the file opened at its address in a tab of its
   own would then run with the page's origin.
 - **The server lets in a read under `/html/` from the `null` origin, and sends each file there

@@ -162,6 +162,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "dev/spot/architecture.md names each permission of the HTML file's sandbox, allow-popups-to-escape-sandbox included, with why.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
