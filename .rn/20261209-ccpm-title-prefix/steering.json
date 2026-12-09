@@ -1,0 +1,36 @@
+{
+  "ost": {
+    "outcome": "A reader of the list of ccpm's issues sees at a glance from the first word of each title where its work lies: one plugin, or all of ccpm.",
+    "opportunities": [
+      {
+        "opportunity": "An issue that no one plugin holds has a title that names no place, so it stands out from the rest of the list, such as #176 and #177.",
+        "solutions": [
+          {
+            "solution": "The rule of issue titles in .claude/rules/issue.md gives an issue that no one plugin holds the title `ccpm: <what it should be>`, and the open issues with no prefix, #176, #177, and #185, get `ccpm:` at the head of their titles.",
+            "target": true,
+            "assumptions": [
+              "Read as whoever opens an issue reads it, the rule leads them to begin the title of an issue that no one plugin holds with `ccpm:`.",
+              "With `ccpm:` beside `rn:` and `spot:`, a reader of the list sees where each piece of work lies from the first word alone."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change the title rule at .claude/rules/issue.md:29 so that an issue that no one plugin holds takes the title `ccpm: <what it should be>`.",
+      "kind": "general"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #185.",
+    "The user chose `ccpm:` as the first word of the title of an issue that no one plugin holds, as it is the repository's name and stands beside `rn:` and `spot:`.",
+    "The user chose to change only the titles of issues; the titles of pull requests and commits stay as the recent ones are, as the issue's desired state names issues alone.",
+    "The user chose to put `ccpm:` at the head of the titles of the open issues with no prefix, #176, #177, and #185, once the rule is made; a new title keeps each issue's link and number.",
+    "The user judges the work by reading the changed line of the rule and the list of issues; no other check is run."
+  ],
+  "rn": "0.14.2"
+}
