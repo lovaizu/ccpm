@@ -65,6 +65,14 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Mend the page so that a link to the session that ends while blocks wait for their translation shows its notice once: lose() in dev/spot/src/state/session.ts shows it, and translate() in dev/spot/src/state/translations.ts shows the same message again for the blocks that abandon() fails, though architecture.md's decision says one notice says it.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

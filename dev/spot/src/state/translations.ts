@@ -7,6 +7,7 @@ import { language, type LanguageName } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
 import { ask, textOf } from "./commands";
 import { showError } from "./notices";
+import { link } from "./session";
 
 // At most this many blocks go to Haiku at once, in the order the page reads them, the first ones
 // down the file first, so that the top of the file reads in the page's language soonest and the
@@ -31,7 +32,7 @@ const asked = new Set<string>();
 const waiting: Block[] = [];
 let running = 0;
 // Each reason that a translation failed that the user has heard, as every block of a file fails
-// alike, such as where the link to the session ended.
+// alike.
 const told = new Set<string>();
 
 // The translation of the block of `key` that the browser keeps, or undefined where it keeps none.
@@ -74,8 +75,8 @@ async function translate(block: Block): Promise<void> {
   } catch (error) {
     /* istanbul ignore if -- ask() and textOf() throw Error alone */
     if (!(error instanceof Error)) throw error;
-    // The block stays as written.
-    if (told.has(error.message)) return;
+    // The block stays as written. Where the link to the session ended, session.ts has told why.
+    if (link() === "lost" || told.has(error.message)) return;
     told.add(error.message);
     showError(error);
   }
@@ -98,7 +99,8 @@ function startWaiting(): void {
  * language in use, as Haiku gave it on this page or on one before, or undefined until it has come,
  * or where it failed. The first time that a block whose translation the browser doesn't keep is
  * read in a language and a form, it goes to Haiku, after the blocks read before it, at most 8 at a
- * time; where its translation fails, the page notifies the user of why, once for each reason. Where
+ * time; where its translation fails, the page notifies the user of why, once for each reason, and
+ * not where the link to the session ended, as connect() of session.ts notifies of that. Where
  * the browser's room for the page is full as a translation comes, the browser forgets the
  * translations kept before and keeps that one.
  */
