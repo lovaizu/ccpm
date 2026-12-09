@@ -1,0 +1,153 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "spot's README tells PR mode for its user: the non-goal on diffs goes, and How it works answers how they review a pull request's diff on the page; the CHANGELOG adds 0.3.0, and plugin.json and the README say version 0.3.0.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "spot's version stays 0.2.0 in plugin.json and the README, and the CHANGELOG gives PR mode under ## [Unreleased] with no heading of a version.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "spot's mod, scripts, and server give the page the files that the branch's pull request changes and each file's unified diff, from the merge base with the pull request's base branch to the working tree, and a comment on the diff carries the side of its lines into a prompt that says it's on the pull request's diff, with unit tests at the coverage the checks take.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "spot's page switches between Local and PR in its header; in PR mode, its file tree lists the changed files and a file opens as its unified diff drawn by @pierre/diffs with the page's Shiki colors, where the user selects added or removed lines and comments on them as on a file, the diff updating on each change; with unit tests at the coverage the checks take, and dist/ rebuilt.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "The page keeps its mode, Local or PR, in the view in .spot/, with the file picked and the card open, so that the next /spot:up opens a review in PR mode where the user left it.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "spot's architecture document, dev/spot/architecture.md, tells PR mode as built: the scripts pr and diff, the side of a comment's lines, and how the page switches between Local and PR.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "spot's Playwright E2E tests cover the golden path of PR mode: switch to PR, open a changed file's diff, comment on a removed and an added line with each thread beside its line, and see the fix in the diff, so that an update of @pierre/diffs that breaks the page fails a test.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "In PR mode, the user expands the unchanged lines between and around the diff's hunks, as in GitHub's Files changed, so they read a changed line in the rest of its file; the server gives the page both sides of a changed file for it, with unit tests at the coverage the checks take, and dist/ rebuilt.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "The switch between Local and PR in the page's header reads as one control: the chosen option's raised ground has the corners of the page's other controls inside a track a step rounder, as a card's, and lies within the page's faint line with a slight shadow, in place of square corners and a dark line that read as a text field; with dist/ rebuilt.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "In PR mode, a thread on a line that the user expanded sits beside that line, as one on a line of git's diff does, in place of beside the file's header.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "In PR mode, a Markdown file opens rendered as in Local mode, its diff shown on the rendered page: the new side's blocks whose lines were added marked as added, the old side's removed blocks rendered in place and marked as removed, each picked for a comment on its source lines and side as a line of the diff is; Source shows the unified diff as now; with unit tests at the coverage the checks take, the E2E test of PR mode covering a comment on a rendered added block and a rendered removed block, and dist/ rebuilt.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "spot's README, CHANGELOG, and dev/spot/architecture.md tell that PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered, and the architecture's Decision on the unified diff alone says why it now holds for Source only.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Every comment in the repository's source code, its TypeScript, Python, and shell scripts under plugins/, dev/, and .claude/hooks/, says only what a maintainer would be at a loss without: an offered name's interface, what it takes, gives, and refuses, where its types don't say it, and the reason for code that looks odd; each comment that says what the code or its tests already show is cut, and each that says what the code no longer does is corrected. The code's behavior stays as it is, as its unit and E2E tests show, and plugins/spot/dist/ is rebuilt.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "The branch takes in origin/main with no conflict left: plugins/rn/domain/scripts/steering/record.py's and form.py's opening docstrings, cut by the comment review, tell what main added to them (record.py: each task that the aim says is completed closed as completed; form.py: read_as), in the trimmed form; and plugins/spot/README.md's paragraph at line 203 wraps as the paragraphs around it.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "spot's CHANGELOG gives PR mode under ## [Unreleased] in one short sentence that says what changed for its users, leaving how it works to the README, as .claude/rules/plugin-development.md's The version and the CHANGELOG says.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "The chosen option of the switch between Local and PR, and between Rendered and Source, has no shadow, only its rounded corners and the page's faint line, as dev/spot/DESIGN.md says lines draw the structure, not shadows; the token added for the shadow goes, and dist/ is rebuilt.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "plugins/spot/scripts/diff.ts's opening comment says that it refuses a folder that holds a change and gives \"\" with no sides for one that holds none, as the decision on it says; and spot's short description in plugins/spot/.claude-plugin/plugin.json, .claude-plugin/marketplace.json, and the repository's README.md names the diff of the branch's pull request as spot's README's opening sentence does.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

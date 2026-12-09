@@ -22,7 +22,7 @@ test("Given the stream of a server that kept the work, when the page connects, t
     keptView(),
     language(),
     widthOf("lane"),
-    threadsOn(ready.threads[0].path),
+    threadsOn(ready.threads[0].path, false),
   ];
   stop();
   await settle();
@@ -45,7 +45,7 @@ test("Given the stream of the server's events, when each comes, then the page ta
   const stop = connect();
   await settle();
   flush();
-  const shown = [session(), changesOf("README.md"), [...countsByPath()], link()];
+  const shown = [session(), changesOf("README.md"), [...countsByPath(false)], link()];
   stop();
   expect(shown).toEqual([events[4], changed + 1, [], "open"]);
 });

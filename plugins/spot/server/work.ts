@@ -1,8 +1,6 @@
-// What spot keeps of the work in the repository's .spot/, so that the next run of its server
-// goes on where the user left off: the threads, and where the user stands among them, the answers
-// they've seen, the file they picked, the card open in the lane, and whether a Markdown or an HTML
-// file shows rendered; and its form on disk, a
-// .gitignore that keeps all of .spot/ out of git and state.json with the rest.
+// What spot keeps of the work in the repository's .spot/, so that the next run of its server goes
+// on where the user left off, and its form on disk: a .gitignore that keeps all of .spot/ out of
+// git, and state.json with the rest.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";
@@ -21,10 +19,17 @@ export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: strin
 /**
  * Where the user stands in the work, as the page tells it: the ids of the comments and replies
  * whose answers the user has seen, the path of the file picked, from the repository's top, the
- * card open in the lane of that file, and whether a Markdown or an HTML file shows rendered, true
- * or absent, or as its source lines, false.
+ * card open in the lane of that file, whether a Markdown or an HTML file shows rendered, true or
+ * absent, or as its source lines, false, and the mode, PR, `"pr"`, where the page shows the pull
+ * request's diff, or absent where it shows the repository's files, Local.
  */
-export type View = { seen: string[]; picked?: string; open?: Open; rendered?: boolean };
+export type View = {
+  seen: string[];
+  picked?: string;
+  open?: Open;
+  rendered?: boolean;
+  mode?: "pr";
+};
 
 /** The work as kept: the threads, in the order they were opened, and where the user stands. */
 export type Work = { threads: Thread[]; view: View };
@@ -47,12 +52,12 @@ function openOf(value: unknown): Open | undefined {
 
 /**
  * Gives where the user stands of a JSON value, `{ "seen": [<id>, ...], "picked"?: <path>, "open"?:
- * <card>, "rendered"?: <boolean> }`, as the page sends it. Throws WrongMessage, naming what it
+ * <card>, "rendered"?: <boolean>, "mode"?: "pr" }`, as the page sends it. Throws WrongMessage, naming what it
  * accepts, for any other.
  */
 export function viewOf(value: unknown): View {
   if (!isObject(value)) throw new WrongMessage("a view must be a JSON object");
-  const { seen, picked, rendered } = value;
+  const { seen, picked, rendered, mode } = value;
   if (!Array.isArray(seen) || !seen.every(isText)) {
     throw new WrongMessage('a view\'s "seen" must be a list of the ids of comments and replies');
   }
@@ -66,12 +71,18 @@ export function viewOf(value: unknown): View {
       'a view\'s "rendered" must be false where a Markdown or an HTML file shows its source lines, true or left out where it shows rendered',
     );
   }
+  if (mode !== undefined && mode !== "pr") {
+    throw new WrongMessage(
+      'a view\'s "mode" must be "pr" where the page shows the pull request\'s diff, or left out where it shows the repository\'s files',
+    );
+  }
   const open = openOf(value.open);
   return {
     seen,
     ...(picked !== undefined && { picked }),
     ...(open && { open }),
     ...(rendered !== undefined && { rendered }),
+    ...(mode !== undefined && { mode }),
   };
 }
 

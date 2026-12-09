@@ -22,6 +22,7 @@ test("Given a view with every field and the thread card open, when viewOf reads 
       picked: "README.md",
       open: { kind: "thread", id: "t1", extra: 1 },
       rendered: false,
+      mode: "pr",
       extra: 1,
     }),
   ).toEqual({
@@ -29,6 +30,7 @@ test("Given a view with every field and the thread card open, when viewOf reads 
     picked: "README.md",
     open: { kind: "thread", id: "t1" },
     rendered: false,
+    mode: "pr",
   });
 });
 
@@ -116,6 +118,14 @@ test("Given rendered as text, when viewOf reads the view, then it refuses, namin
     type: WrongMessage,
     message:
       'a view\'s "rendered" must be false where a Markdown or an HTML file shows its source lines, true or left out where it shows rendered',
+  });
+});
+
+test("Given the mode as Local, when viewOf reads the view, then it refuses, naming mode", () => {
+  expect(thrown(() => viewOf({ seen: [], mode: "local" }))).toEqual({
+    type: WrongMessage,
+    message:
+      'a view\'s "mode" must be "pr" where the page shows the pull request\'s diff, or left out where it shows the repository\'s files',
   });
 });
 

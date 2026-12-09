@@ -1,18 +1,6 @@
-// spot in the Claude Code session: the tool that /spot:up's skill calls, which starts spot's server
-// and gives what /spot:up tells the user, the tool that /spot:dn's skill calls, which stops it, the
-// start of the server again as the session that it ran in resumes, the pull of each command that
-// the page sends, which commands.ts routes, the order in which the page's prompts go to the
-// session, one at a time, and where each prompt of the page stands, waiting while Claude Code is
-// busy or in the turn that it started, and how that turn ended, which go back to the server under
-// that prompt's id; which background subagent answers a question of the page in Claude Code's
-// place, the one that the main loop starts in that prompt's turn, whose report then goes to the
-// server as that prompt's answer, and to the server alone, and the sentence that the turn that
-// handed it on ends with, as a note beside that answer to come, as soon as that turn ends; when
-// Claude Code's quick word is
-// asked for a prompt of the page, at once while it's busy with a turn, which goes to the server
-// under that prompt's id too; and when the session that the page's header shows is told to
-// the server: as the server starts, as each turn starts and ends, and once the conversation is
-// cleared or compacted.
+// How spot meets the Claude Code session: the tools of /spot:up and /spot:dn, the server's start
+// again as the session resumes, and the way each command and prompt of the page goes to the session
+// and each prompt's progress and answer go back to the server.
 import type {
   AgentReportInput,
   EngineInterface,
@@ -33,20 +21,13 @@ import { isPublished } from "./published";
 import { keepServed, takeServed, type Served } from "./resume";
 import { addressOf, startResultOf, judgmentOf, type Judgment } from "./sandbox";
 
-// How often the mod asks the server for the page's commands.
 const PULL_MS = 250;
 // The host that the mod's requests name; the Unix socket, not the name, reaches the server.
 const SOCKET_URL = "http://spot";
-// What the server prints once it listens: `ready` and the page's address.
 const READY = /^ready (\S+)$/m;
-// The input schema of the tools start and stop, which take no input.
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
 
-/**
- * The server this session runs: where it listens and its token, the page's address, the mod's
- * socket, the pull of the page's commands, whether /spot:dn asked it to stop, and what settles once
- * it has ended.
- */
+/** The server this session runs. */
 type Running = {
   served: Served;
   url: string;
@@ -57,8 +38,6 @@ type Running = {
 };
 // Also in the server, as server/relay.ts's Command.
 type Command = { id: string; command: string; params: Params };
-// Where a prompt of the page stands once the mod has it: the steps of server/thread.ts's Progress
-// that the mod hears.
 type Progress = Exclude<ThreadProgress, "taken">;
 
 // 128 random bits in URL-safe Base64 without padding, 22 characters, as server/settings.ts checks
@@ -71,11 +50,6 @@ function newToken(): string {
     .replace(/=+$/, "");
 }
 
-/**
- * Starts the server, resolving with the page's address once it prints `ready` and the address, and
- * rejecting with what it wrote on its standard error where it stops before that. `stopped` runs,
- * with what it wrote there, once the server stops after it was ready.
- */
 function serve(
   $: EngineInterface,
   env: Record<string, string>,
@@ -104,15 +78,12 @@ function serve(
   });
 }
 
-/** A prompt of the page waiting to go to the session, and what hears whether the session took it. */
 type Waiting = { id: string; text: string; command: string; taken: (result: unknown) => void };
 
 /**
- * The server this session runs, where /spot:up started one, the session as the page's header shows
- * it, whether a pull is under way, the prompts of the page waiting to go to the session, the id of
- * the one in the session whose turn hasn't ended, the id of the prompt that each turn under way
- * started, by the turn's id, the ids of the prompts whose turn under way handed them to a
- * subagent, and the id of the prompt that each such subagent answers, by the subagent's id.
+ * `turns` holds the id of the page's prompt that started each turn under way, by the turn's id,
+ * `handed` the ids of the prompts whose turn handed them to a subagent, and `answering` the id of
+ * the prompt that each such subagent answers, by the subagent's id.
  */
 type State = {
   running?: Running;
@@ -125,15 +96,10 @@ type State = {
   answering: Map<string, string>;
 };
 
-/** Whether the turn of the main loop that the page's prompt `id` starts has started. */
 function hasStarted(state: State, id: string): boolean {
   return [...state.turns.values()].includes(id);
 }
 
-/**
- * Posts `message` to the server at `path`, for the page, where the server runs, and tells the user,
- * with `lost`, what didn't reach the page where the server can't take it.
- */
 async function postToPage(
   $: EngineInterface,
   state: State,
@@ -153,17 +119,11 @@ async function postToPage(
   }
 }
 
-/** Posts to the server that the prompt `id` of the page stands at `progress`. */
 function postProgress($: EngineInterface, state: State, id: string, progress: Progress): void {
   void postToPage($, state, "/progress", { id, progress }, "where a comment stands");
 }
 
-/**
- * Asks a tool-less fork of the session's own conversation to say what it's busy with, of the
- * page's prompt `text`, and posts its reply to the server as Claude Code's quick word in the thread
- * of the prompt `id`. Posts nothing where the fork gives no text, as Claude Code's own answer
- * comes all the same; tells the user where the fork refused the request itself.
- */
+// Claude Code's quick word of what it's busy with, for the thread of the page's prompt `id`.
 async function postInterim(
   $: EngineInterface,
   state: State,
@@ -180,25 +140,20 @@ async function postInterim(
     return;
   }
   const interim = interimText(forked);
+  // Claude Code's own answer comes all the same.
   if (interim === undefined) return;
   await postToPage($, state, "/interims", { id, interim }, "Claude Code's quick word");
 }
 
-/** Posts the session, as the page's header shows it, to the server. */
 function postSession($: EngineInterface, state: State): void {
   void postToPage($, state, "/session", state.session, "the state of the session");
 }
 
-/** Has the page's header show that a turn of the main conversation runs, or none does. */
 function setBusy($: EngineInterface, state: State, isBusy: boolean): void {
   state.session = { ...state.session, isBusy };
   postSession($, state);
 }
 
-/**
- * Reads again the branch, its pull request and the context used, where the server runs, for the
- * page's header, telling the user why where they can't be read.
- */
 async function refresh($: EngineInterface, state: State): Promise<void> {
   if (state.running === undefined) return;
   let header: Omit<Session, "isBusy">;
@@ -213,12 +168,9 @@ async function refresh($: EngineInterface, state: State): Promise<void> {
   postSession($, state);
 }
 
-/**
- * Submits the first prompt of the page that waits, where none of the page's is in the session, so
- * that each one has a turn of its own, as Claude Code may take prompts queued together in one turn,
- * and its turn's answer is its own. The next goes once that turn ends, or once the session refuses
- * the prompt. A prompt that the session queues behind a turn under way waits, as the server is told.
- */
+// Submits one prompt of the page at a time, each once the turn of the one before ends, as Claude
+// Code may take prompts queued together in one turn, where each needs a turn and an answer of its
+// own.
 async function submitNext($: EngineInterface, state: State): Promise<void> {
   if (state.inSession !== undefined) return;
   const next = state.waiting.shift();
@@ -244,7 +196,6 @@ async function submitNext($: EngineInterface, state: State): Promise<void> {
   return submitNext($, state);
 }
 
-/** Carries out the command by its route in commands.ts, and gives its result for the page. */
 async function dispatch($: EngineInterface, state: State, command: Command): Promise<unknown> {
   const route = routeOf(command.command);
   if (route === undefined) return { error: `spot: no command "${command.command}"` };
@@ -278,7 +229,6 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
   return ran.exitCode === 0 ? JSON.parse(ran.stdout) : { error: ran.stderr.trim() };
 }
 
-/** Carries out a command of the page, and posts its result to the server for the page. */
 async function runCommand(
   $: EngineInterface,
   state: State,
@@ -311,11 +261,7 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
   }
 }
 
-/**
- * Starts the server on the address and port of `served`, admitting the page by its token, and gives
- * the page's address. An empty port has the server pick one, which the server this session runs
- * keeps. Rejects with what the server said where it doesn't start.
- */
+// An empty port of `served` has the server pick one.
 async function start($: EngineInterface, state: State, served: Served): Promise<string> {
   const hooked = await $.process.hookEnv();
   // The session's id in full would take the socket's path past the 103 bytes that
@@ -358,11 +304,8 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
   return url;
 }
 
-/**
- * Starts the server again as the session `sessionId` resumes, where one ran as it ended, on the
- * same address and port with the same token, so that the page left open links to it again. Tells
- * the user why where it doesn't start.
- */
+// Starts the server again on the same address, port, and token, so that the page left open links
+// to it again.
 async function startAgain($: EngineInterface, state: State, sessionId: string): Promise<void> {
   try {
     const served = await takeServed($, sessionId);
@@ -376,10 +319,8 @@ async function startAgain($: EngineInterface, state: State, sessionId: string): 
   }
 }
 
-// SANDBOX_NAME comes from outside the mod, so a value that names no sandbox is refused, with what
-// it accepts, before the server starts. SPOT_ADDRESS, where the user set it in Claude Code's
-// environment, goes to the server as it stands, which refuses a wrong one. The server picks the
-// port of a new start.
+// SANDBOX_NAME comes from outside the mod, so a value that names no sandbox is refused before the
+// server starts. SPOT_ADDRESS goes to the server as it stands, which refuses a wrong one.
 async function runStart(
   $: EngineInterface,
   state: State,
@@ -409,10 +350,6 @@ async function runStart(
   return { result: startResultOf(judgment, address, url, isPortPublished) };
 }
 
-/**
- * Stops the server this session runs, where it runs one, and gives what /spot:dn tells the user
- * once it has ended and its port is free.
- */
 async function runStop($: EngineInterface, state: State): Promise<{ result: string }> {
   const running = state.running;
   if (running === undefined) {
@@ -431,10 +368,6 @@ async function runStop($: EngineInterface, state: State): Promise<{ result: stri
   };
 }
 
-/**
- * How the page shows the end of a turn: interrupted, where the user interrupted it, whatever
- * Claude Code wrote before; else Claude Code's last text, or why the turn ended without one.
- */
 function endingOf(e: TurnCompleteInput): { interrupted: true } | { answer: string } {
   if (e.reason === "aborted") return { interrupted: true };
   return {
@@ -442,10 +375,6 @@ function endingOf(e: TurnCompleteInput): { interrupted: true } | { answer: strin
   };
 }
 
-/**
- * How the page shows the report of a subagent: interrupted, where the run was stopped, whatever it
- * wrote before; else the report, or how the run ended without one.
- */
 function reportedOf(e: AgentReportInput): { interrupted: true } | { answer: string } {
   if (e.status === "stopped") return { interrupted: true };
   return {
@@ -454,10 +383,6 @@ function reportedOf(e: AgentReportInput): { interrupted: true } | { answer: stri
   };
 }
 
-/**
- * Gives the id of the page's prompt that started the turn of the main loop `e`, with whether that
- * turn handed it to a subagent, and forgets the turn; else undefined.
- */
 function endedFor(
   state: State,
   e: TurnCompleteInput,
@@ -467,12 +392,6 @@ function endedFor(
   return id === undefined ? undefined : { id, isHanded: state.handed.delete(id) };
 }
 
-/**
- * Posts to the server how the turn of the main loop `e` ended, where a prompt of the page started
- * it, as endedFor gives it: the end of a turn that handed the prompt on to none, as the prompt's
- * answer; and the sentence that a turn that handed it on ends with as the note beside the answer
- * to come, where it ends with one that the user didn't interrupt.
- */
 async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput): Promise<void> {
   const ended = endedFor(state, e);
   if (ended === undefined) return;
@@ -493,18 +412,14 @@ async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput
 }
 
 /**
- * Gives the session the tools mcp__spot__start, which /spot:up's skill calls, and mcp__spot__stop,
- * which /spot:dn's calls, and serves them; once the server runs, submits the page's prompts one at
- * a time, and posts to the server under each prompt's id Claude Code's quick word of what it's
- * busy with, where the prompt came while a turn ran and the fork gave one, whether it waits
- * while Claude Code is busy, once the turn of the main loop that it started runs, and how that turn
- * ended, or, where the turn handed the prompt to a subagent, the sentence that the turn ends with
- * and the subagent's report, which the main loop then never gets, and the session as the page's
- * header shows it; tells the model,
- * beside each prompt of the page, to hand a question to a subagent in the background and to make a
- * change itself, and runs each subagent that the main loop starts in such a prompt's turn in the
- * background; keeps the server as the session ends, and starts it again as `claude --resume`
- * resumes that session.
+ * spot's mod: gives the session the tools mcp__spot__start and mcp__spot__stop, which /spot:up's and
+ * /spot:dn's skills call. Once the server runs, it submits the page's prompts one at a time, tells
+ * the model beside each to hand a question to a subagent in the background, and posts to the server,
+ * under each prompt's id, Claude Code's quick word, where the prompt came while a turn ran, where
+ * the prompt stands, and how its turn ended, or the report of the subagent that it was handed to,
+ * which the main loop then never gets; and posts the session as the page's header shows it. It
+ * keeps the server as the session ends, and starts it again as `claude --resume` resumes that
+ * session.
  */
 export const register: Register = (on) => {
   const state: State = {

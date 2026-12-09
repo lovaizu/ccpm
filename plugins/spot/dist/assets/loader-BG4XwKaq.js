@@ -1,0 +1,1 @@
+throw Error(`spot's page doesn't carry @pierre/highlights/themes/loader, which @pierre/diffs asked for`);

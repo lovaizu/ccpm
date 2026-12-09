@@ -1,7 +1,5 @@
-// Where the user stands in the work: the answers they've seen, the file they picked, the card open
-// in that file's lane, and whether a Markdown or an HTML file shows rendered, as spot's server
-// keeps them in the repository's .spot/, so that a reload, or the page of the server's next run,
-// goes on where the user left off.
+// Where the user stands in the work, as spot's server keeps it in the repository's .spot/, so that a
+// reload, or the page of the server's next run, goes on where the user left off.
 import { createSignal } from "solid-js";
 import { isObject, keep } from "../api/server";
 import { t } from "../i18n/language";
@@ -11,10 +9,6 @@ import { showError } from "./notices";
 // form of it.
 import type { Open, View } from "../../../../plugins/spot/server/work";
 
-/**
- * The card open in the lane: the comment form's, on `range` or on the whole file where it has none,
- * or the thread `id`'s.
- */
 export type { Open };
 
 const [keptView, setView] = createSignal<View>({ seen: [] });
@@ -28,7 +22,6 @@ const [isRestored, setRestored] = createSignal(false);
 let current: View = { seen: [] };
 let restored = false;
 
-// Where the user stands, as spot's server/work.ts checks it before it keeps it.
 function viewOf(value: unknown): View {
   if (
     !isObject(value) ||
@@ -36,7 +29,8 @@ function viewOf(value: unknown): View {
     !value.seen.every((id) => typeof id === "string") ||
     (value.picked !== undefined && typeof value.picked !== "string") ||
     (value.open !== undefined && !isObject(value.open)) ||
-    (value.rendered !== undefined && typeof value.rendered !== "boolean")
+    (value.rendered !== undefined && typeof value.rendered !== "boolean") ||
+    (value.mode !== undefined && value.mode !== "pr")
   ) {
     throw new Error(t("notice.badView"));
   }

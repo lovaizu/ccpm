@@ -7,7 +7,6 @@ import { WORK_FOLDER } from "./work";
 // reads the file again for each change it's told of.
 const PAUSE_MS = 50;
 
-// git writes in its folder at each commit, and the server in its own at each change of the work.
 function isLeftOut(path: string): boolean {
   return [".git", WORK_FOLDER].some((folder) => path === folder || path.startsWith(`${folder}/`));
 }

@@ -1,6 +1,7 @@
 """The unit cases of form.py, the check of a JSON value against one of rn's schemas: a value that
 holds to it, each keyword's fault, a reference within the schema and to another beside it, and a
-schema with a keyword that the check doesn't know, which it refuses."""
+schema with a keyword that the check doesn't know, which it refuses, and a file held as read_as
+brings it, or refused where it leaves its schema."""
 
 from __future__ import annotations
 
@@ -9,7 +10,8 @@ from typing import Any
 
 import pytest
 import rn_files
-from form import faults
+from fault import Wrong
+from form import faults, held
 
 STEERING = os.path.join(rn_files.RN, "domain", "schemas", "steering.schema.json")
 
@@ -48,7 +50,7 @@ def test_each_keyword_names_its_fault_by_where_it_lies() -> None:
         "/ost/opportunities/0/solutions/0/assumptions: takes at least 1 item",
         "/ost/opportunities/0/solutions/0/target: takes True",
         "/ost/extra: isn't a field of this form",
-        "/tasks/0/next: takes one of generator, evaluator, weigh, fixer, refactorer",
+        "/tasks/0/next: takes one of generator, evaluator, orchestrator, fixer, refactorer",
         "/tasks/0/entry: takes the form ^[0-9]{2,}-(content|refactor|fix)$",
         "/tasks/1/evaluated: takes integer",
     ]
@@ -128,3 +130,30 @@ def test_a_constant_and_a_count_of_items_name_their_faults(tmp_path: Any) -> Non
         "/result: takes fixed",
         "/lines: takes at least 1 item",
     ]
+
+
+def test_a_file_is_checked_as_read_as_brings_it(tmp_path: Any) -> None:
+    """Given a file whose name is 1, and a schema that takes a name of a string.
+    When it's held with what brings each name into a string.
+    Then it gives the file as brought, with no fault, though the file holds a number."""
+    path = os.path.join(str(tmp_path), "f.json")
+    rn_files.write_json(path, {"name": 1})
+    form = {"type": "object", "properties": {"name": {"type": "string"}}}
+    found = held(
+        path, schema(tmp_path, form), "the file", read_as=lambda v: {"name": str(v["name"])}
+    )
+    assert found == {"name": "1"}
+
+
+def test_a_file_out_of_its_schema_is_refused_by_held(tmp_path: Any) -> None:
+    """Given a file whose name is 1, and a schema that takes a name of a string.
+    When it's held as it is.
+    Then Wrong is raised, naming the file, the schema, and the fault."""
+    path = os.path.join(str(tmp_path), "f.json")
+    rn_files.write_json(path, {"name": 1})
+    form = {"type": "object", "properties": {"name": {"type": "string"}}}
+    with pytest.raises(Wrong) as refused:
+        held(path, schema(tmp_path, form), "the file")
+    assert str(refused.value) == (
+        f"{path}: the file leaves its schema, s.schema.json: /name: takes string"
+    )

@@ -1,7 +1,5 @@
-// How panes side by side look: each filling the height it's given and scrolling its own content,
-// or all as tall as the tallest and scrolling as one, with a thin rule between each two, which the
-// user drags to share the width between them, or moves by the arrow keys once it has focus, as UI
-// SDK's resizable group does; a pane named by an id takes the width given for it.
+// How panes side by side look: each scrolling its own content, or all scrolling as one, with a thin
+// rule between each two that the user drags, or moves by the arrow keys, to share the width.
 import {
   createResizableController,
   Resizable,

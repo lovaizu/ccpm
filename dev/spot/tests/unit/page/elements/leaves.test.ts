@@ -5,6 +5,7 @@ import {
   codeStartOf,
   drawingOf,
   leavesIn,
+  linesOf,
   treeOf,
   unrenderedOf,
 } from "../../../../src/elements/leaves";
@@ -53,6 +54,11 @@ test("Given an empty text, when its leaves are listed, then there are none", () 
 
 test("Given a text node, which holds no block, when its leaves are listed, then there are none", () => {
   expect(leavesIn({ type: "text", value: "a" })).toEqual([]);
+});
+
+test("Given a paragraph over two lines after a heading, when the lines it comes from are asked, then they're its first and its last line", () => {
+  const [, paragraph] = leavesIn(treeOf("# a\n\nb\nc\n"));
+  expect(paragraph === undefined ? undefined : linesOf(paragraph)).toEqual({ start: 3, end: 4 });
 });
 
 const codeIn = (text: string) =>

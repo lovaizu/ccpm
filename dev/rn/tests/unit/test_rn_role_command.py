@@ -1,10 +1,10 @@
 """The unit cases of role/command.py, rn's hook once a role ends: an agent that isn't rn's left
-alone, a role's result moving its task on with nothing committed, a task that ends completed
-into the closed tasks, the work found by the result that the role names last, a reply that names
-no such result keeping the role going, each result out of its schema keeping the role going, a
-role that ends with no result kept going, work in another worktree left alone, the work ended and
-the work of an earlier rn left alone, the trials' folders removed, the inspector left alone, and
-arguments of another form."""
+alone, a role's result moving its task on with nothing committed, an older rn's next weigh read as
+orchestrator, a task that ends completed into the closed tasks, the work found by the result that
+the role names last, a reply that names no such result keeping the role going, each result out of
+its schema keeping the role going, a role that ends with no result kept going, work in another
+worktree left alone, the work ended and the work of an earlier rn left alone, the trials' folders
+removed, the inspector left alone, and arguments of another form."""
 
 from __future__ import annotations
 
@@ -104,6 +104,23 @@ def test_a_task_that_ends_is_completed_into_the_closed_tasks(made: WorkPlace) ->
     assert [(each["id"], each["closed"], each["evaluated"]) for each in closed] == [
         (rn_files.COMMAND_ID, "completed", 1)
     ]
+
+
+def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: WorkPlace) -> None:
+    """Given a steering whose command waits on next weigh, as an older rn wrote the
+    orchestrator's weighing, and whose guide works in 01-content, its generator's result made.
+    When the generator ends.
+    Then the steering has the guide's evaluator next, and the command's next as orchestrator."""
+    value = rn_files.steering()
+    value["tasks"][0].update(next="weigh", entry="01-content")
+    value["tasks"][1]["entry"] = "01-content"
+    rn_files.write_json(made.steering, value)
+    rn_files.write_json(result(made, "generator", rn_files.GUIDE_ID), MADE)
+    said = named(result(made, "generator", rn_files.GUIDE_ID))
+    assert ended("rn:generator", said) == (0, "", "")
+    with open(made.steering, encoding="utf-8") as f:
+        tasks = json.load(f)["tasks"]
+    assert [each["next"] for each in tasks] == ["orchestrator", "evaluator"]
 
 
 def test_nothing_is_committed_where_nothing_changed(made: WorkPlace) -> None:

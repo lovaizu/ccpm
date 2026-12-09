@@ -1,9 +1,5 @@
-// How Markdown reads on the page, as Claude Code writes its answers, and a file of the repository is
-// written, in GitHub's Markdown, rendered as GitHub renders it, as rendered.ts turns it into
-// elements: headings, lists, emphasis, code, quotes, tables, links, raw HTML, footnotes, alerts,
-// math and emoji, in the look of a document or a compact one, as prose.ts gives them, and each leaf
-// block, as leaves.ts tells them, each table's cell, and each image of the repository shown as the
-// caller asks.
+// How Markdown reads on the page, rendered as GitHub renders it, and which of its parts the caller
+// shows its own way.
 import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
 import type { Element, ElementContent, Root as HastRoot } from "hast";
@@ -30,6 +26,15 @@ import UnshownImage from "./UnshownImage";
  * renders it.
  */
 export type ShowLeaf = (leaf: Leaf, rendered: () => JSX.Element) => JSX.Element;
+
+/**
+ * What shows in place of an item of a list: given where it starts in the text, its line and its
+ * column, each counted from 1, and a function that gives it as Markdown renders it, as `<li>`.
+ */
+export type ShowItem = (
+  start: { line: number; column: number },
+  rendered: () => JSX.Element,
+) => JSX.Element;
 
 /**
  * What shows in a table's cell in place of its content: given the cell, by the line of the text that
@@ -64,11 +69,9 @@ export type FileLinks = {
   open: (path: string, fragment: string | undefined) => void;
 };
 
-// How the caller shows each leaf block, each table's cell, each image of the repository and each
-// link to a file of it, the look, the path of the text that a path in it starts from, and what each
-// marked element is.
 type How = {
   leaf?: ShowLeaf;
+  item?: ShowItem;
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
@@ -80,8 +83,7 @@ type How = {
 // The elements whose text runs between blocks only as space, which shows nothing there.
 const SPACED = new Set(["table", "thead", "tbody", "tfoot", "tr", "ul", "ol", "picture"]);
 
-// The attributes of `element`, as the HTML names them, each value as the HTML writes it, but `id`
-// set apart, and no class of the text's own, as prose.ts gives each element its look.
+// No class of the text's own, as prose.ts gives each element its look, and no mark of rendered.ts.
 function attributesOf(element: Element): Record<string, string> {
   const attributes: Record<string, string> = {};
   for (const [key, value] of Object.entries(element.properties)) {
@@ -122,7 +124,6 @@ function all(nodes: ElementContent[], how: How, spaced: boolean): JSX.Element {
   });
 }
 
-// `element` as HTML makes it, with the look of its kind, `kind` where given, holding `children`.
 function plain(element: Element, how: How, children: JSX.Element, kind?: string): JSX.Element {
   const Tag = dynamic(() => element.tagName);
   return (
@@ -132,9 +133,7 @@ function plain(element: Element, how: How, children: JSX.Element, kind?: string)
   );
 }
 
-// A code block, as it shows where the caller doesn't show it its own way: a Mermaid diagram drawn,
-// a block of math typeset, and code as code, under a line that says GitHub would draw it where the
-// page can't.
+// A code block, where the caller doesn't show it its own way.
 function codeOf(code: Code): JSX.Element {
   const drawing = drawingOf(code);
   if (drawing === "diagram") return <Diagram source={code.value} label={t("markdown.diagram")} />;
@@ -159,7 +158,6 @@ export function Unrendered(props: { code: Code }) {
   );
 }
 
-// The leaf of `element`, marked as `what`, as the caller shows it.
 function leafOf(element: Element, what: Extract<Mark, { kind: "leaf" }>, how: How): JSX.Element {
   const leaf = what.leaf;
   const show = (rendered: () => JSX.Element) =>
@@ -189,7 +187,6 @@ function leafOf(element: Element, what: Extract<Mark, { kind: "leaf" }>, how: Ho
   return show(() => plain(element, how, all(element.children, how, false), kind));
 }
 
-// A table's cell, marked as `what`, its content as the caller shows it.
 function cellOf(element: Element, what: Extract<Mark, { kind: "cell" }>, how: How): JSX.Element {
   const rendered = () => (
     <div class={classOf("td.content", how.look)}>{all(element.children, how, false)}</div>
@@ -231,8 +228,7 @@ function linkOf(element: Element, how: How): JSX.Element {
   return children;
 }
 
-// An image, of the repository as the caller shows it, of another site loaded from it, or its alt
-// text with why it can't show, at the address `source` where given, as a picture's source names it.
+// `source` is the address that a picture's source names, where it has one.
 function imageOf(element: Element, how: How, source?: string): JSX.Element {
   const { src, alt, title, width, height } = attributesOf(element);
   const url = source ?? src;
@@ -276,13 +272,16 @@ function pictureOf(element: Element, how: How): JSX.Element {
   return <>{chosen()}</>;
 }
 
-// Each element, as its mark says, or as its tag does.
 function one(element: Element, how: How): JSX.Element {
   const key = element.properties.dataSpot;
   const what = typeof key === "string" ? how.marks.get(key) : undefined;
   switch (what?.kind) {
     case "leaf":
       return leafOf(element, what, how);
+    case "item": {
+      const rendered = () => plain(element, how, all(element.children, how, false));
+      return how.item === undefined ? rendered() : how.item(what.start, rendered);
+    }
     case "cell":
       return cellOf(element, what, how);
     case "formula":
@@ -328,18 +327,19 @@ function one(element: Element, how: How): JSX.Element {
 /**
  * Shows `text`, Markdown as GitHub reads it, rendered as GitHub renders it, in the look `look`,
  * compact where it's not given, as prose.ts gives it. A path in it starts from the folder of the
- * file at `path`, or from the repository's top where it's not given. Where `leaf` is given, each
- * leaf block shows as `leaf` gives it, the leaf's `position` naming the lines of `text` it comes
- * from, counted from 1, and where `cell` is given, each table's cell shows what `cell` gives in
- * place of its content. Each image of the repository shows as `image` gives it, or as its alt text
- * with why where it isn't given. A link to a heading of the text scrolls to it, and one to a file of
- * the repository leads where `files` says, or shows as its text where it isn't given.
+ * file at `path`, or from the repository's top where it's not given. Where `leaf`, `item`, or `cell`
+ * is given, each leaf block, each item of a list, or each table cell's content shows as it gives it,
+ * a leaf's `position` naming the lines of `text` it comes from, counted from 1. Each image of the
+ * repository shows as `image` gives it, or as its alt text with why where it isn't given. A link to
+ * a heading of the text scrolls to it, and one to a file of the repository leads where `files` says,
+ * or shows as its text where it isn't given.
  */
 export default function Markdown(props: {
   text: string;
   look?: Look;
   path?: string;
   leaf?: ShowLeaf;
+  item?: ShowItem;
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
@@ -387,6 +387,7 @@ export default function Markdown(props: {
           (now.tree as HastRoot).children as ElementContent[],
           {
             leaf: props.leaf,
+            item: props.item,
             cell: props.cell,
             image: props.image,
             files: props.files,

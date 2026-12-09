@@ -96,7 +96,7 @@ async function showDeck(lines: string[] = DECK): Promise<void> {
   document.body.append(page);
   const shown = page;
   dispose = render(
-    () => createComponent(FileView, { path: "docs/deck.html", onClose: () => {} }),
+    () => createComponent(FileView, { path: "docs/deck.html", onDiff: false, onClose: () => {} }),
     shown,
   );
   flush();

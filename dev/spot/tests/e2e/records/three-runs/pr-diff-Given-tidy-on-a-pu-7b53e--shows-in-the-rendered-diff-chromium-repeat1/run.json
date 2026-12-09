@@ -1,0 +1,18 @@
+{
+ "case": "Given tidy on a pull request that installs it with pipx, when the user opens README.md's diff in PR mode, rendered, and comments on a removed block and on an added block, then each thread sits beside its block and the fix shows in the rendered diff",
+ "spot": "0.2.0",
+ "bun": "1.4.5",
+ "playwright": "1.65.2",
+ "chromium": "159.0.8154.6",
+ "claudeCode": "2.1.337",
+ "model": "claude-opus-5-5",
+ "gh": "2.105.0",
+ "start": {
+  "head": "7737be4bddcc35bb5ad2bf5b8680274ec039b15a",
+  "isClean": true,
+  "isWorkKept": false
+ },
+ "end": {
+  "status": "passed"
+ }
+}

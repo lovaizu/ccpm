@@ -8,6 +8,7 @@
     "test": "bun test --isolate --conditions=browser"
   },
   "dependencies": {
+    "@pierre/diffs": "1.7.2",
     "@solid-primitives/i18n": "3.0.1",
     "@solidjs/router": "2.0.1",
     "@solidjs/web": "2.0.4",

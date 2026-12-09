@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "015",
-      "task": "The branch takes origin/main, with its pull request review mode (#175), and the HTML view works beside it as it did, each conflict resolved so that both main's changes and the HTML view hold, the page rebuilt into plugins/spot/dist.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "016",
       "task": "The opening comments of the HTML view's modules say only what each module is for, as main's code best practice N4 and its trimmed spot code ask.",
       "kind": "code",

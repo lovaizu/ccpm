@@ -7,7 +7,6 @@ import { realOrRefusal, realPathOf, refusal } from "./root";
 /** Where the page asks for an image: this, then the image's path from the repository's top. */
 export const IMAGE_PATH = "/api/images/";
 
-// The type of each kind of image that the page shows, by its name's ending, case aside.
 const TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".png": "image/png",

@@ -1,0 +1,55 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Add to plugins/rn/domain/best-practices/code/best-practice.json, and to its template.md where the template names the part, a condition that the code holds a comment only for what the code can't say.",
+      "kind": "meta",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Add to plugins/rn/domain/best-practices/test-implementation/best-practice.json, and to its template where the template names the part, the same condition for the test code it makes.",
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Add the change to plugins/rn/CHANGELOG.md under a section for unreleased changes, in Keep a Changelog form, leaving the version in plugins/rn/.claude-plugin/plugin.json as it is.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Narrow the new N4 of plugins/rn/domain/best-practices/code/best-practice.json to its two items, the name in place of words and the removal of a restating comment once the tests pass, and give the notes of plugins/rn/domain/best-practices/code/template.md back as main holds them.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Narrow the new N6 of plugins/rn/domain/best-practices/test-implementation/best-practice.json to its two items, the name in place of words and the removal of a restating comment once the tests pass, and give the notes of plugins/rn/domain/best-practices/test-implementation/template.md back as main holds them.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend the exception in the second item of N4 of plugins/rn/domain/best-practices/code/best-practice.json so that each offered name's doc comment stays for whoever calls it, and each module's opening sentence says only what the module is for, never what the code does.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
