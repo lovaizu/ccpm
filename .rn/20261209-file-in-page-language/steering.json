@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "Mend the translation of a Markdown file so that the first paragraph of an alert, such as > [!NOTE] followed by a line of prose, reads in the page's language like any other paragraph, with a test that shows it: proseIn in dev/spot/src/elements/Markdown.tsx keys each block by the paragraph that leavesIn gives, while the page renders an alert's first paragraph as a new object (dev/spot/src/elements/rendered.ts:128), so the page never asks for its translation.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "007",
       "task": "Take out the branch of translatedIn in dev/spot/src/elements/Markdown.tsx that shows a translation as it stands where its rendered words hold no paragraph, as wordsOf always gives a paragraph first and no translation reaches that branch.",
       "kind": "code",

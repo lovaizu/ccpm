@@ -18,7 +18,7 @@ import { drawingOf, type Leaf, leavesIn, treeOf, unrenderedOf } from "./leaves";
 import { namedIn, repositoryPathOf, targetOf } from "./links";
 import { classOf, type Look } from "./prose";
 import RemoteImage from "./RemoteImage";
-import { type Labels, type Mark, type Rendered, renderedOf } from "./rendered";
+import { type Labels, type Mark, type Rendered, renderedOf, takeAlertsIn } from "./rendered";
 import { isDark } from "./schemes";
 import { definitionsOf, footnotesKept, proseOf, wordsOf } from "./translation";
 import UnshownImage from "./UnshownImage";
@@ -438,6 +438,7 @@ export default function Markdown(props: {
   const rendered = createMemo((): Rendered & { definitions: string; prose?: Prose } => {
     const tree = treeOf(props.text);
     const definitions = definitionsOf(tree);
+    takeAlertsIn(tree);
     const prose = props.translating === undefined ? undefined : proseIn(tree);
     putEmojiOf(props.text, tree);
     return { ...renderedOf(tree, props.text, labels()), definitions, prose };

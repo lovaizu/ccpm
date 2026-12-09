@@ -29,6 +29,14 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend the translation of a Markdown file so that the first paragraph of an alert, such as > [!NOTE] followed by a line of prose, reads in the page's language like any other paragraph, with a test that shows it: proseIn in dev/spot/src/elements/Markdown.tsx keys each block by the paragraph that leavesIn gives, while the page renders an alert's first paragraph as a new object (dev/spot/src/elements/rendered.ts:128), so the page never asks for its translation.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

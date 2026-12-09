@@ -143,6 +143,21 @@ test("Given the translation of a paragraph with a reference link and the file's 
   ]);
 });
 
+test("Given the translation of an alert's first paragraph, when it comes, then the paragraph shows its translation, and the page asked for its words without the line that names the alert", async () => {
+  const sheet = await show("> [!NOTE]\n> 先に読んでください。");
+  const params = askedCommands();
+  settleResult(FIRST, { text: "Read this first." });
+  await settle();
+  flush();
+  expect([params, shownBy(sheet, "p")]).toEqual([
+    [translateCommand("先に読んでください。")],
+    [
+      [null, "Note"],
+      ["1", "Read this first."],
+    ],
+  ]);
+});
+
 test("Given a Markdown file in English on a page in English, when it opens, then its blocks show as written, and the page asks for no translation", async () => {
   const sheet = await show(fileOf("Getting started", "Run `tidy` **now**."), []);
   expect([shownBy(sheet, "h1"), shownBy(sheet, "p"), asked]).toEqual([
