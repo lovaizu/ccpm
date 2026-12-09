@@ -26,12 +26,31 @@
       "task": "In PR mode, the user expands the unchanged lines between and around the diff's hunks, as in GitHub's Files changed, so they read a changed line in the rest of its file; the server gives the page both sides of a changed file for it, with unit tests at the coverage the checks take, and dist/ rebuilt.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "02-refactor"
     },
     {
       "id": "009",
       "task": "The switch between Local and PR in the page's header reads as one control: the chosen option's raised ground has the corners of the page's other controls inside a track a step rounder, as a card's, and lies within the page's faint line with a slight shadow, in place of square corners and a dark line that read as a text field; with dist/ rebuilt.",
       "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "010",
+      "task": "In PR mode, a thread on a line that the user expanded sits beside that line, as one on a line of git's diff does, in place of beside the file's header.",
+      "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "011",
+      "task": "In PR mode, a Markdown file opens rendered as in Local mode, its diff shown on the rendered page: the new side's blocks whose lines were added marked as added, the old side's removed blocks rendered in place and marked as removed, each picked for a comment on its source lines and side as a line of the diff is; Source shows the unified diff as now; with unit tests at the coverage the checks take, the E2E test of PR mode covering a comment on a rendered added block and a rendered removed block, and dist/ rebuilt.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "012",
+      "task": "spot's README, CHANGELOG, and dev/spot/architecture.md tell that PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered, and the architecture's Decision on the unified diff alone says why it now holds for Source only.",
+      "kind": "readme",
       "next": "fixer"
     }
   ],
@@ -39,7 +58,6 @@
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "PR mode's diff runs from the merge base of the branch and the pull request's base branch to the working tree, read by git on the user's machine, so that each fix shows at once, before its push; gh gives only the base branch's name.",
     "The diff is drawn by @pierre/diffs (Apache-2.0), as it highlights with Shiki, which the page already uses, takes a unified patch as git gives it, and has line annotations for comment cards; its version is pinned.",
-    "PR mode shows the unified diff alone, as the least that serves the review.",
     "A comment on the diff names its file, its lines, and the side they're on, old for removed lines and new for the rest, and says it's on the pull request's diff, so that Claude Code commits and pushes the fix to the pull request.",
     "The user checks the work by running /spot:up on a real pull request, such as this work's, reviewing its diff in PR mode, and seeing each fix reach the pull request.",
     "The README's Walkthrough stays on Local mode, as How it works tells PR mode and a walkthrough of it would need a real run of PR mode, which no reader is at a loss without.",
@@ -59,7 +77,9 @@
     "The E2E records don't add the version of @pierre/diffs: the commit that a record lies in pins it in package.json and the lock, so no developer is at a loss without it.",
     "The E2E tests are refactored as code once their Rounds end, as they're TypeScript and a shell script that developers change.",
     "In PR mode, the unchanged lines of a diff that git leaves out expand on the user's press, as the user found while trying that they want to read the lines around a change; @pierre/diffs expands them once it has both sides of the file. The work makes it once the user says to, as a change to the code during the try ends the page's link.",
-    "The switch between Local and PR is restyled, as the user found its chosen option's square corners and dark line ugly while trying: its corners follow DESIGN.md's hierarchy, the track a step rounder than the option, and its line is the faint one with a slight shadow, as GitHub's and macOS's segmented controls draw it."
+    "The switch between Local and PR is restyled, as the user found its chosen option's square corners and dark line ugly while trying: its corners follow DESIGN.md's hierarchy, the track a step rounder than the option, and its line is the faint one with a slight shadow, as GitHub's and macOS's segmented controls draw it.",
+    "A comment on an expanded line of a diff keeps its thread beside the line, as the user expands lines to read and comment on them as in GitHub's Files changed; the fixer of the expansion found the thread lands beside the file's header.",
+    "PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered, so the user reviews it as they read it; the user asked for it while trying, as it's PR mode's own need. Its Source shows the unified diff. This replaces the decision that PR mode shows the unified diff alone."
   ],
   "rn": "0.14.2"
 }
