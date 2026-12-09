@@ -1,0 +1,34 @@
+{
+  "ost": {
+    "outcome": "A user who talks with Claude Code on spot's page gets every word in a thread from the session they talk with, at once and without waiting on another comment, short and plain, as they'd get it from one person who does the work through others.",
+    "opportunities": [
+      {
+        "opportunity": "I want the session I talk with to be my one contact on the page: each answer, report of a change, and question to me in a thread comes from it, having read what it says, not from a subagent I never talk with.",
+        "solutions": [
+          {
+            "solution": "The session on spot's page only talks: it hands each question and each change asked on the page to a subagent in the background, reads what the subagent gives back, and writes the answer or the report of the change to the thread itself; questions run side by side, changes one at a time in the order they came, and where a subagent needs the user's decision or permission, the session asks it in the thread and passes the answer on.",
+            "assumptions": [
+              "Each answer and each report in a thread comes from the session, which read the subagent's result first.",
+              "Answers to several questions come back without one waiting on another, and the session answers a new comment at once while subagents work.",
+              "Changes asked on the page don't clash, as they run one at a time in the order they came.",
+              "Each answer gives its conclusion and one reason in one to three plain sentences in the user's language, with no paths or code names unless the user asks.",
+              "Where a subagent needs the user's choice or permission, the user answers it in the thread on the page."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #184.",
+    "The user agreed to the state that comments on the page should reach, beyond #184: 1. one contact, every word in a thread written by the session after reading it; 2. no waiting, each comment acknowledged at once with where it stands, questions answered side by side, changes one at a time in order; 3. short answers, the conclusion and one reason in one to three plain sentences, paths and code names only when asked; 4. a change shows by its result, the session reporting what changed and the page showing the file anew, a comment that asks and changes getting both; 5. a reply goes on with its thread; 6. a decision the work needs is asked on the page, not only in the terminal; 7. an interruption or a failure shows in the thread and the comment can be sent again.",
+    "The user chose that this work reaches all of 1 to 7.",
+    "The user chose that subagents do all the work, questions and changes alike, in the background, and the main session only talks with the user and passes on what the subagents give back after reading it, as it leaves the session free to answer each comment at once and keeps its conversation clear.",
+    "Subagents can't use AskUserQuestion (https://code.claude.com/docs/en/sub-agents), and a background subagent's permission prompt shows in the main session; so where a subagent needs the user's decision, it stops and reports what to decide, the session asks it in the thread, and passes the answer to a subagent that goes on.",
+    "The card on which the user answers a choice on the page is #178's (issue #132), not made again here: this work waits for #178 to merge, then takes main and links the session's questions to that card. Letting the user answer a permission request on the page is this work's.",
+    "The user stopped the work until #178 is done; it goes on from the open question of how the user checks the work, the recommendation being that the user tries it on the page with several questions and changes in a row, reading the README there too."
+  ],
+  "rn": "0.14.2"
+}
