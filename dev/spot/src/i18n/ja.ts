@@ -162,6 +162,15 @@ const ja: Messages = {
     resolving: "解決中",
     resolveDoes: "スレッドをページから消します",
   },
+  choice: {
+    card: "Claude Code からの質問",
+    recommended: "おすすめ",
+    write: "別の答えを書く",
+    unknown: "わからない",
+    send: "答えを送る",
+    sending: "答えを送信中",
+    closed: "答えのないまま質問が閉じました。",
+  },
   notice: {
     region: "通知",
     close: "閉じる",

@@ -38,7 +38,7 @@ function KeysHint(props: { id: string }) {
   };
   return (
     <Show when={phrases().length > 0}>
-      <p id={props.id} class="mt-1 text-ink-muted">
+      <p id={props.id} class="flex-1 text-right text-ink-muted">
         <For each={phrases()}>
           {(phrase, index) => (
             <>
@@ -99,9 +99,9 @@ export default function MessageForm(props: {
         }}
         ref={(element) => queueMicrotask(() => element.focus())}
       />
-      <KeysHint id={hint} />
       {/* A button that the row has no room for wraps to the row below, still at the right. */}
-      <div class="mt-2 flex flex-wrap justify-end gap-2">
+      <div class="mt-2 flex flex-wrap items-center justify-end gap-2">
+        <KeysHint id={hint} />
         {props.actions}
         <Show when={props.onCancel}>
           {(cancel) => <Button onClick={() => cancel()()}>{t("message.cancel")}</Button>}

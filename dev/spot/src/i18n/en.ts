@@ -162,6 +162,15 @@ const en = {
     resolving: "Resolving",
     resolveDoes: "Removes the thread from the page",
   },
+  choice: {
+    card: "Claude Code's question",
+    recommended: "Recommended",
+    write: "Write another answer",
+    unknown: "I don't know",
+    send: "Send answer",
+    sending: "Sending answer",
+    closed: "The question closed without an answer.",
+  },
   notice: {
     region: "Notifications",
     close: "Close",

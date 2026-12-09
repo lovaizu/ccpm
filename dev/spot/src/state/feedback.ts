@@ -1,7 +1,8 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs, and
-// how the user opens one, replies in it, and resolves it, or all on a file at once.
+// how the user opens one, replies in it, answers its card, and resolves it, or all on a file at
+// once.
 import { createStore } from "solid-js";
-import { resolveThread } from "../api/server";
+import { answerChoice, resolveThread } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
@@ -15,6 +16,13 @@ export type { Thread };
 export type LineRange = NonNullable<Thread["lines"]>;
 
 export type Exchange = Thread["exchanges"][number];
+
+/** A card of questions to choose, as server/choice.ts's Choice. */
+export type Choice = NonNullable<Exchange["choices"]>[number];
+
+export type Question = Choice["questions"][number];
+
+export type Answers = NonNullable<Choice["answers"]>;
 
 const [threads, setThreads] = createStore<Record<string, Thread>>({});
 
@@ -153,6 +161,14 @@ export async function comment(
  */
 export async function reply(thread: string, text: string): Promise<Sent> {
   return sent("reply", { thread, comment: text });
+}
+
+/**
+ * Sends `answers` for the open card of the comment or reply `id`. Throws what `answerChoice()` of
+ * api/server.ts throws.
+ */
+export async function choose(id: string, answers: Answers): Promise<void> {
+  await answerChoice(id, answers);
 }
 
 /** Takes the thread `id` off the page. Throws what `resolveThread()` of api/server.ts throws. */

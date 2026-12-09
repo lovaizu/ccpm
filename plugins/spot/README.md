@@ -31,7 +31,7 @@ spot is in development, at version 0.2.0.
 ## Requirements
 
 - macOS or Linux: `uname` shows it.
-- Claude Code 2.1.332 or later: `claude --version` shows it.
+- Claude Code 2.1.337 or later: `claude --version` shows it.
 - Mods, the plugin hooks that `/spot:up` runs on, kept on as Claude Code sets them by default: in
   a folder that holds no mod, `claude plugin test` prints `no hooks module to load`.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
@@ -180,6 +180,20 @@ turn that you start in the terminal shows in no thread. The answer of a subagent
 of its question alone, and your session never gets it, so Claude Code doesn't write of it while it
 works on another comment. A reply brings Claude Code its thread so far, so a short reply such as
 "yes" answers what the thread last asked.
+
+### "Do you go back to the terminal when Claude Code asks you to choose?"
+
+No. When Claude Code asks you to choose in a turn that a comment or reply started, the question
+shows as a card in that comment's thread. The card lists every option with its description, none
+of them chosen yet. A tag marks the option that Claude Code recommends. Where a question takes more
+than one option, you pick each that applies. You can also write an answer of your own, or say that
+you don't know.
+
+Your answer reaches Claude Code as if you had given it in the terminal. Claude Code then goes on
+with the turn in the same thread. The terminal shows the same question meanwhile. An answer there
+closes the card, so you answer each question once. A turn that you start in the terminal has no
+thread, so you answer its questions in the terminal alone. Claude Code's requests for permission,
+such as to edit a file, still show in the terminal alone, as spot doesn't handle them.
 
 ### "What if Claude Code is still at work when you send a comment?"
 

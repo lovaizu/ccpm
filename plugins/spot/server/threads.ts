@@ -1,5 +1,6 @@
-// Which threads of feedback the page shows, and where each comment and reply in them stands, until
-// the user resolves the thread.
+// Which threads of feedback the page shows, and where each comment and reply in them and its cards
+// of questions stand, until the user resolves the thread.
+import type { Answers, Choice, Question } from "./choice";
 import { WrongMessage } from "./message";
 import type { Ending } from "./relay";
 import { linesIn, onDiffIn, PROGRESS, type Exchange, type Progress, type Thread } from "./thread";
@@ -24,20 +25,45 @@ function placeOf(thread: Thread): Record<string, unknown> {
   };
 }
 
+function openChoiceOf(exchange: Exchange): Choice | undefined {
+  const last = exchange.choices?.at(-1);
+  return last?.ended === true ? undefined : last;
+}
+
+function checkAnswers(choice: Choice, answers: Answers): void {
+  const asked = choice.questions.map(({ question }) => question);
+  const given = Object.keys(answers);
+  if (
+    given.length !== asked.length ||
+    !asked.every((question) => (answers[question] ?? "").trim() !== "")
+  ) {
+    throw new WrongMessage(
+      `an answer to a card must answer each of its questions, and no other, with text: ${JSON.stringify(asked)}`,
+    );
+  }
+}
+
 /** The threads that the page shows, each told to the pages as it changes. */
 export class Threads {
   #threads = new Map<string, Thread>();
+  // The ids of the comments and replies whose open card took the page's answer.
+  #chosen = new Set<string>();
   #tell: (event: string, data: unknown) => void;
 
   /**
    * Starts with `kept`, the threads that the server's last run left, in the order they were
-   * opened, each comment or reply that still stood where it was without an answer, as the end of
-   * its turn never reaches this run. Tells `tell` each change: the event `thread` with a thread
-   * opened or changed, and `resolved` with `{ id }` of a thread that left the page.
+   * opened, each comment or reply that still stood where it was without an answer, and each card
+   * still open ended with no answers, as the end of neither its turn nor its card reaches this run.
+   * Tells `tell` each change: the event `thread` with a thread opened or changed, and `resolved`
+   * with `{ id }` of a thread that left the page.
    */
   constructor(kept: Thread[], tell: (event: string, data: unknown) => void) {
     for (const thread of kept) {
-      for (const exchange of thread.exchanges) delete exchange.progress;
+      for (const exchange of thread.exchanges) {
+        delete exchange.progress;
+        const open = openChoiceOf(exchange);
+        if (open !== undefined) open.ended = true;
+      }
       this.#threads.set(thread.id, thread);
     }
     this.#tell = tell;
@@ -173,6 +199,48 @@ export class Threads {
     this.#change(id, (exchange) => {
       delete exchange.progress;
       Object.assign(exchange, ending);
+      return true;
+    });
+  }
+
+  /**
+   * Opens a card of `questions` under the comment or reply `id`, as its turn asks them, after each
+   * card it holds. Leaves the threads alone where none holds it, as once its thread was resolved.
+   */
+  ask(id: string, questions: Question[]): void {
+    this.#change(id, (exchange) => {
+      exchange.choices = [...(exchange.choices ?? []), { questions }];
+      return true;
+    });
+  }
+
+  /**
+   * Takes the page's `answers` for the open card of the comment or reply `id`, for the mod, and
+   * gives true; gives false, taking none, where no open card under `id` waits for an answer, as once
+   * it ended or took one already. Throws WrongMessage, naming the card's questions, where `answers`
+   * don't answer each of them, and no other, with text.
+   */
+  choose(id: string, answers: Answers): boolean {
+    const exchange = this.#exchange(id)?.exchange;
+    const open = exchange === undefined ? undefined : openChoiceOf(exchange);
+    if (open === undefined || this.#chosen.has(id)) return false;
+    checkAnswers(open, answers);
+    this.#chosen.add(id);
+    return true;
+  }
+
+  /**
+   * Ends the open card of the comment or reply `id` with `answers`, those that reached Claude Code,
+   * or with none where `answers` is undefined, as its question closed with no answer. Leaves the
+   * threads alone where none holds an open card under `id`.
+   */
+  endChoice(id: string, answers: Answers | undefined): void {
+    this.#chosen.delete(id);
+    this.#change(id, (exchange) => {
+      const open = openChoiceOf(exchange);
+      if (open === undefined) return false;
+      open.ended = true;
+      if (answers !== undefined) open.answers = answers;
       return true;
     });
   }
