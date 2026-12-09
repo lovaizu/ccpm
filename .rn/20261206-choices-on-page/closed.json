@@ -1,0 +1,106 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in spot's README that Claude Code's choices in a turn from the page are answered on a card in its thread, and that the terminal answers them too and alone answers those from a terminal request; add the change under ## [Unreleased] in spot's CHANGELOG.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Say in dev/spot/architecture.md how a question to choose goes from Claude Code's call through the mod and the server to the page's card, and how the page's or the terminal's answer comes back and ends the other.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Build the card end to end with unit tests: the mod takes the main loop's AskUserQuestion in a turn from a page thread to the server, holds the terminal's dialog open beside it, and answers with whichever of the page or the dialog comes first; the server keeps the question on its thread and takes the page's answer; the page shows the card in the thread and sends the answer.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Put the keys' hint under a message field on the row of its buttons, right-aligned, at the left of Resolve, where the send button stands when no key sends, in dev/spot/src/features/feedback/MessageForm.tsx.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Merge origin/main into the branch, resolving the conflicts in dev/spot/architecture.md, MessageForm.tsx, ThreadChat.tsx and state/feedback.ts so each keeps main's change and the card's, and build plugins/spot/dist/ again.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Bring the comments that this pull request adds or lengthens in step with #175's rule, that a comment says only what a maintainer would be at a loss without.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Say in dev/spot/DESIGN.md and spot's CHANGELOG where the keys' hint now stands and why, and put back main's form of the SANDBOX_NAME paragraph in dev/spot/architecture.md.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Raise the Claude Code that spot's README says it needs to 2.1.337 or later, and say so under ## [Unreleased] in spot's CHANGELOG.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Make the reason for 2.1.337 in spot's CHANGELOG say only what is known: the card was tried on 2.1.337, and on an older one it wasn't.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Give the card's server replies their own record named by version, apart from the record of spot 0.1.0, and list it in dev/spot/tests/README.md.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Make the comment on hold in plugins/spot/server/index.ts say what ends a card as dev/spot/architecture.md does.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Wrap the two comments that this pull request edits in dev/spot/tests/unit/hooks/engine.ts at 100 characters, as the rest are.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

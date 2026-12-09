@@ -4,9 +4,15 @@
 
 ### Added
 
+- When Claude Code asks you to choose in a turn that a comment or reply started, you answer on a card in that comment's thread, or in the terminal as before.
 - PR in the page's header lets you comment on what your branch's pull request changes, and Claude Code commits and pushes each fix to it.
 - An HTML file opens as it looks and works in your browser, and you comment on an element of it, such as a slide or a part of a diagram, by picking it with **Point**.
 - A Markdown or `.txt` file in Japanese reads in English on a page in English, and the other way round, with its code, diagrams, and math as written. Claude Haiku translates it, and the translation counts toward the session's cost.
+
+### Changed
+
+- The keys that send a comment or a reply show at the bottom right of its field, where a button to send shows when no key sends.
+- spot needs Claude Code 2.1.337 or later, in place of 2.1.332, as the card for choices was tried on 2.1.337 and on no older version.
 
 ## [0.2.0] - 2026-12-03
 

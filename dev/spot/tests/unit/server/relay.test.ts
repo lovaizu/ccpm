@@ -1,6 +1,9 @@
 import { expect, jest, test } from "bun:test";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import {
+  askedOf,
+  choiceEndOf,
+  chosenOf,
   commandOf,
   endingOf,
   handoffOf,
@@ -157,6 +160,58 @@ test("Given a handoff of no text, when handoffOf reads it, then it refuses, nami
   expect(thrown(() => handoffOf('{"id":"c1","handoff":""}'))).toEqual({
     type: WrongMessage,
     message: 'a handoff\'s "handoff" must be the text that Claude Code handed the question on with',
+  });
+});
+
+const COLOR = {
+  question: "Which color do you prefer?",
+  header: "Color",
+  options: [{ label: "Blue", description: "A cool, calm color." }],
+  multiSelect: false,
+};
+
+test("Given a question under an id, when askedOf reads it, then it gives the id and the questions", () => {
+  expect(askedOf(JSON.stringify({ id: "c1", questions: [COLOR] }))).toEqual({
+    id: "c1",
+    questions: [COLOR],
+  });
+});
+
+test("Given a question with no id, when askedOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => askedOf(JSON.stringify({ questions: [COLOR] })))).toEqual({
+    type: WrongMessage,
+    message: "a question's \"id\" must be a command's id",
+  });
+});
+
+// A card's id and its answers, as the mod and the page send them.
+const ANSWERED = { id: "c1", answers: { [COLOR.question]: "Blue" } };
+
+test("Given a card's end with answers, when choiceEndOf reads it, then it gives the id and the answers", () => {
+  expect(choiceEndOf(JSON.stringify(ANSWERED))).toEqual(ANSWERED);
+});
+
+test("Given a card's end with no answers, when choiceEndOf reads it, then it gives the id alone", () => {
+  expect(choiceEndOf(JSON.stringify({ id: "c1" }))).toEqual({ id: "c1" });
+});
+
+test("Given a card's end whose answers are a list, when choiceEndOf reads it, then it refuses, naming the answers' form", () => {
+  expect(thrown(() => choiceEndOf(JSON.stringify({ id: "c1", answers: ["Blue"] })))).toEqual({
+    type: WrongMessage,
+    message:
+      "an ended card's \"answers\" must be an object that maps each question's text to its answer's text",
+  });
+});
+
+test("Given a page's answer to a card, when chosenOf reads it, then it gives the id and the answers", () => {
+  expect(chosenOf(JSON.stringify(ANSWERED))).toEqual(ANSWERED);
+});
+
+test("Given a page's answer to a card with no answers, when chosenOf reads it, then it refuses, naming the answers' form", () => {
+  expect(thrown(() => chosenOf(JSON.stringify({ id: "c1" })))).toEqual({
+    type: WrongMessage,
+    message:
+      "a choice's \"answers\" must be an object that maps each question's text to its answer's text",
   });
 });
 

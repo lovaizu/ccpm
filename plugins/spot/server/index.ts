@@ -13,6 +13,9 @@ import { Unreadable } from "./kept";
 import { WrongMessage } from "./message";
 import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
 import {
+  askedOf,
+  choiceEndOf,
+  chosenOf,
   commandOf,
   endingOf,
   handoffOf,
@@ -142,6 +145,36 @@ function serveFile(
   return file(pathname);
 }
 
+/**
+ * Holds for the mod what the page POSTs for it, or gives undefined for any other path. A card takes
+ * the page's first answers and stays open until the mod posts how it ends, so answers that come
+ * after the first, or after the card ended, get 409.
+ */
+function hold(
+  request: Request,
+  pathname: string,
+  relay: Relay,
+  threads: Threads,
+): Promise<Response> | undefined {
+  if (pathname === "/api/commands") {
+    return answerMessage(request, commandOf, (command) => {
+      const id = crypto.randomUUID();
+      relay.hold({ id, ...threads.take(id, command) });
+      return Response.json({ id }, { status: 202 });
+    });
+  }
+  if (pathname === "/api/choices") {
+    return answerMessage(request, chosenOf, ({ id, answers }) => {
+      if (!threads.choose(id, answers)) {
+        return new Response("spot: the card has ended, or already took an answer", { status: 409 });
+      }
+      relay.hold({ id, command: "choice", params: { answers } });
+      return new Response(null, { status: 202 });
+    });
+  }
+  return undefined;
+}
+
 function servePage(
   settings: Settings,
   relay: Relay,
@@ -176,13 +209,8 @@ function servePage(
           headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
         });
       }
-      if (pathname === "/api/commands" && request.method === "POST") {
-        return answerMessage(request, commandOf, (command) => {
-          const id = crypto.randomUUID();
-          relay.hold({ id, ...threads.take(id, command) });
-          return Response.json({ id }, { status: 202 });
-        });
-      }
+      const held = request.method === "POST" ? hold(request, pathname, relay, threads) : undefined;
+      if (held !== undefined) return held;
       if (request.method === "PUT") {
         const answer = keep(request, pathname, kept);
         if (answer !== undefined) return answer;
@@ -222,6 +250,18 @@ function tellThread(
   if (pathname === "/handoffs") {
     return answerMessage(request, handoffOf, ({ id, handoff }) => {
       threads.putHandoff(id, handoff);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/questions") {
+    return answerMessage(request, askedOf, ({ id, questions }) => {
+      threads.ask(id, questions);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/choices") {
+    return answerMessage(request, choiceEndOf, ({ id, answers }) => {
+      threads.endChoice(id, answers);
       return NO_CONTENT();
     });
   }

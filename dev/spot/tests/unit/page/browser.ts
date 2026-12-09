@@ -1,8 +1,9 @@
 // The browser that a test of the page's modules runs them in: happy-dom's window, at the address
 // that /spot:up gives with its token, imported before the page's modules, as they read the window
 // as they load; and the double of its fetch, which answers each request of the page with a reply
-// that spot's real server gave, from recorded/spot-server-0.1.0.json and, for the HTML view, from
-// recorded/spot-server-0.2.0-html-view.json, and fails as Chromium fails where the server has
+// that spot's real server gave, from recorded/spot-server-0.1.0.json, for the HTML view from
+// recorded/spot-server-0.2.0-html-view.json, and for the card for Claude Code's choices from
+// recorded/spot-server-0.2.0-choices.json, and fails as Chromium fails where the server has
 // stopped, from recorded/chromium-159.json, each file saying how it was recorded. A stream that
 // the server ends gives each recorded event, then ends, as the Streams Standard's reader of a body
 // that ended does: https://streams.spec.whatwg.org/#default-reader-read.
@@ -11,6 +12,7 @@ import { afterEach } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import chromium from "./recorded/chromium-159.json";
 import server from "./recorded/spot-server-0.1.0.json";
+import choices from "./recorded/spot-server-0.2.0-choices.json";
 import htmlView from "./recorded/spot-server-0.2.0-html-view.json";
 
 /** The token of the address that the page is opened at. */
@@ -20,7 +22,7 @@ export const PAGE = `http://127.0.0.1:7612/#token=${TOKEN}`;
 
 GlobalRegistrator.register({ url: PAGE });
 
-const replies = { ...server.replies, ...htmlView.replies };
+const replies = { ...server.replies, ...htmlView.replies, ...choices.replies };
 
 /** The name of a recorded reply of spot's server. */
 export type ReplyName = keyof typeof replies;
