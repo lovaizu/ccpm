@@ -1,6 +1,3 @@
-// How the page shows a Markdown file's prose in the page's language, put together: the rendered
-// file asks for each block's translation, and shows it where the block's words were, while its code
-// stays as written and each block keeps the lines of the source that it comes from.
 import { asked, replyWithId, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
@@ -11,24 +8,20 @@ import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { mount } from "./mount";
 
-// A file in Japanese of the heading `heading`, the paragraph `paragraph`, and a code block, as each
-// case reads blocks of its own, since the page asks for each block's translation once while it
-// stays open.
+// Each case passes blocks of its own, since the page asks for each block's translation once while
+// it stays open.
 function fileOf(heading: string, paragraph: string): string {
   return [`# ${heading}`, "", paragraph, "", "```sh", "tidy --check", "```"].join("\n");
 }
 
-// The ids that the server gives the commands of the heading's and the paragraph's translations.
 const HEADING = "00000000-0000-4000-8000-000000000001";
 const PARAGRAPH = "00000000-0000-4000-8000-000000000002";
-// The ids of the commands of the translations of the paragraphs of two footnotes, which come after
-// the file's own blocks.
+// The page asks for the footnotes' translations after the file's own blocks.
 const FIRST_NOTE = "00000000-0000-4000-8000-000000000003";
 const SECOND_NOTE = "00000000-0000-4000-8000-000000000004";
 
-// Mounts the file docs/a.md of `text` rendered, as the page mounts it under its router, in English,
-// the commands that it asks for given the ids `ids`, in order. Where `text` is a function, the file
-// changes as it does, as an edit to the file on the disk reaches the page.
+// FileMarkdown reads the address for its links, so it mounts under a router as on the page. A
+// function as `text` stands for an edit to the file on the disk reaching the page.
 async function show(
   text: string | (() => string),
   ids = [HEADING, PARAGRAPH],
@@ -57,7 +50,6 @@ async function show(
   return mount(() => createComponent(Router, {}));
 }
 
-// The text of each element of `sheet` that `selector` finds, in order, with the line it comes from.
 function shownBy(sheet: HTMLElement, selector: string): Array<[string | null, string]> {
   return [...sheet.querySelectorAll<HTMLElement>(selector)].map((element) => [
     element.closest("[data-line]")?.getAttribute("data-line") ?? null,
