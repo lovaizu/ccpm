@@ -24,7 +24,9 @@
       "id": "003",
       "task": "Write the unit tests that the translation's code still lacks in dev/spot/tests/unit, as the repository's checks and coverage ask, including the .tsx code that coverage doesn't count, such as translatedIn in Markdown.tsx and its fallback, a check that a code block stays exactly as written, and a check that editing a file sends only its changed blocks to Haiku.",
       "kind": "test-implementation",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "004",
