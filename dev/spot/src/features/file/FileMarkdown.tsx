@@ -59,12 +59,12 @@ function CodeLines(props: {
 /**
  * Shows `text`, Markdown of the file at `path`, rendered, the words of each paragraph and heading in
  * the page's language once Haiku has translated them, where the file's prose is written in the
- * other language, as translatorOf() of state/translations.ts says, each leaf block an element picked for a
- * comment on the lines that it comes from, as FileMarkdown says, each pick on `side` of the pull
- * request's diff where `side` is given, and each element marked only where `selected` lies on that
- * side too. Where `around` is given, each leaf block shows as `around` gives it, given its lines and
- * the block as it shows, and where `item` is given, each item of a list shows as `item` gives it, as
- * Markdown says.
+ * other language, as translatorOf() of state/translations.ts says, each leaf block an element picked
+ * for a comment on the lines that it comes from, as FileMarkdown says, each pick on `side` of the
+ * pull request's diff where `side` is given, and each element marked only where `selected` lies on
+ * that side too. Where `around` is given, each leaf block shows as `around` gives it, given its lines
+ * and the block as it shows, and where `item` is given, each item of a list shows as `item` gives
+ * it, as Markdown says.
  */
 export function PickedMarkdown(props: {
   path: string;
@@ -138,7 +138,7 @@ export function PickedMarkdown(props: {
       cell={cell}
       image={image}
       files={files}
-      translated={(prose) => translatorOf(prose, "markdown")}
+      translating={(prose) => translatorOf(prose, "markdown")}
     />
   );
 }

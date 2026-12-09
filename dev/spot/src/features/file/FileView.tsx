@@ -7,8 +7,10 @@ import {
   createSignal,
   Errored,
   Loading,
+  Match,
   onSettled,
   Show,
+  Switch,
   type Accessor,
 } from "solid-js";
 import Failure from "../../elements/Failure";
@@ -340,38 +342,31 @@ function OpenFile(props: { path: string; onClose: () => void }) {
         </>
       }
       body={(selected, onPick) => (
-        <Show
-          when={isRendered()}
+        <Switch
           fallback={
             <FileLines path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
           }
         >
-          <Show
-            when={isHtml()}
-            fallback={
-              <Show
-                when={isText()}
-                fallback={
-                  <FileMarkdown
-                    path={props.path}
-                    text={lines().join("\n")}
-                    selected={selected()}
-                    onPick={onPick}
-                  />
-                }
-              >
-                <FileText path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
-              </Show>
-            }
-          >
+          <Match when={isRendered() && isHtml()}>
             <FileHtml
               path={props.path}
               pointing={pointing()}
               onPick={(marks, shown) => openFormOnPart(onPick, marks, shown)}
               onStop={() => setPointing(false)}
             />
-          </Show>
-        </Show>
+          </Match>
+          <Match when={isRendered() && isText()}>
+            <FileText path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
+          </Match>
+          <Match when={isRendered()}>
+            <FileMarkdown
+              path={props.path}
+              text={lines().join("\n")}
+              selected={selected()}
+              onPick={onPick}
+            />
+          </Match>
+        </Switch>
       )}
       elementOn={elementOn}
       topOf={(sheet, element) => {

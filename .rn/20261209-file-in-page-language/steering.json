@@ -21,14 +21,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Fill the TODO(rn@ccpm): marks of the translation: plain-text files read in the page's language too, a file already in the page's language isn't translated, and translations are kept per block so that reopening a file or editing it translates only the blocks that changed. A block that holds an emoji shortcode, such as :tada:, goes to Haiku once, not again once the emoji load.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "003",
       "task": "Write the unit tests that the translation's code still lacks in dev/spot/tests/unit, as the repository's checks and coverage ask, including the .tsx code that coverage doesn't count, such as translatedIn in Markdown.tsx and its fallback, a check that a code block stays exactly as written, and a check that editing a file sends only its changed blocks to Haiku.",
       "kind": "test-implementation",

@@ -97,10 +97,10 @@ function startWaiting(): void {
  * Gives, tracked, the translation of `source`, a block of a file's prose in `form`, into the
  * language in use, as Haiku gave it on this page or on one before, or undefined until it has come,
  * or where it failed. The first time that a block whose translation the browser doesn't keep is
- * read in a language and a form, it goes to Haiku, after the blocks read before it, at most 8 at a time; where
- * its translation fails, the page notifies the user of why, once for each reason. Where the
- * browser's room for the page is full as a translation comes, the browser forgets the translations
- * kept before and keeps that one.
+ * read in a language and a form, it goes to Haiku, after the blocks read before it, at most 8 at a
+ * time; where its translation fails, the page notifies the user of why, once for each reason. Where
+ * the browser's room for the page is full as a translation comes, the browser forgets the
+ * translations kept before and keeps that one.
  */
 export function translationOf(source: string, form: Form): string | undefined {
   const to = language();
@@ -114,20 +114,6 @@ export function translationOf(source: string, form: Form): string | undefined {
   return shown;
 }
 
-function markdownTranslationOf(source: string): string | undefined {
-  return translationOf(source, "markdown");
-}
-
-function textTranslationOf(source: string): string | undefined {
-  return translationOf(source, "text");
-}
-
-// The translation of a block in each form, as translationOf() gives it.
-const IN_FORM: Record<Form, (source: string) => string | undefined> = {
-  markdown: markdownTranslationOf,
-  text: textTranslationOf,
-};
-
 /**
  * Gives, tracked, how a file's prose reads, given `prose`, the text of each of its blocks as it
  * reads, and their `form`: the translation of each block, as translationOf() gives it in `form`,
@@ -140,5 +126,6 @@ export function translatorOf(
   form: Form,
 ): ((source: string) => string | undefined) | undefined {
   const written = writtenIn(prose);
-  return written === undefined || written === language() ? undefined : IN_FORM[form];
+  if (written === undefined || written === language()) return undefined;
+  return (source) => translationOf(source, form);
 }

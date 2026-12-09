@@ -415,8 +415,9 @@ function one(element: Element, how: How): JSX.Element {
  * a leaf's `position` naming the lines of `text` it comes from, counted from 1. Each image of the
  * repository shows as `image` gives it, or as its alt text with why where it isn't given. A link to
  * a heading of the text scrolls to it, and one to a file of the repository leads where `files` says,
- * or shows as its text where it isn't given. Where `translated` is given, the words of each paragraph
- * and heading show in the translation that it gives for the text's prose, once that has come.
+ * or shows as its text where it isn't given. Where `translating` is given, the words of each
+ * paragraph and heading show in the translation that it gives for the text's prose, once that has
+ * come.
  */
 export default function Markdown(props: {
   text: string;
@@ -427,7 +428,7 @@ export default function Markdown(props: {
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
-  translated?: Translating;
+  translating?: Translating;
 }) {
   const labels = (): Labels => ({
     footnotes: t("markdown.footnotes"),
@@ -437,7 +438,7 @@ export default function Markdown(props: {
   const rendered = createMemo((): Rendered & { definitions: string; prose?: Prose } => {
     const tree = treeOf(props.text);
     const definitions = definitionsOf(tree);
-    const prose = props.translated === undefined ? undefined : proseIn(tree);
+    const prose = props.translating === undefined ? undefined : proseIn(tree);
     putEmojiOf(props.text, tree);
     return { ...renderedOf(tree, props.text, labels()), definitions, prose };
   });
@@ -478,7 +479,7 @@ export default function Markdown(props: {
             cell: props.cell,
             image: props.image,
             files: props.files,
-            translated: now.prose === undefined ? undefined : props.translated?.(now.prose.texts),
+            translated: now.prose === undefined ? undefined : props.translating?.(now.prose.texts),
             prose: now.prose?.sources ?? new Map(),
             look: look(),
             path: props.path ?? "",
