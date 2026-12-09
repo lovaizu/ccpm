@@ -194,20 +194,25 @@ sequenceDiagram
         L-->>P: the translation
       else the browser keeps none
         Note over P: the block shows as written, and waits its turn, at most 8 asked at once
-        P->>B: POST /api/commands, translate: the block, the page's language, and its form
-        M->>B: GET /commands
-        B-->>M: the translate command, with its id
-        Note over M: The mod asks Haiku at once, even while a turn runs
-        M->>K: one completion, with no tools
-        alt Haiku gives the translation
-          K-->>M: the block in the page's language
-          M->>B: POST /results, the translation
-          B-->>P: SSE result
-          P->>L: keep the translation
-        else Haiku gives none, or the link to the session ended
-          M->>B: POST /results, why
-          B-->>P: SSE result
-          Note over P: the block stays as written, and a notice says why, once for each reason
+        alt the link to the session stands until the block's result comes
+          P->>B: POST /api/commands, translate: the block, the page's language, and its form
+          M->>B: GET /commands
+          B-->>M: the translate command, with its id
+          Note over M: The mod asks Haiku at once, even while a turn runs
+          M->>K: one completion, with no tools
+          alt Haiku gives the translation
+            K-->>M: the block in the page's language
+            M->>B: POST /results, the translation
+            B-->>P: SSE result
+            P->>L: keep the translation
+          else Haiku gives none
+            K-->>M: the reason it gives none
+            M->>B: POST /results, why
+            B-->>P: SSE result
+            Note over P: the block stays as written, and a notice says why, once for each reason
+          end
+        else the link to the session ends before the block goes or its result comes
+          Note over P: The page finds the event stream ended, and fails the block itself, as no result comes. The block stays as written, and one notice says that the link ended
         end
       end
       Note over P: the translation shows in place of the block's words, in the element that names the block's source lines
