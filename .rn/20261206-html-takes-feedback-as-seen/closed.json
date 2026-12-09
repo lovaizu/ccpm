@@ -170,6 +170,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "dev/spot/tests/unit/page/recorded/spot-server-0.1.0.json is as main holds it, as the move of the HTML replies left it changed only by a newline at its end.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
