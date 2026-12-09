@@ -22,7 +22,9 @@
       "id": "001",
       "task": "Keep .rn/best-practices/ in the trial's folder that repository trial makes, removing the rest of .rn/, and show with unit tests that the best practices stay, changes not yet committed included, and that each work's records go.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "002",
