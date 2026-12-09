@@ -21,7 +21,11 @@ flowchart LR
     S["Main loop and its subagents"]
   end
   B["Bun server: server/index.ts"]
-  P["Page in the browser"]
+  subgraph BR["The user's browser"]
+    P["Page"]
+    H["HTML file in a sandboxed frame, with the picker first in it"]
+  end
+  O["Other sites, such as a content delivery network (CDN)"]
   W[".spot/state.json at the repository's top"]
   D["spot's data folder: preferences.json and the socket"]
   SK -->|call| T
@@ -29,11 +33,18 @@ flowchart LR
   M <-->|"function hooks: prompt.submit, turn.start, turn.complete, agent.spawn, agent.report"| S
   M -->|"spawns bun with SPOT_TOKEN, SPOT_ADDRESS, SPOT_PORT, SPOT_SOCKET, SPOT_DATA"| B
   M -->|"HTTP over a Unix socket: GET /commands every 250 ms, POST /results, /progress, /interims, /handoffs, /answers, /session, /stop"| B
-  P -->|"HTTP with X-Spot-Token: POST /api/commands, PUT /api/view, PUT /api/preferences, DELETE /api/threads/id, GET /api/images/path"| B
+  P -->|"HTTP with X-Spot-Token: POST /api/commands, PUT /api/view, PUT /api/preferences, DELETE /api/threads/id, GET /api/images/path, GET /api/html?path"| B
   B -->|"SSE on GET /api/events: ready, thread, result, session, changed, resolved"| P
+  P -->|"opens at the file's address, then posts: point, reload, restore"| H
+  H -->|"posts: picked, point off, used, place"| P
+  H -->|"HTTP GET /html/key/path, with no token: the file, and each file of its folder that it loads"| B
+  H -->|"loads what the file names, as a browser does"| O
   B <-->|reads at start, writes at each change| W
   B <-->|reads at start, writes at each change| D
 ```
+
+Each box is a part of spot, a store of its data, or a party outside it, and each arrow says what
+one does to another, with what it hands on. A subgraph holds what runs in one place.
 
 As the session starts, the mod gives it the tools that the skills call. `mcp__spot__start` spawns
 the server and gives the page's address. The mod then pulls the page's commands and routes each by
@@ -56,6 +67,14 @@ of it.
 
 A comment on the diff carries the `diff` flag and the side of its lines, and its thread keeps both.
 Each mode then shows its own threads. A question on no file shows in both modes.
+
+The page shows an HTML file as it looks, in a frame. The server sends the file sandboxed, so that
+the file works as in a browser while it stays apart from the page and spot's API. The server
+answers for which files of the repository the frame may load, and for where each element starts in
+the file's source. The picker is a script that the server puts first into each HTML file that it
+sends. The picker answers for telling the page what the user picked and where in the file the user
+was. The page answers for which source lines a pick stands for, and for when to show the file
+again.
 
 ## A comment's way through the session
 
@@ -99,6 +118,50 @@ sequenceDiagram
   B-->>P: SSE thread, with the answer in its thread
 ```
 
+## An HTML file's pick and reload
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant P as Page
+  participant H as Frame of the HTML file
+  participant B as Bun server
+  participant O as Other sites
+  U->>P: open an HTML file
+  P->>B: GET /api/html?path, the file's path
+  B-->>P: the file's address, which holds a key of its folder
+  P->>H: open the frame at the address
+  H->>B: GET the file
+  B-->>H: the file, sandboxed, each start tag marked with where it starts, the picker first
+  H->>B: GET each file of the repository that it names
+  alt the file lies outside the HTML file's folder
+    B-->>H: 403
+  else
+    B-->>H: the file, sandboxed
+  end
+  H->>O: GET what it names from other sites
+  H->>P: used, each address it loaded from the server
+  U->>P: press Point
+  P->>H: point, on
+  U->>H: click an element of the file
+  H->>P: picked, the marks of the element and of each element that holds it, and the source shown
+  Note over P,H: Point turns off. Esc in the page or the frame also turns it off
+  alt the file's lines differ from the source shown
+    Note over P: a note says the file changed, and no form opens
+  else no mark starts an element of the source
+    Note over P: a note says the element lies outside the source, and no form opens
+  else
+    Note over P: the comment form opens on the lines of the nearest marked element
+  end
+  Note over P,B: The comment goes on as in a comment's way through the session
+  B-->>P: SSE changed, a path that the frame shows or loaded
+  P->>H: reload
+  H->>P: place, the address's # and how far each scrolled element is scrolled
+  P->>H: open a new frame at the address and that #
+  P->>H: restore, how far each element was scrolled
+  Note over H: The picker scrolls each element back while the file lays out, until the user acts
+```
+
 ## Decisions
 
 - **The mod submits the page's prompts one at a time.** The next goes only once the turn of the
@@ -137,7 +200,9 @@ sequenceDiagram
 - **The token sits after `#` in the address, and the page sends it in the `X-Spot-Token`
   header.** A browser never sends the part after `#` in a request, so the token stays out of
   request lines and logs. A header goes only with requests that the page's own code makes. The
-  server also refuses a `Host` or an `Origin` other than the exact one that `/spot:up` gave.\
+  server also takes a request only from what it serves: a `Host` and an `Origin` of the exact
+  address that `/spot:up` gave, or, for a read under `/html/`, the `null` origin that the sandbox
+  of a shown HTML file gives it, as the decision on reads there explains.\
   Over: a query string, which goes with every request. Over a cookie too, as the browser sends
   a cookie with requests that other sites start.
 - **The token is 128 random bits, in 22 characters of URL-safe Base64.** A guess stays out of
@@ -184,6 +249,78 @@ sequenceDiagram
   failing. The server started again by `claude --resume` takes the kept port alone.\
   Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
   each start too, which needs a new `sbx port publish` each time.
+- **An HTML file shows in a frame, sent with a `Content-Security-Policy` that sandboxes it with
+  scripts, forms, dialogs, pop-ups, and downloads allowed, pop-ups free of the sandbox, but no
+  origin of its own, and with `frame-ancestors 'self'`.** The file's own styles and scripts run, so
+  the file shows as it looks and works as in a browser. The frame keeps the file's styles off the
+  page's. With no origin of its own, what the file runs reads neither the page, which holds the
+  token, nor spot's API. Each file that it loads from the server goes out with the same policy, so a
+  module, a page that it opens, or the file opened in a tab of its own runs sandboxed too. A pop-up
+  leaves the sandbox, so that a link that opens another site in a new tab works there as in a
+  browser, while a file of spot's server that opens in it still runs sandboxed by the policy that
+  it comes with. Only spot's page can frame the file. The server reads each file again for each
+  request, because Claude Code changes it.\
+  Over: the frame's `sandbox` attribute alone, as the file opened at its address in a tab of its
+  own would then run with the page's origin.
+- **The server lets in a read under `/html/` from the `null` origin, and sends each file there
+  readable by any origin.** The requests that a sandboxed file makes for what it loads come from
+  the `null` origin. A browser lets the file read a module or a font only where any origin may read
+  it. The server allows both, so what the file loads from its folder loads as in a browser. The
+  rest of the guard stays: such a request reads a file and changes nothing, and the API still asks
+  for the token.
+- **An HTML file loads from the repository only the files of its own folder and the folders under
+  it, at an address that holds a key of that folder: 132 bits of a hash of the folder keyed by the
+  token.** A script that the file loads from another site reads only that folder, so the rest of
+  the repository's code stays out of its reach, as a browser long kept a local HTML file to its
+  folder. The only key that the file's scripts can read is the one in the file's own address, and
+  that key opens that folder alone. The server makes the key again for each request, so it keeps
+  none. A request for a file outside the folder, such as one through `../`, gets a 403 with no
+  message of its own in the browser, because the README already names the limit for the user.\
+  Over: the whole repository, as a script from another site could then read any of its code. Over
+  the token in the address too, as the file's scripts read their address and could hand it to the
+  sites they load from.
+- **An HTML file loads what it names from other sites, as the user's browser would, while spot's
+  own page still loads its code and styles from the server alone.** An HTML file that Claude
+  Code writes may take a slide framework, a Mermaid script, or a web font from a content delivery
+  network, and shows as it looks only with what it takes. The isolation keeps the file from the
+  page and the repository, not from the web, and the sites never get the token.
+- **The server marks each start tag of an HTML file with where it starts in the source, and puts
+  the picker first, after the doctype where one leads.** An element picked in the frame then names
+  its place in the source. The picker hears each event before the file's own scripts do. With the
+  picker after the doctype, the browser keeps the mode that the doctype sets. An element that a
+  script draws, such as a node of a Mermaid diagram, carries no mark, so a pick on it names the
+  nearest element that the source holds, such as the Mermaid block, as the source holds nothing
+  finer.
+- **The page finds a pick's lines from its marks in the source that the frame shows, read as the
+  HTML standard's parser reads it, and opens no form where the file's lines are no longer that
+  source.** An element runs from its start tag to its end tag, or to where the browser ends it.
+  The comment thus lands on the lines that the user saw, and the thread and the fix go as on lines
+  of text.\
+  Over: the marks alone, read against the file's current lines, as a trial showed a pick in a
+  frame older than the file opening the form on another element's line while Claude Code edited
+  the file.
+- **A click works as in a browser, and only while Point in the file's header is on does it pick
+  the element under it, and the file's own handlers don't get that click. A pick or Esc turns Point
+  off.** The user uses what reacts to a click as usual, such as a deck's slides or a link, and
+  picks as with a browser's element picker, with the element lit as the pointer passes over it.\
+  Over: a pick on each click, as the user could then neither turn a slide nor use a link or a
+  button of the file.
+- **The page and the picker talk by messages whose `spot` names what each is, sent to any origin,
+  and each side hears only the other's window and only a message of the form it knows.** The
+  frame has no origin to name. The file's scripts share the frame's window with the picker, so
+  the page takes a message of the picker's form that one of them sends, such as `picked`, as the
+  picker's. Such a message opens at most the comment form, as a pick does, and reaches nothing
+  else outside the frame.
+- **The page shows the file again in a new frame once the server reports a change to the file or
+  to any file that the frame loaded from the server, at the `#` that the frame's address had, with
+  each scrolled element back where it was.** The picker reports to the page each file that the
+  frame loads, so a change to the file's styles or scripts shows too. The user stays where the file
+  keeps its place after `#`, such as a deck's slide, and at the same place. While the file lays
+  out, the picker keeps scrolling each element back, because a diagram that a script draws makes
+  the file longer a moment after the file loads. The picker stops at the user's first scroll, key,
+  or touch, so it pulls the user nowhere they didn't go.\
+  Over: code for each slide framework, as no general way brings back a slide that a deck keeps in
+  its script alone. Such a deck starts again at its first slide.
 - **PR mode's diff runs from where the branch left the pull request's base branch to the working
   tree, read by git on the user's machine.** GitHub's Files changed starts at the same place, and a
   fix shows the moment Claude Code writes it, before its push. `pr` takes the merge base of HEAD
@@ -207,8 +344,8 @@ sequenceDiagram
   lie in the page's own lane beside their lines, as they do beside a file's lines in Local mode. The
   page sets its look by the library's own CSS variables and reads the library's kinds of lines, and
   an update of the library may change both. Source shows a Markdown file's numbered lines in Local
-  mode, and a file that isn't Markdown has no rendered view, so the unified diff is the least that
-  serves the review of each.
+  mode, and a file that isn't Markdown has no rendered view of its diff, so the unified diff is the
+  least that serves the review of each.
 - **PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered.**
   The user reviews a Markdown file as they read it. The page renders the file in the working tree
   and marks each block that the diff adds lines to as added. Before such a block, the page shows

@@ -1,0 +1,30 @@
+{
+ "spot": "0.2.0 with its HTML view",
+ "how": "Recorded as spot-server-0.1.0.json was, from spot's real server at 0.2.0 as spot's HTML view added GET /api/html, started from plugins/spot/server/index.ts on a repository of its own, as the page asked each request with the token of the server.",
+ "replies": {
+  "GET /api/html, a deck": {
+   "request": {
+    "method": "GET",
+    "path": "/api/html?path=docs%2Fdeck.html"
+   },
+   "status": 200,
+   "headers": {
+    "content-length": "57",
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"address\":\"/html/zyf-nyuFHdv3X25H_IVRB0/docs/deck.html\"}"
+  },
+  "GET /api/html, no token": {
+   "request": {
+    "method": "GET",
+    "path": "/api/html?path=docs%2Fdeck.html"
+   },
+   "status": 401,
+   "headers": {
+    "content-length": "52",
+    "content-type": "text/plain;charset=utf-8"
+   },
+   "body": "spot: refused a request without this session's token"
+  }
+ }
+}

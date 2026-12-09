@@ -1,0 +1,183 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "spot's README tells how to give feedback on an HTML slide deck or diagram as it looks, and spot's CHANGELOG says so under [Unreleased].",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "05-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "An HTML file of the repository opens on spot's page as it looks, its CSS, JS and images served from the repository and kept apart from spot's API and the rest of the repository.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "A click on a slide or a part of a diagram in the shown HTML picks its source lines and opens the comment form, so that the comment and its thread go as on lines of text.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Unit tests cover how spot serves an HTML file and its resources apart from its API, how the page shows an HTML file in its frame and switches it to Source, and how the page puts a pick together: Point and a click open the comment form on the part's lines and turn Point off, Esc and Source turn it off, a changed file or a pick outside the source tells why, and a message from another window opens nothing.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "knip's settings take no entry for spot's JSX preload of the unit tests, which knip already finds.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "When the open HTML file or a file it uses changes, the shown page reloads at once and keeps the slide and scroll place the user was on.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "spot's README says that an HTML file loads from the repository only the files of its own folder and the folders under it, and that a reload keeps the slide only where the deck keeps it in the address after #, as a deck that keeps it in its script alone starts again at its first slide; the CHANGELOG claims no more.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "dev/spot/architecture.md says, in the document's present shape, how the HTML view is served, kept apart, picked, and reloaded, and why; only its part of the HTML view is judged by the architecture best practice.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "dev/spot/architecture.md claims of the messages between the page and the picker only what holds: a script of the file, which shares the frame's window with the picker, can send a message of the picker's form, which opens at most the comment form.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "spot's README and CHANGELOG say what changed as it is: spot opens an HTML file as it looks and takes comments on its elements, for any HTML file; slides and diagrams stay only as examples, with the facts that hold for them alone, such as a slide kept after # and a part a script draws.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "dev/spot/architecture.md names what the user picks in the HTML view as an element of any HTML file, slides and diagrams only as examples where a reason rests on them.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "spot's CHANGELOG gives the HTML view one short sentence that a user notices, leaving how it works to the README, as .claude/rules/plugin-development.md asks.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "dev/spot/DESIGN.md says why the page shows an HTML file as it looks in its frame, and how Point lights the element under the pointer, beside its principles for lines and rendered Markdown.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "The page's hint before a file is opened, file.pick in en.ts and ja.ts, says that an HTML file opens as it looks and that Point picks an element to comment on.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "The branch takes origin/main, with its pull request review mode (#175), and the HTML view works beside it as it did, each conflict resolved so that both main's changes and the HTML view hold, the page rebuilt into plugins/spot/dist.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "The opening comments of the HTML view's modules say only what each module is for, as main's code best practice N4 and its trimmed spot code ask.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "The page tests' record of the HTML replies lies in a file named for the server it comes from, and dev/spot/tests/README.md wraps at 100 columns, as its Checks and judges section and the rest of the file keep.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "plugins/spot/dist is built from the packages that dev/checks/typescript/bun.lock holds, so that CI's dist check passes.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "spot's README claims of what loads from other sites only what holds: an image in a Markdown file and an HTML file that the user opens.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "dev/spot/architecture.md names each permission of the HTML file's sandbox, allow-popups-to-escape-sandbox included, with why.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "dev/spot/tests/unit/page/recorded/spot-server-0.1.0.json is as main holds it, as the move of the HTML replies left it changed only by a newline at its end.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

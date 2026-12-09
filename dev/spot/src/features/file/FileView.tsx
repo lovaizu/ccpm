@@ -1,6 +1,7 @@
 // How the page shows a file, or in PR mode its pull request's diff, beside the lane of its threads,
 // and what it shows in their place before a file is picked.
 import type { JSX } from "@solidjs/web";
+import { toast } from "@ui-sdk/solid/toast";
 import {
   createMemo,
   createSignal,
@@ -18,6 +19,7 @@ import { CARD_GAP } from "../../elements/stack";
 import PaneHeader from "../../elements/PaneHeader";
 import { Pane, PaneBorder, Panes } from "../../elements/Panes";
 import Segments from "../../elements/Segments";
+import Toggle from "../../elements/Toggle";
 import { t } from "../../i18n/language";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
 import { changesOf, linesOf } from "../../state/files";
@@ -37,11 +39,15 @@ import { rowOf, rowsOf, type Row } from "../diff/rows";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
 import { elementOf, elementsOf, markedOf } from "./element";
+import { partOf } from "./htmlLines";
 import FileLines from "./FileLines";
+import FileHtml from "./FileHtml";
 import FileMarkdown from "./FileMarkdown";
 
 // The names of a Markdown file, as GitHub renders one: its extension, case aside.
 const MARKDOWN = /\.(?:md|markdown)$/i;
+// The names of an HTML file, as a browser opens one from the disk: its extension, case aside.
+const HTML = /\.html?$/i;
 
 function views() {
   return [
@@ -54,14 +60,17 @@ function isRenderedAt(path: string): boolean {
   return MARKDOWN.test(path) && keptView().rendered !== false;
 }
 
-function ViewSwitch(props: { path: string }) {
+function ViewSwitch(props: { when: boolean; rendered: boolean; onChoose?: () => void }) {
   return (
-    <Show when={MARKDOWN.test(props.path)}>
+    <Show when={props.when}>
       <Segments
         label={t("file.view")}
         options={views()}
-        value={isRenderedAt(props.path) ? "rendered" : "source"}
-        onChoose={(view) => keepView({ rendered: view === "rendered" })}
+        value={props.rendered ? "rendered" : "source"}
+        onChoose={(view) => {
+          props.onChoose?.();
+          keepView({ rendered: view === "rendered" });
+        }}
       />
     </Show>
   );
@@ -195,6 +204,7 @@ function OpenSheet(props: {
   onClose: () => void;
   loading: string;
   rendered?: boolean;
+  fill?: boolean;
   header?: JSX.Element;
   body: (
     selected: Accessor<LineRange | undefined>,
@@ -233,6 +243,7 @@ function OpenSheet(props: {
                   sheet = element;
                   observe(element);
                 }}
+                class={props.fill === true ? "flex h-full flex-col" : undefined}
               >
                 <FileHeader
                   path={props.path}
@@ -272,10 +283,34 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     changesOf(props.path);
     return linesOf(props.path);
   });
-  const isRendered = () => isRenderedAt(props.path);
-  // The lines that each element of the rendered file comes from, in their order, while it shows so.
-  const elements = createMemo(() => (isRendered() ? elementsOf(lines().join("\n")) : undefined));
+  // A Markdown or an HTML file shows rendered, unless the user turned the switch to Source.
+  const isHtml = () => HTML.test(props.path);
+  const canRender = () => MARKDOWN.test(props.path) || isHtml();
+  const isRendered = () => canRender() && keptView().rendered !== false;
+  // Whether Point is on, so that a click on the HTML file picks a part of it.
+  const [pointing, setPointing] = createSignal(false);
+  // Esc turns Point off where focus lies on the page, as the picker in the frame does where it lies
+  // there.
+  const stopOnEsc = (event: KeyboardEvent) => {
+    if (event.key === "Escape") setPointing(false);
+  };
+  onSettled(() => {
+    document.addEventListener("keydown", stopOnEsc);
+    return () => document.removeEventListener("keydown", stopOnEsc);
+  });
+  // The lines that each element of the rendered file comes from, in their order, while it shows so;
+  // none for an HTML file, whose threads lie beside its header.
+  const elements = createMemo(() => {
+    if (!isRendered()) return undefined;
+    return isHtml() ? [] : elementsOf(lines().join("\n"));
+  });
   const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
+  const openFormOnPart = (onPick: (range: LineRange) => void, marks: string[], shown: string) => {
+    const part = partOf(lines(), shown, marks);
+    if (part.kind === "lines") onPick(part.range);
+    else if (part.kind === "changed") toast.info(t("file.pickedChanged"));
+    else toast.info(t("file.pickedOutside"));
+  };
   return (
     <OpenSheet
       path={props.path}
@@ -283,7 +318,21 @@ function OpenFile(props: { path: string; onClose: () => void }) {
       onClose={() => props.onClose()}
       loading={t("file.loading")}
       rendered={isRendered()}
-      header={<ViewSwitch path={props.path} />}
+      fill={isRendered() && isHtml()}
+      header={
+        <>
+          <Show when={isRendered() && isHtml()}>
+            <Toggle pressed={pointing()} onPressed={setPointing} hint={t("file.pointDoes")}>
+              {t("file.point")}
+            </Toggle>
+          </Show>
+          <ViewSwitch
+            when={canRender()}
+            rendered={isRendered()}
+            onChoose={() => setPointing(false)}
+          />
+        </>
+      }
       body={(selected, onPick) => (
         <Show
           when={isRendered()}
@@ -291,12 +340,24 @@ function OpenFile(props: { path: string; onClose: () => void }) {
             <FileLines path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
           }
         >
-          <FileMarkdown
-            path={props.path}
-            text={lines().join("\n")}
-            selected={selected()}
-            onPick={onPick}
-          />
+          <Show
+            when={isHtml()}
+            fallback={
+              <FileMarkdown
+                path={props.path}
+                text={lines().join("\n")}
+                selected={selected()}
+                onPick={onPick}
+              />
+            }
+          >
+            <FileHtml
+              path={props.path}
+              pointing={pointing()}
+              onPick={(marks, shown) => openFormOnPart(onPick, marks, shown)}
+              onStop={() => setPointing(false)}
+            />
+          </Show>
         </Show>
       )}
       elementOn={elementOn}
@@ -356,7 +417,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
       onClose={() => props.onClose()}
       loading={t("diff.loading")}
       rendered={rendered() !== undefined}
-      header={<ViewSwitch path={props.path} />}
+      header={<ViewSwitch when={MARKDOWN.test(props.path)} rendered={isRenderedAt(props.path)} />}
       body={(selected, onPick) => (
         <Show
           when={rendered()}

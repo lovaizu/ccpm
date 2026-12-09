@@ -1,0 +1,56 @@
+{
+  "ost": {
+    "outcome": "The user reviews slides and diagrams that Claude makes in HTML on spot's page as they look, pointing at what they see in place of hunting for its source lines, so that feedback on visual work goes as quickly as feedback on text.",
+    "opportunities": [
+      {
+        "opportunity": "In the future, I want to give feedback on slides and diagrams made in HTML too, not only on text.",
+        "solutions": [
+          {
+            "solution": "An HTML file opens on spot's page as it looks, its own CSS and JS running, kept apart so that they can't reach spot or the repository; a click on a slide or a part of a diagram points at its source lines and starts a comment that's talked through as on a line of text; after a fix the page reloads at once and keeps the slide and place the user was looking at.",
+            "target": true,
+            "assumptions": [
+              "Pointing at the HTML as it looks gives feedback quicker than finding its source lines.",
+              "The source lines that a click on a part leads to are the ones the user means.",
+              "A reload after a fix keeps the slide and place the user was looking at."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese; the deliverables are written in English, the repository's language.",
+    "The user doesn't talk in this session: a go-between session reads the output and relays the user's answers here, so each question is written to stand on its own.",
+    "Ask the user only what they alone decide; what the issue, the decisions, or the repository's rules settle goes ahead without asking.",
+    "The deliverables are spot's code, its unit tests, its README, its CHANGELOG, and dev/spot/architecture.md.",
+    "plugin.json's version of spot stays as it is, as the user releases rn and spot together once the open issues settle; spot's CHANGELOG gives each change that users see under ## [Unreleased] in Keep a Changelog form, with no version heading.",
+    "The user checks the work by trying spot in this session, with a sample HTML slide deck and diagram that the orchestrator makes for the try and doesn't commit.",
+    "The HTML's own CSS and JS run, so that it shows as it looks, kept apart so that they can't reach spot's API or the rest of the repository.",
+    "A pick on the HTML becomes a comment on its source lines, so that the thread and the fix go as on lines of text.",
+    "An HTML file shown on spot's page loads what it names from other sites, such as a slide framework, a Mermaid script, or a web font from a CDN, as the user's browser would, so that the slides and diagrams Claude Code writes that way show as they look; spot's own page still loads nothing from other sites, as the isolation the work asks keeps the HTML from spot's API and the rest of the repository, not from the web.",
+    "A click on a part that a script drew, such as a node of a Mermaid diagram or a slide that a framework built, points at the source lines of the nearest element that the file's source holds, such as the Mermaid block or the slide's section, as the source holds nothing finer; the README says so, as it names such scripts and its reader decides on that ground whether a click points at what they mean.",
+    "The shown HTML works as in a browser, its links, buttons, keys, and a framework's slide controls included, so that the user turns slides and uses what reacts to a click; a Point toggle in the file's header, as a browser's element picker does, makes a click pick the part under it, with the part lit as the pointer passes over it, and a pick or Esc turns it off; the README says so, as a reader of a deck asks how a click picks and still turns slides.",
+    "The Walkthrough keeps its Markdown run and gets no HTML run, as the HTML comment goes as on lines of text and the How it works section says how it starts; a run of its own comes back if the user's try shows a reader at a loss without it.",
+    "An HTML file shown on spot's page loads from the repository only the files of its own folder and the folders under it, as a browser long kept a local HTML file to them, so that a script it loads from another site can't read the repository's code outside that folder, which is the rest of the repository the user agreed to keep it from; a deck that loads a file from above its folder through ../ comes back to be weighed if the user's try meets one.",
+    "A refusal of a file outside the HTML's folder stays as it is, with no message of its own in the browser's console, as the README saying the folder limit tells the user why a part is missing; the README says it, by a fix to its HTML section.",
+    "The page's showing of an HTML file in its frame and its switch to Source get unit tests, in the task of the tests, as tasks 003 and 004 change the same view.",
+    "A pick names the source lines of the version of the file that the frame shows, or opens no form when the file changed since, so that a comment never lands on lines the user didn't see; the trial showed a pick in a frame older than the file opening the form on another element's line, which happens while Claude Code edits the file the user looks at.",
+    "The page's wiring of a pick, Esc, the switch to Source and the reload get unit tests in the task of the tests; the highlight's place gets none of its own, as the user's try shows it.",
+    "The tests of the page's wiring of a pick come before the reload of task 004, which changes the same view, so that the reload's change breaks no pick unseen; the reload's own tests come with its code.",
+    "A UTF-8 file with a BOM, which a pick always finds changed, stays as it is, as HTML that Claude Code writes rarely has one; it comes back if the user's try meets one.",
+    "knip.ts takes no entry for tests/unit/page/jsx.ts, as knip finds it through bunfig.toml's preload and calls the entry a redundant pattern; it takes plugins/spot/server/picker.ts as an entry, as the user agreed, since the server reads the picker as text and sends it into the frame, so no module imports it.",
+    "A deck that keeps its slide only in its own script starts again at its first slide after a reload, as no general way brings it back, and the README and CHANGELOG claim the slide kept only where the deck keeps it in the address after #; framework-specific code comes back if the user's try shows a deck they use losing its slide.",
+    "The keys and touches that stop the scroll's return after a reload get no tests of their own beyond the wheel's, as the user's try shows a pull back to the old place.",
+    "dev/spot/architecture.md takes the HTML view in its present shape, a components diagram, a sequence, and its decisions, and isn't rewritten into the architecture best practice's whole shape, as the work's purpose needs only the HTML view's part; only that part is judged by the best practice.",
+    "The architecture document's claim that a message a script of the file sends opens no form is mended to what holds, as a maintainer acts on it; the Referrer-Policy's reason stays unsaid, as a site that gets the key can't reach the local server.",
+    "The README, CHANGELOG, architecture document, and pull request say what the work changed as it is, spot taking HTML files: an HTML file opens as it looks and an element picked on it takes a comment on its source lines; slides and diagrams stay only as examples, as the user said after the try that the work is HTML support, not a slide feature. Code and tests keep their names, such as a test deck, as a maintainer meets them as examples.",
+    "The inspector's findings that a change after a review would take are mended before the pull request is asked for review: the CHANGELOG to one short sentence, the architecture document's guard written as its one rule with no exception, DESIGN.md and the page's hint before a file is opened brought to the HTML view, and the pull request's title and description to what the diff holds, in the shape of the recent ones.",
+    "try-html/, the samples for the user's try, is deleted, as the try is over.",
+    "The branch takes origin/main before the pull request is asked for review, as it conflicts with main and CI can't run; the HTML view is brought to main's comment style and test records in their own mends.",
+    "The HTML view gets no E2E case in this work, as no rule asks one for each feature and the user judged it by their try; it comes back if the user asks.",
+    "The third inspection's findings are mended before the pull request is asked for review: the page built from the lockfile's packages, the README's claim of what loads from other sites, and the reason for each sandbox permission."
+  ],
+  "rn": "0.14.2"
+}

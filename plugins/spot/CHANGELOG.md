@@ -5,6 +5,7 @@
 ### Added
 
 - PR in the page's header lets you comment on what your branch's pull request changes, and Claude Code commits and pushes each fix to it.
+- An HTML file opens as it looks and works in your browser, and you comment on an element of it, such as a slide or a part of a diagram, by picking it with **Point**.
 
 ## [0.2.0] - 2026-12-03
 

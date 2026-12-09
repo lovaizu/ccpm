@@ -117,7 +117,7 @@ test("Given rendered as text, when viewOf reads the view, then it refuses, namin
   expect(thrown(() => viewOf({ seen: [], rendered: "yes" }))).toEqual({
     type: WrongMessage,
     message:
-      'a view\'s "rendered" must be false where a Markdown file shows its source lines, true or left out where it shows rendered',
+      'a view\'s "rendered" must be false where a Markdown or an HTML file shows its source lines, true or left out where it shows rendered',
   });
 });
 

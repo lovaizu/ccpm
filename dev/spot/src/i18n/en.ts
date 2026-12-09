@@ -60,13 +60,19 @@ const en = {
     clearing: "Clearing",
   },
   file: {
-    pick: "Select a file, then click a line to comment, Shift+click for a range, or + for the whole file. Markdown opens rendered: click a block or a table cell to comment, or switch to Source.",
+    pick: "Select a file, then click a line to comment, Shift+click for a range, or + for the whole file. Markdown opens rendered: click a block or a table cell to comment, or switch to Source. An HTML file opens as it looks: turn on Point in its header, then click an element to comment.",
     loading: "Loading file",
     empty: "This file is empty.",
     view: "File view",
     close: "Close file",
     source: "Source",
     rendered: "Rendered",
+    point: "Point",
+    pointDoes: "Click a part of the page to comment on its source lines. Esc stops.",
+    pickedChanged:
+      "spot: this file changed after the page showed it, so the part you picked may be on other lines now. Pick again once the page shows the file as it is now.",
+    pickedOutside:
+      "spot: the part you picked lies in no element that the file's source writes, so it has no lines to comment on. Pick a part inside one, or press + for the whole file.",
     resizeThreads: "Resize threads",
     line: (line: number) => `Line ${line}`,
     lines: (start: number, end: number) => `Lines ${start}-${end}`,

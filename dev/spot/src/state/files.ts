@@ -1,10 +1,12 @@
 // What the page knows of the files of the session's repository: their paths, the lines of
-// each, an image's picture, and how often each, and any, has changed since the page opened, as the
-// server tells it.
+// each, an image's picture, the address that an HTML file shows at, and how often each, and any,
+// has changed since the page opened, as the server tells it.
 import { createSignal, createStore } from "solid-js";
 import { fetchImage } from "../api/server";
 import { t } from "../i18n/language";
 import { ask, stringsOf } from "./commands";
+
+export { htmlAddressOf } from "../api/server";
 
 const [changes, setChanges] = createStore<Record<string, number>>({});
 const [anyChanges, setAnyChanges] = createSignal(0);
