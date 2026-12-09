@@ -70,8 +70,11 @@ test("Given a Markdown file in Japanese on a page in English, when it opens, the
   expect([shown, params]).toEqual([
     [[["1", "見出し"]], [["3", "tidy を今実行します。"]]],
     [
-      { command: "translate", params: { text: "見出し", language: "en" } },
-      { command: "translate", params: { text: "`tidy` を**今**実行します。", language: "en" } },
+      { command: "translate", params: { text: "見出し", language: "en", form: "markdown" } },
+      {
+        command: "translate",
+        params: { text: "`tidy` を**今**実行します。", language: "en", form: "markdown" },
+      },
     ],
   ]);
 });
@@ -162,8 +165,11 @@ test("Given a Markdown file in Japanese whose paragraph holds an emoji's shortco
   flush();
   expect([params, shownBy(sheet, "p")]).toEqual([
     [
-      { command: "translate", params: { text: "お祝い", language: "en" } },
-      { command: "translate", params: { text: "できました :tada:", language: "en" } },
+      { command: "translate", params: { text: "お祝い", language: "en", form: "markdown" } },
+      {
+        command: "translate",
+        params: { text: "できました :tada:", language: "en", form: "markdown" },
+      },
     ],
     [["3", "It's done 🎉"]],
   ]);

@@ -26,7 +26,12 @@ export default function FileText(props: {
   onPick: (range: LineRange) => void;
 }) {
   const blocks = createMemo(() => blocksOf(props.lines));
-  const translated = createMemo(() => translatorOf(blocks().map((block) => block.text)));
+  const translated = createMemo(() =>
+    translatorOf(
+      blocks().map((block) => block.text),
+      "text",
+    ),
+  );
   const isSelected = (range: { start: number; end: number }) =>
     props.selected !== undefined &&
     range.start <= props.selected.end &&

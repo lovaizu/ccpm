@@ -16,7 +16,14 @@ const AT_ONCE = 8;
 // What starts the name of each translation that the browser keeps, before the block's key.
 const KEPT = "spot.translation:";
 
-type Block = { key: string; source: string; to: LanguageName };
+/**
+ * The form of a block that the page shows translated: "markdown", a block of a Markdown file, whose
+ * translation the page renders as Markdown, or "text", a paragraph of a plain-text file, whose
+ * translation the page shows character for character, its line breaks kept.
+ */
+export type Form = "markdown" | "text";
+
+type Block = { key: string; source: string; to: LanguageName; form: Form };
 
 const [translated, setTranslated] = createStore<Record<string, string>>({});
 // Each block asked for, in each language, whether it waits, runs, came, or failed.
@@ -56,7 +63,7 @@ function keep(key: string, text: string): void {
 async function translate(block: Block): Promise<void> {
   try {
     const text = textOf(
-      await ask("translate", { text: block.source, language: block.to }),
+      await ask("translate", { text: block.source, language: block.to, form: block.form }),
       "text",
       "translate",
     );
@@ -87,33 +94,51 @@ function startWaiting(): void {
 }
 
 /**
- * Gives, tracked, the translation of `source`, the Markdown of a block of a file's prose, into the
+ * Gives, tracked, the translation of `source`, a block of a file's prose in `form`, into the
  * language in use, as Haiku gave it on this page or on one before, or undefined until it has come,
  * or where it failed. The first time that a block whose translation the browser doesn't keep is
- * read in a language, it goes to Haiku, after the blocks read before it, at most 8 at a time; where
+ * read in a language and a form, it goes to Haiku, after the blocks read before it, at most 8 at a time; where
  * its translation fails, the page notifies the user of why, once for each reason. Where the
  * browser's room for the page is full as a translation comes, the browser forgets the translations
  * kept before and keeps that one.
  */
-export function translationOf(source: string): string | undefined {
+export function translationOf(source: string, form: Form): string | undefined {
   const to = language();
-  const key = `${to}\n${source}`;
+  const key = `${to}\n${form}\n${source}`;
   const shown = translated[key] ?? keptOf(key);
   if (shown === undefined && !asked.has(key)) {
     asked.add(key);
-    waiting.push({ key, source, to });
+    waiting.push({ key, source, to, form });
     startWaiting();
   }
   return shown;
 }
 
+function markdownTranslationOf(source: string): string | undefined {
+  return translationOf(source, "markdown");
+}
+
+function textTranslationOf(source: string): string | undefined {
+  return translationOf(source, "text");
+}
+
+// The translation of a block in each form, as translationOf() gives it.
+const IN_FORM: Record<Form, (source: string) => string | undefined> = {
+  markdown: markdownTranslationOf,
+  text: textTranslationOf,
+};
+
 /**
  * Gives, tracked, how a file's prose reads, given `prose`, the text of each of its blocks as it
- * reads: translationOf(), where the prose is written in the other language than the one in use, as
- * writtenIn() of i18n/written.ts reads it; or undefined, where it's written in the language in use
- * or holds no letter, as the file then reads as written and none of its blocks goes to Haiku.
+ * reads, and their `form`: the translation of each block, as translationOf() gives it in `form`,
+ * where the prose is written in the other language than the one in use, as writtenIn() of
+ * i18n/written.ts reads it; or undefined, where it's written in the language in use or holds no
+ * letter, as the file then reads as written and none of its blocks goes to Haiku.
  */
-export function translatorOf(prose: string[]): typeof translationOf | undefined {
+export function translatorOf(
+  prose: string[],
+  form: Form,
+): ((source: string) => string | undefined) | undefined {
   const written = writtenIn(prose);
-  return written === undefined || written === language() ? undefined : translationOf;
+  return written === undefined || written === language() ? undefined : IN_FORM[form];
 }

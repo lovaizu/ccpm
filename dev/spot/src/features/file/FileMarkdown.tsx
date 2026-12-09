@@ -138,7 +138,7 @@ export function PickedMarkdown(props: {
       cell={cell}
       image={image}
       files={files}
-      translated={translatorOf}
+      translated={(prose) => translatorOf(prose, "markdown")}
     />
   );
 }

@@ -53,8 +53,11 @@ test("Given a plain-text file in Japanese on a page in English, when it opens, t
       ["4", "次の段落です。"],
     ],
     [
-      { command: "translate", params: { text: "一行目と\n二行目です。", language: "en" } },
-      { command: "translate", params: { text: "次の段落です。", language: "en" } },
+      {
+        command: "translate",
+        params: { text: "一行目と\n二行目です。", language: "en", form: "text" },
+      },
+      { command: "translate", params: { text: "次の段落です。", language: "en", form: "text" } },
     ],
   ]);
 });

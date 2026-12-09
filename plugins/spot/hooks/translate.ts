@@ -25,7 +25,9 @@ const LANGUAGES: ReadonlyMap<unknown, string> = new Map([
 // A long paragraph of English takes more tokens in Japanese, which the default cap of 1024 cuts.
 const MAX_TOKENS = 4096;
 
-function systemOf(language: string): string {
+// What Haiku is told of a block of a Markdown document, which the page renders from the Markdown
+// that Haiku gives back.
+function markdownSystemOf(language: string): string {
   return [
     `You translate one block of a Markdown document for a reader of ${language}.`,
     `Reply with the block's translation into ${language} alone, as Markdown, with no word of your own.`,
@@ -35,18 +37,43 @@ function systemOf(language: string): string {
   ].join(" ");
 }
 
+// What Haiku is told of a paragraph of a plain-text file, which the page shows character for
+// character, its line breaks kept.
+function textSystemOf(language: string): string {
+  return [
+    `You translate one paragraph of a plain-text file for a reader of ${language}.`,
+    `Reply with the paragraph's translation into ${language} alone, as plain text, with no word of your own.`,
+    "The reader sees each character as you write it, so add no mark of Markdown, such as backticks, asterisks, or a # at the start of a line.",
+    "Keep these as written: names of files and commands, code, numbers and signs such as 2*3*4 or <TAB>, and URLs.",
+    "Give your translation as many lines as the paragraph has, breaking it where the paragraph breaks, so that each line holds what its line of the paragraph says.",
+  ].join(" ");
+}
+
+// What Haiku is told of a block, by the form that the page shows it in.
+const SYSTEMS: ReadonlyMap<unknown, (language: string) => string> = new Map([
+  ["markdown", markdownSystemOf],
+  ["text", textSystemOf],
+]);
+
 /**
- * Gives what Haiku is asked of the page's `params`, `{ "text": <a block of Markdown>, "language":
- * "en" | "ja" }`: the block put into the language that the page shows, English or Japanese. Throws
- * Error, naming what it accepts, where `text` holds no text or `language` names neither language.
+ * Gives what Haiku is asked of the page's `params`, `{ "text": <a block>, "language": "en" | "ja",
+ * "form": "markdown" | "text" }`: the block put into the language that the page shows, English or
+ * Japanese, as Markdown where `form` is "markdown", a block of a Markdown file, or as plain text
+ * with the block's line breaks kept where it's "text", a paragraph of a plain-text file. Throws
+ * Error, naming what it accepts, where `text` holds no text, `language` names neither language, or
+ * `form` neither form.
  */
 export function translateRequest(params: Record<string, unknown>): Completion {
-  const { text, language } = params;
+  const { text, language, form } = params;
   if (typeof text !== "string" || text.trim() === "") {
-    throw new Error('a translation\'s "text" must be the block of Markdown to translate');
+    throw new Error('a translation\'s "text" must be the block to translate');
   }
   const name = LANGUAGES.get(language);
   if (name === undefined) throw new Error('a translation\'s "language" must be "en" or "ja"');
+  const systemOf = SYSTEMS.get(form);
+  if (systemOf === undefined) {
+    throw new Error('a translation\'s "form" must be "markdown" or "text"');
+  }
   return {
     model: "haiku",
     system: systemOf(name),

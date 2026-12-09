@@ -1,0 +1,1 @@
+export{n as createJavaScriptRegexEngine}from"./index-CT5Pc2Eq.js";

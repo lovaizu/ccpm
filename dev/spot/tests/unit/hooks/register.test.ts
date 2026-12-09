@@ -339,6 +339,7 @@ test("Given a block to translate, when the mod pulls it, then Haiku translates i
         translateRequest({
           text: "Run `tidy --check` to see what [tidy](https://example.com/tidy) would change,\nwithout writing any file.",
           language: "ja",
+          form: "markdown",
         }),
       ],
     ],
@@ -378,7 +379,7 @@ test("Given translations of no text and of a language that the page doesn't show
         id: "0d8f4b8e-37a4-4d55-8f0e-0c9b1f6a2d47",
         result: {
           error:
-            'spot: translate failed: Error: a translation\'s "text" must be the block of Markdown to translate',
+            'spot: translate failed: Error: a translation\'s "text" must be the block to translate',
         },
       },
       {
