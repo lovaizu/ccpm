@@ -8,8 +8,9 @@ what it made. You point at the exact lines that your feedback is about, talk the
 thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a
 pull request review.
 
-That goes for slides and diagrams that Claude Code makes in HTML, too: you point at a slide or a
-part of a diagram as it looks, and spot finds the source lines for you.
+That goes for any HTML file, too, such as a slide deck or a diagram that Claude Code makes: it
+opens as it looks, and you point at an element of it as you see it, while spot finds the source
+lines for you.
 
 spot is in development, at version 0.2.0.
 
@@ -197,27 +198,27 @@ There you comment on a paragraph, a diagram, or another block, on lines of a cod
 cell of a table, and the prompt names the source lines it comes from. **Source** in the file's
 header shows its numbered lines.
 
-### "Can you review slides or diagrams made in HTML as they look?"
+### "Can you review an HTML file as it looks?"
 
 Yes. An HTML file opens as your browser shows it, with its own styles, scripts, and images from your
 repository, and it works as it does there: its links, buttons, keys, and a slide framework's
-controls respond as usual, so you turn slides as you always do.
+controls respond as usual, so you still turn a deck's slides as you always do.
 
-To comment on a slide or a part of a diagram, pick it with **Point** in the file's header, as you
-would with a browser's element picker:
+To comment on an element of the file, such as a slide or a part of a diagram, pick it with
+**Point** in the file's header, as you would with a browser's element picker:
 
-1. Press **Point**. Each part lights up as the pointer passes over it.
-2. Click the slide or the part of a diagram that you mean. The comment form opens, and **Point**
-   turns off. Esc also turns it off.
+1. Press **Point**. Each element lights up as the pointer passes over it.
+2. Click the element that you mean. The comment form opens, and **Point** turns off. Esc also
+   turns it off.
 
 The prompt names the source lines of what you clicked, so the thread and the fix go as on lines of
 text. Once Claude Code changes the file or a file that it uses, the page shows the new version at
-once, scrolled to where you were. It keeps you on the same slide where the deck keeps its slide in
-the address after `#`. A deck that keeps its slide only in its own script, such as reveal.js on its
-default settings, starts again at its first slide. **Source** in the file's header shows its
+once, scrolled to where you were. A slide deck shows the same slide again where it keeps its slide
+in the address after `#`. A deck that keeps its slide only in its own script, such as reveal.js on
+its default settings, starts again at its first slide. **Source** in the file's header shows its
 numbered lines.
 
-A part that a script in the file draws, such as a node of a Mermaid diagram or a slide that a
+An element that a script in the file draws, such as a node of a Mermaid diagram or a slide that a
 framework builds, has no lines of its own in the source. When you click it, the prompt names the
 lines of the nearest element that the source holds, such as the Mermaid block or the slide's
 section, so say in your comment which node or slide you mean.

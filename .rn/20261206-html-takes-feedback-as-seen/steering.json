@@ -19,7 +19,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "011",
+      "task": "dev/spot/architecture.md names what the user picks in the HTML view as an element of any HTML file, slides and diagrams only as examples where a reason rests on them.",
+      "kind": "architecture",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The user doesn't talk in this session: a go-between session reads the output and relays the user's answers here, so each question is written to stand on its own.",
@@ -44,7 +51,8 @@
     "A deck that keeps its slide only in its own script starts again at its first slide after a reload, as no general way brings it back, and the README and CHANGELOG claim the slide kept only where the deck keeps it in the address after #; framework-specific code comes back if the user's try shows a deck they use losing its slide.",
     "The keys and touches that stop the scroll's return after a reload get no tests of their own beyond the wheel's, as the user's try shows a pull back to the old place.",
     "dev/spot/architecture.md takes the HTML view in its present shape, a components diagram, a sequence, and its decisions, and isn't rewritten into the architecture best practice's whole shape, as the work's purpose needs only the HTML view's part; only that part is judged by the best practice.",
-    "The architecture document's claim that a message a script of the file sends opens no form is mended to what holds, as a maintainer acts on it; the Referrer-Policy's reason stays unsaid, as a site that gets the key can't reach the local server."
+    "The architecture document's claim that a message a script of the file sends opens no form is mended to what holds, as a maintainer acts on it; the Referrer-Policy's reason stays unsaid, as a site that gets the key can't reach the local server.",
+    "The README, CHANGELOG, architecture document, and pull request say what the work changed as it is, spot taking HTML files: an HTML file opens as it looks and an element picked on it takes a comment on its source lines; slides and diagrams stay only as examples, as the user said after the try that the work is HTML support, not a slide feature. Code and tests keep their names, such as a test deck, as a maintainer meets them as examples."
   ],
   "rn": "0.14.2"
 }
