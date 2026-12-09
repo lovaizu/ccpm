@@ -13,7 +13,7 @@
               "The source lines that a click on a part leads to are the ones the user means.",
               "A reload after a fix keeps the slide and place the user was looking at."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
