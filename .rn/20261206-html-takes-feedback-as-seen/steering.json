@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "019",
-      "task": "spot's README claims of what loads from other sites only what holds: an image in a Markdown file and an HTML file that the user opens.",
-      "kind": "readme",
-      "next": "fixer"
-    },
-    {
       "id": "020",
       "task": "dev/spot/architecture.md names each permission of the HTML file's sandbox, allow-popups-to-escape-sandbox included, with why.",
       "kind": "architecture",

@@ -275,12 +275,12 @@ address, and the page that you left open links to it again.
 No one on another machine can. spot's server listens on `127.0.0.1` alone, or, inside a Docker
 Sandbox, behind a port that the command publishes to the host's `127.0.0.1` alone. It answers only
 a request from the page at the address that `/spot:up` gave, carrying the random token after its
-`#`. The token stays in your browser, never in a request's address, and the page loads nothing from
-other sites.
+`#`. The token stays in your browser, never in a request's address.
 
-An HTML file that you open is the one thing that loads from other sites. Its scripts run apart from
-the page, so they can't reach spot's server or the rest of your repository, and the sites that it
-loads from never get the token.
+Two things load from other sites: an image that a Markdown file shows from another site, as GitHub
+shows it, and what an HTML file that you open names there, such as a slide framework, a Mermaid
+script, or a web font. Neither request carries the token to those sites. The HTML file's scripts
+run apart from the page, so they can't reach spot's server or the rest of your repository.
 
 ## Documentation
 
