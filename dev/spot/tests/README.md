@@ -58,7 +58,9 @@ that made it:
 - [unit/page/browser.ts](unit/page/browser.ts), the browser's requests to spot's server, from
   [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json), from
   [spot-server-0.2.0-html-view.json](unit/page/recorded/spot-server-0.2.0-html-view.json) for the
-  HTML view, and from [chromium-159.json](unit/page/recorded/chromium-159.json).
+  HTML view, from
+  [spot-server-0.2.0-choices.json](unit/page/recorded/spot-server-0.2.0-choices.json) for the card
+  for Claude Code's choices, and from [chromium-159.json](unit/page/recorded/chromium-159.json).
 - [unit/scripts/gh.ts](unit/scripts/gh.ts), the `gh` that `scripts/pr.ts` runs to learn the pull
   request's base branch, from [gh-2.105.0.json](unit/scripts/recorded/gh-2.105.0.json). Where the
   case's Given names a gh that never answers, or none on the `PATH`, the double stands in for that

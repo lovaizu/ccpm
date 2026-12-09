@@ -77,6 +77,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Give the card's server replies their own record named by version, apart from the record of spot 0.1.0, and list it in dev/spot/tests/README.md.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
