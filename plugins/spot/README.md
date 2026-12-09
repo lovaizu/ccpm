@@ -13,6 +13,10 @@ That goes for any HTML file, too, such as a slide deck or a diagram that Claude 
 opens as it looks, and you point at an element of it as you see it, while spot finds the source
 lines for you.
 
+When Claude Code writes in English and you read Japanese, or the other way round, a Markdown or
+`.txt` file reads on the page in the language that the page shows, with its code, diagrams, and
+math as written, so you review it without a browser translator.
+
 spot is in development, at version 0.2.0.
 
 ## Non-goals
