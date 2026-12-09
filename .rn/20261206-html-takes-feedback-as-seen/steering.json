@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "012",
-      "task": "spot's CHANGELOG gives the HTML view one short sentence that a user notices, leaving how it works to the README, as .claude/rules/plugin-development.md asks.",
-      "kind": "readme",
-      "next": "fixer"
-    },
-    {
       "id": "013",
       "task": "dev/spot/DESIGN.md says why the page shows an HTML file as it looks in its frame, and how Point lights the element under the pointer, beside its principles for lines and rendered Markdown.",
       "kind": "general",
