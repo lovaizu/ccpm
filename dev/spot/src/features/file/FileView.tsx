@@ -5,8 +5,10 @@
 // width the user picked, which holds each thread on the file, and the comment being written, beside
 // its element; the card open and the switch kept with where the user stands in the work; the x at
 // the right of the file's header closes the file, as an editor's tab does. In PR mode, the file
-// shows as its pull request's diff, shown again on each change, where the user picks lines of
-// either side or the whole file, beside the lane of the threads on the diff. Before a file is
+// shows as its pull request's diff, shown again on each change, a Markdown file rendered with the
+// blocks that the diff adds and removes marked until the user switches it to its unified diff,
+// where the user picks elements or lines of either side or the whole file, beside the lane of the
+// threads on the diff. Before a file is
 // picked, or once it's closed, the page lays out the same, saying what to do where the file goes,
 // and the lane holds the questions asked on no file, the plus at its top asking Claude Code a new
 // one.
@@ -35,6 +37,14 @@ import { keepWidth, widthOf } from "../../state/preferences";
 import { diffOf, pullRequest } from "../../state/pullRequest";
 import { keepView, keptView, type Open } from "../../state/view";
 import DiffLines from "../diff/DiffLines";
+import DiffMarkdown from "../diff/DiffMarkdown";
+import {
+  type DiffElement,
+  elementOnDiff,
+  markedOnDiff,
+  renderedDiffOf,
+  sidesOfDiff,
+} from "../diff/renderedDiff";
 import { rowOf, rowsOf, type Row } from "../diff/rows";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
@@ -52,6 +62,27 @@ function views() {
     { value: "source", name: t("file.source") },
     { value: "rendered", name: t("file.rendered") },
   ] as const;
+}
+
+// Whether the file at `path` shows rendered: a Markdown file, unless the user turned the switch to
+// Source.
+function isRenderedAt(path: string): boolean {
+  return MARKDOWN.test(path) && keptView().rendered !== false;
+}
+
+// The switch between a Markdown file's source and its rendered view, in the file's header, kept with
+// where the user stands in the work, or nothing for a file of another kind.
+function ViewSwitch(props: { path: string }) {
+  return (
+    <Show when={MARKDOWN.test(props.path)}>
+      <Segments
+        label={t("file.view")}
+        options={views()}
+        value={isRenderedAt(props.path) ? "rendered" : "source"}
+        onChoose={(view) => keepView({ rendered: view === "rendered" })}
+      />
+    </Show>
+  );
 }
 
 // The file at the left and the lane at the right, at the width the user picked, with the border
@@ -281,8 +312,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     changesOf(props.path);
     return linesOf(props.path);
   });
-  // Whether the file shows rendered: a Markdown file, unless the user turned the switch to Source.
-  const isRendered = () => MARKDOWN.test(props.path) && keptView().rendered !== false;
+  const isRendered = () => isRenderedAt(props.path);
   // The lines that each element of the rendered file comes from, in their order, while it shows so.
   const elements = createMemo(() => (isRendered() ? elementsOf(lines().join("\n")) : undefined));
   const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
@@ -293,16 +323,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
       onClose={() => props.onClose()}
       loading={t("file.loading")}
       rendered={isRendered()}
-      header={
-        <Show when={MARKDOWN.test(props.path)}>
-          <Segments
-            label={t("file.view")}
-            options={views()}
-            value={isRendered() ? "rendered" : "source"}
-            onChoose={(view) => keepView({ rendered: view === "rendered" })}
-          />
-        </Show>
-      }
+      header={<ViewSwitch path={props.path} />}
       body={(selected, onPick) => (
         <Show
           when={isRendered()}
@@ -332,48 +353,99 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   );
 }
 
+// The element of the rendered diff `element`, as `elements` lists them, as `sheet` lays it out: the
+// frame that carries its line, inside a removed run where it's on the old side, and outside one
+// where it's on the new, or undefined where the page shows none.
+function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElement | undefined {
+  if (element === undefined) return undefined;
+  const frames = sheet.querySelectorAll<HTMLElement>(`[data-line="${element.at}"]`);
+  return [...frames].find(
+    (frame) => (frame.closest('[data-side="old"]') !== null) === (element.side === "old"),
+  );
+}
+
 // The diff of the file at `path` beside the lane of its threads on the diff, read again on each
-// change to the file, and on a new base of the pull request.
+// change to the file, and on a new base of the pull request: a Markdown file rendered, with the
+// blocks that the diff adds and removes marked, unless the user turned the switch to Source, or
+// where the diff gives neither side of the file whole, and any other file as its unified diff.
 function OpenDiff(props: { path: string; onClose: () => void }) {
   const base = createMemo(async () => (await pullRequest()).base);
   const diff = createMemo(() => {
     changesOf(props.path);
     return diffOf(base(), props.path);
   });
+  // The sides of the file, while it shows rendered.
+  const sides = createMemo(() => (isRenderedAt(props.path) ? sidesOfDiff(diff()) : undefined));
+  // The rendered diff, while it shows so, and its elements down the page.
+  const rendered = createMemo(() => {
+    const both = sides();
+    return both === undefined ? undefined : renderedDiffOf(diff().diff, both);
+  });
+  const elements = () => rendered()?.elements;
   // The rows of the diff, each unchanged line that it leaves out among them where it can expand.
   const rows = createMemo(() => rowsOf(diff().diff, diff().sides?.new));
   // The element of each row, as the diff last showed, and a count of each time it showed.
   let rowAt = (_row: Row): HTMLElement | undefined => undefined;
   const [shown, setShown] = createSignal(0);
+  // The frame of the element `element`, as the sheet `sheet` lays out the diff.
+  const frameOf = (sheet: HTMLElement, element: number): HTMLElement | undefined => {
+    const laid = elements();
+    if (laid !== undefined) return shownIn(sheet, laid[element - 1]);
+    shown();
+    const row = rows()[element - 1];
+    return row === undefined ? undefined : rowAt(row);
+  };
   return (
     <OpenSheet
       path={props.path}
       onDiff
       onClose={() => props.onClose()}
       loading={t("diff.loading")}
+      rendered={rendered() !== undefined}
+      header={<ViewSwitch path={props.path} />}
       body={(selected, onPick) => (
-        <DiffLines
-          path={props.path}
-          diff={diff()}
-          selected={selected()}
-          onPick={onPick}
-          onRows={(find) => {
-            rowAt = find;
-            setShown((count) => count + 1);
-          }}
-        />
+        <Show
+          when={rendered()}
+          fallback={
+            <DiffLines
+              path={props.path}
+              diff={diff()}
+              selected={selected()}
+              onPick={onPick}
+              onRows={(find) => {
+                rowAt = find;
+                setShown((count) => count + 1);
+              }}
+            />
+          }
+        >
+          {(shownDiff) => (
+            <DiffMarkdown
+              path={props.path}
+              text={sides()?.new ?? ""}
+              shown={shownDiff()}
+              selected={selected()}
+              onPick={onPick}
+            />
+          )}
+        </Show>
       )}
-      elementOn={(range) => rowOf(rows(), range)}
+      elementOn={(range) => {
+        const laid = elements();
+        return laid === undefined ? rowOf(rows(), range) : elementOnDiff(laid, range);
+      }}
       topOf={(sheet, element) => {
-        shown();
-        const row = rows()[element - 1];
-        const line = row === undefined ? undefined : rowAt(row);
+        const line = frameOf(sheet, element);
         if (line !== undefined) return topIn(sheet, element, line);
         // The file's header, for its own threads, and for each line the diff folds until it expands.
         const header = sheet.querySelector<HTMLElement>('[data-line="0"]');
         return header === null ? 0 : topIn(sheet, 0, header);
       }}
-      selectedOf={(open, thread) => (open?.kind === "form" ? open.range : thread?.lines)}
+      selectedOf={(open, thread) => {
+        if (open?.kind === "form") return open.range;
+        const laid = elements();
+        return laid === undefined ? thread?.lines : markedOnDiff(laid, thread?.lines);
+      }}
     />
   );
 }

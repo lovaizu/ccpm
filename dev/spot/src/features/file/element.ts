@@ -1,7 +1,7 @@
-// Which elements a rendered Markdown file holds, and which element of a file a comment or a thread
-// lies beside: in the source view, the last line it's on, and in the rendered view, the element
-// that holds that line, or the row of the cell it's on; and which lines the file marks while it's
-// open.
+// Which leaf blocks and elements a rendered Markdown file holds, and which element of a file a
+// comment or a thread lies beside: in the source view, the last line it's on, and in the rendered
+// view, the element that holds that line, or the row of the cell it's on; and which lines the file
+// marks while it's open.
 import { codeStartOf, drawingOf, type Leaf, treeOf } from "../../elements/leaves";
 import { renderedOf } from "../../elements/rendered";
 import type { LineRange } from "../../state/feedback";
@@ -41,13 +41,21 @@ function elementsIn(leaf: Leaf, text: string): Element[] {
 }
 
 /**
+ * Gives each leaf block of `text`, Markdown as GitHub reads it, that shows rendered, as rendered.ts
+ * tells them, in their order down the text; or [] where it holds none, as in an empty text.
+ */
+export function leavesShownIn(text: string): Leaf[] {
+  return renderedOf(treeOf(text), text, NO_LABELS).shown;
+}
+
+/**
  * Gives each element of the rendered view of `text`, Markdown as GitHub reads it, in their order
  * down the text: each leaf block that shows, as rendered.ts tells them, but each line of the code
  * of a code block that shows as code, not drawn as a diagram or a formula, the fences with its
  * first and its last line; or [] where it holds none, as in an empty text.
  */
 export function elementsOf(text: string): Element[] {
-  return renderedOf(treeOf(text), text, NO_LABELS).shown.flatMap((leaf) => elementsIn(leaf, text));
+  return leavesShownIn(text).flatMap((leaf) => elementsIn(leaf, text));
 }
 
 // The line that the element of `elements` that `line` lies in is known by, or that of the last

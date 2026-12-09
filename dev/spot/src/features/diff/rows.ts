@@ -1,6 +1,7 @@
 // Which rows the unified diff of a file shows, in their order down the diff, and which row a comment
 // or a thread on its lines lies beside.
 import type { LineRange } from "../../state/feedback";
+import { hunksOf } from "./patch";
 
 /**
  * A row of the diff: a line of one side, `old` for a removed line, by its number in the file where
@@ -8,10 +9,6 @@ import type { LineRange } from "../../state/feedback";
  * number in the working tree.
  */
 export type Row = { side: "old" | "new"; line: number };
-
-// The header of a hunk, which gives the first line of each side, and the count of the new side's
-// lines, as git writes it, which leaves out a count of 1.
-const HUNK = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,(\d+))? @@/;
 
 // The count of lines of `text`, a file's whole text, whose last line may end in a newline.
 function countOf(text: string): number {
@@ -29,37 +26,24 @@ function countOf(text: string): number {
  */
 export function rowsOf(diff: string, whole?: string): Row[] {
   const rows: Row[] = [];
-  // The new side's lines from `newLine` up to `last` that the diff leaves out, where `whole` is given.
+  // The number of the next line of the new side that no hunk has shown.
+  let next = 1;
+  // The new side's lines from `next` up to `last` that the diff leaves out, where `whole` is given.
   const leftOut = (last: number) => {
     if (whole === undefined) return;
-    while (newLine <= last) rows.push({ side: "new", line: newLine++ });
+    while (next <= last) rows.push({ side: "new", line: next++ });
   };
-  // The number of the next line of each side, from the header of the hunk that holds it.
-  let oldLine = 0;
-  let newLine = 1;
-  let inHunk = false;
-  for (const line of diff.split("\n")) {
-    const hunk = HUNK.exec(line);
-    if (hunk !== null) {
-      // A hunk of no line on the new side names the line it follows there.
-      const next = Number(hunk[2]) + (hunk[3] === "0" ? 1 : 0);
-      leftOut(next - 1);
-      [oldLine, newLine, inHunk] = [Number(hunk[1]), next, true];
-      continue;
+  const hunks = hunksOf(diff);
+  for (const hunk of hunks) {
+    leftOut(hunk.new - 1);
+    for (const line of hunk.lines) {
+      rows.push(
+        line.kind === "removed" ? { side: "old", line: line.old } : { side: "new", line: line.new },
+      );
     }
-    // The lines before the first hunk are the header, whose names of the file start with - and +.
-    if (!inHunk) continue;
-    if (line.startsWith("-")) {
-      rows.push({ side: "old", line: oldLine++ });
-    } else if (line.startsWith("+")) {
-      rows.push({ side: "new", line: newLine++ });
-    } else if (line.startsWith(" ")) {
-      // An unchanged line is on both sides, so it moves the old side on too.
-      oldLine++;
-      rows.push({ side: "new", line: newLine++ });
-    }
+    next = hunk.new + hunk.lines.filter((line) => line.kind !== "removed").length;
   }
-  if (inHunk) leftOut(countOf(whole ?? ""));
+  if (hunks.length > 0) leftOut(countOf(whole ?? ""));
   return rows;
 }
 

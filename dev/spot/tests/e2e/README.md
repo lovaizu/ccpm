@@ -35,10 +35,10 @@ The pull request's diff is PR mode's golden path, the review of a pull request t
 [How it works in spot's README](../../../../plugins/spot/README.md#how-it-works) describes. It
 runs on tidy checked out on a pull request's branch, as [pull-request.sh](pull-request.sh) makes
 it, whose one commit has `README.md` install tidy with pipx in place of pip. The user switches to
-PR and opens `README.md`'s diff, which @pierre/diffs draws. The user comments on the removed line
-10, then asks a fix on the added line 7. The case stands for the page's parts that draw the diff
-and lay the threads beside it, which the unit tests leave out, so that an update of @pierre/diffs
-that breaks them fails it.
+PR and opens `README.md`'s diff, which shows rendered, with the blocks that the diff removes and
+adds marked. The user comments on line 10, in the removed code block, then asks a fix on the added
+paragraph of line 7. The case stands for the page's parts that render the diff and lay the threads
+beside its blocks, which the unit tests leave out.
 [pr-diff.spec.ts](pr-diff.spec.ts) checks these Thens:
 
 - the comment's prompt names the removed line of the old side of the diff
@@ -47,9 +47,9 @@ that breaks them fails it.
 - the answer shows in the thread beside the added line
 - the fix shows in the diff with no reload
 
-A thread is beside its line where the top of its card lies within the line's height of the line's
-top, as the lane puts the open thread's card at its line's top. Each such Then keeps that distance
-as `offset`.
+A thread is beside its line where its card's top and the top of the line's element lie less than
+the element's height apart, as the lane puts the open thread's card at its element's top. Each such
+Then keeps that distance as `offset`.
 
 For each Then of each case, [report.ts](report.ts) counts the runs of the case that it held in, out
 of the runs that ran as the case means. For each counted run, it gives the line of the run's
@@ -174,6 +174,6 @@ old one.
 
 The pull request's diff came after the other two, through the same stages: its pilot is in
 [records/pilot/pr-diff/](records/pilot/pr-diff/), and its three runs are in
-[records/three-runs/](records/three-runs/), each thread 1 pixel from its line's top in every run.
+[records/three-runs/](records/three-runs/), each thread 1 pixel from its element's top in every run.
 
 The report on either folder answers yes.

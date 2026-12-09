@@ -5,10 +5,11 @@
 // element of its own, numbered and picked as a line of the source view; each cell of a table an
 // element of its own too; each Mermaid block drawn as its diagram, each formula typeset, each image
 // of the repository shown, each link to a file of it opening that file, and the selected elements
-// marked.
+// marked; and the same, on the sheet, for the rendered diff of a Markdown file, each pick on its
+// side of the diff.
 import type { JSX } from "@solidjs/web";
 import type { Code } from "mdast";
-import { createEffect, For, Show } from "solid-js";
+import { createEffect, For, type ParentProps, Show } from "solid-js";
 import CodeBlock from "../../elements/CodeBlock";
 import Hint from "../../elements/Hint";
 import { codeStartOf, drawingOf, type Leaf } from "../../elements/leaves";
@@ -58,6 +59,119 @@ function CodeLines(props: {
 }
 
 /**
+ * Shows `text`, Markdown of the file at `path`, rendered, each leaf block an element picked for a
+ * comment, as FileMarkdown says, each pick on `side` of the pull request's diff where `side` is
+ * given, and each element marked only where `selected` lies on that side too. Where `around` is
+ * given, each leaf block shows as `around` gives it, given its lines and the block as it shows.
+ */
+export function PickedMarkdown(props: {
+  path: string;
+  text: string;
+  selected: LineRange | undefined;
+  onPick: (range: LineRange) => void;
+  side?: "old" | "new";
+  around?: (lines: { start: number; end: number }, block: JSX.Element) => JSX.Element;
+}) {
+  const files = useFileLinks();
+  const pick = (range: LineRange) =>
+    props.onPick(props.side === undefined ? range : { ...range, side: props.side });
+  // The lines selected, where they lie on this side and on no cell.
+  const onSide = () => (props.selected?.side === props.side ? props.selected : undefined);
+  // Whether `range` lies in the lines selected, while they are on no cell.
+  const isSelected = (range: LineRange) => {
+    const selected = onSide();
+    return (
+      selected !== undefined &&
+      selected.cell === undefined &&
+      range.start <= selected.end &&
+      range.end >= selected.start
+    );
+  };
+  const codeOf = (code: Code): JSX.Element => (
+    <>
+      <Unrendered code={code} />
+      <CodeLines
+        language={code.lang ?? ""}
+        code={code.value}
+        first={codeStartOf(code, props.text)}
+        isSelected={(line) => isSelected({ start: line, end: line })}
+        onPick={pick}
+      />
+    </>
+  );
+  const image: ShowImage = (shown) => <FileImage {...shown} />;
+  const cell: ShowCell = ({ line, column, header, text }, rendered) => (
+    <Pickable
+      kind="cell"
+      lines={{ start: line, end: line }}
+      selected={onSide()?.cell?.column === column && onSide()?.start === line}
+      onPick={() => pick({ start: line, end: line, cell: { column, header, text } })}
+    >
+      {rendered()}
+    </Pickable>
+  );
+  const block = (leaf: Leaf, rendered: () => JSX.Element): JSX.Element => {
+    const range = { start: leaf.position?.start.line ?? 1, end: leaf.position?.end.line ?? 1 };
+    const shown =
+      leaf.type === "code" && drawingOf(leaf) === undefined ? (
+        codeOf(leaf)
+      ) : (
+        <Pickable
+          kind="block"
+          lines={range}
+          selected={isSelected(range)}
+          onPick={() => pick(range)}
+        >
+          {rendered()}
+        </Pickable>
+      );
+    return props.around === undefined ? shown : props.around(range, shown);
+  };
+  return (
+    <Markdown
+      text={props.text}
+      look="document"
+      path={props.path}
+      leaf={block}
+      cell={cell}
+      image={image}
+      files={files}
+    />
+  );
+}
+
+/**
+ * Shows `children`, the rendered Markdown of the file at `path`, on a sheet of its own, with room
+ * at its left for each element's number; once a link has asked for a heading of this file, the
+ * page scrolls to it.
+ */
+export function MarkdownSheet(props: ParentProps<{ path: string }>) {
+  let sheet: HTMLDivElement | undefined;
+  createEffect(
+    () => headingOn(props.path),
+    (fragment) => {
+      if (fragment === undefined) return;
+      // Once the page has laid the file out.
+      requestAnimationFrame(() => {
+        if (sheet !== undefined) namedIn(sheet, fragment)?.scrollIntoView({ block: "start" });
+        landed();
+      });
+    },
+  );
+  return (
+    // Placed, so that each element's number lies in the margin at the sheet's left.
+    <div class="relative py-6 pr-6 pl-14">
+      <div
+        ref={(element) => (sheet = element)}
+        class="max-w-[60rem] rounded-panel border border-rule bg-sheet px-10 py-8"
+      >
+        {props.children}
+      </div>
+    </div>
+  );
+}
+
+/**
  * Shows `text`, the Markdown file at `path`, rendered, as Markdown renders a document, on a sheet
  * of its own. Each leaf block shows as an element of its own, picked as Pickable picks an element,
  * its first source line's number in the margin left of the sheet, and marked where any of the lines
@@ -81,81 +195,16 @@ export default function FileMarkdown(props: {
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
 }) {
-  const files = useFileLinks();
-  let sheet: HTMLDivElement | undefined;
-  createEffect(
-    () => headingOn(props.path),
-    (fragment) => {
-      if (fragment === undefined) return;
-      // Once the page has laid the file out.
-      requestAnimationFrame(() => {
-        if (sheet !== undefined) namedIn(sheet, fragment)?.scrollIntoView({ block: "start" });
-        landed();
-      });
-    },
-  );
-  // Whether `range` lies in the lines selected, while they are on no cell.
-  const isSelected = (range: LineRange) =>
-    props.selected !== undefined &&
-    props.selected.cell === undefined &&
-    range.start <= props.selected.end &&
-    range.end >= props.selected.start;
-  const codeOf = (code: Code): JSX.Element => (
-    <>
-      <Unrendered code={code} />
-      <CodeLines
-        language={code.lang ?? ""}
-        code={code.value}
-        first={codeStartOf(code, props.text)}
-        isSelected={(line) => isSelected({ start: line, end: line })}
-        onPick={(range) => props.onPick(range)}
-      />
-    </>
-  );
-  const image: ShowImage = (shown) => <FileImage {...shown} />;
-  const cell: ShowCell = ({ line, column, header, text }, rendered) => (
-    <Pickable
-      kind="cell"
-      lines={{ start: line, end: line }}
-      selected={props.selected?.cell?.column === column && props.selected.start === line}
-      onPick={() => props.onPick({ start: line, end: line, cell: { column, header, text } })}
-    >
-      {rendered()}
-    </Pickable>
-  );
-  const block = (leaf: Leaf, rendered: () => JSX.Element): JSX.Element => {
-    if (leaf.type === "code" && drawingOf(leaf) === undefined) return codeOf(leaf);
-    const range = { start: leaf.position?.start.line ?? 1, end: leaf.position?.end.line ?? 1 };
-    return (
-      <Pickable
-        kind="block"
-        lines={range}
-        selected={isSelected(range)}
-        onPick={() => props.onPick(range)}
-      >
-        {rendered()}
-      </Pickable>
-    );
-  };
   return (
     <Show when={props.text.trim() !== ""} fallback={<Hint>{t("file.empty")}</Hint>}>
-      {/* Placed, so that each element's number lies in the margin at the sheet's left. */}
-      <div class="relative py-6 pr-6 pl-14">
-        <div
-          ref={(element) => (sheet = element)}
-          class="max-w-[60rem] rounded-panel border border-rule bg-sheet px-10 py-8"
-        >
-          <Markdown
-            text={props.text}
-            look="document"
-            path={props.path}
-            leaf={block}
-            cell={cell}
-            image={image}
-            files={files}
-          />
-        </div>
-      </div>
+      <MarkdownSheet path={props.path}>
+        <PickedMarkdown
+          path={props.path}
+          text={props.text}
+          selected={props.selected}
+          onPick={props.onPick}
+        />
+      </MarkdownSheet>
     </Show>
   );
 }
