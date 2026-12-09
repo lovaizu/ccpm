@@ -27,6 +27,8 @@ spot is in development, at version 0.2.0.
   reviews, use the pull request.
 - spot doesn't add to its file list the files made after the page opened. Reload the page to see
   them.
+- spot doesn't translate a file other than Markdown or `.txt` into the page's language: an HTML
+  file, such as a slide deck or a diagram, and a code file, comments and all, open as written.
 
 ## Requirements
 
