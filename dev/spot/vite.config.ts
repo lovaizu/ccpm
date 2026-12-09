@@ -87,7 +87,6 @@ function copiedSections(moduleIds: string[]): [string, string][] {
   });
 }
 
-// The folder of each package that the page bundles, its JavaScript's and its CSS's.
 function bundledFolders(moduleIds: string[]): string[] {
   const require = createRequire(import.meta.url);
   const css = CSS_PACKAGES.map((name) => dirname(require.resolve(`${name}/package.json`)));

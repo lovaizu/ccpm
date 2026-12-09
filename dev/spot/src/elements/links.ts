@@ -1,6 +1,4 @@
-// Where an address of rendered Markdown leads, read as GitHub reads it: to another site, to a
-// heading of the same document, or to a file of the repository, by a path from the folder of the
-// Markdown file, or from the repository's top where it starts with `/`; and which element of the
+// Where an address of rendered Markdown leads, read as GitHub reads it, and which element of the
 // rendered document a heading's fragment names.
 
 // The origin that a path of the repository takes while it's read as an address. `.invalid` names
@@ -23,7 +21,6 @@ function decoded(encoded: string): string {
   }
 }
 
-// Gives `url` read from the Markdown file at `path`, or undefined where it is no address at all.
 function addressOf(url: string, path: string): URL | undefined {
   const base = `${REPOSITORY}/${path.split("/").map(encodeURIComponent).join("/")}`;
   try {

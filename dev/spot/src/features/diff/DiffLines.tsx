@@ -1,7 +1,5 @@
-// How the page shows the diff of a file of the pull request: its unified diff as @pierre/diffs draws
-// it, each line with its number on its side, colored by the file's language in the page's colors on
-// the page's own ground, the unchanged lines that it leaves out expanding on the user's press, where
-// the user picks a line of either side for a comment, and the selected lines marked.
+// How the page shows the unified diff of a file of the pull request, as @pierre/diffs draws it in the
+// page's look, where the user picks lines of either side for a comment.
 import {
   FileDiff,
   hydratePartialDiff,
@@ -35,18 +33,13 @@ const PAGE_LOOK = `:host {
 const SIDES = { old: "deletions", new: "additions" } as const;
 
 /**
- * Shows `diff.diff`, the unified diff of the file at `path` as git writes it, with `selected`
- * marked, or says that the file has no change where it's "". Where `diff.sides` holds the file's
- * sides, with the lines that the hunks name, a press beside a hunk shows the unchanged lines that
- * the diff leaves out there, as GitHub's Files changed does. A pick of a line, on its number or on
- * its code where it ends no drag that selects text, calls `onPick` with that line alone and its
- * side, `old` for a removed line and `new` for any other; with Shift held, with the lines on that
- * side from the one picked before to this one, or the line alone where that one lies on the other
- * side. No line wraps: the lines scroll sideways together. Each line's code takes the colors of the
- * language that `path` names, as languageOfDiff() of colors.ts gives it, in the scheme in use.
- * `onRows` takes, as the diff shows, the function that gives the element of the row `row`, as
- * rowsOf() of rows.ts gives it, or undefined where the diff shows no such row, so what lies beside
- * the diff finds where each row is.
+ * Shows `diff.diff`, the unified diff of the file at `path`, with `selected` marked, or says that
+ * the file has no change where it's "". Where `diff.sides` holds the file's sides, a press beside a
+ * hunk shows the unchanged lines that the diff leaves out there, as GitHub's Files changed does. A
+ * pick of a line calls `onPick` with the lines that diffPicker() of diffPick.ts tells. `onRows`
+ * takes, each time the diff shows, the function that gives the element of a row, as rowsOf() of
+ * rows.ts gives them, or undefined where the diff shows none, so that what lies beside the diff
+ * finds where each row is.
  */
 export default function DiffLines(props: {
   path: string;

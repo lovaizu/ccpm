@@ -1,8 +1,5 @@
-// Which blocks the diff of a Markdown file shows rendered, in their order down the page: each leaf
-// block of the file in the working tree, added where the diff adds any of its lines; before it, or
-// before the item of a list that it starts, the blocks of the file where the branch left the base
-// branch that the diff removes in its place, each run of them as a text of its own; and which of
-// those elements a comment or a thread on lines of a side lies beside.
+// Which blocks the diff of a Markdown file shows rendered, in their order down the page, and which
+// of them a comment or a thread on lines of a side lies beside.
 import type { Nodes } from "mdast";
 import { type Leaf, linesOf, treeOf } from "../../elements/leaves";
 import type { LineRange } from "../../state/feedback";
@@ -28,17 +25,13 @@ export type DiffElement = {
 type Start = { line: number; column: number };
 
 /**
- * The rendered diff: `removedAt(line)`, the texts of the runs of removed blocks that show before
- * the new side's block whose first line is `line`, where no item of a list starts on that line, or
- * after the last block where `line` is undefined, in order, or [] where none does; each text holds
- * its blocks' lines of the old side with each line before them blank, so that each block keeps its
- * line's number, and with the indent that its lines share taken off, so that an item of a list
- * nested deep reads as an item. `removedBeforeItem(start)`, the texts of the runs that show before
- * the new side's item of a list that starts at `start`, as removedAt() gives them, where it's the
- * outermost of the items that start on that line, so that a removed item shows among the items of
- * its list, not inside the next one; or [] for any other item. `isAdded(lines)`, whether the diff
- * adds any of `lines` of the new side; and `elements`, each element of the page in its order down
- * the page.
+ * The rendered diff: `removedAt(line)` gives the texts of the runs of removed blocks that show before
+ * the new side's block whose first line is `line`, or after the last block where `line` is
+ * undefined, and `removedBeforeItem(start)` those that show before the item of a list that starts at
+ * `start`, so that a removed item shows among the items of its list, not inside the next one. Each
+ * text keeps its blocks' line numbers of the old side, the lines before them blank, without the
+ * indent that its lines share, so that an item nested deep reads as an item. `isAdded(lines)` gives
+ * whether the diff adds any of `lines` of the new side, and `elements` each element down the page.
  */
 export type RenderedDiff = {
   removedAt: (line: number | undefined) => string[];
@@ -48,9 +41,8 @@ export type RenderedDiff = {
 };
 
 /**
- * Gives the whole text of each side of `diff`'s file: the sides it gives, or, where it gives none,
- * the sides that it holds whole, as for a file added or removed; or undefined where it holds
- * neither, as for "" or a diff of files too large to give the sides of.
+ * Gives the whole text of each side of `diff`'s file, from its sides or from a diff that holds each
+ * side whole, or undefined where it gives neither.
  */
 export function sidesOfDiff(diff: Diff): Sides | undefined {
   return diff.sides ?? wholeSidesOf(diff.diff);
@@ -70,8 +62,6 @@ function itemColumnsIn(node: Nodes, columns = new Map<number, number>()): Map<nu
   return columns;
 }
 
-// The numbers of the lines of `side` that `hunks` change: each line they remove on the old side,
-// and each they add on the new.
 function changedOn(hunks: Hunk[], side: "old" | "new"): Set<number> {
   return new Set(
     hunks.flatMap((hunk) =>
@@ -82,9 +72,8 @@ function changedOn(hunks: Hunk[], side: "old" | "new"): Set<number> {
   );
 }
 
-// The line of the new side that the line `old` of the old side lies at, by `hunks`: the line itself
-// where it's unchanged, the line that comes next there where it's removed, and, outside the hunks,
-// the line moved by the lines that the hunks before it added and removed.
+// The line of the new side that the line `old` of the old side lies at, as the diff lines the sides
+// up.
 function newLineOf(hunks: Hunk[], old: number): number {
   let shift = 0;
   for (const hunk of hunks) {
@@ -96,8 +85,6 @@ function newLineOf(hunks: Hunk[], old: number): number {
   return old + shift;
 }
 
-// The text of the lines from `start` to `end` of `text`, each line before them blank, and the indent
-// that they share taken off.
 function runTextOf(text: string, start: number, end: number): string {
   const lines = text.split("\n").slice(start - 1, end);
   // Each line that holds text starts its text after its indent.
@@ -110,7 +97,6 @@ function runTextOf(text: string, start: number, end: number): string {
 // run's first and last line of the old side.
 type Run = { before: number | undefined; start: number; end: number };
 
-// The runs of the old side's removed leaves, in their order down the old side.
 function runsOf(hunks: Hunk[], sides: Sides, newLeaves: Leaf[]): Run[] {
   const removed = changedOn(hunks, "old");
   const runs: Run[] = [];
@@ -135,28 +121,22 @@ function runsOf(hunks: Hunk[], sides: Sides, newLeaves: Leaf[]): Run[] {
   return runs;
 }
 
-// Whether `lines` holds any line from `start` to `end`.
 function holdsAny(lines: Set<number>, start: number, end: number): boolean {
   for (let line = start; line <= end; line++) if (lines.has(line)) return true;
   return false;
 }
 
 /**
- * Gives the rendered diff of a Markdown file whose unified diff, as git writes it, is `diff`, and
- * whose whole text on each side is `sides`, as RenderedDiff says. A removed block is a leaf block of
- * the old side, as leaves.ts tells them, that holds a removed line; it shows before the first block
- * of the new side that ends at or after the line that its first line lies at there, as the diff
- * lines the sides up, or before the outermost item of a list that starts on that block's first
- * line, or after the last block where none does. Removed blocks in a row that show
- * before the same block make one run, and a block that the diff keeps, or one that shows before
- * another block, starts a new run.
+ * Gives the rendered diff of a Markdown file whose unified diff is `diff` and whose whole text on
+ * each side is `sides`. A removed block is a leaf block of the old side, as leaves.ts tells them,
+ * that holds a removed line; it shows where the diff lines it up with the new side, and removed
+ * blocks in a row that show before the same block make one run.
  */
 export function renderedDiffOf(diff: string, sides: Sides): RenderedDiff {
   const hunks = hunksOf(diff);
   const added = changedOn(hunks, "new");
   const runs = runsOf(hunks, sides, leavesShownIn(sides.new));
   const itemColumns = itemColumnsIn(treeOf(sides.new));
-  // The texts of the runs that show before the new side's block whose first line is `line`.
   const removedBefore = (line: number | undefined) =>
     runs
       .filter((run) => run.before === line)
@@ -180,12 +160,10 @@ export function renderedDiffOf(diff: string, sides: Sides): RenderedDiff {
 }
 
 /**
- * Gives the element, counted from 1 down `elements`, as renderedDiffOf() gives them, that what's
- * on `lines` lies beside: on the old side, the element that holds their last line; on the new
- * side, the element that holds it, or the last element before it, as a blank line between two lies
- * in none, or the first element for a line above every element; or 0, the file's header, where
- * `lines` is undefined, as for the whole file, or where no element of their side does, as once a
- * fix has put a removed line back.
+ * Gives the element, counted from 1 down `elements`, that what's on `lines` lies beside, on their
+ * side: the one that holds their last line, or on the new side the last before it, as a blank line
+ * between two lies in none; or 0, the file's header, where `lines` is undefined or no element of
+ * their side does, as once a fix has put a removed line back.
  */
 export function elementOnDiff(elements: DiffElement[], lines: LineRange | undefined): number {
   if (lines === undefined) return 0;
@@ -201,11 +179,9 @@ export function elementOnDiff(elements: DiffElement[], lines: LineRange | undefi
 }
 
 /**
- * Gives the lines that the rendered diff marks while a thread on `lines` is open, among
- * `elements`, as renderedDiffOf() gives them: the cell's own where `lines` is on a cell; else from
- * the first of `lines`, or from the line its element is known by where that lies above them, to that
- * line, as markedOf() of element.ts gives them, on their side; the lines themselves where no element
- * holds them; or undefined where `lines` is undefined, as for a thread on the whole file.
+ * Gives the lines that the rendered diff marks while a thread on `lines` is open, as markedOf() of
+ * element.ts gives them for its element, or `lines` themselves where it's on a cell or no element
+ * holds them.
  */
 export function markedOnDiff(
   elements: DiffElement[],

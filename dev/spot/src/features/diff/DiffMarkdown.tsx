@@ -1,9 +1,5 @@
-// How the page shows the diff of a Markdown file rendered: the file in the working tree rendered as
-// Local mode renders it, each block that the diff adds to marked as added, and before each, or
-// before the item of a list that it starts, the blocks that the diff removes in its place, rendered
-// from the file where the branch left the base branch and marked as removed, a removed item among
-// the items of its list; each block picked for a comment on its lines of its side, as a line of the
-// unified diff is.
+// How the page shows the diff of a Markdown file rendered: the blocks that the diff adds and removes
+// marked, each picked for a comment on its lines of its side, as a line of the unified diff is.
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import type { LineRange } from "../../state/feedback";
@@ -24,17 +20,13 @@ const REMOVED = "border-danger bg-danger/10";
 const AMONG_ITEMS = "block list-none [&>del>div>ol]:pl-0 [&>del>div>ul]:pl-0";
 
 /**
- * Shows the diff of the Markdown file at `path` rendered, on a sheet of its own, from `text`, its
- * whole text in the working tree, and `shown`, its rendered diff, as renderedDiffOf() of
- * renderedDiff.ts lays it out. Each block of `text` shows as FileMarkdown of the file shows it, as
- * `<ins>` where `shown` says that the diff adds any of its lines. Before each, before each item of
- * a list, and after the last, each run of removed blocks that `shown` lays there shows as `<del>`,
- * its elements numbered by their lines of the old side, and before an item, inside an `<li>` of
- * that item's list, so that a removed item shows as an item of the list.
- * A pick of an element calls `onPick` with its lines and its side, `old` for a removed block and
- * `new` for any other, and an element is marked where `selected` lies on its lines of its side.
- * Each element carries `data-line` with its first line, and each removed run `data-side="old"`, so
- * what lies beside the diff finds where each element is.
+ * Shows the diff of the Markdown file at `path` rendered on a sheet of its own, from `text`, its
+ * whole text in the working tree, and `shown`, its rendered diff: each block as FileMarkdown shows
+ * it, as `<ins>` where the diff adds any of its lines, and each run of removed blocks as `<del>`
+ * where `shown` lays it. A pick of an element calls `onPick` with its lines and its side, and an
+ * element is marked where `selected` lies on its lines of its side. Each element carries `data-line`
+ * with its first line, and each removed run `data-side="old"`, so that what lies beside the diff
+ * finds where each element is.
  */
 export default function DiffMarkdown(props: {
   path: string;

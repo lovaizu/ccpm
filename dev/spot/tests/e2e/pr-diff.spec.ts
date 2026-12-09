@@ -1,10 +1,6 @@
 // PR mode's golden path, on spot's real server and page in Chromium, with the double of the mod
 // replaying Claude Code's recorded replies and the double of GitHub CLI naming the pull request's
-// base branch, in each view of README.md's diff: the user switches to PR, opens README.md's diff,
-// as its source, the unified diff that @pierre/diffs draws, or rendered, with the blocks that it
-// removes and adds marked, and comments on the removed line 10 and on the added line 7, each thread
-// beside its line, or the block that holds it, and the fix that the second comment asks shows in
-// the diff.
+// base branch, in each view of README.md's diff.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";

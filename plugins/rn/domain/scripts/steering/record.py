@@ -1,9 +1,6 @@
-"""Decides what each change makes of the work's steering: the orchestrator's aim taken in, the tree,
-the tasks, and the decisions whole, each task that the steering already holds by its id keeping
-where it is on its way, unless the aim says what it takes next, each new task given the next id,
-and each left out canceled; each task moved on by the result of its next role, where nothing is to
-weigh, and completed once it's done; and the stage that the target reaches once no task is left,
-which the target holds."""
+"""Decides what each change makes of the work's steering: the orchestrator's aim taken in, each task
+moved on by the result of its next role, and the stage that the target reaches once no task is
+left."""
 
 from __future__ import annotations
 

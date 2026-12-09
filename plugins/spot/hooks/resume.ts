@@ -1,6 +1,5 @@
-// What the mod keeps, in its store, of the server that ran as a session ended, so that `claude
-// --resume` of that session starts it again on the same address and port with the same token, and
-// the page left open at its address links to it again.
+// What the mod keeps of the server that ran as a session ended, so that `claude --resume` of that
+// session starts it again as it was, and the page left open links to it again.
 import type { EngineInterface } from "claude-code";
 import { isObject } from "../server/message";
 

@@ -1,8 +1,5 @@
 // How an element of a file looks and acts as the user points at it and picks it for a comment, a
-// line, a rendered block, a line of a rendered code block, or a cell of a rendered table alike: a
-// faint glow on its frame under the mouse cursor, but where it rests on an element inside, its
-// number in the margin, which picks it, as a press on it does where it ends no drag that selects
-// text, and the pale mark while it's selected.
+// line, a rendered block, a line of a rendered code block, or a cell of a rendered table alike.
 import type { ParentProps } from "solid-js";
 import LineNumber from "./LineNumber";
 

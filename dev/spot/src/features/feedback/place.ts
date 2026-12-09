@@ -1,6 +1,6 @@
-// How the page names the place that a comment or a thread is on, a question on no file among them, as the prompt to the session names
-// it too, in spot's hooks/commands.ts, which names it in English whatever the page's language, and a
-// cell by its text as well, which the page marks in place of naming it.
+// How the page names the place that a comment or a thread is on, as spot's hooks/commands.ts names it
+// in the prompt to the session, in English whatever the page's language, and a cell by its text as
+// well, which the page marks in place of naming it.
 import { t } from "../../i18n/language";
 import type { LineRange, Thread } from "../../state/feedback";
 

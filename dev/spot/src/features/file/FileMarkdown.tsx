@@ -1,12 +1,6 @@
-// How the page shows a Markdown file rendered: as a document, on a sheet of its own, as GitHub
-// renders it; each leaf block, such as a paragraph, an item's text, a heading or a table, an
-// element that the user points at and picks for a comment on the source lines it comes from, the
-// first of them numbered in the margin; each line of a code block, colored by its language, an
-// element of its own, numbered and picked as a line of the source view; each cell of a table an
-// element of its own too; each Mermaid block drawn as its diagram, each formula typeset, each image
-// of the repository shown, each link to a file of it opening that file, and the selected elements
-// marked; and the same, on the sheet, for the rendered diff of a Markdown file, each pick on its
-// side of the diff.
+// How the page shows a Markdown file rendered, as a document on a sheet of its own, each leaf block,
+// each line of a code block, and each table cell an element that the user picks for a comment on the
+// source lines it comes from.
 import type { JSX } from "@solidjs/web";
 import type { Code } from "mdast";
 import { createEffect, For, type ParentProps, Show } from "solid-js";
@@ -29,9 +23,7 @@ import FileImage from "./FileImage";
 import { useRuns } from "./highlight";
 import { linePicker } from "./linePick";
 
-// The lines of a code block, the first on the line `first` of the file, colored by its language, as a
-// file of that language is, by the name of a file in it, each picked as a line of the source view:
-// alone, or, with Shift held, with the lines from the one of this block picked before.
+// Colored as a file of the language is, by the name of a file in it.
 function CodeLines(props: {
   language: string;
   code: string;
@@ -82,9 +74,7 @@ export function PickedMarkdown(props: {
   const files = useFileLinks();
   const pick = (range: LineRange) =>
     props.onPick(props.side === undefined ? range : { ...range, side: props.side });
-  // The lines selected, where they lie on this side and on no cell.
   const onSide = () => (props.selected?.side === props.side ? props.selected : undefined);
-  // Whether `range` lies in the lines selected, while they are on no cell.
   const isSelected = (range: LineRange) => {
     const selected = onSide();
     return (
@@ -180,22 +170,12 @@ export function MarkdownSheet(props: ParentProps<{ path: string }>) {
 }
 
 /**
- * Shows `text`, the Markdown file at `path`, rendered, as Markdown renders a document, on a sheet
- * of its own. Each leaf block shows as an element of its own, picked as Pickable picks an element,
- * its first source line's number in the margin left of the sheet, and marked where any of the lines
- * it comes from lies in `selected` and `selected` is on no cell. A pick of a block calls `onPick`
- * with the lines it comes from. A code block shows each line of its code as an element of its own,
- * its source line's number in the margin, marked where it lies in `selected`; a pick of one calls
- * `onPick` with that line alone, and with Shift held, with the lines from the one of that block
- * picked before to this one. A press on a table's cell, which shows no number, calls `onPick` with
- * its row's source line and the cell, as the table names it, and the cell alone is marked while
- * `selected` is on it; the table's number picks the whole table. Each element carries `data-line`
- * with its first line, so what lies beside the file finds where it is. A code block takes the
- * colors of the language that its info string names, as useRuns() of highlight.ts gives them, and
- * a Mermaid block or a block of math shows drawn, picked as a block. An image that names a file of
- * the repository, by a path from `path`'s folder or from the top, shows as FileImage shows it. A
- * link to a file of the repository opens it in the page, and once a link has asked for a heading
- * of this file, the page scrolls to it.
+ * Shows `text`, the Markdown file at `path`, rendered on a sheet of its own. Each leaf block, each
+ * line of a code block's code, and each table cell is an element that a press picks, calling
+ * `onPick` with the source lines it comes from, a cell's with the cell, and a line of code's, with
+ * Shift held, with the lines from the one of that block picked before. Each element is marked where
+ * `selected` holds its lines, a cell only where `selected` is on it, and carries `data-line` with
+ * its first line, so that what lies beside the file finds where it is.
  */
 export default function FileMarkdown(props: {
   path: string;

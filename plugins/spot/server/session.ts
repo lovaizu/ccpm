@@ -1,7 +1,5 @@
-// The form of what the page's header shows of the Claude Code session, and its check: whether a turn
-// runs, the branch checked out, its pull request, and how much of the context is used. The mod,
-// which tells it, and the page, which reads it, import it too, so it uses only what JavaScript
-// itself has.
+// The form of what the page's header shows of the Claude Code session, and its check. The mod, which
+// tells it, and the page, which reads it, import it too, so it uses only what JavaScript itself has.
 import { isObject, WrongMessage } from "./message";
 
 /** The pull request of the branch checked out: its number, its address, and whether it's open. */

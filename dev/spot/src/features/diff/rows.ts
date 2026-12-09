@@ -10,19 +10,15 @@ import { countOn, hunksOf } from "./patch";
  */
 export type Row = { side: "old" | "new"; line: number };
 
-// The count of lines of `text`, a file's whole text, whose last line may end in a newline.
 function countOf(text: string): number {
   if (text === "") return 0;
   return text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
 }
 
 /**
- * Gives the rows of `diff`, a file's unified diff as git writes it, in their order: each removed
- * line on the old side, and each added or unchanged line on the new, each by its number on that
- * side, the lines of its header and git's notes of a missing newline at the end aside; or [] for a
- * diff of no hunk, as "". Where `whole`, the file's whole text on the new side, is given, the rows
- * hold too each unchanged line that the diff leaves out, before, between, and after its hunks, on
- * the new side, where the user can expand it.
+ * Gives the rows of `diff`, a file's unified diff, in their order, or [] for a diff of no hunk.
+ * Where `whole`, the file's whole text on the new side, is given, the rows hold too each unchanged
+ * line that the diff leaves out, on the new side, where the user can expand it.
  */
 export function rowsOf(diff: string, whole?: string): Row[] {
   const rows: Row[] = [];
@@ -48,10 +44,9 @@ export function rowsOf(diff: string, whole?: string): Row[] {
 }
 
 /**
- * Gives the row, counted from 1 down `rows`, as rowsOf() gives them, that what's on `lines` lies
- * beside: the row of their last line on their side; or 0, the file's header, where `lines` is
- * undefined, as for the whole file, or where no row holds that line, as once a fix has taken it out
- * of the diff or of the file.
+ * Gives the row, counted from 1 down `rows`, that what's on `lines` lies beside: the row of their
+ * last line on their side; or 0, the file's header, where `lines` is undefined or no row holds that
+ * line, as once a fix has taken it out of the diff.
  */
 export function rowOf(rows: Row[], lines: LineRange | undefined): number {
   if (lines === undefined) return 0;

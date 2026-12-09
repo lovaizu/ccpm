@@ -15,7 +15,6 @@ const [keys, setKeys] = createSignal<{ submit: string[]; newline: string[] }>({
   newline: [],
 });
 
-// The result's field of keystrokes, as spot's scripts/keys.ts writes it.
 function keystrokesOf(result: unknown, field: string): string[] {
   const value = (result as Record<string, unknown> | null)?.[field];
   if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
@@ -56,10 +55,9 @@ export function actionOf(event: KeyboardEvent): KeyAction | undefined {
 
 /**
  * Gives the keys with which the user's Claude Code submits a prompt, as `send`, and inserts a
- * newline, as `newline`, each named as the user's platform names it, such as "⇧↩" on a Mac and
- * "Shift+Enter" elsewhere, in the order that `actionOf()` tries them. Each list is empty until
- * `readKeys()` has read the keys, where they can't be read, and where the user's Claude Code binds
- * no key to that action. It tracks the keys, so a reader that shows them shows them once read.
+ * newline, as `newline`, tracked, each named as the user's platform names it, such as "⇧↩" on a Mac
+ * and "Shift+Enter" elsewhere, in the order that `actionOf()` tries them. Each list is empty until
+ * `readKeys()` has read the keys, where they can't be read, and where no key is bound to its action.
  */
 export function keysShown(): Record<KeyAction, string[]> {
   return {

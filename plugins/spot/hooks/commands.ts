@@ -19,9 +19,8 @@ export type Route =
   | { to: "slash"; name: string }
   | { to: "script"; script: string };
 
-// How a cell of a table on the comment's line is named: by its column's header, or by its column's
-// number where the header is empty, and by its text, each quoted as JSON quotes it, so that Claude
-// Code finds the very cell on that line of the source.
+// The header and the text are quoted as JSON quotes them, so that Claude Code finds the very cell
+// on that line of the source.
 function cellOf(cell: Cell): string {
   const column =
     cell.header === "" ? `column ${cell.column}` : `the column ${JSON.stringify(cell.header)}`;
@@ -30,11 +29,8 @@ function cellOf(cell: Cell): string {
     : `, the cell in ${column} that reads ${JSON.stringify(cell.text)}`;
 }
 
-// How the lines of a comment or reply are named, with the side of the pull request's diff where
-// they're on it, so that Claude Code counts them in that version of the file and takes the fix to
-// the pull request, and with the cell of a table where it's on one, or, for the whole file, that
-// it's on the pull request's diff where it is, so that Claude Code takes that fix to the pull
-// request too, its parameters read as server/thread.ts reads them: also in the page's
+// The side of the pull request's diff is named, so that Claude Code counts the lines in that
+// version of the file and takes the fix to the pull request. Also in the page's
 // features/feedback/place.ts.
 function linesOf(params: Params): string {
   const lines = linesIn(params);
@@ -47,8 +43,6 @@ function linesOf(params: Params): string {
   );
 }
 
-// How the file of a comment or a reply is named, with its lines: `path`, its path from the
-// repository's top, or nothing for a question on no file, which names no lines either.
 function placeOf(kind: "comment" | "reply", params: Params): string {
   const { path } = params;
   if (path === undefined && linesIn(params) === undefined) return "";
@@ -58,12 +52,8 @@ function placeOf(kind: "comment" | "reply", params: Params): string {
   return ` on ${path}${linesOf(params)}`;
 }
 
-// The prompt of a comment or a reply, its parameters as server/threads.ts gives them: the file's
-// path from the repository's top, or none for a question on no file, `diff`, true where it's on the
-// pull request's diff, its lines from `start` to `end`, counted from 1, or neither for the whole
-// file, the `side` of the pull request's diff that they're on where they're lines of the diff, the
-// `cell` of a table on that line where it's on one, and what the user wrote. The prompt names the
-// command's id, by which the answer of the turn that it starts goes to its thread.
+// The prompt names the command's id, by which the answer of the turn that it starts goes to its
+// thread.
 function promptText(kind: "comment" | "reply"): (params: Params, id: string) => string {
   return (params, id) => {
     const { comment } = params;
@@ -75,8 +65,6 @@ function promptText(kind: "comment" | "reply"): (params: Params, id: string) => 
   };
 }
 
-// Whether `value` is one comment or reply of a thread as server/threads.ts gives it in a reply's
-// "earlier": what the user wrote, with Claude Code's answer where it came.
 function isSaid(value: unknown): value is { comment: string; answer?: string } {
   return (
     isObject(value) &&
@@ -85,10 +73,8 @@ function isSaid(value: unknown): value is { comment: string; answer?: string } {
   );
 }
 
-// What the thread that a reply follows says before it, oldest first, from the reply's "earlier":
-// each comment and reply, and Claude Code's answer where it came. Claude Code then reads the reply
-// as one to that thread's question, whichever turn or subagent wrote the answers, and a reply such
-// as "yes" answers what the thread last asked.
+// Claude Code reads the reply as one to its thread's question, whichever turn or subagent wrote the
+// answers, so that a reply such as "yes" answers what the thread last asked.
 function earlierOf(params: Params): string {
   const { earlier } = params;
   if (!Array.isArray(earlier) || earlier.length === 0 || !earlier.every(isSaid)) {
@@ -103,7 +89,6 @@ function earlierOf(params: Params): string {
   return `\n\nThe thread that this reply follows reads so far, oldest first:\n\n${said.join("\n\n")}`;
 }
 
-// The prompt of a reply: that of promptText, then the thread before it.
 function replyText(params: Params, id: string): string {
   return promptText("reply")(params, id) + earlierOf(params);
 }

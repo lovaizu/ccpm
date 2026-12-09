@@ -1,7 +1,6 @@
-// How a choice of one among a few looks: a row of its options, in the small size, the one chosen
-// raised on the gray of hover, as UI SDK's segmented control draws it, within the faint line and
-// lifted by a slight shadow, as GitHub's and macOS's segmented controls draw it, so the row reads as
-// one control. The option's corners are a control's, and the track's a step rounder, a card's.
+// How a choice of one among a few looks: a row of its options, the one chosen raised, as UI SDK's
+// segmented control draws it, within a faint line, as GitHub's and macOS's do, so that the row reads
+// as one control.
 import {
   SegmentedControl,
   SegmentedControlIndicator,

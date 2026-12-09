@@ -1,9 +1,5 @@
-// Where each part of the page sits: in the header, spot's name, which opens its About, the switch
-// between Local and PR, the session's branch and pull request, its context used with Compact and
-// Clear, its link while it isn't up, and the buttons of the language and of the scheme; at the side,
-// at the width the user picked, the repository's files, or in PR mode those that its pull request
-// changes; and the page the address names in the rest, with a border between them that the user
-// drags.
+// Where each part of the page sits: the header, the files at the side, at the width the user picked,
+// and the page the address names in the rest.
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { createMemo, Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
 import Failure from "../elements/Failure";
@@ -35,7 +31,6 @@ import {
 import { pullRequest } from "../state/pullRequest";
 import { connect } from "../state/session";
 
-// The two modes, as the switch in the header names them, in the language in use.
 function modes() {
   return [
     { value: "local", name: t("header.local") },
@@ -43,21 +38,16 @@ function modes() {
   ] as const;
 }
 
-// Each scheme as the header's button names it, in the language in use.
 function nameOfScheme(name: SchemeName): string {
   return t(`header.${name}`);
 }
 
 /**
  * Lays the page out around `children`, the page the address names, links it to the session, and
- * reads the keys of its Claude Code for the comment form. The button of the language in the header,
- * a globe, shows beside it the short code of the language in use, EN or JP, names that language
- * and the next, each in itself, and turns the page's words to the next. The button of the scheme
- * beside it shows the scheme in use, a screen for System, a sun for Light, and a moon for Dark, and
- * turns the page to the next of them. The switch beside spot's name shows the files of the
- * repository as they stand, Local, or those that the branch's pull request changes, PR, asked again
- * on each change that the server tells. An address that names no file shows the file that the user
- * picked last, and the page opens in the mode that the user left.
+ * reads the keys of its Claude Code for the comment form. The header's buttons turn the page's
+ * language and scheme to the next, and its switch shows the repository's files as they stand, Local,
+ * or those that the branch's pull request changes, PR. The page opens in the mode that the user
+ * left.
  */
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();

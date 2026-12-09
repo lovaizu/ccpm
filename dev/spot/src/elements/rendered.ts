@@ -1,10 +1,7 @@
 // How Markdown, as GitHub reads it, turns into the elements that the page shows, as GitHub turns it
-// into HTML: each node of the syntax tree into its HTML element by mdast-util-to-hast, the raw HTML
-// among it parsed by hast-util-raw, and the whole sanitized by hast-util-sanitize, whose default
-// schema is GitHub's, so that no script, no handler of an event, no frame and no style of the text
-// reaches the page. Each element that the page shows its own way carries a mark, which names what
-// it is: a leaf block, as leaves.ts tells them, an item of a list, a table's cell, a formula, or an
-// alert.
+// into HTML, sanitized by GitHub's schema, so that no script, no handler of an event, no frame and no
+// style of the text reaches the page; each element that the page shows its own way carries a mark of
+// what it is.
 import GithubSlugger from "github-slugger";
 import type { Element, ElementContent, Nodes as HastNodes, Root as HastRoot } from "hast";
 import { raw } from "hast-util-raw";
@@ -105,7 +102,6 @@ const SCHEMA: Schema = {
   },
 };
 
-// Gives a nonce, which the marks of one text start with.
 function nonce(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(8));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -119,8 +115,7 @@ function isLoose(list: Parents | undefined, item: ListItem): boolean {
   return (list as List).spread === true || (list as List).children.some(looseItem);
 }
 
-// The quote `node` without its first line, and the kind of alert that the line names, or undefined
-// where it's no alert. A first paragraph left empty goes too.
+// A first paragraph that the alert's line leaves empty goes too.
 function alertOf(node: Blockquote): { alert: AlertKind; rest: Blockquote } | undefined {
   const [first, ...others] = node.children;
   if (first?.type !== "paragraph") return undefined;
@@ -147,8 +142,6 @@ function emptyFor(state: State, node: Nodes, tagName: string): Element {
   return element;
 }
 
-// The handlers that turn each node of mdast into hast, as mdast-util-to-hast's own do, each mark
-// put on the element by `mark`, each heading given GitHub's id by `slugger`.
 function handlersOf(
   mark: (element: Element, what: Mark) => Element,
   markOf: (element: ElementContent | undefined) => Mark | undefined,

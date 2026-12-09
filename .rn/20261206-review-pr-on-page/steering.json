@@ -20,14 +20,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "013",
-      "task": "Every comment in the repository's source code, its TypeScript, Python, and shell scripts under plugins/, dev/, and .claude/hooks/, says only what a maintainer would be at a loss without: an offered name's interface, what it takes, gives, and refuses, where its types don't say it, and the reason for code that looks odd; each comment that says what the code or its tests already show is cut, and each that says what the code no longer does is corrected. The code's behavior stays as it is, as its unit and E2E tests show, and plugins/spot/dist/ is rebuilt.",
-      "kind": "code",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "PR mode's diff runs from the merge base of the branch and the pull request's base branch to the working tree, read by git on the user's machine, so that each fix shows at once, before its push; gh gives only the base branch's name.",

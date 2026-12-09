@@ -1,17 +1,5 @@
-// How the page shows a file beside the lane of its threads: the file the user picked, shown again
-// on each change to it, where they pick lines or the whole file and comment there, a Markdown file
-// shown rendered, its blocks, its code's lines and its tables' cells picked in place of lines,
-// until the user switches it to its source lines; and the lane at the right of the file, at the
-// width the user picked, which holds each thread on the file, and the comment being written, beside
-// its element; the card open and the switch kept with where the user stands in the work; the x at
-// the right of the file's header closes the file, as an editor's tab does. In PR mode, the file
-// shows as its pull request's diff, shown again on each change, a Markdown file rendered with the
-// blocks that the diff adds and removes marked until the user switches it to its unified diff,
-// where the user picks elements or lines of either side or the whole file, beside the lane of the
-// threads on the diff. Before a file is
-// picked, or once it's closed, the page lays out the same, saying what to do where the file goes,
-// and the lane holds the questions asked on no file, the plus at its top asking Claude Code a new
-// one.
+// How the page shows a file, or in PR mode its pull request's diff, beside the lane of its threads,
+// and what it shows in their place before a file is picked.
 import type { JSX } from "@solidjs/web";
 import {
   createMemo,
@@ -55,8 +43,6 @@ import FileMarkdown from "./FileMarkdown";
 // The names of a Markdown file, as GitHub renders one: its extension, case aside.
 const MARKDOWN = /\.(?:md|markdown)$/i;
 
-// The two views of a Markdown file, as the switch in the file's header names them, in the language
-// in use.
 function views() {
   return [
     { value: "source", name: t("file.source") },
@@ -64,14 +50,10 @@ function views() {
   ] as const;
 }
 
-// Whether the file at `path` shows rendered: a Markdown file, unless the user turned the switch to
-// Source.
 function isRenderedAt(path: string): boolean {
   return MARKDOWN.test(path) && keptView().rendered !== false;
 }
 
-// The switch between a Markdown file's source and its rendered view, in the file's header, kept with
-// where the user stands in the work, or nothing for a file of another kind.
 function ViewSwitch(props: { path: string }) {
   return (
     <Show when={MARKDOWN.test(props.path)}>
@@ -85,9 +67,8 @@ function ViewSwitch(props: { path: string }) {
   );
 }
 
-// The file at the left and the lane at the right, at the width the user picked, with the border
-// between them that the user drags, scrolling as one, so each card stays beside its element. A
-// rendered file lies on the chrome's gray, as FileMarkdown sets it on a sheet of its own.
+// The file and the lane scroll as one, so that each card stays beside its element. A rendered file
+// lies on the chrome's gray, as FileMarkdown sets it on a sheet of its own.
 function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: boolean }) {
   return (
     <Panes
@@ -112,16 +93,8 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
   );
 }
 
-/**
- * Gives the card open in the lane of the file at `path()`, of its pull request's diff where
- * `onDiff()` is true, or of the questions on no file where it gives undefined, as `kept` gives it,
- * with the threads `threads` of that lane: `open`, the card; `openThread`, the open thread, while
- * it's still on the page; `onOpen`, which opens the thread of an id, or folds them all where it's
- * undefined; `openForm`, which opens the comment form on `range`, or on the whole file or no file
- * where it's undefined; and `form`, the form's card, beside the element that `elementOn` gives for
- * its range, made again only as what it's on or the view changes, so a draft in it stays as threads
- * change. Once sent, the form gives its place to its thread.
- */
+// The card open in the lane, as `kept` gives it. The form's card is made again only as what it's on
+// or the view changes, so that a draft in it stays as threads change.
 function useCards(
   path: Accessor<string | undefined>,
   onDiff: Accessor<boolean>,
@@ -181,17 +154,14 @@ function useResized(): { observe: (element: Element) => void; resized: Accessor<
   return { observe: (element) => observer.observe(element), resized };
 }
 
-// The distance from the top of `sheet`, which lays out a file and its header, to its element
-// `element`, laid out as `line`: for the file's own, 0, its header's height and the room between
-// cards, as the header sticks at the top of the sheet as the file scrolls, and the lane's header
-// beside it as tall, so the threads on the file start below both.
+// For the file's own element, 0, its header's height and the room between cards, as the header
+// sticks at the top of the sheet and the lane's header beside it is as tall, so that the threads on
+// the file start below both.
 function topIn(sheet: HTMLElement, element: number, line: HTMLElement): number {
   if (element === 0) return line.offsetHeight + CARD_GAP;
   return line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
 }
 
-// Whether what is open, a form or a thread, is on the file as a whole, which marks the file's
-// header: `open`, the card open, `thread`, the open thread, and `selected`, the lines it's on.
 function isOnWhole(
   open: Open | undefined,
   thread: Thread | undefined,
@@ -200,9 +170,7 @@ function isOnWhole(
   return (open?.kind === "form" || thread !== undefined) && selected === undefined;
 }
 
-// The file's header, its own element, 0, which its threads lie beside, as its lines carry theirs:
-// its path, `children`, and the x that calls `onClose`, marked while what's open is on the whole
-// file.
+// The file's header is its element 0, which the threads on the whole file lie beside.
 function FileHeader(props: {
   path: string;
   marked: boolean;
@@ -220,15 +188,7 @@ function FileHeader(props: {
   );
 }
 
-// The file at `path`, or its pull request's diff where `onDiff` is true, under its header, beside
-// the lane of its threads, while `loading` says what comes until the body can show, the file lying
-// on the chrome's gray where `rendered` is true, and `header` in its header beside its path:
-// `body`, given the lines selected, tracked, and the function that opens the comment form on lines,
-// shows the file; `elementOn` gives the element that what's on lines lies beside, `topOf` the
-// distance from the top of `sheet`, which lays out the header and the body, to an element, and
-// `selectedOf` the lines that the body marks while the card `open`, or the thread `thread`, is
-// open. The card open in the lane is kept, so that the page of the server's next run opens it
-// again.
+// The card open in the lane is kept, so that the page of the server's next run opens it again.
 function OpenSheet(props: {
   path: string;
   onDiff: boolean;
@@ -353,9 +313,8 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   );
 }
 
-// The element of the rendered diff `element`, as `elements` lists them, as `sheet` lays it out: the
-// frame that carries its line, inside a removed run where it's on the old side, and outside one
-// where it's on the new, or undefined where the page shows none.
+// The frame that carries the element's line: inside a removed run for the old side, and outside one
+// for the new.
 function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElement | undefined {
   if (element === undefined) return undefined;
   const frames = sheet.querySelectorAll<HTMLElement>(`[data-line="${element.at}"]`);
@@ -364,19 +323,15 @@ function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElem
   );
 }
 
-// The diff of the file at `path` beside the lane of its threads on the diff, read again on each
-// change to the file, and on a new base of the pull request: a Markdown file rendered, with the
-// blocks that the diff adds and removes marked, unless the user turned the switch to Source, or
-// where the diff gives neither side of the file whole, and any other file as its unified diff.
+// A Markdown file shows rendered, unless the user turned the switch to Source or the diff gives
+// neither side of the file whole.
 function OpenDiff(props: { path: string; onClose: () => void }) {
   const base = createMemo(async () => (await pullRequest()).base);
   const diff = createMemo(() => {
     changesOf(props.path);
     return diffOf(base(), props.path);
   });
-  // The sides of the file, while it shows rendered.
   const sides = createMemo(() => (isRenderedAt(props.path) ? sidesOfDiff(diff()) : undefined));
-  // The rendered diff, while it shows so, and its elements down the page.
   const rendered = createMemo(() => {
     const both = sides();
     return both === undefined ? undefined : renderedDiffOf(diff().diff, both);
@@ -387,7 +342,6 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
   // The element of each row, as the diff last showed, and a count of each time it showed.
   let rowAt = (_row: Row): HTMLElement | undefined => undefined;
   const [shown, setShown] = createSignal(0);
-  // The frame of the element `element`, as the sheet `sheet` lays out the diff.
   const frameOf = (sheet: HTMLElement, element: number): HTMLElement | undefined => {
     const laid = elements();
     if (laid !== undefined) return shownIn(sheet, laid[element - 1]);
@@ -450,8 +404,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
   );
 }
 
-// The layout with no file open: what to do in place of the file, and the lane of the questions on
-// no file, all beside the file pane's header, as a file's own threads lie beside its header.
+// A file's own threads lie beside its header, so the questions on no file lie beside the file pane's.
 function NoFile(props: { onDiff: boolean }) {
   const threads = () => threadsOn(undefined, false);
   // The card open in the lane, as kept, while no file is kept as picked, as the card of a file kept
@@ -495,11 +448,10 @@ function NoFile(props: { onDiff: boolean }) {
 }
 
 /**
- * Shows the file at `path`, from the repository's top, beside the lane of its threads, as this
- * module says, or, where `onDiff` is true, its pull request's diff beside the lane of the threads
- * on the diff, its header's x calling `onClose`; or, where `path` is undefined, the same layout
- * with what to do in place of the file, beside the lane of the questions on no file. Each other
- * file, and each switch between the file and its diff, starts afresh, with no draft of a comment.
+ * Shows the file at `path`, from the repository's top, or its pull request's diff where `onDiff` is
+ * true, beside the lane of its threads, its header's x calling `onClose`; or, where `path` is
+ * undefined, what to do in its place, beside the lane of the questions on no file. Each other file,
+ * and each switch between the file and its diff, starts afresh, with no draft of a comment.
  */
 export default function FileView(props: {
   path: string | undefined;

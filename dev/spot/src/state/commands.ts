@@ -1,7 +1,5 @@
-// How each command that the page sends gets its result: sent while the stream of the server's
-// events stands, and paired, by the id the server gave it, with the result that the stream brings;
-// and how the page reads a list of strings that a result holds, as the scripts that give one write
-// it.
+// How each command that the page sends gets its result, paired by the id that the server gave it
+// with the result that the stream brings, and how the page reads a list of strings in a result.
 import { send } from "../api/server";
 import { t } from "../i18n/language";
 

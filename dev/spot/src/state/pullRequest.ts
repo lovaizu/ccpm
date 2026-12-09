@@ -1,7 +1,6 @@
 // What the page knows of the pull request of the session's branch, which it shows in PR mode: the
-// files that it changes and the diff of each, from where the branch left the pull request's base
-// branch to the working tree, as spot's scripts/pr.ts and scripts/diff.ts give them, asked again
-// as the server tells changes, one asking at a time.
+// files that it changes and the diff of each, asked again as the server tells changes, one asking at
+// a time.
 import { t } from "../i18n/language";
 import { ask, stringsOf } from "./commands";
 import { changesOfAny } from "./files";
@@ -13,7 +12,6 @@ import { changesOfAny } from "./files";
  */
 export type PullRequest = { base: string; paths: string[] };
 
-// The result's field of text, as spot's scripts/pr.ts and scripts/diff.ts write it.
 function textOf(result: unknown, field: string, command: string): string {
   const value = (result as Record<string, unknown> | null)?.[field];
   if (typeof value !== "string") throw new Error(t("notice.noText", command, field));
@@ -56,11 +54,10 @@ export function pullRequest(): Promise<PullRequest> {
  * The diff of a file as the page shows it: `diff`, its unified diff as git writes it, or "" where
  * the file is the same on both sides; and `sides`, the file's whole text where the diff starts,
  * `old`, and in the working tree, `new`, from which the page shows the unchanged lines that the
- * diff leaves out, or null where spot gives none, as for a file added or removed.
+ * diff leaves out, or null where spot gives none.
  */
 export type Diff = { diff: string; sides: { old: string; new: string } | null };
 
-// The sides of `result`, which holds a diff, as spot's scripts/diff.ts writes them.
 function sidesOf(result: unknown): Diff["sides"] {
   const { sides } = result as Record<string, unknown>;
   if (sides === null) return null;

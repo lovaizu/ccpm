@@ -1,9 +1,5 @@
-// The form of a thread of feedback, and its check: the file it's on, or none for a question asked
-// before any file, whether it's on the pull request's diff of that file, the lines it's on, with the
-// side of the diff where they're on it and the cell of a table where it's on one, and each comment
-// and reply in it with where it stands, Claude Code's quick word, what Claude Code said as it handed
-// it to a subagent, and how its turn ended. The server, which keeps it, and the page, which reads
-// it, import it, so it uses only what JavaScript itself has.
+// The form of a thread of feedback, and its check. The server, which keeps it, and the page, which
+// reads it, import it, so it uses only what JavaScript itself has.
 import { isObject, isText, WrongMessage } from "./message";
 
 /**
@@ -69,12 +65,10 @@ export type Thread = {
   exchanges: Exchange[];
 };
 
-/** Gives whether `value` is a line's number, counted from 1. */
 function isLine(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1;
 }
 
-/** Gives whether `value` is a cell in the form of Cell. */
 function isCell(value: unknown): value is Cell {
   return (
     isObject(value) &&
@@ -84,21 +78,16 @@ function isCell(value: unknown): value is Cell {
   );
 }
 
-// Whether lines from `start` to `end` may hold a cell: a cell lies on one line, its row's.
+// A cell lies on one line, its row's.
 function holdsCell(start: number, end: number): boolean {
   return start === end;
 }
 
-/** Gives whether `value` is a side of the pull request's diff, or none. */
 function isSideOrNone(value: unknown): value is Side | undefined {
   return value === undefined || SIDES.includes(value as never);
 }
 
-/**
- * Gives whether `value` is lines of a file: `start` and `end` lines, `end` no line before, a side
- * of the diff or none, and a cell as isCell takes it, or none, with `start` and `end` the same line
- * where it has one.
- */
+/** Gives whether `value` holds to Lines, with a cell on one line alone. */
 export function isLines(value: unknown): value is Lines {
   return (
     isObject(value) &&
@@ -163,8 +152,6 @@ export function onDiffIn(params: Record<string, unknown>, lines: Lines | undefin
   return onDiff;
 }
 
-// Whether a thread's `diff` and its lines go together, its lines as isLines takes them or none: no
-// `diff` and lines on no side, or `diff` true, a path, and lines on a side.
 function holdsDiff(value: Record<string, unknown>): boolean {
   const lines = value.lines as Lines | undefined;
   if (value.diff === undefined) return lines?.side === undefined;
@@ -189,10 +176,8 @@ function isExchange(value: unknown): value is Exchange {
 }
 
 /**
- * Gives whether `value` is a thread in the form of Thread, with an id that isn't empty, a path that
- * isn't empty or none, lines as isLines takes them or none, and none where it has no path, `diff`
- * true, with a path and lines on a side where it has lines, or none, with lines on no side, and
- * each of its exchanges in the form of Exchange.
+ * Gives whether `value` holds to Thread, with lines only where it has a path, and with lines on a
+ * side of the diff exactly where `diff` is true.
  */
 export function isThread(value: unknown): value is Thread {
   return (

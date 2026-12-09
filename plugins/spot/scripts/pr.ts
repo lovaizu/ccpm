@@ -1,16 +1,11 @@
 // Which files the pull request of the branch checked out changes, which the page lists in PR mode,
-// and where its diff starts. The command table runs it as `bun scripts/pr.ts` in the session's
-// working folder, with the command's parameters as JSON on its standard input, which it doesn't
-// read, and takes what it writes to its standard output, as JSON, as the result.
+// and where its diff starts, as a script of hooks/commands.ts's table.
 //
-// It writes `{ "base": <a commit's full hash>, "paths": [...] }`. `base` is where HEAD left the
-// pull request's base branch, as GitHub's Files changed starts there: the merge base of HEAD and
-// the remote branch that the local branch of that name follows, gh naming the base branch alone.
-// `paths` are each file that differs between `base` and the working tree, git's files not yet added
-// among them, but those that .gitignore leaves out, as tree lists them, by its path from the
-// repository's top as it is, with none of git's quoting, whatever folder of it the session is in,
-// once each, in order, a renamed file by its old path and its new. Where it can't tell them, as
-// where the branch has no pull request, it writes why to its standard error and exits with 1.
+// It writes `{ "base": <a commit's full hash>, "paths": [...] }`: `base` is the merge base of HEAD
+// and the remote branch that the pull request's base branch follows, as GitHub's Files changed
+// starts there, and `paths` each file that differs between `base` and the working tree, by its path
+// from the repository's top, a renamed file by its old path and its new. Where it can't tell them,
+// as where the branch has no pull request, it writes why to its standard error and exits with 1.
 import { rootOf } from "../server/root";
 
 // GitHub CLI asks GitHub over the network, which may hang, and the page waits for the result.
@@ -20,8 +15,6 @@ class Refusal extends Error {}
 
 const root = rootOf();
 
-// What git writes, run in the repository with `args`. Refuses with `why`, and git's words where it
-// has some, where git fails.
 function git(args: string[], why: string): string {
   const ran = Bun.spawnSync(["git", ...args], { cwd: root });
   if (ran.exitCode !== 0) {
@@ -30,7 +23,6 @@ function git(args: string[], why: string): string {
   return ran.stdout.toString();
 }
 
-// How gh ran to give the pull request's base branch.
 function ghRan() {
   try {
     return Bun.spawnSync(["gh", "pr", "view", "--json", "baseRefName"], {
@@ -46,7 +38,6 @@ function ghRan() {
   }
 }
 
-// The name of the pull request's base branch, as gh gives it for the branch checked out.
 function baseBranch(): string {
   const ran = ghRan();
   if (ran.exitedDueToTimeout) {

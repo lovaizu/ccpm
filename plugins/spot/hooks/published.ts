@@ -5,10 +5,8 @@ import type { EngineInterface } from "claude-code";
 import { PROBE_PATH, proofOf } from "../server/probe";
 
 /**
- * Gives whether the host's port of the page at `url`, as `/spot:up` gives it with `#token=`,
- * reaches this session's server: true only where the answer at that port is the server's proof of
- * the token, and false where the request fails, as it does with no port published, or another
- * server answers.
+ * Gives whether the host's port of the page at `url`, which holds `#token=`, reaches this session's
+ * server: true only where the answer at that port is the server's proof of the token.
  */
 export async function isPublished($: EngineInterface, url: string): Promise<boolean> {
   const page = new URL(url);
@@ -17,8 +15,8 @@ export async function isPublished($: EngineInterface, url: string): Promise<bool
   try {
     answer = await $.http.fetch(`http://host.docker.internal:${page.port}${PROBE_PATH}`);
   } catch {
-    // Whatever stops the request, the port doesn't reach this server,
-    // and /spot:up says to publish it.
+    // Whatever stops the request, the port doesn't reach this server, and /spot:up says to publish
+    // it.
     return false;
   }
   return answer.ok && answer.text.trim() === (await proofOf(token));

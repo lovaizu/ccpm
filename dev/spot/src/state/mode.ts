@@ -1,8 +1,6 @@
-// Which files the page shows: the repository's files as they stand, Local, or the files that the
-// branch's pull request changes, each as its diff, PR, as the address names it by its search
-// parameter `mode`, so that a reload or a step back shows the same, kept with where the user stands
-// in the work, so that the page that /spot:up opens, whose address names none, shows the mode the
-// user left.
+// Which files the page shows, Local or PR, as the address names it by its search parameter `mode`,
+// so that a reload or a step back shows the same, kept with where the user stands in the work, so
+// that the page that /spot:up opens shows the mode the user left.
 import { useSearchParams } from "@solidjs/router";
 import { createEffect } from "solid-js";
 import { isRestored, keepView, keptView } from "./view";
@@ -10,7 +8,6 @@ import { isRestored, keepView, keptView } from "./view";
 /** The files that the page shows: `local`, the repository's as they stand; `pr`, the diff's. */
 export type Mode = "local" | "pr";
 
-// The mode that the address's search parameters name, Local for any but PR.
 function namedIn(search: { mode?: string | string[] }): Mode {
   return search.mode === "pr" ? "pr" : "local";
 }

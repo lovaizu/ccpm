@@ -18,10 +18,9 @@ function register(): void {
 
 /**
  * Gives the language, by its id in Shiki, that @pierre/diffs is to color the diff of the file at
- * `path` in: the one that its whole name or else its extension names, as languageIdOf() of
- * highlight.ts gives it, or `text`, plain, where the page carries none. The first call hands
- * @pierre/diffs each language that the page carries, and the themes THEMES of highlight.ts names,
- * Catppuccin's Latte and Mocha, so that it loads none of its own.
+ * `path` in, as languageIdOf() of highlight.ts gives it, or `text`, plain, where the page carries
+ * none. The first call hands @pierre/diffs the page's languages and themes, so that it loads none of
+ * its own.
  */
 export function languageOfDiff(path: string): string {
   if (!registered) register();

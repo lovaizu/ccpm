@@ -9,7 +9,6 @@ import { frontmatter } from "micromark-extension-frontmatter";
 import { gfm } from "micromark-extension-gfm";
 import { math } from "micromark-extension-math";
 
-// The kinds of leaf block, as mdast names them.
 const LEAF_KINDS = [
   "yaml",
   "paragraph",
@@ -22,16 +21,13 @@ const LEAF_KINDS = [
 ] as const;
 
 /**
- * A leaf block, as CommonMark names a block that holds no other block, the front matter, a table and
- * a block of math of GitHub's counted among them: the front matter, a paragraph, a heading, a code
- * block, a block of math, a thematic break, a block of raw HTML, or a table. A list's items and a quote hold leaves, so each text of
- * the Markdown lies in one leaf.
+ * A leaf block, as CommonMark names a block that holds no other block, GitHub's front matter, tables,
+ * and blocks of math among them, so that each text of the Markdown lies in one leaf.
  */
 export type Leaf = Extract<Nodes, { type: (typeof LEAF_KINDS)[number] }>;
 
 const LEAVES: ReadonlySet<string> = new Set(LEAF_KINDS);
 
-// Whether `node` is a leaf block.
 function isLeaf(node: Nodes): node is Leaf {
   return LEAVES.has(node.type);
 }

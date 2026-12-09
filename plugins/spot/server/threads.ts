@@ -1,8 +1,5 @@
-// Which threads of feedback the page shows: each opened by a comment on a file's lines, on the file
-// as a whole, or on no file, as a question asked before any file, the comments and replies in it
-// each with where it stands until Claude Code's answer comes, then with the answer, with Claude
-// Code's quick word where one came while it waited, and with what Claude Code said as it handed it
-// to a subagent where it did, until the user resolves the thread.
+// Which threads of feedback the page shows, and where each comment and reply in them stands, until
+// the user resolves the thread.
 import { WrongMessage } from "./message";
 import type { Ending } from "./relay";
 import { linesIn, onDiffIn, PROGRESS, type Exchange, type Progress, type Thread } from "./thread";
@@ -113,7 +110,6 @@ export class Threads {
     return { command: "reply", params: { ...placeOf(thread), earlier, comment } };
   }
 
-  // The comment or reply `id`, with the thread that holds it, where a thread on the page does.
   #exchange(id: string): { thread: Thread; exchange: Exchange } | undefined {
     for (const thread of this.#threads.values()) {
       const exchange = thread.exchanges.find((each) => each.id === id);
@@ -122,8 +118,6 @@ export class Threads {
     return undefined;
   }
 
-  // Changes the comment or reply `id` by `change`, where a thread on the page holds it, and tells
-  // the pages of its thread where `change` gives true, as it changed it.
   #change(id: string, change: (exchange: Exchange) => boolean): void {
     const held = this.#exchange(id);
     if (held !== undefined && change(held.exchange)) this.#tell("thread", held.thread);

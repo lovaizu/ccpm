@@ -1,8 +1,6 @@
-// What spot keeps of the work in the repository's .spot/, so that the next run of its server
-// goes on where the user left off: the threads, and where the user stands among them, the answers
-// they've seen, the file they picked, the card open in the lane, whether a Markdown file shows
-// rendered, and whether the page shows the pull request's diff; and its form on disk, a
-// .gitignore that keeps all of .spot/ out of git and state.json with the rest.
+// What spot keeps of the work in the repository's .spot/, so that the next run of its server goes
+// on where the user left off, and its form on disk: a .gitignore that keeps all of .spot/ out of
+// git, and state.json with the rest.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";

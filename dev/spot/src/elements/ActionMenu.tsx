@@ -1,6 +1,5 @@
-// How a menu of actions looks that opens under what it's about: its trigger quiet, with no edge,
-// on the gray of hover while the pointer rests on it, and each action its name over a line in the
-// muted ink that says what it does, as UI SDK's menu does.
+// How a menu of actions looks that opens under what it's about, each action its name over a line that
+// says what it does, as UI SDK's menu does.
 import type { JSX } from "@solidjs/web";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/solid/menu";
 import { For } from "solid-js";

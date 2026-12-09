@@ -20,12 +20,10 @@ type PatchLine = {
  */
 export type Hunk = { old: number; new: number; lines: PatchLine[] };
 
-// The header of a hunk, which gives the first line of each side and its count, as git writes it,
-// which leaves out a count of 1.
+// git leaves out a count of 1.
 const HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
 
-// The kind of a line of a hunk, by the character it starts with; git's note of a missing newline at
-// the end starts with a backslash, and is no line of either side.
+// git's note of a missing newline at the end starts with a backslash, and is no line of either side.
 const KINDS: Readonly<Record<string, PatchLine["kind"]>> = {
   "-": "removed",
   "+": "added",
@@ -45,8 +43,7 @@ export function countOn(hunk: Hunk, side: "old" | "new"): number {
   return hunk.lines.filter((line) => isOn(line.kind, side)).length;
 }
 
-// The number of a side's first line in a hunk, from the start and the count that its header gives,
-// where a side of no line names the line it follows.
+// A side of no line names the line it follows.
 function firstOf(start: string | undefined, count: string | undefined): number {
   return Number(start) + (count === "0" ? 1 : 0);
 }

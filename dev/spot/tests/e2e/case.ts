@@ -1,14 +1,6 @@
-// The cases that the E2E test plays, on tidy, the demo project that dev/spot/video/demo.sh makes.
-// The golden path is the one of spot's README, its Walkthrough: the user comments on lines 5-9 of
-// README.md, replies "Fix it so." in that comment's thread, and resolves it. The question is the
-// one of spot's README that comes before a file is open: the user asks Claude Code a question with
-// no file open, and replies in its thread. The pull request's diff is PR mode's golden path, on
-// tidy checked out on a pull request's branch, as pull-request.sh makes it: the user switches to
-// PR, opens README.md's diff, shows its source, the unified diff, comments on a removed line and on
-// an added line, and sees the fix in the diff. The rendered diff is the same review on README.md's
-// diff as it opens, rendered, the comments on the removed block and the added block that hold those
-// lines. record.ts gets Claude Code's real replies to each case's messages, the double of the mod
-// replays them, and each case's spec sends them from the page.
+// The cases that the E2E test plays, on tidy, the demo project that dev/spot/video/demo.sh makes,
+// each a use of spot's README. record.ts gets Claude Code's real replies to each case's messages,
+// the double of the mod replays them, and each case's spec sends them from the page.
 import { join } from "node:path";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
 
