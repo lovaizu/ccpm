@@ -53,6 +53,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Say in dev/spot/DESIGN.md and spot's CHANGELOG where the keys' hint now stands and why, and put back main's form of the SANDBOX_NAME paragraph in dev/spot/architecture.md.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

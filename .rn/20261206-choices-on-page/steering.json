@@ -19,14 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "007",
-      "task": "Say in dev/spot/DESIGN.md and spot's CHANGELOG where the keys' hint now stands and why, and put back main's form of the SANDBOX_NAME paragraph in dev/spot/architecture.md.",
-      "kind": "architecture",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The work answers issue #132, which the user asked for at .rn/20261129-spot/steering.json:97 in #116.",

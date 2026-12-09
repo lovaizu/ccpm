@@ -172,8 +172,12 @@ the open card.
   element of a file, so it lies in no file's lane, and closing the file brings the questions back.
 - **Resolve lies at the card's bottom right as its word alone,** as GitHub's Resolve conversation
   does, and the fold mark at the other end, so the two aren't taken for each other.
-- **No field has a button to send,** as the line under it names the key that sends. A button shows
-  only where no key sends.
+- **No field has a button to send,** as the hint of its keys names the key that sends. A button
+  shows only where no key sends.
+- **The hint of a field's keys lies at the right of the row of its buttons, before any such as
+  Resolve,** in the place of the button to send where no key sends. The way to send thus lies at
+  the bottom right of every field. The developer chose it on the page over the layouts of Slack and
+  GitHub.
 - **The lane's arrows point to threads out of view,** with their count, as a file opens at its top
   where nothing says that threads lie below. Google Docs and Word step between comments the same
   way.
