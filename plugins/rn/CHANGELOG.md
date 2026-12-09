@@ -9,6 +9,7 @@
 ### Fixed
 
 - Where rn weighs what its AI evaluator found in a part and finds the part ready, rn now records it as completed and starts no role only to close it, so rn's records show each finished part as completed. rn no longer makes that part again, mends it with nothing to mend, or records it as canceled, so a finished part costs no extra time or usage. Work that you started with an older rn goes on after you update rn.
+- rn's AI evaluator now tries a best practice that your work makes as your repository keeps it in `.rn/best-practices/`, without copying it in by hand, so what it finds speaks of the best practice that you merge.
 
 ## [0.14.2] - 2026-12-02
 

@@ -1,0 +1,31 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Keep .rn/best-practices/ in the trial's folder that repository trial makes, removing the rest of .rn/, and show with unit tests that the best practices stay, changes not yet committed included, and that each work's records go.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Say in the CHANGELOG under Unreleased, Fixed, what the fix is worth to rn's users, keeping rn's version in plugin.json at 0.14.2.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Rewrite the opening sentence of plugins/rn/domain/scripts/repository/trial.py so that it says only what the module is for, not what its code does, as code N4 asks.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

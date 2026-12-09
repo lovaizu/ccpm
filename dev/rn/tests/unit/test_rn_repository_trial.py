@@ -1,8 +1,9 @@
 """The unit cases of repository/trial.py, the folder of the people's starting state in which an
 evaluator tries a deliverable: where it lies by its Round, a folder outside the work's Rounds
 refused, the work's worktree as it stands cloned there without rn's folder or what git ignores, a
-file renamed or deleted in the index left out by its old name, one left there made anew, the trials
-removed, and git that can't clone."""
+file renamed or deleted in the index left out by its old name, one left there made anew, the
+repository's best practices kept as the worktree holds them while the rest of rn's folder goes, the
+trials removed, and git that can't clone."""
 
 from __future__ import annotations
 
@@ -19,6 +20,8 @@ from repo_files import git, write_files
 from repository.trial import folder, removed, starting_state
 
 NAME = "20261126-invoice-from-statement"
+PRACTICE = ".rn/best-practices/invoice/best-practice.json"
+TEMPLATE = ".rn/best-practices/invoice/template.md"
 
 
 @pytest.fixture
@@ -39,6 +42,23 @@ def made(tmp_path: Any) -> WorkPlace:
 
 def round_of(work: WorkPlace) -> str:
     return os.path.join(work.tasks, rn_files.COMMAND_ID, "01-content")
+
+
+def committed_practice(work: WorkPlace) -> None:
+    """Commits a best practice of invoices that the repository keeps for its later work."""
+    write_files(work.worktree, {PRACTICE: '{"goal": {}}\n', TEMPLATE: "# Invoice\n"})
+    git(work.worktree, "add", PRACTICE, TEMPLATE)
+    git(work.worktree, "commit", "-q", "-m", "the best practice of invoices")
+
+
+def files_under(folder: str) -> dict[str, str]:
+    """Each file under the folder by its path there, with its text."""
+    held = {}
+    for top, _, names in os.walk(folder):
+        for name in names:
+            with open(os.path.join(top, name), encoding="utf-8") as f:
+                held[os.path.relpath(os.path.join(top, name), folder)] = f.read()
+    return held
 
 
 def test_the_folder_lies_in_the_temporary_folder_by_its_round(made: WorkPlace, temp: str) -> None:
@@ -85,6 +105,62 @@ def test_a_file_renamed_or_deleted_in_the_index_is_gone_by_its_old_name(made: Wo
     made_at = starting_state(made, round_of(made), run)
     assert sorted(os.listdir(os.path.join(made_at, "invoice"))) == ["print.py"]
     assert not os.path.exists(os.path.join(made_at, ".gitignore"))
+
+
+def test_the_starting_state_keeps_the_best_practices_as_committed(made: WorkPlace) -> None:
+    """Given a best practice of invoices committed at .rn/best-practices/invoice/.
+    When the starting state is made.
+    Then its best practices' folder holds the best practice's two files as committed."""
+    committed_practice(made)
+    made_at = starting_state(made, round_of(made), run)
+    assert files_under(os.path.join(made_at, ".rn", "best-practices")) == {
+        "invoice/best-practice.json": '{"goal": {}}\n',
+        "invoice/template.md": "# Invoice\n",
+    }
+
+
+def test_the_starting_state_keeps_the_best_practices_changes_not_yet_committed(
+    made: WorkPlace,
+) -> None:
+    """Given a best practice of invoices committed, its template since changed, and a best practice
+    of receipts new, neither committed.
+    When the starting state is made.
+    Then its best practices' folder holds the template as changed, the best practice of invoices,
+    and the new one of receipts."""
+    committed_practice(made)
+    write_files(
+        made.worktree,
+        {
+            TEMPLATE: "# Invoice\n\n## Lines\n",
+            ".rn/best-practices/receipt/template.md": "# Receipt\n",
+        },
+    )
+    made_at = starting_state(made, round_of(made), run)
+    assert files_under(os.path.join(made_at, ".rn", "best-practices")) == {
+        "invoice/best-practice.json": '{"goal": {}}\n',
+        "invoice/template.md": "# Invoice\n\n## Lines\n",
+        "receipt/template.md": "# Receipt\n",
+    }
+
+
+def test_the_starting_state_holds_nothing_of_rns_folder_but_the_best_practices(
+    made: WorkPlace,
+) -> None:
+    """Given a best practice committed, the work's steering committed, a record of its Round and
+    another work's steering not yet committed, and a file of rn's folder outside any work.
+    When the starting state is made.
+    Then rn's folder there holds the best practices' folder alone."""
+    committed_practice(made)
+    write_files(
+        made.worktree,
+        {
+            os.path.join(round_of(made), "generator.json"): '{"result": "made"}\n',
+            ".rn/20261127-receipt-from-statement/steering.json": "{}\n",
+            ".rn/notes.md": "a note\n",
+        },
+    )
+    made_at = starting_state(made, round_of(made), run)
+    assert os.listdir(os.path.join(made_at, ".rn")) == ["best-practices"]
 
 
 def test_the_trials_of_the_work_are_removed_and_no_others(made: WorkPlace, temp: str) -> None:

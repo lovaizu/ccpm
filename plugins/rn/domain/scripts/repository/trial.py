@@ -1,7 +1,5 @@
-"""Decides where the folder of the people's starting state lies and what it holds, in which an
-evaluator tries a deliverable: a folder named by its Round in the system's temporary folder,
-holding the work as it stands in its worktree, as its people would get it, and nothing of how rn
-made it, removed once the role that tried it ends."""
+"""Decides the folder in which an evaluator tries a deliverable as its people would meet it: where
+it lies and what it holds."""
 
 from __future__ import annotations
 
@@ -13,6 +11,9 @@ import tempfile
 from fault import CantRun, Wrong
 from host import Host, checked
 from place import WorkPlace
+
+# The folder of `.rn/` that the repository keeps for its later work, as practice.py reads it.
+_KEPT = "best-practices"
 
 
 def folder(work: WorkPlace, round_: str) -> str:
@@ -38,7 +39,8 @@ def starting_state(work: WorkPlace, round_: str, host: Host) -> str:
     Gives: the folder's absolute path, as `folder` gives it.
     Changes: makes the folder anew, removing one left there, holding a clone of the work's
     worktree with each change in it not yet committed, as the orchestrator commits only at each
-    role's end and at each other end of a purpose, and without `.rn/`.
+    role's end and at each other end of a purpose, and without `.rn/` but its `best-practices/`,
+    which the repository keeps for its later work, not as a work's record.
     Refuses: CantRun where git can't clone or list the changes, with what it said.
     """
     made = folder(work, round_)
@@ -47,7 +49,7 @@ def starting_state(work: WorkPlace, round_: str, host: Host) -> str:
     clone = ["git", "clone", "-q", work.worktree, made]
     checked(host, clone, work.worktree, CantRun, f"git can't clone the work's worktree into {made}")
     _changes_copied(work, made, host)
-    shutil.rmtree(os.path.join(made, ".rn"), ignore_errors=True)
+    _records_removed(made)
     return made
 
 
@@ -68,6 +70,23 @@ def _changes_copied(work: WorkPlace, made: str, host: Host) -> None:
         else:
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy2(os.path.join(work.worktree, each), target)
+
+
+def _records_removed(made: str) -> None:
+    """Removes `.rn/` from the clone but its `best-practices/`, and `.rn/` whole where it holds
+    none, so that no work's records reach the one who tries it."""
+    rn = os.path.join(made, ".rn")
+    if not os.path.isdir(os.path.join(rn, _KEPT)):
+        shutil.rmtree(rn, ignore_errors=True)
+        return
+    for each in os.listdir(rn):
+        if each == _KEPT:
+            continue
+        path = os.path.join(rn, each)
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+        else:
+            os.remove(path)
 
 
 def removed(work: WorkPlace) -> None:
