@@ -222,6 +222,22 @@ There you comment on a paragraph, a diagram, or another block, on lines of a cod
 cell of a table, and the prompt names the source lines it comes from. **Source** in the file's
 header shows its numbered lines.
 
+### "Can you review a Japanese file on an English page, or the other way round?"
+
+Yes. A Markdown file, or a plain-text file ending in `.txt`, opens rendered, and each of its paragraphs
+and headings reads in the page's language, the blocks at the top first. A block shows as written
+until its translation comes. Code blocks, diagrams, math, tables, and raw HTML stay as written, and
+so do the code, math, and URLs within a paragraph. **Source** in the file's header shows the file
+as written, and so does the page once you switch it to the file's language. A comment on a
+translated block names the source lines it comes from, so Claude Code reads what you read in the
+words of the file.
+
+Claude Haiku translates each block through your Claude Code, apart from the session's
+conversation, so the translation comes while Claude Code is busy, and your conversation never
+holds it. Each block that Haiku translates counts toward the session's cost. Your browser keeps
+each translation, so Haiku translates a block once in each language, and a file that you open
+again or that Claude Code edits sends Haiku only the blocks that it hasn't translated yet.
+
 ### "Can you review an HTML file as it looks?"
 
 Yes. An HTML file opens as your browser shows it, with its own styles, scripts, and images from your
