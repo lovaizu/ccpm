@@ -1,0 +1,29 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change the title rule at .claude/rules/issue.md:29 so that an issue that no one plugin holds takes the title `ccpm: <what it should be>`.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Accept ccpm in the vocabulary of the English check at .vale/styles/config/vocabularies/ccpm/accept.txt, beside rn and spot, as the name of the repository, so that a title that begins with ccpm: passes the sentence-style capitalization of a heading.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Review each comment of .vale/styles/config/vocabularies/ccpm/accept.txt and remove each that only says again what the list shows, keeping only a reason that the list can't show.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
