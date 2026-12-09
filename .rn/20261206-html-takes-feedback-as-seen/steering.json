@@ -19,7 +19,26 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "015",
+      "task": "The branch takes origin/main, with its pull request review mode (#175), and the HTML view works beside it as it did, each conflict resolved so that both main's changes and the HTML view hold, the page rebuilt into plugins/spot/dist.",
+      "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "016",
+      "task": "The opening comments of the HTML view's modules say only what each module is for, as main's code best practice N4 and its trimmed spot code ask.",
+      "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "017",
+      "task": "The page tests' record of the HTML replies lies in a file named for the server it comes from, and dev/spot/tests/README.md wraps at 100 columns, as its Checks and judges section and the rest of the file keep.",
+      "kind": "test-implementation",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese; the deliverables are written in English, the repository's language.",
     "The user doesn't talk in this session: a go-between session reads the output and relays the user's answers here, so each question is written to stand on its own.",
@@ -47,7 +66,9 @@
     "The architecture document's claim that a message a script of the file sends opens no form is mended to what holds, as a maintainer acts on it; the Referrer-Policy's reason stays unsaid, as a site that gets the key can't reach the local server.",
     "The README, CHANGELOG, architecture document, and pull request say what the work changed as it is, spot taking HTML files: an HTML file opens as it looks and an element picked on it takes a comment on its source lines; slides and diagrams stay only as examples, as the user said after the try that the work is HTML support, not a slide feature. Code and tests keep their names, such as a test deck, as a maintainer meets them as examples.",
     "The inspector's findings that a change after a review would take are mended before the pull request is asked for review: the CHANGELOG to one short sentence, the architecture document's guard written as its one rule with no exception, DESIGN.md and the page's hint before a file is opened brought to the HTML view, and the pull request's title and description to what the diff holds, in the shape of the recent ones.",
-    "try-html/, the samples for the user's try, is deleted, as the try is over."
+    "try-html/, the samples for the user's try, is deleted, as the try is over.",
+    "The branch takes origin/main before the pull request is asked for review, as it conflicts with main and CI can't run; the HTML view is brought to main's comment style and test records in their own mends.",
+    "The HTML view gets no E2E case in this work, as no rule asks one for each feature and the user judged it by their try; it comes back if the user asks."
   ],
   "rn": "0.14.2"
 }
