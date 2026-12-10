@@ -19,15 +19,7 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Change the rule of the CHANGELOG in .claude/rules/plugin-development.md so that each entry says in one short sentence what changed for its reader and, where they must act, what to do, with no account of how the plugin works.",
-      "kind": "general",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
-      "id": "002",
+      "id": "003",
       "task": "Rewrite every entry of plugins/rn/CHANGELOG.md, plugins/spot/CHANGELOG.md, and plugins/overnight/CHANGELOG.md by the rule of .claude/rules/plugin-development.md, keeping each version, date, and section.",
       "kind": "general",
       "refactor": "refactor-doc"
@@ -40,7 +32,9 @@
     "The rule gains that an entry says whether its reader must do anything, and states that it gives no account of how the plugin works.",
     "The CHANGELOGs are written by the rule of .claude/rules/plugin-development.md and rn's general best practice; no changelog best practice is made, as the rule already holds its conditions and a second place would drift from it.",
     "The user checks the work once, before the merge, by reading the CHANGELOGs and the rule; nothing is shown before.",
-    "Round 1 of task 001 adds what the reader must do, but its words on length and on how the plugin works say what main said, under which the 0.15.0 entries still ran to two or three sentences on what rn records, what stays the same, and reassurance such as that older work goes on. So the rule is made again to name what an entry leaves out: what stays as it was, what the plugin records or does inside, and a word that the reader need do nothing; one sentence that names the change as the reader meets it is the whole entry. The line past 100 characters is wrapped to match the paragraph."
+    "Round 1 of task 001 adds what the reader must do, but its words on length and on how the plugin works say what main said, under which the 0.15.0 entries still ran to two or three sentences on what rn records, what stays the same, and reassurance such as that older work goes on. So the rule is made again to name what an entry leaves out: what stays as it was, what the plugin records or does inside, and a word that the reader need do nothing; one sentence that names the change as the reader meets it is the whole entry. The line past 100 characters is wrapped to match the paragraph.",
+    "Round 2 of task 001 holds: the rule names the one sentence that is the whole entry and what it leaves out, and a writer who rewrote the 0.15.0 and 0.14.1 entries by it reached one short sentence each.",
+    "Task 002 was closed as completed by the orchestrator's mistake before anything was made, so the rewrite of the three CHANGELOGs is given again as a new task."
   ],
   "rn": "0.15.0"
 }

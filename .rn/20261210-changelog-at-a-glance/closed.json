@@ -1,0 +1,20 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change the rule of the CHANGELOG in .claude/rules/plugin-development.md so that each entry says in one short sentence what changed for its reader and, where they must act, what to do, with no account of how the plugin works.",
+      "kind": "general",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Rewrite every entry of plugins/rn/CHANGELOG.md, plugins/spot/CHANGELOG.md, and plugins/overnight/CHANGELOG.md by the rule of .claude/rules/plugin-development.md, keeping each version, date, and section.",
+      "kind": "general",
+      "refactor": "refactor-doc",
+      "closed": "completed"
+    }
+  ]
+}
