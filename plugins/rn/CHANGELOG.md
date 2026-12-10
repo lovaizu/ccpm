@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Roles that rn runs side by side in your worktree no longer slow each other or fail on each other's half-made changes, as each confirms only its own change, and your repository's whole checks run once for the work, at the push that rn makes once no role is under way and in CI.
+
 ## [0.15.0] - 2026-12-09
 
 ### Changed
