@@ -27,9 +27,7 @@ for folder in (SCRIPTS, HERE):
 from claude import claude_double
 from overnight import queue, record, work
 
-# The tools that each case's works may use.
 TOOLS = "Read,Edit,Bash(pytest:*)"
-# The moment that each case's clock starts at, and that each work it adds to the queue is added at.
 START = datetime(2026, 11, 28, 23, 0, 12)
 
 
