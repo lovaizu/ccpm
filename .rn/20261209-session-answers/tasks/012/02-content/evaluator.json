@@ -1,0 +1,78 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// how the user opens one, replies in it, answers its cards, stops its work, and resolves it, or all",
+    "// goes to the session, each subagent's report goes back to it, the page's stop of a thread's work"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * Has the server stop Claude Code's work in the thread `id`, which the thread then shows interrupted",
+    "   * Takes each held change that `isDropped` gives true for out of the queue, and gives them, oldest",
+    " * Stops the work of the thread `id`, the mod ending it, as the page's Stop asks: 202 where it holds"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "<Show when={props.thread.exchanges.some(isWorking)}>",
+    "    if (ids.includes(id)) void $.turn.abort({ turnId }).catch(() => undefined);",
+    "    if (ids.includes(id)) void $.agent.call({ tool: \"TaskStop\", input: { task_id: agentId } });",
+    "  for (const { id } of [...state.changes.drop(isStopped), ...reports]) {",
+    "  for (const id of ids) state.asking.get(id)?.(undefined);",
+    "  for (const open of threads.openPermissions(id)) endPermission(threads, undecided, open);",
+    "- While Claude Code works on a comment or reply, **Stop** beside **Resolve** in its thread stops that work, including a change that waits behind others, and the thread stays, saying you stopped it, with **Send again**.",
+    "- **Resolve** stops Claude Code's work on the thread too, and ends each of its open cards, so nothing is left waiting on a thread that's gone."
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "    // The turn may end before the abort reaches it, which then tells the page how it ended."
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "test(\"Given a comment's turn running, when the page stops its work, then the mod aborts that turn\", async () => {",
+    "test(\"Given a comment handed to a subagent in the background, when the page stops its work, then the mod stops the subagent by TaskStop as the main conversation's call\", async () => {",
+    "test(\"Given a change held behind one that runs, when the page stops the held change's comment, then the mod takes it out of the queue and its thread shows it interrupted\", async () => {",
+    "test(\"Given a card of a comment's turn open, when the page stops its work, then the question ends refused as stopped, and the next pull ends the card with no answers\", async () => {",
+    "test(\"Given a comment whose work runs and asks a permission, when the page resolves its thread, then the page gets 204, the mod's wait answers with no decision, the mod gets the stop of the comment's work, and the stream tells it resolved\", async () => {",
+    "test(\"Given a comment that waits for Claude Code, when the page stops its thread, then it is refused with 409 and the mod gets nothing\", async () => {"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "  await pullStop(engine, [ASKING]);",
+    "  const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: \"POST\" }));"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "  expect([engine.argsOf(\"agent.call\"), engine.argsOf(\"turn.abort\")]).toEqual([",
+    "    [[{ tool: \"TaskStop\", input: { task_id: FIRST } }]],"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "    \"test\": \"bun test --isolate --conditions=browser\""
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "    return new Response(\"spot: no work of Claude Code's runs in the thread\", { status: 409 });",
+    "    return new Response(\"spot: no such thread on the page\", { status: 404 });"
+   ]
+  }
+ ],
+ "more": []
+}
