@@ -91,6 +91,31 @@ test("Given a comment handed to a subagent in the background, when the page stop
   ]);
 });
 
+test("Given a subagent stopped from the page that hasn't reported, when the page stops it again and the engine refuses the second TaskStop, then the mod tells the page nothing of it", async () => {
+  const engine = await started();
+  await up(engine);
+  await handedOn(engine, QUESTION);
+  engine.answer(
+    "agent.call",
+    "agent.call, TaskStop of a background subagent",
+    "agent.call, TaskStop of a subagent already stopped",
+  );
+  await pullStop(engine, [COMMENT]);
+  await pullStop(engine, [COMMENT]);
+  expect([
+    engine.argsOf("agent.call"),
+    postedTo(engine, "/answers"),
+    engine.argsOf("ui.toast"),
+  ]).toEqual([
+    [
+      [{ tool: "TaskStop", input: { task_id: FIRST } }],
+      [{ tool: "TaskStop", input: { task_id: FIRST } }],
+    ],
+    [],
+    [],
+  ]);
+});
+
 test("Given a change held behind one that runs, when the page stops the held change's comment, then the mod takes it out of the queue and its thread shows it interrupted", async () => {
   const engine = await started();
   await up(engine);

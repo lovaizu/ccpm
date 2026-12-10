@@ -271,6 +271,10 @@ sequenceDiagram
   on without writing the comment again. As the comment keeps its own id, the thread shows one
   comment where the user sent one. A reply sent again carries only what comes before it in its
   thread.
+- **Stop and Resolve end a thread's work through the mod: the main loop's turn by `turn.abort`, and
+  a subagent by TaskStop as the main loop's call.** Only the mod reaches Claude Code's engine.
+  Resolve also ends each open card of the thread, as a hook that waits on a gone thread's card would
+  otherwise hold its request for up to ten minutes.
 - **The mod submits the page's prompts and the subagents' reports one at a time.** The next goes
   only once the turn of the one before ends. Claude Code can take prompts queued together in one
   turn, and then no thread gets an answer of its own.\

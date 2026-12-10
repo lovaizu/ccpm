@@ -177,10 +177,11 @@ same request, the first answer counts.
 A turn that you start in the terminal has no thread, so you answer its questions and requests in
 the terminal alone.
 
-### "What if the work on a comment fails?"
+### "What if the work on a comment fails, or you want it to stop?"
 
-The thread shows that the work failed, or that you interrupted it, so you never wait on a comment
-whose work has stopped. **Send again** in the thread sends the comment once more.
+While Claude Code works on a comment, **Stop** beside **Resolve** in its thread ends that work. The
+thread shows that the work failed, or that you stopped or interrupted it, so you never wait on a
+comment whose work has ended. **Send again** in the thread sends the comment once more.
 
 ### "Can you review what a pull request changes?"
 

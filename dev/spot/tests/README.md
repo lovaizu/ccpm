@@ -54,8 +54,10 @@ that made it:
 
 - [unit/hooks/engine.ts](unit/hooks/engine.ts), Claude Code's engine that the mod runs in, from
   [claude-code-2.1.334.json](unit/hooks/recorded/claude-code-2.1.334.json), for a question to
-  choose, from [claude-code-2.1.337.json](unit/hooks/recorded/claude-code-2.1.337.json), and for a
-  permission request, from [claude-code-2.1.341.json](unit/hooks/recorded/claude-code-2.1.341.json).
+  choose, from [claude-code-2.1.337.json](unit/hooks/recorded/claude-code-2.1.337.json), for a
+  permission request, from [claude-code-2.1.341.json](unit/hooks/recorded/claude-code-2.1.341.json),
+  and for a turn aborted and a subagent stopped, from
+  [claude-code-2.1.341-stop.json](unit/hooks/recorded/claude-code-2.1.341-stop.json).
 - [unit/page/browser.ts](unit/page/browser.ts), the browser's requests to spot's server, from
   [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json), from
   [spot-server-0.2.0-html-view.json](unit/page/recorded/spot-server-0.2.0-html-view.json) for the
@@ -63,8 +65,9 @@ that made it:
   [spot-server-0.2.0-choices.json](unit/page/recorded/spot-server-0.2.0-choices.json) for the card
   for Claude Code's choices, from
   [spot-server-0.2.0-permissions.json](unit/page/recorded/spot-server-0.2.0-permissions.json) for
-  the card for its permission requests, and from
-  [chromium-159.json](unit/page/recorded/chromium-159.json).
+  the card for its permission requests, from
+  [spot-server-0.2.0-stop.json](unit/page/recorded/spot-server-0.2.0-stop.json) for the stop of a
+  thread's work, and from [chromium-159.json](unit/page/recorded/chromium-159.json).
 - [unit/scripts/gh.ts](unit/scripts/gh.ts), the `gh` that `scripts/pr.ts` runs to learn the pull
   request's base branch, from [gh-2.105.0.json](unit/scripts/recorded/gh-2.105.0.json). Where the
   case's Given names a gh that never answers, or none on the `PATH`, the double stands in for that
