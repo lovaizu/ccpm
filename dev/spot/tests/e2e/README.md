@@ -13,10 +13,10 @@ The golden path is the one in the Walkthrough of
 [golden-path.spec.ts](golden-path.spec.ts) checks these Thens:
 
 - the comment's prompt names the file and the lines
-- the answer shows in the comment's thread
+- the sentence that hands the comment on and the answer show in the comment's thread
 - the reply's prompt names the same file and lines
 - the fixed file shows with no reload
-- the reply's answer shows in the thread
+- the sentence that hands the reply on and its answer show in the thread
 - Resolve takes the thread off the page
 
 The question is the one of
@@ -27,9 +27,9 @@ own, as the golden path follows the Walkthrough, which opens a file first.
 [question.spec.ts](question.spec.ts) checks these Thens:
 
 - the question's prompt names no file
-- the answer shows in the question's thread
+- the sentence that hands the question on and the answer show in the question's thread
 - the reply's prompt holds the thread so far
-- the reply's answer shows in the question's thread
+- the sentence that hands the reply on and its answer show in the question's thread
 
 The pull request's diff is PR mode's golden path, the review of a pull request that [How it works in
 spot's README](../../../../plugins/spot/README.md#how-it-works) describes. It runs on tidy checked
@@ -48,9 +48,9 @@ the pull request's diff's record. [pr-diff.spec.ts](pr-diff.spec.ts) plays each,
 checks these Thens in each:
 
 - the comment's prompt names the removed line of the old side of the diff
-- the answer shows in the thread beside the removed line
+- the sentence that hands the comment on and the answer show in the thread beside the removed line
 - the comment's prompt names the added line of the new side of the diff
-- the answer shows in the thread beside the added line
+- the sentence that hands the comment on and the answer show in the thread beside the added line
 - the fix shows in the diff with no reload
 
 A thread is beside its line where its card's top and the top of the line's element, its number in

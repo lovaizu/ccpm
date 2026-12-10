@@ -18,14 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "004",
-      "task": "Each Then that sees in a thread the answer to a message that the session handed on also sees there the sentence it handed it on with, so that a page that stops showing that sentence fails a Then; the kept pilot and three runs, the unit tests, and the E2E README are brought in step.",
-      "kind": "test-implementation",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #197.",

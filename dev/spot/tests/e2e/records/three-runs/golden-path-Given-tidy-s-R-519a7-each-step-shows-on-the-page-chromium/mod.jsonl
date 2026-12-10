@@ -1,37 +1,43 @@
-{"at":1796909273079,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1796909273336,"kind":"took","id":"ddf9d038-49e7-4c44-b869-847724c507ba","command":"tree","params":{}}
-{"at":1796909273350,"kind":"ran","script":"tree","exitCode":0}
-{"at":1796909273351,"kind":"posted","path":"/results","body":{"id":"ddf9d038-49e7-4c44-b869-847724c507ba","result":{"paths":["README.md","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
-{"at":1796909273351,"kind":"took","id":"e20b3063-5adc-48b5-b266-d43f950f95a6","command":"keys","params":{}}
-{"at":1796909273360,"kind":"ran","script":"keys","exitCode":0}
-{"at":1796909273361,"kind":"posted","path":"/results","body":{"id":"e20b3063-5adc-48b5-b266-d43f950f95a6","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
-{"at":1796909273595,"kind":"took","id":"9223751f-709d-4fd4-b47f-736193f36ba7","command":"file","params":{"path":"README.md"}}
-{"at":1796909273613,"kind":"ran","script":"file","exitCode":0}
-{"at":1796909273614,"kind":"posted","path":"/results","body":{"id":"9223751f-709d-4fd4-b47f-736193f36ba7","result":{"lines":["# tidy","","tidy trims the spaces at the ends of lines and the blank lines at the end of your text files.","","## Installation","","Install tidy with pip:","","```console","pip install tidy","```","","## Usage","","Give tidy the files to trim:","","```console","tidy notes.txt","```","","## Options","","| Option | What it does |","| --- | --- |","| `--check` | Lists the files that tidy would change, and changes none |","| `--tabs` | Turns the tabs at the start of each line into four spaces |"]}},"status":204}
-{"at":1796909274096,"kind":"took","id":"d5955652-7ac2-4f7e-9896-7c492e055732","command":"comment","params":{"path":"README.md","start":5,"end":9,"comment":"Which Python does tidy need? This section doesn't say."}}
-{"at":1796909274097,"kind":"prompt","id":"d5955652-7ac2-4f7e-9896-7c492e055732","text":"A comment from spot on README.md, lines 5-9 (d5955652-7ac2-4f7e-9896-7c492e055732):\n\nWhich Python does tidy need? This section doesn't say.","reply":"comment"}
-{"at":1796909274098,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
-{"at":1796909274099,"kind":"posted","path":"/progress","body":{"id":"d5955652-7ac2-4f7e-9896-7c492e055732","progress":"running"},"status":204}
-{"at":1796909274100,"kind":"posted","path":"/results","body":{"id":"d5955652-7ac2-4f7e-9896-7c492e055732","result":{"submitted":true}},"status":204}
-{"at":1796909274100,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1796909274101,"kind":"posted","path":"/handoffs","body":{"id":"d5955652-7ac2-4f7e-9896-7c492e055732","handoff":"I've asked a helper to find which Python version tidy needs, and I'll answer here once it reports back."},"status":204}
-{"at":1796909274101,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
-{"at":1796909274101,"kind":"posted","path":"/progress","body":{"id":"d5955652-7ac2-4f7e-9896-7c492e055732","progress":"running"},"status":204}
-{"at":1796909274102,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1796909274102,"kind":"posted","path":"/answers","body":{"id":"d5955652-7ac2-4f7e-9896-7c492e055732","answer":"The project never says which Python it needs, and the code would run on 3.5 or newer. Installing from this repo probably needs 3.7 or newer, because of how the packaging is set up, but that hasn't been tested. Should I declare 3.7 or newer as the requirement and add it to this section, or leave things as they are?"},"status":204}
-{"at":1796909274351,"kind":"took","id":"5073001e-bdd4-400f-8ca8-cf09f75d9306","command":"reply","params":{"path":"README.md","start":5,"end":9,"earlier":[{"comment":"Which Python does tidy need? This section doesn't say.","answer":"The project never says which Python it needs, and the code would run on 3.5 or newer. Installing from this repo probably needs 3.7 or newer, because of how the packaging is set up, but that hasn't been tested. Should I declare 3.7 or newer as the requirement and add it to this section, or leave things as they are?"}],"comment":"Fix it so."}}
-{"at":1796909274351,"kind":"prompt","id":"5073001e-bdd4-400f-8ca8-cf09f75d9306","text":"A reply from spot on README.md, lines 5-9 (5073001e-bdd4-400f-8ca8-cf09f75d9306):\n\nFix it so.\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhich Python does tidy need? This section doesn't say.\n</comment>\n\n<answer>\nThe project never says which Python it needs, and the code would run on 3.5 or newer. Installing from this repo probably needs 3.7 or newer, because of how the packaging is set up, but that hasn't been tested. Should I declare 3.7 or newer as the requirement and add it to this section, or leave things as they are?\n</answer>","reply":"reply"}
-{"at":1796909274351,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
-{"at":1796909274352,"kind":"posted","path":"/progress","body":{"id":"5073001e-bdd4-400f-8ca8-cf09f75d9306","progress":"running"},"status":204}
-{"at":1796909274352,"kind":"posted","path":"/results","body":{"id":"5073001e-bdd4-400f-8ca8-cf09f75d9306","result":{"submitted":true}},"status":204}
-{"at":1796909274352,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1796909274353,"kind":"posted","path":"/handoffs","body":{"id":"5073001e-bdd4-400f-8ca8-cf09f75d9306","handoff":"I've asked a helper to declare Python 3.7 or newer and say so in this section, and I'll report back here once it has tested the change."},"status":204}
-{"at":1796909274353,"kind":"wrote","path":"README.md"}
-{"at":1796909274353,"kind":"wrote","path":"pyproject.toml"}
-{"at":1796909274353,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
-{"at":1796909274354,"kind":"posted","path":"/progress","body":{"id":"5073001e-bdd4-400f-8ca8-cf09f75d9306","progress":"running"},"status":204}
-{"at":1796909274354,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1796909274354,"kind":"posted","path":"/answers","body":{"id":"5073001e-bdd4-400f-8ca8-cf09f75d9306","answer":"Done: tidy now requires Python 3.7 or newer, and this section says so before the install command. It installed and ran correctly on Python 3.8 and 3.14, and a simulated install on 3.6 was refused. It hasn't been tried on a real 3.6 or 3.7, since neither was available, and the change isn't committed yet."},"status":204}
-{"at":1796909274617,"kind":"took","id":"eae7eaaa-1e81-4d08-bc67-f7addc0d10f1","command":"file","params":{"path":"README.md"}}
-{"at":1796909274637,"kind":"ran","script":"file","exitCode":0}
-{"at":1796909274639,"kind":"posted","path":"/results","body":{"id":"eae7eaaa-1e81-4d08-bc67-f7addc0d10f1","result":{"lines":["# tidy","","tidy trims the spaces at the ends of lines and the blank lines at the end of your text files.","","## Installation","","tidy needs Python 3.7 or newer. Install it with pip:","","```console","pip install tidy","```","","## Usage","","Give tidy the files to trim:","","```console","tidy notes.txt","```","","## Options","","| Option | What it does |","| --- | --- |","| `--check` | Lists the files that tidy would change, and changes none |","| `--tabs` | Turns the tabs at the start of each line into four spaces |"]}},"status":204}
+{"at":1796910161801,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796910162055,"kind":"took","id":"98b02438-34b5-4637-846d-65f5f67fd8e3","command":"tree","params":{}}
+{"at":1796910162069,"kind":"ran","script":"tree","exitCode":0}
+{"at":1796910162070,"kind":"posted","path":"/results","body":{"id":"98b02438-34b5-4637-846d-65f5f67fd8e3","result":{"paths":["README.md","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
+{"at":1796910162070,"kind":"took","id":"ee7fe1d3-995e-4ac2-abb1-da68ceaf19f2","command":"keys","params":{}}
+{"at":1796910162080,"kind":"ran","script":"keys","exitCode":0}
+{"at":1796910162081,"kind":"posted","path":"/results","body":{"id":"ee7fe1d3-995e-4ac2-abb1-da68ceaf19f2","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
+{"at":1796910162308,"kind":"took","id":"7056efd0-45f8-4199-8ef0-2037c28b03f4","command":"file","params":{"path":"README.md"}}
+{"at":1796910162328,"kind":"ran","script":"file","exitCode":0}
+{"at":1796910162329,"kind":"posted","path":"/results","body":{"id":"7056efd0-45f8-4199-8ef0-2037c28b03f4","result":{"lines":["# tidy","","tidy trims the spaces at the ends of lines and the blank lines at the end of your text files.","","## Installation","","Install tidy with pip:","","```console","pip install tidy","```","","## Usage","","Give tidy the files to trim:","","```console","tidy notes.txt","```","","## Options","","| Option | What it does |","| --- | --- |","| `--check` | Lists the files that tidy would change, and changes none |","| `--tabs` | Turns the tabs at the start of each line into four spaces |"]}},"status":204}
+{"at":1796910162558,"kind":"took","id":"d7b26baf-18d1-4b52-8235-b74fc6815342","command":"comment","params":{"path":"README.md","start":5,"end":9,"comment":"Which Python does tidy need? This section doesn't say."}}
+{"at":1796910162558,"kind":"prompt","id":"d7b26baf-18d1-4b52-8235-b74fc6815342","text":"A comment from spot on README.md, lines 5-9 (d7b26baf-18d1-4b52-8235-b74fc6815342):\n\nWhich Python does tidy need? This section doesn't say.","reply":"comment"}
+{"at":1796910162558,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
+{"at":1796910162559,"kind":"posted","path":"/progress","body":{"id":"d7b26baf-18d1-4b52-8235-b74fc6815342","progress":"running"},"status":204}
+{"at":1796910162559,"kind":"posted","path":"/results","body":{"id":"d7b26baf-18d1-4b52-8235-b74fc6815342","result":{"submitted":true}},"status":204}
+{"at":1796910162559,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796910162560,"kind":"posted","path":"/handoffs","body":{"id":"d7b26baf-18d1-4b52-8235-b74fc6815342","handoff":"I've asked a helper to find which Python version tidy needs, and I'll answer here once it reports back."},"status":204}
+{"at":1796910162560,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
+{"at":1796910162560,"kind":"posted","path":"/progress","body":{"id":"d7b26baf-18d1-4b52-8235-b74fc6815342","progress":"running"},"status":204}
+{"at":1796910162560,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796910162561,"kind":"posted","path":"/answers","body":{"id":"d7b26baf-18d1-4b52-8235-b74fc6815342","answer":"The project never says which Python it needs, and the code would run on 3.5 or newer. Installing from this repo probably needs 3.7 or newer, because of how the packaging is set up, but that hasn't been tested. Should I declare 3.7 or newer as the requirement and add it to this section, or leave things as they are?"},"status":204}
+{"at":1796910162808,"kind":"took","id":"8eb1d3c4-1b99-4808-a53a-1f456652e8a4","command":"reply","params":{"path":"README.md","start":5,"end":9,"earlier":[{"comment":"Which Python does tidy need? This section doesn't say.","answer":"The project never says which Python it needs, and the code would run on 3.5 or newer. Installing from this repo probably needs 3.7 or newer, because of how the packaging is set up, but that hasn't been tested. Should I declare 3.7 or newer as the requirement and add it to this section, or leave things as they are?"}],"comment":"Fix it so."}}
+{"at":1796910162809,"kind":"prompt","id":"8eb1d3c4-1b99-4808-a53a-1f456652e8a4","text":"A reply from spot on README.md, lines 5-9 (8eb1d3c4-1b99-4808-a53a-1f456652e8a4):\n\nFix it so.\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhich Python does tidy need? This section doesn't say.\n</comment>\n\n<answer>\nThe project never says which Python it needs, and the code would run on 3.5 or newer. Installing from this repo probably needs 3.7 or newer, because of how the packaging is set up, but that hasn't been tested. Should I declare 3.7 or newer as the requirement and add it to this section, or leave things as they are?\n</answer>","reply":"reply"}
+{"at":1796910162809,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
+{"at":1796910162809,"kind":"posted","path":"/progress","body":{"id":"8eb1d3c4-1b99-4808-a53a-1f456652e8a4","progress":"running"},"status":204}
+{"at":1796910162810,"kind":"posted","path":"/results","body":{"id":"8eb1d3c4-1b99-4808-a53a-1f456652e8a4","result":{"submitted":true}},"status":204}
+{"at":1796910162810,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796910162810,"kind":"posted","path":"/handoffs","body":{"id":"8eb1d3c4-1b99-4808-a53a-1f456652e8a4","handoff":"I've asked a helper to declare Python 3.7 or newer and say so in this section, and I'll report back here once it has tested the change."},"status":204}
+{"at":1796910162810,"kind":"wrote","path":"README.md"}
+{"at":1796910162810,"kind":"wrote","path":"pyproject.toml"}
+{"at":1796910162811,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
+{"at":1796910162811,"kind":"posted","path":"/progress","body":{"id":"8eb1d3c4-1b99-4808-a53a-1f456652e8a4","progress":"running"},"status":204}
+{"at":1796910162811,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796910162812,"kind":"posted","path":"/answers","body":{"id":"8eb1d3c4-1b99-4808-a53a-1f456652e8a4","answer":"Done: tidy now requires Python 3.7 or newer, and this section says so before the install command. It installed and ran correctly on Python 3.8 and 3.14, and a simulated install on 3.6 was refused. It hasn't been tried on a real 3.6 or 3.7, since neither was available, and the change isn't committed yet."},"status":204}
+{"at":1796910163058,"kind":"took","id":"3977f42b-7412-497e-89ce-3e52d0aa4d99","command":"file","params":{"path":"README.md"}}
+{"at":1796910163075,"kind":"ran","script":"file","exitCode":0}
+{"at":1796910163076,"kind":"posted","path":"/results","body":{"id":"3977f42b-7412-497e-89ce-3e52d0aa4d99","result":{"lines":["# tidy","","tidy trims the spaces at the ends of lines and the blank lines at the end of your text files.","","## Installation","","tidy needs Python 3.7 or newer. Install it with pip:","","```console","pip install tidy","```","","## Usage","","Give tidy the files to trim:","","```console","tidy notes.txt","```","","## Options","","| Option | What it does |","| --- | --- |","| `--check` | Lists the files that tidy would change, and changes none |","| `--tabs` | Turns the tabs at the start of each line into four spaces |"]}},"status":204}
+{"at":1796910167664,"kind":"took","id":"1719eb2a-4d53-46b3-838a-8e1f542f5d9b","command":"tree","params":{}}
+{"at":1796910167673,"kind":"ran","script":"tree","exitCode":0}
+{"at":1796910167675,"kind":"posted","path":"/results","body":{"id":"1719eb2a-4d53-46b3-838a-8e1f542f5d9b","result":{"paths":["README.md","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
+{"at":1796910167675,"kind":"took","id":"b5195ca0-7e25-44b8-acff-2da59475e6f2","command":"keys","params":{}}
+{"at":1796910167683,"kind":"ran","script":"keys","exitCode":0}
+{"at":1796910167684,"kind":"posted","path":"/results","body":{"id":"b5195ca0-7e25-44b8-acff-2da59475e6f2","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}

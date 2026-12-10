@@ -26,6 +26,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Each Then that sees in a thread the answer to a message that the session handed on also sees there the sentence it handed it on with, so that a page that stops showing that sentence fails a Then; the kept pilot and three runs, the unit tests, and the E2E README are brought in step.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

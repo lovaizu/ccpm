@@ -67,11 +67,17 @@ export const GOLDEN_PATH = {
     { kind: "did", name: "press line 9 with Shift" },
     { kind: "did", name: "write the comment and send it" },
     { kind: "then", name: "the comment's prompt names the file and the lines" },
-    { kind: "then", name: "the answer shows in the comment's thread" },
+    {
+      kind: "then",
+      name: "the sentence that hands the comment on and the answer show in the comment's thread",
+    },
     { kind: "did", name: "write the reply and send it" },
     { kind: "then", name: "the reply's prompt names the same file and lines" },
     { kind: "then", name: "the fixed file shows with no reload" },
-    { kind: "then", name: "the reply's answer shows in the thread" },
+    {
+      kind: "then",
+      name: "the sentence that hands the reply on and its answer show in the thread",
+    },
     { kind: "did", name: "press Resolve" },
     { kind: "then", name: "Resolve takes the thread off the page" },
   ],
@@ -96,10 +102,16 @@ export const QUESTION = {
     { kind: "did", name: "press Ask Claude Code" },
     { kind: "did", name: "write the question and send it" },
     { kind: "then", name: "the question's prompt names no file" },
-    { kind: "then", name: "the answer shows in the question's thread" },
+    {
+      kind: "then",
+      name: "the sentence that hands the question on and the answer show in the question's thread",
+    },
     { kind: "did", name: "write the reply and send it" },
     { kind: "then", name: "the reply's prompt holds the thread so far" },
-    { kind: "then", name: "the reply's answer shows in the question's thread" },
+    {
+      kind: "then",
+      name: "the sentence that hands the reply on and its answer show in the question's thread",
+    },
   ],
 } as const satisfies Case;
 
@@ -139,11 +151,17 @@ export const PR_DIFF = {
       kind: "then",
       name: "the comment's prompt names the removed line of the old side of the diff",
     },
-    { kind: "then", name: "the answer shows in the thread beside the removed line" },
+    {
+      kind: "then",
+      name: "the sentence that hands the comment on and the answer show in the thread beside the removed line",
+    },
     { kind: "did", name: "press the added line 7" },
     { kind: "did", name: "write the comment on the added line and send it" },
     { kind: "then", name: "the comment's prompt names the added line of the new side of the diff" },
-    { kind: "then", name: "the answer shows in the thread beside the added line" },
+    {
+      kind: "then",
+      name: "the sentence that hands the comment on and the answer show in the thread beside the added line",
+    },
     { kind: "then", name: "the fix shows in the diff with no reload" },
   ],
 } as const satisfies Case;

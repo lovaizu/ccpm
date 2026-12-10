@@ -1,29 +1,29 @@
-{"at":1796909258831,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1796909259086,"kind":"took","id":"6e82ec57-35d0-41ca-a1d2-f220e8d54956","command":"tree","params":{}}
-{"at":1796909259099,"kind":"ran","script":"tree","exitCode":0}
-{"at":1796909259100,"kind":"posted","path":"/results","body":{"id":"6e82ec57-35d0-41ca-a1d2-f220e8d54956","result":{"paths":["README.md","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
-{"at":1796909259100,"kind":"took","id":"770743f9-f816-4e54-8894-71bc4b3b0e5e","command":"keys","params":{}}
-{"at":1796909259109,"kind":"ran","script":"keys","exitCode":0}
-{"at":1796909259109,"kind":"posted","path":"/results","body":{"id":"770743f9-f816-4e54-8894-71bc4b3b0e5e","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
-{"at":1796909259337,"kind":"took","id":"81f9a545-2787-4d55-b350-7b050c6e14ad","command":"comment","params":{"comment":"Can tidy trim every file in a folder at once?"}}
-{"at":1796909259338,"kind":"prompt","id":"81f9a545-2787-4d55-b350-7b050c6e14ad","text":"A comment from spot (81f9a545-2787-4d55-b350-7b050c6e14ad):\n\nCan tidy trim every file in a folder at once?","reply":"question"}
-{"at":1796909259338,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
-{"at":1796909259339,"kind":"posted","path":"/progress","body":{"id":"81f9a545-2787-4d55-b350-7b050c6e14ad","progress":"running"},"status":204}
-{"at":1796909259339,"kind":"posted","path":"/results","body":{"id":"81f9a545-2787-4d55-b350-7b050c6e14ad","result":{"submitted":true}},"status":204}
-{"at":1796909259340,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1796909259340,"kind":"posted","path":"/handoffs","body":{"id":"81f9a545-2787-4d55-b350-7b050c6e14ad","handoff":"I've asked a helper to check tidy's code for a way to trim a whole folder in one go, and I'll post the answer here when it reports back."},"status":204}
-{"at":1796909259341,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
-{"at":1796909259341,"kind":"posted","path":"/progress","body":{"id":"81f9a545-2787-4d55-b350-7b050c6e14ad","progress":"running"},"status":204}
-{"at":1796909259341,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1796909259342,"kind":"posted","path":"/answers","body":{"id":"81f9a545-2787-4d55-b350-7b050c6e14ad","answer":"No, tidy can't take a folder. It only accepts file names, so pointing it at a folder makes it crash. You can still list the files yourself, for example every text file in the folder, and tidy will trim them all in one run. Just leave out subfolders and binary files, because tidy crashes on those and stops partway through. This comes from reading tidy's code; it wasn't run to test it."},"status":204}
-{"at":1796909259595,"kind":"took","id":"a278a714-dccf-43eb-8218-a9f898e14698","command":"reply","params":{"earlier":[{"comment":"Can tidy trim every file in a folder at once?","answer":"No, tidy can't take a folder. It only accepts file names, so pointing it at a folder makes it crash. You can still list the files yourself, for example every text file in the folder, and tidy will trim them all in one run. Just leave out subfolders and binary files, because tidy crashes on those and stops partway through. This comes from reading tidy's code; it wasn't run to test it."}],"comment":"And with --check?"}}
-{"at":1796909259595,"kind":"prompt","id":"a278a714-dccf-43eb-8218-a9f898e14698","text":"A reply from spot (a278a714-dccf-43eb-8218-a9f898e14698):\n\nAnd with --check?\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nCan tidy trim every file in a folder at once?\n</comment>\n\n<answer>\nNo, tidy can't take a folder. It only accepts file names, so pointing it at a folder makes it crash. You can still list the files yourself, for example every text file in the folder, and tidy will trim them all in one run. Just leave out subfolders and binary files, because tidy crashes on those and stops partway through. This comes from reading tidy's code; it wasn't run to test it.\n</answer>","reply":"question's reply"}
-{"at":1796909259596,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
-{"at":1796909259596,"kind":"posted","path":"/progress","body":{"id":"a278a714-dccf-43eb-8218-a9f898e14698","progress":"running"},"status":204}
-{"at":1796909259596,"kind":"posted","path":"/results","body":{"id":"a278a714-dccf-43eb-8218-a9f898e14698","result":{"submitted":true}},"status":204}
-{"at":1796909259597,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1796909259597,"kind":"posted","path":"/handoffs","body":{"id":"a278a714-dccf-43eb-8218-a9f898e14698","handoff":"I've asked a helper to check how `--check` handles a folder and a long list of files, and I'll post what it finds here."},"status":204}
-{"at":1796909259597,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
-{"at":1796909259598,"kind":"posted","path":"/progress","body":{"id":"a278a714-dccf-43eb-8218-a9f898e14698","progress":"running"},"status":204}
-{"at":1796909259598,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1796909259598,"kind":"posted","path":"/answers","body":{"id":"a278a714-dccf-43eb-8218-a9f898e14698","answer":"`--check` has the same limits: a folder, a subfolder or a binary file in the list still makes it crash. The crash does no harm because `--check` never changes anything, but you only see the files it checked before stopping. A crash also exits with 1, the same code it uses for \"files need trimming\", so look for an error message. This was tried on real folders and binary files, but not on a list where a file that needs trimming comes before a bad one."},"status":204}
+{"at":1796910160440,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796910160690,"kind":"took","id":"ab8967a7-4ccf-4122-a56a-7b5fa226ef4b","command":"tree","params":{}}
+{"at":1796910160703,"kind":"ran","script":"tree","exitCode":0}
+{"at":1796910160703,"kind":"posted","path":"/results","body":{"id":"ab8967a7-4ccf-4122-a56a-7b5fa226ef4b","result":{"paths":["README.md","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
+{"at":1796910160703,"kind":"took","id":"84177e0d-5696-4c3a-a93b-2fe3d52fafbe","command":"keys","params":{}}
+{"at":1796910160712,"kind":"ran","script":"keys","exitCode":0}
+{"at":1796910160713,"kind":"posted","path":"/results","body":{"id":"84177e0d-5696-4c3a-a93b-2fe3d52fafbe","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
+{"at":1796910160942,"kind":"took","id":"3d622b26-7c18-4ca1-937f-9ed6a4cd1185","command":"comment","params":{"comment":"Can tidy trim every file in a folder at once?"}}
+{"at":1796910160943,"kind":"prompt","id":"3d622b26-7c18-4ca1-937f-9ed6a4cd1185","text":"A comment from spot (3d622b26-7c18-4ca1-937f-9ed6a4cd1185):\n\nCan tidy trim every file in a folder at once?","reply":"question"}
+{"at":1796910160943,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
+{"at":1796910160944,"kind":"posted","path":"/progress","body":{"id":"3d622b26-7c18-4ca1-937f-9ed6a4cd1185","progress":"running"},"status":204}
+{"at":1796910160944,"kind":"posted","path":"/results","body":{"id":"3d622b26-7c18-4ca1-937f-9ed6a4cd1185","result":{"submitted":true}},"status":204}
+{"at":1796910160944,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796910160945,"kind":"posted","path":"/handoffs","body":{"id":"3d622b26-7c18-4ca1-937f-9ed6a4cd1185","handoff":"I've asked a helper to check tidy's code for a way to trim a whole folder in one go, and I'll post the answer here when it reports back."},"status":204}
+{"at":1796910160946,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
+{"at":1796910160946,"kind":"posted","path":"/progress","body":{"id":"3d622b26-7c18-4ca1-937f-9ed6a4cd1185","progress":"running"},"status":204}
+{"at":1796910160946,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796910160947,"kind":"posted","path":"/answers","body":{"id":"3d622b26-7c18-4ca1-937f-9ed6a4cd1185","answer":"No, tidy can't take a folder. It only accepts file names, so pointing it at a folder makes it crash. You can still list the files yourself, for example every text file in the folder, and tidy will trim them all in one run. Just leave out subfolders and binary files, because tidy crashes on those and stops partway through. This comes from reading tidy's code; it wasn't run to test it."},"status":204}
+{"at":1796910161203,"kind":"took","id":"e6f71b8a-2115-4755-a8c6-ef86530b7092","command":"reply","params":{"earlier":[{"comment":"Can tidy trim every file in a folder at once?","answer":"No, tidy can't take a folder. It only accepts file names, so pointing it at a folder makes it crash. You can still list the files yourself, for example every text file in the folder, and tidy will trim them all in one run. Just leave out subfolders and binary files, because tidy crashes on those and stops partway through. This comes from reading tidy's code; it wasn't run to test it."}],"comment":"And with --check?"}}
+{"at":1796910161203,"kind":"prompt","id":"e6f71b8a-2115-4755-a8c6-ef86530b7092","text":"A reply from spot (e6f71b8a-2115-4755-a8c6-ef86530b7092):\n\nAnd with --check?\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nCan tidy trim every file in a folder at once?\n</comment>\n\n<answer>\nNo, tidy can't take a folder. It only accepts file names, so pointing it at a folder makes it crash. You can still list the files yourself, for example every text file in the folder, and tidy will trim them all in one run. Just leave out subfolders and binary files, because tidy crashes on those and stops partway through. This comes from reading tidy's code; it wasn't run to test it.\n</answer>","reply":"question's reply"}
+{"at":1796910161203,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
+{"at":1796910161204,"kind":"posted","path":"/progress","body":{"id":"e6f71b8a-2115-4755-a8c6-ef86530b7092","progress":"running"},"status":204}
+{"at":1796910161204,"kind":"posted","path":"/results","body":{"id":"e6f71b8a-2115-4755-a8c6-ef86530b7092","result":{"submitted":true}},"status":204}
+{"at":1796910161204,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796910161205,"kind":"posted","path":"/handoffs","body":{"id":"e6f71b8a-2115-4755-a8c6-ef86530b7092","handoff":"I've asked a helper to check how `--check` handles a folder and a long list of files, and I'll post what it finds here."},"status":204}
+{"at":1796910161205,"kind":"posted","path":"/session","body":{"isBusy":true},"status":204}
+{"at":1796910161205,"kind":"posted","path":"/progress","body":{"id":"e6f71b8a-2115-4755-a8c6-ef86530b7092","progress":"running"},"status":204}
+{"at":1796910161205,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796910161206,"kind":"posted","path":"/answers","body":{"id":"e6f71b8a-2115-4755-a8c6-ef86530b7092","answer":"`--check` has the same limits: a folder, a subfolder or a binary file in the list still makes it crash. The crash does no harm because `--check` never changes anything, but you only see the files it checked before stopping. A crash also exits with 1, the same code it uses for \"files need trimming\", so look for an error message. This was tried on real folders and binary files, but not on a list where a file that needs trimming comes before a bad one."},"status":204}

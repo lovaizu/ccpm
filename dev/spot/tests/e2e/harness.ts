@@ -3,7 +3,7 @@
 // of its own, for a case on a pull request a double of GitHub CLI, spot's real server started on
 // it, and the double of the mod; and the run's records, in the folder of its own that Playwright
 // gives each run, which stay once the run has ended or stopped.
-import { test as base, expect, type Page, type TestInfo } from "@playwright/test";
+import { test as base, expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { appendFileSync, chmodSync, createWriteStream, existsSync, mkdirSync } from "node:fs";
@@ -17,7 +17,7 @@ import { toString } from "mdast-util-to-string";
 import gh from "../unit/scripts/recorded/gh-2.105.0.json" with { type: "json" };
 import { caseOf, PLUGIN, PULL_REQUEST, type StepName } from "./case";
 import { ModDouble } from "./mod";
-import { recordingOf, type Recording } from "./recorded";
+import { recordingOf, type Recording, type Reply } from "./recorded";
 import { RECORDS, type PageLine, type RunRecord } from "./records";
 
 /** The run as the spec drives it. */
@@ -157,10 +157,22 @@ export function loadOf(page: Page): Promise<string | undefined> {
   return page.evaluate(() => (window as { spotE2eLoad?: string }).spotE2eLoad);
 }
 
-/** Gives the first paragraph of the Markdown `answer` as the page shows it rendered: its text. */
-export function shownStart(answer: string): string {
-  const [first] = fromMarkdown(answer).children;
+/** Gives the first paragraph of the Markdown `text` as the page shows it rendered: its text. */
+function shownStart(text: string): string {
+  const [first] = fromMarkdown(text).children;
   return toString(first);
+}
+
+export async function expectHandoffAndAnswer(
+  thread: Locator,
+  reply: Reply,
+): Promise<{ handoff: string; answer: string }> {
+  const handoff = shownStart(reply.handoff ?? "");
+  expect(handoff).not.toBe("");
+  const answer = shownStart(reply.answer);
+  await expect(thread).toContainText(handoff);
+  await expect(thread).toContainText(answer);
+  return { handoff, answer };
 }
 
 export const test = base.extend<{ spot: Spot }>({

@@ -1,14 +1,14 @@
-{"at":1796909295475,"kind":"did","name":"open the page","passed":true}
-{"at":1796909295715,"kind":"did","name":"open README.md","passed":true}
-{"at":1796909296030,"kind":"did","name":"show its source","passed":true}
-{"at":1796909296097,"kind":"did","name":"press line 5","passed":true}
-{"at":1796909296142,"kind":"did","name":"press line 9 with Shift","passed":true}
-{"at":1796909296154,"kind":"did","name":"write the comment and send it","passed":true}
-{"at":1796909296511,"kind":"then","name":"the comment's prompt names the file and the lines","passed":true,"saw":"A comment from spot on README.md, lines 5-9 (a9c3a4c4-0125-4110-bdbf-7a4a2df38d76):\n\nWhich Python does tidy need? This section doesn't say."}
-{"at":1796909296521,"kind":"then","name":"the answer shows in the comment's thread","passed":true,"saw":"The project never says which Python it needs, and the code would run on 3.5 or newer. Installing from this repo probably needs 3.7 or newer, because of how the packaging is set up, but that hasn't been tested. Should I declare 3.7 or newer as the requirement and add it to this section, or leave things as they are?"}
-{"at":1796909296539,"kind":"did","name":"write the reply and send it","passed":true}
-{"at":1796909296893,"kind":"then","name":"the reply's prompt names the same file and lines","passed":true,"saw":"A reply from spot on README.md, lines 5-9 (034e7f47-9f69-45f4-ad57-66efd950e150):\n\nFix it so.\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhich Python does tidy need? This section doesn't say.\n</comment>\n\n<answer>\nThe project never says which Python it needs, and the code would run on 3.5 or newer. Installing from this repo probably needs 3.7 or newer, because of how the packaging is set up, but that hasn't been tested. Should I declare 3.7 or newer as the requirement and add it to this section, or leave things as they are?\n</answer>"}
-{"at":1796909296940,"kind":"then","name":"the fixed file shows with no reload","passed":true,"saw":{"added":"tidy needs Python 3.7 or newer. Install it with pip:","load":"first"}}
-{"at":1796909296944,"kind":"then","name":"the reply's answer shows in the thread","passed":true,"saw":"Done: tidy now requires Python 3.7 or newer, and this section says so before the install command. It installed and ran correctly on Python 3.8 and 3.14, and a simulated install on 3.6 was refused. It hasn't been tried on a real 3.6 or 3.7, since neither was available, and the change isn't committed yet."}
-{"at":1796909301481,"kind":"did","name":"press Resolve","passed":true}
-{"at":1796909301590,"kind":"then","name":"Resolve takes the thread off the page","passed":true,"saw":{"threads":0}}
+{"at":1796910183294,"kind":"did","name":"open the page","passed":true}
+{"at":1796910183530,"kind":"did","name":"open README.md","passed":true}
+{"at":1796910183844,"kind":"did","name":"show its source","passed":true}
+{"at":1796910183892,"kind":"did","name":"press line 5","passed":true}
+{"at":1796910183923,"kind":"did","name":"press line 9 with Shift","passed":true}
+{"at":1796910183940,"kind":"did","name":"write the comment and send it","passed":true}
+{"at":1796910184048,"kind":"then","name":"the comment's prompt names the file and the lines","passed":true,"saw":"A comment from spot on README.md, lines 5-9 (d846c0b3-2de7-4e4e-aba1-48e921b923f8):\n\nWhich Python does tidy need? This section doesn't say."}
+{"at":1796910184058,"kind":"then","name":"the sentence that hands the comment on and the answer show in the comment's thread","passed":true,"saw":{"handoff":"I've asked a helper to find which Python version tidy needs, and I'll answer here once it reports back.","answer":"The project never says which Python it needs, and the code would run on 3.5 or newer. Installing from this repo probably needs 3.7 or newer, because of how the packaging is set up, but that hasn't been tested. Should I declare 3.7 or newer as the requirement and add it to this section, or leave things as they are?"}}
+{"at":1796910184076,"kind":"did","name":"write the reply and send it","passed":true}
+{"at":1796910184432,"kind":"then","name":"the reply's prompt names the same file and lines","passed":true,"saw":"A reply from spot on README.md, lines 5-9 (521428b9-70e6-4afd-936a-aab61c0ab1a0):\n\nFix it so.\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhich Python does tidy need? This section doesn't say.\n</comment>\n\n<answer>\nThe project never says which Python it needs, and the code would run on 3.5 or newer. Installing from this repo probably needs 3.7 or newer, because of how the packaging is set up, but that hasn't been tested. Should I declare 3.7 or newer as the requirement and add it to this section, or leave things as they are?\n</answer>"}
+{"at":1796910184498,"kind":"then","name":"the fixed file shows with no reload","passed":true,"saw":{"added":"tidy needs Python 3.7 or newer. Install it with pip:","load":"first"}}
+{"at":1796910184506,"kind":"then","name":"the sentence that hands the reply on and its answer show in the thread","passed":true,"saw":{"handoff":"I've asked a helper to declare Python 3.7 or newer and say so in this section, and I'll report back here once it has tested the change.","answer":"Done: tidy now requires Python 3.7 or newer, and this section says so before the install command. It installed and ran correctly on Python 3.8 and 3.14, and a simulated install on 3.6 was refused. It hasn't been tried on a real 3.6 or 3.7, since neither was available, and the change isn't committed yet."}}
+{"at":1796910189009,"kind":"did","name":"press Resolve","passed":true}
+{"at":1796910189103,"kind":"then","name":"Resolve takes the thread off the page","passed":true,"saw":{"threads":0}}

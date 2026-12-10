@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { ADDED, PR_DIFF, PR_RENDERED, REMOVED, type StepName } from "./case";
-import { expect, loadOf, openMarked, shownStart, test, type Spot } from "./harness";
+import { expect, expectHandoffAndAnswer, loadOf, openMarked, test, type Spot } from "./harness";
 import { replyOf } from "./recorded";
 
 const [ON_REMOVED, ON_ADDED] = PR_DIFF.messages;
@@ -98,9 +98,8 @@ async function commentIn(view: View, page: Page, spot: Spot, comment: Comment): 
     return prompt;
   });
   await spot.then(answered, async () => {
-    const shown = shownStart(replyOf(spot.recording, sent.name).answer);
-    await expect(thread).toContainText(shown);
-    return { shown, offset: await expectBeside(row, element) };
+    const shown = await expectHandoffAndAnswer(thread, replyOf(spot.recording, sent.name));
+    return { ...shown, offset: await expectBeside(row, element) };
   });
 }
 
@@ -119,7 +118,7 @@ async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
       "press the removed line 10",
       "write the comment on the removed line and send it",
       "the comment's prompt names the removed line of the old side of the diff",
-      "the answer shows in the thread beside the removed line",
+      "the sentence that hands the comment on and the answer show in the thread beside the removed line",
     ],
   });
   await commentIn(view, page, spot, {
@@ -129,7 +128,7 @@ async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
       "press the added line 7",
       "write the comment on the added line and send it",
       "the comment's prompt names the added line of the new side of the diff",
-      "the answer shows in the thread beside the added line",
+      "the sentence that hands the comment on and the answer show in the thread beside the added line",
     ],
   });
   await spot.then("the fix shows in the diff with no reload", async () => {
