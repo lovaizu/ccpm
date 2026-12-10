@@ -27,12 +27,8 @@ Each step says what holds once it's done and why; how is yours.
    yet built, as its people take each statement as true. Each mark that this task fills is gone.
 3. What you hand back answers yes to each necessary condition as its people would, from what it says
    or does alone, a part marked `TODO(rn@ccpm):` being one not made yet, and passes the checks that
-   bear on what you changed, such as the tests of the code you changed and the lint of the files you
-   wrote, as the evaluator asks the same questions and each no or failed check costs a Round. Leave
-   the repository's whole checks, such as all it runs before a push or a layout test of every
-   screen, to the push that rn makes once no role is changing the worktree and to CI, where they run
-   once for the work, as other roles change the same worktree beside you and those checks would fail
-   on their half-made changes.
+   the repository runs before a push, as the evaluator asks the same questions and each no or failed
+   check costs a Round.
 
 rn's rules for these steps:
 

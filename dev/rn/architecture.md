@@ -267,8 +267,8 @@ Strategies:
 - Each deliverable of the target put in its place and its end shape by the first task, each part
   that a later task makes marked `TODO(rn@ccpm):`, and filled by the tasks after it. [P1.2]\
   Intent: the work heads for the target from the start, what the user meets first leads what's
-  built under it, what each task made passes the repository's whole checks at the push made once no
-  role is under way, and the marks left show what's missing.
+  built under it, each task's end passes the repository's checks, and the marks left show what's
+  missing.
 - The hand-over and the end refused by `steering mark` while a line that the work adds holds a
   `TODO(rn@ccpm):` mark. [P6.1]\
   Intent: no part still to make reaches the user's try or the merge unseen, and a plain `TODO:`
@@ -319,15 +319,6 @@ Strategies:
   roles that ran side by side.\
   Over: a push at each role's end, as it runs the whole checks once for each role, on the half-made
   changes of the roles still under way, which fail them.
-- Each role's change confirmed by that role through the checks that bear on it alone, such as the
-  tests of the code it changed and the lint of the files it wrote, and the repository's whole
-  checks left to the push made once no role is under way, and to CI. [P5.1]\
-  Intent: roles that run side by side in one worktree each end at the cost of their own change,
-  and fail on no other role's half-made change, while the whole checks still run for the work
-  before the merge.\
-  Over: each role running the whole checks itself, as roles side by side in one worktree each ran
-  them more than once, a small change taking 7 to 47 minutes, and each spent time telling another
-  role's half-made change from a fault of its own.
 - A trial of the worktree as it stands, its changes not yet committed with it. [P3.2]\
   Intent: the evaluator tries what the worktree holds as its people would get it, with nothing
   that hangs on when the orchestrator commits.
@@ -369,7 +360,7 @@ sequenceDiagram
     O->>U: the answer with why, from the steering, the deliverables, and the Rounds of the tasks under way, changing nothing [P2.7]
   end
   loop each task, first to last, the orchestrator adding and dropping tasks as the work shows what the solution takes [P1.2]
-    Note over O,R: at each role's end, the orchestrator commits the work, and pushes it in the draft pull request once no role is under way, so the branch holds the latest Round of each task under way, and the repository's whole checks run on no role's half-made change [P6.1, P5.1]
+    Note over O,R: at each role's end, the orchestrator commits the work, and pushes it in the draft pull request once no role is under way, so the branch holds the latest Round of each task under way, and the repository's checks run on no role's half-made change [P6.1]
     loop each Round, until each condition is good or the limit is reached [P3.1]
       O->>S: starts the task's next role, as the steering names it, in a new Round (Task, Deliverable, Round) [P5.3]
       O->>G: starts one with the steering, the deliverable, and its best practice (Deliverable, Best practice) [P5.1]

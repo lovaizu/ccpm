@@ -19,12 +19,8 @@ Each step says what holds once it's done and why; how is yours.
    condition of its kind's best practice, read from `<best practice>/best-practice.json`, such as a
    new branch with its test, as the trials judged each other part by them. Each other part stays,
    each `TODO(rn@ccpm):` mark among them, as a later task fills it.
-3. What you hand back passes the checks that bear on what you changed, such as the tests of the code
-   you changed and the lint of the files you wrote, and the confirmation of step 1 holds again, so
-   that the mend removed the problem and broke nothing. Leave the repository's whole checks, such as
-   all it runs before a push or a layout test of every screen, to the push that rn makes once no
-   role is changing the worktree and to CI, where they run once for the work, as other roles change
-   the same worktree beside you and those checks would fail on their half-made changes.
+3. What you hand back passes the checks that the repository runs before a push, and the confirmation
+   of step 1 holds again, so that the mend removed the problem and broke nothing.
 
 rn's rules for these steps:
 
