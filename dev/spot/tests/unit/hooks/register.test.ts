@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { reportText } from "../../../../../plugins/spot/hooks/commands";
 import { HANDOFF } from "../../../../../plugins/spot/hooks/handoff";
 import { interimAsk } from "../../../../../plugins/spot/hooks/interim";
 import { register } from "../../../../../plugins/spot/hooks/register";
@@ -542,6 +543,46 @@ test("Given a comment's turn running, when it ends with no text, then the page g
   ]);
 });
 
+test("Given a comment's turn running, when an error ends it, then the page hears it failed", async () => {
+  const engine = await started();
+  await up(engine);
+  await commentWhileIdle(
+    engine,
+    "http.fetch, the commands, a comment",
+    "turn.start, a comment of spot's",
+  );
+  await engine.raise(
+    "turn.complete",
+    eventOf("turn.complete, a comment of spot's", { reason: "error", answer: "" }),
+  );
+  await settle();
+  expect(postedTo(engine, "/answers")).toEqual([
+    { id: QUESTION, failed: "spot: an error ended Claude Code's turn." },
+  ]);
+});
+
+test("Given a comment's turn running, when the model refuses to go on, then the page hears it failed", async () => {
+  const engine = await started();
+  await up(engine);
+  await commentWhileIdle(
+    engine,
+    "http.fetch, the commands, a comment",
+    "turn.start, a comment of spot's",
+  );
+  await engine.raise(
+    "turn.complete",
+    eventOf("turn.complete, a comment of spot's", {
+      reason: "refusal",
+      answer: "",
+      refusal: { category: null, explanation: null },
+    }),
+  );
+  await settle();
+  expect(postedTo(engine, "/answers")).toEqual([
+    { id: QUESTION, failed: "spot: the model refused to go on with the turn." },
+  ]);
+});
+
 test("Given the user's own turn, when it starts and ends, then the header shows Claude Code busy then idle and no thread hears of it", async () => {
   const engine = await started();
   await up(engine);
@@ -587,7 +628,8 @@ test("Given a comment's turn running, when the main loop starts a subagent, then
 
 /**
  * Raises the report `name` of the record as that of the subagent of the record, with the fields of
- * `more`, and gives what spot's hook gave and each report that it passed on to the main loop.
+ * `more`, then has the mod pull the page's commands, none, as it does after the hook, and gives
+ * what spot's hook gave and each report that it passed on to the main loop.
  */
 async function report(
   engine: Engine,
@@ -603,7 +645,7 @@ async function report(
       return nextOf("agent.report");
     },
   );
-  await settle();
+  await pull(engine, "http.fetch, the commands, none");
   return { result, delivered };
 }
 
@@ -620,11 +662,42 @@ async function expectPassedOn(engine: Engine): Promise<void> {
   ]);
 }
 
-const CONSUMED = {
-  consumed: "spot showed the report in the thread of the comment that it answers",
-};
+const GIVEN = { consumed: "spot gives the report to the session in a turn of its own" };
+const UNFINISHED = { consumed: "spot showed in the comment's thread how the subagent ended" };
 
-test("Given a question handed to a subagent, when the turn ends with its sentence and the subagent then reports, then the page gets the sentence as the handoff, then the report as the answer, and the main loop never gets the report", async () => {
+// The prompt of the question of the record that Claude Code hands on, as the mod submits it.
+const HANDED_PROMPT = `A comment from spot on README.md, line 4 (${HANDED}):\n\nPlease hand this question to one subagent with the Agent tool, run_in_background true, and end your turn at once with one sentence saying so: what might be counted here?`;
+const REPORT = eventOf("agent.report, the subagent").text;
+// The prompt that brings the session the report of the record on the question handed on.
+const REPORT_PROMPT = reportText(HANDED, HANDED_PROMPT, REPORT);
+// The turn that the session takes on the report, as Claude Code frames a plugin's prompt.
+const REPORT_TURN = "5b0f3c2e-6a4d-4f1e-9c7a-2d8e1f0a3b4c";
+const REPORT_ANSWER = "It counts apples, and 41 is how many.";
+
+/**
+ * Has the question of the record handed to a subagent, its turn end, and the subagent report, the
+ * session taking the report's prompt while idle, its turn starting as it's submitted.
+ */
+async function reportInSession(engine: Engine): Promise<void> {
+  await handOn(engine);
+  await engine.raise(
+    "turn.complete",
+    eventOf("turn.complete, a comment of spot's handed to a subagent"),
+  );
+  engine.answer("prompt.submit", "prompt.submit, taken");
+  engine.during("prompt.submit", () =>
+    engine.raise(
+      "turn.start",
+      eventOf("turn.start, a comment of spot's", {
+        text: `The spot plugin sent a message:\n${REPORT_PROMPT}`,
+        turnId: REPORT_TURN,
+      }),
+    ),
+  );
+  await report(engine, "agent.report, the subagent");
+}
+
+test("Given a question handed to a subagent, when the turn ends with its sentence and the subagent then reports, then the page gets the sentence as the handoff, and the report goes to the session as a prompt with the comment, in place of the thread", async () => {
   const engine = await started();
   await up(engine);
   await handOn(engine);
@@ -635,22 +708,114 @@ test("Given a question handed to a subagent, when the turn ends with its sentenc
   await engine.raise("turn.start", eventOf("turn.start, the subagent"));
   await engine.raise("turn.complete", eventOf("turn.complete, the subagent"));
   await settle();
-  const before = postedTo(engine, "/answers").length;
+  engine.answer("prompt.submit", "prompt.submit, taken");
   const reported = await report(engine, "agent.report, the subagent");
-  expect([before, postedTo(engine, "/handoffs"), postedTo(engine, "/answers"), reported]).toEqual([
-    0,
+  expect([
+    postedTo(engine, "/handoffs"),
+    engine.argsOf("prompt.submit").slice(1),
+    postedTo(engine, "/answers"),
+    reported,
+  ]).toEqual([
     [
       {
         id: HANDED,
         handoff: eventOf("turn.complete, a comment of spot's handed to a subagent").answer,
       },
     ],
-    [{ id: HANDED, answer: eventOf("agent.report, the subagent").text }],
-    { result: CONSUMED, delivered: [] },
+    [[{ text: REPORT_PROMPT }]],
+    [],
+    { result: GIVEN, delivered: [] },
   ]);
 });
 
-test("Given a question handed to a subagent and a change's turn running, when the subagent reports, then the report goes to the question's thread alone, and the change's thread gets only its own turn's answer", async () => {
+test("Given a question handed to a subagent and Claude Code idle, when the subagent reports, then the hook returns without submitting the report, the mod's next pull submits it to the session, and the thread shows no failure", async () => {
+  const engine = await started();
+  await up(engine);
+  await handOn(engine);
+  await engine.raise(
+    "turn.complete",
+    eventOf("turn.complete, a comment of spot's handed to a subagent"),
+  );
+  const reported = await engine.raise(
+    "agent.report",
+    eventOf("agent.report, the subagent", { agentId: SUBAGENT }),
+    () => nextOf("agent.report"),
+  );
+  await settle();
+  const before = engine.argsOf("prompt.submit").length;
+  engine.answer("prompt.submit", "prompt.submit, taken");
+  await pull(engine, "http.fetch, the commands, none");
+  expect([
+    reported,
+    before,
+    engine.argsOf("prompt.submit").slice(1),
+    postedTo(engine, "/answers"),
+  ]).toEqual([GIVEN, 1, [[{ text: REPORT_PROMPT }]], []]);
+});
+
+test("Given a subagent's report in the session, when its prompt passes spot's hook, then it carries HANDOFF beside it", async () => {
+  const engine = await started();
+  await up(engine);
+  await reportInSession(engine);
+  const passed: unknown[] = [];
+  const submitted = eventOf("prompt.submit, a comment of spot's", { text: REPORT_PROMPT });
+  await engine.raise("prompt.submit", submitted, (given) => passed.push(given));
+  expect(passed).toEqual([{ ...submitted, context: [HANDOFF] }]);
+});
+
+test("Given a subagent's report in the session, when the session ends that turn with its answer, then the page gets that answer under the comment's id", async () => {
+  const engine = await started();
+  await up(engine);
+  await reportInSession(engine);
+  await engine.raise(
+    "turn.complete",
+    eventOf("turn.complete, a comment of spot's", { turnId: REPORT_TURN, answer: REPORT_ANSWER }),
+  );
+  await settle();
+  expect([postedTo(engine, "/progress").at(-1), postedTo(engine, "/answers")]).toEqual([
+    { id: HANDED, progress: "running" },
+    [{ id: HANDED, answer: REPORT_ANSWER }],
+  ]);
+});
+
+test("Given a subagent's report in the session, when the session asks the user to choose in that turn, then the card goes to the comment's thread", async () => {
+  const engine = await started();
+  await up(engine);
+  await reportInSession(engine);
+  const asked = eventOf("tool.call, AskUserQuestion of the main loop");
+  void engine.raise("tool.call AskUserQuestion", asked, () => new Promise(() => {}));
+  await settle();
+  expect(postedTo(engine, "/questions")).toEqual([{ id: HANDED, questions: asked.questions }]);
+});
+
+test("Given a subagent's report in the session, when the session hands the comment to another subagent in that turn and it reports, then that report goes to the session as the comment's too", async () => {
+  const engine = await started();
+  await up(engine);
+  await reportInSession(engine);
+  const given: unknown[] = [];
+  await engine.raise(
+    "agent.spawn",
+    eventOf("agent.spawn, the main loop's", { background: false }),
+    (e) => {
+      given.push(e);
+      return { ...nextOf("agent.spawn"), agentId: "a0f1e2d3c4b5a6978" };
+    },
+  );
+  await engine.raise(
+    "turn.complete",
+    eventOf("turn.complete, a comment of spot's handed to a subagent", { turnId: REPORT_TURN }),
+  );
+  await settle();
+  engine.answer("prompt.submit", "prompt.submit, taken");
+  await report(engine, "agent.report, the subagent", { agentId: "a0f1e2d3c4b5a6978" });
+  expect([given, postedTo(engine, "/answers"), engine.argsOf("prompt.submit").at(-1)]).toEqual([
+    [eventOf("agent.spawn, the main loop's", { background: true })],
+    [],
+    [{ text: REPORT_PROMPT }],
+  ]);
+});
+
+test("Given a question handed to a subagent and a change's turn running, when the subagent reports, then its prompt waits until the change's turn ends, and the change's thread gets only its own turn's answer", async () => {
   const engine = await started();
   await up(engine);
   await handOn(engine);
@@ -664,36 +829,57 @@ test("Given a question handed to a subagent and a change's turn running, when th
     eventOf("turn.complete, a comment of spot's handed to a subagent"),
   );
   await settle();
-  const reported = await report(engine, "agent.report, the subagent");
+  await report(engine, "agent.report, the subagent");
+  const before = engine.argsOf("prompt.submit").length;
+  engine.answer("prompt.submit", "prompt.submit, taken");
   await engine.raise("turn.complete", eventOf("turn.complete, a change of spot's"));
   await settle();
-  expect([postedTo(engine, "/answers"), reported]).toEqual([
-    [
-      { id: HANDED, answer: eventOf("agent.report, the subagent").text },
-      { id: CHANGE, answer: eventOf("turn.complete, a change of spot's").answer },
-    ],
-    { result: CONSUMED, delivered: [] },
+  expect([before, engine.argsOf("prompt.submit").at(-1), postedTo(engine, "/answers")]).toEqual([
+    2,
+    [{ text: REPORT_PROMPT }],
+    [{ id: CHANGE, answer: eventOf("turn.complete, a change of spot's").answer }],
   ]);
 });
 
-test("Given a question handed to a subagent, when the subagent is stopped, then the page hears it was interrupted, and the main loop never gets the report", async () => {
+test("Given a subagent's report waiting, when the session refuses its prompt, then the comment's thread shows it failed, with why", async () => {
+  const engine = await started();
+  await up(engine);
+  await handOn(engine);
+  await engine.raise(
+    "turn.complete",
+    eventOf("turn.complete, a comment of spot's handed to a subagent"),
+  );
+  engine.answer("prompt.submit", "prompt.submit, dropped after an interrupt");
+  await report(engine, "agent.report, the subagent");
+  expect(postedTo(engine, "/answers")).toEqual([
+    {
+      id: HANDED,
+      failed:
+        "spot: Claude Code didn't take the report: the session was stopped and nobody has sent input since",
+    },
+  ]);
+});
+
+test("Given a question handed to a subagent, when the subagent is stopped, then the page hears it was interrupted, and neither the session nor the main loop gets the report", async () => {
   const engine = await started();
   await up(engine);
   await handOn(engine);
   const reported = await report(engine, "agent.report, the subagent stopped");
-  expect([postedTo(engine, "/answers"), reported]).toEqual([
+  expect([postedTo(engine, "/answers"), engine.argsOf("prompt.submit").length, reported]).toEqual([
     [{ id: HANDED, interrupted: true }],
-    { result: CONSUMED, delivered: [] },
+    1,
+    { result: UNFINISHED, delivered: [] },
   ]);
 });
 
-test("Given a question handed to a subagent, when it fails with no report, then the page gets how it ended as the answer", async () => {
+test("Given a question handed to a subagent, when it fails, then the page hears it failed, and the session doesn't get the report", async () => {
   const engine = await started();
   await up(engine);
   await handOn(engine);
-  await report(engine, "agent.report, the subagent", { status: "failed", text: "" });
-  expect(postedTo(engine, "/answers")).toEqual([
-    { id: HANDED, answer: "spot: the subagent ended without a report, as it failed." },
+  await report(engine, "agent.report, the subagent", { status: "failed", text: "Reading" });
+  expect([postedTo(engine, "/answers"), engine.argsOf("prompt.submit").length]).toEqual([
+    [{ id: HANDED, failed: "spot: the subagent that worked on it failed." }],
+    1,
   ]);
 });
 

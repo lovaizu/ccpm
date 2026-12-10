@@ -102,8 +102,18 @@ function replyText(params: Params, id: string): string {
   return promptText("reply")(params, id) + earlierOf(params);
 }
 
-// The line with which promptText starts, and the id that it names.
-const PROMPT_ID = /^A (?:comment|reply) from spot(?: on .+)? \(([0-9a-f-]{36})\):$/m;
+// The line with which promptText or reportText starts, and the id that it names.
+const PROMPT_ID =
+  /^(?:A (?:comment|reply) from spot(?: on .+)?|A subagent's report on a comment from spot) \(([0-9a-f-]{36})\):$/m;
+
+/**
+ * Gives the prompt that brings the session `report`, the report of a subagent that works on the
+ * page's prompt `prompt`, of the command `id`, with that prompt, so that the session writes the
+ * comment's answer from it. idOfPrompt gives `id` back from it.
+ */
+export function reportText(id: string, prompt: string, report: string): string {
+  return `A subagent's report on a comment from spot (${id}):\n\n<report>\n${report}\n</report>\n\nThe comment that it works on:\n\n<comment>\n${prompt}\n</comment>`;
+}
 
 const TABLE: Readonly<Record<string, Route>> = {
   tree: { to: "script", script: "tree" },
@@ -124,8 +134,8 @@ export function routeOf(command: string): Route | undefined {
 }
 
 /**
- * Gives the id of the command whose comment or reply the prompt `text` is, as a turn's start
- * carries it, or undefined where the text is no such prompt.
+ * Gives the id of the command whose comment or reply the prompt `text` is, or whose subagent's
+ * report it brings, as a turn's start carries it, or undefined where the text is no such prompt.
  */
 export function idOfPrompt(text: string): string | undefined {
   return PROMPT_ID.exec(text)?.[1];

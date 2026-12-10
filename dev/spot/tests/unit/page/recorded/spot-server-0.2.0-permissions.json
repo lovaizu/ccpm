@@ -1,0 +1,29 @@
+{
+ "spot": "0.2.0 with its card for Claude Code's permission requests",
+ "how": "Recorded as spot-server-0.2.0-choices.json was, from spot's real server at 0.2.0 as spot's card for Claude Code's permission requests added POST /api/permissions, started from plugins/spot/server/index.ts on a repository of its own, once the page sent a comment and the mod asked a permission of its turn: the page's decision, then the same decision again.",
+ "replies": {
+  "POST /api/permissions": {
+   "request": {
+    "method": "POST",
+    "path": "/api/permissions"
+   },
+   "status": 202,
+   "headers": {
+    "content-length": "0"
+   },
+   "body": ""
+  },
+  "POST /api/permissions, the request ended": {
+   "request": {
+    "method": "POST",
+    "path": "/api/permissions"
+   },
+   "status": 409,
+   "headers": {
+    "content-length": "38",
+    "content-type": "text/plain;charset=utf-8"
+   },
+   "body": "spot: the permission request has ended"
+  }
+ }
+}

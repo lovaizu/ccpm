@@ -1,0 +1,29 @@
+{
+ "spot": "0.2.0 with Stop in a thread",
+ "how": "Recorded as spot-server-0.2.0-permissions.json was, from spot's real server at 0.2.0 as spot's Stop added POST /api/threads/<id>/stop, started from plugins/spot/server/index.ts on a repository of its own, once the page sent a comment, the mod pulled it and told that its work ran: the page's stop of its thread, then, once the mod told that the work was interrupted, the same stop again.",
+ "replies": {
+  "POST /api/threads/id/stop": {
+   "request": {
+    "method": "POST",
+    "path": "/api/threads/id/stop"
+   },
+   "status": 202,
+   "headers": {
+    "content-length": "0"
+   },
+   "body": ""
+  },
+  "POST /api/threads/id/stop, no work runs": {
+   "request": {
+    "method": "POST",
+    "path": "/api/threads/id/stop"
+   },
+   "status": 409,
+   "headers": {
+    "content-length": "49",
+    "content-type": "text/plain;charset=utf-8"
+   },
+   "body": "spot: no work of Claude Code's runs in the thread"
+  }
+ }
+}

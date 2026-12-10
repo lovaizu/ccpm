@@ -56,6 +56,21 @@ export async function resolveThread(id: string): Promise<void> {
 }
 
 /**
+ * Has the server stop Claude Code's work in the thread `id`, which the thread then shows interrupted
+ * once the work ends. Throws Refused where the server refuses the page's token, and Error, naming the
+ * status and the server's answer, where no work runs in the thread, where it has no thread of that
+ * id, or where it refuses for another reason.
+ */
+export async function stopThread(id: string): Promise<void> {
+  await checked(
+    await fetch(`/api/threads/${encodeURIComponent(id)}/stop`, {
+      method: "POST",
+      headers: headers(),
+    }),
+  );
+}
+
+/**
  * Sends the user's `answers` for the open card of the comment or reply `id` to the server, for
  * Claude Code. Throws Refused where the server refuses the page's token, and Error, naming the
  * status and the server's answer, where it refuses the answers, as once the card ended.
@@ -66,6 +81,26 @@ export async function answerChoice(id: string, answers: Record<string, string>):
       method: "POST",
       headers: { ...headers(), "Content-Type": "application/json" },
       body: JSON.stringify({ id, answers }),
+    }),
+  );
+}
+
+/**
+ * Sends the user's `decision` on the open permission request `request` of the comment or reply
+ * `id` to the server, for Claude Code. Throws Refused where the server refuses the page's token, and
+ * Error, naming the status and the server's answer, where it refuses the decision, as once the
+ * request ended.
+ */
+export async function answerPermission(
+  id: string,
+  request: string,
+  decision: "allow" | "deny",
+): Promise<void> {
+  await checked(
+    await fetch("/api/permissions", {
+      method: "POST",
+      headers: { ...headers(), "Content-Type": "application/json" },
+      body: JSON.stringify({ id, request, decision }),
     }),
   );
 }

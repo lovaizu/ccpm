@@ -5,14 +5,19 @@
 ### Added
 
 - When Claude Code asks you to choose while it answers a comment or a reply, you answer on a card in that comment's thread.
+- When Claude Code asks for permission while it answers a comment or a reply, such as to edit a file, you allow or deny it on a card in that comment's thread.
 - **PR** in the page's header lets you comment on your pull request's changes, and Claude Code pushes each fix to it.
 - An HTML file opens as it works in your browser, and **Point** picks an element of it, such as a slide, for a comment.
+- Where Claude Code's answer to a comment or a reply fails, or you stop or interrupt it, the thread says so, and **Send again** sends that comment or reply once more.
+- **Stop** beside **Resolve** stops Claude Code's answer to the thread's comment or reply.
 - Where a text file that isn't code is in English and the page in Japanese, or the other way round, **Translate** shows the file in the page's language.
 
 ### Changed
 
+- Claude Code answers each comment or reply at once, in a few plain sentences, and one comment doesn't wait on another's answer.
+- **Resolve** also stops Claude Code's work on the thread and closes its open cards.
 - The keys that send a comment or a reply show at the bottom right of its field, or a send button where no key sends.
-- spot needs Claude Code 2.1.337 or later, so update Claude Code if yours is older.
+- spot needs Claude Code 2.1.341 or later, so update Claude Code if yours is older.
 
 ### Removed
 
