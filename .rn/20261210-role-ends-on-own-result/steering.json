@@ -24,8 +24,9 @@
       "task": "Make rn's hook at a role's end, plugins/rn/domain/scripts/role/command.py, check only the Round or Fix whose result the role's last line names, with unit tests in dev/rn/tests/unit/test_rn_role_command.py of the three cases of issue #191, and a line in plugins/rn/CHANGELOG.md under Unreleased.",
       "kind": "code",
       "refactor": "refactor-code",
+      "next": "generator",
       "evaluated": 1,
-      "next": "generator"
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -34,7 +35,8 @@
     "The hook kept a role going for others' results in two places: `_missing` in role/command.py checks each task whose next is the role's kind, and `rounds.faults` checks every result of the work. Both narrow to the Round or Fix that the role's last line names.",
     "The user checks the work by unit tests of the three cases of issue #191; no side-by-side run is made.",
     "Round 1 of task 001 holds the three cases of issue #191. It also moves only the task whose entry is the Round or Fix that the ending role names, as moving every task let one role's end close another task and remove its Round before that task's role ended, the third case.",
-    "The evaluator of Round 1 found that two hooks that end at the same moment each write back the whole steering they read, so the later undoes the earlier's move, and one task stays unmoved with nothing to move it on: 26 of 40 trials, against 0 of 40 before the change. The change caused it, and roles of different tasks ending together is the use the work is for, so it goes to the generator again: the hook holds an exclusive lock, by fcntl.flock on a lock file of the work, from its read of the steering to its write, with a unit test of two ends at once."
+    "The evaluator of Round 1 found that two hooks that end at the same moment each write back the whole steering they read, so the later undoes the earlier's move, and one task stays unmoved with nothing to move it on: 26 of 40 trials, against 0 of 40 before the change. The change caused it, and roles of different tasks ending together is the use the work is for, so it goes to the generator again: the hook holds an exclusive lock, by fcntl.flock on a lock file of the work, from its read of the steering to its write, with a unit test of two ends at once.",
+    "The comment of 2026-12-10 on issue #191 shows the same with rn 0.14.2: generators kept going about 47 minutes for the largest task's result, fixers asked for other tasks' fixer.json, and a fixer that wrote its result back after its task closed left a closed task's folder. The hook's check and move are the same for each role, so the target covers these with no new task, and a role no longer kept going writes no result back into a closed task's folder."
   ],
   "rn": "0.15.0"
 }
