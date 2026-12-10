@@ -92,10 +92,6 @@ this session or a later one, opens the page where you left off.
 
 ## Walkthrough
 
-<!-- TODO(rn@ccpm): the video and the session's conversation below come from a run before this
-work, in which the session's conversation shows the edit and a long answer; take them again from a
-run on the version that tasks 004 and 005 make, with a short answer in the thread. -->
-
 At the end, you have the README of your project fixed where you pointed, after one comment on five
 of its lines and one reply in its thread, and the page holds no thread left open.
 
@@ -113,43 +109,14 @@ You pick `README.md` in the file list at the left. The README opens rendered, so
 number of line 9 with Shift held, which selects the Installation section. The comment form opens
 in the lane at the right of the file, beside line 9, and you write your comment there.
 
-You press Enter, as in Claude Code's prompt and as the line under the field says. The comment
-enters your session as a prompt that names the file and the lines, as
-`A comment from spot on README.md, lines 5-9 (<id>):`. Claude Code's answer shows in the comment's
-thread: it proposes a line on Python 3.10, and asks whether to make the edit.
+You press Enter, as in Claude Code's prompt and as the line under the field says. Claude Code's
+answer shows in the comment's thread: it proposes a line on Python 3.10, and asks whether to make
+the edit.
 
 You agree with what Claude Code proposes, so you reply "Fix it so." in the thread.
 
-The reply enters your session as your next prompt, which names the same lines and holds the thread
-so far, and Claude Code fixes the README. Your session's conversation holds the reply and the fix:
-
-```console
-› Prompt from the spot plugin
-❯ A reply from spot on README.md, lines 5-9 (b02c72ae-4762-490e-bb60-e05907edeb5e):
-
-  Fix it so.
-
-  The thread that this reply follows reads so far, oldest first:
-  …
-
-● Update(README.md)
-  ⎿  Added 2 lines
-       4
-       5  ## Installation
-       6
-       7 +tidy needs Python 3.10 or later. Install it with pip:
-       8 +
-       9  ```console
-      10  pip install tidy
-      11  ```
-
-  Ran 2 shell commands
-
-● I added "tidy needs Python 3.10 or later. Install it with pip:" to the Installation section of
-  README.md and committed it as 21abe2e. I didn't push, because the repo has no remote.
-```
-
-The page shows the fixed file with no reload, and Claude Code's answer under your reply.
+Claude Code fixes the README. The page shows the fixed file with no reload, and Claude Code's
+answer under your reply.
 
 You press **Resolve** at the bottom right of the thread, and the thread leaves the lane.
 

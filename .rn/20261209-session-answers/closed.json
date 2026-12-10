@@ -90,6 +90,14 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Take out of spot's README's Walkthrough the TODO(rn@ccpm) mark, the session's conversation in the console block, and the prompt's form, which show how spot works inside and, after this work, an edit and a long answer that the session no longer makes, so that the steps say only what the user does and sees.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
