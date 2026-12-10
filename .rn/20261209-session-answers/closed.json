@@ -164,6 +164,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Add to spot's CHANGELOG under ## [Unreleased] one short sentence, in the form #192 gives the CHANGELOG, that Claude Code answers each comment or reply at once and in short, and one comment doesn't wait on another's answer.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

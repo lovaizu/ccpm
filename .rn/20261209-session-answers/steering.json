@@ -59,7 +59,8 @@
     "The user chose to leave bringing the E2E test to this work's flow out of this pull request, as it takes many real sessions to record while the test passes as it stands, and kept it in issue #197; what task 016 had begun is undone (2026-12-10).",
     "The user chose to keep recording spot's README video anew, as it comes from a run before this work, in issue #198 of its own, apart from the E2E test's #197 (2026-12-10).",
     "Task 017 holds; main took #192 since, which changed spot's CHANGELOG, so the branch takes main again, the CHANGELOG holding both works in #192's form (2026-12-10).",
-    "Of the third inspection: the page in plugins/spot/dist is built anew from a clean install of the lockfile, as CI's dist job does, as the worktree's own node_modules gave another build and that job fails at fb5cff4bb and d199ad71c; the README's FAQ on comments sent while Claude Code is at work stays out, as the page itself shows each comment's progress and the FAQ on not waiting tells the quick word."
+    "Of the third inspection: the page in plugins/spot/dist is built anew from a clean install of the lockfile, as CI's dist job does, as the worktree's own node_modules gave another build and that job fails at fb5cff4bb and d199ad71c; the README's FAQ on comments sent while Claude Code is at work stays out, as the page itself shows each comment's progress and the FAQ on not waiting tells the quick word.",
+    "Task 019 holds. The user chose that spot's CHANGELOG also says this work's central change in one short sentence, that Claude Code answers each comment at once and in short, without one comment waiting on another, as users notice it most and #192's rule gives each change that users notice one sentence; this replaces the 2026-12-09 decision that the CHANGELOG takes only the permission card and sending again (2026-12-10)."
   ],
   "rn": "0.15.0"
 }

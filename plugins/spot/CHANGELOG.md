@@ -14,6 +14,7 @@
 
 ### Changed
 
+- Claude Code answers each comment or reply at once, in a few plain sentences, and one comment doesn't wait on another's answer.
 - **Resolve** also stops Claude Code's work on the thread and closes its open cards.
 - The keys that send a comment or a reply show at the bottom right of its field, or a send button where no key sends.
 - spot needs Claude Code 2.1.341 or later, so update Claude Code if yours is older.
