@@ -20,16 +20,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Rewrite the session's instructions in plugins/spot/hooks/handoff.ts so that the session hands each question and change from the page to a background subagent, answers the comment at once, reads each report and writes the answer or the report of the change to the thread itself in one to three plain sentences, and asks in the thread any decision a subagent stops on.",
-      "kind": "prompt",
-      "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #184.",
