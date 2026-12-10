@@ -22,7 +22,9 @@
       "id": "003",
       "task": "Rewrite every entry of plugins/rn/CHANGELOG.md, plugins/spot/CHANGELOG.md, and plugins/overnight/CHANGELOG.md by the rule of .claude/rules/plugin-development.md, keeping each version, date, and section.",
       "kind": "general",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
