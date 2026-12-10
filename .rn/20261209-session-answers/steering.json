@@ -15,7 +15,7 @@
               "Where a subagent needs the user's choice or permission, the user answers it in the thread on the page."
             ],
             "target": true,
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
