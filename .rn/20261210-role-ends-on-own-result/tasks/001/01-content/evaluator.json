@@ -1,0 +1,82 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "\"\"\"Decides what rn's hook does once one of rn's roles ends, so that no instruction to a role or",
+        "restart of it holds what must happen every time: it finds the role's Round or Fix by the result",
+        "that the role names last, checks the results there against their schemas and keeps the role going",
+        "until each holds, moves that Round's or Fix's task on by its role's result, and removes the trials'",
+        "folders that the role leaves. The roles of other tasks keep it waiting on nothing, as roles of",
+        "different tasks run side by side.\"\"\""
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:",
+        "    - For one of those roles: its Round or Fix is the one whose result the last line of its reply,",
+        "      lies there, saying to end the reply with it. Otherwise 2 where a result of that Round or Fix",
+        "      leaves its schema, as `form.held` names it, changing nothing, so that Claude Code keeps the",
+        "      `trial.removed` does, and gives 0. The results of other Rounds and Fixes of the work, and",
+        "      their absence, change none of this."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "    # A work with no steering is before its first aim, with no task to move on.",
+        "# The roles of rn that write a result, as Claude Code names a plugin's agent in `agent_type`."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "def test_a_role_whose_result_holds_ends_while_another_tasks_role_writes_none(",
+        "def test_an_evaluator_is_never_asked_for_another_tasks_result(made: WorkPlace) -> None:",
+        "def test_another_tasks_result_out_of_its_schema_leaves_the_role_alone(made: WorkPlace) -> None:",
+        "def test_a_refactorer_ends_on_its_result_once_another_tasks_role_has_ended("
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "from role.command import USAGE, main",
+        "    return main([\"ended\"], given, rn_files.RN)"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "    assert ended(\"rn:generator\", named(guide)) == (0, \"\", \"\")",
+        "    assert [each.get(\"next\", \"generator\") for each in tasks] == [\"generator\", \"evaluator\"]",
+        "    assert (first, then) == ((0, \"\", \"\"), (0, \"\", \"\"))",
+        "    assert [(each[\"id\"], each[\"closed\"]) for each in closed] == [(rn_files.COMMAND_ID, \"completed\")]"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "@pytest.fixture",
+        "def made(tmp_path: Any) -> WorkPlace:",
+        "    return rn_files.work_with_origin(str(tmp_path), NAME)"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "            f\"end your reply with the absolute path of the {name} you wrote, alone on its last line\"",
+        "        return 2, \"\", f\"role: {says}, as your Output says\\n\"",
+        "    except Wrong as why:",
+        "        return 2, \"\", f\"role: {why}\\n\""
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "When the roles of two tasks end at the same moment, as roles that run side by side do, each task still moves on by its own result, as the interface promises that each other task stays as it is and the results of other Rounds change nothing. Now each hook writes back the whole steering it read, so the later one undoes the earlier one's move: when two generators' hooks ran together through `python3 plugins/rn/domain/scripts/role ended`, 26 of 40 trials left one task at its generator, even though its generator.json was there and its hook gave 0. Nothing moves that task on afterward, so the user's run waits on it or makes it again. Before this change, 0 of 40 trials did this, as each hook moved every task. A test of this case would show the maintainer that it holds."
+    }
+  ]
+}
