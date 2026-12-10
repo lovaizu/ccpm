@@ -1,6 +1,4 @@
-"""The unit cases of steering/due.py, what waits now in the work: the orchestrator's weighing where
-the tree holds no target; the first task, with the role it takes next; a target deep in the tree;
-and, once no task is left, the hand-over, the user's try, the inspection, and the work's end."""
+"""The unit cases of steering/due.py."""
 
 from __future__ import annotations
 

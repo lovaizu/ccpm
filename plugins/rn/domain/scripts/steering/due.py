@@ -1,14 +1,9 @@
-"""Decides what waits now in the work, from its steering alone: the orchestrator's weighing, where
-the tree holds no target; else the first task, as the tasks go in order, with the role it takes
-next; else, once no task is left, the hand-over of the target, the user's try, the inspection, or
-the work's end, by the stage that the target reached."""
+"""Decides what waits now in the work, from its steering alone."""
 
 from __future__ import annotations
 
 from steering.record import Steering, aimed
 
-# What's due once no task is left, by the stage that the target reached, absent before its
-# hand-over.
 _AFTER = {None: "hand-over", "trying": "trying", "enough": "inspect", "inspected": "ended"}
 
 

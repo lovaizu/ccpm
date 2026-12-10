@@ -1,7 +1,4 @@
-"""The unit cases of form.py, the check of a JSON value against one of rn's schemas: a value that
-holds to it, each keyword's fault, a reference within the schema and to another beside it, and a
-schema with a keyword that the check doesn't know, which it refuses, and a file held as read_as
-brings it, or refused where it leaves its schema."""
+"""The unit cases of form.py."""
 
 from __future__ import annotations
 

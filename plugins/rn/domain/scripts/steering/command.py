@@ -78,11 +78,6 @@ def main(
 
 
 def _aligned(work: WorkPlace, plugin_root: str) -> Answer:
-    """0 where the work has no steering yet, or its steering names this rn's version. Where it
-    names another, or none, as an rn before 0.13.0 wrote it: each record held to this rn's
-    schemas, or Wrong naming each that leaves its form, for the orchestrator to bring into it. The
-    version stays as it is until `aim` takes the work's catch-up, so that it names the rn the work
-    is caught up to, not only the form of its records."""
     if not os.path.isfile(work.steering):
         return 0, "", ""
     schemas = os.path.join(plugin_root, "domain", "schemas")
@@ -94,6 +89,8 @@ def _aligned(work: WorkPlace, plugin_root: str) -> Answer:
     now = version(plugin_root)
     if held.get("rn") == now:
         return 0, "", ""
+    # Checked as this rn's but not written: the version stays as it is until `aim` takes the work's
+    # catch-up, so that it names the rn the work is caught up to, not only the form of its records.
     marked = {**older.read(held), "rn": now}
     found = form.faults(marked, os.path.join(schemas, "steering.schema.json"))
     found = [f"{work.steering}: {each}" for each in found] + rounds.faults(work, schemas)
@@ -174,9 +171,7 @@ def _lines(lines: list[str]) -> str:
     return "".join(f"{each}\n" for each in lines)
 
 
-# The stages that say the work is made: the hand-over of the target and the end of the work.
 _MADE = {"trying", "inspected"}
-# Each subcommand, by its name, with the number of arguments it takes, its name among them.
 _SUBCOMMANDS: dict[str, tuple[Callable[[WorkPlace, list[str], str], Answer], int]] = {
     "aim": (_due, 2),
     "start": (_due, 3),

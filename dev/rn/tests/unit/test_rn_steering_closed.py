@@ -1,6 +1,4 @@
-"""The unit cases of steering/closed.py, the work's closed tasks: each task that closes, completed
-or canceled, added to closed.json with its Rounds and Fixes removed, the tasks under way keeping
-theirs; and a task that closes before it started, with no Round to remove."""
+"""The unit cases of steering/closed.py."""
 
 from __future__ import annotations
 

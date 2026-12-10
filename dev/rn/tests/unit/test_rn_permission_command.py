@@ -1,7 +1,4 @@
-"""The unit cases of permission/command.py, rn's hook where Claude Code would ask the user to
-approve an act: in bypassPermissions the prompt of any tool by a role, or by a conversation that
-runs rn or any agent in it, turned down, every other conversation's prompt, every prompt in another
-mode, and each question to the user left as it is, and arguments of another form."""
+"""The unit cases of permission/command.py."""
 
 from __future__ import annotations
 

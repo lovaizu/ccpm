@@ -1,7 +1,4 @@
-"""The unit cases of repository/worktree.py: `top`, the worktree a folder lies in, and none;
-`new`, which makes the work's folder at the worktree's top, and work of the name already there;
-and `works`, each work in the worktree newest first, whatever its steering holds, a folder of
-another name passed over, and none in a folder outside git."""
+"""The unit cases of repository/worktree.py."""
 
 from __future__ import annotations
 

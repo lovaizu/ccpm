@@ -1,8 +1,5 @@
 """Decides what rn's hook does once one of rn's roles ends, so that no instruction to a role or
-restart of it holds what must happen every time: it finds the role's work by the result that the
-role names last, checks each result of that work against its schema and keeps the role going
-until each holds, moves each task on by its role's result, and removes the trials' folders that
-the role leaves."""
+restart of it holds what must happen every time."""
 
 from __future__ import annotations
 
@@ -64,8 +61,6 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
 
 
 def _served(reply: str, name: str) -> WorkPlace | None:
-    """The work whose result of the name the reply's last line names, as a file that lies at
-    `<worktree>/.rn/<work>/tasks/<id>/<entry>/<name>`, else None."""
     lines = reply.strip().splitlines()
     path = lines[-1].strip().strip("`") if lines else ""
     tasks = os.path.dirname(os.path.dirname(os.path.dirname(path)))
@@ -79,8 +74,6 @@ def _served(reply: str, name: str) -> WorkPlace | None:
 
 
 def _missing(work: WorkPlace, role: str, schemas: str) -> list[str]:
-    """Each entry of a task that the role takes next and that holds no result of the role, in
-    words, as a role that ends without its result leaves its task where it was."""
     held = _steering(work, schemas)
     found = []
     for each in held["tasks"] if held else []:
@@ -88,6 +81,7 @@ def _missing(work: WorkPlace, role: str, schemas: str) -> list[str]:
             continue
         folder = os.path.join(rounds.folder_of(work, each["id"]), each["entry"])
         name = rounds.RESULTS[role][0]
+        # A role that ends without its result would leave its task where it was.
         if not os.path.isfile(os.path.join(folder, name)):
             found.append(f"{folder} holds no {name}; write it as your Output says")
     return found

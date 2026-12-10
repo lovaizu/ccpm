@@ -89,9 +89,6 @@ def faults(value: Any, schema_path: str) -> list[str]:
 
 
 class _Check:
-    """One check of a value, by a schema whose references within it lead to its root, and to
-    another schema beside it in the folder."""
-
     def __init__(self, folder: str, root: dict[str, Any]) -> None:
         self.folder = folder
         self.root = root

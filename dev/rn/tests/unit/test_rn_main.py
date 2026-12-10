@@ -1,6 +1,4 @@
-"""The unit cases of each script's `__main__.py`, as python3 runs the script's folder: it reaches
-its `command` module from scripts/ and ends with what the module's `main` gives, here the usage of
-arguments of another form."""
+"""The unit cases of each script's `__main__.py`, as python3 runs the script's folder."""
 
 from __future__ import annotations
 
