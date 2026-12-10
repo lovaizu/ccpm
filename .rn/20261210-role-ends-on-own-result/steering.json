@@ -12,7 +12,8 @@
               "A role whose own result holds ends while another task's role of the same kind has written no result yet, as the unit tests show.",
               "A role is never asked for the result of a Round that another task holds, as the unit tests show.",
               "A role is never asked again for a result that its closed task's Round removed, as the unit tests show."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
