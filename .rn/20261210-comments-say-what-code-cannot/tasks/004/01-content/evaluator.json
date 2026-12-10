@@ -1,0 +1,10 @@
+{
+  "result": "evaluated",
+  "good": [],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who changes a private helper of spot's tests or video scripts never also has to rewrite a comment that only names what the helper's lines already do. As it stands, the Round took out such comments from some helpers and left the same kind on their neighbors, so the maintainer still meets them. In dev/spot/tests/unit/page/browser.ts, above changedIn: \"// The recorded stream `body`, its first event `changed.event` carrying `changed.data`.\" In dev/spot/tests/unit/hooks/engine.ts, above errorOf: \"// The error that the engine rejects a call with, by the record: an Error named HooksError.\" (browser.ts's errorOf already stands without one.) In dev/spot/video/record.py, the docstrings of Recorder.press, type, and send, and of ease: \"\"\"Moves the cursor to `locator`, then presses it.\"\"\", \"\"\"Presses Enter, as the comment or reply goes.\"\"\", and \"\"\"Eases a move's progress `x`, from 0 to 1, in and out.\"\"\" (the Round removed the same kind from now, wait, lane, at, and font in that file). In dev/spot/tests/e2e/harness.ts, above tookOf, a comment that lists the fields of the object that the function returns. In dev/spot/tests/coverage/instrument.ts, above counted: \"/** Gives the counts of this process so far, by each module's absolute path. */\". Once this is good, every comment that a maintainer reads in dev/spot gives a reason, a measured fact, a step to take by hand, or what the interface's caller needs. Each comment that names what the lines already do is gone across the folder, not only in some of its helpers."
+    }
+  ]
+}

@@ -22,8 +22,8 @@
       "id": "004",
       "task": "Remove from spot's test and development files, dev/spot, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
       "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "005",
@@ -40,7 +40,8 @@
     "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change, if any reaches users, to each CHANGELOG under Unreleased.",
     "Task 001's Round 1 holds but for two comments it removed that said what the code can't: a fact of Claude Code's record format in _calls_rn, and the reason in the docstring of _records_removed that no work's records reach the one who tries it. They go back as comments by one fixer task, with no refactor. The rule of .claude/rules/plugin-development.md that each constant carries its reason asks for reasons, which N4 keeps, so it stands beside this work; writing reasons that constants never had is beyond the issue.",
     "Task 002's Round 1 holds but for the two comments above TOOLS and START in dev/overnight/tests/conftest.py, which say again what the constants are; Round 2 removes them.",
-    "Task 003's Round 1 holds; the comment above filesOf in plugins/spot/scripts/diff.ts lost its verb when its restating part went, so one fixer task rewrites it as whole sentences with the same two facts, with no refactor."
+    "Task 003's Round 1 holds; the comment above filesOf in plugins/spot/scripts/diff.ts lost its verb when its restating part went, so one fixer task rewrites it as whole sentences with the same two facts, with no refactor.",
+    "Task 004's Round 1 removed nothing it should have kept, but left restating comments on private helpers beside ones it removed, such as changedIn in tests/unit/page/browser.ts, errorOf in tests/unit/hooks/engine.ts, press, type, send, and ease in video/record.py, tookOf in tests/e2e/harness.ts, and counted in tests/coverage/instrument.ts. Round 2 goes through dev/spot again and removes each such comment, those named and every other of the same kind, as a summary of what a private helper does is a second place to change with its code."
   ],
   "rn": "0.15.0"
 }
