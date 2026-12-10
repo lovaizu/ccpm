@@ -9,6 +9,14 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Mend dev/rn/architecture.md where it says what rn's hook does at a role's end, at the hook's component and at its strategy [P5.3], to what the hook does now.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
