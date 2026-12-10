@@ -14,7 +14,8 @@
               "Each answer gives its conclusion and one reason in one to three plain sentences in the user's language, with no paths or code names unless the user asks.",
               "Where a subagent needs the user's choice or permission, the user answers it in the thread on the page."
             ],
-            "target": true
+            "target": true,
+            "stage": "trying"
           }
         ]
       }
