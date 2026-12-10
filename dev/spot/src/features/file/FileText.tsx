@@ -1,6 +1,6 @@
-// How the page shows a plain-text file rendered, as a document on a sheet of its own, its prose in
-// the page's language, each paragraph an element that the user picks for a comment on the source
-// lines it comes from.
+// How the page shows a text file that isn't code by its paragraphs, as a document on a sheet of its
+// own, its prose in the page's language, each paragraph an element that the user picks for a comment
+// on the source lines it comes from.
 import { createMemo, For, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import Pickable from "../../elements/Pickable";
@@ -12,9 +12,9 @@ import { MarkdownSheet } from "./FileMarkdown";
 import { blocksOf } from "./textBlocks";
 
 /**
- * Shows `lines`, the plain-text file at `path`, rendered on a sheet of its own: each paragraph, as
- * blocksOf() of textBlocks.ts gives it, its line breaks kept, in the page's language once Haiku has
- * translated it, where the file's prose is written in the other language, as translatorOf() of
+ * Shows `lines`, the text file at `path`, by its paragraphs on a sheet of its own: each paragraph,
+ * as blocksOf() of textBlocks.ts gives it, its line breaks kept, in the page's language once Haiku
+ * has translated it, where the file's prose is written in the other language, as translatorOf() of
  * state/translations.ts says. Each paragraph is an element that a press picks, calling `onPick`
  * with the source lines it comes from, marked where `selected` holds its lines, and carrying
  * `data-line` with its first line, so that what lies beside the file finds where it is.
@@ -26,7 +26,7 @@ export default function FileText(props: {
   onPick: (range: LineRange) => void;
 }) {
   const blocks = createMemo(() => blocksOf(props.lines));
-  const translated = createMemo(() =>
+  const translator = createMemo(() =>
     translatorOf(
       blocks().map((block) => block.text),
       "text",
@@ -49,7 +49,7 @@ export default function FileText(props: {
                 onPick={() => props.onPick(block.lines)}
               >
                 <p class={[classOf("p", "document"), "whitespace-pre-wrap"]}>
-                  {translated()?.(block.text) ?? block.text}
+                  {translator()?.(block.text) ?? block.text}
                 </p>
               </Pickable>
             )}

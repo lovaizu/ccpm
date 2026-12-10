@@ -1,6 +1,6 @@
 // How the page shows a Markdown file rendered, as a document on a sheet of its own, its prose in the
-// page's language once the developer asks for it, each leaf block, each line of a code block, and each table cell an element that
-// the user picks for a comment on the source lines it comes from.
+// page's language once the developer asks for it, each leaf block, each line of a code block, and
+// each table cell an element that the user picks for a comment on the source lines it comes from.
 import type { JSX } from "@solidjs/web";
 import type { Code } from "mdast";
 import { createEffect, For, type ParentProps, Show } from "solid-js";
@@ -180,12 +180,12 @@ export function MarkdownSheet(props: ParentProps<{ path: string }>) {
 
 /**
  * Shows `text`, the Markdown file at `path`, rendered on a sheet of its own, its prose in the page's
- * language where `translated` is true, or as written where it's false, as PickedMarkdown says. Each leaf block, each line of a code block's code, and each
- * table cell is an element that a press picks, calling `onPick` with the source lines it comes
- * from, a cell's with the cell, and a line of code's, with Shift held, with the lines from the one
- * of that block picked before. Each element is marked where `selected` holds its lines, a cell only
- * where `selected` is on it, and carries `data-line` with its first line, so that what lies beside
- * the file finds where it is.
+ * language where `translated` is true, or as written where it's false, as PickedMarkdown says. Each
+ * leaf block, each line of a code block's code, and each table cell is an element that a press
+ * picks, calling `onPick` with the source lines it comes from, a cell's with the cell, and a line of
+ * code's, with Shift held, with the lines from the one of that block picked before. Each element is
+ * marked where `selected` holds its lines, a cell only where `selected` is on it, and carries
+ * `data-line` with its first line, so that what lies beside the file finds where it is.
  */
 export default function FileMarkdown(props: {
   path: string;

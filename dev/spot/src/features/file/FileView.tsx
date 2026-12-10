@@ -92,7 +92,7 @@ function ViewSwitch(props: { when: boolean; rendered: boolean; onChoose?: () => 
 }
 
 // The file and the lane scroll as one, so that each card stays beside its element. A rendered file
-// lies on the chrome's gray, as FileMarkdown sets it on a sheet of its own.
+// lies on the chrome's gray, as FileMarkdown and FileText set it on a sheet of its own.
 function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: boolean }) {
   return (
     <Panes
@@ -318,8 +318,9 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     document.addEventListener("keydown", stopOnEsc);
     return () => document.removeEventListener("keydown", stopOnEsc);
   });
-  // The lines that each element of the rendered file comes from, in their order, while it shows so;
-  // none for an HTML file, whose threads lie beside its header.
+  // The lines that each element of the rendered file, or of the text file by its paragraphs, comes
+  // from, in their order, while it shows so; none for an HTML file, whose threads lie beside its
+  // header.
   const elements = createMemo(() => {
     if (isParagraphs()) return textElementsOf(lines());
     if (!isRendered()) return undefined;

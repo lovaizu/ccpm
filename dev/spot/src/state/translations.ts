@@ -19,7 +19,7 @@ const KEPT = "spot.translation:";
 
 /**
  * The form of a block that the page shows translated: "markdown", a block of a Markdown file, whose
- * translation the page renders as Markdown, or "text", a paragraph of a plain-text file, whose
+ * translation the page renders as Markdown, or "text", a paragraph of a text file, whose
  * translation the page shows character for character, its line breaks kept.
  */
 export type Form = "markdown" | "text";

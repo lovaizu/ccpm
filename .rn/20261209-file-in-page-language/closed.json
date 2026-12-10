@@ -73,6 +73,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Make the translation the developer's choice and widen it to every text file that isn't code: a toggle of translation beside Source and the rendered view shows a file in the page's language, and each file starts as written, so no block goes to Haiku until the toggle is on. A Markdown file translates in its rendered view; any other file that the page shows as text and that isn't code, such as .txt, .log, or a file with no extension, translates by its paragraphs, as .txt files do now, and keeps the page's view of it as written while the toggle is off; a code file, as the page's choice of a language to highlight tells it, stays as written and shows no toggle. The page's build in plugins/spot/dist is made anew.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

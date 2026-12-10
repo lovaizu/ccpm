@@ -1,5 +1,5 @@
-// Which elements a rendered Markdown or plain-text file holds, which of them a comment or a thread
-// lies beside, and which lines the file marks while it's open.
+// Which elements a rendered Markdown file or a text file shown by its paragraphs holds, which of
+// them a comment or a thread lies beside, and which lines the file marks while it's open.
 import { codeStartOf, drawingOf, type Leaf, linesOf, treeOf } from "../../elements/leaves";
 import { renderedOf } from "../../elements/rendered";
 import type { LineRange } from "../../state/feedback";
@@ -52,7 +52,7 @@ export function elementsOf(text: string): Element[] {
 }
 
 /**
- * Gives each element of the rendered view of the plain-text file whose lines are `lines`, in their
+ * Gives each element of the text file whose lines are `lines`, shown by its paragraphs, in their
  * order down the file: each block that blocksOf() of textBlocks.ts gives, known by its first line;
  * or [] where it holds none.
  */

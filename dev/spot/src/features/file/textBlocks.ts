@@ -1,8 +1,8 @@
-// Which blocks a plain-text file reads in: each paragraph, its lines between blank lines, as a
-// reader of the text takes them, so that each block goes to be translated, and a comment points to
-// its lines, as a Markdown file's paragraph does.
+// Which blocks a text file reads in: each paragraph, its lines between blank lines, as a reader of
+// the text takes them, so that each block goes to be translated, and a comment points to its lines,
+// as a Markdown file's paragraph does.
 
-/** A block of a plain-text file: its text, its lines joined, and its first and last lines from 1. */
+/** A block of a text file: its text, its lines joined, and its first and last lines from 1. */
 export type TextBlock = { text: string; lines: { start: number; end: number } };
 
 /**

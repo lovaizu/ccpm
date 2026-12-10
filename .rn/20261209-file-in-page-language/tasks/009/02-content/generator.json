@@ -1,8 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "dev/spot/src/features/file/FileView.tsx",
-    "dev/spot/tests/unit/page/features/file/FileView-markdown.test.ts",
-    "dev/spot/tests/unit/page/features/file/FileView-text.test.ts"
-  ]
-}
