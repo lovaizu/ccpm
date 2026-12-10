@@ -3,8 +3,9 @@
 // them, runs a command of a script as the mod does, and, for a comment or a reply, makes the
 // prompt by the mod's own command table and replays Claude Code's recorded reply to that prompt:
 // the posts that the mod makes as each turn of it starts and ends, in the mod's order, and each
-// file that the turns and the subagent changed. A prompt that the record holds no reply to gets none, as no recorded Claude
-// Code answered it. It keeps each thing it took and did as a line of JSON in its record.
+// file that the turns and the subagent changed. A prompt that the record holds no reply to gets
+// none, as no recorded Claude Code answered it. It keeps each thing it took and did as a line of
+// JSON in its record.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
