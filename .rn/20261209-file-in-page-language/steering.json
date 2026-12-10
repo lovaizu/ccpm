@@ -31,7 +31,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "013",
+      "task": "Bring back main's words on the view's rendered in plugins/spot/server/work.ts and dev/spot/tests/unit/server/work.test.ts, as only a Markdown or an HTML file's switch between Source and the rendered view writes it, and a text file shows by the toggle of translation alone; the page's build is made anew where the server's build holds the words.",
+      "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "014",
+      "task": "Say under Unreleased in plugins/spot/CHANGELOG.md that the page no longer shows tooltips, descriptions, or guidance that say what its UI already shows, and record in dev/spot/DESIGN.md the user's decision that the page carries no text saying what its UI shows, with its reason, so that a later change doesn't add it back.",
+      "kind": "readme",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #186.",
@@ -59,7 +72,11 @@
     "Round 1 of task 011 holds: architecture.md and DESIGN.md say why a file opens as written, why it translates only once the developer turns Translate on, and how the page tells a text file from code, as the code does. Whether a translated file stays translated when the developer goes to Source and back gets no decision, as no one has asked about it and the page keeps it translated.",
     "On trying the work, the user asked that the page carry no text that says what its UI already shows, so the toggle of translation has no tooltip; its word, Translate, and what a press does say it.",
     "The user asked that the rule of no text saying what the UI already shows hold for the whole page, in this pull request: every such tooltip, description, and guidance goes. The keys that send a message or break a line stay, as the page shows them nowhere else.",
-    "The user asked, on the repository's README, that spot's line be short; it says in one line that spot lets you comment on lines of a file or a pull request's diff from the browser and see each fix there."
+    "The user asked, on the repository's README, that spot's line be short; it says in one line that spot lets you comment on lines of a file or a pull request's diff from the browser and see each fix there.",
+    "The inspection found that work.ts and its test say a plain-text file's rendered is kept, which the page never does since the toggle took the place of .txt files opening rendered; a task brings back main's words.",
+    "The root README's lines on rn and overnight stay rewritten in this pull request, as the user's comment on them asked that the README's lines on the plugins say what a reader wants to know.",
+    "The page-wide removal of text that says what the UI shows is something users notice, so the CHANGELOG says it, and DESIGN.md keeps the decision and why, as the user asked for it.",
+    "The pull request's title and description say what it now does, once the inspection's mends are in."
   ],
   "rn": "0.15.0"
 }
