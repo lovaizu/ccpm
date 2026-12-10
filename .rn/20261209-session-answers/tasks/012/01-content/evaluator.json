@@ -1,0 +1,69 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// goes to the session, each subagent's report goes back to it, the page's stop of a thread's work",
+        "// how the user opens one, replies in it, answers its cards, stops its work, and resolves it, or all"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * Has the server stop Claude Code's work in the thread `id`, which the thread then shows interrupted",
+        "   * Takes each held change that `isDropped` gives true for out of the queue, and gives them, oldest",
+        "   * Gives the id of each comment and reply of the thread `id` whose work runs, as isWorking of"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "              <Show when={props.thread.exchanges.some(isWorking)}>",
+        "    if (ids.includes(id)) void $.turn.abort({ turnId }).catch(() => undefined);",
+        "    if (ids.includes(id)) void $.agent.call({ tool: \"TaskStop\", input: { task_id: agentId } });",
+        "  for (const { id } of [...state.changes.drop(isStopped), ...reports]) {",
+        "  for (const open of threads.openPermissions(id)) endPermission(threads, undecided, open);"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "    // The turn may end before the abort reaches it, which then tells the page how it ended."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "test(\"Given a change held behind one that runs, when the page stops the held change's comment, then the mod takes it out of the queue and its thread shows it interrupted\", async () => {",
+        "test(\"Given a comment whose work runs and asks a permission, when the page resolves its thread, then the page gets 204, the mod's wait answers with no decision, the mod gets the stop of the comment's work, and the stream tells it resolved\", async () => {"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: \"POST\" }));",
+        "  await pullStop(engine, [CHANGE]);"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "  ]).toEqual([[{ id: CHANGE, interrupted: true }], [], []]);"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    turn: { abort: (request: unknown) => respond(\"turn.abort\", request) },"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "    return new Response(\"spot: no work of Claude Code's runs in the thread\", { status: 409 });"
+      ]
+    }
+  ],
+  "more": []
+}
