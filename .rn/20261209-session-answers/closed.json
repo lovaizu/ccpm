@@ -124,6 +124,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Raise the Claude Code version that spot needs to 2.1.341 in plugins/spot/README.md and in spot's CHANGELOG line under ## [Unreleased], as this work's permission card, report turn, and Stop were tried on 2.1.341 and on no older version, and wrap the README's lines of this work that run past 100 characters.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

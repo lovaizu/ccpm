@@ -21,14 +21,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "015",
-      "task": "Raise the Claude Code version that spot needs to 2.1.341 in plugins/spot/README.md and in spot's CHANGELOG line under ## [Unreleased], as this work's permission card, report turn, and Stop were tried on 2.1.341 and on no older version, and wrap the README's lines of this work that run past 100 characters.",
-      "kind": "readme",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #184.",

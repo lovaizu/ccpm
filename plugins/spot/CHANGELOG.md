@@ -16,7 +16,7 @@
 
 - **Resolve** stops Claude Code's work on the thread too, and ends each of its open cards, so nothing is left waiting on a thread that's gone.
 - The keys that send a comment or a reply show at the bottom right of its field, where a button to send shows when no key sends.
-- spot needs Claude Code 2.1.337 or later, in place of 2.1.332, as the card for choices was tried on 2.1.337 and on no older version.
+- spot needs Claude Code 2.1.341 or later, in place of 2.1.332, as the card for permission, the report of a comment's work in its thread, and **Stop** were tried on 2.1.341 and on no older version.
 
 ### Removed
 

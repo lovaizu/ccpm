@@ -39,7 +39,7 @@ and math as written, so you review it without a browser translator.
 ## Requirements
 
 - macOS or Linux: `uname` shows it.
-- Claude Code 2.1.337 or later: `claude --version` shows it.
+- Claude Code 2.1.341 or later: `claude --version` shows it.
 - Mods, the plugin hooks that `/spot:up` runs on, kept on as Claude Code sets them by default: in
   a folder that holds no mod, `claude plugin test` prints `no hooks module to load`.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
@@ -68,7 +68,8 @@ Start Claude Code in your repository and run `/spot:up`. The answer gives the pa
 ```
 
 Open the address as it stands, with `127.0.0.1`, not `localhost`, as the server answers at that
-address alone. spot's server listens on port 7531, or on a free port where another program uses 7531.
+address alone. spot's server listens on port 7531, or on a free port where another program uses
+7531.
 
 If Claude Code's environment holds the variable `SANDBOX_NAME`, which sbx sets to the sandbox's
 name, spot takes the session as one inside a Docker Sandbox (sbx). Inside sbx, the answer
@@ -187,9 +188,10 @@ the terminal alone.
 
 ### "What if the work on a comment fails, or you want it to stop?"
 
-While Claude Code works on a comment, **Stop** beside **Resolve** in its thread ends that work. The
-thread shows that the work failed, or that you stopped or interrupted it, so you never wait on a
-comment whose work has ended. **Send again** in the thread sends the comment once more.
+While Claude Code works on a comment, **Stop** beside **Resolve** in its thread ends that work.
+**Resolve** ends it too, before it closes the thread. The thread shows that the work failed, or
+that you stopped or interrupted it, so you never wait on a comment whose work has ended.
+**Send again** in the thread sends the comment once more.
 
 ### "Can you review what a pull request changes?"
 
@@ -281,9 +283,9 @@ its pull request, and the session's context in use, which a press compacts or cl
 
 Each thread that you haven't resolved stays with its answers in the folder `.spot/` at the top
 of your repository. That folder leaves itself out of git, so `git status` never shows it. The
-color scheme, the language, and the widths of the panes stay in spot's data folder, the same in every
-repository. Where you resume the session by `claude --resume`, the server starts again on the same
-address, and the page that you left open links to it again.
+color scheme, the language, and the widths of the panes stay in spot's data folder, the same in
+every repository. Where you resume the session by `claude --resume`, the server starts again on
+the same address, and the page that you left open links to it again.
 
 ### "Can someone else read your code through the page?"
 
