@@ -58,7 +58,8 @@
     "Round 1 of task 010 holds: the README and its CHANGELOG line say that a file opens as written and that Translate shows any text file that isn't code in the page's language, as the page's code does. Its one line past the README's wrap width goes to the refactoring of the task.",
     "Round 1 of task 011 holds: architecture.md and DESIGN.md say why a file opens as written, why it translates only once the developer turns Translate on, and how the page tells a text file from code, as the code does. Whether a translated file stays translated when the developer goes to Source and back gets no decision, as no one has asked about it and the page keeps it translated.",
     "On trying the work, the user asked that the page carry no text that says what its UI already shows, so the toggle of translation has no tooltip; its word, Translate, and what a press does say it.",
-    "The user asked that the rule of no text saying what the UI already shows hold for the whole page, in this pull request: every such tooltip, description, and guidance goes. The keys that send a message or break a line stay, as the page shows them nowhere else."
+    "The user asked that the rule of no text saying what the UI already shows hold for the whole page, in this pull request: every such tooltip, description, and guidance goes. The keys that send a message or break a line stay, as the page shows them nowhere else.",
+    "The user asked, on the repository's README, that spot's line be short; it says in one line that spot lets you comment on lines of a file or a pull request's diff from the browser and see each fix there."
   ],
   "rn": "0.15.0"
 }
