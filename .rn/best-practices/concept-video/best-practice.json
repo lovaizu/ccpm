@@ -80,12 +80,13 @@
      {
       "id": "N6",
       "about": "Storyboard",
-      "what": "Can a viewer read each text that a scene is about, at the width at which the README shows the video, for long enough to read it?",
+      "what": "Can a viewer read each text that a scene is about, at the width at which the README shows the video, for long enough to read it, where the text of an answer is the part of the real answer that the product shows at the scene's place, unchanged?",
       "why": "A README shows the video at the width of its column, often on a laptop or a phone, where a whole screen's text turns too small to read, so the camera brings each scene's place close. App Store's guide asks that text stay legible and on the screen long enough to read.",
       "items": [
        "For each scene, name the place on the screen where its benefit happens, such as the line commented on and the thread beside it.",
+       "To choose what the viewer reads of an answer, take the part of the real answer, word for word, that the product puts before its user at the scene's place, such as the one to three sentences that a thread shows, and keep the rest of the answer out of the camera's view, as a user of the product reads only that part there.",
        "To make that place readable, zoom the camera in on it as far as keeps what lies around it in view, and move the camera smoothly from one place to the next.",
-       "To give each text time, read aloud at an even pace each caption and each answer that a scene is about, and hold it on the screen that long and a beat more.",
+       "To give each text time, read aloud at an even pace each caption and each part of an answer that a scene is about, and hold it on the screen that long and a beat more.",
        "To check, play the video at the width of the README's column on a laptop, and on a phone, and read each scene's place and caption. Where a text is too small or leaves too soon, zoom closer or hold it longer."
       ]
      },
@@ -130,11 +131,11 @@
      {
       "id": "N10",
       "about": "Storyboard",
-      "what": "Does the closing message come on the screen within 30 seconds of the video's start?",
-      "why": "A viewer gives a short video their attention to its end, and each second more loses some of them before the closing message gathers what they saw. [App Store's guide to app previews](https://developer.apple.com/app-store/app-previews/) lets each preview run up to 30 seconds, and Google Play's guidelines ask to keep a video short and concise, as only its first 30 seconds play on their own.",
+      "what": "Does the closing message come on the screen within 60 seconds of the video's start?",
+      "why": "A viewer gives a short video their attention to its end, and each second more loses some of them before the closing message gathers what they saw. A README's video plays only when its reader presses it, so it may run longer than a store's preview, which plays by itself: [App Store's guide to app previews](https://developer.apple.com/app-store/app-previews/) lets each preview run up to 30 seconds, and Google Play's guidelines ask to keep a video short and concise, as only its first 30 seconds play on their own. About 60 seconds gives each of several benefits a scene of about 7 seconds, long enough to read its text and see its result.",
       "items": [
        "To plan the time, give each scene of the storyboard its seconds: the time its texts take to read, as N6 sets it, and the time its action takes from the trouble to the result, with the most for the benefit at the core and a few seconds for each smaller one.",
-       "Where the scenes add up to more than 30 seconds, first cut from each scene what lies between its trouble and its result that the viewer can do without, then shorten each caption to what the viewer must read, and last drop the scene whose benefit the README's text tells well enough without seeing it happen."
+       "Where the scenes add up to more than 60 seconds, first cut from each scene what lies between its trouble and its result that the viewer can do without, then shorten each caption to what the viewer must read, and last drop the scene whose benefit the README's text tells well enough without seeing it happen."
       ]
      },
      {

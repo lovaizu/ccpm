@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Make the best practice of a concept movie for a product's README at .rn/best-practices/concept-video/, from a light search of widely accepted guides and real examples, so that the video is judged by it and remade by it later.",
-      "kind": "meta",
-      "evaluated": 2,
-      "next": "orchestrator",
-      "entry": "02-content"
-    },
-    {
       "id": "002",
       "task": "Capture Claude Code's real replies for the video under spot's current flow into dev/spot/video/replies.json: the session's few sentences after each subagent's report as the thread's answer, the real choice and permission cards, and the real translation, on a demo project that also holds an HTML file and a file in the other language.",
       "kind": "code",
