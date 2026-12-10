@@ -563,7 +563,8 @@ test("Given a comment's turn running, when the main loop starts a subagent, then
 
 /**
  * Raises the report `name` of the record as that of the subagent of the record, with the fields of
- * `more`, and gives what spot's hook gave and each report that it passed on to the main loop.
+ * `more`, then has the mod pull the page's commands, none, as it does after the hook, and gives
+ * what spot's hook gave and each report that it passed on to the main loop.
  */
 async function report(
   engine: Engine,
@@ -579,7 +580,7 @@ async function report(
       return nextOf("agent.report");
     },
   );
-  await settle();
+  await pull(engine, "http.fetch, the commands, none");
   return { result, delivered };
 }
 
@@ -660,6 +661,31 @@ test("Given a question handed to a subagent, when the turn ends with its sentenc
     [],
     { result: GIVEN, delivered: [] },
   ]);
+});
+
+test("Given a question handed to a subagent and Claude Code idle, when the subagent reports, then the hook returns without submitting the report, the mod's next pull submits it to the session, and the thread shows no failure", async () => {
+  const engine = await started();
+  await up(engine);
+  await handOn(engine);
+  await engine.raise(
+    "turn.complete",
+    eventOf("turn.complete, a comment of spot's handed to a subagent"),
+  );
+  const reported = await engine.raise(
+    "agent.report",
+    eventOf("agent.report, the subagent", { agentId: SUBAGENT }),
+    () => nextOf("agent.report"),
+  );
+  await settle();
+  const before = engine.argsOf("prompt.submit").length;
+  engine.answer("prompt.submit", "prompt.submit, taken");
+  await pull(engine, "http.fetch, the commands, none");
+  expect([
+    reported,
+    before,
+    engine.argsOf("prompt.submit").slice(1),
+    postedTo(engine, "/answers"),
+  ]).toEqual([GIVEN, 1, [[{ text: REPORT_PROMPT }]], []]);
 });
 
 test("Given a subagent's report in the session, when its prompt passes spot's hook, then it carries HANDOFF beside it", async () => {

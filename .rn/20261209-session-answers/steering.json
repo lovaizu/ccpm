@@ -22,12 +22,6 @@
   },
   "tasks": [
     {
-      "id": "009",
-      "task": "Submit each subagent's report to the session after the agent.report hook has returned, not from inside it, so that Claude Code 2.1.341 takes the report's turn and the session's answer reaches the thread, with a unit test from a record of 2.1.341.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "003",
       "task": "Rewrite the session's instructions in plugins/spot/hooks/handoff.ts so that the session hands each question and change from the page to a background subagent, answers the comment at once, reads each report and writes the answer or the report of the change to the thread itself in one to three plain sentences, and asks in the thread any decision a subagent stops on.",
       "kind": "prompt",

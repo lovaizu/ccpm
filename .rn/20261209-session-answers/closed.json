@@ -54,6 +54,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Submit each subagent's report to the session after the agent.report hook has returned, not from inside it, so that Claude Code 2.1.341 takes the report's turn and the session's answer reaches the thread, with a unit test from a record of 2.1.341.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

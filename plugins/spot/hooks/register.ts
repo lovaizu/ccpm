@@ -344,8 +344,10 @@ async function runCommand(
 }
 
 // The cards' ends go to the server from here, not from the call that asked them, as the engine
-// refuses each call of a hook whose dispatch the user ended, as by closing the dialog.
+// refuses each call of a hook whose dispatch the user ended, as by closing the dialog. A subagent's
+// report waiting while Claude Code is idle goes to the session from here too, by giveReport.
 async function pull($: EngineInterface, state: State, socket: string): Promise<void> {
+  void submitNext($, state);
   if (state.isPulling) return;
   state.isPulling = true;
   for (const ended of state.ended.splice(0)) {
@@ -499,7 +501,9 @@ function promptOf(state: State, id: string): string {
 }
 
 // The report goes to the session in a turn of its own, after the turn under way, and that turn
-// works on the prompt as the prompt's own turn did.
+// works on the prompt as the prompt's own turn did. It waits for the end of the turn under way, or
+// else for the next pull, not submitted from the agent.report hook, as Claude Code refuses a prompt
+// submitted while that hook runs.
 function giveReport($: EngineInterface, state: State, id: string, report: string): void {
   state.waiting.push({
     id,
@@ -509,7 +513,6 @@ function giveReport($: EngineInterface, state: State, id: string, report: string
       if ("error" in result) void postEnding($, state, id, { failed: result.error });
     },
   });
-  void submitNext($, state);
 }
 
 async function startNextChange($: EngineInterface, state: State): Promise<void> {
