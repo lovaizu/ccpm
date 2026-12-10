@@ -48,13 +48,11 @@ function UsedGauge() {
 const COMMANDS = {
   compact: {
     name: "context.compact",
-    description: "context.compactDoes",
     waits: "context.compactWaits",
     runs: "context.compacting",
   },
   clear: {
     name: "context.clear",
-    description: "context.clearDoes",
     waits: "context.clearWaits",
     runs: "context.clearing",
   },
@@ -66,7 +64,6 @@ function actions(): Action[] {
   return (Object.keys(COMMANDS) as Command[]).map((command) => ({
     value: command,
     name: t(COMMANDS[command].name),
-    description: t(COMMANDS[command].description),
   }));
 }
 

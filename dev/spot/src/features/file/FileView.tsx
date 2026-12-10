@@ -7,8 +7,10 @@ import {
   createSignal,
   Errored,
   Loading,
+  Match,
   onSettled,
   Show,
+  Switch,
   type Accessor,
 } from "solid-js";
 import Failure from "../../elements/Failure";
@@ -38,16 +40,13 @@ import {
 import { rowOf, rowsOf, type Row } from "../diff/rows";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
-import { elementOf, elementsOf, markedOf } from "./element";
+import { elementOf, elementsOf, markedOf, textElementsOf } from "./element";
 import { partOf } from "./htmlLines";
 import FileLines from "./FileLines";
 import FileHtml from "./FileHtml";
 import FileMarkdown from "./FileMarkdown";
-
-// The names of a Markdown file, as GitHub renders one: its extension, case aside.
-const MARKDOWN = /\.(?:md|markdown)$/i;
-// The names of an HTML file, as a browser opens one from the disk: its extension, case aside.
-const HTML = /\.html?$/i;
+import FileText from "./FileText";
+import { kindOf } from "./kinds";
 
 function views() {
   return [
@@ -57,7 +56,23 @@ function views() {
 }
 
 function isRenderedAt(path: string): boolean {
-  return MARKDOWN.test(path) && keptView().rendered !== false;
+  return kindOf(path) === "markdown" && keptView().rendered !== false;
+}
+
+// A file and its diff start as written, so that none of the prose goes to Haiku until the developer
+// asks.
+function TranslateToggle(props: {
+  when: boolean;
+  pressed: boolean;
+  onPressed: (on: boolean) => void;
+}) {
+  return (
+    <Show when={props.when}>
+      <Toggle pressed={props.pressed} onPressed={props.onPressed}>
+        {t("file.translate")}
+      </Toggle>
+    </Show>
+  );
 }
 
 function ViewSwitch(props: { when: boolean; rendered: boolean; onChoose?: () => void }) {
@@ -77,7 +92,7 @@ function ViewSwitch(props: { when: boolean; rendered: boolean; onChoose?: () => 
 }
 
 // The file and the lane scroll as one, so that each card stays beside its element. A rendered file
-// lies on the chrome's gray, as FileMarkdown sets it on a sheet of its own.
+// lies on the chrome's gray, as FileMarkdown and FileText set it on a sheet of its own.
 function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: boolean }) {
   return (
     <Panes
@@ -284,9 +299,14 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     return linesOf(props.path);
   });
   // A Markdown or an HTML file shows rendered, unless the user turned the switch to Source.
-  const isHtml = () => HTML.test(props.path);
-  const canRender = () => MARKDOWN.test(props.path) || isHtml();
+  const kind = () => kindOf(props.path);
+  const isHtml = () => kind() === "html";
+  const canRender = () => kind() === "markdown" || isHtml();
   const isRendered = () => canRender() && keptView().rendered !== false;
+  const [translated, setTranslated] = createSignal(false);
+  // A text file shows its lines as written, and by its paragraphs only while translated, as only a
+  // paragraph goes to Haiku whole.
+  const isParagraphs = () => kind() === "text" && translated();
   // Whether Point is on, so that a click on the HTML file picks a part of it.
   const [pointing, setPointing] = createSignal(false);
   // Esc turns Point off where focus lies on the page, as the picker in the frame does where it lies
@@ -298,9 +318,11 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     document.addEventListener("keydown", stopOnEsc);
     return () => document.removeEventListener("keydown", stopOnEsc);
   });
-  // The lines that each element of the rendered file comes from, in their order, while it shows so;
-  // none for an HTML file, whose threads lie beside its header.
+  // The lines that each element of the rendered file, or of the text file by its paragraphs, comes
+  // from, in their order, while it shows so; none for an HTML file, whose threads lie beside its
+  // header.
   const elements = createMemo(() => {
+    if (isParagraphs()) return textElementsOf(lines());
     if (!isRendered()) return undefined;
     return isHtml() ? [] : elementsOf(lines().join("\n"));
   });
@@ -317,12 +339,17 @@ function OpenFile(props: { path: string; onClose: () => void }) {
       onDiff={false}
       onClose={() => props.onClose()}
       loading={t("file.loading")}
-      rendered={isRendered()}
+      rendered={isRendered() || isParagraphs()}
       fill={isRendered() && isHtml()}
       header={
         <>
+          <TranslateToggle
+            when={kind() === "text" || (kind() === "markdown" && isRendered())}
+            pressed={translated()}
+            onPressed={setTranslated}
+          />
           <Show when={isRendered() && isHtml()}>
-            <Toggle pressed={pointing()} onPressed={setPointing} hint={t("file.pointDoes")}>
+            <Toggle pressed={pointing()} onPressed={setPointing}>
               {t("file.point")}
             </Toggle>
           </Show>
@@ -334,31 +361,32 @@ function OpenFile(props: { path: string; onClose: () => void }) {
         </>
       }
       body={(selected, onPick) => (
-        <Show
-          when={isRendered()}
+        <Switch
           fallback={
             <FileLines path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
           }
         >
-          <Show
-            when={isHtml()}
-            fallback={
-              <FileMarkdown
-                path={props.path}
-                text={lines().join("\n")}
-                selected={selected()}
-                onPick={onPick}
-              />
-            }
-          >
+          <Match when={isRendered() && isHtml()}>
             <FileHtml
               path={props.path}
               pointing={pointing()}
               onPick={(marks, shown) => openFormOnPart(onPick, marks, shown)}
               onStop={() => setPointing(false)}
             />
-          </Show>
-        </Show>
+          </Match>
+          <Match when={isParagraphs()}>
+            <FileText path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
+          </Match>
+          <Match when={isRendered()}>
+            <FileMarkdown
+              path={props.path}
+              text={lines().join("\n")}
+              selected={selected()}
+              onPick={onPick}
+              translated={translated()}
+            />
+          </Match>
+        </Switch>
       )}
       elementOn={elementOn}
       topOf={(sheet, element) => {
@@ -385,6 +413,7 @@ function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElem
 // A Markdown file shows rendered, unless the user turned the switch to Source or the diff gives
 // neither side of the file whole.
 function OpenDiff(props: { path: string; onClose: () => void }) {
+  const [translated, setTranslated] = createSignal(false);
   const base = createMemo(async () => (await pullRequest()).base);
   const diff = createMemo(() => {
     changesOf(props.path);
@@ -415,7 +444,19 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
       onClose={() => props.onClose()}
       loading={t("diff.loading")}
       rendered={rendered() !== undefined}
-      header={<ViewSwitch when={MARKDOWN.test(props.path)} rendered={isRenderedAt(props.path)} />}
+      header={
+        <>
+          <TranslateToggle
+            when={rendered() !== undefined}
+            pressed={translated()}
+            onPressed={setTranslated}
+          />
+          <ViewSwitch
+            when={kindOf(props.path) === "markdown"}
+            rendered={isRenderedAt(props.path)}
+          />
+        </>
+      }
       body={(selected, onPick) => (
         <Show
           when={rendered()}
@@ -439,6 +480,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
               shown={shownDiff()}
               selected={selected()}
               onPick={onPick}
+              translated={translated()}
             />
           )}
         </Show>
@@ -464,7 +506,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
 }
 
 // A file's own threads lie beside its header, so the questions on no file lie beside the file pane's.
-function NoFile(props: { onDiff: boolean }) {
+function NoFile() {
   const threads = () => threadsOn(undefined, false);
   // The card open in the lane, as kept, while no file is kept as picked, as the card of a file kept
   // as picked is that file's, which the page opens next.
@@ -484,12 +526,7 @@ function NoFile(props: { onDiff: boolean }) {
   onSettled(() => () => observer.disconnect());
   return (
     <FileAndLane
-      file={
-        <>
-          <PaneHeader ref={(element) => observer.observe(element)} />
-          <Hint>{props.onDiff ? t("diff.pick") : t("file.pick")}</Hint>
-        </>
-      }
+      file={<PaneHeader ref={(element) => observer.observe(element)} />}
       lane={
         <ThreadLane
           path={undefined}
@@ -509,8 +546,14 @@ function NoFile(props: { onDiff: boolean }) {
 /**
  * Shows the file at `path`, from the repository's top, or its pull request's diff where `onDiff` is
  * true, beside the lane of its threads, its header's x calling `onClose`; or, where `path` is
- * undefined, what to do in its place, beside the lane of the questions on no file. Each other file,
- * and each switch between the file and its diff, starts afresh, with no draft of a comment.
+ * undefined, the file pane's header alone, beside the lane of the questions on no file. Each other
+ * file, and each switch between the file and its diff, starts afresh, with no draft of a comment,
+ * and as written, translation off. A Markdown file or its diff in the rendered view, and a file
+ * that kindOf() of kinds.ts reads as "text", has a toggle of translation in its header. While it's
+ * on, the prose shows in the page's language: a Markdown file's in the rendered view, and a text
+ * file's by its paragraphs, each an element picked for a comment on its lines. While it's off, a
+ * text file shows by its lines. The diff of a text file shows its lines with no toggle, and a code
+ * or an HTML file, or its diff, has no toggle and stays as written.
  */
 export default function FileView(props: {
   path: string | undefined;
@@ -518,7 +561,7 @@ export default function FileView(props: {
   onClose: () => void;
 }) {
   return (
-    <Show when={props.path} keyed fallback={<NoFile onDiff={props.onDiff} />}>
+    <Show when={props.path} keyed fallback={<NoFile />}>
       {(path) => (
         <Show
           when={props.onDiff}

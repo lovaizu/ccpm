@@ -7,7 +7,6 @@ import Button from "../../elements/Button";
 import Confirm, { createAsker } from "../../elements/Confirm";
 import Dot from "../../elements/Dot";
 import { Fold, Folds } from "../../elements/Folds";
-import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
 import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
 import Lane from "../../elements/Lane";
@@ -39,10 +38,9 @@ function Row(props: { thread: Thread }) {
   );
 }
 
-function questionOf(count: number, path: string | undefined) {
+function questionOf(count: number) {
   return {
     title: t("lane.askTitle", count),
-    description: path === undefined ? t("lane.askDoesQuestions") : t("lane.askDoes", path),
     agree: t("lane.clear"),
   };
 }
@@ -155,7 +153,7 @@ export default function ThreadLane(props: {
   const asker = createAsker();
   const clear = async () => {
     const ids = props.threads.map((thread) => thread.id);
-    if (!(await asker(questionOf(ids.length, props.path)))) return;
+    if (!(await asker(questionOf(ids.length)))) return;
     await resolveAll(ids).catch(showError);
   };
   return (
@@ -189,10 +187,7 @@ export default function ThreadLane(props: {
         <ArrowUp />
       </Edge>
       <Confirm asker={asker} />
-      <Show
-        when={cards().length > 0}
-        fallback={<Hint>{props.path === undefined ? t("lane.noQuestion") : t("lane.empty")}</Hint>}
-      >
+      <Show when={cards().length > 0}>
         <div class={SIDES}>
           <Folds open={props.open} onOpen={(id) => props.onOpen(id)}>
             <Lane cards={cards()} anchor={anchorOf(groups(), props.open, props.form !== undefined)}>

@@ -1,20 +1,12 @@
 import { expect, test } from "bun:test";
 import { eventOf, nextOf, settle, type Engine } from "./engine";
-import { postedTo, pull, started, up } from "./mod";
+import { commentRunning, postedTo, pull, started, up } from "./mod";
 
 // The comment of the record whose turn asks, by its command's id.
 const COMMENT = "16327cd5-aec0-48d6-8720-7627ac96265f";
 const ASKED = eventOf("tool.call, AskUserQuestion of the main loop");
 const COLOR = "Which color do you prefer?";
 const FRUITS = "Which fruits do you like?";
-
-async function commentRunning(engine: Engine): Promise<void> {
-  engine.answer("prompt.submit", "prompt.submit, taken");
-  engine.during("prompt.submit", () =>
-    engine.raise("turn.start", eventOf("turn.start, a comment of spot's")),
-  );
-  await pull(engine, "http.fetch, the commands, a comment");
-}
 
 async function pullChoice(engine: Engine, id: string, answers: Record<string, string>) {
   engine.answerWith("http.fetch /commands", "http.fetch, the commands, none", {

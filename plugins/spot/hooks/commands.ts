@@ -1,7 +1,9 @@
 // Which command of the page goes where in Claude Code: to the session as a prompt, to a plugin's
-// agent, to one of Claude Code's slash commands, or to a script of scripts/, and what each is given.
+// agent, to one of Claude Code's slash commands, to a script of scripts/, or to a model, and what
+// each is given.
 import { isObject } from "../server/message";
 import { linesIn, onDiffIn, type Cell } from "../server/thread";
+import { type Completed, type Completion, translatedOf, translateRequest } from "./translate";
 
 /** A command's parameters, as the page sent them. */
 export type Params = Record<string, unknown>;
@@ -11,13 +13,20 @@ export type Params = Record<string, unknown>;
  * command's; `agent` spawns the agent `agent` on `text(params, id)`; `slash` runs Claude Code's
  * slash command `/<name>` with no arguments, as the user would type it, once the session is idle;
  * `script` runs `bun scripts/<script>.ts` with the parameters as JSON on its standard input, its
- * standard output, as JSON, being the result.
+ * standard output, as JSON, being the result; `model` runs one completion of `request(params)`
+ * through the session's own client, which counts toward the session's cost, `result` of its reply
+ * being the result.
  */
 export type Route =
   | { to: "prompt"; text: (params: Params, id: string) => string }
   | { to: "agent"; agent: string; text: (params: Params, id: string) => string }
   | { to: "slash"; name: string }
-  | { to: "script"; script: string };
+  | { to: "script"; script: string }
+  | {
+      to: "model";
+      request: (params: Params) => Completion;
+      result: (completed: Completed) => unknown;
+    };
 
 // The header and the text are quoted as JSON quotes them, so that Claude Code finds the very cell
 // on that line of the source.
@@ -93,8 +102,18 @@ function replyText(params: Params, id: string): string {
   return promptText("reply")(params, id) + earlierOf(params);
 }
 
-// The line with which promptText starts, and the id that it names.
-const PROMPT_ID = /^A (?:comment|reply) from spot(?: on .+)? \(([0-9a-f-]{36})\):$/m;
+// The line with which promptText or reportText starts, and the id that it names.
+const PROMPT_ID =
+  /^(?:A (?:comment|reply) from spot(?: on .+)?|A subagent's report on a comment from spot) \(([0-9a-f-]{36})\):$/m;
+
+/**
+ * Gives the prompt that brings the session `report`, the report of a subagent that works on the
+ * page's prompt `prompt`, of the command `id`, with that prompt, so that the session writes the
+ * comment's answer from it. idOfPrompt gives `id` back from it.
+ */
+export function reportText(id: string, prompt: string, report: string): string {
+  return `A subagent's report on a comment from spot (${id}):\n\n<report>\n${report}\n</report>\n\nThe comment that it works on:\n\n<comment>\n${prompt}\n</comment>`;
+}
 
 const TABLE: Readonly<Record<string, Route>> = {
   tree: { to: "script", script: "tree" },
@@ -102,6 +121,7 @@ const TABLE: Readonly<Record<string, Route>> = {
   keys: { to: "script", script: "keys" },
   pr: { to: "script", script: "pr" },
   diff: { to: "script", script: "diff" },
+  translate: { to: "model", request: translateRequest, result: translatedOf },
   comment: { to: "prompt", text: promptText("comment") },
   reply: { to: "prompt", text: replyText },
   compact: { to: "slash", name: "compact" },
@@ -114,8 +134,8 @@ export function routeOf(command: string): Route | undefined {
 }
 
 /**
- * Gives the id of the command whose comment or reply the prompt `text` is, as a turn's start
- * carries it, or undefined where the text is no such prompt.
+ * Gives the id of the command whose comment or reply the prompt `text` is, or whose subagent's
+ * report it brings, as a turn's start carries it, or undefined where the text is no such prompt.
  */
 export function idOfPrompt(text: string): string | undefined {
   return PROMPT_ID.exec(text)?.[1];

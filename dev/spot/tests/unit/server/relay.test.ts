@@ -10,6 +10,9 @@ import {
   interimOf,
   isRefusal,
   objectOf,
+  permissionAskedOf,
+  permissionEndOf,
+  permittedOf,
   progressOf,
   Relay,
   resultOf,
@@ -92,17 +95,59 @@ test("Given an interrupted turn, when endingOf reads it, then it gives the id an
   });
 });
 
-const ENDING =
-  'an answer must hold either "answer", the text of Claude Code\'s answer, or "interrupted": true';
+test("Given a failure with spaces at its ends, when endingOf reads it, then it gives the id and why it failed without them", () => {
+  expect(endingOf('{"id":"c1","failed":" spot: it failed. "}')).toEqual({
+    id: "c1",
+    ending: { failed: "spot: it failed." },
+  });
+});
 
-test("Given both an answer and interrupted, when endingOf reads them, then it refuses, naming the two forms", () => {
+const ENDING =
+  'an answer must hold one of "answer", the text of Claude Code\'s answer, "interrupted": true, or "failed", the text of why the work failed';
+
+test("Given a failure of spaces alone, when endingOf reads it, then it refuses, naming the three forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","failed":" "}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given a failure that is no text, when endingOf reads it, then it refuses, naming the three forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","failed":true}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given an answer that is no text, when endingOf reads it, then it refuses, naming the three forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","answer":1}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given neither an answer, interrupted, nor a failure, when endingOf reads it, then it refuses, naming the three forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1"}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given both an answer and a failure, when endingOf reads them, then it refuses, naming the three forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","answer":"a","failed":"b"}'))).toEqual({
+    type: WrongMessage,
+    message: ENDING,
+  });
+});
+
+test("Given both an answer and interrupted, when endingOf reads them, then it refuses, naming the three forms", () => {
   expect(thrown(() => endingOf('{"id":"c1","answer":"a","interrupted":true}'))).toEqual({
     type: WrongMessage,
     message: ENDING,
   });
 });
 
-test("Given interrupted as false, when endingOf reads it, then it refuses, naming the two forms", () => {
+test("Given interrupted as false, when endingOf reads it, then it refuses, naming the three forms", () => {
   expect(thrown(() => endingOf('{"id":"c1","interrupted":false}'))).toEqual({
     type: WrongMessage,
     message: ENDING,
@@ -159,7 +204,7 @@ test("Given a handoff with spaces at its ends, when handoffOf reads it, then it 
 test("Given a handoff of no text, when handoffOf reads it, then it refuses, naming its text", () => {
   expect(thrown(() => handoffOf('{"id":"c1","handoff":""}'))).toEqual({
     type: WrongMessage,
-    message: 'a handoff\'s "handoff" must be the text that Claude Code handed the question on with',
+    message: 'a handoff\'s "handoff" must be the text that Claude Code handed the comment on with',
   });
 });
 
@@ -213,6 +258,62 @@ test("Given a page's answer to a card with no answers, when chosenOf reads it, t
     message:
       "a choice's \"answers\" must be an object that maps each question's text to its answer's text",
   });
+});
+
+const ASKED = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
+const ASKED_REFUSAL =
+  'a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }';
+
+test("Given a permission request, when permissionAskedOf reads it, then it gives the id and the request", () => {
+  expect(permissionAskedOf(JSON.stringify({ id: "c1", ...ASKED }))).toEqual({
+    id: "c1",
+    asked: ASKED,
+  });
+});
+
+test("Given a permission request of no tool, when permissionAskedOf reads it, then it refuses, naming the request's form", () => {
+  expect(thrown(() => permissionAskedOf(JSON.stringify({ id: "c1", ...ASKED, tool: "" })))).toEqual(
+    { type: WrongMessage, message: ASKED_REFUSAL },
+  );
+});
+
+test("Given a permission request whose input is text, when permissionAskedOf reads it, then it refuses, naming the request's form", () => {
+  expect(
+    thrown(() => permissionAskedOf(JSON.stringify({ id: "c1", ...ASKED, input: "touch" }))),
+  ).toEqual({ type: WrongMessage, message: ASKED_REFUSAL });
+});
+
+test("Given a permission request with no id, when permissionAskedOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => permissionAskedOf(JSON.stringify(ASKED)))).toEqual({
+    type: WrongMessage,
+    message: "a permission request's \"id\" must be a command's id",
+  });
+});
+
+test("Given a permission request's end, when permissionEndOf reads it, then it gives the id and the request", () => {
+  expect(permissionEndOf(JSON.stringify({ id: "c1", request: "p1" }))).toEqual({
+    id: "c1",
+    request: "p1",
+  });
+});
+
+test("Given a permission request's end with no request, when permissionEndOf reads it, then it refuses, naming the request", () => {
+  expect(thrown(() => permissionEndOf(JSON.stringify({ id: "c1" })))).toEqual({
+    type: WrongMessage,
+    message:
+      'an ended permission request\'s "request" must be the id that the mod gave the request',
+  });
+});
+
+test("Given the page's decision, when permittedOf reads it, then it gives the id, the request, and the decision", () => {
+  const permitted = { id: "c1", request: "p1", decision: "deny" as const };
+  expect(permittedOf(JSON.stringify(permitted))).toEqual(permitted);
+});
+
+test("Given the page's decision of ask, when permittedOf reads it, then it refuses, naming the decisions", () => {
+  expect(
+    thrown(() => permittedOf(JSON.stringify({ id: "c1", request: "p1", decision: "ask" }))),
+  ).toEqual({ type: WrongMessage, message: 'a decision\'s "decision" must be "allow" or "deny"' });
 });
 
 test("Given an object whose error is text, when isRefusal reads it, then it is a refusal", () => {

@@ -356,12 +356,18 @@ test("Given a comment, when the mod tells its result, then the stream tells the 
   ]);
 });
 
-test("Given a comment, when the mod tells it was refused, then the stream tells it resolved, then the result", async () => {
-  const { server, id } = await withComment();
+/** Has the mod tell that the session refused the comment `id`, and gives what the stream told. */
+async function refusedOf(server: Server, id: string) {
   const events = await eventsOf(server, 3, () =>
     server.tell("/results", { method: "POST", ...json({ id, result: { error: "no" } }) }),
   );
   await server.stop();
+  return events;
+}
+
+test("Given a comment, when the mod tells it was refused, then the stream tells it resolved, then the result", async () => {
+  const { server, id } = await withComment();
+  const events = await refusedOf(server, id);
   expect(events.slice(1)).toEqual([
     { event: "resolved", data: { id } },
     { event: "result", data: { id, result: { error: "no" } } },
@@ -391,6 +397,62 @@ test("Given a comment, when the mod tells its step, its quick word, its handoff 
     [{ ...exchange, progress: "waiting", interim: "Busy.", handoff: "Handed on." }],
     [{ ...exchange, interim: "Busy.", handoff: "Handed on.", answer: "Because." }],
   ]);
+});
+
+test("Given a comment whose work failed, when the page sends it again and the mod pulls, then the page gets 202 with the comment's id, the stream tells the thread failed and then taken, and the mod gets the comment again under its id", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/commands");
+  let sent: unknown;
+  const events = await eventsOf(server, 3, async () => {
+    await server.tell("/answers", { method: "POST", ...json({ id, failed: "spot: it failed." }) });
+    const response = await server.ask("/api/commands", {
+      method: "POST",
+      ...json({ command: "again", params: { exchange: id } }),
+    });
+    sent = { status: response.status, body: await response.json() };
+  });
+  const pulled = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect([sent, events.slice(1).map((each) => each.data.exchanges), pulled]).toEqual([
+    { status: 202, body: { id } },
+    [
+      [{ id, comment: "Why?", failed: "spot: it failed." }],
+      [{ id, comment: "Why?", progress: "taken" }],
+    ],
+    [{ id, command: "comment", params: { path: "a.md", comment: "Why?" } }],
+  ]);
+});
+
+test("Given a comment sent again, when the mod tells the session refused it, then the stream tells the thread with the comment failed for why, then the result", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/answers", { method: "POST", ...json({ id, interrupted: true }) });
+  await server.ask("/api/commands", {
+    method: "POST",
+    ...json({ command: "again", params: { exchange: id } }),
+  });
+  const events = await refusedOf(server, id);
+  expect(events.slice(1)).toEqual([
+    {
+      event: "thread",
+      data: { id, path: "a.md", exchanges: [{ id, comment: "Why?", failed: "no" }] },
+    },
+    { event: "result", data: { id, result: { error: "no" } } },
+  ]);
+});
+
+test("Given a comment still at work, when the page sends it again, then it is refused with 400, naming what it sends again", async () => {
+  const { server, id } = await withComment();
+  const read = await answerOf(
+    await server.ask("/api/commands", {
+      method: "POST",
+      ...json({ command: "again", params: { exchange: id } }),
+    }),
+  );
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: a command to send again must name by its "exchange" the id of a comment or reply on the page whose work was interrupted or failed',
+  });
 });
 
 const COLOR = {
@@ -511,6 +573,107 @@ test("Given a card that the last run left open, when the server starts again, th
       exchanges: [{ id, comment: "Pick one.", choices: [{ questions: [COLOR], ended: true }] }],
     },
   ]);
+});
+
+const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
+
+/**
+ * Has the mod ask the permission BASH for the comment `id`, and gives its wait, as `waited`, once
+ * the server holds the card, as the page then finds it.
+ */
+async function asked(server: Server, id: string): Promise<{ waited: Promise<Response> }> {
+  const waited = server.tell("/permissions", { method: "POST", ...json({ id, ...BASH }) });
+  let threads: Array<{ exchanges: Array<{ permissions?: unknown }> }> = [];
+  while (threads[0]?.exchanges[0]?.permissions === undefined) {
+    threads = (await eventsOf(server, 1))[0]?.data.threads;
+  }
+  return { waited };
+}
+
+test("Given a comment whose work asks a permission, when the page allows it, then the page gets 202, the mod's wait answers with allow, and the stream that showed the open card tells the thread with the card allowed", async () => {
+  const { server, id } = await withComment();
+  const { waited } = await asked(server, id);
+  let answered = { status: 0, text: "" };
+  const events = await eventsOf(server, 2, async () => {
+    answered = await answerOf(
+      await server.ask("/api/permissions", {
+        method: "POST",
+        ...json({ id, request: "p1", decision: "allow" }),
+      }),
+    );
+  });
+  const wait = await answerOf(await waited);
+  await server.stop();
+  expect([answered, wait, events.map((each) => each.data)]).toEqual([
+    { status: 202, text: "" },
+    { status: 200, text: '{"decision":"allow"}' },
+    [
+      expect.objectContaining({
+        threads: [
+          expect.objectContaining({
+            exchanges: [expect.objectContaining({ permissions: [BASH] })],
+          }),
+        ],
+      }),
+      expect.objectContaining({
+        exchanges: [
+          expect.objectContaining({ permissions: [{ ...BASH, decision: "allow", ended: true }] }),
+        ],
+      }),
+    ],
+  ]);
+});
+
+test("Given an open permission request, when the mod tells that it was settled elsewhere, then the mod's wait answers with no decision and the card ends with none", async () => {
+  const { server, id } = await withComment();
+  const { waited } = await asked(server, id);
+  const told = await answerOf(
+    await server.tell("/permission-ends", { method: "POST", ...json({ id, request: "p1" }) }),
+  );
+  const wait = await answerOf(await waited);
+  const events = await eventsOf(server, 1);
+  await server.stop();
+  expect([told, wait, events[0]?.data.threads[0].exchanges[0].permissions]).toEqual([
+    { status: 204, text: "" },
+    { status: 200, text: "{}" },
+    [{ ...BASH, ended: true }],
+  ]);
+});
+
+test("Given a permission request settled elsewhere, when the page denies it, then it is refused with 409", async () => {
+  const { server, id } = await withComment();
+  const { waited } = await asked(server, id);
+  await server.tell("/permission-ends", { method: "POST", ...json({ id, request: "p1" }) });
+  await waited;
+  const answered = await answerOf(
+    await server.ask("/api/permissions", {
+      method: "POST",
+      ...json({ id, request: "p1", decision: "deny" }),
+    }),
+  );
+  await server.stop();
+  expect(answered).toEqual({ status: 409, text: "spot: the permission request has ended" });
+});
+
+test("Given no thread holds the id, when the mod asks a permission, then its wait answers at once with no decision", async () => {
+  const server = await startServer(newRepository());
+  const wait = await answerOf(
+    await server.tell("/permissions", { method: "POST", ...json({ id: "a", ...BASH }) }),
+  );
+  await server.stop();
+  expect(wait).toEqual({ status: 200, text: "{}" });
+});
+
+test("Given a permission request of no tool, when the mod asks it, then it is refused with 400, naming the request's form", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(
+    await server.tell("/permissions", { method: "POST", ...json({ id: "a", ...BASH, tool: "" }) }),
+  );
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }',
+  });
 });
 
 test("Given a step that the mod doesn't take, when the mod tells it, then it is refused with 400, naming the steps", async () => {
@@ -653,4 +816,84 @@ test("Given a .spot/ where state.json can't be written, when the page puts where
   const response = await server.ask("/api/view", { method: "PUT", ...json({ seen: [] }) });
   await server.stop();
   expect(response.status).toBe(500);
+});
+
+/** Has the comment's work run, as the mod tells it once its turn starts, the comment pulled. */
+async function running(server: Server, id: string): Promise<void> {
+  await server.tell("/commands");
+  await server.tell("/progress", { method: "POST", ...json({ id, progress: "running" }) });
+}
+
+test("Given a comment whose work runs, when the page stops it and the mod pulls, then the page gets 202, the mod gets the stop of the comment's work, and the thread stays as it stood", async () => {
+  const { server, id } = await withComment();
+  await running(server, id);
+  const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: "POST" }));
+  const pulled = await (await server.tell("/commands")).json();
+  const events = await eventsOf(server, 1);
+  await server.stop();
+  expect([answered, pulled, events[0]?.data.threads]).toEqual([
+    { status: 202, text: "" },
+    [{ id, command: "stop", params: { exchanges: [id] } }],
+    [{ id, path: "a.md", exchanges: [{ id, comment: "Why?", progress: "running" }] }],
+  ]);
+});
+
+test("Given a comment that waits for Claude Code, when the page stops its thread, then it is refused with 409 and the mod gets nothing", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/commands");
+  const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: "POST" }));
+  const pulled = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect([answered, pulled]).toEqual([
+    { status: 409, text: "spot: no work of Claude Code's runs in the thread" },
+    [],
+  ]);
+});
+
+test("Given no thread of the id, when the page stops it, then it is refused with 404", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.ask("/api/threads/none/stop", { method: "POST" }));
+  await server.stop();
+  expect(read).toEqual({ status: 404, text: "spot: no such thread on the page" });
+});
+
+test("Given a comment whose work runs and asks a permission, when the page resolves its thread, then the page gets 204, the mod's wait answers with no decision, the mod gets the stop of the comment's work, and the stream tells it resolved", async () => {
+  const { server, id } = await withComment();
+  await running(server, id);
+  const { waited } = await asked(server, id);
+  let status = 0;
+  const events = await eventsOf(server, 3, async () => {
+    status = (await server.ask(`/api/threads/${id}`, { method: "DELETE" })).status;
+  });
+  const wait = await answerOf(await waited);
+  const pulled = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect([status, wait, pulled, events.slice(1)]).toEqual([
+    204,
+    { status: 200, text: "{}" },
+    [{ id, command: "stop", params: { exchanges: [id] } }],
+    [
+      {
+        event: "thread",
+        data: {
+          id,
+          path: "a.md",
+          exchanges: [
+            { id, comment: "Why?", progress: "running", permissions: [{ ...BASH, ended: true }] },
+          ],
+        },
+      },
+      { event: "resolved", data: { id } },
+    ],
+  ]);
+});
+
+test("Given a comment whose work has ended, when the page resolves its thread, then the mod gets nothing", async () => {
+  const { server, id } = await withComment();
+  await running(server, id);
+  await server.tell("/answers", { method: "POST", ...json({ id, answer: "As it counts." }) });
+  await server.ask(`/api/threads/${id}`, { method: "DELETE" });
+  const pulled = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect(pulled).toEqual([]);
 });

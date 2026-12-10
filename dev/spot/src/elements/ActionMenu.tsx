@@ -1,11 +1,11 @@
-// How a menu of actions looks that opens under what it's about, each action its name over a line that
-// says what it does, as UI SDK's menu does.
+// How a menu of actions looks that opens under what it's about, each action its name, as UI SDK's
+// menu does.
 import type { JSX } from "@solidjs/web";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/solid/menu";
 import { For } from "solid-js";
 
-/** An action of the menu: its `value`, its `name`, and a line that says what it does. */
-export type Action = { value: string; name: string; description: string };
+/** An action of the menu: its `value` and its `name`. */
+export type Action = { value: string; name: string };
 
 /**
  * A button showing `children`, named by `label` to screen readers, that opens a menu of `actions`
@@ -30,14 +30,8 @@ export default function ActionMenu(props: {
       <MenuContent align="end" class="w-72 rounded-panel">
         <For each={props.actions}>
           {(action) => (
-            <MenuItem
-              value={action.value}
-              label={action.name}
-              disabled={props.disabled}
-              class="flex-col items-start gap-0.5 py-1.5 whitespace-normal"
-            >
-              <span class="font-medium">{action.name}</span>
-              <span class="text-small text-ink-muted">{action.description}</span>
+            <MenuItem value={action.value} label={action.name} disabled={props.disabled}>
+              {action.name}
             </MenuItem>
           )}
         </For>

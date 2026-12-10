@@ -2,8 +2,10 @@
 // that /spot:up gives with its token, imported before the page's modules, as they read the window
 // as they load; and the double of its fetch, which answers each request of the page with a reply
 // that spot's real server gave, from recorded/spot-server-0.1.0.json, for the HTML view from
-// recorded/spot-server-0.2.0-html-view.json, and for the card for Claude Code's choices from
-// recorded/spot-server-0.2.0-choices.json, and fails as Chromium fails where the server has
+// recorded/spot-server-0.2.0-html-view.json, for the card for Claude Code's choices from
+// recorded/spot-server-0.2.0-choices.json, for the card for its permission requests from
+// recorded/spot-server-0.2.0-permissions.json, and for Stop in a thread from
+// recorded/spot-server-0.2.0-stop.json, and fails as Chromium fails where the server has
 // stopped, from recorded/chromium-159.json, each file saying how it was recorded. A stream that
 // the server ends gives each recorded event, then ends, as the Streams Standard's reader of a body
 // that ended does: https://streams.spec.whatwg.org/#default-reader-read.
@@ -14,6 +16,8 @@ import chromium from "./recorded/chromium-159.json";
 import server from "./recorded/spot-server-0.1.0.json";
 import choices from "./recorded/spot-server-0.2.0-choices.json";
 import htmlView from "./recorded/spot-server-0.2.0-html-view.json";
+import permissions from "./recorded/spot-server-0.2.0-permissions.json";
+import stop from "./recorded/spot-server-0.2.0-stop.json";
 
 /** The token of the address that the page is opened at. */
 export const TOKEN = "PM0mWATtMWrk8ORqrghs0A";
@@ -22,7 +26,13 @@ export const PAGE = `http://127.0.0.1:7612/#token=${TOKEN}`;
 
 GlobalRegistrator.register({ url: PAGE });
 
-const replies = { ...server.replies, ...htmlView.replies, ...choices.replies };
+const replies = {
+  ...server.replies,
+  ...htmlView.replies,
+  ...choices.replies,
+  ...permissions.replies,
+  ...stop.replies,
+};
 
 /** The name of a recorded reply of spot's server. */
 export type ReplyName = keyof typeof replies;
@@ -43,6 +53,7 @@ type Way =
       reply: ReplyName;
       then?: "stays open" | "the server stops" | "the server ends it";
       changed?: { event: string; data: unknown };
+      id?: string;
     }
   | { fails: "the server stopped" };
 
@@ -78,6 +89,16 @@ export function replyThenEnd(name: ReplyName): void {
  */
 export function replyChanged(name: ReplyName, event: string, data: unknown): void {
   ways.push({ reply: name, then: "stays open", changed: { event, data } });
+}
+
+/**
+ * Has the next request of the page answer with the recorded reply `name` to a command, which gives
+ * the command's id, with `id` in place of the recorded one, as where a case's Given names several
+ * commands that wait for their results at once, each under an id of its own, as the server gives
+ * each.
+ */
+export function replyWithId(name: ReplyName, id: string): void {
+  ways.push({ reply: name, then: "stays open", id });
 }
 
 /** Has the next request of the page fail as it does once the server has stopped. */
@@ -178,6 +199,7 @@ function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | 
     const body = way.changed === undefined ? recorded.body : changedIn(recorded.body, way.changed);
     return streamOf(body, way, signal);
   }
+  if (way.id !== undefined) return JSON.stringify({ ...JSON.parse(recorded.body), id: way.id });
   return recorded.status === 204 ? null : recorded.body;
 }
 

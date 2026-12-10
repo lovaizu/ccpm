@@ -6,12 +6,23 @@ import Button from "../../elements/Button";
 import Markdown, { type ShowImage } from "../../elements/Markdown";
 import Spinner from "../../elements/Spinner";
 import { t } from "../../i18n/language";
-import { reply, resolve, seeAnswers, type Exchange, type Thread } from "../../state/feedback";
+import {
+  isUnfinished,
+  isWorking,
+  reply,
+  resolve,
+  seeAnswers,
+  sendAgain,
+  stop,
+  type Exchange,
+  type Thread,
+} from "../../state/feedback";
 import { showError } from "../../state/notices";
 import { useFileLinks } from "../../state/picked";
 import FileImage from "../file/FileImage";
 import ChoiceCard from "./ChoiceCard";
 import MessageForm from "./MessageForm";
+import PermissionCard from "./PermissionCard";
 import { nameOfThread } from "./place";
 
 function Note(props: { text: string }) {
@@ -41,6 +52,9 @@ function Answer(props: { exchange: Exchange }) {
       <Match when={props.exchange.interrupted}>
         <Note text={t("thread.interrupted")} />
       </Match>
+      <Match when={props.exchange.failed}>
+        {(failed) => <Note text={t("thread.failed", failed())} />}
+      </Match>
       <Match when={props.exchange.progress === "running"}>
         <Spinner label={t("thread.working")} />
       </Match>
@@ -54,14 +68,35 @@ function Answer(props: { exchange: Exchange }) {
   );
 }
 
+function SendAgain(props: { exchange: Exchange }) {
+  const send = async () => {
+    const { taken } = await sendAgain(props.exchange.id);
+    void taken.catch(showError);
+  };
+  return (
+    <Show when={isUnfinished(props.exchange)}>
+      <div>
+        <Button
+          onClick={() => send().catch(showError)}
+          pendingAnnouncement={t("thread.sendingAgain")}
+        >
+          {t("thread.sendAgain")}
+        </Button>
+      </div>
+    </Show>
+  );
+}
+
 /**
  * Shows `thread` as a chat: each comment and reply in the order sent, each followed by Claude Code's
- * quick word and its handoff, where they came, muted, then by each card of questions that its turn
- * asked, then by its answer, or that the user interrupted its turn, and before that by where it
- * stands. While `open` is true, as the user sees it, its messages scroll within it to the newest,
- * and it counts each answer in it as seen. A reply, sent as MessageForm sends, goes to the session
- * as the thread's next prompt, and Resolve takes the thread off the page, each notifying the user
- * of why where it fails.
+ * quick word and its handoff, where they came, muted, then by each card of questions that its turns
+ * asked, then by each card of a permission request that its turns and subagents made, then by its
+ * answer, or that the user interrupted its work or why it failed, with a button to send it again,
+ * and before that by where it stands. While `open` is true, as the user sees it,
+ * its messages scroll within it to the newest, and it counts each answer in it as seen. A reply,
+ * sent as MessageForm sends, goes to the session as the thread's next prompt; Stop, there while
+ * Claude Code's work in the thread runs, stops it; and Resolve takes the thread off the page, its
+ * work stopped, each notifying the user of why where it fails.
  */
 export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   const [draft, setDraft] = createSignal("");
@@ -72,7 +107,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
     props.open
       ? props.thread.exchanges.map(
           (each) =>
-            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.answer ?? ""}:${each.interrupted}`,
+            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.permissions?.map((permission) => permission.ended).join()}:${each.answer ?? ""}:${each.interrupted}:${each.failed ?? ""}`,
         )
       : [];
   createEffect(shown, (now) => {
@@ -89,6 +124,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
     },
   );
   const resolveThread = () => resolve(props.thread.id).catch(showError);
+  const stopThread = () => stop(props.thread.id).catch(showError);
   const send = async () => {
     const { taken } = await reply(props.thread.id, draft());
     setDraft("");
@@ -106,7 +142,11 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
               <For each={exchange.choices ?? []}>
                 {(choice) => <ChoiceCard id={exchange.id} choice={choice} />}
               </For>
+              <For each={exchange.permissions ?? []}>
+                {(permission) => <PermissionCard id={exchange.id} permission={permission} />}
+              </For>
               <Answer exchange={exchange} />
+              <SendAgain exchange={exchange} />
             </li>
           )}
         </For>
@@ -119,13 +159,16 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
           sendLabel={t("message.reply")}
           onSend={send}
           actions={
-            <Button
-              onClick={resolveThread}
-              pendingAnnouncement={t("thread.resolving")}
-              hint={t("thread.resolveDoes")}
-            >
-              {t("thread.resolve")}
-            </Button>
+            <>
+              <Show when={props.thread.exchanges.some(isWorking)}>
+                <Button onClick={stopThread} pendingAnnouncement={t("thread.stopping")}>
+                  {t("thread.stop")}
+                </Button>
+              </Show>
+              <Button onClick={resolveThread} pendingAnnouncement={t("thread.resolving")}>
+                {t("thread.resolve")}
+              </Button>
+            </>
           }
         />
       </div>

@@ -403,9 +403,17 @@ test("Given a comment running, when its turn is interrupted, then it holds inter
   expect(threads.all()[0]?.exchanges).toEqual([{ id: "t1", comment: "Why?", interrupted: true }]);
 });
 
+test("Given a comment running, when its work fails, then it holds why in place of where it stood", () => {
+  const { threads } = openedTaken();
+  threads.end("t1", { failed: "spot: an error ended Claude Code's turn." });
+  expect(threads.all()[0]?.exchanges).toEqual([
+    { id: "t1", comment: "Why?", failed: "spot: an error ended Claude Code's turn." },
+  ]);
+});
+
 test("Given a thread that a comment opened, when the comment is withdrawn, then the thread leaves the page and resolved is told", () => {
   const { threads, told } = openedTaken();
-  threads.withdraw("t1");
+  threads.withdraw("t1", "spot: Claude Code didn't take the comment");
   expect([threads.all(), told]).toEqual([[], [["resolved", { id: "t1" }]]]);
 });
 
@@ -413,13 +421,13 @@ test("Given a thread with a reply, when the reply is withdrawn, then the thread 
   const { threads, told } = openedTaken();
   threads.take("r1", { command: "reply", params: { thread: "t1", comment: "And?" } });
   told.length = 0;
-  threads.withdraw("r1");
+  threads.withdraw("r1", "spot: Claude Code didn't take the reply");
   expect(told).toEqual([["thread", standing("taken")]]);
 });
 
 test("Given no thread holds the id, when it is withdrawn, then nothing is told", () => {
   const { threads, told } = openedTaken();
-  threads.withdraw("x");
+  threads.withdraw("x", "spot: Claude Code didn't take the comment");
   expect(told).toEqual([]);
 });
 
@@ -630,4 +638,246 @@ test("Given a card that ended, when the mod ends it again, then nothing is told"
   told.length = 0;
   threads.endChoice("c1", { [COLOR.question]: "Blue" });
   expect(told).toEqual([]);
+});
+
+const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
+const EDIT = { request: "p2", tool: "Edit", input: { file_path: "/work/a.md" } };
+
+test("Given threads that the last run left with a permission request still open and one denied, when the server starts with them, then the open one ends with no decision and the denied one stays", () => {
+  const denied = { ...EDIT, decision: "deny" as const, ended: true as const };
+  const { threads } = threadsOf([
+    {
+      id: "c1",
+      exchanges: [{ id: "c1", comment: "Make it.", permissions: [denied, { ...BASH }] }],
+    },
+  ]);
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([denied, { ...BASH, ended: true }]);
+});
+
+test("Given a comment running, when its work makes a permission request, then it holds an open card of it, the thread is told, and it gives true", () => {
+  const { threads, told } = running();
+  const opened = threads.requestPermission("c1", BASH);
+  const thread = {
+    id: "c1",
+    exchanges: [{ id: "c1", comment: "Pick one.", progress: "running", permissions: [BASH] }],
+  };
+  expect([opened, told, threads.all()] as unknown).toEqual([true, [["thread", thread]], [thread]]);
+});
+
+test("Given a comment with an open permission request, when its work makes another, then both are open, the new one after", () => {
+  const { threads } = running();
+  threads.requestPermission("c1", BASH);
+  threads.requestPermission("c1", EDIT);
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([BASH, EDIT]);
+});
+
+test("Given no thread holds the id, when a permission request comes, then nothing is told and it gives false", () => {
+  const { threads, told } = threadsOf();
+  expect([threads.requestPermission("c1", BASH), told]).toEqual([false, []]);
+});
+
+test("Given an open permission request, when the page allows it, then the card ends with allow, the thread is told, and it gives true", () => {
+  const { threads, told } = running();
+  threads.requestPermission("c1", BASH);
+  told.length = 0;
+  const ended = threads.endPermission("c1", "p1", "allow");
+  const permissions = [{ ...BASH, decision: "allow", ended: true }];
+  expect([ended, told]).toEqual([
+    true,
+    [
+      [
+        "thread",
+        {
+          id: "c1",
+          exchanges: [{ id: "c1", comment: "Pick one.", progress: "running", permissions }],
+        },
+      ],
+    ],
+  ]);
+});
+
+test("Given an open permission request, when it is settled elsewhere, then the card ends with no decision", () => {
+  const { threads } = running();
+  threads.requestPermission("c1", BASH);
+  threads.endPermission("c1", "p1", undefined);
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([{ ...BASH, ended: true }]);
+});
+
+test("Given two open permission requests, when the page denies the second, then only the second ends", () => {
+  const { threads } = running();
+  threads.requestPermission("c1", BASH);
+  threads.requestPermission("c1", EDIT);
+  threads.endPermission("c1", "p2", "deny");
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([
+    BASH,
+    { ...EDIT, decision: "deny", ended: true },
+  ]);
+});
+
+test("Given a permission request that ended, when it is ended again, then nothing is told and it gives false", () => {
+  const { threads, told } = running();
+  threads.requestPermission("c1", BASH);
+  threads.endPermission("c1", "p1", undefined);
+  told.length = 0;
+  expect([threads.endPermission("c1", "p1", "allow"), told]).toEqual([false, []]);
+});
+
+test("Given a comment with no permission request, when a request of it is ended, then it gives false", () => {
+  const { threads } = running();
+  expect(threads.endPermission("c1", "p1", "allow")).toBe(false);
+});
+
+test("Given no thread holds the id, when a permission request of it is ended, then it gives false", () => {
+  const { threads } = threadsOf();
+  expect(threads.endPermission("c1", "p1", "allow")).toBe(false);
+});
+
+// A thread on lines of a.md whose comment was answered and whose reply's work ended as `ending`
+// after its handoff and a card.
+function replyEnded(ending: Record<string, unknown>): { threads: Threads; told: Told[] } {
+  return threadsOf([
+    {
+      id: "t1",
+      path: "a.md",
+      lines: { start: 2, end: 2 },
+      exchanges: [
+        { id: "t1", comment: "Why?", answer: "Because." },
+        {
+          id: "r1",
+          comment: "Change it.",
+          handoff: "Handed on.",
+          choices: [{ questions: [], ended: true }],
+          ...ending,
+        },
+      ],
+    },
+  ]);
+}
+
+test("Given a reply whose work failed, when the page sends it again, then it stands taken with none of what its work said, the thread is told, and the mod gets the reply under its own id with the thread before it", () => {
+  const { threads, told } = replyEnded({ failed: "spot: it failed." });
+  const held = threads.sendAgain({ exchange: "r1" });
+  const again = {
+    id: "t1",
+    path: "a.md",
+    lines: { start: 2, end: 2 },
+    exchanges: [
+      { id: "t1", comment: "Why?", answer: "Because." },
+      { id: "r1", comment: "Change it.", progress: "taken" },
+    ],
+  };
+  expect([held, told]).toEqual([
+    {
+      id: "r1",
+      command: "reply",
+      params: {
+        path: "a.md",
+        start: 2,
+        end: 2,
+        earlier: [{ comment: "Why?", answer: "Because." }],
+        comment: "Change it.",
+      },
+    },
+    [["thread", again]],
+  ]);
+});
+
+test("Given a comment that opened its thread, interrupted, when the page sends it again, then the mod gets the comment under its own id, with its place", () => {
+  const { threads } = threadsOf([
+    {
+      id: "t1",
+      path: "a.md",
+      exchanges: [{ id: "t1", comment: "Why?", interrupted: true }],
+    },
+  ]);
+  expect(threads.sendAgain({ exchange: "t1" })).toEqual({
+    id: "t1",
+    command: "comment",
+    params: { path: "a.md", comment: "Why?" },
+  });
+});
+
+const NOT_AGAIN =
+  'a command to send again must name by its "exchange" the id of a comment or reply on the page whose work was interrupted or failed';
+
+test("Given a reply answered, when the page sends it again, then it refuses, naming what it sends again, and tells nothing", () => {
+  const { threads, told } = replyEnded({ answer: "Done." });
+  expect([thrown(() => threads.sendAgain({ exchange: "r1" })), told]).toEqual([
+    { type: WrongMessage, message: NOT_AGAIN },
+    [],
+  ]);
+});
+
+test("Given no comment or reply of the id, when the page sends it again, then it refuses, naming what it sends again", () => {
+  const { threads } = replyEnded({ failed: "spot: it failed." });
+  expect(thrown(() => threads.sendAgain({ exchange: "x" }))).toEqual({
+    type: WrongMessage,
+    message: NOT_AGAIN,
+  });
+});
+
+test("Given a command to send again that names no id, when the server takes it, then it refuses, naming what it sends again", () => {
+  const { threads } = replyEnded({ failed: "spot: it failed." });
+  expect(thrown(() => threads.sendAgain({}))).toEqual({ type: WrongMessage, message: NOT_AGAIN });
+});
+
+test("Given a reply sent again, when the session doesn't take it, then it stays in its thread, failed with why", () => {
+  const { threads } = replyEnded({ failed: "spot: it failed." });
+  threads.sendAgain({ exchange: "r1" });
+  threads.withdraw("r1", "spot: Claude Code didn't take the reply");
+  expect(threads.all()[0]?.exchanges[1]).toEqual({
+    id: "r1",
+    comment: "Change it.",
+    failed: "spot: Claude Code didn't take the reply",
+  });
+});
+
+test("Given a reply sent again whose work then ended, when the same id is withdrawn, then it leaves the thread, as it is sent again no longer", () => {
+  const { threads } = replyEnded({ failed: "spot: it failed." });
+  threads.sendAgain({ exchange: "r1" });
+  threads.end("r1", { answer: "Done." });
+  threads.withdraw("r1", "spot: Claude Code didn't take the reply");
+  expect(threads.all()[0]?.exchanges.map((exchange) => exchange.id)).toEqual(["t1"]);
+});
+
+test("Given a thread whose comment was answered and whose reply runs, when its work is asked for, then it gives the reply's id alone", () => {
+  const { threads } = openedTaken();
+  threads.end("t1", { answer: "As it counts." });
+  threads.take("r1", { command: "reply", params: { thread: "t1", comment: "And?" } });
+  threads.advance("r1", "running");
+  expect(threads.working("t1")).toEqual(["r1"]);
+});
+
+test.each([
+  ["taken", undefined],
+  ["waiting", "waiting" as const],
+])(
+  "Given a thread whose comment stands %s, when its work is asked for, then it gives none",
+  (_, progress) => {
+    const { threads } = openedTaken();
+    if (progress !== undefined) threads.advance("t1", progress);
+    expect(threads.working("t1")).toEqual([]);
+  },
+);
+
+test("Given no thread of the id, when its work is asked for, then it gives undefined", () => {
+  const { threads } = openedTaken();
+  expect(threads.working("x")).toBeUndefined();
+});
+
+test("Given a thread with an ended permission request and two open, when its open ones are asked for, then it gives the open ones in the order made", () => {
+  const { threads } = running();
+  threads.requestPermission("c1", BASH);
+  threads.requestPermission("c1", EDIT);
+  threads.requestPermission("c1", { ...BASH, request: "p3" });
+  threads.endPermission("c1", "p1", "allow");
+  expect(threads.openPermissions("c1")).toEqual([
+    { id: "c1", request: "p2" },
+    { id: "c1", request: "p3" },
+  ]);
+});
+
+test("Given no thread of the id, when its open permission requests are asked for, then it gives none", () => {
+  const { threads } = threadsOf();
+  expect(threads.openPermissions("x")).toEqual([]);
 });

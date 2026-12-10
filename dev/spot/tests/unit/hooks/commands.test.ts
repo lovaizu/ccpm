@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { idOfPrompt, routeOf } from "../../../../../plugins/spot/hooks/commands";
+import { idOfPrompt, reportText, routeOf } from "../../../../../plugins/spot/hooks/commands";
+import { translatedOf, translateRequest } from "../../../../../plugins/spot/hooks/translate";
 import { thrown } from "../thrown";
 
 const ID = "16327cd5-aec0-48d6-8720-7627ac96265f";
@@ -24,6 +25,14 @@ test("Given the scripts' commands, when their routes are read, then each runs it
     { to: "script", script: "pr" },
     { to: "script", script: "diff" },
   ]);
+});
+
+test("Given translate, when its route is read, then it asks a model for Haiku's translation of the block", () => {
+  expect(routeOf("translate")).toEqual({
+    to: "model",
+    request: translateRequest,
+    result: translatedOf,
+  });
 });
 
 test("Given compact and clear, when their routes are read, then each runs Claude Code's slash command of its name", () => {
@@ -211,4 +220,15 @@ test("Given the text of a turn that a comment of spot's on the pull request's di
 
 test("Given the text of the user's own prompt, when its id is read, then there is none", () => {
   expect(idOfPrompt("Reply with the word ok only.")).toBeUndefined();
+});
+
+test("Given a subagent's report on a comment, when the mod writes its prompt, then it names the comment's id and holds the report, then the comment", () => {
+  const comment = `A comment from spot on a.md, line 2 (${ID}):\n\nWhy?`;
+  expect(reportText(ID, comment, "Because.")).toBe(
+    `A subagent's report on a comment from spot (${ID}):\n\n<report>\nBecause.\n</report>\n\nThe comment that it works on:\n\n<comment>\n${comment}\n</comment>`,
+  );
+});
+
+test("Given the text of a turn that a subagent's report on a comment started, when its id is read, then it is the comment's", () => {
+  expect(idOfPrompt(reportText(ID, "Why?", "Because."))).toBe(ID);
 });

@@ -50,16 +50,13 @@ const ja: Messages = {
     hint: (said) => `コンテキスト使用量: ${said}`,
     menu: "コンテキスト使用量、会話の圧縮・クリア",
     compact: "会話を圧縮",
-    compactDoes: "ここまでの会話を要約して、コンテキストを空けます。",
     compactWaits: "Claude Code が空いたら圧縮します",
     compacting: "圧縮中",
     clear: "会話をクリア",
-    clearDoes: "新しい会話を始めます。このページのスレッドは残ります。",
     clearWaits: "Claude Code が空いたらクリアします",
     clearing: "クリア中",
   },
   file: {
-    pick: "ファイルを選び、行をクリックしてコメントします（Shift+クリックで範囲、+ でファイル全体）。Markdown はプレビューで開き、ブロックや表のセルをクリックしてコメントするか、「ソース」に切り替えます。HTML ファイルは見たままの姿で開き、ヘッダーの「ポイント」をオンにして要素をクリックするとコメントできます。",
     loading: "ファイルを読み込み中",
     empty: "このファイルは空です。",
     view: "ファイルの表示",
@@ -67,7 +64,7 @@ const ja: Messages = {
     source: "ソース",
     rendered: "プレビュー",
     point: "ポイント",
-    pointDoes: "ページの部分をクリックして、そのソース行にコメントします。Esc でやめます。",
+    translate: "翻訳",
     pickedChanged:
       "spot: ページが表示したあとにこのファイルが変わったため、選んだ部分は今は別の行にあるかもしれません。ページが今のファイルを表示してから、もう一度選んでください。",
     pickedOutside:
@@ -78,7 +75,6 @@ const ja: Messages = {
     diagramFailed: "この Mermaid 図を描画できません:",
   },
   diff: {
-    pick: "変更されたファイルを選び、差分の行をクリックしてコメントします（Shift+クリックで同じ側の範囲、+ でファイル全体）。",
     loading: "差分を読み込み中",
     same: "このファイルはプルリクエストで変更されていません。",
   },
@@ -126,17 +122,11 @@ const ja: Messages = {
     ask: "Claude Code に質問",
     clear: "コメントをクリア",
     clearing: "コメントをクリア中",
-    empty: "送信したコメントは、対象の横にスレッドとして表示されます。",
-    noQuestion:
-      "+ を押すと、ファイルを開かずに Claude Code に何でも質問できます。回答はここにスレッドとして表示されます。",
     newAnswer: "新しい回答",
     fold: "スレッドを折りたたむ",
     above: (count) => `前のスレッド（上に ${count} 件）`,
     below: (count) => `次のスレッド（下に ${count} 件）`,
     askTitle: (count) => `${count} 件のスレッドを削除しますか？`,
-    askDoes: (path) => `${path} のスレッドをすべて削除します。ほかのファイルのスレッドは残ります。`,
-    askDoesQuestions:
-      "ファイルを開かずにした質問をすべて削除します。ファイルのスレッドは残ります。",
     cancel: "キャンセル",
   },
   message: {
@@ -154,13 +144,17 @@ const ja: Messages = {
   },
   thread: {
     on: (place) => `${place}のスレッド`,
-    interrupted: "Claude Code を中断しました。",
+    interrupted: "Claude Code の作業を止めました。",
+    failed: (why) => `Claude Code はこれを終えられませんでした。${why}`,
+    sendAgain: "もう一度送信",
+    sendingAgain: "もう一度送信中",
     working: "Claude Code が対応中",
     waiting: "Claude Code は作業中です。終わったら渡します。",
     taken: "受け付けました。次に Claude Code に渡します。",
+    stop: "停止",
+    stopping: "停止中",
     resolve: "解決",
     resolving: "解決中",
-    resolveDoes: "スレッドをページから消します",
   },
   choice: {
     card: "Claude Code からの質問",
@@ -170,6 +164,16 @@ const ja: Messages = {
     send: "答えを送る",
     sending: "答えを送信中",
     closed: "答えのないまま質問が閉じました。",
+  },
+  permission: {
+    card: "Claude Code からの許可の確認",
+    asks: (tool) => `Claude Code が ${tool} を使う許可を求めています`,
+    allow: "許可",
+    deny: "拒否",
+    sending: "答えを送信中",
+    allowed: "ここで許可しました。",
+    denied: "ここで拒否しました。",
+    elsewhere: "ターミナルで答えたか、答えのないまま閉じました。",
   },
   notice: {
     region: "通知",

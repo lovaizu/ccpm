@@ -1,0 +1,177 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in spot's README, under How it works, that the session on the page is the one contact that answers each comment itself while subagents do the work, that Claude Code's requests for permission in a turn from the page are answered on a card in its thread, and that a failure or an interruption shows in the thread with a way to send the comment again; add the change under ## [Unreleased] in spot's CHANGELOG.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Say in dev/spot/architecture.md how a comment goes from the session to a background subagent and back through the session to its thread, how changes are taken one at a time in order, how a permission request goes to the page's card and back, and how a failure reaches the thread.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "closed": "canceled"
+    },
+    {
+      "id": "006",
+      "task": "Bring spot's README to what a newcomer needs to decide whether spot fits their work and to start, stating no specification, so that no line says how spot works inside and none is untrue once this work is merged, such as that permission requests show in the terminal alone.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Build with unit tests: the mod starts the subagents whose Agent description starts with \"Change:\" one at a time in the order they came, gives each subagent's report to the session in place of the thread, posts the text the session ends that turn with to the comment's thread, keeps that turn a page prompt's, so that a question it asks shows in the thread and a subagent it starts is tracked, and reports a failed turn or subagent to the server; the server keeps a failed state on the thread and takes the comment sent again; the page shows the failure in the thread with a way to send the comment again; the comment in hooks/register.ts and the description in hooks/hooks.json say what the mod now does. Add the change that the user meets, the failed state and sending again, under ## [Unreleased] in spot's CHANGELOG.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Bring dev/spot/architecture.md to the purpose, intent, and decisions with their reasons that its developers need, stating no specification that the code shows, with this work's decisions: the session talks and subagents do the work, changes go one at a time, and permission requests and failures reach the thread.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 2,
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Take the import of the type Ending from server/relay.ts out of plugins/spot/hooks/register.ts, keeping the type in one place that the mod and the server both read with no runtime of the server's, so that `claude plugin validate plugins/spot --strict` no longer type-checks server/relay.ts as the mod's and passes.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Submit each subagent's report to the session after the agent.report hook has returned, not from inside it, so that Claude Code 2.1.341 takes the report's turn and the session's answer reaches the thread, with a unit test from a record of 2.1.341.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Build with unit tests: the mod takes a permission request in a turn or subagent from a page thread to the server by classic.PermissionRequest, leaves the terminal's dialog open beside it where there is one, and answers with whichever comes first; the server keeps it on its thread; the page shows a card in the thread to allow or deny it. Add the card under ## [Unreleased] in spot's CHANGELOG.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Say in dev/spot/architecture.md's decision on a subagent's choice that the session asks it in the thread in plain words and the user answers by a reply, in place of a card, with the reason the user chose it.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Rewrite the session's instructions in plugins/spot/hooks/handoff.ts so that the session hands each question and change from the page to a background subagent, answers the comment at once, reads each report and writes the answer or the report of the change to the thread itself in one to three plain sentences, and asks in the thread any decision a subagent stops on.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Take out of spot's README's Walkthrough the TODO(rn@ccpm) mark, the session's conversation in the console block, and the prompt's form, which show how spot works inside and, after this work, an edit and a long answer that the session no longer makes, so that the steps say only what the user does and sees.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Build with unit tests: a thread whose comment's or reply's work runs, in a turn or a background subagent, shows Stop beside Resolve; Stop ends that work, the main turn by turn.abort and a background subagent by TaskStop called through $.agent.call, and a change held behind others is taken out of the queue, and the thread stays, showing that it was stopped, with Send again; Resolve ends the thread's work the same way, ends each open permission card and choice card of the thread so that no hook waits on it, and closes the thread. Add each to spot's CHANGELOG under ## [Unreleased] in what the user meets.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 2,
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Mend the session's instructions in plugins/spot/hooks/handoff.ts so that the session gives its subagent the comment or reply as it came, its place included word for word as spot wrote it, a path from the repository's top with its lines, rather than restating where it is, as a restated place sent comments on README.md to plugins/spot/README.md in the user's try.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Merge origin/main into the branch, resolving each conflict so that both this work's changes and #188's hold, then build the page anew into plugins/spot/dist from the merged source, and pass the repository's checks.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Raise the Claude Code version that spot needs to 2.1.341 in plugins/spot/README.md and in spot's CHANGELOG line under ## [Unreleased], as this work's permission card, report turn, and Stop were tried on 2.1.341 and on no older version, and wrap the README's lines of this work that run past 100 characters.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Bring the E2E test to this work's flow: dev/spot/tests/e2e/mod.ts and its README post what hooks/register.ts now posts, the session's handoff sentence and then its own answer in a turn after the subagent's report; dev/spot/tests/e2e/record.ts records that answer; and the golden-path, question, and pr-diff cases are recorded anew on Claude Code 2.1.341 under the current hooks/handoff.ts, the old records taken out, so that the E2E test passes on what the user now meets.",
+      "kind": "code",
+      "next": "orchestrator",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "017",
+      "task": "Say in spot's CHANGELOG line on Send again that a failed or an interrupted comment or reply can be sent again from its thread, both new in this work; make plugins/spot/hooks/register.ts:611 and plugins/spot/server/relay.ts:147 name the comment handed on, not a question alone; and build the page anew into plugins/spot/dist from the lockfile, as it was built from a local @solidjs/signals 2.0.5 where dev/checks/typescript/bun.lock pins 2.0.4.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Merge origin/main, which took #192 and conflicts with the branch in plugins/spot/CHANGELOG.md alone, writing this work's lines in the form #192 gives the CHANGELOG so that both works hold, and pass the repository's checks.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Build the page into plugins/spot/dist from a clean install of dev/checks/typescript/bun.lock, as CI's dist job in .github/workflows/tests.yml does, so that the committed page is what that job builds.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Add to spot's CHANGELOG under ## [Unreleased] one short sentence, in the form #192 gives the CHANGELOG, that Claude Code answers each comment or reply at once and in short, and one comment doesn't wait on another's answer.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
