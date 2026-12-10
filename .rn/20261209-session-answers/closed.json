@@ -156,6 +156,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Build the page into plugins/spot/dist from a clean install of dev/checks/typescript/bun.lock, as CI's dist job in .github/workflows/tests.yml does, so that the committed page is what that job builds.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
