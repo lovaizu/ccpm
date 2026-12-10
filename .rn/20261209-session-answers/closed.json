@@ -140,6 +140,14 @@
       "next": "orchestrator",
       "entry": "01-fix",
       "closed": "canceled"
+    },
+    {
+      "id": "017",
+      "task": "Say in spot's CHANGELOG line on Send again that a failed or an interrupted comment or reply can be sent again from its thread, both new in this work; make plugins/spot/hooks/register.ts:611 and plugins/spot/server/relay.ts:147 name the comment handed on, not a question alone; and build the page anew into plugins/spot/dist from the lockfile, as it was built from a local @solidjs/signals 2.0.5 where dev/checks/typescript/bun.lock pins 2.0.4.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

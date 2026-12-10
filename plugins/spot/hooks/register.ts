@@ -608,7 +608,7 @@ async function postTurnEnding(
     state,
     "/handoffs",
     { id, handoff: e.answer },
-    "what Claude Code said as it handed the question on",
+    "what Claude Code said as it handed the comment on",
   );
 }
 

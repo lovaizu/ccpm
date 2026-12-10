@@ -204,7 +204,7 @@ test("Given a handoff with spaces at its ends, when handoffOf reads it, then it 
 test("Given a handoff of no text, when handoffOf reads it, then it refuses, naming its text", () => {
   expect(thrown(() => handoffOf('{"id":"c1","handoff":""}'))).toEqual({
     type: WrongMessage,
-    message: 'a handoff\'s "handoff" must be the text that Claude Code handed the question on with',
+    message: 'a handoff\'s "handoff" must be the text that Claude Code handed the comment on with',
   });
 });
 

@@ -144,7 +144,7 @@ export function handoffOf(text: string): { id: string; handoff: string } {
   const id = idOf(message.id, "a handoff");
   const handoff = noteOf(
     message.handoff,
-    'a handoff\'s "handoff" must be the text that Claude Code handed the question on with',
+    'a handoff\'s "handoff" must be the text that Claude Code handed the comment on with',
   );
   return { id, handoff };
 }

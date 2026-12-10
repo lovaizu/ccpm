@@ -8,7 +8,7 @@
 - When Claude Code asks for permission for a comment's or reply's work, as to edit a file, you allow or deny it on a card in that comment's thread, or in the terminal where it asks there too.
 - PR in the page's header lets you comment on what your branch's pull request changes, and Claude Code commits and pushes each fix to it.
 - An HTML file opens as it looks and works in your browser, and you comment on an element of it, such as a slide or a part of a diagram, by picking it with **Point**.
-- When Claude Code's work on a comment or reply fails, its thread says so, and **Send again** there sends it once more, as it does after you interrupt Claude Code.
+- When Claude Code's work on a comment or reply fails, or you interrupt Claude Code during it, its thread says so, and **Send again** there sends that comment or reply once more.
 - While Claude Code works on a comment or reply, **Stop** beside **Resolve** in its thread stops that work, including a change that waits behind others, and the thread stays, saying you stopped it, with **Send again**.
 - **Translate** shows a text file that isn't code in the page's language when the file is in the other of English and Japanese.
 
