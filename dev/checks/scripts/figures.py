@@ -25,7 +25,6 @@ def figures() -> list[str]:
 
 
 def own_looks(path: str, svg: str) -> list[str]:
-    """Each line of the figure outside its `<style>` that sets a font or a color of its own."""
     outside = BLOCK.sub(lambda m: m.group(1) + "\n" * m.group(2).count("\n") + m.group(3), svg)
     return [
         f"{path}:{number}: sets its own {found.group(1)}; give it a class of {STYLE}"
@@ -35,7 +34,6 @@ def own_looks(path: str, svg: str) -> list[str]:
 
 
 def styled(svg: str, style: str) -> str:
-    """The figure with the style as its own, indented under its `<style>`."""
     indented = "\n".join("    " + line if line else line for line in style.rstrip("\n").split("\n"))
     return BLOCK.sub(lambda m: m.group(1) + indented + m.group(3), svg, count=1)
 

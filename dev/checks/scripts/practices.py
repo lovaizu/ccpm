@@ -9,9 +9,7 @@ from __future__ import annotations
 import os
 import sys
 
-# The top of the repository, three folders above this file: dev/checks/scripts/.
 TOP = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-# rn's form check, which reads a value against one of rn's schemas.
 RN = os.path.join(TOP, "plugins", "rn", "domain")
 sys.path.insert(0, os.path.join(RN, "scripts"))
 

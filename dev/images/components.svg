@@ -47,11 +47,9 @@
     </marker>
   </defs>
 
-  <!-- the plugin's roles -->
   <rect class="frame" x="240" y="170" width="600" height="320" rx="10"/>
   <text class="frame-name" x="254" y="190">plugin</text>
 
-  <!-- roles: a pill is an AI, a rounded box a person or an AI -->
   <rect class="box" x="380" y="20" width="200" height="76" rx="8"/>
   <text class="name" x="480" y="53">caller</text>
   <text class="kind" x="480" y="73">&lt;person or AI&gt;</text>
@@ -68,14 +66,12 @@
   <text class="name" x="710" y="423">evaluator</text>
   <text class="kind" x="710" y="443">&lt;subagent&gt;</text>
 
-  <!-- caller and orchestrator -->
   <path class="line" d="M465,96 V190" marker-end="url(#arrow)"/>
   <text class="label" text-anchor="end" x="455" y="128">request, answer,</text>
   <text class="label" text-anchor="end" x="455" y="145">approval</text>
   <path class="line" d="M495,190 V96" marker-end="url(#arrow)"/>
   <text class="label" x="505" y="128">question, work</text>
 
-  <!-- orchestrator and the roles it starts -->
   <path class="line" d="M420,266 L360,390" marker-end="url(#arrow)"/>
   <path class="line" d="M400,390 L450,266" marker-end="url(#arrow)"/>
   <text class="label" text-anchor="end" x="380" y="303">prompt, answer,</text>
@@ -86,7 +82,6 @@
   <text class="label" x="610" y="320">prompt,</text>
   <text class="label" x="610" y="337">more</text>
 
-  <!-- legend -->
   <rect class="box" x="20" y="420" width="40" height="22" rx="11"/>
   <text class="label" x="68" y="436">AI</text>
   <rect class="box" x="20" y="454" width="40" height="22" rx="5"/>

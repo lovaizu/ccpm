@@ -4,9 +4,7 @@
 # folder of dev/checks/ named for its kind: the checks' own code, the best practices, the figures,
 # and the manifests.
 set -e
-# Each check of how the code is laid out reports what it's for around its findings.
 . dev/checks/scripts/findings.sh
-# What the checks write for themselves, such as complexipy's cache and coverage's data.
 scratch="$(mktemp -d)"
 trap 'rm -r "$scratch"' EXIT
 # A shell stopped by a signal, as when a person stops a push or a tool times it out, skips the trap
@@ -77,9 +75,7 @@ print(" ".join("--search-path " + folder for folder in sys.path if folder not in
   held design pyrefly check -c "$python" $paths $code
 done
 
-# The repository's TypeScript and JavaScript, in dev/, in plugins/, and in the checks' settings,
-# by the tools of typescript/package.json, each with its settings in that folder. Without the tools
-# the checks fail, as a skipped check would pass code that nobody checked.
+# Without the tools the checks fail, as a skipped check would pass code that nobody checked.
 typescript=dev/checks/typescript
 tools=$typescript/node_modules/.bin
 if ! command -v bun >/dev/null 2>&1 || [ ! -d "$tools" ]; then
@@ -90,18 +86,12 @@ fi
 # What a tool writes, which no check reads: the page as built, and the routes' types that the build
 # generates. Oxlint and oxfmt take it here, as each reads a pattern of its settings only inside the
 # settings' folder.
-# Import cycles, a function more complex than one reading can follow, and, in spot's page, Solid 2's
-# rules and each layer importing only from the layers below it, by oxlint.config.ts.
 held design "$tools/oxlint" -c "$typescript/oxlint.config.ts" --ignore-pattern 'plugins/*/dist/**' \
   --ignore-pattern dev/spot/file-routes.d.ts --deny-warnings .
-# The format of the TypeScript and JavaScript alone, by .oxfmtrc.json.
 "$tools/oxfmt" -c "$typescript/.oxfmtrc.json" --check '**/*.{ts,tsx,js,mjs}' '!plugins/*/dist/**' \
   '!dev/spot/file-routes.d.ts'
-# The types of the code that runs on Bun and of the page, by the projects that tsconfig.json names.
 # The mod's types come from Claude Code, whose check of the plugins' manifests below checks them.
 bun check -b -p "$typescript"
-# Code that nothing uses, by knip.ts, in the workspaces of package.json and in Mermaid's check, and
-# code copied between any two files, by .jscpd.json.
 held design "$tools/knip" -D "$typescript" --no-progress
 held design "$tools/jscpd" -c "$typescript/.jscpd.json" --silent
 
@@ -120,23 +110,20 @@ python3 dev/checks/scripts/standalone.py check
 # the page, so Mermaid's own parser parses each.
 sh dev/checks/mermaid/mermaid.sh
 
-# Each plugin's unit tests run on each push, as pytest finds them where pyproject.toml points it. A
-# behavior that no test checks can break unseen, so the tests run every line and branch of what
-# pyproject.toml has coverage count. The tests run once, on
-# each core, as pyproject.toml has coverage start itself in each worker.
+# A behavior that no test checks can break unseen, so the tests run every line and branch of what
+# pyproject.toml has coverage count. The tests run once, on each core, as pyproject.toml has
+# coverage start itself in each worker.
 # pytest takes the top of the repository as its root, where testpaths lie.
 COVERAGE_FILE="$scratch/.coverage" coverage run --rcfile="$python" -m pytest -c "$python" \
   --rootdir . -q -n auto -p no:cacheprovider
 COVERAGE_FILE="$scratch/.coverage" coverage combine --rcfile="$python" -q
 COVERAGE_FILE="$scratch/.coverage" held tests coverage report --rcfile="$python"
 
-# spot's unit tests run on each push too, by dev/spot/package.json's test script, and run every line
-# and branch of spot's code, as dev/spot/tests/README.md says.
+# spot's unit tests run every line and branch of spot's code, as dev/spot/tests/README.md says.
 SPOT_COVERAGE="$scratch/spot" bun run --cwd dev/spot --silent test
 held tests bun dev/spot/tests/coverage/report.ts "$scratch/spot"
 
-# spot's E2E test plays each of its cases once on each push, on spot's real server and page in
-# Chromium, and its report, which counts each run's records, decides whether they held, as
+# The report of spot's E2E test, which counts each run's records, decides whether its cases held, as
 # dev/spot/tests/e2e/README.md says. The report runs whether or not Playwright passed, so that it
 # says which Then failed and where its record shows it.
 SPOT_E2E_RECORDS="$scratch/e2e" dev/spot/node_modules/.bin/playwright test \

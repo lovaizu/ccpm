@@ -4,13 +4,11 @@
 import solidV2 from "eslint-plugin-solid/configs/v2";
 import { defineConfig, type DummyRuleMap } from "oxlint";
 
-// The folder of spot's page, whose rules are set by its path. Oxlint matches a path outside the
-// folder of its settings by a pattern that begins with **.
+// Oxlint matches a path outside the folder of its settings by a pattern that begins with **.
 const PAGE = "**/dev/spot/src";
 // The page's layers of components, from the top.
 const LAYERS = ["layouts", "routes", "features", "elements"];
 
-// A rule that refuses an import of the folders, saying what the folder of the importer may import.
 function refusing(folders: string[], message: string): DummyRuleMap {
   const group = folders.map((folder) => `**/${folder}/**`);
   return { "no-restricted-imports": ["error", { patterns: [{ group, message }] }] };
@@ -36,7 +34,6 @@ export default defineConfig({
         "solid/reactivity": ["warn", { customReactiveFunctions: ["translator"] }],
       },
     },
-    // Each layer below the top imports nothing from the layers above it.
     ...LAYERS.slice(1).map((layer, above) => ({
       files: [`${PAGE}/${layer}/**`],
       rules: refusing(
@@ -44,7 +41,6 @@ export default defineConfig({
         `src/${layer}/ imports from no layer above it: ${LAYERS.slice(0, above + 1).join(", ")}`,
       ),
     })),
-    // The page's state and its API hold what the components draw on, and no component.
     {
       files: [`${PAGE}/state/**`, `${PAGE}/api/**`],
       rules: refusing(LAYERS, "src/state/ and src/api/ hold no component and import none"),
