@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "Say in dev/rn/architecture.md, where it says the orchestrator commits and pushes the work at each role's end, that it commits at each role's end and pushes once no role is under way, and that each role confirms only its own change while the repository's whole checks run at that push and in CI, in line with the orchestrator's and the roles' prompts.",
-      "kind": "architecture",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "002",
       "task": "Say in the Unreleased section of plugins/rn/CHANGELOG.md, in the user's terms, that roles rn runs side by side no longer slow each other or fail on each other's half-made changes, as each confirms only its own change and the repository's whole checks run once no role is under way, at the push, and in CI; leave the version in plugins/rn/.claude-plugin/plugin.json as it is.",
       "kind": "general"
