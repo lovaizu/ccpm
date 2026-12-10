@@ -73,7 +73,6 @@ writeFileSync(
 const session = crypto.randomUUID();
 let isStarted = false;
 
-/** Runs one turn of the session on `text`, and gives the model and the turn's last text. */
 function turn(text: string): { model: string; said: string } {
   const ran = Bun.spawnSync(
     [
@@ -105,11 +104,7 @@ function turn(text: string): { model: string; said: string } {
   return { model, said: said.trim() };
 }
 
-/**
- * Gives the report that the last turn's subagent gave back, or none where the turn handed nothing
- * on, and forgets it.
- */
-function reportGiven(): string | undefined {
+function takeReport(): string | undefined {
   const names = readdirSync(kept);
   const reports = names.map(
     (name) => JSON.parse(readFileSync(join(kept, name), "utf-8")) as Report,
@@ -131,16 +126,15 @@ function files(): Map<string, string> {
   return new Map(paths.map((path) => [path, readFileSync(join(project, path), "utf-8")]));
 }
 
-/** Gives the session's reply to the prompt of the command `id`, as the page meets it. */
 function replied(
   prompt: string,
   id: string,
 ): Pick<Reply, "handoff" | "report" | "answer"> & { model: string } {
   const handed = turn(framed(prompt));
-  const report = reportGiven();
+  const report = takeReport();
   if (report === undefined) return { model: handed.model, answer: handed.said };
   const answered = turn(framed(reportText(id, prompt, report)));
-  if (reportGiven() !== undefined) throw new Error("the report's turn handed the message on again");
+  if (takeReport() !== undefined) throw new Error("the report's turn handed the message on again");
   return { model: answered.model, handoff: handed.said, report, answer: answered.said };
 }
 

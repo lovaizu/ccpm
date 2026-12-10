@@ -1,4 +1,0 @@
-{
- "result": "point",
- "point": "Task 001 is made in dev/spot/tests/e2e/record.ts, mod.ts, checks.ts, recorded.ts, case.ts, and README.md, but the checks before a push fail on it until tasks 002 and 003 make the records again: 19 unit tests of checks.ts and report.ts read the pilot records, which the double before this change made, and the two cases of the pull request's diff get no answer, as the old record holds the comment on the added line before it named the version. The golden path and the question pass on the page with the new order. Should task 001 be committed now and pushed only with tasks 002 and 003, once their records are made? I recommend committing it now and pushing once task 003 is done, as only those tasks make the records that the checks read, and a push now would mean skipping the hook."
-}
