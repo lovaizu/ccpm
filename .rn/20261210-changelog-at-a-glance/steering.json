@@ -22,8 +22,8 @@
       "id": "001",
       "task": "Change the rule of the CHANGELOG in .claude/rules/plugin-development.md so that each entry says in one short sentence what changed for its reader and, where they must act, what to do, with no account of how the plugin works.",
       "kind": "general",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "002",
@@ -38,7 +38,8 @@
     "The rule at .claude/rules/plugin-development.md:499 already asks for one short sentence per change, yet 22 of the 61 entries run past 30 words, the newest of 0.15.0 among them, so the user chose to rewrite every entry of the three CHANGELOGs and to change the rule too, so that new entries don't grow long again.",
     "The rule gains that an entry says whether its reader must do anything, and states that it gives no account of how the plugin works.",
     "The CHANGELOGs are written by the rule of .claude/rules/plugin-development.md and rn's general best practice; no changelog best practice is made, as the rule already holds its conditions and a second place would drift from it.",
-    "The user checks the work once, before the merge, by reading the CHANGELOGs and the rule; nothing is shown before."
+    "The user checks the work once, before the merge, by reading the CHANGELOGs and the rule; nothing is shown before.",
+    "Round 1 of task 001 adds what the reader must do, but its words on length and on how the plugin works say what main said, under which the 0.15.0 entries still ran to two or three sentences on what rn records, what stays the same, and reassurance such as that older work goes on. So the rule is made again to name what an entry leaves out: what stays as it was, what the plugin records or does inside, and a word that the reader need do nothing; one sentence that names the change as the reader meets it is the whole entry. The line past 100 characters is wrapped to match the paragraph."
   ],
   "rn": "0.15.0"
 }
