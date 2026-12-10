@@ -108,6 +108,14 @@
       "evaluated": 2,
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Mend the session's instructions in plugins/spot/hooks/handoff.ts so that the session gives its subagent the comment or reply as it came, its place included word for word as spot wrote it, a path from the repository's top with its lines, rather than restating where it is, as a restated place sent comments on README.md to plugins/spot/README.md in the user's try.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
