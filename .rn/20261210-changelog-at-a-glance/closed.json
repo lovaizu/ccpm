@@ -33,6 +33,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend three entries that the rewrite made say other than true: overnight's first entry, rn 0.14.0's Fixed entry, and rn 0.12.0's entry on refactoring.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

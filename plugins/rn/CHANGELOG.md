@@ -32,7 +32,7 @@
 
 ### Fixed
 
-- In `bypassPermissions` mode, an rn run asks you in the conversation for a step that needs your approval, in place of stopping at an approval prompt.
+- In `bypassPermissions` mode, an rn run goes on to its end without stopping at an approval prompt, and asks you in the conversation only for a step it can't do without your approval.
 
 ## [0.13.0] - 2026-11-29
 
@@ -52,7 +52,7 @@
 
 - rn pushes its work to GitHub as it goes, so nothing stays only on your computer.
 - Where AI evaluators still find something after two tries, rn asks you whether to mend it now.
-- rn refactors and reviews its pull request before it proposes the merge.
+- rn refactors each deliverable and reviews its pull request before it proposes the merge.
 - To make your request, rn offers only ways whose license, upkeep, and standing hold.
 - rn works in a worktree you agree to, apart from your own work.
 

@@ -18,14 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "005",
-      "task": "Mend three entries that the rewrite made say other than true: overnight's first entry, rn 0.14.0's Fixed entry, and rn 0.12.0's entry on refactoring.",
-      "kind": "general",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #177.",
