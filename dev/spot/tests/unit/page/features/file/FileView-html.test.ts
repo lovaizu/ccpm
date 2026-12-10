@@ -2,17 +2,18 @@
 // spot's own server/html.ts, with the picker that it puts in, run by happy-dom, so that the pick
 // that the page hears is the one the browser would carry from the frame.
 import { asked, idOf, notices, reply, settle, TOKEN } from "../../browser";
-import { afterEach, beforeEach, expect, test } from "bun:test";
+import { beforeEach, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createComponent, render } from "@solidjs/web";
+import { createComponent } from "@solidjs/web";
 import { flush } from "solid-js";
 import { htmlFileOf } from "../../../../../../../plugins/spot/server/html";
 import FileView from "../../../../../src/features/file/FileView";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
-import { keepView, keptView } from "../../../../../src/state/view";
+import { keptView } from "../../../../../src/state/view";
 import { newFolder } from "../../../folders";
+import { choose as chooseIn, mount } from "./mount";
 
 // The address of the deck's folder, docs/, that the frame loads it and each file beside it at, by
 // the key that the server makes for that folder with the token.
@@ -52,15 +53,8 @@ settings.fetch.interceptor = {
   },
 };
 
-// The page that each test mounts, which goes once it ends, with where the user stands as it was.
+// The page that each test mounts, which goes once it ends, as mount() of mount.ts says.
 let page: HTMLElement | undefined;
-let dispose: (() => void) | undefined;
-afterEach(() => {
-  dispose?.();
-  page?.remove();
-  keepView({ open: undefined, rendered: undefined });
-  flush();
-});
 
 const frame = () => page?.querySelector("iframe") ?? null;
 const frameDocument = () => frame()?.contentWindow?.document as Document;
@@ -92,15 +86,9 @@ async function showDeck(lines: string[] = DECK): Promise<void> {
   open();
   replyAddress();
   reply("POST /api/commands, tree");
-  page = document.createElement("div");
-  document.body.append(page);
-  const shown = page;
-  dispose = render(
-    () => createComponent(FileView, { path: "docs/deck.html", onDiff: false, onClose: () => {} }),
-    shown,
+  page = await mount(() =>
+    createComponent(FileView, { path: "docs/deck.html", onDiff: false, onClose: () => {} }),
   );
-  flush();
-  await settle();
   settleResult(idOf("POST /api/commands, tree"), { lines });
   await after(() => {});
   postsAsTheFrame();
@@ -144,10 +132,7 @@ const shownTitle = () => frameDocument().querySelector("h1")?.textContent;
 
 // Chooses the view `name` in the file's header.
 function choose(name: "Source" | "Rendered"): void {
-  const option = [...(page?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])].find(
-    (each) => each.textContent === name,
-  );
-  option?.click();
+  chooseIn(page, name);
 }
 
 // Clicks the part that `selector` finds in the frame.

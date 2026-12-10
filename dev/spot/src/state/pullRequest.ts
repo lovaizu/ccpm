@@ -2,7 +2,7 @@
 // files that it changes and the diff of each, asked again as the server tells changes, one asking at
 // a time.
 import { t } from "../i18n/language";
-import { ask, stringsOf } from "./commands";
+import { ask, stringsOf, textOf } from "./commands";
 import { changesOfAny } from "./files";
 
 /**
@@ -11,12 +11,6 @@ import { changesOfAny } from "./files";
  * in order.
  */
 export type PullRequest = { base: string; paths: string[] };
-
-function textOf(result: unknown, field: string, command: string): string {
-  const value = (result as Record<string, unknown> | null)?.[field];
-  if (typeof value !== "string") throw new Error(t("notice.noText", command, field));
-  return value;
-}
 
 async function askPullRequest(): Promise<PullRequest> {
   const result = await ask("pr", {});

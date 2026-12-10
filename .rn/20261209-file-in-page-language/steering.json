@@ -1,0 +1,71 @@
+{
+  "ost": {
+    "outcome": "A developer who reviews a file on spot's page reads its prose in the language that the page shows, English or Japanese, soon after the file opens and even while Claude Code is busy, and comments on what they read point to the source lines it comes from, so that they review a file written in another language without a browser translator whose result reads poorly.",
+    "opportunities": [
+      {
+        "opportunity": "I read a file in the other language through the browser's Google Translate, and the result reads poorly.",
+        "solutions": [
+          {
+            "solution": "A Markdown or plain-text file that spot opens, written in the other language than the page shows, reads in the page's language in its rendered view soon after it opens, even while Claude Code is busy. Its code, diagrams, and formulas stay as written, and a comment on a translated block points to the source lines that the block comes from.",
+            "assumptions": [
+              "The translation reads well enough that the developer no longer turns to the browser's translator.",
+              "It comes soon enough after the file opens that the developer waits for it rather than reading the source, even while Claude Code is busy.",
+              "Code, diagrams, and formulas stay exactly as written.",
+              "A comment on a translated block reaches Claude Code naming the source lines the block comes from."
+            ],
+            "stage": "trying"
+          },
+          {
+            "solution": "A Markdown file, or any other file that spot shows as text and isn't code, such as a .txt or .log file or one with no extension, written in the other language than the page shows, opens as written and reads in the page's language once the developer turns on a toggle of translation beside Source and the rendered view, soon after, even while Claude Code is busy. Its code, diagrams, and formulas stay as written, code files stay as written, and a comment on a translated block points to the source lines that the block comes from.",
+            "target": true,
+            "assumptions": [
+              "The translation reads well enough that the developer no longer turns to the browser's translator.",
+              "It comes soon enough after the developer turns the toggle on that they wait for it rather than reading the source, even while Claude Code is busy.",
+              "Code, diagrams, and formulas stay exactly as written.",
+              "A comment on a translated block reaches Claude Code naming the source lines the block comes from.",
+              "A file that opens as written, with a toggle to read it translated, serves the developer better than one that is always translated."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #186.",
+    "The user chose to translate with Haiku through the mod's $.model.complete, a single tool-less call on Claude Code's own credentials, over a subagent, as it starts sooner, costs less, and shows neither in the conversation nor in the agent list; it keeps .claude/rules/dev.md, as the text goes to Claude Code alone.",
+    "The purpose is reading a file written in the other of English and Japanese in the language the page shows, so the prose of Markdown and plain-text files is translated in the rendered view; code, diagrams, formulas, code files, and the source view stay as written, as the issue asks, and a file already in the page's language isn't translated.",
+    "The user judges the work by trying it on spot's page as it goes: with the page in English they open a Japanese document, and the other way round, checking that it reads soon, that code and diagrams stay, and that a comment on a translated block points to its source lines.",
+    "The user releases rn and spot together once the open issues settle, so this work leaves the version in plugin.json as it is and adds its CHANGELOG line under Unreleased.",
+    "Round 1 of task 001 holds but for one point: a translated block that holds a reference link such as [the guide][guide] or a footnote mark such as [^1], whose definition lies elsewhere in the file, shows raw brackets and loses its link, as wordsOf reads the translation without the file's definitions; Round 2 mends that alone. The .tsx code that no test checks goes to task 003, as it changes nothing that the developer reads.",
+    "Round 2 of task 001 holds: its reference links and footnote marks work in a translated block. What the evaluator found left goes to the tasks whose part it is: the translate route and the CHANGELOG line to tasks 004 and 005, a block with an emoji shortcode that goes to Haiku twice to task 002, which keeps translations per block, and translatedIn's untested branches to task 003.",
+    "Round 1 of task 002 holds but for one point: a plain-text paragraph goes to Haiku with the request for a block of Markdown, so Haiku may join its lines or wrap names in backticks, which the plain-text view shows as written; Round 2 mends that alone, so that a plain-text paragraph comes back as plain text with its line breaks kept. Its choices stand: translations kept in the browser's storage, the file's language judged over the whole file, and .txt files opening in the rendered view; task 005 says why the browser keeps them.",
+    "Round 2 of task 002 holds: a plain-text paragraph comes back as plain text. A test that names editing a file and sending only its changed blocks goes to task 003, as the behavior already holds. Only .txt files read as plain text, as the request names plain-text files and nothing has shown a need for others.",
+    "Task 003's tests found that the first paragraph of an alert, such as > [!NOTE], is never translated, though alerts are common in the documents a developer reviews; a task mends it, with its test. Its fallback in translatedIn that no translation reaches goes, as no reader meets it and it costs upkeep.",
+    "Round 1 of task 003 holds but for one point: comments in FileMarkdown.test.ts that say again what the code shows, such as the file's header listing the tests and the comments on shownBy(), fileOf() and show(); Round 2 takes those out alone and keeps each comment that gives a reason the code can't show. translatedIn's fallback gets no test, as task 007 takes it out.",
+    "Round 2 of task 003 holds: each comment left in the translation's tests gives a reason the code can't show.",
+    "Round 1 of task 004 holds but for one point: the README's Non-goals don't say that only Markdown and .txt files are translated, while its opening suggests HTML slides and diagrams, so a reader expects an HTML file or a code file's comments to read in the page's language too; Round 2 adds that line alone. The README keeps Claude Code 2.1.332 as its requirement, as Claude Code updates itself and no use has shown an older one without $.model.complete.",
+    "Round 2 of task 004 holds but for one point: nothing above Non-goals says that spot translates, so a reader who reviews files in the other of English and Japanese meets it first as a limit; a fix says it in the README's opening, beside its paragraph on HTML files, as the outcome's people decide by the opening whether spot is for them.",
+    "Round 1 of task 005 holds but for one point: the failure branch of the sequence of a file's prose joins Haiku giving no translation with the ended link to the session, and shows both posted by the mod through POST /results, while the page fails each waiting block itself where the link ends (lost in dev/spot/src/state/commands.ts); Round 2 parts the two alone. The architecture document keeps its form, as the task brings it in step with the translation only.",
+    "Task 005's Round 2 found that a link that ends while blocks wait shows the same notice twice, against the decision that one notice says it; a task mends the page, as the decision has one right answer.",
+    "Round 2 of task 005 holds: architecture.md and DESIGN.md say what the code of the translation does. main's changes to both files since the branch started come in when the branch takes main in.",
+    "On trying the work, the user asked for a toggle of translation beside Source and the rendered view, as they sometimes want to read a file as written: a file opens as written, and the toggle shows it in the page's language. The user also asked why only .txt files among text files are translated, as a file that the user reads as text should be translated; that choice came from the generator, not from the user's words.",
+    "The user chose that every file that spot shows as text and that isn't code translates, .txt, .log, and files with no extension among them, while code files stay as written as the issue asks, and HTML files stay as written. With the toggle, the target becomes a new solution: a file that opens as written and translates once the developer turns the toggle on; the user agreed to it.",
+    "Round 1 of task 009 holds but for two points, which Round 2 mends alone: FileView's doc says that every text file has a toggle, while the diff of a text file in PR mode shows its lines with none, so the doc says what the page does, as nothing has asked for a translated diff of a text file; and no test names that a file starts as written when the developer picks another file or switches between a file and its diff, and that a text file's diff has no toggle, though the task says each file starts as written, so tests name those.",
+    "Round 2 of task 009 holds. FileText.tsx's opening comment, which still names only plain-text files, goes to the refactoring of the task. A diff of a text file stays without a toggle, as no one has asked to translate one.",
+    "Round 1 of task 010 holds: the README and its CHANGELOG line say that a file opens as written and that Translate shows any text file that isn't code in the page's language, as the page's code does. Its one line past the README's wrap width goes to the refactoring of the task.",
+    "Round 1 of task 011 holds: architecture.md and DESIGN.md say why a file opens as written, why it translates only once the developer turns Translate on, and how the page tells a text file from code, as the code does. Whether a translated file stays translated when the developer goes to Source and back gets no decision, as no one has asked about it and the page keeps it translated.",
+    "On trying the work, the user asked that the page carry no text that says what its UI already shows, so the toggle of translation has no tooltip; its word, Translate, and what a press does say it.",
+    "The user asked that the rule of no text saying what the UI already shows hold for the whole page, in this pull request: every such tooltip, description, and guidance goes. The keys that send a message or break a line stay, as the page shows them nowhere else.",
+    "The user asked, on the repository's README, that spot's line be short; it says in one line that spot lets you comment on lines of a file or a pull request's diff from the browser and see each fix there.",
+    "The inspection found that work.ts and its test say a plain-text file's rendered is kept, which the page never does since the toggle took the place of .txt files opening rendered; a task brings back main's words.",
+    "The root README's lines on rn and overnight stay rewritten in this pull request, as the user's comment on them asked that the README's lines on the plugins say what a reader wants to know.",
+    "The page-wide removal of text that says what the UI shows is something users notice, so the CHANGELOG says it, and DESIGN.md keeps the decision and why, as the user asked for it.",
+    "The pull request's title and description say what it now does, once the inspection's mends are in.",
+    "The second inspection found that DESIGN.md names the page's developer as the one who chose the rule on UI text, and that its reason for what stays, that the page shows it nowhere else, fits Esc and Shift+click too, which the user chose to take out; a task gives each thing that stays its own reason and wraps a comment past the width of 100. Esc and Shift+click stay out, as the user confirmed taking out the guidance that held them.",
+    "The user found the CHANGELOG's lines long; as .claude/rules/plugin-development.md gives each change one short sentence and leaves how it works to the README, each line of this work is one short sentence."
+  ],
+  "rn": "0.15.0"
+}

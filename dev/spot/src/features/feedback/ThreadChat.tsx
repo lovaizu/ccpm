@@ -119,11 +119,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
           sendLabel={t("message.reply")}
           onSend={send}
           actions={
-            <Button
-              onClick={resolveThread}
-              pendingAnnouncement={t("thread.resolving")}
-              hint={t("thread.resolveDoes")}
-            >
+            <Button onClick={resolveThread} pendingAnnouncement={t("thread.resolving")}>
               {t("thread.resolve")}
             </Button>
           }

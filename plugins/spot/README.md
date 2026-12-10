@@ -13,6 +13,11 @@ That goes for any HTML file, too, such as a slide deck or a diagram that Claude 
 opens as it looks, and you point at an element of it as you see it, while spot finds the source
 lines for you.
 
+When Claude Code writes in English and you read Japanese, or the other way round, press
+**Translate** on a Markdown file or another text file that isn't code, such as a `.txt` or `.log`
+file. The file then reads on the page in the language that the page shows, with its code, diagrams,
+and math as written, so you review it without a browser translator.
+
 spot is in development, at version 0.2.0.
 
 ## Non-goals
@@ -27,6 +32,9 @@ spot is in development, at version 0.2.0.
   reviews, use the pull request.
 - spot doesn't add to its file list the files made after the page opened. Reload the page to see
   them.
+- spot doesn't translate a code file, such as a `.py` or `.ts` file, into the page's language, not
+  even its comments.
+- spot doesn't translate an HTML file, such as a slide deck or a diagram, into the page's language.
 
 ## Requirements
 
@@ -235,6 +243,26 @@ math, Mermaid diagrams, and images, and a link to another file of your repositor
 There you comment on a paragraph, a diagram, or another block, on lines of a code block, or on one
 cell of a table, and the prompt names the source lines it comes from. **Source** in the file's
 header shows its numbered lines.
+
+### "Can you review a Japanese file on an English page, or the other way round?"
+
+Yes. Each file opens as written. Press **Translate** in the header of a rendered Markdown file, or
+of any other text file that isn't code, one that the page doesn't color as code, such as a `.txt` or
+`.log` file or one with no extension. The file's paragraphs and headings then read in the page's
+language, from the top of the file down. A translated file that isn't Markdown shows as paragraphs.
+A block shows as written until its translation comes. Code blocks, diagrams, math, tables, and raw
+HTML stay as written, and so do the code, math, and URLs within a paragraph. A file already in the
+page's language stays as written. Press **Translate** again to read the file as written. When you
+open the file again, it opens as written, too. In **PR**, a Markdown file's rendered diff has
+**Translate** too. A comment on a translated block names the source lines it comes from, so Claude
+Code reads what you read in the words of the file.
+
+Claude Haiku translates each block through your Claude Code, apart from the session's conversation.
+So the translation comes even while Claude Code is busy, and your conversation never holds it. Haiku
+translates nothing until you press **Translate**. Each block that Haiku translates counts toward the
+session's cost. Your browser keeps each translation, so Haiku translates a block only once for each
+language. When you translate a file again, or Claude Code edits it while it reads translated, the
+page sends Haiku only the blocks that Haiku hasn't translated yet.
 
 ### "Can you review an HTML file as it looks?"
 

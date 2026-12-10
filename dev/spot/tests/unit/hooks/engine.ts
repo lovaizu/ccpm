@@ -170,7 +170,10 @@ export function engineFor(register: Register): Engine {
     },
     env: { get: (name: unknown) => respond("env.get", name) },
     ui: { toast: (text: unknown) => void respond("ui.toast", text) },
-    model: { fork: (request: unknown) => respond("model.fork", request) },
+    model: {
+      fork: (request: unknown) => respond("model.fork", request),
+      complete: (request: unknown) => respond("model.complete", request),
+    },
     prompt: { submit: (request: unknown) => respond("prompt.submit", request) },
     command: { run: (request: unknown) => respond("command.run", request) },
     agent: { spawn: (request: unknown) => respond("agent.spawn", request) },

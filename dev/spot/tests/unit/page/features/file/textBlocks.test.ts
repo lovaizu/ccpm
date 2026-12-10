@@ -1,0 +1,21 @@
+import { expect, test } from "bun:test";
+import { blocksOf } from "../../../../../src/features/file/textBlocks";
+
+test("Given a plain-text file with no line, when its blocks are read, then it has none", () => {
+  expect(blocksOf([])).toEqual([]);
+});
+
+test("Given a plain-text file of blank lines alone, when its blocks are read, then it has none", () => {
+  expect(blocksOf(["", "  ", "\t"])).toEqual([]);
+});
+
+test("Given a plain-text file of one line, when its blocks are read, then that line is its one block", () => {
+  expect(blocksOf(["One line."])).toEqual([{ text: "One line.", lines: { start: 1, end: 1 } }]);
+});
+
+test("Given a plain-text file of paragraphs between blank lines, when its blocks are read, then each paragraph is a block, with its lines as written and the lines it comes from", () => {
+  expect(blocksOf(["", "First line,", "  then the second.", "   ", "", "Another."])).toEqual([
+    { text: "First line,\n  then the second.", lines: { start: 2, end: 3 } },
+    { text: "Another.", lines: { start: 6, end: 6 } },
+  ]);
+});

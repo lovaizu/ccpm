@@ -81,6 +81,16 @@ export function abandon(message: string): void {
 }
 
 /**
+ * Gives the string in the field `field` of `result`, the result of the command `command`. Throws
+ * Error, naming the command and the field, where the field holds no string.
+ */
+export function textOf(result: unknown, field: string, command: string): string {
+  const value = (result as Record<string, unknown> | null)?.[field];
+  if (typeof value !== "string") throw new Error(t("notice.noText", command, field));
+  return value;
+}
+
+/**
  * Gives the list of strings in the field `field` of `result`, the result of the command `command`,
  * as spot's scripts write it. Throws Error, naming the command and the field, where the field holds
  * no list of strings.

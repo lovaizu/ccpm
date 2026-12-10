@@ -1,0 +1,140 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make the least that runs: a Markdown file whose prose is in the other language than the page shows reads in the page's language in its rendered view, each prose block translated by Haiku through the mod's $.model.complete while code, diagrams, and formulas stay, each translated block keeping its source lines for comments, the page's build in plugins/spot/dist made anew; mark with TODO(rn@ccpm): plain-text files, skipping a file already in the page's language, and keeping translations so that reopening and editing a file translate only what changed.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Fill the TODO(rn@ccpm): marks of the translation: plain-text files read in the page's language too, a file already in the page's language isn't translated, and translations are kept per block so that reopening a file or editing it translates only the blocks that changed. A block that holds an emoji shortcode, such as :tada:, goes to Haiku once, not again once the emoji load.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Write the unit tests that the translation's code still lacks in dev/spot/tests/unit, as the repository's checks and coverage ask, including the .tsx code that coverage doesn't count, such as translatedIn in Markdown.tsx, a check that a code block stays exactly as written, and a check that editing a file sends only its changed blocks to Haiku.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend the translation of a Markdown file so that the first paragraph of an alert, such as > [!NOTE] followed by a line of prose, reads in the page's language like any other paragraph, with a test that shows it: proseIn in dev/spot/src/elements/Markdown.tsx keys each block by the paragraph that leavesIn gives, while the page renders an alert's first paragraph as a new object (dev/spot/src/elements/rendered.ts:128), so the page never asks for its translation.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Take out the branch of translatedIn in dev/spot/src/elements/Markdown.tsx that shows a translation as it stands where its rendered words hold no paragraph, as wordsOf always gives a paragraph first and no translation reaches that branch.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Say in plugins/spot/README.md that a file in the other language reads in the page's language, what stays as written, and that it counts toward the session's cost, and add its line to plugins/spot/CHANGELOG.md under Unreleased.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the translation: how a file's prose reaches Haiku through the mod and back with its source lines, and why the page keeps the translations in the browser's storage, replacing DESIGN.md's statement that the page translates only its own words.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Mend the page so that a link to the session that ends while blocks wait for their translation shows its notice once: lose() in dev/spot/src/state/session.ts shows it, and translate() in dev/spot/src/state/translations.ts shows the same message again for the blocks that abandon() fails, though architecture.md's decision says one notice says it.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Make the translation the developer's choice and widen it to every text file that isn't code: a toggle of translation beside Source and the rendered view shows a file in the page's language, and each file starts as written, so no block goes to Haiku until the toggle is on. A Markdown file translates in its rendered view; any other file that the page shows as text and that isn't code, such as .txt, .log, or a file with no extension, translates by its paragraphs, as .txt files do now, and keeps the page's view of it as written while the toggle is off; a code file, as the page's choice of a language to highlight tells it, stays as written and shows no toggle. The page's build in plugins/spot/dist is made anew.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Bring plugins/spot/README.md and its line in plugins/spot/CHANGELOG.md under Unreleased in step with the toggle of translation and the text files that it translates: a file opens as written, the toggle shows it in the page's language, and every text file that isn't code translates; the Non-goals keep only code files and HTML files as not translated.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the toggle of translation and the text files that it translates: why a file opens as written and translates only once the developer turns the toggle on, and how the page tells a text file from a code file.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Take out of spot's page every text that says what its UI already shows: the descriptions of Compact and Clear in the menu of the context used, Point's tooltip, Resolve's tooltip, the description in the confirmation that deletes a lane's threads, and the guidance shown before a file, a changed file, a comment, or a question is there (file.pick, diff.pick, lane.empty, lane.noQuestion), with their words in i18n, the tests and documents that name them, and the page's build in plugins/spot/dist made anew. The keys that send a message or break a line stay, as the UI doesn't show them.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Bring back main's words on the view's rendered in plugins/spot/server/work.ts and dev/spot/tests/unit/server/work.test.ts, as only a Markdown or an HTML file's switch between Source and the rendered view writes it, and a text file shows by the toggle of translation alone; the page's build is made anew where the server's build holds the words.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Say under Unreleased in plugins/spot/CHANGELOG.md that the page no longer shows tooltips, descriptions, or guidance that say what its UI already shows, and record in dev/spot/DESIGN.md the user's decision that the page carries no text saying what its UI shows, with its reason, so that a later change doesn't add it back.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Mend dev/spot/DESIGN.md's principle on text that the UI already shows so that it says the rule holds for the whole page without naming the page's developer as the one who chose it, and gives what stays its own reason: an icon button's name on hover, as an icon has no word to name it, and the hint of a field's keys, as the field shows no button to send; and wrap the doc comment at dev/spot/src/features/file/FileView.tsx:551 within the repository's width of 100.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

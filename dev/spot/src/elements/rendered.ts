@@ -115,23 +115,39 @@ function isLoose(list: Parents | undefined, item: ListItem): boolean {
   return (list as List).spread === true || (list as List).children.some(looseItem);
 }
 
+// The kind of each quote that takeAlertsIn() has found to be an alert.
+const ALERTS = new WeakMap<Blockquote, AlertKind>();
+
 // A first paragraph that the alert's line leaves empty goes too.
-function alertOf(node: Blockquote): { alert: AlertKind; rest: Blockquote } | undefined {
+function takeAlert(node: Blockquote): void {
+  if (ALERTS.has(node)) return;
   const [first, ...others] = node.children;
-  if (first?.type !== "paragraph") return undefined;
+  if (first?.type !== "paragraph") return;
   const [lead, ...after] = first.children;
-  if (lead?.type !== "text") return undefined;
+  if (lead?.type !== "text") return;
   const found = ALERT.exec(lead.value);
-  if (found === null) return undefined;
+  if (found === null) return;
   const value = lead.value.slice(found[0].length);
-  const children = value === "" ? after : [{ ...lead, value }, ...after];
-  const paragraph: Paragraph = { ...first, children };
-  return {
-    alert: (
+  if (value === "") first.children = after;
+  else lead.value = value;
+  if (first.children.length === 0) node.children = others;
+  ALERTS.set(
+    node,
+    (
       found[1] ?? /* istanbul ignore next -- ALERT always captures the kind */ "note"
     ).toLowerCase() as AlertKind,
-    rest: { ...node, children: children.length === 0 ? others : [paragraph, ...others] },
-  };
+  );
+}
+
+/**
+ * Takes out of `tree`, a tree that treeOf() of leaves.ts gives, the first line of each quote that
+ * makes it one of GitHub's alerts, such as `[!NOTE]`, keeping which alert it is, so that each leaf
+ * of `tree` is the leaf that renderedOf() shows. renderedOf() does it too; once done, it does
+ * nothing more.
+ */
+export function takeAlertsIn(tree: Nodes): void {
+  if (tree.type === "blockquote") takeAlert(tree);
+  if ("children" in tree) tree.children.forEach(takeAlertsIn);
 }
 
 // An element of `tagName` in place of `node`, empty, as the page shows what it stands for its own
@@ -232,11 +248,11 @@ function handlersOf(
       return state.applyData(node, mark(element, { kind: "item", start }));
     },
     blockquote: (state: State, node: Blockquote) => {
-      const found = alertOf(node);
-      if (found === undefined) return defaultHandlers.blockquote(state, node);
-      const element = defaultHandlers.blockquote(state, found.rest);
+      const element = defaultHandlers.blockquote(state, node);
+      const alert = ALERTS.get(node);
+      if (alert === undefined) return element;
       element.tagName = "div";
-      return mark(element, { kind: "alert", alert: found.alert });
+      return mark(element, { kind: "alert", alert });
     },
   };
 }
@@ -302,9 +318,10 @@ function keptIn(tree: HastRoot, marks: Map<string, Mark>): Omit<Rendered, "tree"
  * Gives the elements of `tree`, the syntax tree of `text`, as GitHub turns Markdown into HTML, with
  * the words of `labels`, as Rendered says. A link of a footnote and each heading's id are GitHub's:
  * the heading `## Get started` takes `user-content-get-started`, and the second of the same name
- * `user-content-get-started-1`.
+ * `user-content-get-started-1`. It takes the alerts out of `tree` as takeAlertsIn() does.
  */
 export function renderedOf(tree: Root, text: string, labels: Labels): Rendered {
+  takeAlertsIn(tree);
   const prefix = nonce();
   const marks = new Map<string, Mark>();
   const mark = (element: Element, what: Mark) => {

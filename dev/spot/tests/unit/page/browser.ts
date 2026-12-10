@@ -43,6 +43,7 @@ type Way =
       reply: ReplyName;
       then?: "stays open" | "the server stops" | "the server ends it";
       changed?: { event: string; data: unknown };
+      id?: string;
     }
   | { fails: "the server stopped" };
 
@@ -79,6 +80,16 @@ export function replyThenEnd(name: ReplyName): void {
  */
 export function replyChanged(name: ReplyName, event: string, data: unknown): void {
   ways.push({ reply: name, then: "stays open", changed: { event, data } });
+}
+
+/**
+ * Has the next request of the page answer with the recorded reply `name` to a command, which gives
+ * the command's id, with `id` in place of the recorded one, as where a case's Given names several
+ * commands that wait for their results at once, each under an id of its own, as the server gives
+ * each.
+ */
+export function replyWithId(name: ReplyName, id: string): void {
+  ways.push({ reply: name, then: "stays open", id });
 }
 
 /** Has the next request of the page fail as it does once the server has stopped. */
@@ -177,13 +188,15 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
 }) as typeof fetch;
 
 // The body of the recorded reply that `way` names: a stream of its events, as `way` has it go on,
-// or its text, or none where its status, 204, says there is none.
+// or its text, with the id that `way` names where it names one, or none where its status, 204, says
+// there is none.
 function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | undefined) {
   const recorded = replies[way.reply];
   if ((recorded.headers as Record<string, string>)["content-type"] === "text/event-stream") {
     const body = way.changed === undefined ? recorded.body : changedIn(recorded.body, way.changed);
     return streamOf(body, way, signal);
   }
+  if (way.id !== undefined) return JSON.stringify({ ...JSON.parse(recorded.body), id: way.id });
   return recorded.status === 204 ? null : recorded.body;
 }
 
