@@ -4,8 +4,9 @@ orchestrator, a task that ends completed into the closed tasks, the work found b
 the role names last, a reply that names no such result keeping the role going, each result out of
 its schema keeping the role going, a role ending on its own result whatever the roles of other
 tasks have written, two roles ending at once each moving its own task on, work in another worktree
-left alone, the work ended and the work of an earlier rn left alone, the trials' folders removed,
-the inspector left alone, and arguments of another form."""
+left alone, the work ended and the work of an earlier rn left alone, the trial's folder of the
+named Round removed while another task's stays, the inspector left alone, and arguments of another
+form."""
 
 from __future__ import annotations
 
@@ -355,16 +356,24 @@ def test_the_hook_leaves_the_work_ended_and_an_earlier_rns_alone(made: WorkPlace
         assert json.load(f) == old
 
 
-def test_the_trials_of_the_work_are_removed_once_its_role_ends(made: WorkPlace, temp: str) -> None:
-    """Given the work with its steering, and a trial's folder of it left in the temporary folder.
-    When the evaluator ends.
-    Then the trial's folder is gone."""
+def test_the_trial_of_the_named_round_is_removed_and_another_tasks_stays(
+    made: WorkPlace, temp: str
+) -> None:
+    """Given the work with its steering, the command's evaluator's result, and a trial's folder of
+    the command's Round and one of the guide's Round left in the temporary folder.
+    When the command's evaluator ends, naming its result.
+    Then it gives 0, the command's trial's folder is gone, and the guide's stays as it was."""
     rn_files.committed_steering(made.worktree, made.name, rn_files.steering())
     rn_files.write_json(result(made, "evaluator"), GOOD)
     trials = os.path.join(temp, f"rn-trial-{made.name}")
-    write_files(os.path.join(trials, "001-01-content"), {"README.md": "# Accounting\n"})
+    command = f"{rn_files.COMMAND_ID}-01-content"
+    guide = f"{rn_files.GUIDE_ID}-01-content"
+    write_files(os.path.join(trials, command), {"README.md": "# Accounting\n"})
+    write_files(os.path.join(trials, guide), {"README.md": "# Guide\n"})
     assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
-    assert not os.path.exists(trials)
+    assert os.listdir(trials) == [guide]
+    with open(os.path.join(trials, guide, "README.md"), encoding="utf-8") as f:
+        assert f.read() == "# Guide\n"
 
 
 def test_the_inspector_that_writes_no_result_is_left_alone(made: WorkPlace) -> None:

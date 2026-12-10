@@ -19,15 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Make rn's hook at a role's end, plugins/rn/domain/scripts/role/command.py with plugins/rn/domain/scripts/repository/trial.py, remove only the trial folder of the Round or Fix whose result the role names, with a unit test that another task's trial folder stays.",
-      "kind": "code",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #191.",
@@ -39,7 +31,8 @@
     "Round 2 of task 001 holds: the hook moves its task on under an exclusive flock on the work's folder, as a lock file in it would go into the pull request, and two roles that end at once each move their own task on, as a unit test shows. The evaluator found no test of the check that the named Round or Fix is its task's current entry; a role names the Round it was given, so a stale one is no use that happens, and the check stays with no test. The task goes on to its refactoring.",
     "The inspector found that dev/rn/architecture.md still says the hook moves each task on by the role's result, at the hook's component, and that the work it served is found by the result's path, at its strategy [P5.3]. It's a stale record of what this work changed, so it goes to one fixer as a new task, with no refactor: the hook checks and moves on only the Round or Fix whose result the role names, and two hooks that end at once write the steering one at a time.",
     "The inspector also found that the hook's trial.removed removes the trial folders of every task of the work, so one role's end removes another task's trial folder while its evaluator still tries in it. Main holds the same call, and it isn't what issue #191 asks, so it is put to the user as an issue of its own.",
-    "The user chose to mend in this pull request the hook's removal of every trial folder of the work, as it is in the same hook and side-by-side roles make it happen. It is a small mend of code, so it goes to one fixer as a new task, with no refactor: the hook at a role's end removes only the trial folder of the Round or Fix that the role names, as trial.folder gives it, with a unit test that another task's trial folder stays."
+    "The user chose to mend in this pull request the hook's removal of every trial folder of the work, as it is in the same hook and side-by-side roles make it happen. It is a small mend of code, so it goes to one fixer as a new task, with no refactor: the hook at a role's end removes only the trial folder of the Round or Fix that the role names, as trial.folder gives it, with a unit test that another task's trial folder stays.",
+    "Fix 1 of task 002 and Fix 1 of task 003 hold: the architecture says the hook checks and moves on only the Round or Fix that the role served, one hook at a time, and the hook removes only that Round's or Fix's trial folder, and the work's trial folder once it holds no other, as the unit tests show."
   ],
   "rn": "0.15.0"
 }

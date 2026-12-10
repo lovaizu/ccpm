@@ -1,8 +1,8 @@
 """Decides what rn's hook does once one of rn's roles ends, so that no instruction to a role or
 restart of it holds what must happen every time: it finds the role's Round or Fix by the result
 that the role names last, checks the results there against their schemas and keeps the role going
-until each holds, moves that Round's or Fix's task on by its role's result, and removes the trials'
-folders that the role leaves. The roles of other tasks keep it waiting on nothing but the moment
+until each holds, moves that Round's or Fix's task on by its role's result, and removes the trial's
+folder of that Round or Fix. The roles of other tasks keep it waiting on nothing but the moment
 another such hook writes the steering, as roles of different tasks run side by side."""
 
 from __future__ import annotations
@@ -39,11 +39,11 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
       leaves its schema, as `form.held` names it, changing nothing, so that Claude Code keeps the
       role going with those words until it holds. Otherwise it moves the task whose entry is that
       Round or Fix on by its next role's result as `record.moved` does, writing the steering where
-      it changes and the closed tasks as `closed.added` does, removes the work's trials' folders as
-      `trial.removed` does, and gives 0. The results of other Rounds and Fixes of the work, and
-      their absence, change none of this. Where another hook of the same work is moving its own
-      task on at the same moment, it waits until that one has written, then moves its task on in
-      what that one wrote, so each task moves on by its own result.
+      it changes and the closed tasks as `closed.added` does, removes that Round's or Fix's
+      trial's folder as `trial.removed` does, and gives 0. The results of other Rounds and Fixes of
+      the work, and their absence, change none of this. Where another hook of the same work is
+      moving its own task on at the same moment, it waits until that one has written, then moves
+      its task on in what that one wrote, so each task moves on by its own result.
     - 2 with the usage where the arguments are other than `ended`.
     """
     if list(argv) != ["ended"]:
@@ -66,7 +66,7 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     except Wrong as why:
         return 2, "", f"role: {why}\n"
     _moved(work, entry, results, schemas)
-    trial.removed(work)
+    trial.removed(work, entry)
     return 0, "", ""
 
 

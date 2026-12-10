@@ -17,6 +17,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make rn's hook at a role's end, plugins/rn/domain/scripts/role/command.py with plugins/rn/domain/scripts/repository/trial.py, remove only the trial folder of the Round or Fix whose result the role names, with a unit test that another task's trial folder stays.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
