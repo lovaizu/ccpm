@@ -43,6 +43,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Cut the Unreleased entry of plugins/rn/CHANGELOG.md to one short sentence that says only what changed for rn's users, that roles rn runs side by side no longer slow each other or fail on each other's half-made changes, leaving out how rn does it, as .claude/rules/plugin-development.md:499-500 asks.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
