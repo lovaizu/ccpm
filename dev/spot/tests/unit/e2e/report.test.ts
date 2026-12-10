@@ -15,8 +15,6 @@ function thensOf(played: Case): string[] {
 }
 const THENS = thensOf(GOLDEN_PATH);
 
-// Puts a copy of the pilot's records of the case `played`, the golden path where it's not given,
-// in `records` as the run `name`, and gives its folder.
 function run(records: string, name: string, played: Case = GOLDEN_PATH): string {
   const folder = join(records, name);
   cpSync(join(PILOTS, played.slug), folder, { recursive: true });
@@ -35,7 +33,6 @@ function rendered(records: string, name: string): void {
   run(records, name, PR_RENDERED);
 }
 
-// Has the run in `folder` fail at its line `failed` of page.jsonl, counted from 1, and stop there.
 function failAt(folder: string, failed: number): void {
   const page = join(folder, "page.jsonl");
   const lines = readFileSync(page, "utf-8").split("\n").slice(0, failed);

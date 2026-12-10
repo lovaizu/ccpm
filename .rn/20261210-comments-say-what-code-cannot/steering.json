@@ -23,7 +23,8 @@
       "task": "Remove from spot's test and development files, dev/spot, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
       "kind": "code",
       "evaluated": 1,
-      "next": "generator"
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "005",

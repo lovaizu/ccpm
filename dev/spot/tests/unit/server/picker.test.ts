@@ -55,18 +55,15 @@ afterEach(async () => {
   fromPage({ spot: "point", on: false });
 });
 
-// A message from the page, as the browser delivers it, from the frame's parent unless `source`
-// says otherwise.
 function fromPage(data: unknown, source: Window | null = window): void {
   window.dispatchEvent(new MessageEvent("message", { data, source }));
 }
 
-// Waits until the browser delivers what the picker told the page, which it does after the event.
+// The browser delivers what the picker told the page after the event.
 function delivered(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 10));
 }
 
-// What the picker tells the page as `act` runs.
 async function toldAfter(act: () => void): Promise<unknown[]> {
   window.addEventListener("message", tell);
   act();
@@ -204,15 +201,13 @@ test("Given a message from the page of another kind, when a part is clicked, the
   expect(heard).toEqual(["click"]);
 });
 
-// What the picker tells the page as the page shows the file again, which the browser delivers after
-// the page's own message, so that the page's message goes untold.
+// The browser delivers what the picker tells as the page shows the file again after the page's own
+// message, so that the page's message goes untold.
 function toldOnReload(): Promise<unknown[]> {
   fromPage({ spot: "reload" });
   return toldAfter(() => {});
 }
 
-// A part that scrolls up to `room()` down, as a browser keeps a part's scroll no further than its
-// content reaches.
 function partScrolling(room: () => number): HTMLElement {
   const part = document.createElement("div");
   let top = 0;
@@ -226,7 +221,6 @@ function partScrolling(room: () => number): HTMLElement {
   return part;
 }
 
-// Waits while the browser draws a few frames.
 function frames(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 50));
 }

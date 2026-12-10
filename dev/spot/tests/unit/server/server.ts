@@ -58,7 +58,6 @@ export function settingsFor(port: number): Record<string, string> {
   };
 }
 
-// Starts the server in the folder `top` with `settings`, as the mod starts it.
 function spawnServer(top: string, settings: Record<string, string>) {
   return Bun.spawn(["bun", join(PLUGIN, "server", "index.ts")], {
     cwd: top,
@@ -68,8 +67,8 @@ function spawnServer(top: string, settings: Record<string, string>) {
   });
 }
 
-// How `server` ended, once it ends, `stdout` being all that it printed. Its standard error is read
-// as its standard output is, so that neither fills and holds the server up.
+// Its standard error is read as its standard output is, so that neither fills and holds the server
+// up.
 async function endedOf(
   server: Subprocess<"ignore", "pipe", "pipe">,
   stdout: string | Promise<string>,

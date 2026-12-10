@@ -8,11 +8,9 @@ import type { EngineInterface, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
 import asked from "./recorded/claude-code-2.1.337.json";
 
-// The events, and what `next` gave the hooks, of both records.
 const events = { ...recorded.events, ...asked.events };
 const nexts = { ...recorded.next, ...asked.next };
 
-/** A call that spot made on `$`, by its noun and verb, with what it was given. */
 type Call = { call: string; args: unknown[] };
 
 type Answer =
@@ -44,14 +42,10 @@ export function resultOf(name: CallName): any {
   return structuredClone((recorded.calls[name] as { result: unknown }).result);
 }
 
-// The error that the engine rejects a call with, by the record: an Error named HooksError.
 function errorOf(error: { name: string; message: string }): Error {
   return Object.assign(new Error(error.message), { name: error.name });
 }
 
-// Which answers a call takes, by its noun and verb and what tells its calls apart: the command of
-// process.run, the script that bun runs, the path that http.fetch asks, or the variable that
-// env.get reads.
 function routeOf(call: string, args: unknown[]): string {
   if (call === "env.get") return `env.get ${args[0] as string}`;
   if (call === "process.run") {

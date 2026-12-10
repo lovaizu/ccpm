@@ -362,7 +362,6 @@ test("Given a session stopped by an interrupt, when /compact comes from the page
   ]);
 });
 
-/** Has the mod pull the comment `pulled` while Claude Code is idle, its turn starting as it's submitted. */
 async function commentWhileIdle(
   engine: Engine,
   pulled: CallName,
@@ -402,7 +401,6 @@ test("Given Claude Code idle, when a comment comes from the page, then it goes t
   ]);
 });
 
-/** Gives what spot's hook of `event` passes on of `e`, as a comment of the page's turn runs. */
 async function passedOn(event: string, e: unknown): Promise<unknown[]> {
   const engine = await started();
   await up(engine);
@@ -490,7 +488,6 @@ test("Given the user's own turn, when it starts and ends, then the header shows 
   ]).toEqual([[true, false, false], [], []]);
 });
 
-/** Has the mod take the question of the record that Claude Code hands to a background subagent. */
 async function handOn(engine: Engine): Promise<unknown[]> {
   await commentWhileIdle(
     engine,
@@ -518,10 +515,6 @@ test("Given a comment's turn running, when the main loop starts a subagent, then
   ]);
 });
 
-/**
- * Raises the report `name` of the record as that of the subagent of the record, with the fields of
- * `more`, and gives what spot's hook gave and each report that it passed on to the main loop.
- */
 async function report(
   engine: Engine,
   name: Parameters<typeof eventOf>[0],
@@ -540,10 +533,6 @@ async function report(
   return { result, delivered };
 }
 
-/**
- * Raises the report of the record, and expects that it goes on to the main loop as it came, and
- * that no thread hears of it.
- */
 async function expectPassedOn(engine: Engine): Promise<void> {
   const reported = await report(engine, "agent.report, the subagent");
   const given = eventOf("agent.report, the subagent", { agentId: SUBAGENT });
@@ -722,7 +711,6 @@ test("Given a comment's turn running, when a subagent is refused, then no thread
   expect([postedTo(engine, "/handoffs"), postedTo(engine, "/answers").length]).toEqual([[], 1]);
 });
 
-/** Has Claude Code busy with the change of the record, then the reply of the record come from the page. */
 async function replyWhileBusy(engine: Engine, fork: CallName): Promise<void> {
   await commentWhileIdle(
     engine,

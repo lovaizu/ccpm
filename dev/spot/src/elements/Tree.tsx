@@ -23,8 +23,6 @@ type RowEnds = {
   holdsFreshLabel: string;
 };
 
-// A sign at a row's end, styled by `class`, which shows to the eye alone and says itself to a screen
-// reader as `label`, after a space that keeps it apart from the item's name.
 function Sign(props: ParentProps<{ class?: string; label: string }>) {
   return (
     <>

@@ -42,7 +42,6 @@ type Line = {
   message?: { content: { type: string; text?: string }[] };
 };
 
-/** What one run of `claude -p` told: its model, the text its turn ended with, and a report. */
 type Told = { model: string; said: string; report?: string };
 
 function told(stream: string): Told {

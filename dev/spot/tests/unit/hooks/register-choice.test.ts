@@ -8,7 +8,6 @@ const ASKED = eventOf("tool.call, AskUserQuestion of the main loop");
 const COLOR = "Which color do you prefer?";
 const FRUITS = "Which fruits do you like?";
 
-/** Has the comment of the record go to the session while Claude Code is idle, its turn running. */
 async function commentRunning(engine: Engine): Promise<void> {
   engine.answer("prompt.submit", "prompt.submit, taken");
   engine.during("prompt.submit", () =>
@@ -17,7 +16,6 @@ async function commentRunning(engine: Engine): Promise<void> {
   await pull(engine, "http.fetch, the commands, a comment");
 }
 
-/** Has the mod pull the page's answers `answers` to the card of the comment `id`. */
 async function pullChoice(engine: Engine, id: string, answers: Record<string, string>) {
   engine.answerWith("http.fetch /commands", "http.fetch, the commands, none", {
     text: JSON.stringify([{ id, command: "choice", params: { answers } }]),
@@ -33,11 +31,6 @@ async function pullNone(engine: Engine): Promise<void> {
 /** A dialog that the user never answers, as one that a hook's own result closes. */
 const OPEN_DIALOG = () => new Promise<never>(() => {});
 
-/**
- * Has the main loop ask the question of the record, which the user answers in the dialog, then the
- * mod pull once, and gives each call that went on to the dialog, what the hook gave, each card
- * posted, and each card's end posted.
- */
 async function askAnswered(engine: Engine): Promise<unknown[]> {
   const given: unknown[] = [];
   const answered = await engine.raise("tool.call AskUserQuestion", ASKED, (e) => {
@@ -48,7 +41,6 @@ async function askAnswered(engine: Engine): Promise<unknown[]> {
   return [given, answered, postedTo(engine, "/questions"), postedTo(engine, "/choices")];
 }
 
-/** Has `asked` be raised, and gives each call that went on to the dialog, then each card posted. */
 async function passedOn(engine: Engine, asked: unknown): Promise<unknown[]> {
   const given: unknown[] = [];
   await engine.raise("tool.call AskUserQuestion", asked, (e) => given.push(e));

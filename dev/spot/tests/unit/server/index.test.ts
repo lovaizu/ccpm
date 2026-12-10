@@ -21,7 +21,6 @@ async function answerOf(response: Response) {
   return { status: response.status, text: await response.text() };
 }
 
-/** Reads the page's stream of events until it holds `count` of them, and gives each. */
 async function eventsOf(
   server: Server,
   count: number,
@@ -336,7 +335,6 @@ test("Given a file of the repository, when it is written, then the stream tells 
   expect(events[1]).toEqual({ event: "changed", data: { path: "a.md" } });
 });
 
-/** Starts a server whose page has opened a comment, and gives it with the comment's id. */
 async function withComment(): Promise<{ server: Server; id: string }> {
   const server = await startServer(newRepository());
   const response = await server.ask("/api/commands", {
@@ -607,10 +605,6 @@ test("Given the port of a server kept in use, when the server starts again on it
   });
 });
 
-/**
- * Listens on `port` of `address`, waiting while another program holds it, and gives the listener,
- * so that the port stays in use until the test closes it.
- */
 async function hold(port: number, address: string) {
   for (;;) {
     const taken = createServer().listen(port, address);

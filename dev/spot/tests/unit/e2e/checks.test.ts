@@ -12,8 +12,6 @@ const QUESTION_PILOT = join(PILOTS, "question");
 const PR_DIFF_PILOT = join(PILOTS, "pr-diff");
 const PR_RENDERED_PILOT = join(PILOTS, "pr-diff-rendered");
 
-// Gives a copy of the golden path's pilot's records, with the record `file` changed by `change`,
-// line by line for a record of lines of JSON, or as one object for run.json.
 function broken(file: string, change: (records: any) => any): string {
   const folder = newFolder();
   cpSync(PILOT, folder, { recursive: true });

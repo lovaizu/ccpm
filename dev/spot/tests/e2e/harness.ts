@@ -50,8 +50,6 @@ function freePort(): Promise<number> {
   });
 }
 
-// Starts spot's server as the mod does, with what it prints kept in `log`, and resolves once it
-// prints that it's ready.
 function serve(project: string, env: Record<string, string>, log: string): Promise<ChildProcess> {
   const server = spawn("bun", [join(PLUGIN, "server", "index.ts")], { cwd: project, env });
   const kept = createWriteStream(log);
@@ -77,9 +75,8 @@ function git(project: string, ...args: string[]): string {
   return spawnSync("git", args, { cwd: project, encoding: "utf-8" }).stdout.trim();
 }
 
-// Puts in the folder `bin` a double of GitHub CLI that answers `gh pr view --json baseRefName`, as
-// scripts/pr.ts asks it, as the real gh did for a branch with an open pull request to main, by the
-// record that the unit tests' double of gh replays too, and refuses any other call, exiting with 2.
+// The double answers only the call that scripts/pr.ts makes, as the real gh did for a branch with an
+// open pull request to main, by the record that the unit tests' double of gh replays too.
 function putGh(bin: string): void {
   const { exitCode, stdout, stderr } = gh.calls["an open pull request"];
   mkdirSync(bin);
@@ -98,9 +95,6 @@ function putGh(bin: string): void {
   chmodSync(join(bin, "gh"), 0o755);
 }
 
-// What the run of the case `title`, whose replies come from `recording`, took, in Chromium
-// `chromium`, with the version of the gh that its double replays where it has one, and how the
-// demo project `project` stood as it started.
 function tookOf(
   title: string,
   recording: Recording,
@@ -127,8 +121,8 @@ function tookOf(
   };
 }
 
-// Keeps each step in the record of the page as it ends, passed or not, and fails the run where it
-// failed, so that the record of a run stopped at a step shows the step.
+// A step that fails goes in the record of the page before the run fails, so that the record of a run
+// stopped at a step shows the step.
 function stepper(info: TestInfo, kind: PageLine["kind"]) {
   const record = info.outputPath(RECORDS.page);
   return async (name: StepName, run: () => Promise<unknown>) =>
@@ -175,7 +169,6 @@ export const test = base.extend<{ spot: Spot }>({
     const project = join(clean, "tidy");
     const home = join(clean, "home");
     const data = join(clean, "data");
-    // The folder of the double of GitHub CLI, where the case has one.
     const bin = join(clean, "bin");
     mkdirSync(home);
     mkdirSync(data);

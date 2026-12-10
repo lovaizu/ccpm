@@ -2,7 +2,6 @@ import { expect, test } from "bun:test";
 import { headerOf } from "../../../../../plugins/spot/hooks/header";
 import { engineFor, type CallName } from "./engine";
 
-// The header that headerOf gives where git, gh, and the session's usage answer by the records.
 async function headerWith(git: CallName, gh: CallName | undefined, usage: CallName) {
   const engine = engineFor(() => {});
   engine.answer("process.run git", git);
@@ -107,7 +106,6 @@ test("Given a folder outside a repository, when the header is read, then it show
   expect(header).toEqual({});
 });
 
-// The header that headerOf gives on a branch after a turn, where gh writes `stdout` as it exits 0.
 async function headerWithGh(stdout: string) {
   const engine = engineFor(() => {});
   engine.answer("process.run git", "process.run, git branch on a branch");

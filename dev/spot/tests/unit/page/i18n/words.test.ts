@@ -3,7 +3,6 @@ import { expect, test } from "bun:test";
 import en from "../../../../src/i18n/en";
 import ja from "../../../../src/i18n/ja";
 
-// Each word of a language that names something, by its path, as a function of what it names.
 function namingWords(words: object, under = ""): Array<[string, (...args: never[]) => unknown]> {
   return Object.entries(words).flatMap(([key, value]) =>
     typeof value === "function"

@@ -70,7 +70,6 @@ test("Given a restored page with no file kept and an address that names none, wh
   expect([history.get(), asked]).toEqual(["/", []]);
 });
 
-// Follows the kept pick of `kept` at the address `/`, the repository's files being `paths`.
 async function keptPickWith(kept: string, paths: unknown) {
   restoreView({ seen: [], picked: kept });
   open();

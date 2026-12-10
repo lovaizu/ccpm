@@ -79,13 +79,6 @@ function replyAddress(): void {
   reply("GET /api/html, a deck");
 }
 
-/**
- * Mounts the page with docs/deck.html picked, its lines `lines` as the server gives them now, and
- * waits until the frame shows the deck. happy-dom gives a message that the picker posts to the
- * page the page's own window as its source, where the HTML standard gives the frame's
- * (https://html.spec.whatwg.org/multipage/web-messaging.html#posting-messages), so the page's
- * window posts as the frame does.
- */
 async function showDeck(lines: string[] = DECK): Promise<void> {
   open();
   replyAddress();
@@ -104,7 +97,10 @@ async function showDeck(lines: string[] = DECK): Promise<void> {
   postsAsTheFrame();
 }
 
-// Has the page's window, as the frame reaches it, post each message as the frame's.
+// happy-dom gives a message that the picker posts to the page the page's own window as its source,
+// where the HTML standard gives the frame's
+// (https://html.spec.whatwg.org/multipage/web-messaging.html#posting-messages), so the page's window
+// posts as the frame does.
 function postsAsTheFrame(): void {
   const parent = frame()?.contentWindow?.parent as Window;
   parent.postMessage = (data: unknown) => {
@@ -114,21 +110,18 @@ function postsAsTheFrame(): void {
   };
 }
 
-// Has the page hear the message `data` from the frame, as the picker in it sends one.
 function fromFrame(data: unknown): void {
   frame()?.contentWindow?.parent.postMessage(data, "*");
 }
 
-// Writes `text` as docs/deck.html, then has the server tell the page of a change to `path`, a file
-// beside the deck, so that the frame shows the deck again only where it watches that file.
+// The server tells of `path`, a file beside the deck, so that the frame shows the deck again only
+// where it watches that file.
 async function changeBeside(text: string, path: string): Promise<void> {
   writeFileSync(join(top, "docs", "deck.html"), text);
   await after(() => markChanged(path));
   await after(() => {});
 }
 
-// Writes `text` as docs/deck.html, then has the server tell the page of the change, and give the
-// deck's lines as the page reads them again.
 async function changeDeck(text: string): Promise<void> {
   writeFileSync(join(top, "docs", "deck.html"), text);
   reply("POST /api/commands, tree");

@@ -73,8 +73,6 @@ function hear(event: string, data: unknown): void {
   if (event === "changed") markChanged(fieldOf(data, "path", event));
 }
 
-// Follows the stream once, until it ends. Gives whether to try again: false where the page has no
-// token, the server refuses it or sends an event that the page can't read, or `signal` aborted.
 async function followOnce(signal: AbortSignal): Promise<boolean> {
   try {
     for await (const { event, data } of events(signal)) hear(event, data);

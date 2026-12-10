@@ -7,7 +7,6 @@ import { routeOf } from "../../../../plugins/spot/hooks/commands";
 /** The folder of spot's plugin, whose server and scripts the test runs. */
 export const PLUGIN = join(import.meta.dirname, "..", "..", "..", "..", "plugins", "spot");
 
-/** The script that makes the demo project in the folder that it's given. */
 const DEMO = join(import.meta.dirname, "..", "..", "video", "demo.sh");
 
 /** The script that makes the demo project on the branch of a pull request, with its origin. */
@@ -16,12 +15,7 @@ export const PULL_REQUEST = join(import.meta.dirname, "pull-request.sh");
 /** The file that the golden path's comment is on, and its lines, as the user picks them. */
 export const PLACE = { path: "README.md", start: 5, end: 9 } as const;
 
-/**
- * A message that the user sends from the page: its `name` in the recording, the page's command for
- * it, and what the page sends with it, the place, none for a question, with the side of the pull
- * request's diff that its lines lie on and `diff` true where it's on the diff, and what the user
- * wrote.
- */
+/** A question carries no place: no path, start, or end. */
 type Message = {
   name: string;
   command: "comment" | "reply";
@@ -35,7 +29,6 @@ type Message = {
   };
 };
 
-/** A step of a case: what the user does on the page, `did`, or a Then that the test checks. */
 type Step = { kind: "did" | "then"; name: string };
 
 /**

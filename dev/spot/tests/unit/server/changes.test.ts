@@ -12,7 +12,6 @@ beforeEach(() => {
   mkdirSync(join(folder, "docs"));
 });
 
-// The paths that the watch tells, once each write has paused and settled.
 async function toldAfter(write: () => void): Promise<string[]> {
   const told: string[] = [];
   watchFiles(folder, (path) => told.push(path));

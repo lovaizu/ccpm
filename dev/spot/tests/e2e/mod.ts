@@ -17,10 +17,8 @@ import type { ModLine } from "./records";
 // How often the mod asks the server for the page's commands, as hooks/register.ts's PULL_MS.
 const PULL_MS = 250;
 
-/** A command of the page, as the server hands it to the mod. */
 type Command = { id: string; command: string; params: Record<string, unknown> };
 
-// Each line of the record without its time, as the double makes it.
 type Untimed<Line> = Line extends unknown ? Omit<Line, "at"> : never;
 
 export class ModDouble {
@@ -58,7 +56,6 @@ export class ModDouble {
     appendFileSync(this.#record, `${JSON.stringify({ at: Date.now(), ...line })}\n`);
   }
 
-  // Sends `body` to the server's side for the mod at `path`, and gives its status and text.
   #call(method: string, path: string, body?: unknown): Promise<{ status: number; text: string }> {
     return new Promise((resolve, reject) => {
       const sent = request({ socketPath: this.#socket, method, path }, (answer) => {
@@ -105,7 +102,6 @@ export class ModDouble {
     }
   }
 
-  // Carries out a command by the mod's route for it, and posts its result, as the mod does.
   async #carry(command: Command): Promise<void> {
     const route = routeOf(command.command);
     if (route?.to === "script") {
@@ -139,11 +135,8 @@ export class ModDouble {
     await this.#replay(command.id, reply);
   }
 
-  // Posts what the mod posts as the turn of the prompt `id` starts and ends, with the recorded
-  // reply, after the turn has changed the files that it changed: the turn's start, as the session
-  // takes the prompt of an idle session at once; the prompt taken; the turn's end; and the answer,
-  // or, where the turn handed the prompt to a subagent, the sentence it ended with, then the
-  // subagent's report.
+  // The posts come in the mod's order. The turn starts before the prompt is taken, as a session
+  // takes the prompt of an idle session at once.
   async #replay(id: string, reply: Reply): Promise<void> {
     await this.#post("/session", { isBusy: true });
     await this.#post("/progress", { id, progress: "running" });

@@ -250,7 +250,6 @@ function holds(media: string): boolean {
   return matchMedia(media).matches;
 }
 
-// A picture: its image at the address of its first source whose media holds, or its own.
 function pictureOf(element: Element, how: How): JSX.Element {
   const children = element.children.filter((child) => child.type === "element");
   const image = children.find((child) => child.tagName === "img");

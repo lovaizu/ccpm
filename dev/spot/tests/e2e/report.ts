@@ -35,7 +35,6 @@ function runsIn(records: string): string[] {
     .sort();
 }
 
-// Where the record of the page of the run `run` shows the Then `step`, and how it went.
 function placeOf(run: string, lines: PageLine[], step: string): { passed: boolean; place: string } {
   const index = lines.findIndex((line) => line.name === step);
   const line = lines[index];

@@ -10,7 +10,6 @@ import recorded from "./recorded/gh-2.105.0.json";
 /** The name of a recorded answer of gh. */
 export type GhAnswer = keyof typeof recorded.calls;
 
-// The environment whose PATH finds the program `script` as gh before any other.
 function pathWithGh(script: string): Record<string, string> {
   const folder = newFolder();
   writeFileSync(join(folder, "gh"), script);
