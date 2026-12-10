@@ -11,6 +11,10 @@ what it made. With it, you point at the exact lines that your feedback is about,
 through in a thread beside them, and see the fix on the page once Claude Code makes it, without
 waiting for a pull request review, or for one answer before you send the next comment.
 
+You review an HTML file the same way, such as a slide deck or a diagram that Claude Code makes. It
+opens as your browser shows it, and you point at an element of it as you see it. spot finds the
+source lines of that element for you.
+
 ## Non-goals
 
 - spot doesn't review a pull request other than your branch's: check out the other one's branch,

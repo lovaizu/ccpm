@@ -1,7 +1,7 @@
 # Building the plugins
 
-Each plugin's product vision and architecture live here, outside the folder that installing the
-plugin copies to users' machines.
+Each plugin's product vision and architecture live here. Installing a plugin
+copies only its own folder, so nothing here reaches its users' machines.
 
 Each plugin is built as [the rules of plugin development](../.claude/rules/dev.md) say, by
 [the plugin guide](../.claude/rules/plugin-development.md) where its roles work together to make a
