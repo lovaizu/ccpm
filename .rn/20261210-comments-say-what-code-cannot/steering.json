@@ -18,7 +18,13 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "009",
+      "task": "Remove each comment and docstring that only says the code again, by condition N4 of the code best practice, from the code that main brought into plugins/spot and dev/spot after this work began, the change of f9ed8e890..bc840e035 (#188, #189, #192), built files under plugins/spot/dist left out.",
+      "kind": "code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #176.",
@@ -30,7 +36,8 @@
     "Task 002's Round 1 holds but for the two comments above TOOLS and START in dev/overnight/tests/conftest.py, which say again what the constants are; Round 2 removes them.",
     "Task 003's Round 1 holds; the comment above filesOf in plugins/spot/scripts/diff.ts lost its verb when its restating part went, so one fixer task rewrites it as whole sentences with the same two facts, with no refactor.",
     "Task 004's Round 1 removed nothing it should have kept, but left restating comments on private helpers beside ones it removed, such as changedIn in tests/unit/page/browser.ts, errorOf in tests/unit/hooks/engine.ts, press, type, send, and ease in video/record.py, tookOf in tests/e2e/harness.ts, and counted in tests/coverage/instrument.ts. Round 2 goes through dev/spot again and removes each such comment, those named and every other of the same kind, as a summary of what a private helper does is a second place to change with its code.",
-    "Task 004's Round 2 removed nothing it should have kept and left six comments of the same restating kind on test variables; task 004 closes, and one fixer task removes those six, with no refactor."
+    "Task 004's Round 2 removed nothing it should have kept and left six comments of the same restating kind on test variables; task 004 closes, and one fixer task removes those six, with no refactor.",
+    "Merging main to resolve the pull request's conflicts brought code from #188, #189, and #192 written after the work's passes, holding restating comments such as the doc comments of the private types of plugins/spot/hooks/register.ts. In the conflicts, the work's removals held and main's code stayed, with the restating doc comments of the new private types left out. As the outcome names every file ccpm keeps, a new task goes over the code that main brought, before the user's try goes on."
   ],
   "rn": "0.15.0"
 }
