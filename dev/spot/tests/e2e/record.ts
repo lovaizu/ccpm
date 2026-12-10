@@ -42,7 +42,6 @@ type Line = {
   message?: { content: { type: string; text?: string }[] };
 };
 
-/** What one run of `claude -p` told: its model, the text its turn ended with, and a report. */
 type Told = { model: string; said: string; report?: string };
 
 function told(stream: string): Told {
@@ -62,7 +61,6 @@ function told(stream: string): Told {
   return { model, said: said.trim(), report: report?.trim() };
 }
 
-// The files of the demo project that git tracks, by path, with their text.
 function files(): Map<string, string> {
   const listed = Bun.spawnSync(["git", "ls-files"], { cwd: project }).stdout.toString();
   const paths = listed.split("\n").filter((path) => path !== "");

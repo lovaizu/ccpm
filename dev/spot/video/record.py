@@ -95,8 +95,6 @@ RISE = 1.75
 
 
 class UnixConnection(http.client.HTTPConnection):
-    """An HTTP connection over the Unix socket that spot's server hears its mod on."""
-
     def __init__(self, path):
         super().__init__("localhost")
         self.path = path
@@ -107,9 +105,6 @@ class UnixConnection(http.client.HTTPConnection):
 
 
 class Mod:
-    """Stands in for spot's mod: runs the page's scripts, and tells the server what Claude Code
-    did, as the video's scenes say when."""
-
     def __init__(self, sock, project):
         self.sock = sock
         self.project = project
@@ -117,7 +112,6 @@ class Mod:
         self.running = True
 
     def call(self, method, path, body=None):
-        """Sends `body`, as JSON, to `path` of the server's side for the mod."""
         connection = UnixConnection(self.sock)
         connection.request(method, path, None if body is None else json.dumps(body))
         answer = connection.getresponse().read()
@@ -125,15 +119,12 @@ class Mod:
         return answer
 
     def tell(self, path, **body):
-        """Tells the server of a prompt's progress, quick word, handoff, or answer."""
         self.call("POST", path, body)
 
     def session(self, busy, context):
-        """Tells the server the session as the header shows it."""
         self.call("POST", "/session", {"isBusy": busy, "branch": "main", **context})
 
     def carry(self, command):
-        """Carries out a command of the page, as spot's mod routes it."""
         name = command["command"]
         if name in ("comment", "reply"):
             self.sent[command["params"]["comment"]] = command["id"]
@@ -153,7 +144,6 @@ class Mod:
         return json.loads(ran.stdout) if ran.returncode == 0 else {"error": ran.stderr}
 
     def loop(self):
-        """Takes the page's commands until the recording ends."""
         while self.running:
             try:
                 commands = json.loads(self.call("GET", "/commands"))
@@ -165,7 +155,6 @@ class Mod:
             time.sleep(0.1)
 
     def id_of(self, comment):
-        """Gives the id of the comment or reply that the page sent with `comment`."""
         for _ in range(100):
             if comment in self.sent:
                 return self.sent[comment]
@@ -244,7 +233,7 @@ TERMINAL = """<!doctype html><html><head><style>
 
 
 def answer_lines(url):
-    """Gives Claude Code's answer to /spot:up outside a sandbox, as spot's README shows it."""
+    """The answer follows the one that spot's README shows for /spot:up outside a sandbox."""
     said = f"Claude judged that this session runs outside a Docker Sandbox (sbx). Open {url}"
     return (
         '<span class="dot">●</span> spot - start (MCP)(isInsideSbx: false)\n'
@@ -254,9 +243,6 @@ def answer_lines(url):
 
 
 class Recorder:
-    """Drives the page, and keeps each frame that Chromium paints with its time, and what the
-    scenes do: the chapters, where the camera looks, and the sounds."""
-
     def __init__(self, page, frames):
         self.page = page
         self.frames = frames
@@ -268,45 +254,36 @@ class Recorder:
         self.cdp.on("Page.screencastFrame", self.keep)
 
     def keep(self, frame):
-        """Keeps a frame, and asks for the next."""
         path = self.frames / f"{len(self.times):05d}.jpg"
         path.write_bytes(base64.b64decode(frame["data"]))
         self.times.append((path, frame["metadata"]["timestamp"]))
         self.cdp.send("Page.screencastFrameAck", {"sessionId": frame["sessionId"]})
 
     def start(self):
-        """Starts to keep frames, at the size that Chromium paints them."""
         size = {"maxWidth": VIEWPORT["width"] * SCALE, "maxHeight": VIEWPORT["height"] * SCALE}
         self.cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 90, **size})
         self.began = time.time()
 
     def stop(self):
-        """Stops keeping frames, the last held until now, as a page at rest paints none."""
+        """A page at rest paints no frame, so the last frame kept holds until now."""
         self.cdp.send("Page.stopScreencast")
         self.ended = time.time()
 
     def now(self):
-        """Gives the time since the recording started, in seconds."""
         return time.time() - self.began
 
     def sound(self, name, length=None, at=None):
-        """Plays the sound `name` from now, or from `at`, for `length` seconds where given."""
         self.sounds.append((name, self.now() if at is None else at, length))
 
     def wait(self, seconds):
-        """Waits, letting frames come."""
         self.page.wait_for_timeout(int(seconds * 1000))
 
     def chapter(self, title, words):
-        """Starts a chapter: its title over the page, then in the band with `words` under it,
-        while the page waits."""
         self.chapters.append((self.now(), title, words))
         self.sound("whoosh")
         self.wait(CARD)
 
     def look(self, *targets):
-        """Moves the camera to what `targets` cover, locators or boxes, or to the whole page
-        where none is given."""
         boxes = [t if isinstance(t, dict) else t.bounding_box() for t in targets]
         # Only the part of each box in view, as the lane runs the file's whole length.
         w, h = VIEWPORT["width"], VIEWPORT["height"]
@@ -329,7 +306,6 @@ class Recorder:
         self.shots.append((self.now(), (left, top, right - left, bottom - top)))
 
     def press(self, locator):
-        """Moves the cursor to `locator`, then presses it."""
         self.page.evaluate("window.videoNudge && window.videoNudge(900)")
         locator.scroll_into_view_if_needed()
         self.wait(0.3)
@@ -341,18 +317,15 @@ class Recorder:
         self.page.mouse.click(x, y)
 
     def type(self, text):
-        """Types `text`, as a person does, with the sound of the keys."""
         self.sound("typing", len(text) * 0.04)
         self.page.keyboard.type(text, delay=38)
 
     def send(self):
-        """Presses Enter, as the comment or reply goes."""
         self.sound("click")
         self.page.keyboard.press("Enter")
 
 
 def terminal(rec, url):
-    """The opening, then /spot:up typed in a terminal, and Claude Code's answer."""
     page = rec.page
     page.set_content(TERMINAL)
     rec.start()
@@ -377,7 +350,6 @@ def terminal(rec, url):
 
 
 def open_page(rec, url):
-    """Opens spot's page, as the user opens the address of the answer, and shows it whole."""
     rec.sound("click")
     rec.page.goto(url)
     rec.page.evaluate(OVERLAY)
@@ -387,14 +359,12 @@ def open_page(rec, url):
 
 
 def lane(page):
-    """Gives the lane of threads."""
     return page.locator("#lane")
 
 
 def beside(page, target, below=170):
-    """Gives the box from `target` across to the lane's right edge, with room under it for the
-    comment form or the thread that opens there. It brings `target` into view first, and waits
-    while the page scrolls smoothly, so that the box is where `target` comes to rest."""
+    """`below` leaves room for the comment form or the thread that opens under `target`. The wait
+    lets the page's smooth scroll end, so that the box is where `target` comes to rest."""
     page.evaluate("window.videoNudge(900)")
     target.scroll_into_view_if_needed()
     page.wait_for_timeout(700)
@@ -409,7 +379,6 @@ def beside(page, target, below=170):
 
 
 def comment_on(rec, target, text):
-    """Presses `target`, writes `text` in the comment form, and sends it, the camera on both."""
     rec.look(beside(rec.page, target))
     rec.wait(MOVE)
     rec.press(target)
@@ -420,12 +389,10 @@ def comment_on(rec, target, text):
 
 
 def comment_of(replies, name):
-    """Gives what the user wrote in the comment or reply `name` of replies.json."""
     return replies[name]["prompt"].split("\n\n", 1)[1]
 
 
 def point(rec, mod, replies, context):
-    """A comment on the exact paragraph."""
     page = rec.page
     rec.chapter(*TITLES["point"])
     rec.press(page.get_by_role("treeitem", name=re.compile(r"^README\.md")))
@@ -439,7 +406,6 @@ def point(rec, mod, replies, context):
 
 
 def ask_away(rec, mod, replies, first, context):
-    """Two more comments without waiting, each with Claude Code's quick word."""
     page = rec.page
     rec.chapter(*TITLES["ask"])
     ids = {}
@@ -466,7 +432,6 @@ def ask_away(rec, mod, replies, first, context):
 
 
 def never_miss(rec, mod, replies, first):
-    """The first comment's answer comes while its card is folded."""
     page = rec.page
     rec.chapter(*TITLES["notice"])
     paragraph = page.get_by_text("Install tidy with pip:")
@@ -482,7 +447,6 @@ def never_miss(rec, mod, replies, first):
 
 
 def see_it_fixed(rec, mod, replies, project, context):
-    """A reply, the fix on the page, and Resolve."""
     page = rec.page
     rec.chapter(*TITLES["fixed"])
     field = page.get_by_role("textbox", name=re.compile("Reply"))
@@ -517,7 +481,6 @@ def see_it_fixed(rec, mod, replies, project, context):
 
 
 def find_again(rec, mod, replies, ids):
-    """Another file, the tree's counts, and the lane's arrow to the next thread."""
     page = rec.page
     rec.chapter(*TITLES["find"])
     rec.look()
@@ -541,7 +504,6 @@ def find_again(rec, mod, replies, ids):
 
 
 def little_things(rec):
-    """The language, the scheme, and Compact conversation, in quick cuts."""
     page = rec.page
     rec.chapter(*TITLES["little"])
     header = page.locator("header")
@@ -572,7 +534,6 @@ def little_things(rec):
 
 
 def message(rec):
-    """The page dims under spot's message."""
     # Off the controls, so that no tooltip shows over the message, and out of sight.
     rec.page.mouse.move(VIEWPORT["width"] / 2, VIEWPORT["height"] - 10, steps=4)
     rec.page.evaluate("document.getElementById('video-cursor').style.display = 'none'")
@@ -588,7 +549,6 @@ def message(rec):
 
 
 def seed(mod, replies):
-    """Puts the thread on src/tidy/cli.py, answered, before the video starts."""
     step = replies["read"]
     params = {"path": "src/tidy/cli.py", **step["lines"], "comment": comment_of(replies, "read")}
     body = json.dumps({"command": "comment", "params": params})
@@ -606,7 +566,6 @@ def seed(mod, replies):
 
 
 def scenes(rec, mod, replies, project):
-    """Plays the video's scenes, as the storyboard has them."""
     context = {"context": {"tokens": 41_800, "window": 200_000, "percent": 21}}
     url = f"{ADDRESS}#token={TOKEN}"
     terminal(rec, url)
@@ -622,7 +581,6 @@ def scenes(rec, mod, replies, project):
 
 
 def record(project, work):
-    """Records the frames of the video into `work`, and gives the recorder."""
     replies = json.loads((HERE / "replies.json").read_text())
     sock = "/tmp/spot-video.sock"
     env = {
@@ -665,21 +623,16 @@ def record(project, work):
 
 
 def ease(x):
-    """Eases a move's progress `x`, from 0 to 1, in and out."""
     x = min(max(x, 0.0), 1.0)
     return 4 * x**3 if x < 0.5 else 1 - (-2 * x + 2) ** 3 / 2
 
 
 class Camera:
-    """Where the camera looks at each time: a center on the page and a zoom, moving from one shot
-    to the next with an ease."""
-
     def __init__(self, shots):
         self.views = [(0.0, self.view(None))] + [(at, self.view(box)) for at, box in shots]
 
     @staticmethod
     def view(box):
-        """Gives the center and zoom that frame `box` with a margin, or the whole page."""
         w, h = VIEWPORT["width"], VIEWPORT["height"]
         if box is None:
             return (w / 2, h / 2, 1.0)
@@ -692,7 +645,6 @@ class Camera:
         return (cx, cy, zoom)
 
     def at(self, t):
-        """Gives the view at time `t`."""
         start, view = self.views[0]
         before = view
         for at, next_view in self.views[1:]:
@@ -703,20 +655,16 @@ class Camera:
 
     @staticmethod
     def position(before, view, since):
-        """Gives where the camera is `since` seconds into its move from `before` to `view`."""
         p = ease(since / MOVE)
         zoom = math.exp(math.log(before[2]) + (math.log(view[2]) - math.log(before[2])) * p)
         return (before[0] + (view[0] - before[0]) * p, before[1] + (view[1] - before[1]) * p, zoom)
 
 
 def font(name, size):
-    """Gives Inter's face `name` at `size`."""
     return ImageFont.truetype(str(FONTS / f"{name}.otf"), size)
 
 
 class Titles:
-    """Draws the opening, each chapter's title over the page, and its caption in the band."""
-
     def __init__(self, chapters, ending):
         self.chapters = chapters
         self.ending = ending
@@ -728,7 +676,6 @@ class Titles:
         self.tagline = font("Inter-Medium", 28)
 
     def draw(self, frame, t):
-        """Draws what shows at time `t` on `frame`, the whole video's picture."""
         if t < self.chapters[0][0]:
             self.opening(frame, t)
             return
@@ -745,7 +692,6 @@ class Titles:
         self.caption(draw, index, title, words, since - CARD + 0.3)
 
     def opening(self, frame, t):
-        """Draws spot's name and what it does, fading in and out."""
         alpha = min(1.0, t / 0.5, (self.chapters[0][0] - t) / 0.4)
         draw = ImageDraw.Draw(frame, "RGBA")
         draw.rectangle((0, 0, WIDTH, HEIGHT), fill=GROUND)
@@ -763,7 +709,6 @@ class Titles:
         )
 
     def card(self, frame, index, title, since):
-        """Draws the chapter's title over the dimmed page."""
         alpha = min(1.0, since / 0.25, (CARD - since) / 0.3)
         draw = ImageDraw.Draw(frame, "RGBA")
         draw.rectangle((0, 0, WIDTH, HEIGHT - BAND), fill=(*GROUND, int(225 * alpha)))
@@ -775,7 +720,6 @@ class Titles:
         draw.text((WIDTH / 2, mid + 34 + rise), title, font=self.big, fill=(*INK, a), anchor="ms")
 
     def caption(self, draw, index, title, words, since):
-        """Draws the chapter's number, title, and words in the band, sliding in."""
         if since <= 0:
             return
         p = ease(since / 0.4)
@@ -789,8 +733,6 @@ class Titles:
 
 
 def film(rec, out):
-    """Films the frames of `rec` as its camera moves, with the titles, and writes them to `out`,
-    a pipe of raw RGB frames."""
     camera = Camera(rec.shots)
     titles = Titles(rec.chapters, rec.ending)
     times = [(path, at - rec.began) for path, at in rec.times]
@@ -815,8 +757,7 @@ def film(rec, out):
 
 
 def mix(rec, length):
-    """Gives the filter that lays each sound of `rec` at its time, over silence as long as the
-    video, as inputs from 1 on, one for each sound, in their order."""
+    """Input 0 of ffmpeg is the video, so the sounds come as inputs from 1 on, in their order."""
     parts = [f"anullsrc=r=44100:cl=stereo,atrim=0:{length:.3f}[quiet]"]
     for index, (name, at, sound_length) in enumerate(rec.sounds, start=1):
         start, gain = SOUNDS[name]
@@ -836,7 +777,6 @@ def mix(rec, length):
 
 
 def encode(rec, sounds, work, out):
-    """Films the frames, and encodes them with each sound at its time into `out`."""
     length = rec.ended - rec.began
     inputs = []
     for name, _, _ in rec.sounds:
@@ -863,7 +803,6 @@ def encode(rec, sounds, work, out):
 
 
 def main(project, sounds, work, out):
-    """Records the video of `project` into `out`, with the sounds of `sounds`, working in `work`."""
     rec = record(project, work)
     length = rec.ended - rec.began
     print(f"{len(rec.times)} frames, {length:.1f}s, the message at {rec.ending:.1f}s")

@@ -1,7 +1,4 @@
-"""The unit cases of repository/command.py, repository's command line as the orchestrator and each
-role run it: `new` printing the work's folder at the top of the worktree it runs in, `works`
-printing each piece of work with something left to do there, `stop`, `trial` printing what its
-module gives, a refusal given as its exit code, and arguments of another form."""
+"""The unit cases of repository/command.py."""
 
 from __future__ import annotations
 

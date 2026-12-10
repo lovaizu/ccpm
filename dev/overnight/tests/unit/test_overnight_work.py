@@ -1,5 +1,4 @@
-"""The cases of one work's runs: done, retried in the same conversation after growing waits, or
-failed once its retries run out, which support the cases of the `overnight` command in
+"""The cases of one work's runs, which support the cases of the `overnight` command in
 test_overnight_command.py."""
 
 from __future__ import annotations
@@ -361,8 +360,6 @@ def test_a_waiting_work_is_recorded_as_running_after_1_run_as_its_first_run_star
 
 
 def named(double: claude_double.Double) -> str:
-    """The session ID that overnight gave Claude Code for the new conversation of the work's first
-    run, by --session-id, which it makes anew for each work, as a version 4 UUID."""
     args = double.calls()[0]["args"]
     session_id = args[args.index("--session-id") + 1]
     assert uuid.UUID(session_id).version == 4

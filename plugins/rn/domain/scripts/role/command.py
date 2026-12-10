@@ -1,9 +1,7 @@
 """Decides what rn's hook does once one of rn's roles ends, so that no instruction to a role or
-restart of it holds what must happen every time: it finds the role's Round or Fix by the result
-that the role names last, checks the results there against their schemas and keeps the role going
-until each holds, moves that Round's or Fix's task on by its role's result, and removes the trial's
-folder of that Round or Fix. The roles of other tasks keep it waiting on nothing but the moment
-another such hook writes the steering, as roles of different tasks run side by side."""
+restart of it holds what must happen every time. The roles of other tasks keep it waiting on
+nothing but the moment another such hook writes the steering, as roles of different tasks run side
+by side."""
 
 from __future__ import annotations
 
@@ -71,8 +69,6 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
 
 
 def _served(reply: str, name: str) -> tuple[WorkPlace, str] | None:
-    """The work and the folder of the Round or Fix whose result of the name the reply's last line
-    names, as a file that lies at `<worktree>/.rn/<work>/tasks/<id>/<entry>/<name>`, else None."""
     lines = reply.strip().splitlines()
     path = lines[-1].strip().strip("`") if lines else ""
     entry = os.path.dirname(path)
@@ -103,8 +99,6 @@ def _moved(work: WorkPlace, entry: str, results: dict[str, dict[str, Any]], sche
 def _by_task(
     steering: dict[str, Any], entry: str, results: dict[str, dict[str, Any]]
 ) -> dict[str, dict[str, dict[str, Any]]]:
-    """The results by the id of the task whose entry is the folder, as `record.moved` takes them;
-    none where the folder is no task's entry."""
     task = os.path.basename(os.path.dirname(entry))
     named = os.path.basename(entry)
     # A Round or Fix that its task has moved past holds results of a step already taken, which

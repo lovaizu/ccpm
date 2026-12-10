@@ -1,6 +1,4 @@
-"""The unit cases of place.py, where the work lies and what it's called: a name from the day and a
-slug, each path of the work that follows from its name, the work found from its folder, and each
-refusal: a slug of another form, a path of another form, and a folder that isn't there."""
+"""The unit cases of place.py."""
 
 from __future__ import annotations
 

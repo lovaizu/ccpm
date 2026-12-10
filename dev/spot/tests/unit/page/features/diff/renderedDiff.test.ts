@@ -45,7 +45,6 @@ const DIFF = [
   "",
 ].join("\n");
 
-// `text` after `count` blank lines, so that its first line is the line after them.
 const after = (count: number, text: string) => "\n".repeat(count) + text;
 
 test("Given a README whose paragraph and code changed, when its rendered diff is laid out, then each removed block shows before the new block that takes its place, by its lines of the old side", () => {

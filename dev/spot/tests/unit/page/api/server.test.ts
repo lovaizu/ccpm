@@ -153,7 +153,6 @@ test("Given an object, a list and null, when the page asks which is an object, t
   expect([isObject({}), isObject([]), isObject(null)]).toEqual([true, false, false]);
 });
 
-// The events that the stream gives until the page leaves it, after `count` of them.
 async function eventsUntil(count: number) {
   const leave = new AbortController();
   const read: unknown[] = [];

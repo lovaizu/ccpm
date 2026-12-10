@@ -10,14 +10,12 @@ import { replyOf } from "./recorded";
 
 const [ON_REMOVED, ON_ADDED] = PR_DIFF.messages;
 
-/** A commented line: its number, and its side, `old` for a removed line and `new` for an added one. */
+/** `old` is the side of a removed line, and `new` the side of an added one. */
 type Place = { start: number; side: "old" | "new" };
 
 /**
- * A view of the diff: `show`, what the user does to show it once the diff opens; `elementOf`, the
- * element of a commented line, beside which its thread lies; `numberOf`, the number of that
- * element, which the user clicks to pick it; and `addedOf`, the added line or block that shows
- * `line`.
+ * `elementOf` gives the element of a commented line, beside which its thread lies, and `numberOf`
+ * the number in it, which the user clicks to pick the line.
  */
 type View = {
   show: (spot: Spot, page: Page) => Promise<void>;
@@ -57,8 +55,6 @@ const RENDERED: View = {
   addedOf: (page, line) => page.locator("ins", { hasText: line }),
 };
 
-// How far, in pixels, the top of the thread's row, `row`, which tops its card, lies from the top of
-// the line's element, `line`, once both show.
 async function offsetOf(row: Locator, line: Locator): Promise<number> {
   const [card, number] = [await row.boundingBox(), await line.boundingBox()];
   if (card === null || number === null) throw new Error("the thread or its line isn't shown");
@@ -67,7 +63,7 @@ async function offsetOf(row: Locator, line: Locator): Promise<number> {
 
 // A thread lies beside its line where its row's top lies within the height of the line's element
 // of its top, as the lane puts the open thread's card at its element's top, and a thread beside
-// another element lies an element's height or more away. Gives how far it lies.
+// another element lies an element's height or more away.
 async function expectBeside(row: Locator, line: Locator): Promise<number> {
   const height = (await line.boundingBox())?.height ?? 0;
   expect(height).toBeGreaterThan(0);
@@ -75,24 +71,17 @@ async function expectBeside(row: Locator, line: Locator): Promise<number> {
   return offsetOf(row, line);
 }
 
-// A comment that the user writes on a line of README.md's diff: `place`, the line; `sent`, the
-// message of the case that sends it; and `steps`, the names of its steps as the case gives them, in
-// their order: the press of the line, the comment sent, its prompt, and its answer.
 type Comment = {
   place: Place & { path: string };
   sent: (typeof PR_DIFF.messages)[number];
   steps: readonly [StepName, StepName, StepName, StepName];
 };
 
-// The user's comment on a line of README.md's diff in `view`: they press the line, write the
-// comment, and send it, and its prompt names the line and its answer shows beside the line.
 async function commentIn(view: View, page: Page, spot: Spot, comment: Comment): Promise<void> {
   const { place, sent } = comment;
   const [press, write, prompted, answered] = comment.steps;
-  // The line as the page names it, in its thread, its row, its field, and its prompt.
   const named = `line ${place.start} of the ${place.side} side`;
   const element = view.elementOf(page, place);
-  // The thread's text, and its row, which names its place and tops its card.
   const thread = page.getByRole("region", { name: `Thread on ${named}` });
   const row = page.getByRole("button", { name: new RegExp(`^${named}`) });
   await spot.did(press, () => view.numberOf(element, place).click());
@@ -115,7 +104,6 @@ async function commentIn(view: View, page: Page, spot: Spot, comment: Comment): 
   });
 }
 
-// The case of `view`: the review of README.md's diff in it.
 async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
   const before = readFileSync(join(spot.project, ADDED.path), "utf-8").split("\n");
   await spot.did("open the page", () => openMarked(page, spot.url));

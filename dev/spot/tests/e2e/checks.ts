@@ -51,8 +51,7 @@ function orderFault(run: RunRecord, steps: Case["steps"], lines: PageLine[]): Fa
   return undefined;
 }
 
-// A line of the double's record without its time and the server's status, which replayFault checks
-// for every post.
+// A shape leaves out the server's status, as replayFault checks it for every post.
 type Shape = Record<string, unknown>;
 function shapeOf(line: ModLine | undefined): Shape | undefined {
   if (line === undefined) return undefined;
@@ -61,8 +60,7 @@ function shapeOf(line: ModLine | undefined): Shape | undefined {
   return shape;
 }
 
-// What the mod posts once it takes the prompt `id`, by hooks/register.ts, with the reply `name` of
-// `recording`, or with none.
+// The posts follow those of hooks/register.ts, in its order.
 function replayOf(recording: Recording, id: string, name: string | null): Shape[] {
   const taken = { kind: "posted", path: "/results", body: { id, result: { submitted: true } } };
   if (name === null) return [taken];
@@ -80,8 +78,6 @@ function replayOf(recording: Recording, id: string, name: string | null): Shape[
   ];
 }
 
-// The fault of the double's lines that follow the prompt at `index`, against what the mod posts
-// with the replies of `recording`.
 function promptFault(recording: Recording, lines: ModLine[], index: number): Fault | undefined {
   const prompt = lines[index] as Extract<ModLine, { kind: "prompt" }>;
   const at = (where: number, said: string): Fault => ({

@@ -24,12 +24,10 @@ const SESSION = {
   context: { tokens: 44515, window: 1000000, percent: 4 },
 };
 
-/** The text of each notice that spot showed the user, in order. */
 function toasts(engine: Engine): unknown[] {
   return engine.argsOf("ui.toast").map(([text]) => text);
 }
 
-/** The token that the server was started with. */
 function tokenOf(engine: Engine): string {
   const spawned = engine.argsOf("process.spawn")[0]?.[0] as
     | { env: { SPOT_TOKEN: string } }
@@ -430,7 +428,6 @@ test("Given a session stopped by an interrupt, when /compact comes from the page
   ]);
 });
 
-/** Has the mod pull the comment `pulled` while Claude Code is idle, its turn starting as it's submitted. */
 async function commentWhileIdle(
   engine: Engine,
   pulled: CallName,
@@ -470,7 +467,6 @@ test("Given Claude Code idle, when a comment comes from the page, then it goes t
   ]);
 });
 
-/** Gives what spot's hook of `event` passes on of `e`, as a comment of the page's turn runs. */
 async function passedOn(event: string, e: unknown): Promise<unknown[]> {
   const engine = await started();
   await up(engine);
@@ -598,7 +594,6 @@ test("Given the user's own turn, when it starts and ends, then the header shows 
   ]).toEqual([[true, false, false], [], []]);
 });
 
-/** Has the mod take the question of the record that Claude Code hands to a background subagent. */
 async function handOn(engine: Engine): Promise<unknown[]> {
   await commentWhileIdle(
     engine,
@@ -626,11 +621,6 @@ test("Given a comment's turn running, when the main loop starts a subagent, then
   ]);
 });
 
-/**
- * Raises the report `name` of the record as that of the subagent of the record, with the fields of
- * `more`, then has the mod pull the page's commands, none, as it does after the hook, and gives
- * what spot's hook gave and each report that it passed on to the main loop.
- */
 async function report(
   engine: Engine,
   name: Parameters<typeof eventOf>[0],
@@ -649,10 +639,6 @@ async function report(
   return { result, delivered };
 }
 
-/**
- * Raises the report of the record, and expects that it goes on to the main loop as it came, and
- * that no thread hears of it.
- */
 async function expectPassedOn(engine: Engine): Promise<void> {
   const reported = await report(engine, "agent.report, the subagent");
   const given = eventOf("agent.report, the subagent", { agentId: SUBAGENT });
@@ -665,19 +651,13 @@ async function expectPassedOn(engine: Engine): Promise<void> {
 const GIVEN = { consumed: "spot gives the report to the session in a turn of its own" };
 const UNFINISHED = { consumed: "spot showed in the comment's thread how the subagent ended" };
 
-// The prompt of the question of the record that Claude Code hands on, as the mod submits it.
 const HANDED_PROMPT = `A comment from spot on README.md, line 4 (${HANDED}):\n\nPlease hand this question to one subagent with the Agent tool, run_in_background true, and end your turn at once with one sentence saying so: what might be counted here?`;
 const REPORT = eventOf("agent.report, the subagent").text;
-// The prompt that brings the session the report of the record on the question handed on.
 const REPORT_PROMPT = reportText(HANDED, HANDED_PROMPT, REPORT);
 // The turn that the session takes on the report, as Claude Code frames a plugin's prompt.
 const REPORT_TURN = "5b0f3c2e-6a4d-4f1e-9c7a-2d8e1f0a3b4c";
 const REPORT_ANSWER = "It counts apples, and 41 is how many.";
 
-/**
- * Has the question of the record handed to a subagent, its turn end, and the subagent report, the
- * session taking the report's prompt while idle, its turn starting as it's submitted.
- */
 async function reportInSession(engine: Engine): Promise<void> {
   await handOn(engine);
   await engine.raise(
@@ -975,7 +955,6 @@ test("Given a comment's turn running, when a subagent is refused, then no thread
   expect([postedTo(engine, "/handoffs"), postedTo(engine, "/answers").length]).toEqual([[], 1]);
 });
 
-/** Has Claude Code busy with the change of the record, then the reply of the record come from the page. */
 async function replyWhileBusy(engine: Engine, fork: CallName): Promise<void> {
   await commentWhileIdle(
     engine,

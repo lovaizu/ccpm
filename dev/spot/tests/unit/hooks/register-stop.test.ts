@@ -20,7 +20,6 @@ const SECOND_CHANGE = eventOf("agent.spawn, the main loop's", {
 });
 const ASKED = eventOf("tool.call, AskUserQuestion of the main loop");
 
-/** Has the mod pull the page's stop of the work on the comments and replies `exchanges`. */
 async function pullStop(engine: Engine, exchanges: string[]): Promise<void> {
   engine.answerWith("http.fetch /commands", "http.fetch, the commands, none", {
     text: JSON.stringify([{ id: exchanges[0], command: "stop", params: { exchanges } }]),
@@ -29,7 +28,6 @@ async function pullStop(engine: Engine, exchanges: string[]): Promise<void> {
   await settle();
 }
 
-/** Has COMMENT's turn start the subagent `FIRST` on `spawn` and end, handing COMMENT on. */
 async function handedOn(engine: Engine, spawn: unknown): Promise<void> {
   await handingOn(engine);
   await engine.raise("agent.spawn", spawn, () => nextOf("agent.spawn"));
@@ -40,7 +38,6 @@ async function handedOn(engine: Engine, spawn: unknown): Promise<void> {
   await settle();
 }
 
-/** Has CHANGE go to the session once COMMENT is handed on, its turn running. */
 async function changeRunning(engine: Engine): Promise<void> {
   engine.answer("prompt.submit", "prompt.submit, taken");
   engine.during("prompt.submit", () =>
@@ -49,7 +46,6 @@ async function changeRunning(engine: Engine): Promise<void> {
   await pull(engine, "http.fetch, the commands, a change");
 }
 
-/** Raises the report of the record as that of `FIRST`, and settles what it set going. */
 async function firstReports(engine: Engine): Promise<void> {
   await engine.raise(
     "agent.report",

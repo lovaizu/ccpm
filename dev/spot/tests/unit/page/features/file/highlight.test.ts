@@ -3,7 +3,6 @@ import { expect, test } from "bun:test";
 import { createRoot, createSignal, flush } from "solid-js";
 import { languageIdOf, useRuns } from "../../../../../src/features/file/highlight";
 
-// The runs of each line of the file named `path` once they've come.
 async function runsOf(path: string, lines: string[]) {
   const runs = createRoot(() =>
     useRuns(

@@ -6,7 +6,6 @@ import { thrown } from "../thrown";
 
 type Told = [event: string, data: unknown];
 
-// The threads, with each event they tell, as JSON then, as the pages get it.
 function threadsOf(kept: Thread[] = []): { threads: Threads; told: Told[] } {
   const told: Told[] = [];
   const threads = new Threads(kept, (event, data) =>
@@ -292,7 +291,6 @@ test("Given a command other than a comment or a reply, when the server takes it,
   expect([threads.take("c1", asked), told]).toEqual([asked, []]);
 });
 
-// A thread whose comment stands at `progress`, or has ended where it's undefined.
 function standing(progress: Thread["exchanges"][number]["progress"]): Thread {
   return {
     id: "t1",
@@ -466,7 +464,6 @@ const FRUITS = {
   multiSelect: true,
 };
 
-// The threads with the comment c1 running, as its turn asks a question, and nothing told yet.
 function running(): { threads: Threads; told: Told[] } {
   const made = threadsOf();
   made.threads.take("c1", { command: "comment", params: { comment: "Pick one." } });
@@ -735,8 +732,6 @@ test("Given no thread holds the id, when a permission request of it is ended, th
   expect(threads.endPermission("c1", "p1", "allow")).toBe(false);
 });
 
-// A thread on lines of a.md whose comment was answered and whose reply's work ended as `ending`
-// after its handoff and a card.
 function replyEnded(ending: Record<string, unknown>): { threads: Threads; told: Told[] } {
   return threadsOf([
     {

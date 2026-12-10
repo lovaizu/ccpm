@@ -1,7 +1,4 @@
-"""Which works of the queue run when: one runner at a time carries up to the queue's count of works
-at once, each in a thread of its own, starting in the order added each waiting work whose start
-time has come and in whose folder no work runs, once fewer than the count run, and waiting for the
-next start time where none can start, until the queue holds no work."""
+"""Which works of the queue run when, carried by one runner at a time."""
 
 from __future__ import annotations
 
@@ -85,15 +82,9 @@ def run(
 
 
 class _Carriers:
-    """The threads that carry the runner's works, each one work, with what each tells the runner as
-    its work ends."""
-
     def __init__(self, clock: work.Clock) -> None:
         self._clock = clock
-        # The works carried, by their record folders, in the order they started.
         self._carried: dict[str, queue.Entry] = {}
-        # The record folders of the works whose carrying has returned, which the runner hasn't
-        # dropped yet, and the event that wakes the runner as one returns.
         self._returned: list[str] = []
         self._lock = threading.Lock()
         self.ended = threading.Event()
@@ -117,8 +108,7 @@ class _Carriers:
         return list(self._carried)
 
     def over(self, entry: queue.Entry) -> bool:
-        """Whether `entry` has ended, done or failed, and isn't carried, as a carried work counts
-        until its carrying returns."""
+        # A carried work counts until its carrying returns, though its state says it has ended.
         return entry.record_dir not in self._carried and record.read(entry.record_dir).ended
 
     def _carry(self, entry: queue.Entry) -> None:

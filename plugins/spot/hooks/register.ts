@@ -40,7 +40,6 @@ const PERMISSION_WAIT_MS = 600_000;
 const DENIED = "The user denied this on spot's page.";
 const STOPPED = "The user stopped this work on spot's page.";
 
-/** The server this session runs. */
 type Running = {
   served: Served;
   url: string;
@@ -94,16 +93,10 @@ function serve(
 type Taken = { submitted: true } | { error: string };
 type Waiting = { id: string; text: string; command: string; taken: (result: Taken) => void };
 
-/** How a card of questions ended, which goes to the server under its prompt's id. */
 type Ended = { id: string; answers?: Answers };
 
-/** A permission request settled elsewhere than on the page, whose card goes to the server ended. */
 type PermissionEnded = { id: string; request: string };
 
-/**
- * A tool call under way in a turn of a prompt of the page, or in a subagent that works on one: the
- * prompt's id, the loop's `agentId`, the tool and its input, and what settles once the call ends.
- */
 type Call = {
   id: string;
   agentId?: string;
@@ -112,20 +105,8 @@ type Call = {
   settled: Promise<void>;
 };
 
-/** A change that waits for the one before it to end, and the prompt whose turn asked for it. */
 type HeldChange = { id: string; spawn: AgentSpawnArgs };
 
-/**
- * `prompts` holds the text of each prompt of the page, by its id, `turns` the id of the page's
- * prompt that each turn under way works on, by the turn's id, `handed` the ids of the prompts whose
- * turn handed them to a subagent, `answering` the id of the prompt that each such subagent works
- * on, by the subagent's id, `changes` the change that runs and those held behind it,
- * `isStartingChange` whether the mod itself is starting a held change, `asking` what takes the
- * page's answer to each prompt's waiting card, or undefined where the page stopped the prompt's
- * work, by the prompt's id, `ended` each card that ended since the last pull, `calls` each tool
- * call under way for a prompt of the page, and `permissionsEnded` each permission request settled
- * elsewhere since the last pull.
- */
 type State = {
   running?: Running;
   session: Session;
@@ -152,28 +133,24 @@ function hasStarted(state: State, id: string): boolean {
   return [...state.turns.values()].includes(id);
 }
 
-// The prompt of the page whose turn the main loop runs, once that turn has started.
 function promptOfMainLoop(state: State): string | undefined {
   const id = state.inSession;
   return id !== undefined && hasStarted(state, id) ? id : undefined;
 }
 
-// The prompt of the page that the loop `agentId` works on, the main loop's where it's undefined.
 function promptOfLoop(state: State, agentId: string | undefined): string | undefined {
   return agentId === undefined ? promptOfMainLoop(state) : state.answering.get(agentId);
 }
 
-// The same input whatever the order of its fields.
 function sameInput(one: Record<string, unknown>, other: unknown): boolean {
   const sorted = (input: object) =>
     JSON.stringify(Object.entries(input).sort(([a], [b]) => a.localeCompare(b)));
   return sorted(one) === sorted(Object(other));
 }
 
-// Opens the request's card on the page and waits for the page's decision, which the server gives
-// as its answer; the engine counts no time of a hook's call of $ against the hook's budget, as it
-// would a wait of the hook's own. Gives undefined where the page gave none, as where the request
-// was settled elsewhere or the wait failed.
+// The server answers with the page's decision, or with none where the request was settled
+// elsewhere. The engine counts no time of a hook's call of $ against the hook's budget, as it would
+// a wait of the hook's own.
 async function askPage(
   $: EngineInterface,
   socket: string,
@@ -223,7 +200,6 @@ function postProgress($: EngineInterface, state: State, id: string, progress: Pr
   void postToPage($, state, "/progress", { id, progress }, "where a comment stands");
 }
 
-// Claude Code's quick word of what it's busy with, for the thread of the page's prompt `id`.
 async function postInterim(
   $: EngineInterface,
   state: State,
@@ -268,9 +244,8 @@ async function refresh($: EngineInterface, state: State): Promise<void> {
   postSession($, state);
 }
 
-// Submits one prompt of the page at a time, each once the turn of the one before ends, as Claude
-// Code may take prompts queued together in one turn, where each needs a turn and an answer of its
-// own.
+// Claude Code may take prompts queued together in one turn, where each prompt of the page needs a
+// turn and an answer of its own.
 async function submitNext($: EngineInterface, state: State): Promise<void> {
   if (state.inSession !== undefined) return;
   const next = state.waiting.shift();
@@ -308,7 +283,6 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
       state.waiting.push({ id: command.id, text, command: command.command, taken: resolve });
     });
     void submitNext($, state);
-    // Another prompt of the page is in the session, whose turn ends before this one goes.
     if (state.inSession !== command.id) postProgress($, state, command.id, "waiting");
     return taken;
   }
@@ -353,10 +327,7 @@ async function runCommand(
   });
 }
 
-// Ends the work on each prompt of the page of `ids`, as the page's Stop or Resolve asks: the main
-// loop's turn on one, each subagent that works on one, each held change and each report waiting
-// for one, and each card of questions waiting on the page's answer for one. A turn or a subagent
-// tells the page how it ended once it ends, and the mod tells it of the rest.
+// A turn or a subagent tells the page how it ended once it ends, and the mod tells it of the rest.
 function stopWork($: EngineInterface, state: State, ids: string[]): void {
   for (const [turnId, id] of state.turns) {
     // The turn may end before the abort reaches it, which then tells the page how it ended.
@@ -474,7 +445,6 @@ async function runStart(
   } catch (error) {
     return { deny: (error as Error).message };
   }
-  // A server this session already runs keeps the address it started on.
   const address =
     state.running?.served.address ?? addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? "");
   let url: string;
@@ -662,7 +632,6 @@ export const register: Register = (on) => {
   on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
 
-  // Each prompt of the page goes to the model with what HANDOFF tells it, unseen by the user.
   on("prompt.submit", ($, e, next) => {
     if (state.inSession === undefined || idOfPrompt(e.text) !== state.inSession) return next(e);
     return next({ ...e, context: [...(e.context ?? []), HANDOFF] });
@@ -785,7 +754,6 @@ export const register: Register = (on) => {
     };
   });
 
-  // A turn of the main loop that a prompt of the page started names the prompt's id in its text.
   on("turn.start", ($, e, next) => {
     if (e.agentId === undefined) setBusy($, state, true);
     const id = e.agentId === undefined ? idOfPrompt(e.text) : undefined;

@@ -20,7 +20,6 @@ const SECOND_CHANGE = eventOf("agent.spawn, the main loop's", {
   prompt: "In README.md, line 3, say 42.",
 });
 const QUESTION = eventOf("agent.spawn, the main loop's", { description: "Question: what counts" });
-// The spawn of SECOND_CHANGE, as the mod starts it once its turn comes.
 const SECOND_SPAWN = {
   prompt: SECOND_CHANGE.prompt,
   description: SECOND_CHANGE.description,
@@ -30,12 +29,10 @@ const SECOND_SPAWN = {
 const HELD =
   "spot holds this change until the change before it ends, as changes run one at a time in the order they came, and then starts it; its report comes to you as any subagent's does. End your turn as the comment's instructions say, saying it waits behind an earlier change.";
 
-/** Raises the spawn `e` in the comment's turn, which `next` answers, and gives what the hook gave. */
 function spawn(engine: Engine, e: unknown, next: () => unknown): Promise<unknown> {
   return engine.raise("agent.spawn", e, next);
 }
 
-/** Has the change `FIRST_CHANGE` run in the subagent `FIRST`, and `SECOND_CHANGE` come behind it. */
 async function secondHeld(engine: Engine): Promise<unknown> {
   await handingOn(engine);
   await spawn(engine, FIRST_CHANGE, () => nextOf("agent.spawn"));
@@ -44,10 +41,6 @@ async function secondHeld(engine: Engine): Promise<unknown> {
   });
 }
 
-/**
- * Raises the report of the record as that of the subagent `agentId`, with the fields of `more`, and
- * gives what the hook gave.
- */
 async function reportOf(
   engine: Engine,
   agentId: string,

@@ -21,12 +21,10 @@ const WHOLE_FILE = "--unified=2147483647";
 const LOOK = ["--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"];
 // A full hash alone, which git can't take for an option either.
 const FULL_HASH = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
-// How git tells a binary file in place of its lines.
 const BINARY = /^Binary files .* differ$/m;
 
 class Refusal extends Error {}
 
-/** The file's whole text at the base, `old`, and in the working tree, `new`. */
 type Sides = { old: string; new: string };
 
 function paramsOf(text: string): { base: string; path: string } {
@@ -61,9 +59,8 @@ function git(args: string[], { base, path }: { base: string; path: string }): Bu
   return ran.stdout;
 }
 
-// The files that `path` names, by the git commands that list the pull request's files in
-// scripts/pr.ts, so that a change to them changes both. --literal-pathspecs takes the path as it is,
-// where a pathspec would take * for any text.
+// scripts/pr.ts lists the pull request's files with these git commands, so a change to them changes
+// both. --literal-pathspecs takes the path as it is, where a pathspec would take * for any text.
 function filesOf(params: { base: string; path: string }): { changed: string[]; added: string[] } {
   const listed = (args: string[]) =>
     git(["--literal-pathspecs", ...args, "--", params.path], params)

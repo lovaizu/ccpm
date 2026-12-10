@@ -1,8 +1,4 @@
-"""The unit cases of steering/record.py, what each change makes of the work's steering: the
-orchestrator's first aim, each new task given the next id, a later aim that keeps where each task is
-on its way and the target's stage as told, a task the aim leaves out canceled, a task the aim says
-is completed closed as completed, what the aim says comes next, each result moving a task on or
-completing it, and each mark of the target's stage, with each refusal."""
+"""The unit cases of steering/record.py."""
 
 from __future__ import annotations
 

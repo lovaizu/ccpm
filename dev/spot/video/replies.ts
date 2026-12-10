@@ -19,12 +19,9 @@ if (project === undefined || out === undefined) {
   process.exit(2);
 }
 
-// What a run of `claude -p` gave: the text that the main loop ended its turn with, and the report
-// of the subagent that it handed the prompt to, where it did.
 type Run = { said: string; report: string | undefined };
 
-// The last text of a subagent's message in `message`, a line of the stream, or undefined for any
-// other line.
+// A message of the stream that has a parent_tool_use_id comes from a subagent.
 function reportIn(message: {
   type?: string;
   parent_tool_use_id?: string | null;
@@ -34,7 +31,6 @@ function reportIn(message: {
   return message.message?.content.findLast((part) => part.type === "text")?.text;
 }
 
-// What the stream `stdout` of a run of `claude -p` tells, as Run says.
 function runOf(stdout: string): Run {
   let said: string | undefined;
   let report: string | undefined;
@@ -48,7 +44,6 @@ function runOf(stdout: string): Run {
   return { said: (said ?? "").trim(), report: report?.trim() };
 }
 
-// Runs `claude -p` in the demo project with `args`, and gives what it said, as its stream tells.
 function claude(args: string[]): Run {
   const ran = Bun.spawnSync(
     ["claude", "-p", "--output-format", "stream-json", "--verbose", ...args],
@@ -61,7 +56,6 @@ function claude(args: string[]): Run {
 const session = randomUUID();
 let started = false;
 
-// Sends `step`'s prompt into the session with spot's note beside it, as spot's mod does.
 function send(step: Step): Run {
   const id = randomUUID();
   const prompt = promptOf(step, id);
@@ -71,7 +65,6 @@ function send(step: Step): Run {
   return claude([...resume, "--permission-mode", "bypassPermissions", "--", note]);
 }
 
-// The quick word of `step`, from a tool-less fork of the session, as spot's mod asks for it.
 function quickWord(step: Step): string {
   const prompt = promptOf(step, randomUUID());
   return claude(["--resume", session, "--fork-session", "--tools", "", "--", interimAsk(prompt)])
@@ -80,7 +73,6 @@ function quickWord(step: Step): string {
 
 const replies: Record<string, unknown> = {};
 for (const step of SCRIPT) {
-  // A comment sent while the one before still runs gets Claude Code's quick word first.
   const interim = step.whileBusy === true ? quickWord(step) : undefined;
   const run = send(step);
   replies[step.name] = {

@@ -1,9 +1,4 @@
-"""The unit cases of repository/trial.py, the folder of the people's starting state in which an
-evaluator tries a deliverable: where it lies by its Round, a folder outside the work's Rounds
-refused, the work's worktree as it stands cloned there without rn's folder or what git ignores, a
-file renamed or deleted in the index left out by its old name, one left there made anew, the
-repository's best practices kept as the worktree holds them while the rest of rn's folder goes, the
-trial of one Round removed, and git that can't clone."""
+"""The unit cases of repository/trial.py."""
 
 from __future__ import annotations
 

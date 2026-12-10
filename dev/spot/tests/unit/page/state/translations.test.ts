@@ -9,27 +9,21 @@ import { translationOf, translatorOf } from "../../../../src/state/translations"
 // before says so.
 afterEach(() => localStorage.clear());
 
-// Has the page show `name`, once Solid has flushed the change.
 function inLanguage(name: "en" | "ja"): void {
   setLanguage(name);
   flush();
 }
 
-// Gives the result of each block from the `first`th to the one before `end` its translation, as
-// "Block" and its number from 1.
 function answerEach(first: number, end: number): void {
   for (let index = first; index < end; index += 1) {
     settleResult(idAt(index), { text: `Block ${index + 1}` });
   }
 }
 
-// The id that the server gives the command of the `index`th block that a case reads.
 function idAt(index: number): string {
   return `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
 }
 
-// Reads `sources` in the language in use, each block's command taking the id idAt() gives it from
-// `first`, and gives the parameters of each translation that the page asked for.
 async function read(sources: string[], first = 0): Promise<unknown[]> {
   open();
   sources.forEach((_, index) => replyWithId("POST /api/commands, tree", idAt(first + index)));

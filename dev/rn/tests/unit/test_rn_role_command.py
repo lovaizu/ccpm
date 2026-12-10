@@ -1,12 +1,4 @@
-"""The unit cases of role/command.py, rn's hook once a role ends: an agent that isn't rn's left
-alone, a role's result moving its task on with nothing committed, an older rn's next weigh read as
-orchestrator, a task that ends completed into the closed tasks, the work found by the result that
-the role names last, a reply that names no such result keeping the role going, each result out of
-its schema keeping the role going, a role ending on its own result whatever the roles of other
-tasks have written, two roles ending at once each moving its own task on, work in another worktree
-left alone, the work ended and the work of an earlier rn left alone, the trial's folder of the
-named Round removed while another task's stays, the inspector left alone, and arguments of another
-form."""
+"""The unit cases of role/command.py."""
 
 from __future__ import annotations
 

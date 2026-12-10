@@ -22,7 +22,6 @@ const [link, setLink] = createSignal<Link>("connecting");
 const [session, setSession] = createSignal<Session>();
 const [version, setVersion] = createSignal<string>();
 
-// How long the page waits before it tries the link again, once it has ended.
 const RETRY_MS = 2000;
 
 // Tells the user once, as the link ends, and not again at each try that fails after.
@@ -74,8 +73,6 @@ function hear(event: string, data: unknown): void {
   if (event === "changed") markChanged(fieldOf(data, "path", event));
 }
 
-// Follows the stream once, until it ends. Gives whether to try again: false where the page has no
-// token, the server refuses it or sends an event that the page can't read, or `signal` aborted.
 async function followOnce(signal: AbortSignal): Promise<boolean> {
   try {
     for await (const { event, data } of events(signal)) hear(event, data);

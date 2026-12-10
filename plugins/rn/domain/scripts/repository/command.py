@@ -59,7 +59,6 @@ def _trial(given: list[str], cwd: str, plugin_root: str, host: Host) -> Answer:
 
 
 _Subcommand = Callable[[list[str], str, str, Host], Answer]
-# Each subcommand, with the count of arguments after its name.
 _SUBCOMMANDS: dict[str, tuple[_Subcommand, int]] = {
     "new": (_new, 1),
     "works": (_works, 0),

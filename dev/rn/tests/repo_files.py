@@ -1,5 +1,4 @@
-"""How rn's cases make and read the files of a repository: git run in it, and files written under
-a folder."""
+"""How rn's cases make and read the files of a repository."""
 
 from __future__ import annotations
 

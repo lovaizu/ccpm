@@ -5,7 +5,6 @@ import { thrown } from "../thrown";
 
 const ID = "16327cd5-aec0-48d6-8720-7627ac96265f";
 
-// The text of the prompt that the route of `command` makes of `params`.
 function promptOf(command: string, params: Record<string, unknown>): string {
   const route = routeOf(command);
   if (route?.to !== "prompt") throw new Error(`${command} goes to no prompt`);

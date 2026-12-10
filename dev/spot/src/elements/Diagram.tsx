@@ -28,7 +28,6 @@ function colorOf(host: HTMLElement, name: string): string {
   return color;
 }
 
-// How light a color in `rgb()` is, from 0 to 765.
 function lightness(color: string): number {
   return (color.match(/\d+(?:\.\d+)?/g) ?? []).slice(0, 3).reduce((sum, part) => sum + +part, 0);
 }

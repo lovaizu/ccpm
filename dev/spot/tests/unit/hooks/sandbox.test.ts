@@ -5,7 +5,6 @@ import { thrown } from "../thrown";
 const URL = "http://127.0.0.1:7612/#token=PM0mWATtMWrk8ORqrghs0A";
 const INSIDE =
   "spot found SANDBOX_NAME set to lovaizu, so this session runs inside the Docker Sandbox (sbx) lovaizu";
-/** What /spot:up tells the user inside sbx where the server listens on `address` alone, at `url`. */
 const ONE_ADDRESS = (address: string, url: string) =>
   `${INSIDE}, and its server listens on ${address} alone, as SPOT_ADDRESS sets it. The host's browser opens the page through a port published to the host only where the server listens on every address of the sandbox, 0.0.0.0 or ::. To open the page from the host, run /spot:dn, remove SPOT_ADDRESS from the env of your Claude Code settings or set it to 0.0.0.0, then start a new session and run /spot:up. Inside the sandbox, open ${url}`;
 const REFUSAL =

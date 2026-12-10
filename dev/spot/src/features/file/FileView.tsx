@@ -318,9 +318,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     document.addEventListener("keydown", stopOnEsc);
     return () => document.removeEventListener("keydown", stopOnEsc);
   });
-  // The lines that each element of the rendered file, or of the text file by its paragraphs, comes
-  // from, in their order, while it shows so; none for an HTML file, whose threads lie beside its
-  // header.
+  // An HTML file has no elements, as its threads lie beside its header.
   const elements = createMemo(() => {
     if (isParagraphs()) return textElementsOf(lines());
     if (!isRendered()) return undefined;
@@ -402,8 +400,6 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   );
 }
 
-// The frame that carries the element's line: inside a removed run for the old side, and outside one
-// for the new.
 function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElement | undefined {
   if (element === undefined) return undefined;
   const frames = sheet.querySelectorAll<HTMLElement>(`[data-line="${element.at}"]`);

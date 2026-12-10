@@ -5,8 +5,6 @@ import { newFolder } from "../folders";
 import { thrown } from "../thrown";
 import { runScript } from "./scripts";
 
-// Runs keys for a user whose ~/.claude/keybindings.json holds `bindings`, or who has none where
-// it's undefined, and gives what it wrote.
 function keysWith(bindings: string | undefined) {
   const home = newFolder();
   mkdirSync(join(home, ".claude"));

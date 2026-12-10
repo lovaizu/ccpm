@@ -12,8 +12,6 @@ const QUESTION_PILOT = join(PILOTS, "question");
 const PR_DIFF_PILOT = join(PILOTS, "pr-diff");
 const PR_RENDERED_PILOT = join(PILOTS, "pr-diff-rendered");
 
-// Gives a copy of the golden path's pilot's records, with the record `file` changed by `change`,
-// line by line for a record of lines of JSON, or as one object for run.json.
 function broken(file: string, change: (records: any) => any): string {
   const folder = newFolder();
   cpSync(PILOT, folder, { recursive: true });
@@ -32,12 +30,10 @@ function broken(file: string, change: (records: any) => any): string {
   return folder;
 }
 
-// Gives the checks that found a fault in the records of `folder`, each with where.
 function found(folder: string): { check: string; place: string }[] {
   return faultsOf(folder).map(({ check, place }) => ({ check, place }));
 }
 
-// The index of the first line of `lines` that `is` holds for.
 function at(lines: any[], is: (line: any) => boolean): number {
   return lines.findIndex(is);
 }

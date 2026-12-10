@@ -1,7 +1,4 @@
-"""The unit cases of host.py's `run`, the one way rn's code reaches git and gh:
-git giving 0 with its stdout, git with variables of its environment given, gh on the PATH giving
-another code with its stdout and stderr whole, and each refusal: a program of another name, and a
-program not found."""
+"""The unit cases of host.py."""
 
 from __future__ import annotations
 

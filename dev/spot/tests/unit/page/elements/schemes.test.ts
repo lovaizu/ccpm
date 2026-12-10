@@ -18,7 +18,6 @@ test("Given the user picked dark, then light, when the page asks, then it shows 
   ]);
 });
 
-// The scheme of the system that the browser reports, as happy-dom's settings give it.
 function systemPrefers(scheme: "light" | "dark"): void {
   (
     window as unknown as { happyDOM: { settings: { device: { prefersColorScheme: string } } } }

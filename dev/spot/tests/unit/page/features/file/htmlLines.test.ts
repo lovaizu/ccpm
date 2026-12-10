@@ -13,7 +13,6 @@ const LINES = [
   "</body>",
   "</html>",
 ];
-// The deck as the frame shows it, as the server read it, its last line ended.
 const DECK = `${LINES.join("\n")}\n`;
 
 test("Given a slide picked, when its lines are read, then they run from its start tag to its end tag", () => {

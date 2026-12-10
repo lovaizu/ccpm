@@ -16,7 +16,6 @@ STAGE = ("trying", "enough", "inspected")
 # How many evaluated Rounds of content a task takes at most, as remaking that brings no remedy has a
 # limit (the architecture's P3.3). What they leave is weighed by the orchestrator.
 LIMIT = 2
-# What a task keeps of where it is on its way, as the steering's schema names it.
 _WAY = ("next", "evaluated", "entry")
 
 
@@ -95,7 +94,6 @@ def _stages(opportunities: list[dict[str, Any]]) -> dict[str, str | None]:
 
 
 def _completed(told: dict[str, Any], held: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """The task that the aim says is completed, as the steering held it, closed as completed."""
     if "id" not in told:
         raise Wrong(
             "a new task has made nothing to complete; say completed only of a task that's left,"
@@ -153,7 +151,6 @@ def moved(
 
 
 def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
-    """Moves the task on by its next role's result, and says whether that ends it."""
     if found["result"] == "point":
         each["next"] = "orchestrator"
         return False

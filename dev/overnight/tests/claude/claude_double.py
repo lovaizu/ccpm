@@ -44,7 +44,6 @@ _ANSWERS = "answers.json"
 _CALLS = "calls.jsonl"
 # The file whose lock lets one run at a time take its answer, as runs in other folders come at once.
 _LOCK = "lock"
-# The key of the answers of the runs in a folder that `answer_in` names none for.
 _ANY = ""
 
 

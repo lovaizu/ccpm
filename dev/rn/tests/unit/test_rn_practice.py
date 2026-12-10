@@ -1,8 +1,5 @@
-"""The unit cases of practice.py, where each kind's best practice lies and what of it each role
-gets: `kinds` of rn's best practices, of a folder with none, and of a repository that keeps its
-own; `read` of a best practice, one
-missing, and one that isn't JSON; and `judged` without any practice.
-dev/checks/scripts/practices.py holds each of rn's best practices to its schema."""
+"""The unit cases of practice.py. dev/checks/scripts/practices.py holds each of rn's best practices
+to its schema."""
 
 from __future__ import annotations
 

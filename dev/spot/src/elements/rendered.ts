@@ -115,7 +115,6 @@ function isLoose(list: Parents | undefined, item: ListItem): boolean {
   return (list as List).spread === true || (list as List).children.some(looseItem);
 }
 
-// The kind of each quote that takeAlertsIn() has found to be an alert.
 const ALERTS = new WeakMap<Blockquote, AlertKind>();
 
 // A first paragraph that the alert's line leaves empty goes too.
@@ -201,7 +200,6 @@ function handlersOf(
       if (table !== undefined) state.patch(node, table);
       return leaf(table ?? emptyFor(state, node, "pre"), node);
     },
-    // A code block, or a block of math, shows as the page draws it, from its node.
     code: (state: State, node: Code) => leaf(emptyFor(state, node, "pre"), node),
     math: (state: State, node: Math) => leaf(emptyFor(state, node, "div"), node),
     inlineMath: (state: State, node: InlineMath) =>

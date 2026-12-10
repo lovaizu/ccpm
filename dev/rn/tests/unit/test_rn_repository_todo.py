@@ -1,8 +1,4 @@
-"""The unit cases of repository/todo.py: each line marked `TODO(rn@ccpm):` that the work adds,
-committed on its branch, changed in the worktree, or in a file not yet added, found with its path
-and line; a plain `TODO:` that the work adds, a mark that the default branch already holds, one in
-`.rn/`, and words that only name the mark, passed over; and a worktree whose remote names no default
-branch."""
+"""The unit cases of repository/todo.py."""
 
 from __future__ import annotations
 

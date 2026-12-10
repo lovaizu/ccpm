@@ -21,7 +21,6 @@ async function answerOf(response: Response) {
   return { status: response.status, text: await response.text() };
 }
 
-/** Reads the page's stream of events until it holds `count` of them, and gives each. */
 async function eventsOf(
   server: Server,
   count: number,
@@ -336,7 +335,6 @@ test("Given a file of the repository, when it is written, then the stream tells 
   expect(events[1]).toEqual({ event: "changed", data: { path: "a.md" } });
 });
 
-/** Starts a server whose page has opened a comment, and gives it with the comment's id. */
 async function withComment(): Promise<{ server: Server; id: string }> {
   const server = await startServer(newRepository());
   const response = await server.ask("/api/commands", {
@@ -358,7 +356,6 @@ test("Given a comment, when the mod tells its result, then the stream tells the 
   ]);
 });
 
-/** Has the mod tell that the session refused the comment `id`, and gives what the stream told. */
 async function refusedOf(server: Server, id: string) {
   const events = await eventsOf(server, 3, () =>
     server.tell("/results", { method: "POST", ...json({ id, result: { error: "no" } }) }),
@@ -579,10 +576,7 @@ test("Given a card that the last run left open, when the server starts again, th
 
 const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
 
-/**
- * Has the mod ask the permission BASH for the comment `id`, and gives its wait, as `waited`, once
- * the server holds the card, as the page then finds it.
- */
+// It waits until the stream shows the card, as the page then finds it there.
 async function asked(server: Server, id: string): Promise<{ waited: Promise<Response> }> {
   const waited = server.tell("/permissions", { method: "POST", ...json({ id, ...BASH }) });
   let threads: Array<{ exchanges: Array<{ permissions?: unknown }> }> = [];
@@ -770,10 +764,6 @@ test("Given the port of a server kept in use, when the server starts again on it
   });
 });
 
-/**
- * Listens on `port` of `address`, waiting while another program holds it, and gives the listener,
- * so that the port stays in use until the test closes it.
- */
 async function hold(port: number, address: string) {
   for (;;) {
     const taken = createServer().listen(port, address);
@@ -824,7 +814,6 @@ test("Given a .spot/ where state.json can't be written, when the page puts where
   expect(response.status).toBe(500);
 });
 
-/** Has the comment's work run, as the mod tells it once its turn starts, the comment pulled. */
 async function running(server: Server, id: string): Promise<void> {
   await server.tell("/commands");
   await server.tell("/progress", { method: "POST", ...json({ id, progress: "running" }) });

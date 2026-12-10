@@ -27,7 +27,6 @@ const COUNTED_PATH = new RegExp(
 // The variable that Istanbul's counters live in, on the global object.
 const COUNTERS = "__coverage__";
 
-/** Gives the counts of this process so far, by each module's absolute path. */
 function counted(): Record<string, unknown> {
   return ((globalThis as Record<string, unknown>)[COUNTERS] ?? {}) as Record<string, unknown>;
 }

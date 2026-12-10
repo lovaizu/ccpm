@@ -16,7 +16,6 @@ export default function Lane<T extends CardTop>(props: {
   children: (card: () => T) => JSX.Element;
 }) {
   const [heights, setHeights] = createSignal<ReadonlyMap<string, number>>(new Map());
-  // The key of each card's box, for the observer to tell which card grew or shrank.
   const keys = new WeakMap<Element, string>();
   const observer = new ResizeObserver((entries) => {
     const next = new Map(heights());
@@ -35,7 +34,6 @@ export default function Lane<T extends CardTop>(props: {
       <For each={props.cards} keyed={(card) => card.key}>
         {(card) => {
           let box: HTMLDivElement | undefined;
-          // A card that leaves the lane is no longer watched.
           onSettled(() => () => {
             if (box !== undefined) observer.unobserve(box);
           });

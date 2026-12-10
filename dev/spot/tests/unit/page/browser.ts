@@ -59,7 +59,6 @@ type Way =
 
 const ways: Way[] = [];
 
-// Each test starts with no request asked and no reply waiting.
 afterEach(() => {
   asked.length = 0;
   ways.length = 0;
@@ -129,7 +128,6 @@ function errorOf(error: { name: string; message: string }): Error {
   return error.name === "TypeError" ? new TypeError(error.message) : new Error(error.message);
 }
 
-// The recorded stream `body`, its first event `changed.event` carrying `changed.data`.
 function changedIn(body: string, changed: { event: string; data: unknown }): string {
   const start = `event: ${changed.event}\ndata: `;
   const at = body.indexOf(start);
@@ -138,8 +136,6 @@ function changedIn(body: string, changed: { event: string; data: unknown }): str
   return `${body.slice(0, at)}${start}${JSON.stringify(changed.data)}${body.slice(end)}`;
 }
 
-// A stream of the recorded events, one block at a time, as the server sends each, which then stays
-// open until the page aborts it, breaks as Chromium reads it once the server has stopped, or ends.
 function streamOf(
   body: string,
   then: Extract<Way, { reply: ReplyName }>,
@@ -197,9 +193,6 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   });
 }) as typeof fetch;
 
-// The body of the recorded reply that `way` names: a stream of its events, as `way` has it go on,
-// or its text, with the id that `way` names where it names one, or none where its status, 204, says
-// there is none.
 function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | undefined) {
   const recorded = replies[way.reply];
   if ((recorded.headers as Record<string, string>)["content-type"] === "text/event-stream") {

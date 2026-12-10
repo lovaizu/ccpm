@@ -74,7 +74,6 @@ export function resultOf(text: string): { id: string; result: unknown } {
   return { id: idOf(id, "a result"), result };
 }
 
-// The one field of an answer that says how the work ended, or undefined where it holds none or more.
 function endingIn(message: Record<string, unknown>): Ending | undefined {
   const { answer, interrupted, failed } = message;
   const given = [answer, interrupted, failed].filter((field) => field !== undefined);

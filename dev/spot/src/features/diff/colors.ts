@@ -7,8 +7,6 @@ import { BUNDLED, languageIdOf, THEMES } from "../file/highlight";
 // Whether @pierre/diffs has the page's languages and themes, which it takes once.
 let registered = false;
 
-// Hands @pierre/diffs each language of the page by its id, and the theme of each scheme, each
-// imported only once a diff asks for it.
 function register(): void {
   for (const language of BUNDLED) registerCustomLanguage(language.id, language.grammar);
   registerCustomTheme(THEMES.light, () => import("shiki/themes/catppuccin-latte.mjs"));

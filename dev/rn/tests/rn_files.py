@@ -144,9 +144,6 @@ def write_json(path: str, value: Any) -> None:
         f.write("\n")
 
 
-# The user's repository.
-
-
 def repository(folder: str, branch: str = "main") -> str:
     """Makes a git repository in the folder with a README committed on the branch, and gives its
     real path."""

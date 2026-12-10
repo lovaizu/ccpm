@@ -3,7 +3,6 @@ import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { connect, link } from "../../../../src/state/session";
 
-// The link and the last notice, once the page has followed the stream with `event` carrying `data`.
 async function followWith(event: string, data: unknown) {
   replyChanged("GET /api/events", event, data);
   const stop = connect();
