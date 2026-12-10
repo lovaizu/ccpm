@@ -1,0 +1,54 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change the rule of the CHANGELOG in .claude/rules/plugin-development.md so that each entry says in one short sentence what changed for its reader and, where they must act, what to do, with no account of how the plugin works.",
+      "kind": "general",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Rewrite every entry of plugins/rn/CHANGELOG.md, plugins/spot/CHANGELOG.md, and plugins/overnight/CHANGELOG.md by the rule of .claude/rules/plugin-development.md, keeping each version, date, and section.",
+      "kind": "general",
+      "refactor": "refactor-doc",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Rewrite every entry of plugins/rn/CHANGELOG.md, plugins/spot/CHANGELOG.md, and plugins/overnight/CHANGELOG.md by the rule of .claude/rules/plugin-development.md, keeping each version, date, and section.",
+      "kind": "general",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 2,
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend the first Added entry of plugins/spot/CHANGELOG.md so that it covers a choice that Claude Code asks for in a turn that a comment or a reply started, as the entry before the rewrite did.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend three entries that the rewrite made say other than true: overnight's first entry, rn 0.14.0's Fixed entry, and rn 0.12.0's entry on refactoring.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend the CHANGELOG rule in .claude/rules/plugin-development.md so that its example of an act reads in one pass.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
