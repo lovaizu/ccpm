@@ -2,9 +2,10 @@
 alone, a role's result moving its task on with nothing committed, an older rn's next weigh read as
 orchestrator, a task that ends completed into the closed tasks, the work found by the result that
 the role names last, a reply that names no such result keeping the role going, each result out of
-its schema keeping the role going, a role that ends with no result kept going, work in another
-worktree left alone, the work ended and the work of an earlier rn left alone, the trials' folders
-removed, the inspector left alone, and arguments of another form."""
+its schema keeping the role going, a role ending on its own result whatever the roles of other
+tasks have written, work in another worktree left alone, the work ended and the work of an earlier
+rn left alone, the trials' folders removed, the inspector left alone, and arguments of another
+form."""
 
 from __future__ import annotations
 
@@ -201,25 +202,94 @@ def test_a_result_out_of_its_schema_keeps_the_role_going(
     assert git(made.worktree, "rev-parse", "HEAD") == before
 
 
-@pytest.mark.parametrize(("agent", "code"), [("generator", 2), ("evaluator", 0)])
-def test_a_role_that_ends_with_no_result_keeps_going(
-    made: WorkPlace, agent: str, code: int
+def test_a_role_whose_result_holds_ends_while_another_tasks_role_writes_none(
+    made: WorkPlace,
 ) -> None:
-    """Given a steering whose command's generator works in 01-content, which holds no result yet,
-    and the guide's 01-content holding the role's result.
-    When the generator ends, or another role, naming the guide's result.
-    Then the generator's end gives 2 naming the command's result to write, so that it goes on, and
-    the other role's gives 0, and the steering stays as it is."""
+    """Given a steering whose command and guide each wait on their generator in 01-content, and
+    the guide's generator's result made, the command's not yet.
+    When the guide's generator ends, naming its result.
+    Then it gives 0, and the steering has the guide's evaluator next and the command's generator
+    still next."""
     value = rn_files.steering()
     value["tasks"][0]["entry"] = "01-content"
+    value["tasks"][1]["entry"] = "01-content"
     rn_files.write_json(made.steering, value)
-    os.makedirs(os.path.dirname(result(made, agent)))
-    guide = result(made, agent, rn_files.GUIDE_ID)
-    rn_files.write_json(guide, MADE if agent == "generator" else GOOD)
-    given, _, err = ended(f"rn:{agent}", named(guide))
-    assert (given, "holds no generator.json" in err) == (code, code == 2)
+    os.makedirs(os.path.dirname(result(made, "generator")))
+    guide = result(made, "generator", rn_files.GUIDE_ID)
+    rn_files.write_json(guide, MADE)
+    assert ended("rn:generator", named(guide)) == (0, "", "")
     with open(made.steering, encoding="utf-8") as f:
-        assert json.load(f) == value
+        tasks = json.load(f)["tasks"]
+    assert [each.get("next", "generator") for each in tasks] == ["generator", "evaluator"]
+
+
+def test_an_evaluator_is_never_asked_for_another_tasks_result(made: WorkPlace) -> None:
+    """Given a steering whose command and guide each wait on their evaluator in 01-content, each
+    with its generator's result, and the guide's evaluator's result with nothing more to mend.
+    When the guide's evaluator ends, naming its result.
+    Then it gives 0, naming nothing of the command's Round, and the command's evaluator is still
+    next."""
+    value = rn_files.steering()
+    value["tasks"][0].update(next="evaluator", entry="01-content")
+    value["tasks"][1].update(next="evaluator", entry="01-content")
+    rn_files.write_json(made.steering, value)
+    rn_files.write_json(result(made, "generator"), MADE)
+    rn_files.write_json(result(made, "generator", rn_files.GUIDE_ID), MADE)
+    guide = result(made, "evaluator", rn_files.GUIDE_ID)
+    rn_files.write_json(guide, GOOD)
+    assert ended("rn:evaluator", named(guide)) == (0, "", "")
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f)["tasks"][0]["next"] == "evaluator"
+
+
+def test_another_tasks_result_out_of_its_schema_leaves_the_role_alone(made: WorkPlace) -> None:
+    """Given a steering whose command and guide each wait on their generator in 01-content, the
+    command's generator.json not yet JSON, as its generator is still writing it, and the guide's
+    generator's result made.
+    When the guide's generator ends, naming its result.
+    Then it gives 0, and the steering has the guide's evaluator next and the command's generator
+    still next."""
+    value = rn_files.steering()
+    value["tasks"][0]["entry"] = "01-content"
+    value["tasks"][1]["entry"] = "01-content"
+    rn_files.write_json(made.steering, value)
+    write_files(made.tasks, {f"{rn_files.COMMAND_ID}/01-content/generator.json": "{"})
+    guide = result(made, "generator", rn_files.GUIDE_ID)
+    rn_files.write_json(guide, MADE)
+    assert ended("rn:generator", named(guide)) == (0, "", "")
+    with open(made.steering, encoding="utf-8") as f:
+        tasks = json.load(f)["tasks"]
+    assert [each.get("next", "generator") for each in tasks] == ["generator", "evaluator"]
+
+
+def test_a_refactorer_ends_on_its_result_once_another_tasks_role_has_ended(
+    made: WorkPlace,
+) -> None:
+    """Given a steering whose command waits on its refactorer in 01-content, which holds the
+    refactorer's result, and whose guide waits on its generator in 01-content, which holds the
+    generator's result.
+    When the guide's generator ends, then the command's refactorer, each naming its result.
+    Then each gives 0, the steering holds the guide alone with its evaluator next, and closed.json
+    holds the command, completed."""
+    value = rn_files.steering()
+    value["tasks"][0].update(next="refactorer", entry="01-content", evaluated=1)
+    value["tasks"][1]["entry"] = "01-content"
+    rn_files.write_json(made.steering, value)
+    rn_files.write_json(result(made, "generator"), MADE)
+    rn_files.write_json(result(made, "evaluator"), GOOD)
+    rn_files.write_json(result(made, "refactorer"), MADE)
+    guide = result(made, "generator", rn_files.GUIDE_ID)
+    rn_files.write_json(guide, MADE)
+    first = ended("rn:generator", named(guide))
+    then = ended("rn:refactorer", named(result(made, "refactorer")))
+    assert (first, then) == ((0, "", ""), (0, "", ""))
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f)["tasks"] == [
+            {**rn_files.tasks((rn_files.GUIDE_ID,))[0], "entry": "01-content", "next": "evaluator"}
+        ]
+    with open(made.closed, encoding="utf-8") as f:
+        closed = json.load(f)["tasks"]
+    assert [(each["id"], each["closed"]) for each in closed] == [(rn_files.COMMAND_ID, "completed")]
 
 
 def test_the_hook_leaves_work_in_another_worktree_alone(made: WorkPlace, tmp_path: Any) -> None:

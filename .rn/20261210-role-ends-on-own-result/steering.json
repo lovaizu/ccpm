@@ -23,7 +23,9 @@
       "id": "001",
       "task": "Make rn's hook at a role's end, plugins/rn/domain/scripts/role/command.py, check only the Round or Fix whose result the role's last line names, with unit tests in dev/rn/tests/unit/test_rn_role_command.py of the three cases of issue #191, and a line in plugins/rn/CHANGELOG.md under Unreleased.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
