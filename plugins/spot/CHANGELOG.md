@@ -7,7 +7,7 @@
 - When Claude Code asks you to choose in a turn that a comment or reply started, you answer on a card in that comment's thread, or in the terminal as before.
 - PR in the page's header lets you comment on what your branch's pull request changes, and Claude Code commits and pushes each fix to it.
 - An HTML file opens as it looks and works in your browser, and you comment on an element of it, such as a slide or a part of a diagram, by picking it with **Point**.
-- Each file opens as written. **Translate** in its header shows a Markdown file, or another text file that isn't code, such as a `.txt` or `.log` file, in English on a page in English when the file's text is Japanese, and the other way round. Its code, diagrams, and math stay as written. Claude Haiku translates the file only while **Translate** is on, and the translation counts toward the session's cost.
+- **Translate** shows a text file that isn't code in the page's language when the file is in the other of English and Japanese. Claude Haiku translates it, which counts toward the session's cost.
 
 ### Changed
 
@@ -16,7 +16,7 @@
 
 ### Removed
 
-- The page no longer shows tooltips, descriptions, or guidance that say what its UI already shows, such as the tooltips of **Point** and **Resolve** and the guidance in an empty lane, while the keys that send a message or break a line still show.
+- The page no longer shows text that says what its UI already shows, such as tooltips and the guidance in an empty pane.
 
 ## [0.2.0] - 2026-12-03
 
