@@ -1,14 +1,14 @@
 {
  "case": "Given tidy on a pull request that installs it with pipx, when the user opens README.md's diff in PR mode, shows its source, and comments on a removed line and on an added line, then each thread sits beside its line and the fix shows in the diff",
- "spot": "0.2.0",
+ "spot": "0.3.0",
  "bun": "1.4.5",
  "playwright": "1.65.2",
  "chromium": "159.0.8154.6",
- "claudeCode": "2.1.337",
+ "claudeCode": "2.1.341",
  "model": "claude-opus-5-5",
  "gh": "2.105.0",
  "start": {
-  "head": "4bf9ca26995a9cb666811c77b77b596522017295",
+  "head": "d7c6636dac6be74b0a8a3e177e54a6b77f76252b",
   "isClean": true,
   "isWorkKept": false
  },

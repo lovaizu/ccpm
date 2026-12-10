@@ -136,6 +136,16 @@ test("Given the answer posted before the prompt was taken, when the checks read 
   expect(found(folder)).toEqual([{ check: CHECKS.replay, place: `mod.jsonl:${index + 1}` }]);
 });
 
+test("Given the answer posted right after the handoff, with no turn for the report, when the checks read the run, then the replay fails where that turn was meant to start", () => {
+  let index = -1;
+  const folder = broken("mod.jsonl", (lines) => {
+    const handoff = at(lines, (line) => line.path === "/handoffs");
+    index = handoff + at(lines.slice(handoff), (line) => line.body?.isBusy === true);
+    return [...lines.slice(0, index), ...lines.slice(index + 2)];
+  });
+  expect(found(folder)).toEqual([{ check: CHECKS.replay, place: `mod.jsonl:${index + 1}` }]);
+});
+
 test("Given a recorded reply posted to a prompt that the record doesn't hold, when the checks read the run, then the replay fails at that prompt", () => {
   let index = -1;
   const folder = broken("mod.jsonl", (lines) => {

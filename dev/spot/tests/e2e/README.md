@@ -163,9 +163,6 @@ after each turn, and a quick word, which the mod asks for only while Claude Code
 The golden path's pilot's [mod.jsonl](records/pilot/golden-path/mod.jsonl) shows each post, and the
 server's status.
 
-<!-- TODO(rn@ccpm): task 003 of the steering keeps a new pilot, whose mod.jsonl shows the posts of
-the turn that the report comes back in. -->
-
 Make a case's record again with the Claude Code that changes it, 2.1.341 or later as spot needs,
 from the top of the repository, with the case's slug in `case.ts`, `golden-path`, `question`, or
 `pr-diff`, whose record the rendered diff replays too, and the script that makes its demo project,
@@ -181,20 +178,19 @@ old one.
 
 ## Stages
 
-<!-- TODO(rn@ccpm): task 003 of the steering runs each case once and three times on the new records,
-and these stages say what those runs showed. The runs below come from the double before it
-replayed the turn that the report comes back in. -->
-
-1. One run of each case: each check passed, and the report counted each Then from its records, as
-   reading them shows. [records/pilot/](records/pilot/) holds each case's run in a folder named by
-   its slug.
-2. Three runs of each case, by `--repeat-each=3`: each check passed, and each Then held in all
-   three runs of its case. The runs didn't differ, so one run of each case on each push is enough.
+1. One run of the golden path: each check passed, and the report counted each Then from its
+   records, as reading them shows. For each message, the double posted the sentence that the
+   session handed it on with, then the files that the subagent changed and the turn that the report
+   comes back in, before the answer. [records/pilot/golden-path/](records/pilot/golden-path/)
+2. One run of each case: each check passed, and the report counted each Then from its records, as
+   reading them shows, each thread 1 pixel from its element's top. [records/pilot/](records/pilot/)
+   holds each case's run in a folder named by its slug, the golden path's from the first stage, as
+   its run in this one differed from it only in times, ids, and the hash of the demo project's
+   commit.
+3. Three runs of each case, by `--repeat-each=3`: each check passed, and each Then held in all
+   three runs of its case, each thread 1 pixel from its element's top. The runs of a case differed
+   only in times, ids, and the hashes of the commits that each run's fresh demo project makes anew,
+   so one run of each case on each push is enough.
    [records/three-runs/](records/three-runs/)
-
-The pull request's diff and the rendered diff came after the other two, through the same stages:
-their pilots are in [records/pilot/pr-diff/](records/pilot/pr-diff/) and
-[records/pilot/pr-diff-rendered/](records/pilot/pr-diff-rendered/), and their three runs are in
-[records/three-runs/](records/three-runs/), each thread 1 pixel from its element's top in every run.
 
 The report on either folder answers yes.

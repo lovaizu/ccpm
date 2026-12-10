@@ -1,13 +1,13 @@
 {
  "case": "Given tidy with no file open, when the user asks Claude Code a question and replies in its thread, then each step shows on the page",
- "spot": "0.1.0",
+ "spot": "0.3.0",
  "bun": "1.4.5",
  "playwright": "1.65.2",
  "chromium": "159.0.8154.6",
- "claudeCode": "2.1.335",
+ "claudeCode": "2.1.341",
  "model": "claude-opus-5-5",
  "start": {
-  "head": "0c6f92180ce1450408ad548d1a17b7c0479705fd",
+  "head": "8c02ac8de50919884e26b841651ea9a6dfc0064f",
   "isClean": true,
   "isWorkKept": false
  },

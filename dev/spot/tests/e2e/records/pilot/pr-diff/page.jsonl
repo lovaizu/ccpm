@@ -1,13 +1,13 @@
-{"at":1796804658571,"kind":"did","name":"open the page","passed":true}
-{"at":1796804658610,"kind":"did","name":"switch to PR","passed":true}
-{"at":1796804658810,"kind":"did","name":"open README.md's diff","passed":true}
-{"at":1796804659135,"kind":"did","name":"show its source","passed":true}
-{"at":1796804659212,"kind":"did","name":"press the removed line 10","passed":true}
-{"at":1796804659224,"kind":"did","name":"write the comment on the removed line and send it","passed":true}
-{"at":1796804659325,"kind":"then","name":"the comment's prompt names the removed line of the old side of the diff","passed":true,"saw":"A comment from spot on README.md, line 10 of the old side of the pull request's diff (7d95dccf-1348-4b2d-8483-f486d3b8b341):\n\nDoes pip install tidy still work?"}
-{"at":1796804659361,"kind":"then","name":"the answer shows in the thread beside the removed line","passed":true,"saw":{"shown":"Short answer: this PR doesn't change whether pip works. pip install . from a checkout works the same as before. But pip install tidy didn't work before this PR either, and the pipx install tidy it suggests now fails for the same reason: PyPI has no tidy release to download.","offset":1}}
-{"at":1796804659378,"kind":"did","name":"press the added line 7","passed":true}
-{"at":1796804659389,"kind":"did","name":"write the comment on the added line and send it","passed":true}
-{"at":1796804659741,"kind":"then","name":"the comment's prompt names the added line of the new side of the diff","passed":true,"saw":"A comment from spot on README.md, line 7 of the new side of the pull request's diff (06da243f-9e45-438a-a6ad-f9a70b6e961e):\n\nSay here which Python tidy needs. Fix it so."}
-{"at":1796804659797,"kind":"then","name":"the answer shows in the thread beside the added line","passed":true,"saw":{"shown":"Line 7 of the README now reads: \"tidy needs Python 3.11 or later. Install it with pipx, which keeps it apart from the packages of your projects:\". I committed and pushed it as 0c2cdee.","offset":1}}
-{"at":1796804660086,"kind":"then","name":"the fix shows in the diff with no reload","passed":true,"saw":{"line":"tidy needs Python 3.11 or later. Install it with pipx, which keeps it apart from the packages of your projects:","load":"first"}}
+{"at":1796909255333,"kind":"did","name":"open the page","passed":true}
+{"at":1796909255381,"kind":"did","name":"switch to PR","passed":true}
+{"at":1796909255612,"kind":"did","name":"open README.md's diff","passed":true}
+{"at":1796909255849,"kind":"did","name":"show its source","passed":true}
+{"at":1796909255933,"kind":"did","name":"press the removed line 10","passed":true}
+{"at":1796909255946,"kind":"did","name":"write the comment on the removed line and send it","passed":true}
+{"at":1796909256047,"kind":"then","name":"the comment's prompt names the removed line of the old side of the diff","passed":true,"saw":"A comment from spot on README.md, line 10 of the old side of the pull request's diff (b1175ece-c238-4078-a6a2-bf4c7a12d961):\n\nDoes pip install tidy still work?"}
+{"at":1796909256078,"kind":"then","name":"the answer shows in the thread beside the removed line","passed":true,"saw":{"shown":"Yes, pip should work as before: this PR only changes the README's instructions, and the packaging is untouched. It wasn't checked with a real install, and \"tidy\" on PyPI may be a different package, which was just as true before this PR. Do you want the README to also mention pip for people who don't use pipx, or leave it as pipx only?","offset":1}}
+{"at":1796909256117,"kind":"did","name":"press the added line 7","passed":true}
+{"at":1796909256128,"kind":"did","name":"write the comment on the added line and send it","passed":true}
+{"at":1796909256487,"kind":"then","name":"the comment's prompt names the added line of the new side of the diff","passed":true,"saw":"A comment from spot on README.md, line 7 of the new side of the pull request's diff (5cef83e0-0c48-4737-8dad-de2a6a3a8189):\n\nSay here that tidy needs Python 3.11 or later. Fix it so."}
+{"at":1796909256552,"kind":"then","name":"the answer shows in the thread beside the added line","passed":true,"saw":{"shown":"The README now says \"tidy needs Python 3.11 or later.\" on its own line just above the pipx instruction, and the change isn't committed yet. Only the README's spacing was checked, since it has no Markdown linter, and nobody checked whether the code really needs 3.11. The package settings don't require 3.11 either, so older Pythons can still install it unless we add that.","offset":1}}
+{"at":1796909256843,"kind":"then","name":"the fix shows in the diff with no reload","passed":true,"saw":{"line":"tidy needs Python 3.11 or later.","load":"first"}}
