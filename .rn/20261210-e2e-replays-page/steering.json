@@ -18,7 +18,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Each Then that sees in a thread the answer to a message that the session handed on also sees there the sentence it handed it on with, so that a page that stops showing that sentence fails a Then; the kept pilot and three runs, the unit tests, and the E2E README are brought in step.",
+      "kind": "test-implementation",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #197.",
@@ -30,7 +37,8 @@
     "The added line's comment names Python 3.11 or later, the oldest Python still supported on 2026-12-10, on which tidy runs.",
     "Task 001's Round 2 holds, but the doc comments of turn, reportGiven, and replied in dev/spot/tests/e2e/record.ts only say again what the code does, which #195 took out of the repository; its refactoring removes them. What the evaluator found missing lies behind the TODO marks for tasks 002 and 003.",
     "Task 002's Round 1 holds: each record shows the session handing each message on with a sentence and answering from the report, and the fixes as the subagent made them. record.ts runs claude -p with --setting-sources project,local, so that the recording user's own settings, plugins, and CLAUDE.md, which sent a fix to a worktree outside tidy, stay out of the records.",
-    "Task 003's Round 1 holds: the report answers yes on the new pilot and three runs, and the unit tests catch a replay that leaves out the report's turn."
+    "Task 003's Round 1 holds: the report answers yes on the new pilot and three runs, and the unit tests catch a replay that leaves out the report's turn.",
+    "The inspector found that no Then sees the sentence the session hands a comment on with in its thread, which the page shows as an aside above the answer (dev/spot/src/features/feedback/ThreadChat.tsx:141) and which #197 names first of what the user meets; so a page that stops showing it passes. It holds, and one fixer task mends it with the least change: each Then that sees an answer of a handed-on message also sees that sentence in the thread, with the kept records and the README in step. The PR description, which lists no change, the orchestrator writes in the shape of recent ones before the work ends."
   ],
   "rn": "0.15.0"
 }
