@@ -1,0 +1,55 @@
+{
+  "ost": {
+    "outcome": "A reader of spot's README who watches its video gets the feel of reviewing with spot as a user now meets it, with Claude Code's real answers, and wants to try it.",
+    "opportunities": [
+      {
+        "opportunity": "The video in spot's README shows spot as a user now meets it, with Claude Code's real answers.",
+        "solutions": [
+          {
+            "solution": "The README's video is a concept movie in the form of the one it replaces, each scene one benefit, with sound effects, the dark page, captions, and the camera zoomed in, ending on a big message. Its core is reviewing a document that Claude Code made: pointing at the place, talking in a thread, commenting on without waiting, and seeing the fix on the page, with Claude Code's choices and permission requests answered on cards along the way; HTML Point and Translate show briefly. Every answer and card in it is what Claude Code really gives under spot's current flow.",
+            "target": true,
+            "assumptions": [
+              "A reader who watches the video gets the feel of reviewing with spot and wants to try it.",
+              "What the video shows matches what a user meets on the page with spot as it now stands.",
+              "Claude Code's real answers and cards under the current flow can be captured for the video."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make the best practice of a concept movie for a product's README at .rn/best-practices/concept-video/, from a light search of widely accepted guides and real examples, so that the video is judged by it and remade by it later.",
+      "kind": "meta"
+    },
+    {
+      "id": "002",
+      "task": "Capture Claude Code's real replies for the video under spot's current flow into dev/spot/video/replies.json: the session's few sentences after each subagent's report as the thread's answer, the real choice and permission cards, and the real translation, on a demo project that also holds an HTML file and a file in the other language.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "003",
+      "task": "Record dev/spot/video/walkthrough.mp4 anew as the concept movie that the aim sets, scene by scene for each benefit chosen, replaying the captured replies, with dev/spot/video/README.md saying how to make it again.",
+      "kind": "concept-video"
+    },
+    {
+      "id": "004",
+      "task": "Once the user uploads the video, put its address in plugins/spot/README.md and bring the Walkthrough's text in step with what the video shows.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    }
+  ],
+  "decisions": [
+    "The deliverables are written in English, and the talk with the user is in Japanese (2026-12-10).",
+    "The video is made anew with its scenes chosen again for spot as it now stands, not only its answers recaptured (2026-12-10).",
+    "The video is a concept movie, as the one it replaces already is: it makes a reader feel what reviewing with spot is like and want to try it, each scene one benefit shown working on the page; the Walkthrough's text holds the steps, so the video follows no procedure. The decision of .rn/20261129-spot that a reader who watches it can walk through spot overstated the video (2026-12-10).",
+    "The video shows the benefits as the README's opening promises them: at its core, reviewing a document that Claude Code made, by pointing at the place, talking in a thread, going on without waiting, and seeing the fix on the page, with choices and permission requests answered on cards in that flow; HTML Point and Translate show briefly. PR review isn't shown (2026-12-10).",
+    "The video keeps the form the user chose for the one it replaces: an mp4 with sound effects, not music, on the dark page, with captions in a band of their own, each scene titled, the camera zoomed in on its place, ending on a big message; the user uploads it to GitHub, and the README names its user-attachments address; dev/spot/video/ keeps the scripts that make it again (2026-12-10).",
+    "A best practice of a concept movie is made first at .rn/best-practices/concept-video/ by the meta best practice, and the user sees it once made; a condition such as saying in the first seconds who the product is for is cut, as the README's opening says it and a concept movie conveys the feel (2026-12-10).",
+    "The user checks the work by watching the mp4 before uploading it: whether it makes them want to try spot, and whether it matches spot as it now stands (2026-12-10)."
+  ],
+  "rn": "0.15.0"
+}
