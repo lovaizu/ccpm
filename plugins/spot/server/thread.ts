@@ -12,6 +12,12 @@ export const PROGRESS = ["taken", "waiting", "running"] as const;
 export type Progress = (typeof PROGRESS)[number];
 
 /**
+ * How the work on a comment or reply ended: with Claude Code's answer, interrupted, or failed, with
+ * why.
+ */
+export type Ending = { answer: string } | { interrupted: true } | { failed: string };
+
+/**
  * A cell of a table in a rendered Markdown file: its column, counted from 1, the text of that
  * column's header, and its own text, each as the page shows it, either text maybe empty.
  */

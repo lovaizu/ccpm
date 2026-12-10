@@ -2,12 +2,13 @@
 // of questions stand, until the user resolves the thread.
 import type { Answers, Choice, Question } from "./choice";
 import { WrongMessage } from "./message";
-import type { Command, Ending } from "./relay";
+import type { Command } from "./relay";
 import {
   isUnfinished,
   linesIn,
   onDiffIn,
   PROGRESS,
+  type Ending,
   type Exchange,
   type Progress,
   type Thread,

@@ -22,12 +22,6 @@
   },
   "tasks": [
     {
-      "id": "008",
-      "task": "Take the import of the type Ending from server/relay.ts out of plugins/spot/hooks/register.ts, keeping the type in one place that the mod and the server both read with no runtime of the server's, so that `claude plugin validate plugins/spot --strict` no longer type-checks server/relay.ts as the mod's and passes.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "003",
       "task": "Rewrite the session's instructions in plugins/spot/hooks/handoff.ts so that the session hands each question and change from the page to a background subagent, answers the comment at once, reads each report and writes the answer or the report of the change to the thread itself in one to three plain sentences, and asks in the thread any decision a subagent stops on.",
       "kind": "prompt",

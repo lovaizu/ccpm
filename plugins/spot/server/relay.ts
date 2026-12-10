@@ -2,16 +2,10 @@
 // card among them, held until the mod takes it, and each event that the page is sent on its stream.
 import { isAnswers, questionsIn, type Answers, type Question } from "./choice";
 import { isObject, WrongMessage } from "./message";
-import type { Progress } from "./thread";
+import type { Ending, Progress } from "./thread";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
-
-/**
- * How the work on a comment or reply ended: with Claude Code's answer, interrupted, or failed, with
- * why.
- */
-export type Ending = { answer: string } | { interrupted: true } | { failed: string };
 
 const NAME = /^[a-z][a-z-]*$/;
 // A stream with nothing to send is cut by proxies and browsers that wait too long, so a comment

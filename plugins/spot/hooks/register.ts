@@ -15,9 +15,8 @@ import type {
 } from "claude-code";
 import type { Answers } from "../server/choice";
 import { isEveryAddress } from "../server/every";
-import type { Ending } from "../server/relay";
 import type { Session } from "../server/session";
-import type { Progress as ThreadProgress } from "../server/thread";
+import type { Ending, Progress as ThreadProgress } from "../server/thread";
 import { Changes, isChange } from "./changes";
 import { idOfPrompt, reportText, routeOf, type Params } from "./commands";
 import { HANDOFF } from "./handoff";
