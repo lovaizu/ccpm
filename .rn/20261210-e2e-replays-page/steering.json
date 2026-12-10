@@ -22,7 +22,9 @@
       "id": "001",
       "task": "record.ts records each message as the session meets it now: the turn that hands it to a subagent and ends with a sentence, then the report given back in a turn of its own as hooks/register.ts gives it, whose last text is the answer; the double of the mod replays them in hooks/register.ts's order; the pull request's diff's comment on the added line names the Python version that tidy needs; the E2E README says so, marking with TODO(rn@ccpm): each record still to be made.",
       "kind": "test-implementation",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "002",
@@ -41,7 +43,9 @@
     "The pull request's diff's comment on the added line names the Python version that tidy needs, as tidy's files state none and the session rightly asks which; the case checks that the fix shows in the diff, not the asking of a choice.",
     "The records are made on Claude Code 2.1.341, the version spot needs since #189.",
     "The user checks the work by the unit tests, the E2E test with its report, and the repository's checks all passing, and sees no deliverable once made.",
-    "The change reaches no user of spot, so it raises no version and adds nothing to spot's CHANGELOG."
+    "The change reaches no user of spot, so it raises no version and adds nothing to spot's CHANGELOG.",
+    "The checks before a push read the pilot records, which only task 003 makes again, so tasks 001 and 002 are committed as each ends and pushed together once task 003 passes the checks; no hook is skipped. Task 001's Round 1 holds as made on that, with the 19 unit tests of checks.ts and report.ts and the pull request's diff cases left failing for tasks 002 and 003.",
+    "The added line's comment names Python 3.11 or later, the oldest Python still supported on 2026-12-10, on which tidy runs."
   ],
   "rn": "0.15.0"
 }

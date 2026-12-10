@@ -2,8 +2,8 @@
 // runs in. It takes the page's commands from spot's server over its Unix socket, as the mod pulls
 // them, runs a command of a script as the mod does, and, for a comment or a reply, makes the
 // prompt by the mod's own command table and replays Claude Code's recorded reply to that prompt:
-// the posts that the mod makes as the turn starts and ends, in the mod's order, and each file that
-// the turn changed. A prompt that the record holds no reply to gets none, as no recorded Claude
+// the posts that the mod makes as each turn of it starts and ends, in the mod's order, and each
+// file that the turns and the subagent changed. A prompt that the record holds no reply to gets none, as no recorded Claude
 // Code answered it. It keeps each thing it took and did as a line of JSON in its record.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, writeFileSync } from "node:fs";
@@ -135,18 +135,33 @@ export class ModDouble {
     await this.#replay(command.id, reply);
   }
 
-  // The posts come in the mod's order. The turn starts before the prompt is taken, as a session
-  // takes the prompt of an idle session at once.
-  async #replay(id: string, reply: Reply): Promise<void> {
+  async #startTurn(id: string): Promise<void> {
     await this.#post("/session", { isBusy: true });
     await this.#post("/progress", { id, progress: "running" });
-    await this.#post("/results", { id, result: { submitted: true } });
-    for (const [path, text] of Object.entries(reply.files)) {
+  }
+
+  #write(files: Reply["files"]): void {
+    for (const [path, text] of Object.entries(files)) {
       writeFileSync(join(this.#project, path), text);
       this.#keep({ kind: "wrote", path });
     }
+  }
+
+  // The posts come in the mod's order. The turn starts before the prompt is taken, as a session
+  // takes the prompt of an idle session at once. A handed-on reply's files come from the subagent
+  // as it works, before its report comes back in a turn of its own.
+  async #replay(id: string, reply: Reply): Promise<void> {
+    await this.#startTurn(id);
+    await this.#post("/results", { id, result: { submitted: true } });
+    if (reply.handoff === undefined) {
+      this.#write(reply.files);
+    } else {
+      await this.#post("/session", { isBusy: false });
+      await this.#post("/handoffs", { id, handoff: reply.handoff });
+      this.#write(reply.files);
+      await this.#startTurn(id);
+    }
     await this.#post("/session", { isBusy: false });
-    if (reply.handoff !== undefined) await this.#post("/handoffs", { id, handoff: reply.handoff });
     await this.#post("/answers", { id, answer: reply.answer });
   }
 }

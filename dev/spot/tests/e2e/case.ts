@@ -125,7 +125,7 @@ export const PR_DIFF = {
     {
       name: "added line's comment",
       command: "comment",
-      params: { ...ADDED, comment: "Say here which Python tidy needs. Fix it so." },
+      params: { ...ADDED, comment: "Say here that tidy needs Python 3.11 or later. Fix it so." },
     },
   ],
   steps: [
