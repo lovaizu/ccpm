@@ -18,16 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Make rn's hook at a role's end, plugins/rn/domain/scripts/role/command.py, check only the Round or Fix whose result the role's last line names, with unit tests in dev/rn/tests/unit/test_rn_role_command.py of the three cases of issue #191, and a line in plugins/rn/CHANGELOG.md under Unreleased.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #191.",

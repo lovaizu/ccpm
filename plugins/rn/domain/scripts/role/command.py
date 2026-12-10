@@ -86,24 +86,31 @@ def _served(reply: str, name: str) -> tuple[WorkPlace, str] | None:
         return None
 
 
-def _moved(work: WorkPlace, entry: str, results: dict[str, Any], schemas: str) -> None:
+def _moved(work: WorkPlace, entry: str, results: dict[str, dict[str, Any]], schemas: str) -> None:
     with _alone(work):
         held = _steering(work, schemas)
         # A work with no steering is before its first aim, with no task to move on.
         if held is None:
             return
-        task = os.path.basename(os.path.dirname(entry))
-        ours = [
-            each["id"]
-            for each in held["tasks"]
-            if each["id"] == task and each.get("entry") == os.path.basename(entry)
-        ]
-        steering, completed = record.moved(held, {each: results for each in ours})
+        steering, completed = record.moved(held, _by_task(held, entry, results))
         closed.added(work, completed, schemas)
         if steering != held:
             with open(work.steering, "w", encoding="utf-8") as f:
                 json.dump(steering, f, indent=2, ensure_ascii=False)
                 f.write("\n")
+
+
+def _by_task(
+    steering: dict[str, Any], entry: str, results: dict[str, dict[str, Any]]
+) -> dict[str, dict[str, dict[str, Any]]]:
+    """The results by the id of the task whose entry is the folder, as `record.moved` takes them;
+    none where the folder is no task's entry."""
+    task = os.path.basename(os.path.dirname(entry))
+    named = os.path.basename(entry)
+    # A Round or Fix that its task has moved past holds results of a step already taken, which
+    # would move the task on from where it stands now.
+    current = any(each["id"] == task and each.get("entry") == named for each in steering["tasks"])
+    return {task: results} if current else {}
 
 
 @contextmanager

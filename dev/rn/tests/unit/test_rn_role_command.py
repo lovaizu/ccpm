@@ -56,6 +56,12 @@ def ended(agent: str, said: str) -> tuple[int, str, str]:
     return main(["ended"], given, rn_files.RN)
 
 
+def nexts(work: WorkPlace) -> list[str]:
+    """The role that each task of the work's steering takes next, in the steering's order."""
+    with open(work.steering, encoding="utf-8") as f:
+        return [each.get("next", "generator") for each in json.load(f)["tasks"]]
+
+
 def named(path: str) -> str:
     """A role's reply, its result's path alone on its last line."""
     return f"made\n`{path}`\n"
@@ -120,9 +126,7 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: Wo
     rn_files.write_json(result(made, "generator", rn_files.GUIDE_ID), MADE)
     said = named(result(made, "generator", rn_files.GUIDE_ID))
     assert ended("rn:generator", said) == (0, "", "")
-    with open(made.steering, encoding="utf-8") as f:
-        tasks = json.load(f)["tasks"]
-    assert [each["next"] for each in tasks] == ["orchestrator", "evaluator"]
+    assert nexts(made) == ["orchestrator", "evaluator"]
 
 
 def test_nothing_is_committed_where_nothing_changed(made: WorkPlace) -> None:
@@ -219,9 +223,7 @@ def test_a_role_whose_result_holds_ends_while_another_tasks_role_writes_none(
     guide = result(made, "generator", rn_files.GUIDE_ID)
     rn_files.write_json(guide, MADE)
     assert ended("rn:generator", named(guide)) == (0, "", "")
-    with open(made.steering, encoding="utf-8") as f:
-        tasks = json.load(f)["tasks"]
-    assert [each.get("next", "generator") for each in tasks] == ["generator", "evaluator"]
+    assert nexts(made) == ["generator", "evaluator"]
 
 
 def test_an_evaluator_is_never_asked_for_another_tasks_result(made: WorkPlace) -> None:
@@ -258,9 +260,7 @@ def test_another_tasks_result_out_of_its_schema_leaves_the_role_alone(made: Work
     guide = result(made, "generator", rn_files.GUIDE_ID)
     rn_files.write_json(guide, MADE)
     assert ended("rn:generator", named(guide)) == (0, "", "")
-    with open(made.steering, encoding="utf-8") as f:
-        tasks = json.load(f)["tasks"]
-    assert [each.get("next", "generator") for each in tasks] == ["generator", "evaluator"]
+    assert nexts(made) == ["generator", "evaluator"]
 
 
 def test_two_roles_that_end_at_once_each_move_their_own_task_on(made: WorkPlace) -> None:
@@ -289,9 +289,7 @@ def test_two_roles_that_end_at_once_each_move_their_own_task_on(made: WorkPlace)
     for role in roles:
         role.join()
     assert gave == {command: (0, "", ""), guide: (0, "", "")}
-    with open(made.steering, encoding="utf-8") as f:
-        tasks = json.load(f)["tasks"]
-    assert [each.get("next", "generator") for each in tasks] == ["evaluator", "evaluator"]
+    assert nexts(made) == ["evaluator", "evaluator"]
 
 
 def test_a_refactorer_ends_on_its_result_once_another_tasks_role_has_ended(
