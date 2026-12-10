@@ -4,16 +4,16 @@ spot is a Claude Code plugin that lets you comment on any lines of any file in y
 of the diff of your branch's pull request, from a page in your browser, and sends each comment to
 your Claude Code session.
 
-spot is for you when you have Claude Code make a document or code in your repository and you review
-what it made. You point at the exact lines that your feedback is about, talk the fix through in a
-thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a
-pull request review, or for one answer before you send the next comment.
-
-That goes for any HTML file, too, such as a slide deck or a diagram that Claude Code makes: it
-opens as it looks, and you point at an element of it as you see it, while spot finds the source
-lines for you.
-
 spot is in development, at version 0.2.0.
+
+spot is for you when you have Claude Code make a document or code in your repository and you review
+what it made. With it, you point at the exact lines that your feedback is about, talk the fix
+through in a thread beside them, and see the fix on the page once Claude Code makes it, without
+waiting for a pull request review, or for one answer before you send the next comment.
+
+You review an HTML file the same way, such as a slide deck or a diagram that Claude Code makes. It
+opens as your browser shows it, and you point at an element of it as you see it. spot finds the
+source lines of that element for you.
 
 ## Non-goals
 
@@ -60,16 +60,16 @@ Start Claude Code in your repository and run `/spot:up`. The answer gives the pa
 ```
 
 Open the address as it stands, with `127.0.0.1`, not `localhost`, as the server answers at that
-address alone. The page listens on port 7531, or on a free port where another program uses 7531.
+address alone. spot's server listens on port 7531, or on a free port where another program uses 7531.
 
-spot takes the session to run inside a Docker Sandbox (sbx) wherever Claude Code's environment
-holds the variable `SANDBOX_NAME`, which sbx sets to the sandbox's name. Inside sbx, the answer
+If Claude Code's environment holds the variable `SANDBOX_NAME`, which sbx sets to the sandbox's
+name, spot takes the session as one inside a Docker Sandbox (sbx). Inside sbx, the answer
 first gives the command that publishes the port, such as `sbx port publish my-sandbox 7531:7531`.
 Run it in a terminal on the host, then open the address in the host's browser. Once you've published
 the port, `/spot:up` gives the address alone.
 
 Where something other than sbx sets `SANDBOX_NAME`, or Claude Code runs in another kind of
-container, set the address that the page listens on as `SPOT_ADDRESS` under
+container, set the address that spot's server listens on as `SPOT_ADDRESS` under
 [`env`](https://code.claude.com/docs/en/settings-reference#env) in a settings file of Claude Code,
 such as `~/.claude/settings.json`: `0.0.0.0` in a container, or `127.0.0.1` outside one.
 
@@ -96,13 +96,13 @@ this session or a later one, opens the page where you left off.
 work, in which the session's conversation shows the edit and a long answer; take them again from a
 run on the version that tasks 004 and 005 make, with a short answer in the thread. -->
 
+At the end, you have the README of your project fixed where you pointed, after one comment on five
+of its lines and one reply in its thread, and the page holds no thread left open.
+
 https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba
 
 The video shows spot at work on tidy, the project below, with Claude Code's real answers. The
 steps below follow one comment from start to end.
-
-At the end, you have the README of your project fixed where you pointed, after one comment on five
-of its lines and one reply in its thread, and the page holds no thread left open.
 
 Your project, tidy, is a small Python tool. Its README gives the command that installs it, but
 not the Python it needs. In Claude Code, in the project's folder, you run `/spot:up` and open the
@@ -285,9 +285,9 @@ its pull request, and the session's context in use, which a press compacts or cl
 
 ### "What stays after a reload or `/spot:dn`?"
 
-Each thread that you haven't resolved, with its answers, stays, in the folder `.spot/` at the top
+Each thread that you haven't resolved stays with its answers in the folder `.spot/` at the top
 of your repository. That folder leaves itself out of git, so `git status` never shows it. The
-scheme, the language, and the widths of the panes stay in spot's data folder, the same in every
+color scheme, the language, and the widths of the panes stay in spot's data folder, the same in every
 repository. Where you resume the session by `claude --resume`, the server starts again on the same
 address, and the page that you left open links to it again.
 
