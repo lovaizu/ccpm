@@ -12,7 +12,8 @@
               "A role reading its prompt runs only the checks that bear on its own change, and none of the repository's whole checks, such as the whole pre-push check, a layout test of every screen, or a smoke test by hand.",
               "The orchestrator pushes only once no role is under way, so the pre-push hook runs the whole checks once for the roles that ran side by side, and fails on no role's half-made change.",
               "The repository's whole checks still run for the work, at the push and in CI, so a fault that a role's own checks miss still shows before the merge."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
