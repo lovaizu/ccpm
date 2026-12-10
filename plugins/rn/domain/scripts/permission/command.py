@@ -86,6 +86,7 @@ def _starts_rn(line: str) -> bool:
 
 
 def _calls_rn(part: object) -> bool:
+    # Claude Code writes an AI's call of a skill as a tool_use part of an assistant entry.
     if not isinstance(part, dict) or part.get("type") != "tool_use" or part.get("name") != "Skill":
         return False
     called = part.get("input")

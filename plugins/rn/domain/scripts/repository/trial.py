@@ -71,6 +71,7 @@ def _changes_copied(work: WorkPlace, made: str, host: Host) -> None:
 
 
 def _records_removed(made: str) -> None:
+    # So that no work's records reach the one who tries the clone.
     rn = os.path.join(made, ".rn")
     if not os.path.isdir(os.path.join(rn, _KEPT)):
         shutil.rmtree(rn, ignore_errors=True)
