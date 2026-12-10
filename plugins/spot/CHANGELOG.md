@@ -14,6 +14,10 @@
 - The keys that send a comment or a reply show at the bottom right of its field, where a button to send shows when no key sends.
 - spot needs Claude Code 2.1.337 or later, in place of 2.1.332, as the card for choices was tried on 2.1.337 and on no older version.
 
+### Removed
+
+- The page no longer shows tooltips, descriptions, or guidance that say what its UI already shows, such as the tooltips of **Point** and **Resolve** and the guidance in an empty lane, while the keys that send a message or break a line still show.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

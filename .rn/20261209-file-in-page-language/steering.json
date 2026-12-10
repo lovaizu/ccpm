@@ -31,14 +31,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "014",
-      "task": "Say under Unreleased in plugins/spot/CHANGELOG.md that the page no longer shows tooltips, descriptions, or guidance that say what its UI already shows, and record in dev/spot/DESIGN.md the user's decision that the page carries no text saying what its UI shows, with its reason, so that a later change doesn't add it back.",
-      "kind": "readme",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #186.",
