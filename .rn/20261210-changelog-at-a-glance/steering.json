@@ -23,8 +23,8 @@
       "task": "Rewrite every entry of plugins/rn/CHANGELOG.md, plugins/spot/CHANGELOG.md, and plugins/overnight/CHANGELOG.md by the rule of .claude/rules/plugin-development.md, keeping each version, date, and section.",
       "kind": "general",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -36,7 +36,8 @@
     "The user checks the work once, before the merge, by reading the CHANGELOGs and the rule; nothing is shown before.",
     "Round 1 of task 001 adds what the reader must do, but its words on length and on how the plugin works say what main said, under which the 0.15.0 entries still ran to two or three sentences on what rn records, what stays the same, and reassurance such as that older work goes on. So the rule is made again to name what an entry leaves out: what stays as it was, what the plugin records or does inside, and a word that the reader need do nothing; one sentence that names the change as the reader meets it is the whole entry. The line past 100 characters is wrapped to match the paragraph.",
     "Round 2 of task 001 holds: the rule names the one sentence that is the whole entry and what it leaves out, and a writer who rewrote the 0.15.0 and 0.14.1 entries by it reached one short sentence each.",
-    "Task 002 was closed as completed by the orchestrator's mistake before anything was made, so the rewrite of the three CHANGELOGs is given again as a new task."
+    "Task 002 was closed as completed by the orchestrator's mistake before anything was made, so the rewrite of the three CHANGELOGs is given again as a new task.",
+    "Round 1 of task 003 holds but for two entries of the rn CHANGELOG that tell what rn does inside rather than what its reader meets, so it is made again for those two alone. The 0.15.0 Fixed entry names that rn no longer makes again a part that its evaluator found ready, which spared the reader time and usage. The 0.4.0 entry names what its reader met, as its first words in commit 7defc7566 (#10) say: the work of each task reaches the branch as plain commits with one completion marker for each task, so the history reads easily."
   ],
   "rn": "0.15.0"
 }

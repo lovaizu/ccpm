@@ -1,0 +1,50 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N2",
+      "lines": [
+        "- spot needs Claude Code 2.1.337 or later, so update Claude Code if yours is older.",
+        "- When Claude Code asks you to choose while it answers a comment, you answer on a card in that comment's thread.",
+        "- **Breaking:** `/rn:on` is gone, so run `/rn:up` both to start rn's work on a branch and to go on with it.",
+        "- rn's pull request shows your reviewers only what your work changed.",
+        "- `overnight --at <HH:MM>` holds a work until that local time, while the works after it run."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "## [Unreleased]",
+        "## [0.15.0] - 2026-12-09",
+        "### Removed",
+        "- The page no longer shows text that says what its UI already shows, such as tooltips and the guidance in an empty pane.",
+        "## [0.1.0] - 2026-11-29"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "- spot needs Claude Code 2.1.337 or later, so update Claude Code if yours is older.",
+        "- Installing spot asks no questions, so to change the page's address, set `SPOT_ADDRESS` under `env` in your Claude Code settings file.",
+        "- spot runs in two repositories at once, as the page takes a free port where port 7531 is in use.",
+        "- overnight runs up to three works at once, or as many as `overnight --jobs <count>` sets, and never two in the same folder.",
+        "## [0.15.0] - 2026-12-09"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "# Changelog",
+        "## [Unreleased]",
+        "## [0.2.0] - 2026-12-03",
+        "## [0.1.0] - 2026-06-13"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N1",
+      "good_when": "A reader of rn's CHANGELOG learns from every entry what the change does for them. Today two entries tell only how rn works inside, so the reader can't tell what changed for them: 0.15.0's '- Once rn finds a part ready after its AI evaluator's findings, it finishes the part at once, with no remaking that costs time and usage.' and 0.4.0's '- An implementation expert writes each task, while the main assistant plans and reviews.' Once it's good, the reader of 0.15.0, the newest release, sees in a glance that a finished part no longer costs them extra time or usage, and the reader of 0.4.0 sees what they get from that version, with neither entry describing rn's evaluator, remaking, or assistants."
+    }
+  ]
+}
