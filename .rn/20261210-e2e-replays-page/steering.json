@@ -11,21 +11,14 @@
             "assumptions": [
               "The double of the mod posts what hooks/register.ts posts now, in its order, so a page that breaks on those posts fails a Then.",
               "Records of Claude Code 2.1.341 on each case show the session handing each comment on and answering from the report, and the pull request's diff shows the fix."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Run each case once and three times on the new records, keep those runs as records/pilot/ and records/three-runs/ in place of the old ones, bring the unit tests that read them in step, and have the E2E README's Stages say what they showed.",
-      "kind": "test-implementation",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #197.",
@@ -36,7 +29,8 @@
     "The checks before a push read the pilot records, which only task 003 makes again, so tasks 001 and 002 are committed as each ends and pushed together once task 003 passes the checks; no hook is skipped. Task 001's Round 1 holds as made on that, with the 19 unit tests of checks.ts and report.ts and the pull request's diff cases left failing for tasks 002 and 003.",
     "The added line's comment names Python 3.11 or later, the oldest Python still supported on 2026-12-10, on which tidy runs.",
     "Task 001's Round 2 holds, but the doc comments of turn, reportGiven, and replied in dev/spot/tests/e2e/record.ts only say again what the code does, which #195 took out of the repository; its refactoring removes them. What the evaluator found missing lies behind the TODO marks for tasks 002 and 003.",
-    "Task 002's Round 1 holds: each record shows the session handing each message on with a sentence and answering from the report, and the fixes as the subagent made them. record.ts runs claude -p with --setting-sources project,local, so that the recording user's own settings, plugins, and CLAUDE.md, which sent a fix to a worktree outside tidy, stay out of the records."
+    "Task 002's Round 1 holds: each record shows the session handing each message on with a sentence and answering from the report, and the fixes as the subagent made them. record.ts runs claude -p with --setting-sources project,local, so that the recording user's own settings, plugins, and CLAUDE.md, which sent a fix to a worktree outside tidy, stay out of the records.",
+    "Task 003's Round 1 holds: the report answers yes on the new pilot and three runs, and the unit tests catch a replay that leaves out the report's turn."
   ],
   "rn": "0.15.0"
 }

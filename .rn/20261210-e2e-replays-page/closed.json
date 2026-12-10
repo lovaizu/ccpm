@@ -17,6 +17,15 @@
       "entry": "01-content",
       "next": "evaluator",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Run each case once and three times on the new records, keep those runs as records/pilot/ and records/three-runs/ in place of the old ones, bring the unit tests that read them in step, and have the E2E README's Stages say what they showed.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

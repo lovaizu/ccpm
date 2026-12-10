@@ -1,9 +1,0 @@
-{
- "result": "made",
- "files": [
-  "dev/spot/tests/e2e/README.md",
-  "dev/spot/tests/e2e/records/pilot",
-  "dev/spot/tests/e2e/records/three-runs",
-  "dev/spot/tests/unit/e2e/checks.test.ts"
- ]
-}
