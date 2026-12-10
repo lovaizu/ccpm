@@ -1,0 +1,40 @@
+{
+  "ost": {
+    "outcome": "A user who reads a CHANGELOG of a ccpm plugin sees at a glance what each change does for them and whether they must do anything, with no account of how the plugin does it.",
+    "opportunities": [
+      {
+        "opportunity": "Each entry of the CHANGELOGs tells the change at length, so a reader who wants to learn what an update changes for them reads past how rn or spot works inside, such as the 110 words at plugins/rn/CHANGELOG.md:24.",
+        "solutions": [
+          {
+            "solution": "Each entry of the CHANGELOGs of rn, spot, and overnight says in one short sentence what changed for its reader and, where they must do something, what, and the rule of the CHANGELOG in .claude/rules/plugin-development.md leads whoever writes a new entry to write it so.",
+            "target": true,
+            "assumptions": [
+              "Read once, each entry tells its reader what changed for them and whether they must act, with no account of how the plugin works.",
+              "Read as whoever writes the next entry reads it, the rule leads them to an entry as short as the rewritten ones."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #177.",
+    "The rule at .claude/rules/plugin-development.md:499 already asks for one short sentence per change, yet 22 of the 61 entries run past 30 words, the newest of 0.15.0 among them, so the user chose to rewrite every entry of the three CHANGELOGs and to change the rule too, so that new entries don't grow long again.",
+    "The rule gains that an entry says whether its reader must do anything, and states that it gives no account of how the plugin works.",
+    "The CHANGELOGs are written by the rule of .claude/rules/plugin-development.md and rn's general best practice; no changelog best practice is made, as the rule already holds its conditions and a second place would drift from it.",
+    "The user checks the work once, before the merge, by reading the CHANGELOGs and the rule; nothing is shown before.",
+    "Round 1 of task 001 adds what the reader must do, but its words on length and on how the plugin works say what main said, under which the 0.15.0 entries still ran to two or three sentences on what rn records, what stays the same, and reassurance such as that older work goes on. So the rule is made again to name what an entry leaves out: what stays as it was, what the plugin records or does inside, and a word that the reader need do nothing; one sentence that names the change as the reader meets it is the whole entry. The line past 100 characters is wrapped to match the paragraph.",
+    "Round 2 of task 001 holds: the rule names the one sentence that is the whole entry and what it leaves out, and a writer who rewrote the 0.15.0 and 0.14.1 entries by it reached one short sentence each.",
+    "Task 002 was closed as completed by the orchestrator's mistake before anything was made, so the rewrite of the three CHANGELOGs is given again as a new task.",
+    "Round 1 of task 003 holds but for two entries of the rn CHANGELOG that tell what rn does inside rather than what its reader meets, so it is made again for those two alone. The 0.15.0 Fixed entry names that rn no longer makes again a part that its evaluator found ready, which spared the reader time and usage. The 0.4.0 entry names what its reader met, as its first words in commit 7defc7566 (#10) say: the work of each task reaches the branch as plain commits with one completion marker for each task, so the history reads easily.",
+    "Round 2 of task 003 holds: each entry of the three CHANGELOGs tells in one sentence what changed for its reader, with what to do where they must act.",
+    "The inspector found four points. The first Added entry of spot narrowed a turn that a comment or reply started to one that a comment started, so a fixer mends it. The pull request's description said each entry tells whether its reader must do anything, which the new rule forbids where they need do nothing, and it led with its summary where the recent ones lead with Closes; the orchestrator rewrote it in the shape of #187. The GitHub Releases of the released versions still hold the long notes, which goes to the user, as a Release is published and shared.",
+    "The fixer mended the spot entry on choices to cover a comment or a reply. The user chose to replace the notes of the 16 GitHub Releases of rn 0.4.0 to 0.15.0, spot 0.1.0 and 0.2.0, and overnight 0.1.0 with their rewritten CHANGELOG sections once the pull request merges, so that the Releases page reads at a glance too.",
+    "The second inspection found three entries that say other than true, each checked against the README or the released entry: overnight's first entry says it runs the works you give Claude Code, where it runs the works you give overnight; rn 0.14.0's Fixed entry reads as if rn asks you for every step that needs approval, where it writes the step so that it needs none and the run goes on to its end, asking only for one it can't; rn 0.12.0 reads as if rn refactors the pull request, where it refactors each deliverable. One fixer mends the three, with no refactor.",
+    "The third inspection found one point: the rule's aside such as run a command breaks its sentence for whoever writes the next entry, so a fixer mends it to read in one pass. Nothing else is left to mend."
+  ],
+  "rn": "0.15.0"
+}
