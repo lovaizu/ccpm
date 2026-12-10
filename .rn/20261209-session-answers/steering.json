@@ -21,7 +21,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "012",
+      "task": "Build with unit tests: a thread whose comment's or reply's work runs, in a turn or a background subagent, shows Stop beside Resolve; Stop ends that work, the main turn by turn.abort and a background subagent by TaskStop called through $.agent.call, and a change held behind others is taken out of the queue, and the thread stays, showing that it was stopped, with Send again; Resolve ends the thread's work the same way, ends each open permission card and choice card of the thread so that no hook waits on it, and closes the thread. Add each to spot's CHANGELOG under ## [Unreleased] in what the user meets.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #184.",
@@ -48,7 +55,8 @@
     "In a real Claude Code 2.1.341 session, task 005's trial found that a report never reaches the session: the thread showed \"spot: report failed: HooksError: … prompt.submit: called from a agent.report hook, it would wait on the turn this hook is holding\", as Claude Code refuses a prompt submitted from inside the report hook; this breaks the session's answer for every subagent and is mended first. spot's needed Claude Code version is settled once the mend is tried on a real session (2026-12-10).",
     "Task 005 holds by its first trial; the case of two comments' subagents asking the same permission at the same moment takes no test, as questions mostly read without asking and the same request at once from two comments is rare, and the user's try shows if a card lands in another thread (task 005, Round 1).",
     "The Walkthrough's console block of the session's conversation and the prompt's form go, as they state how spot works inside, which the user decided the README doesn't, and after this work show what the session no longer does; the video, the user's own recording, stays until the user records it again, which is theirs to do once they've tried the work (2026-12-10).",
-    "In the user's try on the page (2026-12-10): comments ran side by side and each answer came back in its own thread from the session; three changes in a row ran one at a time in the order they came; a choice asked in the thread was answered by a reply. The session answered four comments on README.md from plugins/spot/README.md, as it restated the comment's place in its own words when handing it on, though spot named the place rightly. A thread resolved while its permission card is open leaves the hook waiting up to ten minutes, as resolve settles no open card; the user chose to fix this in this pull request."
+    "In the user's try on the page (2026-12-10): comments ran side by side and each answer came back in its own thread from the session; three changes in a row ran one at a time in the order they came; a choice asked in the thread was answered by a reply. The session answered four comments on README.md from plugins/spot/README.md, as it restated the comment's place in its own words when handing it on, though spot named the place rightly. A thread resolved while its permission card is open leaves the hook waiting up to ten minutes, as resolve settles no open card; the user chose to fix this in this pull request.",
+    "The user chose that a thread whose work runs shows Stop, beside Resolve, by which the user ends the work: Stop ends the comment's work, the main turn by turn.abort and a background subagent by TaskStop (plugin-authoring 2.1.337 types/claude-code.d.ts: 'turn.abort' at 10223, TaskStop's task_id at 26566-26570), and the thread stays, showing it stopped, with Send again; Resolve ends the work the same way, settles each open permission or choice card, and closes the thread, as nothing the work gives reaches a thread that's gone. Named Stop, as it says it ends work and chat interfaces use it so; that a mod's TaskStop and turn.abort really stop the work in a real session is an assumption that the user's try shows (2026-12-10)."
   ],
   "rn": "0.15.0"
 }
