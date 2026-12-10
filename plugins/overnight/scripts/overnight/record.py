@@ -14,7 +14,6 @@ from datetime import datetime
 _STATES = os.path.join("~", ".local", "state", "overnight")
 _STATE = "state.json"
 LOG = "log"
-# The statuses of a work that has ended, which overnight runs no more.
 _ENDED = ("done", "failed")
 
 

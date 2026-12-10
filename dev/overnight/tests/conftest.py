@@ -88,7 +88,6 @@ class Clock:
         self.time = START
         self.during_sleep: Callable[[], None] = lambda: None
         self._before = set(threading.enumerate())
-        # The moment that each thread asleep wakes at, with the event that wakes it sooner, if any.
         self._asleep: dict[int, tuple[datetime, threading.Event | None]] = {}
         self._turn = threading.Condition()
 
@@ -124,7 +123,6 @@ class Clock:
             del self._asleep[key]
 
     def _threads(self) -> int:
-        """The threads of the case's runner: the case's own, and each started after the clock."""
         return 1 + sum(1 for thread in threading.enumerate() if thread not in self._before)
 
 

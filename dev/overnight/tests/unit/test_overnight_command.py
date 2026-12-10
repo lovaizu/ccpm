@@ -704,19 +704,16 @@ def help_text() -> str:
 
 
 def the_record_dir(home: str) -> str:
-    """The record folder of the one work that the case started."""
     states = os.path.join(home, ".local", "state", "overnight")
     (name,) = [name for name in os.listdir(states) if os.path.isdir(os.path.join(states, name))]
     return os.path.join(states, name)
 
 
 def record_dir_of(ran: subprocess.CompletedProcess[str]) -> str:
-    """The record folder that overnight printed as it added a work."""
     return ran.stdout.splitlines()[-1].removeprefix("overnight: state and log in ").rstrip("/")
 
 
 def ended(record_dir: str) -> dict[str, Any]:
-    """The state in `record_dir` once the work has ended, done or failed."""
     deadline = time.monotonic() + _END
     while time.monotonic() < deadline:
         state = state_of(record_dir)
@@ -744,7 +741,6 @@ def runner_let_go() -> None:
 
 
 def logged(record_dir: str, text: str) -> str:
-    """The log in `record_dir` once it holds `text`."""
     deadline = time.monotonic() + _END
     while time.monotonic() < deadline:
         log = log_of(record_dir)
@@ -755,8 +751,6 @@ def logged(record_dir: str, text: str) -> str:
 
 
 def refusal(ran: subprocess.CompletedProcess[str], home: str) -> tuple[int, str]:
-    """The exit code of a refused start and its message, after `overnight: error: `, once the case
-    has checked that the refusal printed nothing on stdout and started no work."""
     assert (ran.stdout, os.path.exists(os.path.join(home, ".local", "state"))) == ("", False)
     return ran.returncode, ran.stderr.splitlines()[-1].removeprefix("overnight: error: ")
 

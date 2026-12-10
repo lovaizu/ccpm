@@ -19,10 +19,9 @@ from overnight import queue, record, runner, work
 # wait 12 hours and 15 minutes in all, a night after any stop, past the 5-hour limit and a weekly
 # limit that lifts within it.
 RETRIES = 14
-# What the queue's own process runs: overnight's code from `scripts/`, its one argument, and the
-# runner module's main, so that it finds the code wherever the plugin lies.
+# The queue's process takes `scripts/` as its one argument, so that it finds overnight's code
+# wherever the plugin lies.
 _RUNNER = "import sys; sys.path.insert(0, sys.argv[1]); from overnight import runner; runner.main()"
-# A time of day as `--at` takes it: HH:MM, from 00:00 to 23:59, each part of two digits.
 _AT = re.compile(r"([01][0-9]|2[0-3]):([0-5][0-9])")
 
 
