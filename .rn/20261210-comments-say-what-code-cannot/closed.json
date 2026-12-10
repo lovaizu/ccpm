@@ -42,6 +42,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Remove from spot's test and development files, dev/spot, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
+      "kind": "code",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
