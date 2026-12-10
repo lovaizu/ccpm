@@ -18,7 +18,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "006",
+      "task": "Mend the CHANGELOG rule in .claude/rules/plugin-development.md so that its example of an act reads in one pass.",
+      "kind": "general",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #177.",
@@ -33,7 +40,8 @@
     "Round 2 of task 003 holds: each entry of the three CHANGELOGs tells in one sentence what changed for its reader, with what to do where they must act.",
     "The inspector found four points. The first Added entry of spot narrowed a turn that a comment or reply started to one that a comment started, so a fixer mends it. The pull request's description said each entry tells whether its reader must do anything, which the new rule forbids where they need do nothing, and it led with its summary where the recent ones lead with Closes; the orchestrator rewrote it in the shape of #187. The GitHub Releases of the released versions still hold the long notes, which goes to the user, as a Release is published and shared.",
     "The fixer mended the spot entry on choices to cover a comment or a reply. The user chose to replace the notes of the 16 GitHub Releases of rn 0.4.0 to 0.15.0, spot 0.1.0 and 0.2.0, and overnight 0.1.0 with their rewritten CHANGELOG sections once the pull request merges, so that the Releases page reads at a glance too.",
-    "The second inspection found three entries that say other than true, each checked against the README or the released entry: overnight's first entry says it runs the works you give Claude Code, where it runs the works you give overnight; rn 0.14.0's Fixed entry reads as if rn asks you for every step that needs approval, where it writes the step so that it needs none and the run goes on to its end, asking only for one it can't; rn 0.12.0 reads as if rn refactors the pull request, where it refactors each deliverable. One fixer mends the three, with no refactor."
+    "The second inspection found three entries that say other than true, each checked against the README or the released entry: overnight's first entry says it runs the works you give Claude Code, where it runs the works you give overnight; rn 0.14.0's Fixed entry reads as if rn asks you for every step that needs approval, where it writes the step so that it needs none and the run goes on to its end, asking only for one it can't; rn 0.12.0 reads as if rn refactors the pull request, where it refactors each deliverable. One fixer mends the three, with no refactor.",
+    "The third inspection found one point: the rule's aside such as run a command breaks its sentence for whoever writes the next entry, so a fixer mends it to read in one pass. Nothing else is left to mend."
   ],
   "rn": "0.15.0"
 }
