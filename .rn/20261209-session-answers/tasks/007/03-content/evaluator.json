@@ -1,0 +1,97 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N6",
+      "lines": [
+        "The mod answers for when each prompt of the page reaches the session, which thread each turn and",
+        "subagent works for, and which change runs. The main loop answers for each answer and each question",
+        "in a thread, and the subagents for the work. The mod posts to a thread only the quick word that a",
+        "fork writes and the note that work failed. The server answers for the threads, and the page for",
+        "what the user sees of them."
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "- A mod that runs inside Claude Code, in `plugins/spot/hooks`.",
+        "- A server that runs on Bun, in `plugins/spot/server`.",
+        "- A Solid page, built from `dev/spot/src` into `plugins/spot/dist`."
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "- **Questions run side by side, and changes one at a time in the order they came.** A question",
+        "- **The token sits after `#` in the address, and the page sends it in a header.** A browser never",
+        "- **The mod reaches the server over a Unix socket that only the user who started the session can",
+        "- **The server keeps the work in `.spot/` at the repository's top, and the preferences in spot's",
+        "- **A turn or a subagent that fails, or that the user interrupts, shows in its thread, and the page"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- **The mod holds a change that comes while another runs, and starts it once the one before",
+        "  reports.** The main loop's turn ends at once, saying that the change waits, so the main loop is",
+        "      M-->>S: refused, as spot holds the change and starts it later",
+        "  S -->|\"hands each comment's work on, as a question or a change\"| A",
+        "  M -->|\"starts each change held behind another\"| A"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N1",
+      "good_when": "A developer reads, before any part, who uses spot and what each of them gets from it in their own words, such as getting every word in a thread from the one session they talk with, short and at once, so that each later part can be weighed against what a user gets rather than against the decisions list alone."
+    },
+    {
+      "condition": "N2",
+      "good_when": "A developer finds in one sentence the one idea by which spot keeps its promise to the user, such as that the session on the page only talks while subagents do the work, and can test any new part against that sentence; today the document opens with the three parts it has, not with that idea."
+    },
+    {
+      "condition": "N3",
+      "good_when": "A developer can tell, for each component and each idea the document names, which promise to the user or which need of building and running spot it serves, because those promises are stated in the document; today the reasons point to issue #184 and to what users found, but the promises they trace to are written nowhere in it."
+    },
+    {
+      "condition": "N4",
+      "good_when": "A developer meeting a case that no decision names, such as where a permission request of a subagent should reach the user, or whether a new kind of work runs side by side or in line, decides it from a named value, such as one contact for the user or no two changes at once, the same way another developer would; today the 50 or so decisions stand side by side with no value above them."
+    },
+    {
+      "condition": "N5",
+      "good_when": "A developer sees what each thing that the parts pass around is for and how they relate: a comment, a reply, a thread, a command, a prompt, a turn, a question, a change, a held change, a subagent's report, a card, and the view, so that two developers mean the same thing by \"command\" and \"comment\" and know that a held change and a card both belong to one comment's thread."
+    },
+    {
+      "condition": "N8",
+      "good_when": "A developer who follows a user's aim, such as asking two questions and a change in a row, finds the sequence that carries it, and each arrow and branch there tells which user story or principle it carries out, so a change to an arrow shows what it would break; today no arrow or branch is tied to a story or principle, and the branch where a subagent's report stops on a choice and the next held change starts is in a decision but in no sequence."
+    },
+    {
+      "condition": "N11",
+      "good_when": "A developer sees in one view where each part runs: the Claude Code session, the mod and the Bun server on the user's machine or inside a Docker Sandbox, the browser on the host, the stores `.spot/` and spot's data folder, the other sites, and how spot starts by `/spot:up` and again by `claude --resume`, without gathering it from a dozen decisions about addresses, ports, and sandboxes."
+    },
+    {
+      "condition": "N12",
+      "good_when": "A developer who opens the repository sees the folders of spot, such as the hooks, the server, the scripts, the skills, the page's source, and its tests, each top folder with its purpose and only the files they look for first, such as the file that tells the session to hand work on and the file that holds the order of changes."
+    },
+    {
+      "condition": "N13",
+      "good_when": "A developer knows from one table which checks spot's purpose needs, such as the unit tests that hold the order of changes and the end-to-end trial of a comment's way through the session, each with what it tests, its kind, and when it runs, so that they know which check tells them a change kept what the document says."
+    },
+    {
+      "condition": "N14",
+      "good_when": "A developer can tell, for each thing the document says spot does, which part holds it and whether a unit or integration test checks it; the order of changes rests on the mod, which a test can run, but what the main loop does, such as handing work on, marking a question or a change, and answering in one to three sentences, rests on words given to the model, and the document doesn't say what part a test checks for those."
+    },
+    {
+      "condition": "N15",
+      "good_when": "A developer building the parts and their test cases from the document meets no case it leaves open: what the thread shows for changes still held when Claude Code quits or the session resumes, as the document settles this for an open card but not for a held change; whether a comment that asks both a question and a change runs as a change; and the way of a report that stops on a choice, from the card to the subagent that goes on."
+    },
+    {
+      "condition": "N16",
+      "good_when": "A developer who changes one view finds that view's decisions beside it, each tied to the story or principle it carries out, with its intent and the options not chosen with the evidence against them; today every decision sits in one list, apart from the views, and none is tied to a story or principle."
+    },
+    {
+      "condition": "N17",
+      "good_when": "A developer who renames a file or a function finds nothing in the document has gone wrong, because names of the implementation, such as `plugins/spot/hooks`, `dev/spot/src`, `.spot/`, `SPOT_ADDRESS`, AskUserQuestion, and the library and tools named in the decisions, appear only in Directory structure or as names the user meets."
+    }
+  ]
+}

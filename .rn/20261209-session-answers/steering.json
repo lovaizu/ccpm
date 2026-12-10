@@ -35,9 +35,8 @@
       "task": "Build with unit tests: the mod starts the subagents whose Agent description starts with \"Change:\" one at a time in the order they came, gives each subagent's report to the session in place of the thread, posts the text the session ends that turn with to the comment's thread, keeps that turn a page prompt's, so that a question it asks shows in the thread and a subagent it starts is tracked, and reports a failed turn or subagent to the server; the server keeps a failed state on the thread and takes the comment sent again; the page shows the failure in the thread with a way to send the comment again; the comment in hooks/register.ts and the description in hooks/hooks.json say what the mod now does. Add the change that the user meets, the failed state and sending again, under ## [Unreleased] in spot's CHANGELOG.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "refactorer"
     },
     {
       "id": "005",
@@ -50,9 +49,8 @@
       "task": "Bring dev/spot/architecture.md to the purpose, intent, and decisions with their reasons that its developers need, stating no specification that the code shows, with this work's decisions: the session talks and subagents do the work, changes go one at a time, and permission requests and failures reach the thread.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "03-content"
+      "next": "refactorer",
+      "evaluated": 2
     }
   ],
   "decisions": [
@@ -74,7 +72,9 @@
     "The user chose to bring the README and dev/spot/architecture.md to what they should hold in this pull request, at once, by roles of their own beside the code's tasks (2026-12-09).",
     "Of tasks 006 and 007's first Rounds, weighed by the user's decision that neither document states a specification: the README names no subagent and no inner working, as the user meets only that each comment is answered at once, short and from the session, that choices and permissions are answered in the thread, and that a failed comment is sent again there, so the section on reading what subagents say goes and the rest says only what the user meets; dev/spot/architecture.md keeps main's form, as #178 decided and .claude/rules/dev.md builds spot simply, drops each line that states what the code shows, adds only this work's decisions with their reasons, adds no figure, and ends shorter than main's 472 lines, as the Round's 665 lines and three new figures grew the specification the user asked to take out.",
     "Of task 004's first trial, the order of changes takes tests for the three cases that a real session meets, as a queue that sticks or runs two changes leaves the user's comments unanswered or undone: a question's report while a change runs and another is held leaves the held one waiting; a failed or stopped change lets the next held one start; the turn a held change's comment ends with goes to its thread as the handoff sentence. The page's failed state and Send again take no test of their own, as with #178's card, since the repository tests .ts modules alone and the user's try shows the page (task 004, Round 1).",
-    "Of task 007's second trial: the sections that the architecture template asks for stay out, as the document keeps main's form, which #178 and the user's decision set; the document says one thing of who writes in a thread, the session every answer and question, the mod only a quick word written by a fork and a failure's note; the lines that state what the code shows, such as 128 random bits, mode 0600, port 7531, 1 MiB, and a library's name, go; a subagent that goes on after the user's answer to a choice is a change that came then, and waits behind the changes held before it (task 007, Round 2)."
+    "Of task 007's second trial: the sections that the architecture template asks for stay out, as the document keeps main's form, which #178 and the user's decision set; the document says one thing of who writes in a thread, the session every answer and question, the mod only a quick word written by a fork and a failure's note; the lines that state what the code shows, such as 128 random bits, mode 0600, port 7531, 1 MiB, and a library's name, go; a subagent that goes on after the user's answer to a choice is a change that came then, and waits behind the changes held before it (task 007, Round 2).",
+    "Of task 007's third trial, the document holds: the sections and tags that the architecture template asks for stay out, as decided; the names of spot's parts stay, as each decision is about one; what checks the session's behavior is the user's try, as the steering says; of the open questions, a comment that asks and changes runs as a change, as the session's instructions say, changes held when Claude Code quits wait on what the user's try shows, and how the work goes on after a choice waits on the user's decision of how the session asks it (task 007, Round 3).",
+    "Task 004 holds by its second trial; its CHANGELOG line says that a failed or interrupted comment or reply can be sent again from its thread, both new in this work, not as if sending again after an interruption were there before (task 004, Round 2)."
   ],
   "rn": "0.15.0"
 }

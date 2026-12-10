@@ -1,0 +1,92 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Which change that Claude Code hands to a subagent goes now: one at a time, in the order they came,",
+        "// as two subagents that change files at once may clash in the same file.",
+        "// How spot meets the Claude Code session: the tools of /spot:up and /spot:dn, the server's start",
+        "// goes to the session, each subagent's report goes back to it, and each prompt's progress,",
+        "// questions to choose, and answer or failure go back to the server."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "/** Gives whether an Agent call of the description `description` asks for a change, as HANDOFF asks. */",
+        "   * Ends the change that runs, as its subagent reported or never started, and gives the change held",
+        "   * longest, counted as the one that runs now, or undefined where none is held.",
+        "   * Takes the page's command to send again, `{ exchange: <id> }`, the comment or reply of that id",
+        "   * its thread is told. Throws WrongMessage, naming what it accepts, where no comment or reply of",
+        " * Gives the prompt that brings the session `report`, the report of a subagent that works on the",
+        " * Sends the comment or reply `id` to the session again, whose work was interrupted or failed, under"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "    if (change && !state.changes.runOrHold({ id, spawn: spawnOf(e) })) {",
+        "    if (e.status === \"completed\") {",
+        "      giveReport($, state, id, e.text);",
+        "  if (e.reason !== \"answer\") return { failed: TURN_FAILED[e.reason] };",
+        "    if (this.#sentAgain.has(id)) {",
+        "    <Show when={props.exchange.interrupted === true || props.exchange.failed !== undefined}>"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "// The report goes to the session in a turn of its own, after the turn under way, and that turn",
+        "// works on the prompt as the prompt's own turn did.",
+        "  return state.prompts.get(id) ?? /* istanbul ignore next -- dispatch keeps each prompt */ \"\";",
+        "  // The ids of the comments and replies sent again whose work hasn't ended."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "test(\"Given two changes held behind one running, when the running one ends three times, then the held ones go in the order they came, then none\", () => {",
+        "test(\"Given a change held behind one running, when the running change's subagent reports, then the mod starts the held change with the call's own words\", async () => {",
+        "test(\"Given a subagent's report in the session, when the session ends that turn with its answer, then the page gets that answer under the comment's id\", async () => {",
+        "test(\"Given a subagent's report in the session, when the session asks the user to choose in that turn, then the card goes to the comment's thread\", async () => {",
+        "test(\"Given a subagent's report in the session, when the session hands the comment to another subagent in that turn and it reports, then that report goes to the session as the comment's too\", async () => {",
+        "test(\"Given a comment's turn running, when an error ends it, then the page hears it failed\", async () => {",
+        "test(\"Given a reply whose work failed, when the page sends it again, then it stands taken with none of what its work said, the thread is told, and the mod gets the reply under its own id with the thread before it\", () => {",
+        "test(\"Given a comment still at work, when the page sends it again, then it is refused with 400, naming what it sends again\", async () => {"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "import { eventOf, nextOf, resultOf, settle, type Engine } from \"./engine\";",
+        "import { postedTo, pull, started, up } from \"./mod\";",
+        "  return engine.raise(\"agent.spawn\", e, next);"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "  expect([await secondHeld(engine), engine.argsOf(\"agent.spawn\")]).toEqual([{ deny: HELD }, []]);",
+        "  expect(engine.argsOf(\"agent.spawn\")).toEqual([[SECOND_SPAWN]]);",
+        "  expect([postedTo(engine, \"/handoffs\"), postedTo(engine, \"/answers\")]).toEqual(["
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "(cd dev/checks/typescript && bun install --frozen-lockfile)",
+        "bun run --cwd dev/spot test",
+        "3. Every case three times, each in a shuffled order, by `bun run test --randomize` with the seeds"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "        'a command to send again must name by its \"exchange\" the id of a comment or reply on the page whose work was interrupted or failed',",
+        "      'an answer must hold one of \"answer\", the text of Claude Code\\'s answer, \"interrupted\": true, or \"failed\", the text of why the work failed',"
+      ]
+    }
+  ],
+  "more": []
+}
