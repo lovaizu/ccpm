@@ -127,6 +127,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Mend dev/spot/DESIGN.md's principle on text that the UI already shows so that it says the rule holds for the whole page without naming the page's developer as the one who chose it, and gives what stays its own reason: an icon button's name on hover, as an icon has no word to name it, and the hint of a field's keys, as the field shows no button to send; and wrap the doc comment at dev/spot/src/features/file/FileView.tsx:551 within the repository's width of 100.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

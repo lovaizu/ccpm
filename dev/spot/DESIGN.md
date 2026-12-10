@@ -71,8 +71,9 @@ skill, says why the page looks as it does. The values are in the tokens of
 - **The page carries no text that says what its UI already shows,** such as a tooltip on a button
   whose word names it, a line on what an item of a menu or a confirmation does, or guidance in an
   empty pane, as the UI already shows the developer what such text would say, and the text only
-  repeats it. The developer chose it for the whole page. The name of an icon button on hover and
-  the hint of a field's keys stay, as the page shows them nowhere else.
+  repeats it. The rule holds for the whole page. An icon button's name on hover stays, as an icon
+  has no word to name it, and so does the hint of a field's keys, as the field shows no button to
+  send.
 - **The pull request's icon takes the color of its state, as GitHub's does,** green while open,
   purple once merged, and red once closed, so the state reads at a glance without a word beside
   it.
