@@ -20,7 +20,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "011",
+      "task": "Take out of spot's README's Walkthrough the TODO(rn@ccpm) mark, the session's conversation in the console block, and the prompt's form, which show how spot works inside and, after this work, an edit and a long answer that the session no longer makes, so that the steps say only what the user does and sees.",
+      "kind": "readme",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #184.",
@@ -45,7 +52,8 @@
     "Task 004 holds by its second trial; its CHANGELOG line says that a failed or interrupted comment or reply can be sent again from its thread, both new in this work, not as if sending again after an interruption were there before (task 004, Round 2).",
     "Task 004's refactor made hooks/register.ts import a type from server/relay.ts, so the manifest check type-checks relay.ts with the mod's declarations, which lack the server's ReadableStream and setInterval, and the push stops; this is mended as a task of its own (2026-12-10).",
     "In a real Claude Code 2.1.341 session, task 005's trial found that a report never reaches the session: the thread showed \"spot: report failed: HooksError: … prompt.submit: called from a agent.report hook, it would wait on the turn this hook is holding\", as Claude Code refuses a prompt submitted from inside the report hook; this breaks the session's answer for every subagent and is mended first. spot's needed Claude Code version is settled once the mend is tried on a real session (2026-12-10).",
-    "Task 005 holds by its first trial; the case of two comments' subagents asking the same permission at the same moment takes no test, as questions mostly read without asking and the same request at once from two comments is rare, and the user's try shows if a card lands in another thread (task 005, Round 1)."
+    "Task 005 holds by its first trial; the case of two comments' subagents asking the same permission at the same moment takes no test, as questions mostly read without asking and the same request at once from two comments is rare, and the user's try shows if a card lands in another thread (task 005, Round 1).",
+    "The Walkthrough's console block of the session's conversation and the prompt's form go, as they state how spot works inside, which the user decided the README doesn't, and after this work show what the session no longer does; the video, the user's own recording, stays until the user records it again, which is theirs to do once they've tried the work (2026-12-10)."
   ],
   "rn": "0.15.0"
 }
