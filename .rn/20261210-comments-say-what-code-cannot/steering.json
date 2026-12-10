@@ -18,7 +18,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "010",
+      "task": "Remove the docstring of the private function _by_task in plugins/rn/domain/scripts/role/command.py, which says again what its body does.",
+      "kind": "code",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #176.",
@@ -31,7 +38,8 @@
     "Task 003's Round 1 holds; the comment above filesOf in plugins/spot/scripts/diff.ts lost its verb when its restating part went, so one fixer task rewrites it as whole sentences with the same two facts, with no refactor.",
     "Task 004's Round 1 removed nothing it should have kept, but left restating comments on private helpers beside ones it removed, such as changedIn in tests/unit/page/browser.ts, errorOf in tests/unit/hooks/engine.ts, press, type, send, and ease in video/record.py, tookOf in tests/e2e/harness.ts, and counted in tests/coverage/instrument.ts. Round 2 goes through dev/spot again and removes each such comment, those named and every other of the same kind, as a summary of what a private helper does is a second place to change with its code.",
     "Task 004's Round 2 removed nothing it should have kept and left six comments of the same restating kind on test variables; task 004 closes, and one fixer task removes those six, with no refactor.",
-    "Merging main to resolve the pull request's conflicts brought code from #188, #189, and #192 written after the work's passes, holding restating comments such as the doc comments of the private types of plugins/spot/hooks/register.ts. In the conflicts, the work's removals held and main's code stayed, with the restating doc comments of the new private types left out. As the outcome names every file ccpm keeps, a new task goes over the code that main brought, before the user's try goes on."
+    "Merging main to resolve the pull request's conflicts brought code from #188, #189, and #192 written after the work's passes, holding restating comments such as the doc comments of the private types of plugins/spot/hooks/register.ts. In the conflicts, the work's removals held and main's code stayed, with the restating doc comments of the new private types left out. As the outcome names every file ccpm keeps, a new task goes over the code that main brought, before the user's try goes on.",
+    "Main moved again with #193, whose merge conflicted in rn's role hook and two test modules: the work's short openings held, main's code stayed, and of main's opening of role/command.py only its reason, that roles of different tasks run side by side, stayed beside the work's sentence. Of the rest #193 brought, only the docstring of the private _by_task says the code again, as the public removed() and the test helpers keep theirs as task 001 did; one fixer task removes it."
   ],
   "rn": "0.15.0"
 }
