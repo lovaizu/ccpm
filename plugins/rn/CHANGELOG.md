@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Where rn runs its AI roles for different parts of your work side by side, each role now ends once its own result holds, so no role waits on another, and rn asks each role only for its own result.
+- Where rn runs its AI roles for different parts of your work side by side, one role's end no longer removes the folder in which rn's AI evaluator of another part still tries that part, so each evaluator finishes its try.
+
 ## [0.15.0] - 2026-12-09
 
 ### Changed
