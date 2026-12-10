@@ -1,0 +1,41 @@
+{
+  "ost": {
+    "outcome": "rn's user who has rn run roles side by side gets each role's end at the cost of its own change alone, as roles in one worktree no longer slow each other or fail on each other's half-made changes, while the repository's whole checks still run once for the work, before a push and in CI.",
+    "opportunities": [
+      {
+        "opportunity": "Roles that rn runs side by side in one worktree each run all of the repository's checks, more than once, so a small change takes 7 to 47 minutes, and a role spends time telling another role's half-made change from its own failure.",
+        "solutions": [
+          {
+            "solution": "The generator, the fixer, and the refactorer each confirm what they hand back by the checks that bear on what they changed, such as the tests of the code they changed and the lint of the files they wrote, and leave the repository's whole checks to the push that the orchestrator makes at each role's end and to CI.",
+            "target": true,
+            "assumptions": [
+              "A role reading its prompt runs only the checks that bear on its own change, and none of the repository's whole checks, such as the whole pre-push check, a layout test of every screen, or a smoke test by hand.",
+              "The repository's whole checks still run for the work, as its pre-push hook runs at the orchestrator's push and CI runs on the pull request, so a fault that a role's own checks miss still shows before the merge."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in step 3 of plugins/rn/domain/generator.md, plugins/rn/domain/fixer.md, and plugins/rn/domain/refactorer.md that what the role hands back passes the checks that bear on what it changed, such as the tests of the code it changed and the lint of the files it wrote, in place of the checks that the repository runs before a push, with the reason that other roles work beside it in the same worktree and the repository's whole checks run once the work is pushed and in CI.",
+      "kind": "prompt"
+    },
+    {
+      "id": "002",
+      "task": "Say in the Unreleased section of plugins/rn/CHANGELOG.md, in the user's terms, that roles rn runs side by side no longer slow each other or fail on each other's half-made changes, as each confirms only its own change and the repository's whole checks run at the push and in CI; leave the version in plugins/rn/.claude-plugin/plugin.json as it is.",
+      "kind": "general"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #194.",
+    "The cause: generator.md:29, fixer.md:22, and refactorer.md:27 ask each role to pass the checks that the repository runs before a push, so each of five roles side by side ran them all in one worktree. The orchestrator can't change what a role runs, as a role gets only what `steering start` prints, so the mend lies in the three roles' prompts.",
+    "The orchestrator's push at each role's end already runs the repository's pre-push hook, and CI runs on the pull request, so orchestrator.md and dev/rn/architecture.md, which say a task is done once it passes the repository's checks and is committed and pushed, stay as they are.",
+    "The user judges the work by reading the diff of the three prompts and the CHANGELOG; no E2E run of rn checks it.",
+    "The user releases rn and spot together, so this work leaves the version in plugin.json as it is and gives its change to the CHANGELOG under Unreleased."
+  ],
+  "rn": "0.15.0"
+}
