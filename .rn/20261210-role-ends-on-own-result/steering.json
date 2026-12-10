@@ -1,0 +1,36 @@
+{
+  "ost": {
+    "outcome": "A user who runs roles of different tasks of one work side by side has each role end once its own result holds, with no waiting on another, as issue #191 asks.",
+    "opportunities": [
+      {
+        "opportunity": "A role that has written its own result can't end: rn's hook keeps it going until every other role of the same kind in the work has written theirs, asks it for the result of a Round no one gave it, and asks again for a result that a closed task's Round removed.",
+        "solutions": [
+          {
+            "solution": "rn's hook at a role's end checks only the Round or Fix whose result the role's last line names: that its result is there and holds its schema. The results of other roles of the work don't keep it going.",
+            "target": true,
+            "assumptions": [
+              "A role whose own result holds ends while another task's role of the same kind has written no result yet, as the unit tests show.",
+              "A role is never asked for the result of a Round that another task holds, as the unit tests show.",
+              "A role is never asked again for a result that its closed task's Round removed, as the unit tests show."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make rn's hook at a role's end, plugins/rn/domain/scripts/role/command.py, check only the Round or Fix whose result the role's last line names, with unit tests in dev/rn/tests/unit/test_rn_role_command.py of the three cases of issue #191, and a line in plugins/rn/CHANGELOG.md under Unreleased.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #191.",
+    "The hook kept a role going for others' results in two places: `_missing` in role/command.py checks each task whose next is the role's kind, and `rounds.faults` checks every result of the work. Both narrow to the Round or Fix that the role's last line names.",
+    "The user checks the work by unit tests of the three cases of issue #191; no side-by-side run is made."
+  ],
+  "rn": "0.15.0"
+}
