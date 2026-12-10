@@ -1,0 +1,72 @@
+{
+ "what": "Maintainers, people or AI agents, change what the code does and know that every behavior its specification asks for still holds, as the code holds only those behaviors, and whoever runs the code can fix a wrong input from outside.",
+ "critical_success_factors": [
+  {
+   "what": "The maintainer finds the one place where a change belongs.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Module opening",
+     "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?"
+    },
+    {
+     "id": "N2",
+     "about": "Interface",
+     "what": "Does each name that a module offers state everything a caller needs to call it without reading its body?"
+    },
+    {
+     "id": "N3",
+     "about": "Interface, Body",
+     "what": "Does each behavior of the code trace to a case of its specification, which is what was agreed for the part?"
+    },
+    {
+     "id": "N4",
+     "about": "Body, Tests",
+     "what": "Does each comment in the code say only what the code can't, such as the reason for a choice, a measured fact, or a step to take by hand?"
+    }
+   ]
+  },
+  {
+   "what": "The tests show whether every behavior still holds.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "Tests",
+     "what": "Does each case of the specification, its edges and refusals included, have one test whose name says the case?"
+    },
+    {
+     "id": "N6",
+     "about": "Interface, Tests",
+     "what": "Do the tests call the code only as its callers do, through its interfaces?"
+    },
+    {
+     "id": "N7",
+     "about": "Body, Tests",
+     "what": "Does each test assert the whole result of its case, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?"
+    },
+    {
+     "id": "N8",
+     "about": "Manifest, Tests",
+     "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?"
+    }
+   ]
+  },
+  {
+   "what": "Whoever runs the code can fix a wrong input from outside.",
+   "necessary_conditions": [
+    {
+     "id": "N9",
+     "about": "Body",
+     "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A user who runs roles of different tasks of one work side by side has each role end once its own result holds, with no waiting on another, as issue #191 asks.",
+ "solution": "rn's hook at a role's end checks only the Round or Fix whose result the role's last line names: that its result is there and holds its schema. The results of other roles of the work don't keep it going.",
+ "assumptions": [
+  "A role whose own result holds ends while another task's role of the same kind has written no result yet, as the unit tests show.",
+  "A role is never asked for the result of a Round that another task holds, as the unit tests show.",
+  "A role is never asked again for a result that its closed task's Round removed, as the unit tests show."
+ ]
+}
