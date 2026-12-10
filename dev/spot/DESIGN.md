@@ -53,16 +53,16 @@ skill, says why the page looks as it does. The values are in the tokens of
   is a dimmed one, about as light as GitHub's dark dimmed, as a lifted dark reads easier over hours
   than a near-black.
 - **The page speaks the developer's language.** Its own words come in English or Japanese, starting
-  in the browser's language. A Markdown file, or another text file that the page shows in plain ink
-  rather than colored as code, opens as written, as a developer sometimes reviews a file by its
-  exact words. **Translate** in the file's header shows a file written in the other of the two in
-  the page's language, as a developer reviews a document by its prose. Each paragraph and heading
-  shows its translation in its own place once it comes, and its words as written until then, so the
-  file reads at once and keeps its layout. Code, diagrams, formulas, tables, code files, HTML files,
-  and the Source view stay as written, as the review of them rests on the exact text. While
-  translated, a text file that isn't Markdown lies on the sheet of a document, each paragraph a
-  block that a press picks, and it shows its lines again once Translate is off. Claude Code's
-  answers stay in the language of the developer's conversation, as the page only shows them.
+  in the browser's language. A text file is one that the page shows in plain ink rather than
+  colored as code. A Markdown file or a text file opens as written, as a developer sometimes
+  reviews a file by its exact words. **Translate** in the file's header shows a file written in the
+  other of the two in the page's language, as a developer reviews a document by its prose. Each
+  paragraph and heading shows its translation in its own place once it comes, and its words as
+  written until then, so the file reads at once and keeps its layout. Code, diagrams, formulas,
+  tables, code files, HTML files, and the Source view stay as written, as the review of them rests
+  on the exact text. While translated, a text file lies on the sheet of a document, each paragraph
+  a block that a press picks. Once Translate is off, the text file shows its lines again. Claude
+  Code's answers stay in the language of the developer's conversation, as the page only shows them.
 - **An icon button shows the state in use, and its name on hover the state that a press turns to,**
   as the scheme's icon and the language's EN or JP do. An icon button is 32px with a 16px icon, as
   GitHub's are, so it lines up with a button with words. The icons are Lucide's, a common open set

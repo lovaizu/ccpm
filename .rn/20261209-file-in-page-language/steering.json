@@ -30,16 +30,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "011",
-      "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the toggle of translation and the text files that it translates: why a file opens as written and translates only once the developer turns the toggle on, and how the page tells a text file from a code file.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #186.",
