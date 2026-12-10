@@ -31,7 +31,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "015",
+      "task": "Mend dev/spot/DESIGN.md's principle on text that the UI already shows so that it says the rule holds for the whole page without naming the page's developer as the one who chose it, and gives what stays its own reason: an icon button's name on hover, as an icon has no word to name it, and the hint of a field's keys, as the field shows no button to send; and wrap the doc comment at dev/spot/src/features/file/FileView.tsx:551 within the repository's width of 100.",
+      "kind": "code",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #186.",
@@ -63,7 +70,8 @@
     "The inspection found that work.ts and its test say a plain-text file's rendered is kept, which the page never does since the toggle took the place of .txt files opening rendered; a task brings back main's words.",
     "The root README's lines on rn and overnight stay rewritten in this pull request, as the user's comment on them asked that the README's lines on the plugins say what a reader wants to know.",
     "The page-wide removal of text that says what the UI shows is something users notice, so the CHANGELOG says it, and DESIGN.md keeps the decision and why, as the user asked for it.",
-    "The pull request's title and description say what it now does, once the inspection's mends are in."
+    "The pull request's title and description say what it now does, once the inspection's mends are in.",
+    "The second inspection found that DESIGN.md names the page's developer as the one who chose the rule on UI text, and that its reason for what stays, that the page shows it nowhere else, fits Esc and Shift+click too, which the user chose to take out; a task gives each thing that stays its own reason and wraps a comment past the width of 100. Esc and Shift+click stay out, as the user confirmed taking out the guidance that held them."
   ],
   "rn": "0.15.0"
 }
