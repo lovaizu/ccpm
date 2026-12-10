@@ -2,14 +2,16 @@
 restart of it holds what must happen every time: it finds the role's Round or Fix by the result
 that the role names last, checks the results there against their schemas and keeps the role going
 until each holds, moves that Round's or Fix's task on by its role's result, and removes the trials'
-folders that the role leaves. The roles of other tasks keep it waiting on nothing, as roles of
-different tasks run side by side."""
+folders that the role leaves. The roles of other tasks keep it waiting on nothing but the moment
+another such hook writes the steering, as roles of different tasks run side by side."""
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from typing import Any
 
 import form
@@ -39,7 +41,9 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
       Round or Fix on by its next role's result as `record.moved` does, writing the steering where
       it changes and the closed tasks as `closed.added` does, removes the work's trials' folders as
       `trial.removed` does, and gives 0. The results of other Rounds and Fixes of the work, and
-      their absence, change none of this.
+      their absence, change none of this. Where another hook of the same work is moving its own
+      task on at the same moment, it waits until that one has written, then moves its task on in
+      what that one wrote, so each task moves on by its own result.
     - 2 with the usage where the arguments are other than `ended`.
     """
     if list(argv) != ["ended"]:
@@ -83,22 +87,36 @@ def _served(reply: str, name: str) -> tuple[WorkPlace, str] | None:
 
 
 def _moved(work: WorkPlace, entry: str, results: dict[str, Any], schemas: str) -> None:
-    held = _steering(work, schemas)
-    # A work with no steering is before its first aim, with no task to move on.
-    if held is None:
-        return
-    task = os.path.basename(os.path.dirname(entry))
-    ours = [
-        each["id"]
-        for each in held["tasks"]
-        if each["id"] == task and each.get("entry") == os.path.basename(entry)
-    ]
-    steering, completed = record.moved(held, {each: results for each in ours})
-    closed.added(work, completed, schemas)
-    if steering != held:
-        with open(work.steering, "w", encoding="utf-8") as f:
-            json.dump(steering, f, indent=2, ensure_ascii=False)
-            f.write("\n")
+    with _alone(work):
+        held = _steering(work, schemas)
+        # A work with no steering is before its first aim, with no task to move on.
+        if held is None:
+            return
+        task = os.path.basename(os.path.dirname(entry))
+        ours = [
+            each["id"]
+            for each in held["tasks"]
+            if each["id"] == task and each.get("entry") == os.path.basename(entry)
+        ]
+        steering, completed = record.moved(held, {each: results for each in ours})
+        closed.added(work, completed, schemas)
+        if steering != held:
+            with open(work.steering, "w", encoding="utf-8") as f:
+                json.dump(steering, f, indent=2, ensure_ascii=False)
+                f.write("\n")
+
+
+@contextmanager
+def _alone(work: WorkPlace) -> Iterator[None]:
+    # Roles of different tasks end at the same moment, and each hook writes back the whole steering
+    # and closed tasks it read, so the later would undo the earlier's move. The lock is on the
+    # work's folder itself, as a lock file in it would go into the pull request with the work.
+    folder = os.open(work.folder, os.O_RDONLY)
+    try:
+        fcntl.flock(folder, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(folder)
 
 
 def _steering(work: WorkPlace, schemas: str) -> dict[str, Any] | None:

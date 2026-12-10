@@ -3,14 +3,15 @@ alone, a role's result moving its task on with nothing committed, an older rn's 
 orchestrator, a task that ends completed into the closed tasks, the work found by the result that
 the role names last, a reply that names no such result keeping the role going, each result out of
 its schema keeping the role going, a role ending on its own result whatever the roles of other
-tasks have written, work in another worktree left alone, the work ended and the work of an earlier
-rn left alone, the trials' folders removed, the inspector left alone, and arguments of another
-form."""
+tasks have written, two roles ending at once each moving its own task on, work in another worktree
+left alone, the work ended and the work of an earlier rn left alone, the trials' folders removed,
+the inspector left alone, and arguments of another form."""
 
 from __future__ import annotations
 
 import json
 import os
+import threading
 from typing import Any
 
 import pytest
@@ -260,6 +261,37 @@ def test_another_tasks_result_out_of_its_schema_leaves_the_role_alone(made: Work
     with open(made.steering, encoding="utf-8") as f:
         tasks = json.load(f)["tasks"]
     assert [each.get("next", "generator") for each in tasks] == ["generator", "evaluator"]
+
+
+def test_two_roles_that_end_at_once_each_move_their_own_task_on(made: WorkPlace) -> None:
+    """Given a steering whose command and guide each wait on their generator in 01-content, and
+    each generator's result made.
+    When both generators end at the same moment, each naming its result.
+    Then each gives 0, and the steering has both tasks' evaluators next."""
+    value = rn_files.steering()
+    value["tasks"][0]["entry"] = "01-content"
+    value["tasks"][1]["entry"] = "01-content"
+    rn_files.write_json(made.steering, value)
+    command = result(made, "generator")
+    guide = result(made, "generator", rn_files.GUIDE_ID)
+    rn_files.write_json(command, MADE)
+    rn_files.write_json(guide, MADE)
+    together = threading.Barrier(2)
+    gave: dict[str, tuple[int, str, str]] = {}
+
+    def end(path: str) -> None:
+        together.wait()
+        gave[path] = ended("rn:generator", named(path))
+
+    roles = [threading.Thread(target=end, args=(path,)) for path in (command, guide)]
+    for role in roles:
+        role.start()
+    for role in roles:
+        role.join()
+    assert gave == {command: (0, "", ""), guide: (0, "", "")}
+    with open(made.steering, encoding="utf-8") as f:
+        tasks = json.load(f)["tasks"]
+    assert [each.get("next", "generator") for each in tasks] == ["evaluator", "evaluator"]
 
 
 def test_a_refactorer_ends_on_its_result_once_another_tasks_role_has_ended(
