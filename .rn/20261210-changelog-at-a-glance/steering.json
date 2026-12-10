@@ -18,7 +18,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Mend the first Added entry of plugins/spot/CHANGELOG.md so that it covers a choice that Claude Code asks for in a turn that a comment or a reply started, as the entry before the rewrite did.",
+      "kind": "general",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #177.",
@@ -30,7 +37,8 @@
     "Round 2 of task 001 holds: the rule names the one sentence that is the whole entry and what it leaves out, and a writer who rewrote the 0.15.0 and 0.14.1 entries by it reached one short sentence each.",
     "Task 002 was closed as completed by the orchestrator's mistake before anything was made, so the rewrite of the three CHANGELOGs is given again as a new task.",
     "Round 1 of task 003 holds but for two entries of the rn CHANGELOG that tell what rn does inside rather than what its reader meets, so it is made again for those two alone. The 0.15.0 Fixed entry names that rn no longer makes again a part that its evaluator found ready, which spared the reader time and usage. The 0.4.0 entry names what its reader met, as its first words in commit 7defc7566 (#10) say: the work of each task reaches the branch as plain commits with one completion marker for each task, so the history reads easily.",
-    "Round 2 of task 003 holds: each entry of the three CHANGELOGs tells in one sentence what changed for its reader, with what to do where they must act."
+    "Round 2 of task 003 holds: each entry of the three CHANGELOGs tells in one sentence what changed for its reader, with what to do where they must act.",
+    "The inspector found four points. The first Added entry of spot narrowed a turn that a comment or reply started to one that a comment started, so a fixer mends it. The pull request's description said each entry tells whether its reader must do anything, which the new rule forbids where they need do nothing, and it led with its summary where the recent ones lead with Closes; the orchestrator rewrote it in the shape of #187. The GitHub Releases of the released versions still hold the long notes, which goes to the user, as a Release is published and shared."
   ],
   "rn": "0.15.0"
 }
