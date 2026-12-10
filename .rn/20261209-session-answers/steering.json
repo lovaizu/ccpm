@@ -35,7 +35,7 @@
       "task": "Build with unit tests: the mod starts the subagents whose Agent description starts with \"Change:\" one at a time in the order they came, gives each subagent's report to the session in place of the thread, posts the text the session ends that turn with to the comment's thread, keeps that turn a page prompt's, so that a question it asks shows in the thread and a subagent it starts is tracked, and reports a failed turn or subagent to the server; the server keeps a failed state on the thread and takes the comment sent again; the page shows the failure in the thread with a way to send the comment again; the comment in hooks/register.ts and the description in hooks/hooks.json say what the mod now does. Add the change that the user meets, the failed state and sending again, under ## [Unreleased] in spot's CHANGELOG.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "generator",
+      "next": "evaluator",
       "evaluated": 1,
       "entry": "02-content"
     },

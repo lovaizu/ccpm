@@ -50,9 +50,10 @@ Each box is a part of spot, a store of its data, or a party outside it, and each
 one does to another, with what it hands on. A subgraph holds what runs in one place.
 
 The mod answers for when each prompt of the page reaches the session, which thread each turn and
-subagent works for, and which change runs. The main loop answers for every word that reaches a
-thread, and the subagents for the work. The server answers for the threads, and the page for what
-the user sees of them.
+subagent works for, and which change runs. The main loop answers for each answer and each question
+in a thread, and the subagents for the work. The mod posts to a thread only the quick word that a
+fork writes and the note that work failed. The server answers for the threads, and the page for
+what the user sees of them.
 
 A switch in the page's header picks one of two modes. Local shows the repository's files as they
 stand, and PR shows the files that the branch's pull request changes, as their diff from where the
@@ -213,13 +214,15 @@ sequenceDiagram
   steps. Where a comment needs no work, such as thanks, the main loop answers it itself.\
   Over: a question in a subagent and a change in the main loop, as spot 0.2.0 ran them, as each
   comment then waited behind each change.
-- **Every word in a thread is one that the main loop wrote, after reading what the subagent
-  found.** The mod gives each subagent's report to the main loop in a turn of its own, with the
-  comment that the report answers, and posts the text that the turn ends with to that comment's
-  thread. The user then has one contact, who passes on only what they read. A turn of its own keeps
-  what the main loop writes of a report out of the turn of another prompt, whose answer goes to
-  another thread. Where the server no longer runs, the report goes to the main loop as Claude Code
-  delivers it, so that it isn't lost.\
+- **Each answer and each question in a thread is one that the main loop wrote, after reading what
+  the subagent found.** The mod gives each subagent's report to the main loop in a turn of its own,
+  with the comment that the report answers, and posts the text that the turn ends with to that
+  comment's thread. The user then has one contact, who passes on only what they read. A turn of its
+  own keeps what the main loop writes of a report out of the turn of another prompt, whose answer
+  goes to another thread. Where the server no longer runs, the report goes to the main loop as
+  Claude Code delivers it, so that it isn't lost. The mod writes to a thread only what no turn of
+  the main loop can: the quick word while a turn is busy, which a fork of the main loop's own
+  conversation writes, and the note that work failed, as the failed turn writes nothing.\
   Over: the subagent's report in the thread as it stands, as spot 0.2.0 posted it, as issue #184
   found the user reading long answers from a subagent they never talk with. Over Claude Code's own
   delivery of a report too, into the turn under way, as what the main loop wrote would show in the
@@ -240,7 +243,10 @@ sequenceDiagram
   to decide, the main loop asks it in the thread, and a new subagent goes on with the answer.**
   Subagents can't use AskUserQuestion, as [Claude Code's documentation on
   subagents](https://code.claude.com/docs/en/sub-agents) says. The main loop asks in the turn of
-  the report, which works on the comment, so the card shows in the comment's thread.
+  the report, which works on the comment, so the card shows in the comment's thread. The change
+  ends with that report, so the change held next starts, and the subagent that goes on with the
+  answer is a change that came then, which waits behind the changes held before it. The user may
+  take any time to answer, and the changes asked before the answer then wait on no one.
 - **Each subagent tries its change on the real thing, and says in its report what it tried and what
   it didn't.** The user takes the main loop's report of a change as done and checked.
 - TODO(rn@ccpm): the decision that takes a permission request of a turn or a subagent of a page
@@ -278,12 +284,9 @@ sequenceDiagram
   of a shown HTML file's folder, the `null` origin that the file's sandbox gives it.\
   Over: a query string, which goes with every request. Over a cookie too, as the browser sends
   a cookie with requests that other sites start.
-- **The token is 128 random bits, in 22 characters of URL-safe Base64.** A guess stays out of
-  reach, and the address stays short.
-- **The mod reaches the server over a Unix socket of mode 0600.** The mod's side, which submits
-  prompts to the session and stops the server, stays off the network, even where the page listens
-  on `0.0.0.0` inside a Docker Sandbox. Only the user who started the session can open the socket.
-  Its path takes part of the session's id alone, as macOS allows a socket path of 103 bytes.\
+- **The mod reaches the server over a Unix socket that only the user who started the session can
+  open.** The mod's side, which submits prompts to the session and stops the server, stays off the
+  network, even where the page listens on every address inside a Docker Sandbox.\
   Over: the mod's requests on the page's port, which anyone who reaches that port could try.
 - **The server is a Bun process of its own, and the mod pulls from it.** The mod's engine can fetch
   but has nothing that listens, so the mod can't take a request from the browser or the server.
@@ -295,10 +298,10 @@ sequenceDiagram
 - **`claude --resume` starts the server again on the same address and port, with the same
   token.** A page left open links to the server again.\
   Over: a new token, which the open page would carry no longer.
-- **The server listens on `127.0.0.1`, and on `0.0.0.0` only where the session's environment says
-  that it runs inside a Docker Sandbox.** Only there does port publishing need it. To learn whether
-  the user published the port, the server answers the mod's probe with a digest of the token, so
-  the token itself goes nowhere.
+- **The server listens on the loopback address, and on every address only where the session's
+  environment says that it runs inside a Docker Sandbox.** Only there does port publishing need
+  it. To learn whether the user published the port, the server answers the mod's probe with a
+  digest of the token, so the token itself goes nowhere.
 - **The user sets another address as `SPOT_ADDRESS` in Claude Code's environment, and no
   port.** The address has an answer without the user, so the install asks nothing, and a user
   whose environment the judgment of sbx misreads sets it under `env` in a settings file.\
@@ -307,13 +310,13 @@ sequenceDiagram
 - **Inside a Docker Sandbox, `/spot:up` gives the `sbx port publish` command only where the server
   listens on every address.** sbx forwards a published port to the sandbox's network interface, so
   a server on the sandbox's loopback never gets the connection. The host's browser reaches the port
-  at the host's `127.0.0.1`, and a server on one address refuses that `Host`. On any other address,
-  `/spot:up` says why the host's browser can't open the page and how to set the address.\
+  at the host's loopback address, and a server on one address refuses that `Host`. On any other
+  address, `/spot:up` says why the host's browser can't open the page and how to set the address.\
   Over: the command on every address, as spot 0.1.0 gave it, which the user ran to no end.
-- **The server listens on port 7531 first, and on a free port only where another program uses
-  7531.** The user publishes a port that stays the same to the host of a sandbox once, and a page
-  left open links to it again. A free port keeps a second server, as of another repository, from
-  failing. The server started again by `claude --resume` takes the kept port alone.\
+- **The server listens on spot's own port first, and on a free port only where another program
+  uses that one.** The user publishes a port that stays the same to the host of a sandbox once, and
+  a page left open links to it again. A free port keeps a second server, as of another repository,
+  from failing. The server started again by `claude --resume` takes the kept port alone.\
   Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
   each start too, which needs a new `sbx port publish` each time.
 - **An HTML file shows in a frame, sandboxed by the policy that it's sent with, with its scripts
@@ -388,15 +391,15 @@ sequenceDiagram
   a diff as the file list gives it.\
   Over: git's quoted paths, which name a path with an unusual character otherwise than the file
   list does.
-- **The page shows no diff of a binary file, nor one of more than 1 MiB.** A larger diff would make
-  the page slow to draw, and the mod reads at most 4 MiB of what a script writes.
-- **`@pierre/diffs`, at a pinned version, draws the unified diff that Source and every file that
-  isn't Markdown show.** It highlights with Shiki, which the page already uses, takes a unified
-  patch as git gives it, and shows the unchanged lines around a change on the user's press, so the
-  user reads a change in its context. The threads lie in the page's own lane beside their lines, as
-  in Local mode. An update of the library may change the CSS variables and the kinds of lines that
-  the page relies on. The unified diff is the least that serves the review of a file with no
-  rendered view.
+- **The page shows no diff of a binary file, nor one too large to draw at once.** A larger diff
+  would make the page slow to draw.
+- **A library of diffs, at a pinned version, draws the unified diff that Source and every file
+  that isn't Markdown show.** It highlights with the highlighter that the page already uses, takes
+  a unified patch as git gives it, and shows the unchanged lines around a change on the user's
+  press, so the user reads a change in its context. The threads lie in the page's own lane beside
+  their lines, as in Local mode. An update of the library may change the CSS variables and the
+  kinds of lines that the page relies on. The unified diff is the least that serves the review of a
+  file with no rendered view.
 - **PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered.**
   The user reviews a Markdown file as they read it. A removed item of a list shows among the items
   of its list, as a list such as the CHANGELOG is what a pull request changes most.\
