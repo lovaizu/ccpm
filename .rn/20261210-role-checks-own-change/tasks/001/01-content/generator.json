@@ -1,0 +1,8 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/rn/domain/generator.md",
+    "plugins/rn/domain/fixer.md",
+    "plugins/rn/domain/refactorer.md"
+  ]
+}
