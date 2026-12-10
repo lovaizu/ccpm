@@ -4,7 +4,7 @@ spot is a Claude Code plugin that lets you comment on any lines of any file in y
 of the diff of your branch's pull request, from a page in your browser, and sends each comment to
 your Claude Code session.
 
-spot is in development, at version 0.2.0.
+spot is in development, at version 0.3.0.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. With it, you point at the exact lines that your feedback is about, talk the fix
