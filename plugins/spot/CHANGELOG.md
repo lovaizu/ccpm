@@ -4,7 +4,7 @@
 
 ### Added
 
-- When Claude Code asks you to choose while it answers a comment, you answer on a card in that comment's thread.
+- When Claude Code asks you to choose while it answers a comment or a reply, you answer on a card in that comment's thread.
 - **PR** in the page's header lets you comment on your pull request's changes, and Claude Code pushes each fix to it.
 - An HTML file opens as it works in your browser, and **Point** picks an element of it, such as a slide, for a comment.
 - Where a text file that isn't code is in English and the page in Japanese, or the other way round, **Translate** shows the file in the page's language.

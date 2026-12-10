@@ -25,6 +25,14 @@
       "evaluated": 2,
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend the first Added entry of plugins/spot/CHANGELOG.md so that it covers a choice that Claude Code asks for in a turn that a comment or a reply started, as the entry before the rewrite did.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
