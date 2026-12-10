@@ -46,7 +46,6 @@ function checkAnswers(choice: Choice, answers: Answers): void {
 /** The threads that the page shows, each told to the pages as it changes. */
 export class Threads {
   #threads = new Map<string, Thread>();
-  // The ids of the comments and replies whose open card took the page's answer.
   #chosen = new Set<string>();
   #tell: (event: string, data: unknown) => void;
 

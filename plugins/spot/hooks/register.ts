@@ -29,7 +29,6 @@ const SOCKET_URL = "http://spot";
 const READY = /^ready (\S+)$/m;
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
 
-/** The server this session runs. */
 type Running = {
   served: Served;
   url: string;
@@ -82,16 +81,8 @@ function serve(
 
 type Waiting = { id: string; text: string; command: string; taken: (result: unknown) => void };
 
-/** How a card of questions ended, which goes to the server under its prompt's id. */
 type Ended = { id: string; answers?: Answers };
 
-/**
- * `turns` holds the id of the page's prompt that started each turn under way, by the turn's id,
- * `handed` the ids of the prompts whose turn handed them to a subagent, `answering` the id of
- * the prompt that each such subagent answers, by the subagent's id, `asking` what takes the page's
- * answer to each prompt's waiting card, by the prompt's id, and `ended` each card that ended since
- * the last pull.
- */
 type State = {
   running?: Running;
   session: Session;
@@ -132,7 +123,6 @@ function postProgress($: EngineInterface, state: State, id: string, progress: Pr
   void postToPage($, state, "/progress", { id, progress }, "where a comment stands");
 }
 
-// Claude Code's quick word of what it's busy with, for the thread of the page's prompt `id`.
 async function postInterim(
   $: EngineInterface,
   state: State,
@@ -177,9 +167,8 @@ async function refresh($: EngineInterface, state: State): Promise<void> {
   postSession($, state);
 }
 
-// Submits one prompt of the page at a time, each once the turn of the one before ends, as Claude
-// Code may take prompts queued together in one turn, where each needs a turn and an answer of its
-// own.
+// Claude Code may take prompts queued together in one turn, where each prompt of the page needs a
+// turn and an answer of its own.
 async function submitNext($: EngineInterface, state: State): Promise<void> {
   if (state.inSession !== undefined) return;
   const next = state.waiting.shift();
@@ -216,7 +205,6 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
       state.waiting.push({ id: command.id, text, command: command.command, taken: resolve });
     });
     void submitNext($, state);
-    // Another prompt of the page is in the session, whose turn ends before this one goes.
     if (state.inSession !== command.id) postProgress($, state, command.id, "waiting");
     return taken;
   }
@@ -351,7 +339,6 @@ async function runStart(
   } catch (error) {
     return { deny: (error as Error).message };
   }
-  // A server this session already runs keeps the address it started on.
   const address =
     state.running?.served.address ?? addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? "");
   let url: string;
@@ -471,7 +458,6 @@ export const register: Register = (on) => {
   on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
 
-  // Each prompt of the page goes to the model with what HANDOFF tells it, unseen by the user.
   on("prompt.submit", ($, e, next) => {
     if (state.inSession === undefined || idOfPrompt(e.text) !== state.inSession) return next(e);
     return next({ ...e, context: [...(e.context ?? []), HANDOFF] });
@@ -523,7 +509,6 @@ export const register: Register = (on) => {
     return result;
   });
 
-  // A turn of the main loop that a prompt of the page started names the prompt's id in its text.
   on("turn.start", ($, e, next) => {
     if (e.agentId === undefined) setBusy($, state, true);
     const id = e.agentId === undefined ? idOfPrompt(e.text) : undefined;
