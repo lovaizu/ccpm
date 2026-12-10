@@ -77,6 +77,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Remove the docstring of the private function _by_task in plugins/rn/domain/scripts/role/command.py, which says again what its body does.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

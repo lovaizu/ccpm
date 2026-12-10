@@ -99,8 +99,6 @@ def _moved(work: WorkPlace, entry: str, results: dict[str, dict[str, Any]], sche
 def _by_task(
     steering: dict[str, Any], entry: str, results: dict[str, dict[str, Any]]
 ) -> dict[str, dict[str, dict[str, Any]]]:
-    """The results by the id of the task whose entry is the folder, as `record.moved` takes them;
-    none where the folder is no task's entry."""
     task = os.path.basename(os.path.dirname(entry))
     named = os.path.basename(entry)
     # A Round or Fix that its task has moved past holds results of a step already taken, which
