@@ -81,13 +81,14 @@ sends. The picker answers for telling the page what the user picked and where in
 was. The page answers for which source lines a pick stands for, and for when to show the file
 again.
 
-Where the prose of a Markdown or `.txt` file is in the other of English and Japanese, the page
-shows it in its own language. The page answers for which language the file's prose is in, which of
-its blocks are prose, and where each translation shows. A block's form says whether the block is
-Markdown or plain text. The mod answers for what it asks Haiku of a block, and Haiku puts the
-block's words into the page's language. Each translation shows in the element of its block, which
-still names the block's source lines, so a comment on it goes on as one on the block as written
-does.
+Each file opens as written. Where the user turns on Translate in the header of a Markdown file or
+another text file whose prose is in the other of English and Japanese, the page shows that prose in
+its own language. The page answers for which files are text, which language the file's prose is in,
+which of its blocks are prose, and where each translation shows. A block's form says whether the
+block is Markdown or plain text. The mod answers for what it asks Haiku of a block, and Haiku puts
+the block's words into the page's language. Each translation shows in the element of its block,
+which still names the block's source lines, so a comment on it goes on as one on the block as
+written does.
 
 A question to choose that the main loop asks in the turn of a comment or reply goes to the server
 too. The server shows the question as a card in that comment's thread. The page's answer comes back
@@ -233,11 +234,14 @@ sequenceDiagram
   participant B as Bun server
   participant M as Mod
   participant K as Claude Haiku
-  U->>P: open a Markdown or .txt file in its rendered view
+  U->>P: open a Markdown file or another text file, or switch between a file and its diff
+  Note over P: the file shows as written, and no block goes to Haiku
+  U->>P: turn on Translate, in the header of a Markdown file in its rendered view or rendered diff, or of another text file
   alt its prose is written in the page's language, or holds no letter
     Note over P: the file shows as written, and no block goes to Haiku
   else its prose is written in the other language
-    loop each paragraph and heading, or each paragraph of a .txt file, down the file
+    Note over P: a text file that isn't Markdown shows by its paragraphs, on the sheet of a document
+    loop each paragraph and heading of a Markdown file, or each paragraph of another text file, down the file
       P->>L: read the block's translation into the page's language
       alt the browser keeps it
         L-->>P: the translation
@@ -269,6 +273,8 @@ sequenceDiagram
   end
   U->>P: press a translated block
   Note over P,B: The comment names the block's source lines, and goes on as in a comment's way through the session
+  U->>P: turn off Translate
+  Note over P: the file shows as written again, a text file that isn't Markdown by its lines
 ```
 
 ## Decisions
@@ -494,12 +500,28 @@ sequenceDiagram
 - **The mod asks Haiku for a translation on taking the command, even while a turn runs.** A
   completion isn't a prompt of the session, so it waits for no turn, and the file reads in the
   page's language while Claude Code is still busy with a turn.
+- **Each file opens as written, and its prose goes to Haiku only once the user turns on Translate
+  in the file's header.** The user sometimes reviews a file by its words as written, and a file
+  that they never translate costs nothing. Another file, and each switch between a file and its
+  diff, starts as written again. In PR mode, a Markdown file's rendered diff has Translate too, and
+  the diff of another text file shows its lines with none, as no one has asked to translate one.\
+  Over: translating each file in the other language as it opens, which left the user no way to read
+  a rendered file as written.
+- **The page takes a file as Markdown or HTML by its extension, as code where it colors the file's
+  language, and as text otherwise, such as a `.txt` or `.log` file or one with no extension.** The
+  one choice that colors a file decides whether its prose translates, so a file that shows colored
+  as code stays as written, and each file that shows in plain ink, which the user reads as text,
+  has Translate. A file in a language that the page carries no grammar of thus counts as text too.\
+  Over: `.txt` files alone, which left a `.log` file and a file with no extension as written, though
+  the user reads them as text.
 - **Only prose goes to Haiku: each paragraph and heading of a Markdown file, and each paragraph of
-  a `.txt` file, between its blank lines.** Code, diagrams, formulas, tables, and raw HTML stay as
-  written, as do code files and the Source view, so what the user reviews of them is exactly what
-  the file holds. Each block goes alone, and its translation shows in place of its words within
-  the element of the block, so a comment on it names the source lines that the block comes from,
-  and Claude Code finds what the user read.
+  another text file, between its blank lines.** Code, diagrams, formulas, tables, and raw HTML stay
+  as written, as do code files, HTML files, and the Source view, so what the user reviews of them is
+  exactly what the file holds. Each block goes alone, and its translation shows in place of its
+  words within the element of the block, so a comment on it names the source lines that the block
+  comes from, and Claude Code finds what the user read. A text file that isn't Markdown shows by its
+  lines while Translate is off, as code does, and by its paragraphs while it's on, as Haiku takes a
+  paragraph whole.
 - **The page judges the language of a file over all its prose, counting each Japanese character
   as much as an English word, and sends no block of a file written in the page's language.** A
   sentence in Japanese holds about as many characters as the same sentence in English holds words.
