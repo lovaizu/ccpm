@@ -16,6 +16,16 @@
       "kind": "architecture",
       "refactor": "refactor-doc",
       "closed": "canceled"
+    },
+    {
+      "id": "006",
+      "task": "Bring spot's README to what a newcomer needs to decide whether spot fits their work and to start, stating no specification, so that no line says how spot works inside and none is untrue once this work is merged, such as that permission requests show in the terminal alone.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

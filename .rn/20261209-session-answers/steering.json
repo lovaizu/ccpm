@@ -46,21 +46,12 @@
       "refactor": "refactor-code"
     },
     {
-      "id": "006",
-      "task": "Bring spot's README to what a newcomer needs to decide whether spot fits their work and to start, stating no specification, so that no line says how spot works inside and none is untrue once this work is merged, such as that permission requests show in the terminal alone.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "next": "refactorer",
-      "evaluated": 1,
-      "entry": "03-refactor"
-    },
-    {
       "id": "007",
       "task": "Bring dev/spot/architecture.md to the purpose, intent, and decisions with their reasons that its developers need, stating no specification that the code shows, with this work's decisions: the session talks and subagents do the work, changes go one at a time, and permission requests and failures reach the thread.",
       "kind": "architecture",
       "refactor": "refactor-doc",
       "evaluated": 1,
-      "next": "generator",
+      "next": "evaluator",
       "entry": "03-content"
     }
   ],
