@@ -20,12 +20,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "In step 3 of plugins/rn/domain/generator.md, plugins/rn/domain/fixer.md, and plugins/rn/domain/refactorer.md, say that the repository's whole checks run at the push that rn makes once no role is changing the worktree, and in CI, in place of the push that rn makes at the role's end, where they run once for the work.",
-      "kind": "prompt",
-      "next": "fixer"
-    },
-    {
       "id": "004",
       "task": "Say in plugins/rn/domain/orchestrator.md, at the rule to commit and push the work at each role's end, that the orchestrator commits at each role's end and pushes once no role is under way, with the reason that the push runs the repository's whole checks, which would fail on a running role's half-made change and slow the roles beside it; the other ends of a purpose, such as the aim the user agreed to or a stop, still push at once.",
       "kind": "prompt"

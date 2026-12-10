@@ -27,8 +27,8 @@ Each step says what holds once it's done and why; how is yours.
    deliverable's people would, and passes the checks that bear on what you changed, such as the
    tests of the code you changed and the lint of the files you wrote. Leave the repository's whole
    checks, such as all it runs before a push or a layout test of every screen, to the push that rn
-   makes at your end and to CI, where they run once for the work, as other roles change the same
-   worktree beside you and those checks would fail on their half-made changes.
+   makes once no role is changing the worktree and to CI, where they run once for the work, as other
+   roles change the same worktree beside you and those checks would fail on their half-made changes.
 
 rn's rules for these steps:
 

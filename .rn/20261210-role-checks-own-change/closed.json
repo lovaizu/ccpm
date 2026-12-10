@@ -8,6 +8,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "In step 3 of plugins/rn/domain/generator.md, plugins/rn/domain/fixer.md, and plugins/rn/domain/refactorer.md, say that the repository's whole checks run at the push that rn makes once no role is changing the worktree, and in CI, in place of the push that rn makes at the role's end, where they run once for the work.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
