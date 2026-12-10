@@ -35,7 +35,9 @@
       "id": "010",
       "task": "Bring plugins/spot/README.md and its line in plugins/spot/CHANGELOG.md under Unreleased in step with the toggle of translation and the text files that it translates: a file opens as written, the toggle shows it in the page's language, and every text file that isn't code translates; the Non-goals keep only code files and HTML files as not translated.",
       "kind": "readme",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "011",
