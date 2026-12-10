@@ -3,7 +3,6 @@ import { translatedOf, translateRequest } from "../../../../../plugins/spot/hook
 import { resultOf } from "./engine";
 import { thrown } from "../thrown";
 
-// What Haiku is told of a block of a Markdown file, by the language that the page shows.
 function markdownSystemFor(language: string): string {
   return [
     `You translate one block of a Markdown document for a reader of ${language}.`,
@@ -14,7 +13,6 @@ function markdownSystemFor(language: string): string {
   ].join(" ");
 }
 
-// What Haiku is told of a paragraph of a plain-text file, by the language that the page shows.
 function textSystemFor(language: string): string {
   return [
     `You translate one paragraph of a plain-text file for a reader of ${language}.`,

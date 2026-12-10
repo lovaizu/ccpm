@@ -318,9 +318,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     document.addEventListener("keydown", stopOnEsc);
     return () => document.removeEventListener("keydown", stopOnEsc);
   });
-  // The lines that each element of the rendered file, or of the text file by its paragraphs, comes
-  // from, in their order, while it shows so; none for an HTML file, whose threads lie beside its
-  // header.
+  // An HTML file has no elements, as its threads lie beside its header.
   const elements = createMemo(() => {
     if (isParagraphs()) return textElementsOf(lines());
     if (!isRendered()) return undefined;

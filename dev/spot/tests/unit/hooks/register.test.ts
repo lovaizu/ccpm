@@ -651,19 +651,13 @@ async function expectPassedOn(engine: Engine): Promise<void> {
 const GIVEN = { consumed: "spot gives the report to the session in a turn of its own" };
 const UNFINISHED = { consumed: "spot showed in the comment's thread how the subagent ended" };
 
-// The prompt of the question of the record that Claude Code hands on, as the mod submits it.
 const HANDED_PROMPT = `A comment from spot on README.md, line 4 (${HANDED}):\n\nPlease hand this question to one subagent with the Agent tool, run_in_background true, and end your turn at once with one sentence saying so: what might be counted here?`;
 const REPORT = eventOf("agent.report, the subagent").text;
-// The prompt that brings the session the report of the record on the question handed on.
 const REPORT_PROMPT = reportText(HANDED, HANDED_PROMPT, REPORT);
 // The turn that the session takes on the report, as Claude Code frames a plugin's prompt.
 const REPORT_TURN = "5b0f3c2e-6a4d-4f1e-9c7a-2d8e1f0a3b4c";
 const REPORT_ANSWER = "It counts apples, and 41 is how many.";
 
-/**
- * Has the question of the record handed to a subagent, its turn end, and the subagent report, the
- * session taking the report's prompt while idle, its turn starting as it's submitted.
- */
 async function reportInSession(engine: Engine): Promise<void> {
   await handOn(engine);
   await engine.raise(

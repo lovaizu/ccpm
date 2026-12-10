@@ -115,7 +115,6 @@ function isLoose(list: Parents | undefined, item: ListItem): boolean {
   return (list as List).spread === true || (list as List).children.some(looseItem);
 }
 
-// The kind of each quote that takeAlertsIn() has found to be an alert.
 const ALERTS = new WeakMap<Blockquote, AlertKind>();
 
 // A first paragraph that the alert's line leaves empty goes too.

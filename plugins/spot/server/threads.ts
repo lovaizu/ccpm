@@ -36,8 +36,7 @@ function placeOf(thread: Thread): Record<string, unknown> {
   };
 }
 
-// Each comment and reply of `exchanges`, oldest first, with Claude Code's answer where it came, as
-// the mod gives a reply the thread before it.
+// The mod gives a reply the thread before it in this form.
 function earlierOf(exchanges: Exchange[]): Array<{ comment: string; answer?: string }> {
   return exchanges.map((exchange) => ({
     comment: exchange.comment,
@@ -67,7 +66,6 @@ function checkAnswers(choice: Choice, answers: Answers): void {
 export class Threads {
   #threads = new Map<string, Thread>();
   #chosen = new Set<string>();
-  // The ids of the comments and replies sent again whose work hasn't ended.
   #sentAgain = new Set<string>();
   #tell: (event: string, data: unknown) => void;
 

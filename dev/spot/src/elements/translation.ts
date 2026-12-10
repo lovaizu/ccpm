@@ -9,7 +9,7 @@ import { toMarkdown } from "mdast-util-to-markdown";
 import { toString } from "mdast-util-to-string";
 import { type Leaf, treeOf } from "./leaves";
 
-// The Markdown of `node`, its marks of GitHub and its math as treeOf() of leaves.ts reads them.
+// The extensions match those that treeOf() of leaves.ts reads Markdown with.
 function markdownOf(node: Nodes): string {
   return toMarkdown(node, { extensions: [gfmToMarkdown(), mathToMarkdown()] }).trim();
 }
@@ -27,7 +27,6 @@ export function proseOf(leaf: Leaf): string | undefined {
   return markdownOf({ type: "paragraph", children: leaf.children });
 }
 
-// The definitions of links and footnotes within `node`, in their order down the text.
 function definitionsIn(node: Nodes): Array<Definition | FootnoteDefinition> {
   if (node.type === "definition" || node.type === "footnoteDefinition") return [node];
   return "children" in node ? node.children.flatMap(definitionsIn) : [];
@@ -67,8 +66,7 @@ export function wordsOf(translation: string, definitions: string): Root {
   };
 }
 
-// The footnote that `node` marks, by the address of its link, where it's a footnote mark as
-// rendered.ts renders one.
+// rendered.ts renders a footnote mark as a sup that holds its link.
 function footnoteOf(node: ElementContent): string | undefined {
   if (node.type !== "element" || node.tagName !== "sup") return undefined;
   const [link] = node.children;
@@ -76,7 +74,6 @@ function footnoteOf(node: ElementContent): string | undefined {
   return String(link.properties.href);
 }
 
-// The footnote marks within `nodes`, in their order.
 function marksIn(nodes: ElementContent[]): ElementContent[] {
   return nodes.flatMap((node) => {
     if (footnoteOf(node) !== undefined) return [node];

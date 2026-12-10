@@ -1,0 +1,30 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/src/elements/Markdown.tsx",
+  "dev/spot/src/elements/rendered.ts",
+  "dev/spot/src/elements/translation.ts",
+  "dev/spot/src/features/file/FileView.tsx",
+  "dev/spot/src/features/file/kinds.ts",
+  "dev/spot/src/features/file/textBlocks.ts",
+  "dev/spot/src/i18n/written.ts",
+  "dev/spot/src/state/translations.ts",
+  "dev/spot/tests/unit/hooks/register-change.test.ts",
+  "dev/spot/tests/unit/hooks/register-permission.test.ts",
+  "dev/spot/tests/unit/hooks/register-stop.test.ts",
+  "dev/spot/tests/unit/hooks/register.test.ts",
+  "dev/spot/tests/unit/hooks/translate.test.ts",
+  "dev/spot/tests/unit/page/elements/translation.test.ts",
+  "dev/spot/tests/unit/page/features/file/FileText.test.ts",
+  "dev/spot/tests/unit/page/features/file/FileView-markdown.test.ts",
+  "dev/spot/tests/unit/page/features/file/FileView-text.test.ts",
+  "dev/spot/tests/unit/page/state/translations.test.ts",
+  "dev/spot/tests/unit/server/index.test.ts",
+  "dev/spot/tests/unit/server/threads.test.ts",
+  "plugins/spot/hooks/register.ts",
+  "plugins/spot/hooks/translate.ts",
+  "plugins/spot/server/index.ts",
+  "plugins/spot/server/relay.ts",
+  "plugins/spot/server/threads.ts"
+ ]
+}

@@ -14,7 +14,6 @@ import { link } from "./session";
 // blocks of a long file come in no burst that the API's rate limit turns away.
 const AT_ONCE = 8;
 
-// What starts the name of each translation that the browser keeps, before the block's key.
 const KEPT = "spot.translation:";
 
 /**
@@ -35,21 +34,19 @@ let running = 0;
 // alike.
 const told = new Set<string>();
 
-// The translation of the block of `key` that the browser keeps, or undefined where it keeps none.
 function keptOf(key: string): string | undefined {
   return localStorage.getItem(KEPT + key) ?? undefined;
 }
 
-// Each translation that the browser keeps, as the room that it gives the page fills, while what
-// another page of the same address keeps stays.
+// Only the translations go, as another page of the same address keeps its own in the same room.
 function forgetKept(): void {
   for (const name of Object.keys(localStorage)) {
     if (name.startsWith(KEPT)) localStorage.removeItem(name);
   }
 }
 
-// Where the browser's room for the page is full, the translations kept before give way, as each
-// block that the user reads again goes to Haiku once more.
+// The translations kept before may give way, as a block that the user reads again goes to Haiku
+// once more.
 function keep(key: string, text: string): void {
   try {
     localStorage.setItem(KEPT + key, text);

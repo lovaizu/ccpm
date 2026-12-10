@@ -6,7 +6,6 @@ import { commentRunning, postedTo, pull, started, up } from "./mod";
 const COMMENT = "16327cd5-aec0-48d6-8720-7627ac96265f";
 const EDIT = eventOf("tool.call, Edit of the main loop");
 const ASKED = eventOf("classic.PermissionRequest, Edit of the main loop");
-// The subagent that the record of agent.spawn started, as the one whose Edit asks.
 const SUBAGENT = nextOf("agent.spawn").agentId;
 const SUBAGENT_EDIT = eventOf("tool.call, Edit of a subagent", { agentId: SUBAGENT });
 const SUBAGENT_ASKED = eventOf("classic.PermissionRequest, Edit of a subagent", {
@@ -16,17 +15,13 @@ const DENIED = {
   decision: { behavior: "deny", message: "The user denied this on spot's page." },
 };
 
-/** A call whose permission the terminal's dialog has yet to settle, as the dialog waits. */
+// The call stays pending, as it does while the terminal's dialog waits on its permission.
 function pendingCall(): { next: () => Promise<unknown>; settle: (result: unknown) => void } {
   let settleCall: (result: unknown) => void = () => undefined;
   const settled = new Promise<unknown>((resolve) => (settleCall = resolve));
   return { next: () => settled, settle: (result) => settleCall(result) };
 }
 
-/**
- * Has `call` start, its permission still unsettled, then `asked` come, the server's wait answering
- * with the record `waited`, and gives what spot's hook gave the request, once the call ends.
- */
 async function ask(
   engine: Engine,
   call: unknown,
@@ -44,10 +39,6 @@ async function ask(
   return decided;
 }
 
-/**
- * Has `call` start, then `asked` come, with no answer from the server ready, and gives what spot's
- * hook gave the request, then each request that spot posted.
- */
 async function askedOutsideThePage(
   engine: Engine,
   call: unknown,
@@ -63,7 +54,6 @@ async function askedOutsideThePage(
   return [decided, postedTo(engine, "/permissions")];
 }
 
-/** Gives each permission request that spot posted, with its id put as `<request>`. */
 function requestsPosted(engine: Engine): unknown[] {
   return postedTo(engine, "/permissions").map((each) => ({
     ...(each as Record<string, unknown>),

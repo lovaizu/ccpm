@@ -732,8 +732,6 @@ test("Given no thread holds the id, when a permission request of it is ended, th
   expect(threads.endPermission("c1", "p1", "allow")).toBe(false);
 });
 
-// A thread on lines of a.md whose comment was answered and whose reply's work ended as `ending`
-// after its handoff and a card.
 function replyEnded(ending: Record<string, unknown>): { threads: Threads; told: Told[] } {
   return threadsOf([
     {

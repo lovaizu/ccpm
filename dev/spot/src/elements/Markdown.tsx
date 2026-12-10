@@ -177,7 +177,6 @@ export function Unrendered(props: { code: Code }) {
   );
 }
 
-/** The prose of a text: the Markdown of the words of each block of it, and its text as it reads. */
 type Prose = { sources: Map<Leaf, string>; texts: string[] };
 
 // Read before the emoji of each shortcode go in, so that a block goes to be translated as written,
@@ -194,15 +193,11 @@ function proseIn(tree: Root): Prose {
   return { sources, texts };
 }
 
-// Puts in `tree`, read from `text`, the emoji of each shortcode, once emojiOf() of emoji.ts has
-// them.
 function putEmojiOf(text: string, tree: Root): void {
   const emoji = emojiOf(text);
   if (emoji !== undefined) putEmoji(tree, emoji);
 }
 
-// The words of a paragraph or a heading in `translation`, each footnote mark as `written`, its
-// words as written, marks the footnote.
 function translatedIn(translation: string, written: ElementContent[], how: How): JSX.Element {
   const tree = wordsOf(translation, how.definitions);
   putEmojiOf(translation, tree);
@@ -213,9 +208,6 @@ function translatedIn(translation: string, written: ElementContent[], how: How):
   return all(footnotesKept(said, written), { ...how, marks: words.marks }, false);
 }
 
-// The words of `leaf`, rendered as `element`: in the translation that `how` gives, once it has
-// come, for a block of prose, or as written; after the box of a task, which stays, where the block
-// starts an item of a task list.
 function wordsIn(element: Element, leaf: Leaf, how: How): JSX.Element {
   const translated = how.translated;
   const source = how.prose.get(leaf);

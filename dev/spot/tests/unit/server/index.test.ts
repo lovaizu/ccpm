@@ -356,7 +356,6 @@ test("Given a comment, when the mod tells its result, then the stream tells the 
   ]);
 });
 
-/** Has the mod tell that the session refused the comment `id`, and gives what the stream told. */
 async function refusedOf(server: Server, id: string) {
   const events = await eventsOf(server, 3, () =>
     server.tell("/results", { method: "POST", ...json({ id, result: { error: "no" } }) }),
@@ -577,10 +576,7 @@ test("Given a card that the last run left open, when the server starts again, th
 
 const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
 
-/**
- * Has the mod ask the permission BASH for the comment `id`, and gives its wait, as `waited`, once
- * the server holds the card, as the page then finds it.
- */
+// It waits until the stream shows the card, as the page then finds it there.
 async function asked(server: Server, id: string): Promise<{ waited: Promise<Response> }> {
   const waited = server.tell("/permissions", { method: "POST", ...json({ id, ...BASH }) });
   let threads: Array<{ exchanges: Array<{ permissions?: unknown }> }> = [];
@@ -818,7 +814,6 @@ test("Given a .spot/ where state.json can't be written, when the page puts where
   expect(response.status).toBe(500);
 });
 
-/** Has the comment's work run, as the mod tells it once its turn starts, the comment pulled. */
 async function running(server: Server, id: string): Promise<void> {
   await server.tell("/commands");
   await server.tell("/progress", { method: "POST", ...json({ id, progress: "running" }) });

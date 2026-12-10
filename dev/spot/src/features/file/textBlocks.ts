@@ -12,7 +12,6 @@ export type TextBlock = { text: string; lines: { start: number; end: number } };
  */
 export function blocksOf(lines: string[]): TextBlock[] {
   const blocks: TextBlock[] = [];
-  // The block that the line before ran in, or undefined after a blank line.
   let open: TextBlock | undefined;
   lines.forEach((line, index) => {
     const number = index + 1;

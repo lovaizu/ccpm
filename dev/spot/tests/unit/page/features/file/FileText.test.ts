@@ -15,8 +15,6 @@ import { mount } from "./mount";
 const FIRST = "00000000-0000-4000-8000-000000000001";
 const SECOND = "00000000-0000-4000-8000-000000000002";
 
-// Mounts the file docs/notes.txt of `lines` rendered, in English, the commands that it asks for
-// given the ids `ids`, in order, each pick going to `onPick`.
 async function show(
   lines: string[],
   ids: string[],
@@ -31,7 +29,6 @@ async function show(
   );
 }
 
-// The text of each paragraph of `sheet`, in order, with the line it comes from.
 function paragraphsOf(sheet: HTMLElement): Array<[string | null, string]> {
   return [...sheet.querySelectorAll<HTMLElement>("p")].map((element) => [
     element.closest("[data-line]")?.getAttribute("data-line") ?? null,

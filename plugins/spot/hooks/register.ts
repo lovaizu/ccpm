@@ -133,28 +133,24 @@ function hasStarted(state: State, id: string): boolean {
   return [...state.turns.values()].includes(id);
 }
 
-// The prompt of the page whose turn the main loop runs, once that turn has started.
 function promptOfMainLoop(state: State): string | undefined {
   const id = state.inSession;
   return id !== undefined && hasStarted(state, id) ? id : undefined;
 }
 
-// The prompt of the page that the loop `agentId` works on, the main loop's where it's undefined.
 function promptOfLoop(state: State, agentId: string | undefined): string | undefined {
   return agentId === undefined ? promptOfMainLoop(state) : state.answering.get(agentId);
 }
 
-// The same input whatever the order of its fields.
 function sameInput(one: Record<string, unknown>, other: unknown): boolean {
   const sorted = (input: object) =>
     JSON.stringify(Object.entries(input).sort(([a], [b]) => a.localeCompare(b)));
   return sorted(one) === sorted(Object(other));
 }
 
-// Opens the request's card on the page and waits for the page's decision, which the server gives
-// as its answer; the engine counts no time of a hook's call of $ against the hook's budget, as it
-// would a wait of the hook's own. Gives undefined where the page gave none, as where the request
-// was settled elsewhere or the wait failed.
+// The server answers with the page's decision, or with none where the request was settled
+// elsewhere. The engine counts no time of a hook's call of $ against the hook's budget, as it would
+// a wait of the hook's own.
 async function askPage(
   $: EngineInterface,
   socket: string,
@@ -331,10 +327,7 @@ async function runCommand(
   });
 }
 
-// Ends the work on each prompt of the page of `ids`, as the page's Stop or Resolve asks: the main
-// loop's turn on one, each subagent that works on one, each held change and each report waiting
-// for one, and each card of questions waiting on the page's answer for one. A turn or a subagent
-// tells the page how it ended once it ends, and the mod tells it of the rest.
+// A turn or a subagent tells the page how it ended once it ends, and the mod tells it of the rest.
 function stopWork($: EngineInterface, state: State, ids: string[]): void {
   for (const [turnId, id] of state.turns) {
     // The turn may end before the abort reaches it, which then tells the page how it ended.
