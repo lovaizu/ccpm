@@ -26,7 +26,8 @@
       "id": "017",
       "task": "Say in spot's CHANGELOG line on Send again that a failed or an interrupted comment or reply can be sent again from its thread, both new in this work; make plugins/spot/hooks/register.ts:611 and plugins/spot/server/relay.ts:147 name the comment handed on, not a question alone; and build the page anew into plugins/spot/dist from the lockfile, as it was built from a local @solidjs/signals 2.0.5 where dev/checks/typescript/bun.lock pins 2.0.4.",
       "kind": "code",
-      "next": "fixer"
+      "next": "fixer",
+      "entry": "01-fix"
     }
   ],
   "decisions": [
@@ -63,7 +64,8 @@
     "In the user's second try on the page (2026-12-10): Stop ended a comment's work before it began; Resolve while three translations ran ended the resolved one's work, its answer never came, and the other two came back to their threads; comments on README.md were answered from the repository's root README. No permission card showed, as the session runs in bypass-permissions mode, where even `rm` with `*` asked nothing; the user takes the card as holding by the session's reading of its code and its tests, which replay a real Claude Code 2.1.341 session denying a background subagent's request on the page.",
     "Of the inspection: the branch takes main, which #188 changed in the same files, resolving each conflict so that both works hold and building the page anew from the merged source; spot needs Claude Code 2.1.341 or later, in the README and its CHANGELOG line, as this work's permission card, report turn, and Stop were tried on 2.1.341 and on no older version, by the rule the line already gives; the two README lines of this work past 100 characters wrap; the pull request's description is brought to what it carries, in the shape of #188, #187, and #183; marking it ready stays the user's.",
     "Of the second inspection: the E2E test's double of the mod, its README, its recording script, and its three records still give the subagent's report as the thread's answer and have the session edit files itself, a flow this work removed, so the test that runs on each push replays what the user no longer meets; they're brought to the session's answer in a turn of its own after the report, and the golden path, question, and pr-diff cases are recorded anew on Claude Code 2.1.341, as the steering keeps the E2E test to its cases. The page in plugins/spot/dist was built from a local @solidjs/signals 2.0.5 where the lockfile pins 2.0.4, so it's built anew from the lockfile. The CHANGELOG's Send again line says that both a failed and an interrupted comment are sent again, both new, as task 004's decision says; the mod's and the relay's words that name only a question handed on name a comment, as changes are handed on too.",
-    "The user chose to leave bringing the E2E test to this work's flow out of this pull request, as it takes many real sessions to record while the test passes as it stands, and kept it in issue #197; what task 016 had begun is undone (2026-12-10)."
+    "The user chose to leave bringing the E2E test to this work's flow out of this pull request, as it takes many real sessions to record while the test passes as it stands, and kept it in issue #197; what task 016 had begun is undone (2026-12-10).",
+    "The user chose to keep recording spot's README video anew, as it comes from a run before this work, in issue #198 of its own, apart from the E2E test's #197 (2026-12-10)."
   ],
   "rn": "0.15.0"
 }
