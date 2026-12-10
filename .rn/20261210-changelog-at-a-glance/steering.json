@@ -18,14 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "006",
-      "task": "Mend the CHANGELOG rule in .claude/rules/plugin-development.md so that its example of an act reads in one pass.",
-      "kind": "general",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #177.",
