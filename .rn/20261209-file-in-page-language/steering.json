@@ -36,9 +36,8 @@
       "task": "Make the translation the developer's choice and widen it to every text file that isn't code: a toggle of translation beside Source and the rendered view shows a file in the page's language, and each file starts as written, so no block goes to Haiku until the toggle is on. A Markdown file translates in its rendered view; any other file that the page shows as text and that isn't code, such as .txt, .log, or a file with no extension, translates by its paragraphs, as .txt files do now, and keeps the page's view of it as written while the toggle is off; a code file, as the page's choice of a language to highlight tells it, stays as written and shows no toggle. The page's build in plugins/spot/dist is made anew.",
       "kind": "code",
       "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "refactorer"
     },
     {
       "id": "010",
@@ -74,7 +73,8 @@
     "Round 2 of task 005 holds: architecture.md and DESIGN.md say what the code of the translation does. main's changes to both files since the branch started come in when the branch takes main in.",
     "On trying the work, the user asked for a toggle of translation beside Source and the rendered view, as they sometimes want to read a file as written: a file opens as written, and the toggle shows it in the page's language. The user also asked why only .txt files among text files are translated, as a file that the user reads as text should be translated; that choice came from the generator, not from the user's words.",
     "The user chose that every file that spot shows as text and that isn't code translates, .txt, .log, and files with no extension among them, while code files stay as written as the issue asks, and HTML files stay as written. With the toggle, the target becomes a new solution: a file that opens as written and translates once the developer turns the toggle on; the user agreed to it.",
-    "Round 1 of task 009 holds but for two points, which Round 2 mends alone: FileView's doc says that every text file has a toggle, while the diff of a text file in PR mode shows its lines with none, so the doc says what the page does, as nothing has asked for a translated diff of a text file; and no test names that a file starts as written when the developer picks another file or switches between a file and its diff, and that a text file's diff has no toggle, though the task says each file starts as written, so tests name those."
+    "Round 1 of task 009 holds but for two points, which Round 2 mends alone: FileView's doc says that every text file has a toggle, while the diff of a text file in PR mode shows its lines with none, so the doc says what the page does, as nothing has asked for a translated diff of a text file; and no test names that a file starts as written when the developer picks another file or switches between a file and its diff, and that a text file's diff has no toggle, though the task says each file starts as written, so tests name those.",
+    "Round 2 of task 009 holds. FileText.tsx's opening comment, which still names only plain-text files, goes to the refactoring of the task. A diff of a text file stays without a toggle, as no one has asked to translate one."
   ],
   "rn": "0.15.0"
 }
