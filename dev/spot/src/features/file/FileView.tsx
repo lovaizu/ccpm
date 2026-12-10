@@ -349,7 +349,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
             onPressed={setTranslated}
           />
           <Show when={isRendered() && isHtml()}>
-            <Toggle pressed={pointing()} onPressed={setPointing} hint={t("file.pointDoes")}>
+            <Toggle pressed={pointing()} onPressed={setPointing}>
               {t("file.point")}
             </Toggle>
           </Show>
@@ -508,7 +508,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
 }
 
 // A file's own threads lie beside its header, so the questions on no file lie beside the file pane's.
-function NoFile(props: { onDiff: boolean }) {
+function NoFile() {
   const threads = () => threadsOn(undefined, false);
   // The card open in the lane, as kept, while no file is kept as picked, as the card of a file kept
   // as picked is that file's, which the page opens next.
@@ -528,12 +528,7 @@ function NoFile(props: { onDiff: boolean }) {
   onSettled(() => () => observer.disconnect());
   return (
     <FileAndLane
-      file={
-        <>
-          <PaneHeader ref={(element) => observer.observe(element)} />
-          <Hint>{props.onDiff ? t("diff.pick") : t("file.pick")}</Hint>
-        </>
-      }
+      file={<PaneHeader ref={(element) => observer.observe(element)} />}
       lane={
         <ThreadLane
           path={undefined}
@@ -553,7 +548,7 @@ function NoFile(props: { onDiff: boolean }) {
 /**
  * Shows the file at `path`, from the repository's top, or its pull request's diff where `onDiff` is
  * true, beside the lane of its threads, its header's x calling `onClose`; or, where `path` is
- * undefined, what to do in its place, beside the lane of the questions on no file. Each other file,
+ * undefined, the file pane's header alone, beside the lane of the questions on no file. Each other file,
  * and each switch between the file and its diff, starts afresh, with no draft of a comment, and as
  * written, translation off. A Markdown file or its diff in the rendered view, and a file that
  * kindOf() of kinds.ts reads as "text", has a toggle of translation in its header. While it's on,
@@ -568,7 +563,7 @@ export default function FileView(props: {
   onClose: () => void;
 }) {
   return (
-    <Show when={props.path} keyed fallback={<NoFile onDiff={props.onDiff} />}>
+    <Show when={props.path} keyed fallback={<NoFile />}>
       {(path) => (
         <Show
           when={props.onDiff}

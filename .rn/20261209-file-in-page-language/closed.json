@@ -103,6 +103,14 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Take out of spot's page every text that says what its UI already shows: the descriptions of Compact and Clear in the menu of the context used, Point's tooltip, Resolve's tooltip, the description in the confirmation that deletes a lane's threads, and the guidance shown before a file, a changed file, a comment, or a question is there (file.pick, diff.pick, lane.empty, lane.noQuestion), with their words in i18n, the tests and documents that name them, and the page's build in plugins/spot/dist made anew. The keys that send a message or break a line stay, as the UI doesn't show them.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
