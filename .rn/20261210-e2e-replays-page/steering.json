@@ -12,7 +12,7 @@
               "The double of the mod posts what hooks/register.ts posts now, in its order, so a page that breaks on those posts fails a Then.",
               "Records of Claude Code 2.1.341 on each case show the session handing each comment on and answering from the report, and the pull request's diff shows the fix."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
