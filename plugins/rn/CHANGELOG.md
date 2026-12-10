@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Once rn finds a part ready after its AI evaluator's findings, it finishes the part at once, with no remaking that costs time and usage.
+- rn no longer spends your time and usage making a finished part again.
 - rn's AI evaluator now uses a best practice that your work makes in `.rn/best-practices/`, with no copying by hand.
 
 ## [0.14.2] - 2026-12-02
@@ -109,7 +109,7 @@
 
 ### Changed
 
-- An implementation expert writes each task, while the main assistant plans and reviews.
+- Each task's work reaches your branch as plain commits with one completion marker per task, so the history reads easily.
 
 ## [0.3.0] - 2026-06-15
 

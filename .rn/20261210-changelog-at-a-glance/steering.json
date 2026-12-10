@@ -24,7 +24,8 @@
       "kind": "general",
       "refactor": "refactor-doc",
       "evaluated": 1,
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
