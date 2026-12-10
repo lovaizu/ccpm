@@ -23,9 +23,9 @@
       "id": "001",
       "task": "Make the best practice of a concept movie for a product's README at .rn/best-practices/concept-video/, from a light search of widely accepted guides and real examples, so that the video is judged by it and remade by it later.",
       "kind": "meta",
-      "entry": "01-content",
-      "next": "orchestrator",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "002",
@@ -52,7 +52,8 @@
     "The video shows the benefits as the README's opening promises them: at its core, reviewing a document that Claude Code made, by pointing at the place, talking in a thread, going on without waiting, and seeing the fix on the page, with choices and permission requests answered on cards in that flow; HTML Point and Translate show briefly. PR review isn't shown (2026-12-10).",
     "The video keeps the form the user chose for the one it replaces: an mp4 with sound effects, not music, on the dark page, with captions in a band of their own, each scene titled, the camera zoomed in on its place, ending on a big message; the user uploads it to GitHub, and the README names its user-attachments address; dev/spot/video/ keeps the scripts that make it again (2026-12-10).",
     "A best practice of a concept movie is made first at .rn/best-practices/concept-video/ by the meta best practice, and the user sees it once made; a condition such as saying in the first seconds who the product is for is cut, as the README's opening says it and a concept movie conveys the feel (2026-12-10).",
-    "The user checks the work by watching the mp4 before uploading it: whether it makes them want to try spot, and whether it matches spot as it now stands (2026-12-10)."
+    "The user checks the work by watching the mp4 before uploading it: whether it makes them want to try spot, and whether it matches spot as it now stands (2026-12-10).",
+    "Task 001's first Round leaves N2: nothing bounds how long the video and each scene run, so a video of many benefits could lose its viewer before the closing message; the generator adds a condition that bounds them, grounded in its sources, as the video holds many benefits (2026-12-10)."
   ],
   "rn": "0.15.0"
 }

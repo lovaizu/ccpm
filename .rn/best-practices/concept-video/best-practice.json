@@ -125,10 +125,20 @@
     ]
    },
    {
-    "what": "The viewer ends the video knowing what working with the product gives them, and wants it.",
+    "what": "The viewer stays to the end of the video and leaves it knowing what working with the product gives them, and wants it.",
     "necessary_conditions": [
      {
       "id": "N10",
+      "about": "Storyboard",
+      "what": "Does the closing message come on the screen within 30 seconds of the video's start?",
+      "why": "A viewer gives a short video their attention to its end, and each second more loses some of them before the closing message gathers what they saw. [App Store's guide to app previews](https://developer.apple.com/app-store/app-previews/) lets each preview run up to 30 seconds, and Google Play's guidelines ask to keep a video short and concise, as only its first 30 seconds play on their own.",
+      "items": [
+       "To plan the time, give each scene of the storyboard its seconds: the time its texts take to read, as N6 sets it, and the time its action takes from the trouble to the result, with the most for the benefit at the core and a few seconds for each smaller one.",
+       "Where the scenes add up to more than 30 seconds, first cut from each scene what lies between its trouble and its result that the viewer can do without, then shorten each caption to what the viewer must read, and last drop the scene whose benefit the README's text tells well enough without seeing it happen."
+      ]
+     },
+     {
+      "id": "N11",
       "about": "Storyboard",
       "what": "Does the video end on one message, held on the screen, that says in the viewer's words what working with the product gives them?",
       "why": "The last frame is what a viewer carries away and what stays on the screen once the video stops, so it gathers the scenes into the one promise that makes the viewer want to try the product.",

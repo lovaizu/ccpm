@@ -14,11 +14,11 @@
 
 ## Storyboard
 
-| Title | Benefit | On screen | Caption |
-| --- | --- | --- | --- |
-| `<title>` | `<benefit>` | `<from trouble to result>` | `<caption>` |
+| Title | Benefit | On screen | Caption | Seconds |
+| --- | --- | --- | --- | --- |
+| `<title>` | `<benefit>` | `<from trouble to result>` | `<caption>` | `<seconds>` |
 
-Closing message: `<message>`
+Closing message, from `<start>` seconds: `<message>`
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
@@ -30,6 +30,9 @@ Closing message: `<message>`
 > - `<from trouble to result>`: in a sentence or two, the moment of trouble that the benefit ends,
 >   what the viewer sees happen, the result, and the place that the camera zooms in on.
 > - `<caption>`: the scene's caption as the video shows it.
+> - `<seconds>`: how long the scene runs, in whole seconds.
+> - `<start>`: the second of the video at which the closing message first shows, the sum of the
+>   scenes' seconds.
 > - `<message>`: the closing message as the video shows it.
 
 ## Sound
