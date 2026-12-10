@@ -29,7 +29,6 @@ export type Server = {
   stop: () => Promise<Ended>;
 };
 
-// The servers that a test started, which end with it however it ends.
 const started: Subprocess[] = [];
 afterEach(() => {
   for (const server of started.splice(0)) server.kill();

@@ -52,7 +52,6 @@ settings.fetch.interceptor = {
   },
 };
 
-// The page that each test mounts, which goes once it ends, with where the user stands as it was.
 let page: HTMLElement | undefined;
 let dispose: (() => void) | undefined;
 afterEach(() => {

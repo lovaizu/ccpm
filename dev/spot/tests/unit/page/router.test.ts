@@ -10,10 +10,8 @@ const PAGE = join(import.meta.dir, "..", "..", "..");
 // The extensions of the modules that the plugin reads as routes, as it reads them by default.
 const EXTENSIONS = ["js", "jsx", "ts", "tsx", "tsrx"];
 
-/** The module of each page that the router loaded, by its file from the page's folder. */
 const loaded: string[] = [];
 
-// The routes of src/routes/ as the plugin's own scanner reads them and its tree nests them.
 const scanned = await new PageFileSystemRouter({
   dir: join(PAGE, "src", "routes"),
   extensions: EXTENSIONS,

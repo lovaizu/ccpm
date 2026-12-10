@@ -31,7 +31,6 @@ pickerElement.setAttribute("data-spot-shown", SHOWN);
 document.head.append(pickerElement);
 await import(PICKER);
 
-// What the file's own handlers heard, and what the picker told the page.
 let heard: string[];
 let told: unknown[];
 const hear = (event: Event) => heard.push(event.type);

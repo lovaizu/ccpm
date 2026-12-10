@@ -19,12 +19,6 @@
   },
   "tasks": [
     {
-      "id": "008",
-      "task": "Remove the six comments in dev/spot's tests that only say again what the variable under them holds: tests/unit/server/server.ts:32, tests/unit/server/picker.test.ts:34, tests/unit/page/router.test.ts:13 and :16, tests/unit/page/features/file/FileView-html.test.ts:55, and tests/unit/page/features/file/htmlLines.test.ts:16.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "005",
       "task": "Remove from the repository's own files, dev/checks, dev/images, .claude/hooks, .github/workflows, lefthook.yml, lefthook-repo.yml, .config, .vale.ini, and .gitignore, each comment that only says the code or the setting again, by condition N4 of the code best practice.",
       "kind": "code"
