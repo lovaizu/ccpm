@@ -70,8 +70,6 @@ const en = {
     point: "Point",
     pointDoes: "Click a part of the page to comment on its source lines. Esc stops.",
     translate: "Translate",
-    translateDoes:
-      "Shows the file's prose in English. Code, diagrams, and formulas stay as written, and so does a file already in English.",
     pickedChanged:
       "spot: this file changed after the page showed it, so the part you picked may be on other lines now. Pick again once the page shows the file as it is now.",
     pickedOutside:

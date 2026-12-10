@@ -68,7 +68,7 @@ function TranslateToggle(props: {
 }) {
   return (
     <Show when={props.when}>
-      <Toggle pressed={props.pressed} onPressed={props.onPressed} hint={t("file.translateDoes")}>
+      <Toggle pressed={props.pressed} onPressed={props.onPressed}>
         {t("file.translate")}
       </Toggle>
     </Show>
