@@ -53,13 +53,27 @@ skill, says why the page looks as it does. The values are in the tokens of
   is a dimmed one, about as light as GitHub's dark dimmed, as a lifted dark reads easier over hours
   than a near-black.
 - **The page speaks the developer's language.** Its own words come in English or Japanese, starting
-  in the browser's language. Claude Code's answers stay in the language of the developer's
-  conversation, as the page only shows them.
+  in the browser's language. A text file is one that the page shows in plain ink rather than
+  colored as code. A Markdown file or a text file opens as written, as a developer sometimes
+  reviews a file by its exact words. **Translate** in the file's header shows a file written in the
+  other of the two in the page's language, as a developer reviews a document by its prose. Each
+  paragraph and heading shows its translation in its own place once it comes, and its words as
+  written until then, so the file reads at once and keeps its layout. Code, diagrams, formulas,
+  tables, code files, HTML files, and the Source view stay as written, as the review of them rests
+  on the exact text. While translated, a text file lies on the sheet of a document, each paragraph
+  a block that a press picks. Once Translate is off, the text file shows its lines again. Claude
+  Code's answers stay in the language of the developer's conversation, as the page only shows them.
 - **An icon button shows the state in use, and its name on hover the state that a press turns to,**
   as the scheme's icon and the language's EN or JP do. An icon button is 32px with a 16px icon, as
   GitHub's are, so it lines up with a button with words. The icons are Lucide's, a common open set
   drawn in the same 24-grid lines at a 2px stroke, so each new icon matches the others without a
   hand drawing of its own.
+- **The page carries no text that says what its UI already shows,** such as a tooltip on a button
+  whose word names it, a line on what an item of a menu or a confirmation does, or guidance in an
+  empty pane, as the UI already shows the developer what such text would say, and the text only
+  repeats it. The rule holds for the whole page. An icon button's name on hover stays, as an icon
+  has no word to name it, and so does the hint of a field's keys, as the field shows no button to
+  send.
 - **The pull request's icon takes the color of its state, as GitHub's does,** green while open,
   purple once merged, and red once closed, so the state reads at a glance without a word beside
   it.

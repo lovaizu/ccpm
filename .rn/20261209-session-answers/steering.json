@@ -23,12 +23,6 @@
   },
   "tasks": [
     {
-      "id": "014",
-      "task": "Merge origin/main into the branch, resolving each conflict so that both this work's changes and #188's hold, then build the page anew into plugins/spot/dist from the merged source, and pass the repository's checks.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "015",
       "task": "Raise the Claude Code version that spot needs to 2.1.341 in plugins/spot/README.md and in spot's CHANGELOG line under ## [Unreleased], as this work's permission card, report turn, and Stop were tried on 2.1.341 and on no older version, and wrap the README's lines of this work that run past 100 characters.",
       "kind": "readme",

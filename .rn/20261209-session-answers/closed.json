@@ -116,6 +116,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Merge origin/main into the branch, resolving each conflict so that both this work's changes and #188's hold, then build the page anew into plugins/spot/dist from the merged source, and pass the repository's checks.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

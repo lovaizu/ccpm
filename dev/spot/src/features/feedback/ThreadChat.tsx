@@ -79,7 +79,6 @@ function SendAgain(props: { exchange: Exchange }) {
         <Button
           onClick={() => send().catch(showError)}
           pendingAnnouncement={t("thread.sendingAgain")}
-          hint={t("thread.sendAgainDoes")}
         >
           {t("thread.sendAgain")}
         </Button>
@@ -166,11 +165,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
                   {t("thread.stop")}
                 </Button>
               </Show>
-              <Button
-                onClick={resolveThread}
-                pendingAnnouncement={t("thread.resolving")}
-                hint={t("thread.resolveDoes")}
-              >
+              <Button onClick={resolveThread} pendingAnnouncement={t("thread.resolving")}>
                 {t("thread.resolve")}
               </Button>
             </>

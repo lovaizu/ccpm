@@ -324,6 +324,9 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
     });
     return "deny" in spawned ? { error: spawned.deny } : { agentId: spawned.agentId };
   }
+  if (route.to === "model") {
+    return route.result(await $.model.complete(route.request(command.params)));
+  }
   const ran = await $.process.run(["bun", `${$.plugin.root}/scripts/${route.script}.ts`], {
     stdin: JSON.stringify(command.params),
   });

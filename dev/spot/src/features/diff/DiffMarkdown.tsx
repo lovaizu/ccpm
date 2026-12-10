@@ -26,7 +26,8 @@ const AMONG_ITEMS = "block list-none [&>del>div>ol]:pl-0 [&>del>div>ul]:pl-0";
  * where `shown` lays it. A pick of an element calls `onPick` with its lines and its side, and an
  * element is marked where `selected` lies on its lines of its side. Each element carries `data-line`
  * with its first line, and each removed run `data-side="old"`, so that what lies beside the diff
- * finds where each element is.
+ * finds where each element is. Each block's prose reads in the page's language where `translated`
+ * is true, or as written where it's false, as PickedMarkdown says.
  */
 export default function DiffMarkdown(props: {
   path: string;
@@ -34,6 +35,7 @@ export default function DiffMarkdown(props: {
   shown: RenderedDiff;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
+  translated: boolean;
 }) {
   const run = (text: string, look: string): JSX.Element => (
     <del data-side="old" class={[CHANGE, REMOVED, look]}>
@@ -43,6 +45,7 @@ export default function DiffMarkdown(props: {
         side="old"
         selected={props.selected}
         onPick={props.onPick}
+        translated={props.translated}
       />
     </del>
   );
@@ -57,6 +60,7 @@ export default function DiffMarkdown(props: {
         side="new"
         selected={props.selected}
         onPick={props.onPick}
+        translated={props.translated}
         item={(start, item) => (
           <>
             <For each={props.shown.removedBeforeItem(start)}>
