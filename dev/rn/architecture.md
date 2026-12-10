@@ -310,15 +310,11 @@ Strategies:
   can't tell whether one in an rm is empty; a script of rn's that deletes in the agent's place, as
   the script gets the path after the shell expands it, and so brings back the danger that the
   prompt guards against.
-- The work committed by the orchestrator at each role's end and pushed once no role is under way,
-  and committed and pushed at once at each other end of a purpose, such as the aim agreed, the
-  hand-over, or a stop, in the repository's shape of commits. [P6.1]\
+- The work committed and pushed by the orchestrator at each role's end, and at each other end of a
+  purpose, such as the aim agreed, the hand-over, or a stop, in the repository's shape of commits.
+  [P6.1]\
   Intent: each commit says one thing done, the branch holds the latest Round of each task under
-  way for a pick-up to go on from, and nothing the work makes lies only on the user's computer. A
-  push runs the repository's whole checks on a worktree that no role is changing, once for the
-  roles that ran side by side.\
-  Over: a push at each role's end, as it runs the whole checks once for each role, on the half-made
-  changes of the roles still under way, which fail them.
+  way for a pick-up to go on from, and nothing the work makes lies only on the user's computer.
 - A trial of the worktree as it stands, its changes not yet committed with it. [P3.2]\
   Intent: the evaluator tries what the worktree holds as its people would get it, with nothing
   that hangs on when the orchestrator commits.
@@ -360,7 +356,7 @@ sequenceDiagram
     O->>U: the answer with why, from the steering, the deliverables, and the Rounds of the tasks under way, changing nothing [P2.7]
   end
   loop each task, first to last, the orchestrator adding and dropping tasks as the work shows what the solution takes [P1.2]
-    Note over O,R: at each role's end, the orchestrator commits the work, and pushes it in the draft pull request once no role is under way, so the branch holds the latest Round of each task under way, and the repository's checks run on no role's half-made change [P6.1]
+    Note over O,R: at each role's end, the orchestrator commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P6.1]
     loop each Round, until each condition is good or the limit is reached [P3.1]
       O->>S: starts the task's next role, as the steering names it, in a new Round (Task, Deliverable, Round) [P5.3]
       O->>G: starts one with the steering, the deliverable, and its best practice (Deliverable, Best practice) [P5.1]
@@ -411,7 +407,7 @@ sequenceDiagram
         O->>S: gives the task completed, which closes it as completed, with its Rounds and Fixes, and starts no role (Steering, Task, Round, Fix) [P5.2]
       end
     end
-    O->>O: commits it, and pushes it in the draft pull request once no role is under way [P6.1]
+    O->>O: commits and pushes it in the draft pull request [P6.1]
     O->>U: what was done, the tasks left, and each change to them with why [P2.3]
     opt a deliverable the user chose to see [P2.6]
       O->>U: the deliverable, and the next task waits for their word [P2.6]

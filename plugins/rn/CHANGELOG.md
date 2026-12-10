@@ -1,11 +1,5 @@
 # Changelog
 
-## [Unreleased]
-
-### Fixed
-
-- Roles that rn runs side by side in your worktree no longer slow each other or fail on each other's half-made changes.
-
 ## [0.15.0] - 2026-12-09
 
 ### Changed

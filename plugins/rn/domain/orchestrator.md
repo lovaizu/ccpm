@@ -143,13 +143,11 @@ rn's rules for these steps:
   means it did nothing and says how to mend that. Exit 2 means a rerun does no more, so tell the
   user what stopped it. Where a script or a check is itself wrong, tell the user, as each has its
   own writer.
-- Commit the work yourself at each role's end, and push it once no role is under way, as a push runs
-  the repository's whole checks, such as its pre-push hook, which would fail on a running role's
-  half-made change and slow the roles beside it. At each other end of a purpose, such as the aim the
-  user agreed to or a stop, commit and push at once. Make each commit and the pull request in the
-  shape of the repository's recent ones, so that each commit says one thing done, the branch holds
-  the latest Round of each task under way for `/rn:up` to go on from, and nothing rn makes lies only
-  on the user's computer.
+- Commit and push the work yourself at each role's end, and at each other end of a purpose, such as
+  the aim the user agreed to or a stop, each commit and the pull request in the shape of the
+  repository's recent ones, so that each commit says one thing done, the branch holds the latest
+  Round of each task under way for `/rn:up` to go on from, and nothing rn makes lies only on the
+  user's computer.
 - Start each role with only what its task needs, as `steering start` prints it after the role's
   name, and the inspector with the worktree alone.
 
