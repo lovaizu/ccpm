@@ -34,6 +34,15 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Say in the Unreleased section of plugins/rn/CHANGELOG.md, in the user's terms, that roles rn runs side by side no longer slow each other or fail on each other's half-made changes, as each confirms only its own change and the repository's whole checks run once no role is under way, at the push, and in CI; leave the version in plugins/rn/.claude-plugin/plugin.json as it is.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

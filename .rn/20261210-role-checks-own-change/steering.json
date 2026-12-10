@@ -20,11 +20,10 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Say in the Unreleased section of plugins/rn/CHANGELOG.md, in the user's terms, that roles rn runs side by side no longer slow each other or fail on each other's half-made changes, as each confirms only its own change and the repository's whole checks run once no role is under way, at the push, and in CI; leave the version in plugins/rn/.claude-plugin/plugin.json as it is.",
+      "id": "006",
+      "task": "Cut the Unreleased entry of plugins/rn/CHANGELOG.md to one short sentence that says only what changed for rn's users, that roles rn runs side by side no longer slow each other or fail on each other's half-made changes, leaving out how rn does it, as .claude/rules/plugin-development.md:499-500 asks.",
       "kind": "general",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "fixer"
     }
   ],
   "decisions": [
@@ -34,7 +33,8 @@
     "The user judges the work by reading the diff of the prompts, the architecture document, and the CHANGELOG; no E2E run of rn checks it.",
     "The user releases rn and spot together, so this work leaves the version in plugin.json as it is and gives its change to the CHANGELOG under Unreleased.",
     "Task 001 met each condition its trial reached and closed. Its evaluator noted that the orchestrator pushes at each role's end, and the pre-push hook, lefthook-repo.yml:33 running dev/checks/check.sh on the worktree as `ruff check .` shows, would still run the whole checks on the other roles' half-made changes, once for each role. That happens whenever roles run side by side, the very case of the issue, so the orchestrator commits at each role's end and pushes once no role is under way, which orchestrator.md and dev/rn/architecture.md now say too, and one fixer brings the three roles' step 3 in line with that push.",
-    "Round 1 of task 005 met each condition its trial reached but N10: the Intent of the TODO(rn@ccpm): strategy at dev/rn/architecture.md:270 still says each task's end passes the repository's checks, which a developer can't tell from a role running the whole checks. Its generator says there that what each task made passes the repository's whole checks at the push made once no role is under way, and keeps each other part of the Round as it is."
+    "Round 1 of task 005 met each condition its trial reached but N10: the Intent of the TODO(rn@ccpm): strategy at dev/rn/architecture.md:270 still says each task's end passes the repository's checks, which a developer can't tell from a role running the whole checks. Its generator says there that what each task made passes the repository's whole checks at the push made once no role is under way, and keeps each other part of the Round as it is.",
+    "Task 002 met each condition of its trial, but its entry also says how rn does it, which .claude/rules/plugin-development.md:499-500 leaves out of the CHANGELOG for one short sentence of what changed for users; one fixer cuts it to that."
   ],
   "rn": "0.15.0"
 }
