@@ -35,8 +35,8 @@
       "task": "Build with unit tests: the mod takes a permission request in a turn or subagent from a page thread to the server by classic.PermissionRequest, leaves the terminal's dialog open beside it where there is one, and answers with whichever comes first; the server keeps it on its thread; the page shows a card in the thread to allow or deny it. Add the card under ## [Unreleased] in spot's CHANGELOG.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "refactorer"
     }
   ],
   "decisions": [
@@ -62,7 +62,8 @@
     "Of task 007's third trial, the document holds: the sections and tags that the architecture template asks for stay out, as decided; the names of spot's parts stay, as each decision is about one; what checks the session's behavior is the user's try, as the steering says; of the open questions, a comment that asks and changes runs as a change, as the session's instructions say, changes held when Claude Code quits wait on what the user's try shows, and how the work goes on after a choice waits on the user's decision of how the session asks it (task 007, Round 3).",
     "Task 004 holds by its second trial; its CHANGELOG line says that a failed or interrupted comment or reply can be sent again from its thread, both new in this work, not as if sending again after an interruption were there before (task 004, Round 2).",
     "Task 004's refactor made hooks/register.ts import a type from server/relay.ts, so the manifest check type-checks relay.ts with the mod's declarations, which lack the server's ReadableStream and setInterval, and the push stops; this is mended as a task of its own (2026-12-10).",
-    "In a real Claude Code 2.1.341 session, task 005's trial found that a report never reaches the session: the thread showed \"spot: report failed: HooksError: … prompt.submit: called from a agent.report hook, it would wait on the turn this hook is holding\", as Claude Code refuses a prompt submitted from inside the report hook; this breaks the session's answer for every subagent and is mended first. spot's needed Claude Code version is settled once the mend is tried on a real session (2026-12-10)."
+    "In a real Claude Code 2.1.341 session, task 005's trial found that a report never reaches the session: the thread showed \"spot: report failed: HooksError: … prompt.submit: called from a agent.report hook, it would wait on the turn this hook is holding\", as Claude Code refuses a prompt submitted from inside the report hook; this breaks the session's answer for every subagent and is mended first. spot's needed Claude Code version is settled once the mend is tried on a real session (2026-12-10).",
+    "Task 005 holds by its first trial; the case of two comments' subagents asking the same permission at the same moment takes no test, as questions mostly read without asking and the same request at once from two comments is rare, and the user's try shows if a card lands in another thread (task 005, Round 1)."
   ],
   "rn": "0.15.0"
 }
