@@ -1,0 +1,55 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "- rn no longer spends your time and usage making a finished part again.",
+        "- **Breaking:** `/rn:on` is gone, so run `/rn:up` both to start rn's work on a branch and to go on with it.",
+        "- rn works and pushes on the branch you start it on, and after you update rn, run `/rn:up` to bring your work up to the new version.",
+        "- spot needs Claude Code 2.1.337 or later, so update Claude Code if yours is older.",
+        "- Installing spot asks no questions, so to change the page's address, set `SPOT_ADDRESS` under `env` in your Claude Code settings file.",
+        "- `overnight --at <HH:MM>` holds a work until that local time, while the works after it run."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "- A `TODO:` that someone else wrote, such as one in a library, no longer stops rn from handing the work over to you.",
+        "- rn's pull request shows your reviewers only what your work changed.",
+        "- Each task's work reaches your branch as plain commits with one completion marker per task, so the history reads easily.",
+        "- The page no longer shows text that says what its UI already shows, such as tooltips and the guidance in an empty pane.",
+        "- overnight runs up to three works at once, or as many as `overnight --jobs <count>` sets, and never two in the same folder."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "## [0.15.0] - 2026-12-09",
+        "### Fixed",
+        "## [Unreleased]",
+        "### Removed",
+        "## [0.1.0] - 2026-11-29",
+        "### Added"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "- You get the least that runs early, and each report says in your terms what's left and why the plan changed.",
+        "- **Translate** shows a text file that isn't code in the page's language when the file is in the other of English and Japanese.",
+        "- spot runs in two repositories at once, as the page takes a free port where port 7531 is in use.",
+        "- overnight runs the works you give Claude Code while you're away, resuming each after a usage limit or an error, until it's done or failed with its log."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "# Changelog",
+        "- When Claude Code asks you to choose while it answers a comment, you answer on a card in that comment's thread.",
+        "- Goal-driven sessions that carry across conversations."
+      ]
+    }
+  ],
+  "more": []
+}
