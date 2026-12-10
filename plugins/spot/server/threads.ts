@@ -2,7 +2,7 @@
 // of questions and of permission requests stand, until the user resolves the thread.
 import type { Answers, Choice, Question } from "./choice";
 import { WrongMessage } from "./message";
-import type { Asked as AskedPermission, Decision } from "./permission";
+import type { Decision, PermissionRequest } from "./permission";
 import type { Command } from "./relay";
 import {
   isUnfinished,
@@ -300,7 +300,7 @@ export class Threads {
    * subagent that works on it makes the request, after each card it holds, and gives true; gives
    * false, opening none, where no thread holds it, as once its thread was resolved.
    */
-  requestPermission(id: string, asked: AskedPermission): boolean {
+  requestPermission(id: string, asked: PermissionRequest): boolean {
     const held = this.#exchange(id);
     if (held === undefined) return false;
     const { exchange, thread } = held;

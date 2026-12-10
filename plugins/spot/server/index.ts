@@ -104,17 +104,17 @@ const NO_CONTENT = () => new Response(null, { status: 204 });
  * What answers the mod's wait for each permission request still open, by the request's id: the
  * page's decision, or none where the request was settled elsewhere.
  */
-type Waiting = Map<string, (decision: Decision | undefined) => void>;
+type Undecided = Map<string, (decision: Decision | undefined) => void>;
 
 function endPermission(
   threads: Threads,
-  waiting: Waiting,
+  undecided: Undecided,
   ended: { id: string; request: string; decision?: Decision },
 ): boolean {
   const { id, request, decision } = ended;
   if (!threads.endPermission(id, request, decision)) return false;
-  waiting.get(request)?.(decision);
-  waiting.delete(request);
+  undecided.get(request)?.(decision);
+  undecided.delete(request);
   return true;
 }
 
@@ -180,7 +180,7 @@ function hold(
   pathname: string,
   relay: Relay,
   threads: Threads,
-  waiting: Waiting,
+  undecided: Undecided,
 ): Promise<Response> | undefined {
   if (pathname === "/api/commands") {
     return answerMessage(request, commandOf, (command) => {
@@ -204,7 +204,7 @@ function hold(
   }
   if (pathname === "/api/permissions") {
     return answerMessage(request, permittedOf, (permitted) =>
-      endPermission(threads, waiting, permitted)
+      endPermission(threads, undecided, permitted)
         ? new Response(null, { status: 202 })
         : new Response("spot: the permission request has ended", { status: 409 }),
     );
@@ -216,7 +216,7 @@ function servePage(
   settings: Settings,
   relay: Relay,
   threads: Threads,
-  waiting: Waiting,
+  undecided: Undecided,
   kept: Kept,
   folder: string,
 ): number {
@@ -248,7 +248,7 @@ function servePage(
         });
       }
       const held =
-        request.method === "POST" ? hold(request, pathname, relay, threads, waiting) : undefined;
+        request.method === "POST" ? hold(request, pathname, relay, threads, undecided) : undefined;
       if (held !== undefined) return held;
       if (request.method === "PUT") {
         const answer = keep(request, pathname, kept);
@@ -319,11 +319,15 @@ function tellThread(
  * elsewhere, or at once where no thread holds its command. The mod waits on this answer, as the
  * engine counts none of a hook's wait on a call of its own against the hook's time.
  */
-function waitForDecision(request: Request, threads: Threads, waiting: Waiting): Promise<Response> {
+function waitForDecision(
+  request: Request,
+  threads: Threads,
+  undecided: Undecided,
+): Promise<Response> {
   return answerMessage(request, permissionAskedOf, async ({ id, asked }) => {
     if (!threads.requestPermission(id, asked)) return Response.json({});
     const decision = await new Promise<Decision | undefined>((resolve) =>
-      waiting.set(asked.request, resolve),
+      undecided.set(asked.request, resolve),
     );
     return Response.json(decision === undefined ? {} : { decision });
   });
@@ -333,7 +337,7 @@ function serveMod(
   settings: Settings,
   relay: Relay,
   threads: Threads,
-  waiting: Waiting,
+  undecided: Undecided,
   kept: Kept,
 ): void {
   rmSync(settings.socket, { force: true });
@@ -345,11 +349,11 @@ function serveMod(
       if (pathname === "/permissions" && request.method === "POST") {
         // The answer waits for as long as the user takes to decide.
         server.timeout(request, 0);
-        return waitForDecision(request, threads, waiting);
+        return waitForDecision(request, threads, undecided);
       }
       if (pathname === "/permission-ends" && request.method === "POST") {
         return answerMessage(request, permissionEndOf, (ended) => {
-          endPermission(threads, waiting, ended);
+          endPermission(threads, undecided, ended);
           return NO_CONTENT();
         });
       }
@@ -420,7 +424,7 @@ const kept: Kept = {
   keepWork: () => writeWork(folder, { threads: threads.all(), view: kept.view }),
   keepPreferences: () => writePreferences(settings.data, kept.preferences),
 };
-const waiting: Waiting = new Map();
+const undecided: Undecided = new Map();
 const threads = new Threads(work.threads, (event, data) => {
   relay.tell(event, data);
   kept.keepWork();
@@ -429,13 +433,13 @@ const threads = new Threads(work.threads, (event, data) => {
 // the port that a page left open links to.
 let port: number;
 try {
-  port = servePage(settings, relay, threads, waiting, kept, folder);
+  port = servePage(settings, relay, threads, undecided, kept, folder);
 } catch (error) {
   if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
   if (settings.isPortFixed) fail(`port ${settings.port} of ${settings.address} is in use`);
-  port = servePage({ ...settings, port: 0 }, relay, threads, waiting, kept, folder);
+  port = servePage({ ...settings, port: 0 }, relay, threads, undecided, kept, folder);
 }
-serveMod(settings, relay, threads, waiting, kept);
+serveMod(settings, relay, threads, undecided, kept);
 // The page reads a file again once it's told that the file changed.
 watchFiles(folder, (path) => relay.tell("changed", { path }));
 console.log(`ready http://${pageHostOf({ ...settings, port })}/`);

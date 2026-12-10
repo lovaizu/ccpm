@@ -2,7 +2,12 @@
 // card among them, held until the mod takes it, and each event that the page is sent on its stream.
 import { isAnswers, questionsIn, type Answers, type Question } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
-import { isAsked, isDecision, type Asked, type Decision } from "./permission";
+import {
+  isDecision,
+  isPermissionRequest,
+  type Decision,
+  type PermissionRequest,
+} from "./permission";
 import type { Ending, Progress } from "./thread";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
@@ -199,10 +204,10 @@ function requestOf(request: unknown, what: string): string {
  * "tool": <the tool's name>, "input": {...} }`, with a permission request that a turn or a subagent
  * working on that command made. Throws WrongMessage, naming what it accepts, for any other text.
  */
-export function permissionAskedOf(text: string): { id: string; asked: Asked } {
+export function permissionAskedOf(text: string): { id: string; asked: PermissionRequest } {
   const { id, request, tool, input } = objectOf(text, "a permission request");
   const asked = { request, tool, input };
-  if (!isAsked(asked)) {
+  if (!isPermissionRequest(asked)) {
     throw new WrongMessage(
       'a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }',
     );

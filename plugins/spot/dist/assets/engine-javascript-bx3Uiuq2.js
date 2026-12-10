@@ -1,0 +1,1 @@
+export{n as createJavaScriptRegexEngine}from"./index-CC-_5_xO.js";

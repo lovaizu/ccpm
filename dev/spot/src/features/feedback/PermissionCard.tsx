@@ -1,5 +1,5 @@
 // How a card of a permission request shows in its thread, open and once ended.
-import { For, Match, Switch } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 import Button from "../../elements/Button";
 import { t } from "../../i18n/language";
 import { permit, type Decision, type Permission } from "../../state/feedback";
@@ -47,22 +47,23 @@ export default function PermissionCard(props: { id: string; permission: Permissi
           )}
         </For>
       </dl>
-      <Switch fallback={<Ended permission={props.permission} />}>
-        <Match when={props.permission.ended !== true}>
-          <div class="flex justify-end gap-2">
-            <Button onClick={() => send("deny")} pendingAnnouncement={t("permission.sending")}>
-              {t("permission.deny")}
-            </Button>
-            <Button
-              primary
-              onClick={() => send("allow")}
-              pendingAnnouncement={t("permission.sending")}
-            >
-              {t("permission.allow")}
-            </Button>
-          </div>
-        </Match>
-      </Switch>
+      <Show
+        when={props.permission.ended !== true}
+        fallback={<Ended permission={props.permission} />}
+      >
+        <div class="flex justify-end gap-2">
+          <Button onClick={() => send("deny")} pendingAnnouncement={t("permission.sending")}>
+            {t("permission.deny")}
+          </Button>
+          <Button
+            primary
+            onClick={() => send("allow")}
+            pendingAnnouncement={t("permission.sending")}
+          >
+            {t("permission.allow")}
+          </Button>
+        </div>
+      </Show>
     </section>
   );
 }

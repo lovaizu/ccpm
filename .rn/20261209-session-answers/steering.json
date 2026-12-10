@@ -29,14 +29,6 @@
       "next": "orchestrator",
       "evaluated": 2,
       "entry": "02-content"
-    },
-    {
-      "id": "005",
-      "task": "Build with unit tests: the mod takes a permission request in a turn or subagent from a page thread to the server by classic.PermissionRequest, leaves the terminal's dialog open beside it where there is one, and answers with whichever comes first; the server keeps it on its thread; the page shows a card in the thread to allow or deny it. Add the card under ## [Unreleased] in spot's CHANGELOG.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "refactorer"
     }
   ],
   "decisions": [

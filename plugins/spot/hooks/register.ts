@@ -16,7 +16,7 @@ import type {
 } from "claude-code";
 import type { Answers } from "../server/choice";
 import { isEveryAddress } from "../server/every";
-import { isDecision, type Asked, type Decision } from "../server/permission";
+import { isDecision, type Decision, type PermissionRequest } from "../server/permission";
 import type { Session } from "../server/session";
 import type { Ending, Progress as ThreadProgress } from "../server/thread";
 import { Changes, isChange } from "./changes";
@@ -149,11 +149,15 @@ function hasStarted(state: State, id: string): boolean {
   return [...state.turns.values()].includes(id);
 }
 
-// The prompt of the page that the loop `agentId` works on, the main loop's where it's undefined.
-function promptOfLoop(state: State, agentId: string | undefined): string | undefined {
-  if (agentId !== undefined) return state.answering.get(agentId);
+// The prompt of the page whose turn the main loop runs, once that turn has started.
+function promptOfMainLoop(state: State): string | undefined {
   const id = state.inSession;
   return id !== undefined && hasStarted(state, id) ? id : undefined;
+}
+
+// The prompt of the page that the loop `agentId` works on, the main loop's where it's undefined.
+function promptOfLoop(state: State, agentId: string | undefined): string | undefined {
+  return agentId === undefined ? promptOfMainLoop(state) : state.answering.get(agentId);
 }
 
 // The same input whatever the order of its fields.
@@ -170,7 +174,7 @@ function sameInput(one: Record<string, unknown>, other: unknown): boolean {
 async function askPage(
   $: EngineInterface,
   socket: string,
-  asked: Asked & { id: string },
+  asked: PermissionRequest & { id: string },
 ): Promise<Decision | undefined> {
   let answered: HttpResponse;
   try {
@@ -642,8 +646,10 @@ export const register: Register = (on) => {
   // another runs waits behind it, and the mod starts it, with this hook passing that start on.
   on("agent.spawn", async ($, e, next) => {
     const id =
-      e.parentAgentId === undefined && !state.isStartingChange ? state.inSession : undefined;
-    if (id === undefined || !hasStarted(state, id)) return next(e);
+      e.parentAgentId === undefined && !state.isStartingChange
+        ? promptOfMainLoop(state)
+        : undefined;
+    if (id === undefined) return next(e);
     const change = isChange(e.description);
     if (change && !state.changes.runOrHold({ id, spawn: spawnOf(e) })) {
       state.handed.add(id);
@@ -664,8 +670,8 @@ export const register: Register = (on) => {
   // first answer ends it: the page's, returned while `next` is pending, closes the dialog. A
   // question of a turn that the user started in the terminal has no thread, so it stays there.
   on("tool.call", { tool: "AskUserQuestion" }, async ($, e, next) => {
-    const id = e.agentId === undefined ? state.inSession : undefined;
-    if (id === undefined || !hasStarted(state, id) || state.running === undefined) return next(e);
+    const id = e.agentId === undefined ? promptOfMainLoop(state) : undefined;
+    if (id === undefined || state.running === undefined) return next(e);
     await postToPage(
       $,
       state,
