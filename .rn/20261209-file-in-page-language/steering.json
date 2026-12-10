@@ -25,7 +25,7 @@
               "A comment on a translated block reaches Claude Code naming the source lines the block comes from.",
               "A file that opens as written, with a toggle to read it translated, serves the developer better than one that is always translated."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
