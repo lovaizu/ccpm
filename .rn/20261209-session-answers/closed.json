@@ -132,6 +132,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Bring the E2E test to this work's flow: dev/spot/tests/e2e/mod.ts and its README post what hooks/register.ts now posts, the session's handoff sentence and then its own answer in a turn after the subagent's report; dev/spot/tests/e2e/record.ts records that answer; and the golden-path, question, and pr-diff cases are recorded anew on Claude Code 2.1.341 under the current hooks/handoff.ts, the old records taken out, so that the E2E test passes on what the user now meets.",
+      "kind": "code",
+      "next": "orchestrator",
+      "entry": "01-fix",
+      "closed": "canceled"
     }
   ]
 }
