@@ -1,0 +1,67 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "\"what\": \"A reader of a product's README who plays its concept movie feels what working with the product, as it now stands, is like, and wants to try it.\","
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "\"what\": \"Does the video play in place on the README's page, as a file that the README's host takes and plays?\",",
+    "\"what\": \"Does the video open, from its first frame, on the product at work on the benefit at its core?\",",
+    "\"what\": \"Is each screen, answer, and result in the video what the product, and each tool it works with, really gives as it now stands?\",",
+    "\"what\": \"Does nothing in the video flash more than three times in any one second?\","
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "## Storyboard",
+    "| Title | Benefit | On screen | Caption |",
+    "> - `<from trouble to result>`: in a sentence or two, the moment of trouble that the benefit ends,",
+    ">   what the viewer sees happen, the result, and the place that the camera zooms in on.",
+    "## Sound",
+    "| Plays with | Title | Author | License |",
+    "## Make it again",
+    "> - `<step>`: each step, from capturing the answers of the tools that the product works with to",
+    ">   encoding the video, with what it changes on the machine, such as a port that it opens."
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "\"why\": \"The README shows the video's first frame before anyone plays it, and a viewer decides in the first seconds whether to watch on, so both show what the product does for them. [Google Play's guidelines for preview videos](https://support.google.com/googleplay/android-developer/answer/9866151) ask for the core of the experience within the first seconds, with title screens and logos kept few.\",",
+    "\"To choose what opens the video, take the benefit at the core of what the product promises its users, as agreed for the product, and the moment in the product's use where that benefit shows most plainly, such as a comment landing beside the exact line it's about.\",",
+    "\"To check, take the video's first frame, such as with `ffmpeg -frames:v 1`, and ask whether a reader who sees only it can tell what the product does for them.\"",
+    "\"To fit the size, choose the frame size by the width at which the README's page shows the video, such as 1280 by 720, and lower the bit rate before the frame size, as a smaller frame blurs the text that the scenes are about.\",",
+    "\"To check, watch each scene alone with the sound off and say its benefit back in one sentence. Where you can't, or you say two, cut the scene to one benefit.\""
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "\"To keep the first seconds on the benefit, start where the benefit happens, and leave each step that sets the product up to the README's text, such as the command that starts it.\",",
+    "\"To choose the scenes, list the benefits that the product promises its users, as agreed for the product, and keep each that a viewer feels only by seeing it happen, such as a fix that appears on the screen, as the README's text tells the rest as well.\",",
+    "\"For each scene, choose the moment of the trouble that the benefit ends and the moment of the result, and keep between them only what the viewer needs to see the one lead to the other, as the README's text holds the steps.\",",
+    "\"To check, watch with the sound on, and ask of each sound which change on the screen it comes with. Remove each sound that comes with none.\""
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "\"what\": \"Does each scene show one benefit that the product promises its users, as it happens in work like theirs, from where they'd be stuck without it to what they get?\",",
+    "\"what\": \"Is each screen, answer, and result in the video what the product, and each tool it works with, really gives as it now stands?\",",
+    "\"what\": \"Does the video end on one message, held on the screen, that says in the viewer's words what working with the product gives them?\","
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N2",
+   "good_when": "A maker who plans a video of many benefits, such as spot's review core with cards, HTML Point, and Translate, knows how long the whole video and each scene may run so that a README reader stays to the closing message, and a judge can tell a video that runs too long for that. Today the factors hold the reader for the first seconds and give each text time to read, but nothing bounds the length, though both cited guides do: App Store's says each preview can be up to 30 seconds long, and Google Play's says to keep videos short and concise because only the first 30 seconds autoplays."
+  }
+ ]
+}

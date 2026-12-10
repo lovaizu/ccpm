@@ -24,7 +24,8 @@
       "task": "Make the best practice of a concept movie for a product's README at .rn/best-practices/concept-video/, from a light search of widely accepted guides and real examples, so that the video is judged by it and remade by it later.",
       "kind": "meta",
       "entry": "01-content",
-      "next": "evaluator"
+      "next": "orchestrator",
+      "evaluated": 1
     },
     {
       "id": "002",
