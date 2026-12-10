@@ -1,9 +1,9 @@
 // The form of the records of Claude Code's real replies that record.ts writes in recorded/, one for
 // each case, and the double of the mod replays.
 import { ID } from "./case";
-import goldenPath from "./recorded/golden-path/claude-code-2.1.334.json" with { type: "json" };
-import prDiff from "./recorded/pr-diff/claude-code-2.1.337.json" with { type: "json" };
-import question from "./recorded/question/claude-code-2.1.335.json" with { type: "json" };
+import goldenPath from "./recorded/golden-path/claude-code-2.1.341.json" with { type: "json" };
+import prDiff from "./recorded/pr-diff/claude-code-2.1.341.json" with { type: "json" };
+import question from "./recorded/question/claude-code-2.1.341.json" with { type: "json" };
 
 /**
  * Claude Code's reply to one message of a case of case.ts: the message's `name`, the `prompt` that

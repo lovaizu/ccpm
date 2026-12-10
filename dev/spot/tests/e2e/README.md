@@ -139,14 +139,11 @@ the record that the unit tests' double of gh replays,
 
 The replies come from a record of each case in [recorded/](recorded/), whose `how` says how
 [record.ts](record.ts) got them from `claude -p` on the case's own prompts, each case in a session
-of its own on a fresh demo project, as each run starts from one. Beside the session, record.ts
-runs a mod of its own that takes each subagent's report as `hooks/register.ts` does, so that the
-report reaches the session only in a turn of its own, in the prompt that the mod gives it in.
-
-<!-- TODO(rn@ccpm): task 002 of the steering makes each case's record again by this record.ts on
-Claude Code 2.1.341. The records in recorded/ come from the record.ts before it, which took the
-subagent's report for the answer, and the pull request's diff's record holds the comment on the
-added line before it named the version. -->
+of its own on a fresh demo project, as each run starts from one. The session reads none of the
+settings, plugins, or CLAUDE.md of the user who records it, so that the replies follow no
+instruction that a user of spot doesn't share. Beside the session, record.ts runs a mod of its own
+that takes each subagent's report as `hooks/register.ts` does, so that the report reaches the
+session only in a turn of its own, in the prompt that the mod gives it in.
 
 The double replays only the replies of its run's case, and posts them in the forms and the order of
 `hooks/register.ts` for a prompt that comes while the session is idle:

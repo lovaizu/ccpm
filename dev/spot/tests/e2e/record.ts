@@ -82,6 +82,10 @@ function turn(text: string): { model: string; said: string } {
       "stream-json",
       "--verbose",
       ...(isStarted ? ["--resume", session] : ["--session-id", session]),
+      // The recording user's own settings, plugins, and CLAUDE.md would steer the session by
+      // instructions that no other user of spot shares, such as where to commit a fix.
+      "--setting-sources",
+      "project,local",
       "--plugin-dir",
       plugin,
       "--permission-mode",
@@ -170,7 +174,7 @@ try {
 const recording: Recording = {
   claudeCode: version,
   model,
-  how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${version} in one session, on tidy as ${relative(REPOSITORY, played.project)} makes it, with --permission-mode bypassPermissions and a mod of record.ts's own, loaded by --plugin-dir, that took each report of a subagent of the session, as hooks/register.ts takes it: each message of the case ${played.slug} of case.ts as spot's mod submits it, framed as Claude Code frames a plugin's prompt, with hooks/handoff.ts's note beside it in a system reminder; where the turn handed the message to a subagent, the subagent's report in a turn of its own, in hooks/commands.ts's reportText, framed and noted as the message was; the last text of each turn and the report, and each tracked file that the turns and the subagent changed, with its text after them.`,
+  how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${version} in one session, on tidy as ${relative(REPOSITORY, played.project)} makes it, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and a mod of record.ts's own, loaded by --plugin-dir, that took each report of a subagent of the session, as hooks/register.ts takes it: each message of the case ${played.slug} of case.ts as spot's mod submits it, framed as Claude Code frames a plugin's prompt, with hooks/handoff.ts's note beside it in a system reminder; where the turn handed the message to a subagent, the subagent's report in a turn of its own, in hooks/commands.ts's reportText, framed and noted as the message was; the last text of each turn and the report, and each tracked file that the turns and the subagent changed, with its text after them.`,
   replies,
 };
 writeFileSync(out, `${JSON.stringify(recording, null, 1)}\n`);
