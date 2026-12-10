@@ -22,7 +22,9 @@
     {
       "id": "004",
       "task": "Say in plugins/rn/domain/orchestrator.md, at the rule to commit and push the work at each role's end, that the orchestrator commits at each role's end and pushes once no role is under way, with the reason that the push runs the repository's whole checks, which would fail on a running role's half-made change and slow the roles beside it; the other ends of a purpose, such as the aim the user agreed to or a stop, still push at once.",
-      "kind": "prompt"
+      "kind": "prompt",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "005",
