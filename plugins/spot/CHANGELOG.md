@@ -7,11 +7,16 @@
 - When Claude Code asks you to choose while it answers a comment, you answer on a card in that comment's thread.
 - **PR** in the page's header lets you comment on your pull request's changes, and Claude Code pushes each fix to it.
 - An HTML file opens as it works in your browser, and **Point** picks an element of it, such as a slide, for a comment.
+- **Translate** shows a text file that isn't code in the page's language when the file is in the other of English and Japanese.
 
 ### Changed
 
 - The keys that send a comment or a reply show at the bottom right of its field, or a send button where no key sends.
 - spot needs Claude Code 2.1.337 or later, so update Claude Code if yours is older.
+
+### Removed
+
+- The page no longer shows text that says what its UI already shows, such as tooltips and the guidance in an empty pane.
 
 ## [0.2.0] - 2026-12-03
 

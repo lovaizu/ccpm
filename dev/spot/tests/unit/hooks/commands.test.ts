@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { idOfPrompt, routeOf } from "../../../../../plugins/spot/hooks/commands";
+import { translatedOf, translateRequest } from "../../../../../plugins/spot/hooks/translate";
 import { thrown } from "../thrown";
 
 const ID = "16327cd5-aec0-48d6-8720-7627ac96265f";
@@ -25,6 +26,14 @@ test("Given the scripts' commands, when their routes are read, then each runs it
     { to: "script", script: "pr" },
     { to: "script", script: "diff" },
   ]);
+});
+
+test("Given translate, when its route is read, then it asks a model for Haiku's translation of the block", () => {
+  expect(routeOf("translate")).toEqual({
+    to: "model",
+    request: translateRequest,
+    result: translatedOf,
+  });
 });
 
 test("Given compact and clear, when their routes are read, then each runs Claude Code's slash command of its name", () => {

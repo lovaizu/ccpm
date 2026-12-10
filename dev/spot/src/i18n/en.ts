@@ -51,16 +51,13 @@ const en = {
     hint: (said: string) => `Context used: ${said}`,
     menu: "Context used, compact or clear conversation",
     compact: "Compact conversation",
-    compactDoes: "Summarizes the conversation so far to free up context.",
     compactWaits: "Compacts once Claude Code is idle",
     compacting: "Compacting",
     clear: "Clear conversation",
-    clearDoes: "Starts a new conversation. Threads on this page stay.",
     clearWaits: "Clears once Claude Code is idle",
     clearing: "Clearing",
   },
   file: {
-    pick: "Select a file, then click a line to comment, Shift+click for a range, or + for the whole file. Markdown opens rendered: click a block or a table cell to comment, or switch to Source. An HTML file opens as it looks: turn on Point in its header, then click an element to comment.",
     loading: "Loading file",
     empty: "This file is empty.",
     view: "File view",
@@ -68,7 +65,7 @@ const en = {
     source: "Source",
     rendered: "Rendered",
     point: "Point",
-    pointDoes: "Click a part of the page to comment on its source lines. Esc stops.",
+    translate: "Translate",
     pickedChanged:
       "spot: this file changed after the page showed it, so the part you picked may be on other lines now. Pick again once the page shows the file as it is now.",
     pickedOutside:
@@ -79,7 +76,6 @@ const en = {
     diagramFailed: "Can't draw this Mermaid diagram:",
   },
   diff: {
-    pick: "Select a changed file, then click a line of its diff to comment, Shift+click for a range on the same side, or + for the whole file.",
     loading: "Loading diff",
     same: "This file has no change in the pull request.",
   },
@@ -127,16 +123,11 @@ const en = {
     ask: "Ask Claude Code",
     clear: "Clear comments",
     clearing: "Clearing comments",
-    empty: "Comments you send show here as threads, next to what they're about.",
-    noQuestion:
-      "Press + to ask Claude Code anything, with no file open. Its answer shows here in a thread.",
     newAnswer: "New answer",
     fold: "Collapse thread",
     above: (count: number) => `Previous thread (${count} above)`,
     below: (count: number) => `Next thread (${count} below)`,
     askTitle: (count: number) => `Delete ${count === 1 ? "1 thread" : `${count} threads`}?`,
-    askDoes: (path: string) => `Deletes every thread on ${path}. Threads on other files stay.`,
-    askDoesQuestions: "Deletes every question asked with no file open. Threads on files stay.",
     cancel: "Cancel",
   },
   message: {
@@ -160,7 +151,6 @@ const en = {
     taken: "Received. Claude Code takes it next.",
     resolve: "Resolve",
     resolving: "Resolving",
-    resolveDoes: "Removes the thread from the page",
   },
   choice: {
     card: "Claude Code's question",

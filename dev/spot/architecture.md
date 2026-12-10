@@ -24,8 +24,10 @@ flowchart LR
   subgraph BR["The user's browser"]
     P["Page"]
     H["HTML file in a sandboxed frame, with the picker first in it"]
+    L["The browser's localStorage: each translation"]
   end
   O["Other sites, such as a content delivery network (CDN)"]
+  HK["Claude Haiku, through Claude Code's own client"]
   W[".spot/state.json at the repository's top"]
   D["spot's data folder: preferences.json and the socket"]
   SK -->|call| T
@@ -33,9 +35,11 @@ flowchart LR
   M <-->|"function hooks: prompt.submit, turn.start, turn.complete, agent.spawn, agent.report, tool.call of AskUserQuestion"| S
   M -->|"spawns bun with SPOT_TOKEN, SPOT_ADDRESS, SPOT_PORT, SPOT_SOCKET, SPOT_DATA"| B
   M -->|"HTTP over a Unix socket: GET /commands every 250 ms, POST /results, /progress, /interims, /handoffs, /answers, /questions, /choices, /session, /stop"| B
+  M -->|"$.model.complete: one block of a file's prose, the page's language, and the block's form"| HK
   P -->|"HTTP with X-Spot-Token: POST /api/commands, PUT /api/view, PUT /api/preferences, POST /api/choices, DELETE /api/threads/id, GET /api/images/path, GET /api/html?path"| B
   B -->|"SSE on GET /api/events: ready, thread, result, session, changed, resolved"| P
   P -->|"opens at the file's address, then posts: point, reload, restore"| H
+  P <-->|"reads a block's translation before asking for it, writes each that comes"| L
   H -->|"posts: picked, point off, used, place"| P
   H -->|"HTTP GET /html/key/path, with no token: the file, and each file of its folder that it loads"| B
   H -->|"loads what the file names, as a browser does"| O
@@ -49,8 +53,9 @@ one does to another, with what it hands on. A subgraph holds what runs in one pl
 As the session starts, the mod gives it the tools that the skills call. `mcp__spot__start` spawns
 the server and gives the page's address. The mod then pulls the page's commands and routes each by
 `hooks/commands.ts`: a comment or a reply becomes a prompt, `compact` and `clear` run as slash
-commands, and `tree`, `file`, `keys`, `pr`, and `diff` run as scripts of `plugins/spot/scripts`.
-Each result, step, and answer goes back to the server, which sends it to the page as an event.
+commands, `tree`, `file`, `keys`, `pr`, and `diff` run as scripts of `plugins/spot/scripts`, and
+`translate` goes to Haiku as one completion. Each result, step, and answer goes back to the server,
+which sends it to the page as an event.
 
 A switch in the page's header picks one of two modes. Local shows the repository's files as they
 stand, and PR shows the files that the branch's pull request changes. In PR mode, the page asks
@@ -75,6 +80,16 @@ the file's source. The picker is a script that the server puts first into each H
 sends. The picker answers for telling the page what the user picked and where in the file the user
 was. The page answers for which source lines a pick stands for, and for when to show the file
 again.
+
+Each file opens as written. A Markdown file and a text file, which the page shows in plain ink
+rather than colored as code, have Translate in their header. Where the user turns on Translate and
+the file's prose is in the other of English and Japanese, the page shows that prose in the page's
+language. The page answers for which files are text, which language the file's prose is in, which
+of its blocks are prose, and where each translation shows. A block's form says whether the
+block is Markdown or plain text. The mod answers for what it asks Haiku of a block, and Haiku puts
+the block's words into the page's language. Each translation shows in the element of its block,
+which still names the block's source lines, so a comment on it goes on as one on the block as
+written does.
 
 A question to choose that the main loop asks in the turn of a comment or reply goes to the server
 too. The server shows the question as a card in that comment's thread. The page's answer comes back
@@ -208,6 +223,59 @@ sequenceDiagram
   P->>H: open a new frame at the address and that #
   P->>H: restore, how far each element was scrolled
   Note over H: The picker scrolls each element back while the file lays out, until the user acts
+```
+
+## A file's prose in the page's language
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant P as Page
+  participant L as Browser's localStorage
+  participant B as Bun server
+  participant M as Mod
+  participant K as Claude Haiku
+  U->>P: open a Markdown file or a text file, or switch between a file and its diff
+  Note over P: the file shows as written, and no block goes to Haiku
+  U->>P: turn on Translate, in the header of a Markdown file in its rendered view or rendered diff, or of a text file
+  alt its prose is written in the page's language, or holds no letter
+    Note over P: the file shows as written, and no block goes to Haiku
+  else its prose is written in the other language
+    Note over P: a text file shows by its paragraphs, on the sheet of a document
+    loop each paragraph and heading of a Markdown file, or each paragraph of a text file, down the file
+      P->>L: read the block's translation into the page's language
+      alt the browser keeps it
+        L-->>P: the translation
+      else the browser keeps none
+        Note over P: the block shows as written, and waits its turn, at most 8 asked at once
+        alt the link to the session stands until the block's result comes
+          P->>B: POST /api/commands, translate: the block, the page's language, and its form
+          M->>B: GET /commands
+          B-->>M: the translate command, with its id
+          Note over M: The mod asks Haiku at once, even while a turn runs
+          M->>K: one completion, with no tools
+          alt Haiku gives the translation
+            K-->>M: the block in the page's language
+            M->>B: POST /results, the translation
+            B-->>P: SSE result
+            P->>L: keep the translation
+          else Haiku gives none
+            K-->>M: the reason it gives none
+            M->>B: POST /results, why
+            B-->>P: SSE result
+            Note over P: the block stays as written, and a notice says why, once for each reason
+          end
+        else the link to the session ends before the block goes or its result comes
+          Note over P: The page finds the event stream ended, and fails the block itself, as no result comes. The block stays as written, and one notice says that the link ended
+        end
+      end
+      Note over P: the translation shows in place of the block's words, in the element that names the block's source lines
+    end
+  end
+  U->>P: press a translated block
+  Note over P,B: The comment names the block's source lines, and goes on as in a comment's way through the session
+  U->>P: turn off Translate
+  Note over P: the file shows as written again, and a text file shows by its lines
 ```
 
 ## Decisions
@@ -422,6 +490,58 @@ sequenceDiagram
 - **The page runs no more than one `pr` at a time, and the changes that come during a run share
   the next run.** Each run asks gh over the network. A fix writes many files at once, and each file
   would otherwise start a run of its own.
+- **The mod asks Haiku to translate a file's prose through `$.model.complete`, in one call with no
+  tools on Claude Code's own credentials.** The call starts sooner and costs less than a
+  subagent, and shows neither in the session's conversation nor in its list of agents, so the
+  user's talk with Claude Code holds none of it. The file's text goes only to Claude Code, which
+  already holds the user's work. Each call counts toward the session's cost, which spot's README
+  states for the user.\
+  Over: a subagent, which starts later, costs more, and shows in the conversation and the list of
+  agents. Over the browser's own translator too, whose result the user found reading poorly.
+- **The mod asks Haiku for a translation on taking the command, even while a turn runs.** A
+  completion isn't a prompt of the session, so it waits for no turn, and the file reads in the
+  page's language while Claude Code is still busy with a turn.
+- **Each file opens as written, and its prose goes to Haiku only once the user turns on Translate
+  in the file's header.** The user sometimes reviews a file by its words as written, and a file
+  that they never translate costs nothing. Translate turns off when the user opens another file or
+  switches between a file and its diff. In PR mode, a Markdown file's rendered diff has Translate
+  too. A text file's diff shows its lines with no Translate, as no one has asked to translate one.\
+  Over: translating each file in the other language as it opens, which left the user no way to read
+  a rendered file as written.
+- **The page takes a file as Markdown or HTML by its extension, as code where it colors the file's
+  language, and as text otherwise, such as a `.txt` or `.log` file or one with no extension.** The
+  one choice decides both whether the page colors a file and whether its prose translates. A file
+  colored as code stays as written. Each file in plain ink, which the user reads as text, has
+  Translate. So a file in a language whose grammar the page doesn't carry counts as text too.\
+  Over: `.txt` files alone, which left a `.log` file and a file with no extension as written, though
+  the user reads them as text.
+- **Only prose goes to Haiku: each paragraph and heading of a Markdown file, and each paragraph of
+  a text file, between its blank lines.** Code, diagrams, formulas, tables, and raw HTML stay
+  as written, as do code files, HTML files, and the Source view, so what the user reviews of them is
+  exactly what the file holds. Each block goes alone, and its translation shows in place of its
+  words within the element of the block, so a comment on it names the source lines that the block
+  comes from, and Claude Code finds what the user read. A text file shows by its lines while
+  Translate is off, as code does. While Translate is on, the text file shows by its paragraphs, as
+  Haiku takes a paragraph whole.
+- **The page judges the language of a file over all its prose, counting each Japanese character
+  as much as an English word, and sends no block of a file written in the page's language.** A
+  sentence in Japanese holds about as many characters as the same sentence in English holds words.
+  So a word of the other language among the prose doesn't change the file's language, and a file
+  that the user already reads costs nothing.
+- **The page asks Haiku for at most 8 blocks at once, in the order that the file reads.** The top
+  of the file reads in the page's language first, and a long file sends no burst of requests that
+  the API's rate limit turns away.
+- **The browser's localStorage keeps each translation, by the page's language, the block's form,
+  and the block's text, beyond the page's life.** A translation is the page's alone: the page asks
+  for it and reads it, and it rests on the block's text and the page's language, not on the work
+  that `.spot/` keeps. So the browser keeps it with no route of the server and no file of its own.
+  Each block goes to Haiku once in each language, and a file opened again, or edited by Claude
+  Code, sends only the blocks whose text Haiku hasn't translated yet. Where the browser's storage
+  for the page is full, the page clears the translations that it kept, as a block read again only
+  goes to Haiku once more.
+- **A block whose translation fails stays as written, and a notice gives the reason, once for each
+  reason.** The file still reads whole. When the link to the session ends, every waiting block
+  fails for that one reason, so one notice says it.
 - **A question to choose shows on the page only where the main loop asks it in the turn of a
   comment or reply, as a card in that comment's thread.** The user is talking in that thread then,
   so the card shows beside what the question comes from. A turn that the user starts in the

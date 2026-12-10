@@ -1,8 +1,7 @@
 // How a button with a word looks and acts: filled with the spot's pink for the action that sends or
-// confirms, else quiet, and saying what it says beyond its word in a tooltip.
+// confirms, else quiet.
 import { Button as UiButton } from "@ui-sdk/solid/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
-import { type ComponentProps, type ParentProps, Show } from "solid-js";
+import type { ComponentProps, ParentProps } from "solid-js";
 
 /**
  * The classes of a button with a word, filled where `primary` is true and quiet where it isn't,
@@ -22,7 +21,7 @@ export function buttonClass(primary: boolean, small = false): string[] {
  * where `small` is true, as among the header's controls, or 32px tall in the body's. It's disabled
  * while `disabled` is true. `onClick` runs on a press, and a Promise it returns keeps the button
  * pending, ignoring presses, until it settles, with `pendingAnnouncement` told to screen readers
- * after a second. `hint`, where given, describes it in a tooltip, and to screen readers.
+ * after a second.
  */
 export default function Button(
   props: ParentProps<{
@@ -31,12 +30,10 @@ export default function Button(
     disabled?: boolean;
     onClick: ComponentProps<typeof UiButton>["onClick"];
     pendingAnnouncement?: string;
-    hint?: string;
   }>,
 ) {
-  const button = (trigger: Record<string, unknown> = {}) => (
+  return (
     <UiButton
-      {...trigger}
       class={buttonClass(props.primary === true, props.small === true)}
       data-variant={props.primary === true ? "solid" : undefined}
       disabled={props.disabled}
@@ -45,15 +42,5 @@ export default function Button(
     >
       {props.children}
     </UiButton>
-  );
-  return (
-    <Show when={props.hint} fallback={button()}>
-      {(hint) => (
-        <Tooltip type="description">
-          <TooltipTrigger render={(trigger) => button(trigger)} />
-          <TooltipContent class="rounded-control text-small">{hint()}</TooltipContent>
-        </Tooltip>
-      )}
-    </Show>
   );
 }
