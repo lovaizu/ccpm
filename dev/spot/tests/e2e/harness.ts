@@ -39,7 +39,6 @@ export type Spot = {
   then: (name: StepName, check: () => Promise<unknown>) => Promise<void>;
 };
 
-// A port that no program listens on as the run starts.
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const probe = createServer();
@@ -66,7 +65,6 @@ function serve(project: string, env: Record<string, string>, log: string): Promi
   });
 }
 
-// Stops what the run started, at its end however it ended.
 async function stopAll(mod: ModDouble, server: ChildProcess): Promise<void> {
   await mod.stop();
   const exited = new Promise((resolve) => server.once("exit", resolve));

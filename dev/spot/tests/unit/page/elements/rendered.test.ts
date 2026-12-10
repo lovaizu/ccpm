@@ -37,7 +37,6 @@ function elementsOf(
   return found;
 }
 
-// The marks of `marks` that are leaves, in the order they were made.
 function leavesOf(marks: Map<string, Mark>): Extract<Mark, { kind: "leaf" }>[] {
   return [...marks.values()].filter((mark) => mark.kind === "leaf");
 }

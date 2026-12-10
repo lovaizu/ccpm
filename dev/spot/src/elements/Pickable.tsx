@@ -21,7 +21,6 @@ const FRAME: Record<Kind, string> = {
   cell: "h-full",
 };
 
-// What holds the element's own content in each kind.
 const CONTENT: Record<Kind, string> = {
   line: "flex-1 pr-4 whitespace-pre",
   block: "",

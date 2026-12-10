@@ -62,7 +62,6 @@ function told(stream: string): Told {
   return { model, said: said.trim(), report: report?.trim() };
 }
 
-// The files of the demo project that git tracks, by path, with their text.
 function files(): Map<string, string> {
   const listed = Bun.spawnSync(["git", "ls-files"], { cwd: project }).stdout.toString();
   const paths = listed.split("\n").filter((path) => path !== "");

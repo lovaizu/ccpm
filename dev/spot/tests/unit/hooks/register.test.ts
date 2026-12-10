@@ -22,12 +22,10 @@ const SESSION = {
   context: { tokens: 44515, window: 1000000, percent: 4 },
 };
 
-/** The text of each notice that spot showed the user, in order. */
 function toasts(engine: Engine): unknown[] {
   return engine.argsOf("ui.toast").map(([text]) => text);
 }
 
-/** The token that the server was started with. */
 function tokenOf(engine: Engine): string {
   const spawned = engine.argsOf("process.spawn")[0]?.[0] as
     | { env: { SPOT_TOKEN: string } }

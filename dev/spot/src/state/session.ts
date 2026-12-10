@@ -22,7 +22,6 @@ const [link, setLink] = createSignal<Link>("connecting");
 const [session, setSession] = createSignal<Session>();
 const [version, setVersion] = createSignal<string>();
 
-// How long the page waits before it tries the link again, once it has ended.
 const RETRY_MS = 2000;
 
 // Tells the user once, as the link ends, and not again at each try that fails after.

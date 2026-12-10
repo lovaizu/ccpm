@@ -8,7 +8,6 @@ function request(path: string, method: string, headers: Record<string, string>):
   return new Request(`${PAGE}${path}`, { method, headers: { Host: EXPECTED.host, ...headers } });
 }
 
-// The status and text of a refusal, or undefined where the guard lets the request in.
 async function answerOf(refusal: Response | undefined) {
   return refusal && { status: refusal.status, text: await refusal.text() };
 }

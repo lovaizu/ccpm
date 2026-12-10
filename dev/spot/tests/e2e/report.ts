@@ -28,7 +28,6 @@ export type Report = {
   cases: { slug: string; runs: number; counted: number; values: Value[] }[];
 };
 
-// Each run's folder in `records`, by its name: a folder that holds a run's run.json.
 function runsIn(records: string): string[] {
   return readdirSync(records, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(join(records, entry.name, RECORDS.run)))

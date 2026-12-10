@@ -43,7 +43,6 @@ mock.module("virtual:file-routes", () => ({
   pageRoutes: buildRouteTree(scanned.filter((entry) => entry.page)).map(delivered),
 }));
 
-// Shows the page's router at `path` of the browser's history, and gives what it shows.
 async function shownAt(path: string): Promise<string> {
   const { Router } = await import("../../../src/router");
   history.replaceState(null, "", path);

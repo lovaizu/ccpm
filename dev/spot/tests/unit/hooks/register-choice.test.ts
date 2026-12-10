@@ -26,7 +26,6 @@ async function pullChoice(engine: Engine, id: string, answers: Record<string, st
   await settle();
 }
 
-/** Has the mod pull once with no command from the page. */
 async function pullNone(engine: Engine): Promise<void> {
   await pull(engine, "http.fetch, the commands, none");
 }

@@ -286,7 +286,6 @@ class Recorder:
         self.ended = time.time()
 
     def now(self):
-        """Gives the time since the recording started, in seconds."""
         return time.time() - self.began
 
     def sound(self, name, length=None, at=None):
@@ -294,7 +293,6 @@ class Recorder:
         self.sounds.append((name, self.now() if at is None else at, length))
 
     def wait(self, seconds):
-        """Waits, letting frames come."""
         self.page.wait_for_timeout(int(seconds * 1000))
 
     def chapter(self, title, words):
@@ -387,7 +385,6 @@ def open_page(rec, url):
 
 
 def lane(page):
-    """Gives the lane of threads."""
     return page.locator("#lane")
 
 
@@ -692,7 +689,6 @@ class Camera:
         return (cx, cy, zoom)
 
     def at(self, t):
-        """Gives the view at time `t`."""
         start, view = self.views[0]
         before = view
         for at, next_view in self.views[1:]:
@@ -710,7 +706,6 @@ class Camera:
 
 
 def font(name, size):
-    """Gives Inter's face `name` at `size`."""
     return ImageFont.truetype(str(FONTS / f"{name}.otf"), size)
 
 

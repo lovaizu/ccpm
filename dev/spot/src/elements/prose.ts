@@ -55,7 +55,6 @@ const SHARED: Record<string, string> = {
   tr: "[tbody>&:nth-child(2n)]:bg-canvas",
 };
 
-// What each look adds: the size of the text, of each heading, and the room around each block.
 const LOOKS: Record<Look, Record<string, string>> = {
   document: {
     root: "text-document",

@@ -23,10 +23,8 @@ function run(top: string, params: unknown) {
 // The diff of a.txt from "one" to "two", as git writes it with no setting of the user's.
 const ONE_TO_TWO =
   "diff --git a/a.txt b/a.txt\nindex 5626abf..f719efd 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-one\n+two\n";
-// The sides of a file that reads "one" at the base and "two" in the working tree.
 const ONE_AND_TWO = { old: "one\n", new: "two\n" };
 
-// A repository whose a.txt reads "one" at `base` and "two" in the working tree.
 function oneToTwo(): { top: string; base: string } {
   const made = newBase({ "a.txt": "one\n" });
   writeFileSync(join(made.top, "a.txt"), "two\n");

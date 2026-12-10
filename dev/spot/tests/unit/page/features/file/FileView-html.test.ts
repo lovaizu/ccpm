@@ -68,7 +68,6 @@ const point = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? 
 const isPointing = () => point()?.getAttribute("aria-pressed") === "true";
 const form = () => page?.querySelector("textarea")?.getAttribute("aria-label") ?? null;
 
-// Lets the page and the frame settle after `act`.
 async function after(act: () => void): Promise<void> {
   act();
   flush();
@@ -76,7 +75,6 @@ async function after(act: () => void): Promise<void> {
   flush();
 }
 
-// Has the server answer the frame's address as it did for the deck.
 function replyAddress(): void {
   reply("GET /api/html, a deck");
 }
@@ -139,10 +137,8 @@ async function changeDeck(text: string): Promise<void> {
   await after(() => {});
 }
 
-// What the frame's deck says in its h1.
 const shownTitle = () => frameDocument().querySelector("h1")?.textContent;
 
-// Chooses the view `name` in the file's header.
 function choose(name: "Source" | "Rendered"): void {
   const option = [...(page?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])].find(
     (each) => each.textContent === name,
@@ -150,7 +146,6 @@ function choose(name: "Source" | "Rendered"): void {
   option?.click();
 }
 
-// Clicks the part that `selector` finds in the frame.
 function clickInFrame(selector: string): void {
   frameDocument().querySelector<HTMLElement>(selector)?.click();
 }

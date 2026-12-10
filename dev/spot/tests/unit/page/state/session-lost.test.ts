@@ -19,7 +19,6 @@ globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   return browserFetch(input, init);
 }) as typeof fetch;
 
-// Resolves once the page has asked for the stream `count` times in the case.
 async function triesReach(count: number): Promise<void> {
   while (tries.length < count) await Bun.sleep(10);
   await settle();

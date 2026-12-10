@@ -48,7 +48,6 @@ type Way =
 
 const ways: Way[] = [];
 
-// Each test starts with no request asked and no reply waiting.
 afterEach(() => {
   asked.length = 0;
   ways.length = 0;

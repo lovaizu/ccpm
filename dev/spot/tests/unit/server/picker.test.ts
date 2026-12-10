@@ -45,7 +45,6 @@ beforeEach(() => {
   for (const type of ["click", "pointerdown", "keydown"]) document.addEventListener(type, hear);
 });
 
-// Each test ends once the browser has delivered what the picker told the page.
 afterEach(async () => {
   await delivered();
   // A part still scrolling back scrolls no further once the user acts.

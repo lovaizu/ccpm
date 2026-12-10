@@ -10,7 +10,6 @@ import { newFolder } from "../folders";
 
 const PILOTS = join(import.meta.dir, "..", "..", "e2e", "records", "pilot");
 
-// The Thens of the case `played`, in order.
 function thensOf(played: Case): string[] {
   return played.steps.filter((step) => step.kind === "then").map((step) => step.name);
 }
@@ -24,17 +23,14 @@ function run(records: string, name: string, played: Case = GOLDEN_PATH): string 
   return folder;
 }
 
-// Puts a copy of the question's pilot's records in `records` as the run `name`.
 function asked(records: string, name: string): void {
   run(records, name, QUESTION);
 }
 
-// Puts a copy of the pull request's diff's pilot's records in `records` as the run `name`.
 function reviewed(records: string, name: string): void {
   run(records, name, PR_DIFF);
 }
 
-// Puts a copy of the rendered diff's pilot's records in `records` as the run `name`.
 function rendered(records: string, name: string): void {
   run(records, name, PR_RENDERED);
 }

@@ -8,7 +8,6 @@ import { t } from "../i18n/language";
 import CodeBlock from "./CodeBlock";
 import { untilStale, whyOf } from "./settled";
 
-// KaTeX with its styles, fetched once a formula first shows.
 let katex: Promise<typeof import("katex").default> | undefined;
 function katexOf() {
   katex ??= Promise.all([import("katex"), import("katex/dist/katex.min.css")]).then(

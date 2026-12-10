@@ -6,7 +6,6 @@ import { Show } from "solid-js";
 import { t } from "../../i18n/language";
 import { version } from "../../state/session";
 
-// spot's repository, where its source and its license lie.
 const REPOSITORY = "https://github.com/lovaizu/ccpm";
 // The licenses of the packages that the page bundles, which its build writes beside the page.
 const THIRD_PARTY = "/LICENSES.md";
