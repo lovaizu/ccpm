@@ -64,7 +64,8 @@
     "The root README's lines on rn and overnight stay rewritten in this pull request, as the user's comment on them asked that the README's lines on the plugins say what a reader wants to know.",
     "The page-wide removal of text that says what the UI shows is something users notice, so the CHANGELOG says it, and DESIGN.md keeps the decision and why, as the user asked for it.",
     "The pull request's title and description say what it now does, once the inspection's mends are in.",
-    "The second inspection found that DESIGN.md names the page's developer as the one who chose the rule on UI text, and that its reason for what stays, that the page shows it nowhere else, fits Esc and Shift+click too, which the user chose to take out; a task gives each thing that stays its own reason and wraps a comment past the width of 100. Esc and Shift+click stay out, as the user confirmed taking out the guidance that held them."
+    "The second inspection found that DESIGN.md names the page's developer as the one who chose the rule on UI text, and that its reason for what stays, that the page shows it nowhere else, fits Esc and Shift+click too, which the user chose to take out; a task gives each thing that stays its own reason and wraps a comment past the width of 100. Esc and Shift+click stay out, as the user confirmed taking out the guidance that held them.",
+    "The user found the CHANGELOG's lines long; as .claude/rules/plugin-development.md gives each change one short sentence and leaves how it works to the README, each line of this work is one short sentence."
   ],
   "rn": "0.15.0"
 }
