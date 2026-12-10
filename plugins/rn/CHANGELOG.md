@@ -32,7 +32,7 @@
 
 ### Fixed
 
-- In `bypassPermissions` mode, an rn run no longer stops at an approval prompt, and asks you in the conversation for a step it can't take without one.
+- In `bypassPermissions` mode, an rn run asks you in the conversation for a step that needs your approval, in place of stopping at an approval prompt.
 
 ## [0.13.0] - 2026-11-29
 
@@ -41,7 +41,7 @@
 - rn asks about your request one question at a time, each with its recommendation, and never asks what your request, issue, or repository already says.
 - rn never asks again what you've settled, such as the languages it talks and writes in.
 - You get the least that runs early, and each report says in your terms what's left and why the plan changed.
-- You see each part you choose before anything rests on it, and a question to rn gets its answer with why, changing nothing.
+- You see each part you choose before anything rests on it, and rn answers your question with why, changing nothing.
 - rn works and pushes on the branch you start it on, and after you update rn, run `/rn:up` to bring your work up to the new version.
 - rn proposes a best practice for a kind of part that has none, and an architecture for the decisions that kind needs, both kept in your repository.
 - Where AI evaluators still find something after two tries, rn asks you only if the mend would change something you decided.
@@ -53,7 +53,7 @@
 - rn pushes its work to GitHub as it goes, so nothing stays only on your computer.
 - Where AI evaluators still find something after two tries, rn asks you whether to mend it now.
 - rn refactors and reviews its pull request before it proposes the merge.
-- rn offers only ways to make your request whose license, upkeep, and standing hold.
+- To make your request, rn offers only ways whose license, upkeep, and standing hold.
 - rn works in a worktree you agree to, apart from your own work.
 
 ## [0.11.0] - 2026-11-25
@@ -72,7 +72,7 @@
 
 ### Changed
 
-- You sign off a plan before rn makes anything, and rn remakes each deliverable until its evaluators pass it.
+- You sign off a plan before rn makes anything, and rn remakes each part until its evaluators pass it.
 - rn works in its own worktree, so you keep working meanwhile.
 
 ## [0.9.0] - 2026-10-06

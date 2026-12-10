@@ -7,7 +7,7 @@
 - When Claude Code asks you to choose while it answers a comment, you answer on a card in that comment's thread.
 - **PR** in the page's header lets you comment on your pull request's changes, and Claude Code pushes each fix to it.
 - An HTML file opens as it works in your browser, and **Point** picks an element of it, such as a slide, for a comment.
-- **Translate** shows a text file that isn't code in the page's language when the file is in the other of English and Japanese.
+- Where a text file that isn't code is in English and the page in Japanese, or the other way round, **Translate** shows the file in the page's language.
 
 ### Changed
 
@@ -47,6 +47,6 @@
 - Markdown files open rendered as GitHub renders them, and you comment on a block, a table cell, or a line of code.
 - The page colors code by its language, follows your light or dark scheme, and shows its words in English or Japanese.
 - The header shows the branch, its pull request, and the context in use, and lets you compact or clear the conversation.
-- A press on spot's name shows its version and its licenses.
+- Pressing spot's name shows its version and its licenses.
 - `/spot:dn` stops the server, and the next `/spot:up` brings back your threads.
 - Inside a Docker Sandbox, `/spot:up` gives the `sbx port publish` command that lets your host's browser reach the page.
