@@ -175,6 +175,16 @@ const ja: Messages = {
     sending: "答えを送信中",
     closed: "答えのないまま質問が閉じました。",
   },
+  permission: {
+    card: "Claude Code からの許可の確認",
+    asks: (tool) => `Claude Code が ${tool} を使う許可を求めています`,
+    allow: "許可",
+    deny: "拒否",
+    sending: "答えを送信中",
+    allowed: "ここで許可しました。",
+    denied: "ここで拒否しました。",
+    elsewhere: "ターミナルで答えたか、答えのないまま閉じました。",
+  },
   notice: {
     region: "通知",
     close: "閉じる",

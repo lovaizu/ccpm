@@ -1,8 +1,8 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs, and
-// how the user opens one, replies in it, answers its card, and resolves it, or all on a file at
+// how the user opens one, replies in it, answers its cards, and resolves it, or all on a file at
 // once.
 import { createStore } from "solid-js";
-import { answerChoice, resolveThread } from "../api/server";
+import { answerChoice, answerPermission, resolveThread } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
@@ -23,6 +23,11 @@ export type Choice = NonNullable<Exchange["choices"]>[number];
 export type Question = Choice["questions"][number];
 
 export type Answers = NonNullable<Choice["answers"]>;
+
+/** A card of a permission request, as server/permission.ts's Permission. */
+export type Permission = NonNullable<Exchange["permissions"]>[number];
+
+export type Decision = NonNullable<Permission["decision"]>;
 
 const [threads, setThreads] = createStore<Record<string, Thread>>({});
 
@@ -178,6 +183,14 @@ export async function sendAgain(id: string): Promise<Sent> {
  */
 export async function choose(id: string, answers: Answers): Promise<void> {
   await answerChoice(id, answers);
+}
+
+/**
+ * Sends `decision` on the open permission request `request` of the comment or reply `id`. Throws
+ * what `answerPermission()` of api/server.ts throws.
+ */
+export async function permit(id: string, request: string, decision: Decision): Promise<void> {
+  await answerPermission(id, request, decision);
 }
 
 /** Takes the thread `id` off the page. Throws what `resolveThread()` of api/server.ts throws. */

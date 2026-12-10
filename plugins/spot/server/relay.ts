@@ -1,7 +1,8 @@
 // What passes between the page and the mod: each command that the page sends, its answers to a
 // card among them, held until the mod takes it, and each event that the page is sent on its stream.
 import { isAnswers, questionsIn, type Answers, type Question } from "./choice";
-import { isObject, WrongMessage } from "./message";
+import { isObject, isText, WrongMessage } from "./message";
+import { isAsked, isDecision, type Asked, type Decision } from "./permission";
 import type { Ending, Progress } from "./thread";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
@@ -183,6 +184,60 @@ export function chosenOf(text: string): { id: string; answers: Answers } {
   return {
     id: idOf(message.id, "a choice"),
     answers: answersOf(message.answers, "a choice"),
+  };
+}
+
+function requestOf(request: unknown, what: string): string {
+  if (!isText(request)) {
+    throw new WrongMessage(`${what}'s "request" must be the id that the mod gave the request`);
+  }
+  return request;
+}
+
+/**
+ * Gives the id and the request of the mod's JSON, `{ "id": <a command's id>, "request": <its id>,
+ * "tool": <the tool's name>, "input": {...} }`, with a permission request that a turn or a subagent
+ * working on that command made. Throws WrongMessage, naming what it accepts, for any other text.
+ */
+export function permissionAskedOf(text: string): { id: string; asked: Asked } {
+  const { id, request, tool, input } = objectOf(text, "a permission request");
+  const asked = { request, tool, input };
+  if (!isAsked(asked)) {
+    throw new WrongMessage(
+      'a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }',
+    );
+  }
+  return { id: idOf(id, "a permission request"), asked };
+}
+
+/**
+ * Gives the id and the request of the mod's JSON, `{ "id": <a command's id>, "request": <its id> }`,
+ * with a permission request that was settled elsewhere than on the page. Throws WrongMessage, naming
+ * what it accepts, for any other text.
+ */
+export function permissionEndOf(text: string): { id: string; request: string } {
+  const message = objectOf(text, "an ended permission request");
+  return {
+    id: idOf(message.id, "an ended permission request"),
+    request: requestOf(message.request, "an ended permission request"),
+  };
+}
+
+/**
+ * Gives the id, the request, and the decision of the page's JSON, `{ "id": <a command's id>,
+ * "request": <its id>, "decision": "allow" or "deny" }`. Throws WrongMessage, naming what it
+ * accepts, for any other text.
+ */
+export function permittedOf(text: string): { id: string; request: string; decision: Decision } {
+  const message = objectOf(text, "a decision");
+  const { decision } = message;
+  if (!isDecision(decision)) {
+    throw new WrongMessage('a decision\'s "decision" must be "allow" or "deny"');
+  }
+  return {
+    id: idOf(message.id, "a decision"),
+    request: requestOf(message.request, "a decision"),
+    decision,
   };
 }
 

@@ -32,6 +32,7 @@ export async function started(): Promise<Engine> {
     "/interims",
     "/questions",
     "/choices",
+    "/permission-ends",
   ]) {
     engine.always(`http.fetch ${path}`, "http.fetch, a post to the server");
   }
@@ -59,4 +60,13 @@ export async function pull(engine: Engine, pulled: CallName): Promise<void> {
   engine.answer("http.fetch /commands", pulled);
   engine.tick();
   await settle();
+}
+
+/** Has the comment of the record go to the session while Claude Code is idle, its turn running. */
+export async function commentRunning(engine: Engine): Promise<void> {
+  engine.answer("prompt.submit", "prompt.submit, taken");
+  engine.during("prompt.submit", () =>
+    engine.raise("turn.start", eventOf("turn.start, a comment of spot's")),
+  );
+  await pull(engine, "http.fetch, the commands, a comment");
 }

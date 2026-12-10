@@ -12,6 +12,7 @@ import {
 import { expect, test } from "bun:test";
 import {
   answerChoice,
+  answerPermission,
   events,
   fetchImage,
   htmlAddressOf,
@@ -244,5 +245,26 @@ test("Given a card that took an answer already, when the page answers it, then i
   expect(await rejected(answerChoice("c1", { "Which color do you prefer?": "Blue" }))).toEqual({
     type: Error,
     message: "spot: the server returned 409: spot: the card has ended, or already took an answer",
+  });
+});
+
+test("Given an open permission request, when the page decides it, then it posts the comment's id, the request, and the decision with the token as JSON", async () => {
+  reply("POST /api/permissions");
+  await answerPermission("c1", "p1", "allow");
+  expect(asked).toEqual([
+    {
+      method: "POST",
+      path: "/api/permissions",
+      headers: { "x-spot-token": TOKEN, "content-type": "application/json" },
+      body: '{"id":"c1","request":"p1","decision":"allow"}',
+    },
+  ]);
+});
+
+test("Given a permission request that ended, when the page decides it, then it fails, naming the status and the server's answer", async () => {
+  reply("POST /api/permissions, the request ended");
+  expect(await rejected(answerPermission("c1", "p1", "deny"))).toEqual({
+    type: Error,
+    message: "spot: the server returned 409: spot: the permission request has ended",
   });
 });

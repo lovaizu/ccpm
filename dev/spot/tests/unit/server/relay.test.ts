@@ -10,6 +10,9 @@ import {
   interimOf,
   isRefusal,
   objectOf,
+  permissionAskedOf,
+  permissionEndOf,
+  permittedOf,
   progressOf,
   Relay,
   resultOf,
@@ -255,6 +258,62 @@ test("Given a page's answer to a card with no answers, when chosenOf reads it, t
     message:
       "a choice's \"answers\" must be an object that maps each question's text to its answer's text",
   });
+});
+
+const ASKED = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
+const ASKED_REFUSAL =
+  'a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }';
+
+test("Given a permission request, when permissionAskedOf reads it, then it gives the id and the request", () => {
+  expect(permissionAskedOf(JSON.stringify({ id: "c1", ...ASKED }))).toEqual({
+    id: "c1",
+    asked: ASKED,
+  });
+});
+
+test("Given a permission request of no tool, when permissionAskedOf reads it, then it refuses, naming the request's form", () => {
+  expect(thrown(() => permissionAskedOf(JSON.stringify({ id: "c1", ...ASKED, tool: "" })))).toEqual(
+    { type: WrongMessage, message: ASKED_REFUSAL },
+  );
+});
+
+test("Given a permission request whose input is text, when permissionAskedOf reads it, then it refuses, naming the request's form", () => {
+  expect(
+    thrown(() => permissionAskedOf(JSON.stringify({ id: "c1", ...ASKED, input: "touch" }))),
+  ).toEqual({ type: WrongMessage, message: ASKED_REFUSAL });
+});
+
+test("Given a permission request with no id, when permissionAskedOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => permissionAskedOf(JSON.stringify(ASKED)))).toEqual({
+    type: WrongMessage,
+    message: "a permission request's \"id\" must be a command's id",
+  });
+});
+
+test("Given a permission request's end, when permissionEndOf reads it, then it gives the id and the request", () => {
+  expect(permissionEndOf(JSON.stringify({ id: "c1", request: "p1" }))).toEqual({
+    id: "c1",
+    request: "p1",
+  });
+});
+
+test("Given a permission request's end with no request, when permissionEndOf reads it, then it refuses, naming the request", () => {
+  expect(thrown(() => permissionEndOf(JSON.stringify({ id: "c1" })))).toEqual({
+    type: WrongMessage,
+    message:
+      'an ended permission request\'s "request" must be the id that the mod gave the request',
+  });
+});
+
+test("Given the page's decision, when permittedOf reads it, then it gives the id, the request, and the decision", () => {
+  const permitted = { id: "c1", request: "p1", decision: "deny" as const };
+  expect(permittedOf(JSON.stringify(permitted))).toEqual(permitted);
+});
+
+test("Given the page's decision of ask, when permittedOf reads it, then it refuses, naming the decisions", () => {
+  expect(
+    thrown(() => permittedOf(JSON.stringify({ id: "c1", request: "p1", decision: "ask" }))),
+  ).toEqual({ type: WrongMessage, message: 'a decision\'s "decision" must be "allow" or "deny"' });
 });
 
 test("Given an object whose error is text, when isRefusal reads it, then it is a refusal", () => {

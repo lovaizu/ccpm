@@ -1,16 +1,19 @@
 // The double of Claude Code's engine that spot's mod runs in: an `on` that takes the mod's hooks,
 // which a test raises with the events that a real session raised, and a `$` whose every call gives
-// what the real engine gave, each from a record of recorded/claude-code-2.1.334.json, or of
-// recorded/claude-code-2.1.337.json for a question to choose, each saying how it was recorded, or
+// what the real engine gave, each from a record of recorded/claude-code-2.1.334.json, of
+// recorded/claude-code-2.1.337.json for a question to choose, or of
+// recorded/claude-code-2.1.341.json for a permission request, each saying how it was recorded, or
 // with a field of the case's own where its Given names it. A call that the test gave no answer
 // fails, naming the call, so that a body that calls the engine once too often shows it.
 import type { EngineInterface, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
 import asked from "./recorded/claude-code-2.1.337.json";
+import permitted from "./recorded/claude-code-2.1.341.json";
 
-// The events, and what `next` gave the hooks, of both records.
-const events = { ...recorded.events, ...asked.events };
-const nexts = { ...recorded.next, ...asked.next };
+// The events, what `next` gave the hooks, and the calls' answers, of every record.
+const events = { ...recorded.events, ...asked.events, ...permitted.events };
+const nexts = { ...recorded.next, ...asked.next, ...permitted.next };
+const answers = { ...recorded.calls, ...permitted.calls };
 
 /** A call that spot made on `$`, by its noun and verb, with what it was given. */
 type Call = { call: string; args: unknown[] };
@@ -21,7 +24,7 @@ type Answer =
   | { chunks: unknown[]; done?: unknown; error?: { name: string; message: string } };
 
 /** The name of a recorded call's answer. */
-export type CallName = keyof typeof recorded.calls;
+export type CallName = keyof typeof answers;
 /** The name of a recorded event. */
 export type EventName = keyof typeof events;
 
@@ -41,7 +44,7 @@ export function nextOf(name: keyof typeof nexts): any {
 
 /** Gives the value of the recorded call `name`, as the caller of `$` gets it. */
 export function resultOf(name: CallName): any {
-  return structuredClone((recorded.calls[name] as { result: unknown }).result);
+  return structuredClone((answers[name] as { result: unknown }).result);
 }
 
 // The error that the engine rejects a call with, by the record: an Error named HooksError.
@@ -126,7 +129,7 @@ export function engineFor(register: Register): Engine {
     const route = routeOf(call, args);
     const { name, more } = once.get(route)?.shift() ?? { name: fallback.get(route) };
     if (name === undefined) throw new Error(`the engine's double has no answer for ${route}`);
-    const answer = structuredClone(recorded.calls[name]) as Answer;
+    const answer = structuredClone(answers[name]) as Answer;
     if (more !== undefined && "result" in answer) {
       answer.result = { ...(answer.result as Record<string, unknown>), ...more };
     }

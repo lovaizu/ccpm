@@ -1,0 +1,151 @@
+{
+ "claudeCode": "2.1.341",
+ "how": "Recorded from a real interactive Claude Code 2.1.341 session in a terminal, started with --permission-mode default in a repository of its own that held README.md, with spot loaded from plugins/spot as its permission card was built and SPOT_ADDRESS set to 127.0.0.1, beside a mod that sat beneath spot's hooks and logged each tool.call and classic.PermissionRequest that reached it, with what next gave, and each $.http.fetch of spot's, with what came back. The page's requests went to spot's server by curl, with the token. Three comments on README.md line 3 asked to change its number: the main loop made the edit itself, and the page allowed the request while the terminal's dialog was open beside it, which closed the dialog; the main loop handed the edit to a background subagent, whose request showed no dialog, and the page denied it after more than a minute; the main loop made the edit itself, and the user answered Yes in the terminal's dialog first. Then curated: each call's value as the caller of $ gets it, and the paths of the sandbox put as /work and /home/user.",
+ "events": {
+  "tool.call, Edit of the main loop": {
+   "replace_all": false,
+   "file_path": "/work/demo/README.md",
+   "old_string": "The answer is 41.",
+   "new_string": "The answer is 42.",
+   "tool": "Edit",
+   "tool_use_id": "toolu_01KK1gk9ZCAsxRFS8keDLVuF"
+  },
+  "classic.PermissionRequest, Edit of the main loop": {
+   "session_id": "e5304943-443d-432d-b520-af02a400642b",
+   "transcript_path": "/home/user/.claude/projects/-work-demo/e5304943-443d-432d-b520-af02a400642b.jsonl",
+   "cwd": "/work/demo",
+   "scratchpad_dir": "/tmp/user/-work-demo/e5304943-443d-432d-b520-af02a400642b/scratchpad",
+   "prompt_id": "c4868e7b-b3b3-40f0-9410-d52da51fb608",
+   "permission_mode": "default",
+   "effort": {
+    "level": "medium"
+   },
+   "hook_event_name": "PermissionRequest",
+   "tool_name": "Edit",
+   "tool_input": {
+    "file_path": "/work/demo/README.md",
+    "old_string": "The answer is 41.",
+    "new_string": "The answer is 42.",
+    "replace_all": false
+   },
+   "permission_suggestions": [
+    {
+     "type": "setMode",
+     "mode": "acceptEdits",
+     "destination": "session"
+    }
+   ]
+  },
+  "tool.call, Edit of a subagent": {
+   "replace_all": false,
+   "file_path": "/work/demo/README.md",
+   "old_string": "The answer is 42.",
+   "new_string": "The answer is 43.",
+   "tool": "Edit",
+   "tool_use_id": "toolu_01CVJyxg8L4Jbjon2SxD3D1L",
+   "agentId": "a91c56a92313583e8"
+  },
+  "classic.PermissionRequest, Edit of a subagent": {
+   "session_id": "e5304943-443d-432d-b520-af02a400642b",
+   "transcript_path": "/home/user/.claude/projects/-work-demo/e5304943-443d-432d-b520-af02a400642b.jsonl",
+   "cwd": "/work/demo",
+   "scratchpad_dir": "/tmp/user/-work-demo/e5304943-443d-432d-b520-af02a400642b/scratchpad",
+   "prompt_id": "9ff87fbb-37e4-4ed4-8096-6acd7d251040",
+   "permission_mode": "default",
+   "agent_id": "a91c56a92313583e8",
+   "agent_type": "general-purpose",
+   "effort": {
+    "level": "medium"
+   },
+   "hook_event_name": "PermissionRequest",
+   "tool_name": "Edit",
+   "tool_input": {
+    "file_path": "/work/demo/README.md",
+    "old_string": "The answer is 42.",
+    "new_string": "The answer is 43.",
+    "replace_all": false
+   },
+   "permission_suggestions": [
+    {
+     "type": "setMode",
+     "mode": "acceptEdits",
+     "destination": "session"
+    }
+   ]
+  }
+ },
+ "next": {
+  "classic.PermissionRequest": {},
+  "tool.call, Edit allowed": {
+   "ref": 1,
+   "result": {
+    "filePath": "/work/demo/README.md",
+    "oldString": "The answer is 41.",
+    "newString": "The answer is 42.",
+    "originalFile": "# Demo\n\nThe answer is 41.\n",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 3,
+      "newStart": 1,
+      "newLines": 3,
+      "lines": [
+       " # Demo",
+       " ",
+       "-The answer is 41.",
+       "+The answer is 42."
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false,
+    "contentNotInModelContext": true
+   },
+   "text": "The file /work/demo/README.md has been updated successfully."
+  },
+  "tool.call, Edit denied on spot's page": {
+   "ref": 1,
+   "result": "Error: The user denied this on spot's page.",
+   "text": "The user denied this on spot's page.",
+   "isError": true
+  }
+ },
+ "calls": {
+  "http.fetch, a permission allowed on the page": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "20",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Thu, 10 Dec 2026 00:55:18 GMT"
+    },
+    "text": "{\"decision\":\"allow\"}"
+   }
+  },
+  "http.fetch, a permission denied on the page": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "19",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Thu, 10 Dec 2026 00:57:02 GMT"
+    },
+    "text": "{\"decision\":\"deny\"}"
+   }
+  },
+  "http.fetch, a permission settled in the terminal": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "2",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Thu, 10 Dec 2026 00:57:28 GMT"
+    },
+    "text": "{}"
+   }
+  }
+ }
+}

@@ -249,9 +249,20 @@ sequenceDiagram
   time to answer, and no change asked before the answer waits on it.
 - **Each subagent tries its change on the real thing, and says in its report what it tried and what
   it didn't.** The user takes the main loop's report of a change as done and checked.
-- TODO(rn@ccpm): the decision that takes a permission request of a turn or a subagent of a page
-  thread to a card in that thread, with the terminal's dialog beside it, and its reasons, as the
-  task that builds it settles them.
+- **A permission request of a turn or a subagent that works on a comment shows as a card in the
+  comment's thread, the terminal's dialog stays open beside it where Claude Code shows one, and the
+  first answer counts.** The user answers where they work, and a background subagent, whose request
+  shows no dialog while a hook may still answer it, would otherwise wait on the terminal. A hook's
+  answer that comes while the dialog is open closes the dialog. The mod finds the comment by the
+  tool call under way that the request is about, and ends the card once that call goes on, as when
+  the terminal answered first, so the card never asks what no longer waits.
+- **The mod waits for the page's decision as the answer to its request to the server, which the
+  server holds until the user decides.** Claude Code counts a hook's own waiting against a budget
+  of seconds, but none of a call of the hook's that is in flight, and the user may take minutes. A
+  request waits ten minutes at most, the longest that Claude Code lets one wait, and then goes to
+  the terminal's dialog.\
+  Over: the decision through the mod's pull of the page's commands, as the hook would wait on its
+  own and run out its budget.
 - **A turn or a subagent that fails, or that the user interrupts, shows in its thread, and the page
   sends the comment again under its own id.** The user sees that the work stopped and why, and goes
   on without writing the comment again. As the comment keeps its own id, the thread shows one

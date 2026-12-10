@@ -643,6 +643,98 @@ test("Given a card that ended, when the mod ends it again, then nothing is told"
   expect(told).toEqual([]);
 });
 
+const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
+const EDIT = { request: "p2", tool: "Edit", input: { file_path: "/work/a.md" } };
+
+test("Given threads that the last run left with a permission request still open and one denied, when the server starts with them, then the open one ends with no decision and the denied one stays", () => {
+  const denied = { ...EDIT, decision: "deny" as const, ended: true as const };
+  const { threads } = threadsOf([
+    {
+      id: "c1",
+      exchanges: [{ id: "c1", comment: "Make it.", permissions: [denied, { ...BASH }] }],
+    },
+  ]);
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([denied, { ...BASH, ended: true }]);
+});
+
+test("Given a comment running, when its work makes a permission request, then it holds an open card of it, the thread is told, and it gives true", () => {
+  const { threads, told } = running();
+  const opened = threads.requestPermission("c1", BASH);
+  const thread = {
+    id: "c1",
+    exchanges: [{ id: "c1", comment: "Pick one.", progress: "running", permissions: [BASH] }],
+  };
+  expect([opened, told, threads.all()] as unknown).toEqual([true, [["thread", thread]], [thread]]);
+});
+
+test("Given a comment with an open permission request, when its work makes another, then both are open, the new one after", () => {
+  const { threads } = running();
+  threads.requestPermission("c1", BASH);
+  threads.requestPermission("c1", EDIT);
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([BASH, EDIT]);
+});
+
+test("Given no thread holds the id, when a permission request comes, then nothing is told and it gives false", () => {
+  const { threads, told } = threadsOf();
+  expect([threads.requestPermission("c1", BASH), told]).toEqual([false, []]);
+});
+
+test("Given an open permission request, when the page allows it, then the card ends with allow, the thread is told, and it gives true", () => {
+  const { threads, told } = running();
+  threads.requestPermission("c1", BASH);
+  told.length = 0;
+  const ended = threads.endPermission("c1", "p1", "allow");
+  const permissions = [{ ...BASH, decision: "allow", ended: true }];
+  expect([ended, told]).toEqual([
+    true,
+    [
+      [
+        "thread",
+        {
+          id: "c1",
+          exchanges: [{ id: "c1", comment: "Pick one.", progress: "running", permissions }],
+        },
+      ],
+    ],
+  ]);
+});
+
+test("Given an open permission request, when it is settled elsewhere, then the card ends with no decision", () => {
+  const { threads } = running();
+  threads.requestPermission("c1", BASH);
+  threads.endPermission("c1", "p1", undefined);
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([{ ...BASH, ended: true }]);
+});
+
+test("Given two open permission requests, when the page denies the second, then only the second ends", () => {
+  const { threads } = running();
+  threads.requestPermission("c1", BASH);
+  threads.requestPermission("c1", EDIT);
+  threads.endPermission("c1", "p2", "deny");
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([
+    BASH,
+    { ...EDIT, decision: "deny", ended: true },
+  ]);
+});
+
+test("Given a permission request that ended, when it is ended again, then nothing is told and it gives false", () => {
+  const { threads, told } = running();
+  threads.requestPermission("c1", BASH);
+  threads.endPermission("c1", "p1", undefined);
+  told.length = 0;
+  expect([threads.endPermission("c1", "p1", "allow"), told]).toEqual([false, []]);
+});
+
+test("Given a comment with no permission request, when a request of it is ended, then it gives false", () => {
+  const { threads } = running();
+  expect(threads.endPermission("c1", "p1", "allow")).toBe(false);
+});
+
+test("Given no thread holds the id, when a permission request of it is ended, then it gives false", () => {
+  const { threads } = threadsOf();
+  expect(threads.endPermission("c1", "p1", "allow")).toBe(false);
+});
+
 // A thread on lines of a.md whose comment was answered and whose reply's work ended as `ending`
 // after its handoff and a card.
 function replyEnded(ending: Record<string, unknown>): { threads: Threads; told: Told[] } {

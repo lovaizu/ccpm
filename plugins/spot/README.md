@@ -207,8 +207,6 @@ When Claude Code asks for permission for a comment's work, such as to edit a fil
 command, a card in that comment's thread lets you allow or deny it. Where the terminal shows the
 same request, the first answer counts.
 
-<!-- TODO(rn@ccpm): task 005 makes this paragraph true. -->
-
 A turn that you start in the terminal has no thread, so you answer its questions and requests in
 the terminal alone.
 

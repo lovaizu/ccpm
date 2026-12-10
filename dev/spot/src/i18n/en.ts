@@ -175,6 +175,16 @@ const en = {
     sending: "Sending answer",
     closed: "The question closed without an answer.",
   },
+  permission: {
+    card: "Claude Code's permission request",
+    asks: (tool: string) => `Claude Code asks to use ${tool}`,
+    allow: "Allow",
+    deny: "Deny",
+    sending: "Sending decision",
+    allowed: "You allowed it here.",
+    denied: "You denied it here.",
+    elsewhere: "Answered in the terminal, or closed without an answer.",
+  },
   notice: {
     region: "Notifications",
     close: "Close",

@@ -4,6 +4,7 @@ import { flush } from "solid-js";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import {
   choose,
+  permit,
   comment,
   countsByPath,
   drop,
@@ -313,6 +314,14 @@ test("Given one of three threads the server can't delete, when the page resolves
     message:
       "spot: couldn't delete 1 of 3 threads: spot: the server returned 404: spot: no such thread on the page",
   });
+});
+
+test("Given an open permission request, when the page denies it, then it posts the decision for the comment's request on the server", async () => {
+  reply("POST /api/permissions");
+  await permit("c1", "p1", "deny");
+  expect(asked.map((each) => [each.method, each.path, each.body])).toEqual([
+    ["POST", "/api/permissions", '{"id":"c1","request":"p1","decision":"deny"}'],
+  ]);
 });
 
 test("Given an open card, when the page answers it, then it posts the answers for the comment on the server", async () => {

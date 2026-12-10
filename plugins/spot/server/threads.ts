@@ -1,7 +1,8 @@
 // Which threads of feedback the page shows, and where each comment and reply in them and its cards
-// of questions stand, until the user resolves the thread.
+// of questions and of permission requests stand, until the user resolves the thread.
 import type { Answers, Choice, Question } from "./choice";
 import { WrongMessage } from "./message";
+import type { Asked as AskedPermission, Decision } from "./permission";
 import type { Command } from "./relay";
 import {
   isUnfinished,
@@ -72,8 +73,9 @@ export class Threads {
 
   /**
    * Starts with `kept`, the threads that the server's last run left, in the order they were
-   * opened, each comment or reply that still stood where it was without an answer, and each card
-   * still open ended with no answers, as the end of neither its work nor its card reaches this run.
+   * opened, each comment or reply that still stood where it was without an answer, each card still
+   * open ended with no answers, and each permission request still open ended with no decision, as
+   * the end of neither its work nor its card reaches this run.
    * Tells `tell` each change: the event `thread` with a thread opened or changed, and `resolved`
    * with `{ id }` of a thread that left the page.
    */
@@ -83,6 +85,7 @@ export class Threads {
         delete exchange.progress;
         const open = openChoiceOf(exchange);
         if (open !== undefined) open.ended = true;
+        for (const permission of exchange.permissions ?? []) permission.ended = true;
       }
       this.#threads.set(thread.id, thread);
     }
@@ -290,6 +293,38 @@ export class Threads {
       if (answers !== undefined) open.answers = answers;
       return true;
     });
+  }
+
+  /**
+   * Opens a card of the permission request `asked` under the comment or reply `id`, as a turn or a
+   * subagent that works on it makes the request, after each card it holds, and gives true; gives
+   * false, opening none, where no thread holds it, as once its thread was resolved.
+   */
+  requestPermission(id: string, asked: AskedPermission): boolean {
+    const held = this.#exchange(id);
+    if (held === undefined) return false;
+    const { exchange, thread } = held;
+    exchange.permissions = [...(exchange.permissions ?? []), { ...asked }];
+    this.#tell("thread", thread);
+    return true;
+  }
+
+  /**
+   * Ends the open card of the permission request `request` under the comment or reply `id`, with
+   * `decision`, the page's, or with none where `decision` is undefined, as the request was settled
+   * elsewhere, and gives true; gives false, changing nothing, where no such card is open, as once
+   * it ended.
+   */
+  endPermission(id: string, request: string, decision: Decision | undefined): boolean {
+    const held = this.#exchange(id);
+    const open = held?.exchange.permissions?.find(
+      (each) => each.request === request && each.ended !== true,
+    );
+    if (held === undefined || open === undefined) return false;
+    open.ended = true;
+    if (decision !== undefined) open.decision = decision;
+    this.#tell("thread", held.thread);
+    return true;
   }
 
   /**

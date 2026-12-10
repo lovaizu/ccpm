@@ -2,6 +2,7 @@
 // reads it, import it, so it uses only what JavaScript itself has.
 import { isChoice, type Choice } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
+import { isPermission, type Permission } from "./permission";
 
 /**
  * Where a comment or reply stands before the work on it ends, in the order it goes on: `taken`,
@@ -49,7 +50,9 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
  * `handoff` is the sentence that Claude Code ended its turn with, where it handed the comment or
  * reply to a subagent, from whose report the session then writes `answer`; it stays once the answer
  * comes. `choices` are the cards of questions that its turns asked, in the order asked, each but
- * the last ended, as Claude Code asks one at a time.
+ * the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
+ * requests that its turns and subagents made, in the order made, several open at once where calls
+ * run side by side.
  */
 export type Exchange = {
   id: string;
@@ -58,6 +61,7 @@ export type Exchange = {
   interim?: string;
   handoff?: string;
   choices?: Choice[];
+  permissions?: Permission[];
   answer?: string;
   interrupted?: true;
   failed?: string;
@@ -190,6 +194,8 @@ function isExchange(value: unknown): value is Exchange {
     (value.handoff === undefined || typeof value.handoff === "string") &&
     (value.choices === undefined ||
       (Array.isArray(value.choices) && value.choices.every(isChoice))) &&
+    (value.permissions === undefined ||
+      (Array.isArray(value.permissions) && value.permissions.every(isPermission))) &&
     (value.answer === undefined || typeof value.answer === "string") &&
     (value.interrupted === undefined || value.interrupted === true) &&
     (value.failed === undefined || typeof value.failed === "string")

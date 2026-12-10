@@ -1,12 +1,13 @@
 // How spot meets the Claude Code session: the tools of /spot:up and /spot:dn, the server's start
 // again as the session resumes, and the way each command, prompt, and answer to a card of the page
 // goes to the session, each subagent's report goes back to it, and each prompt's progress,
-// questions to choose, and answer or failure go back to the server.
+// questions to choose, permission requests, and answer or failure go back to the server.
 import type {
   AgentReportInput,
   AgentSpawnArgs,
   AgentSpawnInput,
   EngineInterface,
+  HttpResponse,
   ModelForkResult,
   PromptSubmitResult,
   Register,
@@ -15,6 +16,7 @@ import type {
 } from "claude-code";
 import type { Answers } from "../server/choice";
 import { isEveryAddress } from "../server/every";
+import { isDecision, type Asked, type Decision } from "../server/permission";
 import type { Session } from "../server/session";
 import type { Ending, Progress as ThreadProgress } from "../server/thread";
 import { Changes, isChange } from "./changes";
@@ -31,6 +33,10 @@ const PULL_MS = 250;
 const SOCKET_URL = "http://spot";
 const READY = /^ready (\S+)$/m;
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
+// The longest that the engine lets a fetch wait; past it, a permission request goes to the
+// terminal's dialog.
+const PERMISSION_WAIT_MS = 600_000;
+const DENIED = "The user denied this on spot's page.";
 
 /** The server this session runs. */
 type Running = {
@@ -89,6 +95,21 @@ type Waiting = { id: string; text: string; command: string; taken: (result: Take
 /** How a card of questions ended, which goes to the server under its prompt's id. */
 type Ended = { id: string; answers?: Answers };
 
+/** A permission request settled elsewhere than on the page, whose card goes to the server ended. */
+type PermissionEnded = { id: string; request: string };
+
+/**
+ * A tool call under way in a turn of a prompt of the page, or in a subagent that works on one: the
+ * prompt's id, the loop's `agentId`, the tool and its input, and what settles once the call ends.
+ */
+type Call = {
+  id: string;
+  agentId?: string;
+  tool: string;
+  input: Record<string, unknown>;
+  settled: Promise<void>;
+};
+
 /** A change that waits for the one before it to end, and the prompt whose turn asked for it. */
 type HeldChange = { id: string; spawn: AgentSpawnArgs };
 
@@ -98,8 +119,9 @@ type HeldChange = { id: string; spawn: AgentSpawnArgs };
  * turn handed them to a subagent, `answering` the id of the prompt that each such subagent works
  * on, by the subagent's id, `changes` the change that runs and those held behind it,
  * `isStartingChange` whether the mod itself is starting a held change, `asking` what takes the
- * page's answer to each prompt's waiting card, by the prompt's id, and `ended` each card that ended
- * since the last pull.
+ * page's answer to each prompt's waiting card, by the prompt's id, `ended` each card that ended
+ * since the last pull, `calls` each tool call under way for a prompt of the page, and
+ * `permissionsEnded` each permission request settled elsewhere since the last pull.
  */
 type State = {
   running?: Running;
@@ -115,6 +137,8 @@ type State = {
   isStartingChange: boolean;
   asking: Map<string, (answers: Answers) => void>;
   ended: Ended[];
+  calls: Set<Call>;
+  permissionsEnded: PermissionEnded[];
 };
 
 // The spawn that the mod refuses for a change that waits, as the session's Agent call reads it.
@@ -123,6 +147,46 @@ const HELD =
 
 function hasStarted(state: State, id: string): boolean {
   return [...state.turns.values()].includes(id);
+}
+
+// The prompt of the page that the loop `agentId` works on, the main loop's where it's undefined.
+function promptOfLoop(state: State, agentId: string | undefined): string | undefined {
+  if (agentId !== undefined) return state.answering.get(agentId);
+  const id = state.inSession;
+  return id !== undefined && hasStarted(state, id) ? id : undefined;
+}
+
+// The same input whatever the order of its fields.
+function sameInput(one: Record<string, unknown>, other: unknown): boolean {
+  const sorted = (input: object) =>
+    JSON.stringify(Object.entries(input).sort(([a], [b]) => a.localeCompare(b)));
+  return sorted(one) === sorted(Object(other));
+}
+
+// Opens the request's card on the page and waits for the page's decision, which the server gives
+// as its answer; the engine counts no time of a hook's call of $ against the hook's budget, as it
+// would a wait of the hook's own. Gives undefined where the page gave none, as where the request
+// was settled elsewhere or the wait failed.
+async function askPage(
+  $: EngineInterface,
+  socket: string,
+  asked: Asked & { id: string },
+): Promise<Decision | undefined> {
+  let answered: HttpResponse;
+  try {
+    answered = await $.http.fetch(`${SOCKET_URL}/permissions`, {
+      method: "POST",
+      body: JSON.stringify(asked),
+      socketPath: socket,
+      timeoutMs: PERMISSION_WAIT_MS,
+    });
+  } catch (error) {
+    /* istanbul ignore if -- the engine throws Error alone */
+    if (!(error instanceof Error)) throw error;
+    return undefined;
+  }
+  const { decision } = JSON.parse(answered.text) as { decision?: unknown };
+  return isDecision(decision) ? decision : undefined;
 }
 
 async function postToPage(
@@ -286,6 +350,9 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
   state.isPulling = true;
   for (const ended of state.ended.splice(0)) {
     void postToPage($, state, "/choices", ended, "how Claude Code's question ended");
+  }
+  for (const ended of state.permissionsEnded.splice(0)) {
+    void postToPage($, state, "/permission-ends", ended, "how a permission request ended");
   }
   try {
     const taken = await $.http.fetch(`${SOCKET_URL}/commands`, { socketPath: socket });
@@ -516,11 +583,12 @@ async function postTurnEnding(
  * changes one at a time in the order they came, and gives each subagent's report back to the
  * session in a turn of its own that works on the prompt. It posts to the server, under each
  * prompt's id, Claude Code's quick word, where the prompt came while a turn ran, where the prompt
- * stands, each question to choose that its turns ask and how it ended, the sentence a turn ended
- * with as it handed the prompt on, and the answer that the session ended a turn with, or that the
- * turn or the subagent was interrupted or failed; and posts the session as the page's header shows
- * it. It keeps the server as the session ends, and starts it again as `claude --resume` resumes
- * that session.
+ * stands, each question to choose that its turns ask and how it ended, each permission request
+ * that its turns and subagents make and how it ended, the page's decision going back to Claude
+ * Code, the sentence a turn ended with as it handed the prompt on, and the answer that the session
+ * ended a turn with, or that the turn or the subagent was interrupted or failed; and posts the
+ * session as the page's header shows it. It keeps the server as the session ends, and starts it
+ * again as `claude --resume` resumes that session.
  */
 export const register: Register = (on) => {
   const state: State = {
@@ -535,6 +603,8 @@ export const register: Register = (on) => {
     isStartingChange: false,
     asking: new Map(),
     ended: [],
+    calls: new Set(),
+    permissionsEnded: [],
   };
 
   on("session.start", async ($, e, next) => {
@@ -616,6 +686,60 @@ export const register: Register = (on) => {
     const answered = result.deny === undefined && result.isError !== true;
     state.ended.push(answered ? { id, answers: result.result.answers as Answers } : { id });
     return result;
+  });
+
+  // Each tool call for a prompt of the page is tracked while it runs, so that a permission request
+  // finds the prompt of its call, and its card ends once the call goes on, as when the terminal's
+  // dialog answered first.
+  on("tool.call", async ($, e, next) => {
+    const id = promptOfLoop(state, e.agentId);
+    if (id === undefined) return next(e);
+    const { tool, tool_use_id: _, agentId, ...input } = e;
+    let settle: () => void;
+    const settled = new Promise<void>((resolve) => (settle = resolve));
+    const call: Call = { id, agentId, tool, input, settled };
+    state.calls.add(call);
+    try {
+      return await next(e);
+    } finally {
+      state.calls.delete(call);
+      settle!();
+    }
+  });
+
+  // A permission request of a call for a prompt of the page shows as a card in its thread. The
+  // terminal's dialog, where Claude Code shows one, stays open beside it, and the first answer
+  // counts: the page's, returned while the dialog is open, closes it. A hook beneath that decides
+  // settles the request, with no card.
+  on("classic.PermissionRequest", async ($, e, next) => {
+    const beneath = await next(e);
+    const call = [...state.calls].find(
+      (each) =>
+        each.agentId === e.agent_id &&
+        each.tool === e.tool_name &&
+        sameInput(each.input, e.tool_input),
+    );
+    if (beneath.decision !== undefined || call === undefined || state.running === undefined) {
+      return beneath;
+    }
+    const asked = {
+      id: call.id,
+      request: crypto.randomUUID(),
+      tool: e.tool_name,
+      input: Object(e.tool_input),
+    };
+    const decision = await Promise.race([
+      askPage($, state.running.socket, asked),
+      call.settled.then(() => undefined),
+    ]);
+    if (decision === undefined) {
+      state.permissionsEnded.push({ id: call.id, request: asked.request });
+      return beneath;
+    }
+    return {
+      decision:
+        decision === "allow" ? { behavior: "allow" } : { behavior: "deny", message: DENIED },
+    };
   });
 
   // A turn of the main loop that a prompt of the page started names the prompt's id in its text.

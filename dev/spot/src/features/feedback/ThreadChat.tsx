@@ -20,6 +20,7 @@ import { useFileLinks } from "../../state/picked";
 import FileImage from "../file/FileImage";
 import ChoiceCard from "./ChoiceCard";
 import MessageForm from "./MessageForm";
+import PermissionCard from "./PermissionCard";
 import { nameOfThread } from "./place";
 
 function Note(props: { text: string }) {
@@ -88,8 +89,9 @@ function SendAgain(props: { exchange: Exchange }) {
 /**
  * Shows `thread` as a chat: each comment and reply in the order sent, each followed by Claude Code's
  * quick word and its handoff, where they came, muted, then by each card of questions that its turns
- * asked, then by its answer, or that the user interrupted its work or why it failed, with a button
- * to send it again, and before that by where it stands. While `open` is true, as the user sees it,
+ * asked, then by each card of a permission request that its turns and subagents made, then by its
+ * answer, or that the user interrupted its work or why it failed, with a button to send it again,
+ * and before that by where it stands. While `open` is true, as the user sees it,
  * its messages scroll within it to the newest, and it counts each answer in it as seen. A reply,
  * sent as MessageForm sends, goes to the session as the thread's next prompt, and Resolve takes the
  * thread off the page, each notifying the user of why where it fails.
@@ -103,7 +105,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
     props.open
       ? props.thread.exchanges.map(
           (each) =>
-            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.answer ?? ""}:${each.interrupted}:${each.failed ?? ""}`,
+            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.permissions?.map((permission) => permission.ended).join()}:${each.answer ?? ""}:${each.interrupted}:${each.failed ?? ""}`,
         )
       : [];
   createEffect(shown, (now) => {
@@ -136,6 +138,9 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
               <Show when={exchange.handoff}>{(handoff) => <Aside text={handoff()} />}</Show>
               <For each={exchange.choices ?? []}>
                 {(choice) => <ChoiceCard id={exchange.id} choice={choice} />}
+              </For>
+              <For each={exchange.permissions ?? []}>
+                {(permission) => <PermissionCard id={exchange.id} permission={permission} />}
               </For>
               <Answer exchange={exchange} />
               <SendAgain exchange={exchange} />

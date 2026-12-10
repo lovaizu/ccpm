@@ -577,6 +577,107 @@ test("Given a card that the last run left open, when the server starts again, th
   ]);
 });
 
+const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
+
+/**
+ * Has the mod ask the permission BASH for the comment `id`, and gives its wait, as `waited`, once
+ * the server holds the card, as the page then finds it.
+ */
+async function asked(server: Server, id: string): Promise<{ waited: Promise<Response> }> {
+  const waited = server.tell("/permissions", { method: "POST", ...json({ id, ...BASH }) });
+  let threads: Array<{ exchanges: Array<{ permissions?: unknown }> }> = [];
+  while (threads[0]?.exchanges[0]?.permissions === undefined) {
+    threads = (await eventsOf(server, 1))[0]?.data.threads;
+  }
+  return { waited };
+}
+
+test("Given a comment whose work asks a permission, when the page allows it, then the page gets 202, the mod's wait answers with allow, and the stream that showed the open card tells the thread with the card allowed", async () => {
+  const { server, id } = await withComment();
+  const { waited } = await asked(server, id);
+  let answered = { status: 0, text: "" };
+  const events = await eventsOf(server, 2, async () => {
+    answered = await answerOf(
+      await server.ask("/api/permissions", {
+        method: "POST",
+        ...json({ id, request: "p1", decision: "allow" }),
+      }),
+    );
+  });
+  const wait = await answerOf(await waited);
+  await server.stop();
+  expect([answered, wait, events.map((each) => each.data)]).toEqual([
+    { status: 202, text: "" },
+    { status: 200, text: '{"decision":"allow"}' },
+    [
+      expect.objectContaining({
+        threads: [
+          expect.objectContaining({
+            exchanges: [expect.objectContaining({ permissions: [BASH] })],
+          }),
+        ],
+      }),
+      expect.objectContaining({
+        exchanges: [
+          expect.objectContaining({ permissions: [{ ...BASH, decision: "allow", ended: true }] }),
+        ],
+      }),
+    ],
+  ]);
+});
+
+test("Given an open permission request, when the mod tells that it was settled elsewhere, then the mod's wait answers with no decision and the card ends with none", async () => {
+  const { server, id } = await withComment();
+  const { waited } = await asked(server, id);
+  const told = await answerOf(
+    await server.tell("/permission-ends", { method: "POST", ...json({ id, request: "p1" }) }),
+  );
+  const wait = await answerOf(await waited);
+  const events = await eventsOf(server, 1);
+  await server.stop();
+  expect([told, wait, events[0]?.data.threads[0].exchanges[0].permissions]).toEqual([
+    { status: 204, text: "" },
+    { status: 200, text: "{}" },
+    [{ ...BASH, ended: true }],
+  ]);
+});
+
+test("Given a permission request settled elsewhere, when the page denies it, then it is refused with 409", async () => {
+  const { server, id } = await withComment();
+  const { waited } = await asked(server, id);
+  await server.tell("/permission-ends", { method: "POST", ...json({ id, request: "p1" }) });
+  await waited;
+  const answered = await answerOf(
+    await server.ask("/api/permissions", {
+      method: "POST",
+      ...json({ id, request: "p1", decision: "deny" }),
+    }),
+  );
+  await server.stop();
+  expect(answered).toEqual({ status: 409, text: "spot: the permission request has ended" });
+});
+
+test("Given no thread holds the id, when the mod asks a permission, then its wait answers at once with no decision", async () => {
+  const server = await startServer(newRepository());
+  const wait = await answerOf(
+    await server.tell("/permissions", { method: "POST", ...json({ id: "a", ...BASH }) }),
+  );
+  await server.stop();
+  expect(wait).toEqual({ status: 200, text: "{}" });
+});
+
+test("Given a permission request of no tool, when the mod asks it, then it is refused with 400, naming the request's form", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(
+    await server.tell("/permissions", { method: "POST", ...json({ id: "a", ...BASH, tool: "" }) }),
+  );
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }',
+  });
+});
+
 test("Given a step that the mod doesn't take, when the mod tells it, then it is refused with 400, naming the steps", async () => {
   const server = await startServer(newRepository());
   const read = await answerOf(

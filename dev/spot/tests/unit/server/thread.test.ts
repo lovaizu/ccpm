@@ -199,6 +199,15 @@ const THREAD = {
           ended: true,
         },
       ],
+      permissions: [
+        {
+          request: "p1",
+          tool: "Bash",
+          input: { command: "touch made.txt" },
+          decision: "allow",
+          ended: true,
+        },
+      ],
       answer: "Because.",
       interrupted: true,
       failed: "spot: the subagent that worked on it failed.",
@@ -318,4 +327,14 @@ test("Given an exchange whose choices aren't a list, when isThread reads its thr
 
 test("Given an exchange with a card of no question, when isThread reads its thread, then it is no thread", () => {
   expect(isThread(withExchange({ choices: [{ questions: [] }] }))).toBe(false);
+});
+
+test("Given an exchange whose permissions aren't a list, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ permissions: {} }))).toBe(false);
+});
+
+test("Given an exchange with a permission request of no tool, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ permissions: [{ request: "p1", tool: "", input: {} }] }))).toBe(
+    false,
+  );
 });
