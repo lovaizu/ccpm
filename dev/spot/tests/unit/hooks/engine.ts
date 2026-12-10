@@ -4,9 +4,9 @@
 // recorded/claude-code-2.1.337.json for a question to choose, or of
 // recorded/claude-code-2.1.341.json for a permission request and a prompt submitted from inside an
 // agent.report hook, or of recorded/claude-code-2.1.341-stop.json for a turn aborted and a subagent
-// stopped, each saying how it was recorded, or with a field of the case's own where its
-// Given names it. A call that the test gave no answer fails, naming the call, so that a body that
-// calls the engine once too often shows it.
+// stopped, each saying how it was recorded, or with a field of the case's own where its Given names
+// it. A call that the test gave no answer fails, naming the call, so that a body that calls the
+// engine once too often shows it.
 import type { EngineInterface, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
 import asked from "./recorded/claude-code-2.1.337.json";

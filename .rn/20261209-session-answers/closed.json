@@ -98,6 +98,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Build with unit tests: a thread whose comment's or reply's work runs, in a turn or a background subagent, shows Stop beside Resolve; Stop ends that work, the main turn by turn.abort and a background subagent by TaskStop called through $.agent.call, and a change held behind others is taken out of the queue, and the thread stays, showing that it was stopped, with Send again; Resolve ends the thread's work the same way, ends each open permission card and choice card of the thread so that no hook waits on it, and closes the thread. Add each to spot's CHANGELOG under ## [Unreleased] in what the user meets.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 2,
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

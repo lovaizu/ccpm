@@ -100,6 +100,7 @@ type Kept = {
 };
 
 const NO_CONTENT = () => new Response(null, { status: 204 });
+const NO_THREAD = () => new Response("spot: no such thread on the page", { status: 404 });
 
 /**
  * What answers the mod's wait for each permission request still open, by the request's id: the
@@ -130,8 +131,7 @@ function stopWork(relay: Relay, id: string, exchanges: string[]): void {
  */
 function stop(relay: Relay, threads: Threads, id: string): Response {
   const working = threads.working(id);
-  if (working === undefined)
-    return new Response("spot: no such thread on the page", { status: 404 });
+  if (working === undefined) return NO_THREAD();
   if (working.length === 0) {
     return new Response("spot: no work of Claude Code's runs in the thread", { status: 409 });
   }
@@ -146,8 +146,7 @@ function stop(relay: Relay, threads: Threads, id: string): Response {
  */
 function resolve(relay: Relay, threads: Threads, undecided: Undecided, id: string): Response {
   const working = threads.working(id);
-  if (working === undefined)
-    return new Response("spot: no such thread on the page", { status: 404 });
+  if (working === undefined) return NO_THREAD();
   if (working.length > 0) stopWork(relay, id, working);
   for (const open of threads.openPermissions(id)) endPermission(threads, undecided, open);
   threads.resolve(id);

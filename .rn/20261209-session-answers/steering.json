@@ -23,14 +23,6 @@
   },
   "tasks": [
     {
-      "id": "012",
-      "task": "Build with unit tests: a thread whose comment's or reply's work runs, in a turn or a background subagent, shows Stop beside Resolve; Stop ends that work, the main turn by turn.abort and a background subagent by TaskStop called through $.agent.call, and a change held behind others is taken out of the queue, and the thread stays, showing that it was stopped, with Send again; Resolve ends the thread's work the same way, ends each open permission card and choice card of the thread so that no hook waits on it, and closes the thread. Add each to spot's CHANGELOG under ## [Unreleased] in what the user meets.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer",
-      "evaluated": 2
-    },
-    {
       "id": "013",
       "task": "Mend the session's instructions in plugins/spot/hooks/handoff.ts so that the session gives its subagent the comment or reply as it came, its place included word for word as spot wrote it, a path from the repository's top with its lines, rather than restating where it is, as a restated place sent comments on README.md to plugins/spot/README.md in the user's try.",
       "kind": "prompt",

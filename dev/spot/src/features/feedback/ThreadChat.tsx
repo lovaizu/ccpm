@@ -125,7 +125,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
     },
   );
   const resolveThread = () => resolve(props.thread.id).catch(showError);
-  const stopWork = () => stop(props.thread.id).catch(showError);
+  const stopThread = () => stop(props.thread.id).catch(showError);
   const send = async () => {
     const { taken } = await reply(props.thread.id, draft());
     setDraft("");
@@ -162,7 +162,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
           actions={
             <>
               <Show when={props.thread.exchanges.some(isWorking)}>
-                <Button onClick={stopWork} pendingAnnouncement={t("thread.stopping")}>
+                <Button onClick={stopThread} pendingAnnouncement={t("thread.stopping")}>
                   {t("thread.stop")}
                 </Button>
               </Show>

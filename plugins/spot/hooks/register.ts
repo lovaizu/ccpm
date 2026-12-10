@@ -121,10 +121,10 @@ type HeldChange = { id: string; spawn: AgentSpawnArgs };
  * turn handed them to a subagent, `answering` the id of the prompt that each such subagent works
  * on, by the subagent's id, `changes` the change that runs and those held behind it,
  * `isStartingChange` whether the mod itself is starting a held change, `asking` what takes the
- * page's answer to each prompt's waiting card, by the prompt's id, or undefined where the page
- * stopped the prompt's work, `ended` each card that ended
- * since the last pull, `calls` each tool call under way for a prompt of the page, and
- * `permissionsEnded` each permission request settled elsewhere since the last pull.
+ * page's answer to each prompt's waiting card, or undefined where the page stopped the prompt's
+ * work, by the prompt's id, `ended` each card that ended since the last pull, `calls` each tool
+ * call under way for a prompt of the page, and `permissionsEnded` each permission request settled
+ * elsewhere since the last pull.
  */
 type State = {
   running?: Running;
@@ -610,18 +610,18 @@ async function postTurnEnding(
 }
 
 /**
- * spot's mod: gives the session the tools mcp__spot__start and mcp__spot__stop, which /spot:up's and
- * /spot:dn's skills call. Once the server runs, it submits the page's prompts one at a time, tells
- * the model beside each to hand its work to a subagent in the background, runs the subagents of
- * changes one at a time in the order they came, gives each subagent's report back to the session in
- * a turn of its own that works on the prompt, and ends the work on a prompt that the page stops. It posts to the server, under each
- * prompt's id, Claude Code's quick word, where the prompt came while a turn ran, where the prompt
- * stands, each question to choose that its turns ask and how it ended, each permission request
- * that its turns and subagents make and how it ended, the page's decision going back to Claude
- * Code, the sentence a turn ended with as it handed the prompt on, and the answer that the session
- * ended a turn with, or that the turn or the subagent was interrupted or failed; and posts the
- * session as the page's header shows it. It keeps the server as the session ends, and starts it
- * again as `claude --resume` resumes that session.
+ * spot's mod: gives the session the tools mcp__spot__start and mcp__spot__stop, which /spot:up's
+ * and /spot:dn's skills call. Once the server runs, it submits the page's prompts one at a time,
+ * tells the model beside each to hand its work to a subagent in the background, runs the subagents
+ * of changes one at a time in the order they came, gives each subagent's report back to the session
+ * in a turn of its own that works on the prompt, and ends the work on a prompt that the page stops.
+ * It posts to the server, under each prompt's id, Claude Code's quick word, where the prompt came
+ * while a turn ran, where the prompt stands, each question to choose that its turns ask and how it
+ * ended, each permission request that its turns and subagents make and how it ended, the page's
+ * decision going back to Claude Code, the sentence a turn ended with as it handed the prompt on,
+ * and the answer that the session ended a turn with, or that the turn or the subagent was
+ * interrupted or failed; and posts the session as the page's header shows it. It keeps the server
+ * as the session ends, and starts it again as `claude --resume` resumes that session.
  */
 export const register: Register = (on) => {
   const state: State = {
@@ -713,11 +713,11 @@ export const register: Register = (on) => {
       dialog.then((result) => ({ result })),
     ]);
     state.asking.delete(id);
-    if ("answers" in first && first.answers === undefined) {
-      state.ended.push({ id });
-      return { deny: STOPPED };
-    }
     if ("answers" in first) {
+      if (first.answers === undefined) {
+        state.ended.push({ id });
+        return { deny: STOPPED };
+      }
       state.ended.push({ id, answers: first.answers });
       return { result: { questions: e.questions, answers: first.answers } };
     }
