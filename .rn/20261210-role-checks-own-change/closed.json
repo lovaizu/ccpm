@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in step 3 of plugins/rn/domain/generator.md, plugins/rn/domain/fixer.md, and plugins/rn/domain/refactorer.md that what the role hands back passes the checks that bear on what it changed, such as the tests of the code it changed and the lint of the files it wrote, in place of the checks that the repository runs before a push, with the reason that other roles work beside it in the same worktree and the repository's whole checks run once the work is pushed and in CI.",
+      "kind": "prompt",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}
