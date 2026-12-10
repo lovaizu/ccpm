@@ -240,13 +240,16 @@ sequenceDiagram
   free for the next comment. The order stays in the mod, which a test can run, and out of the
   instructions, which the model may not follow.
 - **A subagent asks the user nothing. Where it needs the user's choice, it stops and reports what
-  to decide, the main loop asks it in the thread, and a new subagent goes on with the answer.**
-  Subagents can't use AskUserQuestion, as [Claude Code's documentation on
-  subagents](https://code.claude.com/docs/en/sub-agents) says. The main loop asks in the turn of
-  the report, which works on the comment, so the card shows in the comment's thread. The change
-  ends with that report, so the change held next starts. The subagent that goes on with the answer
-  is a new change, so it waits behind the changes held before the answer came. The user may take any
-  time to answer, and no change asked before the answer waits on it.
+  to decide, the main loop asks it in the thread in plain words, the user answers by a reply, and a
+  new subagent goes on with the answer.** Subagents can't use AskUserQuestion, as [Claude Code's
+  documentation on subagents](https://code.claude.com/docs/en/sub-agents) says. The main loop asks
+  in the turn of the report, which works on the comment, so the question shows in the comment's
+  thread, and the turn ends with it. The change ends with that report, so the change held next
+  starts. The subagent that goes on with the answer is a new change, so it waits behind the changes
+  held before the answer came. The user may take any time to answer, and no change asked before the
+  answer waits on it.\
+  Over: a card in the thread, as the user chose, since a card holds the main loop's turn until the
+  user answers, and every other comment waits on that turn.
 - **Each subagent tries its change on the real thing, and says in its report what it tried and what
   it didn't.** The user takes the main loop's report of a change as done and checked.
 - **A permission request of a turn or a subagent that works on a comment shows as a card in the

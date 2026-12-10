@@ -27,13 +27,7 @@
       "kind": "prompt",
       "refactor": "refactor-doc",
       "evaluated": 2,
-      "next": "fixer"
-    },
-    {
-      "id": "010",
-      "task": "Say in dev/spot/architecture.md's decision on a subagent's choice that the session asks it in the thread in plain words and the user answers by a reply, in place of a card, with the reason the user chose it.",
-      "kind": "architecture",
-      "next": "fixer"
+      "next": "refactorer"
     }
   ],
   "decisions": [

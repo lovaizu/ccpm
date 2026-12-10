@@ -72,6 +72,14 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Say in dev/spot/architecture.md's decision on a subagent's choice that the session asks it in the thread in plain words and the user answers by a reply, in place of a card, with the reason the user chose it.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
