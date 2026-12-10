@@ -36,8 +36,8 @@
       "task": "Bring dev/spot/architecture.md and dev/spot/DESIGN.md in step with the toggle of translation and the text files that it translates: why a file opens as written and translates only once the developer turns the toggle on, and how the page tells a text file from a code file.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer"
     }
   ],
   "decisions": [
@@ -63,7 +63,8 @@
     "The user chose that every file that spot shows as text and that isn't code translates, .txt, .log, and files with no extension among them, while code files stay as written as the issue asks, and HTML files stay as written. With the toggle, the target becomes a new solution: a file that opens as written and translates once the developer turns the toggle on; the user agreed to it.",
     "Round 1 of task 009 holds but for two points, which Round 2 mends alone: FileView's doc says that every text file has a toggle, while the diff of a text file in PR mode shows its lines with none, so the doc says what the page does, as nothing has asked for a translated diff of a text file; and no test names that a file starts as written when the developer picks another file or switches between a file and its diff, and that a text file's diff has no toggle, though the task says each file starts as written, so tests name those.",
     "Round 2 of task 009 holds. FileText.tsx's opening comment, which still names only plain-text files, goes to the refactoring of the task. A diff of a text file stays without a toggle, as no one has asked to translate one.",
-    "Round 1 of task 010 holds: the README and its CHANGELOG line say that a file opens as written and that Translate shows any text file that isn't code in the page's language, as the page's code does. Its one line past the README's wrap width goes to the refactoring of the task."
+    "Round 1 of task 010 holds: the README and its CHANGELOG line say that a file opens as written and that Translate shows any text file that isn't code in the page's language, as the page's code does. Its one line past the README's wrap width goes to the refactoring of the task.",
+    "Round 1 of task 011 holds: architecture.md and DESIGN.md say why a file opens as written, why it translates only once the developer turns Translate on, and how the page tells a text file from code, as the code does. Whether a translated file stays translated when the developer goes to Source and back gets no decision, as no one has asked about it and the page keeps it translated."
   ],
   "rn": "0.15.0"
 }
