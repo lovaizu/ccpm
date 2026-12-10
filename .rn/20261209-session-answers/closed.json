@@ -148,6 +148,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Merge origin/main, which took #192 and conflicts with the branch in plugins/spot/CHANGELOG.md alone, writing this work's lines in the form #192 gives the CHANGELOG so that both works hold, and pass the repository's checks.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
