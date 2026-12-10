@@ -1,0 +1,42 @@
+{
+  "ost": {
+    "outcome": "A user who reads a CHANGELOG of a ccpm plugin sees at a glance what each change does for them and whether they must do anything, with no account of how the plugin does it.",
+    "opportunities": [
+      {
+        "opportunity": "Each entry of the CHANGELOGs tells the change at length, so a reader who wants to learn what an update changes for them reads past how rn or spot works inside, such as the 110 words at plugins/rn/CHANGELOG.md:24.",
+        "solutions": [
+          {
+            "solution": "Each entry of the CHANGELOGs of rn, spot, and overnight says in one short sentence what changed for its reader and, where they must do something, what, and the rule of the CHANGELOG in .claude/rules/plugin-development.md leads whoever writes a new entry to write it so.",
+            "target": true,
+            "assumptions": [
+              "Read once, each entry tells its reader what changed for them and whether they must act, with no account of how the plugin works.",
+              "Read as whoever writes the next entry reads it, the rule leads them to an entry as short as the rewritten ones."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change the rule of the CHANGELOG in .claude/rules/plugin-development.md so that each entry says in one short sentence what changed for its reader and, where they must act, what to do, with no account of how the plugin works.",
+      "kind": "general"
+    },
+    {
+      "id": "002",
+      "task": "Rewrite every entry of plugins/rn/CHANGELOG.md, plugins/spot/CHANGELOG.md, and plugins/overnight/CHANGELOG.md by the rule of .claude/rules/plugin-development.md, keeping each version, date, and section.",
+      "kind": "general",
+      "refactor": "refactor-doc"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #177.",
+    "The rule at .claude/rules/plugin-development.md:499 already asks for one short sentence per change, yet 22 of the 61 entries run past 30 words, the newest of 0.15.0 among them, so the user chose to rewrite every entry of the three CHANGELOGs and to change the rule too, so that new entries don't grow long again.",
+    "The rule gains that an entry says whether its reader must do anything, and states that it gives no account of how the plugin works.",
+    "The CHANGELOGs are written by the rule of .claude/rules/plugin-development.md and rn's general best practice; no changelog best practice is made, as the rule already holds its conditions and a second place would drift from it.",
+    "The user checks the work once, before the merge, by reading the CHANGELOGs and the rule; nothing is shown before."
+  ],
+  "rn": "0.15.0"
+}
