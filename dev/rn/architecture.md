@@ -168,12 +168,11 @@ Strategies:
 - scripts (script)\
   Does each step that has one right result, and alone writes where the work stands.
 - hook (hook)\
-  Holds what must hold every time. Once a role ends, checks the result of the Round or Fix that the
-  role served, and moves only that Round's or Fix's task on by it, one hook at a time where roles of
-  different tasks end at once. Where Claude Code, in bypassPermissions, would ask the user to
-  approve an act in a conversation that runs rn, turns the prompt down with a message for the
-  agent: write the same act so that it meets what the prompt guards against, or ask for it. Each of
-  the two runs a script of its own, as each changes for its own reasons.
+  Holds what must hold every time. Once a role ends, checks the role's result and moves the role's
+  own task on by that result. Where Claude Code, in bypassPermissions, would ask the user to approve
+  an act in a conversation that runs rn, turns the prompt down with a message for the agent: write
+  the same act so that it meets what the prompt guards against, or ask for it. Each of the two runs
+  a script of its own, as each changes for its own reasons.
 
 Strategies:
 
@@ -275,13 +274,10 @@ Strategies:
   Intent: no part still to make reaches the user's try or the merge unseen, and a plain `TODO:`
   that someone else wrote, such as one in a library that a build brings in, stops neither.
 - Each role's result checked against its schema by the hook before the role ends, the role kept
-  going until it holds, the Round or Fix it served found by the result's path that the role names
-  last, and only that Round's or Fix's task moved on, while no other hook of the work writes the
-  steering. [P5.2, P5.3]\
+  going until it holds, and the work it served found by the result's path that the role names
+  last. [P5.3]\
   Intent: the role mends its own result, the orchestrator starts no role again, and the hook
-  meets only that Round or Fix, as Claude Code tells it nothing else of which work the role
-  served. A role waits on no other task's result, and roles of different tasks that end at once
-  each move their own task on, as each hook writes back the whole steering it read.
+  meets only that work, as Claude Code tells it nothing else of which work the role served.
 - Each approval prompt in bypassPermissions turned down by the hook, with a message for the
   agent to write the same act so that it meets what the prompt guards against, such as an rm with
   each path written out or each variable in the path guarded so that the shell stops on an empty
