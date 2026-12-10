@@ -1,0 +1,61 @@
+{
+ "what": "The developers learn from a test that runs the product whole, such as an E2E test or a performance test, what the product does, as each run ran as they meant and measured what their decision takes.",
+ "critical_success_factors": [
+  {
+   "what": "The test is built back from the decision that its report serves.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Report",
+     "what": "Does the report state the decision it serves, and give each value for it with the runs it's counted from and the place in each run's records?"
+    },
+    {
+     "id": "N2",
+     "about": "Records",
+     "what": "Does each run keep, in a form a program reads, every record that a value of the report is counted or checked from, with what the run took?"
+    }
+   ]
+  },
+  {
+   "what": "Each value counts only runs that ran as meant, by checks that are themselves shown right.",
+   "necessary_conditions": [
+    {
+     "id": "N3",
+     "about": "Checks of a run",
+     "what": "Does a check by code show, for each run from its records, that it ran as the case means, and does the report count a value only from the runs that pass it?"
+    },
+    {
+     "id": "N4",
+     "about": "Checks and judges",
+     "what": "Does each check by code, each judge, and each stand-in give the right result on kept records whose answer is known, before any run relies on it?"
+    }
+   ]
+  },
+  {
+   "what": "The test grows to its full size only on stages that held.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "Stages",
+     "what": "Did each stage, from one pilot run to the size that the agreed testing sets, start only once the stage before showed each run running as meant and each value matching its records?"
+    }
+   ]
+  },
+  {
+   "what": "A developer who mends or changes the test's code changes the code alone, as nothing beside it says the code again.",
+   "necessary_conditions": [
+    {
+     "id": "N6",
+     "about": "Report, Records, Checks of a run, Checks and judges",
+     "what": "Does each comment in the test's code, the tests of its checks included, say only what the code can't, such as the reason for a choice, a measured fact, or a step to take by hand?"
+    }
+   ]
+  }
+ ],
+ "outcome": "spot's developers release spot knowing that it works as a user meets it on the page, as the E2E test replays what the page shows now and fails where a change to spot breaks it.",
+ "solution": "The E2E test replays what a user now meets on the page: the session's sentence as it hands a comment on, then its own answer after the subagent's report, and each fix as the subagent makes it, from records of a real Claude Code 2.1.341 session; the unit tests, the E2E test with its report, and the repository's checks pass.",
+ "assumptions": [
+  "The double of the mod posts what hooks/register.ts posts now, in its order, so a page that breaks on those posts fails a Then.",
+  "Records of Claude Code 2.1.341 on each case show the session handing each comment on and answering from the report, and the pull request's diff shows the fix."
+ ]
+}
