@@ -823,3 +823,83 @@ test("Given a .spot/ where state.json can't be written, when the page puts where
   await server.stop();
   expect(response.status).toBe(500);
 });
+
+/** Has the comment's work run, as the mod tells it once its turn starts, the comment pulled. */
+async function running(server: Server, id: string): Promise<void> {
+  await server.tell("/commands");
+  await server.tell("/progress", { method: "POST", ...json({ id, progress: "running" }) });
+}
+
+test("Given a comment whose work runs, when the page stops it and the mod pulls, then the page gets 202, the mod gets the stop of the comment's work, and the thread stays as it stood", async () => {
+  const { server, id } = await withComment();
+  await running(server, id);
+  const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: "POST" }));
+  const pulled = await (await server.tell("/commands")).json();
+  const events = await eventsOf(server, 1);
+  await server.stop();
+  expect([answered, pulled, events[0]?.data.threads]).toEqual([
+    { status: 202, text: "" },
+    [{ id, command: "stop", params: { exchanges: [id] } }],
+    [{ id, path: "a.md", exchanges: [{ id, comment: "Why?", progress: "running" }] }],
+  ]);
+});
+
+test("Given a comment that waits for Claude Code, when the page stops its thread, then it is refused with 409 and the mod gets nothing", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/commands");
+  const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: "POST" }));
+  const pulled = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect([answered, pulled]).toEqual([
+    { status: 409, text: "spot: no work of Claude Code's runs in the thread" },
+    [],
+  ]);
+});
+
+test("Given no thread of the id, when the page stops it, then it is refused with 404", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.ask("/api/threads/none/stop", { method: "POST" }));
+  await server.stop();
+  expect(read).toEqual({ status: 404, text: "spot: no such thread on the page" });
+});
+
+test("Given a comment whose work runs and asks a permission, when the page resolves its thread, then the page gets 204, the mod's wait answers with no decision, the mod gets the stop of the comment's work, and the stream tells it resolved", async () => {
+  const { server, id } = await withComment();
+  await running(server, id);
+  const { waited } = await asked(server, id);
+  let status = 0;
+  const events = await eventsOf(server, 3, async () => {
+    status = (await server.ask(`/api/threads/${id}`, { method: "DELETE" })).status;
+  });
+  const wait = await answerOf(await waited);
+  const pulled = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect([status, wait, pulled, events.slice(1)]).toEqual([
+    204,
+    { status: 200, text: "{}" },
+    [{ id, command: "stop", params: { exchanges: [id] } }],
+    [
+      {
+        event: "thread",
+        data: {
+          id,
+          path: "a.md",
+          exchanges: [
+            { id, comment: "Why?", progress: "running", permissions: [{ ...BASH, ended: true }] },
+          ],
+        },
+      },
+      { event: "resolved", data: { id } },
+    ],
+  ]);
+});
+
+test("Given a comment whose work has ended, when the page resolves its thread, then the mod gets nothing", async () => {
+  const { server, id } = await withComment();
+  await running(server, id);
+  await server.tell("/answers", { method: "POST", ...json({ id, answer: "As it counts." }) });
+  await server.ask(`/api/threads/${id}`, { method: "DELETE" });
+  const pulled = await (await server.tell("/commands")).json();
+  await server.stop();
+  expect(pulled).toEqual([]);
+});

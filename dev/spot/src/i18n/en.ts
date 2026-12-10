@@ -154,7 +154,7 @@ const en = {
   },
   thread: {
     on: (place: string) => `Thread on ${place}`,
-    interrupted: "You interrupted Claude Code.",
+    interrupted: "You stopped Claude Code's work on this.",
     failed: (why: string) => `Claude Code couldn't finish this. ${why}`,
     sendAgain: "Send again",
     sendingAgain: "Sending again",
@@ -162,9 +162,11 @@ const en = {
     working: "Claude Code is working on it",
     waiting: "Claude Code is busy. It takes this when it's done.",
     taken: "Received. Claude Code takes it next.",
+    stop: "Stop",
+    stopping: "Stopping",
     resolve: "Resolve",
     resolving: "Resolving",
-    resolveDoes: "Removes the thread from the page",
+    resolveDoes: "Stops Claude Code's work on the thread and removes it from the page",
   },
   choice: {
     card: "Claude Code's question",

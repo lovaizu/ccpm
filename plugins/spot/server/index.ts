@@ -88,6 +88,7 @@ async function answerMessage<T>(
 }
 
 const THREAD_PATH = /^\/api\/threads\/([^/]+)$/;
+const STOP_PATH = /^\/api\/threads\/([^/]+)\/stop$/;
 
 /** What the server holds besides the threads. The session is held for this run alone. */
 type Kept = {
@@ -116,6 +117,41 @@ function endPermission(
   undecided.get(request)?.(decision);
   undecided.delete(request);
   return true;
+}
+
+// Has the mod end the work on each comment or reply of `exchanges`, of the thread `id`.
+function stopWork(relay: Relay, id: string, exchanges: string[]): void {
+  relay.hold({ id, command: "stop", params: { exchanges } });
+}
+
+/**
+ * Stops the work of the thread `id`, the mod ending it, as the page's Stop asks: 202 where it holds
+ * work that runs, 409 where none runs, and 404 where no thread has that id.
+ */
+function stop(relay: Relay, threads: Threads, id: string): Response {
+  const working = threads.working(id);
+  if (working === undefined)
+    return new Response("spot: no such thread on the page", { status: 404 });
+  if (working.length === 0) {
+    return new Response("spot: no work of Claude Code's runs in the thread", { status: 409 });
+  }
+  stopWork(relay, id, working);
+  return new Response(null, { status: 202 });
+}
+
+/**
+ * Takes the thread `id` off the page, as the page's Resolve asks, once the mod is to end the work
+ * that runs in it and each open card of a permission request in it has ended with no decision, so
+ * that no hook waits on a card that's gone: 204, or 404 where no thread has that id.
+ */
+function resolve(relay: Relay, threads: Threads, undecided: Undecided, id: string): Response {
+  const working = threads.working(id);
+  if (working === undefined)
+    return new Response("spot: no such thread on the page", { status: 404 });
+  if (working.length > 0) stopWork(relay, id, working);
+  for (const open of threads.openPermissions(id)) endPermission(threads, undecided, open);
+  threads.resolve(id);
+  return NO_CONTENT();
 }
 
 function keep(request: Request, pathname: string, kept: Kept): Promise<Response> | undefined {
@@ -256,9 +292,11 @@ function servePage(
       }
       const thread = THREAD_PATH.exec(pathname)?.[1];
       if (thread !== undefined && request.method === "DELETE") {
-        return threads.resolve(decodeURIComponent(thread))
-          ? NO_CONTENT()
-          : new Response("spot: no such thread on the page", { status: 404 });
+        return resolve(relay, threads, undecided, decodeURIComponent(thread));
+      }
+      const stopped = STOP_PATH.exec(pathname)?.[1];
+      if (stopped !== undefined && request.method === "POST") {
+        return stop(relay, threads, decodeURIComponent(stopped));
       }
       return serveFile(request, pathname, folder, settings.token);
     },

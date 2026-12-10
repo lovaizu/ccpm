@@ -8,10 +8,12 @@ import Spinner from "../../elements/Spinner";
 import { t } from "../../i18n/language";
 import {
   isUnfinished,
+  isWorking,
   reply,
   resolve,
   seeAnswers,
   sendAgain,
+  stop,
   type Exchange,
   type Thread,
 } from "../../state/feedback";
@@ -93,8 +95,9 @@ function SendAgain(props: { exchange: Exchange }) {
  * answer, or that the user interrupted its work or why it failed, with a button to send it again,
  * and before that by where it stands. While `open` is true, as the user sees it,
  * its messages scroll within it to the newest, and it counts each answer in it as seen. A reply,
- * sent as MessageForm sends, goes to the session as the thread's next prompt, and Resolve takes the
- * thread off the page, each notifying the user of why where it fails.
+ * sent as MessageForm sends, goes to the session as the thread's next prompt; Stop, there while
+ * Claude Code's work in the thread runs, stops it; and Resolve takes the thread off the page, its
+ * work stopped, each notifying the user of why where it fails.
  */
 export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   const [draft, setDraft] = createSignal("");
@@ -122,6 +125,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
     },
   );
   const resolveThread = () => resolve(props.thread.id).catch(showError);
+  const stopWork = () => stop(props.thread.id).catch(showError);
   const send = async () => {
     const { taken } = await reply(props.thread.id, draft());
     setDraft("");
@@ -156,13 +160,20 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
           sendLabel={t("message.reply")}
           onSend={send}
           actions={
-            <Button
-              onClick={resolveThread}
-              pendingAnnouncement={t("thread.resolving")}
-              hint={t("thread.resolveDoes")}
-            >
-              {t("thread.resolve")}
-            </Button>
+            <>
+              <Show when={props.thread.exchanges.some(isWorking)}>
+                <Button onClick={stopWork} pendingAnnouncement={t("thread.stopping")}>
+                  {t("thread.stop")}
+                </Button>
+              </Show>
+              <Button
+                onClick={resolveThread}
+                pendingAnnouncement={t("thread.resolving")}
+                hint={t("thread.resolveDoes")}
+              >
+                {t("thread.resolve")}
+              </Button>
+            </>
           }
         />
       </div>

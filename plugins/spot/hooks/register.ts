@@ -1,7 +1,8 @@
 // How spot meets the Claude Code session: the tools of /spot:up and /spot:dn, the server's start
 // again as the session resumes, and the way each command, prompt, and answer to a card of the page
-// goes to the session, each subagent's report goes back to it, and each prompt's progress,
-// questions to choose, permission requests, and answer or failure go back to the server.
+// goes to the session, each subagent's report goes back to it, the page's stop of a thread's work
+// ends that work, and each prompt's progress, questions to choose, permission requests, and answer
+// or failure go back to the server.
 import type {
   AgentReportInput,
   AgentSpawnArgs,
@@ -37,6 +38,7 @@ const NO_INPUT = { type: "object", properties: {}, additionalProperties: false }
 // terminal's dialog.
 const PERMISSION_WAIT_MS = 600_000;
 const DENIED = "The user denied this on spot's page.";
+const STOPPED = "The user stopped this work on spot's page.";
 
 /** The server this session runs. */
 type Running = {
@@ -119,7 +121,8 @@ type HeldChange = { id: string; spawn: AgentSpawnArgs };
  * turn handed them to a subagent, `answering` the id of the prompt that each such subagent works
  * on, by the subagent's id, `changes` the change that runs and those held behind it,
  * `isStartingChange` whether the mod itself is starting a held change, `asking` what takes the
- * page's answer to each prompt's waiting card, by the prompt's id, `ended` each card that ended
+ * page's answer to each prompt's waiting card, by the prompt's id, or undefined where the page
+ * stopped the prompt's work, `ended` each card that ended
  * since the last pull, `calls` each tool call under way for a prompt of the page, and
  * `permissionsEnded` each permission request settled elsewhere since the last pull.
  */
@@ -135,7 +138,7 @@ type State = {
   answering: Map<string, string>;
   changes: Changes<HeldChange>;
   isStartingChange: boolean;
-  asking: Map<string, (answers: Answers) => void>;
+  asking: Map<string, (answers: Answers | undefined) => void>;
   ended: Ended[];
   calls: Set<Call>;
   permissionsEnded: PermissionEnded[];
@@ -347,6 +350,27 @@ async function runCommand(
   });
 }
 
+// Ends the work on each prompt of the page of `ids`, as the page's Stop or Resolve asks: the main
+// loop's turn on one, each subagent that works on one, each held change and each report waiting
+// for one, and each card of questions waiting on the page's answer for one. A turn or a subagent
+// tells the page how it ended once it ends, and the mod tells it of the rest.
+function stopWork($: EngineInterface, state: State, ids: string[]): void {
+  for (const [turnId, id] of state.turns) {
+    // The turn may end before the abort reaches it, which then tells the page how it ended.
+    if (ids.includes(id)) void $.turn.abort({ turnId }).catch(() => undefined);
+  }
+  for (const [agentId, id] of state.answering) {
+    if (ids.includes(id)) void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
+  }
+  const isStopped = (each: { id: string }) => ids.includes(each.id);
+  const reports = state.waiting.filter((each) => each.command === "report" && isStopped(each));
+  state.waiting = state.waiting.filter((each) => !reports.includes(each));
+  for (const { id } of [...state.changes.drop(isStopped), ...reports]) {
+    void postEnding($, state, id, { interrupted: true });
+  }
+  for (const id of ids) state.asking.get(id)?.(undefined);
+}
+
 // The cards' ends go to the server from here, not from the call that asked them, as the engine
 // refuses each call of a hook whose dispatch the user ended, as by closing the dialog. A subagent's
 // report waiting while Claude Code is idle goes to the session from here too, by giveReport.
@@ -365,6 +389,8 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
     for (const command of JSON.parse(taken.text) as Command[]) {
       if (command.command === "choice") {
         state.asking.get(command.id)?.(command.params.answers as Answers);
+      } else if (command.command === "stop") {
+        stopWork($, state, command.params.exchanges as string[]);
       } else {
         void runCommand($, state, socket, command);
       }
@@ -587,8 +613,8 @@ async function postTurnEnding(
  * spot's mod: gives the session the tools mcp__spot__start and mcp__spot__stop, which /spot:up's and
  * /spot:dn's skills call. Once the server runs, it submits the page's prompts one at a time, tells
  * the model beside each to hand its work to a subagent in the background, runs the subagents of
- * changes one at a time in the order they came, and gives each subagent's report back to the
- * session in a turn of its own that works on the prompt. It posts to the server, under each
+ * changes one at a time in the order they came, gives each subagent's report back to the session in
+ * a turn of its own that works on the prompt, and ends the work on a prompt that the page stops. It posts to the server, under each
  * prompt's id, Claude Code's quick word, where the prompt came while a turn ran, where the prompt
  * stands, each question to choose that its turns ask and how it ended, each permission request
  * that its turns and subagents make and how it ended, the page's decision going back to Claude
@@ -667,8 +693,9 @@ export const register: Register = (on) => {
   });
 
   // The terminal's dialog, which `next` opens, shows the question beside the page's card, and the
-  // first answer ends it: the page's, returned while `next` is pending, closes the dialog. A
-  // question of a turn that the user started in the terminal has no thread, so it stays there.
+  // first answer ends it: the page's, returned while `next` is pending, closes the dialog, as does
+  // the page's stop of the work. A question of a turn that the user started in the terminal has no
+  // thread, so it stays there.
   on("tool.call", { tool: "AskUserQuestion" }, async ($, e, next) => {
     const id = e.agentId === undefined ? promptOfMainLoop(state) : undefined;
     if (id === undefined || state.running === undefined) return next(e);
@@ -679,13 +706,17 @@ export const register: Register = (on) => {
       { id, questions: e.questions },
       "Claude Code's question",
     );
-    const fromPage = new Promise<Answers>((resolve) => state.asking.set(id, resolve));
+    const fromPage = new Promise<Answers | undefined>((resolve) => state.asking.set(id, resolve));
     const dialog = next(e);
     const first = await Promise.race([
       fromPage.then((answers) => ({ answers })),
       dialog.then((result) => ({ result })),
     ]);
     state.asking.delete(id);
+    if ("answers" in first && first.answers === undefined) {
+      state.ended.push({ id });
+      return { deny: STOPPED };
+    }
     if ("answers" in first) {
       state.ended.push({ id, answers: first.answers });
       return { result: { questions: e.questions, answers: first.answers } };

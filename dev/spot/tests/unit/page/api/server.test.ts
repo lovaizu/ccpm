@@ -21,6 +21,7 @@ import {
   Refused,
   resolveThread,
   send,
+  stopThread,
 } from "../../../../src/api/server";
 import { MissingToken } from "../../../../src/api/token";
 import { rejected } from "../../thrown";
@@ -266,5 +267,21 @@ test("Given a permission request that ended, when the page decides it, then it f
   expect(await rejected(answerPermission("c1", "p1", "deny"))).toEqual({
     type: Error,
     message: "spot: the server returned 409: spot: the permission request has ended",
+  });
+});
+
+test("Given a thread whose work runs, when the page stops it, then it posts to the thread's stop with the token, its id encoded", async () => {
+  reply("POST /api/threads/id/stop");
+  await stopThread("a b");
+  expect(asked).toEqual([
+    { method: "POST", path: "/api/threads/a%20b/stop", headers: { "x-spot-token": TOKEN } },
+  ]);
+});
+
+test("Given no work runs in the thread, when the page stops it, then it fails, naming the status and the server's answer", async () => {
+  reply("POST /api/threads/id/stop, no work runs");
+  expect(await rejected(stopThread("t1"))).toEqual({
+    type: Error,
+    message: "spot: the server returned 409: spot: no work of Claude Code's runs in the thread",
   });
 });

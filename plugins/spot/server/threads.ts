@@ -6,6 +6,7 @@ import type { Decision, PermissionRequest } from "./permission";
 import type { Command } from "./relay";
 import {
   isUnfinished,
+  isWorking,
   linesIn,
   onDiffIn,
   PROGRESS,
@@ -345,6 +346,29 @@ export class Threads {
     }
     thread.exchanges = thread.exchanges.filter((exchange) => exchange.id !== id);
     this.#tell("thread", thread);
+  }
+
+  /**
+   * Gives the id of each comment and reply of the thread `id` whose work runs, as isWorking of
+   * thread.ts takes it, oldest first, [] where none does, or undefined where no thread has that id.
+   */
+  working(id: string): string[] | undefined {
+    return this.#threads
+      .get(id)
+      ?.exchanges.filter(isWorking)
+      .map((exchange) => exchange.id);
+  }
+
+  /**
+   * Gives each open card of a permission request in the thread `id`, by its comment's or reply's id
+   * and its request's, in the order made, or [] where none is open or no thread has that id.
+   */
+  openPermissions(id: string): Array<{ id: string; request: string }> {
+    return (this.#threads.get(id)?.exchanges ?? []).flatMap((exchange) =>
+      (exchange.permissions ?? [])
+        .filter((permission) => permission.ended !== true)
+        .map(({ request }) => ({ id: exchange.id, request })),
+    );
   }
 
   /** Takes the thread `id` off the page. Gives false where no thread has that id. */

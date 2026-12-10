@@ -154,7 +154,7 @@ const ja: Messages = {
   },
   thread: {
     on: (place) => `${place}のスレッド`,
-    interrupted: "Claude Code を中断しました。",
+    interrupted: "Claude Code の作業を止めました。",
     failed: (why) => `Claude Code はこれを終えられませんでした。${why}`,
     sendAgain: "もう一度送信",
     sendingAgain: "もう一度送信中",
@@ -162,9 +162,11 @@ const ja: Messages = {
     working: "Claude Code が対応中",
     waiting: "Claude Code は作業中です。終わったら渡します。",
     taken: "受け付けました。次に Claude Code に渡します。",
+    stop: "停止",
+    stopping: "停止中",
     resolve: "解決",
     resolving: "解決中",
-    resolveDoes: "スレッドをページから消します",
+    resolveDoes: "スレッドでの Claude Code の作業を止め、スレッドをページから消します",
   },
   choice: {
     card: "Claude Code からの質問",

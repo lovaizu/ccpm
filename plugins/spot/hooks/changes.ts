@@ -36,6 +36,16 @@ export class Changes<T> {
   }
 
   /**
+   * Takes each held change that `isDropped` gives true for out of the queue, and gives them, oldest
+   * first, [] where it gives true for none; leaves the change that runs as it is.
+   */
+  drop(isDropped: (change: T) => boolean): T[] {
+    const dropped = this.#held.filter(isDropped);
+    this.#held = this.#held.filter((change) => !isDropped(change));
+    return dropped;
+  }
+
+  /**
    * Ends the change that runs, as its subagent reported or never started, and gives the change held
    * longest, counted as the one that runs now, or undefined where none is held.
    */

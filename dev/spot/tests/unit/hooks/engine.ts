@@ -3,18 +3,20 @@
 // what the real engine gave, each from a record of recorded/claude-code-2.1.334.json, of
 // recorded/claude-code-2.1.337.json for a question to choose, or of
 // recorded/claude-code-2.1.341.json for a permission request and a prompt submitted from inside an
-// agent.report hook, each saying how it was recorded, or with a field of the case's own where its
+// agent.report hook, or of recorded/claude-code-2.1.341-stop.json for a turn aborted and a subagent
+// stopped, each saying how it was recorded, or with a field of the case's own where its
 // Given names it. A call that the test gave no answer fails, naming the call, so that a body that
 // calls the engine once too often shows it.
 import type { EngineInterface, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
 import asked from "./recorded/claude-code-2.1.337.json";
 import permitted from "./recorded/claude-code-2.1.341.json";
+import stopped from "./recorded/claude-code-2.1.341-stop.json";
 
 // The events, what `next` gave the hooks, and the calls' answers, of every record.
 const events = { ...recorded.events, ...asked.events, ...permitted.events };
 const nexts = { ...recorded.next, ...asked.next, ...permitted.next };
-const answers = { ...recorded.calls, ...permitted.calls };
+const answers = { ...recorded.calls, ...permitted.calls, ...stopped.calls };
 
 /** A call that spot made on `$`, by its noun and verb, with what it was given. */
 type Call = { call: string; args: unknown[] };
@@ -188,7 +190,11 @@ export function engineFor(register: Register): Engine {
     model: { fork: (request: unknown) => respond("model.fork", request) },
     prompt: { submit },
     command: { run: (request: unknown) => respond("command.run", request) },
-    agent: { spawn: (request: unknown) => respond("agent.spawn", request) },
+    agent: {
+      spawn: (request: unknown) => respond("agent.spawn", request),
+      call: (request: unknown) => respond("agent.call", request),
+    },
+    turn: { abort: (request: unknown) => respond("turn.abort", request) },
     session: { usage: () => respond("session.usage") },
     store: {
       get: (key: unknown) => respond("store.get", key),

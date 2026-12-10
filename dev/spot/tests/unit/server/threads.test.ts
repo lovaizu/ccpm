@@ -842,3 +842,45 @@ test("Given a reply sent again whose work then ended, when the same id is withdr
   threads.withdraw("r1", "spot: Claude Code didn't take the reply");
   expect(threads.all()[0]?.exchanges.map((exchange) => exchange.id)).toEqual(["t1"]);
 });
+
+test("Given a thread whose comment was answered and whose reply runs, when its work is asked for, then it gives the reply's id alone", () => {
+  const { threads } = openedTaken();
+  threads.end("t1", { answer: "As it counts." });
+  threads.take("r1", { command: "reply", params: { thread: "t1", comment: "And?" } });
+  threads.advance("r1", "running");
+  expect(threads.working("t1")).toEqual(["r1"]);
+});
+
+test.each([
+  ["taken", undefined],
+  ["waiting", "waiting" as const],
+])(
+  "Given a thread whose comment stands %s, when its work is asked for, then it gives none",
+  (_, progress) => {
+    const { threads } = openedTaken();
+    if (progress !== undefined) threads.advance("t1", progress);
+    expect(threads.working("t1")).toEqual([]);
+  },
+);
+
+test("Given no thread of the id, when its work is asked for, then it gives undefined", () => {
+  const { threads } = openedTaken();
+  expect(threads.working("x")).toBeUndefined();
+});
+
+test("Given a thread with an ended permission request and two open, when its open ones are asked for, then it gives the open ones in the order made", () => {
+  const { threads } = running();
+  threads.requestPermission("c1", BASH);
+  threads.requestPermission("c1", EDIT);
+  threads.requestPermission("c1", { ...BASH, request: "p3" });
+  threads.endPermission("c1", "p1", "allow");
+  expect(threads.openPermissions("c1")).toEqual([
+    { id: "c1", request: "p2" },
+    { id: "c1", request: "p3" },
+  ]);
+});
+
+test("Given no thread of the id, when its open permission requests are asked for, then it gives none", () => {
+  const { threads } = threadsOf();
+  expect(threads.openPermissions("x")).toEqual([]);
+});

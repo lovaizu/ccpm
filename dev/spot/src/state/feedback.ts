@@ -1,16 +1,21 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs, and
-// how the user opens one, replies in it, answers its cards, and resolves it, or all on a file at
-// once.
+// how the user opens one, replies in it, answers its cards, stops its work, and resolves it, or all
+// on a file at once.
 import { createStore } from "solid-js";
-import { answerChoice, answerPermission, resolveThread } from "../api/server";
+import { answerChoice, answerPermission, resolveThread, stopThread } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
 
 // A thread's form and its check, which spot's server takes too.
-import { isThread, isUnfinished, type Thread } from "../../../../plugins/spot/server/thread";
+import {
+  isThread,
+  isUnfinished,
+  isWorking,
+  type Thread,
+} from "../../../../plugins/spot/server/thread";
 
-export { isUnfinished, type Thread };
+export { isUnfinished, isWorking, type Thread };
 
 /** The lines a comment is on, as server/thread.ts's Lines. */
 export type LineRange = NonNullable<Thread["lines"]>;
@@ -193,7 +198,15 @@ export async function permit(id: string, request: string, decision: Decision): P
   await answerPermission(id, request, decision);
 }
 
-/** Takes the thread `id` off the page. Throws what `resolveThread()` of api/server.ts throws. */
+/** Stops Claude Code's work in the thread `id`. Throws what `stopThread()` of api/server.ts throws. */
+export async function stop(id: string): Promise<void> {
+  await stopThread(id);
+}
+
+/**
+ * Takes the thread `id` off the page, its work stopped. Throws what `resolveThread()` of
+ * api/server.ts throws.
+ */
 export async function resolve(id: string): Promise<void> {
   await resolveThread(id);
 }

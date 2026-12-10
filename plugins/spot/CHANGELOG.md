@@ -9,9 +9,11 @@
 - PR in the page's header lets you comment on what your branch's pull request changes, and Claude Code commits and pushes each fix to it.
 - An HTML file opens as it looks and works in your browser, and you comment on an element of it, such as a slide or a part of a diagram, by picking it with **Point**.
 - When Claude Code's work on a comment or reply fails, its thread says so, and **Send again** there sends it once more, as it does after you interrupt Claude Code.
+- While Claude Code works on a comment or reply, **Stop** beside **Resolve** in its thread stops that work, including a change that waits behind others, and the thread stays, saying you stopped it, with **Send again**.
 
 ### Changed
 
+- **Resolve** stops Claude Code's work on the thread too, and ends each of its open cards, so nothing is left waiting on a thread that's gone.
 - The keys that send a comment or a reply show at the bottom right of its field, where a button to send shows when no key sends.
 - spot needs Claude Code 2.1.337 or later, in place of 2.1.332, as the card for choices was tried on 2.1.337 and on no older version.
 

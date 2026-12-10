@@ -17,6 +17,7 @@ import {
   seeAnswers,
   sendAgain,
   setAll,
+  stop,
   threadsOn,
   type Thread,
 } from "../../../../src/state/feedback";
@@ -330,4 +331,10 @@ test("Given an open card, when the page answers it, then it posts the answers fo
   expect(asked.map((each) => [each.method, each.path, each.body])).toEqual([
     ["POST", "/api/choices", '{"id":"c1","answers":{"Which color do you prefer?":"Blue"}}'],
   ]);
+});
+
+test("Given a thread whose work runs, when the page stops it, then it posts the stop at the thread's address on the server", async () => {
+  reply("POST /api/threads/id/stop");
+  await stop("t1");
+  expect(asked.map((each) => [each.method, each.path])).toEqual([["POST", "/api/threads/t1/stop"]]);
 });

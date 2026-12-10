@@ -67,6 +67,14 @@ export type Exchange = {
   failed?: string;
 };
 
+/**
+ * Gives whether the work on `exchange` runs, in a turn or in a subagent, or waits as a change behind
+ * others, so the page may stop it.
+ */
+export function isWorking(exchange: Exchange): boolean {
+  return exchange.progress === "running";
+}
+
 /** Gives whether the work on `exchange` was interrupted or failed, so the page may send it again. */
 export function isUnfinished(exchange: Exchange): boolean {
   return exchange.interrupted === true || exchange.failed !== undefined;

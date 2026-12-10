@@ -70,3 +70,15 @@ export async function commentRunning(engine: Engine): Promise<void> {
   );
   await pull(engine, "http.fetch, the commands, a comment");
 }
+
+/**
+ * Has the comment of the record that asks to be handed on go to the session while Claude Code is
+ * idle, its turn running.
+ */
+export async function handingOn(engine: Engine): Promise<void> {
+  engine.answer("prompt.submit", "prompt.submit, taken");
+  engine.during("prompt.submit", () =>
+    engine.raise("turn.start", eventOf("turn.start, a comment of spot's that a subagent answers")),
+  );
+  await pull(engine, "http.fetch, the commands, a question to hand on");
+}

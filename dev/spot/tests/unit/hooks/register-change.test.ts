@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { eventOf, nextOf, resultOf, settle, type Engine } from "./engine";
-import { postedTo, pull, started, up } from "./mod";
+import { handingOn, postedTo, pull, started, up } from "./mod";
 
 // The comment of the record whose turn hands its work on, and the change of the record, by their
 // commands' ids.
@@ -30,15 +30,6 @@ const SECOND_SPAWN = {
 const HELD =
   "spot holds this change until the change before it ends, as changes run one at a time in the order they came, and then starts it; its report comes to you as any subagent's does. End your turn as the comment's instructions say, saying it waits behind an earlier change.";
 
-/** Has the comment of the record go to the session while Claude Code is idle, its turn running. */
-async function commentRunning(engine: Engine): Promise<void> {
-  engine.answer("prompt.submit", "prompt.submit, taken");
-  engine.during("prompt.submit", () =>
-    engine.raise("turn.start", eventOf("turn.start, a comment of spot's that a subagent answers")),
-  );
-  await pull(engine, "http.fetch, the commands, a question to hand on");
-}
-
 /** Raises the spawn `e` in the comment's turn, which `next` answers, and gives what the hook gave. */
 function spawn(engine: Engine, e: unknown, next: () => unknown): Promise<unknown> {
   return engine.raise("agent.spawn", e, next);
@@ -46,7 +37,7 @@ function spawn(engine: Engine, e: unknown, next: () => unknown): Promise<unknown
 
 /** Has the change `FIRST_CHANGE` run in the subagent `FIRST`, and `SECOND_CHANGE` come behind it. */
 async function secondHeld(engine: Engine): Promise<unknown> {
-  await commentRunning(engine);
+  await handingOn(engine);
   await spawn(engine, FIRST_CHANGE, () => nextOf("agent.spawn"));
   return spawn(engine, SECOND_CHANGE, () => {
     throw new Error("a held change reached the engine");
@@ -115,7 +106,7 @@ test("Given a change running and another held, when a question's subagent report
 test("Given a change running, when another comment's turn asks for a change and ends with its sentence, then the page gets that sentence as the comment's handoff, not as its answer", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
+  await handingOn(engine);
   await spawn(engine, FIRST_CHANGE, () => nextOf("agent.spawn"));
   await engine.raise(
     "turn.complete",
@@ -198,7 +189,7 @@ test("Given two changes held, when the first held change is refused as the mod s
 test("Given a change running in a subagent, when the main loop asks a question of a subagent, then the question's subagent starts at once", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
+  await handingOn(engine);
   await spawn(engine, FIRST_CHANGE, () => nextOf("agent.spawn"));
   expect(
     await spawn(engine, QUESTION, () => ({ ...nextOf("agent.spawn"), agentId: SECOND })),
@@ -208,7 +199,7 @@ test("Given a change running in a subagent, when the main loop asks a question o
 test("Given a change that Claude Code refused to start, when the main loop asks for another change, then that change starts at once", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
+  await handingOn(engine);
   await spawn(engine, FIRST_CHANGE, () => resultOf("agent.spawn, no such agent"));
   await settle();
   expect(await spawn(engine, SECOND_CHANGE, () => nextOf("agent.spawn"))).toEqual(
@@ -219,7 +210,7 @@ test("Given a change that Claude Code refused to start, when the main loop asks 
 test("Given no change held, when the running change's subagent reports, then the next change starts at once", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
+  await handingOn(engine);
   await spawn(engine, FIRST_CHANGE, () => nextOf("agent.spawn"));
   engine.always("prompt.submit", "prompt.submit, taken");
   await reportOf(engine, FIRST);
