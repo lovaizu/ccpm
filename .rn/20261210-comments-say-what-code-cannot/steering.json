@@ -1,0 +1,56 @@
+{
+  "ost": {
+    "outcome": "A maintainer of ccpm, a person or an AI agent, changes its code or its settings without also changing a comment that only said them again, as each comment and docstring in the files ccpm keeps says only what they can't say, such as the reason for a choice, a measured fact, or a step to take by hand.",
+    "opportunities": [
+      {
+        "opportunity": "The files ccpm keeps hold comments and docstrings that say again what the code or the setting under them does, so each change to them takes a change to the comment too, and a comment left behind misleads.",
+        "solutions": [
+          {
+            "solution": "Each file that ccpm tracks and that can hold a comment keeps only the comments that condition N4 of rn's code best practice keeps, its exceptions included, with nothing else in it changed, and the unit tests and the repository's checks pass as before.",
+            "target": true,
+            "assumptions": [
+              "With the restating comments removed, the unit tests and the repository's checks pass as before, as nothing but comments changed.",
+              "Each comment left says what the code or the setting can't say, and no comment that held such a reason is gone."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Remove from rn's files, plugins/rn and dev/rn, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
+      "kind": "code"
+    },
+    {
+      "id": "002",
+      "task": "Remove from overnight's files, plugins/overnight and dev/overnight, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
+      "kind": "code"
+    },
+    {
+      "id": "003",
+      "task": "Remove from spot's plugin files, plugins/spot, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
+      "kind": "code"
+    },
+    {
+      "id": "004",
+      "task": "Remove from spot's test and development files, dev/spot, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
+      "kind": "code"
+    },
+    {
+      "id": "005",
+      "task": "Remove from the repository's own files, dev/checks, dev/images, .claude/hooks, .github/workflows, lefthook.yml, lefthook-repo.yml, .config, .vale.ini, and .gitignore, each comment that only says the code or the setting again, by condition N4 of the code best practice.",
+      "kind": "code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #176.",
+    "The work's purpose is maintenance: a change to any file should never take a change to a comment along with it, so the scope is every file that ccpm tracks and that can hold a comment, tests, hooks, workflows, lefthook, .config, and .vale.ini included.",
+    "The criterion is condition N4 of rn's code best practice, made for #137, with the exceptions the user settled there: each offered name's doc comment stays for whoever calls it, and a module's opening sentence that says again what the code does is rewritten to say only what the module is for. Only comments change; no name, extraction, or other code changes, so no task is refactored.",
+    "The user checks the work by the unit tests and the repository's checks (lefthook) all passing, and reads no diff; whether each reason that should stay stayed is judged by the evaluator against N4. No deliverable is shown to the user once made.",
+    "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change, if any reaches users, to each CHANGELOG under Unreleased."
+  ],
+  "rn": "0.15.0"
+}
