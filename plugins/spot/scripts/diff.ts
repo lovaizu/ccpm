@@ -59,9 +59,8 @@ function git(args: string[], { base, path }: { base: string; path: string }): Bu
   return ran.stdout;
 }
 
-// The git commands that list the pull request's files in scripts/pr.ts, so that a change to them
-// changes both. --literal-pathspecs takes the path as it is,
-// where a pathspec would take * for any text.
+// scripts/pr.ts lists the pull request's files with these git commands, so a change to them changes
+// both. --literal-pathspecs takes the path as it is, where a pathspec would take * for any text.
 function filesOf(params: { base: string; path: string }): { changed: string[]; added: string[] } {
   const listed = (args: string[]) =>
     git(["--literal-pathspecs", ...args, "--", params.path], params)

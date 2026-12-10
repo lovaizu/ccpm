@@ -34,6 +34,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Rewrite the comment above filesOf in plugins/spot/scripts/diff.ts as whole sentences, wrapped at the line width, keeping its two facts: these git commands are the ones scripts/pr.ts uses to list the pull request's files, so a change to them changes both, and --literal-pathspecs takes the path as it is where a pathspec would take * for any text.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
