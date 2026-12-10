@@ -22,7 +22,9 @@
     {
       "id": "005",
       "task": "Say in dev/rn/architecture.md, where it says the orchestrator commits and pushes the work at each role's end, that it commits at each role's end and pushes once no role is under way, and that each role confirms only its own change while the repository's whole checks run at that push and in CI, in line with the orchestrator's and the roles' prompts.",
-      "kind": "architecture"
+      "kind": "architecture",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "002",
