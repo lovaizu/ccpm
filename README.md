@@ -5,8 +5,7 @@ Claude Code plugin marketplace for lovaizu projects.
 ## Plugins
 
 - [rn](./plugins/rn/README.md) makes what you ask for, such as a document, code, or a plugin, so
-  that the people it's for can use it for what they're after, and asks you only the points that are
-  yours.
+  the people it's for can use it toward their goal, and asks you only what's yours to decide.
 - [overnight](./plugins/overnight/README.md) runs the pieces of work that you give it in Claude Code
   while you're away, up to three at once, and resumes each by itself after the usage limit or an
   error stops it.
