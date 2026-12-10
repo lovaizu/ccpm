@@ -267,8 +267,8 @@ Strategies:
 - Each deliverable of the target put in its place and its end shape by the first task, each part
   that a later task makes marked `TODO(rn@ccpm):`, and filled by the tasks after it. [P1.2]\
   Intent: the work heads for the target from the start, what the user meets first leads what's
-  built under it, each task's end passes the repository's checks, and the marks left show what's
-  missing.
+  built under it, what each task made passes the repository's whole checks at the push made once no
+  role is under way, and the marks left show what's missing.
 - The hand-over and the end refused by `steering mark` while a line that the work adds holds a
   `TODO(rn@ccpm):` mark. [P6.1]\
   Intent: no part still to make reaches the user's try or the merge unseen, and a plain `TODO:`
