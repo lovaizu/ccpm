@@ -11,7 +11,8 @@
             "assumptions": [
               "With the restating comments removed, the unit tests and the repository's checks pass as before, as nothing but comments changed.",
               "Each comment left says what the code or the setting can't say, and no comment that held such a reason is gone."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
