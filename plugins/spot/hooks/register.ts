@@ -15,6 +15,7 @@ import type {
 } from "claude-code";
 import type { Answers } from "../server/choice";
 import { isEveryAddress } from "../server/every";
+import type { Ending } from "../server/relay";
 import type { Session } from "../server/session";
 import type { Progress as ThreadProgress } from "../server/thread";
 import { Changes, isChange } from "./changes";
@@ -92,9 +93,6 @@ type Ended = { id: string; answers?: Answers };
 /** A change that waits for the one before it to end, and the prompt whose turn asked for it. */
 type HeldChange = { id: string; spawn: AgentSpawnArgs };
 
-/** How the work on a prompt of the page ended, as the server's /answers takes it. */
-type Ending = { answer: string } | { interrupted: true } | { failed: string };
-
 /**
  * `prompts` holds the text of each prompt of the page, by its id, `turns` the id of the page's
  * prompt that each turn under way works on, by the turn's id, `handed` the ids of the prompts whose
@@ -147,7 +145,7 @@ async function postToPage(
   }
 }
 
-function postEnded($: EngineInterface, state: State, id: string, ending: Ending): Promise<void> {
+function postEnding($: EngineInterface, state: State, id: string, ending: Ending): Promise<void> {
   return postToPage($, state, "/answers", { id, ...ending }, "how Claude Code's work ended");
 }
 
@@ -442,7 +440,7 @@ function giveReport($: EngineInterface, state: State, id: string, report: string
     text: reportText(id, promptOf(state, id), report),
     command: "report",
     taken: (result) => {
-      if ("error" in result) void postEnded($, state, id, { failed: result.error });
+      if ("error" in result) void postEnding($, state, id, { failed: result.error });
     },
   });
   void submitNext($, state);
@@ -466,7 +464,7 @@ async function startNextChange($: EngineInterface, state: State): Promise<void> 
   const why =
     spawned.deny ??
     /* istanbul ignore next -- Claude Code starts a subagent or refuses it */ "none started";
-  await postEnded($, state, held.id, { failed: `spot: the change didn't start: ${why}` });
+  await postEnding($, state, held.id, { failed: `spot: the change didn't start: ${why}` });
   return startNextChange($, state);
 }
 
@@ -489,12 +487,16 @@ function endedFor(
   return id === undefined ? undefined : { id, isHanded: state.handed.delete(id) };
 }
 
-async function postEnding($: EngineInterface, state: State, e: TurnCompleteInput): Promise<void> {
+async function postTurnEnding(
+  $: EngineInterface,
+  state: State,
+  e: TurnCompleteInput,
+): Promise<void> {
   const ended = endedFor(state, e);
   if (ended === undefined) return;
   const { id, isHanded } = ended;
   if (!isHanded) {
-    await postEnded($, state, id, endingOf(e));
+    await postEnding($, state, id, endingOf(e));
     return;
   }
   // A note of no text the server refuses, by server/relay.ts's noteOf.
@@ -643,7 +645,7 @@ export const register: Register = (on) => {
       giveReport($, state, id, e.text);
       return { consumed: "spot gives the report to the session in a turn of its own" };
     }
-    await postEnded($, state, id, unfinishedOf(e));
+    await postEnding($, state, id, unfinishedOf(e));
     return { consumed: "spot showed in the comment's thread how the subagent ended" };
   });
 
@@ -653,7 +655,7 @@ export const register: Register = (on) => {
     // The turn may have checked out a branch, opened a pull request, and filled the context.
     void refresh($, state);
     const id = state.turns.get(e.turnId);
-    await postEnding($, state, e);
+    await postTurnEnding($, state, e);
     if (id !== undefined && id === state.inSession) {
       state.inSession = undefined;
       void submitNext($, state);

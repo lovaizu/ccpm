@@ -31,26 +31,10 @@
       "entry": "02-content"
     },
     {
-      "id": "004",
-      "task": "Build with unit tests: the mod starts the subagents whose Agent description starts with \"Change:\" one at a time in the order they came, gives each subagent's report to the session in place of the thread, posts the text the session ends that turn with to the comment's thread, keeps that turn a page prompt's, so that a question it asks shows in the thread and a subagent it starts is tracked, and reports a failed turn or subagent to the server; the server keeps a failed state on the thread and takes the comment sent again; the page shows the failure in the thread with a way to send the comment again; the comment in hooks/register.ts and the description in hooks/hooks.json say what the mod now does. Add the change that the user meets, the failed state and sending again, under ## [Unreleased] in spot's CHANGELOG.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "005",
       "task": "Build with unit tests: the mod takes a permission request in a turn or subagent from a page thread to the server by classic.PermissionRequest, leaves the terminal's dialog open beside it where there is one, and answers with whichever comes first; the server keeps it on its thread; the page shows a card in the thread to allow or deny it. Add the card under ## [Unreleased] in spot's CHANGELOG.",
       "kind": "code",
       "refactor": "refactor-code"
-    },
-    {
-      "id": "007",
-      "task": "Bring dev/spot/architecture.md to the purpose, intent, and decisions with their reasons that its developers need, stating no specification that the code shows, with this work's decisions: the session talks and subagents do the work, changes go one at a time, and permission requests and failures reach the thread.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "next": "refactorer",
-      "evaluated": 2
     }
   ],
   "decisions": [

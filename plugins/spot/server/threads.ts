@@ -3,7 +3,15 @@
 import type { Answers, Choice, Question } from "./choice";
 import { WrongMessage } from "./message";
 import type { Command, Ending } from "./relay";
-import { linesIn, onDiffIn, PROGRESS, type Exchange, type Progress, type Thread } from "./thread";
+import {
+  isUnfinished,
+  linesIn,
+  onDiffIn,
+  PROGRESS,
+  type Exchange,
+  type Progress,
+  type Thread,
+} from "./thread";
 
 /** A command of the page, without the id that the relay gives it. */
 type Asked = { command: string; params: Record<string, unknown> };
@@ -52,10 +60,6 @@ function checkAnswers(choice: Choice, answers: Answers): void {
   }
 }
 
-function isUnfinished(exchange: Exchange): boolean {
-  return exchange.interrupted === true || exchange.failed !== undefined;
-}
-
 /** The threads that the page shows, each told to the pages as it changes. */
 export class Threads {
   #threads = new Map<string, Thread>();
@@ -68,7 +72,7 @@ export class Threads {
   /**
    * Starts with `kept`, the threads that the server's last run left, in the order they were
    * opened, each comment or reply that still stood where it was without an answer, and each card
-   * still open ended with no answers, as the end of neither its turn nor its card reaches this run.
+   * still open ended with no answers, as the end of neither its work nor its card reaches this run.
    * Tells `tell` each change: the event `thread` with a thread opened or changed, and `resolved`
    * with `{ id }` of a thread that left the page.
    */
@@ -191,7 +195,7 @@ export class Threads {
 
   /**
    * Moves the comment or reply `id` on to `progress`. Leaves the threads alone where none holds it,
-   * as once its thread was resolved, where its turn has ended, and where it already stands at
+   * as once its thread was resolved, where its work has ended, and where it already stands at
    * `progress` or later, as the mod's word of a later step may come first.
    */
   advance(id: string, progress: Progress): void {
@@ -219,9 +223,9 @@ export class Threads {
 
   /**
    * Puts `handoff`, the sentence that Claude Code ended its turn with as it handed the comment or
-   * reply `id` to a subagent, with it, leaving where it stands as it is, as the subagent's report is
-   * its answer to come. Leaves the threads alone where none holds it, as once its thread was
-   * resolved.
+   * reply `id` to a subagent, with it, leaving where it stands as it is, as the answer that the
+   * session writes from the subagent's report is to come. Leaves the threads alone where none holds
+   * it, as once its thread was resolved.
    */
   putHandoff(id: string, handoff: string): void {
     this.#change(id, (exchange) => {
@@ -245,8 +249,9 @@ export class Threads {
   }
 
   /**
-   * Opens a card of `questions` under the comment or reply `id`, as its turn asks them, after each
-   * card it holds. Leaves the threads alone where none holds it, as once its thread was resolved.
+   * Opens a card of `questions` under the comment or reply `id`, as a turn that works on it asks
+   * them, after each card it holds. Leaves the threads alone where none holds it, as once its thread
+   * was resolved.
    */
   ask(id: string, questions: Question[]): void {
     this.#change(id, (exchange) => {

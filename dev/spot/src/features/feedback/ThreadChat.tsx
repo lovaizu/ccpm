@@ -7,6 +7,7 @@ import Markdown, { type ShowImage } from "../../elements/Markdown";
 import Spinner from "../../elements/Spinner";
 import { t } from "../../i18n/language";
 import {
+  isUnfinished,
   reply,
   resolve,
   seeAnswers,
@@ -70,7 +71,7 @@ function SendAgain(props: { exchange: Exchange }) {
     void taken.catch(showError);
   };
   return (
-    <Show when={props.exchange.interrupted === true || props.exchange.failed !== undefined}>
+    <Show when={isUnfinished(props.exchange)}>
       <div>
         <Button
           onClick={() => send().catch(showError)}
@@ -88,10 +89,10 @@ function SendAgain(props: { exchange: Exchange }) {
  * Shows `thread` as a chat: each comment and reply in the order sent, each followed by Claude Code's
  * quick word and its handoff, where they came, muted, then by each card of questions that its turns
  * asked, then by its answer, or that the user interrupted its work or why it failed, with a button
- * to send it again, and before that by where it stands. While `open` is true, as the user sees it, its messages scroll within it to the newest,
- * and it counts each answer in it as seen. A reply, sent as MessageForm sends, goes to the session
- * as the thread's next prompt, and Resolve takes the thread off the page, each notifying the user
- * of why where it fails.
+ * to send it again, and before that by where it stands. While `open` is true, as the user sees it,
+ * its messages scroll within it to the newest, and it counts each answer in it as seen. A reply,
+ * sent as MessageForm sends, goes to the session as the thread's next prompt, and Resolve takes the
+ * thread off the page, each notifying the user of why where it fails.
  */
 export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   const [draft, setDraft] = createSignal("");

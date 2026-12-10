@@ -8,9 +8,9 @@ import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
 
 // A thread's form and its check, which spot's server takes too.
-import { isThread, type Thread } from "../../../../plugins/spot/server/thread";
+import { isThread, isUnfinished, type Thread } from "../../../../plugins/spot/server/thread";
 
-export type { Thread };
+export { isUnfinished, type Thread };
 
 /** The lines a comment is on, as server/thread.ts's Lines. */
 export type LineRange = NonNullable<Thread["lines"]>;

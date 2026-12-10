@@ -212,21 +212,21 @@ sequenceDiagram
   questions and changes alike.** The main loop then answers each comment at once, even while work
   runs, and its conversation keeps what the user said and what the work found, not the work's
   steps. Where a comment needs no work, such as thanks, the main loop answers it itself.\
-  Over: a question in a subagent and a change in the main loop, as spot 0.2.0 ran them, as each
+  Over: a question in a subagent and a change in the main loop, as spot 0.2.0 ran them. Each
   comment then waited behind each change.
 - **Each answer and each question in a thread is one that the main loop wrote, after reading what
   the subagent found.** The mod gives each subagent's report to the main loop in a turn of its own,
   with the comment that the report answers, and posts the text that the turn ends with to that
-  comment's thread. The user then has one contact, who passes on only what they read. A turn of its
-  own keeps what the main loop writes of a report out of the turn of another prompt, whose answer
-  goes to another thread. Where the server no longer runs, the report goes to the main loop as
-  Claude Code delivers it, so that it isn't lost. The mod writes to a thread only what no turn of
-  the main loop can: the quick word while a turn is busy, which a fork of the main loop's own
-  conversation writes, and the note that work failed, as the failed turn writes nothing.\
-  Over: the subagent's report in the thread as it stands, as spot 0.2.0 posted it, as issue #184
-  found the user reading long answers from a subagent they never talk with. Over Claude Code's own
-  delivery of a report too, into the turn under way, as what the main loop wrote would show in the
-  thread of another prompt, or in none.
+  comment's thread. The user then has one contact, the main loop, which passes on only what it has
+  read. A turn of its own keeps what the main loop writes of a report out of the turn of another
+  prompt, whose answer goes to another thread. Where the server no longer runs, the report goes to
+  the main loop as Claude Code delivers it, so that it isn't lost. The mod writes to a thread only
+  what no turn of the main loop can: the quick word while a turn is busy, which a fork of the main
+  loop's own conversation writes, and the note that work failed, as the failed turn writes nothing.\
+  Over: the subagent's report in the thread as it stands, as spot 0.2.0 posted it. Issue #184 found
+  the user reading long answers from a subagent they never talk with. Over Claude Code's own
+  delivery of a report into the turn under way too, as what the main loop wrote would then show in
+  the thread of another prompt, or in none.
 - **The main loop writes to a thread the conclusion and one reason, in one to three plain
   sentences, in the user's language, with paths and code only where the user asks.** The user reads
   the thread beside the file that the page shows, and issue #184 found a long answer full of names
@@ -234,7 +234,7 @@ sequenceDiagram
 - **Questions run side by side, and changes one at a time in the order they came.** A question
   changes nothing, so several answers come back with none waiting on another. Two subagents that
   change files at once may clash in the same file. The main loop marks each subagent that it starts
-  as a question or a change, as only the model reads what the comment asks.
+  as a question or a change, as only the model can tell from the comment which one it asks for.
 - **The mod holds a change that comes while another runs, and starts it once the one before
   reports.** The main loop's turn ends at once, saying that the change waits, so the main loop is
   free for the next comment. The order stays in the mod, which a test can run, and out of the
@@ -244,9 +244,9 @@ sequenceDiagram
   Subagents can't use AskUserQuestion, as [Claude Code's documentation on
   subagents](https://code.claude.com/docs/en/sub-agents) says. The main loop asks in the turn of
   the report, which works on the comment, so the card shows in the comment's thread. The change
-  ends with that report, so the change held next starts, and the subagent that goes on with the
-  answer is a change that came then, which waits behind the changes held before it. The user may
-  take any time to answer, and the changes asked before the answer then wait on no one.
+  ends with that report, so the change held next starts. The subagent that goes on with the answer
+  is a new change, so it waits behind the changes held before the answer came. The user may take any
+  time to answer, and no change asked before the answer waits on it.
 - **Each subagent tries its change on the real thing, and says in its report what it tried and what
   it didn't.** The user takes the main loop's report of a change as done and checked.
 - TODO(rn@ccpm): the decision that takes a permission request of a turn or a subagent of a page
@@ -254,8 +254,9 @@ sequenceDiagram
   task that builds it settles them.
 - **A turn or a subagent that fails, or that the user interrupts, shows in its thread, and the page
   sends the comment again under its own id.** The user sees that the work stopped and why, and goes
-  on without writing the comment again. Under its own id, the thread keeps one comment where the
-  user sent one. A reply sent again carries only what comes before it in its thread.
+  on without writing the comment again. As the comment keeps its own id, the thread shows one
+  comment where the user sent one. A reply sent again carries only what comes before it in its
+  thread.
 - **The mod submits the page's prompts and the subagents' reports one at a time.** The next goes
   only once the turn of the one before ends. Claude Code can take prompts queued together in one
   turn, and then no thread gets an answer of its own.\
@@ -272,9 +273,9 @@ sequenceDiagram
   Over: the thread's id alone, which leads to the comment but not to the answers in its thread.
 - **A tool-less fork of the session's own conversation gives the quick word.** A comment sent
   while Claude Code is busy waits for the turn to end. The fork knows what the turn is doing, and
-  has no tools, so it only answers and changes nothing. The fork names no effort, as a level other
-  than the session's may write the whole conversation to the cache again. The quick word speaks as
-  Claude Code, in the first person.\
+  has no tools, so it only answers and changes nothing. The fork sets no effort level of its own, as
+  a level other than the session's may write the whole conversation to the prompt cache again. The
+  quick word speaks as Claude Code, in the first person.\
   Over: a reply labeled as another AI's, which the user found needless, as the fork is the same
   conversation.
 - **The token sits after `#` in the address, and the page sends it in a header.** A browser never
@@ -303,8 +304,9 @@ sequenceDiagram
   it. To learn whether the user published the port, the server answers the mod's probe with a
   digest of the token, so the token itself goes nowhere.
 - **The user sets another address as `SPOT_ADDRESS` in Claude Code's environment, and no
-  port.** The address has an answer without the user, so the install asks nothing, and a user
-  whose environment the judgment of sbx misreads sets it under `env` in a settings file.\
+  port.** spot finds the address without the user, so the install asks nothing. A user whose
+  environment spot misreads, as inside a Docker Sandbox or not, sets the address under `env` in a
+  settings file.\
   Over: options in the manifest's `userConfig`, which Claude Code asks for at each install, even
   an option with a default.
 - **Inside a Docker Sandbox, `/spot:up` gives the `sbx port publish` command only where the server
@@ -369,7 +371,7 @@ sequenceDiagram
 - **The page and the picker talk by messages sent to any origin, and each side hears only the
   other's window and only a message of the form it knows.** The frame has no origin to name. The
   file's scripts share the frame's window with the picker, so the page takes a message of the
-  picker's form that one of them sends as the picker's. Such a message opens at most the comment
+  picker's form from a script of the file as the picker's. Such a message opens at most the comment
   form, as a pick does, and reaches nothing else outside the frame.
 - **The page shows the file again in a new frame once the server reports a change to the file or
   to any file that the frame loaded from the server, at the `#` that the frame's address had, with
