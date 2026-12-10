@@ -68,6 +68,15 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Remove each comment and docstring that only says the code again, by condition N4 of the code best practice, from the code that main brought into plugins/spot and dev/spot after this work began, the change of f9ed8e890..bc840e035 (#188, #189, #192), built files under plugins/spot/dist left out.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
