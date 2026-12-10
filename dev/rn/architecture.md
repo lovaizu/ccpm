@@ -168,11 +168,11 @@ Strategies:
 - scripts (script)\
   Does each step that has one right result, and alone writes where the work stands.
 - hook (hook)\
-  Holds what must hold every time. Once a role ends, checks the role's result and moves each task
-  on by that result. Where Claude Code, in bypassPermissions, would ask the user to approve an act
-  in a conversation that runs rn, turns the prompt down with a message for the agent: write the
-  same act so that it meets what the prompt guards against, or ask for it. Each of the two runs a
-  script of its own, as each changes for its own reasons.
+  Holds what must hold every time. Once a role ends, checks the role's result and moves the role's
+  own task on by that result. Where Claude Code, in bypassPermissions, would ask the user to approve
+  an act in a conversation that runs rn, turns the prompt down with a message for the agent: write
+  the same act so that it meets what the prompt guards against, or ask for it. Each of the two runs
+  a script of its own, as each changes for its own reasons.
 
 Strategies:
 
