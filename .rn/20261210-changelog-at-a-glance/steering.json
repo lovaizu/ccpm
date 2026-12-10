@@ -12,7 +12,7 @@
               "Read once, each entry tells its reader what changed for them and whether they must act, with no account of how the plugin works.",
               "Read as whoever writes the next entry reads it, the rule leads them to an entry as short as the rewritten ones."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
