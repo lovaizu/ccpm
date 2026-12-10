@@ -1,0 +1,71 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "\"what\": \"A reader of a product's README who plays its concept movie feels what working with the product, as it now stands, is like, and wants to try it.\","
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "\"what\": \"The reader plays the video where they read the README, and its first seconds hold them.\",",
+    "\"what\": \"The viewer sees each benefit happen in work like their own, on the product as it now stands, and trusts what they see.\",",
+    "\"what\": \"The viewer follows every scene at the size at which the README shows the video, with the sound on or off.\",",
+    "\"what\": \"The viewer stays to the end of the video and leaves it knowing what working with the product gives them, and wants it.\","
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "\"what\": \"Does the video play in place on the README's page, as a file that the README's host takes and plays?\",",
+    "\"what\": \"Does the video open, from its first frame, on the product at work on the benefit at its core?\",",
+    "\"what\": \"Does each scene show one benefit that the product promises its users, as it happens in work like theirs, from where they'd be stuck without it to what they get?\",",
+    "\"what\": \"Is each screen, answer, and result in the video what the product, and each tool it works with, really gives as it now stands?\",",
+    "\"what\": \"Does the video's folder hold the video's storyboard and each file that makes the video again, and say how to run them on the product as it stands?\",",
+    "\"what\": \"Can a viewer read each text that a scene is about, at the width at which the README shows the video, for long enough to read it?\",",
+    "\"what\": \"Does each scene's caption say what the viewer sees happen and what it gives them, where it covers nothing that the scene is about?\",",
+    "\"what\": \"Does each sound in the video play with a change that the viewer sees on the screen?\",",
+    "\"what\": \"Does nothing in the video flash more than three times in any one second?\",",
+    "\"what\": \"Does the closing message come on the screen within 30 seconds of the video's start?\",",
+    "\"what\": \"Does the video end on one message, held on the screen, that says in the viewer's words what working with the product gives them?\","
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "| Title | Benefit | On screen | Caption | Seconds |",
+    "Closing message, from `<start>` seconds: `<message>`",
+    "> - `<from trouble to result>`: in a sentence or two, the moment of trouble that the benefit ends,",
+    ">   what the viewer sees happen, the result, and the place that the camera zooms in on.",
+    "| Plays with | Title | Author | License |",
+    "> - `<license>`, `<license address>`: the sound's license, with whether it asks for credit, and the",
+    "> - `<step>`: each step, from capturing the answers of the tools that the product works with to"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "\"To keep the first seconds on the benefit, start where the benefit happens, and leave each step that sets the product up to the README's text, such as the command that starts it.\",",
+    "\"To choose the scenes, list the benefits that the product promises its users, as agreed for the product, and keep each that a viewer feels only by seeing it happen, such as a fix that appears on the screen, as the README's text tells the rest as well.\",",
+    "\"For each scene, choose the moment of the trouble that the benefit ends and the moment of the result, and keep between them only what the viewer needs to see the one lead to the other, as the README's text holds the steps.\","
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "\"what\": \"Does each scene show one benefit that the product promises its users, as it happens in work like theirs, from where they'd be stuck without it to what they get?\",",
+    "\"what\": \"Is each screen, answer, and result in the video what the product, and each tool it works with, really gives as it now stands?\",",
+    "\"what\": \"Does the video play in place on the README's page, as a file that the README's host takes and plays?\",",
+    "\"what\": \"Can a viewer read each text that a scene is about, at the width at which the README shows the video, for long enough to read it?\","
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N5",
+   "good_when": "A maker who plans a scene around a real answer of the agent, such as Claude Code's answers to spot's comments, which run from 120 to 470 words, learns from the practice which part of that answer the viewer must read for the scene's benefit and how long to hold it. With that, the scene shows the answer as the agent really gave it, the viewer reads what matters in it, and the closing message still comes within 30 seconds, with no core scene dropped. As it stands, N6 tells the maker to hold each answer a scene is about on the screen as long as it takes to read aloud, which is over a minute for one such answer. N10 caps the whole video at 30 seconds, and its cuts reach only the time between trouble and result, the captions, and whole scenes. N4 forbids changing the answer. So the maker of spot's video either breaks one of these or drops the review scenes that the video is for."
+  }
+ ]
+}
