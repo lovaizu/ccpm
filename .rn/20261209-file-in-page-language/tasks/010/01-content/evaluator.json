@@ -1,0 +1,92 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "spot is a Claude Code plugin that lets you comment on any lines of any file in your repository, or",
+        "spot is for you when you have Claude Code make a document or code in your repository and you review",
+        "When Claude Code writes in English and you read Japanese, or the other way round, press",
+        "**Translate** on a Markdown file or another text file that isn't code, such as a `.txt` or `.log`",
+        "file. It then reads on the page in the language that the page shows, with its code, diagrams, and",
+        "math as written, so you review it without a browser translator."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "- spot doesn't translate a code file or an HTML file into the page's language: a code file, such",
+        "  as a `.py` or `.ts` file, with its comments, and an HTML file, such as a slide deck or a diagram,",
+        "  stay as written."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "spot is in development, at version 0.2.0."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "[MIT](LICENSE)"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "## Non-goals",
+        "## Requirements",
+        "## Installation",
+        "## Walkthrough",
+        "## How it works",
+        "### \"Can you review a Japanese file on an English page, or the other way round?\"",
+        "## Documentation",
+        "## License"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba",
+        "At the end, you have the README of your project fixed where you pointed, after one comment on five",
+        "The page shows the fixed file with no reload, and Claude Code's answer under your reply."
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "spot sends your comment into your Claude Code session as a prompt that names the file and the",
+        "lines, keeps the talk as a thread beside them, and shows the file again each time it changes."
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "Yes. Each file opens as written. Press **Translate** in the header of a rendered Markdown file, or",
+        "of any other file that the page doesn't color as code, such as a `.txt` or `.log` file or one with",
+        "no extension. Its paragraphs and headings then read in the page's language, from the top of the",
+        "written. Press **Translate** again to read the file as written, as it also reads when you open it",
+        "source lines it comes from, so Claude Code reads what you read in the words of the file.",
+        "Claude Haiku translates each block through your Claude Code, apart from the session's",
+        "conversation. So the translation comes even while Claude Code is busy, and your conversation never"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "claude plugin marketplace add lovaizu/ccpm",
+        "claude plugin install spot@ccpm",
+        "Start Claude Code in your repository and run `/spot:up`. The answer gives the page's address:"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+        "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+      ]
+    }
+  ],
+  "more": []
+}
