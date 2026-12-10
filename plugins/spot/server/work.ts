@@ -19,9 +19,9 @@ export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: strin
 /**
  * Where the user stands in the work, as the page tells it: the ids of the comments and replies
  * whose answers the user has seen, the path of the file picked, from the repository's top, the
- * card open in the lane of that file, whether a Markdown, an HTML, or a plain-text file shows
- * rendered, true or absent, or as its source lines, false, and the mode, PR, `"pr"`, where the page
- * shows the pull request's diff, or absent where it shows the repository's files, Local.
+ * card open in the lane of that file, whether a Markdown or an HTML file shows rendered, true or
+ * absent, or as its source lines, false, and the mode, PR, `"pr"`, where the page shows the pull
+ * request's diff, or absent where it shows the repository's files, Local.
  */
 export type View = {
   seen: string[];
@@ -68,7 +68,7 @@ export function viewOf(value: unknown): View {
   }
   if (rendered !== undefined && typeof rendered !== "boolean") {
     throw new WrongMessage(
-      'a view\'s "rendered" must be false where a Markdown, an HTML, or a plain-text file shows its source lines, true or left out where it shows rendered',
+      'a view\'s "rendered" must be false where a Markdown or an HTML file shows its source lines, true or left out where it shows rendered',
     );
   }
   if (mode !== undefined && mode !== "pr") {

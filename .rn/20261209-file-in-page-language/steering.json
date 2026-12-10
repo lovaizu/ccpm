@@ -33,12 +33,6 @@
   },
   "tasks": [
     {
-      "id": "013",
-      "task": "Bring back main's words on the view's rendered in plugins/spot/server/work.ts and dev/spot/tests/unit/server/work.test.ts, as only a Markdown or an HTML file's switch between Source and the rendered view writes it, and a text file shows by the toggle of translation alone; the page's build is made anew where the server's build holds the words.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "014",
       "task": "Say under Unreleased in plugins/spot/CHANGELOG.md that the page no longer shows tooltips, descriptions, or guidance that say what its UI already shows, and record in dev/spot/DESIGN.md the user's decision that the page carries no text saying what its UI shows, with its reason, so that a later change doesn't add it back.",
       "kind": "readme",

@@ -111,6 +111,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Bring back main's words on the view's rendered in plugins/spot/server/work.ts and dev/spot/tests/unit/server/work.test.ts, as only a Markdown or an HTML file's switch between Source and the rendered view writes it, and a text file shows by the toggle of translation alone; the page's build is made anew where the server's build holds the words.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
