@@ -16,6 +16,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Remove from overnight's files, plugins/overnight and dev/overnight, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
+      "kind": "code",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
