@@ -5,6 +5,7 @@
 ### Changed
 
 - A prompt that rn makes holds what you expect of its AI, so the AI handles a case that the prompt's steps don't name as you would.
+- Each condition of a best practice that rn makes rests on a widely accepted guide of its kind or on what its people showed, not on one example.
 
 ## [0.16.0] - 2026-12-11
 

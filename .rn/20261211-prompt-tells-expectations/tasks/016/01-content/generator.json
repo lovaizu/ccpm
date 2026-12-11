@@ -1,0 +1,7 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/domain/best-practices/meta/best-practice.json",
+  "plugins/rn/CHANGELOG.md"
+ ]
+}
