@@ -18,7 +18,8 @@
               "On Claude Code 2.1.345 and 2.1.341, a comment sent from the page after /spot:up gets a short answer in its thread, with the work handed to a subagent.",
               "Inside rn, the session goes on as rn's orchestrator and takes from spot only spot's way of working.",
               "After a /compact in a real session, the session still answers comments as before."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       },
