@@ -242,7 +242,7 @@ proposes for each one left whether to make it now or keep it in an issue.
 
 Yes. rn pushes its work to GitHub as it goes, so nothing stays only on your computer. `/rn:dn`
 stops the work once what it's writing is whole, and `/rn:up` picks it up where it stopped, in any
-conversation. After you update rn, `/rn:up` first catches the work up to the new version.
+conversation.
 
 ### "Can rn's work be called off?"
 

@@ -58,17 +58,14 @@ Python.
 
 ### Each tool is the one its lock names
 
-Each tool installs only where it matches the hashes in its lock: `.config/mise/mise.lock` for the
-tools that mise sets up, and the `uv.lock` and `bun.lock` files under `dev/checks/` for the rest. A
-version replaced on PyPI or npm after its lock doesn't install.
+Each tool installs only where it matches the hashes in its lock, so a version replaced on PyPI or npm
+after its lock doesn't install.
 
 ### The checks before each commit
 
 Before each commit, the hooks of [lovaizu/repofiles](https://github.com/lovaizu/repofiles) check
 the English and the links of the Markdown files you stage, as Markdown holds what people read and
-the prompts. Before Claude Code runs a `gh issue` or `gh pr` command, a hook checks its title and
-body. lovaizu/repofiles puts these files, and `lefthook-repo.yml` and `.vale.ini` hold what ccpm
-changes of them.
+the prompts.
 
 ## Documentation
 

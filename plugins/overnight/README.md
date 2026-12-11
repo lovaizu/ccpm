@@ -4,8 +4,8 @@ overnight is a Claude Code plugin with a command that takes the pieces of work, 
 give it in Claude Code, runs them while you're away, up to three at once, and resumes each by
 itself after the usage limit or an error stops it.
 
-overnight is in development, at version 0.1.0. What it does may still change, and no work has yet
-run through a real night on this version.
+overnight is in development: what it does may still change, and no work has yet run through a real
+night on this version.
 
 overnight is for you when you hand Claude Code work that runs for hours and leave it running at
 night. With it, you find each work that you gave it done by morning, or recorded as failed with
@@ -193,15 +193,14 @@ given. A work that was running goes on in its conversation, so Claude keeps what
 
 ### "Can a work wait to start until you've gone to bed?"
 
-Yes. Give it a start time, such as `--at 04:30`, and it waits in the queue until then, so you can
-give the night's works before you go to bed and have a work start once the limit has lifted. A work
-set to start later holds back no work after it.
+Yes. Give it a start time, and it waits in the queue until then, so you can give the night's works
+before you go to bed and have a work start once the limit has lifted. A work set to start later
+holds back no work after it.
 
 ### "Can several works run at once?"
 
-Yes. overnight runs up to three works at once by default, and `--jobs` sets another number, such as
-`--jobs 1` for one at a time. Works in the same folder never run at once, as they would edit the
-same files and undo each other's changes.
+Yes. overnight runs up to three works at once by default, or as many as you set. Works in the same
+folder never run at once, as they would edit the same files and undo each other's changes.
 
 ### "Do several works at once use up the limit sooner?"
 
@@ -223,7 +222,7 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install overnight@ccpm
 ```
 
-In Claude Code, `! overnight --version` shows `overnight 0.1.0`.
+In Claude Code, `! overnight --version` shows overnight's version.
 
 ## Documentation
 

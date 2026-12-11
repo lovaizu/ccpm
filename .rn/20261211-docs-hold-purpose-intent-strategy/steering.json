@@ -52,13 +52,6 @@
       "kind": "prompt",
       "next": "fixer",
       "entry": "01-fix"
-    },
-    {
-      "id": "021",
-      "task": "Mend README.md, plugins/rn/README.md, plugins/overnight/README.md, dev/README.md, and dev/rn/README.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
-      "kind": "readme",
-      "next": "fixer",
-      "entry": "01-fix"
     }
   ],
   "decisions": [
