@@ -12,7 +12,8 @@
               "The developer selects text on a file's view only to comment on it, so the form opening at once on a selection is what they want and costs them nothing.",
               "Claude Code answers about the selected text alone once the prompt gives the file's path, the line numbers, and the selected text.",
               "The quote in the thread lets the developer tell later which words they asked about."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       },
