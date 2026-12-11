@@ -11,38 +11,44 @@
               "A prompt written by the changed best practice tells the AI what its people expect and by what it judges a case its steps don't name, as the orchestrator's How you lead does.",
               "The change holds only purpose, intent, reason, and policy, with nothing trivial in it."
             ],
-            "stage": "inspected",
-            "target": true
-          }
-        ]
-      },
-      {
-        "opportunity": "rn's own roles, the generator, the evaluator, the fixer, the refactorer, and the inspector, aren't told what the user, who acts on their results through the orchestrator, expects of them, so each judges a case that its steps don't name without it.",
-        "solutions": [
-          {
-            "solution": "Each of the five role prompts under plugins/rn/domain/ holds a How you judge section by the prompt best practice's N6: the few values that the user, whom its result reaches through the orchestrator, expects of that role, each with its reason, in step with How you lead of orchestrator.md.",
-            "assumptions": [
-              "Each role judges a case that its steps don't name toward what the user expects of its result, as the orchestrator does.",
-              "Each role holds only the few values it needs, none at odds with How you lead."
-            ],
             "stage": "inspected"
+          },
+          {
+            "solution": "rn's prompt best practice has a prompt give its AI the context that Anthropic's Be clear and direct guide names, what its result is used for, who it's for, what workflow it's part of and where, and what success is, each where an existing condition doesn't already hold it; only a prompt whose AI decides forks in someone's place with no best practice for its own work, as rn's orchestrator does, gives that person's values as they showed them, in a section named for what it holds. rn's meta best practice has its maker take the kind's widely accepted guides first and ask each condition what it rests on, so that no condition comes from one example alone.",
+            "assumptions": [
+              "A prompt written by the changed best practice gives its AI the four contexts of Anthropic's guide, and values only where its AI decides in someone's place, so the AI judges a case its steps don't name toward its people's purpose.",
+              "A best practice made by the changed meta rests each condition on a widely accepted guide or on what its people showed, not on a generalization from one example.",
+              "The change holds only purpose, intent, reason, and policy, with nothing trivial in it."
+            ],
+            "target": true
           }
         ]
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "016",
+      "task": "Change plugins/rn/domain/best-practices/meta/best-practice.json, and its template.json where the change needs it, so that a maker of a best practice takes the widely accepted guides of the deliverable's kind before it writes the conditions, and checks of each condition what it rests on, a widely accepted guide or what the deliverable's people showed, dropping one generalized from a single example. Cause: the prompt best practice's N6 asked every prompt for values by generalizing from rn's orchestrator, missed the four contexts of Anthropic's Be clear and direct guide, and passed meta, whose N1 to N3 derive conditions from the users' use with necessity judged by reasoning alone, and whose N5 asks for the field's guides only for the items. Give the change to plugins/rn/CHANGELOG.md under Unreleased, one short line in the user's terms.",
+      "kind": "meta"
+    },
+    {
+      "id": "017",
+      "task": "Remake the How you judge change of plugins/rn/domain/best-practices/prompt/template.md and best-practice.json by the changed meta. (1) Hold the prompt best practice against the four contexts of Anthropic's Be clear and direct guide, 'Give Claude contextual information': what the task's results will be used for, what audience the output is meant for, what workflow the task is part of and where it belongs in it, and what successful completion looks like. Map each onto the existing conditions and template notes, such as the Role, Steps, and Output ones, and add only what none of them holds, in the condition and the note where it belongs, never restating one. (2) Values are written only in a prompt whose AI decides forks in someone's place with no best practice for its own work, as rn's orchestrator decides for the user, and they're taken from what that person actually showed; every other prompt has none. Make the condition for that ask it only of such a prompt, and name its template section for what it holds, never 'How you judge'. Cut every part of the current change that rests on generalizing from the orchestrator, such as 'the people who finally act on the result'. Keep the renumbering mergeable with PR #215, which changes an item of the condition now N14 (main's N13). Update the CHANGELOG line of this change to say what it now does, in the user's terms.",
+      "kind": "meta"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #217, with plugins/rn/domain/orchestrator.md, its How you lead part above all, as the model.",
     "The best practice's change is written by the criterion of #215 (#199): no comment or document but the purpose, the intent, the reason, and the policy.",
     "The user reads the changed best practice's diff once made, before it goes on; the work's last check reads the whole diff and cuts whatever is trivial.",
     "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change to rn's CHANGELOG under Unreleased.",
-    "The people who get the AI's result are those who finally act on it, even where it reaches them through other roles, such as rn's generator and evaluator, whose results reach the user through the orchestrator.",
-    "How you judge is a condition of its own, apart from N5, asking that the values stand in their own section and each carries its reason, as one condition asks one thing. Its renumbering of the later conditions must still merge with PR #215, which changes an item of N13.",
-    "The user chose to make rn's own five role prompts hold How you judge in this pull request, each with only the few values its role needs, taken from the user whom its result reaches through the orchestrator, none at odds with How you lead.",
-    "Task 007's Round 1 holds but that a flaw the refactorer finds outside every refactor condition reaches no one; Round 2 has its How you judge name such a flaw in its last message for the user to weigh, as the generator's and the fixer's do, with nothing else changed.",
-    "The user took back the How you judge sections of rn's own five roles, so their solution, though its stage says it was inspected, isn't made: the role prompts and the CHANGELOG's word of them are as main holds them, and the best practice keeps its change as it stood before. What the roles hold is decided with the user before any more work on them."
+    "The renumbering of the prompt best practice's conditions must still merge with PR #215, which changes an item of main's N13.",
+    "rn's own five role prompts stay as main holds them, as the user decided; their How you judge sections were taken back.",
+    "The user found the prompt best practice's How you judge condition a generalization from rn's orchestrator that no known guide gives: the context a prompt gives its AI follows Anthropic's Be clear and direct guide, its four contexts being what the results are used for, who they're for, the workflow and the task's place in it, and what success is, each added only where the Role, Steps, and Output conditions don't already hold it.",
+    "Values are written only in a prompt whose AI decides forks in someone's place with no best practice for its own work, such as rn's orchestrator, and they're taken from what that person showed; their section is named for what it holds, not 'How you judge'.",
+    "rn's meta best practice is checked for why it let that generalization in, and mended where it doesn't ask a maker to take the kind's known guides first and to ask each condition what it rests on."
   ],
   "rn": "0.16.0"
 }
