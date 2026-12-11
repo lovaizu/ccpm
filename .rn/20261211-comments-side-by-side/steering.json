@@ -26,9 +26,6 @@
             "stage": "inspected"
           }
         ]
-      },
-      {
-        "opportunity": "After the page's clear, the session no longer knows what spot is, so a handover note that comes in later may lead it to take a comment again or write over a worker's change."
       }
     ]
   },
@@ -58,7 +55,8 @@
     "Task 010's Round 1 holds; its refactoring and task 002's run once task 003 and the E2E test are made, as they change the same code.",
     "The user ruled (2026-12-11): where the build is about to depart from the design, stop and ask them before building; make no task that brings a document to what was built. architecture.md holds only purpose, intent, decisions, and reasons, by #199's bar.",
     "The orchestrator's trial on a copy (default permission mode): first words in 1.8 s; comments on another file side by side and on one file in order; the reply went to its thread's worker; handover notes reached the main loop with no turn; the Sonnet choice ran the worker on Sonnet. A change took three permission cards, which the folded row doesn't show, and a permission card shows below the result that came after it.",
-    "The README video is taken again under issue #198 (pull request #202) after this pull request merges, so this work leaves it out."
+    "The README video is taken again under issue #198 (pull request #202) after this pull request merges, so this work leaves it out.",
+    "After the page's clear, nothing is done: the session gets no comments, so it takes none twice, and each handover note reads on its own; the session and a worker changing one file at once stays rare and unmended."
   ],
   "rn": "0.16.0"
 }
