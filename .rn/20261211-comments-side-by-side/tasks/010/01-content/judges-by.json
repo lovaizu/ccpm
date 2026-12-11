@@ -1,0 +1,74 @@
+{
+ "what": "Maintainers, people or AI agents, change what the code does and know that every behavior its specification asks for still holds, as the code holds only those behaviors, and whoever runs the code can fix a wrong input from outside.",
+ "critical_success_factors": [
+  {
+   "what": "The maintainer finds the one place where a change belongs.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Module opening",
+     "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?"
+    },
+    {
+     "id": "N2",
+     "about": "Interface",
+     "what": "Does each name that a module offers state everything a caller needs to call it without reading its body?"
+    },
+    {
+     "id": "N3",
+     "about": "Interface, Body",
+     "what": "Does each behavior of the code trace to a case of its specification, which is what was agreed for the part?"
+    },
+    {
+     "id": "N4",
+     "about": "Body, Tests",
+     "what": "Does each comment in the code say only what the code can't, such as the reason for a choice, a measured fact, or a step to take by hand?"
+    }
+   ]
+  },
+  {
+   "what": "The tests show whether every behavior still holds.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "Tests",
+     "what": "Does each case of the specification, its edges and refusals included, have one test whose name says the case?"
+    },
+    {
+     "id": "N6",
+     "about": "Interface, Tests",
+     "what": "Do the tests call the code only as its callers do, through its interfaces?"
+    },
+    {
+     "id": "N7",
+     "about": "Body, Tests",
+     "what": "Does each test assert the whole result of its case, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?"
+    },
+    {
+     "id": "N8",
+     "about": "Manifest, Tests",
+     "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?"
+    }
+   ]
+  },
+  {
+   "what": "Whoever runs the code can fix a wrong input from outside.",
+   "necessary_conditions": [
+    {
+     "id": "N9",
+     "about": "Body",
+     "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A developer who gives one piece of feedback after another on spot's page has each handled as soon as possible: answered and done without waiting behind work on other files or on Claude Code's own turn.",
+ "solution": "Each comment from the page goes at once to a background worker, a subagent given spot's note and the comment, and each reply to the worker of its thread, which goes on in its conversation, one worker at a time on each file and at once across files; the worker writes a first word, then the result, or a question on a card, in its thread; each comment shows Waiting, Doing, or Done in its thread and on its folded row; and the main loop gets a record of each exchange without a turn, as dev/spot/architecture.md says.",
+ "assumptions": [
+  "A first word comes within seconds of each comment, so the developer knows it was taken.",
+  "Comments on different files are done side by side, and comments on one file come out in the order sent with no change lost.",
+  "Each worker writes the conclusion and one reason in one to three plain sentences, and asks a choice on a card.",
+  "Waiting, Doing, and Done tell the developer which comments are still to come without opening each thread.",
+  "The main loop knows what the page said and changed when the developer next talks in the terminal."
+ ]
+}

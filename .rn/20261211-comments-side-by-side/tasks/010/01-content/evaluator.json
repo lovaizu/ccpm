@@ -1,0 +1,88 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// What the user prefers of the page's look, its scheme, its language, and the widths of its panes,",
+        "// and the workers' model, as spot's server keeps it in spot's data folder, the same in every",
+        "// repository."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "/** A model that the user picks for the workers: the session's, or Opus, Sonnet, or Haiku. */",
+        " * Gives the model that the header's button turns the workers to from `name`: Opus, Sonnet, Haiku,",
+        " * then the session's.",
+        " * Gives the workers' model in use, the session's until the user picks another, tracked, and the",
+        " * function that turns it to the next one, as `nextModel()` gives it, kept by the server, which",
+        " * keeps no model for the session's. The mod starts each worker after the change in it."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "const MODELS: readonly ModelName[] = [\"session\", \"opus\", \"sonnet\", \"haiku\"];",
+        "  const inUse = () => preferences().model ?? \"session\";",
+        "      prefer({ model: next === \"session\" ? undefined : next });",
+        "- The header's model button sets the model that works on your comments: your session's, Opus, Sonnet, or Haiku."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "    /* istanbul ignore next -- a remainder of the length is an index of the list */ \"session\"",
+        "// The words that spot's page shows in Japanese, under the keys of the English, en.ts. A space sets",
+        "// off each Latin word or number from the Japanese beside it, and none comes between two Japanese"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "test(\"Given the workers' model the server kept, when the page takes it, then the page shows Haiku in use\", () => {",
+        "test(\"Given no workers' model kept, when the page takes the preferences, then the page shows the session's model in use\", () => {",
+        "test(\"Given each workers' model, when the next is asked, then Opus follows the session's, Sonnet Opus, Haiku Sonnet, and the session's Haiku\", () => {",
+        "  \"Given %s for the workers, when the user turns it, then the page shows %s and the server keeps %s\",",
+        "    { model: \"session\" },",
+        "test(\"Given a workers' model to turn to named in Latin letters and one in Japanese, when the Japanese button is named, then only the Latin one is set off by spaces\", () => {"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  nextModel,",
+        "  useModel,",
+        "    const [inUse, turn] = useModel();",
+        "  expect([ja.header.model(\"セッション\", \"Opus\"), ja.header.model(\"Haiku\", \"セッション\")]).toEqual(["
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "    expect([inUse(), asked.map((each) => [each.path, each.body])]).toEqual([",
+        "      next,",
+        "      [[\"/api/preferences\", body]],",
+        "  ]).toEqual([\"opus\", \"sonnet\", \"haiku\", \"session\"]);"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "  restorePreferences({ model: \"haiku\" });",
+        "  restorePreferences({});",
+        "    restorePreferences(kept);",
+        "    asked.length = 0;"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "      value.model === undefined ||",
+        "      (value.model !== \"session\" && MODELS.includes(value.model as ModelName))",
+        "    throw new Error(t(\"notice.badPreferences\"));"
+      ]
+    }
+  ],
+  "more": []
+}
