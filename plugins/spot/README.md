@@ -162,8 +162,9 @@ terminal.
 Each subagent ends with a handover note to your session: what you asked on which file and lines,
 what it changed, and what it left open. The note comes into your session's conversation without a
 turn of its own, so your session's work goes on. When you next talk in the terminal, Claude Code
-knows what the page said and what changed. `/spot:up` tells your session that subagents take the
-page's comments, so your session doesn't take a comment on again or write over their changes.
+knows what the page said and what changed. `/spot:up` adds to your session's conversation that
+subagents take the page's comments, so your session doesn't take a comment on again or write over
+their changes.
 
 ### "Do you wait for one answer before you send the next comment?"
 
