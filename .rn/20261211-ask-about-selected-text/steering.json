@@ -21,14 +21,15 @@
   "tasks": [
     {
       "id": "002",
-      "task": "A comment carries the selected text from the page through spot's server to the prompt, which gives the file's path, the line numbers, and the selected text after its first line, and the page names its place with the text; unit tests hold each at the coverage the checks take.",
+      "task": "A comment carries the selected text from the page through spot's server to the prompt, which gives the file's path, the line numbers, and the selected text after its first line, while the page's name of a comment's place stays its lines alone; unit tests hold each at the coverage the checks take.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content"
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "003",
-      "task": "On the source, the rendered Markdown, and the pull request's diff, unified and rendered, a mouse selection of text opens the comment form at once on the lines it spans, from the first to the last, carrying the selected text, and the thread shows the text as a quote; in the diff, a selection over both sides takes the side it starts on; the logic that turns a selection into lines and text is held by unit tests.",
+      "task": "On the source, the rendered Markdown, and the pull request's diff, unified and rendered, a mouse selection of text opens the comment form at once on the lines it spans, from the first to the last, carrying the selected text, and the open form and the thread show the text as a quote, and the view kept in .spot/ keeps it with the open form; in the diff, a selection over both sides takes the side it starts on; the logic that turns a selection into lines and text is held by unit tests.",
       "kind": "code",
       "refactor": "refactor-code"
     },
@@ -54,7 +55,9 @@
     "The thread shows the selected text as a quote, so that the developer tells later which words they asked about.",
     "In the pull request's diff, a selection over removed and added lines names the lines of the side it starts on, as the prompt still gives the selected text whole.",
     "spot's version stays as it is; the CHANGELOG gives the change under ## [Unreleased], as the user releases rn and spot together.",
-    "dev/spot/architecture.md keeps its own form, Components, the sequence of a comment, and Decisions, as the earlier work on PR mode decided."
+    "dev/spot/architecture.md keeps its own form, Components, the sequence of a comment, and Decisions, as the earlier work on PR mode decided.",
+    "The page's name of a comment's place, in the form's label and the thread's header, stays its lines alone, and the selected text shows only in its quote, as a selection may run long and the header would repeat the quote.",
+    "While a role writes code, the commits of other roles wait to be pushed with it, as the checks before a push run on the working tree and fail on half-made code; no hook is skipped."
   ],
   "rn": "0.16.0"
 }

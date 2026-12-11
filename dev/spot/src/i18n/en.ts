@@ -114,6 +114,7 @@ const en = {
     cell: (line: number, header: string) => `line ${line}, column "${header}"`,
     column: (line: number, column: number) => `line ${line}, column ${column}`,
     side: (place: string, side: string) => `${place} of the ${side} side`,
+    text: (place: string, text: string) => `${place}, "${text}"`,
     old: "old",
     new: "new",
   },

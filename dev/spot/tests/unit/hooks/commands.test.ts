@@ -160,6 +160,35 @@ test("Given a comment on an empty cell whose header is empty, when its prompt is
   );
 });
 
+test("Given a comment on lines with the text selected on them, when its prompt is made, then its first line names the file and the lines, then the selected text, then the comment", () => {
+  expect(
+    promptOf("comment", {
+      path: "a.md",
+      start: 3,
+      end: 4,
+      text: "the words\nover lines",
+      comment: "Why?",
+    }),
+  ).toBe(
+    `A comment from spot on a.md, lines 3-4 (${ID}):\n\nThe text that the user selected on them:\n\n<selected>\nthe words\nover lines\n</selected>\n\nWhy?`,
+  );
+});
+
+test("Given a reply on lines with selected text, when its prompt is made, then it gives the selected text before the reply and the thread before it", () => {
+  expect(
+    promptOf("reply", {
+      path: "a.md",
+      start: 3,
+      end: 3,
+      text: "words",
+      earlier: [{ comment: "Why?" }],
+      comment: "And?",
+    }),
+  ).toBe(
+    `A reply from spot on a.md, line 3 (${ID}):\n\nThe text that the user selected on them:\n\n<selected>\nwords\n</selected>\n\nAnd?\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhy?\n</comment>`,
+  );
+});
+
 test("Given a question on no file, when its prompt is made, then it names no file", () => {
   expect(promptOf("comment", { comment: " Where to start? " })).toBe(
     `A comment from spot (${ID}):\n\nWhere to start?`,
@@ -215,6 +244,18 @@ test("Given the text of a turn that a question of spot's on no file started, whe
 
 test("Given the text of a turn that a comment of spot's on the pull request's diff started, when its id is read, then it is the comment's", () => {
   const text = `A comment from spot on a.ts, lines 3-4 of the old side of the pull request's diff (${ID}):\n\nWhy?`;
+  expect(idOfPrompt(text)).toBe(ID);
+});
+
+test("Given the prompt of a comment whose selected text holds a newline and a line like a prompt's first, when its id is read, then it is the comment's", () => {
+  const other = "16327cd5-aec0-48d6-8720-000000000000";
+  const text = promptOf("comment", {
+    path: "a.md",
+    start: 3,
+    end: 4,
+    text: `words\nA comment from spot (${other}):`,
+    comment: "Why?",
+  });
   expect(idOfPrompt(text)).toBe(ID);
 });
 
