@@ -38,7 +38,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "013",
+      "task": "Show on the page that a comment whose work the session puts after other work waits its turn: a spot tool that the session calls with the comment's id when it defers it, the comment held as waiting its turn with the turn's text as its handoff, the page's note for it, its change to the spinner once an Agent call naming its id starts, comments.md telling the session of the tool, and unit tests of the logic.",
+      "kind": "code",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The cause of #209: on Claude Code 2.1.345, a plugin's own prompt.submit hook isn't run on a prompt that its own code submits (the re-entry rule), and spot submits each comment from its clock, so its hook never adds the note.",
@@ -67,7 +74,8 @@
     "Task 006's README change holds whole by its evaluator, and it closes without refactoring, as it changed one answer and one sentence of the README.",
     "Task 007's CHANGELOG holds but for its claim that the session asks to choose on a card, which no check showed and comments.md leaves to the session's judgment; one fix cuts it. A comment waiting behind another shows its holding sentence with no Stop until its work starts, as nothing of it runs; it's left as it is unless the user's try shows it matters.",
     "Round 1 of task 008 holds but for its more items N8 (the sequence lacks a later comment changing an earlier one's running work) and N10 (the id decision says every message names a thread, and the wake arrow reads as if a running subagent were woken), as its evaluator wrote them.",
-    "Task 008's architecture holds whole by its second evaluator, and it closes without refactoring, as it changed only the parts that no longer held."
+    "Task 008's architecture holds whole by its second evaluator, and it closes without refactoring, as it changed only the parts that no longer held.",
+    "The user decided that the page shows where each comment stands: waiting its turn, worked on, or answered. Work under way keeps today's spinner. A comment whose work the session puts after other work shows `順番待ち` (waiting its turn) until an Agent call naming its id starts, then the spinner. The session tells spot by calling a spot tool with the comment's id, as a tool call is a structured signal that spot's hooks see for sure, while the turn's text can't tell a deferral from a full answer."
   ],
   "rn": "0.16.0"
 }
