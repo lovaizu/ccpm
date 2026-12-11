@@ -111,6 +111,25 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Let the user choose the workers' model on the page, as the theme is chosen: the session's model by default, or Opus, Sonnet, or Haiku by alias, kept in spot's preferences and given to the mod; with unit tests at full coverage.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Make spot's E2E test anew for the workers: record real runs of spot:worker started by the mod, with each thread's messages, states, handover note, and changed files; replay them by a stand-in mod through /states, /messages, and /endings; check what the user meets on the page: a first word, the result, Waiting/Doing/Done, and a reply that goes to its thread's worker; and bring dev/spot/tests/e2e/record.ts and dev/spot/video/replies.ts off the removed handoff note, so that dev/checks/check.sh passes.",
+      "kind": "test-implementation",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
