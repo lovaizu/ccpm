@@ -125,6 +125,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "canceled"
+    },
+    {
+      "id": "016",
+      "task": "Change plugins/rn/domain/best-practices/meta/best-practice.json, and its template.json where the change needs it, so that a maker of a best practice takes the widely accepted guides of the deliverable's kind before it writes the conditions, and checks of each condition what it rests on, a widely accepted guide or what the deliverable's people showed, dropping one generalized from a single example. Cause: the prompt best practice's N6 asked every prompt for values by generalizing from rn's orchestrator, missed the four contexts of Anthropic's Be clear and direct guide, and passed meta, whose N1 to N3 derive conditions from the users' use with necessity judged by reasoning alone, and whose N5 asks for the field's guides only for the items. Give the change to plugins/rn/CHANGELOG.md under Unreleased, one short line in the user's terms.",
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
