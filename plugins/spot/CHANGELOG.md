@@ -7,14 +7,14 @@
 - Selecting words on a file opens the comment form on those words and copies them.
 - The lane's arrow shows a pink dot where a new answer lies that way.
 - Each comment shows **Waiting**, **Doing**, or **Done** in its thread and on its folded row.
-- Each comment's work ends with a handover note in your session's conversation, without a turn: what you asked, what Claude Code changed, and what it left open.
+- When you next talk in the terminal, Claude Code knows what your comments asked and what their work changed.
 - The header's model button sets the model that works on your comments: your session's, Opus, Sonnet, or Haiku.
 
 ### Changed
 
 - A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
 - An answer in an open card counts as seen only once it shows on the page.
-- Claude Code works on each comment and reply in the background at once, side by side across files and one at a time on each file, so none waits behind your session's turn.
+- Claude Code answers comments on different files at once, so none waits for your session's turn.
 - Claude Code works on each comment apart from your session's conversation, so write in the comment what it needs from the terminal.
 - A reply goes to the subagent that worked on its comment, which goes on with what it already read and found, so a short reply such as "yes" answers what it last asked.
 - Claude Code writes a first word in the thread at once, then the result, or a question on a card.
