@@ -154,6 +154,22 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Cut from spot CHANGELOG Unreleased the part of the reply line that a released section already says.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Say in spot README that a reply to a thread that no worker of this session took, such as after claude --resume, goes as a new comment.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

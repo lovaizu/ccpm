@@ -23,9 +23,12 @@
               "Waiting, Doing, and Done tell the developer which comments are still to come without opening each thread.",
               "The main loop knows what the page said and changed when the developer next talks in the terminal."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
+      },
+      {
+        "opportunity": "After the page's clear, the session no longer knows what spot is, so a handover note that comes in later may lead it to take a comment again or write over a worker's change."
       }
     ]
   },
