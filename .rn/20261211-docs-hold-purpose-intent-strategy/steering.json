@@ -20,7 +20,10 @@
             ]
           },
           {
-            "opportunity": "spot's documents, plugins/spot/README.md and those under dev/spot/, restate what the code holds."
+            "opportunity": "A developer who fixes the code of rn, overnight, or dev/ outside spot reads many comments that say again what the code says, or say nothing they'd miss."
+          },
+          {
+            "opportunity": "spot's documents, plugins/spot/README.md and those under dev/spot/, and spot's code comments restate what the code holds."
           }
         ]
       }
@@ -36,7 +39,10 @@
     "A finding that asks a document for more than it held, such as a recorded run, a License section, or more of the opening, stays out of this work, as the work only cuts what restates the code and mends a line found untrue.",
     "dev/rn/architecture.md also drops the schema named as the steering's form in the Concept model, the hook's check against a schema in S1, the gh and git of S3, and the complexity numbers of Test strategy, which dev/checks/python/pyproject.toml holds; its figures stay as they are, as none of their lines is untrue.",
     "dev/README.md grows no section that its developer reader isn't at a loss without: it drops Non-goals, License, the output and time of a run, the uname detail of Requirements, the workflows' names and schedules, and a Documentation list beyond the links to each plugin's folder and the two rule files; it keeps what dev/ is for, the setup and the command that runs the checks, and the policies with their reasons, and the heading 'The checks on every push' that dev/spot/README.md links to.",
-    "dev/README.md's Walkthrough runs the checks with `--force`, as lefthook skips them where the branch has nothing to push, and How it works says in one sentence that only CI checks spot's built page and every Markdown file, as the hook before a push leaves them out."
+    "dev/README.md's Walkthrough runs the checks with `--force`, as lefthook skips them where the branch has nothing to push, and How it works says in one sentence that only CI checks spot's built page and every Markdown file, as the hook before a push leaves them out.",
+    "The user added the code's comments to this work: a comment stays only where the developer who fixes that code is helped by it, by #195's rule that a comment holds only what the code can't say; the whole repository is looked over, and the restating and trivial ones cut.",
+    "spot's code comments, in plugins/spot/ and dev/spot/, go last with spot's documents, as #210, #213, and #214 change spot's code now.",
+    "Once the inspection of the documents is over, the branch takes the latest main before the code's comments start."
   ],
   "rn": "0.16.0"
 }
