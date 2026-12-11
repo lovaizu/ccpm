@@ -280,9 +280,10 @@ sequenceDiagram
 - **Each comment shows where it stands, waiting, doing, or done, in its thread and on its folded
   row.** The user sees which comments are still to come without opening each thread. Only the mod
   holds the queues and the workers, so it posts each state.
-- **The mod adds a record of each exchange to the main loop's conversation, with no turn.** The
-  main loop then knows what the page said and what changed when the user next talks in the
-  terminal, and its own work goes on undisturbed.
+- **As each worker ends, the mod adds to the main loop's conversation, with no turn, the record of
+  its exchange: the comment or reply, its file and lines, and each message that the worker wrote
+  to the thread.** The main loop then knows what the page said and what changed when the user next
+  talks in the terminal, and its own work goes on undisturbed.
 - **A permission request of a worker shows as a card in its comment's thread, the terminal's
   dialog stays open beside it where Claude Code shows one, and the first answer counts.** The user
   answers where they work, and a worker, whose request shows no dialog while a hook may still
