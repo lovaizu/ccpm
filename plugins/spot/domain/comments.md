@@ -20,14 +20,11 @@ and comments on the lines they point at.
   that started the subagent, in the form `(<id>) <short description>`. The turn alone can't tell
   which comment the work is for, as the work of a comment that waits often starts in another
   comment's turn or in a report's.
-- A message to that subagent by SendMessage can name another comment or reply the same way, by its
-  id at the start of the message's summary, in the form `(<id>) <short summary>`. The subagent's
-  next report then answers the comment or reply that the message names, until a later message
-  names another. A message whose summary names none leaves the report to the thread it answered
-  before.
-- Where a message names another comment or reply while the subagent still runs, the work of the
-  comment that the subagent ran for ends there. That comment keeps, as its answer, the text that
-  ended its turn as it handed the comment on.
+- A message to that subagent by SendMessage names its own comment or a reply in that comment's
+  thread the same way, by its id at the start of the message's summary, in the form
+  `(<id>) <short summary>`. The subagent's next report then answers the comment or reply that the
+  message names, until a later message names another. A message whose summary names none leaves
+  the report to the thread it answered before.
 - Your AskUserQuestion shows as a card in the thread of the comment whose turn asks it, and the user
   answers it there. It holds your turn until the user answers, and spot gives you the next comment
   only once your turn ends, so every other comment waits on the question.
@@ -59,6 +56,8 @@ comment. Work on different files, or on parts of a file far apart, goes at once.
 part goes to one subagent together, or waits until the work before it ends, in the order the
 comments came, as the user wrote the later comment on what the earlier one leaves. A later comment
 that changes a request under way goes to the subagent that runs it, not to a new one, so that two
-subagents don't race on one request. A reply to a thread goes on with the subagent that has that
-thread, as it already holds what the thread is about. A comment that needs no work, such as thanks,
-gets its answer from you at once.
+subagents don't race on one request. Its result shows in the thread of the earlier comment, where
+that comment's answer promised it, and the later comment gets only a short answer that points the
+user to that thread. A reply to a thread goes on with the subagent that has that thread, as it
+already holds what the thread is about. A comment that needs no work, such as thanks, gets its
+answer from you at once.
