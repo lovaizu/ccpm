@@ -41,7 +41,8 @@
     {
       "id": "011",
       "task": "Make plugins/rn/domain/best-practices/code/ (best-practice.json's N2 and its last item, and template.md's note on Interface) and refactor-code/best-practice.json hold one criterion for a doc comment: only what the name and its types can't say, never a copy of the body.",
-      "kind": "meta"
+      "kind": "meta",
+      "entry": "01-content"
     },
     {
       "id": "007",
@@ -53,8 +54,8 @@
       "id": "008",
       "task": "Cut the comments and docstrings of plugins/overnight/'s code to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
       "kind": "code",
-      "next": "evaluator",
-      "entry": "01-content"
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "009",
