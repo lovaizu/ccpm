@@ -1,0 +1,35 @@
+{
+  "ost": {
+    "outcome": "A developer who reviews a file on spot's page reads it across the whole pane that holds it, on any screen, so that a wide screen shows more of the file at once.",
+    "opportunities": [
+      {
+        "opportunity": "On a wide screen, the rendered Markdown, a translated text file, and a Markdown file's diff stop at 60rem, leaving a wide empty strip to the right while the text wraps short (#204).",
+        "solutions": [
+          {
+            "solution": "The sheet that the rendered Markdown, a translated text file, and a Markdown file's diff lie on fills the width of its pane and follows the border that the user drags, as the Source view and a code file's diff already do; spot's CHANGELOG says so under Unreleased.",
+            "target": true,
+            "assumptions": [
+              "With the 60rem cap gone, the sheet fills the pane and grows and shrinks as the user drags the border to the lane of threads, on each of the three views.",
+              "Text across the full width of a wide pane still reads well enough for review, as the user asked for it."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Take the 60rem cap off the sheet in dev/spot/src/features/file/FileMarkdown.tsx's MarkdownSheet, so that the rendered Markdown, a translated text file, and a Markdown file's diff fill their pane, and add a line under Unreleased in plugins/spot/CHANGELOG.md.",
+      "kind": "code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #204.",
+    "The Source view and a code file's diff already fill their pane; only MarkdownSheet's max-w-[60rem] caps the rendered Markdown, a translated text file, and a Markdown file's diff.",
+    "The user checks the width by trying it on spot's page, as it's how the page looks; unit tests check only logic, and the width is none.",
+    "No version is raised; the CHANGELOG line goes under Unreleased, as the user releases spot."
+  ],
+  "rn": "0.16.0"
+}
