@@ -21,7 +21,9 @@
     {
       "id": "001",
       "task": "Change plugins/rn/domain/best-practices/prompt/template.md and best-practice.json so that a prompt made by them tells the AI what the people who get its result expect of it and the values by which it judges each case that its steps don't name, after the How you lead part of plugins/rn/domain/orchestrator.md, and give the change to plugins/rn/CHANGELOG.md under Unreleased.",
-      "kind": "meta"
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

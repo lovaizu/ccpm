@@ -13,6 +13,16 @@
 >   the prompt, such as `agents/<role>.md`, holds its name, description, and tools, in the form
 >   Claude Code fixes.
 
+## How you judge
+
+`<values>`
+
+> [!NOTE]
+> DELETE_TEMPLATE_COMMENT:
+> - `<values>`: what the people who get the AI's result expect of it, as the few values that they
+>   hold to: a sentence that the AI judges each case that its steps don't name by them, then a list
+>   that gives each value, what it asks of the AI, and why it brings the people to their aim.
+
 ## Steps
 
 `<steps>`
