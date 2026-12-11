@@ -30,8 +30,9 @@
       "id": "005",
       "task": "Cut dev/README.md and dev/rn/README.md to the purpose, intent, and strategy a developer needs and the steps to run the checks, with no line restating the checks' code.",
       "kind": "readme",
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "03-content"
     }
   ],
   "decisions": [
@@ -42,7 +43,8 @@
     "The user checks the result by reading the pull request's diff.",
     "A finding that asks a document for more than it held, such as a recorded run, a License section, or more of the opening, stays out of this work, as the work only cuts what restates the code and mends a line found untrue.",
     "dev/rn/architecture.md also drops the schema named as the steering's form in the Concept model, the hook's check against a schema in S1, the gh and git of S3, and the complexity numbers of Test strategy, which dev/checks/python/pyproject.toml holds; its figures stay as they are, as none of their lines is untrue.",
-    "dev/README.md grows no section that its developer reader isn't at a loss without: it drops Non-goals, License, the output and time of a run, the uname detail of Requirements, the workflows' names and schedules, and a Documentation list beyond the links to each plugin's folder and the two rule files; it keeps what dev/ is for, the setup and the command that runs the checks, and the policies with their reasons, and the heading 'The checks on every push' that dev/spot/README.md links to."
+    "dev/README.md grows no section that its developer reader isn't at a loss without: it drops Non-goals, License, the output and time of a run, the uname detail of Requirements, the workflows' names and schedules, and a Documentation list beyond the links to each plugin's folder and the two rule files; it keeps what dev/ is for, the setup and the command that runs the checks, and the policies with their reasons, and the heading 'The checks on every push' that dev/spot/README.md links to.",
+    "dev/README.md's Walkthrough runs the checks with `--force`, as lefthook skips them where the branch has nothing to push, and How it works says in one sentence that only CI checks spot's built page and every Markdown file, as the hook before a push leaves them out."
   ],
   "rn": "0.16.0"
 }

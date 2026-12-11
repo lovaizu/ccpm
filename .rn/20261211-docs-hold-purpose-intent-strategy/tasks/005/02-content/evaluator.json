@@ -1,0 +1,69 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "`dev/` is the folder of ccpm that holds what you need to build and check its plugins: each",
+        "plugin's product vision, architecture, and tests, and the checks that run on every push.",
+        "`dev/` is for you when you change one of ccpm's plugins. With it, you know where each plugin's",
+        "design and tests lie, and you push only what passes the checks that CI runs. Installing a plugin",
+        "copies only its own folder, so nothing in `dev/` reaches its users' machines."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "## Requirements",
+        "## Installation",
+        "## Walkthrough",
+        "## How it works",
+        "## Documentation"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "The hook before each push and CI run the same script, [dev/checks/check.sh](checks/check.sh), so",
+        "the checks you run before a push are the ones CI runs on it."
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "`check.sh` holds each check with the reason for it. CI runs it on every push, on the oldest Python",
+        "Where a tool of the checks is missing, its check fails and says how to set the tool up, as a skipped",
+        "Each tool installs only where it matches the hashes in its lock: `.config/mise/mise.lock` for the",
+        "files, and `lefthook-repo.yml` and `.vale.ini` hold what ccpm changes of them."
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "- [mise](https://mise.jdx.dev/installing-mise.html): `mise --version` shows it.",
+        "mise install",
+        "mise exec -- lefthook install",
+        "`lefthook install` prints `sync hooks: ✔️(pre-commit, pre-push)`. From then on, the checks run"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- [rn](rn/): rn's product vision, architecture, and tests.",
+        "- [Plugin development in ccpm](../.claude/rules/dev.md): the rules that every plugin of ccpm follows.",
+        "What rn must give its users is in [its product vision](product-vision.md). How rn gives it, and how",
+        "`python3 dev/checks/scripts/practices.py <its JSON>` checks it against its schema."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N6",
+      "good_when": "A developer who runs the walkthrough on the changes they have made sees the checks run and learns whether those changes pass. As written, with nothing committed beyond what the branch's upstream holds, such as edits not yet committed or a fresh clone, the command prints `check (skip) no matching push files` and a summary with no failure, which reads as a pass though no check ran. The developer also sees what a pass looks like and that a run takes minutes, so a long first run doesn't read as a hang."
+    },
+    {
+      "condition": "N2",
+      "good_when": "A developer knows which checks of CI the hook before a push doesn't run, so a push that passed the hook and then fails in CI doesn't surprise them. The opening and How it works promise that the hook runs what CI runs, but CI also checks that plugins/spot/dist matches what spot's page builds, and checks every Markdown file rather than only the staged ones. A developer who changes spot's page source and forgets to rebuild passes the hook and fails in CI."
+    }
+  ]
+}
