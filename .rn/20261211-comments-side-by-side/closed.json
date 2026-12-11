@@ -170,6 +170,51 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Refactor, as the exit review before the merge, dev/spot/architecture.md by the architecture and refactor-doc best practices, keeping each decision and its reason as the user made them.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Refactor, as the exit review before the merge, plugins/spot/README.md and the Unreleased section of plugins/spot/CHANGELOG.md by the readme, general, and refactor-doc best practices, keeping what each tells the user.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Refactor, as the exit review before the merge, what this pull request changed in spot's mod (plugins/spot/hooks), with its unit tests, by the software-design, test-design, code, and refactor-code best practices, cutting needless structure, duplication, and tests that guard nothing, without changing behavior.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Refactor, as the exit review before the merge, spot's E2E test (dev/spot/tests/e2e and dev/spot/tests/unit/e2e) by the software-design, test-design, code, and refactor-code best practices, cutting needless structure, duplication, and checks that guard nothing, without changing what it checks.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Refactor, as the exit review before the merge, what this pull request changed in spot's server (plugins/spot/server) and page (dev/spot/src), with its unit tests, by the software-design, test-design, code, and refactor-code best practices, cutting needless structure, duplication, and tests that guard nothing, without changing behavior.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }
