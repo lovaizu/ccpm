@@ -174,7 +174,7 @@ test("Given a comment on lines with the text selected on them, when its prompt i
   );
 });
 
-test("Given a reply on lines with selected text, when its prompt is made, then it gives the selected text before the reply and the thread before it", () => {
+test("Given a reply on lines with selected text, when its prompt is made, then it gives the selected text before the reply, and the thread that the reply follows after it", () => {
   expect(
     promptOf("reply", {
       path: "a.md",

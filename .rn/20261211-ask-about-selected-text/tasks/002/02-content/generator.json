@@ -1,9 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "dev/spot/src/features/feedback/place.ts",
-    "dev/spot/src/i18n/en.ts",
-    "dev/spot/src/i18n/ja.ts",
-    "dev/spot/tests/unit/page/features/feedback/place.test.ts"
-  ]
-}
