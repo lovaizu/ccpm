@@ -38,7 +38,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "019",
+      "task": "Keep a comment's earlier handoff in its thread when a later turn ends with a new handoff for it, as when a report's turn names the comment again by SendMessage, with unit tests of the logic.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The cause of #209: on Claude Code 2.1.345, a plugin's own prompt.submit hook isn't run on a prompt that its own code submits (the re-entry rule), and spot submits each comment from its clock, so its hook never adds the note.",
@@ -80,7 +88,8 @@
     "The user decided that, once the fixes are made, the orchestrator first tries on the page what the user does first, such as three comments in a row on lines next to each other and a reply 「まだ？」 while they wait, looking at open and closed threads alike, and checks that each result shows at the bottom of its thread, that each comment's state shows right, and how fast the answers come; the try runs where no commit lands on this branch, and the hand-over reports what it showed.",
     "The user decided that once the fixes under way settle, the branch takes in the latest main, which brings #214 (asking about the text the user selects) among others, with each conflict resolved so that both behaviors stay.",
     "The orchestrator's own try on the page (session b2a1491c, a clone with no remote): three comments on README lines 7-8, 9-10, 11-12 ran side by side, each with a Japanese handoff, and all three answers came within about 72 s, each at the bottom of its thread below a 「まだ？」 reply and its answer; folded rows showed 順番待ち, then 対応中, then 新しい回答. Yet each subagent's prompt still told it to run the checks, commit, and push before its report, as the user's rules say to commit and push at once, so on a branch with a remote the answer would still wait on the pre-push check of about 106 s, and subagents committing at once take each other's changes. Two comments on one line were joined into the first's work, so the session never called `wait` in the try.",
-    "Task 017's try (session 2f4bd314, a clone with a local bare remote): answers came about 32-47 s after the comments, before the checks, commit, and push, whose result showed below the answer in the thread about 2 min later. In that try the session took 9-10 and 11-12 as the same sentence as 7-8 and joined them into 7-8's work, and the 7-8 thread then showed only the last of its three answers, as taking a comment's work up again turns its answer into its handoff in place of the handoff before."
+    "Task 017's try (session 2f4bd314, a clone with a local bare remote): answers came about 32-47 s after the comments, before the checks, commit, and push, whose result showed below the answer in the thread about 2 min later. In that try the session took 9-10 and 11-12 as the same sentence as 7-8 and joined them into 7-8's work, and the 7-8 thread then showed only the last of its three answers, as taking a comment's work up again turns its answer into its handoff in place of the handoff before.",
+    "The orchestrator's try after task 018 (session in a clone with a local bare remote and the pre-push hook): three comments on README lines 7-8, 9-10, 11-12 ran side by side, and each answer came 41-51 s after its comment, in Japanese, at the bottom of its thread below a 「まだ？」 reply and its answer; the session held the commit until all three were done, then had the 11-12 subagent commit and push once, and that result showed in the 11-12 thread about 3 min after the comments. The 11-12 thread lost its first handoff, as the report's turn named the comment again by SendMessage before it ended, and putHandoff writes the turn's text over the handoff before."
   ],
   "rn": "0.16.0"
 }
