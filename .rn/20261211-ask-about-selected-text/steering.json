@@ -15,6 +15,9 @@
             ]
           }
         ]
+      },
+      {
+        "opportunity": "After the page reloads with a comment form open on the pull request's diff, sending the comment is refused, as the kept view drops the side of its lines (plugins/spot/server/work.ts, as on main)."
       }
     ]
   },
@@ -24,8 +27,9 @@
       "task": "On the source, the rendered Markdown, and the pull request's diff, unified and rendered, a mouse selection of text opens the comment form at once on the lines it spans, from the first to the last, carrying the selected text, and the open form and the thread show the text as a quote, and the view kept in .spot/ keeps it with the open form; in the diff, a selection over both sides takes the side it starts on; the logic that turns a selection into lines and text is held by unit tests.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor"
     },
     {
       "id": "004",
@@ -52,7 +56,8 @@
     "dev/spot/architecture.md keeps its own form, Components, the sequence of a comment, and Decisions, as the earlier work on PR mode decided.",
     "The page's name of a comment's place, in the form's label and the thread's header, stays its lines alone, and the selected text shows only in its quote, as a selection may run long and the header would repeat the quote.",
     "While a role writes code, the commits of other roles wait to be pushed with it, as the checks before a push run on the working tree and fail on half-made code; no hook is skipped.",
-    "Task 002's Round 2 holds. A test that the place's name leaves out the selected text, and a clearer refusal of text sent with no lines, stay out, as the place's name reads only the lines and the page sends a selection only with the lines it found."
+    "Task 002's Round 2 holds. A test that the place's name leaves out the selected text, and a clearer refusal of text sent with no lines, stay out, as the place's name reads only the lines and the page sends a selection only with the lines it found.",
+    "Task 003's Round 1 holds. How a selection opens the form and how the quote shows get no test of their own, unit or E2E, as the user checks the experience by trying it on the page and unit tests hold the logic alone; its refactoring puts diffPicker's doc comment back above diffPicker, which the new sideOf took."
   ],
   "rn": "0.16.0"
 }
