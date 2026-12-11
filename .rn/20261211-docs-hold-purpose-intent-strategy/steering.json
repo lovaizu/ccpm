@@ -39,6 +39,11 @@
   },
   "tasks": [
     {
+      "id": "011",
+      "task": "Make plugins/rn/domain/best-practices/code/ (best-practice.json's N2 and its last item, and template.md's note on Interface) and refactor-code/best-practice.json hold one criterion for a doc comment: only what the name and its types can't say, never a copy of the body.",
+      "kind": "meta"
+    },
+    {
       "id": "007",
       "task": "Cut the comments and docstrings of plugins/rn/'s code to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
       "kind": "code",
@@ -48,8 +53,8 @@
       "id": "008",
       "task": "Cut the comments and docstrings of plugins/overnight/'s code to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
       "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "009",
@@ -76,7 +81,9 @@
     "dev/README.md's Walkthrough runs the checks with `--force`, as lefthook skips them where the branch has nothing to push, and How it works says in one sentence that only CI checks spot's built page and every Markdown file, as the hook before a push leaves them out.",
     "The user added the code's comments to this work: a comment stays only where the developer who fixes that code is helped by it, by #195's rule that a comment holds only what the code can't say; the whole repository is looked over, and the restating and trivial ones cut.",
     "spot's code comments, in plugins/spot/ and dev/spot/, go last with spot's documents, as #210, #213, and #214 change spot's code now.",
-    "Once the inspection of the documents is over, the branch takes the latest main before the code's comments start."
+    "Once the inspection of the documents is over, the branch takes the latest main before the code's comments start.",
+    "A doc comment says only what the name and its types can't, such as a reason or a limit the caller must know, never a copy of the body; the code best practice's N2 no longer asks a public library's promises of rn's inner scripts, its last item that copies what a test relies on into the doc comment goes, and refactor-code's best practice and code/template.md's note on Interface keep the same criterion.",
+    "The comments' tasks cut doc comments and docstrings by that criterion too, such as steering/record.py's taken_in, which repeats its body in almost 20 lines."
   ],
   "rn": "0.16.0"
 }
