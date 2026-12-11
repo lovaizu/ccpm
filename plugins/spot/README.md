@@ -295,16 +295,19 @@ your repository, see
 The comment and reply fields send by the keys of your Claude Code's prompt, including those that
 your `~/.claude/keybindings.json` sets, and the line under each field names them. The page colors
 code by its language, starts in your system's light or dark, and shows its words in English or
-Japanese, which the buttons at the right of its header change. The header also shows the branch,
-its pull request, and the session's context in use, which a press compacts or clears.
+Japanese, which the buttons at the right of its header change. The button beside them picks the
+model that works on each comment that you send next, your session's model until you pick another.
+Where a result falls short or speed comes first, pick Opus, Sonnet, or Haiku. The header also shows
+the branch, its pull request, and the session's context in use, which a press compacts or clears.
 
 ### "What stays after a reload or `/spot:dn`?"
 
 Each thread that you haven't resolved stays with its answers in the folder `.spot/` at the top
 of your repository. That folder leaves itself out of git, so `git status` never shows it. The
-color scheme, the language, and the widths of the panes stay in spot's data folder, the same in
-every repository. Where you resume the session by `claude --resume`, the server starts again on
-the same address, and the page that you left open links to it again.
+color scheme, the language, the model for your comments, and the widths of the panes stay in
+spot's data folder, the same in every repository. Where you resume the session by
+`claude --resume`, the server starts again on the same address, and the page that you left open
+links to it again.
 
 ### "Can someone else read your code through the page?"
 

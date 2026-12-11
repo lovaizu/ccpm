@@ -86,3 +86,10 @@ test("Given threads beyond an arrow with a new answer and without, when the arro
     "次のスレッド（下に 3 件、新しい回答あり）",
   ]);
 });
+
+test("Given a workers' model to turn to named in Latin letters and one in Japanese, when the Japanese button is named, then only the Latin one is set off by spaces", () => {
+  expect([ja.header.model("セッション", "Opus"), ja.header.model("Haiku", "セッション")]).toEqual([
+    "ワーカーのモデル: セッション（クリックで Opus に切り替え）",
+    "ワーカーのモデル: Haiku（クリックでセッションに切り替え）",
+  ]);
+});

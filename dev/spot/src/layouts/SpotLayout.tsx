@@ -6,7 +6,7 @@ import CopiedNotice from "../elements/CopiedNotice";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
 import IconButton from "../elements/IconButton";
-import { Globe, Moon, Screen, Sun } from "../elements/Icons";
+import { Bot, Globe, Moon, Screen, Sun } from "../elements/Icons";
 import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import Segments from "../elements/Segments";
@@ -23,10 +23,13 @@ import { useKeptMode, useMode } from "../state/mode";
 import { useKeptPick, usePicked } from "../state/picked";
 import {
   keepWidth,
+  type ModelName,
+  nextModel,
   nextScheme,
   scheme,
   type SchemeName,
   useLanguage,
+  useModel,
   useScheme,
   widthOf,
 } from "../state/preferences";
@@ -40,16 +43,16 @@ function modes() {
   ] as const;
 }
 
-function nameOfScheme(name: SchemeName): string {
+function nameOf(name: SchemeName | ModelName): string {
   return t(`header.${name}`);
 }
 
 /**
  * Lays the page out around `children`, the page the address names, links it to the session, and
- * reads the keys of its Claude Code for the comment form. The header's buttons turn the page's
- * language and scheme to the next, and its switch shows the repository's files as they stand, Local,
- * or those that the branch's pull request changes, PR. The page opens in the mode that the user
- * left.
+ * reads the keys of its Claude Code for the comment form. The header's buttons turn the workers'
+ * model and the page's language and scheme to the next, and its switch shows the repository's files
+ * as they stand, Local, or those that the branch's pull request changes, PR. The page opens in the
+ * mode that the user left.
  */
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();
@@ -59,6 +62,7 @@ export default function SpotLayout(props: ParentProps) {
   );
   const [inUse, turnScheme] = useScheme();
   const [language, turnLanguage] = useLanguage();
+  const [model, turnModel] = useModel();
   useKeptPick();
   useKeptMode();
   onSettled(() => {
@@ -84,6 +88,13 @@ export default function SpotLayout(props: ParentProps) {
           </div>
           <SessionLink />
           <ContextUsed />
+          <IconButton
+            label={t("header.model", nameOf(model()), nameOf(nextModel(model())))}
+            code={nameOf(model())}
+            onClick={turnModel}
+          >
+            <Bot />
+          </IconButton>
           {/* The two buttons of how the page shows, close together as one group. */}
           <div class="flex items-center gap-0.5">
             <IconButton
@@ -98,7 +109,7 @@ export default function SpotLayout(props: ParentProps) {
               <Globe />
             </IconButton>
             <IconButton
-              label={t("header.scheme", nameOfScheme(inUse()), nameOfScheme(nextScheme(inUse())))}
+              label={t("header.scheme", nameOf(inUse()), nameOf(nextScheme(inUse())))}
               onClick={turnScheme}
             >
               <Switch>

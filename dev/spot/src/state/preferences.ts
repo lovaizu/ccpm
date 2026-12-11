@@ -1,5 +1,6 @@
 // What the user prefers of the page's look, its scheme, its language, and the widths of its panes,
-// as spot's server keeps it in spot's data folder, the same in every repository.
+// and the workers' model, as spot's server keeps it in spot's data folder, the same in every
+// repository.
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { createSignal } from "solid-js";
@@ -26,6 +27,11 @@ export type SchemeName = NonNullable<Preferences["scheme"]>;
 
 const SCHEMES: readonly SchemeName[] = ["system", "light", "dark"];
 
+/** A model that the user picks for the workers: the session's, or Opus, Sonnet, or Haiku. */
+export type ModelName = "session" | NonNullable<Preferences["model"]>;
+
+const MODELS: readonly ModelName[] = ["session", "opus", "sonnet", "haiku"];
+
 const [preferences, setPreferences] = createSignal<Preferences>({});
 // The preferences as the server is to keep them, which each change starts from, as the signal gives
 // its value before a change until Solid flushes it, so that a second change in the same moment
@@ -48,7 +54,11 @@ function preferencesOf(value: unknown): Preferences {
     !(value.scheme === undefined || SCHEMES.includes(value.scheme as SchemeName)) ||
     !(value.language === undefined || LANGUAGES.includes(value.language as LanguageName)) ||
     !isWidth(value.files) ||
-    !isWidth(value.lane)
+    !isWidth(value.lane) ||
+    !(
+      value.model === undefined ||
+      (value.model !== "session" && MODELS.includes(value.model as ModelName))
+    )
   ) {
     throw new Error(t("notice.badPreferences"));
   }
@@ -113,6 +123,33 @@ export function useLanguage(): [inUse: () => LanguageName, turn: () => void] {
       const next = nextLanguage(language());
       setLanguage(next);
       prefer({ language: next });
+    },
+  ];
+}
+
+/**
+ * Gives the model that the header's button turns the workers to from `name`: Opus, Sonnet, Haiku,
+ * then the session's.
+ */
+export function nextModel(name: ModelName): ModelName {
+  return (
+    MODELS[(MODELS.indexOf(name) + 1) % MODELS.length] ??
+    /* istanbul ignore next -- a remainder of the length is an index of the list */ "session"
+  );
+}
+
+/**
+ * Gives the workers' model in use, the session's until the user picks another, tracked, and the
+ * function that turns it to the next one, as `nextModel()` gives it, kept by the server, which
+ * keeps no model for the session's. The mod starts each worker after the change in it.
+ */
+export function useModel(): [inUse: () => ModelName, turn: () => void] {
+  const inUse = () => preferences().model ?? "session";
+  return [
+    inUse,
+    () => {
+      const next = nextModel(current.model ?? "session");
+      prefer({ model: next === "session" ? undefined : next });
     },
   ];
 }

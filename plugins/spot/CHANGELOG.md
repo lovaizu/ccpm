@@ -8,6 +8,7 @@
 - The lane's arrow shows a pink dot where a new answer lies that way.
 - Each comment shows **Waiting**, **Doing**, or **Done** in its thread and on its folded row.
 - Each comment's work ends with a handover note in your session's conversation, without a turn: what you asked, what Claude Code changed, and what it left open.
+- The header's model button sets the model that works on your comments: your session's, Opus, Sonnet, or Haiku.
 
 ### Changed
 

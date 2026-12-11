@@ -4,6 +4,10 @@
 // its `next` is Japanese, such as ライト.
 import type { Messages } from "./en";
 
+function spaced(word: string): string {
+  return /^[A-Za-z]/.test(word) ? ` ${word} ` : word;
+}
+
 /** The words of the page in Japanese. */
 const ja: Messages = {
   files: {
@@ -31,6 +35,11 @@ const ja: Messages = {
     scheme: (inUse, next) => `配色: ${inUse}（クリックで${next}に切り替え）`,
     language: (inUse, next) => `言語: ${inUse}（クリックで ${next} に切り替え）`,
     languageCode: "JP",
+    model: (inUse, next) => `ワーカーのモデル: ${inUse}（クリックで${spaced(next)}に切り替え）`,
+    session: "セッション",
+    opus: "Opus",
+    sonnet: "Sonnet",
+    haiku: "Haiku",
     mode: "表示するファイル",
     local: "ローカル",
     pr: "PR",
