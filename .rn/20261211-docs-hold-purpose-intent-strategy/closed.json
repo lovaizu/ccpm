@@ -1,0 +1,31 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Cut README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Cut plugins/rn/README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Cut plugins/overnight/README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

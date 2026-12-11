@@ -27,38 +27,25 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Cut README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
-      "kind": "readme",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
-      "id": "002",
-      "task": "Cut plugins/rn/README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
-      "kind": "readme",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
-      "id": "003",
-      "task": "Cut plugins/overnight/README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
-      "kind": "readme",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "004",
       "task": "Cut dev/rn/architecture.md to the purpose, intent, and strategy its developers need, with no line restating the code or its docstrings.",
       "kind": "architecture",
+      "next": "orchestrator",
       "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1
     },
     {
       "id": "005",
       "task": "Cut dev/README.md and dev/rn/README.md to the purpose, intent, and strategy a developer needs and the steps to run the checks, with no line restating the checks' code.",
       "kind": "readme",
       "entry": "01-content"
+    },
+    {
+      "id": "006",
+      "task": "Mend plugins/rn/README.md's question \"Does it change the repository's files, or merge on its own?\", whose answer No is untrue, as rn commits its work to the branch.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix"
     }
   ],
   "decisions": [
@@ -66,7 +53,8 @@
     "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",
     "A document holds only purpose, intent, and strategy, the least that serves: a line stays only where its reader is at a loss without it, and a step the reader takes to install or run stays.",
     "The final check reads the pull request's whole diff and cuts every trivial addition.",
-    "The user checks the result by reading the pull request's diff."
+    "The user checks the result by reading the pull request's diff.",
+    "A finding that asks a document for more than it held, such as a recorded run, a License section, or more of the opening, stays out of this work, as the work only cuts what restates the code and mends a line found untrue."
   ],
   "rn": "0.16.0"
 }
