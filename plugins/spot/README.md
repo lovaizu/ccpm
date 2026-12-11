@@ -307,7 +307,8 @@ of your repository. That folder leaves itself out of git, so `git status` never 
 color scheme, the language, the model for your comments, and the widths of the panes stay in
 spot's data folder, the same in every repository. Where you resume the session by
 `claude --resume`, the server starts again on the same address, and the page that you left open
-links to it again.
+links to it again. A thread from before the resume takes no reply, so write what you'd reply as a
+new comment.
 
 ### "Can someone else read your code through the page?"
 
