@@ -43,8 +43,8 @@
       "task": "spot adds nothing to each comment's prompt, keeps no queue of its own, and refuses no Agent call (plugins/spot/hooks/register.ts, plugins/spot/hooks/changes.ts), and gives a subagent's report to the comment that the session's Agent call names by its id, with the unit tests in step.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "005",
@@ -56,6 +56,12 @@
       "id": "006",
       "task": "spot's README says how comments' work goes side by side, in place of changes one at a time (plugins/spot/README.md:158-160), in step with what /spot:up gives.",
       "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "008",
+      "task": "spot's architecture (dev/spot/architecture.md) says how the comments' work now goes: no queue of the mod's, the session's Agent call naming its comment by id, and what /spot:up gives the session, in place of what it says of changes one at a time and the note with each comment.",
+      "kind": "architecture",
       "refactor": "refactor-doc"
     },
     {
@@ -83,7 +89,9 @@
     "The user decided the intent, not steps, of handling the comments that keep coming: the session keeps the comments in flight in its conversation; runs the work in the background and ends its turn at once, keeping the main session free; different files or parts far apart go at once, the same part goes to one subagent together or waits in the order it came; a later comment that changes a request under way is told to the running subagent, not started anew; a reply to a thread goes on with the subagent that has that thread; what needs no work it answers itself at once.",
     "The user decided that spot records nothing itself on a stop and resume; recording what's in flight in the steering on /rn:dn and resuming it is rn's.",
     "The user decided that the content lies in one file of plugins/spot/domain/, which /spot:up's SKILL.md points to, as plugin-development.md's 'An entry points to its part' says; whether it comes back after /compact is checked in a real session, and a means to give it again is thought out only where it doesn't.",
-    "Round 3 of task 003 holds but for three facts that the README promises or that keep an answer from going astray, said as facts, not steps: what the user is after in an answer (the comment's language, the conclusion and one reason in one to three sentences, paths and code only when asked, what reads differently after a change), that an answer says what was left unchecked or open, and that a subagent knows the comment only by what the session gives it, so its own words for the place can lead to another file of that name."
+    "Round 3 of task 003 holds but for three facts that the README promises or that keep an answer from going astray, said as facts, not steps: what the user is after in an answer (the comment's language, the conclusion and one reason in one to three sentences, paths and code only when asked, what reads differently after a change), that an answer says what was left unchecked or open, and that a subagent knows the comment only by what the session gives it, so its own words for the place can lead to another file of that name.",
+    "Round 1 of task 004 holds but for a comment whose work starts in another comment's or a report's turn: while that work runs, its thread must show it running, and Stop and Resolve must stop it, as they do for work started in the comment's own turn; and for the more items N4 (plugins/spot/server/thread.ts:71's stale comment), N5 (a test of stopping such work), and N7 (register.test.ts:918 checking only a count).",
+    "A later comment told to a running subagent gets in its thread the session's sentence, and the subagent's report goes to the thread of the comment its Agent call named, as comments.md says; task 005 checks in a real session whether that reads right."
   ],
   "rn": "0.16.0"
 }

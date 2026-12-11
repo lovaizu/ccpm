@@ -1,0 +1,65 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// How spot meets the Claude Code session: the tools of /spot:up and /spot:dn, the server's start",
+        "// again as the session resumes, and the way each command, prompt, and answer to a card of the page",
+        "// goes to the session, each subagent's report goes back to it, the page's stop of a thread's work"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * and /spot:dn's skills call. Once the server runs, it submits the page's prompts one at a time,",
+        " * adding nothing to them; runs in the background each subagent that the main loop's Agent call",
+        " * names a prompt for, by `(<id>) ` at the start of its description, and passes every other Agent",
+        " * call as it came; gives each such subagent's report back to the session in a turn of its own that",
+        " * works on the prompt that the call named; and ends the work on a prompt that the page stops."
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "import { register } from \"../../../../../plugins/spot/hooks/register\";",
+        "  const spawned = await engine.raise(\"agent.spawn\", e, (passed) => {"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "(cd dev/checks/typescript && bun install --frozen-lockfile)",
+        "bun run --cwd dev/spot test",
+        "    \"test\": \"bun test --isolate --conditions=browser\""
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "// SANDBOX_NAME comes from outside the mod, so a value that names no sandbox is refused before the",
+        "// server starts. SPOT_ADDRESS goes to the server as it stands, which refuses a wrong one.",
+        "    judgment = judgmentOf(sandboxName);",
+        "    return { deny: (error as Error).message };"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "A comment that waits for earlier work on the same part, whose turn ends saying it waits and whose subagent the session starts later in another comment's or a report's turn, keeps showing on the page as work under way until its answer comes: its waiting sentence doesn't stand as its answer, and Stop beside its thread, or Resolve, ends the subagent that works on it, as hooks.json promises that the work of a thread that the page stops or resolves ends. Today the trial's waiting comment showed \"That waits until the fix of calc.py before it ends.\" as its answer, with no progress, and the server's working() gave [] for its thread while its subagent ran, so Stop answers that no work runs and Resolve leaves the subagent changing files."
+    },
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who reads why the page offers Stop on a comment, in plugins/spot/server/thread.ts's isWorking, reads only what the code does now. Its comment still says the work \"waits as a change behind others\", a state that the mod no longer makes."
+    },
+    {
+      "condition": "N5",
+      "good_when": "The case of a comment whose subagent starts in another comment's or a report's turn, then is stopped or resolved from its own thread, has one test whose name says it, so a maintainer sees whether that case holds. The one test of a subagent started in another turn asserts the waiting comment's sentence posted to /answers as its answer, and no stop test starts a subagent outside its comment's own turn."
+    },
+    {
+      "condition": "N7",
+      "good_when": "The test \"Given a comment's turn running, when the Agent call that names it is refused, then no thread waits for its report\" asserts the whole answer that the page gets, so a wrong id or text in it fails the test; today it asserts only how many answers were posted."
+    }
+  ]
+}
