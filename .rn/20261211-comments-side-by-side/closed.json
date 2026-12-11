@@ -130,6 +130,30 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Bring each line of spot CHANGELOG Unreleased to one short sentence of what the user gets, without what spot does inside, such as the handover note fields.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Mend the how of dev/spot/tests/unit/page/recorded/spot-server-0.2.0-permissions.json, which points to spot-server-0.2.0-choices.json that this work removed.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Cut the comments and doc comments in the mod (plugins/spot/hooks: register.ts, workers.ts, said.ts) that restate what the code does, keeping those that say purpose, intent, why, or policy, as the work decided comments are none by default.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
