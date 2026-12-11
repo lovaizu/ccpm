@@ -102,7 +102,6 @@ class Clock:
             key = threading.get_ident()
             self._asleep[key] = (wake, event)
             while self.time < wake and not (event is not None and event.is_set()):
-                # A thread whose moment has come, or whose event is set, is awake, if not yet gone.
                 asleep = [
                     at
                     for at, by in self._asleep.values()
