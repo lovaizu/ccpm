@@ -60,28 +60,26 @@ A switch in the page's header picks one of two modes. Local shows the repository
 stand, and PR shows the files that the branch's pull request changes, as their diff from where the
 branch left its base branch.
 
-The page shows an HTML file as it looks, in a frame. The server sends the file sandboxed, so that
-the file works as in a browser while it stays apart from the page and spot's API. The server
+The page shows an HTML file as it looks, in a frame. The server sends the file sandboxed. The server
 answers for which files of the repository the frame may load, and for where each element starts in
 the file's source. The picker is a script that the server puts first into each HTML file that it
 sends. The picker answers for telling the page what the user picked or selected and where in the
-file the user was. The page answers for which source lines a pick or a selection stands for, and
-for when to show the file again.
+file the user was. The page answers for which source lines a pick or a selection stands for, and for
+when to show the file again.
 
 On any view of a file, the page answers for which lines a mouse selection of text names and what
 text it carries. The server keeps the text with the comment's lines, and the mod gives it in the
 prompt.
 
-Each file opens as written. A Markdown file and a text file, which the page shows in plain ink
-rather than colored as code, have Translate in their header. Where the user turns on Translate and
-the file's prose is in the other of English and Japanese, the page shows that prose in the page's
-language. The page answers for which files are text, which language the file's prose is in, which
-of its blocks are prose, and where each translation shows. A block's form says whether the
-block is Markdown or plain text. The mod answers for what it asks Haiku of a block, and Haiku puts
-the block's words into the page's language. Each translation shows in the element of its block,
-which still names the block's source lines, so a comment on it names the lines of the block as
-written. A selection on it carries the translated words as the page shows them, as those are the
-words that the user asks about, and the lines lead Claude Code to the words as written.
+A Markdown file and a text file, which the page shows in plain ink rather than colored as code, have
+Translate in their header. Where the user turns on Translate and the file's prose is in the other of
+English and Japanese, the page shows that prose in the page's language. The page answers for which
+files are text, which language the file's prose is in, which of its blocks are prose, and where each
+translation shows. A block's form says whether the block is Markdown or plain text. The mod answers
+for what it asks Haiku of a block, and Haiku puts the block's words into the page's language. A
+selection on a translation carries the translated words as the page shows them, as those are the
+words that the user asks about, and the block's source lines lead Claude Code to the words as
+written.
 
 ## A comment's way through the session
 
