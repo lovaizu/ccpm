@@ -16,6 +16,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend the <values> note of plugins/rn/domain/best-practices/prompt/template.md: wrap it to the template's line width, and leave to N6 alone the phrase that the people may get the result through other roles.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
