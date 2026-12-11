@@ -1,0 +1,61 @@
+{
+  "ost": {
+    "outcome": "A developer who gives one piece of feedback after another on spot's page has each handled as soon as possible: answered and done without waiting behind work on other files or on Claude Code's own turn.",
+    "opportunities": [
+      {
+        "opportunity": "I send several comments in a row, on lines next to each other and on another file, and they wait in one line behind each other and behind Claude Code's turn, and a held change shows in the terminal as an error.",
+        "children": [
+          {
+            "opportunity": "Claude Code answers my comment at length and asks me a choice in plain words, as spot's note never reached the session (issue #209)."
+          },
+          {
+            "opportunity": "A change on one file waits behind a change on another file, shown as an error in the terminal (issue #207)."
+          }
+        ],
+        "solutions": [
+          {
+            "solution": "Each comment and reply from the page goes at once to a background worker, a fork of the main loop given spot's note, one worker at a time on each file and at once across files; the worker writes a first word, then the result, or a question on a card, in its thread; each comment shows Waiting, Doing, or Done in its thread and on its folded row; and the main loop gets a record of each exchange without a turn, as dev/spot/architecture.md says.",
+            "target": true,
+            "assumptions": [
+              "A first word comes within seconds of each comment, so the developer knows it was taken.",
+              "Comments on different files are done side by side, and comments on one file come out in the order sent with no change lost.",
+              "Each worker writes the conclusion and one reason in one to three plain sentences, and asks a choice on a card.",
+              "Waiting, Doing, and Done tell the developer which comments are still to come without opening each thread.",
+              "The main loop knows what the page said and changed when the developer next talks in the terminal."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring spot's README and the CHANGELOG's Unreleased to dev/spot/architecture.md: comments and replies go to background workers side by side, one at a time on each file, with their states and the main loop's record; drop the handoff note, spot's queue of changes, the passing through the main loop, and the quick word.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "002",
+      "task": "Make the server and the page keep and show each worker's messages in its thread in the order they came, the first word, the result, a failure note, and a question card with the recommended option, and each comment's state, Waiting, Doing, or Done, in its thread and on its folded row; drop the quick word and the handoff sentence; with unit tests at full coverage.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "003",
+      "task": "Make the mod start a background fork of the main loop for each comment and reply with spot's note in its prompt, one at a time on each file and at once across files and for comments on no file, give the workers spot's tool to write to their thread, post each state, add the record of each exchange to the main loop's conversation with no turn as each worker ends, route permission cards and Stop by worker, and drop the prompt submission, the handoff note, the queue of changes, and the quick word; with unit tests at full coverage.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issues #209 and #207 together, by the design in dev/spot/architecture.md at 004af855b and 341330f7f, which the user agreed to; a need to change the design stops the work for the user before anything is built on it.",
+    "The closed pull request #210 and its records feed nothing into this work.",
+    "spot's version stays as it is; the CHANGELOG gives the change under ## [Unreleased], as the user releases rn and spot together.",
+    "Comments and descriptions are none by default; only what stays while the code changes, the purpose, the intent, why, and the policy, is written.",
+    "The user checks the experience by trying it on spot's page; logic is held by unit tests at full coverage.",
+    "Before the hand-over, the orchestrator tries the user's first use on a copy that commits nothing to this branch: three comments in a row, on adjacent lines and on another file, and a reply 'まだ？' while one waits; it reports the seconds to the first word and to the result, the text left in each thread, Waiting/Doing/Done in the thread and on the folded row, and the record in the main loop."
+  ],
+  "rn": "0.16.0"
+}
