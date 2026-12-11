@@ -1,0 +1,76 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "`dev/` is the folder of ccpm that holds what you need to build and check its plugins: each",
+    "plugin's product vision, architecture, and tests, and the checks that run on every push.",
+    "`dev/` is for you when you change one of ccpm's plugins. With it, you know where each plugin's",
+    "design and tests lie, and you push only what passes the checks that CI runs. Installing a plugin",
+    "copies only its own folder, so nothing in `dev/` reaches its users' machines.",
+    "What rn must give its users is in [its product vision](product-vision.md). How rn gives it, and how",
+    "its tests check it, is in [architecture.md](architecture.md)."
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "## Requirements",
+    "## Installation",
+    "## Walkthrough",
+    "## How it works",
+    "## Documentation"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "The hook before each push and CI run the same script, [dev/checks/check.sh](checks/check.sh), so",
+    "the checks you run before a push are the ones CI runs on it."
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "Where a tool of the checks is missing, its check fails and says how to set the tool up, as a skipped",
+    "check would pass what nobody checked.",
+    "Each tool installs only where it matches the hashes in its lock: `.config/mise/mise.lock` for the",
+    "version replaced on PyPI or npm after its lock doesn't install.",
+    "the English and the links of the Markdown files you stage, as Markdown holds what people read and",
+    "`check.sh` holds each check with the reason for it."
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "- [Git](https://git-scm.com/downloads): `git --version` shows it.",
+    "- [mise](https://mise.jdx.dev/installing-mise.html): `mise --version` shows it.",
+    "mise install",
+    "mise exec -- lefthook install",
+    "`lefthook install` prints `sync hooks: ✔️(pre-commit, pre-push)`. From then on, the checks run",
+    "before each commit and each push."
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "- [rn](rn/): rn's product vision, architecture, and tests.",
+    "- [spot](spot/): spot's page source, architecture, and tests.",
+    "- [Plugin development in ccpm](../.claude/rules/dev.md): the rules that every plugin of ccpm follows.",
+    "The best practice of each kind lies in",
+    "`python3 dev/checks/scripts/practices.py <its JSON>` checks it against its schema."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N6",
+   "good_when": "The developer who runs the walkthrough learns from its end exactly what a pass tells them: that it says whether the push hook's checks pass, not all that CI runs, as a change to spot's page source without its built page passes the run and then fails CI. They also see what a pass looks like and that the first run takes minutes while it sets up its packages, so they wait for it rather than stop it."
+  },
+  {
+   "condition": "N2",
+   "good_when": "Before counting on a clean run before a push, the developer finds in one place each thing CI checks that their own run doesn't: besides the built page and every Markdown file, their run takes one Python, such as 3.13, while CI takes the oldest that users run too, so code or coverage that holds only on the newer Python passes their run and fails CI."
+  }
+ ]
+}
