@@ -1,0 +1,77 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Which threads of a file lie out of view above the part of the lane that shows and which below it,",
+        "// as the arrows at the lane's edges count and mark them, and which lies nearest each way, as a press",
+        "// How an open card counts its answers as seen: only while its messages show, so that the thread's",
+        "// The threads on README.md that the tests of the lane and of its cards show, as the server tells"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * in use, such as `EN`, named by `label` to screen readers and in a tooltip, and, where `unseen`",
+        " * is true, by the pink dot of a new answer, which `label` is to say too. Where `raised` is",
+        " * the highest below, and whether `hasUnseen` holds for any of their threads, or a count of 0, no",
+        " * group, and false where none lies that way. An element that starts within the view is in view,",
+        " * to the newest, and, while they show in the window, it counts each answer in it as seen. A reply,"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "  way. An arrow carries the pink dot after its count where a thread that way holds a new answer,",
+        "  lies. An answer counts as seen only while its card shows, so the dot stays until the developer",
+        "- The lane's arrow up or down shows the pink dot where a thread that way holds an answer you haven't seen.",
+        "- An answer in the open card counts as seen only while the card shows on the page, so its thread keeps the new answer's mark until you scroll back to it."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "  // Only while the messages show, so that the thread's new-answer mark stays until the user sees",
+        "  // the answer.",
+        "// What the browser tells each observer of whether its element shows in the window, as happy-dom",
+        "// tells none."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "test(\"Given an unseen answer in a thread above the view, past the group nearest it, when the threads out of view are counted, then the way above holds an unseen answer and the way below none\", () => {",
+        "test(\"Given an unseen answer in a thread below the view, when the threads out of view are counted, then the way below holds an unseen answer and the way above none\", () => {",
+        "test(\"Given an unseen answer only in a thread within the view, when the threads out of view are counted, then neither way holds one\", () => {",
+        "test(\"Given an open card that shows, when the server tells the answer in its thread, then the answer counts as seen\", async () => {",
+        "test(\"Given an open card scrolled out of view, when the server tells the answer in its thread, then the answer stays unseen\", async () => {",
+        "test(\"Given an open card out of view with an answer unseen, when the user scrolls it into view, then the answer counts as seen once it shows\", async () => {",
+        "test(\"Given threads beyond an arrow with a new answer and without, when the arrow is named, then a new answer adds that one lies that way\", () => {"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  expect(beyondOf(groups, { top: 100, bottom: 400 }, hasUnseen)).toEqual({",
+        "          createComponent(ThreadChat, {",
+        "  return hasUnseenAnswer(threadsOn(\"README.md\", false)[0]!);",
+        "  put(answered(OTHER, \"Because.\"));"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    \"test\": \"bun test --isolate --conditions=browser\"",
+        "(cd dev/checks/typescript && bun install --frozen-lockfile)",
+        "bun run --cwd dev/spot test"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N7",
+      "good_when": "A maintainer who drops the pink dot from the lane's arrow, so that a user reading elsewhere in the file no longer sees which way a new answer lies, gets a failing test. Now the lane's case for a new answer below checks only the arrow's name for screen readers: with the arrow's dot turned off, every test of the lane still passes."
+    }
+  ]
+}

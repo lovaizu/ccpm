@@ -23,8 +23,8 @@
       "task": "Show where an unseen reply lands: an edge's arrow marks that a thread beyond it holds an answer the user hasn't seen, and an open card counts its answers as seen only while it's in view, each held by unit tests, and spot's CHANGELOG says so under Unreleased.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "refactorer"
     }
   ],
   "decisions": [
@@ -34,7 +34,8 @@
     "The work takes both the stop of the page's move and the mark of where a reply lands, as #206's Desired state says.",
     "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
     "Task 001's Round 1 holds in its source and tests, but plugins/spot/dist, from which users run the page and the user tries it, wasn't built; Round 2 builds and commits it as dev/spot/README.md says, so that the dist job of CI passes.",
-    "Task 001's Round 2 holds. Its evaluation found that the test of the page's scroll lies in ThreadLane.test.ts while only ThreadChat's interface says the behavior. Task 002 changes the same ThreadChat.tsx and ThreadLane.tsx, so task 001 closes without its own refactoring, and task 002's refactoring tidies both tasks' change, where that test and that sentence lie included."
+    "Task 001's Round 2 holds. Its evaluation found that the test of the page's scroll lies in ThreadLane.test.ts while only ThreadChat's interface says the behavior. Task 002 changes the same ThreadChat.tsx and ThreadLane.tsx, so task 001 closes without its own refactoring, and task 002's refactoring tidies both tasks' change, where that test and that sentence lie included.",
+    "Task 002's Round 1 holds. That no unit test sees the arrow's dot itself is left to the user's try, as the user checks the UX on the page. Whether a card that only partly shows counts its answers as seen is left to the user's try too. The IntersectionObserver stand-in in ThreadChat.test.ts names no section of the HTML standard, as dev/spot/tests/README.md asks of a stand-in for happy-dom; the refactoring sets that in step, with task 001's tidying."
   ],
   "rn": "0.16.0"
 }
