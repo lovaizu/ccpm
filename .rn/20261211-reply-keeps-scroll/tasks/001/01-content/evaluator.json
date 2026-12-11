@@ -1,0 +1,63 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// How the lane of a file's threads moves the page to a card: only as the user opens one, never as",
+        "// the server tells a change to a thread."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * and before that by where it stands. As `open` turns true, the page scrolls the card into view,",
+        " * and no change to a thread scrolls the page. While `open` is true, its messages scroll within it"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "- The page stays where you scrolled it as Claude Code answers in a thread, and moves to a card only as you open one.",
+        "  const open = createMemo(() => props.open);",
+        "    if (now) requestAnimationFrame(() => thread?.scrollIntoView({ block: \"nearest\" }));"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "  // A memo, as an effect runs each time its compute does, and `open` is read again as the server",
+        "  // tells a change to any thread, which must leave the page where the user scrolled it.",
+        "  // TODO(rn@ccpm): count the card's answers as seen only while the card is in view, so that the"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "test(\"Given every card folded, when the user opens one, then the page scrolls that card into view\", async () => {",
+        "test(\"Given a card open, when the server tells an answer in another thread, then the page stays where it was\", async () => {",
+        "test(\"Given a card open, when the server tells an answer in its own thread, then the page stays where it was\", async () => {"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "          createComponent(ThreadLane, {",
+        "  put(answered(OTHER, \"Because.\"));"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "  expect(scrolledTo).toEqual([\"Thread on line 9\"]);",
+        "  expect(scrolledTo).toEqual([]);"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N8",
+      "good_when": "On a fresh machine, the push's required checks pass: the page that spot hands to the browser, in plugins/spot/dist, is the one that the changed source builds, so the tests job's dist check passes, and a spot user who takes the plugin gets the page that stays where they scrolled it, as the CHANGELOG's Fixed line tells them."
+    }
+  ]
+}
