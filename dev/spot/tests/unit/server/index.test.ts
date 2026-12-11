@@ -845,15 +845,21 @@ async function answeredThenResumed(server: Server, id: string): Promise<void> {
   await server.tell("/resumes", { method: "POST", ...json({ id }) });
 }
 
+// What the stream tells of the thread once the mod tells `path` of the comment `id`, the server
+// stopped after.
+async function threadToldAfter(server: Server, path: string, id: string): Promise<unknown> {
+  const events = await eventsOf(server, 2, () =>
+    server.tell(path, { method: "POST", ...json({ id }) }),
+  );
+  await server.stop();
+  return events[1];
+}
+
 test("Given a comment whose turn ended with an answer, when the mod tells that a subagent took up its work, then the stream tells it running, its answer as its handoff", async () => {
   const { server, id } = await withComment();
   await running(server, id);
   await server.tell("/answers", { method: "POST", ...json({ id, answer: "That waits." }) });
-  const events = await eventsOf(server, 2, () =>
-    server.tell("/resumes", { method: "POST", ...json({ id }) }),
-  );
-  await server.stop();
-  expect(events[1]).toEqual({
+  expect(await threadToldAfter(server, "/resumes", id)).toEqual({
     event: "thread",
     data: {
       id,
@@ -886,6 +892,23 @@ test("Given a comment whose work a subagent took up after its turn ended, when t
     { status: 204, text: "" },
     [{ id, command: "stop", params: { exchanges: [id] } }],
   ]);
+});
+
+test("Given a comment handed on whose work runs, when the mod tells that a later reply took its subagent on, then the stream tells its handoff as its answer, no longer running", async () => {
+  const { server, id } = await withComment();
+  await running(server, id);
+  await server.tell("/handoffs", { method: "POST", ...json({ id, handoff: "Handed on." }) });
+  expect(await threadToldAfter(server, "/passes", id)).toEqual({
+    event: "thread",
+    data: { id, path: "a.md", exchanges: [{ id, comment: "Why?", answer: "Handed on." }] },
+  });
+});
+
+test("Given a passing on with no id, when the mod tells it, then it is refused with 400, naming the id", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.tell("/passes", { method: "POST", body: "{}" }));
+  await server.stop();
+  expect(read).toEqual({ status: 400, text: "spot: a passing on's \"id\" must be a command's id" });
 });
 
 test("Given a comment that waits for Claude Code, when the page stops its thread, then it is refused with 409 and the mod gets nothing", async () => {

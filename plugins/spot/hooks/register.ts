@@ -111,6 +111,7 @@ type State = {
   turns: Map<string, string>;
   handed: Set<string>;
   answering: Map<string, string>;
+  answered: Map<string, string>;
   asking: Map<string, (answers: Answers | undefined) => void>;
   ended: Ended[];
   calls: Set<Call>;
@@ -517,6 +518,26 @@ function promptNamedBy(state: State, description: string): string | undefined {
   return id !== undefined && state.prompts.has(id) ? id : undefined;
 }
 
+// The subagent `agentId` works on the prompt `id` from now on, so its next report goes to that
+// prompt's thread, which shows the work running and whose Stop reaches it.
+async function takeUp(
+  $: EngineInterface,
+  state: State,
+  agentId: string,
+  id: string,
+): Promise<void> {
+  state.answering.set(agentId, id);
+  state.answered.set(agentId, id);
+  // The turn of the prompt hands it on, so its last text is no answer.
+  if (id === promptOfMainLoop(state)) {
+    state.handed.add(id);
+  } else {
+    // The prompt's own turn ended with what the page shows as its answer, which the server turns
+    // into its handoff.
+    await postToPage($, state, "/resumes", { id }, "that a comment's work runs again");
+  }
+}
+
 function endedFor(
   state: State,
   e: TurnCompleteInput,
@@ -555,9 +576,12 @@ async function postTurnEnding(
  * adding nothing to them; runs in the background each subagent that the main loop's Agent call
  * names a prompt for, by `(<id>) ` at the start of its description, and passes every other Agent
  * call as it came; gives each such subagent's report back to the session in a turn of its own that
- * works on the prompt that the call named; and ends the work on a prompt that the page stops.
- * Where such a call comes after the turn of the prompt that it names ended, it tells the server
- * that the prompt's work runs again.
+ * works on the prompt that the call named, or that a later message to that subagent names, by
+ * `(<id>) ` at the start of its summary, as a reply that goes on with it does; and ends the work on
+ * a prompt that the page stops. Where such a call or message comes after the turn of the prompt
+ * that it names ended, it tells the server that the prompt's work runs again; where the message
+ * comes while the subagent runs, it tells the server that the prompt that the subagent worked on
+ * passed its work on.
  * It posts to the server, under each prompt's id, Claude Code's quick word, where the prompt came
  * while a turn ran, where the prompt stands, each question to choose that its turns ask and how it
  * ended, each permission request that its turns and subagents make and how it ended, the page's
@@ -575,6 +599,7 @@ export const register: Register = (on) => {
     turns: new Map(),
     handed: new Set(),
     answering: new Map(),
+    answered: new Map(),
     asking: new Map(),
     ended: [],
     calls: new Set(),
@@ -605,22 +630,41 @@ export const register: Register = (on) => {
   // turn of another prompt or of a report. It runs in the background, whatever the call asked, so
   // that its report comes back by agent.report and the next prompt goes on. An Agent call that names
   // no prompt of the page, such as one of a role that the session runs for its own work, passes as
-  // it came, and its report goes to the main loop as Claude Code delivers it.
+  // it came, and its report goes to the main loop as Claude Code delivers it. A message that wakes a
+  // subagent that reported resumes it with the description of the Agent call that started it, so the
+  // resumed run works on the prompt that the subagent worked on last, which the message may have
+  // named anew.
   on("agent.spawn", async ($, e, next) => {
+    if (e.resume !== undefined) {
+      const { agentId } = e.resume;
+      const id = state.answered.get(agentId);
+      if (id !== undefined) await takeUp($, state, agentId, id);
+      return next(e);
+    }
     const id = e.parentAgentId === undefined ? promptNamedBy(state, e.description) : undefined;
     if (id === undefined) return next(e);
     const spawned = await next({ ...e, background: true });
-    if (spawned.agentId === undefined) return spawned;
-    state.answering.set(spawned.agentId, id);
-    // The turn of the prompt that the call names hands it on, so its last text is no answer.
-    if (id === promptOfMainLoop(state)) {
-      state.handed.add(id);
-    } else {
-      // The prompt's own turn ended with what the page shows as its answer, which the server turns
-      // into its handoff, so that its thread shows the work running and Stop reaches it.
-      await postToPage($, state, "/resumes", { id }, "that a comment's work runs again");
-    }
+    if (spawned.agentId !== undefined) await takeUp($, state, spawned.agentId, id);
     return spawned;
+  });
+
+  // A message to a subagent that works or worked on a prompt of the page, whose summary names a
+  // prompt of the page by its id at its start, as `(<id>) <short summary>`, has the subagent work on
+  // that prompt from now on, as a reply that goes on with the subagent of its thread does. A
+  // subagent that still runs takes the message in its run, and the prompt that it worked on passes
+  // its work on to the named one; one that reported wakes by agent.spawn.
+  on("tool.call", { tool: "SendMessage" }, async ($, e, next) => {
+    const agentId = String(e.to);
+    const id = promptNamedBy(state, e.summary ?? "");
+    const before = state.answered.get(agentId);
+    if (id === undefined || before === undefined || before === id) return next(e);
+    if (state.answering.has(agentId)) {
+      await postToPage($, state, "/passes", { id: before }, "that a comment's work went on");
+      await takeUp($, state, agentId, id);
+    } else {
+      state.answered.set(agentId, id);
+    }
+    return next(e);
   });
 
   // The terminal's dialog, which `next` opens, shows the question beside the page's card, and the

@@ -26,6 +26,7 @@ import {
   permissionAskedOf,
   permissionEndOf,
   permittedOf,
+  passedOf,
   progressOf,
   Relay,
   resultOf,
@@ -321,6 +322,12 @@ function tellThread(
   if (pathname === "/resumes") {
     return answerMessage(request, resumedOf, ({ id }) => {
       threads.resume(id);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/passes") {
+    return answerMessage(request, passedOf, ({ id }) => {
+      threads.passOn(id);
       return NO_CONTENT();
     });
   }

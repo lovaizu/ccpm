@@ -1,0 +1,18 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/hooks/register.ts",
+    "plugins/spot/hooks/hooks.json",
+    "plugins/spot/server/relay.ts",
+    "plugins/spot/server/index.ts",
+    "plugins/spot/server/threads.ts",
+    "plugins/spot/server/thread.ts",
+    "dev/spot/tests/unit/hooks/engine.ts",
+    "dev/spot/tests/unit/hooks/mod.ts",
+    "dev/spot/tests/unit/hooks/recorded/claude-code-2.1.345.json",
+    "dev/spot/tests/unit/hooks/register-reply.test.ts",
+    "dev/spot/tests/unit/server/relay.test.ts",
+    "dev/spot/tests/unit/server/threads.test.ts",
+    "dev/spot/tests/unit/server/index.test.ts"
+  ]
+}

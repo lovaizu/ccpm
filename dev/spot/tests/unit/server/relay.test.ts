@@ -13,6 +13,7 @@ import {
   permissionAskedOf,
   permissionEndOf,
   permittedOf,
+  passedOf,
   progressOf,
   Relay,
   resultOf,
@@ -203,6 +204,17 @@ test("Given a resumption whose id isn't text, when resumedOf reads it, then it r
   expect(thrown(() => resumedOf('{"id":1}'))).toEqual({
     type: WrongMessage,
     message: "a resumption's \"id\" must be a command's id",
+  });
+});
+
+test("Given a passing on of a command's id, when passedOf reads it, then it gives the id", () => {
+  expect(passedOf('{"id":"c1"}')).toEqual({ id: "c1" });
+});
+
+test("Given a passing on whose id isn't text, when passedOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => passedOf('{"id":1}'))).toEqual({
+    type: WrongMessage,
+    message: "a passing on's \"id\" must be a command's id",
   });
 });
 

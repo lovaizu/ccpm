@@ -129,6 +129,15 @@ export function resumedOf(text: string): { id: string } {
 }
 
 /**
+ * Gives the id of the mod's JSON, `{ "id": <a command's id> }`, whose prompt's work a later reply
+ * of its thread took on, as the subagent that worked on it now works on that reply. Throws
+ * WrongMessage, naming what it accepts, for any other text.
+ */
+export function passedOf(text: string): { id: string } {
+  return { id: idOf(objectOf(text, "a passing on").id, "a passing on") };
+}
+
+/**
  * Gives the id and the quick word of the mod's JSON,
  * `{ "id": <a command's id>, "interim": <text> }`, with what Claude Code said at once in that
  * command's thread while it was busy, its spaces at either end left off. Throws WrongMessage,

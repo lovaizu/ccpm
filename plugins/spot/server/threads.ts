@@ -255,6 +255,24 @@ export class Threads {
   }
 
   /**
+   * Ends the work on the comment or reply `id` that a later reply of its thread took on, as the
+   * subagent that worked on it now works on the later reply: its `handoff` stands as its answer, and
+   * the answer that the session writes from the subagent's report goes to the later reply. Leaves
+   * the threads alone where none holds it, as once its thread was resolved, and where it doesn't run
+   * with a handoff, as once its work ended.
+   */
+  passOn(id: string): void {
+    this.#change(id, (exchange) => {
+      const { handoff } = exchange;
+      if (exchange.progress !== "running" || handoff === undefined) return false;
+      delete exchange.progress;
+      delete exchange.handoff;
+      exchange.answer = handoff;
+      return true;
+    });
+  }
+
+  /**
    * Puts how the work on the comment or reply `id` ended with it, in place of where it stood:
    * Claude Code's answer, that the user interrupted it, or why it failed. Leaves the threads alone
    * where none holds it, as once its thread was resolved.
