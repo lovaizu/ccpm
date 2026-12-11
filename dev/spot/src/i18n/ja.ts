@@ -1,7 +1,6 @@
 // The words that spot's page shows in Japanese, under the keys of the English, en.ts. A space sets
 // off each Latin word or number from the Japanese beside it, and none comes between two Japanese
-// words, so `header.language` spaces its `next`, such as English, and `header.scheme` doesn't, as
-// its `next` is Japanese, such as ライト.
+// words.
 import type { Messages } from "./en";
 
 function spaced(word: string): string {
@@ -32,8 +31,8 @@ const ja: Messages = {
     system: "システム",
     light: "ライト",
     dark: "ダーク",
-    scheme: (inUse, next) => `配色: ${inUse}（クリックで${next}に切り替え）`,
-    language: (inUse, next) => `言語: ${inUse}（クリックで ${next} に切り替え）`,
+    scheme: (inUse, next) => `配色: ${inUse}（クリックで${spaced(next)}に切り替え）`,
+    language: (inUse, next) => `言語: ${inUse}（クリックで${spaced(next)}に切り替え）`,
     languageCode: "JP",
     model: (inUse, next) => `ワーカーのモデル: ${inUse}（クリックで${spaced(next)}に切り替え）`,
     session: "セッション",

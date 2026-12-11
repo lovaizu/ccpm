@@ -27,10 +27,14 @@ export type SchemeName = NonNullable<Preferences["scheme"]>;
 
 const SCHEMES: readonly SchemeName[] = ["system", "light", "dark"];
 
-/** A model that the user picks for the workers: the session's, or Opus, Sonnet, or Haiku. */
-export type ModelName = "session" | NonNullable<Preferences["model"]>;
+type ModelAlias = NonNullable<Preferences["model"]>;
 
-const MODELS: readonly ModelName[] = ["session", "opus", "sonnet", "haiku"];
+const ALIASES: readonly ModelAlias[] = ["opus", "sonnet", "haiku"];
+
+/** A model that the user picks for the workers: the session's, or Opus, Sonnet, or Haiku. */
+export type ModelName = "session" | ModelAlias;
+
+const MODELS: readonly ModelName[] = ["session", ...ALIASES];
 
 const [preferences, setPreferences] = createSignal<Preferences>({});
 // The preferences as the server is to keep them, which each change starts from, as the signal gives
@@ -55,10 +59,7 @@ function preferencesOf(value: unknown): Preferences {
     !(value.language === undefined || LANGUAGES.includes(value.language as LanguageName)) ||
     !isWidth(value.files) ||
     !isWidth(value.lane) ||
-    !(
-      value.model === undefined ||
-      (value.model !== "session" && MODELS.includes(value.model as ModelName))
-    )
+    !(value.model === undefined || ALIASES.includes(value.model as ModelAlias))
   ) {
     throw new Error(t("notice.badPreferences"));
   }
@@ -138,17 +139,21 @@ export function nextModel(name: ModelName): ModelName {
   );
 }
 
+function modelIn(kept: Preferences): ModelName {
+  return kept.model ?? "session";
+}
+
 /**
  * Gives the workers' model in use, the session's until the user picks another, tracked, and the
  * function that turns it to the next one, as `nextModel()` gives it, kept by the server, which
  * keeps no model for the session's. The mod starts each worker after the change in it.
  */
 export function useModel(): [inUse: () => ModelName, turn: () => void] {
-  const inUse = () => preferences().model ?? "session";
+  const inUse = () => modelIn(preferences());
   return [
     inUse,
     () => {
-      const next = nextModel(current.model ?? "session");
+      const next = nextModel(modelIn(current));
       prefer({ model: next === "session" ? undefined : next });
     },
   ];

@@ -87,9 +87,16 @@ test("Given threads beyond an arrow with a new answer and without, when the arro
   ]);
 });
 
-test("Given a workers' model to turn to named in Latin letters and one in Japanese, when the Japanese button is named, then only the Latin one is set off by spaces", () => {
-  expect([ja.header.model("セッション", "Opus"), ja.header.model("Haiku", "セッション")]).toEqual([
+test("Given words to turn to in Latin letters and in Japanese, when the Japanese buttons are named, then only the Latin ones are set off by spaces", () => {
+  expect([
+    ja.header.model("セッション", "Opus"),
+    ja.header.model("Haiku", "セッション"),
+    ja.header.language("日本語", "English"),
+    ja.header.scheme("ライト", "ダーク"),
+  ]).toEqual([
     "ワーカーのモデル: セッション（クリックで Opus に切り替え）",
     "ワーカーのモデル: Haiku（クリックでセッションに切り替え）",
+    "言語: 日本語（クリックで English に切り替え）",
+    "配色: ライト（クリックでダークに切り替え）",
   ]);
 });

@@ -1,0 +1,23 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/src/i18n/ja.ts",
+  "dev/spot/src/state/preferences.ts",
+  "dev/spot/tests/unit/page/i18n/words.test.ts",
+  "plugins/spot/dist/assets/_.404_-D4ONvMBw.js",
+  "plugins/spot/dist/assets/core-D0RBW09h.js",
+  "plugins/spot/dist/assets/engine-javascript-DgDNKEDQ.js",
+  "plugins/spot/dist/assets/index-uM6AAcQ8.js",
+  "plugins/spot/dist/assets/shiki-C48rorkE.js",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CXwWXusP.css",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-p6GP6-Dv.js",
+  "plugins/spot/dist/index.html",
+  "plugins/spot/dist/assets/_.404_-DMEEHqFc.js",
+  "plugins/spot/dist/assets/core-R2Ws9pAE.js",
+  "plugins/spot/dist/assets/engine-javascript-CY3gBPcB.js",
+  "plugins/spot/dist/assets/index-C1fLdxFQ.js",
+  "plugins/spot/dist/assets/shiki-DcMjwt3k.js",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-Babe5Sd5.css",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-D-unpIxR.js"
+ ]
+}
