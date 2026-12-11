@@ -22,8 +22,9 @@
       "id": "001",
       "task": "Take the 60rem cap off the sheet in dev/spot/src/features/file/FileMarkdown.tsx's MarkdownSheet, so that the rendered Markdown, a translated text file, and a Markdown file's diff fill their pane, and add a line under Unreleased in plugins/spot/CHANGELOG.md.",
       "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -31,7 +32,8 @@
     "The work answers issue #204.",
     "The Source view and a code file's diff already fill their pane; only MarkdownSheet's max-w-[60rem] caps the rendered Markdown, a translated text file, and a Markdown file's diff.",
     "The user checks the width by trying it on spot's page, as it's how the page looks; unit tests check only logic, and the width is none.",
-    "No version is raised; the CHANGELOG line goes under Unreleased, as the user releases spot."
+    "No version is raised; the CHANGELOG line goes under Unreleased, as the user releases spot.",
+    "Task 001's Round 1 holds in its source, and the sheet fills the pane and follows the dragged border when built from it; but plugins/spot/dist, which spot's server hands the browser, wasn't built again, so the user would still meet the 60rem cap and the dist check of CI fails. Round 2 builds the page as dev/spot/README.md says and commits plugins/spot/dist with the change."
   ],
   "rn": "0.16.0"
 }
