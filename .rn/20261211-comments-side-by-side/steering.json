@@ -57,7 +57,8 @@
     "The orchestrator's trial on a copy (default permission mode): first words in 1.8 s; comments on another file side by side and on one file in order; the reply went to its thread's worker; handover notes reached the main loop with no turn; the Sonnet choice ran the worker on Sonnet. A change took three permission cards, which the folded row doesn't show, and a permission card shows below the result that came after it.",
     "The README video is taken again under issue #198 (pull request #202) after this pull request merges, so this work leaves it out.",
     "After the page's clear, nothing is done: the session gets no comments, so it takes none twice, and each handover note reads on its own; the session and a worker changing one file at once stays rare and unmended.",
-    "The user asked, before the merge, an exit review of the whole pull request that changes no behavior; what can't be mended without changing behavior goes to the user unmended."
+    "The user asked, before the merge, an exit review of the whole pull request that changes no behavior; what can't be mended without changing behavior goes to the user unmended.",
+    "The server's 409 text for a Stop with no work in the thread stays as it is, as it shows only when Stop comes as the work ends."
   ],
   "rn": "0.16.0"
 }
