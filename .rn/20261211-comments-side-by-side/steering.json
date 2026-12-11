@@ -49,7 +49,8 @@
       "id": "006",
       "task": "Make spot's agent worker, plugins/spot/agents/worker.md, by rn's prompt best practice: not steps but what spot is, the user's purpose and intent, and what the user expects, so the worker judges on its own: feedback sent one after another is handled as soon as possible; a first word at once, and the result as soon as the file is changed; answers short, in the language of the comment; a choice asked on a card; and a handover note for the main loop at the end: what was asked on which file and lines, what it changed, and what is left open.",
       "kind": "prompt",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "007",
