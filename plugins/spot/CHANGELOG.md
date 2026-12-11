@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- A Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane, and widen or narrow as you drag the border beside the threads.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added
