@@ -22,7 +22,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "009",
+      "task": "Each comment and description that this pull request adds and that says again what the code does goes, as the code and the tests show the behavior; only what stays while the code changes stays, such as the purpose, the intent, why, and the policy.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #203.",
@@ -42,7 +50,8 @@
     "On a translated block, the selected text that reaches the prompt is the translated words as the page shows them, as they're what the developer asks about, and the block's source lines lead Claude Code to the words as written; architecture.md says so. Task 005's Round 2 adds it, and DESIGN.md's onSelect rule holds, as task 006 brings the diff's code to it.",
     "Task 005's Round 2 holds.",
     "The user asked while trying that a selection copies its text to the clipboard at once, as herdr and iTerm2 do, as the comment form takes the focus and Cmd+C from the selection no longer works, so one selection serves both copying and commenting; alike on all four views. The user then corrected it: a short notice such as Copied shows for a moment near the selection, and the earlier word of no notice is withdrawn.",
-    "Before the merge, the user asked that the whole diff be read once and that comments and documents keep only what doesn't change, the purpose, the intent, why, and the policy: comments the source already shows, long CHANGELOG explanations, and other trivial additions go. Then the branch takes the latest main and is made ready to merge, which the user does."
+    "Before the merge, the user asked that the whole diff be read once and that comments and documents keep only what doesn't change, the purpose, the intent, why, and the policy: comments the source already shows, long CHANGELOG explanations, and other trivial additions go. Then the branch takes the latest main and is made ready to merge, which the user does.",
+    "The user made the bar for comments and descriptions stricter: none by default, and only what stays while the code changes, the purpose, the intent, why, and the policy; the code and the tests show the behavior. The reasons for a browser's quirks (getComposedRanges, the triple click, the same range), for copying on selection, for the notice's time, and for PROMPT_ID stay."
   ],
   "rn": "0.16.0"
 }
