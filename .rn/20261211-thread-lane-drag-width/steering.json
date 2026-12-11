@@ -22,7 +22,9 @@
       "id": "003",
       "task": "Fix spot's page so that the lane takes the width that the border shows during a drag and keeps it once the drag ends, with unit tests for what logic decides it, and a Fixed line under Unreleased in plugins/spot/CHANGELOG.md; the Playwright test of task 001 passes.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1
     }
   ],
   "decisions": [

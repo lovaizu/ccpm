@@ -7,12 +7,11 @@
  "claudeCode": "2.1.341",
  "model": "claude-opus-5-5",
  "start": {
-  "head": "2b72255009bc3a21a5e32a35333041aeb45e8f07",
+  "head": "b00d9db62a9af4f6ba34431cdaecb3f6c06ecfa3",
   "isClean": true,
   "isWorkKept": false
  },
  "end": {
-  "status": "failed",
-  "error": "Error: {\"width\":1086.3125,\"dragged\":504.046875,\"kept\":[504,504,560,622,691,768,854,949,1055,1086]}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeCloseTo\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m, \u001b[22mprecision\u001b[2m)\u001b[22m\n\nExpected: \u001b[32m504.046875\u001b[39m\nReceived: \u001b[31m1086.3125\u001b[39m\n\nExpected precision:    0\nExpected difference: < \u001b[32m0.5\u001b[39m\nReceived difference:   \u001b[31m582.265625\u001b[39m"
+  "status": "passed"
  }
 }

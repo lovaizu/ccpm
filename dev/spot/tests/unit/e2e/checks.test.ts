@@ -55,7 +55,7 @@ test("Given the rendered diff's pilot's records, when the checks read them, then
   expect(faultsOf(PR_RENDERED_PILOT)).toEqual([]);
 });
 
-test("Given the lane's width's pilot's records, which failed at its last Then, when the checks read them, then they find no fault", () => {
+test("Given the lane's width's pilot's records, when the checks read them, then they find no fault", () => {
   expect(faultsOf(LANE_WIDTH_PILOT)).toEqual([]);
 });
 

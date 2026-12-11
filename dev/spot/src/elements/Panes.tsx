@@ -8,6 +8,7 @@ import {
   type ResizableSize,
 } from "@ui-sdk/solid/resizable";
 import { createEffect, type ParentProps } from "solid-js";
+import { widthsToGive } from "./paneWidths";
 
 /**
  * Lays its `Pane`s and `PaneBorder`s out in a row across the whole of the place it's given. Each
@@ -15,7 +16,7 @@ import { createEffect, type ParentProps } from "solid-js";
  * and scrolls as one, so what lies side by side in the panes stays side by side, and an element
  * that sticks to the top of a pane sticks to the top of the row. Each pane whose `id` `widths`
  * names takes that width, in CSS pixels, within its bounds, once it's given, and each time it
- * changes; once the user ends a drag or a key press on a border, `onWidth` is called with the id
+ * changes to one that the pane doesn't already have; once the user ends a drag or a key press on a border, `onWidth` is called with the id
  * and the width, in whole CSS pixels, of each pane that `widths` names.
  */
 export function Panes(
@@ -27,18 +28,23 @@ export function Panes(
 ) {
   const together = () => props.together === true;
   const controller = createResizableController();
+  const has = new Map<string, number>();
   createEffect(
     () => ({ ...props.widths }),
     (widths) => {
-      for (const [id, width] of Object.entries(widths)) {
-        if (width !== undefined) controller.resize(id, `${width}px`);
+      for (const [id, width] of widthsToGive(widths, has)) {
+        has.set(id, width);
+        controller.resize(id, `${width}px`);
       }
     },
   );
   const tellWidths = () => {
     for (const id of Object.keys(props.widths ?? {})) {
       const pane = document.getElementById(id);
-      if (pane !== null) props.onWidth?.(id, Math.round(pane.getBoundingClientRect().width));
+      if (pane === null) continue;
+      const width = Math.round(pane.getBoundingClientRect().width);
+      has.set(id, width);
+      props.onWidth?.(id, width);
     }
   };
   return (

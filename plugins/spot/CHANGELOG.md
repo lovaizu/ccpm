@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- The lane of threads keeps the width you drag its border to, where it used to grow wider once you let go.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

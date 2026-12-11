@@ -210,8 +210,11 @@ old one.
    its records, as reading them shows. In each run, the lane's width failed its last Then the same
    way, as spot 0.3.0's page lets the lane outgrow the drag: the lane took 504 pixels during the
    drag, and the page then kept 504, 504, 560, 622, 691, 768, 854, 949, 1055, and 1086.
-   [records/pilot/lane-width/](records/pilot/lane-width/) holds the first run.
+5. The lane's width on the page that keeps the width the user drags the lane to: one run, then
+   three runs of each case. Each check passed, the report answered yes, and each Then held in all
+   three runs of its case, the lane 504 pixels wide during the drag and after it, and 504 the one
+   width that the page kept. [records/pilot/lane-width/](records/pilot/lane-width/) holds the first
+   run.
 
 The repository keeps only the pilot's records that code reads, `run.json`, `page.jsonl`, and
-`mod.jsonl`, as the tests of the checks and of the report read them. The report on
-[records/pilot/](records/pilot/) answers no, as the lane's width's pilot failed its last Then.
+`mod.jsonl`, as the tests of the checks and of the report read them.

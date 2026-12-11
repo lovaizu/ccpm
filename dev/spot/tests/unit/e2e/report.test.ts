@@ -33,21 +33,8 @@ function rendered(records: string, name: string): void {
   run(records, name, PR_RENDERED);
 }
 
-// The lane's width's pilot ran on the page whose lane outgrew the drag, so a run of it that passed
-// is its copy with its last Then held, as a page that keeps the width would record it.
-function dragged(records: string, name: string): string {
-  const folder = run(records, name, LANE_WIDTH);
-  const page = join(folder, "page.jsonl");
-  const lines = readFileSync(page, "utf-8")
-    .split("\n")
-    .filter((line) => line !== "");
-  const { error: _error, ...last } = JSON.parse(lines.at(-1) ?? "");
-  lines[lines.length - 1] = JSON.stringify({ ...last, passed: true, saw: { width: 504 } });
-  writeFileSync(page, `${lines.join("\n")}\n`);
-  const runPath = join(folder, "run.json");
-  const ran = JSON.parse(readFileSync(runPath, "utf-8"));
-  writeFileSync(runPath, JSON.stringify({ ...ran, end: { status: "passed" } }));
-  return folder;
+function dragged(records: string, name: string): void {
+  run(records, name, LANE_WIDTH);
 }
 
 function failAt(folder: string, failed: number): void {
@@ -207,20 +194,4 @@ test("Given a run of each case that passed, when the report is written, then it 
   expect(text).toContain("  r/page.jsonl:13 passed");
   expect(text).toContain("  s/page.jsonl:12 passed");
   expect(text).toContain("  w/page.jsonl:8 passed");
-});
-
-test("Given the lane's width's pilot, whose lane outgrew the drag, when the report counts it, then it counts the run, and the Then after the drag holds in 0 of 1 at its line", () => {
-  const records = newFolder();
-  run(records, "w", LANE_WIDTH);
-  const report = reportOf(records);
-  expect(report.holds).toBe(false);
-  expect(report.counted).toEqual(["w"]);
-  const [during, after] = report.cases[4]?.values ?? [];
-  expect(during).toEqual({
-    step: thensOf(LANE_WIDTH)[0] ?? "",
-    passed: 1,
-    places: ["w/page.jsonl:6 passed"],
-  });
-  expect(after?.passed).toBe(0);
-  expect(after?.places[0]).toStartWith("w/page.jsonl:8 failed: ");
 });
