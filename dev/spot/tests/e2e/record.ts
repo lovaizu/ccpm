@@ -31,7 +31,7 @@ type Row = {
   message: { content: string | Block[] };
 };
 
-export type Run = { claudeCode: string; model: string; works: Work[] };
+type Run = { claudeCode: string; model: string; works: Work[] };
 
 function git(project: string, ...args: string[]): string {
   const ran = Bun.spawnSync(["git", ...args], { cwd: project });
@@ -78,7 +78,7 @@ export const register = (on) => {
   );
 }
 
-async function* linesOf(stream: ReadableStream<Uint8Array>, end: string): AsyncGenerator<string> {
+async function* piecesOf(stream: ReadableStream<Uint8Array>, end: string): AsyncGenerator<string> {
   const decoder = new TextDecoder();
   let held = "";
   for await (const chunk of stream) {
@@ -127,7 +127,7 @@ function startSession(project: string, keeper: string, done: string, log: string
   // The stream is read to its end, as a session whose output no one reads stops.
   const page = new Promise<URL>((resolve, reject) => {
     void (async () => {
-      for await (const line of linesOf(session.stdout, "\n")) {
+      for await (const line of piecesOf(session.stdout, "\n")) {
         appendFileSync(log, `${line}\n`);
         const found = /http:\/\/[\d.:]+\/#token=[\w-]+/.exec(line)?.[0];
         if (found !== undefined) resolve(new URL(found));
@@ -144,7 +144,7 @@ function pageOf(url: URL, project: string, seen: Seen[], isEnding: () => boolean
   void (async () => {
     const answer = await fetch(`${origin}/api/events`, { headers: { "X-Spot-Token": token } });
     try {
-      for await (const block of linesOf(answer.body as ReadableStream<Uint8Array>, "\n\n")) {
+      for await (const block of piecesOf(answer.body as ReadableStream<Uint8Array>, "\n\n")) {
         const event = /^event: (.*)$/m.exec(block)?.[1];
         const data = /^data: (.*)$/m.exec(block)?.[1];
         if (event !== "thread" || data === undefined) continue;
@@ -287,6 +287,10 @@ function modelOf(rows: Row[]): string {
   return answered?.origin.model ?? "";
 }
 
+function idOf(messages: readonly Message[], ids: string[], name?: string): string | undefined {
+  return name === undefined ? undefined : ids[messages.findIndex((each) => each.name === name)];
+}
+
 function worksOf(messages: readonly Message[], ids: string[], seen: Seen[], rows: Row[]): Work[] {
   const works: Work[] = [];
   const agents = new Map<string, string>();
@@ -300,7 +304,7 @@ function worksOf(messages: readonly Message[], ids: string[], seen: Seen[], rows
       agent = writerOf(rows, steps);
       asked = promptsTo(rows, agent)[0] ?? "";
     } else {
-      const thread = ids[messages.findIndex((each) => each.name === message.to)] as string;
+      const thread = idOf(messages, ids, message.to) as string;
       const route = routeOf("reply");
       if (route?.to !== "worker") throw new Error("spot's mod gives a reply to no worker");
       const given = route.work({ thread, comment: message.params.comment }, id);
@@ -320,7 +324,7 @@ function worksOf(messages: readonly Message[], ids: string[], seen: Seen[], rows
   return works;
 }
 
-export async function recordRun(project: string, messages: readonly Message[]): Promise<Run> {
+async function recordRun(project: string, messages: readonly Message[]): Promise<Run> {
   const scratch = mkdtempSync(join(tmpdir(), "spot-record-"));
   const keeper = join(scratch, "keeper");
   const rows = join(scratch, "rows");
@@ -337,10 +341,7 @@ export async function recordRun(project: string, messages: readonly Message[]): 
     const isDone = () => ids.every((id) => exchangeIn(seen, id).at(-1)?.exchange.state === "done");
     for (const message of messages) {
       if (message.sent === "once done") await until(isDone, "end of the work before");
-      const to =
-        message.to === undefined
-          ? undefined
-          : ids[messages.findIndex((each) => each.name === message.to)];
+      const to = idOf(messages, ids, message.to);
       ids.push(
         await send(
           message.command,

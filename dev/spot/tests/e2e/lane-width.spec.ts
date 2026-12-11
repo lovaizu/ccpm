@@ -25,8 +25,8 @@ function keptLaneWidths(page: Page): number[] {
   const kept: number[] = [];
   page.on("request", (request) => {
     if (!request.url().endsWith("/api/preferences")) return;
-    const lane = (request.postDataJSON() as { lane?: number }).lane;
-    if (lane !== undefined) kept.push(lane);
+    const width = (request.postDataJSON() as { lane?: number }).lane;
+    if (width !== undefined) kept.push(width);
   });
   return kept;
 }

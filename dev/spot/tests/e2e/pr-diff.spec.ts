@@ -3,16 +3,18 @@ import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { ADDED, PR_DIFF, PR_RENDERED, REMOVED } from "./case";
 import {
+  addedLineOf,
   exchangeOf,
   expect,
-  expectMessages,
+  expectDoing,
+  expectDone,
+  expectNoReload,
   expectStand,
-  loadOf,
   openMarked,
+  send,
   test,
   type Spot,
 } from "./harness";
-import { workOf } from "./recorded";
 
 const [ON_REMOVED, ON_ADDED] = PR_DIFF.messages;
 
@@ -69,12 +71,13 @@ async function expectBeside(row: Locator, line: Locator): Promise<number> {
   return offsetOf(row, line);
 }
 
-type Shown = { element: Locator; thread: Locator; row: Locator };
+type Shown = { element: Locator; field: Locator; thread: Locator; row: Locator };
 
 function shownOf(view: View, page: Page, place: Place): Shown {
   const named = `line ${place.start} of the ${place.side} side`;
   return {
     element: view.elementOf(page, place),
+    field: page.getByRole("textbox", { name: `Comment on ${named}` }),
     thread: page.getByRole("region", { name: `Thread on ${named}` }),
     row: page.getByRole("button", { name: new RegExp(`^${named}`) }),
   };
@@ -84,8 +87,8 @@ async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
   const before = readFileSync(join(spot.project, ADDED.path), "utf-8").split("\n");
   const removed = shownOf(view, page, REMOVED);
   const added = shownOf(view, page, ADDED);
-  const onRemoved = workOf(spot.recording, ON_REMOVED.name);
-  const onAdded = workOf(spot.recording, ON_ADDED.name);
+  const onRemoved = spot.workOf(ON_REMOVED.name);
+  const onAdded = spot.workOf(ON_ADDED.name);
   await spot.did("open the page", () => openMarked(page, spot.url));
   await spot.did("switch to PR", () => page.getByRole("radio", { name: "PR" }).click());
   await spot.did("open README.md's diff", () =>
@@ -95,25 +98,20 @@ async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
   await spot.did("press the removed line 10", () =>
     view.numberOf(removed.element, REMOVED).click(),
   );
-  await spot.did("write the comment on the removed line and send it", async () => {
-    const field = page.getByRole("textbox", { name: "Comment on line 10 of the old side" });
-    await field.fill(ON_REMOVED.params.comment);
-    await field.press("Enter");
-  });
+  await spot.did("write the comment on the removed line and send it", () =>
+    send(removed.field, ON_REMOVED.params.comment),
+  );
   await spot.then(
     "the removed line's comment shows Doing, with its worker's first word, in the thread beside the line",
     async () => {
-      const [firstWord] = await expectMessages(exchangeOf(removed.thread, 0), onRemoved, 1);
-      const stand = await expectStand(exchangeOf(removed.thread, 0), "Doing");
-      return { stand, firstWord, offset: await expectBeside(removed.row, removed.element) };
+      const doing = await expectDoing(exchangeOf(removed.thread, 0), onRemoved);
+      return { ...doing, offset: await expectBeside(removed.row, removed.element) };
     },
   );
   await spot.did("press the added line 7", () => view.numberOf(added.element, ADDED).click());
-  await spot.did("write the comment on the added line and send it", async () => {
-    const field = page.getByRole("textbox", { name: "Comment on line 7 of the new side" });
-    await field.fill(ON_ADDED.params.comment);
-    await field.press("Enter");
-  });
+  await spot.did("write the comment on the added line and send it", () =>
+    send(added.field, ON_ADDED.params.comment),
+  );
   await spot.then(
     "the added line's comment shows Waiting beside its line, while the removed line's folded row shows Doing",
     async () => {
@@ -125,28 +123,21 @@ async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
   await spot.then(
     "the added line's comment shows its first word and result beside its line, and Done",
     async () => {
-      const stand = await expectStand(exchangeOf(added.thread, 0), "Done");
-      const messages = await expectMessages(exchangeOf(added.thread, 0), onAdded);
-      return { stand, messages, offset: await expectBeside(added.row, added.element) };
+      const done = await expectDone(exchangeOf(added.thread, 0), onAdded);
+      return { ...done, offset: await expectBeside(added.row, added.element) };
     },
   );
   await spot.then("the fix shows in the diff with no reload", async () => {
-    const fixed = onAdded.steps.findLast((step) => "files" in step);
-    const text = fixed !== undefined && "files" in fixed ? (fixed.files[ADDED.path] ?? "") : "";
-    const line = text.split("\n").find((each) => each !== "" && !before.includes(each)) ?? "";
-    expect(line).not.toBe("");
+    const line = addedLineOf(onAdded, ADDED.path, before);
     await expect(view.addedOf(page, line)).toHaveCount(1);
-    const load = await loadOf(page);
-    expect(load).toBe("first");
-    return { line, load };
+    return { line, load: await expectNoReload(page) };
   });
   await spot.did("open the removed line's thread", () => removed.row.click());
   await spot.then(
     "the removed line's comment shows its result beside its line, and Done",
     async () => {
-      const stand = await expectStand(exchangeOf(removed.thread, 0), "Done");
-      const messages = await expectMessages(exchangeOf(removed.thread, 0), onRemoved);
-      return { stand, messages, offset: await expectBeside(removed.row, removed.element) };
+      const done = await expectDone(exchangeOf(removed.thread, 0), onRemoved);
+      return { ...done, offset: await expectBeside(removed.row, removed.element) };
     },
   );
 }

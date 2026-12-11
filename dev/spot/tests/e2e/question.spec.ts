@@ -1,13 +1,5 @@
 import { QUESTION } from "./case";
-import {
-  exchangeOf,
-  expect,
-  expectToItsWorker,
-  expectMessages,
-  expectStand,
-  test,
-} from "./harness";
-import { workOf } from "./recorded";
+import { exchangeOf, expect, expectDone, expectToItsWorker, send, test } from "./harness";
 
 const [ASKED, REPLY] = QUESTION.messages;
 
@@ -31,27 +23,17 @@ test(QUESTION.title, async ({ page, spot }) => {
 
   await spot.then(
     "the question's first word and result show in its thread, and the question shows Done",
-    async () => {
-      const stand = await expectStand(exchangeOf(thread, 0), "Done");
-      const work = workOf(spot.recording, ASKED.name);
-      return { stand, messages: await expectMessages(exchangeOf(thread, 0), work) };
-    },
+    () => expectDone(exchangeOf(thread, 0), spot.workOf(ASKED.name)),
   );
 
-  await spot.did("write the reply and send it", async () => {
-    const field = thread.getByRole("textbox", { name: "Reply on your question" });
-    await field.fill(REPLY.params.comment);
-    await field.press("Enter");
-  });
+  await spot.did("write the reply and send it", () =>
+    send(thread.getByRole("textbox", { name: "Reply on your question" }), REPLY.params.comment),
+  );
   await spot.then("the reply goes to the worker of the question's thread", () =>
     expectToItsWorker(spot, REPLY.name),
   );
   await spot.then(
     "the reply's first word and result show in the question's thread, and the reply shows Done",
-    async () => {
-      const stand = await expectStand(exchangeOf(thread, 1), "Done");
-      const work = workOf(spot.recording, REPLY.name);
-      return { stand, messages: await expectMessages(exchangeOf(thread, 1), work) };
-    },
+    () => expectDone(exchangeOf(thread, 1), spot.workOf(REPLY.name)),
   );
 });

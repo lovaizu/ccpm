@@ -12,13 +12,13 @@ import { toString } from "mdast-util-to-string";
 import gh from "../unit/scripts/recorded/gh-2.105.0.json" with { type: "json" };
 import { caseOf, PLACE, PLUGIN, PULL_REQUEST, type StepName } from "./case";
 import { ModDouble } from "./mod";
-import { recordingOf, type Recording, type Work } from "./recorded";
+import { recordingOf, workOf, type Recording, type Work } from "./recorded";
 import { RECORDS, type PageLine, type RunRecord } from "./records";
 
 export type Spot = {
   url: string;
   project: string;
-  recording: Recording;
+  workOf: (name: string) => Work;
   workAt: (index: number) => Promise<{ agent: string; work: string | null }>;
   did: (name: StepName, act: () => Promise<unknown>) => Promise<void>;
   then: (name: StepName, check: () => Promise<unknown>) => Promise<void>;
@@ -108,25 +108,25 @@ function tookOf(
 // stopped at a step shows the step.
 function stepper(info: TestInfo, kind: PageLine["kind"]) {
   const record = info.outputPath(RECORDS.page);
+  const keep = (line: PageLine) => appendFileSync(record, `${JSON.stringify(line)}\n`);
   return async (name: StepName, run: () => Promise<unknown>) =>
     base.step(name, async () => {
       try {
         const saw = await run();
-        const line: PageLine = { at: Date.now(), kind, name, passed: true, saw };
-        appendFileSync(record, `${JSON.stringify(line)}\n`);
+        keep({ at: Date.now(), kind, name, passed: true, saw });
       } catch (error) {
         // Playwright colors its messages for a terminal; the record keeps the words alone.
         const said = stripVTControlCharacters(
           error instanceof Error ? error.message : String(error),
         );
-        const line: PageLine = { at: Date.now(), kind, name, passed: false, error: said };
-        appendFileSync(record, `${JSON.stringify(line)}\n`);
+        keep({ at: Date.now(), kind, name, passed: false, error: said });
         throw error;
       }
     });
 }
 
-// A reload of the page takes the mark away, so that loadOf() tells whether the page reloaded.
+// A reload of the page takes the mark away, so that expectNoReload() tells whether the page
+// reloaded.
 export async function openMarked(page: Page, url: string): Promise<void> {
   await page.goto(url);
   await page.evaluate(() => Object.assign(window, { spotE2eLoad: "first" }));
@@ -139,8 +139,15 @@ export async function openReadme(page: Page, spot: Spot): Promise<void> {
   );
 }
 
-export function loadOf(page: Page): Promise<string | undefined> {
-  return page.evaluate(() => (window as { spotE2eLoad?: string }).spotE2eLoad);
+export async function expectNoReload(page: Page): Promise<string | undefined> {
+  const load = await page.evaluate(() => (window as { spotE2eLoad?: string }).spotE2eLoad);
+  expect(load).toBe("first");
+  return load;
+}
+
+export async function send(field: Locator, text: string): Promise<void> {
+  await field.fill(text);
+  await field.press("Enter");
 }
 
 // The page shows a message's Markdown rendered, so a Then finds its rendered text.
@@ -161,22 +168,36 @@ export function exchangeOf(thread: Locator, index: number): Locator {
   return thread.locator(":scope > ol > li").nth(index);
 }
 
-export type Stand = "Waiting" | "Doing" | "Done";
+type Stand = "Waiting" | "Doing" | "Done";
 
 export async function expectStand(part: Locator, stand: Stand): Promise<Stand> {
   await expect(part.getByText(stand, { exact: true })).toBeVisible();
   return stand;
 }
 
-export async function expectMessages(
-  exchange: Locator,
-  work: Work,
-  count?: number,
-): Promise<string[]> {
+async function expectMessages(exchange: Locator, work: Work, count?: number): Promise<string[]> {
   const shown = messagesOf(work).slice(0, count);
   expect(shown.length).toBeGreaterThan(0);
   for (const message of shown) await expect(exchange).toContainText(message);
   return shown;
+}
+
+export async function expectDoing(exchange: Locator, work: Work) {
+  const [firstWord] = await expectMessages(exchange, work, 1);
+  return { stand: await expectStand(exchange, "Doing"), firstWord };
+}
+
+export async function expectDone(exchange: Locator, work: Work) {
+  const stand = await expectStand(exchange, "Done");
+  return { stand, messages: await expectMessages(exchange, work) };
+}
+
+export function addedLineOf(work: Work, path: string, before: readonly string[]): string {
+  const fixed = work.steps.findLast((step) => "files" in step);
+  const text = fixed !== undefined && "files" in fixed ? (fixed.files[path] ?? "") : "";
+  const added = text.split("\n").find((line) => line !== "" && !before.includes(line)) ?? "";
+  expect(added).not.toBe("");
+  return added;
 }
 
 export async function expectToItsWorker(spot: Spot, reply: string) {
@@ -235,11 +256,10 @@ export const test = base.extend<{ spot: Spot }>({
       await use({
         url: `http://127.0.0.1:${port}/#token=${token}`,
         project,
-        recording,
+        workOf: (name) => workOf(recording, name),
         workAt: async (index) => {
           await expect.poll(() => double.works.length).toBeGreaterThan(index);
-          const { agent, work } = double.works[index] as (typeof double.works)[number];
-          return { agent, work };
+          return double.works[index] as (typeof double.works)[number];
         },
         did: stepper(info, "did"),
         then: stepper(info, "then"),

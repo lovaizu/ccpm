@@ -27,7 +27,7 @@ export class ModDouble {
   #isPulling = false;
   readonly #stopped = new AbortController();
   readonly #working = new Set<Promise<void>>();
-  readonly works: { id: string; agent: string; work: string | null }[] = [];
+  readonly works: { agent: string; work: string | null }[] = [];
 
   constructor(
     socket: string,
@@ -129,7 +129,7 @@ export class ModDouble {
       : (this.#workers.agentOf(asked.thread) as string);
     const work = workTo(this.#recording, agent, text);
     this.#workers.started(asked, agent);
-    this.works.push({ id: asked.id, agent, work: work?.name ?? null });
+    this.works.push({ agent, work: work?.name ?? null });
     this.#keep({
       kind: isComment ? "started" : "sent",
       id: asked.id,

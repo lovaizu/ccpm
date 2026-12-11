@@ -17,7 +17,6 @@ export type Message = {
     end?: number;
     side?: "old" | "new";
     diff?: true;
-    cell?: { column: number; header: string; text: string };
     comment: string;
   };
   to?: string;

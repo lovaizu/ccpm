@@ -2,16 +2,17 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GOLDEN_PATH, PLACE } from "./case";
 import {
+  addedLineOf,
   exchangeOf,
-  expectToItsWorker,
   expect,
-  expectMessages,
-  expectStand,
-  loadOf,
+  expectDoing,
+  expectDone,
+  expectNoReload,
+  expectToItsWorker,
   openReadme,
+  send,
   test,
 } from "./harness";
-import { workOf } from "./recorded";
 
 const [COMMENT, REPLY] = GOLDEN_PATH.messages;
 const LINES = `lines ${PLACE.start}-${PLACE.end}`;
@@ -19,8 +20,8 @@ const LINES = `lines ${PLACE.start}-${PLACE.end}`;
 test(GOLDEN_PATH.title, async ({ page, spot }) => {
   const before = readFileSync(join(spot.project, PLACE.path), "utf-8").split("\n");
   const thread = page.getByRole("region", { name: `Thread on ${LINES}` });
-  const comment = workOf(spot.recording, COMMENT.name);
-  const reply = workOf(spot.recording, REPLY.name);
+  const comment = spot.workOf(COMMENT.name);
+  const reply = spot.workOf(REPLY.name);
 
   await openReadme(page, spot);
   await spot.did("show its source", () => page.getByRole("radio", { name: "Source" }).click());
@@ -32,51 +33,31 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
       .getByRole("button", { name: `Line ${PLACE.end}`, exact: true })
       .click({ modifiers: ["Shift"] }),
   );
-  await spot.did("write the comment and send it", async () => {
-    const field = page.getByRole("textbox", { name: `Comment on ${LINES}` });
-    await field.fill(COMMENT.params.comment);
-    await field.press("Enter");
-  });
-
-  await spot.then(
-    "the comment shows Doing, with its worker's first word in its thread",
-    async () => {
-      const [firstWord] = await expectMessages(exchangeOf(thread, 0), comment, 1);
-      return { stand: await expectStand(exchangeOf(thread, 0), "Doing"), firstWord };
-    },
-  );
-  await spot.then(
-    "the comment's result shows in its thread, and the comment shows Done",
-    async () => {
-      const stand = await expectStand(exchangeOf(thread, 0), "Done");
-      return { stand, messages: await expectMessages(exchangeOf(thread, 0), comment) };
-    },
+  await spot.did("write the comment and send it", () =>
+    send(page.getByRole("textbox", { name: `Comment on ${LINES}` }), COMMENT.params.comment),
   );
 
-  await spot.did("write the reply and send it", async () => {
-    const field = thread.getByRole("textbox", { name: `Reply on ${LINES}` });
-    await field.fill(REPLY.params.comment);
-    await field.press("Enter");
-  });
+  await spot.then("the comment shows Doing, with its worker's first word in its thread", () =>
+    expectDoing(exchangeOf(thread, 0), comment),
+  );
+  await spot.then("the comment's result shows in its thread, and the comment shows Done", () =>
+    expectDone(exchangeOf(thread, 0), comment),
+  );
+
+  await spot.did("write the reply and send it", () =>
+    send(thread.getByRole("textbox", { name: `Reply on ${LINES}` }), REPLY.params.comment),
+  );
   await spot.then("the reply goes to the worker of its thread", () =>
     expectToItsWorker(spot, REPLY.name),
   );
   await spot.then(
     "the reply's first word and result show in the thread, and the reply shows Done",
-    async () => {
-      const stand = await expectStand(exchangeOf(thread, 1), "Done");
-      return { stand, messages: await expectMessages(exchangeOf(thread, 1), reply) };
-    },
+    () => expectDone(exchangeOf(thread, 1), reply),
   );
   await spot.then("the fixed file shows with no reload", async () => {
-    const fixed = reply.steps.findLast((step) => "files" in step);
-    const text = fixed !== undefined && "files" in fixed ? (fixed.files[PLACE.path] ?? "") : "";
-    const added = text.split("\n").find((line) => line !== "" && !before.includes(line)) ?? "";
-    expect(added).not.toBe("");
+    const added = addedLineOf(reply, PLACE.path, before);
     await expect(page.getByText(added, { exact: true })).toBeVisible();
-    const load = await loadOf(page);
-    expect(load).toBe("first");
-    return { added, load };
+    return { added, load: await expectNoReload(page) };
   });
 
   await spot.did("press Resolve", () => thread.getByRole("button", { name: "Resolve" }).click());

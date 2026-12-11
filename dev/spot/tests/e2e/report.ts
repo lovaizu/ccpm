@@ -64,7 +64,7 @@ export function reportOf(records: string): Report {
   const holds =
     leftOut.length === 0 &&
     cases.every(
-      ({ counted: runs, values }) => runs > 0 && values.every(({ passed }) => passed === runs),
+      ({ counted, values }) => counted > 0 && values.every(({ passed }) => passed === counted),
     );
   return { holds, counted, leftOut, cases };
 }
