@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
+
 ### Fixed
 
 - The lane of threads keeps the width you drag its border to.

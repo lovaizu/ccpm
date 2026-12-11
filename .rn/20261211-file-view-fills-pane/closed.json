@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Take the 60rem cap off the sheet in dev/spot/src/features/file/FileMarkdown.tsx's MarkdownSheet, so that the rendered Markdown, a translated text file, and a Markdown file's diff fill their pane, and add a line under Unreleased in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Cut spot's Unreleased CHANGELOG line in plugins/spot/CHANGELOG.md to the change the user meets: a rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
