@@ -30,7 +30,7 @@
       "id": "005",
       "task": "Cut dev/README.md and dev/rn/README.md to the purpose, intent, and strategy a developer needs and the steps to run the checks, with no line restating the checks' code.",
       "kind": "readme",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "02-content"
     }
   ],
