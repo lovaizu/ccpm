@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GOLDEN_PATH, PLACE } from "./case";
-import { expect, expectHandoffAndAnswer, loadOf, openMarked, test } from "./harness";
+import { expect, expectHandoffAndAnswer, loadOf, openReadme, test } from "./harness";
 import { replyOf } from "./recorded";
 
 const [COMMENT, REPLY] = GOLDEN_PATH.messages;
@@ -13,10 +13,7 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
   const before = readFileSync(join(spot.project, PLACE.path), "utf-8").split("\n");
   const thread = page.getByRole("region", { name: `Thread on ${LINES}` });
 
-  await spot.did("open the page", () => openMarked(page, spot.url));
-  await spot.did("open README.md", () =>
-    page.getByRole("treeitem", { name: new RegExp(`^${PLACE.path}`) }).click(),
-  );
+  await openReadme(page, spot);
   await spot.did("show its source", () => page.getByRole("radio", { name: "Source" }).click());
   await spot.did("press line 5", () =>
     page.getByRole("button", { name: `Line ${PLACE.start}`, exact: true }).click(),

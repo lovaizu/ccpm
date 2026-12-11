@@ -58,6 +58,20 @@ the unified diff and its block in the rendered one, lie less than the element's 
 the lane puts the open thread's card at its element's top. Each such Then keeps that distance as
 `offset`.
 
+The lane's width is the drag of the border between the file and the lane of threads, in the state
+where the lane outgrew the drag in spot 0.3.0, as issue #205 reports: the file list's width kept,
+and the window resized since. On `README.md`, in the window of 1280 by 720 pixels that the test
+starts with, the user drags the file list's border 100 pixels right, so that the page keeps its
+width. The window then grows to 1800 pixels wide, and the file list grows with it. The user drags
+the lane's border 50 pixels left, holds it there, and lets it go.
+[lane-width.spec.ts](lane-width.spec.ts) checks these Thens:
+
+- the lane takes the width that the border shows during the drag, 50 pixels more than as it started
+- the lane keeps that width once the drag ends
+
+The second Then keeps, as `kept`, each width of the lane that the page had the server keep after
+the drag, in order, so that the record shows each width that the lane took on its way.
+
 For each Then of each case, [report.ts](report.ts) counts the runs of the case that it held in, out
 of the runs that ran as the case means. For each counted run, it gives the line of the run's
 `page.jsonl` that shows the Then, or says that the run didn't reach it. It lists each other run
@@ -191,6 +205,12 @@ old one.
    each Then held in all three runs of its case, each thread 1 pixel from its element's top. The
    runs of a case differed only in times, ids, and the hashes of the commits that each run's fresh
    demo project makes anew, so one run of each case on each push is enough.
+4. The lane's width on spot 0.3.0's page: each check passed, and its last Then failed in each run,
+   as the page kept the lane at 504 pixels, then at widths up to 1086.
+5. The lane's width on the page that keeps the dragged width, three runs of each case: each check
+   passed, the report answered yes, each Then held in all three runs, and 504 pixels was the one
+   width that the page kept. [records/pilot/lane-width/](records/pilot/lane-width/) holds the
+   first run.
 
 The repository keeps only the pilot's records that code reads, `run.json`, `page.jsonl`, and
 `mod.jsonl`, as the tests of the checks and of the report read them. The report on
