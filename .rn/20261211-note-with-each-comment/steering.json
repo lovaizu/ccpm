@@ -37,23 +37,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "008",
-      "task": "spot's architecture (dev/spot/architecture.md) says how the comments' work now goes: no queue of the mod's, the session's Agent call naming its comment by id, and what /spot:up gives the session, in place of what it says of changes one at a time and the note with each comment.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
-      "id": "012",
-      "task": "spot's CHANGELOG claims only what this branch showed of the answers on Claude Code 2.1.345.",
-      "kind": "general",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The cause of #209: on Claude Code 2.1.345, a plugin's own prompt.submit hook isn't run on a prompt that its own code submits (the re-entry rule), and spot submits each comment from its clock, so its hook never adds the note.",
@@ -81,7 +65,8 @@
     "The user decided that where a later comment in another thread changes work still running for an earlier comment, the result shows in the earlier comment's thread, and the later comment gets only a short answer saying where the result will show; a message to a subagent names its own thread or a reply in it.",
     "Task 006's README change holds whole by its evaluator, and it closes without refactoring, as it changed one answer and one sentence of the README.",
     "Task 007's CHANGELOG holds but for its claim that the session asks to choose on a card, which no check showed and comments.md leaves to the session's judgment; one fix cuts it. A comment waiting behind another shows its holding sentence with no Stop until its work starts, as nothing of it runs; it's left as it is unless the user's try shows it matters.",
-    "Round 1 of task 008 holds but for its more items N8 (the sequence lacks a later comment changing an earlier one's running work) and N10 (the id decision says every message names a thread, and the wake arrow reads as if a running subagent were woken), as its evaluator wrote them."
+    "Round 1 of task 008 holds but for its more items N8 (the sequence lacks a later comment changing an earlier one's running work) and N10 (the id decision says every message names a thread, and the wake arrow reads as if a running subagent were woken), as its evaluator wrote them.",
+    "Task 008's architecture holds whole by its second evaluator, and it closes without refactoring, as it changed only the parts that no longer held."
   ],
   "rn": "0.16.0"
 }

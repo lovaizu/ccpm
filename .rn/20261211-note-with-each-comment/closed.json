@@ -83,6 +83,22 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "spot's architecture (dev/spot/architecture.md) says how the comments' work now goes: no queue of the mod's, the session's Agent call naming its comment by id, and what /spot:up gives the session, in place of what it says of changes one at a time and the note with each comment.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "spot's CHANGELOG claims only what this branch showed of the answers on Claude Code 2.1.345.",
+      "kind": "general",
+      "next": "fixer",
+      "closed": "completed"
     }
   ]
 }
