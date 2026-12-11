@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Text that you select with the mouse on any view of a file opens the comment form at once, for a comment on those words alone.
+
+<!-- TODO(rn@ccpm): a mouse selection of text opens the comment form once the source, the rendered
+Markdown, the diff, and the HTML file's frame have it. -->
+
 ## [0.3.0] - 2026-12-10
 
 ### Added
