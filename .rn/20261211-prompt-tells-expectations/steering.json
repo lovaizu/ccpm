@@ -30,14 +30,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "009",
-      "task": "Make the Unreleased line of plugins/rn/CHANGELOG.md also say that rn's own AI roles now judge a case their steps don't name by what the user expects, in one line.",
-      "kind": "meta",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #217, with plugins/rn/domain/orchestrator.md, its How you lead part above all, as the model.",

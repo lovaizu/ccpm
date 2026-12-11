@@ -4,7 +4,7 @@
 
 ### Changed
 
-- A prompt that rn makes holds what you expect of its AI, so the AI handles a case that the prompt's steps don't name as you would.
+- rn's own AI roles, and a prompt that rn makes, hold what you expect of the AI, so it handles a case that its steps don't name as you would.
 
 ## [0.16.0] - 2026-12-11
 

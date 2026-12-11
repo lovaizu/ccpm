@@ -69,6 +69,14 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Make the Unreleased line of plugins/rn/CHANGELOG.md also say that rn's own AI roles now judge a case their steps don't name by what the user expects, in one line.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
