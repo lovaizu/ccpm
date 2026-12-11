@@ -23,7 +23,9 @@
       "id": "002",
       "task": "Capture Claude Code's real replies for the video under spot's current flow into dev/spot/video/replies.json: the session's few sentences after each subagent's report as the thread's answer, the real choice and permission cards, and the real translation, on a demo project that also holds an HTML file and a file in the other language.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "orchestrator"
     },
     {
       "id": "003",
