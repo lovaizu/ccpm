@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GOLDEN_PATH, PLACE } from "./case";
-import { expect, loadOf, openMarked, shownStart, test } from "./harness";
+import { expect, expectHandoffAndAnswer, loadOf, openMarked, test } from "./harness";
 import { replyOf } from "./recorded";
 
 const [COMMENT, REPLY] = GOLDEN_PATH.messages;
@@ -37,11 +37,12 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
     expect(prompt).toMatch(new RegExp(`^A comment from spot on ${PLACE.path}, ${LINES} \\(`));
     return prompt;
   });
-  await spot.then("the answer shows in the comment's thread", async () => {
-    const shown = shownStart(replyOf(spot.recording, COMMENT.name).answer);
-    await expect(thread).toContainText(shown);
-    return shown;
-  });
+  await spot.then(
+    "the sentence that hands the comment on and the answer show in the comment's thread",
+    async () => {
+      return expectHandoffAndAnswer(thread, replyOf(spot.recording, COMMENT.name));
+    },
+  );
 
   await spot.did("write the reply and send it", async () => {
     const field = thread.getByRole("textbox", { name: `Reply on ${LINES}` });
@@ -62,11 +63,12 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
     expect(load).toBe("first");
     return { added, load };
   });
-  await spot.then("the reply's answer shows in the thread", async () => {
-    const shown = shownStart(replyOf(spot.recording, REPLY.name).answer);
-    await expect(thread).toContainText(shown);
-    return shown;
-  });
+  await spot.then(
+    "the sentence that hands the reply on and its answer show in the thread",
+    async () => {
+      return expectHandoffAndAnswer(thread, replyOf(spot.recording, REPLY.name));
+    },
+  );
 
   await spot.did("press Resolve", () => thread.getByRole("button", { name: "Resolve" }).click());
   await spot.then("Resolve takes the thread off the page", async () => {

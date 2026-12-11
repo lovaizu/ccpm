@@ -1,0 +1,47 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "record.ts records each message as the session meets it now: the turn that hands it to a subagent and ends with a sentence, then the report given back in a turn of its own as hooks/register.ts gives it, whose last text is the answer; the double of the mod replays them in hooks/register.ts's order; the pull request's diff's comment on the added line names the Python version that tidy needs; the E2E README says so, marking with TODO(rn@ccpm): each record still to be made.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Record each case, golden-path, question, and pr-diff, again with record.ts on Claude Code 2.1.341, have recorded.ts import the new records in place of the old ones, and remove the old ones.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Run each case once and three times on the new records, keep those runs as records/pilot/ and records/three-runs/ in place of the old ones, bring the unit tests that read them in step, and have the E2E README's Stages say what they showed.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Each Then that sees in a thread the answer to a message that the session handed on also sees there the sentence it handed it on with, so that a page that stops showing that sentence fails a Then; the kept pilot and three runs, the unit tests, and the E2E README are brought in step.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Remove dev/spot/tests/e2e/records/three-runs/ and the server.log of each run under records/pilot/, and have the E2E README say what each stage showed with no link to records that are gone, the pilot alone being kept.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

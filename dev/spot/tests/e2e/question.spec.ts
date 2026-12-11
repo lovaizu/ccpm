@@ -1,7 +1,7 @@
 // The question of spot's README, asked before a file is open, on spot's real server and page in
 // Chromium, with the double of the mod replaying Claude Code's recorded replies.
 import { QUESTION } from "./case";
-import { expect, shownStart, test } from "./harness";
+import { expect, expectHandoffAndAnswer, test } from "./harness";
 import { replyOf } from "./recorded";
 
 const [ASKED, REPLY] = QUESTION.messages;
@@ -30,11 +30,12 @@ test(QUESTION.title, async ({ page, spot }) => {
     expect(prompt).toMatch(/^A comment from spot \([0-9a-f-]{36}\):\n\n/);
     return prompt;
   });
-  await spot.then("the answer shows in the question's thread", async () => {
-    const shown = shownStart(question.answer);
-    await expect(thread).toContainText(shown);
-    return shown;
-  });
+  await spot.then(
+    "the sentence that hands the question on and the answer show in the question's thread",
+    async () => {
+      return expectHandoffAndAnswer(thread, question);
+    },
+  );
 
   await spot.did("write the reply and send it", async () => {
     const field = thread.getByRole("textbox", { name: "Reply on your question" });
@@ -52,9 +53,10 @@ test(QUESTION.title, async ({ page, spot }) => {
     expect(prompt.indexOf(`<answer>\n${question.answer}\n</answer>`, asked)).toBeGreaterThan(asked);
     return prompt;
   });
-  await spot.then("the reply's answer shows in the question's thread", async () => {
-    const shown = shownStart(replyOf(spot.recording, REPLY.name).answer);
-    await expect(thread).toContainText(shown);
-    return shown;
-  });
+  await spot.then(
+    "the sentence that hands the reply on and its answer show in the question's thread",
+    async () => {
+      return expectHandoffAndAnswer(thread, replyOf(spot.recording, REPLY.name));
+    },
+  );
 });

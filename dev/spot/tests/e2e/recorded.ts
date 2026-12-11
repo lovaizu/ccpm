@@ -1,21 +1,23 @@
 // The form of the records of Claude Code's real replies that record.ts writes in recorded/, one for
 // each case, and the double of the mod replays.
 import { ID } from "./case";
-import goldenPath from "./recorded/golden-path/claude-code-2.1.334.json" with { type: "json" };
-import prDiff from "./recorded/pr-diff/claude-code-2.1.337.json" with { type: "json" };
-import question from "./recorded/question/claude-code-2.1.335.json" with { type: "json" };
+import goldenPath from "./recorded/golden-path/claude-code-2.1.341.json" with { type: "json" };
+import prDiff from "./recorded/pr-diff/claude-code-2.1.341.json" with { type: "json" };
+import question from "./recorded/question/claude-code-2.1.341.json" with { type: "json" };
 
 /**
  * Claude Code's reply to one message of a case of case.ts: the message's `name`, the `prompt` that
- * spot's mod submitted, with case.ts's ID in place of the command's id, the sentence that the turn
- * ended with where it handed the message to a subagent, the `answer`, the subagent's report where
- * it handed it on and else the turn's last text, and each file that the turn changed, by its path
- * from the repository's top, with its text after the turn.
+ * spot's mod submitted, with case.ts's ID in place of the command's id, and the `answer`, the last
+ * text of the turn that the page's thread shows. Where the prompt's turn handed the message to a
+ * subagent, `handoff` is the sentence that turn ended with, `report` the subagent's report, and the
+ * answer that of the turn that the report came back in. `files` holds each file that the turns and
+ * the subagent changed, by its path from the repository's top, with its text after them.
  */
 export type Reply = {
   name: string;
   prompt: string;
   handoff?: string;
+  report?: string;
   answer: string;
   files: Record<string, string>;
 };

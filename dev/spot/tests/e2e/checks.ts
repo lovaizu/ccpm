@@ -65,15 +65,26 @@ function replayOf(recording: Recording, id: string, name: string | null): Shape[
   const taken = { kind: "posted", path: "/results", body: { id, result: { submitted: true } } };
   if (name === null) return [taken];
   const reply = replyOf(recording, name);
-  return [
+  const started = [
     { kind: "posted", path: "/session", body: { isBusy: true } },
     { kind: "posted", path: "/progress", body: { id, progress: "running" } },
+  ];
+  const ended = { kind: "posted", path: "/session", body: { isBusy: false } };
+  const wrote = Object.keys(reply.files).map((path) => ({ kind: "wrote", path }));
+  const worked =
+    reply.handoff === undefined
+      ? wrote
+      : [
+          ended,
+          { kind: "posted", path: "/handoffs", body: { id, handoff: reply.handoff } },
+          ...wrote,
+          ...started,
+        ];
+  return [
+    ...started,
     taken,
-    ...Object.keys(reply.files).map((path) => ({ kind: "wrote", path })),
-    { kind: "posted", path: "/session", body: { isBusy: false } },
-    ...(reply.handoff === undefined
-      ? []
-      : [{ kind: "posted", path: "/handoffs", body: { id, handoff: reply.handoff } }]),
+    ...worked,
+    ended,
     { kind: "posted", path: "/answers", body: { id, answer: reply.answer } },
   ];
 }

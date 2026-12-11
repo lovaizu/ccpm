@@ -13,10 +13,10 @@ The golden path is the one in the Walkthrough of
 [golden-path.spec.ts](golden-path.spec.ts) checks these Thens:
 
 - the comment's prompt names the file and the lines
-- the answer shows in the comment's thread
+- the sentence that hands the comment on and the answer show in the comment's thread
 - the reply's prompt names the same file and lines
 - the fixed file shows with no reload
-- the reply's answer shows in the thread
+- the sentence that hands the reply on and its answer show in the thread
 - Resolve takes the thread off the page
 
 The question is the one of
@@ -27,28 +27,30 @@ own, as the golden path follows the Walkthrough, which opens a file first.
 [question.spec.ts](question.spec.ts) checks these Thens:
 
 - the question's prompt names no file
-- the answer shows in the question's thread
+- the sentence that hands the question on and the answer show in the question's thread
 - the reply's prompt holds the thread so far
-- the reply's answer shows in the question's thread
+- the sentence that hands the reply on and its answer show in the question's thread
 
-The pull request's diff is PR mode's golden path, the review of a pull request that
-[How it works in spot's README](../../../../plugins/spot/README.md#how-it-works) describes. It
-runs on tidy checked out on a pull request's branch, as [pull-request.sh](pull-request.sh) makes
-it, whose one commit has `README.md` install tidy with pipx in place of pip. The user switches to
-PR, opens `README.md`'s diff, and shows its source, the unified diff that @pierre/diffs draws. The
-user comments on the removed line 10, then asks a fix on the added line 7. The rendered diff is the
-same review on `README.md`'s diff as it opens, rendered, with the blocks that the diff removes and
-adds marked: the user comments on line 10 in the removed code block, then on the added paragraph
+The pull request's diff is PR mode's golden path, the review of a pull request that [How it works in
+spot's README](../../../../plugins/spot/README.md#how-it-works) describes. It runs on tidy checked
+out on a pull request's branch, as [pull-request.sh](pull-request.sh) makes it, whose one commit has
+`README.md` install tidy with pipx in place of pip. The user switches to PR, opens `README.md`'s
+diff, and shows its source, the unified diff that @pierre/diffs draws. The user comments on the
+removed line 10, then asks on the added line 7 for it to say that tidy needs Python 3.11 or later.
+That comment names the version, as tidy's files state none, so that the session makes the fix that
+the case checks for, where it would rightly ask the user which version first. The rendered diff is
+the same review on `README.md`'s diff as it opens, rendered, with the blocks that the diff removes
+and adds marked: the user comments on line 10 in the removed code block, then on the added paragraph
 of line 7. The two cases stand for the page's parts that draw each view of the diff and lay the
 threads beside its lines and blocks, which the unit tests leave out, so that an update of
-@pierre/diffs that breaks them fails one. They send the same messages, so the rendered diff
-replays the pull request's diff's record. [pr-diff.spec.ts](pr-diff.spec.ts) plays each, and
+@pierre/diffs that breaks them fails one. They send the same messages, so the rendered diff replays
+the pull request's diff's record. [pr-diff.spec.ts](pr-diff.spec.ts) plays each, and
 checks these Thens in each:
 
 - the comment's prompt names the removed line of the old side of the diff
-- the answer shows in the thread beside the removed line
+- the sentence that hands the comment on and the answer show in the thread beside the removed line
 - the comment's prompt names the added line of the new side of the diff
-- the answer shows in the thread beside the added line
+- the sentence that hands the comment on and the answer show in the thread beside the added line
 - the fix shows in the diff with no reload
 
 A thread is beside its line where its card's top and the top of the line's element, its number in
@@ -137,16 +139,22 @@ the record that the unit tests' double of gh replays,
 
 The replies come from a record of each case in [recorded/](recorded/), whose `how` says how
 [record.ts](record.ts) got them from `claude -p` on the case's own prompts, each case in a session
-of its own on a fresh demo project, as each run starts from one. The double replays only the
-replies of its run's case, and posts them in the forms and the order of `hooks/register.ts` for a
-prompt that comes while the session is idle:
+of its own on a fresh demo project, as each run starts from one. The session reads none of the
+settings, plugins, or CLAUDE.md of the user who records it, so that the replies follow no
+instruction that a user of spot doesn't share. Beside the session, record.ts runs a mod of its own
+that takes each subagent's report as `hooks/register.ts` does, so that the report reaches the
+session only in a turn of its own, in the prompt that the mod gives it in.
+
+The double replays only the replies of its run's case, and posts them in the forms and the order of
+`hooks/register.ts` for a prompt that comes while the session is idle:
 
 1. the turn's start, as the session takes the prompt at once
 2. the prompt taken
-3. each file that the turn changed
+3. each file that the turn changed, or, where the turn handed the comment to a subagent, the turn's
+   end, the sentence that it ended with, each file that the subagent changed, and the start of the
+   turn that the report comes back in
 4. the turn's end
-5. the sentence that the turn ended with, where it handed the comment to a subagent
-6. the answer
+5. the answer, the last text of the turn that ended
 
 Where Claude Code committed and pushed a fix to the pull request, the double writes the files
 alone, as the diff runs to the working tree and shows the fix the same either way. It leaves out
@@ -155,9 +163,9 @@ after each turn, and a quick word, which the mod asks for only while Claude Code
 The golden path's pilot's [mod.jsonl](records/pilot/golden-path/mod.jsonl) shows each post, and the
 server's status.
 
-Make a case's record again with the Claude Code that changes it, from the top of the repository,
-with the case's slug in `case.ts`, `golden-path`, `question`, or `pr-diff`, whose record the
-rendered diff replays too, and the script that makes its demo project,
+Make a case's record again with the Claude Code that changes it, 2.1.341 or later as spot needs,
+from the top of the repository, with the case's slug in `case.ts`, `golden-path`, `question`, or
+`pr-diff`, whose record the rendered diff replays too, and the script that makes its demo project,
 `dev/spot/tests/e2e/pull-request.sh` for `pr-diff` and `dev/spot/video/demo.sh` for the others:
 
 ```console
@@ -170,16 +178,20 @@ old one.
 
 ## Stages
 
-1. One run of each case: each check passed, and the report counted each Then from its records, as
-   reading them shows. [records/pilot/](records/pilot/) holds each case's run in a folder named by
-   its slug.
-2. Three runs of each case, by `--repeat-each=3`: each check passed, and each Then held in all
-   three runs of its case. The runs didn't differ, so one run of each case on each push is enough.
-   [records/three-runs/](records/three-runs/)
+1. One run of the golden path: each check passed, and the report counted each Then from its
+   records, as reading them shows. For each message, the double posted the sentence that the
+   session handed it on with, then the files that the subagent changed and the turn that the report
+   comes back in, before the answer. [records/pilot/golden-path/](records/pilot/golden-path/)
+2. One run of each case: each check passed, and the report counted each Then from its records, as
+   reading them shows, each thread 1 pixel from its element's top. [records/pilot/](records/pilot/)
+   holds each case's run in a folder named by its slug, the golden path's from the first stage, as
+   its run in this one differed from it only in times, ids, and the hash of the demo project's
+   commit.
+3. Three runs of each case, by `--repeat-each=3`: each check passed, the report answered yes, and
+   each Then held in all three runs of its case, each thread 1 pixel from its element's top. The
+   runs of a case differed only in times, ids, and the hashes of the commits that each run's fresh
+   demo project makes anew, so one run of each case on each push is enough.
 
-The pull request's diff and the rendered diff came after the other two, through the same stages:
-their pilots are in [records/pilot/pr-diff/](records/pilot/pr-diff/) and
-[records/pilot/pr-diff-rendered/](records/pilot/pr-diff-rendered/), and their three runs are in
-[records/three-runs/](records/three-runs/), each thread 1 pixel from its element's top in every run.
-
-The report on either folder answers yes.
+The repository keeps only the pilot's records that code reads, `run.json`, `page.jsonl`, and
+`mod.jsonl`, as the tests of the checks and of the report read them. The report on
+[records/pilot/](records/pilot/) answers yes.
