@@ -9,7 +9,7 @@
 
 ### Fixed
 
-- On Claude Code 2.1.345, Claude Code answers each comment or reply at once, in a few plain sentences, and asks you to choose on a card in its thread.
+- On Claude Code 2.1.345, Claude Code answers each comment or reply at once, in a few plain sentences.
 - While a comment waits for another comment's change, Claude Code's terminal shows no error.
 
 ## [0.3.0] - 2026-12-10
