@@ -75,6 +75,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Cut dev/spot/architecture.md to its purpose, intent, decisions, and their reasons, by #199's bar, as the user named in their /rn:gm.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

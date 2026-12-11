@@ -29,13 +29,13 @@ flowchart LR
   O["Other sites, such as a content delivery network (CDN)"]
   HK["Claude Haiku, through Claude Code's own client"]
   W[".spot/ at the repository's top"]
-  D["spot's data folder: the preferences, the workers' model among them, and the socket"]
+  D["spot's data folder: the preferences and the socket"]
   SK -->|"call the tools that start and stop the server"| M
-  M -->|"starts one for each comment in the model that the page chose, and sends each reply to its thread's worker, one at a time on each file"| A
+  M -->|"starts one for each comment, and sends each reply to its thread's worker, one at a time on each file"| A
   A -->|"writes to its thread by spot's tool, then ends"| M
   M -->|"adds a record of each exchange to the conversation"| S
   M -->|"starts, with the token, the address, the port, the socket, and the data folder"| B
-  M -->|"over a Unix socket: pulls the page's commands and answers and the workers' model, posts where each comment stands, how its work ended, and each translation"| B
+  M -->|"over a Unix socket: pulls the page's commands and answers, posts where each comment stands, how its work ended, and each translation"| B
   M -->|"asks for one block of a file's prose in the page's language, with the block's form"| HK
   P -->|"with the token: sends comments, replies, comments sent again, answers to a card, blocks to translate, the view, and the preferences"| B
   B -->|"events: threads, results, the session, changed files"| P
@@ -93,23 +93,17 @@ sequenceDiagram
   participant W as Worker
   participant S as Main loop
   P->>B: a comment on a file's lines or on one side of its diff, with the text selected on them where the user selected some
-  B-->>P: the comment's id, then its thread, with the comment waiting
   M->>B: pull the page's commands
-  B-->>M: the comment, with its id
+  B-->>M: the comment
   opt a worker works on the comment's file
     Note over M: The comment waits in the file's queue until the worker before it ends
   end
   M->>W: start spot's agent worker, in the background, with the comment and its file and lines
-  M->>B: the comment doing
-  W->>M: spot's tool: a first word on what it does
-  M->>B: the first word
-  W->>M: spot's tool: the result, once the file is changed
-  M->>B: the result
+  W->>M: spot's tool: a first word on what it does, then the result once the file is changed
   Note over W: The worker checks, commits, and pushes its change, and writes to the thread only where that fails
   W->>M: it ends, with its handover note for the main loop
-  M->>B: the comment done
   M->>S: the handover note, with no turn
-  M->>W: start the next comment in the file's queue
+  M->>B: each message as it comes, and where the comment stands
   B-->>P: the thread, with each message and where the comment stands
   opt the worker fails, or the user stops it
     M->>B: how the work ended, with why it failed
@@ -125,11 +119,9 @@ sequenceDiagram
   participant B as Bun server
   participant M as Mod
   participant W as Worker
-  W->>M: spot's tool: the question, with its options and the one it recommends
+  W->>M: spot's tool: the question, with its options and the one it recommends, then it ends
   M->>B: the question
   B-->>P: the thread, with the card in it
-  W->>M: it ends
-  M->>B: the comment done
   P->>B: the options picked, or an answer of the user's own, as a reply
   Note over P,W: The reply goes as any reply does, to the worker of the thread, which goes on
 ```
@@ -171,19 +163,12 @@ sequenceDiagram
   end
   U->>H: select text with the mouse, while Point is off
   H->>P: selected, the marks of the elements that hold its first and its last text, the text, the source shown, and where the click let go
-  alt the file's lines differ from the source shown
-    Note over P: a note says the file changed, and no form opens
-  else no mark of either element starts an element of the source
-    Note over P: a note says the element lies outside the source, and no form opens
-  else
-    Note over P: the comment form opens on the lines from the first element to the last, with the text
-  end
+  Note over P: as for a pick, but the comment form opens on the lines from the first element to the last, with the text
   Note over P,B: The comment goes on as in a comment's way through the session
   B-->>P: changed, a path that the frame shows or loaded
   P->>H: reload
   H->>P: place, the address's # and how far each scrolled element is scrolled
-  P->>H: open a new frame at the address and that #
-  P->>H: restore, how far each element was scrolled
+  P->>H: open a new frame at the address and that #, and restore how far each element was scrolled
   Note over H: The picker scrolls each element back while the file lays out, until the user acts
 ```
 
@@ -216,15 +201,12 @@ sequenceDiagram
           B-->>M: the block to translate, with its id
           Note over M: The mod asks Haiku at once, even while a turn runs
           M->>K: one completion, with no tools
-          alt Haiku gives the translation
-            K-->>M: the block in the page's language
-            M->>B: the translation
-            B-->>P: the result, with the translation
+          K-->>M: the block in the page's language, or the reason it gives none
+          M->>B: the translation, or why it gives none
+          B-->>P: the result
+          alt Haiku gave the translation
             P->>L: keep the translation
-          else Haiku gives none
-            K-->>M: the reason it gives none
-            M->>B: why it gives none
-            B-->>P: the result, with why
+          else Haiku gave none
             Note over P: the block stays as written, and a notice says why, once for each reason
           end
         else the link to the session ends before the block goes or its result comes
@@ -243,9 +225,8 @@ sequenceDiagram
 ## Decisions
 
 - **The mod starts a worker, a subagent, for each comment and reply, in the background.** Each
-  comment starts as it comes, whatever the main loop is doing. The worker starts with the comment
-  and its file and lines alone, and its thread so far stays in its own conversation, which is all
-  that a comment on the page needs, so each step reads little and answers soon.\
+  comment starts as it comes, whatever the main loop is doing, and each step reads little and
+  answers soon.\
   Over: each comment as a prompt of the main loop, as spot 0.3.0 submitted it. Comments then waited
   in one line behind the main loop's turns, and Claude Code 2.1.345 runs no hook of a mod's own on a
   prompt that the mod submits, so spot's note never reached the session (issue #209). Over a fork
@@ -261,17 +242,15 @@ sequenceDiagram
 - **spot's agent `worker` holds what each worker needs to know: what spot is, what the user
   expects of the page, and why, and the mod starts each worker as that agent.** Claude Code makes
   the agent's body the worker's system prompt, so it reaches every worker on every version of
-  Claude Code, and the mod's prompt carries only the comment.
+  Claude Code.
 - **The page's choice decides the workers' model: the session's model by default, or Opus, Sonnet,
-  or Haiku by its alias, and the mod starts each worker after the choice in that model.** Where a
-  worker's work falls short, or speed comes first, the user switches on the spot, and the main loop
-  goes on in its own model. spot's agent `worker` takes the session's model, so the default follows
-  the model that the user runs Claude Code with.
+  or Haiku, and the mod starts each worker after the choice in that model.** Where a worker's work
+  falls short, or speed comes first, the user switches on the spot, and the main loop goes on in its
+  own model.
 - **`/spot:up` tells the main loop what spot is: workers take the page's comments, change files and
   commit and push them while the main loop works, and each one's handover note comes into its
   conversation.** The main loop then neither takes on a comment again nor writes over a worker's
-  change, and answers the user's questions on the page from the notes. `/spot:up` gives it as a
-  part that its skill links, which comes back whole after `/compact`.
+  change, and answers the user's questions on the page from the notes.
 - **A worker writes to its thread only by spot's tool, and the mod finds the thread by the worker
   that calls it.** Each message lands in the thread of the comment that the worker works on, with
   nothing to match by words, and stays there in the order it came. The worker writes a first word
@@ -288,11 +267,9 @@ sequenceDiagram
   user's pick goes as a reply.** Subagents can't use AskUserQuestion, as
   [Claude Code's documentation on subagents](https://code.claude.com/docs/en/sub-agents) says. A
   worker that ends holds nothing while the user decides, so no comment on its file waits on the
-  answer. The tool takes the option that the worker recommends apart from the labels.
+  answer.
 - **Each comment shows where it stands, waiting, doing, or done, in its thread and on its folded
-  row.** The user sees which comments are still to come without opening each thread. The server
-  marks each comment waiting as it takes it. Only the mod holds the queues and the workers, so it
-  posts doing and done.
+  row.** The user sees which comments are still to come without opening each thread.
 - **Each worker ends with a handover note for the main loop, and the mod adds it to the main
   loop's conversation as it stands, with no turn: what the user asked on which file and lines,
   what the worker changed, and what it left open.** The main loop then knows what the page said
@@ -315,7 +292,7 @@ sequenceDiagram
 - **A worker that fails, or that the user stops, shows in its thread, and the page sends the
   comment again under its own id.** The user sees that the work stopped and why, and goes on
   without writing the comment again. As the comment keeps its own id, the thread shows one comment
-  where the user sent one. A reply sent again carries only what comes before it in its thread.
+  where the user sent one.
 - **Stop and Resolve end a thread's work through the mod, which stops its worker by TaskStop.**
   Only the mod reaches Claude Code's engine.
 - **A mouse selection of text on any view opens the comment form at once, on the lines from the
