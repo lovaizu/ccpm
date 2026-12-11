@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "spot adds HANDOFF to the conversation by $.session.append as the main loop's turn of a prompt of the page starts, in place of its prompt.submit hook, with the unit tests in step.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "closed": "canceled"
+    },
+    {
+      "id": "002",
+      "task": "spot's CHANGELOG says under Unreleased that the session answers comments from the page as the README says on Claude Code 2.1.345.",
+      "kind": "general",
+      "closed": "canceled"
+    }
+  ]
+}

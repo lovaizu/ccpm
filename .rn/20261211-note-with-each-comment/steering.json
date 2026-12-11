@@ -1,17 +1,36 @@
 {
   "ost": {
-    "outcome": "A user of spot on any Claude Code version that spot supports gets, for each comment and reply from the page, the answer that spot's README promises: at once, short, in plain words, with the work done by subagents.",
+    "outcome": "A user of spot, which usually runs inside rn, gets each comment and reply from the page answered as spot's README promises, at once and short, on any Claude Code version that spot supports, with the comments' work going side by side and no wait shown as an error.",
     "opportunities": [
       {
         "opportunity": "On Claude Code 2.1.345, the session answers my comments from the page at length, reading files itself, and asks choices in plain words of its own, as spot's note never reaches it.",
         "solutions": [
           {
-            "solution": "spot adds its note to the conversation as the turn of a comment or reply from the page starts, so the session answers each as the README says, whatever the hook rules on a plugin's own prompt.",
+            "solution": "spot's note added as each comment's turn starts, by $.session.append in the main loop's turn.start hook.",
+            "assumptions": [
+              "The note reaches the first request of the comment's turn; it didn't on 2.1.341 or 2.1.345, where it came after the answer."
+            ]
+          },
+          {
+            "solution": "When /spot:up opens the page, the session gets once what spot is and how it works, the page, the server, how a comment reaches it and where its answer goes back, and what the user is after, so it judges each comment and reply on its own; after a /compact it still has that, given again only where a real session shows it lost.",
             "target": true,
             "assumptions": [
-              "On Claude Code 2.1.345, a comment sent from the page gets a short answer in its thread, with the work handed to a subagent.",
-              "On Claude Code 2.1.341, the oldest that spot supports, the same holds.",
-              "The note reaches the turn of its own comment or reply alone, not a turn that runs when the comment comes."
+              "On Claude Code 2.1.345 and 2.1.341, a comment sent from the page after /spot:up gets a short answer in its thread, with the work handed to a subagent.",
+              "Inside rn, the session goes on as rn's orchestrator and takes from spot only spot's way of working.",
+              "After a /compact in a real session, the session still answers comments as before."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "When I comment on two files, the second change waits behind the first and Claude Code's terminal shows that wait as an error.",
+        "solutions": [
+          {
+            "solution": "spot keeps no queue of its own and refuses no Agent call; the session that the user talks with keeps track of the comments and runs their work side by side, comments on the same part together or in the order they came.",
+            "target": true,
+            "assumptions": [
+              "Comments on different files or parts get their changes at once, and none shows an error in the terminal.",
+              "Two subagents changing one file don't undo each other's change."
             ]
           }
         ]
@@ -20,23 +39,44 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "spot adds HANDOFF to the conversation by $.session.append as the main loop's turn of a prompt of the page starts, in place of its prompt.submit hook, with the unit tests in step.",
+      "id": "003",
+      "task": "What /spot:up gives the session once, in place of the note with each comment (plugins/spot/hooks/handoff.ts): spot's workings, the page, the server, how a comment reaches the session and where its answer goes back, and the user's purpose, written like rn's prompts so the session judges on its own, with spot's way alone and no orchestrator's steps.",
+      "kind": "prompt"
+    },
+    {
+      "id": "004",
+      "task": "spot adds nothing to each comment's prompt, keeps no queue of its own, and refuses no Agent call (plugins/spot/hooks/register.ts, plugins/spot/hooks/changes.ts), with the unit tests in step.",
       "kind": "code",
       "refactor": "refactor-code"
     },
     {
-      "id": "002",
-      "task": "spot's CHANGELOG says under Unreleased that the session answers comments from the page as the README says on Claude Code 2.1.345.",
+      "id": "005",
+      "task": "In a real session of Claude Code 2.1.345, check whether what /spot:up gave survives /compact, and only where it's lost, spot gives it again after the compact.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "006",
+      "task": "spot's README says how comments' work goes side by side, in place of changes one at a time (plugins/spot/README.md:158-160), in step with what /spot:up gives.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "007",
+      "task": "spot's CHANGELOG says under Unreleased what the user meets anew: answers as the README says on Claude Code 2.1.345, and changes to different files going at once with no error in the terminal.",
       "kind": "general"
     }
   ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
-    "The work answers issue #209.",
-    "The cause: on Claude Code 2.1.345, a plugin's own prompt.submit hook isn't run on a prompt that its own code submits (the re-entry rule), and spot submits each comment from its clock, so its hook never adds the note.",
-    "The user chose that spot adds the note as the comment's turn starts, by $.session.append, so the note stays unseen by the user and holds whatever frame the prompt is submitted from.",
-    "The user checks the work in a real session of Claude Code 2.1.345: a comment sent from the page gets a short answer in its thread.",
+    "The cause of #209: on Claude Code 2.1.345, a plugin's own prompt.submit hook isn't run on a prompt that its own code submits (the re-entry rule), and spot submits each comment from its clock, so its hook never adds the note.",
+    "A note added by $.session.append in the main loop's turn.start or turn.step hook reaches the session only after its answer, on 2.1.341 and 2.1.345 alike; one added while the session is idle reaches the next turn's first request.",
+    "The user decided that this work and PR #210 also take #207 and close both #207 and #209, as both change what spot gives the session (handoff.ts) and how (register.ts).",
+    "The user decided that spot usually runs inside rn, whose orchestrator leads that session, so spot gives the session only spot's way of working, never an orchestrator's steps.",
+    "The user decided that spot gives it once, when /spot:up opens the page, not with each comment.",
+    "The user decided that what spot gives tells, like rn's prompts, how spot works (the page, the server, how a comment reaches the session and where its answer goes back) and what the user is after, so the session judges and acts on its own, rather than listing steps.",
+    "The user decided that whether it's lost after /compact is checked in a real session first, and a means to give it again is added only where it is.",
+    "The user checks the UX by trying it on the page, and what logic can show by unit tests.",
     "The CHANGELOG entry goes under Unreleased, and no version is raised, as the user releases spot."
   ],
   "rn": "0.16.0"
