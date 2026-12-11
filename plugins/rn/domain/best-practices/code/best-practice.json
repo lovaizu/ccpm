@@ -26,7 +26,7 @@
       "items": [
        "List, for each module, the names that another module or a case calls, from the interfaces fixed for the part and the cases, and offer only those. Mark every other name as internal in the language's way, such as a leading underscore in Python, since a name that nothing outside calls is one the maintainer can change freely.",
        "Give each offered name the types it takes and gives, such as in its signature where the language allows.",
-       "Write a doc comment beside an offered name only for what a caller must know that its name and its types can't say, such as a reason or a limit, as the note of Interface in the template says, such as `Holds the steering's lock while it runs, so a second call waits.`"
+       "Write a doc comment beside an offered name only for what a caller must know that its name and its types can't say, such as a reason, a limit, each way it refuses a call, or what else it changes, as the note of Interface in the template says, such as `Holds the steering's lock while it runs, so a second call waits.`"
       ]
      },
      {

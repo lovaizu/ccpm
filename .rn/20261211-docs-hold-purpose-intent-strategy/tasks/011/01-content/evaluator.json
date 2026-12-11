@@ -1,0 +1,56 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "\"what\": \"Maintainers, people or AI agents, change what the code does and know that every behavior its specification asks for still holds, as the code holds only those behaviors, and whoever runs the code can fix a wrong input from outside.\","
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "\"what\": \"The maintainer finds the one place where a change belongs.\",",
+    "\"what\": \"The tests show whether every behavior still holds.\",",
+    "\"what\": \"Whoever runs the code can fix a wrong input from outside.\","
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "\"what\": \"Does each name that a module offers tell its caller how to call it by its name and its types, with a doc comment only for what they can't say?\",",
+    "\"what\": \"Does each comment in the code say only what the code can't, such as the reason for a choice, a measured fact, or a step to take by hand?\","
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "## Interface",
+    "> - `<interface>`: each name a module offers to others, with the types it takes and gives, and a",
+    ">   doc comment only for what a caller must know that the name and its types can't say, such as a",
+    ">   reason or a limit, never what the body does."
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "\"why\": \"A caller who learns from the name and its types how to call it calls it right without reading its body, and a doc comment that holds only what they can't say, such as a limit the caller must know, stays true as the body changes, while one that retells the body must change with it.\",",
+    "\"So that the maintainer has no comment to change along with the code it says again, once the tests pass, read each comment in a body or a test with the code beside it as a maintainer who knows the language but not the purpose, and ask whether the code alone tells them what the comment says. Where it does, remove the comment. Read each offered name's doc comment the same way with its name and its types beside it, and keep only what they can't tell its caller. Where a module's opening sentence says again what the code does, such as `Reads each line and splits it at the first tab.`, rewrite it to say only what the module is for, such as `The layout of a record on disk.`, since a sentence that says what the code does takes a rewrite with each change of the code.\"",
+    "\"Remove each comment that says only what the code under it says plainly, or that holds code taken out of use, cut each doc comment to what its name and its types can't say, and correct each that says what the code no longer does.\""
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "\"List, for each module, the names that another module or a case calls, from the interfaces fixed for the part and the cases, and offer only those. Mark every other name as internal in the language's way, such as a leading underscore in Python, since a name that nothing outside calls is one the maintainer can change freely.\",",
+    "\"Give each offered name the types it takes and gives, such as in its signature where the language allows.\","
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N5",
+   "good_when": "A maker who writes or cuts an offered name's doc comment, such as for steering/record.py's taken_in, whose skeleton from the design holds its whole contract, knows which facts its caller can't get from the name and the types and so keeps them, such as each way it refuses, like `Raises Wrong where the aim changes a stage`, and what else it changes, while cutting what retells the body. As it stands, the item and the Interface note name only a reason or a limit, and the note's \"never what the body does\" reads as a reason to cut a refusal too, which in Python the types don't show, so a caller would learn of it only from the body."
+  }
+ ]
+}

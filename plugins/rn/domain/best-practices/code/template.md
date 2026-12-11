@@ -26,7 +26,8 @@
 > DELETE_TEMPLATE_COMMENT:
 > - `<interface>`: each name a module offers to others, with the types it takes and gives, and a
 >   doc comment only for what a caller must know that the name and its types can't say, such as a
->   reason or a limit, never what the body does.
+>   reason, a limit, each way it refuses a call, or what else it changes, never how the body does
+>   it.
 
 ## Body
 

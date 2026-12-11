@@ -1,0 +1,8 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/domain/best-practices/code/best-practice.json",
+  "plugins/rn/domain/best-practices/code/template.md",
+  "plugins/rn/domain/best-practices/software-design/best-practice.json"
+ ]
+}
