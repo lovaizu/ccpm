@@ -42,7 +42,9 @@
       "id": "004",
       "task": "spot adds nothing to each comment's prompt, keeps no queue of its own, and refuses no Agent call (plugins/spot/hooks/register.ts, plugins/spot/hooks/changes.ts), and gives a subagent's report to the comment that the session's Agent call names by its id, with the unit tests in step.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "005",
