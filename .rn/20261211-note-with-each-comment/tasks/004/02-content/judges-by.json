@@ -1,0 +1,72 @@
+{
+ "what": "Maintainers, people or AI agents, change what the code does and know that every behavior its specification asks for still holds, as the code holds only those behaviors, and whoever runs the code can fix a wrong input from outside.",
+ "critical_success_factors": [
+  {
+   "what": "The maintainer finds the one place where a change belongs.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Module opening",
+     "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?"
+    },
+    {
+     "id": "N2",
+     "about": "Interface",
+     "what": "Does each name that a module offers state everything a caller needs to call it without reading its body?"
+    },
+    {
+     "id": "N3",
+     "about": "Interface, Body",
+     "what": "Does each behavior of the code trace to a case of its specification, which is what was agreed for the part?"
+    },
+    {
+     "id": "N4",
+     "about": "Body, Tests",
+     "what": "Does each comment in the code say only what the code can't, such as the reason for a choice, a measured fact, or a step to take by hand?"
+    }
+   ]
+  },
+  {
+   "what": "The tests show whether every behavior still holds.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "Tests",
+     "what": "Does each case of the specification, its edges and refusals included, have one test whose name says the case?"
+    },
+    {
+     "id": "N6",
+     "about": "Interface, Tests",
+     "what": "Do the tests call the code only as its callers do, through its interfaces?"
+    },
+    {
+     "id": "N7",
+     "about": "Body, Tests",
+     "what": "Does each test assert the whole result of its case, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?"
+    },
+    {
+     "id": "N8",
+     "about": "Manifest, Tests",
+     "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?"
+    }
+   ]
+  },
+  {
+   "what": "Whoever runs the code can fix a wrong input from outside.",
+   "necessary_conditions": [
+    {
+     "id": "N9",
+     "about": "Body",
+     "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A user of spot, which usually runs inside rn, gets each comment and reply from the page answered as spot's README promises, at once and short, on any Claude Code version that spot supports, with the comments' work going side by side and no wait shown as an error.",
+ "solution": "When /spot:up opens the page, the session gets once what spot is and how it works, the page, the server, how a comment reaches it and where its answer goes back, and what the user is after, so it judges each comment and reply on its own; after a /compact it still has that, given again only where a real session shows it lost.",
+ "assumptions": [
+  "On Claude Code 2.1.345 and 2.1.341, a comment sent from the page after /spot:up gets a short answer in its thread, with the work handed to a subagent.",
+  "Inside rn, the session goes on as rn's orchestrator and takes from spot only spot's way of working.",
+  "After a /compact in a real session, the session still answers comments as before."
+ ]
+}

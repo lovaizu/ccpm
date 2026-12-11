@@ -1,0 +1,68 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// How spot meets the Claude Code session: the tools of /spot:up and /spot:dn, the server's start",
+        "// again as the session resumes, and the way each command, prompt, and answer to a card of the page",
+        "// goes to the session, each subagent's report goes back to it, the page's stop of a thread's work",
+        "// Which of Claude Code's answers the user has seen, by the id of the comment or reply that each"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * names a prompt for, by `(<id>) ` at the start of its description, and passes every other Agent",
+        " * Where such a call comes after the turn of the prompt that it names ended, it tells the server",
+        " * Gives the id of the mod's JSON, `{ \"id\": <a command's id> }`, whose prompt's work a subagent that a",
+        "   * Takes up again the work on the comment or reply `id` whose turn ended with an answer, as a",
+        "/** Counts the answers to the comments and replies `ids` as not seen, so that the next shows as new. */"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "// An Agent call names the prompt of the page that its subagent works on by the prompt's id at the",
+        "    // The turn of the prompt that the call names hands it on, so its last text is no answer.",
+        "      // The prompt's own turn ended with what the page shows as its answer, which the server turns",
+        "  // A note of no text the server refuses, by server/relay.ts's noteOf."
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  const spawned = await engine.raise(\"agent.spawn\", e, (passed) => {",
+        "  const result = await engine.raise(",
+        "test(\"Given a comment whose turn ended with an answer, when the mod tells that a subagent took up its work, then the stream tells it running, its answer as its handoff\", async () => {"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    \"test\": \"bun test --isolate --conditions=browser\""
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "  return { id: idOf(objectOf(text, \"a resumption\").id, \"a resumption\") };",
+        "test(\"Given a resumption with no id, when the mod tells it, then it is refused with 400, naming the id\", async () => {"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "A maintainer reading the mod's description finds what the user on the page gets when they resolve the thread of a comment whose work waits, its thread showing the answer the comment's own turn ended with, and the session later starts that comment's subagent in another turn: now the subagent runs and may change the file, the report gets a turn of its own, and its answer goes nowhere the user sees, with nothing that says this is meant. Once good, that case is a stated case whose outcome the user on the page can count on."
+    },
+    {
+      "condition": "N5",
+      "good_when": "The case that domain/comments.md names, \"A reply to a thread goes on with the subagent that has that thread\", has a test that shows which comment's or reply's place in the thread the answer of that subagent's next report reaches, both while the subagent still runs and once it reported and a message wakes it again; today no test drives either, so a maintainer can't tell whether a reply's answer lands on the reply, on the comment above it, or outside the page."
+    },
+    {
+      "condition": "N7",
+      "good_when": "The test \"when two Agent calls of that turn name the comment\" asserts what the comment's thread gets, not only that both reports were consumed. Driven to the end, the first report's turn ends the comment's work on the page while the second subagent still runs, so Stop no longer reaches it, and the second report's answer then takes the place of the first in the thread without showing as new. Once good, the user sees the comment's work running until its last subagent reports, and keeps every answer the work gave."
+    }
+  ]
+}

@@ -43,9 +43,9 @@
       "task": "spot adds nothing to each comment's prompt, keeps no queue of its own, and refuses no Agent call (plugins/spot/hooks/register.ts, plugins/spot/hooks/changes.ts), and gives a subagent's report to the comment that the session's Agent call names by its id, with the unit tests in step.",
       "kind": "code",
       "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix"
     },
     {
       "id": "005",
@@ -92,7 +92,8 @@
     "The user decided that the content lies in one file of plugins/spot/domain/, which /spot:up's SKILL.md points to, as plugin-development.md's 'An entry points to its part' says; whether it comes back after /compact is checked in a real session, and a means to give it again is thought out only where it doesn't.",
     "Round 3 of task 003 holds but for three facts that the README promises or that keep an answer from going astray, said as facts, not steps: what the user is after in an answer (the comment's language, the conclusion and one reason in one to three sentences, paths and code only when asked, what reads differently after a change), that an answer says what was left unchecked or open, and that a subagent knows the comment only by what the session gives it, so its own words for the place can lead to another file of that name.",
     "Round 1 of task 004 holds but for a comment whose work starts in another comment's or a report's turn: while that work runs, its thread must show it running, and Stop and Resolve must stop it, as they do for work started in the comment's own turn; and for the more items N4 (plugins/spot/server/thread.ts:71's stale comment), N5 (a test of stopping such work), and N7 (register.test.ts:918 checking only a count).",
-    "A later comment told to a running subagent gets in its thread the session's sentence, and the subagent's report goes to the thread of the comment its Agent call named, as comments.md says; task 005 checks in a real session whether that reads right."
+    "A later comment told to a running subagent gets in its thread the session's sentence, and the subagent's report goes to the thread of the comment its Agent call named, as comments.md says; task 005 checks in a real session whether that reads right.",
+    "Round 2 of task 004 holds but for a reply that goes on with the subagent that has its thread (comments.md), which every answer to a choice takes: where that subagent's next report and the turn's text land is untested and the mod forgets the subagent once it reported, so one fix makes the answer land in the reply's thread and tests it. A thread resolved before its waiting work starts, and one comment handed to two subagents, are left out, as comments.md leads the session away from both; they come back if the user's try shows them."
   ],
   "rn": "0.16.0"
 }
