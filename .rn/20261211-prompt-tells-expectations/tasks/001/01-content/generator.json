@@ -1,8 +1,0 @@
-{
- "result": "made",
- "files": [
-  "plugins/rn/domain/best-practices/prompt/template.md",
-  "plugins/rn/domain/best-practices/prompt/best-practice.json",
-  "plugins/rn/CHANGELOG.md"
- ]
-}

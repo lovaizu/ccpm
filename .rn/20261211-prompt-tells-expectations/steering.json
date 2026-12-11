@@ -17,15 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Change plugins/rn/domain/best-practices/prompt/template.md and best-practice.json so that a prompt made by them tells the AI what the people who get its result expect of it and the values by which it judges each case that its steps don't name, after the How you lead part of plugins/rn/domain/orchestrator.md, and give the change to plugins/rn/CHANGELOG.md under Unreleased.",
-      "kind": "meta",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #217, with plugins/rn/domain/orchestrator.md, its How you lead part above all, as the model.",
