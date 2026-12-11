@@ -177,7 +177,7 @@
        "Open each sequence that the prompt's component takes part in, and name the caller: the one whose arrow starts the component and who gets its answer. Write what the caller does with the result at its next arrow.",
        "Take what comes back from the handoff where the component answers the caller, with the data by the product's own name for it.",
        "List only what the caller needs for its next move, such as the result, and what the AI didn't do and why.",
-       "Choose the form by who reads it: a fixed form, such as JSON, where a script reads it, and short plain words where a person does.",
+       "Choose the form by who reads it: a fixed form, such as JSON, where a script reads it, named by the schema that holds it where one does, such as `plan.schema.json`, and short plain words where a person does.",
        "Check that a step makes each thing that the output names."
       ]
      },

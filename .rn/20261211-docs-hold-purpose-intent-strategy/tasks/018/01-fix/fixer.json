@@ -1,9 +1,0 @@
-{
- "result": "made",
- "files": [
-  "plugins/rn/domain/best-practices/test-design/best-practice.json",
-  "plugins/rn/domain/best-practices/test-implementation/best-practice.json",
-  "plugins/rn/domain/best-practices/test-implementation/template.md",
-  "plugins/rn/domain/best-practices/prompt/best-practice.json"
- ]
-}

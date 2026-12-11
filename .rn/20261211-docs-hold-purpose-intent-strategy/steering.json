@@ -47,13 +47,6 @@
       "entry": "01-fix"
     },
     {
-      "id": "018",
-      "task": "Mend rn's best practices of prompt, test-design, test-implementation, general, and meta by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
-      "kind": "meta",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "020",
       "task": "Mend rn's prompts, plugins/rn/domain/*.md, references/, skills/, and agents/ by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
       "kind": "prompt",

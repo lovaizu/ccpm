@@ -85,11 +85,11 @@
      {
       "id": "N6",
       "about": "Report, Records, Checks of a run, Checks and judges",
-      "what": "Does each comment in the test's code, the tests of its checks included, say only what the code can't, such as the reason for a choice, a measured fact, or a step to take by hand?",
-      "why": "Where a stage doesn't hold, a developer mends the harness, the report, or a check, and a comment that says again what the code under it does is a second place to change with each mend, which misleads them once it no longer matches, so that they mend the wrong part and the next run runs otherwise than meant. A comment on what the code can't say, such as why the harness waits after a session ends before it reads the records, keeps them from undoing what the code is there for. The items follow the practice of Fowler's smell Comments in Refactoring: say in the code what a comment would explain, and keep a comment for what no code can say.",
+      "what": "Does each comment in the test's code, the tests of its checks included, hold only the purpose, the intent, the reason for a choice, or a policy, which stay true as the code changes?",
+      "why": "Where a stage doesn't hold, a developer mends the harness, the report, or a check, and a comment that states what the code does is a second place to change with each mend, which misleads them once it no longer matches, so that they mend the wrong part and the next run runs otherwise than meant. A comment on why, such as why the harness waits after a session ends before it reads the records, keeps them from undoing what the code is there for. The items follow the practice of Fowler's smell Comments in Refactoring: say in the code what a comment would explain, and keep a comment for what no code can say.",
       "items": [
        "Where a piece of the harness, the report, or a check needs words to tell the developer what it does, say it in the code: extract the piece into a function, or a value into a constant, whose name of a few words says it, such as `wait_for_session_end()` in place of `# wait until the session ends`, since a name changes with the code that it names.",
-       "So that the developer has no comment to change along with the code it says again, once the tests of the checks pass, read each comment in the test's code with the code beside it as a developer who knows the language but not the test, and ask whether the code alone tells them what the comment says. Where it does, remove the comment."
+       "So that the developer has no comment to change along with the code it says again, once the tests of the checks pass, read each comment in the test's code with the code beside it as a developer who knows the language but not the test, and ask whether the comment holds the purpose, the intent, the reason for a choice, or a policy. Where it doesn't, remove the comment."
       ]
      }
     ]
