@@ -1,0 +1,65 @@
+{
+  "ost": {
+    "outcome": "A developer who reviews a file on spot's page asks Claude Code about the very words they mean, without having to say in the comment which words of a line, a block, or an element they mean.",
+    "opportunities": [
+      {
+        "opportunity": "I select a few words with the mouse to ask about them, but the selection picks nothing, so my comment covers whole lines, a whole block, or a whole element, and I have to write out which words I mean.",
+        "solutions": [
+          {
+            "solution": "On any view of a file, the source, the rendered Markdown, an HTML file, or the pull request's diff, the developer selects text with the mouse and the comment form opens at once on it; the comment asks about that text alone, its prompt giving Claude Code the file's path, the line numbers, and the selected text, and its thread showing the selected text as a quote.",
+            "target": true,
+            "assumptions": [
+              "The developer selects text on a file's view only to comment on it, so the form opening at once on a selection is what they want and costs them nothing.",
+              "Claude Code answers about the selected text alone once the prompt gives the file's path, the line numbers, and the selected text.",
+              "The quote in the thread lets the developer tell later which words they asked about."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "spot's README tells how the developer selects text on any view to ask about it, and that the prompt gives the file's path, the line numbers, and the selected text; the CHANGELOG gives it under ## [Unreleased], with no version raised.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "002",
+      "task": "A comment carries the selected text from the page through spot's server to the prompt, which gives the file's path, the line numbers, and the selected text after its first line, and the page names its place with the text; unit tests hold each at the coverage the checks take.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "003",
+      "task": "On the source, the rendered Markdown, and the pull request's diff, unified and rendered, a mouse selection of text opens the comment form at once on the lines it spans, from the first to the last, carrying the selected text, and the thread shows the text as a quote; in the diff, a selection over both sides takes the side it starts on; the logic that turns a selection into lines and text is held by unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "004",
+      "task": "In an HTML file, a mouse selection inside the frame opens the comment form at once on the source lines of the elements it spans, carrying the selected text, as the frame posts the selection to the page; the logic is held by unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "005",
+      "task": "dev/spot/DESIGN.md and dev/spot/architecture.md, each in its own form, tell that a mouse selection of text on any view opens the comment form on it, and how the selection reaches the prompt, the HTML frame's included.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #203.",
+    "The user checks the experience by trying it on spot's page; what logic shows, such as the file's path, the line numbers, and the selected text that reach the prompt, is held by unit tests.",
+    "A mouse selection of text opens the comment form at once, as a pick does, for the user selects text on the page only to comment on it.",
+    "A selection over several lines names its lines from the first to the last.",
+    "The thread shows the selected text as a quote, so that the developer tells later which words they asked about.",
+    "In the pull request's diff, a selection over removed and added lines names the lines of the side it starts on, as the prompt still gives the selected text whole.",
+    "spot's version stays as it is; the CHANGELOG gives the change under ## [Unreleased], as the user releases rn and spot together.",
+    "dev/spot/architecture.md keeps its own form, Components, the sequence of a comment, and Decisions, as the earlier work on PR mode decided."
+  ],
+  "rn": "0.16.0"
+}
