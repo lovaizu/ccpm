@@ -54,13 +54,6 @@
       "entry": "01-fix"
     },
     {
-      "id": "019",
-      "task": "Mend .claude/rules/*.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
-      "kind": "prompt",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "020",
       "task": "Mend rn's prompts, plugins/rn/domain/*.md, references/, skills/, and agents/ by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
       "kind": "prompt",
@@ -71,13 +64,6 @@
       "id": "021",
       "task": "Mend README.md, plugins/rn/README.md, plugins/overnight/README.md, dev/README.md, and dev/rn/README.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
       "kind": "readme",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
-      "id": "022",
-      "task": "Mend dev/rn/architecture.md and dev/rn/product-vision.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
-      "kind": "architecture",
       "next": "fixer",
       "entry": "01-fix"
     }

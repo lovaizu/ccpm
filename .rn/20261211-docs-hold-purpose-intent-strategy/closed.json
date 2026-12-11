@@ -137,6 +137,22 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Mend .claude/rules/*.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Mend dev/rn/architecture.md and dev/rn/product-vision.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
