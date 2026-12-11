@@ -37,7 +37,8 @@
       "task": "Make the server and the page keep and show each worker's messages in its thread in the order they came, the first word, the result, a failure note, and a question card with the recommended option, and each comment's state, Waiting, Doing, or Done, in its thread and on its folded row; drop the quick word and the handoff sentence; with unit tests at full coverage.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "003",
@@ -49,7 +50,7 @@
       "id": "006",
       "task": "Make spot's agent worker, plugins/spot/agents/worker.md, by rn's prompt best practice: not steps but what spot is, the user's purpose and intent, and what the user expects, so the worker judges on its own: feedback sent one after another is handled as soon as possible; a first word at once, and the result as soon as the file is changed; answers short, in the language of the comment; a choice asked on a card; and a handover note for the main loop at the end: what was asked on which file and lines, what it changed, and what is left open.",
       "kind": "prompt",
-      "next": "generator",
+      "next": "evaluator",
       "evaluated": 1,
       "entry": "02-content"
     },
