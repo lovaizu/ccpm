@@ -167,10 +167,6 @@ Strategies:
 
 Strategies:
 
-- Each command only an entry point, pointing to the orchestrator's steps for each event. [P5.1]\
-  Intent: every event reaches the one role that hands it on.
-- The main conversation as the orchestrator, which starts and stops each other role. [P5.1]\
-  Intent: the user talks with one role through the work.
 - Each fact that would change what the work aims at weighed by the orchestrator itself, against
   the user's words and the deliverables as they stand, and given to a script that takes it into
   the steering. [P4.1, P5.2]\
@@ -238,8 +234,6 @@ Strategies:
   [P3.2]\
   Intent: the pull request is in step with the repository, holds only what its purpose needs,
   and leaves nothing behind, before anyone else reviews it.
-- Each step that has one right result done by a script that the role runs. [P5.3]\
-  Intent: each role spends its judgment and its context only where a step needs them.
 - A stop taken from /rn:dn or the user's words, and a pick-up from /rn:up. [S2]\
   Intent: the user stops and goes on at the moment they choose, and new work never asks about
   old work.
@@ -482,7 +476,7 @@ Strategies:
 
 ```text
 plugins/rn/                        what Claude Code installs for the user
-├── skills/                        /rn:up, /rn:dn, /rn:ty, and /rn:gm, each pointing to the orchestrator
+├── skills/                        each command's entry, pointing to the orchestrator
 ├── agents/                        each role's start
 ├── hooks/
 └── domain/
@@ -506,15 +500,14 @@ dev/rn/                            what only rn's developers use
 ├── best-practices/<kind>/         the repository's own best practice of a kind
 └── <yyyymmdd>-<slug>/             the folder of one piece of work
     ├── steering.json              the steering
-    ├── closed.json                each task closed, completed or canceled, in the order it closed
-    └── tasks/<id>/                each Round and each Fix of a task under way, in the order made
+    ├── closed.json                each task closed
+    └── tasks/<id>/                each Round and each Fix of a task under way
 ```
 
 ## Test strategy
 
-A real request that the user puts through rn is the end-to-end check. A test at a higher level than the unit tests is added
-only for a fault that such a request found and that a test should have caught before it, or for
-an operation that can't be undone.
+A test at a higher level than the unit tests is added only for a fault that a real request found
+and that a test should have caught before it, or for an operation that can't be undone.
 
 | Check | Test target | Kind | When | Exit criteria or measure |
 |---|---|---|---|---|
