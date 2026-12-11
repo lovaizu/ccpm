@@ -132,7 +132,7 @@ sequenceDiagram
   W->>M: it ends
   M->>B: the comment done
   P->>B: the options picked, or an answer of the user's own, as a reply
-  Note over P,M: The reply goes as any reply does, to a new worker with the thread so far
+  Note over P,W: The reply goes as any reply does, to the worker of the thread, which goes on
 ```
 
 ## An HTML file's pick, selection, and reload
@@ -318,10 +318,11 @@ sequenceDiagram
   the page writes on the picker's message in Chromium, Safari, and Firefox.\
   Over: writing in the frame, which Chromium allows a frame of another origin only by the iframe's
   `allow="clipboard-write"`, which the file's own scripts would get too.
-- **A reply goes to a new worker with its thread so far: each comment, reply, and message before
-  it.** The worker never saw the thread, and a short reply such as "yes" means nothing without
-  what the thread last asked.\
-  Over: the thread's id alone, which leads to the comment but not to the messages in its thread.
+- **A reply goes to the worker of its thread by a message, which the worker takes in the
+  conversation that it ended with.** The worker goes on with what it already read and found, and
+  a short reply such as "yes" answers what it last asked. The reply waits in its file's queue as a
+  comment does.\
+  Over: a new worker with the thread so far, which reads again each file that the first one read.
 - **The token sits after `#` in the address, and the page sends it in a header.** A browser never
   sends the part after `#` in a request, so the token stays out of request lines and logs. A header
   goes only with requests that the page's own code makes. The server also takes a request only from
