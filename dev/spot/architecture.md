@@ -28,12 +28,15 @@ flowchart LR
   end
   O["Other sites, such as a content delivery network (CDN)"]
   HK["Claude Haiku, through Claude Code's own client"]
+  C["What the session reads of the page's comments"]
   W[".spot/ at the repository's top"]
   D["spot's data folder: the preferences and the socket"]
   SK -->|"call the tools that start and stop the server"| M
-  M -->|"submits each prompt of the page and each subagent's report, with the comment it works on"| S
-  S -->|"hands each comment's work on, as a question or a change"| A
-  M -->|"starts each change held behind another"| A
+  SK -->|"has the main loop read, once the server runs"| C
+  S -->|"reads: the page's facts and what the user is after"| C
+  M -->|"submits each prompt of the page and each subagent's report, with the comment it works on; after a compaction or a /clear, asks it to read the page's facts again"| S
+  S -->|"hands each comment's work on and sends a later word, each naming the comment or reply by its id"| A
+  M -->|"runs in the background each subagent whose call names a comment"| A
   A -->|"reports"| M
   S -->|"asks a question to choose; starts and ends each turn"| M
   M -->|"starts, with the token, the address, the port, the socket, and the data folder"| B
@@ -53,11 +56,11 @@ flowchart LR
 Each box is a part of spot, a store of its data, or a party outside it, and each arrow says what
 one does to another, with what it hands on. A subgraph holds what runs in one place.
 
-The mod answers for when each prompt of the page reaches the session, which thread each turn and
-subagent works for, and which change runs. The main loop answers for each answer and each question
-in a thread, and the subagents for the work. The mod posts to a thread only the quick word that a
-fork writes and the note that work failed. The server answers for the threads, and the page for
-what the user sees of them.
+The mod answers for when each prompt of the page reaches the session, and which thread each turn
+and subagent works for. The main loop answers for each answer and each question in a thread, and
+for when each comment's work starts, and the subagents for the work. The mod posts to a thread only
+the quick word that a fork writes and the note that work failed. The server answers for the
+threads, and the page for what the user sees of them.
 
 A switch in the page's header picks one of two modes. Local shows the repository's files as they
 stand, and PR shows the files that the branch's pull request changes, as their diff from where the
@@ -99,25 +102,36 @@ sequenceDiagram
     M->>F: fork the conversation, ask what it's busy with
     F-->>M: one or two sentences
     M->>B: the quick word, and the comment waiting
-    Note over M: The comment waits in the mod's queue until the turn ends
+    Note over M: The comment waits in the mod until the turn ends
   end
-  M->>S: submit the prompt, which names the id, with the session's instructions beside it
+  M->>S: submit the prompt, which names the id
   S->>M: the turn starts
   M->>B: the comment running
   alt the comment needs work
-    S->>M: start a subagent, marked as a question or a change
-    alt a change while another change runs
-      M-->>S: refused, as spot holds the change and starts it later
-    else
+    alt no work on the same part runs before it
+      S->>M: start a subagent, with the comment's id at the start of its description
       M->>A: start it, in the background
+      S->>M: the turn ends, with one sentence that says what it handed on
+      M->>B: the sentence that hands it on
+      M->>S: submit the next prompt or report that waits
+    else work on the same part runs before it
+      S->>M: the turn ends, with one sentence that says the work waits
+      M->>B: that sentence, as the comment's answer
+      M->>S: submit the next prompt or report that waits
+      Note over S: In the turn of a later prompt or report, once the work before it ends
+      S->>M: start a subagent, with the comment's id at the start of its description
+      M->>A: start it, in the background
+      M->>B: the comment running again, with that sentence as the one that hands it on
     end
-    S->>M: the turn ends, with one sentence that says what it handed on
-    M->>B: the sentence that hands it on
-    M->>S: submit the next prompt in the queue
+    opt a later reply in the thread goes on with the subagent
+      S->>M: a message to the subagent, with the reply's id at the start of its summary
+      opt the subagent still runs
+        M->>B: the comment's work passed on, with the sentence that handed it on as its answer
+      end
+      M->>A: the message, which wakes the subagent where it reported
+      Note over M,A: The subagent's next report answers the reply
+    end
     A->>M: the report
-    opt the report ends a change
-      M->>A: start the change held longest
-    end
     M->>S: submit the report with the comment, in a turn of its own
     S->>M: the turn ends, with the answer written from the report
   else the comment needs no work, such as thanks
@@ -295,30 +309,39 @@ sequenceDiagram
   delivery of a report into the turn under way too, as what the main loop wrote would then show in
   the thread of another prompt, or in none.
 - **The main loop writes to a thread the conclusion and one reason, in one to three plain
-  sentences, in the user's language, with paths and code only where the user asks.** The user reads
-  the thread beside the file that the page shows, and issue #184 found a long answer full of names
-  hard to follow.
-- **Questions run side by side, and changes one at a time in the order they came.** A question
-  changes nothing, so several answers come back with none waiting on another. Two subagents that
-  change files at once may clash in the same file. The main loop marks each subagent that it starts
-  as a question or a change, as only the model can tell from the comment which one it asks for.
-- **The mod holds a change that comes while another runs, and starts it once the one before
-  reports.** The main loop's turn ends at once, saying that the change waits, so the main loop is
-  free for the next comment. The order stays in the mod, which a test can run, and out of the
-  instructions, which the model may not follow.
+  sentences, in the comment's language, with paths and code only where the user asks.** The user
+  reads the thread beside the file that the page shows, and issue #184 found a long answer full of
+  names hard to follow.
+- **The main loop decides when each comment's work starts: work on different files, or on parts of
+  a file far apart, at once, and work on the same part with one subagent together, or after the work
+  before it, in the order the comments came. The mod keeps no queue of the work, and refuses no
+  Agent call.** Only the model can tell from the comments which part each touches, and two subagents
+  that change one file at once may write over each other's change. The main loop's turn ends at
+  once, saying where the work stands, so the main loop is free for the next comment.\
+  Over: changes one at a time in the order they came, held by the mod, as spot 0.3.0 ran them.
+  Issue #207 found a change to one file waiting behind a change to another, and the Agent call that
+  the mod refused showing as an error in Claude Code's terminal.
+- **`/spot:up` has the main loop read the facts of the page's comments and what the user is after
+  there, once the server runs, and the mod has it read them again after a compaction or a `/clear`
+  while the server runs.** spot usually runs inside rn, whose orchestrator gives the main loop its
+  role, so spot gives no role and no steps, only what the main loop needs to judge each comment on
+  its own. A real session of Claude Code 2.1.345 kept of the file only its path after a compaction,
+  and nothing of it after a `/clear`.\
+  Over: a note beside each prompt of the page, as spot 0.3.0 gave it. Issue #209 found that on
+  Claude Code 2.1.345 the note never reached the main loop, as a plugin's own hook doesn't run on a
+  prompt that the plugin's code submits, and a note added as the turn starts reached the main loop
+  only after its answer.
 - **A subagent asks the user nothing. Where it needs the user's choice, it stops and reports what
-  to decide, the main loop asks it in the thread in plain words, the user answers by a reply, and a
-  new subagent goes on with the answer.** Subagents can't use AskUserQuestion, as [Claude Code's
-  documentation on subagents](https://code.claude.com/docs/en/sub-agents) says. The main loop asks
-  in the turn of the report, which works on the comment, so the question shows in the comment's
-  thread, and the turn ends with it. The change ends with that report, so the change held next
-  starts. The subagent that goes on with the answer is a new change, so it waits behind the changes
-  held before the answer came. The user may take any time to answer, and no change asked before the
-  answer waits on it.\
+  to decide, the main loop asks it in the thread in plain words, the user answers by a reply, and
+  the subagent that has the thread goes on with the answer.** Subagents can't use AskUserQuestion,
+  as [Claude Code's documentation on subagents](https://code.claude.com/docs/en/sub-agents) says.
+  The main loop asks in the turn of the report, which works on the comment, so the question shows in
+  the comment's thread, and the turn ends with it. The subagent already holds what the thread is
+  about. The user may take any time to answer, and no other comment's work waits on it.\
   Over: a card in the thread, as the user chose, since a card holds the main loop's turn until the
   user answers, and every other comment waits on that turn.
-- **Each subagent tries its change on the real thing, and says in its report what it tried and what
-  it didn't.** The user takes the main loop's report of a change as done and checked.
+- **Each answer says what the work left unchecked or open.** The user takes a change that the
+  answer doesn't qualify as tried and done.
 - **A permission request of a turn or a subagent that works on a comment shows as a card in the
   comment's thread, the terminal's dialog stays open beside it where Claude Code shows one, and the
   first answer counts.** The user answers where they work, and a background subagent, whose request
@@ -346,15 +369,28 @@ sequenceDiagram
   only once the turn of the one before ends. Claude Code can take prompts queued together in one
   turn, and then no thread gets an answer of its own.\
   Over: submitting each prompt as it comes, as Claude Code's queue merges them.
-- **Each prompt names its command's id in its first line.** A turn's start carries the prompt's
-  text, so the mod ties the turn, and any subagent that the turn starts, to the thread by that id.\
-  Over: asking Claude Code to copy the comment's first line into the subagent's prompt, as the mod
-  already holds the id and the model may not copy it.
+- **Each prompt names its command's id in its first line, and each Agent call and each message to a
+  subagent that works on a comment names the comment or a reply in its thread by that id, as
+  `(<id>) ` at the start of its description or its summary.** A turn's start carries the prompt's
+  text, so the mod ties the turn to the thread by that id. The work of a comment that waits starts
+  in the turn of another prompt or of a report, so the call that starts a subagent names the comment
+  that its report answers, and a message to it names the one that its next report answers, until
+  another message names a new one. An Agent call that names no comment, such as
+  one of a role that the session runs for its own work, runs as Claude Code runs it, and its report
+  reaches the main loop as Claude Code delivers it.\
+  Over: the comment of the turn that the call comes in, as spot 0.3.0 tied each subagent, since
+  a waiting comment's report would then go to another comment's thread.
+- **A comment whose work starts after its own turn ended shows running again, and one whose
+  subagent a later reply of its thread takes on ends, the sentence that handed it on standing as its
+  answer.** The thread shows each work that runs, and Stop and Resolve reach it, as for work that
+  starts in the comment's own turn. The subagent's report then answers the reply, so the comment
+  before it keeps the sentence as its answer.
 - **The sentence that hands a comment's work on shows in the thread at once.** The user knows that
-  an answer follows, and where the work stands, such as behind an earlier change.
+  an answer follows, and where the work stands, such as behind the work on the same part.
 - **A reply carries its thread so far: each comment and reply before it, with Claude Code's answer
-  where it came.** The subagent that works on the reply never saw the thread, and a short reply such
-  as "yes" means nothing without what the thread last asked.\
+  where it came.** A new subagent never saw the thread, nor does the main loop hold it whole after
+  a compaction or a `/clear`, and a short reply such as "yes" means nothing without what the thread
+  last asked.\
   Over: the thread's id alone, which leads to the comment but not to the answers in its thread.
 - **A tool-less fork of the session's own conversation gives the quick word.** A comment sent
   while Claude Code is busy waits for the turn to end. The fork knows what the turn is doing, and
