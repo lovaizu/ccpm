@@ -25,23 +25,19 @@
             ]
           }
         ]
+      },
+      {
+        "opportunity": "The README's walkthrough video shows spot 0.3.0, where the comment's answer came in one turn and a choice was answered by a reply, so it no longer shows what the walkthrough says."
       }
     ]
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Bring spot's README and the CHANGELOG's Unreleased to dev/spot/architecture.md: comments and replies go to background workers side by side, one at a time on each file, with their states and the main loop's record; drop the handoff note, spot's queue of changes, the passing through the main loop, and the quick word.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "002",
       "task": "Make the server and the page keep and show each worker's messages in its thread in the order they came, the first word, the result, a failure note, and a question card with the recommended option, and each comment's state, Waiting, Doing, or Done, in its thread and on its folded row; drop the quick word and the handoff sentence; with unit tests at full coverage.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content"
     },
     {
       "id": "003",
@@ -57,7 +53,8 @@
     "spot's version stays as it is; the CHANGELOG gives the change under ## [Unreleased], as the user releases rn and spot together.",
     "Comments and descriptions are none by default; only what stays while the code changes, the purpose, the intent, why, and the policy, is written.",
     "The user checks the experience by trying it on spot's page; logic is held by unit tests at full coverage.",
-    "Before the hand-over, the orchestrator tries the user's first use on a copy that commits nothing to this branch: three comments in a row, on adjacent lines and on another file, and a reply 'まだ？' while one waits; it reports the seconds to the first word and to the result, the text left in each thread, Waiting/Doing/Done in the thread and on the folded row, and the record in the main loop."
+    "Before the hand-over, the orchestrator tries the user's first use on a copy that commits nothing to this branch: three comments in a row, on adjacent lines and on another file, and a reply 'まだ？' while one waits; it reports the seconds to the first word and to the result, the text left in each thread, Waiting/Doing/Done in the thread and on the folded row, and the record in the main loop.",
+    "Task 001's Round 1 holds. The walkthrough stays one comment, as How it works already says that comments go side by side and wait on one file; the video taken on 0.3.0 stays until the user decides to take it again, kept as an opportunity."
   ],
   "rn": "0.16.0"
 }

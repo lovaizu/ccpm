@@ -105,7 +105,6 @@ this session or a later one, opens the page where you left off.
 At the end, you have the README of your project fixed where you pointed, after one comment on five
 of its lines and one answer on a card in its thread, and the page holds no thread left open.
 
-<!-- TODO(rn@ccpm): the video of a run of this walkthrough on the version that the mod's workers and the page's states make, in place of the one below, which shows spot 0.3.0. -->
 https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba
 
 The video shows spot at work on tidy, the project below, with Claude Code's real answers. The
