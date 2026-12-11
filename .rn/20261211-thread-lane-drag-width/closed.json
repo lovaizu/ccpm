@@ -1,0 +1,20 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Reproduce in real Chromium, by a Playwright test of spot's page, the lane of threads growing wider than the user drags it during a drag of its border, and find what makes it grow; the test fails on the page as it is now.",
+      "kind": "test-implementation",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Fix spot's page so that the lane takes the width that the border shows during a drag and keeps it once the drag ends, with unit tests for what logic decides it, and a Fixed line under Unreleased in plugins/spot/CHANGELOG.md; the Playwright test of task 001 passes.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "closed": "completed"
+    }
+  ]
+}
