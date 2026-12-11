@@ -1,0 +1,77 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// How the user picks a part of an HTML file shown on spot's page, or selects text in it, and keeps",
+        "// Which source lines a part picked, or text selected, in an HTML file shown as it looks stands for,"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        " * Gives what a mouse selection of text in an HTML file stands for, by `lines` and `shown` as",
+        " * partOf() takes them, and `first` and `last`, the marks of the elements that hold the first and the",
+        " * marks lie in; `selected`, as a click ended a mouse selection of text, with `first`, the marks of",
+        " * off. While `pointing` is false, a click that ends a mouse selection of text in the frame calls",
+        "  onSelect: (selected: Extract<Heard, { kind: \"selected\" }>) => void;"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "  // Each text of the file that `range` holds more than white space of, in their order, so that a",
+        "  // selection that ends where the next block starts, as a triple click leaves it, spans no more.",
+        "// A slide that the source writes, with its heading and a paragraph, then a paragraph of no mark, as",
+        "// one that the file's own script draws."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "test(\"Given a selection from a heading into the paragraph below it, when its lines are read, then they run from the heading's line to the paragraph's\", () => {",
+        "test(\"Given a selection of text that no element of the source holds, when its lines are read, then it lies outside the source's elements\", () => {",
+        "test(\"Given Point off, when a click ends a selection of the heading that ends where the paragraph starts, as a triple click leaves it, then the page is told the heading's marks as the last, with the heading's text alone\", async () => {",
+        "test(\"Given Point off, when a click ends a selection of white space alone, then the page is told nothing, and the file's own handler hears the click\", async () => {",
+        "test(\"Given a selection whose first marks aren't a list of text, when the page hears it, then it hears nothing\", () => {"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  return toldAfter(() => target?.click());",
+        "  expect(spanOf(LINES, DECK, [\"5:5\", \"4:3\"], [\"6:5\", \"4:3\"])).toEqual({"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "    { spot: \"selected\", first: [\"3:3\", \"1:1\"], last: [\"3:3\", \"1:1\"], text: \"two\", shown: SHOWN },",
+        "  expect(spanOf(LINES, DECK, [], [])).toEqual({ kind: \"outside\" });"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    \"test\": \"bun test --isolate --conditions=browser\""
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "    spot === \"selected\" &&",
+        "    isStrings(first) &&",
+        "    isStrings(last) &&",
+        "    typeof text === \"string\" &&",
+        "    typeof shown === \"string\""
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "The comment form in an HTML file opens only on a click that ends a mouse selection, as the picker's own comment and the task say. Then a developer who selected words on a slide, sent or closed the comment, and then clicks a button of the file, such as a deck's Next, or clicks inside the words that are still highlighted, sees no form open again on those old words. In Chromium today, the selection stays in the frame after the form opens, and each later click posts it again."
+    }
+  ]
+}
