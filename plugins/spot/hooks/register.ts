@@ -15,11 +15,9 @@ import type {
   Timer,
   TurnCompleteInput,
 } from "claude-code";
-import type { Answers } from "../server/choice";
 import { isEveryAddress } from "../server/every";
 import { isDecision, type Decision, type PermissionRequest } from "../server/permission";
 import type { Session } from "../server/session";
-import type { Ending, Progress as ThreadProgress } from "../server/thread";
 import { Changes, isChange } from "./changes";
 import { idOfPrompt, reportText, routeOf, type Params } from "./commands";
 import { HANDOFF } from "./handoff";
@@ -50,7 +48,11 @@ type Running = {
 };
 // Also in the server, as server/relay.ts's Command.
 type Command = { id: string; command: string; params: Params };
-type Progress = Exclude<ThreadProgress, "taken">;
+// The forms that the server took before its workers' states and messages, which task 003 of the
+// work on #209 replaces.
+type Progress = "waiting" | "running";
+type Ending = { answer: string } | { interrupted: true } | { failed: string };
+type Answers = Record<string, string>;
 
 // 128 random bits in URL-safe Base64 without padding, 22 characters, as server/settings.ts checks
 // and the page's api/token.ts reads.

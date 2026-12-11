@@ -13,7 +13,11 @@ beforeEach(() => {
 });
 
 const CELL = { column: 1, header: "Name", text: "spot" };
-const THREAD = { id: "t1", path: "README.md", exchanges: [{ id: "t1", comment: "Why?" }] };
+const THREAD = {
+  id: "t1",
+  path: "README.md",
+  exchanges: [{ id: "t1", comment: "Why?", state: "done" as const }],
+};
 
 test("Given a view with every field and the thread card open, when viewOf reads it, then it gives each field", () => {
   expect(
@@ -112,7 +116,7 @@ test("Given a list, when viewOf reads it, then it refuses, naming an object", ()
   });
 });
 
-const SEEN = 'a view\'s "seen" must be a list of the ids of comments and replies';
+const SEEN = 'a view\'s "seen" must be a list of the ids of messages';
 
 test("Given no seen, when viewOf reads the view, then it refuses, naming seen", () => {
   expect(thrown(() => viewOf({}))).toEqual({ type: WrongMessage, message: SEEN });
@@ -146,7 +150,7 @@ test("Given the mode as Local, when viewOf reads the view, then it refuses, nami
   });
 });
 
-test("Given a repository with no .spot/, when readWork reads it, then it gives no thread and no answer seen", () => {
+test("Given a repository with no .spot/, when readWork reads it, then it gives no thread and no message seen", () => {
   expect(readWork(folder)).toEqual({ threads: [], view: { seen: [] } });
 });
 

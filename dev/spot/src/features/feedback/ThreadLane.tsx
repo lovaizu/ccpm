@@ -12,11 +12,12 @@ import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
 import Lane from "../../elements/Lane";
 import PaneHeader from "../../elements/PaneHeader";
 import { t } from "../../i18n/language";
-import { hasUnseenAnswer, resolveAll, type Thread } from "../../state/feedback";
+import { hasUnseenMessage, resolveAll, stateOfThread, type Thread } from "../../state/feedback";
 import { showError } from "../../state/notices";
 import { anchorOf, cardsOf, groupsOf, threadsOf } from "./cards";
 import { beyondOf, type View } from "./edges";
 import { nameOf } from "./place";
+import StateLabel from "./StateLabel";
 import ThreadChat from "./ThreadChat";
 
 function Row(props: { thread: Thread }) {
@@ -28,12 +29,15 @@ function Row(props: { thread: Thread }) {
       <span class="min-w-0 flex-1 truncate font-normal text-ink-muted">
         {props.thread.exchanges[0]?.comment}
       </span>
-      <Show when={hasUnseenAnswer(props.thread)}>
+      <Show when={hasUnseenMessage(props.thread)}>
         <span class="flex shrink-0 items-center gap-1 font-semibold text-spot">
           <Dot />
           {t("lane.newAnswer")}
         </span>
       </Show>
+      <span class="shrink-0 font-normal">
+        <StateLabel state={stateOfThread(props.thread)} />
+      </span>
     </span>
   );
 }
@@ -147,7 +151,7 @@ export default function ThreadLane(props: {
       window.removeEventListener("resize", measure);
     };
   });
-  const beyond = createMemo(() => beyondOf(groups(), view(), hasUnseenAnswer));
+  const beyond = createMemo(() => beyondOf(groups(), view(), hasUnseenMessage));
   // The box of each element's card, by its key, to scroll to.
   const boxes = new Map<string, HTMLElement>();
   const reach = (group: { key: string; threads: Thread[] } | undefined) => {

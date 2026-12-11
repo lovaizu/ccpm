@@ -221,6 +221,14 @@ test("Given the diff and lines on no side, when onDiffIn reads them, then it ref
   });
 });
 
+const COLOR = {
+  question: "Which color do you prefer?",
+  header: "Color",
+  options: [{ label: "Blue", description: "A cool, calm color." }],
+  multiSelect: false,
+  recommended: "Blue",
+};
+
 const THREAD = {
   id: "t1",
   path: "README.md",
@@ -229,21 +237,10 @@ const THREAD = {
     {
       id: "t1",
       comment: "Why?",
-      progress: "waiting",
-      interim: "Busy.",
-      handoff: "Handed on.",
-      choices: [
-        {
-          questions: [
-            {
-              question: "Which color do you prefer?",
-              header: "Color",
-              options: [{ label: "Blue", description: "A cool, calm color." }],
-              multiSelect: false,
-            },
-          ],
-          ended: true,
-        },
+      state: "done",
+      messages: [
+        { id: "m1", text: "Looking at the lines." },
+        { id: "m2", questions: [COLOR] },
       ],
       permissions: [
         {
@@ -254,9 +251,8 @@ const THREAD = {
           ended: true,
         },
       ],
-      answer: "Because.",
-      interrupted: true,
       failed: "spot: the subagent that worked on it failed.",
+      stopped: true,
     },
   ],
 };
@@ -265,8 +261,10 @@ test("Given a thread with every field of an exchange, when isThread reads it, th
   expect(isThread(THREAD)).toBe(true);
 });
 
-test("Given a thread on the whole file whose exchange holds only its id and comment, when isThread reads it, then it is a thread", () => {
-  expect(isThread({ id: "t1", path: "a", exchanges: [{ id: "t1", comment: "" }] })).toBe(true);
+test("Given a thread on the whole file whose exchange holds only its id, its comment, and where it stands, when isThread reads it, then it is a thread", () => {
+  expect(
+    isThread({ id: "t1", path: "a", exchanges: [{ id: "t1", comment: "", state: "waiting" }] }),
+  ).toBe(true);
 });
 
 test("Given a thread with no exchanges, when isThread reads it, then it is a thread", () => {
@@ -282,7 +280,9 @@ test("Given a thread whose path is empty, when isThread reads it, then it is no 
 });
 
 test("Given a question on no file, when isThread reads it, then it is a thread", () => {
-  expect(isThread({ id: "q1", exchanges: [{ id: "q1", comment: "Where to start?" }] })).toBe(true);
+  expect(
+    isThread({ id: "q1", exchanges: [{ id: "q1", comment: "Where to start?", state: "doing" }] }),
+  ).toBe(true);
 });
 
 test("Given a thread with lines and no path, when isThread reads it, then it is no thread, as lines lie in a file", () => {
@@ -343,36 +343,46 @@ test("Given an exchange whose comment is no text, when isThread reads its thread
   expect(isThread(withExchange({ comment: 1 }))).toBe(false);
 });
 
-test("Given an exchange whose progress is no step, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ progress: "done" }))).toBe(false);
+test("Given an exchange whose state is no state, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ state: "running" }))).toBe(false);
 });
 
-test("Given an exchange whose interim is no text, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ interim: 1 }))).toBe(false);
-});
-
-test("Given an exchange whose handoff is no text, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ handoff: 1 }))).toBe(false);
-});
-
-test("Given an exchange whose answer is no text, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ answer: 1 }))).toBe(false);
+test("Given an exchange with no state, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ state: undefined }))).toBe(false);
 });
 
 test("Given an exchange whose failed is no text, when isThread reads its thread, then it is no thread", () => {
   expect(isThread(withExchange({ failed: true }))).toBe(false);
 });
 
-test("Given an exchange whose interrupted is false, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ interrupted: false }))).toBe(false);
+test("Given an exchange whose stopped is false, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ stopped: false }))).toBe(false);
 });
 
-test("Given an exchange whose choices aren't a list, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ choices: {} }))).toBe(false);
+test("Given an exchange whose messages aren't a list, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ messages: {} }))).toBe(false);
 });
 
-test("Given an exchange with a card of no question, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ choices: [{ questions: [] }] }))).toBe(false);
+test("Given a message that is no object, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ messages: ["Looking."] }))).toBe(false);
+});
+
+test("Given a message whose id is empty, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ messages: [{ id: "", text: "Looking." }] }))).toBe(false);
+});
+
+test("Given a message whose text is no text, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ messages: [{ id: "m1", text: 1 }] }))).toBe(false);
+});
+
+test("Given a message with both text and questions, when isThread reads its thread, then it is no thread", () => {
+  expect(
+    isThread(withExchange({ messages: [{ id: "m1", text: "Which?", questions: [COLOR] }] })),
+  ).toBe(false);
+});
+
+test("Given a card of no question, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ messages: [{ id: "m1", questions: [] }] }))).toBe(false);
 });
 
 test("Given an exchange whose permissions aren't a list, when isThread reads its thread, then it is no thread", () => {

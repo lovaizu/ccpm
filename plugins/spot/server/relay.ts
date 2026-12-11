@@ -1,6 +1,6 @@
 // What passes between the page and the mod: each command that the page sends, its answers to a
 // card among them, held until the mod takes it, and each event that the page is sent on its stream.
-import { isAnswers, questionsIn, type Answers, type Question } from "./choice";
+import { questionsIn, type Question } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
 import {
   isDecision,
@@ -8,7 +8,7 @@ import {
   type Decision,
   type PermissionRequest,
 } from "./permission";
-import type { Ending, Progress } from "./thread";
+import { STATES, type Ending, type State } from "./thread";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
@@ -43,12 +43,6 @@ function idOf(id: unknown, what: string): string {
   return id;
 }
 
-// Also in the mod, which posts no handoff of no text, in hooks/register.ts's postEnding.
-function noteOf(note: unknown, refusal: string): string {
-  if (typeof note !== "string" || note.trim() === "") throw new WrongMessage(refusal);
-  return note.trim();
-}
-
 /**
  * Gives the command and its parameters of a page's JSON, `{ "command": <name>, "params": {...} }`,
  * the name of lowercase letters and hyphens. Throws WrongMessage, naming what it accepts, for any
@@ -75,120 +69,69 @@ export function resultOf(text: string): { id: string; result: unknown } {
 }
 
 function endingIn(message: Record<string, unknown>): Ending | undefined {
-  const { answer, interrupted, failed } = message;
-  const given = [answer, interrupted, failed].filter((field) => field !== undefined);
-  if (given.length !== 1) return undefined;
-  if (typeof answer === "string") return { answer };
-  if (interrupted === true) return { interrupted };
+  const { failed, stopped } = message;
+  if (failed !== undefined && stopped !== undefined) return undefined;
+  if (stopped === true) return { stopped };
   if (typeof failed === "string" && failed.trim() !== "") return { failed: failed.trim() };
   return undefined;
 }
 
 /**
- * Gives the id and how the work ended of the mod's JSON, `{ "id": <a command's id>, "answer": <text>
- * }` with Claude Code's answer to the prompt of that command, `{ "id": <a command's id>,
- * "interrupted": true }` where the user interrupted the work, or `{ "id": <a command's id>,
- * "failed": <text> }` with why it failed, its spaces at either end left off. Throws WrongMessage,
- * naming what it accepts, for any other text, and for a failure of no text.
+ * Gives the id and how the work ended of the mod's JSON, `{ "id": <a command's id>, "failed":
+ * <text> }` with why the work on that command's comment or reply failed, its spaces at either end
+ * left off, or `{ "id": <a command's id>, "stopped": true }` where the user stopped it. Throws
+ * WrongMessage, naming what it accepts, for any other text, and for a failure of no text.
  */
 export function endingOf(text: string): { id: string; ending: Ending } {
-  const message = objectOf(text, "an answer");
-  const id = idOf(message.id, "an answer");
+  const message = objectOf(text, "an ending");
+  const id = idOf(message.id, "an ending");
   const ending = endingIn(message);
   if (ending === undefined) {
     throw new WrongMessage(
-      'an answer must hold one of "answer", the text of Claude Code\'s answer, "interrupted": true, or "failed", the text of why the work failed',
+      'an ending must hold one of "failed", the text of why the work failed, or "stopped": true',
     );
   }
   return { id, ending };
 }
 
 /**
- * Gives the id and where it stands of the mod's JSON, `{ "id": <a command's id>, "progress":
- * "waiting" }` while Claude Code is busy with another turn, or `{ "id": <a command's id>,
- * "progress": "running" }` once the turn that its prompt started runs. Throws WrongMessage, naming
- * what it accepts, for any other text.
- */
-export function progressOf(text: string): { id: string; progress: Progress } {
-  const message = objectOf(text, "a step");
-  const id = idOf(message.id, "a step");
-  const { progress } = message;
-  if (progress !== "waiting" && progress !== "running") {
-    throw new WrongMessage('a step\'s "progress" must be "waiting" or "running"');
-  }
-  return { id, progress };
-}
-
-/**
- * Gives the id and the quick word of the mod's JSON,
- * `{ "id": <a command's id>, "interim": <text> }`, with what Claude Code said at once in that
- * command's thread while it was busy, its spaces at either end left off. Throws WrongMessage,
- * naming what it accepts, for any other text, and for a quick word of no text.
- */
-export function interimOf(text: string): { id: string; interim: string } {
-  const message = objectOf(text, "a quick word");
-  const id = idOf(message.id, "a quick word");
-  const interim = noteOf(message.interim, 'a quick word\'s "interim" must be its text');
-  return { id, interim };
-}
-
-/**
- * Gives the id and the note of the mod's JSON, `{ "id": <a command's id>, "handoff": <text> }`, with
- * the sentence that Claude Code ended its turn with as it handed that command's prompt to a
- * subagent, its spaces at either end left off. Throws WrongMessage, naming what it accepts, for any
- * other text, and for a note of no text.
- */
-export function handoffOf(text: string): { id: string; handoff: string } {
-  const message = objectOf(text, "a handoff");
-  const id = idOf(message.id, "a handoff");
-  const handoff = noteOf(
-    message.handoff,
-    'a handoff\'s "handoff" must be the text that Claude Code handed the comment on with',
-  );
-  return { id, handoff };
-}
-
-/**
- * Gives the id and the questions of the mod's JSON, `{ "id": <a command's id>, "questions": [...] }`,
- * as questionsIn of choice.ts reads them. Throws WrongMessage, naming what it accepts, for any other
+ * Gives the id and where it stands of the mod's JSON, `{ "id": <a command's id>, "state":
+ * "waiting" }`, `"doing"`, or `"done"`. Throws WrongMessage, naming what it accepts, for any other
  * text.
  */
-export function askedOf(text: string): { id: string; questions: Question[] } {
-  const message = objectOf(text, "a question");
-  return { id: idOf(message.id, "a question"), questions: questionsIn(message.questions) };
+export function stateOf(text: string): { id: string; state: State } {
+  const message = objectOf(text, "a state");
+  const id = idOf(message.id, "a state");
+  const { state } = message;
+  if (!STATES.includes(state as never)) {
+    throw new WrongMessage('a state\'s "state" must be "waiting", "doing", or "done"');
+  }
+  return { id, state: state as State };
 }
 
-function answersOf(answers: unknown, what: string): Answers {
-  if (!isAnswers(answers)) {
+/**
+ * Gives the id and the message of the mod's JSON, a worker's message in the thread of that
+ * command's comment or reply: `{ "id": <a command's id>, "text": <text> }`, its spaces at either end
+ * left off, or `{ "id": <a command's id>, "questions": [...] }`, a card of questions as questionsIn
+ * of choice.ts reads them. Throws WrongMessage, naming what it accepts, for any other text, and for
+ * words of no text.
+ */
+export function messageOf(text: string): {
+  id: string;
+  message: { text: string } | { questions: Question[] };
+} {
+  const message = objectOf(text, "a message");
+  const id = idOf(message.id, "a message");
+  if (message.questions !== undefined && message.text === undefined) {
+    return { id, message: { questions: questionsIn(message.questions) } };
+  }
+  const said = message.text;
+  if (message.questions !== undefined || typeof said !== "string" || said.trim() === "") {
     throw new WrongMessage(
-      `${what}'s "answers" must be an object that maps each question's text to its answer's text`,
+      'a message must hold one of "text", the words that the worker wrote, or "questions", its card',
     );
   }
-  return answers;
-}
-
-/**
- * Gives the id and the answers of the mod's JSON, `{ "id": <a command's id>, "answers": {...} }`
- * with the answers that reached Claude Code, or `{ "id": <a command's id> }` where the question
- * closed with no answer. Throws WrongMessage, naming what it accepts, for any other text.
- */
-export function choiceEndOf(text: string): { id: string; answers?: Answers } {
-  const message = objectOf(text, "an ended card");
-  const id = idOf(message.id, "an ended card");
-  if (message.answers === undefined) return { id };
-  return { id, answers: answersOf(message.answers, "an ended card") };
-}
-
-/**
- * Gives the id and the answers of the page's JSON, `{ "id": <a command's id>, "answers": {...} }`.
- * Throws WrongMessage, naming what it accepts, for any other text.
- */
-export function chosenOf(text: string): { id: string; answers: Answers } {
-  const message = objectOf(text, "a choice");
-  return {
-    id: idOf(message.id, "a choice"),
-    answers: answersOf(message.answers, "a choice"),
-  };
+  return { id, message: { text: said.trim() } };
 }
 
 function requestOf(request: unknown, what: string): string {

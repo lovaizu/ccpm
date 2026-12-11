@@ -1,22 +1,28 @@
 // The form of a thread of feedback, and its check. The server, which keeps it, and the page, which
 // reads it, import it, so it uses only what JavaScript itself has.
-import { isChoice, type Choice } from "./choice";
+import { isQuestions, type Question } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
 import { isPermission, type Permission } from "./permission";
 
 /**
- * Where a comment or reply stands before the work on it ends, in the order it goes on: `taken`,
- * held by the server; `waiting`, with the mod while Claude Code is busy with another turn;
- * `running`, from the start of the first turn that works on it.
+ * Where a comment or reply stands, in the order it goes on: `waiting`, for a worker to start on it;
+ * `doing`, while its worker works on it; `done`, once its work has ended, however it ended.
  */
-export const PROGRESS = ["taken", "waiting", "running"] as const;
-export type Progress = (typeof PROGRESS)[number];
+export const STATES = ["waiting", "doing", "done"] as const;
+export type State = (typeof STATES)[number];
 
 /**
- * How the work on a comment or reply ended: with Claude Code's answer, interrupted, or failed, with
- * why.
+ * How the work on a comment or reply ended where it ended short: failed, with why, or stopped by
+ * the user.
  */
-export type Ending = { answer: string } | { interrupted: true } | { failed: string };
+export type Ending = { failed: string } | { stopped: true };
+
+/**
+ * A message that a worker wrote in its thread, under an id of the server's: words, such as its
+ * first word, its result, or a note of a check or a push that failed; or a card of questions for
+ * the user to choose from.
+ */
+export type Message = { id: string; text: string } | { id: string; questions: Question[] };
 
 /**
  * A cell of a table in a rendered Markdown file: its column, counted from 1, the text of that
@@ -40,44 +46,31 @@ export type Side = (typeof SIDES)[number];
 export type Lines = { start: number; end: number; side?: Side; cell?: Cell; text?: string };
 
 /**
- * One comment or reply of a thread, under the id of the command that took it to the session: with
- * `progress`, where it stands, until the work on it ends; then with Claude Code's answer,
- * `interrupted` where the user interrupted the turn or the subagent that worked on it, or `failed`,
- * why that turn or subagent failed, as the mod says it; once interrupted or failed, the page may
- * send it again, which takes it back to `taken` with none of what its last work said. `interim` is
- * Claude Code's quick word of what it was busy with, said at once while the comment or reply
- * waited, where it said one; it stays once Claude Code's answer comes, and is never that answer.
- * `handoff` is the sentence that Claude Code ended its turn with, where it handed the comment or
- * reply to a subagent, from whose report the session then writes `answer`; it stays once the answer
- * comes. `choices` are the cards of questions that its turns asked, in the order asked, each but
- * the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
- * requests that its turns and subagents made, in the order made, several open at once where calls
- * run side by side.
+ * One comment or reply of a thread, under the id of the command that took it to the session, with
+ * where it stands; `messages`, those that its worker wrote, in the order they came; `permissions`,
+ * the cards of the permission requests that its worker made, in the order made, several open at
+ * once where calls run side by side; and, where its work ended short, `failed`, why, or `stopped`.
+ * Once it ended short, the page may send it again, which takes it back to `waiting` with none of
+ * what its last work wrote.
  */
 export type Exchange = {
   id: string;
   comment: string;
-  progress?: Progress;
-  interim?: string;
-  handoff?: string;
-  choices?: Choice[];
+  state: State;
+  messages?: Message[];
   permissions?: Permission[];
-  answer?: string;
-  interrupted?: true;
   failed?: string;
+  stopped?: true;
 };
 
-/**
- * Gives whether the work on `exchange` runs, in a turn or in a subagent, or waits as a change behind
- * others, so the page may stop it.
- */
+/** Gives whether the work on `exchange` is still to come or under way, so the page may stop it. */
 export function isWorking(exchange: Exchange): boolean {
-  return exchange.progress === "running";
+  return exchange.state !== "done";
 }
 
-/** Gives whether the work on `exchange` was interrupted or failed, so the page may send it again. */
+/** Gives whether the work on `exchange` failed or was stopped, so the page may send it again. */
 export function isUnfinished(exchange: Exchange): boolean {
-  return exchange.interrupted === true || exchange.failed !== undefined;
+  return exchange.stopped === true || exchange.failed !== undefined;
 }
 
 /**
@@ -201,21 +194,28 @@ function holdsDiff(value: Record<string, unknown>): boolean {
   );
 }
 
+function isMessage(value: unknown): value is Message {
+  return (
+    isObject(value) &&
+    isText(value.id) &&
+    (value.questions === undefined
+      ? typeof value.text === "string"
+      : value.text === undefined && isQuestions(value.questions))
+  );
+}
+
 function isExchange(value: unknown): value is Exchange {
   return (
     isObject(value) &&
     isText(value.id) &&
     typeof value.comment === "string" &&
-    (value.progress === undefined || PROGRESS.includes(value.progress as never)) &&
-    (value.interim === undefined || typeof value.interim === "string") &&
-    (value.handoff === undefined || typeof value.handoff === "string") &&
-    (value.choices === undefined ||
-      (Array.isArray(value.choices) && value.choices.every(isChoice))) &&
+    STATES.includes(value.state as never) &&
+    (value.messages === undefined ||
+      (Array.isArray(value.messages) && value.messages.every(isMessage))) &&
     (value.permissions === undefined ||
       (Array.isArray(value.permissions) && value.permissions.every(isPermission))) &&
-    (value.answer === undefined || typeof value.answer === "string") &&
-    (value.interrupted === undefined || value.interrupted === true) &&
-    (value.failed === undefined || typeof value.failed === "string")
+    (value.failed === undefined || typeof value.failed === "string") &&
+    (value.stopped === undefined || value.stopped === true)
   );
 }
 

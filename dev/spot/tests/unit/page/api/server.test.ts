@@ -11,7 +11,6 @@ import {
 } from "../browser";
 import { expect, test } from "bun:test";
 import {
-  answerChoice,
   answerPermission,
   events,
   fetchImage,
@@ -142,7 +141,7 @@ test("Given a value the server refuses, when the page keeps it and then another,
     {
       type: Error,
       message:
-        'spot: the server returned 400: spot: a view\'s "seen" must be a list of the ids of comments and replies',
+        'spot: the server returned 400: spot: a view\'s "seen" must be a list of the ids of messages',
     },
     undefined,
     ["{}", '{"seen":["a"]}'],
@@ -170,11 +169,13 @@ async function eventsUntil(count: number) {
 
 test("Given the stream of the server's events, when the page follows it, then it gives each event by its name with its data, in order", async () => {
   reply("GET /api/events");
-  const read = (await eventsUntil(8)) as { event: string }[];
+  const read = (await eventsUntil(10)) as { event: string }[];
   expect(read.map((each) => each.event)).toEqual([
     "ready",
     "thread",
     "result",
+    "thread",
+    "thread",
     "thread",
     "session",
     "changed",
@@ -207,6 +208,8 @@ test("Given a stream that the server ends, when the page follows it, then it giv
     "thread",
     "result",
     "thread",
+    "thread",
+    "thread",
     "session",
     "changed",
     "result",
@@ -225,27 +228,6 @@ test("Given the server refuses the stream for another reason, when the page foll
 test("Given the server has stopped, when the page follows the stream, then it fails as the browser does", async () => {
   failAsStopped();
   expect(await rejected(eventsUntil(1))).toEqual({ type: TypeError, message: "Failed to fetch" });
-});
-
-test("Given an open card, when the page answers it, then it posts the comment's id and the answers with the token as JSON", async () => {
-  reply("POST /api/choices");
-  await answerChoice("c1", { "Which color do you prefer?": "Blue" });
-  expect(asked).toEqual([
-    {
-      method: "POST",
-      path: "/api/choices",
-      headers: { "x-spot-token": TOKEN, "content-type": "application/json" },
-      body: '{"id":"c1","answers":{"Which color do you prefer?":"Blue"}}',
-    },
-  ]);
-});
-
-test("Given a card that took an answer already, when the page answers it, then it fails, naming the status and the server's answer", async () => {
-  reply("POST /api/choices, the card took an answer");
-  expect(await rejected(answerChoice("c1", { "Which color do you prefer?": "Blue" }))).toEqual({
-    type: Error,
-    message: "spot: the server returned 409: spot: the card has ended, or already took an answer",
-  });
 });
 
 test("Given an open permission request, when the page decides it, then it posts the comment's id, the request, and the decision with the token as JSON", async () => {

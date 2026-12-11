@@ -1,6 +1,6 @@
-// Which threads of feedback the page shows, and where each comment and reply in them and its cards
-// of questions and of permission requests stand, until the user resolves the thread.
-import type { Answers, Choice, Question } from "./choice";
+// Which threads of feedback the page shows, and where each comment and reply in them, its workers'
+// messages, and its cards of permission requests stand, until the user resolves the thread.
+import type { Question } from "./choice";
 import { WrongMessage } from "./message";
 import type { Decision, PermissionRequest } from "./permission";
 import type { Command } from "./relay";
@@ -9,15 +9,18 @@ import {
   isWorking,
   linesIn,
   onDiffIn,
-  PROGRESS,
+  STATES,
   type Ending,
   type Exchange,
-  type Progress,
+  type State,
   type Thread,
 } from "./thread";
 
 /** A command of the page, without the id that the relay gives it. */
 type Asked = { command: string; params: Record<string, unknown> };
+
+// The worker of a comment or reply that the last run left unfinished no longer reaches this run.
+const LEFT_BY_LAST_RUN = "spot's server stopped before the work ended.";
 
 function commentOf(params: Record<string, unknown>): string {
   const { comment } = params;
@@ -36,53 +39,31 @@ function placeOf(thread: Thread): Record<string, unknown> {
   };
 }
 
-// The mod gives a reply the thread before it in this form.
-function earlierOf(exchanges: Exchange[]): Array<{ comment: string; answer?: string }> {
-  return exchanges.map((exchange) => ({
-    comment: exchange.comment,
-    ...(exchange.answer !== undefined && { answer: exchange.answer }),
-  }));
-}
+type Said = { text: string } | { questions: Question[] };
 
-function openChoiceOf(exchange: Exchange): Choice | undefined {
-  const last = exchange.choices?.at(-1);
-  return last?.ended === true ? undefined : last;
-}
-
-function checkAnswers(choice: Choice, answers: Answers): void {
-  const asked = choice.questions.map(({ question }) => question);
-  const given = Object.keys(answers);
-  if (
-    given.length !== asked.length ||
-    !asked.every((question) => (answers[question] ?? "").trim() !== "")
-  ) {
-    throw new WrongMessage(
-      `an answer to a card must answer each of its questions, and no other, with text: ${JSON.stringify(asked)}`,
-    );
-  }
+function waiting(id: string, comment: string): Exchange {
+  return { id, comment, state: "waiting" };
 }
 
 /** The threads that the page shows, each told to the pages as it changes. */
 export class Threads {
   #threads = new Map<string, Thread>();
-  #chosen = new Set<string>();
   #sentAgain = new Set<string>();
   #tell: (event: string, data: unknown) => void;
 
   /**
    * Starts with `kept`, the threads that the server's last run left, in the order they were
-   * opened, each comment or reply that still stood where it was without an answer, each card still
-   * open ended with no answers, and each permission request still open ended with no decision, as
-   * the end of neither its work nor its card reaches this run.
+   * opened, each comment or reply whose work hadn't ended done and failed, as the server stopped,
+   * and each permission request still open ended with no decision, as the end of neither its work
+   * nor its card reaches this run.
    * Tells `tell` each change: the event `thread` with a thread opened or changed, and `resolved`
    * with `{ id }` of a thread that left the page.
    */
   constructor(kept: Thread[], tell: (event: string, data: unknown) => void) {
     for (const thread of kept) {
       for (const exchange of thread.exchanges) {
-        delete exchange.progress;
-        const open = openChoiceOf(exchange);
-        if (open !== undefined) open.ended = true;
+        if (isWorking(exchange))
+          Object.assign(exchange, { state: "done", failed: LEFT_BY_LAST_RUN });
         for (const permission of exchange.permissions ?? []) permission.ended = true;
       }
       this.#threads.set(thread.id, thread);
@@ -100,9 +81,9 @@ export class Threads {
    * `comment`, `{ path?, diff?, start?, end?, side?, cell?, comment }`, opens a thread under `id`,
    * on the pull request's diff where `diff` is true, on no file where `path` and the lines are left
    * out; a `reply`, `{ thread, comment }`, adds to the thread of that id, and the mod takes it as
-   * `{ path?, diff?, start?, end?, side?, cell?, earlier, comment }` of that thread, `earlier`
-   * being each comment and reply in it before this one, oldest first, as `{ comment, answer? }`,
-   * with Claude Code's answer where it came. Any other command passes as it came. Throws
+   * `{ path?, diff?, start?, end?, side?, cell?, thread, comment }` of that thread, `thread` being
+   * its id, by which the mod finds the worker of the thread. Either stands `waiting` in its
+   * thread. Any other command passes as it came. Throws
    * WrongMessage, naming what it accepts, for parameters of neither shape, for `diff` and a side of
    * the lines that don't go together, and for a reply to no thread on the page.
    */
@@ -135,7 +116,7 @@ export class Threads {
       ...(path !== undefined && { path }),
       ...(diff && { diff }),
       ...(lines && { lines }),
-      exchanges: [{ id, comment, progress: "taken" }],
+      exchanges: [waiting(id, comment)],
     };
     this.#threads.set(id, thread);
     this.#tell("thread", thread);
@@ -148,38 +129,36 @@ export class Threads {
       throw new WrongMessage('a reply\'s "thread" must be the id of a thread on the page');
     }
     const comment = commentOf(params);
-    const earlier = earlierOf(thread.exchanges);
-    thread.exchanges.push({ id, comment, progress: "taken" });
+    thread.exchanges.push(waiting(id, comment));
     this.#tell("thread", thread);
-    return { command: "reply", params: { ...placeOf(thread), earlier, comment } };
+    return { command: "reply", params: { ...placeOf(thread), thread: thread.id, comment } };
   }
 
   /**
    * Takes the page's command to send again, `{ exchange: <id> }`, the comment or reply of that id
-   * whose work was interrupted or failed, and gives what the mod is to take: under that id, the
-   * comment or reply as take gives the mod a new one, a reply with only what comes before it in its
-   * thread. The comment or reply stands at `taken` again, with none of what its last work said, and
-   * its thread is told. Throws WrongMessage, naming what it accepts, where no comment or reply of
-   * that id on the page was interrupted or failed.
+   * whose work failed or was stopped, and gives what the mod is to take: under that id, the comment
+   * or reply as take gives the mod a new one.
+   * The comment or reply stands `waiting` again, with none of what its last work wrote, and its
+   * thread is told. Throws WrongMessage, naming what it accepts, where no comment or reply of that
+   * id on the page failed or was stopped.
    */
   sendAgain(params: Record<string, unknown>): Command {
     const id = params.exchange;
     const held = typeof id === "string" ? this.#exchange(id) : undefined;
     if (held === undefined || !isUnfinished(held.exchange)) {
       throw new WrongMessage(
-        'a command to send again must name by its "exchange" the id of a comment or reply on the page whose work was interrupted or failed',
+        'a command to send again must name by its "exchange" the id of a comment or reply on the page whose work failed or was stopped',
       );
     }
     const { thread, exchange } = held;
     const at = thread.exchanges.indexOf(exchange);
     const { comment } = exchange;
-    thread.exchanges[at] = { id: exchange.id, comment, progress: "taken" };
+    thread.exchanges[at] = waiting(exchange.id, comment);
     this.#sentAgain.add(exchange.id);
     this.#tell("thread", thread);
     const place = placeOf(thread);
     if (at === 0) return { id: exchange.id, command: "comment", params: { ...place, comment } };
-    const earlier = earlierOf(thread.exchanges.slice(0, at));
-    return { id: exchange.id, command: "reply", params: { ...place, earlier, comment } };
+    return { id: exchange.id, command: "reply", params: { ...place, thread: thread.id, comment } };
   }
 
   #exchange(id: string): { thread: Thread; exchange: Exchange } | undefined {
@@ -196,106 +175,45 @@ export class Threads {
   }
 
   /**
-   * Moves the comment or reply `id` on to `progress`. Leaves the threads alone where none holds it,
-   * as once its thread was resolved, where its work has ended, and where it already stands at
-   * `progress` or later, as the mod's word of a later step may come first.
+   * Moves the comment or reply `id` on to `state`. Leaves the threads alone where none holds it, as
+   * once its thread was resolved, and where it already stands at `state` or later, as the mod's
+   * word of a later step may come first.
    */
-  advance(id: string, progress: Progress): void {
+  advance(id: string, state: State): void {
     this.#change(id, (exchange) => {
-      if (exchange.progress === undefined) return false;
-      if (PROGRESS.indexOf(progress) <= PROGRESS.indexOf(exchange.progress)) return false;
-      exchange.progress = progress;
+      if (STATES.indexOf(state) <= STATES.indexOf(exchange.state)) return false;
+      exchange.state = state;
       return true;
     });
   }
 
   /**
-   * Puts `interim`, Claude Code's quick word of what it's busy with, with the comment or reply
-   * `id`. Leaves the threads alone where none holds it, as once its thread was resolved, and
-   * where it no longer waits for Claude Code, as once its turn runs or has ended, since the quick
-   * word then no longer holds.
+   * Adds `said`, a message that the worker of the comment or reply `id` wrote, after each message it
+   * holds, under a new id. Leaves the threads alone where none holds it, as once its thread was
+   * resolved.
    */
-  putInterim(id: string, interim: string): void {
+  say(id: string, said: Said): void {
     this.#change(id, (exchange) => {
-      if (exchange.progress !== "taken" && exchange.progress !== "waiting") return false;
-      exchange.interim = interim;
+      exchange.messages = [...(exchange.messages ?? []), { id: crypto.randomUUID(), ...said }];
       return true;
     });
   }
 
   /**
-   * Puts `handoff`, the sentence that Claude Code ended its turn with as it handed the comment or
-   * reply `id` to a subagent, with it, leaving where it stands as it is, as the answer that the
-   * session writes from the subagent's report is to come. Leaves the threads alone where none holds
-   * it, as once its thread was resolved.
-   */
-  putHandoff(id: string, handoff: string): void {
-    this.#change(id, (exchange) => {
-      exchange.handoff = handoff;
-      return true;
-    });
-  }
-
-  /**
-   * Puts how the work on the comment or reply `id` ended with it, in place of where it stood:
-   * Claude Code's answer, that the user interrupted it, or why it failed. Leaves the threads alone
-   * where none holds it, as once its thread was resolved.
+   * Puts how the work on the comment or reply `id` ended short with it, `done`. Leaves the threads
+   * alone where none holds it, as once its thread was resolved.
    */
   end(id: string, ending: Ending): void {
     this.#sentAgain.delete(id);
     this.#change(id, (exchange) => {
-      delete exchange.progress;
-      Object.assign(exchange, ending);
+      Object.assign(exchange, { state: "done" }, ending);
       return true;
     });
   }
 
   /**
-   * Opens a card of `questions` under the comment or reply `id`, as a turn that works on it asks
-   * them, after each card it holds. Leaves the threads alone where none holds it, as once its thread
-   * was resolved.
-   */
-  ask(id: string, questions: Question[]): void {
-    this.#change(id, (exchange) => {
-      exchange.choices = [...(exchange.choices ?? []), { questions }];
-      return true;
-    });
-  }
-
-  /**
-   * Takes the page's `answers` for the open card of the comment or reply `id`, for the mod, and
-   * gives true; gives false, taking none, where no open card under `id` waits for an answer, as once
-   * it ended or took one already. Throws WrongMessage, naming the card's questions, where `answers`
-   * don't answer each of them, and no other, with text.
-   */
-  choose(id: string, answers: Answers): boolean {
-    const exchange = this.#exchange(id)?.exchange;
-    const open = exchange === undefined ? undefined : openChoiceOf(exchange);
-    if (open === undefined || this.#chosen.has(id)) return false;
-    checkAnswers(open, answers);
-    this.#chosen.add(id);
-    return true;
-  }
-
-  /**
-   * Ends the open card of the comment or reply `id` with `answers`, those that reached Claude Code,
-   * or with none where `answers` is undefined, as its question closed with no answer. Leaves the
-   * threads alone where none holds an open card under `id`.
-   */
-  endChoice(id: string, answers: Answers | undefined): void {
-    this.#chosen.delete(id);
-    this.#change(id, (exchange) => {
-      const open = openChoiceOf(exchange);
-      if (open === undefined) return false;
-      open.ended = true;
-      if (answers !== undefined) open.answers = answers;
-      return true;
-    });
-  }
-
-  /**
-   * Opens a card of the permission request `asked` under the comment or reply `id`, as a turn or a
-   * subagent that works on it makes the request, after each card it holds, and gives true; gives
+   * Opens a card of the permission request `asked` under the comment or reply `id`, as its worker
+   * makes the request, after each card it holds, and gives true; gives
    * false, opening none, where no thread holds it, as once its thread was resolved.
    */
   requestPermission(id: string, asked: PermissionRequest): boolean {
@@ -346,8 +264,8 @@ export class Threads {
   }
 
   /**
-   * Gives the id of each comment and reply of the thread `id` whose work runs, as isWorking of
-   * thread.ts takes it, oldest first, [] where none does, or undefined where no thread has that id.
+   * Gives the id of each comment and reply of the thread `id` whose work is still to come or under
+   * way, as isWorking of thread.ts takes it, oldest first, [] where none does, or undefined where no thread has that id.
    */
   working(id: string): string[] | undefined {
     return this.#threads

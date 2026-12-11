@@ -2,28 +2,21 @@
 // import it, so it uses only what JavaScript itself has.
 import { isObject, isText, WrongMessage } from "./message";
 
-/** An option of a question, its label as Claude Code wrote it. */
+/** An option of a question, its label as the worker wrote it. */
 export type Option = { label: string; description: string };
 
-/** A question of AskUserQuestion, with only what the card shows of it. */
+/**
+ * A question of a card: its text, the short header that tags it, its options, whether the user may
+ * pick several, and `recommended`, the label of the option that the worker recommends, one of
+ * `options`.
+ */
 export type Question = {
   question: string;
   header: string;
   options: Option[];
   multiSelect: boolean;
+  recommended: string;
 };
-
-/**
- * The answers to a card's questions, each question's text mapped to its answer, in the form of
- * AskUserQuestion's result: the labels picked, joined by `, `, or the words the user wrote.
- */
-export type Answers = Record<string, string>;
-
-/**
- * A card of questions: open while it has no `ended`; once ended, with the answers that reached
- * Claude Code, from the page or the terminal, or none where the question closed with no answer.
- */
-export type Choice = { questions: Question[]; answers?: Answers; ended?: true };
 
 function isOption(value: unknown): value is Option {
   return isObject(value) && isText(value.label) && typeof value.description === "string";
@@ -37,44 +30,32 @@ function isQuestion(value: unknown): value is Question {
     Array.isArray(value.options) &&
     value.options.length > 0 &&
     value.options.every(isOption) &&
-    typeof value.multiSelect === "boolean"
+    typeof value.multiSelect === "boolean" &&
+    value.options.some((option: Option) => option.label === value.recommended)
   );
 }
 
-function isQuestions(value: unknown): value is Question[] {
+/** Gives whether `value` is a list of one question or more, each as questionsIn takes it. */
+export function isQuestions(value: unknown): value is Question[] {
   return Array.isArray(value) && value.length > 0 && value.every(isQuestion);
 }
 
-/** Gives whether `value` is in the form of Answers. */
-export function isAnswers(value: unknown): value is Answers {
-  return isObject(value) && Object.values(value).every((answer) => typeof answer === "string");
-}
-
 /**
- * Gives the questions of AskUserQuestion's input `value`, with only what Question holds of each.
- * Throws WrongMessage, naming what it accepts, where `value` isn't one question or more, each with
- * one option or more.
+ * Gives the questions of `value`, with only what Question holds of each. Throws WrongMessage,
+ * naming what it accepts, where `value` isn't one question or more, each with one option or more
+ * and the label of one of them as the one recommended.
  */
 export function questionsIn(value: unknown): Question[] {
   if (!isQuestions(value)) {
     throw new WrongMessage(
-      'a question\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false> }, each with one option or more',
+      'a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more',
     );
   }
-  return value.map(({ question, header, options, multiSelect }) => ({
+  return value.map(({ question, header, options, multiSelect, recommended }) => ({
     question,
     header,
     options: options.map(({ label, description }) => ({ label, description })),
     multiSelect,
+    recommended,
   }));
-}
-
-/** Gives whether `value` is in the form of Choice, its questions as questionsIn takes them. */
-export function isChoice(value: unknown): value is Choice {
-  return (
-    isObject(value) &&
-    isQuestions(value.questions) &&
-    (value.answers === undefined || isAnswers(value.answers)) &&
-    (value.ended === undefined || value.ended === true)
-  );
 }

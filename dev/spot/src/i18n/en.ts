@@ -147,17 +147,19 @@ const en = {
   },
   thread: {
     on: (place: string) => `Thread on ${place}`,
-    interrupted: "You stopped Claude Code's work on this.",
+    stopped: "You stopped Claude Code's work on this.",
     failed: (why: string) => `Claude Code couldn't finish this. ${why}`,
     sendAgain: "Send again",
     sendingAgain: "Sending again",
-    working: "Claude Code is working on it",
-    waiting: "Claude Code is busy. It takes this when it's done.",
-    taken: "Received. Claude Code takes it next.",
     stop: "Stop",
     stopping: "Stopping",
     resolve: "Resolve",
     resolving: "Resolving",
+  },
+  state: {
+    waiting: "Waiting",
+    doing: "Doing",
+    done: "Done",
   },
   choice: {
     card: "Claude Code's question",
@@ -166,7 +168,6 @@ const en = {
     unknown: "I don't know",
     send: "Send answer",
     sending: "Sending answer",
-    closed: "The question closed without an answer.",
   },
   permission: {
     card: "Claude Code's permission request",
