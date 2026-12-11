@@ -67,6 +67,14 @@
       "evaluated": 2,
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Bring dev/spot/architecture.md in step with what's built: a worker starts with the comment and its file and lines alone, its thread so far being in its own conversation; the server marks each comment waiting as it takes it; and the Unix socket's decision names no prompt the mod submits.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

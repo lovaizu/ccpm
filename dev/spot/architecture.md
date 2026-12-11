@@ -93,14 +93,13 @@ sequenceDiagram
   participant W as Worker
   participant S as Main loop
   P->>B: a comment on a file's lines or on one side of its diff, with the text selected on them where the user selected some
-  B-->>P: the comment's id, then its thread, taken
+  B-->>P: the comment's id, then its thread, with the comment waiting
   M->>B: pull the page's commands
   B-->>M: the comment, with its id
-  alt a worker works on the comment's file
-    M->>B: the comment waiting
+  opt a worker works on the comment's file
     Note over M: The comment waits in the file's queue until the worker before it ends
   end
-  M->>W: start a subagent, in the background, with spot's note and the comment
+  M->>W: start spot's agent worker, in the background, with the comment and its file and lines
   M->>B: the comment doing
   W->>M: spot's tool: a first word on what it does
   M->>B: the first word
@@ -244,9 +243,9 @@ sequenceDiagram
 ## Decisions
 
 - **The mod starts a worker, a subagent, for each comment and reply, in the background.** Each
-  comment starts as it comes, whatever the main loop is doing. The worker starts with spot's note,
-  the comment, and its thread so far, which is all that a comment on the page needs, so each step
-  reads little and answers soon.\
+  comment starts as it comes, whatever the main loop is doing. The worker starts with the comment
+  and its file and lines alone, and its thread so far stays in its own conversation, which is all
+  that a comment on the page needs, so each step reads little and answers soon.\
   Over: each comment as a prompt of the main loop, as spot 0.3.0 submitted it. Comments then waited
   in one line behind the main loop's turns, and Claude Code 2.1.345 runs no hook of a mod's own on a
   prompt that the mod submits, so spot's note never reached the session (issue #209). Over a fork
@@ -291,8 +290,9 @@ sequenceDiagram
   worker that ends holds nothing while the user decides, so no comment on its file waits on the
   answer. The tool takes the option that the worker recommends apart from the labels.
 - **Each comment shows where it stands, waiting, doing, or done, in its thread and on its folded
-  row.** The user sees which comments are still to come without opening each thread. Only the mod
-  holds the queues and the workers, so it posts each state.
+  row.** The user sees which comments are still to come without opening each thread. The server
+  marks each comment waiting as it takes it. Only the mod holds the queues and the workers, so it
+  posts doing and done.
 - **Each worker ends with a handover note for the main loop, and the mod adds it to the main
   loop's conversation as it stands, with no turn: what the user asked on which file and lines,
   what the worker changed, and what it left open.** The main loop then knows what the page said
@@ -344,7 +344,7 @@ sequenceDiagram
   Over: a query string, which goes with every request. Over a cookie too, as the browser sends
   a cookie with requests that other sites start.
 - **The mod reaches the server over a Unix socket that only the user who started the session can
-  open.** The mod's side, which submits prompts to the session and stops the server, stays off the
+  open.** The mod's side, which starts workers in the session and stops the server, stays off the
   network, even where the page listens on every address inside a Docker Sandbox.\
   Over: the mod's requests on the page's port, which anyone who reaches that port could try.
 - **The server is a Bun process of its own, and the mod pulls from it.** The mod's engine can fetch
