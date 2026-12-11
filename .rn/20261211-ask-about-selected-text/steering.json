@@ -24,8 +24,9 @@
       "task": "A comment carries the selected text from the page through spot's server to the prompt, which gives the file's path, the line numbers, and the selected text after its first line, while the page's name of a comment's place stays its lines alone; unit tests hold each at the coverage the checks take.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor"
     },
     {
       "id": "003",
@@ -57,7 +58,8 @@
     "spot's version stays as it is; the CHANGELOG gives the change under ## [Unreleased], as the user releases rn and spot together.",
     "dev/spot/architecture.md keeps its own form, Components, the sequence of a comment, and Decisions, as the earlier work on PR mode decided.",
     "The page's name of a comment's place, in the form's label and the thread's header, stays its lines alone, and the selected text shows only in its quote, as a selection may run long and the header would repeat the quote.",
-    "While a role writes code, the commits of other roles wait to be pushed with it, as the checks before a push run on the working tree and fail on half-made code; no hook is skipped."
+    "While a role writes code, the commits of other roles wait to be pushed with it, as the checks before a push run on the working tree and fail on half-made code; no hook is skipped.",
+    "Task 002's Round 2 holds. A test that the place's name leaves out the selected text, and a clearer refusal of text sent with no lines, stay out, as the place's name reads only the lines and the page sends a selection only with the lines it found."
   ],
   "rn": "0.16.0"
 }
