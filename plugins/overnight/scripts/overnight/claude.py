@@ -22,12 +22,10 @@ class Reply:
 
 
 def ask(work_dir: str, allowed_tools: str, prompt: str, session_id: str, *, new: bool) -> Reply:
-    """Runs `claude -p` in `work_dir` with `prompt` on stdin and the tools that `allowed_tools`
-    names, as `claude --allowed-tools` takes them; in the conversation `session_id`, a UUID, by
-    `--resume`, or, where `new`, in a new conversation that takes it as its ID, by `--session-id`;
-    and waits until it ends. The run is done only where claude exits 0 and its result says no
-    error. Where claude can't start, such as when `work_dir` is gone or no `claude` is on the PATH,
-    the run isn't done, and its reason names what's missing."""
+    """Runs `claude -p` in `work_dir` with `prompt` and the tools that `allowed_tools` names, and
+    waits until it ends, in the conversation `session_id`, a UUID, which a `new` run starts. The
+    run is done only where claude exits 0 and its result says no error. Where claude can't start,
+    such as when `work_dir` is gone, the run isn't done, and its reason names what's missing."""
     args = ["claude", "-p", "--output-format", "json", "--allowed-tools", allowed_tools]
     args += ["--session-id" if new else "--resume", session_id]
     try:
@@ -49,11 +47,9 @@ def ask(work_dir: str, allowed_tools: str, prompt: str, session_id: str, *, new:
 def go_on(
     work_dir: str, allowed_tools: str, prompt: str, go_on_prompt: str, session_id: str
 ) -> Reply:
-    """Runs a run that goes on in the conversation `session_id`, as ask does: by `--resume` with
-    `go_on_prompt` on stdin where Claude Code kept the conversation, or, where Claude Code never
-    kept it, as when the run before ended before it could, by `--session-id` under the same
-    `session_id` with `prompt`, the work's own, as its first run would have. Gives the reply of the
-    last of them."""
+    """Runs `go_on_prompt` in the conversation `session_id`, as ask does, or, where Claude Code
+    never kept that conversation, starts it under `session_id` with `prompt`, the work's own, as
+    its first run would have."""
     reply = ask(work_dir, allowed_tools, go_on_prompt, session_id, new=False)
     if not reply.reason.startswith(_NO_CONVERSATION):
         return reply

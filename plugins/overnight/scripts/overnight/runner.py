@@ -23,10 +23,8 @@ _LOOK_AGAIN = timedelta(minutes=1)
 def startable(
     entries: list[queue.Entry], jobs: int, running: list[queue.Entry], now: datetime
 ) -> list[queue.Entry]:
-    """The works of `entries` that start at `now` beside `running`, the works that run, in the
-    order added: each whose start time has come by `now`, and in whose folder neither a running
-    work nor one picked before it runs, so that no running work starts again, until `jobs` works
-    run. Gives [] where `jobs` or more run."""
+    """The works of `entries` to start at `now` beside `running`, in the order added: each whose
+    start time has come, one to a folder that no running work holds, until `jobs` run in all."""
     picked: list[queue.Entry] = []
     dirs = {entry.work.dir for entry in running}
     for entry in entries:
@@ -41,18 +39,11 @@ def startable(
 def run(
     clock: work.Clock, carrying: Callable[[list[str]], None] = lambda record_dirs: None
 ) -> None:
-    """Runs the queue where no other runner runs it, else returns at once and runs nothing: carries
-    by work.carry with `clock`, each in a thread of its own, the works that startable gives, by the
-    queue's count, as the queue holds it each time the runner looks, and drops each from the queue
-    once it has ended, done or failed, until the queue holds no work. Looks at the queue again as
-    soon as a work ends, at the next start time, or a minute after it looked, whichever comes
-    first, so that a work added meanwhile that can start now starts within a minute. Calls
-    `carrying` with the record folders of the works it carries, in the order they started, each
-    time one starts or ends. A work that has ended already, as when the queue stopped as it ended,
-    is dropped without running again. A work added at any moment before the runner finds the queue
-    empty runs, and one added after it has a new runner run it, as the runner lets go of its lock
-    before another holder can get the queue. Returns once the carrying of each work has
-    returned."""
+    """Runs the queue until it holds no work, where no other runner runs it, else returns at once.
+    Calls `carrying` with the record folders of the works it carries, in the order they started,
+    each time one starts or ends. A work added before the queue empties starts within a minute of
+    when it may, and one added after has a new runner run it. Returns once the carrying of each
+    work has returned."""
     # The lock is let go of by hand, not by a `with`, as the runner lets go of it inside the held
     # queue, below.
     lock = open(os.path.join(record.folder(), _LOCK), "a", encoding="utf-8")  # noqa: SIM115
