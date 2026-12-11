@@ -16,10 +16,10 @@ export type Asked = Work & ({ prompt: string } | { reply: string });
 
 /**
  * Where a command goes: `worker` gives `work(params, id)`, `id` being the command's, to a worker,
- * `work` throwing Error, naming what it takes, for parameters in another form; `slash` runs Claude Code's
- * slash command `/<name>` with no arguments, as the user would type it, once the session is idle;
- * `script` runs `bun scripts/<script>.ts` with the parameters as JSON on its standard input, its
- * standard output, as JSON, being the result; `model` runs one completion of `request(params)`
+ * `work` throwing Error, naming what it takes, for parameters in another form; `slash` runs Claude
+ * Code's slash command `/<name>` with no arguments, as the user would type it, once the session is
+ * idle; `script` runs `bun scripts/<script>.ts` with the parameters as JSON on its standard input,
+ * its standard output, as JSON, being the result; `model` runs one completion of `request(params)`
  * through the session's own client, which counts toward the session's cost, `result` of its reply
  * being the result.
  */
@@ -98,8 +98,8 @@ function commentWork(params: Params, id: string): Asked {
   };
 }
 
-// The worker reads the reply in the conversation where it took the comment, which names the file and
-// the lines, so the reply names neither. The engine gives it to the worker as the coordinator's
+// The worker reads the reply in the conversation where it took the comment, which names the file
+// and the lines, so the reply names neither. The engine gives it to the worker as the coordinator's
 // message, so it says whose words it carries.
 function replyWork(params: Params, id: string): Asked {
   const { path } = fileOf("reply", params);

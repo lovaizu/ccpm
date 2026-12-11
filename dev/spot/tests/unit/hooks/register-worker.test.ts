@@ -4,6 +4,8 @@ import {
   chooseModel,
   COMMENT,
   commentWorking,
+  NEXT,
+  NEXT_COMMENT,
   postedTo,
   pull,
   pullCommands,
@@ -15,14 +17,8 @@ import {
 const PROMPT = "A comment from spot's page on README.md, line 3:\n\nWhy does this line say 41?";
 const NOTE = eventOf("agent.report, a worker").text;
 const CONSUMED = { consumed: "spot took the worker's report for the page and the session" };
-// Another comment on the file of the record's comment, one on another file, and a reply to the
-// record's comment, as the server hands each to the mod.
-const NEXT = "5b0c1e7e-1f6a-4a3f-9d3e-2c1b0a9f8e7d";
-const NEXT_COMMENT = {
-  id: NEXT,
-  command: "comment",
-  params: { path: "README.md", start: 5, end: 5, comment: "And this one?" },
-};
+// A comment on another file and a reply to the record's comment, as the server hands each to the
+// mod.
 const ON_CALC = "0d7f3c2a-8b9e-4f1d-a6c5-3e2b1a0f9d8c";
 const CALC_COMMENT = {
   id: ON_CALC,

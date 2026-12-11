@@ -63,6 +63,16 @@ export async function pull(engine: Engine, pulled: CallName): Promise<void> {
 /** The comment of the record "http.fetch, the commands, a comment", by its command's id. */
 export const COMMENT = "16327cd5-aec0-48d6-8720-7627ac96265f";
 
+/** A second comment on the file of the record's comment, by its command's id. */
+export const NEXT = "5b0c1e7e-1f6a-4a3f-9d3e-2c1b0a9f8e7d";
+
+/** The second comment as the server hands it to the mod. */
+export const NEXT_COMMENT = {
+  id: NEXT,
+  command: "comment",
+  params: { path: "README.md", start: 5, end: 5, comment: "And this one?" },
+};
+
 /** The worker that the engine starts for a comment, by its agentId. */
 export const WORKER = "ad39d4618642b2225";
 
@@ -88,7 +98,9 @@ export async function pullCommands(engine: Engine, commands: unknown[]): Promise
   await settle();
 }
 
-/** Has the comment of the record come from the page, and its worker start in the session's model. */
+/**
+ * Has the comment of the record come from the page, and its worker start in the session's model.
+ */
 export async function commentWorking(engine: Engine): Promise<void> {
   chooseModel(engine);
   engine.answer("agent.spawn", "agent.spawn, a worker started");

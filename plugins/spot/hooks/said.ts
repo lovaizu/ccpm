@@ -1,5 +1,5 @@
-// What a worker writes to its thread by spot's tool thread: the tool as the worker reads it, and the
-// forms of what the tool takes.
+// What a worker writes to its thread by spot's tool thread: the tool as the worker reads it, and
+// the forms of what the tool takes.
 import { questionsIn, type Question } from "../server/choice";
 import { WrongMessage } from "../server/message";
 

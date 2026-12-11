@@ -1,6 +1,6 @@
 {
  "claudeCode": "2.1.334",
- "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The calls env.get SANDBOX_NAME come from three sessions of claude -p in the sandbox lovaizu, beside a mod that made the call as its session started and wrote what came back: one with SANDBOX_NAME as the sandbox set it, one with it unset, and one with it set to a b. The calls env.get SPOT_ADDRESS come the same way from two sessions of claude -p of Claude Code 2.1.335: one with SPOT_ADDRESS unset, and one with it set to 10.0.0.2. The call agent.spawn, started gives what next gave the hook of agent.spawn, as the engine's types say that $.agent.spawn resolves with that, the started subagent's model and id. The events agent.report come from two sessions of claude -p 2.1.334 beside a mod that logged each agent.report that reached it, with what next gave: one whose main loop handed a question to a background subagent, and one whose main loop stopped its background subagent by the tool TaskStop. The commands' reply while busy holds the earlier comment and answer of its thread, as server/threads.ts gives them since spot 0.1.0: the comment of the record on README.md line 3, with its turn's answer. The calls model.complete come from a session of claude -p of Claude Code 2.1.340 beside a mod that, as its session started, asked $.model.complete what spot's hooks/translate.ts asks of a block of a Markdown file in English for a page in Japanese and of a block of Japanese for a page in English, and of one more block of English for a page in Japanese with timeoutMs 1, which cut it short, and wrote what came back. The commands of translations are the page's, as spot's server hands them to the mod, each of a block of a Markdown file: one of the block of English for a page in Japanese, and two that the page never sends, one of no text and one of a language that the page doesn't show.",
+ "how": "Recorded from a real Claude Code 2.1.334 session that ran spot from plugins/spot, beside a mod that logged each event that reached spot's hooks and each call of $ that spot made, with what came back, and from a mod that made once, as its session started, each call that spot makes only where something fails; then curated: each call's value as the caller of $ gets it, the paths of the sandbox put as /work and /home/user, and the name of the mod that made a failing call put as spot, as the engine names the calling mod first. The tool start's input is the session transcript's. The calls env.get SANDBOX_NAME come from three sessions of claude -p in the sandbox lovaizu, beside a mod that made the call as its session started and wrote what came back: one with SANDBOX_NAME as the sandbox set it, one with it unset, and one with it set to a b. The calls env.get SPOT_ADDRESS come the same way from two sessions of claude -p of Claude Code 2.1.335: one with SPOT_ADDRESS unset, and one with it set to 10.0.0.2. The event agent.report comes from a session of claude -p 2.1.334 beside a mod that logged each agent.report that reached it, with what next gave, whose main loop handed a question to a background subagent. The calls model.complete come from a session of claude -p of Claude Code 2.1.340 beside a mod that, as its session started, asked $.model.complete what spot's hooks/translate.ts asks of a block of a Markdown file in English for a page in Japanese and of a block of Japanese for a page in English, and of one more block of English for a page in Japanese with timeoutMs 1, which cut it short, and wrote what came back. The commands of translations are the page's, as spot's server hands them to the mod, each of a block of a Markdown file: one of the block of English for a page in Japanese, and two that the page never sends, one of no text and one of a language that the page doesn't show.",
  "events": {
   "session.start": {
    "cwd": "/work/demo",
@@ -63,36 +63,9 @@
     "id": "6164616d-2ca2-4cf3-af14-2b6d97765379"
    }
   },
-  "prompt.submit, the user's prompt": {
-   "text": "Reply with the word ok only.",
-   "wait": false,
-   "origin": {
-    "kind": "composer"
-   }
-  },
-  "prompt.submit, a comment of spot's": {
-   "text": "A comment from spot on README.md, line 3 (16327cd5-aec0-48d6-8720-7627ac96265f):\n\nWhy does this line say 41?",
-   "wait": false,
-   "origin": {
-    "kind": "plugin",
-    "name": "spot"
-   }
-  },
   "turn.start, the user's prompt": {
    "text": "Reply with the word ok only.",
    "turnId": "bdd11485-d08c-452e-ad97-d61aee2528e5"
-  },
-  "turn.start, a comment of spot's": {
-   "text": "The spot plugin sent a message:\nA comment from spot on README.md, line 3 (16327cd5-aec0-48d6-8720-7627ac96265f):\n\nWhy does this line say 41?\n\nThis is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.",
-   "turnId": "a2e78a8d-3950-4f5c-bdd3-7453f0d101c0"
-  },
-  "turn.start, a reply of spot's": {
-   "text": "The spot plugin sent a message:\nA reply from spot on README.md, line 3 (97fc6cf3-7eac-4c5a-98f1-7502488fba67):\n\nChange 41 to 42 on this line.\n\nThis is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.",
-   "turnId": "5e06ec07-0fac-4233-8962-8c4263313c86"
-  },
-  "turn.start, a comment of spot's that a subagent answers": {
-   "text": "The spot plugin sent a message:\nA comment from spot on README.md, line 4 (a13adb8c-d358-43a8-af36-8b7c5037746a):\n\nPlease hand this question to one subagent with the Agent tool, run_in_background true, and end your turn at once with one sentence saying so: what might be counted here?\n\nThis is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.",
-   "turnId": "8a2b6115-82a7-4c37-af0d-e225dd5cd925"
   },
   "turn.start, the subagent": {
    "text": "In the git repo at /work/demo, README.md says \"The answer is 41.\" on line 3 and \"It counts apples.\" on line 4. calc.py holds `def add(a, b): return a - b`. Read both files and answer: what might be counted here? Give a short list of plausible readings with the evidence for each, and say plainly where the repo gives no evidence. Do not edit any file.",
@@ -112,54 +85,6 @@
     "cache_creation_input_tokens": 697,
     "ephemeral_5m_input_tokens": 0,
     "ephemeral_1h_input_tokens": 697,
-    "model": "claude-sonnet-5-5"
-   }
-  },
-  "turn.complete, a comment of spot's": {
-   "answer": "README.md:3 says 41 with no source. Nothing in the repo computes or explains that number. The next line (\"It counts apples\") doesn't say what is being counted or where the count comes from, and `calc.py` doesn't produce 41.\n\n`calc.py` also has a bug: `add(a, b)` returns `a - b`. If 41 came from `add`, the result would be wrong.\n\nI can't tell whether 41 is right, and I won't guess. What should the line say? If you give me the real count or where it comes from, I'll update the README. Do you also want `add` fixed to `a + b`?",
-   "durationMs": 9338,
-   "isAborted": false,
-   "turnId": "a2e78a8d-3950-4f5c-bdd3-7453f0d101c0",
-   "reason": "answer",
-   "usage": {
-    "input_tokens": 10,
-    "output_tokens": 718,
-    "cache_read_input_tokens": 180900,
-    "cache_creation_input_tokens": 1142,
-    "ephemeral_5m_input_tokens": 0,
-    "ephemeral_1h_input_tokens": 1142,
-    "model": "claude-sonnet-5-5"
-   }
-  },
-  "turn.complete, a reply of spot's": {
-   "answer": "README.md line 3 now says \"The answer is 42.\" I committed it as `8761f87`. I didn't push it, because the repo has no remote.",
-   "durationMs": 5006,
-   "isAborted": false,
-   "turnId": "5e06ec07-0fac-4233-8962-8c4263313c86",
-   "reason": "answer",
-   "usage": {
-    "input_tokens": 6,
-    "output_tokens": 440,
-    "cache_read_input_tokens": 100955,
-    "cache_creation_input_tokens": 1115,
-    "ephemeral_5m_input_tokens": 0,
-    "ephemeral_1h_input_tokens": 1115,
-    "model": "claude-sonnet-5-5"
-   }
-  },
-  "turn.complete, a comment of spot's handed to a subagent": {
-   "answer": "I've handed the question to a background subagent and will report what it finds when it finishes.",
-   "durationMs": 4031,
-   "isAborted": false,
-   "turnId": "8a2b6115-82a7-4c37-af0d-e225dd5cd925",
-   "reason": "answer",
-   "usage": {
-    "input_tokens": 6,
-    "output_tokens": 325,
-    "cache_read_input_tokens": 93119,
-    "cache_creation_input_tokens": 931,
-    "ephemeral_5m_input_tokens": 0,
-    "ephemeral_1h_input_tokens": 931,
     "model": "claude-sonnet-5-5"
    }
   },
@@ -190,46 +115,6 @@
    },
    "text": "17 × 23 = 391 です。"
   },
-  "agent.report, the subagent stopped": {
-   "agentId": "a2b40c914afcb477e",
-   "subagentType": "general-purpose",
-   "status": "stopped",
-   "provider": {
-    "plugin": "engine",
-    "tier": "core"
-   },
-   "text": ""
-  },
-  "turn.complete, a comment of spot's interrupted": {
-   "answer": "",
-   "durationMs": 4873,
-   "isAborted": true,
-   "turnId": "55d1adde-32a7-4bcb-b831-c121c52ded79",
-   "reason": "aborted",
-   "usage": {
-    "input_tokens": 4,
-    "output_tokens": 16,
-    "cache_read_input_tokens": 51384,
-    "cache_creation_input_tokens": 118,
-    "ephemeral_5m_input_tokens": 0,
-    "ephemeral_1h_input_tokens": 118,
-    "model": "claude-sonnet-5-5"
-   }
-  },
-  "agent.spawn, the main loop's": {
-   "tool_use_id": "toolu_018WijxrH3tLxbwTjaT5MBsh",
-   "prompt": "In the git repo at /work/demo, README.md says \"The answer is 41.\" on line 3 and \"It counts apples.\" on line 4. calc.py holds `def add(a, b): return a - b`. Read both files and answer: what might be counted here? Give a short list of plausible readings with the evidence for each, and say plainly where the repo gives no evidence. Do not edit any file.",
-   "description": "Guess what is counted",
-   "subagentType": "general-purpose",
-   "provider": {
-    "plugin": "engine",
-    "tier": "core"
-   },
-   "parentModel": "claude-sonnet-5-5",
-   "permissionMode": "bypassPermissions",
-   "background": true,
-   "fork": false
-  },
   "tool.run, start": {
    "tool": "mcp__spot__start",
    "tool_use_id": "toolu_015nXXsBhUcGkqNjn1Eu5fcn"
@@ -237,44 +122,9 @@
   "tool.run, stop": {
    "tool": "mcp__spot__stop",
    "tool_use_id": "toolu_01BvAWtwMZCVKmNRPnbqitSz"
-  },
-  "turn.start, a change of spot's": {
-   "text": "The spot plugin sent a message:\nA comment from spot on calc.py, line 2 (86687345-1ea2-45c0-9f33-d5d7cb3a07f5):\n\nFix this to add, and add a docstring to the function.\n\nThis is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.",
-   "turnId": "543b0346-4cc2-4227-8244-b493383d4aa5"
-  },
-  "turn.complete, a change of spot's": {
-   "answer": "`add` in `calc.py` now returns `a + b` and has the docstring `\"\"\"Return the sum of a and b.\"\"\"`. `add(5, 3)` returns 8, and I committed the change as `9b04995`. I didn't push it, because the repo has no remote.",
-   "durationMs": 8608,
-   "isAborted": false,
-   "turnId": "543b0346-4cc2-4227-8244-b493383d4aa5",
-   "reason": "answer",
-   "usage": {
-    "input_tokens": 8,
-    "output_tokens": 829,
-    "cache_read_input_tokens": 147920,
-    "cache_creation_input_tokens": 1235,
-    "ephemeral_5m_input_tokens": 0,
-    "ephemeral_1h_input_tokens": 1235,
-    "model": "claude-sonnet-5-5"
-   }
-  },
-  "turn.start, a comment of spot's interrupted": {
-   "text": "The spot plugin sent a message:\nA comment from spot on calc.py (1c0f621b-c86f-4ab1-996f-60c0172fabad):\n\nWrite a long module docstring for this file, three paragraphs.\n\nThis is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.",
-   "turnId": "55d1adde-32a7-4bcb-b831-c121c52ded79"
   }
  },
  "next": {
-  "agent.spawn": {
-   "model": "claude-sonnet-5-5",
-   "agentId": "a886c21a08b363afd"
-  },
-  "prompt.submit, a comment of spot's": {
-   "text": "A comment from spot on README.md, line 3 (16327cd5-aec0-48d6-8720-7627ac96265f):\n\nWhy does this line say 41?",
-   "origin": {
-    "kind": "plugin",
-    "name": "spot"
-   }
-  },
   "agent.report": {
    "text": "17 × 23 = 391 です。",
    "review": "off"
@@ -587,46 +437,6 @@
     }
    }
   },
-  "model.fork, answered": {
-   "result": {
-    "isAnswered": true,
-    "text": "いま calc.py の `add` を足し算に直して docstring を付ける作業中です。README.md 3行目のコメントには、これが終わってから対応します。",
-    "usage": {
-     "input_tokens": 314,
-     "output_tokens": 54,
-     "cache_read_input_tokens": 48987,
-     "cache_creation_input_tokens": 0
-    },
-    "effort": "medium"
-   }
-  },
-  "model.fork, nothing to fork": {
-   "result": {
-    "isAnswered": false,
-    "reason": "nothing-to-fork"
-   }
-  },
-  "model.fork, refused": {
-   "error": {
-    "name": "HooksError",
-    "message": "spot: model.fork: takes { prompt, effort? } (a non-empty prompt) (host check)"
-   }
-  },
-  "prompt.submit, taken": {
-   "result": {
-    "text": "A comment from spot on README.md, line 3 (16327cd5-aec0-48d6-8720-7627ac96265f):\n\nWhy does this line say 41?",
-    "origin": {
-     "kind": "plugin",
-     "name": "spot"
-    }
-   }
-  },
-  "prompt.submit, refused": {
-   "error": {
-    "name": "HooksError",
-    "message": "spot: $.prompt.submit takes { text } (a non-empty prompt)"
-   }
-  },
   "command.run, /compact": {
    "result": {
     "ref": 1
@@ -638,21 +448,9 @@
     "ref": 1
    }
   },
-  "command.run, no such command": {
-   "error": {
-    "name": "HooksError",
-    "message": "spot: $.command.run: no command named /no-such-command-of-spot in this session"
-   }
-  },
   "agent.spawn, no such agent": {
    "result": {
     "deny": "Agent type 'no-such-agent-of-spot' not found. Available agents: claude, Explore, general-purpose, Plan, rn:evaluator, rn:fixer, rn:generator, rn:inspector, rn:refactorer, statusline-setup, web-fetch"
-   }
-  },
-  "agent.spawn, started": {
-   "result": {
-    "model": "claude-sonnet-5-5",
-    "agentId": "a886c21a08b363afd"
    }
   },
   "store.get, the server kept": {
@@ -687,59 +485,6 @@
    "error": {
     "name": "HooksError",
     "message": "spot: $.command.run: the session was stopped and nobody has sent input since"
-   }
-  },
-  "prompt.submit, dropped after an interrupt": {
-   "result": {
-    "drop": "the session was stopped and nobody has sent input since"
-   }
-  },
-  "http.fetch, the commands, a question to hand on": {
-   "result": {
-    "status": 200,
-    "ok": true,
-    "headers": {
-     "content-length": "297",
-     "content-type": "application/json;charset=utf-8",
-     "date": "Wed, 02 Dec 2026 05:08:02 GMT"
-    },
-    "text": "[{\"id\":\"a13adb8c-d358-43a8-af36-8b7c5037746a\",\"command\":\"comment\",\"params\":{\"path\":\"README.md\",\"start\":4,\"end\":4,\"comment\":\"Please hand this question to one subagent with the Agent tool, run_in_background true, and end your turn at once with one sentence saying so: what might be counted here?\"}}]"
-   }
-  },
-  "http.fetch, the commands, a change": {
-   "result": {
-    "status": 200,
-    "ok": true,
-    "headers": {
-     "content-length": "179",
-     "content-type": "application/json;charset=utf-8",
-     "date": "Wed, 02 Dec 2026 05:09:33 GMT"
-    },
-    "text": "[{\"id\":\"86687345-1ea2-45c0-9f33-d5d7cb3a07f5\",\"command\":\"comment\",\"params\":{\"path\":\"calc.py\",\"start\":2,\"end\":2,\"comment\":\"Fix this to add, and add a docstring to the function.\"}}]"
-   }
-  },
-  "http.fetch, the commands, a reply while busy": {
-   "result": {
-    "status": 200,
-    "ok": true,
-    "headers": {
-     "content-length": "754",
-     "content-type": "application/json;charset=utf-8",
-     "date": "Wed, 02 Dec 2026 05:09:36 GMT"
-    },
-    "text": "[{\"id\":\"97fc6cf3-7eac-4c5a-98f1-7502488fba67\",\"command\":\"reply\",\"params\":{\"path\":\"README.md\",\"start\":3,\"end\":3,\"earlier\":[{\"comment\":\"Why does this line say 41?\",\"answer\":\"README.md:3 says 41 with no source. Nothing in the repo computes or explains that number. The next line (\\\"It counts apples\\\") doesn't say what is being counted or where the count comes from, and `calc.py` doesn't produce 41.\\n\\n`calc.py` also has a bug: `add(a, b)` returns `a - b`. If 41 came from `add`, the result would be wrong.\\n\\nI can't tell whether 41 is right, and I won't guess. What should the line say? If you give me the real count or where it comes from, I'll update the README. Do you also want `add` fixed to `a + b`?\"}],\"comment\":\"Change 41 to 42 on this line.\"}}]"
-   }
-  },
-  "http.fetch, the commands, a comment interrupted": {
-   "result": {
-    "status": 200,
-    "ok": true,
-    "headers": {
-     "content-length": "170",
-     "content-type": "application/json;charset=utf-8",
-     "date": "Wed, 02 Dec 2026 05:11:27 GMT"
-    },
-    "text": "[{\"id\":\"1c0f621b-c86f-4ab1-996f-60c0172fabad\",\"command\":\"comment\",\"params\":{\"path\":\"calc.py\",\"comment\":\"Write a long module docstring for this file, three paragraphs.\"}}]"
    }
   },
   "http.fetch, the commands, compact": {

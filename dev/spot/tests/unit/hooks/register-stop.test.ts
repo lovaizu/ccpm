@@ -1,14 +1,17 @@
 import { expect, test } from "bun:test";
 import { eventOf, settle, type Engine } from "./engine";
-import { COMMENT, commentWorking, postedTo, pullCommands, started, up, WORKER } from "./mod";
+import {
+  COMMENT,
+  commentWorking,
+  NEXT,
+  NEXT_COMMENT,
+  postedTo,
+  pullCommands,
+  started,
+  up,
+  WORKER,
+} from "./mod";
 
-// A second comment on the file of the record's comment.
-const NEXT = "5b0c1e7e-1f6a-4a3f-9d3e-2c1b0a9f8e7d";
-const NEXT_COMMENT = {
-  id: NEXT,
-  command: "comment",
-  params: { path: "README.md", start: 5, end: 5, comment: "And this one?" },
-};
 const STOPPED = eventOf("agent.report, a worker", { status: "stopped", text: "" });
 
 async function pullStop(engine: Engine, exchanges: string[]): Promise<void> {

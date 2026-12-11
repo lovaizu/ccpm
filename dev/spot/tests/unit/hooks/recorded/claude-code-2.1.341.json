@@ -1,6 +1,6 @@
 {
  "claudeCode": "2.1.341",
- "how": "Recorded from a real interactive Claude Code 2.1.341 session in a terminal, started with --permission-mode default in a repository of its own that held README.md, with spot loaded from plugins/spot as its permission card was built and SPOT_ADDRESS set to 127.0.0.1, beside a mod that sat beneath spot's hooks and logged each tool.call and classic.PermissionRequest that reached it, with what next gave, and each $.http.fetch of spot's, with what came back. The page's requests went to spot's server by curl, with the token. Three comments on README.md line 3 asked to change its number: the main loop made the edit itself, and the page allowed the request while the terminal's dialog was open beside it, which closed the dialog; the main loop handed the edit to a background subagent, whose request showed no dialog, and the page denied it after more than a minute; the main loop made the edit itself, and the user answered Yes in the terminal's dialog first. In the same session, the report of a subagent that a comment had handed on came back, and spot's agent.report hook submitted the report's prompt from inside the hook, as hooks/register.ts did then: the engine refused the call, and spot posted its error to the comment's thread. Then curated: each call's value as the caller of $ gets it, the refused call's error by its name and message as spot's post of it gave them, and the paths of the sandbox put as /work and /home/user.",
+ "how": "Recorded from a real interactive Claude Code 2.1.341 session in a terminal, started with --permission-mode default in a repository of its own that held README.md, with spot loaded from plugins/spot as its permission card was built and SPOT_ADDRESS set to 127.0.0.1, beside a mod that sat beneath spot's hooks and logged each tool.call and classic.PermissionRequest that reached it, with what next gave, and each $.http.fetch of spot's, with what came back. The page's requests went to spot's server by curl, with the token. Three comments on README.md line 3 asked to change its number: the main loop made the edit itself, and the page allowed the request while the terminal's dialog was open beside it, which closed the dialog; the main loop handed the edit to a background subagent, whose request showed no dialog, and the page denied it after more than a minute; the main loop made the edit itself, and the user answered Yes in the terminal's dialog first. Then curated: each call's value as the caller of $ gets it, and the paths of the sandbox put as /work and /home/user.",
  "events": {
   "tool.call, Edit of the main loop": {
    "replace_all": false,
@@ -145,12 +145,6 @@
      "date": "Thu, 10 Dec 2026 00:57:28 GMT"
     },
     "text": "{}"
-   }
-  },
-  "prompt.submit, called from an agent.report hook": {
-   "error": {
-    "name": "HooksError",
-    "message": "spot: prompt.submit: called from a agent.report hook, it would wait on the turn this hook is holding; submit from a later event (turn.complete) (host check)"
    }
   }
  }

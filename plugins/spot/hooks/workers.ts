@@ -18,9 +18,10 @@ export class Workers<T extends Work> {
   }
 
   take(work: T): boolean {
-    const waiting = this.#queues.get(this.#queueOf(work));
+    const key = this.#queueOf(work);
+    const waiting = this.#queues.get(key);
     if (waiting === undefined) {
-      this.#queues.set(this.#queueOf(work), []);
+      this.#queues.set(key, []);
       return true;
     }
     waiting.push(work);

@@ -5,8 +5,8 @@
 // recorded/claude-code-2.1.341-stop.json for a subagent stopped, or of
 // recorded/claude-code-2.1.345.json for spot's worker, its tool, and a message sent to it, each
 // saying how it was recorded, or with a field of the case's own where its Given names it. A call
-// that the test gave no answer fails, naming the call, so that a body that calls the engine once too
-// often shows it.
+// that the test gave no answer fails, naming the call, so that a body that calls the engine once
+// too often shows it.
 import type { EngineInterface, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
 import permitted from "./recorded/claude-code-2.1.341.json";
@@ -71,8 +71,8 @@ export type Engine = {
   calls: Call[];
   /**
    * Has the next calls of `route` answer with the recorded `names`, one each, in order, before the
-   * answer that `always` gave. `route` is the call's noun and verb, such as `model.fork`, then, for
-   * process.run, the command or `scripts/<script>.ts`, for http.fetch, the path, such as
+   * answer that `always` gave. `route` is the call's noun and verb, such as `agent.spawn`, then,
+   * for process.run, the command or `scripts/<script>.ts`, for http.fetch, the path, such as
    * `http.fetch /results`, and for env.get, the variable, such as `env.get SANDBOX_NAME`.
    */
   answer: (route: string, ...names: CallName[]) => void;
@@ -179,7 +179,6 @@ export function engineFor(register: Register): Engine {
       spawn: (request: unknown) => respond("agent.spawn", request),
       call: (request: unknown) => respond("agent.call", request),
     },
-    turn: { abort: (request: unknown) => respond("turn.abort", request) },
     session: {
       usage: () => respond("session.usage"),
       send: (request: unknown) => respond("session.send", request),
