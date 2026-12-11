@@ -19,6 +19,7 @@ import {
   stateOfThread,
   stop,
   threadsOn,
+  type State,
   type Thread,
 } from "../../../../src/state/feedback";
 import { keptView, restoreView } from "../../../../src/state/view";
@@ -373,7 +374,7 @@ test("Given a thread whose seen first word is followed by its worker's result, w
   expect([hasUnseenMessage(ANSWERED), hasUnseenMessage(resulted)]).toEqual([false, true]);
 });
 
-const states = (...each: Array<"waiting" | "doing" | "done">): Thread => ({
+const states = (...each: State[]): Thread => ({
   id: "s1",
   path: "README.md",
   exchanges: each.map((state, at) => ({ id: `e${at}`, comment: "?", state })),

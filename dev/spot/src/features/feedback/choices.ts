@@ -47,9 +47,9 @@ export function withUnknown(pick: Pick): Pick {
 
 /**
  * Gives the answer that `pick` gives `question`: `unknown`, the words of "I don't know" in the
- * page's language, where the user said so; else the labels picked,
- * in the order of the question's options, then what they wrote, its spaces at either end left off,
- * joined by `, `; or undefined where that's nothing.
+ * page's language, where the user said so; else the labels picked, in the order of the question's
+ * options, then what they wrote, its spaces at either end left off, joined by `, `; or undefined
+ * where that's nothing.
  */
 function answerOf(question: Question, pick: Pick, unknown: string): string | undefined {
   if (pick.isUnknown) return unknown;

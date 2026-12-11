@@ -1,5 +1,5 @@
-// What passes between the page and the mod: each command that the page sends, its answers to a
-// card among them, held until the mod takes it, and each event that the page is sent on its stream.
+// What passes between the page and the mod: each command that the page sends, held until the mod
+// takes it, and each event that the page is sent on its stream.
 import { questionsIn } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
 import {
@@ -8,7 +8,7 @@ import {
   type Decision,
   type PermissionRequest,
 } from "./permission";
-import { STATES, type Ending, type Said, type State } from "./thread";
+import { isState, type Ending, type Said, type State } from "./thread";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
@@ -103,10 +103,10 @@ export function stateOf(text: string): { id: string; state: State } {
   const message = objectOf(text, "a state");
   const id = idOf(message.id, "a state");
   const { state } = message;
-  if (!STATES.includes(state as never)) {
+  if (!isState(state)) {
     throw new WrongMessage('a state\'s "state" must be "waiting", "doing", or "done"');
   }
-  return { id, state: state as State };
+  return { id, state };
 }
 
 /**
@@ -140,8 +140,8 @@ function requestOf(request: unknown, what: string): string {
 
 /**
  * Gives the id and the request of the mod's JSON, `{ "id": <a command's id>, "request": <its id>,
- * "tool": <the tool's name>, "input": {...} }`, with a permission request that a turn or a subagent
- * working on that command made. Throws WrongMessage, naming what it accepts, for any other text.
+ * "tool": <the tool's name>, "input": {...} }`, with a permission request that the worker of that
+ * command's comment or reply made. Throws WrongMessage, naming what it accepts, for any other text.
  */
 export function permissionAskedOf(text: string): { id: string; asked: PermissionRequest } {
   const { id, request, tool, input } = objectOf(text, "a permission request");

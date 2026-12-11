@@ -18,8 +18,8 @@ function Ended(props: { permission: Permission }) {
 }
 
 /**
- * Shows `permission`, a card of the permission request that a turn or a subagent of the comment or
- * reply `id` made: the tool and each field of its input. While it's open, Allow and Deny send the
+ * Shows `permission`, a card of the permission request that the worker of the comment or reply
+ * `id` made: the tool and each field of its input. While it's open, Allow and Deny send the
  * user's decision, notifying the user of why where the server refuses it, as once the terminal
  * answered first. Once ended, it shows the page's decision, or that the request was settled
  * elsewhere.

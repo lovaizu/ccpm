@@ -32,9 +32,9 @@ function Note(props: { text: string }) {
   return <p class="text-ink-muted italic">{props.text}</p>;
 }
 
-// Claude Code's words, rendered, a path in them read from the repository's top, as Claude Code
-// names a file of it: an image of the repository shown, and a link to a file of it opening that
-// file in the page.
+// A worker's words, rendered, a path in them read from the repository's top, as a worker names a
+// file of it: an image of the repository shown, and a link to a file of it opening that file in the
+// page.
 function Said(props: { text: string }) {
   const image: ShowImage = (shown) => <FileImage {...shown} />;
   return <Markdown text={props.text} image={image} files={useFileLinks()} />;
@@ -109,9 +109,9 @@ function SendAgain(props: { exchange: Exchange }) {
  * Shows `thread` as a chat: each comment and reply in the order sent, each followed by its worker's
  * messages and cards of permission requests in the order they came, its words rendered and its
  * cards of questions, which take an answer while no comment or reply follows, then by that the user
- * stopped its work or why it failed, with a button to send it
- * again, and last by where it stands. As `open` turns true, the page scrolls the card into view, and
- * no change to a thread scrolls the page. While `open` is true, its messages scroll within it to the
+ * stopped its work or why it failed, with a button to send it again, and last by where it stands.
+ * As `open` turns true, the page scrolls the card into view, and no change to a thread scrolls the
+ * page. While `open` is true, its messages scroll within it to the
  * newest, and, while they show in the window, it counts each message in it as seen. A reply, sent as
  * MessageForm sends, goes to the session as the thread's next reply; Stop, there while any comment
  * or reply in the thread waits or is being done, stops that work; and Resolve takes the thread off

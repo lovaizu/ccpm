@@ -11,6 +11,11 @@ import { isPermission, type Permission } from "./permission";
 export const STATES = ["waiting", "doing", "done"] as const;
 export type State = (typeof STATES)[number];
 
+/** Gives whether `value` is one of STATES. */
+export function isState(value: unknown): value is State {
+  return STATES.includes(value as never);
+}
+
 /**
  * How the work on a comment or reply ended where it ended short: failed, with why, or stopped by
  * the user.
@@ -240,7 +245,7 @@ function isExchange(value: unknown): value is Exchange {
     isObject(value) &&
     isText(value.id) &&
     typeof value.comment === "string" &&
-    STATES.includes(value.state as never) &&
+    isState(value.state) &&
     (value.messages === undefined ||
       (Array.isArray(value.messages) && value.messages.every(isMessage))) &&
     (value.permissions === undefined ||

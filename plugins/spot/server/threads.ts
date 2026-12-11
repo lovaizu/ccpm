@@ -70,8 +70,9 @@ export class Threads {
   constructor(kept: Thread[], tell: (event: string, data: unknown) => void) {
     for (const thread of kept) {
       for (const exchange of thread.exchanges) {
-        if (isWorking(exchange))
+        if (isWorking(exchange)) {
           Object.assign(exchange, { state: "done", failed: LEFT_BY_LAST_RUN });
+        }
         for (const permission of exchange.permissions ?? []) permission.ended = true;
       }
       this.#threads.set(thread.id, thread);
@@ -91,9 +92,9 @@ export class Threads {
    * out; a `reply`, `{ thread, comment }`, adds to the thread of that id, and the mod takes it as
    * `{ path?, diff?, start?, end?, side?, cell?, thread, comment }` of that thread, `thread` being
    * its id, by which the mod finds the worker of the thread. Either stands `waiting` in its
-   * thread. Any other command passes as it came. Throws
-   * WrongMessage, naming what it accepts, for parameters of neither shape, for `diff` and a side of
-   * the lines that don't go together, and for a reply to no thread on the page.
+   * thread. Any other command passes as it came. Throws WrongMessage, naming what it accepts, for
+   * parameters of neither shape, for `diff` and a side of the lines that don't go together, and for
+   * a reply to no thread on the page.
    */
   take(id: string, asked: Asked): Asked {
     if (asked.command === "comment") return this.#open(id, asked.params);
@@ -218,8 +219,8 @@ export class Threads {
 
   /**
    * Opens a card of the permission request `asked` under the comment or reply `id`, as its worker
-   * makes the request, after each card and message it holds, and gives true; gives
-   * false, opening none, where no thread holds it, as once its thread was resolved.
+   * makes the request, after each card and message it holds, and gives true; gives false, opening
+   * none, where no thread holds it, as once its thread was resolved.
    */
   requestPermission(id: string, asked: PermissionRequest): boolean {
     const held = this.#exchange(id);
@@ -271,7 +272,8 @@ export class Threads {
 
   /**
    * Gives the id of each comment and reply of the thread `id` whose work is still to come or under
-   * way, as isWorking of thread.ts takes it, oldest first, [] where none does, or undefined where no thread has that id.
+   * way, as isWorking of thread.ts takes it, oldest first, [] where none does, or undefined where no
+   * thread has that id.
    */
   working(id: string): string[] | undefined {
     return this.#threads

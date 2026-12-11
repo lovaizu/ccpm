@@ -327,8 +327,8 @@ function waitForDecision(
 
 /**
  * Answers the mod's ask for the page's commands, each held, or for the workers' model that the page
- * chose, `{ "model": <alias> }`, or `{}` where the workers take the session's; gives undefined for any
- * other path.
+ * chose, `{ "model": <alias> }`, or `{}` where the workers take the session's; gives undefined for
+ * any other path.
  */
 function give(pathname: string, relay: Relay, kept: Kept): Response | undefined {
   if (pathname === "/commands") return Response.json(relay.take());
