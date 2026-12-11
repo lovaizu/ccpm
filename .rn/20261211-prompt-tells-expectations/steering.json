@@ -11,7 +11,8 @@
             "assumptions": [
               "A prompt written by the changed best practice tells the AI what its people expect and by what it judges a case its steps don't name, as the orchestrator's How you lead does.",
               "The change holds only purpose, intent, reason, and policy, with nothing trivial in it."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
