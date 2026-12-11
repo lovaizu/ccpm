@@ -14,10 +14,7 @@ const SHOWN = {
 };
 
 function wait(engine: Engine, id: string): Promise<unknown> {
-  return engine.raise(
-    "tool.run mcp__spot__wait",
-    eventOf("tool.run, start", { tool: "mcp__spot__wait", id }),
-  );
+  return engine.raise("tool.call", eventOf("tool.run, start", { tool: "mcp__spot__wait", id }));
 }
 
 async function turnEnds(engine: Engine, more: Record<string, unknown>): Promise<void> {

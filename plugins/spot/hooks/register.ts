@@ -30,6 +30,7 @@ const PULL_MS = 250;
 const SOCKET_URL = "http://spot";
 const READY = /^ready (\S+)$/m;
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
+const WAIT: string = "mcp__spot__wait";
 const ID_INPUT = {
   type: "object",
   properties: {
@@ -687,7 +688,6 @@ export const register: Register = (on) => {
 
   on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
-  on("tool.run", { tool: "mcp__spot__wait" }, ($, e) => runWait($, state, String(e.id)));
 
   // A subagent that the main loop starts on an Agent call that names a prompt of the page works on
   // that prompt, whichever turn the call came in, as the work of a prompt that waits starts in the
@@ -769,8 +769,11 @@ export const register: Register = (on) => {
 
   // Each tool call for a prompt of the page is tracked while it runs, so that a permission request
   // finds the prompt of its call, and its card ends once the call goes on, as when the terminal's
-  // dialog answered first.
+  // dialog answered first. A call of wait is answered here, by its name as a value, as Claude Code
+  // types a hook that names a tool by the tools that the session had as the mod last loaded, which
+  // a session that never registered wait lacks.
   on("tool.call", async ($, e, next) => {
+    if (e.tool === WAIT) return runWait($, state, String(Object(e).id));
     const id = promptOfLoop(state, e.agentId);
     if (id === undefined) return next(e);
     const { tool, tool_use_id: _, agentId, ...input } = e;
