@@ -49,6 +49,14 @@
       "entry": "01-content",
       "next": "orchestrator",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "plugins/spot/domain/comments.md says that a message to a running subagent names only the thread that subagent already answers, or a reply in that thread, so a later comment in another thread that changes the work under way gets only a short answer saying where the result will show.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
