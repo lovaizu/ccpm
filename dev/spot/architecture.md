@@ -35,7 +35,7 @@ flowchart LR
   SK -->|"has the main loop read, once the server runs"| C
   S -->|"reads: the page's facts and what the user is after"| C
   M -->|"submits each prompt of the page and each subagent's report, with the comment it works on; after a compaction or a /clear, asks it to read the page's facts again"| S
-  S -->|"hands each comment's work on and sends a later word, each naming the comment or reply by its id"| A
+  S -->|"hands each comment's work on, naming the comment by its id, and sends a later word, naming by its id a reply that goes on with the work"| A
   M -->|"runs in the background each subagent whose call names a comment"| A
   A -->|"reports"| M
   S -->|"asks a question to choose; starts and ends each turn"| M
@@ -123,12 +123,21 @@ sequenceDiagram
       M->>A: start it, in the background
       M->>B: the comment running again, with that sentence as the one that hands it on
     end
+    opt a later comment changes this work while the subagent runs
+      S->>M: in the later comment's turn, a message to the subagent, whose summary names no comment or this one
+      M->>A: the message, which the subagent takes as it runs
+      S->>M: the later comment's turn ends, with a short answer that points to this thread
+      M->>B: that answer, in the later comment's thread
+      Note over M,A: The subagent's report still answers this comment, with the change in it
+    end
     opt a later reply in the thread goes on with the subagent
       S->>M: a message to the subagent, with the reply's id at the start of its summary
-      opt the subagent still runs
+      alt the subagent still runs
         M->>B: the comment's work passed on, with the sentence that handed it on as its answer
+        M->>A: the message, which the subagent takes as it runs
+      else the subagent reported
+        M->>A: the message, which wakes the subagent where it reported
       end
-      M->>A: the message, which wakes the subagent where it reported
       Note over M,A: The subagent's next report answers the reply
     end
     A->>M: the report
@@ -369,15 +378,19 @@ sequenceDiagram
   only once the turn of the one before ends. Claude Code can take prompts queued together in one
   turn, and then no thread gets an answer of its own.\
   Over: submitting each prompt as it comes, as Claude Code's queue merges them.
-- **Each prompt names its command's id in its first line, and each Agent call and each message to a
-  subagent that works on a comment names the comment or a reply in its thread by that id, as
-  `(<id>) ` at the start of its description or its summary.** A turn's start carries the prompt's
-  text, so the mod ties the turn to the thread by that id. The work of a comment that waits starts
-  in the turn of another prompt or of a report, so the call that starts a subagent names the comment
-  that its report answers, and a message to it names the one that its next report answers, until
-  another message names a new one. An Agent call that names no comment, such as
-  one of a role that the session runs for its own work, runs as Claude Code runs it, and its report
-  reaches the main loop as Claude Code delivers it.\
+- **Each prompt names its command's id in its first line, each Agent call that works on a comment
+  names the comment by that id, as `(<id>) ` at the start of its description, and a message to its
+  subagent names a reply the same way at the start of its summary where the reply goes on with the
+  work. A message that names no comment, or names the one that the subagent already answers, leaves
+  its report where it was.** A turn's start carries the prompt's text, so the mod ties the turn to
+  the thread by that id. The work of a comment that waits starts in the turn of another prompt or of
+  a report, so the call that starts a subagent names the comment that its report answers, and a
+  message names the reply that its next report answers, until another message names a new one. A
+  later comment that changes work under way passes its word on in a message that names no new
+  comment, so the result shows in the earlier comment's thread, where that comment's answer
+  promised it. An Agent call that names no comment, such as one of a role that the session runs for
+  its own work, runs as Claude Code runs it, and its report reaches the main loop as Claude Code
+  delivers it.\
   Over: the comment of the turn that the call comes in, as spot 0.3.0 tied each subagent, since
   a waiting comment's report would then go to another comment's thread.
 - **A comment whose work starts after its own turn ended shows running again, and one whose
