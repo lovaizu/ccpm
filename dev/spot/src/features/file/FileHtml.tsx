@@ -2,8 +2,9 @@
 // spot's server/html.ts keeps it, and shows it again where the user was as it or a file it loads
 // changes.
 import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
+import { copySelected } from "../../state/copied";
 import { changesOf, htmlAddressOf } from "../../state/files";
-import { heardOf, pointMessage, reloadMessage, restoreMessage } from "./htmlPicker";
+import { type Heard, heardOf, pointMessage, reloadMessage, restoreMessage } from "./htmlPicker";
 
 // The form of an address is also in spot's server/html.ts, as addressOf(): the HTML path, the key
 // of the HTML file's folder, then the path from the repository's top, each part URL-encoded.
@@ -33,6 +34,7 @@ export default function FileHtml(props: {
   path: string;
   pointing: boolean;
   onPick: (marks: string[], shown: string) => void;
+  onSelect: (selected: Extract<Heard, { kind: "selected" }>) => void;
   onStop: () => void;
 }) {
   const address = createMemo(() => htmlAddressOf(props.path));
@@ -73,6 +75,11 @@ export default function FileHtml(props: {
     if (frame === undefined || event.source !== frame.contentWindow) return;
     const heard = heardOf(event.data);
     if (heard?.kind === "picked") props.onPick(heard.marks, heard.shown);
+    if (heard?.kind === "selected") {
+      const box = frame.getBoundingClientRect();
+      void copySelected(heard.text, { x: box.left + heard.x, y: box.top + heard.y });
+      props.onSelect(heard);
+    }
     if (heard?.kind === "picked" || heard?.kind === "stopped") props.onStop();
     if (heard?.kind === "used") addUsed(heard.addresses, frame.src);
     // A place that the page didn't ask for, as a script of the file sent, shows nothing again.

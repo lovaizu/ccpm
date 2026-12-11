@@ -38,7 +38,7 @@ export type Side = (typeof SIDES)[number];
  * `side`, where they're lines of the pull request's diff, counted on that side; with `cell`, where
  * it's on one cell of the table's row that its one line holds.
  */
-export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
+export type Lines = { start: number; end: number; side?: Side; cell?: Cell; text?: string };
 
 /**
  * One comment or reply of a thread, under the id of the command that took it to the session: with
@@ -134,20 +134,19 @@ export function isLines(value: unknown): value is Lines {
     isLine(value.end) &&
     value.end >= value.start &&
     isSideOrNone(value.side) &&
+    (value.text === undefined || isText(value.text)) &&
     (value.cell === undefined || (isCell(value.cell) && holdsCell(value.start, value.end)))
   );
 }
 
 /**
- * Gives the lines that a comment's parameters `start`, `end`, `side` and `cell` name, as the page
- * sends them, in the form of Lines, or undefined where all four are left out, as for the whole
+ * Gives the lines that a comment's parameters `start`, `end`, `side`, `cell` and `text` name, as the
+ * page sends them, in the form of Lines, or undefined where all five are left out, as for the whole
  * file. Throws WrongMessage, naming what it accepts, where they name no lines as isLines takes them.
  */
 export function linesIn(params: Record<string, unknown>): Lines | undefined {
-  const { start, end, side, cell } = params;
-  if (start === undefined && end === undefined && side === undefined && cell === undefined) {
-    return undefined;
-  }
+  const { start, end, side, cell, text } = params;
+  if ([start, end, side, cell, text].every((param) => param === undefined)) return undefined;
   if (!isLine(start) || !isLine(end)) {
     throw new WrongMessage(
       'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file',
@@ -159,7 +158,17 @@ export function linesIn(params: Record<string, unknown>): Lines | undefined {
       'a comment\'s "side" must be "old" for removed lines of the pull request\'s diff or "new" for its other lines, or left out for lines of a file',
     );
   }
-  const lines: Lines = { start, end, ...(side !== undefined && { side }) };
+  if (text !== undefined && !isText(text)) {
+    throw new WrongMessage(
+      'a comment\'s "text" must be the text that the user selected on its lines, not empty, or left out',
+    );
+  }
+  const lines: Lines = {
+    start,
+    end,
+    ...(side !== undefined && { side }),
+    ...(text !== undefined && { text }),
+  };
   if (cell === undefined) return lines;
   if (!isCell(cell) || !holdsCell(start, end)) {
     throw new WrongMessage(

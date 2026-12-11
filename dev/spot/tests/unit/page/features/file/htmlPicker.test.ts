@@ -110,3 +110,61 @@ test("Given a place whose # doesn't start with #, when the page hears it, then i
 test("Given a place whose # isn't text, when the page hears it, then it hears nothing", () => {
   expect(heardOf({ spot: "place", hash: 3, scrolls: [] })).toBeUndefined();
 });
+
+test("Given a selection of text ended in the frame, when the page hears the picker, then it hears the marks around its first and last text, the text, the source the frame shows, and the point in the frame where the click ended it", () => {
+  expect(
+    heardOf({
+      spot: "selected",
+      first: ["2:3", "1:1"],
+      last: ["3:3", "1:1"],
+      text: "eck\n  One",
+      shown: "<h1>Deck</h1>",
+      x: 140.5,
+      y: 32,
+    }),
+  ).toEqual({
+    kind: "selected",
+    first: ["2:3", "1:1"],
+    last: ["3:3", "1:1"],
+    text: "eck\n  One",
+    shown: "<h1>Deck</h1>",
+    x: 140.5,
+    y: 32,
+  });
+});
+
+test("Given a selection whose point across isn't a number, when the page hears it, then it hears nothing", () => {
+  expect(
+    heardOf({ spot: "selected", first: [], last: [], text: "Deck", shown: "", x: "1", y: 2 }),
+  ).toBeUndefined();
+});
+
+test("Given a selection whose point down isn't a finite number, when the page hears it, then it hears nothing", () => {
+  expect(
+    heardOf({ spot: "selected", first: [], last: [], text: "Deck", shown: "", x: 1, y: NaN }),
+  ).toBeUndefined();
+});
+
+test("Given a selection whose first marks aren't a list of text, when the page hears it, then it hears nothing", () => {
+  expect(
+    heardOf({ spot: "selected", first: "2:3", last: ["2:3"], text: "Deck", shown: "", x: 1, y: 2 }),
+  ).toBeUndefined();
+});
+
+test("Given a selection whose last marks aren't a list of text, when the page hears it, then it hears nothing", () => {
+  expect(
+    heardOf({ spot: "selected", first: ["2:3"], last: [1], text: "Deck", shown: "", x: 1, y: 2 }),
+  ).toBeUndefined();
+});
+
+test("Given a selection whose text is a number, when the page hears it, then it hears nothing", () => {
+  expect(
+    heardOf({ spot: "selected", first: ["2:3"], last: ["2:3"], text: 1, shown: "", x: 1, y: 2 }),
+  ).toBeUndefined();
+});
+
+test("Given a selection with no source the frame shows, when the page hears it, then it hears nothing", () => {
+  expect(
+    heardOf({ spot: "selected", first: ["2:3"], last: ["2:3"], text: "Deck", x: 1, y: 2 }),
+  ).toBeUndefined();
+});

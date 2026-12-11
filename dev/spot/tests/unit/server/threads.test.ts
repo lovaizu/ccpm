@@ -87,6 +87,28 @@ test("Given a comment on a cell, when the server takes it, then the mod gets the
   });
 });
 
+test("Given a comment on lines with selected text, when the server takes it, then the thread's lines hold the text and the mod gets it", () => {
+  const { threads } = threadsOf();
+  const asked = threads.take("c1", {
+    command: "comment",
+    params: { path: "a.md", start: 3, end: 4, text: "the words", comment: "Why?" },
+  });
+  expect([asked, threads.all()] as unknown).toEqual([
+    {
+      command: "comment",
+      params: { path: "a.md", start: 3, end: 4, text: "the words", comment: "Why?" },
+    },
+    [
+      {
+        id: "c1",
+        path: "a.md",
+        lines: { start: 3, end: 4, text: "the words" },
+        exchanges: [{ id: "c1", comment: "Why?", progress: "taken" }],
+      },
+    ],
+  ]);
+});
+
 test("Given a comment on removed lines of the pull request's diff, when the server takes it, then the thread is on those lines of the old side of the diff and the mod gets the diff and the side", () => {
   const { threads } = threadsOf();
   const asked = threads.take("c1", {

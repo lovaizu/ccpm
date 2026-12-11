@@ -97,7 +97,12 @@ says, where happy-dom gives the page's own window. happy-dom records no entry of
 the entries that a case names, and in FileView-html.test.ts a case posts to the page, as the frame,
 the picker's message that names the files the frame loaded. happy-dom lays nothing out, so in
 picker.test.ts a part that a case makes scrolls no further than its content reaches, as
-[`scrollTop`](https://drafts.csswg.org/cssom-view/#dom-element-scrolltop) says.
+[`scrollTop`](https://drafts.csswg.org/cssom-view/#dom-element-scrolltop) says. happy-dom never calls an
+`IntersectionObserver` back as its element comes into the window or leaves it, so in
+[ThreadChat.test.ts](unit/page/features/feedback/ThreadChat.test.ts) a case calls the card's
+observer back with whether its messages show, as the
+[update intersection observations steps](https://www.w3.org/TR/intersection-observer/#update-intersection-observations-algo)
+do.
 
 The tests run the server, the scripts, git, and the page's packages themselves, with no double. A
 case mounts a part of the page as compiled by Solid's own JSX compiler, the one that the page's

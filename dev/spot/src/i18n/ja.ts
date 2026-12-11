@@ -126,8 +126,8 @@ const ja: Messages = {
     working: "対応中",
     waiting: "順番待ち",
     fold: "スレッドを折りたたむ",
-    above: (count) => `前のスレッド（上に ${count} 件）`,
-    below: (count) => `次のスレッド（下に ${count} 件）`,
+    above: (count, unseen) => `前のスレッド（上に ${count} 件${unseen ? "、新しい回答あり" : ""}）`,
+    below: (count, unseen) => `次のスレッド（下に ${count} 件${unseen ? "、新しい回答あり" : ""}）`,
     askTitle: (count) => `${count} 件のスレッドを削除しますか？`,
     cancel: "キャンセル",
   },
@@ -181,6 +181,7 @@ const ja: Messages = {
   notice: {
     region: "通知",
     close: "閉じる",
+    copied: "コピーしました",
     notFound: "ページが見つかりません",
     noPage: "spot にはこの URL のページがありません。",
     reopen: "Claude Code で /spot:up を実行し、表示された URL を開いてください。",

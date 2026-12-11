@@ -1,0 +1,32 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Stop the page moving as an update arrives in a thread: the open card scrolls into view only as it opens, a unit test fails where an update to any thread scrolls the page, and spot's CHANGELOG says so under Unreleased; the edge's arrow's mark and seeing an open card's answers only in view stay as TODO(rn@ccpm) marks for the next task.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Show where an unseen reply lands: an edge's arrow marks that a thread beyond it holds an answer the user hasn't seen, and an open card counts its answers as seen only while it's in view, each held by unit tests, and spot's CHANGELOG says so under Unreleased.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Cut the trifles of the pull request's diff, as the user's last check asks: each CHANGELOG line one short sentence of only what the user meets, and no comment that the source's code already shows.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

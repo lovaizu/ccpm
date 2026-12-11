@@ -267,6 +267,16 @@ test("Given a comment on removed lines of the pull request's diff, when the page
   );
 });
 
+test("Given a comment on lines with selected text, when the page sends it, then it names the file, the lines, and the text", async () => {
+  open();
+  asked.length = 0;
+  reply("POST /api/commands, a comment");
+  await comment("README.md", { start: 3, end: 4, text: "the words" }, "Why?", false);
+  expect(asked[0]?.body).toBe(
+    '{"command":"comment","params":{"path":"README.md","start":3,"end":4,"text":"the words","comment":"Why?"}}',
+  );
+});
+
 test("Given a comment on the whole file, when the page sends it, then it names the file alone", async () => {
   open();
   asked.length = 0;

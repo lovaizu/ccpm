@@ -127,8 +127,10 @@ const en = {
     working: "Working",
     waiting: "Waiting its turn",
     fold: "Collapse thread",
-    above: (count: number) => `Previous thread (${count} above)`,
-    below: (count: number) => `Next thread (${count} below)`,
+    above: (count: number, unseen: boolean) =>
+      `Previous thread (${count} above${unseen ? ", new answer" : ""})`,
+    below: (count: number, unseen: boolean) =>
+      `Next thread (${count} below${unseen ? ", new answer" : ""})`,
     askTitle: (count: number) => `Delete ${count === 1 ? "1 thread" : `${count} threads`}?`,
     cancel: "Cancel",
   },
@@ -182,6 +184,7 @@ const en = {
   notice: {
     region: "Notifications",
     close: "Close",
+    copied: "Copied",
     notFound: "Page not found",
     noPage: "spot has no page at this URL.",
     reopen: "Run /spot:up in Claude Code, then open the URL it shows.",

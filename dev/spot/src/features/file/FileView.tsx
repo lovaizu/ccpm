@@ -23,6 +23,7 @@ import { Pane, PaneBorder, Panes } from "../../elements/Panes";
 import Segments from "../../elements/Segments";
 import Toggle from "../../elements/Toggle";
 import { t } from "../../i18n/language";
+import { copySelected } from "../../state/copied";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
 import { changesOf, linesOf } from "../../state/files";
 import { keepWidth, widthOf } from "../../state/preferences";
@@ -41,12 +42,13 @@ import { rowOf, rowsOf, type Row } from "../diff/rows";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
 import { elementOf, elementsOf, markedOf, textElementsOf } from "./element";
-import { partOf } from "./htmlLines";
+import { partOf, spanOf, type Part } from "./htmlLines";
 import FileLines from "./FileLines";
 import FileHtml from "./FileHtml";
 import FileMarkdown from "./FileMarkdown";
 import FileText from "./FileText";
 import { kindOf } from "./kinds";
+import { framesIn, linesSelected, selectedOf } from "./textPick";
 
 function views() {
   return [
@@ -246,6 +248,14 @@ function OpenSheet(props: {
     resized();
     return sheet === undefined ? 0 : props.topOf(sheet, element);
   };
+  const openOnSelection = (event: MouseEvent & { currentTarget: HTMLElement }) => {
+    const selection = getSelection();
+    const selected = selection === null ? undefined : selectedOf(selection);
+    const range = selected && linesSelected(selected, framesIn(event.currentTarget, props.onDiff));
+    if (range === undefined) return;
+    void copySelected(range.text, { x: event.clientX, y: event.clientY });
+    openForm(range);
+  };
   return (
     <section class="h-full">
       <Errored fallback={(error) => <Failure error={error} />}>
@@ -259,6 +269,7 @@ function OpenSheet(props: {
                   observe(element);
                 }}
                 class={props.fill === true ? "flex h-full flex-col" : undefined}
+                onClick={openOnSelection}
               >
                 <FileHeader
                   path={props.path}
@@ -325,9 +336,8 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     return isHtml() ? [] : elementsOf(lines().join("\n"));
   });
   const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
-  const openFormOnPart = (onPick: (range: LineRange) => void, marks: string[], shown: string) => {
-    const part = partOf(lines(), shown, marks);
-    if (part.kind === "lines") onPick(part.range);
+  const openFormOnPart = (onPick: (range: LineRange) => void, part: Part, text?: string) => {
+    if (part.kind === "lines") onPick({ ...part.range, ...(text !== undefined && { text }) });
     else if (part.kind === "changed") toast.info(t("file.pickedChanged"));
     else toast.info(t("file.pickedOutside"));
   };
@@ -368,7 +378,14 @@ function OpenFile(props: { path: string; onClose: () => void }) {
             <FileHtml
               path={props.path}
               pointing={pointing()}
-              onPick={(marks, shown) => openFormOnPart(onPick, marks, shown)}
+              onPick={(marks, shown) => openFormOnPart(onPick, partOf(lines(), shown, marks))}
+              onSelect={(selected) =>
+                openFormOnPart(
+                  onPick,
+                  spanOf(lines(), selected.shown, selected.first, selected.last),
+                  selected.text,
+                )
+              }
               onStop={() => setPointing(false)}
             />
           </Match>
@@ -464,6 +481,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
               diff={diff()}
               selected={selected()}
               onPick={onPick}
+              onSelect={onPick}
               onRows={(find) => {
                 rowAt = find;
                 setShown((count) => count + 1);

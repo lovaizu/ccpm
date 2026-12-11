@@ -27,7 +27,8 @@ export type Recording = { claudeCode: string; model: string; how: string; replie
 
 /**
  * The record that the test replays for each case, by the case's slug, the rendered diff's that of
- * the pull request's diff, as it sends the same messages. TypeScript reads a reply that changed no
+ * the pull request's diff, as it sends the same messages, and the lane's width's that of the golden
+ * path, on the same demo project, though it sends none. TypeScript reads a reply that changed no
  * file as one whose files may name the paths of another's with no text, so each record is read in
  * this form.
  */
@@ -36,6 +37,7 @@ const RECORDINGS: Readonly<Record<string, Recording>> = {
   question: question as Recording,
   "pr-diff": prDiff as Recording,
   "pr-diff-rendered": prDiff as Recording,
+  "lane-width": goldenPath as Recording,
 };
 
 /** Gives the record of the case whose slug is `slug`. */

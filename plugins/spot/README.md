@@ -140,6 +140,11 @@ You select the lines on the page, and spot writes the file's path and the line n
 prompt. Claude Code reads exactly the lines that you mean, and you write only what's wrong with
 them. To comment on a file as a whole, press the plus at the top of the lane.
 
+To ask about a few words, select them with the mouse on any view of a file. The comment form opens
+on them at once, and spot copies them to the clipboard, since the form takes the keys that copy.
+The prompt gives the lines of your selection and the words themselves, so Claude Code answers about
+those words alone.
+
 ### "Can you ask Claude Code something before you open a file?"
 
 Yes. With no file open, the plus at the top of the lane asks Claude Code a question on no file, and
@@ -219,9 +224,9 @@ no reload.
 
 Yes. A Markdown file opens rendered, as GitHub renders it, with its raw HTML, alerts, footnotes,
 math, Mermaid diagrams, and images, and a link to another file of your repository opens that file.
-There you comment on a paragraph, a diagram, or another block, on lines of a code block, or on one
-cell of a table, and the prompt names the source lines it comes from. **Source** in the file's
-header shows its numbered lines.
+There you comment on a paragraph, a diagram, or another block, on lines of a code block, on one
+cell of a table, or on words that you select in any of them, and the prompt names the source lines
+it comes from. **Source** in the file's header shows its numbered lines.
 
 ### "Can you review a Japanese file on an English page, or the other way round?"
 
@@ -263,10 +268,13 @@ in the address after `#`. A deck that keeps its slide only in its own script, su
 its default settings, starts again at its first slide. **Source** in the file's header shows its
 numbered lines.
 
+To ask about words in the file, select them with the mouse, with no need for **Point**.
+
 An element that a script in the file draws, such as a node of a Mermaid diagram or a slide that a
 framework builds, has no lines of its own in the source. When you click it, the prompt names the
 lines of the nearest element that the source holds, such as the Mermaid block or the slide's
-section, so say in your comment which node or slide you mean.
+section, so say in your comment which node or slide you mean, or select its text in place of a
+click.
 
 The file loads what it names from other sites, such as a slide framework, a Mermaid script, or a
 web font, as your browser would. From your repository, it loads only the files of its own folder

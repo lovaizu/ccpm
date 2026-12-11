@@ -1,9 +1,19 @@
 // How a thread shows in its open card in the lane: a chat of the user's comments and replies and of
 // Claude Code's words and questions on each, and the field to reply in.
-import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  Match,
+  onSettled,
+  Show,
+  Switch,
+} from "solid-js";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
 import Markdown, { type ShowImage } from "../../elements/Markdown";
+import Quote from "../../elements/Quote";
 import Spinner from "../../elements/Spinner";
 import { t } from "../../i18n/language";
 import {
@@ -127,9 +137,10 @@ function Shown(props: { message: Message }) {
  * asked, then by each card of a permission request that its turns and subagents made, then by its
  * answer, or that the user interrupted its work or why it failed, with a button to send it again,
  * and before that by where it stands; a handoff or an answer that came after a later message shows
- * below that message instead, each message in the order it came, as messagesOf gives them. While
- * `open` is true, as the user sees it,
- * its messages scroll within it to the newest, and it counts each answer in it as seen. A reply,
+ * below that message instead, each message in the order it came, as messagesOf gives them. As
+ * `open` turns true, the page scrolls the card into view, and no change to a thread scrolls the
+ * page. While `open` is true, its messages scroll within it to the newest, and, while they show in
+ * the window, it counts each answer in it as seen. A reply,
  * sent as MessageForm sends, goes to the session as the thread's next prompt; Stop, there while
  * Claude Code's work in the thread runs, stops it; and Resolve takes the thread off the page, its
  * work stopped, each notifying the user of why where it fails.
@@ -148,17 +159,28 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
       : [];
   createEffect(shown, (now) => {
     if (now.length === 0) return;
-    seeAnswers(props.thread);
     // Within the card alone, so the file beside it stays where the user left it.
     messages?.scrollTo({ top: messages.scrollHeight });
   });
-  createEffect(
-    () => props.open,
-    (open) => {
-      // Once the card has opened, as the lane lays it out where it's open.
-      if (open) requestAnimationFrame(() => thread?.scrollIntoView({ block: "nearest" }));
-    },
-  );
+  const [inView, setInView] = createSignal(false);
+  onSettled(() => {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) setInView(entry.isIntersecting);
+    });
+    if (messages !== undefined) observer.observe(messages);
+    return () => observer.disconnect();
+  });
+  const seen = () => (inView() ? shown() : []);
+  createEffect(seen, (now) => {
+    if (now.length > 0) seeAnswers(props.thread);
+  });
+  // A memo, as an effect runs each time its compute does, and `open` is read again on any thread's
+  // change.
+  const open = createMemo(() => props.open);
+  createEffect(open, (now) => {
+    // Once the card has opened, as the lane lays it out where it's open.
+    if (now) requestAnimationFrame(() => thread?.scrollIntoView({ block: "nearest" }));
+  });
   const resolveThread = () => resolve(props.thread.id).catch(showError);
   const stopThread = () => stop(props.thread.id).catch(showError);
   const send = async () => {
@@ -169,6 +191,13 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   return (
     <section ref={thread} aria-label={t("thread.on", place())} class="scroll-mt-12">
       <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
+        <Show when={props.thread.lines?.text}>
+          {(text) => (
+            <li class="max-w-[80%] self-end">
+              <Quote text={text()} />
+            </li>
+          )}
+        </Show>
         <For
           each={messagesOf(props.thread)}
           keyed={(message) => `${message.kind}:${message.exchange.id}`}

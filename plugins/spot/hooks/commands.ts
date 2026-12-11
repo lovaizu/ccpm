@@ -61,6 +61,15 @@ function placeOf(kind: "comment" | "reply", params: Params): string {
   return ` on ${path}${linesOf(params)}`;
 }
 
+// The selected text goes after the first line, as PROMPT_ID matches that line whole, so that no
+// newline in the text hides the command's id.
+function selectedOf(params: Params): string {
+  const text = linesIn(params)?.text;
+  return text === undefined
+    ? ""
+    : `\n\nThe text that the user selected on them:\n\n<selected>\n${text}\n</selected>`;
+}
+
 // The prompt names the command's id, by which the answer of the turn that it starts goes to its
 // thread.
 function promptText(kind: "comment" | "reply"): (params: Params, id: string) => string {
@@ -70,7 +79,7 @@ function promptText(kind: "comment" | "reply"): (params: Params, id: string) => 
     if (typeof comment !== "string" || comment.trim() === "") {
       throw new Error(`a ${kind}'s "comment" must be the text that the user wrote`);
     }
-    return `A ${kind} from spot${place} (${id}):\n\n${comment.trim()}`;
+    return `A ${kind} from spot${place} (${id}):${selectedOf(params)}\n\n${comment.trim()}`;
   };
 }
 

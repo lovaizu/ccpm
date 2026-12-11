@@ -2,12 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- Selecting words on a file opens the comment form on those words and copies them.
+- The lane's arrow shows a pink dot where a new answer lies that way.
+
 ### Changed
 
 - Claude Code works on comments about different files, or about different lines of one file, side by side, and on comments about the same lines one after another in the order you sent them.
 - Where a later comment changes work still under way for an earlier one, the result shows in the earlier comment's thread, and the later comment's answer points you there.
 - When Claude Code puts a comment's work after other work, the comment's thread shows **Waiting its turn** both when open and when collapsed.
 - Each answer shows at the bottom of its thread when it comes, below the replies you sent while you waited.
+- A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
+- An answer in an open card counts as seen only once it shows on the page.
 
 ### Removed
 
@@ -17,6 +24,8 @@
 
 - On Claude Code 2.1.345, Claude Code answers each comment or reply at once, in a few plain sentences.
 - While a comment waits for another comment's change, Claude Code's terminal shows no error.
+- The page stays where you scrolled it as Claude Code answers.
+- The lane of threads keeps the width you drag its border to.
 
 ## [0.3.0] - 2026-12-10
 

@@ -64,3 +64,25 @@ test("Given one thread and several on a file, when the question that deletes the
     "Delete 4 threads?",
   ]);
 });
+
+test("Given threads beyond an arrow with a new answer and without, when the arrow is named, then a new answer adds that one lies that way", () => {
+  expect([
+    en.lane.above(2, false),
+    en.lane.above(2, true),
+    en.lane.below(3, false),
+    en.lane.below(3, true),
+    ja.lane.above(2, false),
+    ja.lane.above(2, true),
+    ja.lane.below(3, false),
+    ja.lane.below(3, true),
+  ]).toEqual([
+    "Previous thread (2 above)",
+    "Previous thread (2 above, new answer)",
+    "Next thread (3 below)",
+    "Next thread (3 below, new answer)",
+    "前のスレッド（上に 2 件）",
+    "前のスレッド（上に 2 件、新しい回答あり）",
+    "次のスレッド（下に 3 件）",
+    "次のスレッド（下に 3 件、新しい回答あり）",
+  ]);
+});

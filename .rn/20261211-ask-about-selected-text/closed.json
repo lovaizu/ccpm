@@ -1,0 +1,86 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "spot's README tells how the developer selects text on any view to ask about it, and that the prompt gives the file's path, the line numbers, and the selected text; the CHANGELOG gives it under ## [Unreleased], with no version raised.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "A comment carries the selected text from the page through spot's server to the prompt, which gives the file's path, the line numbers, and the selected text after its first line, while the page's name of a comment's place stays its lines alone; unit tests hold each at the coverage the checks take.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "On the source, the rendered Markdown, and the pull request's diff, unified and rendered, a mouse selection of text opens the comment form at once on the lines it spans, from the first to the last, carrying the selected text, and the open form and the thread show the text as a quote, and the view kept in .spot/ keeps it with the open form; in the diff, a selection over both sides takes the side it starts on; the logic that turns a selection into lines and text is held by unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "In an HTML file, a mouse selection inside the frame opens the comment form at once on the source lines of the elements it spans, carrying the selected text, as the frame posts the selection to the page; the logic is held by unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "dev/spot/DESIGN.md and dev/spot/architecture.md, each in its own form, tell that a mouse selection of text on any view opens the comment form on it, and how the selection reaches the prompt, the HTML frame's included.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "The unified diff gives a mouse selection of text to its caller by onSelect, as DESIGN.md's rule of one verb for each kind of callback says and FileHtml does, not by onPick, which stays for a pressed line.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "A mouse selection of text that opens the comment form also copies the selected text to the clipboard at once, as herdr and iTerm2 copy on selection, and a short notice such as Copied shows for a moment near the selection, on the source, the rendered Markdown, an HTML file, and the pull request's diff alike; spot's README, CHANGELOG, and design documents say so where they tell the selection.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "The pull request's whole diff keeps, of comments and documents, only what doesn't change, such as the purpose, the intent, why, and the policy: each comment that the source already shows, each long explanation in the CHANGELOG, and each other trivial addition goes, and the code still does what it does.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Each comment and description that this pull request adds and that says again what the code does goes, as the code and the tests show the behavior; only what stays while the code changes stays, such as the purpose, the intent, why, and the policy.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

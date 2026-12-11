@@ -58,8 +58,17 @@ test("Given the form open on a cell, when viewOf reads it, then it gives the for
   ).toEqual({ seen: [], open: { kind: "form", range: { start: 3, end: 3, cell: CELL } } });
 });
 
+test("Given the form open on text selected on lines, when viewOf reads it, then it gives the form on those lines with the text", () => {
+  expect(
+    viewOf({ seen: [], open: { kind: "form", range: { start: 2, end: 4, text: "a few\nwords" } } }),
+  ).toEqual({
+    seen: [],
+    open: { kind: "form", range: { start: 2, end: 4, text: "a few\nwords" } },
+  });
+});
+
 const OPEN =
-  'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, or left out where no card is open';
+  'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, and "text": <text> where it is on the text that the user selected on them, or left out where no card is open';
 
 test("Given a thread card with an empty id, when viewOf reads it, then it refuses, naming the card's forms", () => {
   expect(thrown(() => viewOf({ seen: [], open: { kind: "thread", id: "" } }))).toEqual({
@@ -71,6 +80,14 @@ test("Given a thread card with an empty id, when viewOf reads it, then it refuse
 test("Given a form card on lines that aren't lines, when viewOf reads it, then it refuses, naming the card's forms", () => {
   expect(
     thrown(() => viewOf({ seen: [], open: { kind: "form", range: { start: 4, end: 2 } } })),
+  ).toEqual({ type: WrongMessage, message: OPEN });
+});
+
+test("Given a form card on lines with an empty text selected, when viewOf reads it, then it refuses, naming the card's forms", () => {
+  expect(
+    thrown(() =>
+      viewOf({ seen: [], open: { kind: "form", range: { start: 2, end: 2, text: "" } } }),
+    ),
   ).toEqual({ type: WrongMessage, message: OPEN });
 });
 

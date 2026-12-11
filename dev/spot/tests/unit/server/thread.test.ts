@@ -41,6 +41,14 @@ test("Given a cell that is a list, when isLines reads its line, then it is no li
   expect(isLines({ start: 4, end: 4, cell: [] })).toBe(false);
 });
 
+test("Given lines with the text selected on them, when isLines reads them, then they are lines", () => {
+  expect(isLines({ start: 3, end: 5, text: "the words\nover lines" })).toBe(true);
+});
+
+test("Given lines with empty selected text, when isLines reads them, then they are no lines", () => {
+  expect(isLines({ start: 3, end: 5, text: "" })).toBe(false);
+});
+
 test("Given an end before the start, when isLines reads them, then they are no lines", () => {
   expect(isLines({ start: 5, end: 4 })).toBe(false);
 });
@@ -85,6 +93,23 @@ test("Given a start, an end and the new side of the pull request's diff, when li
   });
 });
 
+test("Given a start, an end, and the text selected on them, when linesIn reads them, then it gives those lines with that text", () => {
+  expect(linesIn({ start: 2, end: 3, text: "the words\nover lines", comment: "x" })).toEqual({
+    start: 2,
+    end: 3,
+    text: "the words\nover lines",
+  });
+});
+
+test("Given one line, a cell, and the text selected in it, when linesIn reads them, then it gives the line, the cell, and the text", () => {
+  expect(linesIn({ start: 2, end: 2, cell: CELL, text: "Own" })).toEqual({
+    start: 2,
+    end: 2,
+    cell: CELL,
+    text: "Own",
+  });
+});
+
 const BOTH =
   'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file';
 const CELL_FORM =
@@ -107,6 +132,27 @@ test("Given lines on a side of the diff other than old or new, when linesIn read
     type: WrongMessage,
     message:
       'a comment\'s "side" must be "old" for removed lines of the pull request\'s diff or "new" for its other lines, or left out for lines of a file',
+  });
+});
+
+test("Given selected text alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
+  expect(thrown(() => linesIn({ text: "words" }))).toEqual({ type: WrongMessage, message: BOTH });
+});
+
+const TEXT_FORM =
+  'a comment\'s "text" must be the text that the user selected on its lines, not empty, or left out';
+
+test("Given empty selected text, when linesIn reads it, then it refuses, naming the selected text", () => {
+  expect(thrown(() => linesIn({ start: 2, end: 3, text: "" }))).toEqual({
+    type: WrongMessage,
+    message: TEXT_FORM,
+  });
+});
+
+test("Given selected text that is a number, when linesIn reads it, then it refuses, naming the selected text", () => {
+  expect(thrown(() => linesIn({ start: 2, end: 3, text: 4 }))).toEqual({
+    type: WrongMessage,
+    message: TEXT_FORM,
   });
 });
 
