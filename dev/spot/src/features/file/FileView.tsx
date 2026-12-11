@@ -479,6 +479,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
               diff={diff()}
               selected={selected()}
               onPick={onPick}
+              onSelect={onPick}
               onRows={(find) => {
                 rowAt = find;
                 setShown((count) => count + 1);

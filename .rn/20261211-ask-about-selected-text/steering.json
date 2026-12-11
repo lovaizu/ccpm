@@ -21,15 +21,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "006",
-      "task": "The unified diff gives a mouse selection of text to its caller by onSelect, as DESIGN.md's rule of one verb for each kind of callback says and FileHtml does, not by onPick, which stays for a pressed line.",
-      "kind": "code",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #203.",

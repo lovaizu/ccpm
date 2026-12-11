@@ -38,8 +38,8 @@ const SIDES = { old: "deletions", new: "additions" } as const;
  * the file has no change where it's "". Where `diff.sides` holds the file's sides, a press beside a
  * hunk shows the unchanged lines that the diff leaves out there, as GitHub's Files changed does. A
  * pick of a line calls `onPick` with the lines that diffPicker() of diffPick.ts tells, and a press
- * that ends a mouse selection of text on the rows with the lines and the text that linesSelected()
- * of textPick.ts tells. `onRows`
+ * that ends a mouse selection of text on the rows calls `onSelect` with the lines and the text that
+ * linesSelected() of textPick.ts tells. `onRows`
  * takes, each time the diff shows, the function that gives the element of a row, as rowsOf() of
  * rows.ts gives them, or undefined where the diff shows none, so that what lies beside the diff
  * finds where each row is.
@@ -49,6 +49,7 @@ export default function DiffLines(props: {
   diff: Diff;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
+  onSelect: (range: LineRange) => void;
   onRows: (rowAt: (row: Row) => HTMLElement | undefined) => void;
 }) {
   const [inUse] = useScheme();
@@ -65,7 +66,7 @@ export default function DiffLines(props: {
     return { range, backward: selection.direction === "backward" };
   };
   const pick = ({ lineNumber, lineType, event }: OnDiffLineClickProps) => {
-    // A press that ends a drag that selects text picks the selection, as pickSelection does.
+    // A press that ends a drag that selects text gives the selection, as selectText does.
     if (selected() !== undefined) return;
     props.onPick(linesOf(lineNumber, lineType, event.shiftKey));
   };
@@ -79,11 +80,11 @@ export default function DiffLines(props: {
     onLineClick: pick,
     onLineNumberClick: pick,
   });
-  const pickSelection = () => {
+  const selectText = () => {
     const shown = shownRows();
     const now = selected();
     const lines = shown && now && linesSelected(now, framesOfDiff(shown));
-    if (lines !== undefined) props.onPick(lines);
+    if (lines !== undefined) props.onSelect(lines);
   };
   onSettled(() => () => view.cleanUp());
   createEffect(
@@ -134,7 +135,7 @@ export default function DiffLines(props: {
         ref={(element) => {
           host = element;
         }}
-        onClick={pickSelection}
+        onClick={selectText}
       />
     </Show>
   );
