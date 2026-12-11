@@ -27,9 +27,6 @@ JOBS = 3
 
 @dataclass(frozen=True)
 class Entry:
-    """A work in the queue, with the record folder that record.start made for it, and a
-    `start_time` in the computer's local time, or None where it starts as soon as its turn comes."""
-
     record_dir: str
     work: work.Work
     start_time: datetime | None = None
@@ -40,17 +37,12 @@ class Entry:
 
 @dataclass
 class Queue:
-    """The queue as its holder has it: the `entries` in the order added, and how many of them
-    run at once."""
-
     entries: list[Entry] = field(default_factory=list)
     jobs: int = JOBS
 
 
 @contextmanager
 def held() -> Iterator[Queue]:
-    """Waits while another holder has the queue, then gives it to change in place. The queue keeps
-    what the block leaves, or stays as it was where the block raises."""
     folder = record.folder()
     with open(os.path.join(folder, _LOCK), "a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)

@@ -17,9 +17,6 @@ _ENDED = ("done", "failed")
 
 @dataclass(frozen=True)
 class State:
-    """A work's state: `status` is `waiting`, `running`, `done`, or `failed`, `session_id` is None
-    until the first run starts, and `runs` counts the one going on."""
-
     status: str
     dir: str
     session_id: str | None
@@ -31,15 +28,12 @@ class State:
 
 
 def folder() -> str:
-    """Gives the folder that holds what outlasts overnight's process, made where it's missing."""
     states = os.path.expanduser(_STATES)
     os.makedirs(states, exist_ok=True)
     return states
 
 
 def start(now: datetime, work_dir: str) -> str:
-    """Makes the record folder of a new work, with its state waiting, and gives its path, which
-    differs from each other work's, even of one added in the same second."""
     states = folder()
     name = now.strftime("%Y%m%d-%H%M%S")
     record_dir = os.path.join(states, name)
@@ -69,8 +63,8 @@ def write(record_dir: str, state: State) -> None:
 
 
 def write_whole(path: str, value: object) -> None:
-    """Has the file at `path` hold `value` alone, in JSON, so that a reader at any moment finds it
-    whole, as it was before or as it is after."""
+    """Replaces the file whole, so that a reader at any moment finds it as it was before or as it
+    is after."""
     with open(path + ".new", "w", encoding="utf-8") as f:
         json.dump(value, f, indent=2)
         f.write("\n")

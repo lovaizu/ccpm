@@ -24,9 +24,6 @@ _LATER_WAIT = timedelta(minutes=60)
 
 @dataclass(frozen=True)
 class Work:
-    """A work as the user gave it: `allowed_tools` in the form that `claude --allowed-tools` takes,
-    and `retries`, how many runs it may have after its first."""
-
     dir: str
     allowed_tools: str
     prompt: str
@@ -35,8 +32,7 @@ class Work:
 
 @dataclass(frozen=True)
 class Clock:
-    """The time and the waits of a work and of the runner, which a case replaces with its own:
-    `sleep` and `wait` take seconds, and `wait` returns early once its event is set."""
+    """The time and the waits of a work and of the runner, which a case replaces with its own."""
 
     now: Callable[[], datetime] = datetime.now
     sleep: Callable[[float], None] = time.sleep
@@ -44,10 +40,8 @@ class Clock:
 
 
 def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
-    """Runs `work` through Claude Code until a run is done or its retries run out, going on from
-    the state in `record_dir`, the folder that record.start made, so that a work that its queue's
-    stop cut short goes on as a retry in its conversation. Writes the state as each run starts, so
-    that a run cut short counts. Gives the last state: done or failed."""
+    """Goes on from the work's recorded state, so that a work that its queue's stop cut short goes
+    on as a retry in its conversation."""
     recorded = record.read(record_dir)
     # overnight names the conversation itself before the first run, and keeps it in the state, as
     # Claude Code names it only in a run's reply, which a run stopped short may never give.
@@ -56,6 +50,7 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
     runs = recorded.runs
     while True:
         runs += 1
+        # The state is written as the run starts, so that a run cut short counts.
         record.write(record_dir, record.State("running", work.dir, session_id, runs))
         record.log(record_dir, f"{_hhmm(clock.now())} run {runs} started")
         if new:

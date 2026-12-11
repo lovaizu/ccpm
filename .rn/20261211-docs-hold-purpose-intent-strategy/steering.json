@@ -47,13 +47,6 @@
       "entry": "01-fix"
     },
     {
-      "id": "014",
-      "task": "Cut the comments and docstrings of plugins/overnight/'s code by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
-      "kind": "code",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "015",
       "task": "Cut the comments and docstrings of the tests under dev/rn/ and dev/overnight/ by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
       "kind": "test-implementation",
@@ -64,6 +57,48 @@
       "id": "016",
       "task": "Cut the comments and docstrings of dev/checks/ and the repository's own hooks, workflows, and config outside lovaizu/repofiles' files by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
       "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "017",
+      "task": "Mend rn's best practices of readme, architecture (its guides and examples included), product-vision, and refactor-doc by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "018",
+      "task": "Mend rn's best practices of prompt, test-design, test-implementation, general, and meta by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "019",
+      "task": "Mend .claude/rules/*.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "020",
+      "task": "Mend rn's prompts, plugins/rn/domain/*.md, references/, skills/, and agents/ by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "021",
+      "task": "Mend README.md, plugins/rn/README.md, plugins/overnight/README.md, dev/README.md, and dev/rn/README.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "022",
+      "task": "Mend dev/rn/architecture.md and dev/rn/product-vision.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "architecture",
       "next": "fixer",
       "entry": "01-fix"
     }
@@ -81,7 +116,8 @@
     "The user added the code's comments to this work: a comment stays only where the developer who fixes that code is helped by it, by #195's rule that a comment holds only what the code can't say; the whole repository is looked over, and the restating and trivial ones cut.",
     "spot's code comments, in plugins/spot/ and dev/spot/, go last with spot's documents, as #210, #213, and #214 change spot's code now.",
     "Once the inspection of the documents is over, the branch takes the latest main before the code's comments start.",
-    "Code holds, by default, no comment and no doc comment: a comment or doc comment holds only the purpose, the intent, the reason for a choice, or a policy, which stay true as the code changes, never a behavior, such as what a call gives, refuses, or changes elsewhere, which the code and its tests show; the documents hold the same criterion. The code, refactor-code, and software-design best practices and code/template.md hold it, and the code's comments and docstrings outside spot are looked over again by it, such as taken_in's `Raises Wrong where...` and host's `Gives what it gave whatever its exit code...`."
+    "Code holds, by default, no comment and no doc comment: a comment or doc comment holds only the purpose, the intent, the reason for a choice, or a policy, which stay true as the code changes, never a behavior, such as what a call gives, refuses, or changes elsewhere, which the code and its tests show; the documents hold the same criterion. The code, refactor-code, and software-design best practices and code/template.md hold it, and the code's comments and docstrings outside spot are looked over again by it, such as taken_in's `Raises Wrong where...` and host's `Gives what it gave whatever its exit code...`.",
+    "The user widened the work to everything outside spot by that criterion: every best practice of rn, so that none asks for what the criterion leaves out; every document, the READMEs, dev/'s documents, .claude/rules/, and rn's prompts among them; and every comment and docstring. spot's code and documents come after #210 and #214 are merged, and each step starts on the latest main."
   ],
   "rn": "0.16.0"
 }

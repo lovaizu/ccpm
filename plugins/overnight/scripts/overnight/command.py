@@ -1,5 +1,5 @@
-"""The command line of `overnight`: the options it takes, how it checks them, what it prints, and
-how it has the queue run apart from the session that starts it."""
+"""The command line of `overnight`, which has the queue run in a session of its own, so that
+closing Claude Code doesn't stop it."""
 
 from __future__ import annotations
 
@@ -25,10 +25,6 @@ _AT = re.compile(r"([01][0-9]|2[0-3]):([0-5][0-9])")
 
 
 def main(argv: list[str], root: str) -> None:
-    """Runs `overnight` with `argv`, the arguments after its name, for the plugin in the folder
-    `root`, and returns once the queue runs in a session of its own, so that closing Claude Code
-    doesn't stop it. Raises SystemExit: 0 after `--version` or `--help`, and 2 where an argument is
-    wrong, with what to fix on stderr, before it changes anything."""
     parser = _parser(_version(root))
     args = parser.parse_args(argv)
     if args.prompt is None:
@@ -44,8 +40,6 @@ def main(argv: list[str], root: str) -> None:
 
 
 def starts_at(at: time, now: datetime) -> datetime:
-    """The next moment at which the clock reads `at`, in the computer's local time, where the
-    minute that `now` reads counts as not past."""
     today = datetime.combine(now.date(), at)
     if today < now.replace(second=0, microsecond=0):
         return today + timedelta(days=1)
