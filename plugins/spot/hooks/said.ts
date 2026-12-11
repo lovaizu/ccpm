@@ -23,11 +23,9 @@ const QUESTION = {
   additionalProperties: false,
 };
 
-/** What the worker reads of the tool. */
 export const THREAD_DESCRIPTION =
   "Writes to the thread of the comment that you work on, on spot's page, where the user reads it beside the file: `text`, your words, or `questions`, a card that the user picks from. Give one of the two.";
 
-/** The tool's input, as the worker writes it. */
 export const THREAD_INPUT = {
   type: "object",
   properties: {
@@ -37,14 +35,8 @@ export const THREAD_INPUT = {
   additionalProperties: false,
 };
 
-/** What a worker writes to its thread: words, or a card of questions. */
 export type Said = { text: string } | { questions: Question[] };
 
-/**
- * Gives what the tool's call `input` writes: `{ text }`, its spaces at either end left off, or
- * `{ questions }` as questionsIn of server/choice.ts reads them. Throws WrongMessage, naming what the
- * tool takes, where the input holds neither, both, words of no text, or questions in another form.
- */
 export function saidOf(input: Record<string, unknown>): Said {
   const { text, questions } = input;
   if (questions !== undefined && text === undefined) return { questions: questionsIn(questions) };

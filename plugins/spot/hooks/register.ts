@@ -26,7 +26,6 @@ const NO_INPUT = { type: "object", properties: {}, additionalProperties: false }
 // terminal's dialog.
 const PERMISSION_WAIT_MS = 600_000;
 const DENIED = "The user denied this on spot's page.";
-// spot's agent worker, as Claude Code names a plugin's agent.
 const WORKER = "spot:worker";
 
 type Running = {
@@ -97,7 +96,6 @@ function serve(
   });
 }
 
-// The arguments of a tool call, which its event carries beside the engine's own fields.
 function inputOf(e: {
   tool: string;
   tool_use_id: string;
@@ -113,9 +111,8 @@ function sameInput(one: Record<string, unknown>, other: unknown): boolean {
   return sorted(one) === sorted(Object(other));
 }
 
-// The server answers with the page's decision, or with none where the request was settled
-// elsewhere. The engine counts no time of a hook's call of $ against the hook's budget, as it would
-// a wait of the hook's own.
+// The engine counts no time of a hook's call of $ against the hook's budget, as it would a wait of
+// the hook's own.
 async function askPage(
   $: EngineInterface,
   socket: string,
@@ -165,16 +162,13 @@ function postEnding($: EngineInterface, state: State, id: string, ending: Ending
   return postToPage($, state, "/endings", { id, ...ending }, "how a worker's work ended");
 }
 
-// The page's choice of the workers' model, which the server holds in the preferences; none where the
-// user keeps the session's.
+// None where the user keeps the session's model.
 async function modelOf($: EngineInterface, socket: string): Promise<{ model?: string }> {
   const answered = await $.http.fetch(`${SOCKET_URL}/model`, { socketPath: socket });
   const { model } = JSON.parse(answered.text) as { model?: unknown };
   return typeof model === "string" ? { model } : {};
 }
 
-// A worker that works on a comment of the page starts as spot's agent, with the comment as its
-// prompt. Gives why it didn't start, or undefined once it has.
 async function spawnWorker(
   $: EngineInterface,
   state: State,
@@ -193,8 +187,7 @@ async function spawnWorker(
 }
 
 // The worker of the reply's thread goes on in the conversation that it ended with. Its turn starts
-// before the send resolves, so it counts as working on the reply first. Gives why the reply didn't
-// reach it, or undefined once it has.
+// before the send resolves, so it counts as working on the reply first.
 async function sendReply(
   $: EngineInterface,
   state: State,
@@ -441,19 +434,6 @@ async function handOver($: EngineInterface, note: string): Promise<void> {
   }
 }
 
-/**
- * spot's mod: gives the session the tools mcp__spot__start and mcp__spot__stop, which /spot:up's
- * and /spot:dn's skills call, and mcp__spot__thread, by which each worker writes to its thread.
- * Once the server runs, it starts a worker, spot's agent, in the background for each comment of the
- * page, in the model that the page chose, and sends each reply to the worker of its thread; one at
- * a time on each file, in the order they came. It posts to the server, under each comment's or
- * reply's id, where it stands, each message that its worker writes, each permission request that
- * its worker makes and how it ended, the page's decision going back to Claude Code, and how the work
- * ended where it failed or the user stopped it; stops the work of a thread that the page stops; adds
- * each worker's handover note to the main loop's conversation with no turn; and posts the session as
- * the page's header shows it. It keeps the server as the session ends, and starts it again as
- * `claude --resume` resumes that session.
- */
 export const register: Register = (on) => {
   const state: State = {
     session: { isBusy: false },
