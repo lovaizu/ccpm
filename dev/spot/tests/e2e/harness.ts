@@ -17,7 +17,7 @@ import { toString } from "mdast-util-to-string";
 import gh from "../unit/scripts/recorded/gh-2.105.0.json" with { type: "json" };
 import { caseOf, PLACE, PLUGIN, PULL_REQUEST, type StepName } from "./case";
 import { ModDouble } from "./mod";
-import { recordingOf, type Recording, type Reply } from "./recorded";
+import { recordingOf, type Recording, type Work } from "./recorded";
 import { RECORDS, type PageLine, type RunRecord } from "./records";
 
 /** The run as the spec drives it. */
@@ -26,13 +26,13 @@ export type Spot = {
   url: string;
   /** The top of the demo project. */
   project: string;
-  /** The record of the replies that the double of the mod replays in this run's case. */
+  /** The record of the works that the double of the mod replays in this run's case. */
   recording: Recording;
   /**
-   * Gives the prompt that the double made for the message at `index` of the case, counted from 0,
-   * once it has made it.
+   * Gives the worker of the comment or reply that a worker took at `index`, counted from 0, in the
+   * order they took them, and the recorded work that it replays, once one has taken it.
    */
-  promptAt: (index: number) => Promise<string>;
+  workAt: (index: number) => Promise<{ agent: string; work: string | null }>;
   /** Does a step of the user's, `name`, and keeps it in the record of the page. */
   did: (name: StepName, act: () => Promise<unknown>) => Promise<void>;
   /** Checks a Then, `name`, and keeps it with what `check` saw in the record of the page. */
@@ -170,16 +170,53 @@ function shownStart(text: string): string {
   return toString(first);
 }
 
-export async function expectHandoffAndAnswer(
-  thread: Locator,
-  reply: Reply,
-): Promise<{ handoff: string; answer: string }> {
-  const handoff = shownStart(reply.handoff ?? "");
-  expect(handoff).not.toBe("");
-  const answer = shownStart(reply.answer);
-  await expect(thread).toContainText(handoff);
-  await expect(thread).toContainText(answer);
-  return { handoff, answer };
+/** Gives what the page shows first of each message that `work` wrote, in order. */
+function messagesOf(work: Work): string[] {
+  return work.steps.flatMap((step) => {
+    if (!("post" in step) || step.post !== "/messages") return [];
+    const { text, questions } = step.body as { text?: string; questions?: { question: string }[] };
+    return [text === undefined ? (questions?.[0]?.question ?? "") : shownStart(text)];
+  });
+}
+
+/** Gives the comment or reply at `index` of the thread `thread`, counted from 0. */
+export function exchangeOf(thread: Locator, index: number): Locator {
+  return thread.locator(":scope > ol > li").nth(index);
+}
+
+/** The words by which the page shows where a comment or reply stands. */
+export type Stand = "Waiting" | "Doing" | "Done";
+
+/** Checks that `part`, a comment or reply, or a thread's folded row, shows `stand`. */
+export async function expectStand(part: Locator, stand: Stand): Promise<Stand> {
+  await expect(part.getByText(stand, { exact: true })).toBeVisible();
+  return stand;
+}
+
+/**
+ * Checks that the comment or reply `exchange` shows the first `count` messages of `work`, each of
+ * them where `count` is left out, and gives them.
+ */
+export async function expectMessages(
+  exchange: Locator,
+  work: Work,
+  count?: number,
+): Promise<string[]> {
+  const shown = messagesOf(work).slice(0, count);
+  expect(shown.length).toBeGreaterThan(0);
+  for (const message of shown) await expect(exchange).toContainText(message);
+  return shown;
+}
+
+/**
+ * Checks that the reply that a worker took second went to the worker that took the thread's
+ * comment first, and that it replays the recorded work on `reply`, the reply's name in the case.
+ */
+export async function expectToItsWorker(spot: Spot, reply: string) {
+  const [took, followed] = [await spot.workAt(0), await spot.workAt(1)];
+  expect(followed.agent).toBe(took.agent);
+  expect(followed.work).toBe(reply);
+  return { worker: took.agent, ...followed };
 }
 
 export const test = base.extend<{ spot: Spot }>({
@@ -232,9 +269,10 @@ export const test = base.extend<{ spot: Spot }>({
         url: `http://127.0.0.1:${port}/#token=${token}`,
         project,
         recording,
-        promptAt: async (index) => {
-          await expect.poll(() => double.prompts.length).toBeGreaterThan(index);
-          return double.prompts[index]?.text ?? "";
+        workAt: async (index) => {
+          await expect.poll(() => double.works.length).toBeGreaterThan(index);
+          const { agent, work } = double.works[index] as (typeof double.works)[number];
+          return { agent, work };
         },
         did: stepper(info, "did"),
         then: stepper(info, "then"),

@@ -1,18 +1,22 @@
-// The double of spot's mod: it stands in for hooks/register.ts and the Claude Code session that it
-// runs in. It takes the page's commands from spot's server over its Unix socket, as the mod pulls
-// them, runs a command of a script as the mod does, and, for a comment or a reply, makes the
-// prompt by the mod's own command table and replays Claude Code's recorded reply to that prompt:
-// the posts that the mod makes as each turn of it starts and ends, in the mod's order, and each
-// file that the turns and the subagent changed. A prompt that the record holds no reply to gets
-// none, as no recorded Claude Code answered it. It keeps each thing it took and did as a line of
-// JSON in its record.
+// The double of spot's mod: it stands in for hooks/register.ts, the Claude Code session that it runs
+// in, and spot's workers. It takes the page's commands from spot's server over its Unix socket, as
+// the mod pulls them, and runs a command of a script as the mod does. It holds each comment and
+// reply by the mod's own command table and queues, one at a time on each file, starts a recorded
+// worker for a comment, sends a reply to the worker of its thread, and replays that worker's
+// recorded work on it: each post of the mod to the server, and each file that the work changed, in
+// order and at its recorded time, so that each state lasts on the page as long as the user saw it.
+// A comment or reply whose work the record doesn't hold gets its worker started, and nothing more,
+// as no recorded worker did that work. It keeps each thing it took and did as a line of JSON in its
+// record.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
-import { routeOf } from "../../../../plugins/spot/hooks/commands";
-import { PLUGIN, promptOf } from "./case";
-import { replyTo, type Recording, type Reply } from "./recorded";
+import { setTimeout as sleep } from "node:timers/promises";
+import { routeOf, type Asked } from "../../../../plugins/spot/hooks/commands";
+import { Workers } from "../../../../plugins/spot/hooks/workers";
+import { PLUGIN } from "./case";
+import { workerOf, workTo, type Recording, type Work } from "./recorded";
 import type { ModLine } from "./records";
 
 // How often the mod asks the server for the page's commands, as hooks/register.ts's PULL_MS.
@@ -28,14 +32,17 @@ export class ModDouble {
   readonly #record: string;
   readonly #env: Record<string, string>;
   readonly #recording: Recording;
+  readonly #workers = new Workers<Asked>();
   #pull: ReturnType<typeof setInterval> | undefined;
   #isPulling = false;
-  /** Each prompt that the double made, in order, with its command's id. */
-  readonly prompts: { id: string; text: string }[] = [];
+  readonly #stopped = new AbortController();
+  readonly #working = new Set<Promise<void>>();
+  /** Each comment and reply that a worker took, in order: its id, the worker, and the work. */
+  readonly works: { id: string; agent: string; work: string | null }[] = [];
 
   /**
    * A double that reaches the server at `socket`, runs the scripts in the repository `project`
-   * with the environment `env`, replays the replies of `recording`, and keeps its record at
+   * with the environment `env`, replays the works of `recording`, and keeps its record at
    * `record`.
    */
   constructor(
@@ -81,9 +88,12 @@ export class ModDouble {
     this.#pull = setInterval(() => void this.#pullOnce(), PULL_MS);
   }
 
-  /** Stops the pull, and stops the server as /spot:dn does. */
+  /** Stops the pull and each replay, and stops the server as /spot:dn does. */
   async stop(): Promise<void> {
+    this.#stopped.abort();
     clearInterval(this.#pull);
+    // Each work's record ends with the post under way as the run ended.
+    await Promise.all(this.#working);
     await this.#call("POST", "/stop").catch(() => undefined);
   }
 
@@ -124,45 +134,65 @@ export class ModDouble {
       });
       return;
     }
-    const text = promptOf(command, command.id);
-    const reply = replyTo(this.#recording, text, command.id);
-    this.prompts.push({ id: command.id, text });
-    this.#keep({ kind: "prompt", id: command.id, text, reply: reply?.name ?? null });
-    if (reply === undefined) {
-      // Claude Code took the prompt, and its turn runs with no answer that the record holds.
-      await this.#post("/results", { id: command.id, result: { submitted: true } });
+    const asked = route.work(command.params, command.id);
+    await this.#post("/results", { id: command.id, result: { taken: true } });
+    if (this.#workers.take(asked)) this.#begin(asked);
+  }
+
+  // A comment's worker is the one recorded for its prompt; a reply goes to the worker of its
+  // thread, as the mod sends it.
+  async #work(asked: Asked): Promise<void> {
+    const isComment = "prompt" in asked;
+    const text = isComment ? asked.prompt : asked.reply;
+    const agent = isComment
+      ? (workerOf(this.#recording, text) ?? `unrecorded ${asked.id}`)
+      : (this.#workers.agentOf(asked.thread) as string);
+    const work = workTo(this.#recording, agent, text);
+    this.#workers.started(asked, agent);
+    this.works.push({ id: asked.id, agent, work: work?.name ?? null });
+    this.#keep({
+      kind: isComment ? "started" : "sent",
+      id: asked.id,
+      thread: asked.thread,
+      agent,
+      asked: text,
+      work: work?.name ?? null,
+    });
+    if (work === undefined) {
+      await this.#post("/states", { id: asked.id, state: "doing" });
       return;
     }
-    await this.#replay(command.id, reply);
+    if (!(await this.#replay(asked.id, work))) return;
+    this.#keep({ kind: "handed over", id: asked.id, note: work.note });
+    const next = this.#workers.end(asked);
+    if (next !== undefined) this.#begin(next);
   }
 
-  async #startTurn(id: string): Promise<void> {
-    await this.#post("/session", { isBusy: true });
-    await this.#post("/progress", { id, progress: "running" });
+  #begin(asked: Asked): void {
+    const working = this.#work(asked).catch(() => {
+      // The server has stopped, as at the end of the run.
+    });
+    this.#working.add(working);
+    void working.finally(() => this.#working.delete(working));
   }
 
-  #write(files: Reply["files"]): void {
-    for (const [path, text] of Object.entries(files)) {
-      writeFileSync(join(this.#project, path), text);
-      this.#keep({ kind: "wrote", path });
+  // Gives false where the run stopped before the work's end.
+  async #replay(id: string, work: Work): Promise<boolean> {
+    const start = Date.now();
+    for (const step of work.steps) {
+      await sleep(Math.max(0, start + step.after - Date.now()), undefined, {
+        signal: this.#stopped.signal,
+      }).catch(() => undefined);
+      if (this.#stopped.signal.aborted) return false;
+      if ("files" in step) {
+        for (const [path, text] of Object.entries(step.files)) {
+          writeFileSync(join(this.#project, path), text);
+          this.#keep({ kind: "wrote", id, path });
+        }
+      } else {
+        await this.#post(step.post, { id, ...step.body });
+      }
     }
-  }
-
-  // The posts come in the mod's order. The turn starts before the prompt is taken, as a session
-  // takes the prompt of an idle session at once. A handed-on reply's files come from the subagent
-  // as it works, before its report comes back in a turn of its own.
-  async #replay(id: string, reply: Reply): Promise<void> {
-    await this.#startTurn(id);
-    await this.#post("/results", { id, result: { submitted: true } });
-    if (reply.handoff === undefined) {
-      this.#write(reply.files);
-    } else {
-      await this.#post("/session", { isBusy: false });
-      await this.#post("/handoffs", { id, handoff: reply.handoff });
-      this.#write(reply.files);
-      await this.#startTurn(id);
-    }
-    await this.#post("/session", { isBusy: false });
-    await this.#post("/answers", { id, answer: reply.answer });
+    return true;
   }
 }

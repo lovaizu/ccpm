@@ -1,0 +1,72 @@
+{
+ "claudeCode": "2.1.345",
+ "model": "claude-opus-5-5",
+ "works": [
+  {
+   "name": "question",
+   "agent": "ab611923546010a3f",
+   "asked": "A comment from spot's page:\n\nCan tidy trim every file in a folder at once?",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 1423,
+     "post": "/messages",
+     "body": {
+      "text": "Checking how tidy handles its inputs now."
+     }
+    },
+    {
+     "after": 5450,
+     "post": "/messages",
+     "body": {
+      "text": "No, tidy takes only files: given a folder, it stops with an error rather than trimming what's inside. You can still do a whole folder at once by letting the shell list the files, as in `tidy notes/*` (or `tidy notes/**/*.txt` for subfolders, with globstar on)."
+     }
+    },
+    {
+     "after": 6456,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: whether tidy can trim every file in a folder at once on src/tidy/cli.py\nChanged: nothing\nOpen: nothing"
+  },
+  {
+   "name": "question's reply",
+   "agent": "ab611923546010a3f",
+   "asked": "The user's reply in the thread:\n\nAnd with --check?",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 1866,
+     "post": "/messages",
+     "body": {
+      "text": "Yes, `tidy --check notes/*` works the same way: it lists the files it would change, changes none, and exits with 1 if any would change. Passing the folder itself still stops with an error, with or without `--check`."
+     }
+    },
+    {
+     "after": 2805,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: whether --check also works on a whole folder at once on src/tidy/cli.py\nChanged: nothing\nOpen: nothing"
+  }
+ ],
+ "how": "Recorded by dev/spot/tests/e2e/record.ts from claude -p 2.1.345 in one session, on tidy as dev/spot/video/demo.sh makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case question of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation."
+}

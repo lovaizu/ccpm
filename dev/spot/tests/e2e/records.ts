@@ -48,7 +48,16 @@ export type RunRecord = {
 /** What the double of the mod keeps in its record, one line each, with the time it happened. */
 export type ModLine =
   | { at: number; kind: "took"; id: string; command: string; params: Record<string, unknown> }
-  | { at: number; kind: "prompt"; id: string; text: string; reply: string | null }
+  | {
+      at: number;
+      kind: "started" | "sent";
+      id: string;
+      thread: string;
+      agent: string;
+      asked: string;
+      work: string | null;
+    }
   | { at: number; kind: "posted"; path: string; body: Record<string, unknown>; status: number }
-  | { at: number; kind: "wrote"; path: string }
+  | { at: number; kind: "wrote"; id: string; path: string }
+  | { at: number; kind: "handed over"; id: string; note: string }
   | { at: number; kind: "ran"; script: string; exitCode: number };

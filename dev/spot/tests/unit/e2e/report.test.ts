@@ -147,7 +147,7 @@ test("Given a run that stopped before its end beside one that passed, when the r
   expect(report.cases.every(({ values }) => values.every(({ passed }) => passed === 1))).toBe(true);
 });
 
-test("Given a run whose answer didn't show, when the report counts it, then that Then holds in 0 of 1 at its line, and the Thens after it are not reached", () => {
+test("Given a run whose result didn't show, when the report counts it, then that Then holds in 0 of 1 at its line, and the Thens after it are not reached", () => {
   const records = newFolder();
   failAt(run(records, "a"), 8);
   asked(records, "q");
@@ -190,8 +190,8 @@ test("Given a run of each case that passed, when the report is written, then it 
       expect(text.indexOf(`${step}: 1 of 1`, at)).toBeGreaterThan(at);
   }
   expect(text).toContain("  a/page.jsonl:14 passed");
-  expect(text).toContain("  q/page.jsonl:8 passed");
-  expect(text).toContain("  r/page.jsonl:13 passed");
-  expect(text).toContain("  s/page.jsonl:12 passed");
+  expect(text).toContain("  q/page.jsonl:7 passed");
+  expect(text).toContain("  r/page.jsonl:14 passed");
+  expect(text).toContain("  s/page.jsonl:13 passed");
   expect(text).toContain("  w/page.jsonl:8 passed");
 });

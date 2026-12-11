@@ -1,10 +1,19 @@
 // The golden path of spot, as its README's Walkthrough tells it, on spot's real server and page in
-// Chromium, with the double of the mod replaying Claude Code's recorded replies.
+// Chromium, with the double of the mod replaying the recorded work of spot's workers.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GOLDEN_PATH, PLACE } from "./case";
-import { expect, expectHandoffAndAnswer, loadOf, openReadme, test } from "./harness";
-import { replyOf } from "./recorded";
+import {
+  exchangeOf,
+  expectToItsWorker,
+  expect,
+  expectMessages,
+  expectStand,
+  loadOf,
+  openReadme,
+  test,
+} from "./harness";
+import { workOf } from "./recorded";
 
 const [COMMENT, REPLY] = GOLDEN_PATH.messages;
 const LINES = `lines ${PLACE.start}-${PLACE.end}`;
@@ -12,6 +21,8 @@ const LINES = `lines ${PLACE.start}-${PLACE.end}`;
 test(GOLDEN_PATH.title, async ({ page, spot }) => {
   const before = readFileSync(join(spot.project, PLACE.path), "utf-8").split("\n");
   const thread = page.getByRole("region", { name: `Thread on ${LINES}` });
+  const comment = workOf(spot.recording, COMMENT.name);
+  const reply = workOf(spot.recording, REPLY.name);
 
   await openReadme(page, spot);
   await spot.did("show its source", () => page.getByRole("radio", { name: "Source" }).click());
@@ -29,15 +40,18 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
     await field.press("Enter");
   });
 
-  await spot.then("the comment's prompt names the file and the lines", async () => {
-    const prompt = await spot.promptAt(0);
-    expect(prompt).toMatch(new RegExp(`^A comment from spot on ${PLACE.path}, ${LINES} \\(`));
-    return prompt;
-  });
   await spot.then(
-    "the sentence that hands the comment on and the answer show in the comment's thread",
+    "the comment shows Doing, with its worker's first word in its thread",
     async () => {
-      return expectHandoffAndAnswer(thread, replyOf(spot.recording, COMMENT.name));
+      const [firstWord] = await expectMessages(exchangeOf(thread, 0), comment, 1);
+      return { stand: await expectStand(exchangeOf(thread, 0), "Doing"), firstWord };
+    },
+  );
+  await spot.then(
+    "the comment's result shows in its thread, and the comment shows Done",
+    async () => {
+      const stand = await expectStand(exchangeOf(thread, 0), "Done");
+      return { stand, messages: await expectMessages(exchangeOf(thread, 0), comment) };
     },
   );
 
@@ -46,26 +60,26 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
     await field.fill(REPLY.params.comment);
     await field.press("Enter");
   });
-  await spot.then("the reply's prompt names the same file and lines", async () => {
-    const prompt = await spot.promptAt(1);
-    expect(prompt).toMatch(new RegExp(`^A reply from spot on ${PLACE.path}, ${LINES} \\(`));
-    return prompt;
-  });
+  await spot.then("the reply goes to the worker of its thread", () =>
+    expectToItsWorker(spot, REPLY.name),
+  );
+  await spot.then(
+    "the reply's first word and result show in the thread, and the reply shows Done",
+    async () => {
+      const stand = await expectStand(exchangeOf(thread, 1), "Done");
+      return { stand, messages: await expectMessages(exchangeOf(thread, 1), reply) };
+    },
+  );
   await spot.then("the fixed file shows with no reload", async () => {
-    const fixed = replyOf(spot.recording, REPLY.name).files[PLACE.path] ?? "";
-    const added = fixed.split("\n").find((line) => line !== "" && !before.includes(line)) ?? "";
+    const fixed = reply.steps.findLast((step) => "files" in step);
+    const text = fixed !== undefined && "files" in fixed ? (fixed.files[PLACE.path] ?? "") : "";
+    const added = text.split("\n").find((line) => line !== "" && !before.includes(line)) ?? "";
     expect(added).not.toBe("");
     await expect(page.getByText(added, { exact: true })).toBeVisible();
     const load = await loadOf(page);
     expect(load).toBe("first");
     return { added, load };
   });
-  await spot.then(
-    "the sentence that hands the reply on and its answer show in the thread",
-    async () => {
-      return expectHandoffAndAnswer(thread, replyOf(spot.recording, REPLY.name));
-    },
-  );
 
   await spot.did("press Resolve", () => thread.getByRole("button", { name: "Resolve" }).click());
   await spot.then("Resolve takes the thread off the page", async () => {

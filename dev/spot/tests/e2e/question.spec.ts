@@ -1,14 +1,20 @@
 // The question of spot's README, asked before a file is open, on spot's real server and page in
-// Chromium, with the double of the mod replaying Claude Code's recorded replies.
+// Chromium, with the double of the mod replaying the recorded work of spot's workers.
 import { QUESTION } from "./case";
-import { expect, expectHandoffAndAnswer, test } from "./harness";
-import { replyOf } from "./recorded";
+import {
+  exchangeOf,
+  expect,
+  expectToItsWorker,
+  expectMessages,
+  expectStand,
+  test,
+} from "./harness";
+import { workOf } from "./recorded";
 
 const [ASKED, REPLY] = QUESTION.messages;
 
 test(QUESTION.title, async ({ page, spot }) => {
   const thread = page.getByRole("region", { name: "Thread on your question" });
-  const question = replyOf(spot.recording, ASKED.name);
 
   await spot.did("open the page", async () => {
     await page.goto(spot.url);
@@ -25,15 +31,12 @@ test(QUESTION.title, async ({ page, spot }) => {
     await field.press("Enter");
   });
 
-  await spot.then("the question's prompt names no file", async () => {
-    const prompt = await spot.promptAt(0);
-    expect(prompt).toMatch(/^A comment from spot \([0-9a-f-]{36}\):\n\n/);
-    return prompt;
-  });
   await spot.then(
-    "the sentence that hands the question on and the answer show in the question's thread",
+    "the question's first word and result show in its thread, and the question shows Done",
     async () => {
-      return expectHandoffAndAnswer(thread, question);
+      const stand = await expectStand(exchangeOf(thread, 0), "Done");
+      const work = workOf(spot.recording, ASKED.name);
+      return { stand, messages: await expectMessages(exchangeOf(thread, 0), work) };
     },
   );
 
@@ -42,21 +45,15 @@ test(QUESTION.title, async ({ page, spot }) => {
     await field.fill(REPLY.params.comment);
     await field.press("Enter");
   });
-  await spot.then("the reply's prompt holds the thread so far", async () => {
-    const prompt = await spot.promptAt(1);
-    expect(prompt).toMatch(/^A reply from spot \([0-9a-f-]{36}\):\n\n/);
-    // The question and the answer that the page showed for it, in that order, after the reply.
-    const so = prompt.indexOf("The thread that this reply follows reads so far");
-    const asked = prompt.indexOf(`<comment>\n${ASKED.params.comment}\n</comment>`, so);
-    expect(so).toBeGreaterThan(prompt.indexOf(REPLY.params.comment));
-    expect(asked).toBeGreaterThan(so);
-    expect(prompt.indexOf(`<answer>\n${question.answer}\n</answer>`, asked)).toBeGreaterThan(asked);
-    return prompt;
-  });
+  await spot.then("the reply goes to the worker of the question's thread", () =>
+    expectToItsWorker(spot, REPLY.name),
+  );
   await spot.then(
-    "the sentence that hands the reply on and its answer show in the question's thread",
+    "the reply's first word and result show in the question's thread, and the reply shows Done",
     async () => {
-      return expectHandoffAndAnswer(thread, replyOf(spot.recording, REPLY.name));
+      const stand = await expectStand(exchangeOf(thread, 1), "Done");
+      const work = workOf(spot.recording, REPLY.name);
+      return { stand, messages: await expectMessages(exchangeOf(thread, 1), work) };
     },
   );
 });
