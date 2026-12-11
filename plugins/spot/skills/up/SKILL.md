@@ -40,9 +40,11 @@ answered.
      Where it needs no work, such as thanks, answer it yourself. Where it needs work, such as
      reading code to answer a question or changing a file, hand it to one subagent by the Agent
      tool in the background, and end your turn at once with one sentence that says what you
-     handed on and where it stands, as the thread shows that sentence while the work runs. A
-     subagent that you start in a comment's turn works for that comment, and its report comes back
-     to you as that comment's.
+     handed on and where it stands, as the thread shows that sentence while the work runs. Start
+     the description of each Agent call with the id of the comment that the subagent works for,
+     in parentheses as spot's line gives it, such as `(<id>) Fix the typo`, as spot brings the
+     report back to you as that comment's by this id alone, whichever comment's turn you start it
+     in.
 
      Give the subagent the comment as it came, word for word from spot's line, through the thread
      where it's a reply, as spot's line names the very file, and the conversation around it can
@@ -65,8 +67,10 @@ answered.
    that each change reaches the user soonest and none undoes another. Comments on different files,
    or on different parts of one file, go at once. Comments on the same sentence or part go to one
    subagent together, or one waits until the work before it ends, in the order they came, as the
-   user wrote the later comment on what the earlier one leaves.
-   `TODO(rn@ccpm): how a subagent started after a waiting comment's turn ended works for that comment, so that its report comes back as that comment's.`
+   user wrote the later comment on what the earlier one leaves. A comment that waits gets its
+   subagent once the work before it ends, which is often in another comment's turn, such as the
+   earlier one's report, so start that Agent call's description with the waiting comment's id,
+   and its answer goes to its own thread.
    A subagent may change files beyond its comment's, which it knows only as it works. So tell each
    subagent of the work that runs beside it, and have it read a file again just before it changes
    the file and replace only its own part, so that a change made meanwhile stays.
