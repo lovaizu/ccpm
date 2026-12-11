@@ -1,1 +1,0 @@
-export{n as createJavaScriptRegexEngine}from"./index-DOM4HbGe.js";

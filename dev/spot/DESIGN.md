@@ -194,7 +194,9 @@ the open card.
   GitHub.
 - **The lane's arrows point to threads out of view,** with their count, as a file opens at its top
   where nothing says that threads lie below. Google Docs and Word step between comments the same
-  way.
+  way. An arrow carries the pink dot after its count where a thread that way holds a new answer,
+  as the file tree does, so the developer reading elsewhere in the file sees which way the answer
+  lies.
 - **Compact and Clear lie in the menu of the context used,** named as actions on Claude Code's
   conversation, as beside Resolve they read as taking a thread away.
 - **Clear comments, not Resolve all,** as it deletes the threads, and the word names the comments so
