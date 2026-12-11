@@ -107,9 +107,9 @@ sequenceDiagram
   W->>M: spot's tool: the result, once the file is changed
   M->>B: the result
   Note over W: The worker checks, commits, and pushes its change, and writes to the thread only where that fails
-  W->>M: it ends
+  W->>M: it ends, with its handover note for the main loop
   M->>B: the comment done
-  M->>S: a record of the exchange, with no turn
+  M->>S: the handover note, with no turn
   M->>W: start the next comment in the file's queue
   B-->>P: the thread, with each message and where the comment stands
   opt the worker fails, or the user stops it
@@ -259,8 +259,15 @@ sequenceDiagram
   comment's.\
   Over: one change at a time across the repository, as spot 0.3.0 held each by refusing the main
   loop's Agent call, which Claude Code showed as an error (issue #207).
-- **spot's note goes to each worker in the prompt that the mod starts it with.** The mod writes the
-  prompt, so the note reaches every worker on every version of Claude Code.
+- **spot's agent `worker` holds what each worker needs to know: what spot is, what the user
+  expects of the page, and why, and the mod starts each worker as that agent.** Claude Code makes
+  the agent's body the worker's system prompt, so it reaches every worker on every version of
+  Claude Code, and the mod's prompt carries only the comment.
+- **`/spot:up` tells the main loop what spot is: workers take the page's comments, change files and
+  commit and push them while the main loop works, and each one's handover note comes into its
+  conversation.** The main loop then neither takes on a comment again nor writes over a worker's
+  change, and answers the user's questions on the page from the notes. `/spot:up` gives it as a
+  part that its skill links, which comes back whole after `/compact`.
 - **A worker writes to its thread only by spot's tool, and the mod finds the thread by the worker
   that calls it.** Each message lands in the thread of the comment that the worker works on, with
   nothing to match by words, and stays there in the order it came. The worker writes a first word
@@ -281,10 +288,11 @@ sequenceDiagram
 - **Each comment shows where it stands, waiting, doing, or done, in its thread and on its folded
   row.** The user sees which comments are still to come without opening each thread. Only the mod
   holds the queues and the workers, so it posts each state.
-- **As each worker ends, the mod adds to the main loop's conversation, with no turn, the record of
-  its exchange: the comment or reply, its file and lines, and each message that the worker wrote
-  to the thread.** The main loop then knows what the page said and what changed when the user next
-  talks in the terminal, and its own work goes on undisturbed.
+- **Each worker ends with a handover note for the main loop, and the mod adds it to the main
+  loop's conversation as it stands, with no turn: what the user asked on which file and lines,
+  what the worker changed, and what it left open.** The main loop then knows what the page said
+  and what changed when the user next talks in the terminal, and its own work goes on undisturbed.
+  The worker writes the note, as only it knows what it left open.
 - **A permission request of a worker shows as a card in its comment's thread, the terminal's
   dialog stays open beside it where Claude Code shows one, and the first answer counts.** The user
   answers where they work, and a worker, whose request shows no dialog while a hook may still
