@@ -18,13 +18,22 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "002",
+      "task": "Mend rn's prompt best practice on the two points of PR #218's comment 7617857285: say in one phrase that the people who get the AI's result are those who finally act on it, even where it reaches them through other roles; and make How you judge a condition of its own, apart from N5, asking that the values stand in their own section and each carries its reason.",
+      "kind": "meta",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #217, with plugins/rn/domain/orchestrator.md, its How you lead part above all, as the model.",
     "The best practice's change is written by the criterion of #215 (#199): no comment or document but the purpose, the intent, the reason, and the policy.",
     "The user reads the changed best practice's diff once made, before it goes on; the work's last check reads the whole diff and cuts whatever is trivial.",
-    "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change to rn's CHANGELOG under Unreleased."
+    "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change to rn's CHANGELOG under Unreleased.",
+    "The people who get the AI's result are those who finally act on it, even where it reaches them through other roles, such as rn's generator and evaluator, whose results reach the user through the orchestrator.",
+    "How you judge is a condition of its own, apart from N5, asking that the values stand in their own section and each carries its reason, as one condition asks one thing. Its renumbering of the later conditions must still merge with PR #215, which changes an item of N13."
   ],
   "rn": "0.16.0"
 }
