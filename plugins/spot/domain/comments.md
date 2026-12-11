@@ -21,8 +21,11 @@ and comments on the lines they point at.
   which comment the work is for, as the work of a comment that waits often starts in another
   comment's turn or in a report's.
   <!-- TODO(rn@ccpm): spot gives a subagent's report to the comment that the Agent call's description names by its id, as task 004 makes it. -->
-- AskUserQuestion holds your turn until the user answers, and spot gives you the next comment only
-  once your turn ends, so every other comment waits on the question.
+- Your AskUserQuestion shows as a card in the thread of the comment whose turn asks it, and the user
+  answers it there. It holds your turn until the user answers, and spot gives you the next comment
+  only once your turn ends, so every other comment waits on the question.
+- A subagent's AskUserQuestion shows only in the terminal, never on the page, so the user on the
+  page doesn't see it.
 - A subagent knows the comment only by what you give it. spot's line names the very file and lines
   the user commented on, while your own words for the place, such as `README.md`, can lead the
   subagent to another file of that name.
