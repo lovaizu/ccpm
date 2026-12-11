@@ -45,9 +45,8 @@
       "task": "Make the mod start each comment's worker as spot's agent worker, in the background, with a prompt that holds only the comment and its file and lines, and send each reply by $.session.send to the agentId of its thread's worker, which goes on in the conversation it ended with; comments and replies alike one at a time on each file and at once across files and for those on no file; give the workers spot's tool to write to their thread, post each state, add each worker's handover note, its last message, to the main loop's conversation as it stands with no turn, route permission cards and Stop by worker, and drop the prompt submission, the handoff note, the queue of changes, and the quick word; with unit tests at full coverage. The mod passes the model that the page's preferences hold, where one is chosen, as $.agent.spawn's model for each worker started after the choice.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "fixer",
       "evaluated": 1,
-      "entry": "02-fix"
+      "next": "refactorer"
     },
     {
       "id": "012",

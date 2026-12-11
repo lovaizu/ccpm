@@ -199,7 +199,6 @@ async function sendReply(
   return sent.isDelivered ? undefined : `the thread's worker didn't take the reply: ${sent.reason}`;
 }
 
-// A work that can't start ends failed, and the next on its file starts in its place.
 async function startWork($: EngineInterface, state: State, work: Asked): Promise<void> {
   let failed: string | undefined;
   try {
@@ -478,8 +477,9 @@ export const register: Register = (on) => {
   on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
 
-  // The thread is that of the comment or reply that the calling worker works on.
-  on("tool.run", { tool: "mcp__spot__thread" }, async ($, e) => {
+  // Served at tool.call, ahead of the permission check, as a worker writes only to its own thread:
+  // a card that asked for each message would hold the thread silent until the user allowed it.
+  on("tool.call", { tool: "mcp__spot__thread" }, async ($, e) => {
     const work = e.agentId === undefined ? undefined : state.workers.workOf(e.agentId);
     if (work === undefined) {
       return { deny: "spot: only a worker that spot started on a comment writes to a thread." };

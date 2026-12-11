@@ -65,7 +65,7 @@ async function afterTheHook(engine: Engine): Promise<void> {
 
 async function threadSays(engine: Engine, input: Record<string, unknown>): Promise<unknown> {
   const { text: _, ...call } = eventOf("tool.run, thread of a worker");
-  return engine.raise("tool.run mcp__spot__thread", { ...call, ...input });
+  return engine.raise("tool.call mcp__spot__thread", { ...call, ...input });
 }
 
 test("Given no model chosen on the page, when a comment comes, then a worker starts as spot's agent with the comment and its place as its prompt, in the session's model, the page hears the comment was taken, and it stands doing", async () => {
@@ -417,12 +417,12 @@ test("Given a worker that the session can't reach, when a reply to its thread co
   ]);
 });
 
-test("Given a comment's worker at work, when it writes words to its thread, then they go to the comment's thread and the tool says so", async () => {
+test("Given a comment's worker at work, when it writes words to its thread, then they go to the comment's thread with no permission asked, and the tool says so", async () => {
   const engine = await started();
   await up(engine);
   await commentWorking(engine);
   const written = await engine.raise(
-    "tool.run mcp__spot__thread",
+    "tool.call mcp__spot__thread",
     eventOf("tool.run, thread of a worker"),
   );
   expect([written, postedTo(engine, "/messages")]).toEqual([
@@ -473,7 +473,7 @@ test("Given the main loop, which works on no comment, when it calls the tool, th
   await commentWorking(engine);
   const { agentId: _, ...ofMainLoop } = eventOf("tool.run, thread of a worker");
   expect([
-    await engine.raise("tool.run mcp__spot__thread", ofMainLoop),
+    await engine.raise("tool.call mcp__spot__thread", ofMainLoop),
     postedTo(engine, "/messages"),
   ]).toEqual([
     { deny: "spot: only a worker that spot started on a comment writes to a thread." },
