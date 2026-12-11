@@ -27,15 +27,16 @@
       "task": "In an HTML file, a mouse selection inside the frame opens the comment form at once on the source lines of the elements it spans, carrying the selected text, as the frame posts the selection to the page; the logic is held by unit tests.",
       "kind": "code",
       "refactor": "refactor-code",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor"
     },
     {
       "id": "005",
       "task": "dev/spot/DESIGN.md and dev/spot/architecture.md, each in its own form, tell that a mouse selection of text on any view opens the comment form on it, and how the selection reaches the prompt, the HTML frame's included.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -52,7 +53,8 @@
     "While a role writes code, the commits of other roles wait to be pushed with it, as the checks before a push run on the working tree and fail on half-made code; no hook is skipped.",
     "Task 002's Round 2 holds. A test that the place's name leaves out the selected text, and a clearer refusal of text sent with no lines, stay out, as the place's name reads only the lines and the page sends a selection only with the lines it found.",
     "Task 003's Round 1 holds. How a selection opens the form and how the quote shows get no test of their own, unit or E2E, as the user checks the experience by trying it on the page and unit tests hold the logic alone; its refactoring puts diffPicker's doc comment back above diffPicker, which the new sideOf took.",
-    "Task 004's Round 1 is made again on one finding: the frame posts a selection on any click while text stays selected, so a later click in the file, such as a deck's Next, opens the form again on the old words; only the click that ends the user's selection opens the form."
+    "Task 004's Round 1 is made again on one finding: the frame posts a selection on any click while text stays selected, so a later click in the file, such as a deck's Next, opens the form again on the old words; only the click that ends the user's selection opens the form.",
+    "Task 004's Round 2 holds."
   ],
   "rn": "0.16.0"
 }
