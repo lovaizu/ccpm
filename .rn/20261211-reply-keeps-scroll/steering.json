@@ -23,9 +23,9 @@
       "task": "Stop the page moving as an update arrives in a thread: the open card scrolls into view only as it opens, a unit test fails where an update to any thread scrolls the page, and spot's CHANGELOG says so under Unreleased; the edge's arrow's mark and seeing an open card's answers only in view stay as TODO(rn@ccpm) marks for the next task.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "orchestrator",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "002",
@@ -39,7 +39,8 @@
     "The work answers issue #206.",
     "The user checks the UX by trying it on spot's page, and what logic can show, unit tests show.",
     "The work takes both the stop of the page's move and the mark of where a reply lands, as #206's Desired state says.",
-    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot."
+    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
+    "Task 001's Round 1 holds in its source and tests, but plugins/spot/dist, from which users run the page and the user tries it, wasn't built; Round 2 builds and commits it as dev/spot/README.md says, so that the dist job of CI passes."
   ],
   "rn": "0.16.0"
 }
