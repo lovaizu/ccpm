@@ -47,7 +47,6 @@ def home(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> str:
 
 @pytest.fixture
 def double(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> claude_double.Double:
-    """The double of claude, which answers nothing until a case gives it answers."""
     double = claude_double.Double(os.path.join(str(tmp_path), "claude"))
     monkeypatch.setenv("PATH", double.path + os.pathsep + os.environ["PATH"])
     monkeypatch.setenv(claude_double.FOLDER, double.folder)
@@ -70,11 +69,8 @@ def api_dir(tmp_path: Any) -> str:
 
 
 class Clock:
-    """A clock that moves only as overnight sleeps or waits, doing `during_sleep` first on each.
-    Once each thread of the case's runner, the case's own and each that the clock finds started
-    after it, sleeps or waits for an event not set, the clock moves to the first moment that one of
-    them wakes at, so that a run of Claude Code takes no time on it, and the works that run at once
-    wake in the order of their moments."""
+    """The case's own clock, so that a run of Claude Code takes no time on it, and the works that
+    run at once wake in the order of their moments."""
 
     def __init__(self) -> None:
         self.time = START
@@ -125,7 +121,7 @@ def folders(top: str, count: int) -> list[str]:
 
 
 def add_to_queue(work_dir: str, prompt: str, retries: int, start: datetime | None = None) -> str:
-    """Adds a work to the queue as the command does, but with no runner to run it."""
+    """For a case that needs a work in the queue with no runner to run it."""
     record_dir = record.start(START, work_dir)
     with queue.held() as held:
         entry = queue.Entry(record_dir, work.Work(work_dir, TOOLS, prompt, retries), start)
@@ -148,7 +144,6 @@ def cwds(double: claude_double.Double) -> list[str]:
 
 
 def first_line(record_dir: str) -> str:
-    """The first line of the work's log, which says when its first run started."""
     return log_of(record_dir).splitlines()[0]
 
 

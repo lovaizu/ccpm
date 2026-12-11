@@ -16,7 +16,6 @@ from typing import Any
 
 RECORDED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recorded")
 RECORDS = ("claude-2.1.332.jsonl", "claude-manual.jsonl")
-# The answers the double gives, by the start of each record's event.
 DONE = "done: the work's first run ends with no error"
 RESUMED = "done: a run that goes on in the same conversation by --resume ends with no error"
 NO_CONVERSATION = "stopped: --resume names a conversation that isn't there"
@@ -26,15 +25,13 @@ NO_IS_ERROR = "stopped: exit 0 with a result that doesn't say is_error"
 # Not a record: the run is killed by a signal, as the system does to a process it stops, so that
 # claude gives no word.
 KILLED = "killed"
-# The conversation that every record's run went on in.
 SESSION_ID = "6b538ff6-84dd-497c-9d36-7d705fb56125"
-# The result that the records of the usage limit hold.
 LIMIT_TEXT = "You've hit your limit · resets 4am (Asia/Tokyo)"
 NO_CONVERSATION_TEXT = "No conversation found with session ID: 00000000-0000-4000-8000-000000000000"
 FOLDER = "OVERNIGHT_CLAUDE_DOUBLE"
 _ANSWERS = "answers.json"
 _CALLS = "calls.jsonl"
-# The file whose lock lets one run at a time take its answer, as runs in other folders come at once.
+# Locked, as runs in other folders come at once.
 _LOCK = "lock"
 _ANY = ""
 
@@ -62,13 +59,10 @@ class Double:
         self.answer()
 
     def answer(self, *events: str) -> None:
-        """Has the next runs answer with `events`, one each, in order, and forgets the answers that
-        `answer_in` gave."""
         self._write({_ANY: list(events)})
 
     def answer_in(self, work_dir: str, *events: str) -> None:
-        """Has the runs in `work_dir` answer with `events`, one each, in order, apart from the runs
-        in other folders, as works in other folders run at once in any order."""
+        """Kept apart by folder, as works in other folders run at once in any order."""
         with open(os.path.join(self.folder, _ANSWERS), encoding="utf-8") as f:
             answers = json.load(f)
         answers[work_dir] = list(events)
@@ -79,8 +73,6 @@ class Double:
             json.dump(answers, f)
 
     def calls(self) -> list[dict[str, Any]]:
-        """Each run it was asked, in order: its `args`, its `stdin`, its `cwd`, and its `sid`, the
-        session of processes it ran in."""
         path = os.path.join(self.folder, _CALLS)
         if not os.path.exists(path):
             return []

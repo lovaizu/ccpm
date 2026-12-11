@@ -48,7 +48,6 @@ TASKS = [
         "refactor": "refactor-doc",
     },
 ]
-# The ids that `steering aim` gives the command's task and the guide's, in that order.
 COMMAND_ID = "001"
 GUIDE_ID = "002"
 IDS = (COMMAND_ID, GUIDE_ID)
@@ -92,7 +91,6 @@ def steering(ids: tuple[str, ...] = IDS, stage: str | None = None, **fields: Any
 
 
 def target_of(value: dict[str, Any]) -> dict[str, Any]:
-    """The walkthrough's target solution in a steering or an aim, the one that `ost` marks."""
     return value["ost"]["opportunities"][0]["solutions"][0]
 
 
@@ -107,7 +105,6 @@ def practice(kind: str) -> dict[str, Any]:
 
 
 def judged_by(kind: str) -> dict[str, Any]:
-    """What an evaluator judges by, as practice.judged's contract names it."""
     goal = practice(kind)["goal"]
     return {
         "what": goal["what"],
@@ -168,8 +165,7 @@ def work_with_origin(folder: str, name: str) -> WorkPlace:
 def committed_steering(
     worktree: str, name: str, value: Any, when: str = "2026-11-26T09:00:00"
 ) -> None:
-    """Commits the work's steering as made at the time given, as each piece of work's branch is
-    ordered by their last commit's time."""
+    """The time is given, as each piece of work's branch is ordered by its last commit's time."""
     write_json(os.path.join(worktree, ".rn", name, "steering.json"), value)
     git(worktree, "add", "-A")
     env = {**os.environ, "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when}

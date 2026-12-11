@@ -35,7 +35,6 @@ def call(work: WorkPlace, *argv: str, words: str = "") -> tuple[int, str, str]:
 
 
 def unchanged(work: WorkPlace) -> bool:
-    """Whether the work's worktree holds nothing but what was committed, as no script commits."""
     return git(work.worktree, "status", "--porcelain") == ""
 
 
@@ -225,7 +224,6 @@ def given(made: WorkPlace, role: str, *things: tuple[str, str]) -> str:
 
 
 def kept(made: WorkPlace, place: str, folder: str) -> list[tuple[str, str]]:
-    """What each role but the evaluator is given beside the worktree and the task."""
     return [("Steering", made.steering), ("Kind", "code"), (place, folder)]
 
 

@@ -17,8 +17,7 @@ def requested(
     transcript: str | None = "/t/abc123.jsonl",
     mode: str | None = "bypassPermissions",
 ) -> tuple[int, str, str]:
-    """What the hook gives where Claude Code would ask the user to approve the call, with `agent`
-    None where the conversation itself calls the tool."""
+    """`agent` None stands for the conversation itself calling the tool."""
     hook: dict[str, Any] = {
         "session_id": "abc123",
         "cwd": "/",
