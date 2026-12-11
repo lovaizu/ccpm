@@ -1,0 +1,8 @@
+{"at":1796956760310,"kind":"did","name":"open the page","passed":true}
+{"at":1796956760548,"kind":"did","name":"open README.md","passed":true}
+{"at":1796956760790,"kind":"did","name":"drag the file list's border right","passed":true,"saw":{"files":356}}
+{"at":1796956760806,"kind":"did","name":"widen the window","passed":true,"saw":{"window":1800,"lane":454.046875}}
+{"at":1796956761019,"kind":"did","name":"drag the lane's border left, holding it","passed":true,"saw":{"before":454.046875,"pointer":1295.453125}}
+{"at":1796956761024,"kind":"then","name":"the lane takes the width that the border shows during the drag","passed":true,"saw":{"width":504.046875,"dragged":504.046875}}
+{"at":1796956761069,"kind":"did","name":"release the lane's border","passed":true}
+{"at":1796956761074,"kind":"then","name":"the lane keeps that width once the drag ends","passed":false,"error":"{\"width\":1086.3125,\"dragged\":504.046875,\"kept\":[504,504,560,622,691,768,854,949,1055,1086]}\n\nexpect(received).toBeCloseTo(expected, precision)\n\nExpected: 504.046875\nReceived: 1086.3125\n\nExpected precision:    0\nExpected difference: < 0.5\nReceived difference:   582.265625"}

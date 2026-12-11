@@ -3,7 +3,7 @@
 import { expect, test } from "bun:test";
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { GOLDEN_PATH, PR_DIFF, PR_RENDERED, QUESTION, type Case } from "../../e2e/case";
+import { GOLDEN_PATH, LANE_WIDTH, PR_DIFF, PR_RENDERED, QUESTION, type Case } from "../../e2e/case";
 import { CHECKS } from "../../e2e/checks";
 import { DECISION, reportOf, textOf } from "../../e2e/report";
 import { newFolder } from "../folders";
@@ -33,6 +33,23 @@ function rendered(records: string, name: string): void {
   run(records, name, PR_RENDERED);
 }
 
+// The lane's width's pilot ran on the page whose lane outgrew the drag, so a run of it that passed
+// is its copy with its last Then held, as a page that keeps the width would record it.
+function dragged(records: string, name: string): string {
+  const folder = run(records, name, LANE_WIDTH);
+  const page = join(folder, "page.jsonl");
+  const lines = readFileSync(page, "utf-8")
+    .split("\n")
+    .filter((line) => line !== "");
+  const { error: _error, ...last } = JSON.parse(lines.at(-1) ?? "");
+  lines[lines.length - 1] = JSON.stringify({ ...last, passed: true, saw: { width: 504 } });
+  writeFileSync(page, `${lines.join("\n")}\n`);
+  const runPath = join(folder, "run.json");
+  const ran = JSON.parse(readFileSync(runPath, "utf-8"));
+  writeFileSync(runPath, JSON.stringify({ ...ran, end: { status: "passed" } }));
+  return folder;
+}
+
 function failAt(folder: string, failed: number): void {
   const page = join(folder, "page.jsonl");
   const lines = readFileSync(page, "utf-8").split("\n").slice(0, failed);
@@ -51,6 +68,7 @@ test("Given three runs of each case that ran as meant and passed, when the repor
   for (const name of ["q-a", "q-b", "q-c"]) asked(records, name);
   for (const name of ["r-a", "r-b", "r-c"]) reviewed(records, name);
   for (const name of ["s-a", "s-b", "s-c"]) rendered(records, name);
+  for (const name of ["w-a", "w-b", "w-c"]) dragged(records, name);
   const report = reportOf(records);
   expect(report.holds).toBe(true);
   expect(report.counted).toEqual([
@@ -66,6 +84,9 @@ test("Given three runs of each case that ran as meant and passed, when the repor
     "s-a",
     "s-b",
     "s-c",
+    "w-a",
+    "w-b",
+    "w-c",
   ]);
   expect(report.leftOut).toEqual([]);
   expect(
@@ -74,7 +95,7 @@ test("Given three runs of each case that ran as meant and passed, when the repor
       values: values.map(({ step, passed }) => ({ step, passed })),
     })),
   ).toEqual(
-    [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED].map((played) => ({
+    [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED, LANE_WIDTH].map((played) => ({
       slug: played.slug,
       values: thensOf(played).map((step) => ({ step, passed: 3 })),
     })),
@@ -99,6 +120,11 @@ test("Given three runs of each case that ran as meant and passed, when the repor
     "s-b/page.jsonl:6 passed",
     "s-c/page.jsonl:6 passed",
   ]);
+  expect(report.cases[4]?.values[1]?.places).toEqual([
+    "w-a/page.jsonl:8 passed",
+    "w-b/page.jsonl:8 passed",
+    "w-c/page.jsonl:8 passed",
+  ]);
 });
 
 test("Given runs of the golden path alone, when the report counts them, then it doesn't hold, as the other cases ran in none", () => {
@@ -111,6 +137,7 @@ test("Given runs of the golden path alone, when the report counts them, then it 
     { slug: QUESTION.slug, runs: 0 },
     { slug: PR_DIFF.slug, runs: 0 },
     { slug: PR_RENDERED.slug, runs: 0 },
+    { slug: LANE_WIDTH.slug, runs: 0 },
   ]);
 });
 
@@ -120,12 +147,13 @@ test("Given a run that stopped before its end beside one that passed, when the r
   asked(records, "q");
   reviewed(records, "r");
   rendered(records, "s");
+  dragged(records, "w");
   const stopped = run(records, "b");
   const { end: _end, ...ran } = JSON.parse(readFileSync(join(stopped, "run.json"), "utf-8"));
   writeFileSync(join(stopped, "run.json"), JSON.stringify(ran));
   const report = reportOf(records);
   expect(report.holds).toBe(false);
-  expect(report.counted).toEqual(["a", "q", "r", "s"]);
+  expect(report.counted).toEqual(["a", "q", "r", "s", "w"]);
   expect(report.leftOut).toEqual([
     { run: "b", faults: [{ check: CHECKS.ended, place: "b/run.json:end", said: "ended as none" }] },
   ]);
@@ -165,9 +193,10 @@ test("Given a run of each case that passed, when the report is written, then it 
   asked(records, "q");
   reviewed(records, "r");
   rendered(records, "s");
+  dragged(records, "w");
   const text = textOf(reportOf(records));
   expect(text).toStartWith(`${DECISION}\nAnswer: yes`);
-  for (const played of [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED]) {
+  for (const played of [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED, LANE_WIDTH]) {
     const at = text.indexOf(`${played.slug}: 1 of 1 runs counted`);
     expect(at).toBeGreaterThan(-1);
     for (const step of thensOf(played))
@@ -177,4 +206,21 @@ test("Given a run of each case that passed, when the report is written, then it 
   expect(text).toContain("  q/page.jsonl:8 passed");
   expect(text).toContain("  r/page.jsonl:13 passed");
   expect(text).toContain("  s/page.jsonl:12 passed");
+  expect(text).toContain("  w/page.jsonl:8 passed");
+});
+
+test("Given the lane's width's pilot, whose lane outgrew the drag, when the report counts it, then it counts the run, and the Then after the drag holds in 0 of 1 at its line", () => {
+  const records = newFolder();
+  run(records, "w", LANE_WIDTH);
+  const report = reportOf(records);
+  expect(report.holds).toBe(false);
+  expect(report.counted).toEqual(["w"]);
+  const [during, after] = report.cases[4]?.values ?? [];
+  expect(during).toEqual({
+    step: thensOf(LANE_WIDTH)[0] ?? "",
+    passed: 1,
+    places: ["w/page.jsonl:6 passed"],
+  });
+  expect(after?.passed).toBe(0);
+  expect(after?.places[0]).toStartWith("w/page.jsonl:8 failed: ");
 });

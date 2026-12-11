@@ -21,7 +21,9 @@
     {
       "id": "001",
       "task": "Reproduce in real Chromium, by a Playwright test of spot's page, the lane of threads growing wider than the user drags it during a drag of its border, and find what makes it grow; the test fails on the page as it is now.",
-      "kind": "test-implementation"
+      "kind": "test-implementation",
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "002",
@@ -36,7 +38,8 @@
     "The cause is reproduced and found in real Chromium before any fix: once task 001 shows it, the work stops and reports how it reproduces and what causes it to the user, and the means of the fix is settled after that report.",
     "A Playwright test in real Chromium reproduces the fault, as the unit tests' happy-dom lays nothing out; it drags the border in the state that makes the lane grow, and checks that the lane takes the width that the pointer shows and keeps it once the drag ends.",
     "The user checks the UX by dragging the border on spot's page; what logic decides is checked by unit tests, and the layout by the Playwright test; the repository's checks pass.",
-    "The fix adds a Fixed line under Unreleased in plugins/spot/CHANGELOG.md and raises no version, as the user releases spot in batches."
+    "The fix adds a Fixed line under Unreleased in plugins/spot/CHANGELOG.md and raises no version, as the user releases spot in batches.",
+    "The E2E report that the checks before a push run answers no while task 001's case fails on the page as it is, so task 001 is committed as it ends and pushed with task 002 once the checks pass; no hook is skipped."
   ],
   "rn": "0.16.0"
 }

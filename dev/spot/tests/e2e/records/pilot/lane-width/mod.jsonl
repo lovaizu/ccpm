@@ -1,0 +1,10 @@
+{"at":1796956760217,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1796956760468,"kind":"took","id":"d4f2e29a-2ef6-4674-bf58-3ed68220bf4f","command":"tree","params":{}}
+{"at":1796956760478,"kind":"ran","script":"tree","exitCode":0}
+{"at":1796956760478,"kind":"posted","path":"/results","body":{"id":"d4f2e29a-2ef6-4674-bf58-3ed68220bf4f","result":{"paths":["README.md","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
+{"at":1796956760478,"kind":"took","id":"1af1fb14-b7e6-4a27-a08d-28d1cdaf5c83","command":"keys","params":{}}
+{"at":1796956760487,"kind":"ran","script":"keys","exitCode":0}
+{"at":1796956760488,"kind":"posted","path":"/results","body":{"id":"1af1fb14-b7e6-4a27-a08d-28d1cdaf5c83","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
+{"at":1796956760719,"kind":"took","id":"5c1c0457-8aea-4708-921d-81b506021501","command":"file","params":{"path":"README.md"}}
+{"at":1796956760729,"kind":"ran","script":"file","exitCode":0}
+{"at":1796956760730,"kind":"posted","path":"/results","body":{"id":"5c1c0457-8aea-4708-921d-81b506021501","result":{"lines":["# tidy","","tidy trims the spaces at the ends of lines and the blank lines at the end of your text files.","","## Installation","","Install tidy with pip:","","```console","pip install tidy","```","","## Usage","","Give tidy the files to trim:","","```console","tidy notes.txt","```","","## Options","","| Option | What it does |","| --- | --- |","| `--check` | Lists the files that tidy would change, and changes none |","| `--tabs` | Turns the tabs at the start of each line into four spaces |"]}},"status":204}

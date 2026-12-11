@@ -179,8 +179,30 @@ export const PR_RENDERED = {
   steps: PR_DIFF.steps.filter((step) => step.name !== "show its source"),
 } as const satisfies Case;
 
+/**
+ * The lane's width: the user keeps the file list at a width, the window grows wider, and the user
+ * drags the border of the lane of threads. It sends no message.
+ */
+export const LANE_WIDTH = {
+  slug: "lane-width",
+  title:
+    "Given tidy's README with the file list kept at a width, and the window made wider after, when the user drags the border of the lane of threads, then the lane takes the width that the border shows and keeps it once the drag ends",
+  project: DEMO,
+  messages: [],
+  steps: [
+    { kind: "did", name: "open the page" },
+    { kind: "did", name: "open README.md" },
+    { kind: "did", name: "drag the file list's border right" },
+    { kind: "did", name: "widen the window" },
+    { kind: "did", name: "drag the lane's border left, holding it" },
+    { kind: "then", name: "the lane takes the width that the border shows during the drag" },
+    { kind: "did", name: "release the lane's border" },
+    { kind: "then", name: "the lane keeps that width once the drag ends" },
+  ],
+} as const satisfies Case;
+
 /** Each case, in the order the report gives them. */
-export const CASES: readonly Case[] = [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED];
+export const CASES: readonly Case[] = [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED, LANE_WIDTH];
 
 /** Gives the case whose spec's test bears the title `title`. */
 export function caseOf(title: string): Case {
@@ -209,4 +231,5 @@ export function promptOf(
 export type StepName =
   | (typeof GOLDEN_PATH.steps)[number]["name"]
   | (typeof QUESTION.steps)[number]["name"]
-  | (typeof PR_DIFF.steps)[number]["name"];
+  | (typeof PR_DIFF.steps)[number]["name"]
+  | (typeof LANE_WIDTH.steps)[number]["name"];

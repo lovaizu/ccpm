@@ -1,0 +1,18 @@
+{
+ "case": "Given tidy's README with the file list kept at a width, and the window made wider after, when the user drags the border of the lane of threads, then the lane takes the width that the border shows and keeps it once the drag ends",
+ "spot": "0.3.0",
+ "bun": "1.4.5",
+ "playwright": "1.65.2",
+ "chromium": "159.0.8154.6",
+ "claudeCode": "2.1.341",
+ "model": "claude-opus-5-5",
+ "start": {
+  "head": "2b72255009bc3a21a5e32a35333041aeb45e8f07",
+  "isClean": true,
+  "isWorkKept": false
+ },
+ "end": {
+  "status": "failed",
+  "error": "Error: {\"width\":1086.3125,\"dragged\":504.046875,\"kept\":[504,504,560,622,691,768,854,949,1055,1086]}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeCloseTo\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m, \u001b[22mprecision\u001b[2m)\u001b[22m\n\nExpected: \u001b[32m504.046875\u001b[39m\nReceived: \u001b[31m1086.3125\u001b[39m\n\nExpected precision:    0\nExpected difference: < \u001b[32m0.5\u001b[39m\nReceived difference:   \u001b[31m582.265625\u001b[39m"
+ }
+}

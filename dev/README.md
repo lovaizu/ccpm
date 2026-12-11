@@ -25,8 +25,9 @@ CI runs these checks on every push:
 - that each plugin works from its own folder, uses another plugin only through `dependencies`, and
   carries its LICENSE, by `dev/checks/scripts/standalone.py`
 - each plugin's unit tests, and that they run every line and branch of the plugins' code
-- spot's E2E test, which plays the golden path of spot's README, a question with no file open, and
-  the review of a pull request's diff in PR mode on its real server and page in Chromium
+- spot's E2E test, which plays the golden path of spot's README, a question with no file open, the
+  review of a pull request's diff in PR mode, and a drag of the lane of threads' border on its real
+  server and page in Chromium
 - the checks of the TypeScript and JavaScript in `dev/` and `plugins/`, set in the files of
   `dev/checks/typescript/`:
   - import cycles and a function more complex than one reading can follow, and, in spot's page, the
