@@ -12,13 +12,6 @@ import type { Frame } from "../file/textPick";
  */
 type LineKind = "change-deletion" | "change-addition" | "context" | "context-expanded";
 
-/**
- * Gives the function that tells the lines that a pick of the line numbered `line` on its side, of
- * the kind `kind`, selects, with their side: `old` for a removed line, `new` for any other. That is
- * `line` alone, where `extending` is false, or where the line picked before lies on the other side
- * or none was; or, where `extending` is true, as with Shift held, the lines from the line picked
- * before to `line`. Each function given keeps the line picked before of its own.
- */
 function sideOf(kind: string | undefined): "old" | "new" {
   return kind === "change-deletion" ? "old" : "new";
 }
@@ -35,6 +28,13 @@ export function framesOfDiff(root: ParentNode): Frame[] {
   });
 }
 
+/**
+ * Gives the function that tells the lines that a pick of the line numbered `line` on its side, of
+ * the kind `kind`, selects, with their side: `old` for a removed line, `new` for any other. That is
+ * `line` alone, where `extending` is false, or where the line picked before lies on the other side
+ * or none was; or, where `extending` is true, as with Shift held, the lines from the line picked
+ * before to `line`. Each function given keeps the line picked before of its own.
+ */
 export function diffPicker(): (line: number, kind: LineKind, extending: boolean) => LineRange {
   const linesOf = linePicker();
   // The side of the line picked before, which a pick with Shift extends from only on that side.

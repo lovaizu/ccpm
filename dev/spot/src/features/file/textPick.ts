@@ -34,13 +34,13 @@ export function selectedOf(selection: Selection): Selected | undefined {
  */
 export function framesIn(root: ParentNode, onDiff: boolean): Frame[] {
   return [...root.querySelectorAll<HTMLElement>("[data-start]")].map((element) => {
-    const sideOf = () => (element.closest('[data-side="old"]') === null ? "new" : "old");
+    const side = element.closest('[data-side="old"]') === null ? "new" : "old";
     return {
       element,
       lines: {
         start: Number(element.dataset.start),
         end: Number(element.dataset.end),
-        ...(onDiff && { side: sideOf() }),
+        ...(onDiff && { side }),
       },
     };
   });
@@ -61,6 +61,8 @@ function textIn(frame: Element, range: Range): string {
   return part.toString().replace(/\n$/, "");
 }
 
+// A selection in the diff's shadow tree comes as a StaticRange, from getComposedRanges(), which
+// can't tell the nodes it meets, so its bounds are taken into a Range of the frames' document.
 function liveOf(range: AbstractRange, frame: Element): Range {
   const live = frame.ownerDocument.createRange();
   live.setStart(range.startContainer, range.startOffset);
