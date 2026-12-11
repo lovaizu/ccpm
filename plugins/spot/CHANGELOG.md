@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Claude Code works on comments about different files, or about parts of one file far apart, side by side, and on comments about the same part one after another in the order you sent them.
+- Where a later comment changes work still under way for an earlier one, the result shows in the earlier comment's thread, and the later comment's answer points you there.
+
+### Fixed
+
+- On Claude Code 2.1.345, Claude Code answers each comment or reply at once, in a few plain sentences, and asks you to choose on a card in its thread.
+- While a comment waits for another comment's change, Claude Code's terminal shows no error.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added
