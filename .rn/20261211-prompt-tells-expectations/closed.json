@@ -142,6 +142,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Mend the third item of N5 in plugins/rn/domain/best-practices/meta/best-practice.json, which has `why` name a source only where it's a practitioner's way of doing the work, so that it no longer reads as barring the ground that N3 now has each condition's why name, a widely accepted guide or what the people showed.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
