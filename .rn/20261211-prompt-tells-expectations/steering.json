@@ -28,12 +28,6 @@
   },
   "tasks": [
     {
-      "id": "018",
-      "task": "Mend plugins/rn/domain/best-practices/meta/best-practice.json so that N3's question also asks that each condition rests on a widely accepted guide of the kind or on what the deliverable's people showed, with its why naming that ground, as a best practice's evaluator judges by the condition's question alone and can't otherwise see a condition generalized from one example.",
-      "kind": "meta",
-      "next": "fixer"
-    },
-    {
       "id": "017",
       "task": "Remake the How you judge change of plugins/rn/domain/best-practices/prompt/template.md and best-practice.json by the changed meta. (1) Hold the prompt best practice against the four contexts of Anthropic's Be clear and direct guide, 'Give Claude contextual information': what the task's results will be used for, what audience the output is meant for, what workflow the task is part of and where it belongs in it, and what successful completion looks like. Map each onto the existing conditions and template notes, such as the Role, Steps, and Output ones, and add only what none of them holds, in the condition and the note where it belongs, never restating one. (2) Values are written only in a prompt whose AI decides forks in someone's place with no best practice for its own work, as rn's orchestrator decides for the user, and they're taken from what that person actually showed; every other prompt has none. Make the condition for that ask it only of such a prompt, and name its template section for what it holds, never 'How you judge'. Cut every part of the current change that rests on generalizing from the orchestrator, such as 'the people who finally act on the result'. Keep the renumbering mergeable with PR #215, which changes an item of the condition now N14 (main's N13). Update the CHANGELOG line of this change to say what it now does, in the user's terms.",
       "kind": "meta"

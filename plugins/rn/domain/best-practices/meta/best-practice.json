@@ -35,7 +35,7 @@
      {
       "id": "N3",
       "about": "necessary_conditions",
-      "what": "Does each necessary condition ask, as a yes-or-no question, whether the deliverable holds a state that its factor needs?",
+      "what": "Does each necessary condition ask, as a yes-or-no question, whether the deliverable holds a state that its factor needs, and rest on a widely accepted guide of the kind or on what the deliverable's people showed, with its `why` naming that ground?",
       "why": "The conditions are what the generator meets and the evaluator checks, so when each is a state that someone reading only the deliverable can confirm, every deliverable meets the same states, and every evaluator judges them the same way.",
       "items": [
        "To start from what practitioners of the kind agree on, search the widely accepted guides of the deliverable's kind, such as Anthropic's prompt engineering guides for a prompt, and write down each state of the deliverable that they ask for.",
