@@ -17,7 +17,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "003",
+      "task": "Fix spot's page so that the lane takes the width that the border shows during a drag and keeps it once the drag ends, with unit tests for what logic decides it, and a Fixed line under Unreleased in plugins/spot/CHANGELOG.md; the Playwright test of task 001 passes.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #205.",
@@ -26,7 +33,8 @@
     "The user checks the UX by dragging the border on spot's page; what logic decides is checked by unit tests, and the layout by the Playwright test; the repository's checks pass.",
     "The fix adds a Fixed line under Unreleased in plugins/spot/CHANGELOG.md and raises no version, as the user releases spot in batches.",
     "The E2E report that the checks before a push run answers no while task 001's case fails on the page as it is, so task 001 is committed as it ends and pushed with task 002 once the checks pass; no hook is skipped.",
-    "Task 001's Round 1 holds: the lane-width case fails on the page as it is, the lane keeping 504 px during the drag and growing to 1086 px once it ends. What makes it grow goes in the fix's commit and pull request, not in the test, as the test's people need it to fail on the fault and pass once fixed."
+    "Task 001's Round 1 holds: the lane-width case fails on the page as it is, the lane keeping 504 px during the drag and growing to 1086 px once it ends. What makes it grow goes in the fix's commit and pull request, not in the test, as the test's people need it to fail on the fault and pass once fixed.",
+    "Task 002 was closed as completed by the orchestrator's slip, with nothing made; task 003 takes its place."
   ],
   "rn": "0.16.0"
 }
