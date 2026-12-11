@@ -8,6 +8,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Mend rn's prompt best practice on the two points of PR #218's comment 7617857285: say in one phrase that the people who get the AI's result are those who finally act on it, even where it reaches them through other roles; and make How you judge a condition of its own, apart from N5, asking that the values stand in their own section and each carries its reason.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

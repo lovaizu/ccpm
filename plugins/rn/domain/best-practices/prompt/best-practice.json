@@ -65,12 +65,11 @@
     "necessary_conditions": [
      {
       "id": "N5",
-      "about": "Role, How you judge",
-      "what": "Does the prompt convey that the user gives the purpose and intent and decides, that the AI judges all that follows from them by the values that the people who get its result expect it to hold to, and how the AI hands back what's the user's?",
-      "why": "The user's purpose and intent stay the user's only if the AI hands them what's theirs, and the user isn't asked what their purpose already settles only if the AI judges the rest. A list of the user's choices makes the AI ask at each branch on the list and decide at each other, so the prompt conveys the intent, from which the AI tells a choice of the user's at a branch that the writer didn't foresee, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#balancing-autonomy-and-safety) have the AI act on its own and stop before an action that's hard to undo or touches what others share. Where no step names a case, the AI acts toward the people's purpose only if it knows what they expect of its result, so the prompt gives the few values that they hold to, each with its reason, by which the AI weighs such a case.",
+      "about": "Role",
+      "what": "Does the prompt convey that the user gives the purpose and intent and decides, that the AI judges all that follows from them, and how the AI hands back what's the user's?",
+      "why": "The user's purpose and intent stay the user's only if the AI hands them what's theirs, and the user isn't asked what their purpose already settles only if the AI judges the rest. A list of the user's choices makes the AI ask at each branch on the list and decide at each other, so the prompt conveys the intent, from which the AI tells a choice of the user's at a branch that the writer didn't foresee, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#balancing-autonomy-and-safety) have the AI act on its own and stop before an action that's hard to undo or touches what others share.",
       "items": [
        "To find what the task takes from the user, read each use of the product that the prompt's component takes part in, as agreed, and each question put to its role there, and write what the role gives the task, its purpose and intent, and what the AI judges from them, such as `The developer says what the change is for, and the AI chooses how to reach it`.",
-       "To give the AI what to judge by where no step names a case, take from the same uses what the people who get the AI's result are after, and write in How you judge each value that they would miss in the result without, with what it asks of the AI and why it brings them to their aim, such as `A first word at once, as the user waits on each comment and can't tell a slow answer from none`.",
        "To know what the AI hands back, decide from that intent what the purpose leaves open, such as options that serve it equally where the AI has no ground to pick one, and which actions of the task are hard to undo, touch what others share, or destroy something, as Anthropic's prompting best practices list them, such as a force push, a comment on a pull request, or deleting a branch.",
        "Write in the Role that intent with its reason, in place of a list of the user's choices, such as `The developer gives what the work is for, and decides it. Judge what follows from that yourself, and hand back only what it leaves open, or an action that's hard to undo or touches what others share, since the developer wants the work done without being asked what their purpose already says.`",
        "Write how what's the user's reaches them. A prompt that runs as a subagent can't talk to the person, so it ends with the result agreed for a question to its caller, with the point, the options, and its recommendation. A prompt that runs in the main conversation asks the person in a message, one choice at a time, so that the person decides each from its first lines."
@@ -78,6 +77,16 @@
      },
      {
       "id": "N6",
+      "about": "How you judge",
+      "what": "Does the prompt give, in How you judge apart from the Role, the few values that the people who finally act on the AI's result expect the AI to hold to, even where the result reaches them through other roles, each with its reason?",
+      "why": "Where no step names a case, the AI acts toward the people's purpose only if it knows what they expect of its result. Those people are the ones who act on the result last, not a role in between, as an AI that serves the role in between, such as by passing its check, drifts from what the people are after. Values mixed into the Role read as who the AI is, not as what it weighs a case by, so they stand in a section of their own, and each carries its reason, as the AI applies a value without one where its words fit, not where the people gain from it.",
+      "items": [
+       "To find whose values the AI holds to, follow its result through each use of the product that the prompt's component takes part in, as agreed, to the people who finally act on it, such as the developer whom a subagent's result reaches through the main conversation.",
+       "Write in How you judge each value that those people would miss in the result without, with what it asks of the AI and why it brings them to their aim, such as `A first word at once, as the user waits on each comment and can't tell a slow answer from none`."
+      ]
+     },
+     {
+      "id": "N7",
       "about": "Role, Steps",
       "what": "Does each step give its purpose, what holds once it ends and for whom, and its intent, why that's needed, leaving to the AI how to reach it, and does the last step reach a result that a check shows done?",
       "why": "An AI that knows what each step makes hold and why chooses how to reach it, puts its effort where the people gain most, and follows the purpose in a case that the step doesn't fit, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance) say the AI generalizes from the reason. A step written as actions, or as the questions to think through, gives the AI the writer's way instead of the purpose, so it takes that way where the case calls for another. The AI stops when its work looks done, so the last step gives a check that separates done from looking done, as Claude Code's [best practices](https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run) give the AI something to run that comes back pass or fail.",
@@ -94,7 +103,7 @@
       ]
      },
      {
-      "id": "N7",
+      "id": "N8",
       "about": "Steps",
       "what": "Does the prompt hold a rule only where its steps' purpose and intent can't hold it, with the reason from which the AI decides a case that the rule doesn't name?",
       "why": "An AI that holds what each step is for judges each case from it, while a rule makes its move turn on whether a case is on the rule or not, so it acts by what the rule names instead of judging, and rules that the AI could do without pile up. So a prompt carries purpose and intent, and holds a rule only where intent alone can't. A rule that a program or a hook can hold goes to a program or a hook. A rule that stays says what it's for, so that the AI applies it where the writer meant it, and judges a case that no rule names, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance) say: the AI generalizes from the reason.",
@@ -109,7 +118,7 @@
       ]
      },
      {
-      "id": "N8",
+      "id": "N9",
       "about": "the whole",
       "what": "Does every line change what the AI does toward the task?",
       "why": "Every line takes some of the AI's attention from the lines that matter, so prompt writers keep detail that the AI needs only in some runs in a file that it reads only then, as the [progressive disclosure](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) of the skill authoring best practices does.",
@@ -124,7 +133,7 @@
     "what": "What must hold holds on every run, whatever the AI's variance.",
     "necessary_conditions": [
      {
-      "id": "N9",
+      "id": "N10",
       "about": "Steps",
       "what": "Does a program do each step that has one right result?",
       "why": "The AI's judgment varies from run to run, which suits a step with many good ways and fails a step with one right result, so the skill authoring best practices give such a step to a [utility script](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) that the AI runs.",
@@ -134,7 +143,7 @@
       ]
      },
      {
-      "id": "N10",
+      "id": "N11",
       "about": "Steps",
       "what": "Can the AI take every action that the steps call for with the tools it may use?",
       "why": "Without the tool that an action needs, the AI can't take the step, however well the writer writes it.",
@@ -144,7 +153,7 @@
       ]
      },
      {
-      "id": "N11",
+      "id": "N12",
       "about": "the whole",
       "what": "Does the host refuse each tool that the task doesn't need, by the entry's list of tools?",
       "why": "A rule in words holds only while the AI follows it, so a slip of the AI can harm what lies outside the task unless the host refuses the tool. A hook holds each rule that a tool the task needs must keep.",
@@ -153,7 +162,7 @@
       ]
      },
      {
-      "id": "N12",
+      "id": "N13",
       "about": "Steps",
       "what": "Does a hook hold each rule that must hold on every run, with a test of the hook both where the AI keeps the rule and where it breaks it?",
       "why": "The AI keeps a rule on most runs, not on every run, while a rule that the host enforces holds on every run, as Claude Code's [best practices](https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions) hold a rule that can't have exceptions with a hook or a deny rule.",
@@ -170,7 +179,7 @@
     "what": "The caller can act on what the AI hands back.",
     "necessary_conditions": [
      {
-      "id": "N13",
+      "id": "N14",
       "about": "Steps, Output",
       "what": "Can the caller act on what comes back, in the form agreed for what it hands on, without asking the AI anything further?",
       "why": "The caller gets only what comes back, so a result that needs a follow-up question costs a round trip, and a result in a form the caller doesn't read stops the sequence there.",
@@ -183,7 +192,7 @@
       ]
      },
      {
-      "id": "N14",
+      "id": "N15",
       "about": "Output",
       "what": "Can the person decide from the first lines of each message that the AI writes to them?",
       "why": "The person approves from the conclusion and its grounds, and reads further only where these leave them unsure. The [inverted pyramid](https://www.nngroup.com/articles/inverted-pyramid/) puts the conclusion first.",
@@ -195,7 +204,7 @@
       ]
      },
      {
-      "id": "N15",
+      "id": "N16",
       "about": "Output",
       "what": "Does each claim that the AI reports rest on a check it ran on the real thing, with what it didn't check stated?",
       "why": "The caller can't tell a claim that the AI checked from one it guessed, and acts on both alike, so Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#minimizing-hallucinations-in-agentic-coding) have the AI open what a claim rests on before it makes the claim.",
@@ -210,7 +219,7 @@
     "what": "The writer knows from a real run how the prompt does in its product's use.",
     "necessary_conditions": [
      {
-      "id": "N16",
+      "id": "N17",
       "about": "the whole",
       "what": "Does the user's E2E run try the product that the prompt is part of, once its unit tests pass, with each place where it fails its people taken back to its cause?",
       "why": "The writer knows a prompt only by what the AI does with it, where the AI's variance and the faults of the design show. A test that runs the prompt on fixed scenes meets only the cases that its writer set up, and can't show whether the AI judges each new fact by the prompt's goal. The user's E2E run of the product as it ships, in which the user runs a real request and answers it as they would while the writer watches each reply, meets real facts one after another, so it shows how the AI judges.",

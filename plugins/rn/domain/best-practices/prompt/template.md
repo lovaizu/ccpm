@@ -19,8 +19,8 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<values>`: what the people who get the AI's result expect of it, as the few values that they
->   hold to: a sentence that the AI judges each case that its steps don't name by them, then a list
+> - `<values>`: what the people who finally act on the AI's result, even through other roles,
+>   expect of it, as the few values that they hold to: a sentence that the AI judges each case that its steps don't name by them, then a list
 >   that gives each value, what it asks of the AI, and why it brings the people to their aim.
 
 ## Steps

@@ -18,14 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "002",
-      "task": "Mend rn's prompt best practice on the two points of PR #218's comment 7617857285: say in one phrase that the people who get the AI's result are those who finally act on it, even where it reaches them through other roles; and make How you judge a condition of its own, apart from N5, asking that the values stand in their own section and each carries its reason.",
-      "kind": "meta",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #217, with plugins/rn/domain/orchestrator.md, its How you lead part above all, as the model.",
