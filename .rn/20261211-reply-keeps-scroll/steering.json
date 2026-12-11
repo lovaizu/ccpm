@@ -11,7 +11,8 @@
             "assumptions": [
               "The page moved because ThreadChat.tsx:123 scrolls the open card into view again each time the server sends a thread, as a run in Chromium showed; with that stopped, no other update moves the page.",
               "The marks that spot already shows, on a folded thread's row and in the file tree, with the mark on the edge's arrow, are enough for the user to find where a reply landed."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
