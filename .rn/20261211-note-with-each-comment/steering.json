@@ -39,12 +39,11 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "In a real session of Claude Code 2.1.345, check whether what /spot:up gave survives /compact, giving it again after the compact only where it's lost; whether the thread of a comment gets the text of the turn that takes a running subagent's report after the session told that subagent more (register.ts sets answering when the subagent starts); and whether inside rn, rn's orchestrator and spot's way of handling comments don't clash.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "orchestrator"
+      "id": "011",
+      "task": "plugins/spot/domain/comments.md says that a message to a running subagent names only the thread that subagent already answers, or a reply in that thread, so a later comment in another thread that changes the work under way gets only a short answer saying where the result will show.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix"
     },
     {
       "id": "010",
@@ -93,7 +92,9 @@
     "Round 3 of task 003 holds but for three facts that the README promises or that keep an answer from going astray, said as facts, not steps: what the user is after in an answer (the comment's language, the conclusion and one reason in one to three sentences, paths and code only when asked, what reads differently after a change), that an answer says what was left unchecked or open, and that a subagent knows the comment only by what the session gives it, so its own words for the place can lead to another file of that name.",
     "Round 1 of task 004 holds but for a comment whose work starts in another comment's or a report's turn: while that work runs, its thread must show it running, and Stop and Resolve must stop it, as they do for work started in the comment's own turn; and for the more items N4 (plugins/spot/server/thread.ts:71's stale comment), N5 (a test of stopping such work), and N7 (register.test.ts:918 checking only a count).",
     "Round 2 of task 004 holds but for a reply that goes on with the subagent that has its thread (comments.md), which every answer to a choice takes: where that subagent's next report and the turn's text land is untested and the mod forgets the subagent once it reported, so one fix makes the answer land in the reply's thread and tests it. A thread resolved before its waiting work starts, and one comment handed to two subagents, are left out, as comments.md leads the session away from both; they come back if the user's try shows them.",
-    "A subagent's next report goes to the thread that the latest Agent call or SendMessage to it names by id, the description's or the summary's start; a comment whose running subagent another thread takes over ends with its handoff sentence as its answer. Which thread a message names, such as a later comment's or the earlier one's, the session judges; task 005 checks in a real session whether that reads right."
+    "A subagent's next report goes to the thread that the latest Agent call or SendMessage to it names by id, the description's or the summary's start; a comment whose running subagent another thread takes over ends with its handoff sentence as its answer. Which thread a message names, such as a later comment's or the earlier one's, the session judges; task 005 checks in a real session whether that reads right.",
+    "Real sessions of Claude Code 2.1.345 showed: after /compact the skill came back but comments.md only as a path, and after /clear nothing, so spot's SessionStart hook has the session read comments.md again after either while the server runs; inside rn, rn's orchestrator and spot's page didn't clash.",
+    "The user decided that where a later comment in another thread changes work still running for an earlier comment, the result shows in the earlier comment's thread, and the later comment gets only a short answer saying where the result will show; a message to a subagent names its own thread or a reply in it."
   ],
   "rn": "0.16.0"
 }

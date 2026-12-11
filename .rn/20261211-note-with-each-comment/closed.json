@@ -40,6 +40,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "In a real session of Claude Code 2.1.345, check whether what /spot:up gave survives /compact, giving it again after the compact only where it's lost; whether the thread of a comment gets the text of the turn that takes a running subagent's report after the session told that subagent more (register.ts sets answering when the subagent starts); and whether inside rn, rn's orchestrator and spot's way of handling comments don't clash.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "closed": "completed"
     }
   ]
 }
