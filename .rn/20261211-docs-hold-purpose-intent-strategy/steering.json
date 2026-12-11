@@ -26,7 +26,8 @@
                 "target": true,
                 "assumptions": [
                   "A developer who fixes the code still finds in its comments each reason the code can't show, and reads no comment that says the code again."
-                ]
+                ],
+                "stage": "trying"
               }
             ]
           },
