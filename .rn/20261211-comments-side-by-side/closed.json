@@ -33,6 +33,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Add to dev/spot/architecture.md the decision that the page's choice decides the workers' model, the session's model by default, as the user switches on the spot, with the main loop unchanged, where the quality falls short or speed comes first.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -29,13 +29,13 @@ flowchart LR
   O["Other sites, such as a content delivery network (CDN)"]
   HK["Claude Haiku, through Claude Code's own client"]
   W[".spot/ at the repository's top"]
-  D["spot's data folder: the preferences and the socket"]
+  D["spot's data folder: the preferences, the workers' model among them, and the socket"]
   SK -->|"call the tools that start and stop the server"| M
-  M -->|"starts one for each comment and reply, with spot's note, one at a time on each file"| A
+  M -->|"starts one for each comment in the model that the page chose, and sends each reply to its thread's worker, one at a time on each file"| A
   A -->|"writes to its thread by spot's tool, then ends"| M
   M -->|"adds a record of each exchange to the conversation"| S
   M -->|"starts, with the token, the address, the port, the socket, and the data folder"| B
-  M -->|"over a Unix socket: pulls the page's commands and answers, posts where each comment stands, how its work ended, and each translation"| B
+  M -->|"over a Unix socket: pulls the page's commands and answers and the workers' model, posts where each comment stands, how its work ended, and each translation"| B
   M -->|"asks for one block of a file's prose in the page's language, with the block's form"| HK
   P -->|"with the token: sends comments, replies, comments sent again, answers to a card, blocks to translate, the view, and the preferences"| B
   B -->|"events: threads, results, the session, changed files"| P
@@ -263,6 +263,11 @@ sequenceDiagram
   expects of the page, and why, and the mod starts each worker as that agent.** Claude Code makes
   the agent's body the worker's system prompt, so it reaches every worker on every version of
   Claude Code, and the mod's prompt carries only the comment.
+- **The page's choice decides the workers' model: the session's model by default, or Opus, Sonnet,
+  or Haiku by its alias, and the mod starts each worker after the choice in that model.** Where a
+  worker's work falls short, or speed comes first, the user switches on the spot, and the main loop
+  goes on in its own model. spot's agent `worker` takes the session's model, so the default follows
+  the model that the user runs Claude Code with.
 - **`/spot:up` tells the main loop what spot is: workers take the page's comments, change files and
   commit and push them while the main loop works, and each one's handover note comes into its
   conversation.** The main loop then neither takes on a comment again nor writes over a worker's
@@ -346,8 +351,8 @@ sequenceDiagram
   but has nothing that listens, so the mod can't take a request from the browser or the server.
 - **The server keeps the work in `.spot/` at the repository's top, and the preferences in spot's
   data folder.** The threads and the view, the mode among them, belong to one repository, so the
-  next `/spot:up` there goes on where the user left off. The scheme, the language, and the widths
-  are the same in every repository. `.spot/` holds a `.gitignore` of its own.\
+  next `/spot:up` there goes on where the user left off. The scheme, the language, the widths, and
+  the workers' model are the same in every repository. `.spot/` holds a `.gitignore` of its own.\
   Over: a line in the user's `.gitignore`, which changes the user's repository.
 - **`claude --resume` starts the server again on the same address and port, with the same
   token.** A page left open links to the server again.\
