@@ -11,7 +11,8 @@
             "assumptions": [
               "The Playwright test in real Chromium makes the lane grow during a drag on spot 0.3.0's page, so what it reproduces is the fault that the user saw.",
               "Once fixed, the lane follows the pointer and keeps its width in that test and in the user's drags on the page."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
