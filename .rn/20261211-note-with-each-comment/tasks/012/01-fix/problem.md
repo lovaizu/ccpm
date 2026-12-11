@@ -1,0 +1,1 @@
+plugins/spot/CHANGELOG.md's Fixed entry "On Claude Code 2.1.345, Claude Code answers each comment or reply at once, in a few plain sentences, and asks you to choose on a card in its thread." claims the card, which no check on this branch showed and plugins/spot/domain/comments.md leaves to the session's judgment. Cut that claim, keeping the rest of the entry.

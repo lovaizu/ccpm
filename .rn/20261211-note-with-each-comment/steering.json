@@ -42,12 +42,16 @@
       "id": "008",
       "task": "spot's architecture (dev/spot/architecture.md) says how the comments' work now goes: no queue of the mod's, the session's Agent call naming its comment by id, and what /spot:up gives the session, in place of what it says of changes one at a time and the note with each comment.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
-      "id": "007",
-      "task": "spot's CHANGELOG says under Unreleased what the user meets anew: answers as the README says on Claude Code 2.1.345, and changes to different files going at once with no error in the terminal.",
-      "kind": "general"
+      "id": "012",
+      "task": "spot's CHANGELOG claims only what this branch showed of the answers on Claude Code 2.1.345.",
+      "kind": "general",
+      "next": "fixer"
     }
   ],
   "decisions": [
@@ -75,7 +79,9 @@
     "A subagent's next report goes to the thread that the latest Agent call or SendMessage to it names by id, the description's or the summary's start; a comment whose running subagent another thread takes over ends with its handoff sentence as its answer. Which thread a message names, such as a later comment's or the earlier one's, the session judges; task 005 checks in a real session whether that reads right.",
     "Real sessions of Claude Code 2.1.345 showed: after /compact the skill came back but comments.md only as a path, and after /clear nothing, so spot's SessionStart hook has the session read comments.md again after either while the server runs; inside rn, rn's orchestrator and spot's page didn't clash.",
     "The user decided that where a later comment in another thread changes work still running for an earlier comment, the result shows in the earlier comment's thread, and the later comment gets only a short answer saying where the result will show; a message to a subagent names its own thread or a reply in it.",
-    "Task 006's README change holds whole by its evaluator, and it closes without refactoring, as it changed one answer and one sentence of the README."
+    "Task 006's README change holds whole by its evaluator, and it closes without refactoring, as it changed one answer and one sentence of the README.",
+    "Task 007's CHANGELOG holds but for its claim that the session asks to choose on a card, which no check showed and comments.md leaves to the session's judgment; one fix cuts it. A comment waiting behind another shows its holding sentence with no Stop until its work starts, as nothing of it runs; it's left as it is unless the user's try shows it matters.",
+    "Round 1 of task 008 holds but for its more items N8 (the sequence lacks a later comment changing an earlier one's running work) and N10 (the id decision says every message names a thread, and the wake arrow reads as if a running subagent were woken), as its evaluator wrote them."
   ],
   "rn": "0.16.0"
 }

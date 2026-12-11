@@ -1,0 +1,36 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N6",
+      "lines": [
+        "The mod answers for when each prompt of the page reaches the session, and which thread each turn",
+        "and subagent works for. The main loop answers for each answer and each question in a thread, and",
+        "for when each comment's work starts, and the subagents for the work. The mod posts to a thread only"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "- **The main loop decides when each comment's work starts: work on different files, or on parts of",
+        "  Over: changes one at a time in the order they came, held by the mod, as spot 0.3.0 ran them.",
+        "  Issue #207 found a change to one file waiting behind a change to another, and the Agent call that",
+        "  the mod refused showing as an error in Claude Code's terminal.",
+        "  Over: a note beside each prompt of the page, as spot 0.3.0 gave it. Issue #209 found that on",
+        "  Claude Code 2.1.345 the note never reached the main loop, as a plugin's own hook doesn't run on a",
+        "  Over: the comment of the turn that the call comes in, as spot 0.3.0 tied each subagent, since",
+        "  a waiting comment's report would then go to another comment's thread."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N8",
+      "good_when": "A developer who follows A comment's way through the session sees what happens when a later comment changes work still under way for an earlier one, as spot's README promises: the later comment's turn passes its word to the subagent that runs the earlier comment's work, the later comment gets a short answer that points to the earlier thread, and the subagent's result shows in the earlier comment's thread. Today the diagram shows only a comment that waits and a reply of the same thread, so a developer who changes how messages to a subagent are tied to a thread has no flow to keep this promise against."
+    },
+    {
+      "condition": "N10",
+      "good_when": "What the document says of a message to a subagent agrees with the mod and with what the session reads: the decision on ids no longer says that each message to a subagent names a comment or reply, as a message that names none, or names the comment that the subagent already works on, leaves the report to that comment's thread, which is how a later comment's change reaches the earlier thread. And in the diagram, the message wakes the subagent only where it already reported, while a subagent that still runs takes the message in its run, so a developer reading the arrows doesn't expect a resume where none happens."
+    }
+  ]
+}
