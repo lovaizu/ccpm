@@ -1,0 +1,10 @@
+{
+ "result": "evaluated",
+ "good": [],
+ "more": [
+  {
+   "condition": "N6",
+   "good_when": "A developer who mends the case clock in dev/overnight/tests/conftest.py reads, inside its wait loop, no comment that says again which threads count as awake, as the line under it already says that (a thread counts as asleep while its moment is still ahead and its event, if any, is not set). They change that condition in one place, with no comment left behind to drift from it. Every other comment and docstring they meet in dev/rn/tests/ and dev/overnight/tests/ already says only what the code can't: a reason, a recorded fact, a pointer to the guide, or a case's Given, When, and Then."
+  }
+ ]
+}
