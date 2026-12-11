@@ -125,8 +125,10 @@ const en = {
     clearing: "Clearing comments",
     newAnswer: "New answer",
     fold: "Collapse thread",
-    above: (count: number) => `Previous thread (${count} above)`,
-    below: (count: number) => `Next thread (${count} below)`,
+    above: (count: number, unseen: boolean) =>
+      `Previous thread (${count} above${unseen ? ", new answer" : ""})`,
+    below: (count: number, unseen: boolean) =>
+      `Next thread (${count} below${unseen ? ", new answer" : ""})`,
     askTitle: (count: number) => `Delete ${count === 1 ? "1 thread" : `${count} threads`}?`,
     cancel: "Cancel",
   },

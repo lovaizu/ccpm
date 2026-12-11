@@ -170,7 +170,7 @@ export function MarkdownSheet(props: ParentProps<{ path: string }>) {
     <div class="relative py-6 pr-6 pl-14">
       <div
         ref={(element) => (sheet = element)}
-        class="max-w-[60rem] rounded-panel border border-rule bg-sheet px-10 py-8"
+        class="rounded-panel border border-rule bg-sheet px-10 py-8"
       >
         {props.children}
       </div>

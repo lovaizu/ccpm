@@ -5,6 +5,17 @@
 ### Added
 
 - Text that you select with the mouse on any view of a file opens the comment form at once, for a comment on those words alone.
+- The lane's arrow shows a pink dot where a new answer lies that way.
+
+### Changed
+
+- A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
+- An answer in an open card counts as seen only once it shows on the page.
+
+### Fixed
+
+- The page stays where you scrolled it as Claude Code answers.
+- The lane of threads keeps the width you drag its border to.
 
 ## [0.3.0] - 2026-12-10
 

@@ -15,7 +15,7 @@ import { stripVTControlCharacters } from "node:util";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
 import gh from "../unit/scripts/recorded/gh-2.105.0.json" with { type: "json" };
-import { caseOf, PLUGIN, PULL_REQUEST, type StepName } from "./case";
+import { caseOf, PLACE, PLUGIN, PULL_REQUEST, type StepName } from "./case";
 import { ModDouble } from "./mod";
 import { recordingOf, type Recording, type Reply } from "./recorded";
 import { RECORDS, type PageLine, type RunRecord } from "./records";
@@ -150,6 +150,13 @@ function stepper(info: TestInfo, kind: PageLine["kind"]) {
 export async function openMarked(page: Page, url: string): Promise<void> {
   await page.goto(url);
   await page.evaluate(() => Object.assign(window, { spotE2eLoad: "first" }));
+}
+
+export async function openReadme(page: Page, spot: Spot): Promise<void> {
+  await spot.did("open the page", () => openMarked(page, spot.url));
+  await spot.did("open README.md", () =>
+    page.getByRole("treeitem", { name: new RegExp(`^${PLACE.path}`) }).click(),
+  );
 }
 
 /** Gives the mark of openMarked(), `first` where the page hasn't loaded again since. */
