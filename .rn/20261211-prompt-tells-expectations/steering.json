@@ -1,0 +1,35 @@
+{
+  "ost": {
+    "outcome": "An AI that runs a prompt rn made by its prompt best practice acts on its own toward its people's purpose, as rn's orchestrator does, even in a case its steps don't name.",
+    "opportunities": [
+      {
+        "opportunity": "A prompt made by rn's prompt best practice tells the AI neither what the people who get its result expect of it nor by what it judges a case that its steps don't name, so its writer has to take rn's orchestrator as the model by hand.",
+        "solutions": [
+          {
+            "solution": "rn's prompt best practice gives a prompt what its people expect of the AI and the values by which it judges each case that its steps don't name, in its template and a condition, written as purpose, intent, reason, and policy only, as the How you lead part of rn's orchestrator does.",
+            "target": true,
+            "assumptions": [
+              "A prompt written by the changed best practice tells the AI what its people expect and by what it judges a case its steps don't name, as the orchestrator's How you lead does.",
+              "The change holds only purpose, intent, reason, and policy, with nothing trivial in it."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change plugins/rn/domain/best-practices/prompt/template.md and best-practice.json so that a prompt made by them tells the AI what the people who get its result expect of it and the values by which it judges each case that its steps don't name, after the How you lead part of plugins/rn/domain/orchestrator.md, and give the change to plugins/rn/CHANGELOG.md under Unreleased.",
+      "kind": "meta"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #217, with plugins/rn/domain/orchestrator.md, its How you lead part above all, as the model.",
+    "The best practice's change is written by the criterion of #215 (#199): no comment or document but the purpose, the intent, the reason, and the policy.",
+    "The user reads the changed best practice's diff once made, before it goes on; the work's last check reads the whole diff and cuts whatever is trivial.",
+    "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change to rn's CHANGELOG under Unreleased."
+  ],
+  "rn": "0.16.0"
+}
