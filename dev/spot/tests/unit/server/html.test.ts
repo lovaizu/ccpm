@@ -39,7 +39,6 @@ async function answerOf(response: Response) {
   };
 }
 
-// The address of `file`, relative to that of the HTML file at `html`, as the browser resolves it.
 function beside(html: string, file: string, token = TOKEN): string {
   return new URL(file, `http://spot${addressOf(html, token)}`).pathname;
 }

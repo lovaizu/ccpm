@@ -4,6 +4,7 @@ import { flush } from "solid-js";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import {
   choose,
+  permit,
   comment,
   countsByPath,
   drop,
@@ -14,7 +15,9 @@ import {
   resolve,
   resolveAll,
   seeAnswers,
+  sendAgain,
   setAll,
+  stop,
   threadsOn,
   type Thread,
 } from "../../../../src/state/feedback";
@@ -282,6 +285,17 @@ test("Given a thread, when the page replies in it, then it sends the reply by th
   expect(asked[0]?.body).toBe('{"command":"reply","params":{"thread":"t1","comment":"And?"}}');
 });
 
+test("Given a comment whose work failed, when the page sends it again, then it names the comment, and resolves with the id that the server gave once the server holds it", async () => {
+  open();
+  asked.length = 0;
+  reply("POST /api/commands, a comment");
+  const sent = await sendAgain("t1");
+  expect([sent.id, asked[0]?.body]).toEqual([
+    COMMENT,
+    '{"command":"again","params":{"exchange":"t1"}}',
+  ]);
+});
+
 test("Given a thread, when the page resolves it, then it deletes the thread on the server", async () => {
   reply("DELETE /api/threads/id");
   await resolve("t1");
@@ -303,10 +317,24 @@ test("Given one of three threads the server can't delete, when the page resolves
   });
 });
 
+test("Given an open permission request, when the page denies it, then it posts the decision for the comment's request on the server", async () => {
+  reply("POST /api/permissions");
+  await permit("c1", "p1", "deny");
+  expect(asked.map((each) => [each.method, each.path, each.body])).toEqual([
+    ["POST", "/api/permissions", '{"id":"c1","request":"p1","decision":"deny"}'],
+  ]);
+});
+
 test("Given an open card, when the page answers it, then it posts the answers for the comment on the server", async () => {
   reply("POST /api/choices");
   await choose("c1", { "Which color do you prefer?": "Blue" });
   expect(asked.map((each) => [each.method, each.path, each.body])).toEqual([
     ["POST", "/api/choices", '{"id":"c1","answers":{"Which color do you prefer?":"Blue"}}'],
   ]);
+});
+
+test("Given a thread whose work runs, when the page stops it, then it posts the stop at the thread's address on the server", async () => {
+  reply("POST /api/threads/id/stop");
+  await stop("t1");
+  expect(asked.map((each) => [each.method, each.path])).toEqual([["POST", "/api/threads/t1/stop"]]);
 });

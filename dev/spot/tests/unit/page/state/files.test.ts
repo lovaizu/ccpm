@@ -61,8 +61,6 @@ test("Given an SVG of the repository, when the page asks for its image, then it 
   ]);
 });
 
-// Why the page can't show the image, once `answer` has the server answer, in English then in
-// Japanese, as `why` follows a switch of the language.
 async function whyNot(answer: () => void) {
   answer();
   const unshown = (await caught(imageOf("a.png"))) as Unshown;

@@ -20,7 +20,6 @@ MARK = f"TODO({_OWNER}):"
 _MARKED = re.compile(r"(?<!`)\b" + re.escape(MARK))
 # Where a hunk of `git diff --unified=0` starts in the new file: `@@ -a,b +c,d @@`.
 _HUNK = re.compile(r"^@@ -\S+ \+(\d+)")
-# What the work makes, rn's own records of the work left out.
 _MADE = [".", ":(exclude).rn"]
 
 

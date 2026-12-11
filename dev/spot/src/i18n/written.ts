@@ -6,7 +6,6 @@ import type { LanguageName } from "./language";
 
 // A character of Japanese: a kana, or a kanji of CJK's unified ideographs.
 const JAPANESE = /[぀-ヿ一-鿿]/gu;
-// A word of English: a run of Latin letters.
 const ENGLISH = /[A-Za-z]+/g;
 
 /**

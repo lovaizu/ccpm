@@ -11,10 +11,8 @@ import { open, settle as settleResult } from "../../../../../src/state/commands"
 import { markChanged } from "../../../../../src/state/files";
 import { mount } from "./mount";
 
-// The page that each test mounts, which goes once it ends, as mount() of mount.ts says.
 let page: HTMLElement | undefined;
 
-// Lets the page settle after `act`.
 async function after(act: () => void): Promise<void> {
   act();
   flush();
@@ -26,8 +24,6 @@ async function after(act: () => void): Promise<void> {
 const PARAGRAPH = "00000000-0000-4000-8000-000000000001";
 const SECOND = "00000000-0000-4000-8000-000000000002";
 
-// Mounts the page in English with the file at `path` picked, its lines `lines` as the server gives
-// them, the commands that it asks for after the file given the ids `ids`, in order.
 async function show(path: string, lines: string[], ids: string[] = []): Promise<void> {
   setLanguage("en");
   open();
@@ -40,9 +36,6 @@ async function show(path: string, lines: string[], ids: string[] = []): Promise<
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 
-// What the file pane shows: each numbered line, each paragraph with the line it comes from, the
-// toggle's word and whether it's pressed, whether a switch of the view shows, and each command
-// asked.
 function shown() {
   return {
     lines: [...(page?.querySelectorAll("li") ?? [])].map((each) => each.textContent),

@@ -16,7 +16,6 @@ from place import WorkPlace
 from steering import rounds
 from steering.record import Steering, aimed
 
-# The stage of the Round or Fix that each role starts, as its folder's name begins.
 _STAGE = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
 
 
@@ -87,10 +86,10 @@ def _task(steering: Steering, task: str) -> dict[str, Any]:
 
 
 def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
-    """The folder the role works in: its entry, where a stop left the role there with no result,
-    as rn's hook moves the task on once one is there, else one past the last, made."""
     stage = _STAGE[role]
     entry = each.get("entry", "")
+    # An entry of the role's own stage is one that a stop left with no result, as rn's hook moves
+    # the task on once a result is there.
     if entry.endswith(f"-{stage}"):
         return os.path.join(root, entry)
     made = rounds.entries(root, schemas)

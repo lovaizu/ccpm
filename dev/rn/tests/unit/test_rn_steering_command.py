@@ -1,12 +1,4 @@
-"""The unit cases of steering/command.py, steering's command line as the orchestrator runs it: each
-aim taken in, a task it leaves out canceled and one it says is completed closed into closed.json,
-each mark of the target's stage, each written to the steering alone, what's due read, each start of
-a task's next role by its id with what it's given, the weighing given the task's Rounds, the records
-of another version of rn brought into this one, an older rn's next weigh read as orchestrator, and
-each refusal: a steering missing or out of its schema, an aim that isn't JSON, leaves its schema, or
-that the steering refuses, a mark that the steering refuses, a hand-over or an end with a TODO left,
-a start that can't be, records of another version out of this rn's form, and arguments of another
-form."""
+"""The unit cases of steering/command.py."""
 
 from __future__ import annotations
 

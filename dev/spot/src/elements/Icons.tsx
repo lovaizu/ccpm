@@ -27,7 +27,6 @@ import {
   X,
 } from "lucide";
 
-// A drawing of Lucide's: each shape, by its SVG tag, with its attributes.
 type Drawing = [tag: string, attributes: Record<string, string | number | undefined>][];
 
 function Icon(props: { drawing: Drawing; class?: string }): JSX.Element {

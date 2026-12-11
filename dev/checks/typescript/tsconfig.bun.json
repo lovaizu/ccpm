@@ -1,4 +1,4 @@
-// The code that runs on Bun: each plugin's server and scripts, and the checks' settings.
+// The code that runs on Bun.
 {
   "compilerOptions": {
     "target": "ESNext",

@@ -1,16 +1,21 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs, and
-// how the user opens one, replies in it, answers its card, and resolves it, or all on a file at
-// once.
+// how the user opens one, replies in it, answers its cards, stops its work, and resolves it, or all
+// on a file at once.
 import { createStore } from "solid-js";
-import { answerChoice, resolveThread } from "../api/server";
+import { answerChoice, answerPermission, resolveThread, stopThread } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
 
 // A thread's form and its check, which spot's server takes too.
-import { isThread, type Thread } from "../../../../plugins/spot/server/thread";
+import {
+  isThread,
+  isUnfinished,
+  isWorking,
+  type Thread,
+} from "../../../../plugins/spot/server/thread";
 
-export type { Thread };
+export { isUnfinished, isWorking, type Thread };
 
 /** The lines a comment is on, as server/thread.ts's Lines. */
 export type LineRange = NonNullable<Thread["lines"]>;
@@ -23,6 +28,11 @@ export type Choice = NonNullable<Exchange["choices"]>[number];
 export type Question = Choice["questions"][number];
 
 export type Answers = NonNullable<Choice["answers"]>;
+
+/** A card of a permission request, as server/permission.ts's Permission. */
+export type Permission = NonNullable<Exchange["permissions"]>[number];
+
+export type Decision = NonNullable<Permission["decision"]>;
 
 const [threads, setThreads] = createStore<Record<string, Thread>>({});
 
@@ -164,6 +174,15 @@ export async function reply(thread: string, text: string): Promise<Sent> {
 }
 
 /**
+ * Sends the comment or reply `id` to the session again, whose work was interrupted or failed, under
+ * its own id. Resolves once the server holds it. Throws what `ask()` of commands.ts throws where the
+ * server never held it, as where its work isn't interrupted or failed.
+ */
+export async function sendAgain(id: string): Promise<Sent> {
+  return sent("again", { exchange: id });
+}
+
+/**
  * Sends `answers` for the open card of the comment or reply `id`. Throws what `answerChoice()` of
  * api/server.ts throws.
  */
@@ -171,7 +190,23 @@ export async function choose(id: string, answers: Answers): Promise<void> {
   await answerChoice(id, answers);
 }
 
-/** Takes the thread `id` off the page. Throws what `resolveThread()` of api/server.ts throws. */
+/**
+ * Sends `decision` on the open permission request `request` of the comment or reply `id`. Throws
+ * what `answerPermission()` of api/server.ts throws.
+ */
+export async function permit(id: string, request: string, decision: Decision): Promise<void> {
+  await answerPermission(id, request, decision);
+}
+
+/** Stops Claude Code's work in the thread `id`. Throws what `stopThread()` of api/server.ts throws. */
+export async function stop(id: string): Promise<void> {
+  await stopThread(id);
+}
+
+/**
+ * Takes the thread `id` off the page, its work stopped. Throws what `resolveThread()` of
+ * api/server.ts throws.
+ */
 export async function resolve(id: string): Promise<void> {
   await resolveThread(id);
 }

@@ -1,5 +1,4 @@
-"""What rn's unit cases share: the system's temporary folder of each case, empty; and a host that
-runs git for real."""
+"""What rn's unit cases share."""
 
 from __future__ import annotations
 

@@ -4,7 +4,6 @@ import { flush } from "solid-js";
 import { actionOf, keysShown, readKeys } from "../../../../src/state/keys";
 import { withResult } from "../results";
 
-// Reads the keys, as the command's result is `result`.
 async function readWith(result: unknown): Promise<void> {
   await withResult(readKeys, result);
   flush();

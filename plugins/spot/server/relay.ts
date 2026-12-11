@@ -1,14 +1,17 @@
 // What passes between the page and the mod: each command that the page sends, its answers to a
 // card among them, held until the mod takes it, and each event that the page is sent on its stream.
 import { isAnswers, questionsIn, type Answers, type Question } from "./choice";
-import { isObject, WrongMessage } from "./message";
-import type { Progress } from "./thread";
+import { isObject, isText, WrongMessage } from "./message";
+import {
+  isDecision,
+  isPermissionRequest,
+  type Decision,
+  type PermissionRequest,
+} from "./permission";
+import type { Ending, Progress } from "./thread";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
-
-/** How the turn that a comment or reply started ended: with Claude Code's answer, or interrupted. */
-export type Ending = { answer: string } | { interrupted: true };
 
 const NAME = /^[a-z][a-z-]*$/;
 // A stream with nothing to send is cut by proxies and browsers that wait too long, so a comment
@@ -71,23 +74,33 @@ export function resultOf(text: string): { id: string; result: unknown } {
   return { id: idOf(id, "a result"), result };
 }
 
+function endingIn(message: Record<string, unknown>): Ending | undefined {
+  const { answer, interrupted, failed } = message;
+  const given = [answer, interrupted, failed].filter((field) => field !== undefined);
+  if (given.length !== 1) return undefined;
+  if (typeof answer === "string") return { answer };
+  if (interrupted === true) return { interrupted };
+  if (typeof failed === "string" && failed.trim() !== "") return { failed: failed.trim() };
+  return undefined;
+}
+
 /**
- * Gives the id and how the turn ended of the mod's JSON, `{ "id": <a command's id>, "answer": <text>
- * }` with Claude Code's answer to the prompt of that command, or `{ "id": <a command's id>,
- * "interrupted": true }` where the user interrupted the turn. Throws WrongMessage, naming what it
- * accepts, for any other text.
+ * Gives the id and how the work ended of the mod's JSON, `{ "id": <a command's id>, "answer": <text>
+ * }` with Claude Code's answer to the prompt of that command, `{ "id": <a command's id>,
+ * "interrupted": true }` where the user interrupted the work, or `{ "id": <a command's id>,
+ * "failed": <text> }` with why it failed, its spaces at either end left off. Throws WrongMessage,
+ * naming what it accepts, for any other text, and for a failure of no text.
  */
 export function endingOf(text: string): { id: string; ending: Ending } {
   const message = objectOf(text, "an answer");
   const id = idOf(message.id, "an answer");
-  const { answer, interrupted } = message;
-  if (interrupted === true && answer === undefined) return { id, ending: { interrupted } };
-  if (typeof answer !== "string" || interrupted !== undefined) {
+  const ending = endingIn(message);
+  if (ending === undefined) {
     throw new WrongMessage(
-      'an answer must hold either "answer", the text of Claude Code\'s answer, or "interrupted": true',
+      'an answer must hold one of "answer", the text of Claude Code\'s answer, "interrupted": true, or "failed", the text of why the work failed',
     );
   }
-  return { id, ending: { answer } };
+  return { id, ending };
 }
 
 /**
@@ -130,7 +143,7 @@ export function handoffOf(text: string): { id: string; handoff: string } {
   const id = idOf(message.id, "a handoff");
   const handoff = noteOf(
     message.handoff,
-    'a handoff\'s "handoff" must be the text that Claude Code handed the question on with',
+    'a handoff\'s "handoff" must be the text that Claude Code handed the comment on with',
   );
   return { id, handoff };
 }
@@ -178,8 +191,62 @@ export function chosenOf(text: string): { id: string; answers: Answers } {
   };
 }
 
+function requestOf(request: unknown, what: string): string {
+  if (!isText(request)) {
+    throw new WrongMessage(`${what}'s "request" must be the id that the mod gave the request`);
+  }
+  return request;
+}
+
+/**
+ * Gives the id and the request of the mod's JSON, `{ "id": <a command's id>, "request": <its id>,
+ * "tool": <the tool's name>, "input": {...} }`, with a permission request that a turn or a subagent
+ * working on that command made. Throws WrongMessage, naming what it accepts, for any other text.
+ */
+export function permissionAskedOf(text: string): { id: string; asked: PermissionRequest } {
+  const { id, request, tool, input } = objectOf(text, "a permission request");
+  const asked = { request, tool, input };
+  if (!isPermissionRequest(asked)) {
+    throw new WrongMessage(
+      'a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }',
+    );
+  }
+  return { id: idOf(id, "a permission request"), asked };
+}
+
+/**
+ * Gives the id and the request of the mod's JSON, `{ "id": <a command's id>, "request": <its id> }`,
+ * with a permission request that was settled elsewhere than on the page. Throws WrongMessage, naming
+ * what it accepts, for any other text.
+ */
+export function permissionEndOf(text: string): { id: string; request: string } {
+  const message = objectOf(text, "an ended permission request");
+  return {
+    id: idOf(message.id, "an ended permission request"),
+    request: requestOf(message.request, "an ended permission request"),
+  };
+}
+
+/**
+ * Gives the id, the request, and the decision of the page's JSON, `{ "id": <a command's id>,
+ * "request": <its id>, "decision": "allow" or "deny" }`. Throws WrongMessage, naming what it
+ * accepts, for any other text.
+ */
+export function permittedOf(text: string): { id: string; request: string; decision: Decision } {
+  const message = objectOf(text, "a decision");
+  const { decision } = message;
+  if (!isDecision(decision)) {
+    throw new WrongMessage('a decision\'s "decision" must be "allow" or "deny"');
+  }
+  return {
+    id: idOf(message.id, "a decision"),
+    request: requestOf(message.request, "a decision"),
+    decision,
+  };
+}
+
 /** Gives whether a command's result is a refusal, `{ "error": <why> }`, as the mod writes one. */
-export function isRefusal(result: unknown): boolean {
+export function isRefusal(result: unknown): result is { error: string } {
   return isObject(result) && typeof result.error === "string";
 }
 

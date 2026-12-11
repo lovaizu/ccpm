@@ -1,0 +1,90 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Remove from rn's files, plugins/rn and dev/rn, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Restore in rn's scripts the two comments that task 001 removed though each said what the code can't: in plugins/rn/domain/scripts/permission/command.py _calls_rn, the fact that Claude Code writes an AI's call of a skill as a tool_use part of an assistant entry; in plugins/rn/domain/scripts/repository/trial.py _records_removed, the reason that no work's records reach the one who tries it, each as a comment on the line it explains.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Remove from overnight's files, plugins/overnight and dev/overnight, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
+      "kind": "code",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Remove from spot's plugin files, plugins/spot, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Rewrite the comment above filesOf in plugins/spot/scripts/diff.ts as whole sentences, wrapped at the line width, keeping its two facts: these git commands are the ones scripts/pr.ts uses to list the pull request's files, so a change to them changes both, and --literal-pathspecs takes the path as it is where a pathspec would take * for any text.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Remove from spot's test and development files, dev/spot, each comment and docstring that only says the code again, by condition N4 of the code best practice.",
+      "kind": "code",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Remove the six comments in dev/spot's tests that only say again what the variable under them holds: tests/unit/server/server.ts:32, tests/unit/server/picker.test.ts:34, tests/unit/page/router.test.ts:13 and :16, tests/unit/page/features/file/FileView-html.test.ts:55, and tests/unit/page/features/file/htmlLines.test.ts:16.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Remove from the repository's own files, dev/checks, dev/images, .claude/hooks, .github/workflows, lefthook.yml, lefthook-repo.yml, .config, .vale.ini, and .gitignore, each comment that only says the code or the setting again, by condition N4 of the code best practice.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Remove each comment and docstring that only says the code again, by condition N4 of the code best practice, from the code that main brought into plugins/spot and dev/spot after this work began, the change of f9ed8e890..bc840e035 (#188, #189, #192), built files under plugins/spot/dist left out.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Remove the docstring of the private function _by_task in plugins/rn/domain/scripts/role/command.py, which says again what its body does.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

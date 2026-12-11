@@ -2,8 +2,10 @@
 // that /spot:up gives with its token, imported before the page's modules, as they read the window
 // as they load; and the double of its fetch, which answers each request of the page with a reply
 // that spot's real server gave, from recorded/spot-server-0.1.0.json, for the HTML view from
-// recorded/spot-server-0.2.0-html-view.json, and for the card for Claude Code's choices from
-// recorded/spot-server-0.2.0-choices.json, and fails as Chromium fails where the server has
+// recorded/spot-server-0.2.0-html-view.json, for the card for Claude Code's choices from
+// recorded/spot-server-0.2.0-choices.json, for the card for its permission requests from
+// recorded/spot-server-0.2.0-permissions.json, and for Stop in a thread from
+// recorded/spot-server-0.2.0-stop.json, and fails as Chromium fails where the server has
 // stopped, from recorded/chromium-159.json, each file saying how it was recorded. A stream that
 // the server ends gives each recorded event, then ends, as the Streams Standard's reader of a body
 // that ended does: https://streams.spec.whatwg.org/#default-reader-read.
@@ -14,6 +16,8 @@ import chromium from "./recorded/chromium-159.json";
 import server from "./recorded/spot-server-0.1.0.json";
 import choices from "./recorded/spot-server-0.2.0-choices.json";
 import htmlView from "./recorded/spot-server-0.2.0-html-view.json";
+import permissions from "./recorded/spot-server-0.2.0-permissions.json";
+import stop from "./recorded/spot-server-0.2.0-stop.json";
 
 /** The token of the address that the page is opened at. */
 export const TOKEN = "PM0mWATtMWrk8ORqrghs0A";
@@ -22,7 +26,13 @@ export const PAGE = `http://127.0.0.1:7612/#token=${TOKEN}`;
 
 GlobalRegistrator.register({ url: PAGE });
 
-const replies = { ...server.replies, ...htmlView.replies, ...choices.replies };
+const replies = {
+  ...server.replies,
+  ...htmlView.replies,
+  ...choices.replies,
+  ...permissions.replies,
+  ...stop.replies,
+};
 
 /** The name of a recorded reply of spot's server. */
 export type ReplyName = keyof typeof replies;
@@ -49,7 +59,6 @@ type Way =
 
 const ways: Way[] = [];
 
-// Each test starts with no request asked and no reply waiting.
 afterEach(() => {
   asked.length = 0;
   ways.length = 0;
@@ -119,7 +128,6 @@ function errorOf(error: { name: string; message: string }): Error {
   return error.name === "TypeError" ? new TypeError(error.message) : new Error(error.message);
 }
 
-// The recorded stream `body`, its first event `changed.event` carrying `changed.data`.
 function changedIn(body: string, changed: { event: string; data: unknown }): string {
   const start = `event: ${changed.event}\ndata: `;
   const at = body.indexOf(start);
@@ -128,8 +136,6 @@ function changedIn(body: string, changed: { event: string; data: unknown }): str
   return `${body.slice(0, at)}${start}${JSON.stringify(changed.data)}${body.slice(end)}`;
 }
 
-// A stream of the recorded events, one block at a time, as the server sends each, which then stays
-// open until the page aborts it, breaks as Chromium reads it once the server has stopped, or ends.
 function streamOf(
   body: string,
   then: Extract<Way, { reply: ReplyName }>,
@@ -187,9 +193,6 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   });
 }) as typeof fetch;
 
-// The body of the recorded reply that `way` names: a stream of its events, as `way` has it go on,
-// or its text, with the id that `way` names where it names one, or none where its status, 204, says
-// there is none.
 function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | undefined) {
   const recorded = replies[way.reply];
   if ((recorded.headers as Record<string, string>)["content-type"] === "text/event-stream") {

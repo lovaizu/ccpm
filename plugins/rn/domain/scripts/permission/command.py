@@ -17,7 +17,6 @@ _RN_AGENT = "rn:"
 _UNASKED = "bypassPermissions"
 # The tools whose prompt is itself a question to the user.
 _QUESTIONS = {"AskUserQuestion", "ExitPlanMode"}
-# The skill that starts rn in a conversation.
 _RN_SKILL = "rn:up"
 # How Claude Code writes, in the text of a user entry of the record, a command that the user typed.
 _RN_START = f"<command-name>/{_RN_SKILL}</command-name>"

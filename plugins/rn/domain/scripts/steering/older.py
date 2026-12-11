@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from typing import Any
 
-# Each value of a task's next that an older rn wrote, by the value this rn reads it as.
 _RENAMED = {"weigh": "orchestrator"}
 
 

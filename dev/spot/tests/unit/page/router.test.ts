@@ -10,18 +10,15 @@ const PAGE = join(import.meta.dir, "..", "..", "..");
 // The extensions of the modules that the plugin reads as routes, as it reads them by default.
 const EXTENSIONS = ["js", "jsx", "ts", "tsx", "tsrx"];
 
-/** The module of each page that the router loaded, by its file from the page's folder. */
 const loaded: string[] = [];
 
-// The routes of src/routes/ as the plugin's own scanner reads them and its tree nests them.
 const scanned = await new PageFileSystemRouter({
   dir: join(PAGE, "src", "routes"),
   extensions: EXTENSIONS,
 }).buildRoutes();
 
-// A page's route as the plugin delivers it in the virtual module, its module a lazy ref named by its file
-// and the exports it picks, whose import the double has load nothing, as only Vite's plugin serves
-// a module by the query of its address, and give a page that names its file.
+// A route takes the form that the plugin delivers in its virtual module. Its import loads nothing, as
+// only Vite's plugin serves a module by the query of its address.
 function delivered(entry: RouteManifestEntry & { children?: RouteManifestEntry[] }): unknown {
   const page = entry.$component as { src: string; pick: string[] };
   const file = relative(PAGE, page.src);
@@ -43,7 +40,6 @@ mock.module("virtual:file-routes", () => ({
   pageRoutes: buildRouteTree(scanned.filter((entry) => entry.page)).map(delivered),
 }));
 
-// Shows the page's router at `path` of the browser's history, and gives what it shows.
 async function shownAt(path: string): Promise<string> {
   const { Router } = await import("../../../src/router");
   history.replaceState(null, "", path);

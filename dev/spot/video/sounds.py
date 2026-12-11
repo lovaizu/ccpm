@@ -36,7 +36,6 @@ AGENT = (
 
 
 def main(folder):
-    """Saves each sound of SOUNDS in `folder`."""
     folder.mkdir(parents=True, exist_ok=True)
     proxy = os.environ.get("HTTPS_PROXY")
     with sync_playwright() as playwright:

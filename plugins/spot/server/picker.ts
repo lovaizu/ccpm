@@ -66,8 +66,6 @@
     event.stopImmediatePropagation();
   };
 
-  // How far a part is scrolled, and the part, by its place among the children of each element above
-  // it, from the file's root.
   type Scroll = { at: number[]; left: number; top: number };
 
   const placeOf = (element: Element): number[] => {
@@ -87,8 +85,6 @@
   let restoring: Scroll[] | undefined;
   let restoringUntil = 0;
 
-  // Where each part that the user scrolled lies now, or, while the parts are being scrolled back,
-  // where they go.
   const scrolls = (): Scroll[] =>
     restoring ??
     [...document.querySelectorAll("*")]
@@ -99,8 +95,7 @@
         top: element.scrollTop,
       }));
 
-  // Scrolls the part of `scroll` to where it goes, and gives whether it's there, which it isn't
-  // while the part, or what it scrolls, has yet to lay out.
+  // A part, or what it scrolls, that has yet to lay out doesn't reach where it goes.
   const reach = (scroll: Scroll): boolean => {
     const element = elementAt(scroll.at);
     if (element === undefined) return false;

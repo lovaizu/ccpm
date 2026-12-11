@@ -6,7 +6,7 @@ import { HTML_PATH, sameInConstantTime } from "./html";
 /** What the guard compares each request with. */
 export type Expected = { host: string; token: string };
 
-// The header that carries the token. Also in the page's api/server.ts.
+// Also in the page's api/server.ts.
 const TOKEN_HEADER = "X-Spot-Token";
 
 /**

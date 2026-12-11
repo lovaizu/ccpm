@@ -47,8 +47,6 @@ def held(folder: str) -> list[str]:
 
 
 def outside(plugin: str, start: str, target: str) -> str | None:
-    """The target's path from the top, where a relative target from the start leads out of the
-    plugin's folder."""
     reached = os.path.normpath(os.path.join(os.path.dirname(start), target.split("#")[0]))
     return reached if not (reached + "/").startswith(plugin + "/") else None
 

@@ -54,10 +54,8 @@ def starting_state(work: WorkPlace, round_: str, host: Host) -> str:
 
 
 def _changes_copied(work: WorkPlace, made: str, host: Host) -> None:
-    """Copies each file of the worktree that changed or is new since its last commit into the
-    clone, and removes each that's gone from it since, staged or not, as a rename staged by
-    `git mv` is, leaving out what git ignores."""
     what = "git can't list the worktree's changes"
+    # --no-renames lists a rename staged by `git mv` as its old path gone, which the clone drops.
     since = ["git", "diff", "-z", "--name-only", "--no-renames", "HEAD"]
     others = ["git", "ls-files", "-z", "--others", "--exclude-standard"]
     changed = checked(host, since, work.worktree, CantRun, what).out.split("\0")
@@ -73,8 +71,7 @@ def _changes_copied(work: WorkPlace, made: str, host: Host) -> None:
 
 
 def _records_removed(made: str) -> None:
-    """Removes `.rn/` from the clone but its `best-practices/`, and `.rn/` whole where it holds
-    none, so that no work's records reach the one who tries it."""
+    # So that no work's records reach the one who tries the clone.
     rn = os.path.join(made, ".rn")
     if not os.path.isdir(os.path.join(rn, _KEPT)):
         shutil.rmtree(rn, ignore_errors=True)
@@ -89,16 +86,21 @@ def _records_removed(made: str) -> None:
             os.remove(path)
 
 
-def removed(work: WorkPlace) -> None:
-    """Removes each folder that a Round of the work tried its deliverable in.
+def removed(work: WorkPlace, round_: str) -> None:
+    """Removes the folder in which the Round's evaluator tried its deliverable.
 
-    Takes: the work.
+    Takes: the work, and the Round's folder, absolute.
     Gives: nothing.
-    Changes: removes the folder that holds each folder `folder` names for the work, as no role
-    tries in it once its role ends.
-    Refuses: nothing.
+    Changes: removes the folder that `folder` names for the Round, where it lies, as no role tries
+    in it once the Round's role ends, and the work's folder that holds it, where it then holds no
+    other Round's, leaving the folders of the work's other Rounds as they are, as their roles may
+    still try in them.
+    Refuses: Wrong where the folder doesn't lie within the work's tasks, as `folder` does.
     """
-    shutil.rmtree(_trials(work), ignore_errors=True)
+    shutil.rmtree(folder(work, round_), ignore_errors=True)
+    # rmdir refuses a folder that still holds another Round's trial, which stays.
+    with contextlib.suppress(OSError):
+        os.rmdir(_trials(work))
 
 
 def _trials(work: WorkPlace) -> str:

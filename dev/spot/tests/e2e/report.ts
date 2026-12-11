@@ -28,7 +28,6 @@ export type Report = {
   cases: { slug: string; runs: number; counted: number; values: Value[] }[];
 };
 
-// Each run's folder in `records`, by its name: a folder that holds a run's run.json.
 function runsIn(records: string): string[] {
   return readdirSync(records, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(join(records, entry.name, RECORDS.run)))
@@ -36,7 +35,6 @@ function runsIn(records: string): string[] {
     .sort();
 }
 
-// Where the record of the page of the run `run` shows the Then `step`, and how it went.
 function placeOf(run: string, lines: PageLine[], step: string): { passed: boolean; place: string } {
   const index = lines.findIndex((line) => line.name === step);
   const line = lines[index];

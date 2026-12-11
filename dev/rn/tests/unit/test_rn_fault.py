@@ -1,7 +1,4 @@
-"""The unit cases of fault.py: `answered`, the exit code of each fault a call raises; and `end`,
-how each of rn's commands ends: with the exit code that a `main` gives and what it prints on stdout
-and on stderr; and with 2 and the traceback where its `main` raises an error that no fault
-names."""
+"""The unit cases of fault.py."""
 
 from __future__ import annotations
 

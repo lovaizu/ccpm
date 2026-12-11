@@ -12,7 +12,6 @@ import {
 
 const NO_LABELS = { footnotes: "", backToReference: () => "" };
 
-// The prose of each leaf block of `text`, in its order down the text.
 function proseIn(text: string): Array<string | undefined> {
   return leavesIn(treeOf(text)).map(proseOf);
 }
@@ -128,7 +127,6 @@ test("Given a translation that reads as a list, when its words are read with the
   });
 });
 
-// The elements of the words of the first paragraph of `text`, rendered.
 function wordsIn(text: string): ElementContent[] {
   const [paragraph] = renderedOf(treeOf(text), text, NO_LABELS).tree.children;
   return paragraph?.type === "element" ? paragraph.children : [];

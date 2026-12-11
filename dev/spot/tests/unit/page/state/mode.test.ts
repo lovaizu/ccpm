@@ -5,7 +5,6 @@ import { flush } from "solid-js";
 import { useKeptMode, useMode, type Mode } from "../../../../src/state/mode";
 import { keptView, restoreView } from "../../../../src/state/view";
 
-// The mode at the address `url`, and the function that chooses another, under the router.
 async function modeAt(url: string) {
   let mode: () => Mode = () => "local";
   let choose: (mode: Mode) => void = () => {};

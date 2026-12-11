@@ -12,10 +12,8 @@ import { open, settle as settleResult } from "../../../../../src/state/commands"
 import { markChanged } from "../../../../../src/state/files";
 import { choose, mount } from "./mount";
 
-// The page that each test mounts, which goes once it ends, as mount() of mount.ts says.
 let page: HTMLElement | undefined;
 
-// Lets the page settle after `act`.
 async function after(act: () => void): Promise<void> {
   act();
   flush();
@@ -32,10 +30,7 @@ const SECOND = "00000000-0000-4000-8000-000000000002";
 const TEXT = "# 見出し\n\n段落です。\n";
 const CHANGED = "# 変えた見出し\n\n足した段落です。\n";
 
-// Mounts the page in English with docs/a.md picked, on its diff where `onDiff` is true, under a
-// router as on the page, as the rendered file reads the address for its links, and gives what
-// switches it between the file and its diff. The commands that it asks for give the results
-// `results`, in order, then the ids `ids`.
+// The page mounts under a router, as the rendered file reads the address for its links.
 async function show(
   onDiff: boolean,
   results: unknown[],
@@ -67,7 +62,6 @@ async function show(
   return setDiffShown;
 }
 
-// Gives the commands that wait, in the order they were asked, the results `results`.
 async function settleEach(results: unknown[]): Promise<void> {
   for (const result of results) {
     settleResult(idOf("POST /api/commands, tree"), result);

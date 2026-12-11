@@ -1,0 +1,38 @@
+{
+  "ost": {
+    "outcome": "A maintainer of ccpm, a person or an AI agent, changes its code or its settings without also changing a comment that only said them again, as each comment and docstring in the files ccpm keeps says only what they can't say, such as the reason for a choice, a measured fact, or a step to take by hand.",
+    "opportunities": [
+      {
+        "opportunity": "The files ccpm keeps hold comments and docstrings that say again what the code or the setting under them does, so each change to them takes a change to the comment too, and a comment left behind misleads.",
+        "solutions": [
+          {
+            "solution": "Each file that ccpm tracks and that can hold a comment keeps only the comments that condition N4 of rn's code best practice keeps, its exceptions included, with nothing else in it changed, and the unit tests and the repository's checks pass as before.",
+            "target": true,
+            "assumptions": [
+              "With the restating comments removed, the unit tests and the repository's checks pass as before, as nothing but comments changed.",
+              "Each comment left says what the code or the setting can't say, and no comment that held such a reason is gone."
+            ],
+            "stage": "trying"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #176.",
+    "The work's purpose is maintenance: a change to any file should never take a change to a comment along with it, so the scope is every file that ccpm tracks and that can hold a comment, tests, hooks, workflows, lefthook, .config, and .vale.ini included.",
+    "The criterion is condition N4 of rn's code best practice, made for #137, with the exceptions the user settled there: each offered name's doc comment stays for whoever calls it, and a module's opening sentence that says again what the code does is rewritten to say only what the module is for. Only comments change; no name, extraction, or other code changes, so no task is refactored.",
+    "The user checks the work by the unit tests and the repository's checks (lefthook) all passing, and reads no diff; whether each reason that should stay stayed is judged by the evaluator against N4. No deliverable is shown to the user once made.",
+    "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change, if any reaches users, to each CHANGELOG under Unreleased.",
+    "Task 001's Round 1 holds but for two comments it removed that said what the code can't: a fact of Claude Code's record format in _calls_rn, and the reason in the docstring of _records_removed that no work's records reach the one who tries it. They go back as comments by one fixer task, with no refactor. The rule of .claude/rules/plugin-development.md that each constant carries its reason asks for reasons, which N4 keeps, so it stands beside this work; writing reasons that constants never had is beyond the issue.",
+    "Task 002's Round 1 holds but for the two comments above TOOLS and START in dev/overnight/tests/conftest.py, which say again what the constants are; Round 2 removes them.",
+    "Task 003's Round 1 holds; the comment above filesOf in plugins/spot/scripts/diff.ts lost its verb when its restating part went, so one fixer task rewrites it as whole sentences with the same two facts, with no refactor.",
+    "Task 004's Round 1 removed nothing it should have kept, but left restating comments on private helpers beside ones it removed, such as changedIn in tests/unit/page/browser.ts, errorOf in tests/unit/hooks/engine.ts, press, type, send, and ease in video/record.py, tookOf in tests/e2e/harness.ts, and counted in tests/coverage/instrument.ts. Round 2 goes through dev/spot again and removes each such comment, those named and every other of the same kind, as a summary of what a private helper does is a second place to change with its code.",
+    "Task 004's Round 2 removed nothing it should have kept and left six comments of the same restating kind on test variables; task 004 closes, and one fixer task removes those six, with no refactor.",
+    "Merging main to resolve the pull request's conflicts brought code from #188, #189, and #192 written after the work's passes, holding restating comments such as the doc comments of the private types of plugins/spot/hooks/register.ts. In the conflicts, the work's removals held and main's code stayed, with the restating doc comments of the new private types left out. As the outcome names every file ccpm keeps, a new task goes over the code that main brought, before the user's try goes on.",
+    "Main moved again with #193, whose merge conflicted in rn's role hook and two test modules: the work's short openings held, main's code stayed, and of main's opening of role/command.py only its reason, that roles of different tasks run side by side, stayed beside the work's sentence. Of the rest #193 brought, only the docstring of the private _by_task says the code again, as the public removed() and the test helpers keep theirs as task 001 did; one fixer task removes it."
+  ],
+  "rn": "0.15.0"
+}

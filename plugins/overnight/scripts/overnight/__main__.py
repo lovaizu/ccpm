@@ -1,5 +1,4 @@
-"""overnight, as bin/overnight runs it: `python3 <plugin>/scripts/overnight ...`. It runs the code
-of this folder, whose `command` module says what the command takes and gives."""
+"""overnight's entry as bin/overnight runs it: `python3 <plugin>/scripts/overnight ...`."""
 
 from __future__ import annotations
 

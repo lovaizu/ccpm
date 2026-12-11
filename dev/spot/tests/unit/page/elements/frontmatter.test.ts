@@ -18,7 +18,7 @@ test("Given text that starts with front matter, when the YAML reader is asked, t
 
 const read = (source: string): unknown => parse(source);
 
-// An element of hast with no properties, as the table's elements are.
+// The table's elements carry no properties.
 const el = (tagName: string, ...children: unknown[]) => ({
   type: "element",
   tagName,

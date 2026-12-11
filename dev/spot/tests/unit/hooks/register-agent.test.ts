@@ -23,8 +23,6 @@ const { postedTo, pull, started, up } = await import("./mod");
 
 const QUESTION = "16327cd5-aec0-48d6-8720-7627ac96265f";
 
-// What the mod spawned and posted back, once it pulls the comment for `named`, the engine's spawn
-// answering with the record `spawned`.
 async function spawnFor(named: string, spawned: CallName) {
   agent = named;
   const engine = await started();

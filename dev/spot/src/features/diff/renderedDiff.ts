@@ -72,8 +72,6 @@ function changedOn(hunks: Hunk[], side: "old" | "new"): Set<number> {
   );
 }
 
-// The line of the new side that the line `old` of the old side lies at, as the diff lines the sides
-// up.
 function newLineOf(hunks: Hunk[], old: number): number {
   let shift = 0;
   for (const hunk of hunks) {

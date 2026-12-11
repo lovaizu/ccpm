@@ -49,7 +49,6 @@ function textSystemOf(language: string): string {
   ].join(" ");
 }
 
-// What Haiku is told of a block, by the form that the page shows it in.
 const SYSTEMS: ReadonlyMap<unknown, (language: string) => string> = new Map([
   ["markdown", markdownSystemOf],
   ["text", textSystemOf],

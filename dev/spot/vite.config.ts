@@ -78,8 +78,6 @@ function licenseSection(folder: string): [string, string] {
   return [`${name}@${version}`, section];
 }
 
-// The section of each copied work of COPIED that a module of `moduleIds` holds, keyed by its name,
-// with its source and its license's text.
 function copiedSections(moduleIds: string[]): [string, string][] {
   return COPIED.filter((work) => moduleIds.some((id) => work.modules.test(id))).map((work) => {
     const text = readFileSync(join(import.meta.dirname, work.file), "utf-8").trim();

@@ -1,6 +1,4 @@
-"""The unit cases of steering/rounds.py, each Round and Fix of a task read from its folder: none
-where it has none yet; each in the order made, with each role's result it holds; a result out of
-its schema refused; and each result of the work out of its schema named."""
+"""The unit cases of steering/rounds.py."""
 
 from __future__ import annotations
 

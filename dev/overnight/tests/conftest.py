@@ -27,9 +27,7 @@ for folder in (SCRIPTS, HERE):
 from claude import claude_double
 from overnight import queue, record, work
 
-# The tools that each case's works may use.
 TOOLS = "Read,Edit,Bash(pytest:*)"
-# The moment that each case's clock starts at, and that each work it adds to the queue is added at.
 START = datetime(2026, 11, 28, 23, 0, 12)
 
 
@@ -88,7 +86,6 @@ class Clock:
         self.time = START
         self.during_sleep: Callable[[], None] = lambda: None
         self._before = set(threading.enumerate())
-        # The moment that each thread asleep wakes at, with the event that wakes it sooner, if any.
         self._asleep: dict[int, tuple[datetime, threading.Event | None]] = {}
         self._turn = threading.Condition()
 
@@ -124,7 +121,6 @@ class Clock:
             del self._asleep[key]
 
     def _threads(self) -> int:
-        """The threads of the case's runner: the case's own, and each started after the clock."""
         return 1 + sum(1 for thread in threading.enumerate() if thread not in self._before)
 
 

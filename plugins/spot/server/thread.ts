@@ -2,14 +2,21 @@
 // reads it, import it, so it uses only what JavaScript itself has.
 import { isChoice, type Choice } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
+import { isPermission, type Permission } from "./permission";
 
 /**
- * Where a comment or reply stands before the turn that it started ends, in the order it goes on:
- * `taken`, held by the server; `waiting`, with the mod while Claude Code is busy with another turn;
- * `running`, in the turn that it started.
+ * Where a comment or reply stands before the work on it ends, in the order it goes on: `taken`,
+ * held by the server; `waiting`, with the mod while Claude Code is busy with another turn;
+ * `running`, from the start of the first turn that works on it.
  */
 export const PROGRESS = ["taken", "waiting", "running"] as const;
 export type Progress = (typeof PROGRESS)[number];
+
+/**
+ * How the work on a comment or reply ended: with Claude Code's answer, interrupted, or failed, with
+ * why.
+ */
+export type Ending = { answer: string } | { interrupted: true } | { failed: string };
 
 /**
  * A cell of a table in a rendered Markdown file: its column, counted from 1, the text of that
@@ -34,13 +41,18 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
 
 /**
  * One comment or reply of a thread, under the id of the command that took it to the session: with
- * `progress`, where it stands, until the turn that it started ends; then with Claude Code's answer,
- * or `interrupted` where the user interrupted that turn. `interim` is Claude Code's quick word of
- * what it was busy with, said at once while the comment or reply waited, where it said one; it
- * stays once Claude Code's answer comes, and is never that answer. `handoff` is the sentence that
- * Claude Code ended its turn with, where it handed the comment or reply to a subagent, whose report
- * is then `answer`; it stays once the report comes. `choices` are the cards of questions that its
- * turn asked, in the order asked, each but the last ended, as Claude Code asks one at a time.
+ * `progress`, where it stands, until the work on it ends; then with Claude Code's answer,
+ * `interrupted` where the user interrupted the turn or the subagent that worked on it, or `failed`,
+ * why that turn or subagent failed, as the mod says it; once interrupted or failed, the page may
+ * send it again, which takes it back to `taken` with none of what its last work said. `interim` is
+ * Claude Code's quick word of what it was busy with, said at once while the comment or reply
+ * waited, where it said one; it stays once Claude Code's answer comes, and is never that answer.
+ * `handoff` is the sentence that Claude Code ended its turn with, where it handed the comment or
+ * reply to a subagent, from whose report the session then writes `answer`; it stays once the answer
+ * comes. `choices` are the cards of questions that its turns asked, in the order asked, each but
+ * the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
+ * requests that its turns and subagents made, in the order made, several open at once where calls
+ * run side by side.
  */
 export type Exchange = {
   id: string;
@@ -49,9 +61,24 @@ export type Exchange = {
   interim?: string;
   handoff?: string;
   choices?: Choice[];
+  permissions?: Permission[];
   answer?: string;
   interrupted?: true;
+  failed?: string;
 };
+
+/**
+ * Gives whether the work on `exchange` runs, in a turn or in a subagent, or waits as a change behind
+ * others, so the page may stop it.
+ */
+export function isWorking(exchange: Exchange): boolean {
+  return exchange.progress === "running";
+}
+
+/** Gives whether the work on `exchange` was interrupted or failed, so the page may send it again. */
+export function isUnfinished(exchange: Exchange): boolean {
+  return exchange.interrupted === true || exchange.failed !== undefined;
+}
 
 /**
  * A thread on the lines `lines` of the file at `path`, from the repository's top, or on the whole
@@ -175,8 +202,11 @@ function isExchange(value: unknown): value is Exchange {
     (value.handoff === undefined || typeof value.handoff === "string") &&
     (value.choices === undefined ||
       (Array.isArray(value.choices) && value.choices.every(isChoice))) &&
+    (value.permissions === undefined ||
+      (Array.isArray(value.permissions) && value.permissions.every(isPermission))) &&
     (value.answer === undefined || typeof value.answer === "string") &&
-    (value.interrupted === undefined || value.interrupted === true)
+    (value.interrupted === undefined || value.interrupted === true) &&
+    (value.failed === undefined || typeof value.failed === "string")
   );
 }
 

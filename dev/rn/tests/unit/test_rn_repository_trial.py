@@ -1,9 +1,4 @@
-"""The unit cases of repository/trial.py, the folder of the people's starting state in which an
-evaluator tries a deliverable: where it lies by its Round, a folder outside the work's Rounds
-refused, the work's worktree as it stands cloned there without rn's folder or what git ignores, a
-file renamed or deleted in the index left out by its old name, one left there made anew, the
-repository's best practices kept as the worktree holds them while the rest of rn's folder goes, the
-trials removed, and git that can't clone."""
+"""The unit cases of repository/trial.py."""
 
 from __future__ import annotations
 
@@ -163,17 +158,38 @@ def test_the_starting_state_holds_nothing_of_rns_folder_but_the_best_practices(
     assert os.listdir(os.path.join(made_at, ".rn")) == ["best-practices"]
 
 
-def test_the_trials_of_the_work_are_removed_and_no_others(made: WorkPlace, temp: str) -> None:
-    """Given the work's trial made, and another work's whose name starts with the work's.
-    When the work's trials are removed.
+def test_the_rounds_trial_is_removed_and_another_rounds_stays(made: WorkPlace) -> None:
+    """Given the trial of the command's Round made, and a trial of the guide's Round.
+    When the command's Round's trial is removed.
+    Then the command's Round's folder is gone, and the guide's stays as it was."""
+    starting_state(made, round_of(made), run)
+    guide = os.path.join(made.tasks, rn_files.GUIDE_ID, "01-content")
+    write_files(folder(made, guide), {"kept.txt": "kept\n"})
+    removed(made, round_of(made))
+    assert not os.path.exists(folder(made, round_of(made)))
+    assert files_under(folder(made, guide)) == {"kept.txt": "kept\n"}
+
+
+def test_the_last_trial_removed_takes_the_works_trials_and_no_others(
+    made: WorkPlace, temp: str
+) -> None:
+    """Given the work's one trial made, and another work's whose name starts with the work's.
+    When the work's trial is removed.
     Then the work's folder of trials is gone, and the other's stays."""
     starting_state(made, round_of(made), run)
     other = WorkPlace(made.worktree, f"{NAME}-2")
     write_files(folder(other, round_of(other)), {"kept.txt": "kept\n"})
-    removed(made)
-    assert not os.path.exists(os.path.join(temp, f"rn-trial-{NAME}"))
-    assert os.path.isfile(os.path.join(folder(other, round_of(other)), "kept.txt"))
-    removed(other)
+    removed(made, round_of(made))
+    assert os.listdir(temp) == [f"rn-trial-{NAME}-2"]
+    assert files_under(folder(other, round_of(other))) == {"kept.txt": "kept\n"}
+
+
+def test_a_round_with_no_trial_removes_nothing(made: WorkPlace, temp: str) -> None:
+    """Given no trial of the work made.
+    When the command's Round's trial is removed.
+    Then the temporary folder stays empty."""
+    removed(made, round_of(made))
+    assert os.listdir(temp) == []
 
 
 def test_git_that_cant_clone_cant_run(made: WorkPlace) -> None:

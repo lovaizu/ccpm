@@ -64,7 +64,6 @@ max-statements = 50
 # shlex's whitespace_split. So does the sample product that the tests make a run in, whose code
 # the tests only hold as files.
 [tool.vulture]
-# Each plugin's code and its tests, and the checks' own code, wherever a plugin adds them.
 paths = ["plugins", "dev"]
 exclude = [
   "dev/checks/python/.venv/",
@@ -78,7 +77,6 @@ ignore_decorators = ["@pytest.fixture"]
 ignore_names = ["whitespace_split"]
 min_confidence = 60
 
-# The most cognitive complexity that complexipy, which check.sh runs, lets a function have.
 [tool.complexipy]
 max-complexity-allowed = 15
 

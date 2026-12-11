@@ -1,7 +1,5 @@
-"""The cases of which works of the queue run when: up to the queue's count at once, in the order
-added, each once one of those running ends, done or failed, once its start time has come, and once
-no work runs in its folder, which support the cases of the `overnight` command in
-test_overnight_command.py."""
+"""The cases of which works of the queue run when, which support the cases of the `overnight`
+command in test_overnight_command.py."""
 
 from __future__ import annotations
 

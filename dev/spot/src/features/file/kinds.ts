@@ -2,9 +2,9 @@
 // which it colors and leaves as written; or text, whose prose the developer can read translated.
 import { languageIdOf } from "./highlight";
 
-// The names of a Markdown file, as GitHub renders one: its extension, case aside.
+// GitHub renders a file of these extensions as Markdown.
 const MARKDOWN = /\.(?:md|markdown)$/i;
-// The names of an HTML file, as a browser opens one from the disk: its extension, case aside.
+// A browser opens a file of these extensions from the disk as HTML.
 const HTML = /\.html?$/i;
 
 /**

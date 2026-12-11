@@ -11,7 +11,6 @@ import type { RenderedDiff } from "./renderedDiff";
 // it would stand and the bar hides no marker, and a pale ground of the hue.
 const CHANGE = "-ml-4 block border-l-4 pl-3 no-underline [li>&]:-ml-9 [li>&]:pl-8";
 
-// The look of a removed run: the hue of a removed block.
 const REMOVED = "border-danger bg-danger/10";
 
 // A removed run among the items of a list, as an item that shows no marker of its own and counts

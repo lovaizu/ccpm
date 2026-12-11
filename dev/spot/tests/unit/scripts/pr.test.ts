@@ -5,11 +5,6 @@ import { GIT_ENV, git, newFolder, newRepository } from "../folders";
 import { ghAnswering, ghHanging, ghMissing } from "./gh";
 import { runScript } from "./scripts";
 
-/**
- * Gives a clone, whose main follows origin's main, of a repository whose main holds kept.md,
- * gone.md and old.md, checked out on the branch feature, which changes nothing yet, with where
- * feature left main.
- */
 function newClone(): { top: string; origin: string; base: string } {
   const origin = newRepository();
   for (const name of ["kept.md", "gone.md", "old.md"]) writeFileSync(join(origin, name), "one\n");

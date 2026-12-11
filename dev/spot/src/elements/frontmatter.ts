@@ -5,7 +5,6 @@
 import type { Element, ElementContent } from "hast";
 import { createSignal } from "solid-js";
 
-// The start of front matter: a line of three dashes, the text's first.
 const FRONT_MATTER = /^---\r?\n/;
 
 type Reader = (source: string) => unknown;

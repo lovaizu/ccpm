@@ -4,10 +4,6 @@ import { join } from "node:path";
 import { GIT_ENV, git, newRepository } from "../folders";
 import { runScript } from "./scripts";
 
-/**
- * Gives a repository whose first commit, `base`, holds each file of `files` by its path and text,
- * as where the branch left the pull request's base branch.
- */
 function newBase(files: Record<string, string>): { top: string; base: string } {
   const top = newRepository();
   for (const [path, text] of Object.entries(files)) writeFileSync(join(top, path), text);
@@ -23,17 +19,14 @@ function run(top: string, params: unknown) {
 // The diff of a.txt from "one" to "two", as git writes it with no setting of the user's.
 const ONE_TO_TWO =
   "diff --git a/a.txt b/a.txt\nindex 5626abf..f719efd 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-one\n+two\n";
-// The sides of a file that reads "one" at the base and "two" in the working tree.
 const ONE_AND_TWO = { old: "one\n", new: "two\n" };
 
-// A repository whose a.txt reads "one" at `base` and "two" in the working tree.
 function oneToTwo(): { top: string; base: string } {
   const made = newBase({ "a.txt": "one\n" });
   writeFileSync(join(made.top, "a.txt"), "two\n");
   return made;
 }
 
-// A repository whose docs/a.txt reads "one" at `base` and "two" in the working tree.
 function inDocs(): { top: string; base: string } {
   const top = newRepository();
   mkdirSync(join(top, "docs"));
@@ -149,7 +142,6 @@ test.each([
 const ADDED_HEADER_BYTES = 118;
 const ADDED_END_BYTES = 1;
 
-// A repository with big.txt added since the base, its diff holding `bytes`, with its added line.
 function withAddedDiffOf(bytes: number): { top: string; base: string; line: string } {
   const made = newBase({});
   const line = "a".repeat(bytes - ADDED_HEADER_BYTES - ADDED_END_BYTES);
@@ -231,8 +223,6 @@ test("Given a file whose mode alone changed since the base, when diff runs, then
   });
 });
 
-// A repository whose big.txt holds a long line, then "one" at the base and `last` in the working
-// tree, its two sides holding `bytes` together.
 function withSidesOf(bytes: number, last: string): { top: string; base: string; long: string } {
   const long = "a".repeat((bytes - "one\n".length - `${last}\n`.length) / 2 - 1);
   const made = newBase({ "big.txt": `${long}\none\n` });
@@ -241,7 +231,6 @@ function withSidesOf(bytes: number, last: string): { top: string; base: string; 
   return { ...made, long };
 }
 
-// The diff of big.txt of withSidesOf(), its line "one" turned to `last`.
 function bigDiffOf(top: string, long: string, last: string): string {
   const [from, to] = [
     git(top, "rev-parse", "--short", "HEAD:big.txt"),

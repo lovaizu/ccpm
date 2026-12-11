@@ -24,7 +24,6 @@ export function rowsOf(diff: string, whole?: string): Row[] {
   const rows: Row[] = [];
   // The number of the next line of the new side that no hunk has shown.
   let next = 1;
-  // The new side's lines from `next` up to `last` that the diff leaves out, where `whole` is given.
   const leftOut = (last: number) => {
     if (whole === undefined) return;
     while (next <= last) rows.push({ side: "new", line: next++ });

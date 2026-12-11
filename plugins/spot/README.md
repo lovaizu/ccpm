@@ -4,21 +4,21 @@ spot is a Claude Code plugin that lets you comment on any lines of any file in y
 of the diff of your branch's pull request, from a page in your browser, and sends each comment to
 your Claude Code session.
 
-spot is for you when you have Claude Code make a document or code in your repository and you review
-what it made. You point at the exact lines that your feedback is about, talk the fix through in a
-thread beside them, and see the fix on the page once Claude Code makes it, without waiting for a
-pull request review.
+spot is in development, at version 0.3.0.
 
-That goes for any HTML file, too, such as a slide deck or a diagram that Claude Code makes: it
-opens as it looks, and you point at an element of it as you see it, while spot finds the source
-lines for you.
+spot is for you when you have Claude Code make a document or code in your repository and you review
+what it made. With it, you point at the exact lines that your feedback is about, talk the fix
+through in a thread beside them, and see the fix on the page once Claude Code makes it, without
+waiting for a pull request review, or for one answer before you send the next comment.
+
+You review an HTML file the same way, such as a slide deck or a diagram that Claude Code makes. It
+opens as your browser shows it, and you point at an element of it as you see it. spot finds the
+source lines of that element for you.
 
 When Claude Code writes in English and you read Japanese, or the other way round, press
 **Translate** on a Markdown file or another text file that isn't code, such as a `.txt` or `.log`
 file. The file then reads on the page in the language that the page shows, with its code, diagrams,
 and math as written, so you review it without a browser translator.
-
-spot is in development, at version 0.2.0.
 
 ## Non-goals
 
@@ -39,7 +39,7 @@ spot is in development, at version 0.2.0.
 ## Requirements
 
 - macOS or Linux: `uname` shows it.
-- Claude Code 2.1.337 or later: `claude --version` shows it.
+- Claude Code 2.1.341 or later: `claude --version` shows it.
 - Mods, the plugin hooks that `/spot:up` runs on, kept on as Claude Code sets them by default: in
   a folder that holds no mod, `claude plugin test` prints `no hooks module to load`.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
@@ -68,16 +68,17 @@ Start Claude Code in your repository and run `/spot:up`. The answer gives the pa
 ```
 
 Open the address as it stands, with `127.0.0.1`, not `localhost`, as the server answers at that
-address alone. The page listens on port 7531, or on a free port where another program uses 7531.
+address alone. spot's server listens on port 7531, or on a free port where another program uses
+7531.
 
-spot takes the session to run inside a Docker Sandbox (sbx) wherever Claude Code's environment
-holds the variable `SANDBOX_NAME`, which sbx sets to the sandbox's name. Inside sbx, the answer
+If Claude Code's environment holds the variable `SANDBOX_NAME`, which sbx sets to the sandbox's
+name, spot takes the session as one inside a Docker Sandbox (sbx). Inside sbx, the answer
 first gives the command that publishes the port, such as `sbx port publish my-sandbox 7531:7531`.
 Run it in a terminal on the host, then open the address in the host's browser. Once you've published
 the port, `/spot:up` gives the address alone.
 
 Where something other than sbx sets `SANDBOX_NAME`, or Claude Code runs in another kind of
-container, set the address that the page listens on as `SPOT_ADDRESS` under
+container, set the address that spot's server listens on as `SPOT_ADDRESS` under
 [`env`](https://code.claude.com/docs/en/settings-reference#env) in a settings file of Claude Code,
 such as `~/.claude/settings.json`: `0.0.0.0` in a container, or `127.0.0.1` outside one.
 
@@ -100,13 +101,13 @@ this session or a later one, opens the page where you left off.
 
 ## Walkthrough
 
+At the end, you have the README of your project fixed where you pointed, after one comment on five
+of its lines and one reply in its thread, and the page holds no thread left open.
+
 https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba
 
 The video shows spot at work on tidy, the project below, with Claude Code's real answers. The
 steps below follow one comment from start to end.
-
-At the end, you have the README of your project fixed where you pointed, after one comment on five
-of its lines and one reply in its thread, and the page holds no thread left open.
 
 Your project, tidy, is a small Python tool. Its README gives the command that installs it, but
 not the Python it needs. In Claude Code, in the project's folder, you run `/spot:up` and open the
@@ -117,43 +118,14 @@ You pick `README.md` in the file list at the left. The README opens rendered, so
 number of line 9 with Shift held, which selects the Installation section. The comment form opens
 in the lane at the right of the file, beside line 9, and you write your comment there.
 
-You press Enter, as in Claude Code's prompt and as the line under the field says. The comment
-enters your session as a prompt that names the file and the lines, as
-`A comment from spot on README.md, lines 5-9 (<id>):`. Claude Code's answer shows in the comment's
-thread: it proposes a line on Python 3.10, and asks whether to make the edit.
+You press Enter, as in Claude Code's prompt and as the line under the field says. Claude Code's
+answer shows in the comment's thread: it proposes a line on Python 3.10, and asks whether to make
+the edit.
 
 You agree with what Claude Code proposes, so you reply "Fix it so." in the thread.
 
-The reply enters your session as your next prompt, which names the same lines and holds the thread
-so far, and Claude Code fixes the README. Your session's conversation holds the reply and the fix:
-
-```console
-› Prompt from the spot plugin
-❯ A reply from spot on README.md, lines 5-9 (b02c72ae-4762-490e-bb60-e05907edeb5e):
-
-  Fix it so.
-
-  The thread that this reply follows reads so far, oldest first:
-  …
-
-● Update(README.md)
-  ⎿  Added 2 lines
-       4
-       5  ## Installation
-       6
-       7 +tidy needs Python 3.10 or later. Install it with pip:
-       8 +
-       9  ```console
-      10  pip install tidy
-      11  ```
-
-  Ran 2 shell commands
-
-● I added "tidy needs Python 3.10 or later. Install it with pip:" to the Installation section of
-  README.md and committed it as 21abe2e. I didn't push, because the repo has no remote.
-```
-
-The page shows the fixed file with no reload, and Claude Code's answer under your reply.
+Claude Code fixes the README. The page shows the fixed file with no reload, and Claude Code's
+answer under your reply.
 
 You press **Resolve** at the bottom right of the thread, and the thread leaves the lane.
 
@@ -170,9 +142,8 @@ them. To comment on a file as a whole, press the plus at the top of the lane.
 
 ### "Can you ask Claude Code something before you open a file?"
 
-Yes. With no file open, the plus at the top of the lane asks Claude Code a question on no file.
-The question enters your session as `A comment from spot (<id>):`, and its answer shows in a thread
-in that lane. Close the file to see those threads again.
+Yes. With no file open, the plus at the top of the lane asks Claude Code a question on no file, and
+its answer shows in a thread in that lane. Close the file to see those threads again.
 
 ### "Does the comment start a conversation of its own?"
 
@@ -180,41 +151,47 @@ No. spot hands each comment and reply to the session that ran `/spot:up`, as you
 Claude Code knows all that you've talked through so far, and the session's conversation keeps each
 comment and reply of the thread, as if you had typed it there.
 
+### "Do you wait for one answer before you send the next comment?"
+
+No. Claude Code answers each comment at once with a sentence on where it stands, then works on it
+while you go on commenting. Answers to several questions come back side by side, each in its own
+thread. Changes to files go one at a time in the order you asked them, so two changes never undo
+each other.
+
+### "Do you read long reports in the thread?"
+
+No. Each answer gives the conclusion and one reason, in one to three plain sentences in the
+language of your comment, and names paths and code only when you ask. After a change, it says what
+now reads differently, and the page shows the file anew. Where Claude Code left something
+unchecked or open, the answer says so.
+
 ### "Does Claude Code's answer land in the right thread?"
 
-Yes. Each prompt names an id of its own, and spot shows the last answer of the turn that the
-prompt started in that prompt's thread alone. A turn that you interrupt shows as interrupted. A
-turn that you start in the terminal shows in no thread. The answer of a subagent goes to the thread
-of its question alone, and your session never gets it, so Claude Code doesn't write of it while it
-works on another comment. A reply brings Claude Code its thread so far, so a short reply such as
-"yes" answers what the thread last asked.
+Yes. Each answer, and each question that Claude Code asks you, shows in the thread of the comment
+that it's about, even while it works on several comments. A turn that you start in the terminal
+shows in no thread. A reply brings Claude Code its thread so far, so a short reply such as "yes"
+answers what the thread last asked.
 
 ### "Do you go back to the terminal when Claude Code asks you to choose?"
 
-No. When Claude Code asks you to choose in a turn that a comment or reply started, the question
-shows as a card in that comment's thread. The card lists every option with its description, none
-of them chosen yet. A tag marks the option that Claude Code recommends. Where a question takes more
-than one option, you pick each that applies. You can also write an answer of your own, or say that
-you don't know.
+No. When Claude Code asks you to choose for a comment, the question shows as a card in that
+comment's thread, with every option and the one that Claude Code recommends. You pick the options
+that apply, or write an answer of your own, and Claude Code goes on in the same thread. The terminal
+shows the same question meanwhile, and the first answer, there or on the card, counts.
 
-Your answer reaches Claude Code as if you had given it in the terminal. Claude Code then goes on
-with the turn in the same thread. The terminal shows the same question meanwhile. An answer there
-closes the card, so you answer each question once. A turn that you start in the terminal has no
-thread, so you answer its questions in the terminal alone. Claude Code's requests for permission,
-such as to edit a file, still show in the terminal alone, as spot doesn't handle them.
+When Claude Code asks for permission for a comment's work, such as to edit a file or to run a
+command, a card in that comment's thread lets you allow or deny it. Where the terminal shows the
+same request, the first answer counts.
 
-### "What if Claude Code is still at work when you send a comment?"
+A turn that you start in the terminal has no thread, so you answer its questions and requests in
+the terminal alone.
 
-The comment waits, and Claude Code takes it once it's done, so you can comment on several places in
-a row. The thread says where each comment stands, from received, through waiting while Claude Code
-is busy, to under way. Within seconds, a quick word from Claude Code says what it's busy with, and its
-full answer follows in the same thread.
+### "What if the work on a comment fails, or you want it to stop?"
 
-### "Do you wait for one answer before you ask the next?"
-
-No. Claude Code hands each question to a subagent in the background, so answers to several
-questions come back side by side, each in its own thread. Claude Code makes each change to a file
-itself, one at a time, so that two changes never undo each other.
+While Claude Code works on a comment, **Stop** beside **Resolve** in its thread ends that work.
+**Resolve** ends it too, before it closes the thread. The thread shows that the work failed, or
+that you stopped or interrupted it, so you never wait on a comment whose work has ended.
+**Send again** in the thread sends the comment once more.
 
 ### "Can you review what a pull request changes?"
 
@@ -224,17 +201,15 @@ each block that the pull request adds to as added, and shows each block that it 
 stood, marked as removed. **Source** in the file's header, and any other file, shows the diff,
 colored by its language, and a press beside a change shows the unchanged lines around it. You
 select added or removed lines of the diff, or blocks of the rendered file, and comment on them, as
-on a file. The prompt names the file, the lines, and their side of the diff: old for removed lines,
-and new for the rest. The prompt also says that the comment is on the pull request's diff, so Claude
-Code commits and pushes each fix to the pull request. **Local** brings back your repository's files
-as they stand.
+on a file. Claude Code learns which side of the diff you mean and that the comment is on the pull
+request, so it commits and pushes each fix to the pull request. **Local** brings back your
+repository's files as they stand.
 
 ### "Does the diff show what the pull request holds?"
 
-Yes, and each fix not yet pushed. git on your machine reads the diff from where your branch left
-the pull request's base branch to your working tree. GitHub's **Files changed** starts its diff at
-the same place. As the diff ends at your working tree, the page shows each fix the moment Claude
-Code makes it, with no reload. spot asks `gh` only for the name of the base branch.
+Yes, and each fix not yet pushed. The diff starts where GitHub's **Files changed** starts it, and
+ends at the files on your machine, so the page shows each fix the moment Claude Code makes it, with
+no reload.
 
 ### "Can you review a Markdown file as it reads?"
 
@@ -306,11 +281,11 @@ its pull request, and the session's context in use, which a press compacts or cl
 
 ### "What stays after a reload or `/spot:dn`?"
 
-Each thread that you haven't resolved, with its answers, stays, in the folder `.spot/` at the top
+Each thread that you haven't resolved stays with its answers in the folder `.spot/` at the top
 of your repository. That folder leaves itself out of git, so `git status` never shows it. The
-scheme, the language, and the widths of the panes stay in spot's data folder, the same in every
-repository. Where you resume the session by `claude --resume`, the server starts again on the same
-address, and the page that you left open links to it again.
+color scheme, the language, and the widths of the panes stay in spot's data folder, the same in
+every repository. Where you resume the session by `claude --resume`, the server starts again on
+the same address, and the page that you left open links to it again.
 
 ### "Can someone else read your code through the page?"
 

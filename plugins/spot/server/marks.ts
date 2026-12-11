@@ -46,7 +46,6 @@ export function markedHtml(html: string, script: string): string {
   const pieces: string[] = [];
   let copied = 0;
   let scriptAt: number | undefined;
-  // The line of the place counted up to, and where that line starts.
   let line = 1;
   let lineStart = 0;
   let counted = 0;

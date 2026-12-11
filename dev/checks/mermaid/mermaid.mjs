@@ -17,7 +17,6 @@ globalThis.window = window;
 globalThis.document = window.document;
 const { default: mermaid } = await import("mermaid");
 
-// Each ```mermaid block of the text, as the line it opens on and what it holds.
 function blocks(text) {
   const found = [];
   let open = null;

@@ -15,7 +15,6 @@ function render(text: string, readYaml?: (source: string) => unknown) {
   return renderedOf(treeOf(text), text, { ...LABELS, readYaml });
 }
 
-// Each element of `tree`, in document order, with its mark where it carries one.
 function elementsOf(
   tree: Root,
   marks: Map<string, Mark>,
@@ -37,7 +36,6 @@ function elementsOf(
   return found;
 }
 
-// The marks of `marks` that are leaves, in the order they were made.
 function leavesOf(marks: Map<string, Mark>): Extract<Mark, { kind: "leaf" }>[] {
   return [...marks.values()].filter((mark) => mark.kind === "leaf");
 }

@@ -5,7 +5,6 @@ import { plugin } from "bun";
 import { join } from "node:path";
 import { transform } from "@solidjs/compiler";
 
-// The page's modules that hold JSX.
 const PAGE_JSX = new RegExp(`^${join(import.meta.dir, "..", "..", "..", "src")}/.+\\.tsx$`);
 
 plugin({
