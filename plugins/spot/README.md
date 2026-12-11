@@ -154,9 +154,13 @@ comment and reply of the thread, as if you had typed it there.
 ### "Do you wait for one answer before you send the next comment?"
 
 No. Claude Code answers each comment at once with a sentence on where it stands, then works on it
-while you go on commenting. Answers to several questions come back side by side, each in its own
-thread. Changes to files go one at a time in the order you asked them, so two changes never undo
-each other.
+while you go on commenting. The work on different files, or on parts of one file far apart, goes
+side by side, and each answer comes back in its own thread. Comments on the same part go together,
+or one after another in the order you sent them, so each change builds on the one before it. While
+a comment waits, the terminal shows no error.
+
+Where a later comment changes work still under way for an earlier one, the result shows in the
+earlier comment's thread, and the later comment gets a short answer that points you there.
 
 ### "Do you read long reports in the thread?"
 
@@ -277,7 +281,9 @@ The comment and reply fields send by the keys of your Claude Code's prompt, incl
 your `~/.claude/keybindings.json` sets, and the line under each field names them. The page colors
 code by its language, starts in your system's light or dark, and shows its words in English or
 Japanese, which the buttons at the right of its header change. The header also shows the branch,
-its pull request, and the session's context in use, which a press compacts or clears.
+its pull request, and the session's context in use, which a press compacts or clears. After a
+compaction or a clear, from the header or by `/compact` or `/clear` in the terminal, Claude Code
+answers your next comments as before.
 
 ### "What stays after a reload or `/spot:dn`?"
 
