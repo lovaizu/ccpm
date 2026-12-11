@@ -1,0 +1,63 @@
+{
+  "ost": {
+    "outcome": "The users and developers of ccpm's plugins read in each README and architecture document only the purpose, intent, and strategy they need, and no change of the code makes a line of them untrue, so the documents cost no upkeep beside the code.",
+    "opportunities": [
+      {
+        "opportunity": "A reader of a README or an architecture document finds a line that the code no longer bears out, and whoever changes the code has to mend the documents with it.",
+        "children": [
+          {
+            "opportunity": "The documents of rn, overnight, the repository itself, and dev/ other than spot restate what the code and its docstrings hold.",
+            "solutions": [
+              {
+                "solution": "README.md, dev/README.md, dev/rn/README.md, dev/rn/architecture.md, plugins/rn/README.md, and plugins/overnight/README.md each hold only the purpose, intent, and strategy that its reader needs, and the steps a reader takes to start.",
+                "target": true,
+                "assumptions": [
+                  "A newcomer still decides from each README whether the plugin fits their work, and starts with it.",
+                  "A developer still knows from dev/ and rn's architecture what each part must do and why, without a line that restates the code."
+                ]
+              }
+            ]
+          },
+          {
+            "opportunity": "spot's documents, plugins/spot/README.md and those under dev/spot/, restate what the code holds."
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Cut README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
+      "kind": "readme"
+    },
+    {
+      "id": "002",
+      "task": "Cut plugins/rn/README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
+      "kind": "readme"
+    },
+    {
+      "id": "003",
+      "task": "Cut plugins/overnight/README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
+      "kind": "readme"
+    },
+    {
+      "id": "004",
+      "task": "Cut dev/rn/architecture.md to the purpose, intent, and strategy its developers need, with no line restating the code or its docstrings.",
+      "kind": "architecture"
+    },
+    {
+      "id": "005",
+      "task": "Cut dev/README.md and dev/rn/README.md to the purpose, intent, and strategy a developer needs and the steps to run the checks, with no line restating the checks' code.",
+      "kind": "readme"
+    }
+  ],
+  "decisions": [
+    "Talk in Japanese; the documents are written in English.",
+    "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",
+    "A document holds only purpose, intent, and strategy, the least that serves: a line stays only where its reader is at a loss without it, and a step the reader takes to install or run stays.",
+    "The final check reads the pull request's whole diff and cuts every trivial addition.",
+    "The user checks the result by reading the pull request's diff."
+  ],
+  "rn": "0.16.0"
+}
