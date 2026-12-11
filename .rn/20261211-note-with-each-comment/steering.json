@@ -41,9 +41,16 @@
   "tasks": [
     {
       "id": "013",
-      "task": "Show on the page that a comment whose work the session puts after other work waits its turn: a spot tool that the session calls with the comment's id when it defers it, the comment held as waiting its turn with the turn's text as its handoff, the page's note for it, its change to the spinner once an Agent call naming its id starts, comments.md telling the session of the tool, and unit tests of the logic.",
+      "task": "Show on the page where each comment or reply stands, waiting its turn, worked on, or answered, on the open thread and on the closed one alike: the spot tool `wait` that the session calls with a comment's or reply's id when it puts its work after other work, the comment or reply held as waiting its turn with the turn's text as its handoff, the page's note and mark for it, its change to the spinner once an Agent call naming its id starts, and unit tests of the logic.",
       "kind": "code",
       "next": "fixer"
+    },
+    {
+      "id": "014",
+      "task": "Mend comments.md so that the session calls `wait` when it puts a comment's work after other work, runs work on different lines of one file at once, gives the answer without waiting on the checks, commit, and push while the user still learns where they fail, and answers in the comment's language every time.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix"
     }
   ],
   "decisions": [
@@ -75,7 +82,12 @@
     "Task 007's CHANGELOG holds but for its claim that the session asks to choose on a card, which no check showed and comments.md leaves to the session's judgment; one fix cuts it. A comment waiting behind another shows its holding sentence with no Stop until its work starts, as nothing of it runs; it's left as it is unless the user's try shows it matters.",
     "Round 1 of task 008 holds but for its more items N8 (the sequence lacks a later comment changing an earlier one's running work) and N10 (the id decision says every message names a thread, and the wake arrow reads as if a running subagent were woken), as its evaluator wrote them.",
     "Task 008's architecture holds whole by its second evaluator, and it closes without refactoring, as it changed only the parts that no longer held.",
-    "The user decided that the page shows where each comment stands: waiting its turn, worked on, or answered. Work under way keeps today's spinner. A comment whose work the session puts after other work shows `順番待ち` (waiting its turn) until an Agent call naming its id starts, then the spinner. The session tells spot by calling a spot tool with the comment's id, as a tool call is a structured signal that spot's hooks see for sure, while the turn's text can't tell a deferral from a full answer."
+    "The user decided that the page shows where each comment stands: waiting its turn, worked on, or answered. Work under way keeps today's spinner. A comment whose work the session puts after other work shows `順番待ち` (waiting its turn) until an Agent call naming its id starts, then the spinner. The session tells spot by calling a spot tool with the comment's id, as a tool call is a structured signal that spot's hooks see for sure, while the turn's text can't tell a deferral from a full answer.",
+    "The session tells spot that it puts a comment's or reply's work after other work by the spot tool `wait`, `mcp__spot__wait`, with its id, `{ id }`.",
+    "The user decided that waiting its turn and worked on also show on a closed thread, by the mark beside the lines and on the closed card, not only inside the open thread.",
+    "The user decided that changes to different lines of one file don't clash, so their work goes at once; only work on the same lines or the same sentence goes together or in order. In the try (session 09f37e2f) the session put comments on README lines 7-8, 9-10, and 11-12 in a row as one part.",
+    "The user decided that an answer's speed comes first: in the try each one-sentence rewrite took its subagent about 2 minutes, most of it the repository's checks, commit, and push, while the user waited. The answer doesn't wait on the checks, commit, and push, and the user still learns where they fail.",
+    "In the try the session once answered a Japanese comment in English, right after writing its subagent's prompt in English (session 09f37e2f, 06:45:48), though comments.md says each answer is in its comment's language."
   ],
   "rn": "0.16.0"
 }
