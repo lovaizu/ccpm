@@ -1,0 +1,20 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/features/file/textPick.ts",
+    "dev/spot/src/features/diff/diffPick.ts",
+    "dev/spot/src/elements/Pickable.tsx",
+    "dev/spot/src/elements/Quote.tsx",
+    "dev/spot/src/features/file/FileView.tsx",
+    "dev/spot/src/features/diff/DiffLines.tsx",
+    "dev/spot/src/features/feedback/CommentForm.tsx",
+    "dev/spot/src/features/feedback/ThreadChat.tsx",
+    "plugins/spot/server/work.ts",
+    "dev/spot/tests/unit/page/features/file/textPick.test.ts",
+    "dev/spot/tests/unit/page/features/diff/diffPick.test.ts",
+    "dev/spot/tests/unit/server/work.test.ts",
+    "plugins/spot/README.md",
+    "plugins/spot/CHANGELOG.md",
+    "plugins/spot/dist"
+  ]
+}

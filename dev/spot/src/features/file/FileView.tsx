@@ -47,6 +47,7 @@ import FileHtml from "./FileHtml";
 import FileMarkdown from "./FileMarkdown";
 import FileText from "./FileText";
 import { kindOf } from "./kinds";
+import { framesIn, linesSelected, selectedOf } from "./textPick";
 
 function views() {
   return [
@@ -212,7 +213,8 @@ function FileHeader(props: {
   );
 }
 
-// The card open in the lane is kept, so that the page of the server's next run opens it again.
+// The card open in the lane is kept, so that the page of the server's next run opens it again. A
+// press that ends a mouse selection of text on the file's elements opens the form on it.
 function OpenSheet(props: {
   path: string;
   onDiff: boolean;
@@ -246,6 +248,12 @@ function OpenSheet(props: {
     resized();
     return sheet === undefined ? 0 : props.topOf(sheet, element);
   };
+  const openOnSelection = (shown: HTMLElement) => {
+    const selection = getSelection();
+    const selected = selection === null ? undefined : selectedOf(selection);
+    const range = selected && linesSelected(selected, framesIn(shown, props.onDiff));
+    if (range !== undefined) openForm(range);
+  };
   return (
     <section class="h-full">
       <Errored fallback={(error) => <Failure error={error} />}>
@@ -259,6 +267,7 @@ function OpenSheet(props: {
                   observe(element);
                 }}
                 class={props.fill === true ? "flex h-full flex-col" : undefined}
+                onClick={(event) => openOnSelection(event.currentTarget)}
               >
                 <FileHeader
                   path={props.path}

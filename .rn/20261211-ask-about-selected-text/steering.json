@@ -24,7 +24,8 @@
       "task": "On the source, the rendered Markdown, and the pull request's diff, unified and rendered, a mouse selection of text opens the comment form at once on the lines it spans, from the first to the last, carrying the selected text, and the open form and the thread show the text as a quote, and the view kept in .spot/ keeps it with the open form; in the diff, a selection over both sides takes the side it starts on; the logic that turns a selection into lines and text is held by unit tests.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "004",

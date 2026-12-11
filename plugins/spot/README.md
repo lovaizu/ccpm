@@ -146,9 +146,8 @@ prompt gives the file's path, the line numbers from the first line of your selec
 and the text that you selected, so Claude Code answers about those words alone. The thread shows
 that text as a quote, so you see later which words you asked about.
 
-<!-- TODO(rn@ccpm): a mouse selection of text opens the comment form, and the thread quotes it,
-once the source, the rendered Markdown, and the diff have it, and the HTML file's frame posts its
-selection to the page; the prompt gives the selected text once spot's server carries it. -->
+<!-- TODO(rn@ccpm): a mouse selection of text in an HTML file opens the comment form once the
+HTML file's frame posts its selection to the page. -->
 
 ### "Can you ask Claude Code something before you open a file?"
 

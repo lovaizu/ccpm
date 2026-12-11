@@ -4,6 +4,7 @@ import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
 import Markdown, { type ShowImage } from "../../elements/Markdown";
+import Quote from "../../elements/Quote";
 import Spinner from "../../elements/Spinner";
 import { t } from "../../i18n/language";
 import {
@@ -88,7 +89,8 @@ function SendAgain(props: { exchange: Exchange }) {
 }
 
 /**
- * Shows `thread` as a chat: each comment and reply in the order sent, each followed by Claude Code's
+ * Shows `thread` as a chat: the text that the user selected on its lines first, as a quote, where
+ * they selected some, then each comment and reply in the order sent, each followed by Claude Code's
  * quick word and its handoff, where they came, muted, then by each card of questions that its turns
  * asked, then by each card of a permission request that its turns and subagents made, then by its
  * answer, or that the user interrupted its work or why it failed, with a button to send it again,
@@ -133,6 +135,13 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   return (
     <section ref={thread} aria-label={t("thread.on", place())} class="scroll-mt-12">
       <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
+        <Show when={props.thread.lines?.text}>
+          {(text) => (
+            <li class="max-w-[80%] self-end">
+              <Quote text={text()} />
+            </li>
+          )}
+        </Show>
         <For each={props.thread.exchanges}>
           {(exchange) => (
             <li class="flex flex-col gap-3">

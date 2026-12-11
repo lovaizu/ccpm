@@ -11,8 +11,9 @@ import { isLines, isThread, type Lines, type Thread } from "./thread";
 export const WORK_FOLDER = ".spot";
 
 /**
- * The card open in the lane: the comment form's, on `range` or on the whole file where `range` is
- * absent, or the thread `id`'s.
+ * The card open in the lane: the comment form's, on `range`, with the text that the user selected
+ * on its lines where it holds one, or on the whole file where `range` is absent, or the thread
+ * `id`'s.
  */
 export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: string };
 
@@ -42,11 +43,11 @@ function openOf(value: unknown): Open | undefined {
   if (isObject(value) && value.kind === "form" && value.range === undefined)
     return { kind: "form" };
   if (isObject(value) && value.kind === "form" && isLines(value.range)) {
-    const { start, end, cell } = value.range;
-    return { kind: "form", range: { start, end, ...(cell && { cell }) } };
+    const { start, end, cell, text } = value.range;
+    return { kind: "form", range: { start, end, ...(cell && { cell }), ...(text && { text }) } };
   }
   throw new WrongMessage(
-    'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, or left out where no card is open',
+    'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, and "text": <text> where it is on the text that the user selected on them, or left out where no card is open',
   );
 }
 

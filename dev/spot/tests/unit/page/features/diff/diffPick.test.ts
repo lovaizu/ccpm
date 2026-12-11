@@ -1,5 +1,6 @@
+import "../../browser";
 import { expect, test } from "bun:test";
-import { diffPicker } from "../../../../../src/features/diff/diffPick";
+import { diffPicker, framesOfDiff } from "../../../../../src/features/diff/diffPick";
 
 test("Given a removed line, when it's picked without Shift, then it selects that line alone on the old side", () => {
   expect(diffPicker()(8, "change-deletion", false)).toEqual({ start: 8, end: 8, side: "old" });
@@ -40,4 +41,21 @@ test("Given a selection started anew on the old side, when another removed line 
 
 test("Given no line picked before, when a line is picked with Shift, then it selects that line alone", () => {
   expect(diffPicker()(5, "context", true)).toEqual({ start: 5, end: 5, side: "new" });
+});
+
+test("Given the rows of the unified diff, when their frames are read, then a removed row is on the old side and an added or unchanged one on the new, each by its line", () => {
+  const root = document.createElement("div");
+  root.innerHTML = [
+    '<div data-gutter><div data-line="9">9</div></div>',
+    "<div data-content>",
+    '<div data-line="9" data-line-type="context">same</div>',
+    '<div data-line="10" data-line-type="change-deletion">removed</div>',
+    '<div data-line="10" data-line-type="change-addition">added</div>',
+    "</div>",
+  ].join("");
+  expect(framesOfDiff(root).map((frame) => [frame.element.textContent, frame.lines])).toEqual([
+    ["same", { start: 9, end: 9, side: "new" }],
+    ["removed", { start: 10, end: 10, side: "old" }],
+    ["added", { start: 10, end: 10, side: "new" }],
+  ]);
 });

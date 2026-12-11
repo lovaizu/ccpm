@@ -15,7 +15,8 @@ import { useScheme } from "../../state/preferences";
 import type { Diff } from "../../state/pullRequest";
 import { THEMES } from "../file/highlight";
 import { languageOfDiff } from "./colors";
-import { diffPicker } from "./diffPick";
+import { linesSelected, type Selected } from "../file/textPick";
+import { diffPicker, framesOfDiff } from "./diffPick";
 import type { Row } from "./rows";
 
 // The page's tokens, which the diff's shadow tree inherits, in place of @pierre/diffs's own face,
@@ -36,7 +37,9 @@ const SIDES = { old: "deletions", new: "additions" } as const;
  * Shows `diff.diff`, the unified diff of the file at `path`, with `selected` marked, or says that
  * the file has no change where it's "". Where `diff.sides` holds the file's sides, a press beside a
  * hunk shows the unchanged lines that the diff leaves out there, as GitHub's Files changed does. A
- * pick of a line calls `onPick` with the lines that diffPicker() of diffPick.ts tells. `onRows`
+ * pick of a line calls `onPick` with the lines that diffPicker() of diffPick.ts tells, and a press
+ * that ends a mouse selection of text on the rows with the lines and the text that linesSelected()
+ * of textPick.ts tells. `onRows`
  * takes, each time the diff shows, the function that gives the element of a row, as rowsOf() of
  * rows.ts gives them, or undefined where the diff shows none, so that what lies beside the diff
  * finds where each row is.
@@ -50,9 +53,20 @@ export default function DiffLines(props: {
 }) {
   const [inUse] = useScheme();
   const linesOf = diffPicker();
+  let host: HTMLDivElement | undefined;
+  const shownRows = () => host?.querySelector("diffs-container")?.shadowRoot ?? undefined;
+  // The page's selection names its nodes in the diff's shadow tree only as composed ranges give
+  // them, while it reads as collapsed to the page.
+  const selected = (): Selected | undefined => {
+    const shown = shownRows();
+    const selection = getSelection();
+    const range = shown && selection?.getComposedRanges({ shadowRoots: [shown] })[0];
+    if (selection === null || range === undefined || range.collapsed) return undefined;
+    return { range, backward: selection.direction === "backward" };
+  };
   const pick = ({ lineNumber, lineType, event }: OnDiffLineClickProps) => {
-    // A drag that selects text leaves it to copy.
-    if (getSelection()?.isCollapsed === false) return;
+    // A press that ends a drag that selects text picks the selection, as pickSelection does.
+    if (selected() !== undefined) return;
     props.onPick(linesOf(lineNumber, lineType, event.shiftKey));
   };
   const view = new FileDiff({
@@ -65,7 +79,12 @@ export default function DiffLines(props: {
     onLineClick: pick,
     onLineNumberClick: pick,
   });
-  let host: HTMLDivElement | undefined;
+  const pickSelection = () => {
+    const shown = shownRows();
+    const now = selected();
+    const lines = shown && now && linesSelected(now, framesOfDiff(shown));
+    if (lines !== undefined) props.onPick(lines);
+  };
   onSettled(() => () => view.cleanUp());
   createEffect(
     () => ({ diff: props.diff, path: props.path }),
@@ -85,9 +104,8 @@ export default function DiffLines(props: {
         // @pierre/diffs draws its rows in a shadow tree of its own, each line's code carrying its
         // number on its side, and its kind, a removed line being the only one of the old side.
         const kind = '[data-line-type="change-deletion"]';
-        const shown = host?.querySelector("diffs-container")?.shadowRoot;
         return (
-          shown?.querySelector<HTMLElement>(
+          shownRows()?.querySelector<HTMLElement>(
             `[data-content] > [data-line="${row.line}"]${row.side === "old" ? kind : `:not(${kind})`}`,
           ) ?? undefined
         );
@@ -116,6 +134,7 @@ export default function DiffLines(props: {
         ref={(element) => {
           host = element;
         }}
+        onClick={pickSelection}
       />
     </Show>
   );
