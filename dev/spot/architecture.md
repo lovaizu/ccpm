@@ -18,7 +18,7 @@ flowchart LR
     SK["/spot:up and /spot:dn skills"]
     M["Mod"]
     S["Main loop"]
-    A["Workers: forks of the main loop, in the background"]
+    A["Workers: subagents in the background"]
   end
   B["Bun server"]
   subgraph BR["The user's browser"]
@@ -100,7 +100,7 @@ sequenceDiagram
     M->>B: the comment waiting
     Note over M: The comment waits in the file's queue until the worker before it ends
   end
-  M->>W: start a fork of the main loop, in the background, with spot's note and the comment
+  M->>W: start a subagent, in the background, with spot's note and the comment
   M->>B: the comment doing
   W->>M: spot's tool: a first word on what it does
   M->>B: the first word
@@ -243,14 +243,15 @@ sequenceDiagram
 
 ## Decisions
 
-- **The mod starts a worker, a fork of the main loop, for each comment and reply, in the
-  background.** Each comment starts as it comes, whatever the main loop is doing, and the worker
-  begins with the main loop's conversation, so it knows what the user is working on with no word of
-  it in its prompt.\
+- **The mod starts a worker, a subagent, for each comment and reply, in the background.** Each
+  comment starts as it comes, whatever the main loop is doing. The worker starts with spot's note,
+  the comment, and its thread so far, which is all that a comment on the page needs, so each step
+  reads little and answers soon.\
   Over: each comment as a prompt of the main loop, as spot 0.3.0 submitted it. Comments then waited
   in one line behind the main loop's turns, and Claude Code 2.1.345 runs no hook of a mod's own on a
-  prompt that the mod submits, so spot's note never reached the session (issue #209). Over a
-  subagent of its own type too, which starts with only what its prompt says.
+  prompt that the mod submits, so spot's note never reached the session (issue #209). Over a fork
+  of the main loop too, which reads the main loop's whole conversation at each step of its work,
+  so it costs more and answers later.
 - **One worker at a time works on each file, and the comments on a file wait in the order they
   came.** Two workers that change one file at once may write over each other's change. Comments on
   different files, and comments on no file, start at once. The queue lies in the mod, which a test
