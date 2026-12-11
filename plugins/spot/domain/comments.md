@@ -20,6 +20,14 @@ and comments on the lines they point at.
   that started the subagent, in the form `(<id>) <short description>`. The turn alone can't tell
   which comment the work is for, as the work of a comment that waits often starts in another
   comment's turn or in a report's.
+- A message to that subagent by SendMessage can name another comment or reply the same way, by its
+  id at the start of the message's summary, in the form `(<id>) <short summary>`. The subagent's
+  next report then answers the comment or reply that the message names, until a later message
+  names another. A message whose summary names none leaves the report to the thread it answered
+  before.
+- Where a message names another comment or reply while the subagent still runs, the work of the
+  comment that the subagent ran for ends there. That comment keeps, as its answer, the text that
+  ended its turn as it handed the comment on.
 - Your AskUserQuestion shows as a card in the thread of the comment whose turn asks it, and the user
   answers it there. It holds your turn until the user answers, and spot gives you the next comment
   only once your turn ends, so every other comment waits on the question.
