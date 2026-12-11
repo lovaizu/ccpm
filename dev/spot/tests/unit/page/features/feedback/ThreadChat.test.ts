@@ -14,7 +14,7 @@ import {
 } from "../../../../../src/state/feedback";
 import { keepView } from "../../../../../src/state/view";
 import { mount } from "../file/mount";
-import { answered, askedOn } from "./threads";
+import { answered, askedOn, takenUpTwice } from "./threads";
 
 const ASKED = askedOn(1, "t1", "Why?");
 const ANSWERED = answered(ASKED, "Because.");
@@ -149,4 +149,15 @@ test("Given an open card out of view with an answer unseen, when the user scroll
   const before = unseen();
   await scroll(true);
   expect([before, unseen()]).toEqual([true, false]);
+});
+
+test("Given a comment whose work was taken up again twice, its second text below a later reply, when its open card shows, then each text said on it shows in the order it came", async () => {
+  await show(takenUpTwice(), true);
+  const texts = ["Why?", "Handed on.", "Yet?", "Not yet.", "First.", "Second.", "Third."];
+  const shown = document.body.textContent ?? "";
+  expect(
+    texts
+      .filter((text) => shown.includes(text))
+      .sort((one, other) => shown.indexOf(one) - shown.indexOf(other)),
+  ).toEqual(texts);
 });

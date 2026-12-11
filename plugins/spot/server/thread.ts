@@ -50,8 +50,9 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell; text
  * reply to a subagent or put its work after other work, or where a subagent that a later turn
  * started took up its work after that sentence stood as its answer; the session then writes
  * `answer` from the subagent's report, and
- * `handoff` stays once the answer comes. Where a later reply of its thread takes the subagent on,
- * `handoff` stands as its answer instead. `choices` are the cards of questions that its turns
+ * `handoff` stays once the answer comes. `said` are the texts that stood as its `handoff` before,
+ * oldest first, each kept as a later one took its place, as its work was taken up again. Where a
+ * later reply of its thread takes the subagent on, `handoff` stands as its answer instead. `choices` are the cards of questions that its turns
  * asked, in the order asked, each but the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
  * requests that its turns and subagents made, in the order made, several open at once where calls
  * run side by side. `handoffAt` and `endingAt` are where `handoff` and how its work ended show,
@@ -62,6 +63,7 @@ export type Exchange = {
   id: string;
   comment: string;
   progress?: Progress;
+  said?: Said[];
   handoff?: string;
   handoffAt?: Place;
   choices?: Choice[];
@@ -78,6 +80,9 @@ export type Exchange = {
  * with a lower `nth`, as `nth` counts up across its thread in the order such messages came.
  */
 export type Place = { after: string; nth: number };
+
+/** A text that stood as a comment's or reply's handoff, with `at` where `handoffAt` put it. */
+export type Said = { text: string; at?: Place };
 
 /** Gives whether the work on `exchange` runs, in a turn or in a subagent, so the page may stop it. */
 export function isWorking(exchange: Exchange): boolean {
@@ -214,12 +219,21 @@ function isPlace(value: unknown): value is Place {
   return isObject(value) && isText(value.after) && isLine(value.nth);
 }
 
+function isSaid(value: unknown): value is Said {
+  return (
+    isObject(value) &&
+    typeof value.text === "string" &&
+    (value.at === undefined || isPlace(value.at))
+  );
+}
+
 function isExchange(value: unknown): value is Exchange {
   return (
     isObject(value) &&
     isText(value.id) &&
     typeof value.comment === "string" &&
     (value.progress === undefined || PROGRESS.includes(value.progress as never)) &&
+    (value.said === undefined || (Array.isArray(value.said) && value.said.every(isSaid))) &&
     (value.handoff === undefined || typeof value.handoff === "string") &&
     (value.handoffAt === undefined || isPlace(value.handoffAt)) &&
     (value.choices === undefined ||

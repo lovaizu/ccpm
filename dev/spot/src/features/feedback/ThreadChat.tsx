@@ -101,6 +101,15 @@ function SendAgain(props: { exchange: Exchange }) {
   );
 }
 
+function saidOf(message: Message): string[] {
+  if (message.kind === "comment") return message.said;
+  return message.kind === "said" ? [message.text] : [];
+}
+
+function keyOf(message: Message): string {
+  return message.kind === "said" ? `said:${message.nth}` : `${message.kind}:${message.exchange.id}`;
+}
+
 // A message of the thread, as messagesOf gives it.
 function Shown(props: { message: Message }) {
   const exchange = () => props.message.exchange;
@@ -112,6 +121,7 @@ function Shown(props: { message: Message }) {
       <Show when={comment()}>
         <Bubble>{exchange().comment}</Bubble>
       </Show>
+      <For each={saidOf(props.message)}>{(said) => <Aside text={said} />}</For>
       <Show when={shows("handoff") && exchange().handoff}>
         {(handoff) => <Aside text={handoff()} />}
       </Show>
@@ -132,18 +142,18 @@ function Shown(props: { message: Message }) {
 }
 
 /**
- * Shows `thread` as a chat: each comment and reply in the order sent, each followed by Claude Code's
- * handoff, where it came, muted, then by each card of questions that its turns
- * asked, then by each card of a permission request that its turns and subagents made, then by its
- * answer, or that the user interrupted its work or why it failed, with a button to send it again,
- * and before that by where it stands; a handoff or an answer that came after a later message shows
- * below that message instead, each message in the order it came, as messagesOf gives them. As
- * `open` turns true, the page scrolls the card into view, and no change to a thread scrolls the
- * page. While `open` is true, its messages scroll within it to the newest, and, while they show in
- * the window, it counts each answer in it as seen. A reply,
- * sent as MessageForm sends, goes to the session as the thread's next prompt; Stop, there while
- * Claude Code's work in the thread runs, stops it; and Resolve takes the thread off the page, its
- * work stopped, each notifying the user of why where it fails.
+ * Shows `thread` as a chat: each comment and reply in the order sent, each followed by what Claude
+ * Code said on it before, then its handoff, where each came, muted, then by each card of questions
+ * that its turns asked, then by each card of a permission request that its turns and subagents
+ * made, then by its answer, or that the user interrupted its work or why it failed, with a button
+ * to send it again, and before that by where it stands; a text said before, a handoff, or an answer
+ * that came after a later message shows below that message instead, each message in the order it
+ * came, as messagesOf gives them. As `open` turns true, the page scrolls the card into view, and no
+ * change to a thread scrolls the page. While `open` is true, its messages scroll within it to the
+ * newest, and, while they show in the window, it counts each answer in it as seen. A reply, sent as
+ * MessageForm sends, goes to the session as the thread's next prompt; Stop, there while Claude
+ * Code's work in the thread runs, stops it; and Resolve takes the thread off the page, its work
+ * stopped, each notifying the user of why where it fails.
  */
 export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   const [draft, setDraft] = createSignal("");
@@ -198,10 +208,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
             </li>
           )}
         </Show>
-        <For
-          each={messagesOf(props.thread)}
-          keyed={(message) => `${message.kind}:${message.exchange.id}`}
-        >
+        <For each={messagesOf(props.thread)} keyed={keyOf}>
           {(message) => (
             <li class="flex flex-col gap-3">
               <Shown message={message()} />

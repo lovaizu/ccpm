@@ -230,8 +230,9 @@ const THREAD = {
       id: "t1",
       comment: "Why?",
       progress: "waiting",
+      said: [{ text: "Taken on." }, { text: "Done but the push.", at: { after: "r1", nth: 1 } }],
       handoff: "Handed on.",
-      handoffAt: { after: "r1", nth: 1 },
+      handoffAt: { after: "r1", nth: 2 },
       choices: [
         {
           questions: [
@@ -257,7 +258,7 @@ const THREAD = {
       answer: "Because.",
       interrupted: true,
       failed: "spot: the subagent that worked on it failed.",
-      endingAt: { after: "r1", nth: 2 },
+      endingAt: { after: "r1", nth: 3 },
     },
   ],
 };
@@ -350,6 +351,20 @@ test("Given an exchange whose progress is no step, when isThread reads its threa
 
 test("Given an exchange whose handoff is no text, when isThread reads its thread, then it is no thread", () => {
   expect(isThread(withExchange({ handoff: 1 }))).toBe(false);
+});
+
+test("Given an exchange whose texts said before aren't a list, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ said: "Handed on." }))).toBe(false);
+});
+
+test("Given an exchange with a text said before that is no text, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ said: [{ text: 1 }] }))).toBe(false);
+});
+
+test("Given an exchange with a text said before whose place counts from 0, when isThread reads its thread, then it is no thread", () => {
+  expect(
+    isThread(withExchange({ said: [{ text: "Handed on.", at: { after: "r1", nth: 0 } }] })),
+  ).toBe(false);
 });
 
 test("Given an exchange whose handoff's place names no comment or reply, when isThread reads its thread, then it is no thread", () => {

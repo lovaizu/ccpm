@@ -50,7 +50,9 @@ function earlierOf(exchanges: Exchange[]): Array<{ comment: string; answer?: str
 // message put below one before.
 function placeNow(thread: Thread, exchange: Exchange): Place | undefined {
   const places = thread.exchanges.flatMap((each) =>
-    [each.handoffAt, each.endingAt].filter((place) => place !== undefined),
+    [...(each.said ?? []).map((said) => said.at), each.handoffAt, each.endingAt].filter(
+      (place) => place !== undefined,
+    ),
   );
   const later = thread.exchanges.slice(thread.exchanges.indexOf(exchange) + 1);
   if (later.length === 0 && !places.some((place) => place.after === exchange.id)) return undefined;
@@ -64,8 +66,15 @@ function putAt(exchange: Exchange, key: "handoffAt" | "endingAt", place: Place |
 }
 
 // The answer of `exchange` stands as its handoff, where the answer showed, as it only said that
-// the work goes on.
+// the work goes on, and the handoff before it stays, where it showed.
 function answerAsHandoff(exchange: Exchange, answer: string): void {
+  const { handoff, handoffAt } = exchange;
+  if (handoff !== undefined) {
+    exchange.said = [
+      ...(exchange.said ?? []),
+      { text: handoff, ...(handoffAt && { at: handoffAt }) },
+    ];
+  }
   delete exchange.answer;
   exchange.handoff = answer;
   putAt(exchange, "handoffAt", exchange.endingAt);
@@ -253,9 +262,10 @@ export class Threads {
 
   /**
    * Holds the comment or reply `id` `deferred`, waiting its turn, as Claude Code put its work after
-   * other work: an answer that it holds stands as its `handoff`, where the answer showed, in place
-   * of any handoff before, as that answer only said so, and the answer that the session writes once its work has run is to
-   * come. Leaves the threads alone where none holds it, as once its thread was resolved.
+   * other work: an answer that it holds stands as its `handoff`, where the answer showed, as that
+   * answer only said so, any handoff before kept in `said`, and the answer that the session writes
+   * once its work has run is to come. Leaves the threads alone where none holds it, as once its
+   * thread was resolved.
    */
   defer(id: string): void {
     this.#change(id, (exchange) => {
@@ -269,11 +279,10 @@ export class Threads {
   /**
    * Takes up again the work on the comment or reply `id` that waits its turn, or whose turn ended
    * with an answer, as a subagent that a later turn started works on it: it stands `running` again,
-   * an answer that it held stands as its `handoff`, where the answer showed, in place of any handoff
-   * before, and the answer
-   * that the session writes from the subagent's report is to come. Leaves the threads alone where
-   * none holds it, as once its thread was resolved, and where it neither waits its turn nor holds an
-   * answer, as while its work still runs.
+   * an answer that it held stands as its `handoff`, where the answer showed, any handoff before
+   * kept in `said`, and the answer that the session writes from the subagent's report is to come.
+   * Leaves the threads alone where none holds it, as once its thread was resolved, and where it
+   * neither waits its turn nor holds an answer, as while its work still runs.
    */
   resume(id: string): void {
     this.#change(id, (exchange) => {

@@ -328,6 +328,14 @@ function openedTaken(): { threads: Threads; told: Told[] } {
   return made;
 }
 
+function handedOnBelowAReply(): { threads: Threads; told: Told[] } {
+  const made = openedTaken();
+  made.threads.putHandoff("t1", "Handed on.");
+  made.threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Yet?" } });
+  made.threads.end("r1", { answer: "Not yet." });
+  return made;
+}
+
 test("Given a comment taken, when it advances to waiting, then it stands at waiting and the thread is told", () => {
   const { threads, told } = openedTaken();
   threads.advance("t1", "waiting");
@@ -400,13 +408,48 @@ test("Given a comment whose turn ended with an answer, when a subagent takes up 
   expect([told, threads.working("t1")]).toEqual([[["thread", changed]], ["t1"]]);
 });
 
-test("Given a comment handed on whose report's turn ended with an answer, when another subagent takes up its work, then its answer stands as its handoff in place of the one before", () => {
+test("Given a comment handed on whose report's turn ended with an answer, when another subagent takes up its work, then its handoff before stays as said, and its answer stands as its handoff", () => {
   const { threads } = openedTaken();
   threads.putHandoff("t1", "Handed on.");
   threads.end("t1", { answer: "That waits." });
   threads.resume("t1");
   expect(threads.all()[0]?.exchanges).toEqual([
-    { id: "t1", comment: "Why?", progress: "running", handoff: "That waits." },
+    {
+      id: "t1",
+      comment: "Why?",
+      progress: "running",
+      said: [{ text: "Handed on." }],
+      handoff: "That waits.",
+    },
+  ]);
+});
+
+test("Given a comment handed on, when its work is taken up again twice below a later reply, then each text said on it stays, in the order it came, where it showed", () => {
+  const { threads } = handedOnBelowAReply();
+  threads.end("t1", { answer: "First." });
+  threads.resume("t1");
+  threads.end("t1", { answer: "Second." });
+  threads.resume("t1");
+  threads.end("t1", { answer: "Third." });
+  expect(threads.all()[0]?.exchanges[0]).toEqual({
+    id: "t1",
+    comment: "Why?",
+    said: [{ text: "Handed on." }, { text: "First.", at: { after: "r1", nth: 1 } }],
+    handoff: "Second.",
+    handoffAt: { after: "r1", nth: 2 },
+    answer: "Third.",
+    endingAt: { after: "r1", nth: 3 },
+  });
+});
+
+test("Given a comment taken up again with a text said before, when its running work is passed on to a later reply, then the text said before stays and its handoff stands as its answer", () => {
+  const { threads } = openedTaken();
+  threads.putHandoff("t1", "Handed on.");
+  threads.end("t1", { answer: "First." });
+  threads.resume("t1");
+  threads.passOn("t1");
+  expect(threads.all()[0]?.exchanges).toEqual([
+    { id: "t1", comment: "Why?", said: [{ text: "Handed on." }], answer: "First." },
   ]);
 });
 
@@ -433,12 +476,19 @@ test("Given a comment running with its turn's text as its handoff, when its work
   expect([told, threads.working("t1")]).toEqual([[["thread", changed]], []]);
 });
 
-test("Given a comment whose turn ended with an answer, when its work is put after other work, then it waits its turn, its answer as its handoff", () => {
+test("Given a comment handed on whose report's turn ended with an answer, when its work is put after other work, then it waits its turn, its handoff before kept as said, its answer as its handoff", () => {
   const { threads } = openedTaken();
+  threads.putHandoff("t1", "Handed on.");
   threads.end("t1", { answer: "That waits." });
   threads.defer("t1");
   expect(threads.all()[0]?.exchanges).toEqual([
-    { id: "t1", comment: "Why?", progress: "deferred", handoff: "That waits." },
+    {
+      id: "t1",
+      comment: "Why?",
+      progress: "deferred",
+      said: [{ text: "Handed on." }],
+      handoff: "That waits.",
+    },
   ]);
 });
 
@@ -505,10 +555,7 @@ test("Given a comment whose own turn runs with no handoff, when a later reply of
 });
 
 test("Given a comment handed on and a later reply answered, when the comment's answer comes, then it shows below the reply's answer", () => {
-  const { threads } = openedTaken();
-  threads.putHandoff("t1", "Handed on.");
-  threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Yet?" } });
-  threads.end("r1", { answer: "Not yet." });
+  const { threads } = handedOnBelowAReply();
   threads.end("t1", { answer: "Done." });
   expect(threads.all()[0]?.exchanges).toEqual([
     {

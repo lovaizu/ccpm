@@ -138,6 +138,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Keep every answer and handoff of a comment or reply in its thread, in the order they came, when its work is taken up again once or more, with unit tests of the logic.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
