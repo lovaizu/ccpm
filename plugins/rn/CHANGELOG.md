@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The code that rn makes holds a doc comment only for what its name and types can't say, such as a limit its caller must know, never a retelling of what the code does.
+
 ## [0.16.0] - 2026-12-11
 
 ### Changed

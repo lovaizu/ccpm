@@ -42,7 +42,8 @@
       "id": "011",
       "task": "Make plugins/rn/domain/best-practices/code/ (best-practice.json's N2 and its last item, and template.md's note on Interface) and refactor-code/best-practice.json hold one criterion for a doc comment: only what the name and its types can't say, never a copy of the body.",
       "kind": "meta",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "007",
