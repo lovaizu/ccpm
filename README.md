@@ -7,7 +7,7 @@ Claude Code plugin marketplace for lovaizu projects.
 - [rn](./plugins/rn/README.md): Claude Code makes anything you ask for from documents to code and
   asks you only what's yours to decide.
 - [overnight](./plugins/overnight/README.md): Claude Code works through your tasks while you're
-  away, and goes on by itself after a usage limit or an error.
+  away and goes on by itself after a usage limit or an error.
 - [spot](./plugins/spot/README.md): you comment on lines of a file or of your pull request's diff
   in your browser, and see Claude Code's fix there.
 
