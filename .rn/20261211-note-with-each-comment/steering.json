@@ -39,14 +39,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "What /spot:up gives the session once, in one file of plugins/spot/domain/ that plugins/spot/skills/up/SKILL.md points to, in place of the note with each comment (plugins/spot/hooks/handoff.ts): the facts of the page, the ways an answer could go astray, what the user is after there, and the intent of how the comments that keep coming are handled, with no role and no steps.",
-      "kind": "prompt",
-      "evaluated": 2,
-      "next": "fixer",
-      "entry": "05-fix"
-    },
-    {
       "id": "004",
       "task": "spot adds nothing to each comment's prompt, keeps no queue of its own, and refuses no Agent call (plugins/spot/hooks/register.ts, plugins/spot/hooks/changes.ts), and gives a subagent's report to the comment that the session's Agent call names by its id, with the unit tests in step.",
       "kind": "code",
