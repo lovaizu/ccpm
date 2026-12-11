@@ -23,7 +23,6 @@ function boxOf(page: Page, selector: string): Promise<Box> {
 const lane = (page: Page) => boxOf(page, "#lane");
 const laneBorder = (page: Page) => boxOf(page, '[role="separator"][aria-label="Resize threads"]');
 
-/** Each width of the lane, in CSS pixels, that the page has the server keep, in order. */
 function keptLaneWidths(page: Page): number[] {
   const kept: number[] = [];
   page.on("request", (request) => {
@@ -34,7 +33,6 @@ function keptLaneWidths(page: Page): number[] {
   return kept;
 }
 
-/** Waits until the page has laid out what came before and drawn it twice. */
 function framesLater(page: Page): Promise<void> {
   return page.evaluate(
     () =>
@@ -42,7 +40,6 @@ function framesLater(page: Page): Promise<void> {
   );
 }
 
-/** Presses the middle of the border at `box` and moves it `by` pixels, still pressed. */
 async function pressAndMove(page: Page, box: Box, by: number): Promise<number> {
   const x = (box.left + box.right) / 2;
   const y = 200;

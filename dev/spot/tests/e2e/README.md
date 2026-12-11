@@ -205,16 +205,13 @@ old one.
    each Then held in all three runs of its case, each thread 1 pixel from its element's top. The
    runs of a case differed only in times, ids, and the hashes of the commits that each run's fresh
    demo project makes anew, so one run of each case on each push is enough.
-4. The lane's width, added once the first three stages had held: one run, then one run of each
-   case, then three runs of each case. Each check passed, and the report counted each Then from
-   its records, as reading them shows. In each run, the lane's width failed its last Then the same
-   way, as spot 0.3.0's page lets the lane outgrow the drag: the lane took 504 pixels during the
-   drag, and the page then kept 504, 504, 560, 622, 691, 768, 854, 949, 1055, and 1086.
-5. The lane's width on the page that keeps the width the user drags the lane to: one run, then
-   three runs of each case. Each check passed, the report answered yes, and each Then held in all
-   three runs of its case, the lane 504 pixels wide during the drag and after it, and 504 the one
-   width that the page kept. [records/pilot/lane-width/](records/pilot/lane-width/) holds the first
-   run.
+4. The lane's width on spot 0.3.0's page: each check passed, and its last Then failed in each run,
+   as the page kept the lane at 504 pixels, then at widths up to 1086.
+5. The lane's width on the page that keeps the dragged width, three runs of each case: each check
+   passed, the report answered yes, each Then held in all three runs, and 504 pixels was the one
+   width that the page kept. [records/pilot/lane-width/](records/pilot/lane-width/) holds the
+   first run.
 
 The repository keeps only the pilot's records that code reads, `run.json`, `page.jsonl`, and
-`mod.jsonl`, as the tests of the checks and of the report read them.
+`mod.jsonl`, as the tests of the checks and of the report read them. The report on
+[records/pilot/](records/pilot/) answers yes.

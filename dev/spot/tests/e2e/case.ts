@@ -179,10 +179,6 @@ export const PR_RENDERED = {
   steps: PR_DIFF.steps.filter((step) => step.name !== "show its source"),
 } as const satisfies Case;
 
-/**
- * The lane's width: the user keeps the file list at a width, the window grows wider, and the user
- * drags the border of the lane of threads. It sends no message.
- */
 export const LANE_WIDTH = {
   slug: "lane-width",
   title:

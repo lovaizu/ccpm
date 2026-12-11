@@ -30,7 +30,8 @@
     "Task 001's Round 1 holds: the lane-width case fails on the page as it is, the lane keeping 504 px during the drag and growing to 1086 px once it ends. What makes it grow goes in the fix's commit and pull request, not in the test, as the test's people need it to fail on the fault and pass once fixed.",
     "Task 002 was closed as completed by the orchestrator's slip, with nothing made; task 003 takes its place.",
     "The user decided the fix: Panes resizes a pane to its kept width only when that pane's kept width really changed, and not where the pane already has that width, so that a change of another preference no longer resizes every pane. It doesn't measure the row again before a resize, as that guards a path that hasn't happened.",
-    "The user decided to skip their try on the page, as the Playwright test shows the fix on the steps that reproduce the cause; the target is enough as by /rn:ty. The final check takes out of the whole diff all that is trivial, above all comments that the code shows and a CHANGELOG line longer than one sentence of what the user meets. The user allows the merge once the checks pass."
+    "The user decided to skip their try on the page, as the Playwright test shows the fix on the steps that reproduce the cause; the target is enough as by /rn:ty. The final check takes out of the whole diff all that is trivial, above all comments that the code shows and a CHANGELOG line longer than one sentence of what the user meets. The user allows the merge once the checks pass.",
+    "The inspector's findings hold: the PR description, which the orchestrator writes, names the cause, the changes, how the fix was shown, and why .rn/ is in it; the E2E README's sentence that the report on records/pilot/ answers yes, true again, comes back."
   ],
   "rn": "0.16.0"
 }

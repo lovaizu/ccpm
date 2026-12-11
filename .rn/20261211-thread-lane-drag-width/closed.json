@@ -25,6 +25,14 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Take out of the pull request's diff what is trivial, as the user asked, and put back the sentence of the E2E README that task 001 took out while it was untrue.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

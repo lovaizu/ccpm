@@ -152,7 +152,6 @@ export async function openMarked(page: Page, url: string): Promise<void> {
   await page.evaluate(() => Object.assign(window, { spotE2eLoad: "first" }));
 }
 
-/** Opens the page, marked as openMarked() marks it, and README.md in it, as the user's first steps. */
 export async function openReadme(page: Page, spot: Spot): Promise<void> {
   await spot.did("open the page", () => openMarked(page, spot.url));
   await spot.did("open README.md", () =>
