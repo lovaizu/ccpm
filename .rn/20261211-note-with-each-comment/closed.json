@@ -130,6 +130,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Mend comments.md so that, in a real session on a branch with a remote, the session gives the comment's answer once the file reads as asked, before the checks, commit, and push, and the user still learns in the thread where those fail.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

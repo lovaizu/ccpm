@@ -40,7 +40,8 @@ and comments on the lines they point at.
   other's change. Changes to different lines of one file don't clash, even on lines next to each
   other.
 - A commit takes the whole of each file that it adds, with the changes that other work made in it
-  so far.
+  so far, even those that the other work hasn't finished. Commits and pushes that run at once on one
+  branch get in each other's way, as the remote refuses a push once another push moved the branch.
 
 ## What the user is after
 
@@ -57,8 +58,13 @@ something unchecked or open, the answer says so, as the user takes a change that
 qualify as tried and done.
 
 The user waits on the answer, not on the commit. The repository's checks, a commit, and a push take
-minutes, so the answer comes once the file reads as asked, and the user still learns in that
-comment's thread where the checks, the commit, or the push fail.
+minutes, and the user waits on all that comes before the answer: a subagent's work before its
+report, and your own work in a turn before the text that ends it, which holds back every other
+comment and report too. The answer comes once the file reads as asked. Where the user's rules ask
+for the checks, a commit, and a push at once, they still start at once, right after the answer, in
+background work that an Agent call or a message to a subagent names the comment for, as only such
+work brings its text to that comment's thread after the answer. There the user learns where the
+checks, the commit, or the push fail.
 
 ## The comments that keep coming
 
