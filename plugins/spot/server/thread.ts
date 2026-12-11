@@ -50,9 +50,9 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
  * `handoff` is the sentence that Claude Code ended its turn with, where it handed the comment or
  * reply to a subagent, or where a subagent that a later turn started took up its work after that
  * sentence stood as its answer; the session then writes `answer` from the subagent's report, and
- * `handoff` stays once the answer comes, or, where a later reply of its thread took the subagent on,
- * `handoff` stands as its answer. `choices` are the cards of questions that its turns asked, in the order asked, each but
- * the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
+ * `handoff` stays once the answer comes. Where a later reply of its thread takes the subagent on,
+ * `handoff` stands as its answer instead. `choices` are the cards of questions that its turns
+ * asked, in the order asked, each but the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
  * requests that its turns and subagents made, in the order made, several open at once where calls
  * run side by side.
  */

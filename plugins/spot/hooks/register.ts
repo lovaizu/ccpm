@@ -110,8 +110,11 @@ type State = {
   prompts: Map<string, string>;
   turns: Map<string, string>;
   handed: Set<string>;
+  // The prompt of each subagent that runs, by its agentId, which its Stop reaches.
   answering: Map<string, string>;
-  answered: Map<string, string>;
+  // The prompt that each subagent's next report answers, kept after it reports, as a message may
+  // wake it.
+  reportsTo: Map<string, string>;
   asking: Map<string, (answers: Answers | undefined) => void>;
   ended: Ended[];
   calls: Set<Call>;
@@ -532,7 +535,7 @@ async function takeUp(
   id: string,
 ): Promise<void> {
   state.answering.set(agentId, id);
-  state.answered.set(agentId, id);
+  state.reportsTo.set(agentId, id);
   // The turn of the prompt hands it on, so its last text is no answer.
   if (id === promptOfMainLoop(state)) {
     state.handed.add(id);
@@ -606,7 +609,7 @@ export const register: Register = (on) => {
     turns: new Map(),
     handed: new Set(),
     answering: new Map(),
-    answered: new Map(),
+    reportsTo: new Map(),
     asking: new Map(),
     ended: [],
     calls: new Set(),
@@ -644,7 +647,7 @@ export const register: Register = (on) => {
   on("agent.spawn", async ($, e, next) => {
     if (e.resume !== undefined) {
       const { agentId } = e.resume;
-      const id = state.answered.get(agentId);
+      const id = state.reportsTo.get(agentId);
       if (id !== undefined) await takeUp($, state, agentId, id);
       return next(e);
     }
@@ -663,13 +666,13 @@ export const register: Register = (on) => {
   on("tool.call", { tool: "SendMessage" }, async ($, e, next) => {
     const agentId = String(e.to);
     const id = promptNamedBy(state, e.summary ?? "");
-    const before = state.answered.get(agentId);
+    const before = state.reportsTo.get(agentId);
     if (id === undefined || before === undefined || before === id) return next(e);
     if (state.answering.has(agentId)) {
       await postToPage($, state, "/passes", { id: before }, "that a comment's work went on");
       await takeUp($, state, agentId, id);
     } else {
-      state.answered.set(agentId, id);
+      state.reportsTo.set(agentId, id);
     }
     return next(e);
   });
