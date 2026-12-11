@@ -1,5 +1,4 @@
-"""Checks that each plugin of plugins/ works from its own folder. Run it from the top of the
-repository.
+"""Keeps each plugin of plugins/ working from its own folder.
 
 Claude Code copies only a plugin's folder when it installs the plugin, so a link, a path, or a file
 link that leads out of the folder finds nothing there, as .claude/rules/plugin-development.md says
@@ -19,12 +18,11 @@ import sys
 from typing import Any
 
 PLUGINS = "plugins"
-# A link or a figure in Markdown, a fenced code block, whose text links nothing, and a link's target
-# that names no file: another site, or a place in the same page.
+# A fenced code block's text links nothing, and neither does a target that names another site or a
+# place in the same page.
 LINK = re.compile(r"(!?)(\[[^\]]*\]\()([^)\s]+)(\))")
 FENCE = re.compile(r"(?ms)(^```.*?^```)")
 KEPT = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#)")
-# A path to a plugin's folder, as a link or a URL names it.
 OTHER = re.compile(r"(?:^|/)plugins/([a-z0-9-]+)/")
 
 
@@ -87,7 +85,6 @@ def json_faults(plugin: str, path: str) -> list[str]:
 def text_faults(plugin: str, path: str, uses: list[str]) -> list[str]:
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    # The code blocks, at the odd places, link nothing.
     bare = "".join(
         p if n % 2 == 0 else "\n" * p.count("\n") for n, p in enumerate(FENCE.split(text))
     )

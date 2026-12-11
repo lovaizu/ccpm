@@ -38,15 +38,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "016",
-      "task": "Cut the comments and docstrings of dev/checks/ and the repository's own hooks, workflows, and config outside lovaizu/repofiles' files by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
-      "kind": "code",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese; the documents are written in English.",
     "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",

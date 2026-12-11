@@ -5,7 +5,7 @@
 name = "ccpm"
 version = "0"
 # The oldest Python that users run, as Python 3.9 and the standard library of
-# .claude/rules/plugin-development.md says, which ruff takes as the version it checks for.
+# .claude/rules/plugin-development.md says.
 requires-python = ">=3.9"
 
 [dependency-groups]
@@ -58,9 +58,8 @@ max-branches = 12
 max-args = 5
 max-statements = 50
 
-# The code that nothing uses, which check.sh finds by vulture: a name that no file reads. A name
-# that only a library reads stays out, as vulture sees no read of it: a fixture of pytest, and
-# shlex's whitespace_split. So does the sample product that the tests make a run in, whose code
+# A name that only a library reads stays out, as vulture sees no read of it: a fixture of pytest,
+# and shlex's whitespace_split. So does the sample product that the tests make a run in, whose code
 # the tests only hold as files.
 [tool.vulture]
 paths = ["plugins", "dev"]
@@ -97,8 +96,8 @@ branch = true
 parallel = true
 # Every file of the plugins' code, so that a file no test imports counts as one that no test runs.
 source = ["plugins"]
-# Each process that the tests start, such as pytest-xdist's workers and a script that a test runs as
-# python3 runs it.
+# So that coverage counts each process that the tests start, such as pytest-xdist's workers and a
+# script that a test runs as python3 runs it.
 patch = ["subprocess"]
 
 [tool.coverage.report]

@@ -1,5 +1,4 @@
 # The settings of ccpm's own checks, which lefthook.yml of lovaizu/repofiles extends.
-# Turned on once in a clone by `lefthook install`.
 
 # ccpm holds no Japanese, so the Japanese check is off. A template's links
 # are slots that a writer fills, so the links check leaves the templates out.
@@ -25,8 +24,8 @@ pre-commit:
 # git gives a hook the repository it runs for, such as GIT_DIR, which the git repositories the
 # tests make would take as theirs, so the hook unsets it. With the tools named, mise installs them
 # even under a shim of mise, such as herdr. A new worktree has none of the checks' packages, and a
-# changed lock leaves the ones it has out of date, so the hook installs them before each push.
-# Playwright downloads the Chromium of spot's E2E test only where it's missing.
+# changed lock leaves the ones it has out of date, so the hook installs them before each push,
+# the Chromium of spot's E2E test among them, which Playwright downloads only where it's missing.
 pre-push:
   jobs:
     - name: check

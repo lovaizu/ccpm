@@ -1,8 +1,7 @@
-"""Keeps every figure's look in one place, dev/images/figures.css. Run it from the top of the
-repository.
+"""Keeps every figure's look in one place, dev/images/figures.css.
 
 A page shows a figure through `<img>`, which reads no other file, so each SVG that git holds
-carries a copy of the style in its own `<style>`, which `write` puts there."""
+carries a copy of the style in its own `<style>`."""
 
 from __future__ import annotations
 

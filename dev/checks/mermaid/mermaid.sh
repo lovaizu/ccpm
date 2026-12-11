@@ -1,6 +1,5 @@
 #!/bin/sh
-# Every Mermaid diagram of the repository parsed as GitHub parses it, run from the top of the
-# repository by dev/checks/check.sh.
+# Every Mermaid diagram of the repository parsed as GitHub parses it.
 here=$(dirname "$0")
 if ! command -v node >/dev/null 2>&1 || [ ! -d "$here/node_modules/mermaid" ]; then
   echo "mermaid.sh: can't parse the Mermaid diagrams, as node or $here/node_modules is missing." \
