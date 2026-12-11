@@ -1,5 +1,5 @@
-"""The unit cases of practice.py. dev/checks/scripts/practices.py holds each of rn's best practices
-to its schema."""
+"""dev/checks/scripts/practices.py, not these cases, holds each of rn's best practices to its
+schema."""
 
 from __future__ import annotations
 

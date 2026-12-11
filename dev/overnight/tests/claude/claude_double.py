@@ -1,16 +1,8 @@
-"""The double of `claude` that overnight's unit cases put on the PATH in its place. It answers each
-run, in turn, from one line of a record in recorded/: Claude Code 2.1.332's runs of `claude -p
---output-format json` that end with no error, first and by `--resume`, and one that resumes a
-conversation that isn't there; and, of Claude Code's result form and its message, a run stopped by
-the usage limit, with exit 1 and with exit 0, and a run that exits 0 with a result that doesn't say
-is_error; as the plugin guide's Each result of a double from a
-record says. A run past the answers it was given fails with exit 1, naming itself, so that a body
-that runs claude once too often shows it.
-
-A case makes it by `Double(folder)`, gives it the answers by `answer`, and, for the runs in one
-folder, by `answer_in`, as works in other folders run at once in any order, and reads each run it
-was asked by `calls`. It keeps its state in the folder, which the environment variable
-OVERNIGHT_CLAUDE_DOUBLE names to each run."""
+"""The double of `claude` that overnight's unit cases put on the PATH in its place, as the plugin
+guide's Each result of a double from a record says. Each answer is one line of a record in
+recorded/: Claude Code 2.1.332's runs of `claude -p --output-format json`, and the runs stopped
+otherwise, written by hand from Claude Code's result form and its message. A run past the answers
+it was given fails with exit 1, so that a body that runs claude once too often shows it."""
 
 from __future__ import annotations
 
@@ -59,9 +51,6 @@ def _events() -> dict[str, dict[str, Any]]:
 
 
 class Double:
-    """The double in `folder`, with the `claude` that runs it in `folder`/bin, which `path` gives
-    to put first on the PATH."""
-
     def __init__(self, folder: str) -> None:
         self.folder = folder
         self.path = os.path.join(folder, "bin")
@@ -79,7 +68,7 @@ class Double:
 
     def answer_in(self, work_dir: str, *events: str) -> None:
         """Has the runs in `work_dir` answer with `events`, one each, in order, apart from the runs
-        in other folders."""
+        in other folders, as works in other folders run at once in any order."""
         with open(os.path.join(self.folder, _ANSWERS), encoding="utf-8") as f:
             answers = json.load(f)
         answers[work_dir] = list(events)

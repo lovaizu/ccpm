@@ -35,8 +35,7 @@ COMMAND = "invoice/__main__.py"
 GUIDE = "docs/guide.md"
 DECISION = "Talk in Japanese, and write in English."
 
-# The walkthrough's tasks as the orchestrator's first aim gives them, with no id yet: the command,
-# then the guide.
+# The walkthrough's tasks as the orchestrator's first aim gives them, with no id yet.
 TASKS = [
     {
         "task": "Print one invoice from a statement file.",
@@ -56,14 +55,11 @@ IDS = (COMMAND_ID, GUIDE_ID)
 
 
 def schema(name: str = "steering") -> dict[str, Any]:
-    """rn's schema of the name, read from domain/schemas/."""
     with open(os.path.join(SCHEMAS, f"{name}.schema.json"), encoding="utf-8") as f:
         return json.load(f)
 
 
 def ost(target: bool = True) -> dict[str, Any]:
-    """The walkthrough's opportunity solution tree: printing an invoice, with its solution, the
-    target where told, and meeting the rules."""
     solution: dict[str, Any] = {
         "solution": SOLUTION,
         "assumptions": ["An accountant prints an invoice with the command and the guide alone."],
@@ -77,7 +73,6 @@ def ost(target: bool = True) -> dict[str, Any]:
 
 
 def aim(tasks: list[dict[str, Any]] | None = None, **fields: Any) -> dict[str, Any]:
-    """An aim of the walkthrough: its tree, its tasks or those given, and its decision."""
     return {
         "ost": ost(**fields),
         "tasks": copy.deepcopy(TASKS if tasks is None else tasks),
@@ -86,14 +81,10 @@ def aim(tasks: list[dict[str, Any]] | None = None, **fields: Any) -> dict[str, A
 
 
 def tasks(ids: tuple[str, ...] = IDS) -> list[dict[str, Any]]:
-    """The walkthrough's tasks of the ids given, each with its id, as the steering holds them."""
     return [{"id": key, **each} for key, each in zip(IDS, TASKS) if key in ids]
 
 
 def steering(ids: tuple[str, ...] = IDS, stage: str | None = None, **fields: Any) -> dict[str, Any]:
-    """A steering in its schema's form, written by this rn: the walkthrough's tree, with its fields
-    as given, its tasks left of the ids given, none started, and its target at the stage given,
-    absent where none is."""
     held = aim(tasks(ids), **fields)
     if stage:
         target_of(held)["stage"] = stage
@@ -112,14 +103,11 @@ def _practice(kind: str) -> str:
 
 
 def practice(kind: str) -> dict[str, Any]:
-    """rn's best practice of the kind, read from the JSON of its best-practice.json."""
     return json.loads(_practice(kind))
 
 
 def judged_by(kind: str) -> dict[str, Any]:
-    """What an evaluator judges by, of rn's best practice of the kind, as practice.judged's
-    contract names it: the goal's `what` and its factors, each condition with its id, about, and
-    what alone."""
+    """What an evaluator judges by, as practice.judged's contract names it."""
     goal = practice(kind)["goal"]
     return {
         "what": goal["what"],
@@ -137,7 +125,6 @@ def judged_by(kind: str) -> dict[str, Any]:
 
 
 def write_json(path: str, value: Any) -> None:
-    """Writes the value as JSON at the path, its folder made."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(value, f, indent=1)
@@ -145,8 +132,6 @@ def write_json(path: str, value: Any) -> None:
 
 
 def repository(folder: str, branch: str = "main") -> str:
-    """Makes a git repository in the folder with a README committed on the branch, and gives its
-    real path."""
     os.makedirs(folder, exist_ok=True)
     git(folder, "init", "-q", "-b", branch)
     git(folder, "config", "user.email", "rn@example.com")
@@ -158,8 +143,6 @@ def repository(folder: str, branch: str = "main") -> str:
 
 
 def with_origin(repo: str, origin: str) -> str:
-    """Gives the repository a bare repository as its remote `origin`, holding its branch, and gives
-    the remote's path."""
     os.makedirs(origin)
     git(origin, "init", "-q", "--bare")
     git(repo, "remote", "add", "origin", origin)
@@ -170,16 +153,11 @@ def with_origin(repo: str, origin: str) -> str:
 
 
 def worktree_of(repo: str, folder: str, branch: str) -> str:
-    """Adds a worktree of the repository in the folder, on a new branch from its head, and gives
-    its real path."""
     git(repo, "worktree", "add", "-q", "-b", branch, folder)
     return os.path.realpath(folder)
 
 
 def work_with_origin(folder: str, name: str) -> WorkPlace:
-    """Makes the user's repository `accounting` in the folder, with a bare `origin.git` beside it
-    as its remote, and the work of the name in a worktree `invoices` beside it on the branch
-    `invoices`, its folder empty, and gives the work."""
     repo = repository(os.path.join(folder, "accounting"))
     with_origin(repo, os.path.join(folder, "origin.git"))
     held = WorkPlace(worktree_of(repo, os.path.join(folder, "invoices"), "invoices"), name)
@@ -190,8 +168,8 @@ def work_with_origin(folder: str, name: str) -> WorkPlace:
 def committed_steering(
     worktree: str, name: str, value: Any, when: str = "2026-11-26T09:00:00"
 ) -> None:
-    """Writes the work's steering in its worktree, and commits it as made at the time given, as each
-    piece of work's branch is ordered by their last commit's time."""
+    """Commits the work's steering as made at the time given, as each piece of work's branch is
+    ordered by their last commit's time."""
     write_json(os.path.join(worktree, ".rn", name, "steering.json"), value)
     git(worktree, "add", "-A")
     env = {**os.environ, "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when}

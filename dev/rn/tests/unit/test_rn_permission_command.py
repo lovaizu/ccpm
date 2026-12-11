@@ -1,5 +1,3 @@
-"""The unit cases of permission/command.py."""
-
 from __future__ import annotations
 
 import json
@@ -19,9 +17,8 @@ def requested(
     transcript: str | None = "/t/abc123.jsonl",
     mode: str | None = "bypassPermissions",
 ) -> tuple[int, str, str]:
-    """What the hook gives where Claude Code would ask the user to approve the agent's call of the
-    tool with its input, with no agent where the conversation itself calls it, the conversation's
-    record at `transcript`, and the permission mode `mode`, with none of either where it's None."""
+    """What the hook gives where Claude Code would ask the user to approve the call, with `agent`
+    None where the conversation itself calls the tool."""
     hook: dict[str, Any] = {
         "session_id": "abc123",
         "cwd": "/",
@@ -54,7 +51,6 @@ def called(skill: str) -> dict[str, Any]:
 
 
 def recorded(tmp_path: Any, *lines: str) -> str:
-    """The path of a conversation's record that holds the lines, one entry each."""
     path = os.path.join(str(tmp_path), "abc123.jsonl")
     with open(path, "w", encoding="utf-8") as f:
         f.write("".join(f"{line}\n" for line in lines))

@@ -1,5 +1,3 @@
-"""The unit cases of role/command.py."""
-
 from __future__ import annotations
 
 import json
@@ -24,7 +22,6 @@ def made(tmp_path: Any) -> WorkPlace:
 
 
 def top(work: WorkPlace) -> str:
-    """The user's repository, beside the work's worktree."""
     return os.path.join(os.path.dirname(work.worktree), "accounting")
 
 
@@ -33,7 +30,6 @@ def result(work: WorkPlace, role: str, task: str = rn_files.COMMAND_ID) -> str:
 
 
 def ended(agent: str, said: str) -> tuple[int, str, str]:
-    """What the hook gives once the agent ends with its reply's words."""
     given = json.dumps(
         {
             "session_id": "abc123",
@@ -50,13 +46,11 @@ def ended(agent: str, said: str) -> tuple[int, str, str]:
 
 
 def nexts(work: WorkPlace) -> list[str]:
-    """The role that each task of the work's steering takes next, in the steering's order."""
     with open(work.steering, encoding="utf-8") as f:
         return [each.get("next", "generator") for each in json.load(f)["tasks"]]
 
 
 def named(path: str) -> str:
-    """A role's reply, its result's path alone on its last line."""
     return f"made\n`{path}`\n"
 
 

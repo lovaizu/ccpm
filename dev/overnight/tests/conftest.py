@@ -1,5 +1,3 @@
-"""What overnight's cases share."""
-
 from __future__ import annotations
 
 import json
@@ -33,7 +31,6 @@ START = datetime(2026, 11, 28, 23, 0, 12)
 
 @pytest.fixture(autouse=True)
 def temp(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
-    """The system's temporary folder of the case, empty."""
     folder = os.path.join(str(tmp_path), "system-temp")
     os.makedirs(folder)
     monkeypatch.setattr(tempfile, "tempdir", folder)
@@ -42,7 +39,6 @@ def temp(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
 
 @pytest.fixture(autouse=True)
 def home(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> str:
-    """The home of the case, empty, which `~` names."""
     folder = os.path.join(str(tmp_path), "home")
     os.makedirs(folder)
     monkeypatch.setenv("HOME", folder)
@@ -51,8 +47,7 @@ def home(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> str:
 
 @pytest.fixture
 def double(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> claude_double.Double:
-    """The double of claude, first on the PATH, which answers nothing until a case gives it
-    answers."""
+    """The double of claude, which answers nothing until a case gives it answers."""
     double = claude_double.Double(os.path.join(str(tmp_path), "claude"))
     monkeypatch.setenv("PATH", double.path + os.pathsep + os.environ["PATH"])
     monkeypatch.setenv(claude_double.FOLDER, double.folder)
@@ -61,7 +56,6 @@ def double(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> claude_double.Doub
 
 @pytest.fixture
 def work_dir(tmp_path: Any) -> str:
-    """The folder that the case's work runs in, empty."""
     folder = os.path.join(str(tmp_path), "shop")
     os.makedirs(folder)
     return folder
@@ -69,18 +63,18 @@ def work_dir(tmp_path: Any) -> str:
 
 @pytest.fixture
 def api_dir(tmp_path: Any) -> str:
-    """The folder that the case's second work runs in, empty."""
+    """The folder that the case's second work runs in."""
     folder = os.path.join(str(tmp_path), "api")
     os.makedirs(folder)
     return folder
 
 
 class Clock:
-    """A clock that stands at 23:00:12 on 28 November 2026 and moves only as overnight sleeps,
-    doing `during_sleep` first on each sleep or wait. Once each thread of the case's runner, the
-    case's own and each that the clock finds started after it, sleeps or waits for an event not
-    set, the clock moves to the first moment that one of them wakes at, so that a run of Claude Code
-    takes no time on it, and the works that run at once wake in the order of their moments."""
+    """A clock that moves only as overnight sleeps or waits, doing `during_sleep` first on each.
+    Once each thread of the case's runner, the case's own and each that the clock finds started
+    after it, sleeps or waits for an event not set, the clock moves to the first moment that one of
+    them wakes at, so that a run of Claude Code takes no time on it, and the works that run at once
+    wake in the order of their moments."""
 
     def __init__(self) -> None:
         self.time = START
@@ -125,7 +119,6 @@ class Clock:
 
 
 def folders(top: str, count: int) -> list[str]:
-    """`count` empty folders in `top`, one for each work of a case, in the order of their names."""
     made = [os.path.join(top, f"work-{number:02}") for number in range(1, count + 1)]
     for folder in made:
         os.makedirs(folder)
@@ -133,8 +126,7 @@ def folders(top: str, count: int) -> list[str]:
 
 
 def add_to_queue(work_dir: str, prompt: str, retries: int, start: datetime | None = None) -> str:
-    """Adds a work to the queue as the command does, with the start time `start`, or none, but with
-    no runner to run it, and gives the work's record folder."""
+    """Adds a work to the queue as the command does, but with no runner to run it."""
     record_dir = record.start(START, work_dir)
     with queue.held() as held:
         entry = queue.Entry(record_dir, work.Work(work_dir, TOOLS, prompt, retries), start)
@@ -143,13 +135,11 @@ def add_to_queue(work_dir: str, prompt: str, retries: int, start: datetime | Non
 
 
 def run_at_once(jobs: int) -> None:
-    """Has the queue run `jobs` works at once, as `overnight --jobs` does."""
     with queue.held() as held:
         held.jobs = jobs
 
 
 def state_of(record_dir: str) -> dict[str, Any]:
-    """The state that the state.json in the work's `record_dir` holds, as the README names it."""
     with open(os.path.join(record_dir, "state.json"), encoding="utf-8") as f:
         return json.load(f)
 
@@ -159,12 +149,10 @@ def cwds(double: claude_double.Double) -> list[str]:
 
 
 def first_line(record_dir: str) -> str:
-    """The first line of the log in the work's `record_dir`, which says when its first run
-    started."""
+    """The first line of the work's log, which says when its first run started."""
     return log_of(record_dir).splitlines()[0]
 
 
 def log_of(record_dir: str) -> str:
-    """What the log in the work's `record_dir` holds, as the README names it."""
     with open(os.path.join(record_dir, "log"), encoding="utf-8") as f:
         return f.read()
