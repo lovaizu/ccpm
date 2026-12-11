@@ -1,6 +1,6 @@
 // How a thread shows in its open card in the lane: a chat of the user's comments and replies and of
 // Claude Code's words and questions on each, and the field to reply in.
-import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
 import Markdown, { type ShowImage } from "../../elements/Markdown";
@@ -92,8 +92,9 @@ function SendAgain(props: { exchange: Exchange }) {
  * quick word and its handoff, where they came, muted, then by each card of questions that its turns
  * asked, then by each card of a permission request that its turns and subagents made, then by its
  * answer, or that the user interrupted its work or why it failed, with a button to send it again,
- * and before that by where it stands. While `open` is true, as the user sees it,
- * its messages scroll within it to the newest, and it counts each answer in it as seen. A reply,
+ * and before that by where it stands. As `open` turns true, the page scrolls the card into view,
+ * and no change to a thread scrolls the page. While `open` is true, its messages scroll within it
+ * to the newest, and it counts each answer in it as seen. A reply,
  * sent as MessageForm sends, goes to the session as the thread's next prompt; Stop, there while
  * Claude Code's work in the thread runs, stops it; and Resolve takes the thread off the page, its
  * work stopped, each notifying the user of why where it fails.
@@ -110,19 +111,21 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
             `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.permissions?.map((permission) => permission.ended).join()}:${each.answer ?? ""}:${each.interrupted}:${each.failed ?? ""}`,
         )
       : [];
+  // TODO(rn@ccpm): count the card's answers as seen only while the card is in view, so that the
+  // thread's new-answer mark stays until the user sees the answer.
   createEffect(shown, (now) => {
     if (now.length === 0) return;
     seeAnswers(props.thread);
     // Within the card alone, so the file beside it stays where the user left it.
     messages?.scrollTo({ top: messages.scrollHeight });
   });
-  createEffect(
-    () => props.open,
-    (open) => {
-      // Once the card has opened, as the lane lays it out where it's open.
-      if (open) requestAnimationFrame(() => thread?.scrollIntoView({ block: "nearest" }));
-    },
-  );
+  // A memo, as an effect runs each time its compute does, and `open` is read again as the server
+  // tells a change to any thread, which must leave the page where the user scrolled it.
+  const open = createMemo(() => props.open);
+  createEffect(open, (now) => {
+    // Once the card has opened, as the lane lays it out where it's open.
+    if (now) requestAnimationFrame(() => thread?.scrollIntoView({ block: "nearest" }));
+  });
   const resolveThread = () => resolve(props.thread.id).catch(showError);
   const stopThread = () => stop(props.thread.id).catch(showError);
   const send = async () => {

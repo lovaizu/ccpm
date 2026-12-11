@@ -75,6 +75,8 @@ function Edge(props: {
         SIDES,
       ]}
     >
+      {/* TODO(rn@ccpm): mark the arrow where a thread beyond it holds an answer that the user
+          hasn't seen. */}
       <Show when={props.count > 0}>
         <div class={["absolute inset-x-0 flex justify-center", EDGE_PLACES[props.side].arrow]}>
           <IconButton raised label={props.label} code={String(props.count)} onClick={props.onClick}>

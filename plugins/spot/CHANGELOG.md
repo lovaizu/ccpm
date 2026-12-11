@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- The page stays where you scrolled it as Claude Code answers in a thread, and moves to a card only as you open one.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

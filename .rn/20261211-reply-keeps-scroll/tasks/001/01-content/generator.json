@@ -1,0 +1,9 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/features/feedback/ThreadChat.tsx",
+    "dev/spot/src/features/feedback/ThreadLane.tsx",
+    "dev/spot/tests/unit/page/features/feedback/ThreadLane.test.ts",
+    "plugins/spot/CHANGELOG.md"
+  ]
+}
