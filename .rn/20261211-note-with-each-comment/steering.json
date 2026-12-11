@@ -42,8 +42,8 @@
       "id": "003",
       "task": "What /spot:up gives the session once, in one file of plugins/spot/domain/ that plugins/spot/skills/up/SKILL.md points to, in place of the note with each comment (plugins/spot/hooks/handoff.ts): the facts of the page, the ways an answer could go astray, what the user is after there, and the intent of how the comments that keep coming are handled, with no role and no steps.",
       "kind": "prompt",
-      "next": "evaluator",
-      "entry": "03-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "004",
@@ -87,7 +87,8 @@
     "The user decided what the user is after on the page: they send comment after comment without waiting for answers, so each gets a response at once, none waits on other work, and answers are short.",
     "The user decided the intent, not steps, of handling the comments that keep coming: the session keeps the comments in flight in its conversation; runs the work in the background and ends its turn at once, keeping the main session free; different files or parts far apart go at once, the same part goes to one subagent together or waits in the order it came; a later comment that changes a request under way is told to the running subagent, not started anew; a reply to a thread goes on with the subagent that has that thread; what needs no work it answers itself at once.",
     "The user decided that spot records nothing itself on a stop and resume; recording what's in flight in the steering on /rn:dn and resuming it is rn's.",
-    "The user decided that the content lies in one file of plugins/spot/domain/, which /spot:up's SKILL.md points to, as plugin-development.md's 'An entry points to its part' says; whether it comes back after /compact is checked in a real session, and a means to give it again is thought out only where it doesn't."
+    "The user decided that the content lies in one file of plugins/spot/domain/, which /spot:up's SKILL.md points to, as plugin-development.md's 'An entry points to its part' says; whether it comes back after /compact is checked in a real session, and a means to give it again is thought out only where it doesn't.",
+    "Round 3 of task 003 holds but for three facts that the README promises or that keep an answer from going astray, said as facts, not steps: what the user is after in an answer (the comment's language, the conclusion and one reason in one to three sentences, paths and code only when asked, what reads differently after a change), that an answer says what was left unchecked or open, and that a subagent knows the comment only by what the session gives it, so its own words for the place can lead to another file of that name."
   ],
   "rn": "0.16.0"
 }
