@@ -1,5 +1,4 @@
-// The threads on README.md that the tests of the lane and of its cards show, as the server tells
-// them.
+// The threads on README.md that the tests of the lane and of its cards show.
 import type { Thread } from "../../../../../src/state/feedback";
 
 /** The thread `id` on line `line` of README.md, whose comment `comment` Claude Code is answering. */

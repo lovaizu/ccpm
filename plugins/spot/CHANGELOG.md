@@ -4,15 +4,15 @@
 
 ### Added
 
-- The lane's arrow up or down shows the pink dot where a thread that way holds an answer you haven't seen.
+- The lane's arrow shows a pink dot where a new answer lies that way.
 
 ### Changed
 
-- An answer in the open card counts as seen only while the card shows on the page, so its thread keeps the new answer's mark until you scroll back to it.
+- An answer in an open card counts as seen only once it shows on the page.
 
 ### Fixed
 
-- The page stays where you scrolled it as Claude Code answers in a thread, and moves to a card only as you open one.
+- The page stays where you scrolled it as Claude Code answers.
 
 ## [0.3.0] - 2026-12-10
 

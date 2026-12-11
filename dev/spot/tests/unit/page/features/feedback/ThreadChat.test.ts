@@ -1,7 +1,3 @@
-// How an open card moves the page and counts its answers as seen: it scrolls the page to itself
-// only as the user opens it, never as the server tells a change to a thread, and counts its answers
-// as seen only while its messages show, so that the thread's new-answer mark stays until the user
-// sees the answer.
 import { settle } from "../../browser";
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
@@ -24,10 +20,9 @@ const ASKED = askedOn(1, "t1", "Why?");
 const ANSWERED = answered(ASKED, "Because.");
 const OTHER = askedOn(9, "t2", "And this?");
 
-// The thread of each card that the page scrolled into view, in order.
 let scrolledTo: Array<string | null> = [];
 const scrollIntoView = HTMLElement.prototype.scrollIntoView;
-// What the browser tells each observer of whether its element shows in the window, as the
+// What the browser tells each observer, as the
 // [update intersection observations steps](https://www.w3.org/TR/intersection-observer/#update-intersection-observations-algo)
 // say, where happy-dom tells none.
 type Told = (entries: Array<{ isIntersecting: boolean }>) => void;
@@ -63,11 +58,8 @@ async function scroll(shows: boolean): Promise<void> {
   await settle();
 }
 
-// The card of `thread`, as the server last told it, among it and `others` on README.md, with no
-// answer seen yet, under a router, as a card's answer reads the address for its links. It is open
-// where `open` is true, and the function it gives opens or folds it, as a press on its row does. As
-// ThreadLane does, the card is open as the open thread's id, found among the file's threads, is its
-// own, so it reads that again as the server tells a change to any of them.
+// Under a router, as a card's answer reads the address for its links. Its `open` finds the open
+// thread among the file's threads, as ThreadLane's does, so it's read again on any thread's change.
 async function show(
   thread: Thread,
   open: boolean,

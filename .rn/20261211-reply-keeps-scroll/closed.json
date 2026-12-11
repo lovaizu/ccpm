@@ -19,6 +19,14 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Cut the trifles of the pull request's diff, as the user's last check asks: each CHANGELOG line one short sentence of only what the user meets, and no comment that the source's code already shows.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

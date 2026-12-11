@@ -1,5 +1,3 @@
-// How the lane of a file's threads marks where an answer the user hasn't seen lies: the arrow at
-// its edge says that a new answer lies that way.
 import { settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
@@ -14,8 +12,7 @@ import { answered, askedOn } from "./threads";
 const ASKED = askedOn(1, "t1", "Why?");
 const OTHER = askedOn(9, "t2", "And this?");
 
-// The lane of README.md's threads, every card folded, mounted under a router, as a card's answer
-// reads the address for its links.
+// Under a router, as a card's answer reads the address for its links.
 async function show(): Promise<HTMLElement> {
   setLanguage("en");
   setAll([ASKED, OTHER]);

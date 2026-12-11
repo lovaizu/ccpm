@@ -133,14 +133,12 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
     if (messages !== undefined) observer.observe(messages);
     return () => observer.disconnect();
   });
-  // Only while the messages show, so that the thread's new-answer mark stays until the user sees
-  // the answer.
   const seen = () => (inView() ? shown() : []);
   createEffect(seen, (now) => {
     if (now.length > 0) seeAnswers(props.thread);
   });
-  // A memo, as an effect runs each time its compute does, and `open` is read again as the server
-  // tells a change to any thread, which must leave the page where the user scrolled it.
+  // A memo, as an effect runs each time its compute does, and `open` is read again on any thread's
+  // change.
   const open = createMemo(() => props.open);
   createEffect(open, (now) => {
     // Once the card has opened, as the lane lays it out where it's open.
