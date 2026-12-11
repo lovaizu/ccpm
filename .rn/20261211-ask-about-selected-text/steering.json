@@ -22,7 +22,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "007",
+      "task": "A mouse selection of text that opens the comment form also copies the selected text to the clipboard at once, silently, as herdr and iTerm2 copy on selection, on the source, the rendered Markdown, an HTML file, and the pull request's diff alike; spot's README, CHANGELOG, and design documents say so where they tell the selection.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #203.",
@@ -40,7 +48,8 @@
     "Task 004's Round 1 is made again on one finding: the frame posts a selection on any click while text stays selected, so a later click in the file, such as a deck's Next, opens the form again on the old words; only the click that ends the user's selection opens the form.",
     "Task 004's Round 2 holds.",
     "On a translated block, the selected text that reaches the prompt is the translated words as the page shows them, as they're what the developer asks about, and the block's source lines lead Claude Code to the words as written; architecture.md says so. Task 005's Round 2 adds it, and DESIGN.md's onSelect rule holds, as task 006 brings the diff's code to it.",
-    "Task 005's Round 2 holds."
+    "Task 005's Round 2 holds.",
+    "The user asked while trying that a selection copies its text to the clipboard at once, as herdr and iTerm2 do, as the comment form takes the focus and Cmd+C from the selection no longer works, so one selection serves both copying and commenting; the copy is silent, with no notice on the page, alike on all four views."
   ],
   "rn": "0.16.0"
 }
