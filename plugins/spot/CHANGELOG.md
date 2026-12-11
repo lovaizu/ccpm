@@ -16,9 +16,9 @@
 - An answer in an open card counts as seen only once it shows on the page.
 - Claude Code answers comments on different files at once, so none waits for your session's turn.
 - Claude Code works on each comment apart from your session's conversation, so write in the comment what it needs from the terminal.
-- A reply goes to the subagent that worked on its comment, which goes on with what it already read and found.
+- Claude Code takes up a reply with what it already read and found for its comment.
 - Claude Code writes a first word in the thread at once, then the result, or a question on a card.
-- A question to choose shows on its card alone, and your answer goes as a reply.
+- A question to choose shows only on its card, not in the terminal, and your answer goes as a reply.
 
 ### Fixed
 

@@ -133,8 +133,8 @@ You press **Resolve** at the bottom right of the thread, and the thread leaves t
 ## How it works
 
 spot hands each comment, with its file and lines, to a Claude Code subagent that works on it in
-the background, keeps the talk as a thread beside the lines, and shows the file again each time it
-changes.
+the background. spot keeps the talk as a thread beside the lines, and shows the file again each
+time it changes.
 
 ### "Telling Claude Code which lines you mean takes long, and it still guesses wrong."
 
@@ -155,19 +155,20 @@ its answer shows in a thread in that lane. Close the file to see those threads a
 ### "Does Claude Code know what you've talked through in the session?"
 
 No. Each subagent starts with spot's guide to answering on the page and your comment, and not with
-the conversation of your session. It reads only what a comment on the page needs, so you wait less
-for each answer, and it costs less. Write in the comment what Claude Code needs to know from the
-terminal. Each subagent ends with a handover note to your session: what you asked on which file
-and lines, what it changed, and what it left open. The note comes into your session's conversation
-without a turn of its own, so your session's work goes on, and when you next talk in the terminal,
-Claude Code knows what the page said and what changed. `/spot:up` puts in your session's
-conversation that subagents take the page's comments, so your session doesn't take a comment on
-again or write over their changes.
+the conversation of your session. The subagent reads only what a comment on the page needs, so each
+answer comes sooner and costs less. Write in the comment what Claude Code needs to know from the
+terminal.
+
+Each subagent ends with a handover note to your session: what you asked on which file and lines,
+what it changed, and what it left open. The note comes into your session's conversation without a
+turn of its own, so your session's work goes on. When you next talk in the terminal, Claude Code
+knows what the page said and what changed. `/spot:up` tells your session that subagents take the
+page's comments, so your session doesn't take a comment on again or write over their changes.
 
 ### "Do you wait for one answer before you send the next comment?"
 
-No. Each comment and reply goes to a subagent at once, whatever your session is doing, and Claude
-Code writes a first word on what it does in the thread. Claude Code takes comments on different
+No. Each comment and reply goes to a subagent at once, whatever your session is doing. Claude Code
+writes a first word on what it does in the thread. Claude Code takes comments on different
 files, and questions on no file, side by side. It takes the comments and replies on one file one at
 a time, in the order you sent them, so two changes never write over each other. Each comment shows
 **Waiting**, **Doing**, or **Done** in its thread and on its folded row, so you see which are still
@@ -205,7 +206,7 @@ the terminal alone.
 ### "What if the work on a comment fails, or you want it to stop?"
 
 While Claude Code works on a comment, **Stop** beside **Resolve** in its thread ends that work.
-**Resolve** ends it too, before it closes the thread. The thread shows that the work failed, with
+**Resolve** ends it too, before it closes the thread. The thread shows that the work failed and
 why, or that you stopped it, so you never wait on a comment whose work has ended.
 **Send again** in the thread sends the comment once more.
 
@@ -296,9 +297,10 @@ The comment and reply fields send by the keys of your Claude Code's prompt, incl
 your `~/.claude/keybindings.json` sets, and the line under each field names them. The page colors
 code by its language, starts in your system's light or dark, and shows its words in English or
 Japanese, which the buttons at the right of its header change. The button beside them picks the
-model that works on each comment that you send next, your session's model until you pick another.
-Where a result falls short or speed comes first, pick Opus, Sonnet, or Haiku. The header also shows
-the branch, its pull request, and the session's context in use, which a press compacts or clears.
+model that works on each comment that you send next. Until you pick another, the model is your
+session's. Where a result falls short or speed comes first, pick Opus, Sonnet, or Haiku. The header
+also shows the branch, its pull request, and the session's context in use, which a press compacts or
+clears.
 
 ### "What stays after a reload or `/spot:dn`?"
 
