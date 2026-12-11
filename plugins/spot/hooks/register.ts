@@ -475,6 +475,11 @@ async function runStop($: EngineInterface, state: State): Promise<{ result: stri
   };
 }
 
+// As skills/up/SKILL.md has the session read it once the server runs.
+function readAgain($: EngineInterface): string {
+  return `spot's server still runs, so the comments from its page still come to this session. Read ${$.plugin.root}/domain/comments.md whole before you answer the next of them.`;
+}
+
 const TURN_FAILED = {
   error: "spot: an error ended Claude Code's turn.",
   refusal: "spot: the model refused to go on with the turn.",
@@ -588,7 +593,9 @@ async function postTurnEnding(
  * decision going back to Claude Code, the sentence a turn ended with as it handed the prompt on,
  * and the answer that the session ended a turn with, or that the turn or the subagent was
  * interrupted or failed; and posts the session as the page's header shows it. It keeps the server
- * as the session ends, and starts it again as `claude --resume` resumes that session.
+ * as the session ends, and starts it again as `claude --resume` resumes that session. After a
+ * compaction or a /clear while the server runs, it tells the session to read domain/comments.md
+ * again, as Claude Code keeps none of its text.
  */
 export const register: Register = (on) => {
   const state: State = {
@@ -801,14 +808,20 @@ export const register: Register = (on) => {
 
   // In a new process, `claude --resume` of a session that ran the server starts it again. A /clear,
   // a compaction, or a /resume in this process leaves the server running, and the conversation's
-  // context then stands otherwise.
-  on("classic.SessionStart", ($, e, next) => {
+  // context then stands otherwise. Claude Code 2.1.345 keeps of a file that the session read before
+  // a compaction only its path, and of it nothing after a /clear, so while the comments of the page
+  // still come, the session is told to read again the part that /spot:up had it read.
+  on("classic.SessionStart", async ($, e, next) => {
     if (e.source === "resume" && state.running === undefined) {
       void startAgain($, state, e.session_id);
     } else {
       void refresh($, state);
     }
-    return next(e);
+    const given = await next(e);
+    if ((e.source !== "compact" && e.source !== "clear") || state.running === undefined) {
+      return given;
+    }
+    return { ...given, additionalContext: [...(given.additionalContext ?? []), readAgain($)] };
   });
 
   on("session.end", async ($, e, next) => {

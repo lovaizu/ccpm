@@ -1065,6 +1065,46 @@ test("Given the server running, when the conversation is compacted, then the hea
   expect(postedTo(engine, "/session").length).toBe(before + 1);
 });
 
+test("Given the server running, when the conversation is compacted, then the session is told to read domain/comments.md again", async () => {
+  const engine = await started();
+  await up(engine);
+  const given = await engine.raise(
+    "classic.SessionStart",
+    eventOf("classic.SessionStart, the conversation compacted"),
+    () => nextOf("classic.SessionStart, the conversation compacted"),
+  );
+  expect(given).toEqual({
+    additionalContext: [
+      "spot's server still runs, so the comments from its page still come to this session. Read /work/plugins/spot/domain/comments.md whole before you answer the next of them.",
+    ],
+  });
+});
+
+test("Given the server running, when the conversation is cleared, then the session is told to read domain/comments.md again", async () => {
+  const engine = await started();
+  await up(engine);
+  const given = await engine.raise(
+    "classic.SessionStart",
+    eventOf("classic.SessionStart, the conversation cleared"),
+    () => nextOf("classic.SessionStart, the conversation cleared"),
+  );
+  expect(given).toEqual({
+    additionalContext: [
+      "spot's server still runs, so the comments from its page still come to this session. Read /work/plugins/spot/domain/comments.md whole before you answer the next of them.",
+    ],
+  });
+});
+
+test("Given no server running, when the conversation is compacted, then the session is told nothing of spot", async () => {
+  const engine = await started();
+  const given = await engine.raise(
+    "classic.SessionStart",
+    eventOf("classic.SessionStart, the conversation compacted"),
+    () => nextOf("classic.SessionStart, the conversation compacted"),
+  );
+  expect(given).toEqual({});
+});
+
 test("Given a server kept as the session ended, when claude --resume resumes it, then the server starts again with the same address, port and token", async () => {
   const engine = await started();
   engine.answer("store.get", "store.get, the server kept");

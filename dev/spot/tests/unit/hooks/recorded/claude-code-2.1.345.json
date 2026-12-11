@@ -1,5 +1,5 @@
 {
-  "how": "Recorded from a session of claude -p 2.1.345 with --model sonnet and --permission-mode bypassPermissions, beside a mod of its own, loaded by --plugin-dir, that logged each agent.spawn, agent.report, session.send, turn.start, turn.complete and tool.call of SendMessage that reached it, with what next gave. The main loop handed a command of 30 seconds to a background subagent by an Agent call whose description started with an id, as `(<id>) <short description>`; called SendMessage to that subagent by its agentId while it ran, with a summary that started with another id: the message was queued, no agent.spawn came, the subagent took it in its run, and one agent.report came; then, once that report had come, called SendMessage to the same agentId with a summary that started with a third id: an agent.spawn came during the call, with resume naming the subagent, the message as its prompt, background true, and the description of the first Agent call, not the summary, and the subagent's next report came by agent.report under the same agentId. Then curated: the subagent's id put as that of agent.spawn, started of claude-code-2.1.334.json, and the ids that the summaries start with left as recorded, as a case names its own prompt in its Given.",
+  "how": "Recorded from a session of claude -p 2.1.345 with --model sonnet and --permission-mode bypassPermissions, beside a mod of its own, loaded by --plugin-dir, that logged each agent.spawn, agent.report, session.send, turn.start, turn.complete and tool.call of SendMessage that reached it, with what next gave. The main loop handed a command of 30 seconds to a background subagent by an Agent call whose description started with an id, as `(<id>) <short description>`; called SendMessage to that subagent by its agentId while it ran, with a summary that started with another id: the message was queued, no agent.spawn came, the subagent took it in its run, and one agent.report came; then, once that report had come, called SendMessage to the same agentId with a summary that started with a third id: an agent.spawn came during the call, with resume naming the subagent, the message as its prompt, background true, and the description of the first Agent call, not the summary, and the subagent's next report came by agent.report under the same agentId. Then curated: the subagent's id put as that of agent.spawn, started of claude-code-2.1.334.json, and the ids that the summaries start with left as recorded, as a case names its own prompt in its Given. What next gave the hook of classic.SessionStart, the conversation compacted, and of classic.SessionStart, the conversation cleared, comes from an interactive session of Claude Code 2.1.345 with --permission-mode bypassPermissions, beside a mod of its own, loaded by --plugin-dir, that wrote what next gave its hook of classic.SessionStart, as /compact and then /clear ran.",
   "claudeCode": "2.1.345",
   "events": {
     "tool.call, SendMessage of the main loop to a running subagent": {
@@ -39,6 +39,8 @@
     "agent.spawn, a subagent woken by a message": {
       "model": "claude-sonnet-5-5",
       "agentId": "a886c21a08b363afd"
-    }
+    },
+    "classic.SessionStart, the conversation compacted": {},
+    "classic.SessionStart, the conversation cleared": {}
   }
 }
