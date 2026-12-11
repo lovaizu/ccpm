@@ -1,0 +1,38 @@
+{
+  "ost": {
+    "outcome": "A user of spot reads a file on the page without losing their place while Claude Code answers their threads, and goes to each answer when they choose.",
+    "opportunities": [
+      {
+        "opportunity": "While I scroll and read the file, a reply that arrives moves the page, and I lose where I was reading; I want to see where it landed and go to it when I choose.",
+        "solutions": [
+          {
+            "solution": "An update that arrives in any thread leaves the page where the user scrolled it, and only the user's own act, such as opening a card or pressing an edge's arrow, moves the page to a card; an edge's arrow shows that a thread beyond it holds an answer the user hasn't seen, and an open card counts its answers as seen only while it's in view, so the thread's new-answer mark stays until the user sees it.",
+            "target": true,
+            "assumptions": [
+              "The page moved because ThreadChat.tsx:123 scrolls the open card into view again each time the server sends a thread, as a run in Chromium showed; with that stopped, no other update moves the page.",
+              "The marks that spot already shows, on a folded thread's row and in the file tree, with the mark on the edge's arrow, are enough for the user to find where a reply landed."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #206.",
+    "The user checks the UX by trying it on spot's page, and what logic can show, unit tests show.",
+    "The work takes both the stop of the page's move and the mark of where a reply lands, as #206's Desired state says.",
+    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
+    "Task 001's Round 1 holds in its source and tests, but plugins/spot/dist, from which users run the page and the user tries it, wasn't built; Round 2 builds and commits it as dev/spot/README.md says, so that the dist job of CI passes.",
+    "Task 001's Round 2 holds. Its evaluation found that the test of the page's scroll lies in ThreadLane.test.ts while only ThreadChat's interface says the behavior. Task 002 changes the same ThreadChat.tsx and ThreadLane.tsx, so task 001 closes without its own refactoring, and task 002's refactoring tidies both tasks' change, where that test and that sentence lie included.",
+    "Task 002's Round 1 holds. That no unit test sees the arrow's dot itself is left to the user's try, as the user checks the UX on the page. Whether a card that only partly shows counts its answers as seen is left to the user's try too. The IntersectionObserver stand-in in ThreadChat.test.ts names no section of the HTML standard, as dev/spot/tests/README.md asks of a stand-in for happy-dom; the refactoring sets that in step, with task 001's tidying.",
+    "The user dropped their own try on the page: a run in a real browser checks that the arrow's pink dot shows and that following the arrows reaches the thread of the answer; where it does, the work is enough, as by /rn:ty.",
+    "The user keeps as it is that a card that partly shows counts its answers as seen, and that an arrow goes to the nearest thread that way.",
+    "The last check goes over the pull request's whole diff and cuts every trifle, such as a comment that the source's code already shows, and each CHANGELOG line is one sentence of only what the user meets.",
+    "The user allows the merge once the checks pass.",
+    "The inspector found only that the pull request's description is still a placeholder; the orchestrator writes it in the shape of recent ones before the work ends. The user's last check cuts the diff's trifles in one fixer task."
+  ],
+  "rn": "0.16.0"
+}
