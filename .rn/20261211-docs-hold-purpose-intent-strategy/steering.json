@@ -47,13 +47,6 @@
       "entry": "01-fix"
     },
     {
-      "id": "017",
-      "task": "Mend rn's best practices of readme, architecture (its guides and examples included), product-vision, and refactor-doc by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
-      "kind": "meta",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "018",
       "task": "Mend rn's best practices of prompt, test-design, test-implementation, general, and meta by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
       "kind": "meta",
