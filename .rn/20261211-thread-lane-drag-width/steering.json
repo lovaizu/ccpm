@@ -1,0 +1,42 @@
+{
+  "ost": {
+    "outcome": "A spot user who gives feedback on a file sizes the lane of threads as they want it, so that the file and the threads both stay readable while they work.",
+    "opportunities": [
+      {
+        "opportunity": "While I drag the border between the file and the lane of threads, the lane sometimes grows wide all at once, wider than I dragged it.",
+        "solutions": [
+          {
+            "solution": "While the user drags the border between the file and the lane of threads, the lane takes the width that the border shows at each moment, and keeps that width once the drag ends, whatever the lane shows meanwhile, such as a reply that arrives.",
+            "target": true,
+            "assumptions": [
+              "The Playwright test in real Chromium makes the lane grow during a drag on spot 0.3.0's page, so what it reproduces is the fault that the user saw.",
+              "Once fixed, the lane follows the pointer and keeps its width in that test and in the user's drags on the page."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Reproduce in real Chromium, by a Playwright test of spot's page, the lane of threads growing wider than the user drags it during a drag of its border, and find what makes it grow; the test fails on the page as it is now.",
+      "kind": "test-implementation"
+    },
+    {
+      "id": "002",
+      "task": "Fix spot's page so that the lane takes the width that the border shows during a drag and keeps it once the drag ends, with unit tests for what logic decides it, and a Fixed line under Unreleased in plugins/spot/CHANGELOG.md; the Playwright test of task 001 passes.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #205.",
+    "The cause is reproduced and found in real Chromium before any fix: once task 001 shows it, the work stops and reports how it reproduces and what causes it to the user, and the means of the fix is settled after that report.",
+    "A Playwright test in real Chromium reproduces the fault, as the unit tests' happy-dom lays nothing out; it drags the border in the state that makes the lane grow, and checks that the lane takes the width that the pointer shows and keeps it once the drag ends.",
+    "The user checks the UX by dragging the border on spot's page; what logic decides is checked by unit tests, and the layout by the Playwright test; the repository's checks pass.",
+    "The fix adds a Fixed line under Unreleased in plugins/spot/CHANGELOG.md and raises no version, as the user releases spot in batches."
+  ],
+  "rn": "0.16.0"
+}
