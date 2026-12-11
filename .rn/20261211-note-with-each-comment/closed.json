@@ -154,6 +154,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Keep each answer of a comment or reply in its thread when another answer comes for it, one after another in the order they came, never one written over another, with unit tests of the logic.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

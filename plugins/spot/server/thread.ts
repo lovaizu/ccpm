@@ -50,9 +50,9 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell; text
  * reply to a subagent or put its work after other work, or where a subagent that a later turn
  * started took up its work after that sentence stood as its answer; the session then writes
  * `answer` from the subagent's report, and
- * `handoff` stays once the answer comes. `said` are the texts that stood as its `handoff` before,
- * oldest first, each kept as a later one took its place, as its work was taken up again or a
- * report's turn handed it on again. Where a
+ * `handoff` stays once the answer comes. `said` are the texts that stood as its `handoff` or its
+ * `answer` before, oldest first, each kept as a later one took its place, as its work was taken up
+ * again, a report's turn handed it on again, or another report's turn ended. Where a
  * later reply of its thread takes the subagent on, `handoff` stands as its answer instead. `choices` are the cards of questions that its turns
  * asked, in the order asked, each but the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
  * requests that its turns and subagents made, in the order made, several open at once where calls
@@ -82,7 +82,10 @@ export type Exchange = {
  */
 export type Place = { after: string; nth: number };
 
-/** A text that stood as a comment's or reply's handoff, with `at` where `handoffAt` put it. */
+/**
+ * A text that stood as a comment's or reply's handoff or answer, with `at` where `handoffAt` or
+ * `endingAt` put it.
+ */
 export type Said = { text: string; at?: Place };
 
 /** Gives whether the work on `exchange` runs, in a turn or in a subagent, so the page may stop it. */

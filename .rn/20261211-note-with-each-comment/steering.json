@@ -40,13 +40,6 @@
   },
   "tasks": [
     {
-      "id": "020",
-      "task": "Keep each answer of a comment or reply in its thread when another answer comes for it, one after another in the order they came, never one written over another, with unit tests of the logic.",
-      "kind": "code",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "021",
       "task": "Have the result come as soon as the file is changed: spot's agent.spawn hook adds to the prompt of each subagent that an Agent call names a comment for that the user on the page waits on its report, and comments.md tells that work naming no comment runs apart from the page, so the checks, commit, and push run so and the thread hears of them only where they fail, with unit tests of the logic.",
       "kind": "code",

@@ -669,6 +669,65 @@ test("Given a comment handed on with a later reply answered, when its report's t
   });
 });
 
+// The comment t1 of `threads` once two reports' turns on it have ended with answers.
+function answeredTwice(threads: Threads): unknown {
+  threads.end("t1", { answer: "First." });
+  threads.end("t1", { answer: "Second." });
+  return threads.all()[0]?.exchanges[0];
+}
+
+const ANSWERED_AGAIN = { id: "t1", comment: "Why?", answer: "Second." } as const;
+
+test("Given a comment handed on in place whose report's turn ended with an answer, when another report's turn ends with an answer, then its handoff and first answer stay as said, in the order they came, and the new one stands as its answer, in place", () => {
+  const { threads } = openedTaken();
+  threads.putHandoff("t1", "Handed on.");
+  expect(answeredTwice(threads)).toEqual({
+    ...ANSWERED_AGAIN,
+    said: [{ text: "Handed on." }, { text: "First." }],
+  });
+});
+
+test("Given a comment handed on with a later reply answered, when two answers come for the comment, then the first stays as said where it showed, and the second shows below it", () => {
+  const { threads } = handedOnBelowAReply();
+  expect(answeredTwice(threads)).toEqual({
+    ...ANSWERED_AGAIN,
+    said: [{ text: "Handed on." }, { text: "First.", at: { after: "r1", nth: 1 } }],
+    endingAt: { after: "r1", nth: 2 },
+  });
+});
+
+test("Given a comment whose report's turn ended with an answer, when the next report's turn hands it on again, then its handoff and answer stay as said, in the order they came, and the new handoff stands below them", () => {
+  const { threads } = openedTaken();
+  threads.putHandoff("t1", "Handed on.");
+  threads.end("t1", { answer: "First." });
+  threads.putHandoff("t1", "Handed on again.");
+  expect(threads.all()[0]?.exchanges[0]).toEqual({
+    id: "t1",
+    comment: "Why?",
+    said: [{ text: "Handed on." }, { text: "First." }],
+    handoff: "Handed on again.",
+  });
+});
+
+test("Given a comment whose turn ended with an answer, when the next turn on it is interrupted, then the answer stays as said and it holds interrupted", () => {
+  const { threads } = openedTaken();
+  threads.end("t1", { answer: "First." });
+  threads.end("t1", { interrupted: true });
+  expect(threads.all()[0]?.exchanges[0]).toEqual({
+    id: "t1",
+    comment: "Why?",
+    said: [{ text: "First." }],
+    interrupted: true,
+  });
+});
+
+test("Given a comment whose turn was interrupted, when an answer comes for it, then it holds the answer alone", () => {
+  const { threads } = openedTaken();
+  threads.end("t1", { interrupted: true });
+  threads.end("t1", { answer: "Done." });
+  expect(threads.all()[0]?.exchanges[0]).toEqual({ id: "t1", comment: "Why?", answer: "Done." });
+});
+
 test("Given a comment running, when its turn is interrupted, then it holds interrupted in place of where it stood", () => {
   const { threads } = openedTaken();
   threads.end("t1", { interrupted: true });

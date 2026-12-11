@@ -70,12 +70,21 @@ export function setAll(list: unknown): void {
 
 /**
  * Takes the thread that the server told was opened or changed, and forgets whether the user saw the
- * answer of each of its comments and replies that holds none now, as its work runs again. Throws
- * Error where it isn't one.
+ * answer of each of its comments and replies that holds none now, as its work runs again, or that
+ * holds another answer than before, as a new one came after it. Throws Error where it isn't one.
  */
 export function put(value: unknown): void {
   const thread = threadOf(value);
-  unsee(idsOf(thread.exchanges.filter((exchange) => exchange.answer === undefined)));
+  const before = new Map(
+    (threads[thread.id]?.exchanges ?? []).map((exchange) => [exchange.id, exchange.answer]),
+  );
+  unsee(
+    idsOf(
+      thread.exchanges.filter(
+        (exchange) => exchange.answer === undefined || exchange.answer !== before.get(exchange.id),
+      ),
+    ),
+  );
   setThreads((draft) => {
     draft[thread.id] = thread;
   });

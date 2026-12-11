@@ -74,14 +74,25 @@ function putAt(exchange: Exchange, key: "handoffAt" | "endingAt", place: Place |
   else exchange[key] = place;
 }
 
+function keep(exchange: Exchange, text: string | undefined, at: Place | undefined): void {
+  if (text === undefined) return;
+  exchange.said = [...(exchange.said ?? []), { text, ...(at && { at }) }];
+}
+
 // The handoff of `exchange` stays in `said`, where it showed, as a new one takes its place.
 function keepHandoff(exchange: Exchange): void {
-  const { handoff, handoffAt } = exchange;
-  if (handoff === undefined) return;
-  exchange.said = [
-    ...(exchange.said ?? []),
-    { text: handoff, ...(handoffAt && { at: handoffAt }) },
-  ];
+  keep(exchange, exchange.handoff, exchange.handoffAt);
+}
+
+// The handoff and the answer of `exchange` stay in `said`, in the order they came, each where it
+// showed, as a new text comes after the answer.
+function keepAnswer(exchange: Exchange): void {
+  keepHandoff(exchange);
+  keep(exchange, exchange.answer, exchange.endingAt);
+  delete exchange.handoff;
+  delete exchange.handoffAt;
+  delete exchange.answer;
+  delete exchange.endingAt;
 }
 
 // The answer of `exchange` stands as its handoff, where the answer showed, as it only said that
@@ -263,13 +274,13 @@ export class Threads {
    * Puts `handoff`, the sentence that Claude Code ended its turn with as it handed the comment or
    * reply `id` to a subagent, with it, leaving where it stands as it is, as the answer that the
    * session writes from the subagent's report is to come, below each message of its thread before
-   * it, any handoff before kept in `said`, as a report's turn may hand it on again. Leaves the
-   * threads alone where none holds it, as once its thread was resolved.
+   * it, any handoff before, and then any answer it holds, kept in `said`, as a report's turn may
+   * hand it on again. Leaves the threads alone where none holds it, as once its thread was resolved.
    */
   putHandoff(id: string, handoff: string): void {
     this.#change(id, (exchange, thread) => {
       const place = placeNow(thread, exchange);
-      keepHandoff(exchange);
+      keepAnswer(exchange);
       putAt(exchange, "handoffAt", place);
       exchange.handoff = handoff;
       return true;
@@ -336,15 +347,19 @@ export class Threads {
   }
 
   /**
-   * Puts how the work on the comment or reply `id` ended with it, in place of where it stood:
-   * Claude Code's answer, that the user interrupted it, or why it failed, below each message of
-   * its thread before it. Leaves the threads alone where none holds it, as once its thread was
-   * resolved.
+   * Puts how the work on the comment or reply `id` ended with it, in place of where it stood and of
+   * how it ended before: Claude Code's answer, that the user interrupted it, or why it failed,
+   * below each message of its thread before it. Where it holds an answer, as each report on its
+   * work ends a turn, its handoff and that answer stay in `said`, in the order they came. Leaves the
+   * threads alone where none holds it, as once its thread was resolved.
    */
   end(id: string, ending: Ending): void {
     this.#sentAgain.delete(id);
     this.#change(id, (exchange, thread) => {
       delete exchange.progress;
+      if (exchange.answer !== undefined) keepAnswer(exchange);
+      delete exchange.interrupted;
+      delete exchange.failed;
       putAt(exchange, "endingAt", placeNow(thread, exchange));
       Object.assign(exchange, ending);
       return true;

@@ -177,17 +177,21 @@ test("Given a thread told opened, then changed, then resolved, when the page tak
   ]);
 });
 
-test("Given an answer seen, when the server tells its thread with its work running again, its answer as its handoff, then the page forgets that the user saw it, and the answer to come shows as new", async () => {
+// The page with the answer of ON_DIFF seen, as the server tells its thread with `exchanges` now.
+async function toldAfterSeen(exchanges: Thread["exchanges"]): Promise<void> {
   restoreView({ seen: ["d1"] });
   setAll([ON_DIFF]);
   flush();
   reply("PUT /api/view");
-  put({
-    ...ON_DIFF,
-    exchanges: [{ id: "d1", comment: "Why gone?", progress: "running", handoff: "It was stale." }],
-  });
+  put({ ...ON_DIFF, exchanges });
   flush();
   await settle();
+}
+
+test("Given an answer seen, when the server tells its thread with its work running again, its answer as its handoff, then the page forgets that the user saw it, and the answer to come shows as new", async () => {
+  await toldAfterSeen([
+    { id: "d1", comment: "Why gone?", progress: "running", handoff: "It was stale." },
+  ]);
   const seen = keptView().seen;
   put({
     ...ON_DIFF,
@@ -195,6 +199,25 @@ test("Given an answer seen, when the server tells its thread with its work runni
   });
   flush();
   expect([seen, hasUnseenAnswer(threadsOn("README.md", true)[0] as Thread)]).toEqual([[], true]);
+});
+
+test("Given an answer seen, when the server tells its thread with another answer after it, then the new answer shows as new", async () => {
+  await toldAfterSeen([
+    { id: "d1", comment: "Why gone?", said: [{ text: "It was stale." }], answer: "Removed." },
+  ]);
+  expect([keptView().seen, hasUnseenAnswer(threadsOn("README.md", true)[0] as Thread)]).toEqual([
+    [],
+    true,
+  ]);
+});
+
+test("Given an answer seen, when the server tells its thread with the same answer, then it stays seen", () => {
+  restoreView({ seen: ["d1"] });
+  setAll([ON_DIFF]);
+  flush();
+  put(ON_DIFF);
+  flush();
+  expect(hasUnseenAnswer(threadsOn("README.md", true)[0] as Thread)).toBe(false);
 });
 
 test("Given what isn't a thread told, when the page takes it, then it refuses, saying it can't read a thread", () => {
