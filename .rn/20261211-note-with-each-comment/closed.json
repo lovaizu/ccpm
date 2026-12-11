@@ -32,6 +32,14 @@
       "evaluated": 2,
       "next": "refactorer",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "plugins/spot/domain/comments.md says, as a fact of the page, that a message to a subagent by SendMessage names the comment or reply whose thread its next report answers, by that id at the start of its summary, as `(<id>) <short summary>`, as an Agent call's description does.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
