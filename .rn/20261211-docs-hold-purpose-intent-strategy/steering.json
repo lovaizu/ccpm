@@ -14,7 +14,8 @@
                 "assumptions": [
                   "A newcomer still decides from each README whether the plugin fits their work, and starts with it.",
                   "A developer still knows from dev/ and rn's architecture what each part must do and why, without a line that restates the code."
-                ]
+                ],
+                "stage": "trying"
               }
             ]
           },
