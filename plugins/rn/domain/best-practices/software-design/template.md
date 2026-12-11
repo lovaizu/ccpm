@@ -16,8 +16,8 @@
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
 > - `<interface>`: for each handoff of the parts' design that reaches the module, one name with the
->   types it takes and gives, and beside it what it takes, what it gives, what else it changes, and
->   each way it refuses, with a body that fails when called.
+>   types it takes and gives, a doc comment only for the purpose, the intent, the reason for a
+>   choice, or a policy, and a body that fails when called.
 
 ## Prompt
 

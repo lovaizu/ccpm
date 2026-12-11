@@ -97,6 +97,14 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Bring plugins/rn/domain/best-practices/code/ (best-practice.json and template.md), refactor-code/, and software-design/ to the criterion of the steering's last decision, with rn's CHANGELOG line under Unreleased saying it.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

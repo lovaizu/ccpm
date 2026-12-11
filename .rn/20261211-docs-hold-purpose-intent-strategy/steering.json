@@ -40,13 +40,6 @@
   },
   "tasks": [
     {
-      "id": "012",
-      "task": "Bring plugins/rn/domain/best-practices/code/ (best-practice.json and template.md), refactor-code/, and software-design/ to the criterion of the steering's last decision, with rn's CHANGELOG line under Unreleased saying it.",
-      "kind": "meta",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "013",
       "task": "Cut the comments and docstrings of plugins/rn/'s code by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
       "kind": "code",
