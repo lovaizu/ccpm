@@ -41,6 +41,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make the part that /spot:up's skill links, which tells the main loop what spot is: workers take the page's comments, change files and commit and push them while the main loop works, and each one's handover note comes into its conversation; so the main loop doesn't take a comment on again nor write over a worker's change.",
+      "kind": "prompt",
+      "next": "orchestrator",
+      "entry": "02-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
