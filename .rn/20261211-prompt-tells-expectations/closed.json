@@ -77,6 +77,54 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Cut from the How you judge section of plugins/rn/domain/generator.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Cut from the How you judge section of plugins/rn/domain/refactorer.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Cut from the How you judge section of plugins/rn/domain/fixer.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Make N6 of plugins/rn/domain/best-practices/prompt/best-practice.json, and the How you judge note of its template.md, ask for How you judge only where a case can come up that the Role and the Steps don't settle, holding only values that neither already says, and leave the section out where none is left.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "012",
+      "task": "Cut from the How you judge section of plugins/rn/domain/evaluator.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "015",
+      "task": "Cut from the How you judge section of plugins/rn/domain/inspector.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
     }
   ]
 }

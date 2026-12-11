@@ -11,7 +11,8 @@
               "A prompt written by the changed best practice tells the AI what its people expect and by what it judges a case its steps don't name, as the orchestrator's How you lead does.",
               "The change holds only purpose, intent, reason, and policy, with nothing trivial in it."
             ],
-            "stage": "inspected"
+            "stage": "inspected",
+            "target": true
           }
         ]
       },
@@ -20,7 +21,6 @@
         "solutions": [
           {
             "solution": "Each of the five role prompts under plugins/rn/domain/ holds a How you judge section by the prompt best practice's N6: the few values that the user, whom its result reaches through the orchestrator, expects of that role, each with its reason, in step with How you lead of orchestrator.md.",
-            "target": true,
             "assumptions": [
               "Each role judges a case that its steps don't name toward what the user expects of its result, as the orchestrator does.",
               "Each role holds only the few values it needs, none at odds with How you lead."
@@ -31,44 +31,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "010",
-      "task": "Make N6 of plugins/rn/domain/best-practices/prompt/best-practice.json, and the How you judge note of its template.md, ask for How you judge only where a case can come up that the Role and the Steps don't settle, holding only values that neither already says, and leave the section out where none is left.",
-      "kind": "meta",
-      "next": "fixer"
-    },
-    {
-      "id": "011",
-      "task": "Cut from the How you judge section of plugins/rn/domain/generator.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
-      "kind": "prompt",
-      "next": "fixer"
-    },
-    {
-      "id": "012",
-      "task": "Cut from the How you judge section of plugins/rn/domain/evaluator.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
-      "kind": "prompt",
-      "next": "fixer"
-    },
-    {
-      "id": "013",
-      "task": "Cut from the How you judge section of plugins/rn/domain/fixer.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
-      "kind": "prompt",
-      "next": "fixer"
-    },
-    {
-      "id": "014",
-      "task": "Cut from the How you judge section of plugins/rn/domain/refactorer.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
-      "kind": "prompt",
-      "next": "fixer"
-    },
-    {
-      "id": "015",
-      "task": "Cut from the How you judge section of plugins/rn/domain/inspector.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
-      "kind": "prompt",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #217, with plugins/rn/domain/orchestrator.md, its How you lead part above all, as the model.",
@@ -79,7 +42,7 @@
     "How you judge is a condition of its own, apart from N5, asking that the values stand in their own section and each carries its reason, as one condition asks one thing. Its renumbering of the later conditions must still merge with PR #215, which changes an item of N13.",
     "The user chose to make rn's own five role prompts hold How you judge in this pull request, each with only the few values its role needs, taken from the user whom its result reaches through the orchestrator, none at odds with How you lead.",
     "Task 007's Round 1 holds but that a flaw the refactorer finds outside every refactor condition reaches no one; Round 2 has its How you judge name such a flaw in its last message for the user to weigh, as the generator's and the fixer's do, with nothing else changed.",
-    "A fact is written in one place: How you judge holds only values that the Role and the Steps don't already say and that settle a case they don't name, and a prompt with none left has no How you judge; the best practice's N6 and template say so. The user named three values that repeat: the fixer's This problem alone (Steps 2's least change), the refactorer's What the deliverable does stays (the Role's you change only its form), and the generator's The few that matter (the Role's the least that does)."
+    "The user took back the How you judge sections of rn's own five roles, so their solution, though its stage says it was inspected, isn't made: the role prompts and the CHANGELOG's word of them are as main holds them, and the best practice keeps its change as it stood before. What the roles hold is decided with the user before any more work on them."
   ],
   "rn": "0.16.0"
 }
