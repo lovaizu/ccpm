@@ -564,13 +564,15 @@ test("Given a comment whose work asks a permission, when the page allows it, the
       expect.objectContaining({
         threads: [
           expect.objectContaining({
-            exchanges: [expect.objectContaining({ permissions: [BASH] })],
+            exchanges: [expect.objectContaining({ permissions: [{ ...BASH, after: 0 }] })],
           }),
         ],
       }),
       expect.objectContaining({
         exchanges: [
-          expect.objectContaining({ permissions: [{ ...BASH, decision: "allow", ended: true }] }),
+          expect.objectContaining({
+            permissions: [{ ...BASH, after: 0, decision: "allow", ended: true }],
+          }),
         ],
       }),
     ],
@@ -589,7 +591,7 @@ test("Given an open permission request, when the mod tells that it was settled e
   expect([told, wait, events[0]?.data.threads[0].exchanges[0].permissions]).toEqual([
     { status: 204, text: "" },
     { status: 200, text: "{}" },
-    [{ ...BASH, ended: true }],
+    [{ ...BASH, after: 0, ended: true }],
   ]);
 });
 
@@ -849,7 +851,12 @@ test("Given a comment being done whose work asks a permission, when the page res
           id,
           path: "a.md",
           exchanges: [
-            { id, comment: "Why?", state: "doing", permissions: [{ ...BASH, ended: true }] },
+            {
+              id,
+              comment: "Why?",
+              state: "doing",
+              permissions: [{ ...BASH, after: 0, ended: true }],
+            },
           ],
         },
       },

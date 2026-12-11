@@ -16,6 +16,7 @@ import {
   stop,
   type Exchange,
   type Message,
+  type Permission,
   type Thread,
 } from "../../state/feedback";
 import { showError } from "../../state/notices";
@@ -69,6 +70,16 @@ function Written(props: { thread: string; message: Message; isOpen: boolean }) {
   );
 }
 
+function inOrder(exchange: Exchange): Array<Message | Permission> {
+  const messages = exchange.messages ?? [];
+  const permissions = exchange.permissions ?? [];
+  const cardsAfter = (count: number) => permissions.filter((card) => card.after === count);
+  return [
+    ...messages.flatMap((message, count) => [...cardsAfter(count), message]),
+    ...permissions.filter((card) => card.after >= messages.length),
+  ];
+}
+
 function SendAgain(props: { exchange: Exchange }) {
   const send = async () => {
     const { taken } = await sendAgain(props.exchange.id);
@@ -90,9 +101,9 @@ function SendAgain(props: { exchange: Exchange }) {
 
 /**
  * Shows `thread` as a chat: each comment and reply in the order sent, each followed by its worker's
- * messages in the order they came, its words rendered and its cards of questions, which take an
- * answer while no comment or reply follows, then by each card of a permission request that its
- * worker made, then by that the user stopped its work or why it failed, with a button to send it
+ * messages and cards of permission requests in the order they came, its words rendered and its
+ * cards of questions, which take an answer while no comment or reply follows, then by that the user
+ * stopped its work or why it failed, with a button to send it
  * again, and last by where it stands. As `open` turns true, the page scrolls the card into view, and
  * no change to a thread scrolls the page. While `open` is true, its messages scroll within it to the
  * newest, and, while they show in the window, it counts each message in it as seen. A reply, sent as
@@ -157,17 +168,18 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
           {(exchange, index) => (
             <li class="flex flex-col gap-3">
               <Bubble>{exchange.comment}</Bubble>
-              <For each={exchange.messages ?? []}>
-                {(message) => (
-                  <Written
-                    thread={props.thread.id}
-                    message={message}
-                    isOpen={index() === props.thread.exchanges.length - 1}
-                  />
-                )}
-              </For>
-              <For each={exchange.permissions ?? []}>
-                {(permission) => <PermissionCard id={exchange.id} permission={permission} />}
+              <For each={inOrder(exchange)}>
+                {(told) =>
+                  "request" in told ? (
+                    <PermissionCard id={exchange.id} permission={told} />
+                  ) : (
+                    <Written
+                      thread={props.thread.id}
+                      message={told}
+                      isOpen={index() === props.thread.exchanges.length - 1}
+                    />
+                  )
+                }
               </For>
               <Ended exchange={exchange} />
               <SendAgain exchange={exchange} />

@@ -46,6 +46,12 @@ export type Side = (typeof SIDES)[number];
 export type Lines = { start: number; end: number; side?: Side; cell?: Cell; text?: string };
 
 /**
+ * A card of a permission request in its thread, with `after`, how many of its worker's messages
+ * came before it.
+ */
+type PermissionCard = Permission & { after: number };
+
+/**
  * One comment or reply of a thread, under the id of the command that took it to the session, with
  * where it stands; `messages`, those that its worker wrote, in the order they came; `permissions`,
  * the cards of the permission requests that its worker made, in the order made, several open at
@@ -58,7 +64,7 @@ export type Exchange = {
   comment: string;
   state: State;
   messages?: Message[];
-  permissions?: Permission[];
+  permissions?: PermissionCard[];
   failed?: string;
   stopped?: true;
 };
@@ -218,6 +224,14 @@ function takeFormOfSpot030(value: Record<string, unknown>): void {
   if (interrupted === true) value.stopped = true;
 }
 
+function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function isPermissionCard(value: unknown): value is PermissionCard {
+  return isObject(value) && isCount(value.after) && isPermission(value);
+}
+
 function isExchange(value: unknown): value is Exchange {
   if (isObject(value)) takeFormOfSpot030(value);
   return (
@@ -228,7 +242,7 @@ function isExchange(value: unknown): value is Exchange {
     (value.messages === undefined ||
       (Array.isArray(value.messages) && value.messages.every(isMessage))) &&
     (value.permissions === undefined ||
-      (Array.isArray(value.permissions) && value.permissions.every(isPermission))) &&
+      (Array.isArray(value.permissions) && value.permissions.every(isPermissionCard))) &&
     (value.failed === undefined || typeof value.failed === "string") &&
     (value.stopped === undefined || value.stopped === true)
   );

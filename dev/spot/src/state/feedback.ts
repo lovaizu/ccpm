@@ -31,7 +31,7 @@ export type Message = NonNullable<Exchange["messages"]>[number];
 /** A question of a card, as server/choice.ts's Question. */
 export type Question = Extract<Message, { questions: unknown }>["questions"][number];
 
-/** A card of a permission request, as server/permission.ts's Permission. */
+/** A card of a permission request, as server/thread.ts's PermissionCard. */
 export type Permission = NonNullable<Exchange["permissions"]>[number];
 
 export type Decision = NonNullable<Permission["decision"]>;

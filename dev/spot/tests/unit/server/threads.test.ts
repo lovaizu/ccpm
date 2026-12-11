@@ -523,33 +523,53 @@ const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" }
 const EDIT = { request: "p2", tool: "Edit", input: { file_path: "/work/a.md" } };
 
 test("Given threads that the last run left with a permission request still open and one denied, when the server starts with them, then the open one ends with no decision and the denied one stays", () => {
-  const denied = { ...EDIT, decision: "deny" as const, ended: true as const };
+  const denied = { ...EDIT, after: 0, decision: "deny" as const, ended: true as const };
   const { threads } = threadsOf([
     {
       id: "c1",
       exchanges: [
-        { id: "c1", comment: "Make it.", state: "done", permissions: [denied, { ...BASH }] },
+        {
+          id: "c1",
+          comment: "Make it.",
+          state: "done",
+          permissions: [denied, { ...BASH, after: 0 }],
+        },
       ],
     },
   ]);
-  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([denied, { ...BASH, ended: true }]);
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([
+    denied,
+    { ...BASH, after: 0, ended: true },
+  ]);
 });
 
-test("Given a comment doing, when its worker makes a permission request, then it holds an open card of it, the thread is told, and it gives true", () => {
+test("Given a comment doing, when its worker makes a permission request, then it holds an open card of it after none of its messages, the thread is told, and it gives true", () => {
   const { threads, told } = doing();
   const opened = threads.requestPermission("c1", BASH);
   const thread = {
     id: "c1",
-    exchanges: [{ id: "c1", comment: "Make it.", state: "doing", permissions: [BASH] }],
+    exchanges: [
+      { id: "c1", comment: "Make it.", state: "doing", permissions: [{ ...BASH, after: 0 }] },
+    ],
   };
   expect([opened, told, threads.all()] as unknown).toEqual([true, [["thread", thread]], [thread]]);
+});
+
+test("Given a comment whose worker wrote a first word, when its worker makes a permission request, then its card comes after that one message", () => {
+  const { threads } = doing();
+  threads.say("c1", { text: "Looking at it." });
+  threads.requestPermission("c1", BASH);
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([{ ...BASH, after: 1 }]);
 });
 
 test("Given a comment with an open permission request, when its worker makes another, then both are open, the new one after", () => {
   const { threads } = doing();
   threads.requestPermission("c1", BASH);
   threads.requestPermission("c1", EDIT);
-  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([BASH, EDIT]);
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([
+    { ...BASH, after: 0 },
+    { ...EDIT, after: 0 },
+  ]);
 });
 
 test("Given no thread holds the id, when a permission request comes, then nothing is told and it gives false", () => {
@@ -562,7 +582,7 @@ test("Given an open permission request, when the page allows it, then the card e
   threads.requestPermission("c1", BASH);
   told.length = 0;
   const ended = threads.endPermission("c1", "p1", "allow");
-  const permissions = [{ ...BASH, decision: "allow", ended: true }];
+  const permissions = [{ ...BASH, after: 0, decision: "allow", ended: true }];
   expect([ended, told]).toEqual([
     true,
     [
@@ -578,7 +598,7 @@ test("Given an open permission request, when it is settled elsewhere, then the c
   const { threads } = doing();
   threads.requestPermission("c1", BASH);
   threads.endPermission("c1", "p1", undefined);
-  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([{ ...BASH, ended: true }]);
+  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([{ ...BASH, after: 0, ended: true }]);
 });
 
 test("Given two open permission requests, when the page denies the second, then only the second ends", () => {
@@ -587,8 +607,8 @@ test("Given two open permission requests, when the page denies the second, then 
   threads.requestPermission("c1", EDIT);
   threads.endPermission("c1", "p2", "deny");
   expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([
-    BASH,
-    { ...EDIT, decision: "deny", ended: true },
+    { ...BASH, after: 0 },
+    { ...EDIT, after: 0, decision: "deny", ended: true },
   ]);
 });
 

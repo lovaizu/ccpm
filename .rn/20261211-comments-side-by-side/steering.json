@@ -87,7 +87,8 @@
     "Task 003's Round 1 is made; a reply to a thread whose worker this session never started, as after claude --resume, fails in its thread with a note to send it as a new comment, as no one asked for more. The E2E test is made anew as task 012, as its records and checks follow the old flow and dev/checks/check.sh stops every push until it passes.",
     "Task 003's Round 1 holds but for one finding mended by a Fix: in the default permission mode each write of a worker to its thread asks permission for spot's own tool, so the first word waits on the user's Allow; spot's tool runs with no ask. Two comments that restate the code go.",
     "Task 010's Round 1 holds; its refactoring and task 002's run once task 003 and the E2E test are made, as they change the same code.",
-    "The user ruled (2026-12-11): where the build is about to depart from the design, stop and ask them before building; make no task that brings a document to what was built. architecture.md holds only purpose, intent, decisions, and reasons, by #199's bar."
+    "The user ruled (2026-12-11): where the build is about to depart from the design, stop and ask them before building; make no task that brings a document to what was built. architecture.md holds only purpose, intent, decisions, and reasons, by #199's bar.",
+    "The orchestrator's trial on a copy (default permission mode): first words in 1.8 s; comments on another file side by side and on one file in order; the reply went to its thread's worker; handover notes reached the main loop with no turn; the Sonnet choice ran the worker on Sonnet. A change took three permission cards, which the folded row doesn't show, and a permission card shows below the result that came after it."
   ],
   "rn": "0.16.0"
 }

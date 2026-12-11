@@ -193,6 +193,43 @@ test("Given a comment done whose worker wrote a first word and then a card, when
   ]);
 });
 
+// The comment done, its worker having written a first word, then asked to edit, then its result.
+const PERMITTED: Thread = {
+  ...ASKED,
+  exchanges: [
+    {
+      id: "t1",
+      comment: "Why?",
+      state: "done",
+      messages: [
+        { id: "m1", text: "Looking at line 1." },
+        { id: "m2", text: "Edited line 1." },
+      ],
+      permissions: [
+        {
+          request: "p1",
+          tool: "Edit",
+          input: { file_path: "README.md" },
+          after: 1,
+          decision: "allow",
+          ended: true,
+        },
+      ],
+    },
+  ],
+};
+
+test("Given a comment done whose worker asked a permission between its first word and its result, when its card opens, then the thread shows the comment, the word, the card, the result, and Done, in that order", async () => {
+  await show(PERMITTED, true);
+  expect(lineTexts(document.body)).toEqual([
+    "Why?",
+    "Looking at line 1.",
+    expect.stringContaining("Edit"),
+    "Edited line 1.",
+    "Done",
+  ]);
+});
+
 test("Given a comment waiting, when its card opens, then the thread shows Waiting under it", async () => {
   await show({ ...ASKED, exchanges: [{ id: "t1", comment: "Why?", state: "waiting" }] }, true);
   expect(lineTexts(document.body)).toEqual(["Why?", "Waiting"]);

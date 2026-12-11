@@ -213,14 +213,15 @@ export class Threads {
 
   /**
    * Opens a card of the permission request `asked` under the comment or reply `id`, as its worker
-   * makes the request, after each card it holds, and gives true; gives
+   * makes the request, after each card and message it holds, and gives true; gives
    * false, opening none, where no thread holds it, as once its thread was resolved.
    */
   requestPermission(id: string, asked: PermissionRequest): boolean {
     const held = this.#exchange(id);
     if (held === undefined) return false;
     const { exchange, thread } = held;
-    exchange.permissions = [...(exchange.permissions ?? []), { ...asked }];
+    const after = exchange.messages?.length ?? 0;
+    exchange.permissions = [...(exchange.permissions ?? []), { ...asked, after }];
     this.#tell("thread", thread);
     return true;
   }

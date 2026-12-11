@@ -247,6 +247,7 @@ const THREAD = {
           request: "p1",
           tool: "Bash",
           input: { command: "touch made.txt" },
+          after: 1,
           decision: "allow",
           ended: true,
         },
@@ -435,7 +436,35 @@ test("Given an exchange whose permissions aren't a list, when isThread reads its
 });
 
 test("Given an exchange with a permission request of no tool, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ permissions: [{ request: "p1", tool: "", input: {} }] }))).toBe(
-    false,
-  );
+  expect(
+    isThread(withExchange({ permissions: [{ request: "p1", tool: "", input: {}, after: 0 }] })),
+  ).toBe(false);
+});
+
+test("Given a card of a permission request that came before any message, when isThread reads its thread, then it is a thread", () => {
+  expect(
+    isThread(withExchange({ permissions: [{ request: "p1", tool: "Bash", input: {}, after: 0 }] })),
+  ).toBe(true);
+});
+
+test("Given a card of a permission request with no count of the messages before it, when isThread reads its thread, then it is no thread", () => {
+  expect(
+    isThread(withExchange({ permissions: [{ request: "p1", tool: "Bash", input: {} }] })),
+  ).toBe(false);
+});
+
+test("Given a card of a permission request after -1 messages, when isThread reads its thread, then it is no thread", () => {
+  expect(
+    isThread(
+      withExchange({ permissions: [{ request: "p1", tool: "Bash", input: {}, after: -1 }] }),
+    ),
+  ).toBe(false);
+});
+
+test("Given a card of a permission request after 0.5 messages, when isThread reads its thread, then it is no thread", () => {
+  expect(
+    isThread(
+      withExchange({ permissions: [{ request: "p1", tool: "Bash", input: {}, after: 0.5 }] }),
+    ),
+  ).toBe(false);
 });
