@@ -59,8 +59,8 @@ one does to another, with what it hands on. A subgraph holds what runs in one pl
 The mod answers for when each prompt of the page reaches the session, and which thread each turn
 and subagent works for. The main loop answers for each answer and each question in a thread, and
 for when each comment's work starts, and the subagents for the work. The mod posts to a thread only
-the quick word that a fork writes and the note that work failed. The server answers for the
-threads, and the page for what the user sees of them.
+the note that work failed. The server answers for the threads, and the page for how they show to
+the user.
 
 A switch in the page's header picks one of two modes. Local shows the repository's files as they
 stand, and PR shows the files that the branch's pull request changes, as their diff from where the
@@ -91,17 +91,14 @@ sequenceDiagram
   participant P as Page
   participant B as Bun server
   participant M as Mod
-  participant F as Tool-less fork
   participant S as Main loop
   participant A as Background subagent
   P->>B: a comment on a file's lines or on one side of its diff
   B-->>P: the comment's id, then its thread, taken
   M->>B: pull the page's commands
   B-->>M: the comment, with its id
-  alt Claude Code is busy with a turn
-    M->>F: fork the conversation, ask what it's busy with
-    F-->>M: one or two sentences
-    M->>B: the quick word, and the comment waiting
+  opt Claude Code is busy with a turn
+    M->>B: the comment waiting
     Note over M: The comment waits in the mod until the turn ends
   end
   M->>S: submit the prompt, which names the id
@@ -312,8 +309,7 @@ sequenceDiagram
   read. A turn of its own keeps what the main loop writes of a report out of the turn of another
   prompt, whose answer goes to another thread. Where the server no longer runs, the report goes to
   the main loop as Claude Code delivers it, so that it isn't lost. The mod writes to a thread only
-  what no turn of the main loop can: the quick word while a turn is busy, which a fork of the main
-  loop's own conversation writes, and the note that work failed, as the failed turn writes nothing.\
+  what no turn of the main loop can: the note that work failed, as the failed turn writes nothing.\
   Over: the subagent's report in the thread as it stands, as spot 0.2.0 posted it. Issue #184 found
   the user reading long answers from a subagent they never talk with. Over Claude Code's own
   delivery of a report into the turn under way too, as what the main loop wrote would then show in
@@ -413,13 +409,11 @@ sequenceDiagram
   a compaction or a `/clear`, and a short reply such as "yes" means nothing without what the thread
   last asked.\
   Over: the thread's id alone, which leads to the comment but not to the answers in its thread.
-- **A tool-less fork of the session's own conversation gives the quick word.** A comment sent
-  while Claude Code is busy waits for the turn to end. The fork knows what the turn is doing, and
-  has no tools, so it only answers and changes nothing. The fork sets no effort level of its own, as
-  a level other than the session's may write the whole conversation to the prompt cache again. The
-  quick word speaks as Claude Code, in the first person.\
-  Over: a reply labeled as another AI's, which the user found needless, as the fork is the same
-  conversation.
+- **A comment sent while Claude Code is busy shows only that it waits its turn.** The turn that
+  keeps it waiting works on another comment, whose words belong in that comment's thread.\
+  Over: a quick word from a tool-less fork of the session's own conversation that said what Claude
+  Code was busy with, as spot 0.1.0 to 0.3.0 showed it. The user found the work on other comments
+  in it. Each turn now ends once it hands the work on, so a comment waits only a moment.
 - **The token sits after `#` in the address, and the page sends it in a header.** A browser never
   sends the part after `#` in a request, so the token stays out of request lines and logs. A header
   goes only with requests that the page's own code makes. The server also takes a request only from

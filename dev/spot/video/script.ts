@@ -4,14 +4,12 @@ import { routeOf } from "../../../plugins/spot/hooks/commands";
 
 /**
  * A comment or a reply of the video: its `name`, what spot's page sends with it, the file, its
- * lines, the cell of a table where it's on one, and what the user wrote, and whether it comes while
- * Claude Code is busy with the one before, as the video sends it without waiting.
+ * lines, the cell of a table where it's on one, and what the user wrote.
  */
 export type Step = {
   name: string;
   command: "comment" | "reply";
   params: Record<string, unknown>;
-  whileBusy?: boolean;
 };
 
 export const SCRIPT: Step[] = [
@@ -34,7 +32,6 @@ export const SCRIPT: Step[] = [
       end: 18,
       comment: "Does this work on a whole folder too?",
     },
-    whileBusy: true,
   },
   {
     name: "tabs",
@@ -50,7 +47,6 @@ export const SCRIPT: Step[] = [
       },
       comment: "Does it touch tabs in the middle of a line too?",
     },
-    whileBusy: true,
   },
   {
     name: "read",

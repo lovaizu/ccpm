@@ -22,7 +22,7 @@ test("Given threads that the last run left with comments still waiting, when the
       id: "t1",
       path: "a.md",
       exchanges: [
-        { id: "t1", comment: "Why?", progress: "running", interim: "Busy." },
+        { id: "t1", comment: "Why?", progress: "running", handoff: "Handed on." },
         { id: "r1", comment: "And?", answer: "Yes." },
       ],
     },
@@ -33,7 +33,7 @@ test("Given threads that the last run left with comments still waiting, when the
       id: "t1",
       path: "a.md",
       exchanges: [
-        { id: "t1", comment: "Why?", interim: "Busy." },
+        { id: "t1", comment: "Why?", handoff: "Handed on." },
         { id: "r1", comment: "And?", answer: "Yes." },
       ],
     },
@@ -341,37 +341,6 @@ test("Given no thread holds the id, when it advances, then nothing is told", () 
   expect(told).toEqual([]);
 });
 
-test("Given a comment taken, when a quick word comes, then it holds the word and the thread is told", () => {
-  const { threads, told } = openedTaken();
-  threads.putInterim("t1", "Busy.");
-  expect(told).toEqual([
-    [
-      "thread",
-      {
-        ...standing("taken"),
-        exchanges: [{ id: "t1", comment: "Why?", progress: "taken", interim: "Busy." }],
-      },
-    ],
-  ]);
-});
-
-test("Given a comment waiting, when a quick word comes, then it holds the word", () => {
-  const { threads } = openedTaken();
-  threads.advance("t1", "waiting");
-  threads.putInterim("t1", "Busy.");
-  expect(threads.all()[0]?.exchanges).toEqual([
-    { id: "t1", comment: "Why?", progress: "waiting", interim: "Busy." },
-  ]);
-});
-
-test("Given a comment running, when a quick word comes, then it is left out and nothing is told", () => {
-  const { threads, told } = openedTaken();
-  threads.advance("t1", "running");
-  told.length = 0;
-  threads.putInterim("t1", "Busy.");
-  expect([told, threads.all()]).toEqual([[], [standing("running")]]);
-});
-
 test("Given a comment running, when a handoff comes, then it holds the note, still running, and the thread is told", () => {
   const { threads, told } = openedTaken();
   threads.advance("t1", "running");
@@ -511,6 +480,97 @@ test("Given a comment whose own turn runs with no handoff, when a later reply of
   told.length = 0;
   threads.passOn("t1");
   expect([told, threads.all()]).toEqual([[], [standing("running")]]);
+});
+
+test("Given a comment handed on and a later reply answered, when the comment's answer comes, then it shows below the reply's answer", () => {
+  const { threads } = openedTaken();
+  threads.putHandoff("t1", "Handed on.");
+  threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Yet?" } });
+  threads.end("r1", { answer: "Not yet." });
+  threads.end("t1", { answer: "Done." });
+  expect(threads.all()[0]?.exchanges).toEqual([
+    {
+      id: "t1",
+      comment: "Why?",
+      handoff: "Handed on.",
+      answer: "Done.",
+      endingAt: { after: "r1", nth: 1 },
+    },
+    { id: "r1", comment: "Yet?", answer: "Not yet." },
+  ]);
+});
+
+test("Given a comment's answer below a later reply still running, when the reply's answer comes, then it shows below the comment's answer", () => {
+  const { threads } = openedTaken();
+  threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Yet?" } });
+  threads.end("t1", { answer: "Done." });
+  threads.end("r1", { failed: "spot: an error ended Claude Code's turn." });
+  expect(threads.all()[0]?.exchanges.map((exchange) => exchange.endingAt)).toEqual([
+    { after: "r1", nth: 1 },
+    { after: "r1", nth: 2 },
+  ]);
+});
+
+test("Given a comment with a later reply, when its turn hands it on, then its handoff shows below the reply", () => {
+  const { threads } = openedTaken();
+  threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Yet?" } });
+  threads.putHandoff("t1", "Handed on.");
+  expect(threads.all()[0]?.exchanges[0]?.handoffAt).toEqual({ after: "r1", nth: 1 });
+});
+
+test("Given a comment's answer below a later reply, when its work is put after other work, then its handoff shows where the answer showed", () => {
+  const { threads } = openedTaken();
+  threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Yet?" } });
+  threads.end("t1", { answer: "That waits." });
+  threads.defer("t1");
+  expect(threads.all()[0]?.exchanges[0]).toEqual({
+    id: "t1",
+    comment: "Why?",
+    progress: "deferred",
+    handoff: "That waits.",
+    handoffAt: { after: "r1", nth: 1 },
+  });
+});
+
+test("Given a comment answered in place, when a subagent takes up its work, then its handoff shows in place too", () => {
+  const { threads } = openedTaken();
+  threads.end("t1", { answer: "That waits." });
+  threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Yet?" } });
+  threads.resume("t1");
+  expect(threads.all()[0]?.exchanges[0]).toEqual({
+    id: "t1",
+    comment: "Why?",
+    progress: "running",
+    handoff: "That waits.",
+  });
+});
+
+test("Given a comment whose handoff shows below a later reply, when the reply takes its subagent on, then its answer shows where the handoff showed", () => {
+  const { threads } = openedTaken();
+  threads.advance("t1", "running");
+  threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Yet?" } });
+  threads.putHandoff("t1", "Handed on.");
+  threads.passOn("t1");
+  expect(threads.all()[0]?.exchanges[0]).toEqual({
+    id: "t1",
+    comment: "Why?",
+    answer: "Handed on.",
+    endingAt: { after: "r1", nth: 1 },
+  });
+});
+
+test("Given a comment whose handoff shows below a reply since withdrawn, when a new handoff comes, then it shows with the comment", () => {
+  const { threads } = openedTaken();
+  threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Yet?" } });
+  threads.putHandoff("t1", "Handed on.");
+  threads.withdraw("r1", "spot: Claude Code didn't take the reply");
+  threads.putHandoff("t1", "Handed on again.");
+  expect(threads.all()[0]?.exchanges[0]).toEqual({
+    id: "t1",
+    comment: "Why?",
+    progress: "taken",
+    handoff: "Handed on again.",
+  });
 });
 
 test("Given a comment running, when its turn is interrupted, then it holds interrupted in place of where it stood", () => {

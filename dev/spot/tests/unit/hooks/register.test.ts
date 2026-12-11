@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 import { reportText } from "../../../../../plugins/spot/hooks/commands";
-import { interimAsk } from "../../../../../plugins/spot/hooks/interim";
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { translateRequest } from "../../../../../plugins/spot/hooks/translate";
 import { engineFor, eventOf, nextOf, resultOf, settle, type CallName, type Engine } from "./engine";
@@ -469,7 +468,6 @@ test("Given Claude Code idle, when a comment comes from the page, then it goes t
     postedTo(engine, "/progress"),
     postedTo(engine, "/results"),
     postedTo(engine, "/session").at(-1),
-    engine.argsOf("model.fork"),
   ]).toEqual([
     [
       [
@@ -481,7 +479,6 @@ test("Given Claude Code idle, when a comment comes from the page, then it goes t
     [{ id: QUESTION, progress: "running" }],
     [{ id: QUESTION, result: { submitted: true } }],
     { ...SESSION, isBusy: true },
-    [],
   ]);
 });
 
@@ -940,30 +937,27 @@ test("Given a comment's turn running, when the Agent call that names it is refus
   ]);
 });
 
-async function replyWhileBusy(engine: Engine, fork: CallName): Promise<void> {
+async function replyWhileBusy(engine: Engine): Promise<void> {
   await commentWhileIdle(
     engine,
     "http.fetch, the commands, a change",
     "turn.start, a change of spot's",
   );
-  engine.answer("model.fork", fork);
   await pull(engine, "http.fetch, the commands, a reply while busy");
 }
 
 const REPLY_TEXT = `A reply from spot on README.md, line 3 (${REPLY}):\n\nChange 41 to 42 on this line.\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhy does this line say 41?\n</comment>\n\n<answer>\n${eventOf("turn.complete, a comment of spot's").answer}\n</answer>`;
 
-test("Given Claude Code busy with a change, when a reply comes from the page, then it waits, and the fork's quick word goes to its thread", async () => {
+test("Given Claude Code busy with a change, when a reply comes from the page, then it waits, and its thread hears only that it waits", async () => {
   const engine = await started();
   await up(engine);
-  await replyWhileBusy(engine, "model.fork, answered");
+  await replyWhileBusy(engine);
   expect([
     engine.argsOf("model.fork"),
-    postedTo(engine, "/interims"),
     postedTo(engine, "/progress"),
     engine.argsOf("prompt.submit").length,
   ]).toEqual([
-    [[{ prompt: interimAsk(REPLY_TEXT) }]],
-    [{ id: REPLY, interim: resultOf("model.fork, answered").text }],
+    [],
     [
       { id: CHANGE, progress: "running" },
       { id: REPLY, progress: "waiting" },
@@ -975,32 +969,13 @@ test("Given Claude Code busy with a change, when a reply comes from the page, th
 test("Given a reply waiting behind a change, when the change's turn ends, then the reply goes to the session next", async () => {
   const engine = await started();
   await up(engine);
-  await replyWhileBusy(engine, "model.fork, answered");
+  await replyWhileBusy(engine);
   engine.answer("prompt.submit", "prompt.submit, taken");
   await engine.raise("turn.complete", eventOf("turn.complete, a change of spot's"));
   await settle();
   expect([engine.argsOf("prompt.submit").at(-1), postedTo(engine, "/answers")]).toEqual([
     [{ text: REPLY_TEXT }],
     [{ id: CHANGE, answer: eventOf("turn.complete, a change of spot's").answer }],
-  ]);
-});
-
-test("Given Claude Code busy, when the fork has nothing to fork, then no quick word goes to the thread", async () => {
-  const engine = await started();
-  await up(engine);
-  await replyWhileBusy(engine, "model.fork, nothing to fork");
-  expect(postedTo(engine, "/interims")).toEqual([]);
-});
-
-test("Given Claude Code busy, when the fork is refused, then the user is told why and no quick word goes to the thread", async () => {
-  const engine = await started();
-  await up(engine);
-  await replyWhileBusy(engine, "model.fork, refused");
-  expect([toasts(engine), postedTo(engine, "/interims")]).toEqual([
-    [
-      "spot: Claude Code's quick word while it's busy failed: HooksError: spot: model.fork: takes { prompt, effort? } (a non-empty prompt) (host check)",
-    ],
-    [],
   ]);
 });
 

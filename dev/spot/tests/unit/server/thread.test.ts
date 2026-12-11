@@ -184,8 +184,8 @@ const THREAD = {
       id: "t1",
       comment: "Why?",
       progress: "waiting",
-      interim: "Busy.",
       handoff: "Handed on.",
+      handoffAt: { after: "r1", nth: 1 },
       choices: [
         {
           questions: [
@@ -211,6 +211,7 @@ const THREAD = {
       answer: "Because.",
       interrupted: true,
       failed: "spot: the subagent that worked on it failed.",
+      endingAt: { after: "r1", nth: 2 },
     },
   ],
 };
@@ -301,12 +302,20 @@ test("Given an exchange whose progress is no step, when isThread reads its threa
   expect(isThread(withExchange({ progress: "done" }))).toBe(false);
 });
 
-test("Given an exchange whose interim is no text, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ interim: 1 }))).toBe(false);
-});
-
 test("Given an exchange whose handoff is no text, when isThread reads its thread, then it is no thread", () => {
   expect(isThread(withExchange({ handoff: 1 }))).toBe(false);
+});
+
+test("Given an exchange whose handoff's place names no comment or reply, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ handoffAt: { after: "", nth: 1 } }))).toBe(false);
+});
+
+test("Given an exchange whose ending's place counts from 0, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ endingAt: { after: "r1", nth: 0 } }))).toBe(false);
+});
+
+test("Given an exchange whose ending's place is no object, when isThread reads its thread, then it is no thread", () => {
+  expect(isThread(withExchange({ endingAt: "r1" }))).toBe(false);
 });
 
 test("Given an exchange whose answer is no text, when isThread reads its thread, then it is no thread", () => {

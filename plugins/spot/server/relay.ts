@@ -146,19 +146,6 @@ export function passedOf(text: string): { id: string } {
 }
 
 /**
- * Gives the id and the quick word of the mod's JSON,
- * `{ "id": <a command's id>, "interim": <text> }`, with what Claude Code said at once in that
- * command's thread while it was busy, its spaces at either end left off. Throws WrongMessage,
- * naming what it accepts, for any other text, and for a quick word of no text.
- */
-export function interimOf(text: string): { id: string; interim: string } {
-  const message = objectOf(text, "a quick word");
-  const id = idOf(message.id, "a quick word");
-  const interim = noteOf(message.interim, 'a quick word\'s "interim" must be its text');
-  return { id, interim };
-}
-
-/**
  * Gives the id and the note of the mod's JSON, `{ "id": <a command's id>, "handoff": <text> }`, with
  * the sentence that Claude Code ended its turn with as it handed that command's prompt to a
  * subagent, its spaces at either end left off. Throws WrongMessage, naming what it accepts, for any

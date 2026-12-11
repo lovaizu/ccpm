@@ -21,7 +21,6 @@ import {
   deferredOf,
   endingOf,
   handoffOf,
-  interimOf,
   isRefusal,
   objectOf,
   permissionAskedOf,
@@ -305,12 +304,6 @@ function tellThread(
   if (pathname === "/progress") {
     return answerMessage(request, progressOf, ({ id, progress }) => {
       threads.advance(id, progress);
-      return NO_CONTENT();
-    });
-  }
-  if (pathname === "/interims") {
-    return answerMessage(request, interimOf, ({ id, interim }) => {
-      threads.putInterim(id, interim);
       return NO_CONTENT();
     });
   }

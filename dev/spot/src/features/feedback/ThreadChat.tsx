@@ -22,6 +22,7 @@ import { useFileLinks } from "../../state/picked";
 import FileImage from "../file/FileImage";
 import ChoiceCard from "./ChoiceCard";
 import MessageForm from "./MessageForm";
+import { messagesOf, type Message } from "./messages";
 import PermissionCard from "./PermissionCard";
 import { nameOfThread } from "./place";
 
@@ -90,12 +91,44 @@ function SendAgain(props: { exchange: Exchange }) {
   );
 }
 
+// A message of the thread, as messagesOf gives it.
+function Shown(props: { message: Message }) {
+  const exchange = () => props.message.exchange;
+  const comment = () => props.message.kind === "comment";
+  const shows = (part: "handoff" | "ending") =>
+    props.message.kind === "comment" ? props.message[part] : props.message.kind === part;
+  return (
+    <>
+      <Show when={comment()}>
+        <Bubble>{exchange().comment}</Bubble>
+      </Show>
+      <Show when={shows("handoff") && exchange().handoff}>
+        {(handoff) => <Aside text={handoff()} />}
+      </Show>
+      <Show when={comment()}>
+        <For each={exchange().choices ?? []}>
+          {(choice) => <ChoiceCard id={exchange().id} choice={choice} />}
+        </For>
+        <For each={exchange().permissions ?? []}>
+          {(permission) => <PermissionCard id={exchange().id} permission={permission} />}
+        </For>
+      </Show>
+      <Show when={shows("ending")}>
+        <Answer exchange={exchange()} />
+        <SendAgain exchange={exchange()} />
+      </Show>
+    </>
+  );
+}
+
 /**
  * Shows `thread` as a chat: each comment and reply in the order sent, each followed by Claude Code's
- * quick word and its handoff, where they came, muted, then by each card of questions that its turns
+ * handoff, where it came, muted, then by each card of questions that its turns
  * asked, then by each card of a permission request that its turns and subagents made, then by its
  * answer, or that the user interrupted its work or why it failed, with a button to send it again,
- * and before that by where it stands. While `open` is true, as the user sees it,
+ * and before that by where it stands; a handoff or an answer that came after a later message shows
+ * below that message instead, each message in the order it came, as messagesOf gives them. While
+ * `open` is true, as the user sees it,
  * its messages scroll within it to the newest, and it counts each answer in it as seen. A reply,
  * sent as MessageForm sends, goes to the session as the thread's next prompt; Stop, there while
  * Claude Code's work in the thread runs, stops it; and Resolve takes the thread off the page, its
@@ -110,7 +143,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
     props.open
       ? props.thread.exchanges.map(
           (each) =>
-            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.permissions?.map((permission) => permission.ended).join()}:${each.answer ?? ""}:${each.interrupted}:${each.failed ?? ""}`,
+            `${each.id}:${each.progress}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.permissions?.map((permission) => permission.ended).join()}:${each.answer ?? ""}:${each.interrupted}:${each.failed ?? ""}`,
         )
       : [];
   createEffect(shown, (now) => {
@@ -136,20 +169,13 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   return (
     <section ref={thread} aria-label={t("thread.on", place())} class="scroll-mt-12">
       <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
-        <For each={props.thread.exchanges}>
-          {(exchange) => (
+        <For
+          each={messagesOf(props.thread)}
+          keyed={(message) => `${message.kind}:${message.exchange.id}`}
+        >
+          {(message) => (
             <li class="flex flex-col gap-3">
-              <Bubble>{exchange.comment}</Bubble>
-              <Show when={exchange.interim}>{(interim) => <Aside text={interim()} />}</Show>
-              <Show when={exchange.handoff}>{(handoff) => <Aside text={handoff()} />}</Show>
-              <For each={exchange.choices ?? []}>
-                {(choice) => <ChoiceCard id={exchange.id} choice={choice} />}
-              </For>
-              <For each={exchange.permissions ?? []}>
-                {(permission) => <PermissionCard id={exchange.id} permission={permission} />}
-              </For>
-              <Answer exchange={exchange} />
-              <SendAgain exchange={exchange} />
+              <Shown message={message()} />
             </li>
           )}
         </For>

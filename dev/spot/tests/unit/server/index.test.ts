@@ -392,11 +392,10 @@ test("Given a result with no id, when the mod tells it, then it is refused with 
   expect(read).toEqual({ status: 400, text: "spot: a result's \"id\" must be a command's id" });
 });
 
-test("Given a comment, when the mod tells its step, its quick word, its handoff and its answer, then the stream tells the thread after each", async () => {
+test("Given a comment, when the mod tells its step, its handoff and its answer, then the stream tells the thread after each", async () => {
   const { server, id } = await withComment();
-  const events = await eventsOf(server, 5, async () => {
+  const events = await eventsOf(server, 4, async () => {
     await server.tell("/progress", { method: "POST", ...json({ id, progress: "waiting" }) });
-    await server.tell("/interims", { method: "POST", ...json({ id, interim: "Busy." }) });
     await server.tell("/handoffs", { method: "POST", ...json({ id, handoff: "Handed on." }) });
     await server.tell("/answers", { method: "POST", ...json({ id, answer: "Because." }) });
   });
@@ -404,9 +403,8 @@ test("Given a comment, when the mod tells its step, its quick word, its handoff 
   const exchange = { id, comment: "Why?" };
   expect(events.slice(1).map((each) => each.data.exchanges)).toEqual([
     [{ ...exchange, progress: "waiting" }],
-    [{ ...exchange, progress: "waiting", interim: "Busy." }],
-    [{ ...exchange, progress: "waiting", interim: "Busy.", handoff: "Handed on." }],
-    [{ ...exchange, interim: "Busy.", handoff: "Handed on.", answer: "Because." }],
+    [{ ...exchange, progress: "waiting", handoff: "Handed on." }],
+    [{ ...exchange, handoff: "Handed on.", answer: "Because." }],
   ]);
 });
 

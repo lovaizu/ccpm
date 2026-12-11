@@ -45,9 +45,7 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
  * `progress`, where it stands, until the work on it ends; then with Claude Code's answer,
  * `interrupted` where the user interrupted the turn or the subagent that worked on it, or `failed`,
  * why that turn or subagent failed, as the mod says it; once interrupted or failed, the page may
- * send it again, which takes it back to `taken` with none of what its last work said. `interim` is
- * Claude Code's quick word of what it was busy with, said at once while the comment or reply
- * waited, where it said one; it stays once Claude Code's answer comes, and is never that answer.
+ * send it again, which takes it back to `taken` with none of what its last work said.
  * `handoff` is the sentence that Claude Code ended its turn with, where it handed the comment or
  * reply to a subagent or put its work after other work, or where a subagent that a later turn
  * started took up its work after that sentence stood as its answer; the session then writes
@@ -56,20 +54,30 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
  * `handoff` stands as its answer instead. `choices` are the cards of questions that its turns
  * asked, in the order asked, each but the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
  * requests that its turns and subagents made, in the order made, several open at once where calls
- * run side by side.
+ * run side by side. `handoffAt` and `endingAt` are where `handoff` and how its work ended show,
+ * where they came after a later message of the thread; without, each shows with the comment or
+ * reply itself.
  */
 export type Exchange = {
   id: string;
   comment: string;
   progress?: Progress;
-  interim?: string;
   handoff?: string;
+  handoffAt?: Place;
   choices?: Choice[];
   permissions?: Permission[];
   answer?: string;
   interrupted?: true;
   failed?: string;
+  endingAt?: Place;
 };
+
+/**
+ * Where a message of a thread shows that came after a later message: below the comment or reply
+ * `after`, the newest of its thread when the message came, and below each message put below it
+ * with a lower `nth`, as `nth` counts up across its thread in the order such messages came.
+ */
+export type Place = { after: string; nth: number };
 
 /** Gives whether the work on `exchange` runs, in a turn or in a subagent, so the page may stop it. */
 export function isWorking(exchange: Exchange): boolean {
@@ -193,21 +201,26 @@ function holdsDiff(value: Record<string, unknown>): boolean {
   );
 }
 
+function isPlace(value: unknown): value is Place {
+  return isObject(value) && isText(value.after) && isLine(value.nth);
+}
+
 function isExchange(value: unknown): value is Exchange {
   return (
     isObject(value) &&
     isText(value.id) &&
     typeof value.comment === "string" &&
     (value.progress === undefined || PROGRESS.includes(value.progress as never)) &&
-    (value.interim === undefined || typeof value.interim === "string") &&
     (value.handoff === undefined || typeof value.handoff === "string") &&
+    (value.handoffAt === undefined || isPlace(value.handoffAt)) &&
     (value.choices === undefined ||
       (Array.isArray(value.choices) && value.choices.every(isChoice))) &&
     (value.permissions === undefined ||
       (Array.isArray(value.permissions) && value.permissions.every(isPermission))) &&
     (value.answer === undefined || typeof value.answer === "string") &&
     (value.interrupted === undefined || value.interrupted === true) &&
-    (value.failed === undefined || typeof value.failed === "string")
+    (value.failed === undefined || typeof value.failed === "string") &&
+    (value.endingAt === undefined || isPlace(value.endingAt))
   );
 }
 

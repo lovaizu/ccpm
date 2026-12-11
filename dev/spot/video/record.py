@@ -418,7 +418,6 @@ def ask_away(rec, mod, replies, first, context):
         mod.tell("/progress", id=ids[name], progress="waiting")
         rec.look(beside(page, target, below=260))
         rec.wait(0.5)
-        mod.tell("/interims", id=ids[name], interim=replies[name]["interim"])
         if name == "folder":
             mod.tell("/handoffs", id=first, handoff=replies["python"]["handoff"])
         rec.wait(1.3)

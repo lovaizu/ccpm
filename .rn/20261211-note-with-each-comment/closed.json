@@ -107,6 +107,29 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Show on the page where each comment or reply stands, waiting its turn, worked on, or answered, on the open thread and on the closed one alike: the spot tool `wait` that the session calls with a comment's or reply's id when it puts its work after other work, the comment or reply held as waiting its turn with the turn's text as its handoff, the page's note and mark for it, its change to the spinner once an Agent call naming its id starts, and unit tests of the logic.",
+      "kind": "code",
+      "next": "fixer",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Keep out of a comment's or reply's thread any word of work that isn't that comment's or reply's, such as the interim that tells what the session is busy with, with unit tests of the logic.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Show a comment's or reply's result, once it comes, as the newest message at the bottom of its thread, below every comment, reply, and answer that came before it, with unit tests of the logic.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

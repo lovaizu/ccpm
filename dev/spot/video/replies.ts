@@ -1,16 +1,14 @@
 // Gets Claude Code's real replies for the walkthrough video: runs `claude -p` in the demo project,
 // one session, first on what /spot:up gives the session once the server runs, then on the very
-// prompts that spot sends for each comment and reply of the video, and the quick word of each
-// comment that comes while Claude Code is busy, as spot asks a tool-less fork of the session for
-// it. Writes what each gave to replies.json,
-// which record.py replays through its stand-in for spot's mod, and the README as Claude Code left it.
+// prompts that spot sends for each comment and reply of the video. Writes what each gave to
+// replies.json, which record.py replays through its stand-in for spot's mod, and the README as
+// Claude Code left it.
 //
 //   bun dev/spot/video/replies.ts <demo project, as demo.sh makes it> <replies.json>
 import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { linesIn } from "../../../plugins/spot/server/thread";
-import { interimAsk } from "../../../plugins/spot/hooks/interim";
 import { promptOf, SCRIPT, type Step } from "./script";
 import { UP } from "./up";
 
@@ -61,21 +59,13 @@ function send(step: Step): Run {
   return claude(["--resume", session, "--permission-mode", "bypassPermissions", "--", prompt]);
 }
 
-function quickWord(step: Step): string {
-  const prompt = promptOf(step, randomUUID());
-  return claude(["--resume", session, "--fork-session", "--tools", "", "--", interimAsk(prompt)])
-    .said;
-}
-
 claude(["--session-id", session, "--permission-mode", "bypassPermissions", "--", UP]);
 const replies: Record<string, unknown> = {};
 for (const step of SCRIPT) {
-  const interim = step.whileBusy === true ? quickWord(step) : undefined;
   const run = send(step);
   replies[step.name] = {
     prompt: promptOf(step, "<id>"),
     lines: linesIn(step.params),
-    interim,
     // A question goes to a subagent, whose report answers it below the sentence it went with.
     ...(run.report === undefined
       ? { answer: run.said }

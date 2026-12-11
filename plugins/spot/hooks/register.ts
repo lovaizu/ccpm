@@ -7,7 +7,6 @@ import type {
   AgentReportInput,
   EngineInterface,
   HttpResponse,
-  ModelForkResult,
   PromptSubmitResult,
   Register,
   Timer,
@@ -20,7 +19,6 @@ import type { Session } from "../server/session";
 import type { Ending, Progress as ThreadProgress } from "../server/thread";
 import { idOfPrompt, reportText, routeOf, type Params } from "./commands";
 import { headerOf } from "./header";
-import { interimAsk, interimText } from "./interim";
 import { isPublished } from "./published";
 import { keepServed, takeServed, type Served } from "./resume";
 import { addressOf, startResultOf, judgmentOf, type Judgment } from "./sandbox";
@@ -211,27 +209,6 @@ function postProgress($: EngineInterface, state: State, id: string, progress: Pr
   void postToPage($, state, "/progress", { id, progress }, "where a comment stands");
 }
 
-async function postInterim(
-  $: EngineInterface,
-  state: State,
-  id: string,
-  text: string,
-): Promise<void> {
-  let forked: ModelForkResult;
-  try {
-    // No effort named, as a level other than the session's may write the whole conversation to
-    // the cache again; the question asks for haste in its place.
-    forked = await $.model.fork({ prompt: interimAsk(text) });
-  } catch (error) {
-    $.ui.toast(`spot: Claude Code's quick word while it's busy failed: ${String(error)}`);
-    return;
-  }
-  const interim = interimText(forked);
-  // Claude Code's own answer comes all the same.
-  if (interim === undefined) return;
-  await postToPage($, state, "/interims", { id, interim }, "Claude Code's quick word");
-}
-
 function postSession($: EngineInterface, state: State): void {
   void postToPage($, state, "/session", state.session, "the state of the session");
 }
@@ -288,8 +265,6 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
   if (route.to === "prompt") {
     const text = route.text(command.params, command.id);
     state.prompts.set(command.id, text);
-    // Only while a turn runs, as an idle Claude Code takes the prompt at once.
-    if (state.session.isBusy) void postInterim($, state, command.id, text);
     const taken = new Promise<unknown>((resolve) => {
       state.waiting.push({ id: command.id, text, command: command.command, taken: resolve });
     });
@@ -637,9 +612,8 @@ async function runWait(
  * the prompt that it names ended, it tells the server that the prompt's work runs again; where the
  * message comes while the subagent runs, it tells the server that the prompt that the subagent
  * worked on passed its work on.
- * It posts to the server, under each prompt's id, Claude Code's quick word, where the prompt came
- * while a turn ran, where the prompt stands, each question to choose that its turns ask and how it
- * ended, each permission request that its turns and subagents make and how it ended, the page's
+ * It posts to the server, under each prompt's id, where the prompt stands, each question to choose
+ * that its turns ask and how it ended, each permission request that its turns and subagents make and how it ended, the page's
  * decision going back to Claude Code, the sentence a turn ended with as it handed the prompt on or
  * put its work after other work, and the answer that the session ended a turn with, or that the
  * turn or the subagent was interrupted or failed; and posts the session as the page's header shows

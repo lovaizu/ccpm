@@ -12,6 +12,7 @@ import {
   PROGRESS,
   type Ending,
   type Exchange,
+  type Place,
   type Progress,
   type Thread,
 } from "./thread";
@@ -42,6 +43,33 @@ function earlierOf(exchanges: Exchange[]): Array<{ comment: string; answer?: str
     comment: exchange.comment,
     ...(exchange.answer !== undefined && { answer: exchange.answer }),
   }));
+}
+
+// Where a message of `exchange` that comes now shows: with the comment or reply itself where no
+// message of its thread came after it yet, else below the newest comment or reply, after each
+// message put below one before.
+function placeNow(thread: Thread, exchange: Exchange): Place | undefined {
+  const places = thread.exchanges.flatMap((each) =>
+    [each.handoffAt, each.endingAt].filter((place) => place !== undefined),
+  );
+  const later = thread.exchanges.slice(thread.exchanges.indexOf(exchange) + 1);
+  if (later.length === 0 && !places.some((place) => place.after === exchange.id)) return undefined;
+  const after = later.at(-1)?.id ?? exchange.id;
+  return { after, nth: Math.max(0, ...places.map((place) => place.nth)) + 1 };
+}
+
+function putAt(exchange: Exchange, key: "handoffAt" | "endingAt", place: Place | undefined): void {
+  if (place === undefined) delete exchange[key];
+  else exchange[key] = place;
+}
+
+// The answer of `exchange` stands as its handoff, where the answer showed, as it only said that
+// the work goes on.
+function answerAsHandoff(exchange: Exchange, answer: string): void {
+  delete exchange.answer;
+  exchange.handoff = answer;
+  putAt(exchange, "handoffAt", exchange.endingAt);
+  delete exchange.endingAt;
 }
 
 function openChoiceOf(exchange: Exchange): Choice | undefined {
@@ -190,9 +218,9 @@ export class Threads {
     return undefined;
   }
 
-  #change(id: string, change: (exchange: Exchange) => boolean): void {
+  #change(id: string, change: (exchange: Exchange, thread: Thread) => boolean): void {
     const held = this.#exchange(id);
-    if (held !== undefined && change(held.exchange)) this.#tell("thread", held.thread);
+    if (held !== undefined && change(held.exchange, held.thread)) this.#tell("thread", held.thread);
   }
 
   /**
@@ -210,27 +238,14 @@ export class Threads {
   }
 
   /**
-   * Puts `interim`, Claude Code's quick word of what it's busy with, with the comment or reply
-   * `id`. Leaves the threads alone where none holds it, as once its thread was resolved, and
-   * where it no longer waits for Claude Code, as once its turn runs or has ended, since the quick
-   * word then no longer holds.
-   */
-  putInterim(id: string, interim: string): void {
-    this.#change(id, (exchange) => {
-      if (exchange.progress !== "taken" && exchange.progress !== "waiting") return false;
-      exchange.interim = interim;
-      return true;
-    });
-  }
-
-  /**
    * Puts `handoff`, the sentence that Claude Code ended its turn with as it handed the comment or
    * reply `id` to a subagent, with it, leaving where it stands as it is, as the answer that the
-   * session writes from the subagent's report is to come. Leaves the threads alone where none holds
-   * it, as once its thread was resolved.
+   * session writes from the subagent's report is to come, below each message of its thread before
+   * it. Leaves the threads alone where none holds it, as once its thread was resolved.
    */
   putHandoff(id: string, handoff: string): void {
-    this.#change(id, (exchange) => {
+    this.#change(id, (exchange, thread) => {
+      putAt(exchange, "handoffAt", placeNow(thread, exchange));
       exchange.handoff = handoff;
       return true;
     });
@@ -238,17 +253,14 @@ export class Threads {
 
   /**
    * Holds the comment or reply `id` `deferred`, waiting its turn, as Claude Code put its work after
-   * other work: an answer that it holds stands as its `handoff`, in place of any handoff before, as
-   * that answer only said so, and the answer that the session writes once its work has run is to
+   * other work: an answer that it holds stands as its `handoff`, where the answer showed, in place
+   * of any handoff before, as that answer only said so, and the answer that the session writes once its work has run is to
    * come. Leaves the threads alone where none holds it, as once its thread was resolved.
    */
   defer(id: string): void {
     this.#change(id, (exchange) => {
       const { answer } = exchange;
-      if (answer !== undefined) {
-        delete exchange.answer;
-        exchange.handoff = answer;
-      }
+      if (answer !== undefined) answerAsHandoff(exchange, answer);
       exchange.progress = "deferred";
       return true;
     });
@@ -257,7 +269,8 @@ export class Threads {
   /**
    * Takes up again the work on the comment or reply `id` that waits its turn, or whose turn ended
    * with an answer, as a subagent that a later turn started works on it: it stands `running` again,
-   * an answer that it held stands as its `handoff`, in place of any handoff before, and the answer
+   * an answer that it held stands as its `handoff`, where the answer showed, in place of any handoff
+   * before, and the answer
    * that the session writes from the subagent's report is to come. Leaves the threads alone where
    * none holds it, as once its thread was resolved, and where it neither waits its turn nor holds an
    * answer, as while its work still runs.
@@ -270,8 +283,7 @@ export class Threads {
       }
       const { answer } = exchange;
       if (answer === undefined) return false;
-      delete exchange.answer;
-      exchange.handoff = answer;
+      answerAsHandoff(exchange, answer);
       exchange.progress = "running";
       return true;
     });
@@ -279,7 +291,8 @@ export class Threads {
 
   /**
    * Ends the work on the comment or reply `id` that a later reply of its thread took on, as the
-   * subagent that worked on it now works on the later reply: its `handoff` stands as its answer, and
+   * subagent that worked on it now works on the later reply: its `handoff` stands as its answer,
+   * where the handoff showed, and
    * the answer that the session writes from the subagent's report goes to the later reply. Leaves
    * the threads alone where none holds it, as once its thread was resolved, and where it doesn't run
    * with a handoff, as once its work ended.
@@ -291,19 +304,23 @@ export class Threads {
       delete exchange.progress;
       delete exchange.handoff;
       exchange.answer = handoff;
+      putAt(exchange, "endingAt", exchange.handoffAt);
+      delete exchange.handoffAt;
       return true;
     });
   }
 
   /**
    * Puts how the work on the comment or reply `id` ended with it, in place of where it stood:
-   * Claude Code's answer, that the user interrupted it, or why it failed. Leaves the threads alone
-   * where none holds it, as once its thread was resolved.
+   * Claude Code's answer, that the user interrupted it, or why it failed, below each message of
+   * its thread before it. Leaves the threads alone where none holds it, as once its thread was
+   * resolved.
    */
   end(id: string, ending: Ending): void {
     this.#sentAgain.delete(id);
-    this.#change(id, (exchange) => {
+    this.#change(id, (exchange, thread) => {
       delete exchange.progress;
+      putAt(exchange, "endingAt", placeNow(thread, exchange));
       Object.assign(exchange, ending);
       return true;
     });

@@ -6,6 +6,12 @@
 
 - Claude Code works on comments about different files, or about different lines of one file, side by side, and on comments about the same lines one after another in the order you sent them.
 - Where a later comment changes work still under way for an earlier one, the result shows in the earlier comment's thread, and the later comment's answer points you there.
+- When Claude Code puts a comment's work after other work, the comment's thread shows **Waiting its turn** both when open and when collapsed.
+- Each answer shows at the bottom of its thread when it comes, below the replies you sent while you waited.
+
+### Removed
+
+- A comment sent while Claude Code is busy no longer gets a line on what Claude Code is busy with, which told of other comments' work.
 
 ### Fixed
 

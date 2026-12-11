@@ -100,7 +100,7 @@ the pink read as one palette.
 | `raised`           | The notifications, menus, dialogs, fields, and the lane's arrows        |
 | `float`            | The cards of the lane                                                   |
 | `bubble`           | The developer's own messages                                            |
-| `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, and quick words |
+| `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, and handoffs    |
 | `rule`             | The 1px lines, and the edges of the cards                               |
 | `input`            | The edges of fields, and the border that the developer drags            |
 | `hover`            | What the pointer rests on, the open file in the tree, and quiet buttons |

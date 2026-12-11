@@ -159,7 +159,7 @@ The double replays only the replies of its run's case, and posts them in the for
 Where Claude Code committed and pushed a fix to the pull request, the double writes the files
 alone, as the diff runs to the working tree and shows the fix the same either way. It leaves out
 what the cases don't show: the header's branch, pull request, and context, which the mod reads
-after each turn, and a quick word, which the mod asks for only while Claude Code is busy.
+after each turn.
 The golden path's pilot's [mod.jsonl](records/pilot/golden-path/mod.jsonl) shows each post, and the
 server's status.
 

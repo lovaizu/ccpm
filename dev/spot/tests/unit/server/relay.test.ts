@@ -8,7 +8,6 @@ import {
   deferredOf,
   endingOf,
   handoffOf,
-  interimOf,
   isRefusal,
   objectOf,
   permissionAskedOf,
@@ -176,24 +175,6 @@ test("Given the step taken, when progressOf reads it, then it refuses, naming th
   expect(thrown(() => progressOf('{"id":"c1","progress":"taken"}'))).toEqual({
     type: WrongMessage,
     message: 'a step\'s "progress" must be "waiting" or "running"',
-  });
-});
-
-test("Given a quick word with spaces at its ends, when interimOf reads it, then it gives the id and the word without them", () => {
-  expect(interimOf('{"id":"c1","interim":"  Busy.\\n"}')).toEqual({ id: "c1", interim: "Busy." });
-});
-
-test("Given a quick word of spaces alone, when interimOf reads it, then it refuses, naming its text", () => {
-  expect(thrown(() => interimOf('{"id":"c1","interim":"  "}'))).toEqual({
-    type: WrongMessage,
-    message: 'a quick word\'s "interim" must be its text',
-  });
-});
-
-test("Given a quick word that is no text, when interimOf reads it, then it refuses, naming its text", () => {
-  expect(thrown(() => interimOf('{"id":"c1","interim":1}'))).toEqual({
-    type: WrongMessage,
-    message: 'a quick word\'s "interim" must be its text',
   });
 });
 
