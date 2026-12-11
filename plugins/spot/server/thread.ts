@@ -18,11 +18,13 @@ export type State = (typeof STATES)[number];
 export type Ending = { failed: string } | { stopped: true };
 
 /**
- * A message that a worker wrote in its thread, under an id of the server's: words, such as its
- * first word, its result, or a note of a check or a push that failed; or a card of questions for
- * the user to choose from.
+ * What a worker wrote in its thread: words, such as its first word, its result, or a note of a
+ * check or a push that failed; or a card of questions for the user to choose from.
  */
-export type Message = { id: string; text: string } | { id: string; questions: Question[] };
+export type Said = { text: string } | { questions: Question[] };
+
+/** A message that a worker wrote in its thread, under an id of the server's. */
+export type Message = { id: string } & Said;
 
 /**
  * A cell of a table in a rendered Markdown file: its column, counted from 1, the text of that

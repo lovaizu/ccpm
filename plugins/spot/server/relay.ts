@@ -1,6 +1,6 @@
 // What passes between the page and the mod: each command that the page sends, its answers to a
 // card among them, held until the mod takes it, and each event that the page is sent on its stream.
-import { questionsIn, type Question } from "./choice";
+import { questionsIn } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
 import {
   isDecision,
@@ -8,7 +8,7 @@ import {
   type Decision,
   type PermissionRequest,
 } from "./permission";
-import { STATES, type Ending, type State } from "./thread";
+import { STATES, type Ending, type Said, type State } from "./thread";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
@@ -116,10 +116,7 @@ export function stateOf(text: string): { id: string; state: State } {
  * of choice.ts reads them. Throws WrongMessage, naming what it accepts, for any other text, and for
  * words of no text.
  */
-export function messageOf(text: string): {
-  id: string;
-  message: { text: string } | { questions: Question[] };
-} {
+export function messageOf(text: string): { id: string; message: Said } {
   const message = objectOf(text, "a message");
   const id = idOf(message.id, "a message");
   if (message.questions !== undefined && message.text === undefined) {

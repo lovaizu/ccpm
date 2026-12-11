@@ -80,6 +80,12 @@ function inOrder(exchange: Exchange): Array<Message | Permission> {
   ];
 }
 
+// Changes whenever anything that the chat shows of `exchange` changes.
+function shownOf(exchange: Exchange): string {
+  const permissions = exchange.permissions?.map((permission) => permission.ended).join();
+  return `${exchange.id}:${exchange.state}:${exchange.messages?.length}:${permissions}:${exchange.stopped}:${exchange.failed ?? ""}`;
+}
+
 function SendAgain(props: { exchange: Exchange }) {
   const send = async () => {
     const { taken } = await sendAgain(props.exchange.id);
@@ -116,13 +122,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   const place = () => nameOfThread(props.thread);
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
-  const shown = () =>
-    props.open
-      ? props.thread.exchanges.map(
-          (each) =>
-            `${each.id}:${each.state}:${each.messages?.length}:${each.permissions?.map((permission) => permission.ended).join()}:${each.stopped}:${each.failed ?? ""}`,
-        )
-      : [];
+  const shown = () => (props.open ? props.thread.exchanges.map(shownOf) : []);
   createEffect(shown, (now) => {
     if (now.length === 0) return;
     // Within the card alone, so the file beside it stays where the user left it.

@@ -1,6 +1,5 @@
 // Which threads of feedback the page shows, and where each comment and reply in them, its workers'
 // messages, and its cards of permission requests stand, until the user resolves the thread.
-import type { Question } from "./choice";
 import { WrongMessage } from "./message";
 import type { Decision, PermissionRequest } from "./permission";
 import type { Command } from "./relay";
@@ -12,6 +11,7 @@ import {
   STATES,
   type Ending,
   type Exchange,
+  type Said,
   type State,
   type Thread,
 } from "./thread";
@@ -39,7 +39,15 @@ function placeOf(thread: Thread): Record<string, unknown> {
   };
 }
 
-type Said = { text: string } | { questions: Question[] };
+// The first comment or reply of a thread starts its worker, and each after goes to that worker,
+// which the mod finds by the thread's id.
+function askedOf(thread: Thread, exchange: Exchange): Asked {
+  const { comment } = exchange;
+  if (exchange === thread.exchanges[0]) {
+    return { command: "comment", params: { ...placeOf(thread), comment } };
+  }
+  return { command: "reply", params: { ...placeOf(thread), thread: thread.id, comment } };
+}
 
 function waiting(id: string, comment: string): Exchange {
   return { id, comment, state: "waiting" };
@@ -110,17 +118,17 @@ export class Threads {
         'a comment on the pull request\'s diff must name its file by its "path"',
       );
     }
-    const comment = commentOf(params);
+    const exchange = waiting(id, commentOf(params));
     const thread: Thread = {
       id,
       ...(path !== undefined && { path }),
       ...(diff && { diff }),
       ...(lines && { lines }),
-      exchanges: [waiting(id, comment)],
+      exchanges: [exchange],
     };
     this.#threads.set(id, thread);
     this.#tell("thread", thread);
-    return { command: "comment", params: { ...placeOf(thread), comment } };
+    return askedOf(thread, exchange);
   }
 
   #reply(id: string, params: Record<string, unknown>): Asked {
@@ -128,10 +136,10 @@ export class Threads {
     if (thread === undefined) {
       throw new WrongMessage('a reply\'s "thread" must be the id of a thread on the page');
     }
-    const comment = commentOf(params);
-    thread.exchanges.push(waiting(id, comment));
+    const exchange = waiting(id, commentOf(params));
+    thread.exchanges.push(exchange);
     this.#tell("thread", thread);
-    return { command: "reply", params: { ...placeOf(thread), thread: thread.id, comment } };
+    return askedOf(thread, exchange);
   }
 
   /**
@@ -151,14 +159,11 @@ export class Threads {
       );
     }
     const { thread, exchange } = held;
-    const at = thread.exchanges.indexOf(exchange);
-    const { comment } = exchange;
-    thread.exchanges[at] = waiting(exchange.id, comment);
-    this.#sentAgain.add(exchange.id);
+    const again = waiting(exchange.id, exchange.comment);
+    thread.exchanges[thread.exchanges.indexOf(exchange)] = again;
+    this.#sentAgain.add(again.id);
     this.#tell("thread", thread);
-    const place = placeOf(thread);
-    if (at === 0) return { id: exchange.id, command: "comment", params: { ...place, comment } };
-    return { id: exchange.id, command: "reply", params: { ...place, thread: thread.id, comment } };
+    return { id: again.id, ...askedOf(thread, again) };
   }
 
   #exchange(id: string): { thread: Thread; exchange: Exchange } | undefined {
