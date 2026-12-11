@@ -20,7 +20,6 @@ _QUESTIONS = {"AskUserQuestion", "ExitPlanMode"}
 _RN_SKILL = "rn:up"
 # How Claude Code writes, in the text of a user entry of the record, a command that the user typed.
 _RN_START = f"<command-name>/{_RN_SKILL}</command-name>"
-# What the agent reads in place of the prompt that the hook turns down.
 TURNED_DOWN = (
     "permission: rn turns down this approval prompt, so that the work runs on without waiting for"
     " the user. Write the same act so that it meets what the prompt guards against, such as an rm"
@@ -32,20 +31,9 @@ TURNED_DOWN = (
 
 
 def main(argv: Sequence[str], given: str) -> Answer:
-    """The exit code, stdout, and stderr of `permission requested`, with Claude Code's input of the
-    PermissionRequest event of any tool.
-
-    - 0, with the decision on stdout that denies the prompt with TURNED_DOWN, where
-      `permission_mode` is bypassPermissions, `tool_name` is neither AskUserQuestion nor
-      ExitPlanMode, and either `agent_type` starts with `rn:` or the conversation runs rn: its
-      record, the JSON Lines file at `transcript_path`, which Claude Code gives the conversation
-      itself and each agent in it, holds the user's /rn:up typed as a command, or the assistant's
-      call of the skill rn:up by the Skill tool. Those words anywhere else, such as in a tool's
-      output, in the assistant's text, or on a line that isn't JSON, don't count.
-    - Otherwise 0 with nothing on stdout, which leaves the prompt as it is, such as where no record
-      lies at `transcript_path`.
-    - 2 with the usage where the arguments are other than `requested`.
-    """
+    """`permission requested`'s answer to Claude Code's input of PermissionRequest: the decision
+    that denies the prompt with TURNED_DOWN where an agent of rn or a conversation that runs rn
+    meets it, else nothing, which leaves the prompt to the user."""
     if list(argv) != ["requested"]:
         return 2, "", USAGE
     hook = json.loads(given)

@@ -15,13 +15,7 @@ _NAME = re.compile(r"[0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+){0,4}")
 
 
 def top(cwd: str, host: Host) -> str:
-    """The top of the worktree that the folder lies in.
-
-    Takes: a folder, and the host.
-    Gives: the worktree's top, as git names it.
-    Changes: nothing.
-    Refuses: Missing where the folder lies in no git worktree.
-    """
+    """Raises Missing where the folder lies in no git worktree."""
     shown = host(["git", "rev-parse", "--show-toplevel"], cwd)
     if shown.code != 0:
         raise Missing(f"{cwd} lies in no git worktree; start rn in the worktree of the work")
@@ -29,13 +23,7 @@ def top(cwd: str, host: Host) -> str:
 
 
 def new(work: WorkPlace) -> WorkPlace:
-    """Makes the work's folder at its worktree's top.
-
-    Takes: the work to make, its worktree the one rn runs in, and its name by `place.named`.
-    Gives: the work, made.
-    Changes: makes the work's folder, empty, for the work's first aim.
-    Refuses: Wrong where work of the name already lies there.
-    """
+    """Makes the work's folder, empty. Raises Wrong where it already lies there."""
     if os.path.exists(work.folder):
         raise Wrong(f"the work {work.name} already lies at {work.folder}; go on with it")
     os.makedirs(work.folder)
@@ -43,14 +31,8 @@ def new(work: WorkPlace) -> WorkPlace:
 
 
 def works(cwd: str, host: Host) -> list[WorkPlace]:
-    """rn's work in the worktree that the folder lies in.
-
-    Takes: a folder, and the host.
-    Gives: each piece of work whose folder lies in the worktree's `.rn/`, newest first by its
-    name; none where the folder lies in no git worktree.
-    Changes: nothing.
-    Refuses: nothing.
-    """
+    """Each piece of work in the worktree that the folder lies in, newest first; none outside a git
+    worktree."""
     try:
         worktree = top(cwd, host)
     except Missing:

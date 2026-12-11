@@ -12,17 +12,13 @@ from fault import CantRun, Wrong
 
 
 class Ran(NamedTuple):
-    """What a program that rn ran gave: its exit code, its stdout, and its stderr."""
-
     code: int
     out: str
     err: str
 
 
 class Host(Protocol):
-    """A program run as rn's code runs git or gh: the command's words, from the program's
-    name on, the folder it runs in, and any variables of its environment beside rn's own, to what
-    it gave. `run` is the real one; a test passes a double."""
+    """How rn's code runs git or gh: `run`, or a test's double."""
 
     def __call__(
         self, argv: Sequence[str], cwd: str, env: Mapping[str, str] | None = None
@@ -30,15 +26,9 @@ class Host(Protocol):
 
 
 def run(argv: Sequence[str], cwd: str, env: Mapping[str, str] | None = None) -> Ran:
-    """Runs git or gh as a process of its own.
-
-    Takes: the command's words, whose first is `git` or `gh`, the folder to run it in,
-    and any variables to set in its environment beside those of rn's own process.
-    Gives: its exit code, stdout, and stderr, whatever the code, as the caller judges the result.
-    Changes: whatever the command changes.
-    Refuses: Wrong where the first word is neither `git` nor `gh`; CantRun where the
-    program isn't found or can't start, naming it.
-    """
+    """Runs git or gh, with `env` added to the environment of rn's own process. Gives what it gave
+    whatever its exit code, as the caller judges the result. Raises Wrong for any other program, and
+    CantRun where it can't start."""
     if argv[0] not in ("git", "gh"):
         raise Wrong(f"rn runs only git and gh, not {argv[0]!r}")
     try:
@@ -56,14 +46,8 @@ def run(argv: Sequence[str], cwd: str, env: Mapping[str, str] | None = None) -> 
 
 
 def checked(host: Host, argv: Sequence[str], cwd: str, fault: type[Exception], what: str) -> Ran:
-    """Runs a command of git or gh through the host, as one that must give 0.
-
-    Takes: the host, the command's words and the folder to run it in, as `run` takes them, the
-    fault to raise, such as CantRun or Wrong, and what the command does, for the message.
-    Gives: what it gave, where it gives 0.
-    Changes: whatever the command changes.
-    Refuses: the fault as `<what>: <what the command printed>`, where it gives other than 0.
-    """
+    """Runs the command through the host, raising `fault` as `<what>: <what it printed>` where it
+    gives other than 0."""
     ran = host(argv, cwd)
     if ran.code != 0:
         raise fault(f"{what}: {(ran.out + ran.err).strip()}")

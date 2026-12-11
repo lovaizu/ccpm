@@ -42,15 +42,8 @@
       "id": "007",
       "task": "Cut the comments and docstrings of plugins/rn/'s code to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
       "kind": "code",
-      "entry": "01-content"
-    },
-    {
-      "id": "009",
-      "task": "Cut the comments and docstrings of the tests under dev/rn/ and dev/overnight/ to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
-      "kind": "test-implementation",
-      "next": "fixer",
-      "evaluated": 1,
-      "entry": "02-fix"
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "010",

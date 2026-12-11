@@ -22,26 +22,11 @@ _WAY = ("next", "evaluated", "entry")
 def taken_in(
     steering: Steering | None, aim: dict[str, Any], closed: list[dict[str, Any]]
 ) -> tuple[Steering, list[dict[str, Any]]]:
-    """The steering with the orchestrator's aim taken in, and each task that it closes.
-
-    Takes: the steering as it stands, or None where the work has none yet, the aim in its
-    schema's form, and the work's closed tasks.
-    Gives: a new steering: the aim's tree, tasks, and decisions; each task of the aim with an id
-    keeping where the steering holds it on its way; each new one with the next id, one past the
-    highest that the steering and the closed tasks hold, as an id is never given again; and each
-    task whose next the aim says taking it with no entry, as its next role starts its own. Then
-    each task that the aim says is completed, by next completed, in the aim's order, then each
-    that the steering holds and the aim leaves out, each as the steering held it, with `closed`
-    completed or canceled, as no role starts for either.
-    Changes: nothing.
-    Refuses: Wrong where the aim gives a solution a stage other than the one that the steering
-    holds on the solution of its words, none where it holds none, as only `marked` writes a stage,
-    naming the solution; where an aim's id names no task that the steering holds, naming the id
-    and the new task to give instead, whose next is fixer to mend what a closed task made, or
-    with no next to make it again from its first Round; where a new task's next is completed, as
-    it has made nothing; or where it would make a task again past LIMIT evaluated Rounds, naming
-    the task and what it takes instead.
-    """
+    """The steering with the orchestrator's aim taken in, and the tasks it closes: those that the
+    aim says are completed, then those that it leaves out, canceled. A new task's id is one past
+    every id that the work has held, as an id is never given again. Raises Wrong where the aim asks
+    what the work can't do, such as changing a stage, which only `marked` writes, saying what to
+    give instead."""
     held_stages = _stages(steering["ost"]["opportunities"]) if steering else {}
     for words, stage in _stages(aim["ost"]["opportunities"]).items():
         if stage != held_stages.get(words):
@@ -72,8 +57,7 @@ def taken_in(
 
 
 def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """The solution that the work aims at, with its assumptions, found anywhere in the tree, else
-    None."""
+    """The target solution, else None."""
     for each in opportunities:
         for solution in each.get("solutions", []):
             if solution.get("target"):
@@ -123,20 +107,8 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[st
 def moved(
     steering: Steering, results: dict[str, dict[str, dict[str, Any]]]
 ) -> tuple[Steering, list[dict[str, Any]]]:
-    """The steering with each task moved on by the result of its next role, and each task that
-    it completes.
-
-    Takes: the steering, and for each task's id, the results that its entry holds, by role.
-    Gives: a new steering in which each task whose next role's result is there takes what follows
-    it: a generator's made, its evaluator; a point, a generator's, a fixer's, or a refactorer's,
-    the orchestrator's weighing; an evaluator's result, one more evaluated Round, then its weighing
-    of what it found, else what follows a task made; a fixer's made, what follows a task made; a
-    refactorer's made, its end. What follows a task made is its refactorer, where the task gives
-    it a `refactor`, else its end. A task that ends goes, and comes after the steering as it last
-    stood, with `closed` completed. Each other task stays as it is.
-    Changes: nothing.
-    Refuses: nothing.
-    """
+    """The steering with each task moved on by its next role's result, `results` holding them by
+    task and role, and the tasks that ended, completed."""
     marked = copy.deepcopy(steering)
     left, completed = [], []
     for each in marked["tasks"]:
@@ -170,13 +142,7 @@ def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
 
 
 def marked(steering: Steering, stage: str) -> Steering:
-    """The steering with the stage that its target reached.
-
-    Takes: the steering, and the stage, one of STAGE.
-    Gives: a new steering whose target is at that stage.
-    Changes: nothing.
-    Refuses: Wrong where the stage is none of STAGE, or where the tree holds no target.
-    """
+    """Raises Wrong where the stage is none of STAGE or the tree holds no target."""
     if stage not in STAGE:
         raise Wrong(f"{stage!r} isn't a stage of the work; give one of {', '.join(STAGE)}")
     held = copy.deepcopy(steering)

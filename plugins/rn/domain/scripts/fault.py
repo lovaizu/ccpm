@@ -29,9 +29,8 @@ class CantRun(Exception):
 
 
 def answered(script: str, call: Callable[[], Answer]) -> Answer:
-    """What the call gives, or, where it raises, the exit code of the fault with
-    `<script>: <what's wrong>`: 1 where the input is Wrong or something is Missing, and 2 where it
-    CantRun."""
+    """The call's answer, or that of a fault it raises, with `<script>: <what's wrong>` on stderr.
+    Any other error passes through."""
     try:
         return call()
     except (Wrong, Missing) as wrong:
@@ -41,10 +40,9 @@ def answered(script: str, call: Callable[[], Answer]) -> Answer:
 
 
 def end(main: Callable[[], Answer]) -> NoReturn:
-    """Ends the command with what its `main` gave: the exit code, what goes to stdout, and what
-    goes to stderr. Where `main` raises an error that no fault names, it ends with 2 and the
-    error's traceback on stderr, as the role that ran it reads 1 as a fault of its input to mend
-    and 2 as a step that couldn't run, which a rerun runs no better."""
+    """Ends the process with the answer of `main`. An error that no fault names ends it with 2 and
+    its traceback, as the role that ran it reads 2 as a step that couldn't run, which a rerun runs
+    no better, and 1 as a fault of its input to mend."""
     try:
         code, printed, said = main()
     except Exception:  # noqa: BLE001 - the entry of each command, where any error ends it.

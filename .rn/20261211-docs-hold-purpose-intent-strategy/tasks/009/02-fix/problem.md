@@ -1,1 +1,0 @@
-dev/overnight/tests/conftest.py:105, "# A thread whose moment has come, or whose event is set, is awake, if not yet gone.", says again the condition right under it, at > self.time and (by is None or not by.is_set()).

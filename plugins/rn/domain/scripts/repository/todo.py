@@ -24,15 +24,9 @@ _MADE = [".", ":(exclude).rn"]
 
 
 def left(worktree: str, host: Host) -> list[str]:
-    """Each TODO of rn's own that the work adds, by its place.
-
-    Takes: the worktree rn runs in, and the host.
-    Gives: each line marked `TODO(rn@ccpm):`, as `<path>:<line>: <its words>`, by path and line, of
-    what the worktree changes and adds beside where its branch left the default branch of `origin`,
-    committed or not; none where there's none, a line marked plain `TODO:` being none.
-    Changes: nothing.
-    Refuses: Missing where `origin` names no default branch, saying how to name it.
-    """
+    """Each line marked `TODO(rn@ccpm):` that the worktree adds beside where its branch left the
+    default branch of `origin`, committed or not, as `<path>:<line>: <its words>`. Raises Missing
+    where `origin` names no default branch."""
     base = _base(worktree, host)
     diff = host(["git", "diff", "--unified=0", "--no-color", base, "--", *_MADE], worktree).out
     found = _added(diff)

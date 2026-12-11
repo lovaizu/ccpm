@@ -30,8 +30,7 @@ _NAMED = re.compile(rf"([0-9]{{2,}})-({CONTENT}|{REFACTOR}|{FIX})")
 
 
 class Entry(NamedTuple):
-    """One Round or Fix of a task: its stage, its number, its folder, and each role's
-    result that it holds, by the role."""
+    """One Round or Fix of a task, its results by role."""
 
     stage: str
     number: int
@@ -40,18 +39,15 @@ class Entry(NamedTuple):
 
 
 def folder_of(work: WorkPlace, task: str) -> str:
-    """The folder of the Rounds and Fixes of the task of the id."""
     return os.path.join(work.tasks, task)
 
 
 def named(number: int, stage: str) -> str:
-    """The name of the Round or Fix of the number and stage, as `entries` reads it."""
     return f"{number:02d}-{stage}"
 
 
 def faults(work: WorkPlace, schemas: str) -> list[str]:
-    """Each result of the work that leaves its schema, in words, as `entries` names it; none
-    where each holds."""
+    """Each result of the work that leaves its schema."""
     found = []
     for root in sorted(glob.glob(os.path.join(work.tasks, "*"))):
         try:
@@ -62,15 +58,8 @@ def faults(work: WorkPlace, schemas: str) -> list[str]:
 
 
 def entries(root: str, schemas: str) -> list[Entry]:
-    """Each Round and Fix of the task, in the order made.
-
-    Takes: the folder of the task's Rounds and Fixes, as `folder_of` gives it, and the folder of
-    rn's schemas.
-    Gives: each, read from its folder, each result checked against its schema; none where the
-    task has none yet.
-    Changes: nothing.
-    Refuses: Wrong where a result leaves its form, as `form.held` names it.
-    """
+    """Each Round and Fix of the task, in the order made. Raises Wrong where a result leaves its
+    schema."""
     names = os.listdir(root) if os.path.isdir(root) else []
     found = sorted((int(m[1]), m[2], name) for name in names if (m := _NAMED.fullmatch(name)))
     return [
@@ -83,13 +72,7 @@ def _read(folder: str, stage: str, number: int, schemas: str) -> Entry:
 
 
 def results(folder: str, schemas: str) -> dict[str, dict[str, Any]]:
-    """Each role's result that a Round or Fix holds, by the role.
-
-    Takes: the folder of the Round or Fix, and the folder of rn's schemas.
-    Gives: each result there, checked against its schema; none where the folder holds none.
-    Changes: nothing.
-    Refuses: Wrong where a result leaves its form, as `form.held` names it.
-    """
+    """Each role's result in the folder, by role. Raises Wrong where one leaves its schema."""
     found = {}
     for role, (file, schema) in RESULTS.items():
         path = os.path.join(folder, file)

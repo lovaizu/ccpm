@@ -17,14 +17,7 @@ from steering import older, rounds
 
 
 def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
-    """The work's closed tasks.
-
-    Takes: the work, and the folder of rn's schemas.
-    Gives: each closed task, in the order it closed, in this rn's words, as `older.read` gives
-    them; none where no task has closed yet.
-    Changes: nothing.
-    Refuses: Wrong where closed.json isn't JSON or leaves its schema, as `form.held` names it.
-    """
+    """Raises Wrong where closed.json isn't JSON or leaves its schema."""
     if not os.path.isfile(work.closed):
         return []
     schema = os.path.join(schemas, "closed.schema.json")
@@ -33,16 +26,7 @@ def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
 
 
 def added(work: WorkPlace, tasks: list[dict[str, Any]], schemas: str) -> None:
-    """Adds the tasks to the work's closed tasks, after those already there, and removes the
-    Rounds and Fixes of each.
-
-    Takes: the work, each task that closed, completed or canceled, in its order, and the folder of
-    rn's schemas.
-    Gives: nothing.
-    Changes: writes closed.json where a task is given, and removes each one's folder of Rounds and
-    Fixes, `tasks/<id>/`, where it lies; a task that closed before it started has none.
-    Refuses: Wrong where closed.json isn't JSON or leaves its schema, as `held` does.
-    """
+    """Also removes each task's Rounds and Fixes. Raises Wrong as `held` does."""
     if not tasks:
         return
     with_them = {"tasks": [*held(work, schemas), *tasks]}

@@ -43,16 +43,10 @@ _TOLD = {"$schema", "title", "description", "definitions", "$defs"}
 def held(
     path: str, schema_path: str, what: str, read_as: Callable[[Any], Any] | None = None
 ) -> dict[str, Any]:
-    """A file that one of rn's roles or scripts wrote, read and checked against its schema.
-
-    Takes: the file's path, its schema's path, what the file is, such as `the steering`, for
-    the message, and what brings its JSON into the schema's form before it's checked, such as an
-    older rn's words into this one's; absent, the JSON is checked as it is.
-    Gives: the file's JSON, as `read_as` brought it.
-    Changes: nothing.
-    Refuses: Wrong where no file lies there, it isn't JSON, or it leaves its schema, naming each
-    place as `faults` does.
-    """
+    """A file that one of rn's roles or scripts wrote, checked against its schema once `read_as`
+    brings it into the schema's form, such as an older rn's words into this one's. `what` names the
+    file in the message, such as `the steering`. Raises Wrong where no file lies there, it isn't
+    JSON, or it leaves its schema."""
     try:
         with open(path, encoding="utf-8") as f:
             value = json.load(f)
@@ -70,20 +64,14 @@ def held(
 
 
 def read(path: str) -> dict[str, Any]:
-    """The schema at the path, as JSON."""
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
 def faults(value: Any, schema_path: str) -> list[str]:
-    """Where the value leaves the form of the schema.
-
-    Takes: the value, as `json.load` gives it, and the path of the schema.
-    Gives: each place that leaves the form, as `<JSON Pointer>: <what it takes>`, in the order
-    found, `/` for the value whole; none where it holds to it.
-    Changes: nothing.
-    Refuses: ValueError where the schema uses a keyword that this module doesn't check, naming it.
-    """
+    """Each place where the value leaves the schema's form, as `<JSON Pointer>: <what it takes>`,
+    `/` for the value whole. Raises ValueError where the schema uses a keyword that this module
+    doesn't check."""
     root = read(schema_path)
     return _Check(os.path.dirname(schema_path), root).faults(value, root, "")
 

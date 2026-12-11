@@ -17,14 +17,8 @@ _KEPT = "best-practices"
 
 
 def folder(work: WorkPlace, round_: str) -> str:
-    """Where the Round's evaluator tries its deliverable.
-
-    Takes: the work, and the Round's folder, absolute.
-    Gives: the absolute path `<tempfile.gettempdir()>/rn-trial-<work's name>/<Round's folder's
-    path within the work's tasks, each `/` as `-`>/`, the same for each call.
-    Changes: nothing.
-    Refuses: Wrong where the folder doesn't lie within the work's tasks, naming it.
-    """
+    """Where the Round's evaluator tries its deliverable, the same for each call. Raises Wrong where
+    the Round's folder lies outside the work's tasks."""
     within = os.path.relpath(os.path.normpath(round_), work.tasks)
     if within == os.curdir or within.startswith(os.pardir):
         raise Wrong(f"{round_}: isn't a Round's folder within {work.tasks}")
@@ -33,16 +27,10 @@ def folder(work: WorkPlace, round_: str) -> str:
 
 
 def starting_state(work: WorkPlace, round_: str, host: Host) -> str:
-    """Makes the folder in which the Round's evaluator tries its deliverable as its people would.
-
-    Takes: the work, the Round's folder, absolute, and the host.
-    Gives: the folder's absolute path, as `folder` gives it.
-    Changes: makes the folder anew, removing one left there, holding a clone of the work's
-    worktree with each change in it not yet committed, as the orchestrator commits only at each
-    role's end and at each other end of a purpose, and without `.rn/` but its `best-practices/`,
-    which the repository keeps for its later work, not as a work's record.
-    Refuses: CantRun where git can't clone or list the changes, with what it said.
-    """
+    """Makes `folder` anew: a clone of the work's worktree with its changes not yet committed, as
+    the orchestrator commits only at each role's end and at each other end of a purpose, and without
+    `.rn/` but its `best-practices/`, which the repository keeps for its later work. Raises CantRun
+    where git can't clone or list the changes."""
     made = folder(work, round_)
     if os.path.exists(made):
         shutil.rmtree(made)
@@ -87,16 +75,8 @@ def _records_removed(made: str) -> None:
 
 
 def removed(work: WorkPlace, round_: str) -> None:
-    """Removes the folder in which the Round's evaluator tried its deliverable.
-
-    Takes: the work, and the Round's folder, absolute.
-    Gives: nothing.
-    Changes: removes the folder that `folder` names for the Round, where it lies, as no role tries
-    in it once the Round's role ends, and the work's folder that holds it, where it then holds no
-    other Round's, leaving the folders of the work's other Rounds as they are, as their roles may
-    still try in them.
-    Refuses: Wrong where the folder doesn't lie within the work's tasks, as `folder` does.
-    """
+    """Removes the Round's `folder`, leaving those of the work's other Rounds, as their roles may
+    still try in them."""
     shutil.rmtree(folder(work, round_), ignore_errors=True)
     # rmdir refuses a folder that still holds another Round's trial, which stays.
     with contextlib.suppress(OSError):
