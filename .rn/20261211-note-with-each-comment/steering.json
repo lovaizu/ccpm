@@ -1,0 +1,43 @@
+{
+  "ost": {
+    "outcome": "A user of spot on any Claude Code version that spot supports gets, for each comment and reply from the page, the answer that spot's README promises: at once, short, in plain words, with the work done by subagents.",
+    "opportunities": [
+      {
+        "opportunity": "On Claude Code 2.1.345, the session answers my comments from the page at length, reading files itself, and asks choices in plain words of its own, as spot's note never reaches it.",
+        "solutions": [
+          {
+            "solution": "spot adds its note to the conversation as the turn of a comment or reply from the page starts, so the session answers each as the README says, whatever the hook rules on a plugin's own prompt.",
+            "target": true,
+            "assumptions": [
+              "On Claude Code 2.1.345, a comment sent from the page gets a short answer in its thread, with the work handed to a subagent.",
+              "On Claude Code 2.1.341, the oldest that spot supports, the same holds.",
+              "The note reaches the turn of its own comment or reply alone, not a turn that runs when the comment comes."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "spot adds HANDOFF to the conversation by $.session.append as the main loop's turn of a prompt of the page starts, in place of its prompt.submit hook, with the unit tests in step.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "002",
+      "task": "spot's CHANGELOG says under Unreleased that the session answers comments from the page as the README says on Claude Code 2.1.345.",
+      "kind": "general"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #209.",
+    "The cause: on Claude Code 2.1.345, a plugin's own prompt.submit hook isn't run on a prompt that its own code submits (the re-entry rule), and spot submits each comment from its clock, so its hook never adds the note.",
+    "The user chose that spot adds the note as the comment's turn starts, by $.session.append, so the note stays unseen by the user and holds whatever frame the prompt is submitted from.",
+    "The user checks the work in a real session of Claude Code 2.1.345: a comment sent from the page gets a short answer in its thread.",
+    "The CHANGELOG entry goes under Unreleased, and no version is raised, as the user releases spot."
+  ],
+  "rn": "0.16.0"
+}
