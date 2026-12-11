@@ -34,6 +34,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Remove dev/spot/tests/e2e/records/three-runs/ and the server.log of each run under records/pilot/, and have the E2E README say what each stage showed with no link to records that are gone, the pilot alone being kept.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

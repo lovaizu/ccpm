@@ -187,10 +187,11 @@ old one.
    holds each case's run in a folder named by its slug, the golden path's from the first stage, as
    its run in this one differed from it only in times, ids, and the hash of the demo project's
    commit.
-3. Three runs of each case, by `--repeat-each=3`: each check passed, and each Then held in all
-   three runs of its case, each thread 1 pixel from its element's top. The runs of a case differed
-   only in times, ids, and the hashes of the commits that each run's fresh demo project makes anew,
-   so one run of each case on each push is enough.
-   [records/three-runs/](records/three-runs/)
+3. Three runs of each case, by `--repeat-each=3`: each check passed, the report answered yes, and
+   each Then held in all three runs of its case, each thread 1 pixel from its element's top. The
+   runs of a case differed only in times, ids, and the hashes of the commits that each run's fresh
+   demo project makes anew, so one run of each case on each push is enough.
 
-The report on either folder answers yes.
+The repository keeps only the pilot's records that code reads, `run.json`, `page.jsonl`, and
+`mod.jsonl`, as the tests of the checks and of the report read them. The report on
+[records/pilot/](records/pilot/) answers yes.
