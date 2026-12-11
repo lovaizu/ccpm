@@ -37,22 +37,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "007",
-      "task": "Cut the comments and docstrings of plugins/rn/'s code to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
-      "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
-      "id": "010",
-      "task": "Cut the comments of dev/checks/, .github/workflows/, lefthook.yml, lefthook-repo.yml, .claude/hooks/, and .config/ to what the code can't say, and mend lefthook-repo.yml's line that dev/README.md describes the checks, which it no longer does. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
-      "kind": "code",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese; the documents are written in English.",
     "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",

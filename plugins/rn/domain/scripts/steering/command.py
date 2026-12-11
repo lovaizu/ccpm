@@ -27,10 +27,12 @@ usage: steering aim <work>   (the aim on stdin)
 def main(
     argv: Sequence[str], cwd: str, plugin_root: str, stdin: Callable[[], str], host: Host
 ) -> Answer:
-    """`steering`'s answer to the arguments, run from `cwd`. Each subcommand writes the steering
-    alone, as the orchestrator commits and pushes the work at each role's end and at each other end
-    of a purpose, and first checks the records that another rn wrote in this rn's form, so that no
-    step meets a record of another form part way. `mark` refuses `trying` and `inspected` while a
+    """`steering`'s answer to the arguments, run from `cwd`. No subcommand commits or pushes, as
+    the orchestrator does so at each role's end and at each other end of a purpose. Besides the
+    steering, `aim` writes `closed.json` and removes the closed tasks' Rounds and Fixes, and `start`
+    makes a Round's or Fix's folder with its `problem.md` or `judges-by.json`. Each first checks
+    the records that another rn wrote in this rn's form, so that no step meets a record of another
+    form part way. `mark` refuses `trying` and `inspected` while a
     `TODO(rn@ccpm):` is left, as each marks a part still to make. A refusal changes nothing."""
     if not argv or argv[0] not in _SUBCOMMANDS or len(argv) != _SUBCOMMANDS[argv[0]][1]:
         return 2, "", USAGE
