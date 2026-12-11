@@ -45,7 +45,13 @@
       "task": "Make the mod start each comment's worker as spot's agent worker, in the background, with a prompt that holds only the comment and its file and lines, and send each reply by $.session.send to the agentId of its thread's worker, which goes on in the conversation it ended with; comments and replies alike one at a time on each file and at once across files and for those on no file; give the workers spot's tool to write to their thread, post each state, add each worker's handover note, its last message, to the main loop's conversation as it stands with no turn, route permission cards and Stop by worker, and drop the prompt submission, the handoff note, the queue of changes, and the quick word; with unit tests at full coverage. The mod passes the model that the page's preferences hold, where one is chosen, as $.agent.spawn's model for each worker started after the choice.",
       "kind": "code",
       "refactor": "refactor-code",
+      "next": "evaluator",
       "entry": "01-content"
+    },
+    {
+      "id": "012",
+      "task": "Make spot's E2E test anew for the workers: record real runs of spot:worker started by the mod, with each thread's messages, states, handover note, and changed files; replay them by a stand-in mod through /states, /messages, and /endings; check what the user meets on the page: a first word, the result, Waiting/Doing/Done, and a reply that goes to its thread's worker; and bring dev/spot/tests/e2e/record.ts and dev/spot/video/replies.ts off the removed handoff note, so that dev/checks/check.sh passes.",
+      "kind": "test-implementation"
     },
     {
       "id": "010",
@@ -73,7 +79,8 @@
     "Task 002's Round 1 holds; its refactoring waits until task 003 is made, as both change the same code. A comment that spot 0.3.0 kept with no state is read as done, since the user's repositories hold such threads and a server that refuses to start on them stops the user's first try.",
     "Task 007's Round 2 holds. Where the main loop and a worker change one file at once and the main loop commits first, its commit takes the worker's lines; nothing is lost and the user rarely comments on a file the main loop is changing, so no remedy is added.",
     "Task 006's Round 2 is made again on one finding: answers to questions ran four to five sentences, the conclusion sometimes second, with a sentence of what wasn't checked appended even where it doesn't bear on the answer; the user expects short answers. An English comment once answered in Japanese, as the user's CLAUDE.md asks Japanese; the user comments in Japanese, so no remedy.",
-    "Task 006's Fix holds: the conclusion comes first and no unasked note of what wasn't checked follows; a question whose reason the repository doesn't hold still draws a fourth sentence of guess at times, which further wording made worse."
+    "Task 006's Fix holds: the conclusion comes first and no unasked note of what wasn't checked follows; a question whose reason the repository doesn't hold still draws a fourth sentence of guess at times, which further wording made worse.",
+    "Task 003's Round 1 is made; a reply to a thread whose worker this session never started, as after claude --resume, fails in its thread with a note to send it as a new comment, as no one asked for more. The E2E test is made anew as task 012, as its records and checks follow the old flow and dev/checks/check.sh stops every push until it passes."
   ],
   "rn": "0.16.0"
 }
