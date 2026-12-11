@@ -37,14 +37,15 @@
       "task": "Make the server and the page keep and show each worker's messages in its thread in the order they came, the first word, the result, a failure note, and a question card with the recommended option, and each comment's state, Waiting, Doing, or Done, in its thread and on its folded row; drop the quick word and the handoff sentence; with unit tests at full coverage.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "003",
       "task": "Make the mod start each comment's worker as spot's agent worker, in the background, with a prompt that holds only the comment and its file and lines, and send each reply by $.session.send to the agentId of its thread's worker, which goes on in the conversation it ended with; comments and replies alike one at a time on each file and at once across files and for those on no file; give the workers spot's tool to write to their thread, post each state, add each worker's handover note, its last message, to the main loop's conversation as it stands with no turn, route permission cards and Stop by worker, and drop the prompt submission, the handoff note, the queue of changes, and the quick word; with unit tests at full coverage. The mod passes the model that the page's preferences hold, where one is chosen, as $.agent.spawn's model for each worker started after the choice.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content"
     },
     {
       "id": "006",
@@ -59,7 +60,7 @@
       "task": "Make the part that /spot:up's skill links, which tells the main loop what spot is: workers take the page's comments, change files and commit and push them while the main loop works, and each one's handover note comes into its conversation; so the main loop doesn't take a comment on again nor write over a worker's change.",
       "kind": "prompt",
       "next": "evaluator",
-      "entry": "01-content"
+      "entry": "02-content"
     },
     {
       "id": "010",
@@ -82,7 +83,8 @@
     "The user changed the design at e160f920e: each worker starts as spot's agent worker, whose body is its system prompt and reaches it on every version, with a prompt of the comment and its file and lines alone; worker.md is made by rn's prompt best practice from purpose, intent, and what the user expects, not steps; each worker ends with a handover note that the mod appends as it stands; and /spot:up tells the main loop what spot is in a part its skill links.",
     "The user asked that worker.md take plugins/rn/domain/orchestrator.md as its reference.",
     "Task 006's Round 1 is made again on one finding: in runs that changed a file, the worker's last message read as a report to the user, left out what was asked and the comment's own lines, and named no commit; the handover note must hold the request with its file and lines as commented, the change with its commit, and what is left open, every run.",
-    "The user decided that worker.md keeps model: inherit and the page lets the user choose the workers' model: the session's model by default, or Opus, Sonnet, or Haiku by alias; the mod passes the choice as $.agent.spawn's model to each worker started after it; the choice is kept in the preferences as the theme is; architecture.md says so, as the user switches on the spot, with the main loop unchanged, where the quality falls short or speed comes first."
+    "The user decided that worker.md keeps model: inherit and the page lets the user choose the workers' model: the session's model by default, or Opus, Sonnet, or Haiku by alias; the mod passes the choice as $.agent.spawn's model to each worker started after it; the choice is kept in the preferences as the theme is; architecture.md says so, as the user switches on the spot, with the main loop unchanged, where the quality falls short or speed comes first.",
+    "The user decided that what /spot:up tells the main loop lies in a part under plugins/spot/domain/ that the skill links, as architecture.md says and .claude/rules/plugin-development.md's 'An entry points to its part' gives why, not in SKILL.md's body nor inserted by !cat; task 007's Round 1 is made again so."
   ],
   "rn": "0.16.0"
 }
