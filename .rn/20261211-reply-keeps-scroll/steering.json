@@ -22,7 +22,9 @@
       "id": "002",
       "task": "Show where an unseen reply lands: an edge's arrow marks that a thread beyond it holds an answer the user hasn't seen, and an open card counts its answers as seen only while it's in view, each held by unit tests, and spot's CHANGELOG says so under Unreleased.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

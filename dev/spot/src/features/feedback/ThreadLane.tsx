@@ -61,6 +61,7 @@ function Edge(props: {
   side: keyof typeof EDGE_PLACES;
   ref: (element: HTMLDivElement) => void;
   count: number;
+  unseen: boolean;
   label: string;
   onClick: () => void;
   children: JSX.Element;
@@ -75,11 +76,15 @@ function Edge(props: {
         SIDES,
       ]}
     >
-      {/* TODO(rn@ccpm): mark the arrow where a thread beyond it holds an answer that the user
-          hasn't seen. */}
       <Show when={props.count > 0}>
         <div class={["absolute inset-x-0 flex justify-center", EDGE_PLACES[props.side].arrow]}>
-          <IconButton raised label={props.label} code={String(props.count)} onClick={props.onClick}>
+          <IconButton
+            raised
+            label={props.label}
+            code={String(props.count)}
+            unseen={props.unseen}
+            onClick={props.onClick}
+          >
             {props.children}
           </IconButton>
         </div>
@@ -142,7 +147,7 @@ export default function ThreadLane(props: {
       window.removeEventListener("resize", measure);
     };
   });
-  const beyond = createMemo(() => beyondOf(groups(), view()));
+  const beyond = createMemo(() => beyondOf(groups(), view(), hasUnseenAnswer));
   // The box of each element's card, by its key, to scroll to.
   const boxes = new Map<string, HTMLElement>();
   const reach = (group: { key: string; threads: Thread[] } | undefined) => {
@@ -183,7 +188,8 @@ export default function ThreadLane(props: {
         side="top"
         ref={(element) => (topEdge = element)}
         count={beyond().above.count}
-        label={t("lane.above", beyond().above.count)}
+        unseen={beyond().above.unseen}
+        label={t("lane.above", beyond().above.count, beyond().above.unseen)}
         onClick={() => reach(beyond().above.nearest)}
       >
         <ArrowUp />
@@ -224,7 +230,8 @@ export default function ThreadLane(props: {
         side="bottom"
         ref={(element) => (bottomEdge = element)}
         count={beyond().below.count}
-        label={t("lane.below", beyond().below.count)}
+        unseen={beyond().below.unseen}
+        label={t("lane.below", beyond().below.count, beyond().below.unseen)}
         onClick={() => reach(beyond().below.nearest)}
       >
         <ArrowDown />

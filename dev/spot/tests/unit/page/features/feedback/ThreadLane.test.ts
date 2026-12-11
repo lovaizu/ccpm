@@ -9,19 +9,10 @@ import ThreadLane from "../../../../../src/features/feedback/ThreadLane";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { put, setAll, threadsOn, type Thread } from "../../../../../src/state/feedback";
 import { mount } from "../file/mount";
+import { answered, askedOn } from "./threads";
 
-const ASKED: Thread = {
-  id: "t1",
-  path: "README.md",
-  lines: { start: 1, end: 1 },
-  exchanges: [{ id: "t1", comment: "Why?", progress: "running" }],
-};
-const OTHER: Thread = {
-  id: "t2",
-  path: "README.md",
-  lines: { start: 9, end: 9 },
-  exchanges: [{ id: "t2", comment: "And this?", progress: "running" }],
-};
+const ASKED = askedOn(1, "t1", "Why?");
+const OTHER = askedOn(9, "t2", "And this?");
 
 // The thread of each card that the page scrolled into view, in order.
 let scrolledTo: Array<string | null> = [];
@@ -73,10 +64,6 @@ async function show(open: string | undefined): Promise<HTMLElement> {
   return lane;
 }
 
-function answered(thread: Thread, answer: string): Thread {
-  return { ...thread, exchanges: [{ ...thread.exchanges[0]!, progress: undefined, answer }] };
-}
-
 test("Given every card folded, when the user opens one, then the page scrolls that card into view", async () => {
   const lane = await show(undefined);
   [...lane.querySelectorAll<HTMLButtonElement>("button")]
@@ -101,4 +88,21 @@ test("Given a card open, when the server tells an answer in its own thread, then
   flush();
   await settle();
   expect(scrolledTo).toEqual([]);
+});
+
+test("Given every card folded below the view, when the server tells an answer in one of them, then the arrow below says that a new answer lies that way", async () => {
+  const lane = await show(undefined);
+  put(answered(OTHER, "Because."));
+  flush();
+  await settle();
+  expect(
+    [...lane.querySelectorAll("button[aria-label]")].map((button) =>
+      button.getAttribute("aria-label"),
+    ),
+  ).toEqual([
+    "Comment on the file",
+    "Collapse thread",
+    "Collapse thread",
+    "Next thread (2 below, new answer)",
+  ]);
 });
