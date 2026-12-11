@@ -17,6 +17,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend spot's README and the CHANGELOG's Unreleased to the user's change of the design at f427b8ce9: a reply goes to the worker of its thread, which goes on with what it already read and found, and waits in its file's queue as a comment does.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
