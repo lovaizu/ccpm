@@ -1,0 +1,64 @@
+{
+ "what": "The developers learn from a test that runs the product whole, such as an E2E test or a performance test, what the product does, as each run ran as they meant and measured what their decision takes.",
+ "critical_success_factors": [
+  {
+   "what": "The test is built back from the decision that its report serves.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Report",
+     "what": "Does the report state the decision it serves, and give each value for it with the runs it's counted from and the place in each run's records?"
+    },
+    {
+     "id": "N2",
+     "about": "Records",
+     "what": "Does each run keep, in a form a program reads, every record that a value of the report is counted or checked from, with what the run took?"
+    }
+   ]
+  },
+  {
+   "what": "Each value counts only runs that ran as meant, by checks that are themselves shown right.",
+   "necessary_conditions": [
+    {
+     "id": "N3",
+     "about": "Checks of a run",
+     "what": "Does a check by code show, for each run from its records, that it ran as the case means, and does the report count a value only from the runs that pass it?"
+    },
+    {
+     "id": "N4",
+     "about": "Checks and judges",
+     "what": "Does each check by code, each judge, and each stand-in give the right result on kept records whose answer is known, before any run relies on it?"
+    }
+   ]
+  },
+  {
+   "what": "The test grows to its full size only on stages that held.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "Stages",
+     "what": "Did each stage, from one pilot run to the size that the agreed testing sets, start only once the stage before showed each run running as meant and each value matching its records?"
+    }
+   ]
+  },
+  {
+   "what": "A developer who mends or changes the test's code changes the code alone, as nothing beside it says the code again.",
+   "necessary_conditions": [
+    {
+     "id": "N6",
+     "about": "Report, Records, Checks of a run, Checks and judges",
+     "what": "Does each comment in the test's code, the tests of its checks included, say only what the code can't, such as the reason for a choice, a measured fact, or a step to take by hand?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A developer who gives one piece of feedback after another on spot's page has each handled as soon as possible: answered and done without waiting behind work on other files or on Claude Code's own turn.",
+ "solution": "Each comment from the page goes at once to a background worker, a subagent given spot's note and the comment, and each reply to the worker of its thread, which goes on in its conversation, one worker at a time on each file and at once across files; the worker writes a first word, then the result, or a question on a card, in its thread; each comment shows Waiting, Doing, or Done in its thread and on its folded row; and the main loop gets a record of each exchange without a turn, as dev/spot/architecture.md says.",
+ "assumptions": [
+  "A first word comes within seconds of each comment, so the developer knows it was taken.",
+  "Comments on different files are done side by side, and comments on one file come out in the order sent with no change lost.",
+  "Each worker writes the conclusion and one reason in one to three plain sentences, and asks a choice on a card.",
+  "Waiting, Doing, and Done tell the developer which comments are still to come without opening each thread.",
+  "The main loop knows what the page said and changed when the developer next talks in the terminal."
+ ]
+}

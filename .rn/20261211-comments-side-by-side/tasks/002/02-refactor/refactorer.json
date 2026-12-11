@@ -1,9 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "plugins/spot/server/thread.ts",
-    "plugins/spot/server/threads.ts",
-    "plugins/spot/server/relay.ts",
-    "dev/spot/src/features/feedback/ThreadChat.tsx"
-  ]
-}

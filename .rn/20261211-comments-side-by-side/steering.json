@@ -33,22 +33,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Make the server and the page keep and show each worker's messages in its thread in the order they came, the first word, the result, a failure note, and a question card with the recommended option, and each comment's state, Waiting, Doing, or Done, in its thread and on its folded row; drop the quick word and the handoff sentence; with unit tests at full coverage.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer",
-      "evaluated": 1
-    },
-    {
-      "id": "003",
-      "task": "Make the mod start each comment's worker as spot's agent worker, in the background, with a prompt that holds only the comment and its file and lines, and send each reply by $.session.send to the agentId of its thread's worker, which goes on in the conversation it ended with; comments and replies alike one at a time on each file and at once across files and for those on no file; give the workers spot's tool to write to their thread, post each state, add each worker's handover note, its last message, to the main loop's conversation as it stands with no turn, route permission cards and Stop by worker, and drop the prompt submission, the handoff note, the queue of changes, and the quick word; with unit tests at full coverage. The mod passes the model that the page's preferences hold, where one is chosen, as $.agent.spawn's model for each worker started after the choice.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer",
-      "evaluated": 1
-    },
-    {
       "id": "012",
       "task": "Make spot's E2E test anew for the workers: record real runs of spot:worker started by the mod, with each thread's messages, states, handover note, and changed files; replay them by a stand-in mod through /states, /messages, and /endings; check what the user meets on the page: a first word, the result, Waiting/Doing/Done, and a reply that goes to its thread's worker; and bring dev/spot/tests/e2e/record.ts and dev/spot/video/replies.ts off the removed handoff note, so that dev/checks/check.sh passes.",
       "kind": "test-implementation",
@@ -61,7 +45,8 @@
       "kind": "code",
       "refactor": "refactor-code",
       "next": "refactorer",
-      "evaluated": 1
+      "evaluated": 1,
+      "entry": "02-refactor"
     }
   ],
   "decisions": [
