@@ -24,7 +24,8 @@
             "assumptions": [
               "Each role judges a case that its steps don't name toward what the user expects of its result, as the orchestrator does.",
               "Each role holds only the few values it needs, none at odds with How you lead."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
