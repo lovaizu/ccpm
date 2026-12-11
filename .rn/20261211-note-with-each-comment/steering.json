@@ -40,10 +40,9 @@
   "tasks": [
     {
       "id": "003",
-      "task": "What /spot:up gives the session once, in place of the note with each comment (plugins/spot/hooks/handoff.ts): spot's workings, the page, the server, how a comment reaches the session and where its answer goes back, and the user's purpose, written like rn's prompts so the session judges on its own, with spot's way alone and no orchestrator's steps.",
+      "task": "What /spot:up gives the session once, in one file of plugins/spot/domain/ that plugins/spot/skills/up/SKILL.md points to, in place of the note with each comment (plugins/spot/hooks/handoff.ts): the facts of the page, the ways an answer could go astray, what the user is after there, and the intent of how the comments that keep coming are handled, with no role and no steps.",
       "kind": "prompt",
-      "next": "evaluator",
-      "entry": "02-content"
+      "next": "generator"
     },
     {
       "id": "004",
@@ -53,7 +52,7 @@
     },
     {
       "id": "005",
-      "task": "In a real session of Claude Code 2.1.345, check whether what /spot:up gave survives /compact, and only where it's lost, spot gives it again after the compact.",
+      "task": "In a real session of Claude Code 2.1.345, check whether what /spot:up gave survives /compact, giving it again after the compact only where it's lost; whether the thread of a comment gets the text of the turn that takes a running subagent's report after the session told that subagent more (register.ts sets answering when the subagent starts); and whether inside rn, rn's orchestrator and spot's way of handling comments don't clash.",
       "kind": "code",
       "refactor": "refactor-code"
     },
@@ -81,7 +80,13 @@
     "The user checks the UX by trying it on the page, and what logic can show by unit tests.",
     "The CHANGELOG entry goes under Unreleased, and no version is raised, as the user releases spot.",
     "A subagent's report goes to the comment that the session's Agent call names by spot's id, not to the comment whose turn started it, so a comment that waited for earlier work on its part still gets its answer in its own thread when the session starts its subagent in another comment's turn.",
-    "What /spot:up gives lies in the body of plugins/spot/skills/up/SKILL.md, as it's in the conversation before the first comment's turn, and Claude Code re-attaches an invoked skill's body after a compaction (code.claude.com/docs/en/skills, Skill content lifecycle), which task 005 checks in a real session."
+    "The user decided that spot gives no role: inside rn, rn sets the session's role as the user's one contact; spot gives only the facts of the page and what the user is after there, and the session, rn's orchestrator or a bare one, judges how to act. The Question:/Change: prefixes and the list of steps in HANDOFF are an orchestrator's steps, and go.",
+    "The user decided the facts of the page: a comment or a reply comes as a prompt that starts with spot's line, its path and lines, and a reply brings its thread so far; the user reads only the thread beside the file; after a change, the page shows the file anew.",
+    "The user decided the facts that keep an answer from going astray: a subagent's report comes back to the main session, and the last text of the turn that takes it goes to the thread of the comment that started that subagent; AskUserQuestion holds that turn and every other comment waits; two subagents changing one file at once may write over one's change.",
+    "The user decided what the user is after on the page: they send comment after comment without waiting for answers, so each gets a response at once, none waits on other work, and answers are short.",
+    "The user decided the intent, not steps, of handling the comments that keep coming: the session keeps the comments in flight in its conversation; runs the work in the background and ends its turn at once, keeping the main session free; different files or parts far apart go at once, the same part goes to one subagent together or waits in the order it came; a later comment that changes a request under way is told to the running subagent, not started anew; a reply to a thread goes on with the subagent that has that thread; what needs no work it answers itself at once.",
+    "The user decided that spot records nothing itself on a stop and resume; recording what's in flight in the steering on /rn:dn and resuming it is rn's.",
+    "The user decided that the content lies in one file of plugins/spot/domain/, which /spot:up's SKILL.md points to, as plugin-development.md's 'An entry points to its part' says; whether it comes back after /compact is checked in a real session, and a means to give it again is thought out only where it doesn't."
   ],
   "rn": "0.16.0"
 }
