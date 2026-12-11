@@ -211,18 +211,29 @@ function showSlide(): void {
 
 const textOf = (selector: string) => document.querySelector(selector)?.firstChild as Node;
 
-// The user drags the mouse from `start` to `end`, each a text and an offset in it, and lets go.
+// The selection from `start` to `end`, each a text and an offset in it, in place of any before.
+function select(start: Node, startOffset: number, end: Node, endOffset: number): Range {
+  const range = document.createRange();
+  range.setStart(start, startOffset);
+  range.setEnd(end, endOffset);
+  getSelection()?.removeAllRanges();
+  getSelection()?.addRange(range);
+  return range;
+}
+
+const press = (element: Element | null) =>
+  element?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+
+// The user presses the mouse at `start`, drags it to `end`, each a text and an offset in it, and
+// lets go.
 function selectAndClick(
   start: Node,
   startOffset: number,
   end: Node,
   endOffset: number,
 ): Promise<unknown[]> {
-  const range = document.createRange();
-  range.setStart(start, startOffset);
-  range.setEnd(end, endOffset);
-  getSelection()?.addRange(range);
-  const common = range.commonAncestorContainer;
+  press(start.parentElement);
+  const common = select(start, startOffset, end, endOffset).commonAncestorContainer;
   const target = common instanceof HTMLElement ? common : common.parentElement;
   return toldAfter(() => target?.click());
 }
@@ -232,7 +243,7 @@ test("Given Point off, when a click ends a selection of a few words in a paragra
   expect(await selectAndClick(textOf("p"), 4, textOf("p"), 7)).toEqual([
     { spot: "selected", first: ["3:3", "1:1"], last: ["3:3", "1:1"], text: "two", shown: SHOWN },
   ]);
-  expect(heard).toEqual(["click"]);
+  expect(heard).toEqual(["pointerdown", "click"]);
 });
 
 test("Given Point off, when a click ends a selection from the heading into the paragraph below it, then the page is told the marks around the heading's text first and the paragraph's last, with the text between", async () => {
@@ -265,7 +276,59 @@ test("Given Point off, when a click ends a selection of text that no marked elem
 test("Given Point off, when a click ends a selection of white space alone, then the page is told nothing, and the file's own handler hears the click", async () => {
   showSlide();
   expect(await selectAndClick(textOf("section"), 0, textOf("section"), 3)).toEqual([]);
-  expect(heard).toEqual(["click"]);
+  expect(heard).toEqual(["pointerdown", "click"]);
+});
+
+test("Given Point off, when a press on a text puts the caret there and a click follows, then the page is told nothing", async () => {
+  showSlide();
+  expect(
+    await toldAfter(() => {
+      press(em());
+      getSelection()?.collapse(textOf("em"), 1);
+      em().click();
+    }),
+  ).toEqual([]);
+});
+
+test("Given a click that ended a selection told the page, when a part is pressed and clicked with the selection standing, as a slide's Next button is, then the page is told nothing, and the file's own handler hears the click", async () => {
+  showSlide();
+  await selectAndClick(textOf("p"), 4, textOf("p"), 7);
+  told = [];
+  heard = [];
+  expect(
+    await toldAfter(() => {
+      press(em());
+      em().click();
+    }),
+  ).toEqual([]);
+  expect(heard).toEqual(["pointerdown", "click"]);
+});
+
+test("Given a click that ended a selection told the page, when a click with no press comes with the selection standing, as a key on a button gives it, then the page is told nothing", async () => {
+  showSlide();
+  await selectAndClick(textOf("p"), 4, textOf("p"), 7);
+  told = [];
+  expect(await toldAfter(() => em().click())).toEqual([]);
+});
+
+test("Given a selection that no press made, as keys make it, when a part is pressed and clicked, then the page is told nothing", async () => {
+  showSlide();
+  select(textOf("p"), 4, textOf("p"), 7);
+  expect(
+    await toldAfter(() => {
+      press(em());
+      em().click();
+    }),
+  ).toEqual([]);
+});
+
+test("Given a click that ended a selection told the page, when a click ends a selection of other words, then the page is told the other words", async () => {
+  showSlide();
+  await selectAndClick(textOf("p"), 4, textOf("p"), 7);
+  told = [];
+  expect(await selectAndClick(textOf("p"), 0, textOf("p"), 3)).toEqual([
+    { spot: "selected", first: ["3:3", "1:1"], last: ["3:3", "1:1"], text: "One", shown: SHOWN },
+  ]);
 });
 
 // The browser delivers what the picker tells as the page shows the file again after the page's own

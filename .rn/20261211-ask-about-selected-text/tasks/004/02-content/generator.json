@@ -1,0 +1,7 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/server/picker.ts",
+    "dev/spot/tests/unit/server/picker.test.ts"
+  ]
+}

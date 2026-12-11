@@ -223,6 +223,23 @@
     return texts;
   };
 
+  const selectedRange = (): Range | undefined => {
+    const selection = getSelection();
+    return selection?.rangeCount ? selection.getRangeAt(0) : undefined;
+  };
+  // The range that the selection held as the user last pressed, or as the last click came. A browser
+  // gives a new range for each selection that the user makes, and the same one while the selection
+  // stands, so the click that ends a selection finds another range, and a later click with it
+  // standing, such as on a slide's Next button, finds the same one and tells nothing.
+  let rangeBefore: Range | undefined;
+  window.addEventListener(
+    "pointerdown",
+    () => {
+      rangeBefore = selectedRange();
+    },
+    true,
+  );
+
   // A click that ends a mouse selection of text tells the page what the selection spans, and goes
   // on to the file's own handlers, as a click does while Point is off.
   const tellSelected = () => {
@@ -247,7 +264,9 @@
     "click",
     (event) => {
       if (!pointing) {
-        tellSelected();
+        const range = selectedRange();
+        if (range !== rangeBefore) tellSelected();
+        rangeBefore = range;
         return;
       }
       hold(event);
