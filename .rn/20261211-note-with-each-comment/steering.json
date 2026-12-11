@@ -42,7 +42,8 @@
       "id": "003",
       "task": "What /spot:up gives the session once, in place of the note with each comment (plugins/spot/hooks/handoff.ts): spot's workings, the page, the server, how a comment reaches the session and where its answer goes back, and the user's purpose, written like rn's prompts so the session judges on its own, with spot's way alone and no orchestrator's steps.",
       "kind": "prompt",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "004",
