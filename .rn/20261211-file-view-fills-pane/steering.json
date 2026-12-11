@@ -12,7 +12,7 @@
               "With the 60rem cap gone, the sheet fills the pane and grows and shrinks as the user drags the border to the lane of threads, on each of the three views.",
               "Text across the full width of a wide pane still reads well enough for review, as the user asked for it."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
