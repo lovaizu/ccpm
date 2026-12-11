@@ -218,7 +218,6 @@ sequenceDiagram
   end
   U->>H: select text with the mouse, while Point is off
   H->>P: selected, the marks of the elements that hold its first and its last text, the text, the source shown, and where the click let go
-  Note over H: The click that ends the selection goes on to the file's own handlers, and a later click while the text stays selected tells nothing
   alt the file's lines differ from the source shown
     Note over P: a note says the file changed, and no form opens
   else no mark of either element starts an element of the source

@@ -16,11 +16,6 @@ function sideOf(kind: string | undefined): "old" | "new" {
   return kind === "change-deletion" ? "old" : "new";
 }
 
-/**
- * Gives each row of the unified diff that @pierre/diffs draws in `root`, its shadow tree, in their
- * order, with its line: the number that the row carries on its side, `old` for a removed line, `new`
- * for any other.
- */
 export function framesOfDiff(root: ParentNode): Frame[] {
   return [...root.querySelectorAll<HTMLElement>("[data-content] > [data-line]")].map((element) => {
     const line = Number(element.dataset.line);

@@ -35,8 +35,7 @@ export type Side = (typeof SIDES)[number];
 /**
  * The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later; with
  * `side`, where they're lines of the pull request's diff, counted on that side; with `cell`, where
- * it's on one cell of the table's row that its one line holds; with `text`, where it's on the text
- * that the user selected on them, never empty, as the page shows it.
+ * it's on one cell of the table's row that its one line holds.
  */
 export type Lines = { start: number; end: number; side?: Side; cell?: Cell; text?: string };
 
@@ -118,7 +117,7 @@ function isSideOrNone(value: unknown): value is Side | undefined {
   return value === undefined || SIDES.includes(value as never);
 }
 
-/** Gives whether `value` holds to Lines, with a cell on one line alone and no empty text. */
+/** Gives whether `value` holds to Lines, with a cell on one line alone. */
 export function isLines(value: unknown): value is Lines {
   return (
     isObject(value) &&

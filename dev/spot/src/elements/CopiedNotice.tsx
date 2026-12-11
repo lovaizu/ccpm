@@ -1,10 +1,7 @@
-// How the short notice of a copy looks: above the point where the selection ended, as a tooltip
-// lies by what it names.
 import { Show } from "solid-js";
 import { t } from "../i18n/language";
 import type { Point } from "../state/copied";
 
-/** Shows the notice above `at`, a point of the viewport, or nothing where `at` is undefined. */
 export default function CopiedNotice(props: { at: Point | undefined }) {
   return (
     <Show when={props.at}>

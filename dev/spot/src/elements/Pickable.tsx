@@ -33,11 +33,10 @@ const CONTENT: Record<Kind, string> = {
  * `lines`, counted from 1, its number, as LineNumber shows it, placed as its kind places it: beside
  * it, or at the left of the nearest box placed around it, level with its top, as for an element
  * whose margin is the file's. A press on the number, or on `children` where it ends no drag that
- * selects text, calls `onPick` with the event; a press on an element inside `children` picks that
- * one alone. A press that ends a drag that selects text goes on to what holds the element, which
- * reads the selection, as framesIn() of features/file/textPick.ts finds `children` by their lines.
- * While `selected` is true, it takes the `mark` and its number the pink. Its frame carries
- * `data-line` with `lines.start`, so what lies beside the file finds where the element is.
+ * selects text, so that such a drag leaves its text to copy, calls `onPick` with the event; a press
+ * on an element inside `children` picks that one alone. While `selected` is true, it takes the
+ * `mark` and its number the pink. Its frame carries `data-line` with `lines.start`, so what lies
+ * beside the file finds where the element is.
  */
 export default function Pickable(
   props: ParentProps<{

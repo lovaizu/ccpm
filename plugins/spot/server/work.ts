@@ -11,9 +11,8 @@ import { isLines, isThread, type Lines, type Thread } from "./thread";
 export const WORK_FOLDER = ".spot";
 
 /**
- * The card open in the lane: the comment form's, on `range`, with the text that the user selected
- * on its lines where it holds one, or on the whole file where `range` is absent, or the thread
- * `id`'s.
+ * The card open in the lane: the comment form's, on `range` or on the whole file where `range` is
+ * absent, or the thread `id`'s.
  */
 export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: string };
 

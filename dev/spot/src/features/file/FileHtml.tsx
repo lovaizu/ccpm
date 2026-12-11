@@ -26,10 +26,9 @@ function pathAt(address: string, frameAddress: string): string | undefined {
  * is true, a click in the frame picks a part, and calls `onPick` with the marks of the part and of
  * each element that holds it, nearest first, and the source of the file that the frame shows, as
  * htmlPicker.ts gives them; a pick, or Esc in the frame, calls `onStop`, as the picker turns Point
- * off. While `pointing` is false, a click that ends a mouse selection of text in the frame calls
- * `onSelect` with what the selection spans, as htmlPicker.ts gives it. Once the server tells a
- * change to the file, or to a file that the frame loaded from the repository, a new frame shows the
- * file, at the # that the address had and with each part scrolled to where the user had it.
+ * off. Once the server tells a change to the file, or to a file that the frame loaded from the
+ * repository, a new frame shows the file, at the # that the address had and with each part
+ * scrolled to where the user had it.
  */
 export default function FileHtml(props: {
   path: string;
@@ -77,7 +76,6 @@ export default function FileHtml(props: {
     const heard = heardOf(event.data);
     if (heard?.kind === "picked") props.onPick(heard.marks, heard.shown);
     if (heard?.kind === "selected") {
-      // The picker gives the point in the frame, which lies at the frame's place on the page.
       const box = frame.getBoundingClientRect();
       void copySelected(heard.text, { x: box.left + heard.x, y: box.top + heard.y });
       props.onSelect(heard);

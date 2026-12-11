@@ -4,15 +4,11 @@
 /**
  * What the picker told the page: `picked`, with the marks of the part and of each element that
  * holds it, nearest first, and `shown`, the source of the file that the frame shows, which the
- * marks lie in; `selected`, as a click ended a mouse selection of text, with `first`, the marks of
- * the elements that hold the first text that it selects more than white space of, nearest first,
- * `last`, the same of the last such text, `text`, the text that it selected, `shown`, and `x` and
- * `y`, the point in the frame's viewport where the click ended it, in CSS pixels;
- * `stopped`, as Esc turned Point off; `used`, with the address, from the server's top, of each
- * file that the frame loaded from spot's server; or `place`, with where the user was as the page
- * shows the file again: `hash`, the address's #, "" where it has none, and `scrolls`, how far each
- * part is scrolled, in a form that only the picker reads, which the page gives back by
- * restoreMessage().
+ * marks lie in; `stopped`, as Esc turned Point off; `used`, with the address, from the server's
+ * top, of each file that the frame loaded from spot's server; or `place`, with where the user was
+ * as the page shows the file again: `hash`, the address's #, "" where it has none, and `scrolls`,
+ * how far each part is scrolled, in a form that only the picker reads, which the page gives back
+ * by restoreMessage().
  */
 export type Heard =
   | { kind: "picked"; marks: string[]; shown: string }

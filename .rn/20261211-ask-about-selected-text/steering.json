@@ -22,15 +22,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "009",
-      "task": "Each comment and description that this pull request adds and that says again what the code does goes, as the code and the tests show the behavior; only what stays while the code changes stays, such as the purpose, the intent, why, and the policy.",
-      "kind": "code",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #203.",

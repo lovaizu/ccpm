@@ -60,14 +60,6 @@ export function partOf(lines: readonly string[], shown: string, marks: readonly 
   return { kind: "outside" };
 }
 
-/**
- * Gives what a mouse selection of text in an HTML file stands for, by `lines` and `shown` as
- * partOf() takes them, and `first` and `last`, the marks of the elements that hold the first and the
- * last text that it selected, each nearest first: the lines from the first to the last that the
- * element of either spans, as partOf() finds each element, or those of the one alone where no mark
- * of the other starts an element; `changed` where `shown` holds other lines than `lines`; or
- * `outside` where no mark of either starts an element.
- */
 export function spanOf(
   lines: readonly string[],
   shown: string,

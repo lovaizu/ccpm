@@ -98,8 +98,7 @@ function SendAgain(props: { exchange: Exchange }) {
 }
 
 /**
- * Shows `thread` as a chat: the text that the user selected on its lines first, as a quote, where
- * they selected some, then each comment and reply in the order sent, each followed by Claude Code's
+ * Shows `thread` as a chat: each comment and reply in the order sent, each followed by Claude Code's
  * quick word and its handoff, where they came, muted, then by each card of questions that its turns
  * asked, then by each card of a permission request that its turns and subagents made, then by its
  * answer, or that the user interrupted its work or why it failed, with a button to send it again,

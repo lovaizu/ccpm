@@ -18,7 +18,6 @@ afterEach(() => {
   getSelection()?.removeAllRanges();
 });
 
-// A view of the lines `texts`, from line 1, each a frame of its own, below a header that is none.
 function linesOf(texts: string[]): { header: Element; frames: Frame[] } {
   document.body.innerHTML = `<header>docs/a.md</header>${texts
     .map((text) => `<div><button>${text.length}</button><div>${text}</div></div>`)
@@ -203,8 +202,6 @@ test("Given no selection, when the page reads the browser's selection, then it g
   expect(selectedOf(getSelection() as Selection)).toBeUndefined();
 });
 
-// Mounts a Pickable of each of `blocks`, those of the old side within a removed run, as DiffMarkdown
-// shows them.
 function pickables(blocks: Array<{ start: number; end: number; old: boolean }>): HTMLElement {
   const root = document.createElement("div");
   document.body.append(root);

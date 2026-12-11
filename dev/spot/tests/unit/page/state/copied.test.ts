@@ -7,7 +7,6 @@ beforeEach(() => {
   jest.useFakeTimers();
 });
 
-// Each notice goes before the next case.
 afterEach(() => {
   jest.advanceTimersByTime(1000);
   jest.useRealTimers();

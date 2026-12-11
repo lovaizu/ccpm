@@ -15,10 +15,9 @@ import { nameOf } from "./place";
  * Shows the comment `draft` on the lines in `range` of the file at `path`, of its pull request's
  * diff where `onDiff` is true, on the whole file where `range` is undefined, or, named Ask Claude
  * Code, on no file where `path` is undefined too, calling `onDraft` with each change the user makes
- * to it, below the text that the user selected on those lines as a quote, where `range` holds it.
- * Sending it by its key, as MessageForm sends, calls `onSent` with the id of the thread it opened
- * once the server holds it, and notifies the user once the session has taken it, or of why where
- * it didn't. Cancel calls `onCancel`.
+ * to it. Sending it by its key, as MessageForm sends, calls `onSent` with the id of the thread it
+ * opened once the server holds it, and notifies the user once the session has taken it, or of why
+ * where it didn't. Cancel calls `onCancel`.
  */
 export default function CommentForm(props: {
   path: string | undefined;

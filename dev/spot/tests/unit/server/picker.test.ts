@@ -201,8 +201,6 @@ test("Given a message from the page of another kind, when a part is clicked, the
   expect(heard).toEqual(["click"]);
 });
 
-// A slide that the source writes, with its heading and a paragraph, then a paragraph of no mark, as
-// one that the file's own script draws.
 function showSlide(): void {
   document.body.innerHTML =
     '<section data-spot-at="1:1">\n  <h1 data-spot-at="2:3"><em>Deck</em></h1>\n  ' +

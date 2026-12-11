@@ -1,11 +1,5 @@
-// How the text that a comment asks about looks: as a quote in Claude Code's answers looks, so that
-// the developer reads it as the words quoted.
 import { classOf } from "./prose";
 
-/**
- * Shows `text` as a quote, its lines broken as written, scrolling within a few lines' height where
- * it runs longer.
- */
 export default function Quote(props: { text: string }) {
   return (
     <blockquote
