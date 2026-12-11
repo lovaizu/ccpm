@@ -25,15 +25,18 @@ skill, says why the page looks as it does. The values are in the tokens of
   and the comment still names its source lines, so Claude Code finds the place. A few words selected
   with the mouse, on any view, open the comment form on them at once, as the developer selects text
   on the page only to ask about it, and the comment names the lines from the first of the selection
-  to its last. Each thread is a card in a lane beside its element, as Google Docs keeps its
-  comments, and the lane lies beside the file, not over it, so a long talk never hides what it's
-  about. An HTML file keeps its clicks, so its links and a deck's slides work as in a browser, and
-  **Point** in the file's header makes the next click a pick, as a browser's element picker does.
-  While it's on, the element under the pointer lights in the pink with a 2px edge, as it marks what
-  a press picks, and a pick or Esc turns it off. Text selected in an HTML file needs no Point: the
-  click that ends the selection opens the form, and a later click while the text stays selected,
-  such as on a deck's Next, only works as in a browser. The threads of an HTML file lie beside the
-  file's header, as the page can't see where the frame lays out each element.
+  to its last. The selected words go to the clipboard too, as a terminal copies on selection, since
+  the form takes the focus and the keys that copy, and a short word says so for a second over the
+  point where the drag ended, where the developer's eyes are. Each thread is a card in a lane beside
+  its element, as Google Docs keeps its comments, and the lane lies beside the file, not over it, so
+  a long talk never hides what it's about. An HTML file keeps its clicks, so its links and a deck's
+  slides work as in a browser, and **Point** in the file's header makes the next click a pick, as a
+  browser's element picker does. While it's on, the element under the pointer lights in the pink
+  with a 2px edge, as it marks what a press picks, and a pick or Esc turns it off. Text selected in
+  an HTML file needs no Point: the click that ends the selection opens the form, and a later click
+  while the text stays selected, such as on a deck's Next, only works as in a browser. The threads
+  of an HTML file lie beside the file's header, as the page can't see where the frame lays out each
+  element.
 - **The code reads as it does in the developer's editor.** The code takes the system's monospace
   face and Catppuccin's colors, Latte on a light page and Mocha on a dark one, as an editor colors
   it. The page carries only the languages common in repositories, so every copy of spot stays small.

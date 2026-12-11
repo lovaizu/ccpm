@@ -57,6 +57,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "A mouse selection of text that opens the comment form also copies the selected text to the clipboard at once, as herdr and iTerm2 copy on selection, and a short notice such as Copied shows for a moment near the selection, on the source, the rendered Markdown, an HTML file, and the pull request's diff alike; spot's README, CHANGELOG, and design documents say so where they tell the selection.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -2,6 +2,7 @@
 // and the page the address names in the rest.
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { createMemo, Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
+import CopiedNotice from "../elements/CopiedNotice";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
 import IconButton from "../elements/IconButton";
@@ -15,6 +16,7 @@ import ContextUsed from "../features/session/ContextUsed";
 import SessionBranch from "../features/session/SessionBranch";
 import SessionLink from "../features/session/SessionLink";
 import { LANGUAGE_NAMES, nextLanguage, t } from "../i18n/language";
+import { copiedAt } from "../state/copied";
 import { pathsOfFiles } from "../state/files";
 import { readKeys } from "../state/keys";
 import { useKeptMode, useMode } from "../state/mode";
@@ -141,6 +143,7 @@ export default function SpotLayout(props: ParentProps) {
           </Panes>
         </div>
         <Notifications />
+        <CopiedNotice at={copiedAt()} />
       </div>
     </Preferences>
   );

@@ -10,6 +10,7 @@ import {
 import { createEffect, onSettled, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import { t } from "../../i18n/language";
+import { copySelected } from "../../state/copied";
 import type { LineRange } from "../../state/feedback";
 import { useScheme } from "../../state/preferences";
 import type { Diff } from "../../state/pullRequest";
@@ -80,11 +81,13 @@ export default function DiffLines(props: {
     onLineClick: pick,
     onLineNumberClick: pick,
   });
-  const selectText = () => {
+  const selectText = (event: MouseEvent) => {
     const shown = shownRows();
     const now = selected();
     const lines = shown && now && linesSelected(now, framesOfDiff(shown));
-    if (lines !== undefined) props.onSelect(lines);
+    if (lines === undefined) return;
+    void copySelected(lines.text, { x: event.clientX, y: event.clientY });
+    props.onSelect(lines);
   };
   onSettled(() => () => view.cleanUp());
   createEffect(

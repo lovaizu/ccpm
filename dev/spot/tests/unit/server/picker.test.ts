@@ -224,8 +224,11 @@ function select(start: Node, startOffset: number, end: Node, endOffset: number):
 const press = (element: Element | null) =>
   element?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
 
+// Where in the frame's viewport the user lets the mouse go, in CSS pixels.
+const LET_GO = { x: 140, y: 32 };
+
 // The user presses the mouse at `start`, drags it to `end`, each a text and an offset in it, and
-// lets go.
+// lets go at LET_GO.
 function selectAndClick(
   start: Node,
   startOffset: number,
@@ -235,13 +238,21 @@ function selectAndClick(
   press(start.parentElement);
   const common = select(start, startOffset, end, endOffset).commonAncestorContainer;
   const target = common instanceof HTMLElement ? common : common.parentElement;
-  return toldAfter(() => target?.click());
+  const click = new MouseEvent("click", { bubbles: true, clientX: LET_GO.x, clientY: LET_GO.y });
+  return toldAfter(() => target?.dispatchEvent(click));
 }
 
-test("Given Point off, when a click ends a selection of a few words in a paragraph, then the page is told the marks of the elements that hold them, nearest first, as both the first and the last, with the words and the source the frame shows, and the file's own handler hears the click", async () => {
+test("Given Point off, when a click ends a selection of a few words in a paragraph, then the page is told the marks of the elements that hold them, nearest first, as both the first and the last, with the words, the source the frame shows, and the point where the click let go, and the file's own handler hears the click", async () => {
   showSlide();
   expect(await selectAndClick(textOf("p"), 4, textOf("p"), 7)).toEqual([
-    { spot: "selected", first: ["3:3", "1:1"], last: ["3:3", "1:1"], text: "two", shown: SHOWN },
+    {
+      spot: "selected",
+      first: ["3:3", "1:1"],
+      last: ["3:3", "1:1"],
+      text: "two",
+      shown: SHOWN,
+      ...LET_GO,
+    },
   ]);
   expect(heard).toEqual(["pointerdown", "click"]);
 });
@@ -255,6 +266,7 @@ test("Given Point off, when a click ends a selection from the heading into the p
       last: ["3:3", "1:1"],
       text: "eck\n  One",
       shown: SHOWN,
+      ...LET_GO,
     },
   ]);
 });
@@ -262,14 +274,21 @@ test("Given Point off, when a click ends a selection from the heading into the p
 test("Given Point off, when a click ends a selection of the heading that ends where the paragraph starts, as a triple click leaves it, then the page is told the heading's marks as the last, with the heading's text alone", async () => {
   showSlide();
   expect(await selectAndClick(textOf("em"), 0, textOf("p"), 0)).toEqual([
-    { spot: "selected", first: ["2:3", "1:1"], last: ["2:3", "1:1"], text: "Deck", shown: SHOWN },
+    {
+      spot: "selected",
+      first: ["2:3", "1:1"],
+      last: ["2:3", "1:1"],
+      text: "Deck",
+      shown: SHOWN,
+      ...LET_GO,
+    },
   ]);
 });
 
 test("Given Point off, when a click ends a selection of text that no marked element holds, then the page is told no marks, with the text", async () => {
   showSlide();
   expect(await selectAndClick(textOf("#drawn"), 0, textOf("#drawn"), 5)).toEqual([
-    { spot: "selected", first: [], last: [], text: "plain", shown: SHOWN },
+    { spot: "selected", first: [], last: [], text: "plain", shown: SHOWN, ...LET_GO },
   ]);
 });
 
@@ -327,7 +346,14 @@ test("Given a click that ended a selection told the page, when a click ends a se
   await selectAndClick(textOf("p"), 4, textOf("p"), 7);
   told = [];
   expect(await selectAndClick(textOf("p"), 0, textOf("p"), 3)).toEqual([
-    { spot: "selected", first: ["3:3", "1:1"], last: ["3:3", "1:1"], text: "One", shown: SHOWN },
+    {
+      spot: "selected",
+      first: ["3:3", "1:1"],
+      last: ["3:3", "1:1"],
+      text: "One",
+      shown: SHOWN,
+      ...LET_GO,
+    },
   ]);
 });
 

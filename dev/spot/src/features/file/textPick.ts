@@ -81,7 +81,10 @@ function liveOf(range: AbstractRange, frame: Element): Range {
  * `selected.backward` is true, while `text` keeps the text of all. Gives undefined where the
  * selection holds more than white space of no frame, as a selection in the file's header alone.
  */
-export function linesSelected(selected: Selected, frames: Frame[]): LineRange | undefined {
+export function linesSelected(
+  selected: Selected,
+  frames: Frame[],
+): (LineRange & { text: string }) | undefined {
   const [first] = frames;
   if (first === undefined) return undefined;
   const range = liveOf(selected.range, first.element);

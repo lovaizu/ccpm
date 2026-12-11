@@ -72,7 +72,7 @@ file the user was. The page answers for which source lines a pick or a selection
 for when to show the file again.
 
 A mouse selection of text on any view of a file, the frame's included, opens the comment form on
-it. The page answers for which lines a selection names and what text it carries. The server keeps
+it, and the page copies its text to the clipboard. The page answers for which lines a selection names and what text it carries. The server keeps
 the text with the comment's lines, and the mod gives it in the prompt, so Claude Code reads the
 words that the user selected with the lines that hold them.
 
@@ -218,7 +218,7 @@ sequenceDiagram
     Note over P: the comment form opens on the lines of the nearest marked element
   end
   U->>H: select text with the mouse, while Point is off
-  H->>P: selected, the marks of the elements that hold its first and its last text, the text, and the source shown
+  H->>P: selected, the marks of the elements that hold its first and its last text, the text, the source shown, and where the click let go
   Note over H: The click that ends the selection goes on to the file's own handlers, and a later click while the text stays selected tells nothing
   alt the file's lines differ from the source shown
     Note over P: a note says the file changed, and no form opens
@@ -376,6 +376,13 @@ sequenceDiagram
   words.\
   Over: leaving a drag's text to copy, as spot 0.3.0 did, where issue #203 found the user writing
   out which words of a line or a block they meant.
+- **A selection that opens the form copies its text to the clipboard, and the page writes it, the
+  frame's selection too, at the click that ends it.** The form takes the focus, so the keys that copy
+  no longer reach the selection, and a terminal such as iTerm2 copies on selection alike. The
+  user's click in the frame activates the page as well, by the HTML Standard's user activation, so
+  the page writes on the picker's message in Chromium, Safari, and Firefox.\
+  Over: writing in the frame, which Chromium allows a frame of another origin only by the iframe's
+  `allow="clipboard-write"`, which the file's own scripts would get too.
 - **The prompt gives the selected text after its first line.** The mod ties a turn to its thread by
   the first line whole, and a line break in the text would push the id out of it.
 - **The name of a comment's place, in the form's label and the thread's header, stays its lines,
@@ -494,7 +501,8 @@ sequenceDiagram
   other's window and only a message of the form it knows.** The frame has no origin to name. The
   file's scripts share the frame's window with the picker, so the page takes a message of the
   picker's form from a script of the file as the picker's. Such a message opens at most the comment
-  form, as a pick or a selection does, and reaches nothing else outside the frame.
+  form, as a pick or a selection does, and puts its text on the clipboard as a selection does, and
+  reaches nothing else outside the frame.
 - **The page shows the file again in a new frame once the server reports a change to the file or
   to any file that the frame loaded from the server, at the `#` that the frame's address had, with
   each scrolled element back where it was.** A change to the file's styles or scripts shows too.

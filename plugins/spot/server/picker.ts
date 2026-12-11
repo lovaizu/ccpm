@@ -240,9 +240,10 @@
     true,
   );
 
-  // A click that ends a mouse selection of text tells the page what the selection spans, and goes
-  // on to the file's own handlers, as a click does while Point is off.
-  const tellSelected = () => {
+  // A click that ends a mouse selection of text tells the page what the selection spans, and where
+  // the click let go, near which the page shows that it copied the text, and goes on to the file's
+  // own handlers, as a click does while Point is off.
+  const tellSelected = (click: MouseEvent) => {
     const selection = getSelection();
     if (selection?.isCollapsed !== false) return;
     const [first, ...rest] = textsIn(selection.getRangeAt(0));
@@ -255,6 +256,8 @@
         last: marksOf(last),
         text: selection.toString().trim(),
         shown,
+        x: click.clientX,
+        y: click.clientY,
       },
       "*",
     );
@@ -265,7 +268,7 @@
     (event) => {
       if (!pointing) {
         const range = selectedRange();
-        if (range !== rangeBefore) tellSelected();
+        if (range !== rangeBefore) tellSelected(event);
         rangeBefore = range;
         return;
       }

@@ -141,10 +141,11 @@ prompt. Claude Code reads exactly the lines that you mean, and you write only wh
 them. To comment on a file as a whole, press the plus at the top of the lane.
 
 To ask about a few words, select them with the mouse on any view of a file: its source, a rendered
-Markdown file, an HTML file, or the pull request's diff. The comment form opens on them at once. The
-prompt gives the file's path, the line numbers from the first line of your selection to its last,
-and the text that you selected, so Claude Code answers about those words alone. The thread shows
-that text as a quote, so you see later which words you asked about.
+Markdown file, an HTML file, or the pull request's diff. The comment form opens on them at once, and
+spot copies them to the clipboard, as a terminal copies what you select, since the form takes the
+keys that copy. The prompt gives the file's path, the line numbers from the first line of your
+selection to its last, and the text that you selected, so Claude Code answers about those words
+alone. The thread shows that text as a quote, so you see later which words you asked about.
 
 ### "Can you ask Claude Code something before you open a file?"
 

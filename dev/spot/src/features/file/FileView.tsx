@@ -23,6 +23,7 @@ import { Pane, PaneBorder, Panes } from "../../elements/Panes";
 import Segments from "../../elements/Segments";
 import Toggle from "../../elements/Toggle";
 import { t } from "../../i18n/language";
+import { copySelected } from "../../state/copied";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
 import { changesOf, linesOf } from "../../state/files";
 import { keepWidth, widthOf } from "../../state/preferences";
@@ -248,11 +249,13 @@ function OpenSheet(props: {
     resized();
     return sheet === undefined ? 0 : props.topOf(sheet, element);
   };
-  const openOnSelection = (shown: HTMLElement) => {
+  const openOnSelection = (event: MouseEvent & { currentTarget: HTMLElement }) => {
     const selection = getSelection();
     const selected = selection === null ? undefined : selectedOf(selection);
-    const range = selected && linesSelected(selected, framesIn(shown, props.onDiff));
-    if (range !== undefined) openForm(range);
+    const range = selected && linesSelected(selected, framesIn(event.currentTarget, props.onDiff));
+    if (range === undefined) return;
+    void copySelected(range.text, { x: event.clientX, y: event.clientY });
+    openForm(range);
   };
   return (
     <section class="h-full">
@@ -267,7 +270,7 @@ function OpenSheet(props: {
                   observe(element);
                 }}
                 class={props.fill === true ? "flex h-full flex-col" : undefined}
-                onClick={(event) => openOnSelection(event.currentTarget)}
+                onClick={openOnSelection}
               >
                 <FileHeader
                   path={props.path}
