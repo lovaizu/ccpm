@@ -14,6 +14,7 @@
 ### Fixed
 
 - The page stays where you scrolled it as Claude Code answers.
+- The lane of threads keeps the width you drag its border to.
 
 ## [0.3.0] - 2026-12-10
 

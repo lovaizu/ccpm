@@ -12,7 +12,7 @@ import { linesOf, RECORDS, type PageLine } from "./records";
 
 /** The decision that the report serves. */
 export const DECISION =
-  "Decision: whether spot's golden path, a question with no file open, and the review of a pull request's diff in PR mode hold on its real server and page, so that spot can be released.";
+  "Decision: whether spot's golden path, a question with no file open, the review of a pull request's diff in PR mode, and the width that the user drags the lane of threads to hold on its real server and page, so that spot can be released.";
 
 /** How a Then of a case held: in how many of the case's counted runs, and where in each. */
 type Value = { step: string; passed: number; places: string[] };

@@ -1,0 +1,37 @@
+{
+  "ost": {
+    "outcome": "A spot user who gives feedback on a file sizes the lane of threads as they want it, so that the file and the threads both stay readable while they work.",
+    "opportunities": [
+      {
+        "opportunity": "While I drag the border between the file and the lane of threads, the lane sometimes grows wide all at once, wider than I dragged it.",
+        "solutions": [
+          {
+            "solution": "While the user drags the border between the file and the lane of threads, the lane takes the width that the border shows at each moment, and keeps that width once the drag ends, whatever the lane shows meanwhile, such as a reply that arrives.",
+            "target": true,
+            "assumptions": [
+              "The Playwright test in real Chromium makes the lane grow during a drag on spot 0.3.0's page, so what it reproduces is the fault that the user saw.",
+              "Once fixed, the lane follows the pointer and keeps its width in that test and in the user's drags on the page."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #205.",
+    "The cause is reproduced and found in real Chromium before any fix: once task 001 shows it, the work stops and reports how it reproduces and what causes it to the user, and the means of the fix is settled after that report.",
+    "A Playwright test in real Chromium reproduces the fault, as the unit tests' happy-dom lays nothing out; it drags the border in the state that makes the lane grow, and checks that the lane takes the width that the pointer shows and keeps it once the drag ends.",
+    "The user checks the UX by dragging the border on spot's page; what logic decides is checked by unit tests, and the layout by the Playwright test; the repository's checks pass.",
+    "The fix adds a Fixed line under Unreleased in plugins/spot/CHANGELOG.md and raises no version, as the user releases spot in batches.",
+    "The E2E report that the checks before a push run answers no while task 001's case fails on the page as it is, so task 001 is committed as it ends and pushed with task 002 once the checks pass; no hook is skipped.",
+    "Task 001's Round 1 holds: the lane-width case fails on the page as it is, the lane keeping 504 px during the drag and growing to 1086 px once it ends. What makes it grow goes in the fix's commit and pull request, not in the test, as the test's people need it to fail on the fault and pass once fixed.",
+    "Task 002 was closed as completed by the orchestrator's slip, with nothing made; task 003 takes its place.",
+    "The user decided the fix: Panes resizes a pane to its kept width only when that pane's kept width really changed, and not where the pane already has that width, so that a change of another preference no longer resizes every pane. It doesn't measure the row again before a resize, as that guards a path that hasn't happened.",
+    "The user decided to skip their try on the page, as the Playwright test shows the fix on the steps that reproduce the cause; the target is enough as by /rn:ty. The final check takes out of the whole diff all that is trivial, above all comments that the code shows and a CHANGELOG line longer than one sentence of what the user meets. The user allows the merge once the checks pass.",
+    "The inspector's findings hold: the PR description, which the orchestrator writes, names the cause, the changes, how the fix was shown, and why .rn/ is in it; the E2E README's sentence that the report on records/pilot/ answers yes, true again, comes back."
+  ],
+  "rn": "0.16.0"
+}
