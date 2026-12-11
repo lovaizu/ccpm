@@ -1,7 +1,6 @@
-"""Decides whether a JSON value holds to the form that one of rn's schemas gives, once its reader
-brings it into that form, such as an older rn's words into this one's, by the keywords of JSON
-Schema that rn's schemas use. A schema that uses another keyword is a fault of rn's own, so it
-refuses that schema rather than pass what it didn't check."""
+"""Whether a record holds to the form that one of rn's schemas gives, by the keywords of JSON Schema
+that rn's schemas use. A schema that uses another keyword is a fault of rn's own, which the check
+refuses rather than pass what it didn't check."""
 
 from __future__ import annotations
 
@@ -22,8 +21,6 @@ _TYPES: dict[str, tuple[type, ...]] = {
     "boolean": (bool,),
     "null": (type(None),),
 }
-# The keywords that rn's schemas use, those that say what a value takes and those that only say
-# what it is.
 _CHECKED = {
     "type",
     "required",
@@ -37,16 +34,13 @@ _CHECKED = {
     "pattern",
     "$ref",
 }
+# Keywords that say only what a value is, not what it takes, so they hold nothing to check.
 _TOLD = {"$schema", "title", "description", "definitions", "$defs"}
 
 
 def held(
     path: str, schema_path: str, what: str, read_as: Callable[[Any], Any] | None = None
 ) -> dict[str, Any]:
-    """A file that one of rn's roles or scripts wrote, checked against its schema once `read_as`
-    brings it into the schema's form, such as an older rn's words into this one's. `what` names the
-    file in the message, such as `the steering`. Raises Wrong where no file lies there, it isn't
-    JSON, or it leaves its schema."""
     try:
         with open(path, encoding="utf-8") as f:
             value = json.load(f)
@@ -69,9 +63,6 @@ def read(path: str) -> dict[str, Any]:
 
 
 def faults(value: Any, schema_path: str) -> list[str]:
-    """Each place where the value leaves the schema's form, as `<JSON Pointer>: <what it takes>`,
-    `/` for the value whole. Raises ValueError where the schema uses a keyword that this module
-    doesn't check."""
     root = read(schema_path)
     return _Check(os.path.dirname(schema_path), root).faults(value, root, "")
 

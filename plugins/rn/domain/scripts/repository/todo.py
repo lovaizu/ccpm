@@ -1,7 +1,6 @@
-"""Decides what the work still has to fill in what it makes: each line marked `TODO(rn@ccpm):` that
-its branch adds to the repository beside the default branch, committed or not, outside rn's own
-`.rn/`, as the work marks so each deliverable's part that a later task makes, while a plain `TODO:`
-is someone else's note, such as one in a library that a build brings in."""
+"""What the work still has to fill in what it makes, by the mark that it puts on each part that a
+later task makes. A plain `TODO:` is someone else's note, such as one in a library that a build
+brings in, so only rn's own mark counts."""
 
 from __future__ import annotations
 
@@ -16,7 +15,7 @@ from host import Host
 # so no line of rn's own source holds it whole and stops the hand-over of a work that changes it.
 _OWNER = "rn@ccpm"
 MARK = f"TODO({_OWNER}):"
-# Words that only name the mark, without it or quoted as code, pass.
+# A mark quoted as code only names it, such as in a document about it.
 _MARKED = re.compile(r"(?<!`)\b" + re.escape(MARK))
 # Where a hunk of `git diff --unified=0` starts in the new file: `@@ -a,b +c,d @@`.
 _HUNK = re.compile(r"^@@ -\S+ \+(\d+)")
@@ -24,9 +23,6 @@ _MADE = [".", ":(exclude).rn"]
 
 
 def left(worktree: str, host: Host) -> list[str]:
-    """Each line marked `TODO(rn@ccpm):` that the worktree adds beside where its branch left the
-    default branch of `origin`, committed or not, as `<path>:<line>: <its words>`. Raises Missing
-    where `origin` names no default branch."""
     base = _base(worktree, host)
     diff = host(["git", "diff", "--unified=0", "--no-color", base, "--", *_MADE], worktree).out
     found = _added(diff)

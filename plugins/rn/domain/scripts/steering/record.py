@@ -1,6 +1,4 @@
-"""Decides what each change makes of the work's steering: the orchestrator's aim taken in, each task
-that the aim says is completed closed as completed, each task moved on by the result of its next
-role, and the stage that the target reaches once no task is left."""
+"""What each change makes of the work's steering."""
 
 from __future__ import annotations
 
@@ -22,11 +20,7 @@ _WAY = ("next", "evaluated", "entry")
 def taken_in(
     steering: Steering | None, aim: dict[str, Any], closed: list[dict[str, Any]]
 ) -> tuple[Steering, list[dict[str, Any]]]:
-    """The steering with the orchestrator's aim taken in, and the tasks it closes: those that the
-    aim says are completed, then those that it leaves out, canceled. A new task's id is one past
-    every id that the work has held, as an id is never given again. Raises Wrong where the aim asks
-    what the work can't do, such as changing a stage, which only `marked` writes, saying what to
-    give instead."""
+    """An id is never given again, and a stage is written by `marked` alone."""
     held_stages = _stages(steering["ost"]["opportunities"]) if steering else {}
     for words, stage in _stages(aim["ost"]["opportunities"]).items():
         if stage != held_stages.get(words):
@@ -57,7 +51,6 @@ def taken_in(
 
 
 def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """The target solution, else None."""
     for each in opportunities:
         for solution in each.get("solutions", []):
             if solution.get("target"):
@@ -107,8 +100,6 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[st
 def moved(
     steering: Steering, results: dict[str, dict[str, dict[str, Any]]]
 ) -> tuple[Steering, list[dict[str, Any]]]:
-    """The steering with each task moved on by its next role's result, `results` holding them by
-    task and role, and the tasks that ended, completed."""
     marked = copy.deepcopy(steering)
     left, completed = [], []
     for each in marked["tasks"]:
@@ -142,7 +133,6 @@ def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
 
 
 def marked(steering: Steering, stage: str) -> Steering:
-    """Raises Wrong where the stage is none of STAGE or the tree holds no target."""
     if stage not in STAGE:
         raise Wrong(f"{stage!r} isn't a stage of the work; give one of {', '.join(STAGE)}")
     held = copy.deepcopy(steering)

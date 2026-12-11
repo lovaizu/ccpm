@@ -1,5 +1,5 @@
-"""Decides steering's command line: its subcommands, what each takes and prints, and the exit code
-by which whoever ran it reads its result."""
+"""steering's command line, by which the orchestrator writes where the work stands and reads
+what's due."""
 
 from __future__ import annotations
 
@@ -27,13 +27,8 @@ usage: steering aim <work>   (the aim on stdin)
 def main(
     argv: Sequence[str], cwd: str, plugin_root: str, stdin: Callable[[], str], host: Host
 ) -> Answer:
-    """`steering`'s answer to the arguments, run from `cwd`. No subcommand commits or pushes, as
-    the orchestrator does so at each role's end and at each other end of a purpose. Besides the
-    steering, `aim` writes `closed.json` and removes the closed tasks' Rounds and Fixes, and `start`
-    makes a Round's or Fix's folder with its `problem.md` or `judges-by.json`. Each first checks
-    the records that another rn wrote in this rn's form, so that no step meets a record of another
-    form part way. `mark` refuses `trying` and `inspected` while a
-    `TODO(rn@ccpm):` is left, as each marks a part still to make. A refusal changes nothing."""
+    """No subcommand commits or pushes, as the orchestrator does so at each role's end and at each
+    other end of a purpose."""
     if not argv or argv[0] not in _SUBCOMMANDS or len(argv) != _SUBCOMMANDS[argv[0]][1]:
         return 2, "", USAGE
     aligned = answered("steering", lambda: _aligned(of_folder(cwd, argv[1]), plugin_root))
@@ -57,6 +52,7 @@ def main(
 
 
 def _aligned(work: WorkPlace, plugin_root: str) -> Answer:
+    """So that no step meets a record that another rn wrote in another form part way."""
     if not os.path.isfile(work.steering):
         return 0, "", ""
     schemas = os.path.join(plugin_root, "domain", "schemas")
@@ -150,6 +146,7 @@ def _lines(lines: list[str]) -> str:
     return "".join(f"{each}\n" for each in lines)
 
 
+# The stages that claim each part made, which a part still marked to make belies.
 _MADE = {"trying", "inspected"}
 _SUBCOMMANDS: dict[str, tuple[Callable[[WorkPlace, list[str], str], Answer], int]] = {
     "aim": (_due, 2),

@@ -1,7 +1,6 @@
-"""Decides how the work keeps its closed tasks: each task that a role's result or the
-orchestrator's aim completed, or the aim canceled, at `closed.json` beside its steering in the
-order it closed, so that no id is given again, and none of its Rounds and Fixes, as no step reads
-them once the task closes and the pull request holds only the work's changes."""
+"""How the work keeps its closed tasks, so that no id is given again. A closed task keeps none of
+its Rounds and Fixes, as no step reads them once the task closes, and the pull request holds only
+the work's changes."""
 
 from __future__ import annotations
 
@@ -17,7 +16,6 @@ from steering import older, rounds
 
 
 def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
-    """Raises Wrong where closed.json isn't JSON or leaves its schema."""
     if not os.path.isfile(work.closed):
         return []
     schema = os.path.join(schemas, "closed.schema.json")
@@ -26,7 +24,6 @@ def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
 
 
 def added(work: WorkPlace, tasks: list[dict[str, Any]], schemas: str) -> None:
-    """Also removes each task's Rounds and Fixes. Raises Wrong as `held` does."""
     if not tasks:
         return
     with_them = {"tasks": [*held(work, schemas), *tasks]}

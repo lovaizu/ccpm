@@ -40,13 +40,6 @@
   },
   "tasks": [
     {
-      "id": "013",
-      "task": "Cut the comments and docstrings of plugins/rn/'s code by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
-      "kind": "code",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "016",
       "task": "Cut the comments and docstrings of dev/checks/ and the repository's own hooks, workflows, and config outside lovaizu/repofiles' files by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
       "kind": "code",

@@ -1,6 +1,4 @@
-"""Decides what starting a task's next role makes and gives: a Round or Fix to work in, as
-the steering's entry names it, new for a role that starts its own, and the same where a stop left
-it with no result; and all that the role is given there, which the orchestrator hands it as it
+"""What starting a task's next role makes and gives, which the orchestrator hands the role as it
 stands."""
 
 from __future__ import annotations
@@ -22,12 +20,9 @@ _STAGE = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": r
 def started(
     work: WorkPlace, steering: Steering, task: str, words: str, plugin_root: str
 ) -> tuple[Steering, str]:
-    """The steering with the task's next role started, and the lines that give the role, which the
-    orchestrator hands on as they stand. Makes the Round or Fix to work in. An evaluator gets in
-    `judges-by.json` only what it judges by with the outcome and the target, as it meets only what
-    the people would; a refactorer gets its kind's best practice beside its refactoring's, as a
-    refactoring keeps the form that its kind's template gives. Raises Wrong where the task can't
-    start, saying what to give."""
+    """An evaluator gets only what it judges by, with the outcome and the target, as it meets only
+    what the people would. A refactorer gets its kind's best practice beside its refactoring's, as
+    a refactoring keeps the form that its kind's template gives."""
     each = _task(steering, task)
     root = rounds.folder_of(work, task)
     role = each.get("next", "generator")

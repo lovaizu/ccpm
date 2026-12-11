@@ -31,9 +31,6 @@ TURNED_DOWN = (
 
 
 def main(argv: Sequence[str], given: str) -> Answer:
-    """`permission requested`'s answer to Claude Code's input of PermissionRequest: the decision
-    that denies the prompt with TURNED_DOWN where an agent of rn or a conversation that runs rn
-    meets it, else nothing, which leaves the prompt to the user."""
     if list(argv) != ["requested"]:
         return 2, "", USAGE
     hook = json.loads(given)

@@ -1,7 +1,5 @@
-"""Decides what rn's hook does once one of rn's roles ends, so that no instruction to a role or
-restart of it holds what must happen every time. The roles of other tasks keep it waiting on
-nothing but the moment another such hook writes the steering, as roles of different tasks run side
-by side."""
+"""What rn's hook does once one of rn's roles ends, so that no instruction to a role or restart of
+it holds what must happen every time."""
 
 from __future__ import annotations
 
@@ -24,12 +22,7 @@ _ROLES = {"generator", "refactorer", "evaluator", "fixer"}
 
 
 def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
-    """`role ended`'s answer to Claude Code's input of SubagentStop, which does nothing for an agent
-    other than rn's roles that write a result. The role's Round or Fix is the one whose result the
-    last line of its reply names by its absolute path, as Claude Code tells the hook nothing else of
-    the work that the role served. 2 where that line names none, or a result there leaves its
-    schema, changing nothing, so that Claude Code keeps the role going with the message until it
-    holds; else the task moves on by the result, and the Round's or Fix's trial folder goes."""
+    """2 keeps the role going with the message until its result holds."""
     if list(argv) != ["ended"]:
         return 2, "", USAGE
     hook = json.loads(given)
@@ -37,6 +30,7 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     if role not in _ROLES:
         return 0, "", ""
     name = rounds.RESULTS[role][0]
+    # Claude Code tells the hook of the work that the role served only by the role's reply.
     served = _served(str(hook.get("last_assistant_message") or ""), name)
     if served is None:
         says = (

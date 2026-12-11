@@ -8,7 +8,6 @@ _AFTER = {None: "hand-over", "trying": "trying", "enough": "inspect", "inspected
 
 
 def due(steering: Steering) -> list[str]:
-    """What waits now, a line each, its words apart by a tab."""
     found = aimed(steering["ost"]["opportunities"])
     if found is None:
         return ["weigh"]

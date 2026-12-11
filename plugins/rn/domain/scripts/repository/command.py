@@ -1,5 +1,5 @@
-"""Decides repository's command line: its subcommands, what each takes and prints, and the exit
-code by which whoever ran it reads its result."""
+"""repository's command line, by which the orchestrator and each role act on the user's
+repository."""
 
 from __future__ import annotations
 
@@ -21,8 +21,6 @@ usage: repository new <slug>
 
 
 def main(argv: Sequence[str], cwd: str, plugin_root: str, host: Host) -> Answer:
-    """`repository`'s answer to the arguments, run from `cwd` in the user's repository, each folder
-    that it prints absolute."""
     if not argv or argv[0] not in _SUBCOMMANDS or len(argv) - 1 != _SUBCOMMANDS[argv[0]][1]:
         return 2, "", USAGE
     subcommand = _SUBCOMMANDS[argv[0]][0]

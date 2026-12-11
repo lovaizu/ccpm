@@ -1,6 +1,4 @@
-"""Decides how each of rn's commands says what stopped it: a fault of the input that whoever ran it
-can mend, a thing outside the work that's missing, or a step that couldn't run; and how each ends,
-with what it prints and the exit code it gives."""
+"""How each of rn's commands says what stopped it, so that whoever ran it knows who can clear it."""
 
 from __future__ import annotations
 
@@ -8,29 +6,22 @@ import sys
 import traceback
 from typing import Callable, NoReturn
 
-# What a command's `main` gives: the exit code, what goes to stdout, and what goes to stderr.
 Answer = tuple[int, str, str]
 
 
 class Wrong(Exception):
-    """An input from outside that a command refuses, such as a file that isn't JSON, said so that
-    whoever ran the command can mend it: which file or argument, what's wrong, and what it takes.
-    The command gives 1."""
+    """A fault of an input from outside, said so that whoever ran the command can mend it."""
 
 
 class Missing(Exception):
-    """Something outside the work that a command needs and doesn't find, such as a git repository
-    or a remote to push to, said so that the user can clear it. The command gives 1."""
+    """Something outside the work that a command needs, said so that the user can clear it."""
 
 
 class CantRun(Exception):
-    """What kept a command from doing what it names, such as git failing, so that it claims nothing
-    it didn't do. The command gives 2."""
+    """A step that couldn't run, said so that the command claims nothing it didn't do."""
 
 
 def answered(script: str, call: Callable[[], Answer]) -> Answer:
-    """The call's answer, or that of a fault it raises, with `<script>: <what's wrong>` on stderr.
-    Any other error passes through."""
     try:
         return call()
     except (Wrong, Missing) as wrong:
@@ -40,9 +31,8 @@ def answered(script: str, call: Callable[[], Answer]) -> Answer:
 
 
 def end(main: Callable[[], Answer]) -> NoReturn:
-    """Ends the process with the answer of `main`. An error that no fault names ends it with 2 and
-    its traceback, as the role that ran it reads 2 as a step that couldn't run, which a rerun runs
-    no better, and 1 as a fault of its input to mend."""
+    """An error that no fault names counts as a step that couldn't run, as the role that ran the
+    command mends only a fault of its input, and a rerun runs no better."""
     try:
         code, printed, said = main()
     except Exception:  # noqa: BLE001 - the entry of each command, where any error ends it.
