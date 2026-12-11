@@ -25,9 +25,8 @@ and math as written, so you review it without a browser translator.
 
 - spot doesn't review a pull request other than your branch's: check out the other one's branch,
   such as by `gh pr checkout <number>`, and run `/spot:up` there.
-- spot doesn't post your comments on the pull request: the comments and their threads stay in your
-  session and on the page, and only the fixes reach the pull request, as commits that Claude Code
-  pushes.
+- spot doesn't post your comments on the pull request: the comments and their threads stay on the
+  page, and only the fixes reach the pull request, as commits that Claude Code pushes.
 - spot doesn't edit files on the page: Claude Code makes each change as you talk in the thread.
 - spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'
   reviews, use the pull request.
@@ -158,9 +157,12 @@ its answer shows in a thread in that lane. Close the file to see those threads a
 No. Each subagent starts with spot's guide to answering on the page and your comment, and not with
 the conversation of your session. It reads only what a comment on the page needs, so you wait less
 for each answer, and it costs less. Write in the comment what Claude Code needs to know from the
-terminal. As each subagent ends, your session gets your comment and each message of its thread as
-a record, without a turn of its own. When you next talk in the terminal, Claude Code knows what the
-page said and what changed.
+terminal. Each subagent ends with a handover note to your session: what you asked on which file
+and lines, what it changed, and what it left open. The note comes into your session's conversation
+without a turn of its own, so your session's work goes on, and when you next talk in the terminal,
+Claude Code knows what the page said and what changed. `/spot:up` puts in your session's
+conversation that subagents take the page's comments, so your session doesn't take a comment on
+again or write over their changes.
 
 ### "Do you wait for one answer before you send the next comment?"
 

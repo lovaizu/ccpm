@@ -25,6 +25,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Mend spot's README, the CHANGELOG's Unreleased, and plugin.json's description to the user's change of the design at e160f920e: each worker ends with a handover note, what was asked on which file and lines, what it changed, and what is left open, which comes into the session's conversation as it stands; and to no word of talking it through in the same session.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

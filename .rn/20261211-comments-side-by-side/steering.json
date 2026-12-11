@@ -41,9 +41,21 @@
     },
     {
       "id": "003",
-      "task": "Make the mod start a background subagent for each comment with spot's note and the comment in its prompt, and send each reply by $.session.send to the agentId of its thread's worker, which goes on in the conversation it ended with; comments and replies alike one at a time on each file and at once across files and for those on no file; give the workers spot's tool to write to their thread, post each state, add the record of each exchange to the main loop's conversation with no turn as each worker ends, route permission cards and Stop by worker, and drop the prompt submission, the handoff note, the queue of changes, and the quick word; with unit tests at full coverage.",
+      "task": "Make the mod start each comment's worker as spot's agent worker, in the background, with a prompt that holds only the comment and its file and lines, and send each reply by $.session.send to the agentId of its thread's worker, which goes on in the conversation it ended with; comments and replies alike one at a time on each file and at once across files and for those on no file; give the workers spot's tool to write to their thread, post each state, add each worker's handover note, its last message, to the main loop's conversation as it stands with no turn, route permission cards and Stop by worker, and drop the prompt submission, the handoff note, the queue of changes, and the quick word; with unit tests at full coverage.",
       "kind": "code",
       "refactor": "refactor-code"
+    },
+    {
+      "id": "006",
+      "task": "Make spot's agent worker, plugins/spot/agents/worker.md, by rn's prompt best practice: not steps but what spot is, the user's purpose and intent, and what the user expects, so the worker judges on its own: feedback sent one after another is handled as soon as possible; a first word at once, and the result as soon as the file is changed; answers short, in the language of the comment; a choice asked on a card; and a handover note for the main loop at the end: what was asked on which file and lines, what it changed, and what is left open.",
+      "kind": "prompt",
+      "entry": "01-content"
+    },
+    {
+      "id": "007",
+      "task": "Make the part that /spot:up's skill links, which tells the main loop what spot is: workers take the page's comments, change files and commit and push them while the main loop works, and each one's handover note comes into its conversation; so the main loop doesn't take a comment on again nor write over a worker's change.",
+      "kind": "prompt",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -56,7 +68,9 @@
     "Before the hand-over, the orchestrator tries the user's first use on a copy that commits nothing to this branch: three comments in a row, on adjacent lines and on another file, and a reply 'まだ？' while one waits; it reports the seconds to the first word and to the result, the text left in each thread, Waiting/Doing/Done in the thread and on the folded row, and the record in the main loop.",
     "Task 001's Round 1 holds. The walkthrough stays one comment, as How it works already says that comments go side by side and wait on one file; the video taken on 0.3.0 stays until the user decides to take it again, kept as an opportunity.",
     "The user changed the design at 50dc28a85: each worker is a subagent given only spot's note, the comment, and its thread so far, not a fork of the main loop, as a fork reads the main loop's whole conversation at each step and is slow and costly.",
-    "The user changed the design at f427b8ce9: a reply goes by $.session.send to the agentId of its thread's worker, which goes on in the conversation it ended with, and waits in its file's queue as a comment does; no new worker reads the thread again."
+    "The user changed the design at f427b8ce9: a reply goes by $.session.send to the agentId of its thread's worker, which goes on in the conversation it ended with, and waits in its file's queue as a comment does; no new worker reads the thread again.",
+    "The user changed the design at e160f920e: each worker starts as spot's agent worker, whose body is its system prompt and reaches it on every version, with a prompt of the comment and its file and lines alone; worker.md is made by rn's prompt best practice from purpose, intent, and what the user expects, not steps; each worker ends with a handover note that the mod appends as it stands; and /spot:up tells the main loop what spot is in a part its skill links.",
+    "The user asked that worker.md take plugins/rn/domain/orchestrator.md as its reference."
   ],
   "rn": "0.16.0"
 }

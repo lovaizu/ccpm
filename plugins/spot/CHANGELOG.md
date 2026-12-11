@@ -7,7 +7,7 @@
 - Selecting words on a file opens the comment form on those words and copies them.
 - The lane's arrow shows a pink dot where a new answer lies that way.
 - Each comment shows **Waiting**, **Doing**, or **Done** in its thread and on its folded row.
-- Your session gets a record of each comment's exchange without a turn, so Claude Code knows in the terminal what the page said and changed.
+- Each comment's work ends with a handover note in your session's conversation, without a turn: what you asked, what Claude Code changed, and what it left open.
 
 ### Changed
 
