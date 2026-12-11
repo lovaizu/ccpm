@@ -46,11 +46,16 @@
       "next": "fixer"
     },
     {
-      "id": "014",
-      "task": "Mend comments.md so that the session calls `wait` when it puts a comment's work after other work, runs work on different lines of one file at once, gives the answer without waiting on the checks, commit, and push while the user still learns where they fail, and answers in the comment's language every time.",
-      "kind": "prompt",
-      "next": "fixer",
-      "entry": "01-fix"
+      "id": "015",
+      "task": "Show a comment's or reply's result, once it comes, as the newest message at the bottom of its thread, below every comment, reply, and answer that came before it, with unit tests of the logic.",
+      "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "016",
+      "task": "Keep out of a comment's or reply's thread any word of work that isn't that comment's or reply's, such as the interim that tells what the session is busy with, with unit tests of the logic.",
+      "kind": "code",
+      "next": "fixer"
     }
   ],
   "decisions": [
@@ -87,7 +92,10 @@
     "The user decided that waiting its turn and worked on also show on a closed thread, by the mark beside the lines and on the closed card, not only inside the open thread.",
     "The user decided that changes to different lines of one file don't clash, so their work goes at once; only work on the same lines or the same sentence goes together or in order. In the try (session 09f37e2f) the session put comments on README lines 7-8, 9-10, and 11-12 in a row as one part.",
     "The user decided that an answer's speed comes first: in the try each one-sentence rewrite took its subagent about 2 minutes, most of it the repository's checks, commit, and push, while the user waited. The answer doesn't wait on the checks, commit, and push, and the user still learns where they fail.",
-    "In the try the session once answered a Japanese comment in English, right after writing its subagent's prompt in English (session 09f37e2f, 06:45:48), though comments.md says each answer is in its comment's language."
+    "In the try the session once answered a Japanese comment in English, right after writing its subagent's prompt in English (session 09f37e2f, 06:45:48), though comments.md says each answer is in its comment's language.",
+    "The user decided that a result shows, once it comes, as the newest message at the bottom of its thread. In the try, each of the three results was put as the answer of the thread's first comment, above the later replies 「まだ？」 and their answers, so the bottom of the thread still read 「まだ始めていません」 and the user saw no result.",
+    "The user decided that a comment's thread holds no word of work that isn't that comment's: in the try, the interims of 9adca1f4 and 730f3638 told of the work on other comments, such as 「今は README.md の 7〜8 行目のコメントに取りかかっています」.",
+    "The user decided that the README rewrites that the try's subagents pushed to this branch (8d9d773bf, 59adbe1fe, 2af9b10b2) lie outside this pull request and are reverted."
   ],
   "rn": "0.16.0"
 }

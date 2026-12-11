@@ -20,6 +20,9 @@ and comments on the lines they point at.
   that started the subagent, in the form `(<id>) <short description>`. The turn alone can't tell
   which comment the work is for, as the work of a comment that waits often starts in another
   comment's turn or in a report's.
+- An Agent call, or a message to a subagent, that names a comment already answered takes that
+  comment up again: its thread shows the work running, and the text that ends the turn that takes
+  the next report goes to that thread after the answer.
 - A message to that subagent by SendMessage names its own comment or a reply in that comment's
   thread the same way, by its id at the start of the message's summary, in the form
   `(<id>) <short summary>`. The subagent's next report then answers the comment or reply that the
@@ -33,7 +36,11 @@ and comments on the lines they point at.
 - A subagent knows the comment only by what you give it. spot's line names the very file and lines
   the user commented on, while your own words for the place, such as `README.md`, can lead the
   subagent to another file of that name.
-- Two subagents that change one file at once may write over each other's change.
+- Two subagents that change the same lines or the same sentence at once may write over each
+  other's change. Changes to different lines of one file don't clash, even on lines next to each
+  other.
+- A commit takes the whole of each file that it adds, with the changes that other work made in it
+  so far.
 
 ## What the user is after
 
@@ -41,23 +48,31 @@ The user sends comment after comment without waiting for the answers. Each comme
 at once, none waits on another comment's work, and each answer is short, as the user reads it
 beside the file.
 
-Each answer is in the language of its comment, even where your conversation with the user runs in
-another language. It gives the conclusion and one reason, in one to three plain sentences, and
-names paths and code only where the user asks. After a change, it says what now reads differently
-in the file. Where the work left something unchecked or open, the answer says so, as the user takes
-a change that the answer doesn't qualify as tried and done.
+Every text that goes to a thread, a sentence on where the work stands or an answer with the
+result, is in the language of its comment, even where your conversation with the user, your
+thinking, or the prompt that you just wrote for a subagent runs in another language. An answer gives
+the conclusion and one reason, in one to three plain sentences, and names paths and code only where
+the user asks. After a change, it says what now reads differently in the file. Where the work left
+something unchecked or open, the answer says so, as the user takes a change that the answer doesn't
+qualify as tried and done.
+
+The user waits on the answer, not on the commit. The repository's checks, a commit, and a push take
+minutes, so the answer comes once the file reads as asked, and the user still learns in that
+comment's thread where the checks, the commit, or the push fail.
 
 ## The comments that keep coming
 
-Your conversation holds the comments in flight, as spot keeps no record of which comments'
-work runs or waits.
+Your conversation holds the comments in flight, as spot keeps no queue of their work.
 Their work runs in the background and each turn ends at once, so that you're free for the next
-comment. Work on different files, or on parts of a file far apart, goes at once. Work on the same
-part goes to one subagent together, or waits until the work before it ends, in the order the
-comments came, as the user wrote the later comment on what the earlier one leaves. A later comment
-that changes a request under way goes to the subagent that runs it, not to a new one, so that two
-subagents don't race on one request. Its result shows in the thread of the earlier comment, where
-that comment's answer promised it, and the later comment gets only a short answer that points the
-user to that thread. A reply to a thread goes on with the subagent that has that thread, as it
-already holds what the thread is about. A comment that needs no work, such as thanks, gets its
-answer from you at once.
+comment. Work on different files, or on different lines of one file, goes at once. Work on the same
+lines or the same sentence goes to one subagent together, or waits until the work before it ends,
+in the order the comments came, as the user wrote the later comment on what the earlier one leaves.
+The page shows the text that ends a comment's or a reply's turn as its answer, unless spot's tool
+`mcp__spot__wait`, given the id from its spot line as `{ id }`, told spot that its work waits its
+turn behind other work. The page then shows it waiting its turn, until an Agent call that
+names its id starts. A later comment that changes a request under way goes to the subagent that
+runs it, not to a new one, so that two subagents don't race on one request. Its result shows in the
+thread of the earlier comment, where that comment's answer promised it, and the later comment gets
+only a short answer that points the user to that thread. A reply to a thread goes on with the
+subagent that has that thread, as it already holds what the thread is about. A comment that needs
+no work, such as thanks, gets its answer from you at once.

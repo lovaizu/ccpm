@@ -154,10 +154,10 @@ comment and reply of the thread, as if you had typed it there.
 ### "Do you wait for one answer before you send the next comment?"
 
 No. Claude Code answers each comment at once with a sentence on where it stands, then works on it
-while you go on commenting. The work on different files, or on parts of one file far apart, goes
-side by side, and each answer comes back in its own thread. Comments on the same part go together,
-or one after another in the order you sent them, so each change builds on the one before it. While
-a comment waits, the terminal shows no error.
+while you go on commenting. The work on different files, or on different lines of one file, goes
+side by side, and each answer comes back in its own thread. Comments on the same lines or the same
+sentence go together, or one after another in the order you sent them, so each change builds on the
+one before it. While a comment waits, the terminal shows no error.
 
 Where a later comment changes work still under way for an earlier one, the result shows in the
 earlier comment's thread, and the later comment gets a short answer that points you there.
