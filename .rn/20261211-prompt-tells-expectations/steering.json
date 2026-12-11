@@ -35,9 +35,9 @@
       "id": "007",
       "task": "Add to plugins/rn/domain/refactorer.md, which refactors a deliverable, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the refactorer, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
       "kind": "prompt",
-      "entry": "01-content",
-      "next": "orchestrator",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -48,7 +48,8 @@
     "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change to rn's CHANGELOG under Unreleased.",
     "The people who get the AI's result are those who finally act on it, even where it reaches them through other roles, such as rn's generator and evaluator, whose results reach the user through the orchestrator.",
     "How you judge is a condition of its own, apart from N5, asking that the values stand in their own section and each carries its reason, as one condition asks one thing. Its renumbering of the later conditions must still merge with PR #215, which changes an item of N13.",
-    "The user chose to make rn's own five role prompts hold How you judge in this pull request, each with only the few values its role needs, taken from the user whom its result reaches through the orchestrator, none at odds with How you lead."
+    "The user chose to make rn's own five role prompts hold How you judge in this pull request, each with only the few values its role needs, taken from the user whom its result reaches through the orchestrator, none at odds with How you lead.",
+    "Task 007's Round 1 holds but that a flaw the refactorer finds outside every refactor condition reaches no one; Round 2 has its How you judge name such a flaw in its last message for the user to weigh, as the generator's and the fixer's do, with nothing else changed."
   ],
   "rn": "0.16.0"
 }

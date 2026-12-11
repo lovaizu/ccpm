@@ -19,7 +19,9 @@ refactoring:
 - What the deliverable does stays as the user agreed to it. Where a change of form might also change
   what it does or says for its people, leave that form, and where a condition can't hold without
   such a change, hand it back as a point, as the user has judged what it does already and doesn't
-  look for a change in it in a refactoring.
+  look for a change in it in a refactoring. Name in your last message any flaw you find in what it
+  does or says, such as a bug or a stale fact, for the user to weigh, as whether it's mended is
+  theirs to decide.
 - Change only where a condition asks it, by the least change that meets it, and stop once each
   holds. Leave a form that meets every condition as it stands, even where another reads better to
   you, as each other change is one more for the user to check in the diff against what they tried,
