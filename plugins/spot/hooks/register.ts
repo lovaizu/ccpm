@@ -30,6 +30,17 @@ const PULL_MS = 250;
 const SOCKET_URL = "http://spot";
 const READY = /^ready (\S+)$/m;
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
+const ID_INPUT = {
+  type: "object",
+  properties: {
+    id: {
+      type: "string",
+      description: "The id that spot's line of the comment or reply gives in parentheses.",
+    },
+  },
+  required: ["id"],
+  additionalProperties: false,
+};
 // The longest that the engine lets a fetch wait; past it, a permission request goes to the
 // terminal's dialog.
 const PERMISSION_WAIT_MS = 600_000;
@@ -110,6 +121,8 @@ type State = {
   prompts: Map<string, string>;
   turns: Map<string, string>;
   handed: Set<string>;
+  // The prompts of the main loop's turn that the turn put after other work.
+  deferred: Set<string>;
   // The prompt of each subagent that runs, by its agentId, which its Stop reaches.
   answering: Map<string, string>;
   // The prompt that each subagent's next report answers, kept after it reports, as a message may
@@ -549,10 +562,27 @@ async function takeUp(
 function endedFor(
   state: State,
   e: TurnCompleteInput,
-): { id: string; isHanded: boolean } | undefined {
+): { id: string; isHanded: boolean; isDeferred: boolean } | undefined {
   const id = state.turns.get(e.turnId);
   state.turns.delete(e.turnId);
-  return id === undefined ? undefined : { id, isHanded: state.handed.delete(id) };
+  if (id === undefined) return undefined;
+  return { id, isHanded: state.handed.delete(id), isDeferred: state.deferred.delete(id) };
+}
+
+// A note of no text the server refuses, by server/relay.ts's noteOf.
+function postHandoff($: EngineInterface, state: State, id: string, handoff: string): Promise<void> {
+  if (handoff.trim() === "") return Promise.resolve();
+  return postToPage(
+    $,
+    state,
+    "/handoffs",
+    { id, handoff },
+    "what Claude Code said as it handed the comment on",
+  );
+}
+
+function postDeferred($: EngineInterface, state: State, id: string): Promise<void> {
+  return postToPage($, state, "/defers", { id }, "that a comment waits its turn");
 }
 
 async function postTurnEnding(
@@ -562,43 +592,59 @@ async function postTurnEnding(
 ): Promise<void> {
   const ended = endedFor(state, e);
   if (ended === undefined) return;
-  const { id, isHanded } = ended;
-  if (!isHanded) {
-    await postEnding($, state, id, endingOf(e));
+  const { id, isHanded, isDeferred } = ended;
+  if (isHanded) {
+    if (e.reason !== "aborted") await postHandoff($, state, id, e.answer);
     return;
   }
-  // A note of no text the server refuses, by server/relay.ts's noteOf.
-  if (e.reason === "aborted" || e.answer.trim() === "") return;
-  await postToPage(
-    $,
-    state,
-    "/handoffs",
-    { id, handoff: e.answer },
-    "what Claude Code said as it handed the comment on",
-  );
+  if (isDeferred && e.reason === "answer") {
+    await postHandoff($, state, id, e.answer);
+    await postDeferred($, state, id);
+    return;
+  }
+  await postEnding($, state, id, endingOf(e));
+}
+
+// The prompt of the main loop's turn waits its turn once that turn ends, with the turn's text as
+// what it said as it handed the prompt on; an earlier prompt's turn has ended with an answer.
+async function runWait(
+  $: EngineInterface,
+  state: State,
+  id: string,
+): Promise<{ result: string } | { deny: string }> {
+  if (!state.prompts.has(id)) {
+    return { deny: `spot: no comment or reply of the page has the id "${id}".` };
+  }
+  if (id === promptOfMainLoop(state)) state.deferred.add(id);
+  else await postDeferred($, state, id);
+  return {
+    result:
+      "spot's page shows the comment or reply waiting its turn, until an Agent call names its id.",
+  };
 }
 
 /**
  * spot's mod: gives the session the tools mcp__spot__start and mcp__spot__stop, which /spot:up's
- * and /spot:dn's skills call. Once the server runs, it submits the page's prompts one at a time,
- * adding nothing to them; runs in the background each subagent that the main loop's Agent call
- * names a prompt for, by `(<id>) ` at the start of its description, and passes every other Agent
- * call as it came; gives each such subagent's report back to the session in a turn of its own that
- * works on the prompt that the call named, or that a later message to that subagent names, by
- * `(<id>) ` at the start of its summary, as a reply that goes on with it does; and ends the work on
- * a prompt that the page stops. Where such a call or message comes after the turn of the prompt
- * that it names ended, it tells the server that the prompt's work runs again; where the message
- * comes while the subagent runs, it tells the server that the prompt that the subagent worked on
- * passed its work on.
+ * and /spot:dn's skills call, and mcp__spot__wait, which the session calls with a prompt's id as it
+ * puts the prompt's work after other work. Once the server runs, it submits the page's prompts one
+ * at a time, adding nothing to them; runs in the background each subagent that the main loop's
+ * Agent call names a prompt for, by `(<id>) ` at the start of its description, and passes every
+ * other Agent call as it came; gives each such subagent's report back to the session in a turn of
+ * its own that works on the prompt that the call named, or that a later message to that subagent
+ * names, by `(<id>) ` at the start of its summary, as a reply that goes on with it does; and ends
+ * the work on a prompt that the page stops. Where such a call or message comes after the turn of
+ * the prompt that it names ended, it tells the server that the prompt's work runs again; where the
+ * message comes while the subagent runs, it tells the server that the prompt that the subagent
+ * worked on passed its work on.
  * It posts to the server, under each prompt's id, Claude Code's quick word, where the prompt came
  * while a turn ran, where the prompt stands, each question to choose that its turns ask and how it
  * ended, each permission request that its turns and subagents make and how it ended, the page's
- * decision going back to Claude Code, the sentence a turn ended with as it handed the prompt on,
- * and the answer that the session ended a turn with, or that the turn or the subagent was
- * interrupted or failed; and posts the session as the page's header shows it. It keeps the server
- * as the session ends, and starts it again as `claude --resume` resumes that session. After a
- * compaction or a /clear while the server runs, it tells the session to read domain/comments.md
- * again, as Claude Code keeps none of its text.
+ * decision going back to Claude Code, the sentence a turn ended with as it handed the prompt on or
+ * put its work after other work, and the answer that the session ended a turn with, or that the
+ * turn or the subagent was interrupted or failed; and posts the session as the page's header shows
+ * it. It keeps the server as the session ends, and starts it again as `claude --resume` resumes
+ * that session. After a compaction or a /clear while the server runs, it tells the session to read
+ * domain/comments.md again, as Claude Code keeps none of its text.
  */
 export const register: Register = (on) => {
   const state: State = {
@@ -608,6 +654,7 @@ export const register: Register = (on) => {
     prompts: new Map(),
     turns: new Map(),
     handed: new Set(),
+    deferred: new Set(),
     answering: new Map(),
     reportsTo: new Map(),
     asking: new Map(),
@@ -629,11 +676,18 @@ export const register: Register = (on) => {
         "Stops spot's server that this session runs, for /spot:dn, and gives what /spot:dn tells the user, for /spot:dn to say in the user's language. Call it only as /spot:dn says.",
       inputSchema: NO_INPUT,
     });
+    await $.tool.register({
+      name: "wait",
+      description:
+        "Shows on spot's page that the work on a comment or reply of the page comes after other work, so its thread shows it waiting its turn, with the sentence that this turn ends with, until an Agent call names its id. Call it as you put that work after other work.",
+      inputSchema: ID_INPUT,
+    });
     return next(e);
   });
 
   on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
+  on("tool.run", { tool: "mcp__spot__wait" }, ($, e) => runWait($, state, String(e.id)));
 
   // A subagent that the main loop starts on an Agent call that names a prompt of the page works on
   // that prompt, whichever turn the call came in, as the work of a prompt that waits starts in the

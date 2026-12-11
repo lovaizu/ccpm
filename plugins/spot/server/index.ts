@@ -18,6 +18,7 @@ import {
   choiceEndOf,
   chosenOf,
   commandOf,
+  deferredOf,
   endingOf,
   handoffOf,
   interimOf,
@@ -316,6 +317,12 @@ function tellThread(
   if (pathname === "/handoffs") {
     return answerMessage(request, handoffOf, ({ id, handoff }) => {
       threads.putHandoff(id, handoff);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/defers") {
+    return answerMessage(request, deferredOf, ({ id }) => {
+      threads.defer(id);
       return NO_CONTENT();
     });
   }

@@ -95,7 +95,8 @@
     "In the try the session once answered a Japanese comment in English, right after writing its subagent's prompt in English (session 09f37e2f, 06:45:48), though comments.md says each answer is in its comment's language.",
     "The user decided that a result shows, once it comes, as the newest message at the bottom of its thread. In the try, each of the three results was put as the answer of the thread's first comment, above the later replies 「まだ？」 and their answers, so the bottom of the thread still read 「まだ始めていません」 and the user saw no result.",
     "The user decided that a comment's thread holds no word of work that isn't that comment's: in the try, the interims of 9adca1f4 and 730f3638 told of the work on other comments, such as 「今は README.md の 7〜8 行目のコメントに取りかかっています」.",
-    "The user decided that the README rewrites that the try's subagents pushed to this branch (8d9d773bf, 59adbe1fe, 2af9b10b2) lie outside this pull request and are reverted."
+    "The user decided that the README rewrites that the try's subagents pushed to this branch (8d9d773bf, 59adbe1fe, 2af9b10b2) lie outside this pull request and are reverted.",
+    "The user decided that, once the fixes are made, the orchestrator first tries on the page what the user does first, such as three comments in a row on lines next to each other and a reply 「まだ？」 while they wait, looking at open and closed threads alike, and checks that each result shows at the bottom of its thread, that each comment's state shows right, and how fast the answers come; the try runs where no commit lands on this branch, and the hand-over reports what it showed."
   ],
   "rn": "0.16.0"
 }

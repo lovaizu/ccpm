@@ -237,14 +237,37 @@ export class Threads {
   }
 
   /**
-   * Takes up again the work on the comment or reply `id` whose turn ended with an answer, as a
-   * subagent that a later turn started works on it: it stands `running` again, its answer stands as
-   * its `handoff`, in place of any handoff before, and the answer that the session writes from the
-   * subagent's report is to come. Leaves the threads alone where none holds it, as once its thread
-   * was resolved, and where it holds no answer, as while its work still runs.
+   * Holds the comment or reply `id` `deferred`, waiting its turn, as Claude Code put its work after
+   * other work: an answer that it holds stands as its `handoff`, in place of any handoff before, as
+   * that answer only said so, and the answer that the session writes once its work has run is to
+   * come. Leaves the threads alone where none holds it, as once its thread was resolved.
+   */
+  defer(id: string): void {
+    this.#change(id, (exchange) => {
+      const { answer } = exchange;
+      if (answer !== undefined) {
+        delete exchange.answer;
+        exchange.handoff = answer;
+      }
+      exchange.progress = "deferred";
+      return true;
+    });
+  }
+
+  /**
+   * Takes up again the work on the comment or reply `id` that waits its turn, or whose turn ended
+   * with an answer, as a subagent that a later turn started works on it: it stands `running` again,
+   * an answer that it held stands as its `handoff`, in place of any handoff before, and the answer
+   * that the session writes from the subagent's report is to come. Leaves the threads alone where
+   * none holds it, as once its thread was resolved, and where it neither waits its turn nor holds an
+   * answer, as while its work still runs.
    */
   resume(id: string): void {
     this.#change(id, (exchange) => {
+      if (exchange.progress === "deferred") {
+        exchange.progress = "running";
+        return true;
+      }
       const { answer } = exchange;
       if (answer === undefined) return false;
       delete exchange.answer;

@@ -38,7 +38,7 @@ flowchart LR
   S -->|"hands each comment's work on, naming the comment by its id, and sends a later word, naming by its id a reply that goes on with the work"| A
   M -->|"runs in the background each subagent whose call names a comment"| A
   A -->|"reports"| M
-  S -->|"asks a question to choose; starts and ends each turn"| M
+  S -->|"asks a question to choose; says which comment's work waits its turn; starts and ends each turn"| M
   M -->|"starts, with the token, the address, the port, the socket, and the data folder"| B
   M -->|"over a Unix socket: pulls the page's commands and answers, posts where each comment stands, how its work ended, and each translation"| B
   M -->|"asks for one block of a file's prose in the page's language, with the block's form"| HK
@@ -115,13 +115,14 @@ sequenceDiagram
       M->>B: the sentence that hands it on
       M->>S: submit the next prompt or report that waits
     else work on the same part runs before it
+      S->>M: wait, with the comment's id
       S->>M: the turn ends, with one sentence that says the work waits
-      M->>B: that sentence, as the comment's answer
+      M->>B: that sentence, as the one that hands it on, and the comment waiting its turn
       M->>S: submit the next prompt or report that waits
       Note over S: In the turn of a later prompt or report, once the work before it ends
       S->>M: start a subagent, with the comment's id at the start of its description
       M->>A: start it, in the background
-      M->>B: the comment running again, with that sentence as the one that hands it on
+      M->>B: the comment running again
     end
     opt a later comment changes this work while the subagent runs
       S->>M: in the later comment's turn, a message to the subagent, whose summary names no comment or this one
@@ -393,6 +394,13 @@ sequenceDiagram
   delivers it.\
   Over: the comment of the turn that the call comes in, as spot 0.3.0 tied each subagent, since
   a waiting comment's report would then go to another comment's thread.
+- **Where the main loop puts a comment's work after other work, it calls the mod's tool `wait`
+  with the comment's id, and the thread shows the comment waiting its turn, open or folded, until
+  an Agent call names its id.** The user sends comment after comment, and knows at a glance which
+  of them wait, which run, and which have their answer. Every tool call reaches the mod's hooks,
+  while the turn's text reads the same whether it says the work waits or answers in full.\
+  Over: the turn's text as the comment's answer, as before, since the user took the comment for
+  done until its work started.
 - **A comment whose work starts after its own turn ended shows running again, and one whose
   subagent a later reply of its thread takes on ends, the sentence that handed it on standing as its
   answer.** The thread shows each work that runs, and Stop and Resolve reach it, as for work that

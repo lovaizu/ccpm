@@ -5,6 +5,7 @@ import {
   choiceEndOf,
   chosenOf,
   commandOf,
+  deferredOf,
   endingOf,
   handoffOf,
   interimOf,
@@ -204,6 +205,17 @@ test("Given a resumption whose id isn't text, when resumedOf reads it, then it r
   expect(thrown(() => resumedOf('{"id":1}'))).toEqual({
     type: WrongMessage,
     message: "a resumption's \"id\" must be a command's id",
+  });
+});
+
+test("Given a deferral of a command's id, when deferredOf reads it, then it gives the id", () => {
+  expect(deferredOf('{"id":"c1"}')).toEqual({ id: "c1" });
+});
+
+test("Given a deferral whose id isn't text, when deferredOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => deferredOf('{"id":1}'))).toEqual({
+    type: WrongMessage,
+    message: "a deferral's \"id\" must be a command's id",
   });
 });
 

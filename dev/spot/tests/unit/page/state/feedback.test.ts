@@ -17,6 +17,7 @@ import {
   seeAnswers,
   sendAgain,
   setAll,
+  standingOf,
   stop,
   threadsOn,
   type Thread,
@@ -366,4 +367,40 @@ test("Given a thread whose work runs, when the page stops it, then it posts the 
   reply("POST /api/threads/id/stop");
   await stop("t1");
   expect(asked.map((each) => [each.method, each.path])).toEqual([["POST", "/api/threads/t1/stop"]]);
+});
+
+function threadWith(...progress: Array<Thread["exchanges"][number]["progress"]>): Thread {
+  return {
+    id: "t1",
+    path: "README.md",
+    exchanges: progress.map((each, at) => ({
+      id: `e${at}`,
+      comment: "Why?",
+      ...(each === undefined ? { answer: "Because." } : { progress: each }),
+    })),
+  };
+}
+
+test("Given a thread whose comment is answered and whose reply runs, when its row reads where it stands, then it is working", () => {
+  expect(standingOf(threadWith(undefined, "running"))).toBe("working");
+});
+
+test("Given a thread whose comment waits its turn and whose reply runs, when its row reads where it stands, then it is working", () => {
+  expect(standingOf(threadWith("deferred", "running"))).toBe("working");
+});
+
+test("Given a thread whose comment Claude Code put after other work, when its row reads where it stands, then it is waiting", () => {
+  expect(standingOf(threadWith("deferred"))).toBe("waiting");
+});
+
+test("Given a thread whose reply the mod holds while Claude Code is busy, when its row reads where it stands, then it is waiting", () => {
+  expect(standingOf(threadWith(undefined, "waiting"))).toBe("waiting");
+});
+
+test("Given a thread whose comment the server holds, when its row reads where it stands, then it is waiting", () => {
+  expect(standingOf(threadWith("taken"))).toBe("waiting");
+});
+
+test("Given a thread whose every comment and reply is answered, when its row reads where it stands, then it stands nowhere", () => {
+  expect(standingOf(threadWith(undefined, undefined))).toBeUndefined();
 });

@@ -1,0 +1,1 @@
+export{n as createJavaScriptRegexEngine}from"./index-DR7gRsZR.js";

@@ -427,6 +427,59 @@ test("Given a comment whose work runs, when a subagent takes it up too, then it 
   expect([told, threads.all()]).toEqual([[], [standing("running")]]);
 });
 
+test("Given a comment running with its turn's text as its handoff, when its work is put after other work, then it waits its turn with that handoff, and the thread is told", () => {
+  const { threads, told } = openedTaken();
+  threads.advance("t1", "running");
+  threads.putHandoff("t1", "That waits for a.md.");
+  told.length = 0;
+  threads.defer("t1");
+  const changed = {
+    ...standing("deferred"),
+    exchanges: [
+      { id: "t1", comment: "Why?", progress: "deferred", handoff: "That waits for a.md." },
+    ],
+  };
+  expect([told, threads.working("t1")]).toEqual([[["thread", changed]], []]);
+});
+
+test("Given a comment whose turn ended with an answer, when its work is put after other work, then it waits its turn, its answer as its handoff", () => {
+  const { threads } = openedTaken();
+  threads.end("t1", { answer: "That waits." });
+  threads.defer("t1");
+  expect(threads.all()[0]?.exchanges).toEqual([
+    { id: "t1", comment: "Why?", progress: "deferred", handoff: "That waits." },
+  ]);
+});
+
+test("Given a comment waiting its turn, when a subagent takes up its work, then it stands running with its handoff, and the thread is told", () => {
+  const { threads, told } = openedTaken();
+  threads.putHandoff("t1", "That waits for a.md.");
+  threads.defer("t1");
+  told.length = 0;
+  threads.resume("t1");
+  expect([told.length, threads.working("t1"), threads.all()[0]?.exchanges[0]?.handoff]).toEqual([
+    1,
+    ["t1"],
+    "That waits for a.md.",
+  ]);
+});
+
+test("Given a comment waiting its turn, when the mod tells it running, then it still waits its turn and nothing is told", () => {
+  const { threads, told } = openedTaken();
+  threads.defer("t1");
+  told.length = 0;
+  threads.advance("t1", "running");
+  expect([told, threads.all()]).toEqual([[], [standing("deferred")]]);
+});
+
+test("Given a thread resolved, when its comment's work is put after other work, then nothing is told", () => {
+  const { threads, told } = openedTaken();
+  threads.resolve("t1");
+  told.length = 0;
+  threads.defer("t1");
+  expect([told, threads.all()]).toEqual([[], []]);
+});
+
 test("Given a comment handed on whose subagent still runs, when a later reply of its thread takes the subagent on, then its handoff stands as its answer, it no longer runs, and the thread is told", () => {
   const { threads, told } = openedTaken();
   threads.advance("t1", "running");

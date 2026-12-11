@@ -869,6 +869,27 @@ test("Given a comment whose turn ended with an answer, when the mod tells that a
   });
 });
 
+test("Given a comment whose turn ended with an answer, when the mod tells that its work waits its turn, then the stream tells it waiting its turn, its answer as its handoff", async () => {
+  const { server, id } = await withComment();
+  await running(server, id);
+  await server.tell("/answers", { method: "POST", ...json({ id, answer: "That waits." }) });
+  expect(await threadToldAfter(server, "/defers", id)).toEqual({
+    event: "thread",
+    data: {
+      id,
+      path: "a.md",
+      exchanges: [{ id, comment: "Why?", progress: "deferred", handoff: "That waits." }],
+    },
+  });
+});
+
+test("Given a deferral with no id, when the mod tells it, then it is refused with 400, naming the id", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.tell("/defers", { method: "POST", body: "{}" }));
+  await server.stop();
+  expect(read).toEqual({ status: 400, text: "spot: a deferral's \"id\" must be a command's id" });
+});
+
 test("Given a resumption with no id, when the mod tells it, then it is refused with 400, naming the id", async () => {
   const server = await startServer(newRepository());
   const read = await answerOf(await server.tell("/resumes", { method: "POST", body: "{}" }));

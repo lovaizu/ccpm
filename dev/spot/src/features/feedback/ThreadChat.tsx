@@ -58,6 +58,9 @@ function Answer(props: { exchange: Exchange }) {
       <Match when={props.exchange.progress === "running"}>
         <Spinner label={t("thread.working")} />
       </Match>
+      <Match when={props.exchange.progress === "deferred"}>
+        <Note text={t("thread.deferred")} />
+      </Match>
       <Match when={props.exchange.progress === "waiting"}>
         <Note text={t("thread.waiting")} />
       </Match>

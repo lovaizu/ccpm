@@ -22,6 +22,8 @@ export type LineRange = NonNullable<Thread["lines"]>;
 
 export type Exchange = Thread["exchanges"][number];
 
+const WAITING = new Set<Exchange["progress"]>(["taken", "waiting", "deferred"]);
+
 /** A card of questions to choose, as server/choice.ts's Choice. */
 export type Choice = NonNullable<Exchange["choices"]>[number];
 
@@ -114,6 +116,18 @@ export function countsByPath(onDiff: boolean): ReadonlyMap<string, number> {
     counts.set(path, (counts.get(path) ?? 0) + 1);
   }
   return counts;
+}
+
+/**
+ * Gives where the work of `thread` stands as its folded row shows it: `working` where the work on
+ * any of its comments and replies runs, else `waiting` where any of them waits its turn, as the
+ * server holds it, the mod holds it while Claude Code is busy, or Claude Code put its work after
+ * other work, else undefined.
+ */
+export function standingOf(thread: Thread): "working" | "waiting" | undefined {
+  if (thread.exchanges.some(isWorking)) return "working";
+  if (thread.exchanges.some((exchange) => WAITING.has(exchange.progress))) return "waiting";
+  return undefined;
 }
 
 /** Gives whether `thread` holds an answer of Claude Code's that the user hasn't seen. */

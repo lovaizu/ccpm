@@ -37,7 +37,7 @@ function tokenOf(engine: Engine): string {
 const NOT_PUBLISHED = (token: string) =>
   `spot found SANDBOX_NAME set to lovaizu, so this session runs inside the Docker Sandbox (sbx) lovaizu. On the host, run:\n\nsbx port publish lovaizu 7612:7612\n\nThen open http://127.0.0.1:7612/#token=${token}`;
 
-test("Given a session that starts, when spot's mod hears it, then it registers the tools start and stop, then passes the start on", async () => {
+test("Given a session that starts, when spot's mod hears it, then it registers the tools start, stop, and wait, then passes the start on", async () => {
   const engine = engineFor(register);
   engine.always("tool.register", "tool.register");
   const passed: unknown[] = [];
@@ -58,6 +58,25 @@ test("Given a session that starts, when spot's mod hears it, then it registers t
           description:
             "Stops spot's server that this session runs, for /spot:dn, and gives what /spot:dn tells the user, for /spot:dn to say in the user's language. Call it only as /spot:dn says.",
           inputSchema: { type: "object", properties: {}, additionalProperties: false },
+        },
+      ],
+      [
+        {
+          name: "wait",
+          description:
+            "Shows on spot's page that the work on a comment or reply of the page comes after other work, so its thread shows it waiting its turn, with the sentence that this turn ends with, until an Agent call names its id. Call it as you put that work after other work.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              id: {
+                type: "string",
+                description:
+                  "The id that spot's line of the comment or reply gives in parentheses.",
+              },
+            },
+            required: ["id"],
+            additionalProperties: false,
+          },
         },
       ],
     ],

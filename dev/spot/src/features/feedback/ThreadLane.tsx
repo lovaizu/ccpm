@@ -2,7 +2,7 @@
 // right of the file: each a card beside its element, at most one open, and an arrow at each edge to
 // the threads out of view that way.
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { createMemo, createSignal, For, Match, onSettled, Show, Switch } from "solid-js";
 import Button from "../../elements/Button";
 import Confirm, { createAsker } from "../../elements/Confirm";
 import Dot from "../../elements/Dot";
@@ -11,8 +11,9 @@ import IconButton from "../../elements/IconButton";
 import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
 import Lane from "../../elements/Lane";
 import PaneHeader from "../../elements/PaneHeader";
+import Spinner from "../../elements/Spinner";
 import { t } from "../../i18n/language";
-import { hasUnseenAnswer, resolveAll, type Thread } from "../../state/feedback";
+import { hasUnseenAnswer, resolveAll, standingOf, type Thread } from "../../state/feedback";
 import { showError } from "../../state/notices";
 import { anchorOf, cardsOf, groupsOf, threadsOf } from "./cards";
 import { beyondOf, type View } from "./edges";
@@ -28,6 +29,16 @@ function Row(props: { thread: Thread }) {
       <span class="min-w-0 flex-1 truncate font-normal text-ink-muted">
         {props.thread.exchanges[0]?.comment}
       </span>
+      <Switch>
+        <Match when={standingOf(props.thread) === "working"}>
+          <span class="shrink-0 font-normal">
+            <Spinner label={t("lane.working")} />
+          </span>
+        </Match>
+        <Match when={standingOf(props.thread) === "waiting"}>
+          <span class="shrink-0 font-normal text-ink-muted">{t("lane.waiting")}</span>
+        </Match>
+      </Switch>
       <Show when={hasUnseenAnswer(props.thread)}>
         <span class="flex shrink-0 items-center gap-1 font-semibold text-spot">
           <Dot />

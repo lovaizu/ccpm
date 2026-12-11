@@ -30,6 +30,7 @@ export async function started(): Promise<Engine> {
     "/answers",
     "/handoffs",
     "/resumes",
+    "/defers",
     "/passes",
     "/interims",
     "/questions",

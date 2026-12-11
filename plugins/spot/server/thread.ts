@@ -7,9 +7,10 @@ import { isPermission, type Permission } from "./permission";
 /**
  * Where a comment or reply stands before the work on it ends, in the order it goes on: `taken`,
  * held by the server; `waiting`, with the mod while Claude Code is busy with another turn;
- * `running`, from the start of the first turn that works on it.
+ * `running`, from the start of the first turn that works on it; `deferred`, waiting its turn, as
+ * Claude Code put its work after other work, until a subagent takes it up and it runs again.
  */
-export const PROGRESS = ["taken", "waiting", "running"] as const;
+export const PROGRESS = ["taken", "waiting", "running", "deferred"] as const;
 export type Progress = (typeof PROGRESS)[number];
 
 /**
@@ -48,8 +49,9 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
  * Claude Code's quick word of what it was busy with, said at once while the comment or reply
  * waited, where it said one; it stays once Claude Code's answer comes, and is never that answer.
  * `handoff` is the sentence that Claude Code ended its turn with, where it handed the comment or
- * reply to a subagent, or where a subagent that a later turn started took up its work after that
- * sentence stood as its answer; the session then writes `answer` from the subagent's report, and
+ * reply to a subagent or put its work after other work, or where a subagent that a later turn
+ * started took up its work after that sentence stood as its answer; the session then writes
+ * `answer` from the subagent's report, and
  * `handoff` stays once the answer comes. Where a later reply of its thread takes the subagent on,
  * `handoff` stands as its answer instead. `choices` are the cards of questions that its turns
  * asked, in the order asked, each but the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
