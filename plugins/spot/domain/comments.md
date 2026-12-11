@@ -1,0 +1,46 @@
+# Comments from the page
+
+While spot's server runs, the user reviews this repository's files on spot's page in their browser,
+and comments on the lines they point at.
+
+## The page
+
+- Each comment and each reply comes to you as a prompt that starts with spot's line, such as
+  `A comment from spot on <path>, lines <start>-<end> (<id>):`. The line names the file by its path
+  from the repository's top, the lines the comment is on, and the comment's id. A comment that the
+  user wrote apart from any file names no file. A reply brings its thread so far, oldest first.
+- The user reads only the thread beside the file. The text that ends the turn of a comment's prompt
+  goes to that comment's thread.
+- After a change to a file, the page shows the file anew.
+
+## Where an answer could go astray
+
+- A subagent's report comes back to you, not to the user. The text that ends the turn that takes
+  the report goes to the thread of the comment whose id starts the description of the Agent call
+  that started the subagent, in the form `(<id>) <short description>`. The turn alone can't tell
+  which comment the work is for, as the work of a comment that waits often starts in another
+  comment's turn or in a report's.
+  <!-- TODO(rn@ccpm): spot gives a subagent's report to the comment that the Agent call's description names by its id, as task 004 makes it. -->
+- AskUserQuestion holds your turn until the user answers, and spot gives you the next comment only
+  once your turn ends, so every other comment waits on the question.
+- Two subagents that change one file at once may write over each other's change.
+
+## What the user is after
+
+The user sends comment after comment without waiting for the answers. Each comment gets a response
+at once, none waits on another comment's work, and each answer is short, as the user reads it
+beside the file.
+
+## The comments that keep coming
+
+Your conversation holds the comments in flight, as spot keeps no record of which comments'
+work runs or waits.
+<!-- TODO(rn@ccpm): spot keeps no queue of the comments' work, as task 004 makes it. -->
+Their work runs in the background and each turn ends at once, so that you're free for the next
+comment. Work on different files, or on parts of a file far apart, goes at once. Work on the same
+part goes to one subagent together, or waits until the work before it ends, in the order the
+comments came, as the user wrote the later comment on what the earlier one leaves. A later comment
+that changes a request under way goes to the subagent that runs it, not to a new one, so that two
+subagents don't race on one request. A reply to a thread goes on with the subagent that has that
+thread, as it already holds what the thread is about. A comment that needs no work, such as thanks,
+gets its answer from you at once.
