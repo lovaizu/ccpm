@@ -1,0 +1,42 @@
+{
+  "ost": {
+    "outcome": "A user of spot reads a file on the page without losing their place while Claude Code answers their threads, and goes to each answer when they choose.",
+    "opportunities": [
+      {
+        "opportunity": "While I scroll and read the file, a reply that arrives moves the page, and I lose where I was reading; I want to see where it landed and go to it when I choose.",
+        "solutions": [
+          {
+            "solution": "An update that arrives in any thread leaves the page where the user scrolled it, and only the user's own act, such as opening a card or pressing an edge's arrow, moves the page to a card; an edge's arrow shows that a thread beyond it holds an answer the user hasn't seen, and an open card counts its answers as seen only while it's in view, so the thread's new-answer mark stays until the user sees it.",
+            "target": true,
+            "assumptions": [
+              "The page moved because ThreadChat.tsx:123 scrolls the open card into view again each time the server sends a thread, as a run in Chromium showed; with that stopped, no other update moves the page.",
+              "The marks that spot already shows, on a folded thread's row and in the file tree, with the mark on the edge's arrow, are enough for the user to find where a reply landed."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Stop the page moving as an update arrives in a thread: the open card scrolls into view only as it opens, a unit test fails where an update to any thread scrolls the page, and spot's CHANGELOG says so under Unreleased; the edge's arrow's mark and seeing an open card's answers only in view stay as TODO(rn@ccpm) marks for the next task.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "002",
+      "task": "Show where an unseen reply lands: an edge's arrow marks that a thread beyond it holds an answer the user hasn't seen, and an open card counts its answers as seen only while it's in view, each held by unit tests, and spot's CHANGELOG says so under Unreleased.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #206.",
+    "The user checks the UX by trying it on spot's page, and what logic can show, unit tests show.",
+    "The work takes both the stop of the page's move and the mark of where a reply lands, as #206's Desired state says.",
+    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot."
+  ],
+  "rn": "0.16.0"
+}
