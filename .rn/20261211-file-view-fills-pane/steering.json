@@ -28,7 +28,8 @@
     "Task 001's Round 1 holds in its source, and the sheet fills the pane and follows the dragged border when built from it; but plugins/spot/dist, which spot's server hands the browser, wasn't built again, so the user would still meet the 60rem cap and the dist check of CI fails. Round 2 builds the page as dev/spot/README.md says and commits plugins/spot/dist with the change.",
     "Task 001's Round 2 holds: the built page's sheet fills the pane and follows the dragged border. DESIGN.md gets no line on the sheet's width, as its principle 'The file is the page ... the file takes the room' already gives the reason, which the 60rem cap had gone against.",
     "The user handed the check to the orchestrator: once all three views fill their pane and follow the dragged border in a real browser, the target is enough, as by /rn:ty; the inspection then cuts every trifle, such as comments the code shows and a CHANGELOG line longer than one sentence of what the user meets; and once the checks pass, the orchestrator merges the pull request, which the user allowed.",
-    "In headless Chromium on the built page, a translated text file and a Markdown file's diff in PR mode each lay their sheet at the pane's width less 80px at 780, 1080, and 1374px panes, as the rendered Markdown does; the 60rem cap shows nowhere."
+    "In headless Chromium on the built page, a translated text file and a Markdown file's diff in PR mode each lay their sheet at the pane's width less 80px at 780, 1080, and 1374px panes, as the rendered Markdown does; the 60rem cap shows nowhere.",
+    "The inspection holds the code and dist clean. The CHANGELOG line is cut to the change the user meets, as the user asked for the shortest sentence: the dragging follows from filling the pane. The PR description, still a placeholder, the orchestrator writes in the shape of #201."
   ],
   "rn": "0.16.0"
 }

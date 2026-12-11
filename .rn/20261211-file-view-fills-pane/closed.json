@@ -8,6 +8,14 @@
       "next": "orchestrator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Cut spot's Unreleased CHANGELOG line in plugins/spot/CHANGELOG.md to the change the user meets: a rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
