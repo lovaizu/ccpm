@@ -1,26 +1,14 @@
-// The report of the E2E test, made from the records of its runs: the decision it serves, and, for
-// each case and each of its Thens, how many of the case's runs that ran as the case means it held
-// in, with the line of each run's record that shows it; each other run apart, with where it went
-// otherwise. It exits with 1 where the answer is no.
-//
-//   bun dev/spot/tests/e2e/report.ts <records, the folder that SPOT_E2E_RECORDS named>
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { CASES, caseOf } from "./case";
 import { faultsOf, runOf, type Fault } from "./checks";
 import { linesOf, RECORDS, type PageLine } from "./records";
 
-/** The decision that the report serves. */
 export const DECISION =
   "Decision: whether what the user meets on spot's page holds on its real server and page, with each comment's worker writing in its thread, as Waiting, Doing, and Done show, in the golden path, a question with no file open, the review of a pull request's diff in PR mode, and the width that the user drags the lane of threads to, so that spot can be released.";
 
-/** How a Then of a case held: in how many of the case's counted runs, and where in each. */
 type Value = { step: string; passed: number; places: string[] };
 
-/**
- * What the report counted: whether the answer is yes, the runs counted, each other, and, for each
- * case by its slug, its runs, counted or not, and its values.
- */
 export type Report = {
   holds: boolean;
   counted: string[];
@@ -45,7 +33,6 @@ function placeOf(run: string, lines: PageLine[], step: string): { passed: boolea
     : { passed: false, place: `${place} failed: ${(line.error ?? "").replace(/\s+/g, " ")}` };
 }
 
-/** Counts the report from the runs whose records lie in `records`. */
 export function reportOf(records: string): Report {
   const counted: string[] = [];
   const leftOut: Report["leftOut"] = [];
@@ -82,7 +69,6 @@ export function reportOf(records: string): Report {
   return { holds, counted, leftOut, cases };
 }
 
-/** Gives the report as the developer reads it. */
 export function textOf(report: Report): string {
   const runs = report.counted.length + report.leftOut.length;
   const answer = report.holds

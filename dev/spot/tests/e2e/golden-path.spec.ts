@@ -1,5 +1,3 @@
-// The golden path of spot, as its README's Walkthrough tells it, on spot's real server and page in
-// Chromium, with the double of the mod replaying the recorded work of spot's workers.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GOLDEN_PATH, PLACE } from "./case";

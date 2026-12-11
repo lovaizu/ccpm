@@ -1,25 +1,13 @@
-// The cases that the E2E test plays, on tidy, the demo project that dev/spot/video/demo.sh makes,
-// each a use of spot's README. record.ts records real runs of spot's workers on each case's
-// messages, the double of the mod replays them, and each case's spec sends them from the page.
 import { join } from "node:path";
 
-/** The folder of spot's plugin, whose server and scripts the test runs. */
 export const PLUGIN = join(import.meta.dirname, "..", "..", "..", "..", "plugins", "spot");
 
 const DEMO = join(import.meta.dirname, "..", "..", "video", "demo.sh");
 
-/** The script that makes the demo project on the branch of a pull request, with its origin. */
 export const PULL_REQUEST = join(import.meta.dirname, "pull-request.sh");
 
-/** The file that the golden path's comment is on, and its lines, as the user picks them. */
 export const PLACE = { path: "README.md", start: 5, end: 9 } as const;
 
-/**
- * A message that the user sends from the page, as the page sends it: a `comment`, on no file where
- * its parameters name none, or a `reply` in the thread of the message named `to`. `sent` says when
- * the user sends it: at once after the message before, or once the work on each message before is
- * done, as the user reads the result first.
- */
 export type Message = {
   name: string;
   command: "comment" | "reply";
@@ -38,12 +26,6 @@ export type Message = {
 
 type Step = { kind: "did" | "then"; name: string };
 
-/**
- * A case: its `slug`, which names its recording, its `title`, the title of its spec's test, which
- * each run's run.json keeps, `project`, the script that makes its demo project, DEMO or
- * PULL_REQUEST, the messages that the user sends in order, and each step in order, as the spec
- * takes them and its record keeps them.
- */
 export type Case = {
   slug: string;
   title: string;
@@ -52,7 +34,6 @@ export type Case = {
   steps: readonly Step[];
 };
 
-/** The golden path: the comment, then the reply in its thread, and Resolve. */
 export const GOLDEN_PATH = {
   slug: "golden-path",
   title:
@@ -94,7 +75,6 @@ export const GOLDEN_PATH = {
   ],
 } as const satisfies Case;
 
-/** The question: asked with no file open, then a short reply in its thread. */
 export const QUESTION = {
   slug: "question",
   title:
@@ -132,17 +112,9 @@ export const QUESTION = {
   ],
 } as const satisfies Case;
 
-/**
- * The lines of README.md's diff that the pull request's comments are on: the removed line 10 of the
- * old side, `pip install tidy`, and the added line 7 of the new side, which says why pipx.
- */
 export const REMOVED = { path: "README.md", start: 10, end: 10, side: "old", diff: true } as const;
 export const ADDED = { path: "README.md", start: 7, end: 7, side: "new", diff: true } as const;
 
-/**
- * The pull request's diff: a comment on a removed line, then at once one on an added line of the
- * same file that asks a fix, which waits for the first.
- */
 export const PR_DIFF = {
   slug: "pr-diff",
   title:
@@ -192,10 +164,6 @@ export const PR_DIFF = {
   ],
 } as const satisfies Case;
 
-/**
- * The rendered diff: the pull request's diff as it opens, rendered, its messages the same, so that
- * it replays the same record, each line pressed in the block that holds it.
- */
 export const PR_RENDERED = {
   slug: "pr-diff-rendered",
   title:
@@ -223,17 +191,15 @@ export const LANE_WIDTH = {
   ],
 } as const satisfies Case;
 
-/** Each case, in the order the report gives them. */
+// The report gives the cases in this order.
 export const CASES: readonly Case[] = [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED, LANE_WIDTH];
 
-/** Gives the case whose spec's test bears the title `title`. */
 export function caseOf(title: string): Case {
   const found = CASES.find((each) => each.title === title);
   if (found === undefined) throw new Error(`no case of the E2E test is titled ${title}`);
   return found;
 }
 
-/** The name of a step of a case. */
 export type StepName =
   | (typeof GOLDEN_PATH.steps)[number]["name"]
   | (typeof QUESTION.steps)[number]["name"]

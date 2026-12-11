@@ -1,6 +1,3 @@
-// PR mode's golden path, on spot's real server and page in Chromium, with the double of the mod
-// replaying the recorded work of spot's workers and the double of GitHub CLI naming the pull
-// request's base branch, in each view of README.md's diff.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
@@ -19,13 +16,8 @@ import { workOf } from "./recorded";
 
 const [ON_REMOVED, ON_ADDED] = PR_DIFF.messages;
 
-/** `old` is the side of a removed line, and `new` the side of an added one. */
 type Place = { start: number; side: "old" | "new" };
 
-/**
- * `elementOf` gives the element of a commented line, beside which its thread lies, and `numberOf`
- * the number in it, which the user clicks to pick the line.
- */
 type View = {
   show: (spot: Spot, page: Page) => Promise<void>;
   elementOf: (page: Page, place: Place) => Locator;
@@ -51,8 +43,6 @@ const UNIFIED: View = {
     page.locator('[data-content] > [data-line-type="change-addition"]', { hasText: line }),
 };
 
-// The rendered diff: each line's element is the frame that carries its line, inside the run of
-// removed blocks, `<del>`, or the added block, `<ins>`, that holds it, with its number.
 const RENDERED: View = {
   show: async () => {},
   elementOf: (page, { start, side }) => {
@@ -70,9 +60,8 @@ async function offsetOf(row: Locator, line: Locator): Promise<number> {
   return card.y - number.y;
 }
 
-// A thread lies beside its line where its row's top lies within the height of the line's element
-// of its top, as the lane puts the open thread's card at its element's top, and a thread beside
-// another element lies an element's height or more away.
+// The lane puts the open thread's card at its element's top, and a thread beside another element
+// lies an element's height or more away.
 async function expectBeside(row: Locator, line: Locator): Promise<number> {
   const height = (await line.boundingBox())?.height ?? 0;
   expect(height).toBeGreaterThan(0);
@@ -80,7 +69,6 @@ async function expectBeside(row: Locator, line: Locator): Promise<number> {
   return offsetOf(row, line);
 }
 
-/** A commented line as the page shows it: its element, its thread, and its thread's row. */
 type Shown = { element: Locator; thread: Locator; row: Locator };
 
 function shownOf(view: View, page: Page, place: Place): Shown {

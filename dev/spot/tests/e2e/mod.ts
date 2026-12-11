@@ -1,13 +1,3 @@
-// The double of spot's mod: it stands in for hooks/register.ts, the Claude Code session that it runs
-// in, and spot's workers. It takes the page's commands from spot's server over its Unix socket, as
-// the mod pulls them, and runs a command of a script as the mod does. It holds each comment and
-// reply by the mod's own command table and queues, one at a time on each file, starts a recorded
-// worker for a comment, sends a reply to the worker of its thread, and replays that worker's
-// recorded work on it: each post of the mod to the server, and each file that the work changed, in
-// order and at its recorded time, so that each state lasts on the page as long as the user saw it.
-// A comment or reply whose work the record doesn't hold gets its worker started, and nothing more,
-// as no recorded worker did that work. It keeps each thing it took and did as a line of JSON in its
-// record.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
@@ -37,14 +27,8 @@ export class ModDouble {
   #isPulling = false;
   readonly #stopped = new AbortController();
   readonly #working = new Set<Promise<void>>();
-  /** Each comment and reply that a worker took, in order: its id, the worker, and the work. */
   readonly works: { id: string; agent: string; work: string | null }[] = [];
 
-  /**
-   * A double that reaches the server at `socket`, runs the scripts in the repository `project`
-   * with the environment `env`, replays the works of `recording`, and keeps its record at
-   * `record`.
-   */
   constructor(
     socket: string,
     project: string,
@@ -81,14 +65,12 @@ export class ModDouble {
     this.#keep({ kind: "posted", path, body, status });
   }
 
-  /** Starts to pull the page's commands, as the mod does once the server is ready. */
   async start(): Promise<void> {
     // The session as the mod posts it before its first read of the header, by setBusy.
     await this.#post("/session", { isBusy: false });
     this.#pull = setInterval(() => void this.#pullOnce(), PULL_MS);
   }
 
-  /** Stops the pull and each replay, and stops the server as /spot:dn does. */
   async stop(): Promise<void> {
     this.#stopped.abort();
     clearInterval(this.#pull);
@@ -139,8 +121,6 @@ export class ModDouble {
     if (this.#workers.take(asked)) this.#begin(asked);
   }
 
-  // A comment's worker is the one recorded for its prompt; a reply goes to the worker of its
-  // thread, as the mod sends it.
   async #work(asked: Asked): Promise<void> {
     const isComment = "prompt" in asked;
     const text = isComment ? asked.prompt : asked.reply;
@@ -176,7 +156,6 @@ export class ModDouble {
     void working.finally(() => this.#working.delete(working));
   }
 
-  // Gives false where the run stopped before the work's end.
   async #replay(id: string, work: Work): Promise<boolean> {
     const start = Date.now();
     for (const step of work.steps) {

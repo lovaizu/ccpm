@@ -1,5 +1,3 @@
-// The width that the user drags the lane of threads to, on spot's real server and page in Chromium,
-// in the state that makes it grow: the file list kept at a width that the window has since scaled.
 import type { Page } from "@playwright/test";
 import { LANE_WIDTH } from "./case";
 import { expect, openReadme, test } from "./harness";

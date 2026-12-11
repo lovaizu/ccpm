@@ -1,7 +1,3 @@
-// The checks that a run of the E2E test ran as its case means, read from its records alone: it
-// started clean, ended by its own result, took its case's steps in order, and its double of the mod
-// replayed each work recorded for its case on the comment or reply it was recorded for. report.ts
-// counts only the runs that pass them.
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { join } from "node:path";
@@ -9,7 +5,6 @@ import { caseOf, type Case } from "./case";
 import { linesOf, RECORDS, type ModLine, type PageLine, type RunRecord } from "./records";
 import { recordingOf, workOf, type Recording } from "./recorded";
 
-/** Each check, by what a run that runs as meant does. */
 export const CHECKS = {
   clean: "the run started from a fresh demo project, with no change and no work of spot's kept",
   ended: "the run ended by its own result, passed, failed, or timed out",
@@ -18,7 +13,6 @@ export const CHECKS = {
     "the double gave each comment and reply the work recorded for it alone, each reply to the worker of its thread, replayed it in its recorded order to its end or the run's, and the server took each post",
 } as const;
 
-/** Where a run went otherwise than the case means: the check, the place in its records, and how. */
 export type Fault = { check: string; place: string; said: string };
 
 function cleanFault(run: RunRecord): Fault | undefined {
@@ -53,8 +47,6 @@ function orderFault(run: RunRecord, steps: Case["steps"], lines: PageLine[]): Fa
 
 type Took = Extract<ModLine, { kind: "started" | "sent" }>;
 
-// What the double meant to do for the work `name` under `id`, in order: each recorded step, then
-// the handover.
 function meantOf(recording: Recording, id: string, name: string | null): unknown[] {
   if (name === null) return [{ kind: "posted", path: "/states", body: { id, state: "doing" } }];
   const work = workOf(recording, name);
@@ -68,8 +60,6 @@ function meantOf(recording: Recording, id: string, name: string | null): unknown
   ];
 }
 
-// The lines of what the double did for the work under `id`: each step it replayed, and its
-// handover.
 function doneFor(lines: ModLine[], id: string): { line: ModLine; index: number }[] {
   return lines.flatMap((line, index) => {
     const isStep =
@@ -144,15 +134,10 @@ function replayFault(recording: Recording, lines: ModLine[], passed: boolean): F
   return undefined;
 }
 
-/** Gives the run record of the run whose records lie in `folder`. */
 export function runOf(folder: string): RunRecord {
   return JSON.parse(readFileSync(join(folder, RECORDS.run), "utf-8")) as RunRecord;
 }
 
-/**
- * Gives each check that the run whose records lie in `folder` fails, the first place of each, in
- * the order of CHECKS; none where it ran as its case means.
- */
 export function faultsOf(folder: string): Fault[] {
   const run = runOf(folder);
   const played = caseOf(run.case);

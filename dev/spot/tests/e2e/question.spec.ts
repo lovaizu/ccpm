@@ -1,5 +1,3 @@
-// The question of spot's README, asked before a file is open, on spot's real server and page in
-// Chromium, with the double of the mod replaying the recorded work of spot's workers.
 import { QUESTION } from "./case";
 import {
   exchangeOf,

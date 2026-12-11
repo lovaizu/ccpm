@@ -1,15 +1,3 @@
-// Records real runs of spot's workers on the messages of a case of case.ts, which the double of the
-// mod replays. It runs `claude -p` in the demo project with spot's plugin, whose mod starts
-// spot:worker for each comment of the page and sends each reply to the worker of its thread, and
-// with a mod of its own that keeps each row of the session's conversations. The session's main
-// loop starts spot's server and waits, while record.ts sends each message as the page sends it and
-// follows the threads as the page does. For each comment and reply it keeps the worker that took it,
-// what the mod gave the worker, each post that the threads show at its time from the work's start,
-// each file that the work changed, and the handover note that the mod added to the session. The demo
-// project must be fresh, as the case's script makes it, and the run changes it, as the workers make
-// their fixes and push them.
-//
-//   bun dev/spot/tests/e2e/record.ts <case's slug> <demo project> <record.json>
 import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,11 +21,9 @@ type Exchange = {
   stopped?: true;
 };
 type Thread = { id: string; exchanges: Exchange[] };
-/** A thread as the server told it, with the time and the files of the repository then. */
 type Seen = { at: number; thread: Thread; files: Map<string, string> };
 
 type Block = { type: string; text?: string; name?: string; input?: Record<string, unknown> };
-/** A row of one of the session's conversations, as the mod of record.ts keeps it. */
 type Row = {
   agentId?: string;
   door: string;
@@ -45,7 +31,6 @@ type Row = {
   message: { content: string | Block[] };
 };
 
-/** What a run recorded: the Claude Code, the workers' model, and each work in the order sent. */
 export type Run = { claudeCode: string; model: string; works: Work[] };
 
 function git(project: string, ...args: string[]): string {
@@ -107,7 +92,6 @@ async function* linesOf(stream: ReadableStream<Uint8Array>, end: string): AsyncG
   }
 }
 
-/** The session, with its main loop holding a turn while the workers run, until `done` exists. */
 function startSession(project: string, keeper: string, done: string, log: string) {
   const ask = [
     "Call the tool mcp__spot__start.",
@@ -154,7 +138,6 @@ function startSession(project: string, keeper: string, done: string, log: string
   return { session, page };
 }
 
-/** The page's side: it sends commands and follows the threads, as spot's page does. */
 function pageOf(url: URL, project: string, seen: Seen[], isEnding: () => boolean) {
   const origin = `http://${url.host}`;
   const token = url.hash.slice("#token=".length);
@@ -210,8 +193,7 @@ function saidOf(message: Said & { id: string }): Said {
   return said;
 }
 
-// The posts of the mod, as each change of the exchange shows them, from its start, `doing`, and
-// each file that changed before a post, as the worker writes its result once the file holds it.
+// A worker writes its result once the file holds it, so a file that changed comes before the post.
 function stepsOf(seen: Seen[], id: string): Step[] {
   const shown = exchangeIn(seen, id);
   const start = shown.find(({ exchange }) => exchange.state !== "waiting");
@@ -283,8 +265,7 @@ function promptsTo(rows: Row[], agent: string): string[] {
     .flatMap((row) => textsOf(row));
 }
 
-// The notes that spot's mod added to the main loop, each the last words of the worker that wrote
-// them, in the order they came.
+// A note of spot's mod is the last words of the worker that wrote it.
 function notesOf(rows: Row[], agent: string): string[] {
   const said = new Set(
     rows.filter((row) => row.agentId === agent && row.door === "response").flatMap(textsOf),
@@ -339,10 +320,6 @@ function worksOf(messages: readonly Message[], ids: string[], seen: Seen[], rows
   return works;
 }
 
-/**
- * Records a real run of spot's workers on `messages`, sent from the page in order, in the demo
- * project `project`, which it changes.
- */
 export async function recordRun(project: string, messages: readonly Message[]): Promise<Run> {
   const scratch = mkdtempSync(join(tmpdir(), "spot-record-"));
   const keeper = join(scratch, "keeper");
