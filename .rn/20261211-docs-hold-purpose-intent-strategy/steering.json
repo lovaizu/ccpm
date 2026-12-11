@@ -25,16 +25,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "005",
-      "task": "Cut dev/README.md and dev/rn/README.md to the purpose, intent, and strategy a developer needs and the steps to run the checks, with no line restating the checks' code.",
-      "kind": "readme",
-      "evaluated": 2,
-      "next": "fixer",
-      "entry": "04-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese; the documents are written in English.",
     "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",

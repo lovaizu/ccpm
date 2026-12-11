@@ -4,8 +4,8 @@
 plugin's product vision, architecture, and tests, and the checks that run on every push.
 
 `dev/` is for you when you change one of ccpm's plugins. With it, you know where each plugin's
-design and tests lie, and you push only what passes the checks that CI runs. Installing a plugin
-copies only its own folder, so nothing in `dev/` reaches its users' machines.
+design and tests lie, and you push only what passes the checks that run before each push.
+Installing a plugin copies only its own folder, so nothing in `dev/` reaches its users' machines.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ before each commit and each push.
 
 ## Walkthrough
 
-At the end, you know whether your working tree passes the checks that CI runs on a push.
+At the end, you know whether your working tree passes the checks that run before a push.
 
 From the top of the repository, run the hook before each push without pushing, even where the
 branch has nothing new to push:
@@ -41,14 +41,13 @@ Where a check fails, it prints what it found, and the same failure stops a push.
 
 ## How it works
 
-The hook before each push and CI run the same script, [dev/checks/check.sh](checks/check.sh), so
-the checks you run before a push are the ones CI runs on it. Only CI checks that spot's built page
-matches its source, and checks every Markdown file, as the hook before a push leaves them out.
+The hook before each push and CI run the same script, [dev/checks/check.sh](checks/check.sh). Only
+CI checks that spot's built page matches its source, checks every Markdown file, and runs the script
+on the oldest Python that users run, as the plugins run on it too.
 
 ### The checks on every push
 
-`check.sh` holds each check with the reason for it. CI runs it on every push, on the oldest Python
-that users run and on the newest, as the plugins run on each.
+`check.sh` holds each check with the reason for it.
 
 ### A missing tool fails the check
 
