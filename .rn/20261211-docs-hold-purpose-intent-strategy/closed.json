@@ -34,6 +34,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Cut dev/rn/architecture.md to the purpose, intent, and strategy its developers need, with no line restating the code or its docstrings.",
+      "kind": "architecture",
+      "next": "orchestrator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
