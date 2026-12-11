@@ -556,6 +556,8 @@ async function postTurnEnding(
  * names a prompt for, by `(<id>) ` at the start of its description, and passes every other Agent
  * call as it came; gives each such subagent's report back to the session in a turn of its own that
  * works on the prompt that the call named; and ends the work on a prompt that the page stops.
+ * Where such a call comes after the turn of the prompt that it names ended, it tells the server
+ * that the prompt's work runs again.
  * It posts to the server, under each prompt's id, Claude Code's quick word, where the prompt came
  * while a turn ran, where the prompt stands, each question to choose that its turns ask and how it
  * ended, each permission request that its turns and subagents make and how it ended, the page's
@@ -609,9 +611,15 @@ export const register: Register = (on) => {
     if (id === undefined) return next(e);
     const spawned = await next({ ...e, background: true });
     if (spawned.agentId === undefined) return spawned;
-    // The turn of the prompt that the call names hands it on, so its last text is no answer.
-    if (id === promptOfMainLoop(state)) state.handed.add(id);
     state.answering.set(spawned.agentId, id);
+    // The turn of the prompt that the call names hands it on, so its last text is no answer.
+    if (id === promptOfMainLoop(state)) {
+      state.handed.add(id);
+    } else {
+      // The prompt's own turn ended with what the page shows as its answer, which the server turns
+      // into its handoff, so that its thread shows the work running and Stop reaches it.
+      await postToPage($, state, "/resumes", { id }, "that a comment's work runs again");
+    }
     return spawned;
   });
 

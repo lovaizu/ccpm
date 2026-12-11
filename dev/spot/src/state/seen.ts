@@ -15,6 +15,13 @@ export function see(ids: string[]): void {
   keepView({ seen: [...new Set([...seen, ...ids])] });
 }
 
+/** Counts the answers to the comments and replies `ids` as not seen, so that the next shows as new. */
+export function unsee(ids: string[]): void {
+  const seen = viewNow().seen;
+  const left = seen.filter((id) => !ids.includes(id));
+  if (left.length < seen.length) keepView({ seen: left });
+}
+
 /**
  * Forgets each answer but those to the comments and replies `ids`, as the others' threads are gone
  * from the server for good, so that the server keeps no more than the page shows.

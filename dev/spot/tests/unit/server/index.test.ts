@@ -21,6 +21,18 @@ async function answerOf(response: Response) {
   return { status: response.status, text: await response.text() };
 }
 
+// What the page's request gets, then what the mod's next pull gets, the server stopped after both.
+async function askedThenPulled(
+  server: Server,
+  path: string,
+  init: RequestInit,
+): Promise<[{ status: number; text: string }, unknown]> {
+  const answered = await answerOf(await server.ask(path, init));
+  const pulled: unknown = await (await server.tell("/commands")).json();
+  await server.stop();
+  return [answered, pulled];
+}
+
 async function eventsOf(
   server: Server,
   count: number,
@@ -485,15 +497,9 @@ test("Given an open card, when the page answers it and the mod pulls, then the p
   await server.tell("/commands");
   await server.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
   const answers = { [COLOR.question]: "Blue" };
-  const answered = await answerOf(
-    await server.ask("/api/choices", { method: "POST", ...json({ id, answers }) }),
-  );
-  const pulled = await (await server.tell("/commands")).json();
-  await server.stop();
-  expect([answered, pulled]).toEqual([
-    { status: 202, text: "" },
-    [{ id, command: "choice", params: { answers } }],
-  ]);
+  expect(
+    await askedThenPulled(server, "/api/choices", { method: "POST", ...json({ id, answers }) }),
+  ).toEqual([{ status: 202, text: "" }, [{ id, command: "choice", params: { answers } }]]);
 });
 
 test("Given a card that ended, when the page answers it, then it is refused with 409 and the mod gets nothing", async () => {
@@ -833,13 +839,59 @@ test("Given a comment whose work runs, when the page stops it and the mod pulls,
   ]);
 });
 
+async function answeredThenResumed(server: Server, id: string): Promise<void> {
+  await running(server, id);
+  await server.tell("/answers", { method: "POST", ...json({ id, answer: "That waits." }) });
+  await server.tell("/resumes", { method: "POST", ...json({ id }) });
+}
+
+test("Given a comment whose turn ended with an answer, when the mod tells that a subagent took up its work, then the stream tells it running, its answer as its handoff", async () => {
+  const { server, id } = await withComment();
+  await running(server, id);
+  await server.tell("/answers", { method: "POST", ...json({ id, answer: "That waits." }) });
+  const events = await eventsOf(server, 2, () =>
+    server.tell("/resumes", { method: "POST", ...json({ id }) }),
+  );
+  await server.stop();
+  expect(events[1]).toEqual({
+    event: "thread",
+    data: {
+      id,
+      path: "a.md",
+      exchanges: [{ id, comment: "Why?", progress: "running", handoff: "That waits." }],
+    },
+  });
+});
+
+test("Given a resumption with no id, when the mod tells it, then it is refused with 400, naming the id", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.tell("/resumes", { method: "POST", body: "{}" }));
+  await server.stop();
+  expect(read).toEqual({ status: 400, text: "spot: a resumption's \"id\" must be a command's id" });
+});
+
+test("Given a comment whose work a subagent took up after its turn ended, when the page stops it and the mod pulls, then the page gets 202 and the mod gets the stop of the comment's work", async () => {
+  const { server, id } = await withComment();
+  await answeredThenResumed(server, id);
+  expect(await askedThenPulled(server, `/api/threads/${id}/stop`, { method: "POST" })).toEqual([
+    { status: 202, text: "" },
+    [{ id, command: "stop", params: { exchanges: [id] } }],
+  ]);
+});
+
+test("Given a comment whose work a subagent took up after its turn ended, when the page resolves its thread and the mod pulls, then the page gets 204 and the mod gets the stop of the comment's work", async () => {
+  const { server, id } = await withComment();
+  await answeredThenResumed(server, id);
+  expect(await askedThenPulled(server, `/api/threads/${id}`, { method: "DELETE" })).toEqual([
+    { status: 204, text: "" },
+    [{ id, command: "stop", params: { exchanges: [id] } }],
+  ]);
+});
+
 test("Given a comment that waits for Claude Code, when the page stops its thread, then it is refused with 409 and the mod gets nothing", async () => {
   const { server, id } = await withComment();
   await server.tell("/commands");
-  const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: "POST" }));
-  const pulled = await (await server.tell("/commands")).json();
-  await server.stop();
-  expect([answered, pulled]).toEqual([
+  expect(await askedThenPulled(server, `/api/threads/${id}/stop`, { method: "POST" })).toEqual([
     { status: 409, text: "spot: no work of Claude Code's runs in the thread" },
     [],
   ]);

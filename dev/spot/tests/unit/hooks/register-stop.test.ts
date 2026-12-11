@@ -22,6 +22,14 @@ async function pullStop(engine: Engine, exchanges: string[]): Promise<void> {
   await settle();
 }
 
+// What the main conversation's calls and the turns' aborts were, once the page stopped the comment
+// that hands its work on, with TaskStop answered as for a subagent in the background.
+async function stoppedHanded(engine: Engine): Promise<unknown[]> {
+  engine.answer("agent.call", "agent.call, TaskStop of a background subagent");
+  await pullStop(engine, [COMMENT]);
+  return [engine.argsOf("agent.call"), engine.argsOf("turn.abort")];
+}
+
 async function handedOn(engine: Engine): Promise<void> {
   await handingOn(engine);
   await engine.raise("agent.spawn", HANDING, () => nextOf("agent.spawn"));
@@ -65,9 +73,7 @@ test("Given a comment handed to a subagent in the background, when the page stop
   const engine = await started();
   await up(engine);
   await handedOn(engine);
-  engine.answer("agent.call", "agent.call, TaskStop of a background subagent");
-  await pullStop(engine, [COMMENT]);
-  expect([engine.argsOf("agent.call"), engine.argsOf("turn.abort")]).toEqual([
+  expect(await stoppedHanded(engine)).toEqual([
     [[{ tool: "TaskStop", input: { task_id: FIRST } }]],
     [],
   ]);
@@ -112,6 +118,23 @@ test("Given a subagent stopped from the page that hasn't reported, when the page
       [{ tool: "TaskStop", input: { task_id: FIRST } }],
     ],
     [],
+    [],
+  ]);
+});
+
+test("Given a comment whose turn ended and whose subagent another comment's turn started, when the page stops the first comment's work, then the mod stops that subagent by TaskStop and leaves the running turn", async () => {
+  const engine = await started();
+  await up(engine);
+  await handingOn(engine);
+  await engine.raise(
+    "turn.complete",
+    eventOf("turn.complete, a comment of spot's handed to a subagent"),
+  );
+  await settle();
+  await changeRunning(engine);
+  await engine.raise("agent.spawn", HANDING, () => nextOf("agent.spawn"));
+  expect(await stoppedHanded(engine)).toEqual([
+    [[{ tool: "TaskStop", input: { task_id: FIRST } }]],
     [],
   ]);
 });

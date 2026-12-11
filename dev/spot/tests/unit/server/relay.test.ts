@@ -16,6 +16,7 @@ import {
   progressOf,
   Relay,
   resultOf,
+  resumedOf,
 } from "../../../../../plugins/spot/server/relay";
 import { thrown } from "../thrown";
 
@@ -191,6 +192,17 @@ test("Given a quick word that is no text, when interimOf reads it, then it refus
   expect(thrown(() => interimOf('{"id":"c1","interim":1}'))).toEqual({
     type: WrongMessage,
     message: 'a quick word\'s "interim" must be its text',
+  });
+});
+
+test("Given a resumption of a command's id, when resumedOf reads it, then it gives the id", () => {
+  expect(resumedOf('{"id":"c1"}')).toEqual({ id: "c1" });
+});
+
+test("Given a resumption whose id isn't text, when resumedOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => resumedOf('{"id":1}'))).toEqual({
+    type: WrongMessage,
+    message: "a resumption's \"id\" must be a command's id",
   });
 });
 

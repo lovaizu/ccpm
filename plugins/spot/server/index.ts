@@ -29,6 +29,7 @@ import {
   progressOf,
   Relay,
   resultOf,
+  resumedOf,
 } from "./relay";
 import { rootOf } from "./root";
 import { sessionOf, type Session } from "./session";
@@ -314,6 +315,12 @@ function tellThread(
   if (pathname === "/handoffs") {
     return answerMessage(request, handoffOf, ({ id, handoff }) => {
       threads.putHandoff(id, handoff);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/resumes") {
+    return answerMessage(request, resumedOf, ({ id }) => {
+      threads.resume(id);
       return NO_CONTENT();
     });
   }

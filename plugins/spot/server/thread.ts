@@ -48,8 +48,9 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell };
  * Claude Code's quick word of what it was busy with, said at once while the comment or reply
  * waited, where it said one; it stays once Claude Code's answer comes, and is never that answer.
  * `handoff` is the sentence that Claude Code ended its turn with, where it handed the comment or
- * reply to a subagent, from whose report the session then writes `answer`; it stays once the answer
- * comes. `choices` are the cards of questions that its turns asked, in the order asked, each but
+ * reply to a subagent, or where a subagent that a later turn started took up its work after that
+ * sentence stood as its answer; the session then writes `answer` from the subagent's report, and
+ * `handoff` stays once the answer comes. `choices` are the cards of questions that its turns asked, in the order asked, each but
  * the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
  * requests that its turns and subagents made, in the order made, several open at once where calls
  * run side by side.
@@ -67,10 +68,7 @@ export type Exchange = {
   failed?: string;
 };
 
-/**
- * Gives whether the work on `exchange` runs, in a turn or in a subagent, or waits as a change behind
- * others, so the page may stop it.
- */
+/** Gives whether the work on `exchange` runs, in a turn or in a subagent, so the page may stop it. */
 export function isWorking(exchange: Exchange): boolean {
   return exchange.progress === "running";
 }

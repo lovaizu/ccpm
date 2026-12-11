@@ -5,7 +5,7 @@ import { createStore } from "solid-js";
 import { answerChoice, answerPermission, resolveThread, stopThread } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
-import { isSeen, keepOnly, see } from "./seen";
+import { isSeen, keepOnly, see, unsee } from "./seen";
 
 // A thread's form and its check, which spot's server takes too.
 import {
@@ -43,24 +43,37 @@ function threadOf(value: unknown): Thread {
   return value;
 }
 
+function answered(thread: Thread): Exchange[] {
+  return thread.exchanges.filter((exchange) => exchange.answer !== undefined);
+}
+
+function idsOf(exchanges: Exchange[]): string[] {
+  return exchanges.map((exchange) => exchange.id);
+}
+
 /**
  * Takes `list`, as the server tells it once the page's stream stands, for every thread on the page,
- * and forgets whether the user saw the answers of every other thread. Throws Error where it isn't a
- * list of threads.
+ * and forgets whether the user saw each answer that the list doesn't hold, as of a thread gone or of
+ * work that runs again. Throws Error where it isn't a list of threads.
  */
 export function setAll(list: unknown): void {
   if (!Array.isArray(list)) throw new Error(t("notice.noThreads"));
   const read = list.map(threadOf);
-  keepOnly(read.flatMap((thread) => thread.exchanges.map((exchange) => exchange.id)));
+  keepOnly(read.flatMap((thread) => idsOf(answered(thread))));
   setThreads((draft) => {
     for (const id of Object.keys(draft)) delete draft[id];
     for (const thread of read) draft[thread.id] = thread;
   });
 }
 
-/** Takes the thread that the server told was opened or changed. Throws Error where it isn't one. */
+/**
+ * Takes the thread that the server told was opened or changed, and forgets whether the user saw the
+ * answer of each of its comments and replies that holds none now, as its work runs again. Throws
+ * Error where it isn't one.
+ */
 export function put(value: unknown): void {
   const thread = threadOf(value);
+  unsee(idsOf(thread.exchanges.filter((exchange) => exchange.answer === undefined)));
   setThreads((draft) => {
     draft[thread.id] = thread;
   });
@@ -103,10 +116,6 @@ export function countsByPath(onDiff: boolean): ReadonlyMap<string, number> {
   return counts;
 }
 
-function answered(thread: Thread): Exchange[] {
-  return thread.exchanges.filter((exchange) => exchange.answer !== undefined);
-}
-
 /** Gives whether `thread` holds an answer of Claude Code's that the user hasn't seen. */
 export function hasUnseenAnswer(thread: Thread): boolean {
   return answered(thread).some((exchange) => !isSeen(exchange.id));
@@ -126,7 +135,7 @@ export function pathsWithUnseenAnswer(onDiff: boolean): ReadonlySet<string> {
 
 /** Counts each answer that `thread` holds now as seen by the user. */
 export function seeAnswers(thread: Thread): void {
-  see(answered(thread).map((exchange) => exchange.id));
+  see(idsOf(answered(thread)));
 }
 
 /**

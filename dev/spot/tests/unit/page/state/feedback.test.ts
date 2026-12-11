@@ -109,6 +109,15 @@ test("Given the threads the server tells as the stream stands, when the page tak
   ]);
 });
 
+test("Given an answer seen whose work runs again, when the server tells the list, then the page forgets that the user saw it", async () => {
+  restoreView({ seen: ["t1"] });
+  reply("PUT /api/view");
+  setAll([{ ...ANSWERED, exchanges: [{ id: "t1", comment: "Why?", progress: "running" }] }]);
+  flush();
+  await settle();
+  expect(keptView().seen).toEqual([]);
+});
+
 test("Given a question on no file among threads on files, when the page takes them, then the questions alone show with no file, and no file counts the question", () => {
   setAll([ANSWERED, QUESTION, OTHER]);
   flush();
@@ -165,6 +174,26 @@ test("Given a thread told opened, then changed, then resolved, when the page tak
     2,
     [],
   ]);
+});
+
+test("Given an answer seen, when the server tells its thread with its work running again, its answer as its handoff, then the page forgets that the user saw it, and the answer to come shows as new", async () => {
+  restoreView({ seen: ["d1"] });
+  setAll([ON_DIFF]);
+  flush();
+  reply("PUT /api/view");
+  put({
+    ...ON_DIFF,
+    exchanges: [{ id: "d1", comment: "Why gone?", progress: "running", handoff: "It was stale." }],
+  });
+  flush();
+  await settle();
+  const seen = keptView().seen;
+  put({
+    ...ON_DIFF,
+    exchanges: [{ id: "d1", comment: "Why gone?", handoff: "It was stale.", answer: "Removed." }],
+  });
+  flush();
+  expect([seen, hasUnseenAnswer(threadsOn("README.md", true)[0] as Thread)]).toEqual([[], true]);
 });
 
 test("Given what isn't a thread told, when the page takes it, then it refuses, saying it can't read a thread", () => {

@@ -120,6 +120,15 @@ export function progressOf(text: string): { id: string; progress: Progress } {
 }
 
 /**
+ * Gives the id of the mod's JSON, `{ "id": <a command's id> }`, whose prompt's work a subagent that a
+ * later turn started takes up after the prompt's own turn ended. Throws WrongMessage, naming what it
+ * accepts, for any other text.
+ */
+export function resumedOf(text: string): { id: string } {
+  return { id: idOf(objectOf(text, "a resumption").id, "a resumption") };
+}
+
+/**
  * Gives the id and the quick word of the mod's JSON,
  * `{ "id": <a command's id>, "interim": <text> }`, with what Claude Code said at once in that
  * command's thread while it was busy, its spaces at either end left off. Throws WrongMessage,

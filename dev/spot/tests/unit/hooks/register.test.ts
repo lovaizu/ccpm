@@ -915,7 +915,10 @@ test("Given a comment's turn running, when the Agent call that names it is refus
   );
   await engine.raise("turn.complete", eventOf("turn.complete, a comment of spot's"));
   await settle();
-  expect([postedTo(engine, "/handoffs"), postedTo(engine, "/answers").length]).toEqual([[], 1]);
+  expect([postedTo(engine, "/handoffs"), postedTo(engine, "/answers")]).toEqual([
+    [],
+    [{ id: QUESTION, answer: eventOf("turn.complete, a comment of spot's").answer }],
+  ]);
 });
 
 async function replyWhileBusy(engine: Engine, fork: CallName): Promise<void> {

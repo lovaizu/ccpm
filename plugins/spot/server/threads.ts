@@ -237,6 +237,24 @@ export class Threads {
   }
 
   /**
+   * Takes up again the work on the comment or reply `id` whose turn ended with an answer, as a
+   * subagent that a later turn started works on it: it stands `running` again, its answer stands as
+   * its `handoff`, in place of any handoff before, and the answer that the session writes from the
+   * subagent's report is to come. Leaves the threads alone where none holds it, as once its thread
+   * was resolved, and where it holds no answer, as while its work still runs.
+   */
+  resume(id: string): void {
+    this.#change(id, (exchange) => {
+      const { answer } = exchange;
+      if (answer === undefined) return false;
+      delete exchange.answer;
+      exchange.handoff = answer;
+      exchange.progress = "running";
+      return true;
+    });
+  }
+
+  /**
    * Puts how the work on the comment or reply `id` ended with it, in place of where it stood:
    * Claude Code's answer, that the user interrupted it, or why it failed. Leaves the threads alone
    * where none holds it, as once its thread was resolved.

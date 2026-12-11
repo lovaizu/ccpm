@@ -47,7 +47,7 @@ async function turnEnds(engine: Engine, name: Parameters<typeof eventOf>[0]): Pr
   await settle();
 }
 
-test("Given a comment whose turn ended and another comment's turn running, when that turn's Agent call names the first comment, then its subagent runs in the background, the running turn's text goes to its own thread as its answer, and the report goes to the session as the first comment's", async () => {
+test("Given a comment whose turn ended and another comment's turn running, when that turn's Agent call names the first comment, then its subagent runs in the background, the server hears that the first comment's work runs again, the running turn's text goes to its own thread as its answer, and the report goes to the session as the first comment's", async () => {
   const engine = await started();
   await up(engine);
   await handingOn(engine);
@@ -60,12 +60,14 @@ test("Given a comment whose turn ended and another comment's turn running, when 
   await pull(engine, "http.fetch, the commands, none");
   expect([
     given,
+    postedTo(engine, "/resumes"),
     postedTo(engine, "/handoffs"),
     postedTo(engine, "/answers"),
     reported,
     engine.argsOf("prompt.submit").at(-1),
   ]).toEqual([
     [{ ...SPAWN, description: `(${COMMENT}) What counts`, background: true }],
+    [{ id: COMMENT }],
     [],
     [
       {
@@ -79,7 +81,7 @@ test("Given a comment whose turn ended and another comment's turn running, when 
   ]);
 });
 
-test("Given a comment's turn running, when two Agent calls of that turn name the comment, then both start in the background, and each report goes to the session as the comment's", async () => {
+test("Given a comment's turn running, when two Agent calls of that turn name the comment, then both start in the background, the server hears of no work that runs again, and each report goes to the session as the comment's", async () => {
   const engine = await started();
   await up(engine);
   await handingOn(engine);
@@ -88,7 +90,7 @@ test("Given a comment's turn running, when two Agent calls of that turn name the
   const spawned = [await spawn(engine, first, FIRST), await spawn(engine, second, SECOND)];
   await turnEnds(engine, "turn.complete, a comment of spot's handed to a subagent");
   const reported = [await reportOf(engine, FIRST), await reportOf(engine, SECOND)];
-  expect([spawned, reported]).toEqual([
+  expect([spawned, postedTo(engine, "/resumes"), reported]).toEqual([
     [
       [{ ...nextOf("agent.spawn"), agentId: FIRST }, [{ ...(first as object), background: true }]],
       [
@@ -96,6 +98,7 @@ test("Given a comment's turn running, when two Agent calls of that turn name the
         [{ ...(second as object), background: true }],
       ],
     ],
+    [],
     [
       [GIVEN, []],
       [GIVEN, []],

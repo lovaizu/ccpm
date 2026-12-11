@@ -1,0 +1,21 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/hooks/register.ts",
+    "plugins/spot/server/relay.ts",
+    "plugins/spot/server/index.ts",
+    "plugins/spot/server/threads.ts",
+    "plugins/spot/server/thread.ts",
+    "dev/spot/src/state/seen.ts",
+    "dev/spot/src/state/feedback.ts",
+    "plugins/spot/dist",
+    "dev/spot/tests/unit/hooks/mod.ts",
+    "dev/spot/tests/unit/hooks/register.test.ts",
+    "dev/spot/tests/unit/hooks/register-named.test.ts",
+    "dev/spot/tests/unit/hooks/register-stop.test.ts",
+    "dev/spot/tests/unit/server/relay.test.ts",
+    "dev/spot/tests/unit/server/threads.test.ts",
+    "dev/spot/tests/unit/server/index.test.ts",
+    "dev/spot/tests/unit/page/state/feedback.test.ts"
+  ]
+}

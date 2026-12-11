@@ -397,6 +397,36 @@ test("Given a comment running, when its turn ends with an answer, then it holds 
   ]);
 });
 
+test("Given a comment whose turn ended with an answer, when a subagent takes up its work, then it stands running, its answer as its handoff, and the thread is told", () => {
+  const { threads, told } = openedTaken();
+  threads.end("t1", { answer: "That waits." });
+  told.length = 0;
+  threads.resume("t1");
+  const changed = {
+    ...standing("running"),
+    exchanges: [{ id: "t1", comment: "Why?", progress: "running", handoff: "That waits." }],
+  };
+  expect([told, threads.working("t1")]).toEqual([[["thread", changed]], ["t1"]]);
+});
+
+test("Given a comment handed on whose report's turn ended with an answer, when another subagent takes up its work, then its answer stands as its handoff in place of the one before", () => {
+  const { threads } = openedTaken();
+  threads.putHandoff("t1", "Handed on.");
+  threads.end("t1", { answer: "That waits." });
+  threads.resume("t1");
+  expect(threads.all()[0]?.exchanges).toEqual([
+    { id: "t1", comment: "Why?", progress: "running", handoff: "That waits." },
+  ]);
+});
+
+test("Given a comment whose work runs, when a subagent takes it up too, then it stands as it was and nothing is told", () => {
+  const { threads, told } = openedTaken();
+  threads.advance("t1", "running");
+  told.length = 0;
+  threads.resume("t1");
+  expect([told, threads.all()]).toEqual([[], [standing("running")]]);
+});
+
 test("Given a comment running, when its turn is interrupted, then it holds interrupted in place of where it stood", () => {
   const { threads } = openedTaken();
   threads.end("t1", { interrupted: true });
