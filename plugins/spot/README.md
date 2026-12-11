@@ -1,15 +1,16 @@
 # spot
 
 spot is a Claude Code plugin that lets you comment on any lines of any file in your repository, or
-of the diff of your branch's pull request, from a page in your browser, and sends each comment to
-your Claude Code session.
+of the diff of your branch's pull request, from a page in your browser, and has Claude Code work on
+each comment in the background, beside your session.
 
 spot is in development, at version 0.3.0.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. With it, you point at the exact lines that your feedback is about, talk the fix
 through in a thread beside them, and see the fix on the page once Claude Code makes it, without
-waiting for a pull request review, or for one answer before you send the next comment.
+waiting for a pull request review, for Claude Code to finish its turn in the terminal, or for one
+answer before you send the next comment.
 
 You review an HTML file the same way, such as a slide deck or a diagram that Claude Code makes. It
 opens as your browser shows it, and you point at an element of it as you see it. spot finds the
@@ -27,7 +28,7 @@ and math as written, so you review it without a browser translator.
 - spot doesn't post your comments on the pull request: the comments and their threads stay in your
   session and on the page, and only the fixes reach the pull request, as commits that Claude Code
   pushes.
-- spot doesn't edit files on the page: Claude Code makes each change as you talk in the session.
+- spot doesn't edit files on the page: Claude Code makes each change as you talk in the thread.
 - spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'
   reviews, use the pull request.
 - spot doesn't add to its file list the files made after the page opened. Reload the page to see
@@ -102,8 +103,9 @@ this session or a later one, opens the page where you left off.
 ## Walkthrough
 
 At the end, you have the README of your project fixed where you pointed, after one comment on five
-of its lines and one reply in its thread, and the page holds no thread left open.
+of its lines and one answer on a card in its thread, and the page holds no thread left open.
 
+<!-- TODO(rn@ccpm): the video of a run of this walkthrough on the version that the mod's workers and the page's states make, in place of the one below, which shows spot 0.3.0. -->
 https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba
 
 The video shows spot at work on tidy, the project below, with Claude Code's real answers. The
@@ -118,21 +120,23 @@ You pick `README.md` in the file list at the left. The README opens rendered, so
 number of line 9 with Shift held, which selects the Installation section. The comment form opens
 in the lane at the right of the file, beside line 9, and you write your comment there.
 
-You press Enter, as in Claude Code's prompt and as the line under the field says. Claude Code's
-answer shows in the comment's thread: it proposes a line on Python 3.10, and asks whether to make
-the edit.
+You press Enter, as in Claude Code's prompt and as the line under the field says. The comment
+shows **Doing**, and Claude Code's first word on what it does comes in the comment's thread. Then
+Claude Code proposes a line on Python 3.10, and asks on a card in the thread whether to make the
+edit. The comment shows **Done**.
 
-You agree with what Claude Code proposes, so you reply "Fix it so." in the thread.
+You agree with what Claude Code proposes, so you pick the option on the card that makes the edit.
 
 Claude Code fixes the README. The page shows the fixed file with no reload, and Claude Code's
-answer under your reply.
+result under your answer.
 
 You press **Resolve** at the bottom right of the thread, and the thread leaves the lane.
 
 ## How it works
 
-spot sends your comment into your Claude Code session as a prompt that names the file and the
-lines, keeps the talk as a thread beside them, and shows the file again each time it changes.
+spot hands each comment, with its file and lines, to a fork of your Claude Code session that works
+on it in the background, keeps the talk as a thread beside the lines, and shows the file again each
+time it changes.
 
 ### "Telling Claude Code which lines you mean takes long, and it still guesses wrong."
 
@@ -150,39 +154,42 @@ those words alone.
 Yes. With no file open, the plus at the top of the lane asks Claude Code a question on no file, and
 its answer shows in a thread in that lane. Close the file to see those threads again.
 
-### "Does the comment start a conversation of its own?"
+### "Does Claude Code know what you've talked through in the session?"
 
-No. spot hands each comment and reply to the session that ran `/spot:up`, as your next prompt.
-Claude Code knows all that you've talked through so far, and the session's conversation keeps each
-comment and reply of the thread, as if you had typed it there.
+Yes. Each fork starts from the conversation of the session that ran `/spot:up`, so Claude Code
+knows all that you've talked through so far. As each fork ends, the session gets a record of the
+exchange, the comment and each message in its thread, without a turn of its own. When you next talk
+in the terminal, Claude Code knows what the page said and what changed.
 
 ### "Do you wait for one answer before you send the next comment?"
 
-No. Claude Code answers each comment at once with a sentence on where it stands, then works on it
-while you go on commenting. Answers to several questions come back side by side, each in its own
-thread. Changes to files go one at a time in the order you asked them, so two changes never undo
-each other.
+No. Each comment and reply goes to a fork at once, whatever your session is doing, and Claude Code
+writes a first word on what it does in the thread. Claude Code takes comments on different files,
+and questions on no file, side by side. It takes the comments on one file one at a time, in the
+order you sent them, so two changes never write over each other. Each comment shows **Waiting**,
+**Doing**, or **Done** in its thread and on its folded row, so you see which are still to come
+without opening each thread.
 
 ### "Do you read long reports in the thread?"
 
-No. Each answer gives the conclusion and one reason, in one to three plain sentences in the
-language of your comment, and names paths and code only when you ask. After a change, it says what
-now reads differently, and the page shows the file anew. Where Claude Code left something
-unchecked or open, the answer says so.
+No. Each message gives the conclusion and one reason, in one to three plain sentences in the
+language of your comment, and names paths and code only when you ask. Once the file changes, Claude
+Code says what now reads differently, and the page shows the file anew. Claude Code then checks,
+commits, and pushes the change, and writes in the thread again only where that fails.
 
 ### "Does Claude Code's answer land in the right thread?"
 
-Yes. Each answer, and each question that Claude Code asks you, shows in the thread of the comment
-that it's about, even while it works on several comments. A turn that you start in the terminal
-shows in no thread. A reply brings Claude Code its thread so far, so a short reply such as "yes"
-answers what the thread last asked.
+Yes. Each fork writes only to the thread of the comment that it works on, so each message and each
+question shows in that thread, in the order it came, even while Claude Code works on several
+comments. A turn that you start in the terminal shows in no thread. A reply brings Claude Code its
+thread so far, so a short reply such as "yes" answers what the thread last asked.
 
 ### "Do you go back to the terminal when Claude Code asks you to choose?"
 
-No. When Claude Code asks you to choose for a comment, the question shows as a card in that
-comment's thread, with every option and the one that Claude Code recommends. You pick the options
-that apply, or write an answer of your own, and Claude Code goes on in the same thread. The terminal
-shows the same question meanwhile, and the first answer, there or on the card, counts.
+No. When Claude Code needs your choice for a comment, it asks on a card in that comment's thread,
+with every option and the one that it recommends, and the comment shows **Done**. You pick the
+options that apply, or write an answer of your own, and your answer goes as a reply, so Claude Code
+goes on in the same thread. No other comment on the file waits for your answer.
 
 When Claude Code asks for permission for a comment's work, such as to edit a file or to run a
 command, a card in that comment's thread lets you allow or deny it. Where the terminal shows the
@@ -194,8 +201,8 @@ the terminal alone.
 ### "What if the work on a comment fails, or you want it to stop?"
 
 While Claude Code works on a comment, **Stop** beside **Resolve** in its thread ends that work.
-**Resolve** ends it too, before it closes the thread. The thread shows that the work failed, or
-that you stopped or interrupted it, so you never wait on a comment whose work has ended.
+**Resolve** ends it too, before it closes the thread. The thread shows that the work failed, with
+why, or that you stopped it, so you never wait on a comment whose work has ended.
 **Send again** in the thread sends the comment once more.
 
 ### "Can you review what a pull request changes?"

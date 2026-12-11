@@ -6,16 +6,23 @@
 
 - Selecting words on a file opens the comment form on those words and copies them.
 - The lane's arrow shows a pink dot where a new answer lies that way.
+- Each comment shows **Waiting**, **Doing**, or **Done** in its thread and on its folded row.
+- Your session gets a record of each comment's exchange without a turn, so Claude Code knows in the terminal what the page said and changed.
 
 ### Changed
 
 - A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
 - An answer in an open card counts as seen only once it shows on the page.
+- Claude Code works on each comment and reply in the background at once, side by side across files and one at a time on each file, so none waits behind your session's turn.
+- Claude Code writes a first word in the thread at once, then the result, or a question on a card.
+- A question to choose shows on its card alone, and your answer goes as a reply.
 
 ### Fixed
 
 - The page stays where you scrolled it as Claude Code answers.
 - The lane of threads keeps the width you drag its border to.
+- Claude Code answers each comment in a few plain sentences again, on every version of Claude Code that spot supports.
+- A change that waits behind another no longer shows as an error in the terminal.
 
 ## [0.3.0] - 2026-12-10
 

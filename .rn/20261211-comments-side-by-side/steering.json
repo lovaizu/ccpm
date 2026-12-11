@@ -33,7 +33,9 @@
       "id": "001",
       "task": "Bring spot's README and the CHANGELOG's Unreleased to dev/spot/architecture.md: comments and replies go to background workers side by side, one at a time on each file, with their states and the main loop's record; drop the handoff note, spot's queue of changes, the passing through the main loop, and the quick word.",
       "kind": "readme",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "002",
