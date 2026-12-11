@@ -13,7 +13,7 @@
               "Claude Code answers about the selected text alone once the prompt gives the file's path, the line numbers, and the selected text.",
               "The quote in the thread lets the developer tell later which words they asked about."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       },
