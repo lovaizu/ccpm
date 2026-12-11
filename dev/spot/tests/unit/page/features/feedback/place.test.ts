@@ -21,27 +21,6 @@ test("Given lines of each side of the pull request's diff, when the page names t
   ]).toEqual(["lines 5-9 of the old side", "line 7 of the new side"]);
 });
 
-test("Given lines, lines of a side of the diff, and a cell, each with selected text, when the page names them in English, then it names each place, then the text", () => {
-  expect([
-    nameOf({ start: 5, end: 9, text: "the words" }),
-    nameOf({ start: 7, end: 7, side: "new", text: "words" }),
-    nameOf({ start: 5, end: 5, cell: { column: 2, header: "Role", text: "Owner" }, text: "Own" }),
-  ]).toEqual([
-    'lines 5-9, "the words"',
-    'line 7 of the new side, "words"',
-    'line 5, column "Role", "Own"',
-  ]);
-});
-
-test("Given lines with selected text, when the page names them in Japanese, then it names the text in Japanese quotes", () => {
-  setLanguage("ja");
-  flush();
-  const named = nameOf({ start: 5, end: 9, text: "the words" });
-  setLanguage("en");
-  flush();
-  expect(named).toBe("5〜9 行目の「the words」");
-});
-
 test("Given lines of the old side of the diff, when the page names them in Japanese, then it names the side in Japanese", () => {
   setLanguage("ja");
   flush();

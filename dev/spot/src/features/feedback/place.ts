@@ -7,16 +7,10 @@ import type { LineRange, Thread } from "../../state/feedback";
 /**
  * Gives `line 5` or `lines 5-9` for `range`, `lines 5-9 of the old side` for lines of the pull
  * request's diff, `line 5, column "Role"` for a cell of a table on it, by its column's number where
- * its header is empty, each followed by its selected text, as `lines 5-9, "the words"`, where it
- * has one, or `the file` where it's undefined, in the language in use.
+ * its header is empty, or `the file` where it's undefined, in the language in use.
  */
 export function nameOf(range: LineRange | undefined): string {
   if (range === undefined) return t("place.file");
-  const place = placeOf(range);
-  return range.text === undefined ? place : t("place.text", place, range.text);
-}
-
-function placeOf(range: LineRange): string {
   const cell = range.cell;
   if (cell !== undefined) {
     return cell.header === ""

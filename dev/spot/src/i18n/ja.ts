@@ -113,7 +113,6 @@ const ja: Messages = {
     cell: (line, header) => `${line} 行目の「${header}」列`,
     column: (line, column) => `${line} 行目の ${column} 列目`,
     side: (place, side) => `${side}側の ${place}`,
-    text: (place, text) => `${place}の「${text}」`,
     old: "旧",
     new: "新",
   },

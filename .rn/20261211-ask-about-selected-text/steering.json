@@ -24,7 +24,7 @@
       "task": "A comment carries the selected text from the page through spot's server to the prompt, which gives the file's path, the line numbers, and the selected text after its first line, while the page's name of a comment's place stays its lines alone; unit tests hold each at the coverage the checks take.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "02-content"
     },
     {
