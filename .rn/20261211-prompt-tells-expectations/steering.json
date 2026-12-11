@@ -34,27 +34,34 @@
     {
       "id": "004",
       "task": "Add to plugins/rn/domain/generator.md, which makes a Round, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the generator, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
-      "kind": "prompt"
+      "kind": "prompt",
+      "entry": "01-content"
     },
     {
       "id": "005",
       "task": "Add to plugins/rn/domain/evaluator.md, which judges a Round, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the evaluator, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
-      "kind": "prompt"
+      "kind": "prompt",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "006",
       "task": "Add to plugins/rn/domain/fixer.md, which mends a closed task, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the fixer, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
-      "kind": "prompt"
+      "kind": "prompt",
+      "entry": "01-content"
     },
     {
       "id": "007",
       "task": "Add to plugins/rn/domain/refactorer.md, which refactors a deliverable, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the refactorer, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
-      "kind": "prompt"
+      "kind": "prompt",
+      "entry": "01-content"
     },
     {
       "id": "008",
       "task": "Add to plugins/rn/domain/inspector.md, which reviews the pull request, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the inspector, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
-      "kind": "prompt"
+      "kind": "prompt",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
