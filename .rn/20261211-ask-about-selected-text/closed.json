@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "spot's README tells how the developer selects text on any view to ask about it, and that the prompt gives the file's path, the line numbers, and the selected text; the CHANGELOG gives it under ## [Unreleased], with no version raised.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}
