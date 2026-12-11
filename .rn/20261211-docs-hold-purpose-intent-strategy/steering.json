@@ -37,19 +37,22 @@
       "id": "002",
       "task": "Cut plugins/rn/README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
       "kind": "readme",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "003",
       "task": "Cut plugins/overnight/README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
       "kind": "readme",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "004",
       "task": "Cut dev/rn/architecture.md to the purpose, intent, and strategy its developers need, with no line restating the code or its docstrings.",
       "kind": "architecture",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "005",
