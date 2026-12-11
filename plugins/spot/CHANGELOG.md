@@ -4,7 +4,7 @@
 
 ### Added
 
-- Text that you select with the mouse on any view of a file opens the comment form at once, for a comment on those words alone, and goes to the clipboard as you select it.
+- Selecting words on a file opens the comment form on those words and copies them.
 - The lane's arrow shows a pink dot where a new answer lies that way.
 
 ### Changed

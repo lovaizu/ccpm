@@ -22,15 +22,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "008",
-      "task": "The pull request's whole diff keeps, of comments and documents, only what doesn't change, such as the purpose, the intent, why, and the policy: each comment that the source already shows, each long explanation in the CHANGELOG, and each other trivial addition goes, and the code still does what it does.",
-      "kind": "code",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #203.",

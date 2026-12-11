@@ -198,7 +198,6 @@
     );
   }
 
-  // The marks of the elements that hold `node`, nearest first.
   const marksOf = (node: Node): string[] => {
     const marks: string[] = [];
     for (let element = node.parentElement; element; element = element.parentElement) {
@@ -208,8 +207,8 @@
     return marks;
   };
 
-  // Each text of the file that `range` holds more than white space of, in their order, so that a
-  // selection that ends where the next block starts, as a triple click leaves it, spans no more.
+  // White space alone doesn't count, as a triple click ends the selection where the next block
+  // starts.
   const textsIn = (range: Range): Text[] => {
     const walker = document.createTreeWalker(document, NodeFilter.SHOW_TEXT);
     const texts: Text[] = [];
@@ -240,9 +239,7 @@
     true,
   );
 
-  // A click that ends a mouse selection of text tells the page what the selection spans, and where
-  // the click let go, near which the page shows that it copied the text, and goes on to the file's
-  // own handlers, as a click does while Point is off.
+  // The page shows near the click's point that it copied the text.
   const tellSelected = (click: MouseEvent) => {
     const selection = getSelection();
     if (selection?.isCollapsed !== false) return;

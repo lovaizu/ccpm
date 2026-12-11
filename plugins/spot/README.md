@@ -140,12 +140,10 @@ You select the lines on the page, and spot writes the file's path and the line n
 prompt. Claude Code reads exactly the lines that you mean, and you write only what's wrong with
 them. To comment on a file as a whole, press the plus at the top of the lane.
 
-To ask about a few words, select them with the mouse on any view of a file: its source, a rendered
-Markdown file, an HTML file, or the pull request's diff. The comment form opens on them at once, and
-spot copies them to the clipboard, as a terminal copies what you select, since the form takes the
-keys that copy. The prompt gives the file's path, the line numbers from the first line of your
-selection to its last, and the text that you selected, so Claude Code answers about those words
-alone. The thread shows that text as a quote, so you see later which words you asked about.
+To ask about a few words, select them with the mouse on any view of a file. The comment form opens
+on them at once, and spot copies them to the clipboard, since the form takes the keys that copy.
+The prompt gives the lines of your selection and the words themselves, so Claude Code answers about
+those words alone.
 
 ### "Can you ask Claude Code something before you open a file?"
 
@@ -266,9 +264,7 @@ in the address after `#`. A deck that keeps its slide only in its own script, su
 its default settings, starts again at its first slide. **Source** in the file's header shows its
 numbered lines.
 
-To ask about words in the file, select them with the mouse, with no need for **Point**. The comment
-form opens at once, and the prompt names the source lines of the elements that your selection
-spans, and gives the text that you selected.
+To ask about words in the file, select them with the mouse, with no need for **Point**.
 
 An element that a script in the file draws, such as a node of a Mermaid diagram or a slide that a
 framework builds, has no lines of its own in the source. When you click it, the prompt names the

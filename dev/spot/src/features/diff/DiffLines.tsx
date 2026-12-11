@@ -40,10 +40,9 @@ const SIDES = { old: "deletions", new: "additions" } as const;
  * hunk shows the unchanged lines that the diff leaves out there, as GitHub's Files changed does. A
  * pick of a line calls `onPick` with the lines that diffPicker() of diffPick.ts tells, and a press
  * that ends a mouse selection of text on the rows calls `onSelect` with the lines and the text that
- * linesSelected() of textPick.ts tells. `onRows`
- * takes, each time the diff shows, the function that gives the element of a row, as rowsOf() of
- * rows.ts gives them, or undefined where the diff shows none, so that what lies beside the diff
- * finds where each row is.
+ * linesSelected() of textPick.ts tells. `onRows` takes, each time the diff shows, the function that
+ * gives the element of a row, as rowsOf() of rows.ts gives them, or undefined where the diff shows
+ * none, so that what lies beside the diff finds where each row is.
  */
 export default function DiffLines(props: {
   path: string;
@@ -67,7 +66,7 @@ export default function DiffLines(props: {
     return { range, backward: selection.direction === "backward" };
   };
   const pick = ({ lineNumber, lineType, event }: OnDiffLineClickProps) => {
-    // A press that ends a drag that selects text gives the selection, as selectText does.
+    // selectText takes a press that ends a selection.
     if (selected() !== undefined) return;
     props.onPick(linesOf(lineNumber, lineType, event.shiftKey));
   };

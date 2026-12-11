@@ -10,7 +10,6 @@ import {
   selectedOf,
 } from "../../../../../src/features/file/textPick";
 
-// The Pickables that a case mounted, each taken off once it ends.
 const shown: Array<() => void> = [];
 
 afterEach(() => {
@@ -47,8 +46,6 @@ function rangeOf(start: Node, startOffset: number, end: Node, endOffset: number)
   return range;
 }
 
-// The lines that a selection names from the third character of the first of `texts`, each a line,
-// to the third of the last, dragged down.
 function selectedAcross(texts: string[]) {
   const { frames } = linesOf(texts);
   const range = rangeOf(textOf(frames[0]), 2, textOf(frames.at(-1)), 3);
@@ -146,7 +143,6 @@ test("Given a view that shows no lines, when the lines selected are read, then t
   expect(linesSelected({ range, backward: false }, [])).toBeUndefined();
 });
 
-// The diff's removed line 10 and its added lines 10-11, in that order.
 function sidesOf(): Frame[] {
   const { frames } = linesOf(["old ten", "new ten", "new eleven"]);
   const sides = [

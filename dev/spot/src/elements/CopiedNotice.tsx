@@ -1,5 +1,5 @@
-// How the short notice of a copy looks: a word on a small raised label, just above the point where
-// the user ended the selection that the page copied, as a tooltip lies by what it names.
+// How the short notice of a copy looks: above the point where the selection ended, as a tooltip
+// lies by what it names.
 import { Show } from "solid-js";
 import { t } from "../i18n/language";
 import type { Point } from "../state/copied";

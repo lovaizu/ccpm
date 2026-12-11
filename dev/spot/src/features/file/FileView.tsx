@@ -214,8 +214,7 @@ function FileHeader(props: {
   );
 }
 
-// The card open in the lane is kept, so that the page of the server's next run opens it again. A
-// press that ends a mouse selection of text on the file's elements opens the form on it.
+// The card open in the lane is kept, so that the page of the server's next run opens it again.
 function OpenSheet(props: {
   path: string;
   onDiff: boolean;

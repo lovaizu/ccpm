@@ -46,9 +46,7 @@ export function framesIn(root: ParentNode, onDiff: boolean): Frame[] {
   });
 }
 
-// The text of `frame` that `range` covers, as a frame in the range's start or end holds only a part
-// of it in the selection, with no line break at its end, as @pierre/diffs draws an empty line as
-// one.
+// With no line break at its end, as @pierre/diffs draws an empty line as one.
 function textIn(frame: Element, range: Range): string {
   const part = frame.ownerDocument.createRange();
   part.selectNodeContents(frame);

@@ -1,5 +1,5 @@
-// How the text that a comment asks about looks beside the comment, in its form and in its thread:
-// as a quote in Claude Code's answers looks, so that the developer reads it as the words quoted.
+// How the text that a comment asks about looks: as a quote in Claude Code's answers looks, so that
+// the developer reads it as the words quoted.
 import { classOf } from "./prose";
 
 /**

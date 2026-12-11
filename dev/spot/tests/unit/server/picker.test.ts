@@ -211,7 +211,6 @@ function showSlide(): void {
 
 const textOf = (selector: string) => document.querySelector(selector)?.firstChild as Node;
 
-// The selection from `start` to `end`, each a text and an offset in it, in place of any before.
 function select(start: Node, startOffset: number, end: Node, endOffset: number): Range {
   const range = document.createRange();
   range.setStart(start, startOffset);
@@ -224,11 +223,8 @@ function select(start: Node, startOffset: number, end: Node, endOffset: number):
 const press = (element: Element | null) =>
   element?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
 
-// Where in the frame's viewport the user lets the mouse go, in CSS pixels.
 const LET_GO = { x: 140, y: 32 };
 
-// The user presses the mouse at `start`, drags it to `end`, each a text and an offset in it, and
-// lets go at LET_GO.
 function selectAndClick(
   start: Node,
   startOffset: number,

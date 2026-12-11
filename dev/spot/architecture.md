@@ -71,10 +71,9 @@ sends. The picker answers for telling the page what the user picked or selected 
 file the user was. The page answers for which source lines a pick or a selection stands for, and
 for when to show the file again.
 
-A mouse selection of text on any view of a file, the frame's included, opens the comment form on
-it, and the page copies its text to the clipboard. The page answers for which lines a selection names and what text it carries. The server keeps
-the text with the comment's lines, and the mod gives it in the prompt, so Claude Code reads the
-words that the user selected with the lines that hold them.
+On any view of a file, the page answers for which lines a mouse selection of text names and what
+text it carries. The server keeps the text with the comment's lines, and the mod gives it in the
+prompt.
 
 Each file opens as written. A Markdown file and a text file, which the page shows in plain ink
 rather than colored as code, have Translate in their header. Where the user turns on Translate and
@@ -369,11 +368,7 @@ sequenceDiagram
 - **A mouse selection of text on any view opens the comment form at once, on the lines from the
   first that it selects text of to the last, and the comment carries the selected text.** The user
   selects text on the page only to comment on it, and Claude Code answers about those words alone
-  once the prompt gives them with their lines. A selection names the innermost elements it reaches,
-  so a selection in a table's cell names the cell's line, and an element of which it holds only
-  white space doesn't widen the lines, as a triple click ends at the start of the next block. The
-  server keeps the text in the thread and in the view, so a reload opens the form on the same
-  words.\
+  once the prompt gives them with their lines.\
   Over: leaving a drag's text to copy, as spot 0.3.0 did, where issue #203 found the user writing
   out which words of a line or a block they meant.
 - **A selection that opens the form copies its text to the clipboard, and the page writes it, the
@@ -383,11 +378,6 @@ sequenceDiagram
   the page writes on the picker's message in Chromium, Safari, and Firefox.\
   Over: writing in the frame, which Chromium allows a frame of another origin only by the iframe's
   `allow="clipboard-write"`, which the file's own scripts would get too.
-- **The prompt gives the selected text after its first line.** The mod ties a turn to its thread by
-  the first line whole, and a line break in the text would push the id out of it.
-- **The name of a comment's place, in the form's label and the thread's header, stays its lines,
-  and the selected text shows only as a quote at the top of the form and of the thread.** A
-  selection may run long, and the header would only repeat the quote.
 - **The sentence that hands a comment's work on shows in the thread at once.** The user knows that
   an answer follows, and where the work stands, such as behind an earlier change.
 - **A reply carries its thread so far: each comment and reply before it, with Claude Code's answer
@@ -492,9 +482,8 @@ sequenceDiagram
   Over: a pick on each click, as the user could then neither turn a slide nor use a link or a
   button of the file.
 - **A mouse selection of text in the frame needs no Point, and only the click that ends it sends the
-  selection to the page, which finds the lines from the element of its first text to that of its
-  last, as for a pick.** The click still goes on to the file's own handlers, so selecting text costs
-  the user no click of the file.\
+  selection to the page.** The click still goes on to the file's own handlers, so selecting text
+  costs the user no click of the file.\
   Over: telling the page on each click while text stays selected, as a later click, such as on a
   deck's Next, would then open the form again on the old words.
 - **The page and the picker talk by messages sent to any origin, and each side hears only the
