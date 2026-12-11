@@ -11,7 +11,7 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
-import { PLUGIN } from "./case";
+import { PLUGIN, promptOf } from "./case";
 import { replyTo, type Recording, type Reply } from "./recorded";
 import type { ModLine } from "./records";
 
@@ -117,14 +117,14 @@ export class ModDouble {
       await this.#post("/results", { id: command.id, result });
       return;
     }
-    if (route?.to !== "prompt") {
+    if (route?.to !== "worker") {
       await this.#post("/results", {
         id: command.id,
         result: { error: `spot: the E2E test's mod carries no ${command.command}` },
       });
       return;
     }
-    const text = route.text(command.params, command.id);
+    const text = promptOf(command, command.id);
     const reply = replyTo(this.#recording, text, command.id);
     this.prompts.push({ id: command.id, text });
     this.#keep({ kind: "prompt", id: command.id, text, reply: reply?.name ?? null });

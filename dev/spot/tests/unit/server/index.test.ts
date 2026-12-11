@@ -640,6 +640,21 @@ test("Given the session, when the mod tells it, then the stream tells it and a p
   expect([events[1], later?.data.session]).toEqual([{ event: "session", data: session }, session]);
 });
 
+test("Given the workers' model chosen on the page, when the mod asks for it, then it gets the model by its alias", async () => {
+  const server = await startServer(newRepository());
+  await server.ask("/api/preferences", { method: "PUT", ...json({ model: "opus" }) });
+  const read = await answerOf(await server.tell("/model"));
+  await server.stop();
+  expect(read).toEqual({ status: 200, text: '{"model":"opus"}' });
+});
+
+test("Given no model chosen on the page, when the mod asks for the workers' model, then it gets none, as the workers take the session's", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.tell("/model"));
+  await server.stop();
+  expect(read).toEqual({ status: 200, text: "{}" });
+});
+
 test("Given a session with no isBusy, when the mod tells it, then it is refused with 400", async () => {
   const server = await startServer(newRepository());
   const read = await answerOf(await server.tell("/session", { method: "POST", body: "{}" }));

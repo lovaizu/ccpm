@@ -219,8 +219,9 @@ export function promptOf(
   id: string,
 ) {
   const route = routeOf(message.command);
-  if (route?.to !== "prompt") throw new Error(`spot's mod sends no prompt for ${message.command}`);
-  return route.text(message.params, id);
+  if (route?.to !== "worker") throw new Error(`spot's mod sends no prompt for ${message.command}`);
+  const work = route.work(message.params, id);
+  return "prompt" in work ? work.prompt : work.reply;
 }
 
 /** The name of a step of a case. */

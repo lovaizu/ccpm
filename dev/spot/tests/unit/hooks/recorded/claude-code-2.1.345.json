@@ -1,0 +1,57 @@
+{
+ "claudeCode": "2.1.345",
+ "how": "Recorded from three sessions of claude -p 2.1.345 with --model haiku, as spot's workers were built, in a repository of its own that held README.md, with --permission-mode bypassPermissions, beside a mod of its own, loaded by --plugin-dir under the name spot, that registered the tool thread, defined the agent worker, and logged each event that reached it and each call of $ that it made, with what came back. As the main loop's turn ran a Bash command of 60 to 80 seconds, the mod started spot:worker by $.agent.spawn with a comment's prompt and model haiku; the worker wrote to its thread by mcp__spot__thread and ended; on its agent.report the mod appended the report to the main loop's conversation by $.session.append, consumed the report, and sent the worker a reply by $.session.send to its agentId. In the first session the mod sent from inside the agent.report hook: the send resolved delivered, but the worker never took the message, and no turn of it started before the session ended a minute later. In the second, the mod sent from $.clock.after(10000) once the hook had returned, and in the third from $.clock.after(0): in both the worker's turn started at once in its conversation with the message, written as the coordinator's message, wrote to its thread again, and reported again under the same agentId. In the third, the mod also sent to an agentId that no agent of the session had. Then curated: each call's value as the caller of $ gets it, the worker's agentId and words put as those of the second session, as the worker of the third also wrote of the session's connectors.",
+ "events": {
+  "tool.run, thread of a worker": {
+   "text": "Got it: Say hello.",
+   "tool": "mcp__spot__thread",
+   "tool_use_id": "toolu_01U63Krx2HNg8x9MM1ZifutN",
+   "agentId": "ad39d4618642b2225"
+  },
+  "agent.report, a worker": {
+   "agentId": "ad39d4618642b2225",
+   "subagentType": "spot:worker",
+   "status": "completed",
+   "provider": {
+    "plugin": "spot@inline",
+    "tier": "user"
+   },
+   "text": "Got it: Say hello.\n\nAsked: Say hello."
+  }
+ },
+ "calls": {
+  "agent.spawn, a worker started": {
+   "result": {
+    "model": "claude-haiku-5-5",
+    "agentId": "ad39d4618642b2225"
+   }
+  },
+  "session.send, delivered to a worker that ended": {
+   "result": {
+    "isDelivered": true
+   }
+  },
+  "session.send, to no agent": {
+   "result": {
+    "isDelivered": false,
+    "reason": "Agent \"a0000000000000000\" could not be resumed: No transcript found for agent ID: a0000000000000000. If you read this id in a message from another Claude Code process (e.g. the lead's subagent, seen from a teammate pane), it never ran in this session — reply through \"team-lead\" or the session that sent it instead of the raw id."
+   }
+  },
+  "session.append, a note": {
+   "result": {
+    "message": {
+     "type": "user",
+     "role": "user",
+     "isMeta": true,
+     "content": [
+      {
+       "type": "text",
+       "text": "Got it: Say hello.\n\nAsked: Say hello."
+      }
+     ]
+    },
+    "uuid": "977a4fe4-7da8-4c8a-be1f-62e79ef38eb3"
+   }
+  }
+ }
+}

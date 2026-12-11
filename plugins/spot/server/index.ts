@@ -325,6 +325,18 @@ function waitForDecision(
   });
 }
 
+/**
+ * Answers the mod's ask for the page's commands, each held, or for the workers' model that the page
+ * chose, `{ "model": <alias> }`, or `{}` where the workers take the session's; gives undefined for any
+ * other path.
+ */
+function give(pathname: string, relay: Relay, kept: Kept): Response | undefined {
+  if (pathname === "/commands") return Response.json(relay.take());
+  if (pathname !== "/model") return undefined;
+  const { model } = kept.preferences;
+  return Response.json(model === undefined ? {} : { model });
+}
+
 function serveMod(
   settings: Settings,
   relay: Relay,
@@ -337,7 +349,8 @@ function serveMod(
     unix: settings.socket,
     async fetch(request) {
       const { pathname } = new URL(request.url);
-      if (pathname === "/commands" && request.method === "GET") return Response.json(relay.take());
+      const given = request.method === "GET" ? give(pathname, relay, kept) : undefined;
+      if (given !== undefined) return given;
       if (pathname === "/permissions" && request.method === "POST") {
         // The answer waits for as long as the user takes to decide.
         server.timeout(request, 0);

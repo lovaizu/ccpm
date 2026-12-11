@@ -1,21 +1,21 @@
 // The double of Claude Code's engine that spot's mod runs in: an `on` that takes the mod's hooks,
 // which a test raises with the events that a real session raised, and a `$` whose every call gives
 // what the real engine gave, each from a record of recorded/claude-code-2.1.334.json, of
-// recorded/claude-code-2.1.337.json for a question to choose, or of
-// recorded/claude-code-2.1.341.json for a permission request and a prompt submitted from inside an
-// agent.report hook, or of recorded/claude-code-2.1.341-stop.json for a turn aborted and a subagent
-// stopped, each saying how it was recorded, or with a field of the case's own where its Given names
-// it. A call that the test gave no answer fails, naming the call, so that a body that calls the
-// engine once too often shows it.
+// recorded/claude-code-2.1.341.json for a permission request, of
+// recorded/claude-code-2.1.341-stop.json for a subagent stopped, or of
+// recorded/claude-code-2.1.345.json for spot's worker, its tool, and a message sent to it, each
+// saying how it was recorded, or with a field of the case's own where its Given names it. A call
+// that the test gave no answer fails, naming the call, so that a body that calls the engine once too
+// often shows it.
 import type { EngineInterface, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
-import asked from "./recorded/claude-code-2.1.337.json";
 import permitted from "./recorded/claude-code-2.1.341.json";
 import stopped from "./recorded/claude-code-2.1.341-stop.json";
+import worked from "./recorded/claude-code-2.1.345.json";
 
-const events = { ...recorded.events, ...asked.events, ...permitted.events };
-const nexts = { ...recorded.next, ...asked.next, ...permitted.next };
-const answers = { ...recorded.calls, ...permitted.calls, ...stopped.calls };
+const events = { ...recorded.events, ...permitted.events, ...worked.events };
+const nexts = { ...recorded.next, ...permitted.next };
+const answers = { ...recorded.calls, ...permitted.calls, ...stopped.calls, ...worked.calls };
 
 type Call = { call: string; args: unknown[] };
 
@@ -92,6 +92,8 @@ export type Engine = {
   raise: (name: string, e: unknown, next?: (e: unknown) => unknown) => Promise<unknown>;
   /** Runs, once, each timer that `$.clock.every` set and that wasn't cancelled. */
   tick: () => void;
+  /** Runs each timer that `$.clock.after` set and that wasn't cancelled, as its time has come. */
+  elapse: () => void;
   /** Gives each call of `call`'s arguments, in order. */
   argsOf: (call: string) => unknown[][];
   /**
@@ -120,8 +122,7 @@ export function engineFor(register: Register): Engine {
   const timers = new Set<() => void>();
   const acts = new Map<string, () => Promise<unknown> | unknown>();
   const running = new Set<() => void>();
-  // The events whose hooks run now, as Claude Code refuses some calls made from inside them.
-  const holding: string[] = [];
+  const later = new Set<() => void>();
 
   function answerOf(call: string, args: unknown[]): { name: CallName; answer: Answer } {
     calls.push({ call, args });
@@ -141,15 +142,6 @@ export function engineFor(register: Register): Engine {
     if ("error" in answer && answer.error !== undefined) throw errorOf(answer.error);
     // A record holds null where the engine gave nothing, as JSON holds no undefined.
     return (answer as { result: unknown }).result ?? undefined;
-  }
-
-  // Claude Code 2.1.341 refuses a prompt submitted while an agent.report hook runs, as its turn
-  // would wait on the hook.
-  function submit(request: unknown): Promise<unknown> {
-    if (!holding.includes("agent.report")) return respond("prompt.submit", request);
-    calls.push({ call: "prompt.submit", args: [request] });
-    const refused = answers["prompt.submit, called from an agent.report hook"];
-    return Promise.reject(errorOf(refused.error));
   }
 
   const spawn = (request: unknown) => {
@@ -181,18 +173,18 @@ export function engineFor(register: Register): Engine {
     },
     env: { get: (name: unknown) => respond("env.get", name) },
     ui: { toast: (text: unknown) => void respond("ui.toast", text) },
-    model: {
-      fork: (request: unknown) => respond("model.fork", request),
-      complete: (request: unknown) => respond("model.complete", request),
-    },
-    prompt: { submit },
+    model: { complete: (request: unknown) => respond("model.complete", request) },
     command: { run: (request: unknown) => respond("command.run", request) },
     agent: {
       spawn: (request: unknown) => respond("agent.spawn", request),
       call: (request: unknown) => respond("agent.call", request),
     },
     turn: { abort: (request: unknown) => respond("turn.abort", request) },
-    session: { usage: () => respond("session.usage") },
+    session: {
+      usage: () => respond("session.usage"),
+      send: (request: unknown) => respond("session.send", request),
+      append: (request: unknown) => respond("session.append", request),
+    },
     store: {
       get: (key: unknown) => respond("store.get", key),
       set: (key: unknown, value: unknown) => respond("store.set", key, value),
@@ -203,6 +195,11 @@ export function engineFor(register: Register): Engine {
         calls.push({ call: "clock.every", args: [ms] });
         timers.add(run);
         return { cancel: () => timers.delete(run) };
+      },
+      after: (ms: unknown, run: () => void) => {
+        calls.push({ call: "clock.after", args: [ms] });
+        later.add(run);
+        return { cancel: () => later.delete(run) };
       },
     },
   } as unknown as EngineInterface;
@@ -224,15 +221,15 @@ export function engineFor(register: Register): Engine {
     raise: async (name, e, next = (given) => given) => {
       const hook = hooks.get(name);
       if (hook === undefined) throw new Error(`spot's mod has no hook on ${name}`);
-      holding.push(name);
-      try {
-        return await hook($, e, async (given: unknown) => next(given));
-      } finally {
-        holding.splice(holding.indexOf(name), 1);
-      }
+      return hook($, e, async (given: unknown) => next(given));
     },
     tick: () => {
       for (const run of timers) run();
+    },
+    elapse: () => {
+      const due = [...later];
+      later.clear();
+      for (const run of due) run();
     },
     argsOf: (call) => calls.filter((each) => each.call === call).map((each) => each.args),
     during: (route, act) => acts.set(route, act),

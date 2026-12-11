@@ -1,16 +1,12 @@
 import { expect, test } from "bun:test";
 import { eventOf, nextOf, settle, type CallName, type Engine } from "./engine";
-import { commentRunning, postedTo, pull, started, up } from "./mod";
+import { COMMENT, commentWorking, postedTo, pull, started, up, WORKER } from "./mod";
 
-// The comment of the record whose turn runs, by its command's id.
-const COMMENT = "16327cd5-aec0-48d6-8720-7627ac96265f";
-const EDIT = eventOf("tool.call, Edit of the main loop");
-const ASKED = eventOf("classic.PermissionRequest, Edit of the main loop");
-const SUBAGENT = nextOf("agent.spawn").agentId;
-const SUBAGENT_EDIT = eventOf("tool.call, Edit of a subagent", { agentId: SUBAGENT });
-const SUBAGENT_ASKED = eventOf("classic.PermissionRequest, Edit of a subagent", {
-  agent_id: SUBAGENT,
-});
+// The Edit of the comment's worker, and that of the main loop, which takes no part in the page.
+const EDIT = eventOf("tool.call, Edit of a subagent", { agentId: WORKER });
+const ASKED = eventOf("classic.PermissionRequest, Edit of a subagent", { agent_id: WORKER });
+const MAIN_EDIT = eventOf("tool.call, Edit of the main loop");
+const MAIN_ASKED = eventOf("classic.PermissionRequest, Edit of the main loop");
 const DENIED = {
   decision: { behavior: "deny", message: "The user denied this on spot's page." },
 };
@@ -61,10 +57,10 @@ function requestsPosted(engine: Engine): unknown[] {
   }));
 }
 
-test("Given a comment's turn running, when the main loop's Edit asks a permission and the page allows it, then the request goes to the server under the comment's id and the hook allows it", async () => {
+test("Given a comment's worker at work, when its Edit asks a permission and the page allows it, then the request goes to the server under the comment's id and the hook allows it", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
+  await commentWorking(engine);
   const decided = await ask(engine, EDIT, ASKED, "http.fetch, a permission allowed on the page");
   expect([decided, requestsPosted(engine)]).toEqual([
     { decision: { behavior: "allow" } },
@@ -72,38 +68,19 @@ test("Given a comment's turn running, when the main loop's Edit asks a permissio
   ]);
 });
 
-test("Given a comment's turn running, when the page denies the main loop's request, then the hook denies it, telling Claude Code that the user denied it on the page", async () => {
+test("Given a comment's worker at work, when the page denies its request, then the hook denies it, telling Claude Code that the user denied it on the page", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
+  await commentWorking(engine);
   expect(await ask(engine, EDIT, ASKED, "http.fetch, a permission denied on the page")).toEqual(
     DENIED,
   );
 });
 
-test("Given a subagent that works on a comment, when its Edit asks a permission and the page denies it, then the request goes to the server under the comment's id and the hook denies it", async () => {
+test("Given a worker's request open on the page, when the terminal's dialog settles it first, then the hook gives what the hooks beneath gave and the next pull ends the card", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
-  await engine.raise("agent.spawn", eventOf("agent.spawn, the main loop's"), () =>
-    nextOf("agent.spawn"),
-  );
-  const decided = await ask(
-    engine,
-    SUBAGENT_EDIT,
-    SUBAGENT_ASKED,
-    "http.fetch, a permission denied on the page",
-  );
-  expect([decided, requestsPosted(engine)]).toEqual([
-    DENIED,
-    [{ id: COMMENT, request: "<request>", tool: "Edit", input: SUBAGENT_ASKED.tool_input }],
-  ]);
-});
-
-test("Given a request of the main loop open on the page, when the terminal's dialog settles it first, then the hook gives what the hooks beneath gave and the next pull ends the card", async () => {
-  const engine = await started();
-  await up(engine);
-  await commentRunning(engine);
+  await commentWorking(engine);
   engine.during("http.fetch /permissions", () => new Promise<never>(() => {}));
   const pending = pendingCall();
   const running = engine.raise("tool.call", EDIT, pending.next);
@@ -123,10 +100,10 @@ test("Given a request of the main loop open on the page, when the terminal's dia
   ]);
 });
 
-test("Given a request of the main loop, when the server's wait answers with no decision, as once the card ended, then the hook gives what the hooks beneath gave and the next pull ends the card", async () => {
+test("Given a worker's request, when the server's wait answers with no decision, as once the card ended, then the hook gives what the hooks beneath gave and the next pull ends the card", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
+  await commentWorking(engine);
   const decided = await ask(
     engine,
     EDIT,
@@ -140,10 +117,10 @@ test("Given a request of the main loop, when the server's wait answers with no d
   ]);
 });
 
-test("Given a request of the main loop, when the wait for the page fails, as past the ten minutes that a fetch may wait, then the hook gives what the hooks beneath gave, so the terminal's dialog answers it, and the next pull ends the card", async () => {
+test("Given a worker's request, when the wait for the page fails, as past the ten minutes that a fetch may wait, then the hook gives what the hooks beneath gave, so the terminal's dialog answers it, and the next pull ends the card", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
+  await commentWorking(engine);
   const decided = await ask(engine, EDIT, ASKED, "http.fetch, a socket that isn't there");
   await pull(engine, "http.fetch, the commands, none");
   expect([decided, postedTo(engine, "/permission-ends").length]).toEqual([
@@ -152,10 +129,10 @@ test("Given a request of the main loop, when the wait for the page fails, as pas
   ]);
 });
 
-test("Given a comment's turn running, when a hook beneath decides the main loop's request, then its decision stands and no card goes to the server", async () => {
+test("Given a comment's worker at work, when a hook beneath decides its request, then its decision stands and no card goes to the server", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
+  await commentWorking(engine);
   const pending = pendingCall();
   const running = engine.raise("tool.call", EDIT, pending.next);
   const decided = await engine.raise("classic.PermissionRequest", ASKED, () => DENIED);
@@ -164,10 +141,10 @@ test("Given a comment's turn running, when a hook beneath decides the main loop'
   expect([decided, postedTo(engine, "/permissions")]).toEqual([DENIED, []]);
 });
 
-test("Given a Read and an Edit of the main loop under way side by side, when the Edit asks a permission, then the card is the Edit's", async () => {
+test("Given a Read and an Edit of a worker under way side by side, when the Edit asks a permission, then the card is the Edit's", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
+  await commentWorking(engine);
   const read = pendingCall();
   const reading = engine.raise(
     "tool.call",
@@ -182,17 +159,17 @@ test("Given a Read and an Edit of the main loop under way side by side, when the
   ]);
 });
 
-test("Given a comment's turn running and an Edit of a subagent that works on no comment under way, when that Edit asks a permission, then the hook gives what the hooks beneath gave and no card goes to the server", async () => {
+test("Given a comment's worker at work, when the main loop's Edit asks a permission, then the hook gives what the hooks beneath gave and no card goes to the server", async () => {
   const engine = await started();
   await up(engine);
-  await commentRunning(engine);
-  expect(await askedOutsideThePage(engine, SUBAGENT_EDIT, SUBAGENT_ASKED)).toEqual([
+  await commentWorking(engine);
+  expect(await askedOutsideThePage(engine, MAIN_EDIT, MAIN_ASKED)).toEqual([
     nextOf("classic.PermissionRequest"),
     [],
   ]);
 });
 
-test("Given no comment of the page in the session, when the main loop's Edit asks a permission, then the call and the request pass on as they came and no card goes to the server", async () => {
+test("Given no worker of the page in the session, when a subagent's Edit asks a permission, then the call and the request pass on as they came and no card goes to the server", async () => {
   const engine = await started();
   await up(engine);
   const given: unknown[] = [];
@@ -214,10 +191,10 @@ test("Given no comment of the page in the session, when the main loop's Edit ask
   ]);
 });
 
-test("Given a comment's turn running and the server stopped from outside, when the main loop's Edit asks a permission, then the hook gives what the hooks beneath gave and no card goes to the server", async () => {
+test("Given a comment's worker at work and the server stopped from outside, when its Edit asks a permission, then the hook gives what the hooks beneath gave and no card goes to the server", async () => {
   const engine = await started();
   await up(engine, "process.spawn, the server ready, then stopped from outside");
-  await commentRunning(engine);
+  await commentWorking(engine);
   engine.stopProcesses();
   await settle();
   expect(await askedOutsideThePage(engine, EDIT, ASKED)).toEqual([
