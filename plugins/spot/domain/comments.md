@@ -23,6 +23,9 @@ and comments on the lines they point at.
   <!-- TODO(rn@ccpm): spot gives a subagent's report to the comment that the Agent call's description names by its id, as task 004 makes it. -->
 - AskUserQuestion holds your turn until the user answers, and spot gives you the next comment only
   once your turn ends, so every other comment waits on the question.
+- A subagent knows the comment only by what you give it. spot's line names the very file and lines
+  the user commented on, while your own words for the place, such as `README.md`, can lead the
+  subagent to another file of that name.
 - Two subagents that change one file at once may write over each other's change.
 
 ## What the user is after
@@ -30,6 +33,12 @@ and comments on the lines they point at.
 The user sends comment after comment without waiting for the answers. Each comment gets a response
 at once, none waits on another comment's work, and each answer is short, as the user reads it
 beside the file.
+
+Each answer is in the language of its comment, even where your conversation with the user runs in
+another language. It gives the conclusion and one reason, in one to three plain sentences, and
+names paths and code only where the user asks. After a change, it says what now reads differently
+in the file. Where the work left something unchecked or open, the answer says so, as the user takes
+a change that the answer doesn't qualify as tried and done.
 
 ## The comments that keep coming
 
