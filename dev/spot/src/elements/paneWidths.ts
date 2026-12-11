@@ -3,18 +3,18 @@
 // left as it is, keeps the width it shows.
 
 /**
- * Gives each pane of `picked`, by its id, with the width in CSS pixels that it is to take: each
- * whose picked width is given and differs from the one that `has` gives for it, a pane that `has`
- * doesn't name taking its picked width. In the order of `picked`, or [] where no pane is to take
- * one.
+ * Gives each pane of `widths`, by its id, with the width in CSS pixels that it is to take: each
+ * whose width `widths` gives and differs from the one that `shown` gives for it, a pane that
+ * `shown` doesn't name taking the width of `widths`. In the order of `widths`, or [] where no pane
+ * is to take one.
  */
 export function widthsToGive(
-  picked: Record<string, number | undefined>,
-  has: ReadonlyMap<string, number>,
+  widths: Record<string, number | undefined>,
+  shown: ReadonlyMap<string, number>,
 ): [id: string, width: number][] {
   const given: [id: string, width: number][] = [];
-  for (const [id, width] of Object.entries(picked)) {
-    if (width !== undefined && has.get(id) !== width) given.push([id, width]);
+  for (const [id, width] of Object.entries(widths)) {
+    if (width !== undefined && shown.get(id) !== width) given.push([id, width]);
   }
   return given;
 }

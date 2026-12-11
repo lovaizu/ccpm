@@ -16,8 +16,9 @@ import { widthsToGive } from "./paneWidths";
  * and scrolls as one, so what lies side by side in the panes stays side by side, and an element
  * that sticks to the top of a pane sticks to the top of the row. Each pane whose `id` `widths`
  * names takes that width, in CSS pixels, within its bounds, once it's given, and each time it
- * changes to one that the pane doesn't already have; once the user ends a drag or a key press on a border, `onWidth` is called with the id
- * and the width, in whole CSS pixels, of each pane that `widths` names.
+ * changes to one that the pane doesn't already have; once the user ends a drag or a key press on a
+ * border, `onWidth` is called with the id and the width, in whole CSS pixels, of each pane that
+ * `widths` names.
  */
 export function Panes(
   props: ParentProps<{
@@ -28,12 +29,12 @@ export function Panes(
 ) {
   const together = () => props.together === true;
   const controller = createResizableController();
-  const has = new Map<string, number>();
+  const shown = new Map<string, number>();
   createEffect(
     () => ({ ...props.widths }),
     (widths) => {
-      for (const [id, width] of widthsToGive(widths, has)) {
-        has.set(id, width);
+      for (const [id, width] of widthsToGive(widths, shown)) {
+        shown.set(id, width);
         controller.resize(id, `${width}px`);
       }
     },
@@ -43,7 +44,7 @@ export function Panes(
       const pane = document.getElementById(id);
       if (pane === null) continue;
       const width = Math.round(pane.getBoundingClientRect().width);
-      has.set(id, width);
+      shown.set(id, width);
       props.onWidth?.(id, width);
     }
   };
