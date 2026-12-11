@@ -23,15 +23,6 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "dev/spot/DESIGN.md and dev/spot/architecture.md, each in its own form, tell that a mouse selection of text on any view opens the comment form on it, and how the selection reaches the prompt, the HTML frame's included.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "006",
       "task": "The unified diff gives a mouse selection of text to its caller by onSelect, as DESIGN.md's rule of one verb for each kind of callback says and FileHtml does, not by onPick, which stays for a pressed line.",
       "kind": "code",
@@ -55,7 +46,8 @@
     "Task 003's Round 1 holds. How a selection opens the form and how the quote shows get no test of their own, unit or E2E, as the user checks the experience by trying it on the page and unit tests hold the logic alone; its refactoring puts diffPicker's doc comment back above diffPicker, which the new sideOf took.",
     "Task 004's Round 1 is made again on one finding: the frame posts a selection on any click while text stays selected, so a later click in the file, such as a deck's Next, opens the form again on the old words; only the click that ends the user's selection opens the form.",
     "Task 004's Round 2 holds.",
-    "On a translated block, the selected text that reaches the prompt is the translated words as the page shows them, as they're what the developer asks about, and the block's source lines lead Claude Code to the words as written; architecture.md says so. Task 005's Round 2 adds it, and DESIGN.md's onSelect rule holds, as task 006 brings the diff's code to it."
+    "On a translated block, the selected text that reaches the prompt is the translated words as the page shows them, as they're what the developer asks about, and the block's source lines lead Claude Code to the words as written; architecture.md says so. Task 005's Round 2 adds it, and DESIGN.md's onSelect rule holds, as task 006 brings the diff's code to it.",
+    "Task 005's Round 2 holds."
   ],
   "rn": "0.16.0"
 }

@@ -484,10 +484,10 @@ sequenceDiagram
   picks as with a browser's element picker.\
   Over: a pick on each click, as the user could then neither turn a slide nor use a link or a
   button of the file.
-- **A mouse selection of text in the frame needs no Point, and only the click that ends it sends
-  the selection to the page, which finds the lines from the element of its first text to that of its last, as for a
-  pick.** The click still goes on to the file's own handlers, so selecting text costs the user no
-  click of the file.\
+- **A mouse selection of text in the frame needs no Point, and only the click that ends it sends the
+  selection to the page, which finds the lines from the element of its first text to that of its
+  last, as for a pick.** The click still goes on to the file's own handlers, so selecting text costs
+  the user no click of the file.\
   Over: telling the page on each click while text stays selected, as a later click, such as on a
   deck's Next, would then open the form again on the old words.
 - **The page and the picker talk by messages sent to any origin, and each side hears only the
