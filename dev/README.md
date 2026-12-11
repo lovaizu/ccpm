@@ -30,10 +30,11 @@ before each commit and each push.
 
 At the end, you know whether your working tree passes the checks that CI runs on a push.
 
-From the top of the repository, run the hook before each push without pushing:
+From the top of the repository, run the hook before each push without pushing, even where the
+branch has nothing new to push:
 
 ```console
-mise exec -- lefthook run pre-push
+mise exec -- lefthook run pre-push --force
 ```
 
 Where a check fails, it prints what it found, and the same failure stops a push.
@@ -41,7 +42,8 @@ Where a check fails, it prints what it found, and the same failure stops a push.
 ## How it works
 
 The hook before each push and CI run the same script, [dev/checks/check.sh](checks/check.sh), so
-the checks you run before a push are the ones CI runs on it.
+the checks you run before a push are the ones CI runs on it. Only CI checks that spot's built page
+matches its source, and checks every Markdown file, as the hook before a push leaves them out.
 
 ### The checks on every push
 
@@ -65,9 +67,9 @@ version replaced on PyPI or npm after its lock doesn't install.
 
 Before each commit, the hooks of [lovaizu/repofiles](https://github.com/lovaizu/repofiles) check
 the English and the links of the Markdown files you stage, as Markdown holds what people read and
-the prompts. On each push, CI checks every Markdown file the same way. Before Claude Code runs a
-`gh issue` or `gh pr` command, a hook checks its title and body. lovaizu/repofiles puts these
-files, and `lefthook-repo.yml` and `.vale.ini` hold what ccpm changes of them.
+the prompts. Before Claude Code runs a `gh issue` or `gh pr` command, a hook checks its title and
+body. lovaizu/repofiles puts these files, and `lefthook-repo.yml` and `.vale.ini` hold what ccpm
+changes of them.
 
 ## Documentation
 
