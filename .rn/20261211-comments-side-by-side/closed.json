@@ -50,6 +50,14 @@
       "entry": "02-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Mend what task 002 left: the server reads a comment that spot 0.3.0's .spot/state.json kept with no state as done, so the user's threads stay and the server starts; the test named for the state taken names waiting; DESIGN.md drops the quick word.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

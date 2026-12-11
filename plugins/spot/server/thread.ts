@@ -204,7 +204,22 @@ function isMessage(value: unknown): value is Message {
   );
 }
 
+// spot 0.3.0 kept a comment or reply with no state: `progress` while its work went on, then its
+// answer, or `interrupted` where the user stopped it. Its answer takes the exchange's id, so that
+// the view's ids of what the user had seen still name it.
+function takeFormOfSpot030(value: Record<string, unknown>): void {
+  if (value.state !== undefined) return;
+  const { progress, answer, interrupted } = value;
+  for (const field of ["progress", "interim", "handoff", "choices", "answer", "interrupted"]) {
+    delete value[field];
+  }
+  value.state = progress === undefined ? "done" : "doing";
+  if (isText(answer)) value.messages = [{ id: value.id, text: answer }];
+  if (interrupted === true) value.stopped = true;
+}
+
 function isExchange(value: unknown): value is Exchange {
+  if (isObject(value)) takeFormOfSpot030(value);
   return (
     isObject(value) &&
     isText(value.id) &&
@@ -221,7 +236,9 @@ function isExchange(value: unknown): value is Exchange {
 
 /**
  * Gives whether `value` holds to Thread, with lines only where it has a path, and with lines on a
- * side of the diff exactly where `diff` is true.
+ * side of the diff exactly where `diff` is true. Rewrites in place each comment or reply of it that
+ * spot 0.3.0 kept, with no state, to this form: `done`, or `doing` where its work hadn't ended; its
+ * answer as its one message, under its own id; and `stopped` where it was interrupted.
  */
 export function isThread(value: unknown): value is Thread {
   return (

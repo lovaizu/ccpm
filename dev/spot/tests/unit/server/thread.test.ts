@@ -347,8 +347,53 @@ test("Given an exchange whose state is no state, when isThread reads its thread,
   expect(isThread(withExchange({ state: "running" }))).toBe(false);
 });
 
-test("Given an exchange with no state, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ state: undefined }))).toBe(false);
+test("Given a thread that spot 0.3.0 kept, its comment answered and its reply interrupted, when isThread reads it, then it is a thread whose comment is done with its answer as its message under its own id, and whose reply is done and stopped", () => {
+  const kept = {
+    id: "t1",
+    path: "a.md",
+    exchanges: [
+      {
+        id: "t1",
+        comment: "Why?",
+        interim: "Looking.",
+        handoff: "A subagent.",
+        answer: "Because.",
+      },
+      { id: "r1", comment: "And?", choices: [{ questions: [COLOR] }], interrupted: true },
+    ],
+  };
+  expect([isThread(kept), kept] as unknown).toEqual([
+    true,
+    {
+      id: "t1",
+      path: "a.md",
+      exchanges: [
+        { id: "t1", comment: "Why?", state: "done", messages: [{ id: "t1", text: "Because." }] },
+        { id: "r1", comment: "And?", state: "done", stopped: true },
+      ],
+    },
+  ]);
+});
+
+test("Given a comment that spot 0.3.0 kept failed, when isThread reads its thread, then the comment is done and failed for the same reason", () => {
+  const kept = withExchange({ state: undefined, messages: undefined, failed: "spot: it failed." });
+  expect([isThread(kept), kept.exchanges[0]?.state, kept.exchanges[0]?.failed]).toEqual([
+    true,
+    "done",
+    "spot: it failed.",
+  ]);
+});
+
+test("Given a comment that spot 0.3.0 kept while its work went on, when isThread reads its thread, then it is being done, so that the server takes it as left by its last run", () => {
+  const kept = {
+    id: "t1",
+    path: "a.md",
+    exchanges: [{ id: "t1", comment: "Why?", progress: "running" }],
+  };
+  expect([isThread(kept), kept.exchanges] as unknown).toEqual([
+    true,
+    [{ id: "t1", comment: "Why?", state: "doing" }],
+  ]);
 });
 
 test("Given an exchange whose failed is no text, when isThread reads its thread, then it is no thread", () => {

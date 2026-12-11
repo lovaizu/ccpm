@@ -61,7 +61,7 @@ test("Given threads that the last run left with a comment waiting, one being don
   ]);
 });
 
-test("Given a comment on lines with spaces at its ends, when the server takes it, then it opens a thread taken, tells it, and gives the mod the place and the comment", () => {
+test("Given a comment on lines with spaces at its ends, when the server takes it, then it opens a thread waiting, tells it, and gives the mod the place and the comment", () => {
   const { threads, told } = threadsOf();
   const asked = threads.take("c1", {
     command: "comment",
