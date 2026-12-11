@@ -2,7 +2,9 @@
 // the pull request's diff, or on no file, as a question, and sends it to the Claude Code session,
 // which opens its thread.
 import { toast } from "@ui-sdk/solid/toast";
+import { Show } from "solid-js";
 import Card from "../../elements/Card";
+import Quote from "../../elements/Quote";
 import { t } from "../../i18n/language";
 import { comment, type LineRange } from "../../state/feedback";
 import { showError } from "../../state/notices";
@@ -35,6 +37,7 @@ export default function CommentForm(props: {
   };
   return (
     <Card>
+      <Show when={props.range?.text}>{(text) => <Quote text={text()} />}</Show>
       <MessageForm
         label={isQuestion() ? t("lane.ask") : t("message.commentOn", nameOf(props.range))}
         draft={props.draft}

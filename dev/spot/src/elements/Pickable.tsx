@@ -67,9 +67,12 @@ export default function Pickable(
       )}
       <div
         class={["cursor-pointer", CONTENT[kind()]]}
+        data-start={props.lines.start}
+        data-end={props.lines.end}
         onClick={(event) => {
+          if (getSelection()?.isCollapsed === false) return;
           event.stopPropagation();
-          if (getSelection()?.isCollapsed !== false) props.onPick(event);
+          props.onPick(event);
         }}
       >
         {props.children}

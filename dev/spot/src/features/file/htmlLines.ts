@@ -1,5 +1,5 @@
-// Which source lines a part picked in an HTML file shown as it looks stands for, as parse5, the
-// parser of the HTML standard, reads the file.
+// Which source lines a part picked, or text selected, in an HTML file shown as it looks stands for,
+// as parse5, the parser of the HTML standard, reads the file.
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import type { LineRange } from "../../state/feedback";
 
@@ -58,4 +58,23 @@ export function partOf(lines: readonly string[], shown: string, marks: readonly 
     if (range) return { kind: "lines", range };
   }
   return { kind: "outside" };
+}
+
+export function spanOf(
+  lines: readonly string[],
+  shown: string,
+  first: readonly string[],
+  last: readonly string[],
+): Part {
+  const from = partOf(lines, shown, first);
+  const to = partOf(lines, shown, last);
+  if (from.kind !== "lines") return to;
+  if (to.kind !== "lines") return from;
+  return {
+    kind: "lines",
+    range: {
+      start: Math.min(from.range.start, to.range.start),
+      end: Math.max(from.range.end, to.range.end),
+    },
+  };
 }

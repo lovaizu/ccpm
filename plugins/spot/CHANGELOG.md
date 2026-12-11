@@ -4,6 +4,7 @@
 
 ### Added
 
+- Selecting words on a file opens the comment form on those words and copies them.
 - The lane's arrow shows a pink dot where a new answer lies that way.
 
 ### Changed

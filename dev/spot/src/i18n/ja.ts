@@ -178,6 +178,7 @@ const ja: Messages = {
   notice: {
     region: "通知",
     close: "閉じる",
+    copied: "コピーしました",
     notFound: "ページが見つかりません",
     noPage: "spot にはこの URL のページがありません。",
     reopen: "Claude Code で /spot:up を実行し、表示された URL を開いてください。",

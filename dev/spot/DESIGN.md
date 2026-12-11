@@ -22,14 +22,15 @@ skill, says why the page looks as it does. The values are in the tokens of
 - **The developer points at an element, whatever the file.** A line, or in rendered Markdown a
   block, a line of a code block, or a table's cell, glows faintly under the cursor, so the developer
   knows what a press picks. A press picks the unit that says one thing, such as a cell of a table,
-  and the comment still names its source lines, so Claude Code finds the place. Each thread is a card in a
-  lane beside its element, as Google Docs keeps its comments, and the lane lies beside the file, not
-  over it, so a long talk never hides what it's about. An HTML file keeps its clicks, so its links
-  and a deck's slides work as in a browser, and **Point** in the file's header makes the next click
-  a pick, as a browser's element picker does. While it's on, the element under the pointer lights
-  in the pink with a 2px edge, as it marks what a press picks, and a pick or Esc turns it off. The
-  threads of an HTML file lie beside the file's header, as the page can't see where the frame lays
-  out each element.
+  and the comment still names its source lines, so Claude Code finds the place. When the page copies
+  a selection, a short word says so for a second over the point where the drag ended, where the
+  developer's eyes are. Each thread is a card in a lane beside its element, as Google Docs keeps its
+  comments, and the lane lies beside the file, not over it, so a long talk never hides what it's
+  about. An HTML file keeps its clicks, so its links and a deck's slides work as in a browser, and
+  **Point** in the file's header makes the next click a pick, as a browser's element picker does.
+  While it's on, the element under the pointer lights in the pink with a 2px edge, as it marks what
+  a press picks, and a pick or Esc turns it off. The threads of an HTML file lie beside the file's
+  header, as the page can't see where the frame lays out each element.
 - **The code reads as it does in the developer's editor.** The code takes the system's monospace
   face and Catppuccin's colors, Latte on a light page and Mocha on a dark one, as an editor colors
   it. The page carries only the languages common in repositories, so every copy of spot stays small.
@@ -181,6 +182,10 @@ the open card.
   stripe alone doesn't read as a state.
 - **The comment form opens in the lane** beside what it's on, so every comment lies where the
   threads do.
+- **The comment form and its thread start with the selected words as a quote,** the thread's quote
+  on the developer's side, as a quote shows in Claude Code's answers, so a developer who reads the
+  thread again finds which words they asked about. The form's label and the thread's header still
+  name the lines alone, as a long selection would only repeat the quote there.
 - **With no file open, the lane holds the questions asked on no file,** and its plus asks Claude
   Code a new one, so the developer asks at once, before they pick a file. A question is about no
   element of a file, so it lies in no file's lane, and closing the file brings the questions back.
@@ -220,8 +225,9 @@ every part that shows it.
 - **A name says what the part is,** such as `Card` and `ThreadChat`, never a part of UI SDK or HTML,
   such as Panel, as those stand for other things.
 - **Each kind of callback takes one verb:** `onClick` a press of a button, `onChoose` an option,
-  `onPick` a file or an element that the developer picks, and `onOpen` a card that opens or folds,
-  so a caller knows from the verb what the developer did.
+  `onPick` a file or an element that the developer picks, `onSelect` text that the developer selects
+  with the mouse, and `onOpen` a card that opens or folds, so a caller knows from the verb what the
+  developer did.
 
 ## Options that lost
 

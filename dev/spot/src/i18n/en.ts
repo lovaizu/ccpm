@@ -181,6 +181,7 @@ const en = {
   notice: {
     region: "Notifications",
     close: "Close",
+    copied: "Copied",
     notFound: "Page not found",
     noPage: "spot has no page at this URL.",
     reopen: "Run /spot:up in Claude Code, then open the URL it shows.",
