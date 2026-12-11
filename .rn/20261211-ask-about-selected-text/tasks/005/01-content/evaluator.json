@@ -1,0 +1,59 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N3",
+      "lines": [
+        "  first that it selects text of to the last, and the comment carries the selected text.** The user",
+        "  selects text on the page only to comment on it, and Claude Code answers about those words alone",
+        "  once the prompt gives them with their lines. A selection names the innermost elements it reaches,",
+        "  developer's side, as a quote shows in Claude Code's answers, so the developer sees later which",
+        "  words they asked about. The form's label and the thread's header still name the lines alone, as"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "  U->>H: select text with the mouse, while Point is off",
+        "  H->>P: selected, the marks of the elements that hold its first and its last text, the text, and the source shown",
+        "  Note over H: The click that ends the selection goes on to the file's own handlers, and a later click while the text stays selected tells nothing",
+        "  else no mark of either element starts an element of the source",
+        "    Note over P: the comment form opens on the lines from the first element to the last, with the text",
+        "  P->>B: a comment on a file's lines or on one side of its diff, with the text selected on them where the user selected some"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "A mouse selection of text on any view of a file, the frame's included, opens the comment form on",
+        "it. The page answers for which lines a selection names and what text it carries. The server keeps",
+        "the text with the comment's lines, and the mod gives it in the prompt, so Claude Code reads the",
+        "- **The prompt gives the selected text after its first line.** The mod ties a turn to its thread by"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "  Over: leaving a drag's text to copy, as spot 0.3.0 did, where issue #203 found the user writing",
+        "  out which words of a line or a block they meant.",
+        "  Over: telling the page on each click while text stays selected, as a later click, such as on a",
+        "  deck's Next, would then open the form again on the old words.",
+        "- **A mouse selection of text over removed and added lines names the lines of the side that the",
+        "  drag starts on, and the prompt gives the selected text of both sides.** A line's number names a"
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "A mouse selection of text on any view of a file, the frame's included, opens the comment form on",
+        "- **A mouse selection of text in the frame needs no Point, and only the click that ends it sends"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N10",
+      "good_when": "A maintainer who reads the two documents and then the page's code finds them telling the same thing in two places where they now part. First, DESIGN.md's naming rule says text that the developer selects with the mouse reaches a caller by `onSelect`, while on the source, the rendered Markdown, and the diff a selection reaches its caller by `onPick` (DiffLines calls props.onPick with the selection's lines), so the maintainer who follows the rule to find or add a selection's handler meets a name the code doesn't use, or the rule tells them the exception and why. Second, architecture.md says a block shown in the page's language 'still names the block's source lines, so a comment on it goes on as one on the block as written does', but a selection on a translated block carries the translated words, which the file doesn't hold, into the prompt as 'The text that the user selected on them'; the maintainer learns from the documents which words a selection on a translation gives Claude Code, and why, so they neither break it nor take it for a fault."
+    }
+  ]
+}

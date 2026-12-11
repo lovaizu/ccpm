@@ -43,7 +43,7 @@ flowchart LR
   B -->|"events: threads, results, the session, changed files"| P
   P -->|"opens at the file's address, then turns Point on, reloads, restores"| H
   P <-->|"reads a block's translation before asking for it, writes each that comes"| L
-  H -->|"says what the user picked and where they were"| P
+  H -->|"says what the user picked or selected and where they were"| P
   H -->|"reads the file, and each file of its folder that it loads, with no token"| B
   H -->|"loads what the file names, as a browser does"| O
   B <-->|reads at start, writes at each change| W
@@ -67,9 +67,14 @@ The page shows an HTML file as it looks, in a frame. The server sends the file s
 the file works as in a browser while it stays apart from the page and spot's API. The server
 answers for which files of the repository the frame may load, and for where each element starts in
 the file's source. The picker is a script that the server puts first into each HTML file that it
-sends. The picker answers for telling the page what the user picked and where in the file the user
-was. The page answers for which source lines a pick stands for, and for when to show the file
-again.
+sends. The picker answers for telling the page what the user picked or selected and where in the
+file the user was. The page answers for which source lines a pick or a selection stands for, and
+for when to show the file again.
+
+A mouse selection of text on any view of a file, the frame's included, opens the comment form on
+it. The page answers for which lines a selection names and what text it carries. The server keeps
+the text with the comment's lines, and the mod gives it in the prompt, so Claude Code reads the
+words that the user selected with the lines that hold them.
 
 Each file opens as written. A Markdown file and a text file, which the page shows in plain ink
 rather than colored as code, have Translate in their header. Where the user turns on Translate and
@@ -78,8 +83,9 @@ language. The page answers for which files are text, which language the file's p
 of its blocks are prose, and where each translation shows. A block's form says whether the
 block is Markdown or plain text. The mod answers for what it asks Haiku of a block, and Haiku puts
 the block's words into the page's language. Each translation shows in the element of its block,
-which still names the block's source lines, so a comment on it goes on as one on the block as
-written does.
+which still names the block's source lines, so a comment on it names the lines of the block as
+written. A selection on it carries the translated words as the page shows them, as those are the
+words that the user asks about, and the lines lead Claude Code to the words as written.
 
 ## A comment's way through the session
 
@@ -91,7 +97,7 @@ sequenceDiagram
   participant F as Tool-less fork
   participant S as Main loop
   participant A as Background subagent
-  P->>B: a comment on a file's lines or on one side of its diff
+  P->>B: a comment on a file's lines or on one side of its diff, with the text selected on them where the user selected some
   B-->>P: the comment's id, then its thread, taken
   M->>B: pull the page's commands
   B-->>M: the comment, with its id
@@ -176,7 +182,7 @@ sequenceDiagram
   end
 ```
 
-## An HTML file's pick and reload
+## An HTML file's pick, selection, and reload
 
 ```mermaid
 sequenceDiagram
@@ -210,6 +216,16 @@ sequenceDiagram
     Note over P: a note says the element lies outside the source, and no form opens
   else
     Note over P: the comment form opens on the lines of the nearest marked element
+  end
+  U->>H: select text with the mouse, while Point is off
+  H->>P: selected, the marks of the elements that hold its first and its last text, the text, and the source shown
+  Note over H: The click that ends the selection goes on to the file's own handlers, and a later click while the text stays selected tells nothing
+  alt the file's lines differ from the source shown
+    Note over P: a note says the file changed, and no form opens
+  else no mark of either element starts an element of the source
+    Note over P: a note says the element lies outside the source, and no form opens
+  else
+    Note over P: the comment form opens on the lines from the first element to the last, with the text
   end
   Note over P,B: The comment goes on as in a comment's way through the session
   B-->>P: changed, a path that the frame shows or loaded
@@ -350,6 +366,21 @@ sequenceDiagram
   text, so the mod ties the turn, and any subagent that the turn starts, to the thread by that id.\
   Over: asking Claude Code to copy the comment's first line into the subagent's prompt, as the mod
   already holds the id and the model may not copy it.
+- **A mouse selection of text on any view opens the comment form at once, on the lines from the
+  first that it selects text of to the last, and the comment carries the selected text.** The user
+  selects text on the page only to comment on it, and Claude Code answers about those words alone
+  once the prompt gives them with their lines. A selection names the innermost elements it reaches,
+  so a selection in a table's cell names the cell's line, and an element of which it holds only
+  white space doesn't widen the lines, as a triple click ends at the start of the next block. The
+  server keeps the text in the thread and in the view, so a reload opens the form on the same
+  words.\
+  Over: leaving a drag's text to copy, as spot 0.3.0 did, where issue #203 found the user writing
+  out which words of a line or a block they meant.
+- **The prompt gives the selected text after its first line.** The mod ties a turn to its thread by
+  the first line whole, and a line break in the text would push the id out of it.
+- **The name of a comment's place, in the form's label and the thread's header, stays its lines,
+  and the selected text shows only as a quote at the top of the form and of the thread.** A
+  selection may run long, and the header would only repeat the quote.
 - **The sentence that hands a comment's work on shows in the thread at once.** The user knows that
   an answer follows, and where the work stands, such as behind an earlier change.
 - **A reply carries its thread so far: each comment and reply before it, with Claude Code's answer
@@ -453,11 +484,17 @@ sequenceDiagram
   picks as with a browser's element picker.\
   Over: a pick on each click, as the user could then neither turn a slide nor use a link or a
   button of the file.
+- **A mouse selection of text in the frame needs no Point, and only the click that ends it sends
+  the selection to the page, which finds the lines from the element of its first text to that of its last, as for a
+  pick.** The click still goes on to the file's own handlers, so selecting text costs the user no
+  click of the file.\
+  Over: telling the page on each click while text stays selected, as a later click, such as on a
+  deck's Next, would then open the form again on the old words.
 - **The page and the picker talk by messages sent to any origin, and each side hears only the
   other's window and only a message of the form it knows.** The frame has no origin to name. The
   file's scripts share the frame's window with the picker, so the page takes a message of the
   picker's form from a script of the file as the picker's. Such a message opens at most the comment
-  form, as a pick does, and reaches nothing else outside the frame.
+  form, as a pick or a selection does, and reaches nothing else outside the frame.
 - **The page shows the file again in a new frame once the server reports a change to the file or
   to any file that the frame loaded from the server, at the `#` that the frame's address had, with
   each scrolled element back where it was.** A change to the file's styles or scripts shows too.
@@ -496,6 +533,10 @@ sequenceDiagram
   names a line only in its version of the file, and the prompt names the side, so Claude Code counts
   the lines in that version.\
   Over: a selection across both sides, which no single range of line numbers names.
+- **A mouse selection of text over removed and added lines names the lines of the side that the
+  drag starts on, and the prompt gives the selected text of both sides.** A line's number names a
+  line only in its version of the file, so the comment's lines still lie on one side, and Claude
+  Code still reads every word that the user selected.
 - **A comment in PR mode says that it's on the pull request's diff, whether it names lines or the
   file alone.** Claude Code then commits and pushes its fix to the pull request, so the fix
   reaches the pull request with no word from the user beyond the talk.
