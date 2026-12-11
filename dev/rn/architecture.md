@@ -71,7 +71,7 @@ everything else thoroughly.
 
 - Steering\
   Holds what the work aims at, the tasks to it, and the decisions of its talk, for each judgment
-  and each pick-up. Its form is [its schema](../../plugins/rn/domain/schemas/steering.schema.json)'s.
+  and each pick-up.
 - Opportunity\
   A need, pain point, or desire, in the words of those who have it, which the user picks or leaves,
   and which breaks into smaller ones until each is small enough to solve.
@@ -339,7 +339,7 @@ sequenceDiagram
           end
         end
         G-->>O: ends, with the Round written (Round) [P5.2]
-        H->>S: checks the result against its schema, and moves the task on to its evaluator (Round, Steering) [P5.3]
+        H->>S: checks the role's result, and moves the task on to its evaluator (Round, Steering) [P5.3]
         opt the generator's reply asks for an act left undone [P2.1]
           O->>U: what the act would do and why, weighed first, for the user to decide in the conversation [P4.1]
           U->>O: decides [P2.1]
@@ -458,7 +458,7 @@ sequenceDiagram
   O->>U: what goes, such as the pull request, the branch, or the worktree, to confirm [P2.1]
   U->>O: confirms [S3]
   O->>O: stops each role at work [S3]
-  O->>O: removes what the user confirmed, by gh and git [S3]
+  O->>O: removes what the user confirmed [S3]
   O->>U: what went, and what couldn't, with why [P2.3]
 ```
 
@@ -520,7 +520,7 @@ an operation that can't be undone.
 |---|---|---|---|---|
 | Lint | Parts | Quality | During the work | 0 findings. |
 | Static analysis | Parts | Quality | During the work | 0 findings of mismatched types, copied code, or import cycles. |
-| Complexity analysis | Parts | Quality | During the work | Per function, McCabe 10, cognitive 15, 6 returns, 12 branches, 5 arguments, 50 statements at most. |
+| Complexity analysis | Parts | Quality | During the work | Each limit of a function, such as its nesting, branches, returns, arguments, and statements, at the default of the tool that checks it. |
 | Unit testing | Parts | Quality | During the work | A case for each class of input that an interface's contract treats apart, and every case passes. |
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
 | Scenario testing | Product | Quality | Apart from the work | A real request that the user puts through rn brings the walking skeleton to their hands, with no stop that a fault caused. |

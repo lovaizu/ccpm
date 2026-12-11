@@ -31,7 +31,7 @@
       "task": "Cut dev/rn/architecture.md to the purpose, intent, and strategy its developers need, with no line restating the code or its docstrings.",
       "kind": "architecture",
       "evaluated": 1,
-      "next": "generator",
+      "next": "evaluator",
       "entry": "02-content"
     },
     {
