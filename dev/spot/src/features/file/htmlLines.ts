@@ -1,5 +1,5 @@
-// Which source lines a part picked in an HTML file shown as it looks stands for, as parse5, the
-// parser of the HTML standard, reads the file.
+// Which source lines a part picked, or text selected, in an HTML file shown as it looks stands for,
+// as parse5, the parser of the HTML standard, reads the file.
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import type { LineRange } from "../../state/feedback";
 
@@ -58,4 +58,31 @@ export function partOf(lines: readonly string[], shown: string, marks: readonly 
     if (range) return { kind: "lines", range };
   }
   return { kind: "outside" };
+}
+
+/**
+ * Gives what a mouse selection of text in an HTML file stands for, by `lines` and `shown` as
+ * partOf() takes them, and `first` and `last`, the marks of the elements that hold the first and the
+ * last text that it selected, each nearest first: the lines from the first to the last that the
+ * element of either spans, as partOf() finds each element, or those of the one alone where no mark
+ * of the other starts an element; `changed` where `shown` holds other lines than `lines`; or
+ * `outside` where no mark of either starts an element.
+ */
+export function spanOf(
+  lines: readonly string[],
+  shown: string,
+  first: readonly string[],
+  last: readonly string[],
+): Part {
+  const from = partOf(lines, shown, first);
+  const to = partOf(lines, shown, last);
+  if (from.kind !== "lines") return to;
+  if (to.kind !== "lines") return from;
+  return {
+    kind: "lines",
+    range: {
+      start: Math.min(from.range.start, to.range.start),
+      end: Math.max(from.range.end, to.range.end),
+    },
+  };
 }

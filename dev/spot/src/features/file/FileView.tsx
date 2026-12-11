@@ -41,7 +41,7 @@ import { rowOf, rowsOf, type Row } from "../diff/rows";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
 import { elementOf, elementsOf, markedOf, textElementsOf } from "./element";
-import { partOf } from "./htmlLines";
+import { partOf, spanOf, type Part } from "./htmlLines";
 import FileLines from "./FileLines";
 import FileHtml from "./FileHtml";
 import FileMarkdown from "./FileMarkdown";
@@ -334,9 +334,8 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     return isHtml() ? [] : elementsOf(lines().join("\n"));
   });
   const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
-  const openFormOnPart = (onPick: (range: LineRange) => void, marks: string[], shown: string) => {
-    const part = partOf(lines(), shown, marks);
-    if (part.kind === "lines") onPick(part.range);
+  const openFormOnPart = (onPick: (range: LineRange) => void, part: Part, text?: string) => {
+    if (part.kind === "lines") onPick({ ...part.range, ...(text !== undefined && { text }) });
     else if (part.kind === "changed") toast.info(t("file.pickedChanged"));
     else toast.info(t("file.pickedOutside"));
   };
@@ -377,7 +376,14 @@ function OpenFile(props: { path: string; onClose: () => void }) {
             <FileHtml
               path={props.path}
               pointing={pointing()}
-              onPick={(marks, shown) => openFormOnPart(onPick, marks, shown)}
+              onPick={(marks, shown) => openFormOnPart(onPick, partOf(lines(), shown, marks))}
+              onSelect={(selected) =>
+                openFormOnPart(
+                  onPick,
+                  spanOf(lines(), selected.shown, selected.first, selected.last),
+                  selected.text,
+                )
+              }
               onStop={() => setPointing(false)}
             />
           </Match>

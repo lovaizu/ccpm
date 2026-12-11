@@ -4,14 +4,18 @@
 /**
  * What the picker told the page: `picked`, with the marks of the part and of each element that
  * holds it, nearest first, and `shown`, the source of the file that the frame shows, which the
- * marks lie in; `stopped`, as Esc turned Point off; `used`, with the address, from the server's
- * top, of each file that the frame loaded from spot's server; or `place`, with where the user was
- * as the page shows the file again: `hash`, the address's #, "" where it has none, and `scrolls`,
- * how far each part is scrolled, in a form that only the picker reads, which the page gives back
- * by restoreMessage().
+ * marks lie in; `selected`, as a click ended a mouse selection of text, with `first`, the marks of
+ * the elements that hold the first text that it selects more than white space of, nearest first,
+ * `last`, the same of the last such text, `text`, the text that it selected, and `shown`;
+ * `stopped`, as Esc turned Point off; `used`, with the address, from the server's top, of each
+ * file that the frame loaded from spot's server; or `place`, with where the user was as the page
+ * shows the file again: `hash`, the address's #, "" where it has none, and `scrolls`, how far each
+ * part is scrolled, in a form that only the picker reads, which the page gives back by
+ * restoreMessage().
  */
 export type Heard =
   | { kind: "picked"; marks: string[]; shown: string }
+  | { kind: "selected"; first: string[]; last: string[]; text: string; shown: string }
   | { kind: "stopped" }
   | { kind: "used"; addresses: string[] }
   | { kind: "place"; hash: string; scrolls: unknown };
@@ -44,9 +48,21 @@ function isStrings(value: unknown): value is string[] {
  */
 export function heardOf(data: unknown): Heard | undefined {
   if (typeof data !== "object" || data === null) return undefined;
-  const { spot, marks, shown, on, addresses, hash, scrolls } = data as Record<string, unknown>;
+  const { spot, marks, shown, first, last, text, on, addresses, hash, scrolls } = data as Record<
+    string,
+    unknown
+  >;
   if (spot === "picked" && isStrings(marks) && typeof shown === "string") {
     return { kind: "picked", marks, shown };
+  }
+  if (
+    spot === "selected" &&
+    isStrings(first) &&
+    isStrings(last) &&
+    typeof text === "string" &&
+    typeof shown === "string"
+  ) {
+    return { kind: "selected", first, last, text, shown };
   }
   if (spot === "point" && on === false) return { kind: "stopped" };
   if (spot === "used" && isStrings(addresses)) return { kind: "used", addresses };

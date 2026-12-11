@@ -6,9 +6,6 @@
 
 - Text that you select with the mouse on any view of a file opens the comment form at once, for a comment on those words alone.
 
-<!-- TODO(rn@ccpm): a mouse selection of text opens the comment form in an HTML file once the
-HTML file's frame has it. -->
-
 ## [0.3.0] - 2026-12-10
 
 ### Added

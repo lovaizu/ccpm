@@ -26,7 +26,9 @@
       "id": "004",
       "task": "In an HTML file, a mouse selection inside the frame opens the comment form at once on the source lines of the elements it spans, carrying the selected text, as the frame posts the selection to the page; the logic is held by unit tests.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "005",

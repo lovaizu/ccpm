@@ -1,7 +1,7 @@
-// How the user picks a part of an HTML file shown on spot's page, and keeps their place in it as the
-// page shows the file again. spot's server puts this script first into the file, so that it runs in
-// the file's frame before the file's own. The messages it trades with the page are in the page's
-// features/file/htmlPicker.ts.
+// How the user picks a part of an HTML file shown on spot's page, or selects text in it, and keeps
+// their place in it as the page shows the file again. spot's server puts this script first into the
+// file, so that it runs in the file's frame before the file's own. The messages it trades with the
+// page are in the page's features/file/htmlPicker.ts.
 //
 // It runs as it stands, by no module, so it names nothing outside itself.
 (() => {
@@ -198,10 +198,58 @@
     );
   }
 
+  // The marks of the elements that hold `node`, nearest first.
+  const marksOf = (node: Node): string[] => {
+    const marks: string[] = [];
+    for (let element = node.parentElement; element; element = element.parentElement) {
+      const mark = element.getAttribute(MARK);
+      if (mark !== null) marks.push(mark);
+    }
+    return marks;
+  };
+
+  // Each text of the file that `range` holds more than white space of, in their order, so that a
+  // selection that ends where the next block starts, as a triple click leaves it, spans no more.
+  const textsIn = (range: Range): Text[] => {
+    const walker = document.createTreeWalker(document, NodeFilter.SHOW_TEXT);
+    const texts: Text[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!range.intersectsNode(node)) continue;
+      const text = node as Text;
+      const end = text === range.endContainer ? range.endOffset : text.length;
+      const start = text === range.startContainer ? range.startOffset : 0;
+      if (text.data.slice(start, end).trim() !== "") texts.push(text);
+    }
+    return texts;
+  };
+
+  // A click that ends a mouse selection of text tells the page what the selection spans, and goes
+  // on to the file's own handlers, as a click does while Point is off.
+  const tellSelected = () => {
+    const selection = getSelection();
+    if (selection?.isCollapsed !== false) return;
+    const [first, ...rest] = textsIn(selection.getRangeAt(0));
+    if (first === undefined) return;
+    const last = rest.at(-1) ?? first;
+    window.parent.postMessage(
+      {
+        spot: "selected",
+        first: marksOf(first),
+        last: marksOf(last),
+        text: selection.toString().trim(),
+        shown,
+      },
+      "*",
+    );
+  };
+
   window.addEventListener(
     "click",
     (event) => {
-      if (!pointing) return;
+      if (!pointing) {
+        tellSelected();
+        return;
+      }
       hold(event);
       const marks = partsOf(event).map((part) => part.mark);
       setPointing(false);

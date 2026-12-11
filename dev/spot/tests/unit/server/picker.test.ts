@@ -52,6 +52,7 @@ afterEach(async () => {
   for (const type of ["click", "pointerdown", "keydown"]) document.removeEventListener(type, hear);
   window.removeEventListener("message", tell);
   fromPage({ spot: "point", on: false });
+  getSelection()?.removeAllRanges();
 });
 
 function fromPage(data: unknown, source: Window | null = window): void {
@@ -197,6 +198,73 @@ test("Given a message from the page whose on isn't true or false, when a part is
 test("Given a message from the page of another kind, when a part is clicked, then the file's own handler hears it", () => {
   fromPage({ spot: "picked", on: true });
   em().click();
+  expect(heard).toEqual(["click"]);
+});
+
+// A slide that the source writes, with its heading and a paragraph, then a paragraph of no mark, as
+// one that the file's own script draws.
+function showSlide(): void {
+  document.body.innerHTML =
+    '<section data-spot-at="1:1">\n  <h1 data-spot-at="2:3"><em>Deck</em></h1>\n  ' +
+    '<p data-spot-at="3:3">One two</p>\n</section><p id="drawn">plain</p>';
+}
+
+const textOf = (selector: string) => document.querySelector(selector)?.firstChild as Node;
+
+// The user drags the mouse from `start` to `end`, each a text and an offset in it, and lets go.
+function selectAndClick(
+  start: Node,
+  startOffset: number,
+  end: Node,
+  endOffset: number,
+): Promise<unknown[]> {
+  const range = document.createRange();
+  range.setStart(start, startOffset);
+  range.setEnd(end, endOffset);
+  getSelection()?.addRange(range);
+  const common = range.commonAncestorContainer;
+  const target = common instanceof HTMLElement ? common : common.parentElement;
+  return toldAfter(() => target?.click());
+}
+
+test("Given Point off, when a click ends a selection of a few words in a paragraph, then the page is told the marks of the elements that hold them, nearest first, as both the first and the last, with the words and the source the frame shows, and the file's own handler hears the click", async () => {
+  showSlide();
+  expect(await selectAndClick(textOf("p"), 4, textOf("p"), 7)).toEqual([
+    { spot: "selected", first: ["3:3", "1:1"], last: ["3:3", "1:1"], text: "two", shown: SHOWN },
+  ]);
+  expect(heard).toEqual(["click"]);
+});
+
+test("Given Point off, when a click ends a selection from the heading into the paragraph below it, then the page is told the marks around the heading's text first and the paragraph's last, with the text between", async () => {
+  showSlide();
+  expect(await selectAndClick(textOf("em"), 1, textOf("p"), 3)).toEqual([
+    {
+      spot: "selected",
+      first: ["2:3", "1:1"],
+      last: ["3:3", "1:1"],
+      text: "eck\n  One",
+      shown: SHOWN,
+    },
+  ]);
+});
+
+test("Given Point off, when a click ends a selection of the heading that ends where the paragraph starts, as a triple click leaves it, then the page is told the heading's marks as the last, with the heading's text alone", async () => {
+  showSlide();
+  expect(await selectAndClick(textOf("em"), 0, textOf("p"), 0)).toEqual([
+    { spot: "selected", first: ["2:3", "1:1"], last: ["2:3", "1:1"], text: "Deck", shown: SHOWN },
+  ]);
+});
+
+test("Given Point off, when a click ends a selection of text that no marked element holds, then the page is told no marks, with the text", async () => {
+  showSlide();
+  expect(await selectAndClick(textOf("#drawn"), 0, textOf("#drawn"), 5)).toEqual([
+    { spot: "selected", first: [], last: [], text: "plain", shown: SHOWN },
+  ]);
+});
+
+test("Given Point off, when a click ends a selection of white space alone, then the page is told nothing, and the file's own handler hears the click", async () => {
+  showSlide();
+  expect(await selectAndClick(textOf("section"), 0, textOf("section"), 3)).toEqual([]);
   expect(heard).toEqual(["click"]);
 });
 
