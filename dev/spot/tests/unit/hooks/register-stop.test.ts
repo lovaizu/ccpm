@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { eventOf, nextOf, settle, type Engine } from "./engine";
-import { commentRunning, handingOn, postedTo, pull, started, up } from "./mod";
+import { changeRunning, commentRunning, handingOn, postedTo, pull, started, up } from "./mod";
 
 // The comment of the record whose turn runs, the comment whose turn hands its work on, and the
 // change of the record, by their commands' ids.
@@ -9,14 +9,8 @@ const COMMENT = "a13adb8c-d358-43a8-af36-8b7c5037746a";
 const CHANGE = "86687345-1ea2-45c0-9f33-d5d7cb3a07f5";
 // The subagent that the main loop of the record started.
 const FIRST = "a886c21a08b363afd";
-const QUESTION = eventOf("agent.spawn, the main loop's", { description: "Question: what counts" });
-const FIRST_CHANGE = eventOf("agent.spawn, the main loop's", {
-  description: "Change: make add add",
-  prompt: "In calc.py, make add return a + b.",
-});
-const SECOND_CHANGE = eventOf("agent.spawn, the main loop's", {
-  description: "Change: say 42",
-  prompt: "In README.md, line 3, say 42.",
+const HANDING = eventOf("agent.spawn, the main loop's", {
+  description: `(${COMMENT}) What counts`,
 });
 const ASKED = eventOf("tool.call, AskUserQuestion of the main loop");
 
@@ -28,22 +22,14 @@ async function pullStop(engine: Engine, exchanges: string[]): Promise<void> {
   await settle();
 }
 
-async function handedOn(engine: Engine, spawn: unknown): Promise<void> {
+async function handedOn(engine: Engine): Promise<void> {
   await handingOn(engine);
-  await engine.raise("agent.spawn", spawn, () => nextOf("agent.spawn"));
+  await engine.raise("agent.spawn", HANDING, () => nextOf("agent.spawn"));
   await engine.raise(
     "turn.complete",
     eventOf("turn.complete, a comment of spot's handed to a subagent"),
   );
   await settle();
-}
-
-async function changeRunning(engine: Engine): Promise<void> {
-  engine.answer("prompt.submit", "prompt.submit, taken");
-  engine.during("prompt.submit", () =>
-    engine.raise("turn.start", eventOf("turn.start, a change of spot's")),
-  );
-  await pull(engine, "http.fetch, the commands, a change");
 }
 
 async function firstReports(engine: Engine): Promise<void> {
@@ -78,7 +64,7 @@ test("Given a comment's turn that ends as the page stops it, when the engine ref
 test("Given a comment handed to a subagent in the background, when the page stops its work, then the mod stops the subagent by TaskStop as the main conversation's call", async () => {
   const engine = await started();
   await up(engine);
-  await handedOn(engine, QUESTION);
+  await handedOn(engine);
   engine.answer("agent.call", "agent.call, TaskStop of a background subagent");
   await pullStop(engine, [COMMENT]);
   expect([engine.argsOf("agent.call"), engine.argsOf("turn.abort")]).toEqual([
@@ -87,10 +73,28 @@ test("Given a comment handed to a subagent in the background, when the page stop
   ]);
 });
 
+test("Given subagents of two comments running, when the page stops one comment's work, then the mod stops only that comment's subagent", async () => {
+  const engine = await started();
+  await up(engine);
+  await handedOn(engine);
+  await changeRunning(engine);
+  const changing = eventOf("agent.spawn, the main loop's", { description: `(${CHANGE}) Add` });
+  await engine.raise("agent.spawn", changing, () => ({
+    ...nextOf("agent.spawn"),
+    agentId: "a0f1e2d3c4b5a6978",
+  }));
+  engine.answer("agent.call", "agent.call, TaskStop of a background subagent");
+  engine.answer("turn.abort", "turn.abort, the running turn");
+  await pullStop(engine, [CHANGE]);
+  expect(engine.argsOf("agent.call")).toEqual([
+    [{ tool: "TaskStop", input: { task_id: "a0f1e2d3c4b5a6978" } }],
+  ]);
+});
+
 test("Given a subagent stopped from the page that hasn't reported, when the page stops it again and the engine refuses the second TaskStop, then the mod tells the page nothing of it", async () => {
   const engine = await started();
   await up(engine);
-  await handedOn(engine, QUESTION);
+  await handedOn(engine);
   engine.answer(
     "agent.call",
     "agent.call, TaskStop of a background subagent",
@@ -112,30 +116,10 @@ test("Given a subagent stopped from the page that hasn't reported, when the page
   ]);
 });
 
-test("Given a change held behind one that runs, when the page stops the held change's comment, then the mod takes it out of the queue and its thread shows it interrupted", async () => {
-  const engine = await started();
-  await up(engine);
-  await handedOn(engine, FIRST_CHANGE);
-  await changeRunning(engine);
-  await engine.raise("agent.spawn", SECOND_CHANGE, () => {
-    throw new Error("a held change reached the engine");
-  });
-  await engine.raise("turn.complete", eventOf("turn.complete, a change of spot's"));
-  await settle();
-  await pullStop(engine, [CHANGE]);
-  engine.always("prompt.submit", "prompt.submit, taken");
-  await firstReports(engine);
-  expect([
-    postedTo(engine, "/answers"),
-    engine.argsOf("agent.spawn"),
-    engine.argsOf("agent.call"),
-  ]).toEqual([[{ id: CHANGE, interrupted: true }], [], []]);
-});
-
 test("Given a subagent's report waiting for the session while another comment's turn runs, when the page stops the report's comment, then the report never goes to the session and its thread shows it interrupted", async () => {
   const engine = await started();
   await up(engine);
-  await handedOn(engine, QUESTION);
+  await handedOn(engine);
   await changeRunning(engine);
   await firstReports(engine);
   await pullStop(engine, [COMMENT]);
@@ -181,7 +165,7 @@ test("Given no work of the comment in the session, when the page stops it, then 
 test("Given a subagent stopped from the page, when its report comes stopped, then its thread shows it interrupted", async () => {
   const engine = await started();
   await up(engine);
-  await handedOn(engine, QUESTION);
+  await handedOn(engine);
   engine.answer("agent.call", "agent.call, TaskStop of a background subagent");
   await pullStop(engine, [COMMENT]);
   await engine.raise(

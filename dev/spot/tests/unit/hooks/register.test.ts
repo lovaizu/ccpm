@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 import { reportText } from "../../../../../plugins/spot/hooks/commands";
-import { HANDOFF } from "../../../../../plugins/spot/hooks/handoff";
 import { interimAsk } from "../../../../../plugins/spot/hooks/interim";
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { translateRequest } from "../../../../../plugins/spot/hooks/translate";
@@ -467,7 +466,7 @@ test("Given Claude Code idle, when a comment comes from the page, then it goes t
   ]);
 });
 
-async function passedOn(event: string, e: unknown): Promise<unknown[]> {
+test("Given a comment in the session, when its prompt is submitted, then spot's mod has no hook that could add to it", async () => {
   const engine = await started();
   await up(engine);
   await commentWhileIdle(
@@ -475,21 +474,9 @@ async function passedOn(event: string, e: unknown): Promise<unknown[]> {
     "http.fetch, the commands, a comment",
     "turn.start, a comment of spot's",
   );
-  const passed: unknown[] = [];
-  await engine.raise(event, e, (given) => passed.push(given));
-  return passed;
-}
-
-test("Given a comment in the session, when its prompt passes spot's hook, then it carries HANDOFF beside it", async () => {
-  expect(await passedOn("prompt.submit", eventOf("prompt.submit, a comment of spot's"))).toEqual([
-    { ...eventOf("prompt.submit, a comment of spot's"), context: [HANDOFF] },
-  ]);
-});
-
-test("Given a comment in the session, when the user's own prompt passes spot's hook, then it passes as it came", async () => {
-  expect(await passedOn("prompt.submit", eventOf("prompt.submit, the user's prompt"))).toEqual([
-    eventOf("prompt.submit, the user's prompt"),
-  ]);
+  await expect(
+    engine.raise("prompt.submit", eventOf("prompt.submit, a comment of spot's")),
+  ).rejects.toThrow("spot's mod has no hook on prompt.submit");
 });
 
 test("Given a comment's turn running, when it ends with Claude Code's answer, then the page gets the answer under the comment's id and the header shows Claude Code idle", async () => {
@@ -594,6 +581,11 @@ test("Given the user's own turn, when it starts and ends, then the header shows 
   ]).toEqual([[true, false, false], [], []]);
 });
 
+// The Agent call of the record, naming the comment of the record that asks to be handed on.
+const HANDING = eventOf("agent.spawn, the main loop's", {
+  description: `(${HANDED}) ${eventOf("agent.spawn, the main loop's").description}`,
+});
+
 async function handOn(engine: Engine): Promise<unknown[]> {
   await commentWhileIdle(
     engine,
@@ -601,24 +593,17 @@ async function handOn(engine: Engine): Promise<unknown[]> {
     "turn.start, a comment of spot's that a subagent answers",
   );
   const given: unknown[] = [];
-  const spawned = await engine.raise(
-    "agent.spawn",
-    eventOf("agent.spawn, the main loop's", { background: false }),
-    (e) => {
-      given.push(e);
-      return nextOf("agent.spawn");
-    },
-  );
+  const spawned = await engine.raise("agent.spawn", { ...HANDING, background: false }, (e) => {
+    given.push(e);
+    return nextOf("agent.spawn");
+  });
   return [spawned, given];
 }
 
 test("Given a comment's turn running, when the main loop starts a subagent, then it runs in the background whatever the call asked", async () => {
   const engine = await started();
   await up(engine);
-  expect(await handOn(engine)).toEqual([
-    nextOf("agent.spawn"),
-    [eventOf("agent.spawn, the main loop's", { background: true })],
-  ]);
+  expect(await handOn(engine)).toEqual([nextOf("agent.spawn"), [{ ...HANDING, background: true }]]);
 });
 
 async function report(
@@ -733,16 +718,6 @@ test("Given a question handed to a subagent and Claude Code idle, when the subag
   ]).toEqual([GIVEN, 1, [[{ text: REPORT_PROMPT }]], []]);
 });
 
-test("Given a subagent's report in the session, when its prompt passes spot's hook, then it carries HANDOFF beside it", async () => {
-  const engine = await started();
-  await up(engine);
-  await reportInSession(engine);
-  const passed: unknown[] = [];
-  const submitted = eventOf("prompt.submit, a comment of spot's", { text: REPORT_PROMPT });
-  await engine.raise("prompt.submit", submitted, (given) => passed.push(given));
-  expect(passed).toEqual([{ ...submitted, context: [HANDOFF] }]);
-});
-
 test("Given a subagent's report in the session, when the session ends that turn with its answer, then the page gets that answer under the comment's id", async () => {
   const engine = await started();
   await up(engine);
@@ -773,14 +748,10 @@ test("Given a subagent's report in the session, when the session hands the comme
   await up(engine);
   await reportInSession(engine);
   const given: unknown[] = [];
-  await engine.raise(
-    "agent.spawn",
-    eventOf("agent.spawn, the main loop's", { background: false }),
-    (e) => {
-      given.push(e);
-      return { ...nextOf("agent.spawn"), agentId: "a0f1e2d3c4b5a6978" };
-    },
-  );
+  await engine.raise("agent.spawn", { ...HANDING, background: false }, (e) => {
+    given.push(e);
+    return { ...nextOf("agent.spawn"), agentId: "a0f1e2d3c4b5a6978" };
+  });
   await engine.raise(
     "turn.complete",
     eventOf("turn.complete, a comment of spot's handed to a subagent", { turnId: REPORT_TURN }),
@@ -789,7 +760,7 @@ test("Given a subagent's report in the session, when the session hands the comme
   engine.answer("prompt.submit", "prompt.submit, taken");
   await report(engine, "agent.report, the subagent", { agentId: "a0f1e2d3c4b5a6978" });
   expect([given, postedTo(engine, "/answers"), engine.argsOf("prompt.submit").at(-1)]).toEqual([
-    [eventOf("agent.spawn, the main loop's", { background: true })],
+    [{ ...HANDING, background: true }],
     [],
     [{ text: REPORT_PROMPT }],
   ]);
@@ -904,7 +875,7 @@ test("Given a subagent that no comment of the page handed on, when it ends and r
   await expectPassedOn(engine);
 });
 
-test("Given no comment of the page in the session, when the main loop starts a subagent, then the call passes as it came", async () => {
+test("Given no comment of the page in the session, when the main loop's Agent call names none, then the call passes as it came", async () => {
   const engine = await started();
   await up(engine);
   const given: unknown[] = [];
@@ -912,20 +883,7 @@ test("Given no comment of the page in the session, when the main loop starts a s
   expect(given).toEqual([eventOf("agent.spawn, the main loop's")]);
 });
 
-test("Given a comment submitted whose turn hasn't started, when a subagent starts, then the call passes as it came", async () => {
-  const engine = await started();
-  await up(engine);
-  engine.answer("prompt.submit", "prompt.submit, taken");
-  await pull(engine, "http.fetch, the commands, a comment");
-  const given: unknown[] = [];
-  await engine.raise("agent.spawn", eventOf("agent.spawn, the main loop's"), (e) => given.push(e));
-  expect([given, postedTo(engine, "/progress")]).toEqual([
-    [eventOf("agent.spawn, the main loop's")],
-    [{ id: QUESTION, progress: "waiting" }],
-  ]);
-});
-
-test("Given a comment's turn running, when a subagent's own subagent starts, then the call passes as it came", async () => {
+test("Given a comment's turn running, when a subagent's own Agent call names the comment, then the call passes as it came", async () => {
   const engine = await started();
   await up(engine);
   await commentWhileIdle(
@@ -933,13 +891,16 @@ test("Given a comment's turn running, when a subagent's own subagent starts, the
     "http.fetch, the commands, a comment",
     "turn.start, a comment of spot's",
   );
-  const nested = eventOf("agent.spawn, the main loop's", { parentAgentId: "a886c21a08b363afd" });
+  const nested = eventOf("agent.spawn, the main loop's", {
+    description: `(${QUESTION}) Read README.md`,
+    parentAgentId: "a886c21a08b363afd",
+  });
   const given: unknown[] = [];
   await engine.raise("agent.spawn", nested, (e) => given.push(e));
   expect(given).toEqual([nested]);
 });
 
-test("Given a comment's turn running, when a subagent is refused, then no thread waits for its report", async () => {
+test("Given a comment's turn running, when the Agent call that names it is refused, then no thread waits for its report", async () => {
   const engine = await started();
   await up(engine);
   await commentWhileIdle(
@@ -947,8 +908,10 @@ test("Given a comment's turn running, when a subagent is refused, then no thread
     "http.fetch, the commands, a comment",
     "turn.start, a comment of spot's",
   );
-  await engine.raise("agent.spawn", eventOf("agent.spawn, the main loop's"), () =>
-    resultOf("agent.spawn, no such agent"),
+  await engine.raise(
+    "agent.spawn",
+    eventOf("agent.spawn, the main loop's", { description: `(${QUESTION}) Read README.md` }),
+    () => resultOf("agent.spawn, no such agent"),
   );
   await engine.raise("turn.complete", eventOf("turn.complete, a comment of spot's"));
   await settle();
@@ -987,27 +950,16 @@ test("Given Claude Code busy with a change, when a reply comes from the page, th
   ]);
 });
 
-test("Given a reply waiting behind a change, when the change's turn ends, then the reply goes to the session next, with HANDOFF beside it", async () => {
+test("Given a reply waiting behind a change, when the change's turn ends, then the reply goes to the session next", async () => {
   const engine = await started();
   await up(engine);
   await replyWhileBusy(engine, "model.fork, answered");
   engine.answer("prompt.submit", "prompt.submit, taken");
   await engine.raise("turn.complete", eventOf("turn.complete, a change of spot's"));
   await settle();
-  const passed: unknown[] = [];
-  await engine.raise(
-    "prompt.submit",
-    eventOf("prompt.submit, a comment of spot's", { text: REPLY_TEXT }),
-    (e) => passed.push(e),
-  );
-  expect([
-    engine.argsOf("prompt.submit").at(-1),
-    postedTo(engine, "/answers"),
-    (passed[0] as { context: unknown }).context,
-  ]).toEqual([
+  expect([engine.argsOf("prompt.submit").at(-1), postedTo(engine, "/answers")]).toEqual([
     [{ text: REPLY_TEXT }],
     [{ id: CHANGE, answer: eventOf("turn.complete, a change of spot's").answer }],
-    [HANDOFF],
   ]);
 });
 

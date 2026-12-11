@@ -82,3 +82,12 @@ export async function handingOn(engine: Engine): Promise<void> {
   );
   await pull(engine, "http.fetch, the commands, a question to hand on");
 }
+
+/** Has the change of the record go to the session while Claude Code is idle, its turn running. */
+export async function changeRunning(engine: Engine): Promise<void> {
+  engine.answer("prompt.submit", "prompt.submit, taken");
+  engine.during("prompt.submit", () =>
+    engine.raise("turn.start", eventOf("turn.start, a change of spot's")),
+  );
+  await pull(engine, "http.fetch, the commands, a change");
+}

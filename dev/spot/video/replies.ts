@@ -1,7 +1,8 @@
 // Gets Claude Code's real replies for the walkthrough video: runs `claude -p` in the demo project,
-// one session, on the very prompts that spot sends for each comment and reply of the video, each
-// with spot's note beside it, and the quick word of each comment that comes while Claude Code is
-// busy, as spot asks a tool-less fork of the session for it. Writes what each gave to replies.json,
+// one session, first on what /spot:up gives the session once the server runs, then on the very
+// prompts that spot sends for each comment and reply of the video, and the quick word of each
+// comment that comes while Claude Code is busy, as spot asks a tool-less fork of the session for
+// it. Writes what each gave to replies.json,
 // which record.py replays through its stand-in for spot's mod, and the README as Claude Code left it.
 //
 //   bun dev/spot/video/replies.ts <demo project, as demo.sh makes it> <replies.json>
@@ -9,9 +10,9 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { linesIn } from "../../../plugins/spot/server/thread";
-import { HANDOFF } from "../../../plugins/spot/hooks/handoff";
 import { interimAsk } from "../../../plugins/spot/hooks/interim";
 import { promptOf, SCRIPT, type Step } from "./script";
+import { UP } from "./up";
 
 const [project, out] = Bun.argv.slice(2);
 if (project === undefined || out === undefined) {
@@ -54,15 +55,10 @@ function claude(args: string[]): Run {
 }
 
 const session = randomUUID();
-let started = false;
 
 function send(step: Step): Run {
-  const id = randomUUID();
-  const prompt = promptOf(step, id);
-  const note = `${prompt}\n\n<system-reminder>\n${HANDOFF}\n</system-reminder>`;
-  const resume = started ? ["--resume", session] : ["--session-id", session];
-  started = true;
-  return claude([...resume, "--permission-mode", "bypassPermissions", "--", note]);
+  const prompt = promptOf(step, randomUUID());
+  return claude(["--resume", session, "--permission-mode", "bypassPermissions", "--", prompt]);
 }
 
 function quickWord(step: Step): string {
@@ -71,6 +67,7 @@ function quickWord(step: Step): string {
     .said;
 }
 
+claude(["--session-id", session, "--permission-mode", "bypassPermissions", "--", UP]);
 const replies: Record<string, unknown> = {};
 for (const step of SCRIPT) {
   const interim = step.whileBusy === true ? quickWord(step) : undefined;

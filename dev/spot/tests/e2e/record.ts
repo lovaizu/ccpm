@@ -1,13 +1,13 @@
 // Records Claude Code's real replies to a case of case.ts, which the double of the mod replays:
-// runs `claude -p` in the demo project, one session, on each message as Claude Code's own
-// session gets a prompt that spot's mod submits, framed as Claude Code frames a plugin's prompt,
-// by the turn that the unit tests' record of Claude Code shows, with spot's note beside it, as the
-// mod adds it. Beside it runs a mod of its own that takes the report of each subagent of the
-// session, as hooks/register.ts takes that of a prompt of the page, so that Claude Code gives the
-// session none, and the report then goes to the session in a turn of its own, framed and noted as
-// the mod submits it. Keeps what the prompt's turn ended with, the report and what its turn ended
-// with where the turn handed the message to a subagent, and each file that they changed, with the
-// version of Claude Code and the model that gave them. The demo project must be fresh, as the
+// runs `claude -p` in the demo project, one session, first on what /spot:up gives the session once
+// the server runs, then on each message as Claude Code's own session gets a prompt that spot's mod
+// submits, framed as Claude Code frames a plugin's prompt, by the turn that the unit tests' record
+// of Claude Code shows. Beside it runs a mod of its own that takes the report of each subagent whose
+// Agent call names the message, as hooks/register.ts takes that of a prompt of the page, so that
+// Claude Code gives the session none, and the report then goes to the session in a turn of its own,
+// framed as the mod submits it. Keeps what the prompt's turn ended with, the report and what its
+// turn ended with where the turn handed the message to a subagent, and each file that they changed,
+// with the version of Claude Code and the model that gave them. The demo project must be fresh, as the
 // case's script makes it, and the run changes it, as Claude Code makes the fix.
 //
 //   bun dev/spot/tests/e2e/record.ts <case's slug> <demo project> <record.json>
@@ -15,7 +15,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { reportText } from "../../../../plugins/spot/hooks/commands";
-import { HANDOFF } from "../../../../plugins/spot/hooks/handoff";
+import { UP } from "../../video/up";
 import engine from "../unit/hooks/recorded/claude-code-2.1.334.json" with { type: "json" };
 import { CASES, ID, promptOf } from "./case";
 import type { Recording, Reply } from "./recorded";
@@ -38,13 +38,13 @@ const submitted = engine.events["prompt.submit, a comment of spot's"].text;
 const [before, after] = engine.events["turn.start, a comment of spot's"].text.split(submitted);
 
 function framed(prompt: string): string {
-  return `${before}${prompt}${after}\n\n<system-reminder>\n${HANDOFF}\n</system-reminder>`;
+  return `${before}${prompt}${after}`;
 }
 
 /** One line of the stream that `claude -p --output-format stream-json` writes, as far as read. */
 type Line = { type: string; subtype?: string; model?: string; result?: string };
 
-type Report = { status: string; text: string };
+type Report = { id: string; status: string; text: string };
 
 const scratch = mkdtempSync(join(tmpdir(), "spot-record-"));
 const plugin = join(scratch, "plugin");
@@ -59,10 +59,19 @@ writeFileSync(
 writeFileSync(join(plugin, "hooks", "hooks.json"), JSON.stringify({ modules: ["./keep.ts"] }));
 writeFileSync(
   join(plugin, "hooks", "keep.ts"),
-  `export const register = (on) => {
+  `const named = new Map();
+export const register = (on) => {
+  on("agent.spawn", async ($, e, next) => {
+    const id = /^\\(([0-9a-f-]{36})\\)/.exec(e.description)?.[1];
+    if (e.parentAgentId !== undefined || id === undefined) return next(e);
+    const spawned = await next({ ...e, background: true });
+    if (spawned.agentId !== undefined) named.set(spawned.agentId, id);
+    return spawned;
+  });
   on("agent.report", async ($, e, next) => {
-    if (e.parentAgentId !== undefined) return next(e);
-    const report = JSON.stringify({ status: e.status, text: e.text });
+    const id = named.get(e.agentId);
+    if (id === undefined) return next(e);
+    const report = JSON.stringify({ id, status: e.status, text: e.text });
     await $.fs.write(${JSON.stringify(kept)} + "/" + e.agentId + ".json", report);
     return { consumed: "record.ts gives the report to the session in a turn of its own" };
   });
@@ -108,7 +117,7 @@ function turn(text: string): { model: string; said: string } {
   return { model, said: said.trim() };
 }
 
-function takeReport(): string | undefined {
+function takeReport(id: string): string | undefined {
   const names = readdirSync(kept);
   const reports = names.map(
     (name) => JSON.parse(readFileSync(join(kept, name), "utf-8")) as Report,
@@ -116,7 +125,7 @@ function takeReport(): string | undefined {
   for (const name of names) rmSync(join(kept, name));
   if (reports.length === 0) return undefined;
   const [report] = reports;
-  if (reports.length > 1 || report?.status !== "completed") {
+  if (reports.length > 1 || report?.status !== "completed" || report.id !== id) {
     throw new Error(
       `the turn handed the message to subagents that gave ${JSON.stringify(reports)}`,
     );
@@ -135,10 +144,12 @@ function replied(
   id: string,
 ): Pick<Reply, "handoff" | "report" | "answer"> & { model: string } {
   const handed = turn(framed(prompt));
-  const report = takeReport();
+  const report = takeReport(id);
   if (report === undefined) return { model: handed.model, answer: handed.said };
   const answered = turn(framed(reportText(id, prompt, report)));
-  if (takeReport() !== undefined) throw new Error("the report's turn handed the message on again");
+  if (takeReport(id) !== undefined) {
+    throw new Error("the report's turn handed the message on again");
+  }
   return { model: answered.model, handoff: handed.said, report, answer: answered.said };
 }
 
@@ -146,6 +157,7 @@ const version = Bun.spawnSync(["claude", "--version"]).stdout.toString().split("
 const replies: Reply[] = [];
 let model = "";
 try {
+  turn(UP);
   for (const message of messages) {
     const id = crypto.randomUUID();
     // The server hands a reply to the mod with each message before it in its thread and the answer
@@ -174,7 +186,7 @@ try {
 const recording: Recording = {
   claudeCode: version,
   model,
-  how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${version} in one session, on tidy as ${relative(REPOSITORY, played.project)} makes it, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and a mod of record.ts's own, loaded by --plugin-dir, that took each report of a subagent of the session, as hooks/register.ts takes it: each message of the case ${played.slug} of case.ts as spot's mod submits it, framed as Claude Code frames a plugin's prompt, with hooks/handoff.ts's note beside it in a system reminder; where the turn handed the message to a subagent, the subagent's report in a turn of its own, in hooks/commands.ts's reportText, framed and noted as the message was; the last text of each turn and the report, and each tracked file that the turns and the subagent changed, with its text after them.`,
+  how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${version} in one session, on tidy as ${relative(REPOSITORY, played.project)} makes it, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and a mod of record.ts's own, loaded by --plugin-dir, that ran in the background each subagent whose Agent call named the message by its id and took its report, as hooks/register.ts does: first the last paragraph of skills/up/SKILL.md, which has the session read domain/comments.md, as /spot:up gives it once the server runs; then each message of the case ${played.slug} of case.ts as spot's mod submits it, framed as Claude Code frames a plugin's prompt; where the turn handed the message to a subagent, the subagent's report in a turn of its own, in hooks/commands.ts's reportText, framed as the message was; the last text of each turn and the report, and each tracked file that the turns and the subagent changed, with its text after them.`,
   replies,
 };
 writeFileSync(out, `${JSON.stringify(recording, null, 1)}\n`);

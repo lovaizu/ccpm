@@ -85,8 +85,10 @@ test("Given a subagent that works on a comment, when its Edit asks a permission 
   const engine = await started();
   await up(engine);
   await commentRunning(engine);
-  await engine.raise("agent.spawn", eventOf("agent.spawn, the main loop's"), () =>
-    nextOf("agent.spawn"),
+  await engine.raise(
+    "agent.spawn",
+    eventOf("agent.spawn, the main loop's", { description: `(${COMMENT}) Make add add` }),
+    () => nextOf("agent.spawn"),
   );
   const decided = await ask(
     engine,

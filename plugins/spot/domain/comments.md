@@ -20,7 +20,6 @@ and comments on the lines they point at.
   that started the subagent, in the form `(<id>) <short description>`. The turn alone can't tell
   which comment the work is for, as the work of a comment that waits often starts in another
   comment's turn or in a report's.
-  <!-- TODO(rn@ccpm): spot gives a subagent's report to the comment that the Agent call's description names by its id, as task 004 makes it. -->
 - Your AskUserQuestion shows as a card in the thread of the comment whose turn asks it, and the user
   answers it there. It holds your turn until the user answers, and spot gives you the next comment
   only once your turn ends, so every other comment waits on the question.
@@ -47,7 +46,6 @@ a change that the answer doesn't qualify as tried and done.
 
 Your conversation holds the comments in flight, as spot keeps no record of which comments'
 work runs or waits.
-<!-- TODO(rn@ccpm): spot keeps no queue of the comments' work, as task 004 makes it. -->
 Their work runs in the background and each turn ends at once, so that you're free for the next
 comment. Work on different files, or on parts of a file far apart, goes at once. Work on the same
 part goes to one subagent together, or waits until the work before it ends, in the order the
