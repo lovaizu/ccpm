@@ -43,7 +43,8 @@
       "task": "What /spot:up gives the session once, in one file of plugins/spot/domain/ that plugins/spot/skills/up/SKILL.md points to, in place of the note with each comment (plugins/spot/hooks/handoff.ts): the facts of the page, the ways an answer could go astray, what the user is after there, and the intent of how the comments that keep coming are handled, with no role and no steps.",
       "kind": "prompt",
       "evaluated": 1,
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "04-content"
     },
     {
       "id": "004",
