@@ -20,18 +20,11 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "spot's README tells how the developer selects text on any view to ask about it, and that the prompt gives the file's path, the line numbers, and the selected text; the CHANGELOG gives it under ## [Unreleased], with no version raised.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "002",
       "task": "A comment carries the selected text from the page through spot's server to the prompt, which gives the file's path, the line numbers, and the selected text after its first line, and the page names its place with the text; unit tests hold each at the coverage the checks take.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content"
     },
     {
       "id": "003",

@@ -150,7 +150,6 @@ that text as a quote, so you see later which words you asked about.
 once the source, the rendered Markdown, and the diff have it, and the HTML file's frame posts its
 selection to the page; the prompt gives the selected text once spot's server carries it. -->
 
-
 ### "Can you ask Claude Code something before you open a file?"
 
 Yes. With no file open, the plus at the top of the lane asks Claude Code a question on no file, and
@@ -228,8 +227,7 @@ Yes. A Markdown file opens rendered, as GitHub renders it, with its raw HTML, al
 math, Mermaid diagrams, and images, and a link to another file of your repository opens that file.
 There you comment on a paragraph, a diagram, or another block, on lines of a code block, on one
 cell of a table, or on words that you select in any of them, and the prompt names the source lines
-it comes from. **Source** in the file's
-header shows its numbered lines.
+it comes from. **Source** in the file's header shows its numbered lines.
 
 ### "Can you review a Japanese file on an English page, or the other way round?"
 
