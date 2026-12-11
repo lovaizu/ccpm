@@ -107,6 +107,10 @@ test("Given workers on two files, when the work of one ends, then the other stil
   expect([workers.workOf("a1"), workers.workOf("a2")]).toEqual([ON_README, undefined]);
 });
 
+test("Given workers at work, when the work of the main loop, which has no agentId, is asked, then there is none", () => {
+  expect(atWorkOnTwoFiles().workOf(undefined)).toBeUndefined();
+});
+
 test("Given no worker started, when an agent's work and a thread's worker are asked, then there are none", () => {
   const workers = new Workers<Work>();
   expect([workers.workOf("a1"), workers.agentOf("c1")]).toEqual([undefined, undefined]);

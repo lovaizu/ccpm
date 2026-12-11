@@ -44,9 +44,12 @@ export class Workers<T extends Work> {
     this.#agents.set(work.thread, agentId);
   }
 
-  /** Gives the work that the worker `agentId` works on now, or undefined where it works on none. */
-  workOf(agentId: string): T | undefined {
-    return this.#working.get(agentId);
+  /**
+   * Gives the work that the worker `agentId` works on now, or undefined where it works on none or
+   * `agentId` is undefined, as for the main loop.
+   */
+  workOf(agentId: string | undefined): T | undefined {
+    return agentId === undefined ? undefined : this.#working.get(agentId);
   }
 
   /** Gives the worker of the thread `thread`, or undefined where none started on it. */

@@ -40,6 +40,25 @@ type Running = {
 // Also in the server, as server/relay.ts's Command.
 type Command = { id: string; command: string; params: Params };
 
+type Call = {
+  id: string;
+  agentId: string;
+  tool: string;
+  input: Record<string, unknown>;
+  settled: Promise<void>;
+};
+
+type PermissionEnded = { id: string; request: string };
+
+type State = {
+  running?: Running;
+  session: Session;
+  isPulling: boolean;
+  workers: Workers<Asked>;
+  calls: Set<Call>;
+  permissionsEnded: PermissionEnded[];
+};
+
 // 128 random bits in URL-safe Base64 without padding, 22 characters, as server/settings.ts checks
 // and the page's api/token.ts reads.
 function newToken(): string {
@@ -78,24 +97,15 @@ function serve(
   });
 }
 
-type Call = {
-  id: string;
-  agentId: string;
+// The arguments of a tool call, which its event carries beside the engine's own fields.
+function inputOf(e: {
   tool: string;
-  input: Record<string, unknown>;
-  settled: Promise<void>;
-};
-
-type PermissionEnded = { id: string; request: string };
-
-type State = {
-  running?: Running;
-  session: Session;
-  isPulling: boolean;
-  workers: Workers<Asked>;
-  calls: Set<Call>;
-  permissionsEnded: PermissionEnded[];
-};
+  tool_use_id: string;
+  agentId?: string;
+}): Record<string, unknown> {
+  const { tool: _, tool_use_id: __, agentId: ___, ...input } = e;
+  return input;
+}
 
 function sameInput(one: Record<string, unknown>, other: unknown): boolean {
   const sorted = (input: object) =>
@@ -210,9 +220,9 @@ async function startWork($: EngineInterface, state: State, work: Asked): Promise
     await postState($, state, work.id, "doing");
     return;
   }
-  const next = state.workers.end(work);
+  const following = state.workers.end(work);
   await postEnding($, state, work.id, { failed: `spot: ${failed}` });
-  if (next !== undefined) await startWork($, state, next);
+  if (following !== undefined) await startWork($, state, following);
 }
 
 function takeWork($: EngineInterface, state: State, work: Asked): { taken: true } {
@@ -480,14 +490,13 @@ export const register: Register = (on) => {
   // Served at tool.call, ahead of the permission check, as a worker writes only to its own thread:
   // a card that asked for each message would hold the thread silent until the user allowed it.
   on("tool.call", { tool: "mcp__spot__thread" }, async ($, e) => {
-    const work = e.agentId === undefined ? undefined : state.workers.workOf(e.agentId);
+    const work = state.workers.workOf(e.agentId);
     if (work === undefined) {
       return { deny: "spot: only a worker that spot started on a comment writes to a thread." };
     }
-    const { tool: _, tool_use_id: __, agentId: ___, ...input } = e;
     let said: Said;
     try {
-      said = saidOf(input);
+      said = saidOf(inputOf(e));
     } catch (error) {
       /* istanbul ignore if -- saidOf() throws WrongMessage alone */
       if (!(error instanceof WrongMessage)) throw error;
@@ -501,12 +510,17 @@ export const register: Register = (on) => {
   // comment or reply of its call, and its card ends once the call goes on, as when the terminal's
   // dialog answered first.
   on("tool.call", async ($, e, next) => {
-    const id = e.agentId === undefined ? undefined : state.workers.workOf(e.agentId)?.id;
-    if (id === undefined) return next(e);
-    const { tool, tool_use_id: _, agentId, ...input } = e;
+    const work = state.workers.workOf(e.agentId);
+    if (work === undefined) return next(e);
     let settle: () => void;
     const settled = new Promise<void>((resolve) => (settle = resolve));
-    const call: Call = { id, agentId: agentId as string, tool, input, settled };
+    const call: Call = {
+      id: work.id,
+      agentId: e.agentId as string,
+      tool: e.tool,
+      input: inputOf(e),
+      settled,
+    };
     state.calls.add(call);
     try {
       return await next(e);
