@@ -39,19 +39,6 @@
   },
   "tasks": [
     {
-      "id": "010",
-      "task": "Refactor what task 004 and its fix changed of spot's mod, server, page, and tests, once the real-session checks have settled what it does.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer"
-    },
-    {
-      "id": "006",
-      "task": "spot's README says how comments' work goes side by side, in place of changes one at a time (plugins/spot/README.md:158-160), in step with what /spot:up gives.",
-      "kind": "readme",
-      "refactor": "refactor-doc"
-    },
-    {
       "id": "008",
       "task": "spot's architecture (dev/spot/architecture.md) says how the comments' work now goes: no queue of the mod's, the session's Agent call naming its comment by id, and what /spot:up gives the session, in place of what it says of changes one at a time and the note with each comment.",
       "kind": "architecture",
@@ -87,7 +74,8 @@
     "Round 2 of task 004 holds but for a reply that goes on with the subagent that has its thread (comments.md), which every answer to a choice takes: where that subagent's next report and the turn's text land is untested and the mod forgets the subagent once it reported, so one fix makes the answer land in the reply's thread and tests it. A thread resolved before its waiting work starts, and one comment handed to two subagents, are left out, as comments.md leads the session away from both; they come back if the user's try shows them.",
     "A subagent's next report goes to the thread that the latest Agent call or SendMessage to it names by id, the description's or the summary's start; a comment whose running subagent another thread takes over ends with its handoff sentence as its answer. Which thread a message names, such as a later comment's or the earlier one's, the session judges; task 005 checks in a real session whether that reads right.",
     "Real sessions of Claude Code 2.1.345 showed: after /compact the skill came back but comments.md only as a path, and after /clear nothing, so spot's SessionStart hook has the session read comments.md again after either while the server runs; inside rn, rn's orchestrator and spot's page didn't clash.",
-    "The user decided that where a later comment in another thread changes work still running for an earlier comment, the result shows in the earlier comment's thread, and the later comment gets only a short answer saying where the result will show; a message to a subagent names its own thread or a reply in it."
+    "The user decided that where a later comment in another thread changes work still running for an earlier comment, the result shows in the earlier comment's thread, and the later comment gets only a short answer saying where the result will show; a message to a subagent names its own thread or a reply in it.",
+    "Task 006's README change holds whole by its evaluator, and it closes without refactoring, as it changed one answer and one sentence of the README."
   ],
   "rn": "0.16.0"
 }

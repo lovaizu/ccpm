@@ -57,6 +57,23 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "spot's README says how comments' work goes side by side, in place of changes one at a time (plugins/spot/README.md:158-160), in step with what /spot:up gives.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Refactor what task 004 and its fix changed of spot's mod, server, page, and tests, once the real-session checks have settled what it does.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "completed"
     }
   ]
 }
