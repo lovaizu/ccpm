@@ -1,5 +1,5 @@
 """Checks that each plugin of plugins/ works from its own folder. Run it from the top of the
-repository as `python3 dev/checks/scripts/standalone.py check`.
+repository.
 
 Claude Code copies only a plugin's folder when it installs the plugin, so a link, a path, or a file
 link that leads out of the folder finds nothing there, as .claude/rules/plugin-development.md says
@@ -22,7 +22,6 @@ PLUGINS = "plugins"
 # A link or a figure in Markdown, a fenced code block, whose text links nothing, and a link's target
 # that names no file: another site, or a place in the same page.
 LINK = re.compile(r"(!?)(\[[^\]]*\]\()([^)\s]+)(\))")
-# `FENCE`'s flags stand in the pattern, which reads as one string.
 FENCE = re.compile(r"(?ms)(^```.*?^```)")
 KEPT = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#)")
 # A path to a plugin's folder, as a link or a URL names it.

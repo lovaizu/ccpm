@@ -19,7 +19,6 @@ export default {
       // no package: Claude Code gives it as it loads the mod.
       ignoreDependencies: ["jscpd", "oxfmt", "claude-code"],
     },
-    // Mermaid's check, which check.sh runs.
     "../mermaid": {
       entry: ["*.mjs"],
       project: ["*.mjs"],

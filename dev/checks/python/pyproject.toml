@@ -1,7 +1,6 @@
-# The Python tools that build and check the plugins, set up by
-# `uv sync --locked --project dev/checks/python` from uv.lock, which holds each at the version and
-# hashes of its lock, and their settings, which each tool takes by this file's path from the top of
-# the repository, where the paths below begin. The plugins' users install nothing here.
+# The Python tools that build and check the plugins, and their settings, which each tool takes by
+# this file's path from the top of the repository, where the paths below begin. The plugins' users
+# install nothing here.
 [project]
 name = "ccpm"
 version = "0"
@@ -93,8 +92,6 @@ testpaths = ["dev"]
 norecursedirs = [".*", "__pycache__", "node_modules"]
 addopts = ["-p", "no:cacheprovider"]
 
-# How much of the plugins' code the tests run: every line and branch, as a behavior that no test
-# runs can break unseen.
 [tool.coverage.run]
 branch = true
 parallel = true
