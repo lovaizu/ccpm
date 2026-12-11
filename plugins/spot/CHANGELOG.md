@@ -15,6 +15,7 @@
 - Each answer shows at the bottom of its thread when it comes, below the replies you sent while you waited, and the thread keeps every answer before it.
 - A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
 - An answer in an open card counts as seen only once it shows on the page.
+- Claude Code answers a comment with its result right after it changes the file, and mentions the checks, commit, and push in the thread only where they fail.
 
 ### Removed
 

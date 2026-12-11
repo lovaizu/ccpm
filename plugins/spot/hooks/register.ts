@@ -17,7 +17,7 @@ import { isEveryAddress } from "../server/every";
 import { isDecision, type Decision, type PermissionRequest } from "../server/permission";
 import type { Session } from "../server/session";
 import type { Ending, Progress as ThreadProgress } from "../server/thread";
-import { idOfPrompt, reportText, routeOf, type Params } from "./commands";
+import { idOfPrompt, reportText, routeOf, taskText, type Params } from "./commands";
 import { headerOf } from "./header";
 import { isPublished } from "./published";
 import { keepServed, takeServed, type Served } from "./resume";
@@ -668,7 +668,9 @@ export const register: Register = (on) => {
   // turn of another prompt or of a report. It runs in the background, whatever the call asked, so
   // that its report comes back by agent.report and the next prompt goes on. An Agent call that names
   // no prompt of the page, such as one of a role that the session runs for its own work, passes as
-  // it came, and its report goes to the main loop as Claude Code delivers it. A message that wakes a
+  // it came, and its report goes to the main loop as Claude Code delivers it. The subagent of a call
+  // that names a prompt learns from its prompt that the user waits on its report, as the session's
+  // own words to it may leave that out. A message that wakes a
   // subagent that reported resumes it with the description of the Agent call that started it, so the
   // resumed run works on the prompt that the subagent worked on last, which the message may have
   // named anew.
@@ -681,7 +683,7 @@ export const register: Register = (on) => {
     }
     const id = e.parentAgentId === undefined ? promptNamedBy(state, e.description) : undefined;
     if (id === undefined) return next(e);
-    const spawned = await next({ ...e, background: true });
+    const spawned = await next({ ...e, prompt: taskText(e.prompt), background: true });
     if (spawned.agentId !== undefined) await takeUp($, state, spawned.agentId, id);
     return spawned;
   });

@@ -60,11 +60,12 @@ qualify as tried and done.
 The user waits on the answer, not on the commit. The repository's checks, a commit, and a push take
 minutes, and the user waits on all that comes before the answer: a subagent's work before its
 report, and your own work in a turn before the text that ends it, which holds back every other
-comment and report too. The answer comes once the file reads as asked. Where the user's rules ask
-for the checks, a commit, and a push at once, they still start at once, right after the answer, in
-background work that an Agent call or a message to a subagent names the comment for, as only such
-work brings its text to that comment's thread after the answer. There the user learns where the
-checks, the commit, or the push fail.
+comment and report too. A subagent reports once, at the end of its task, so all that its task holds
+comes before its report. The answer comes once the file reads as asked. Where the user's rules ask
+for the checks, a commit, and a push at once, they still start at once, right after the answer.
+Work that an Agent call names no comment for runs apart from the page: no thread shows it, and its
+report reaches only you. The user wants to hear of the checks, the commit, and the push in the
+thread only where they fail.
 
 ## The comments that keep coming
 

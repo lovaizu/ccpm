@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { idOfPrompt, reportText, routeOf } from "../../../../../plugins/spot/hooks/commands";
+import {
+  idOfPrompt,
+  reportText,
+  routeOf,
+  taskText,
+} from "../../../../../plugins/spot/hooks/commands";
 import { translatedOf, translateRequest } from "../../../../../plugins/spot/hooks/translate";
 import { thrown } from "../thrown";
 
@@ -272,4 +277,10 @@ test("Given a subagent's report on a comment, when the mod writes its prompt, th
 
 test("Given the text of a turn that a subagent's report on a comment started, when its id is read, then it is the comment's", () => {
   expect(idOfPrompt(reportText(ID, "Why?", "Because."))).toBe(ID);
+});
+
+test("Given the task that an Agent call gives a subagent for a comment, when the mod writes the subagent's prompt, then it holds the task whole, then the fact that the user waits on the page for the report and that work before the report delays the result", () => {
+  expect(taskText("Fix README.md, lines 7-8.")).toBe(
+    "Fix README.md, lines 7-8.\n\nThe user is waiting on spot's page for your report, and reads its result in the thread of their comment. Any work that you do before you report, such as the repository's checks, a commit, or a push, delays that result.",
+  );
 });

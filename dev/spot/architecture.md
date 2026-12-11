@@ -36,7 +36,7 @@ flowchart LR
   S -->|"reads: the page's facts and what the user is after"| C
   M -->|"submits each prompt of the page and each subagent's report, with the comment it works on; after a compaction or a /clear, asks it to read the page's facts again"| S
   S -->|"hands each comment's work on, naming the comment by its id, and sends a later word, naming by its id a reply that goes on with the work"| A
-  M -->|"runs in the background each subagent whose call names a comment"| A
+  M -->|"runs in the background each subagent whose call names a comment, telling it that the user waits on its report"| A
   A -->|"reports"| M
   S -->|"asks a question to choose; says which comment's work waits its turn; starts and ends each turn"| M
   M -->|"starts, with the token, the address, the port, the socket, and the data folder"| B

@@ -38,15 +38,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "021",
-      "task": "Have the result come as soon as the file is changed: spot's agent.spawn hook adds to the prompt of each subagent that an Agent call names a comment for that the user on the page waits on its report, and comments.md tells that work naming no comment runs apart from the page, so the checks, commit, and push run so and the thread hears of them only where they fail, with unit tests of the logic.",
-      "kind": "code",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The cause of #209: on Claude Code 2.1.345, a plugin's own prompt.submit hook isn't run on a prompt that its own code submits (the re-entry rule), and spot submits each comment from its clock, so its hook never adds the note.",

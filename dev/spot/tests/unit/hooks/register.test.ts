@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { reportText } from "../../../../../plugins/spot/hooks/commands";
+import { reportText, taskText } from "../../../../../plugins/spot/hooks/commands";
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { translateRequest } from "../../../../../plugins/spot/hooks/translate";
 import { engineFor, eventOf, nextOf, resultOf, settle, type CallName, type Engine } from "./engine";
@@ -616,10 +616,13 @@ async function handOn(engine: Engine): Promise<unknown[]> {
   return [spawned, given];
 }
 
-test("Given a comment's turn running, when the main loop starts a subagent, then it runs in the background whatever the call asked", async () => {
+test("Given a comment's turn running, when the main loop starts a subagent, then it runs in the background whatever the call asked, on its task with the fact that the user waits on its report", async () => {
   const engine = await started();
   await up(engine);
-  expect(await handOn(engine)).toEqual([nextOf("agent.spawn"), [{ ...HANDING, background: true }]]);
+  expect(await handOn(engine)).toEqual([
+    nextOf("agent.spawn"),
+    [{ ...HANDING, prompt: taskText(HANDING.prompt), background: true }],
+  ]);
 });
 
 async function report(
@@ -776,7 +779,7 @@ test("Given a subagent's report in the session, when the session hands the comme
   engine.answer("prompt.submit", "prompt.submit, taken");
   await report(engine, "agent.report, the subagent", { agentId: "a0f1e2d3c4b5a6978" });
   expect([given, postedTo(engine, "/answers"), engine.argsOf("prompt.submit").at(-1)]).toEqual([
-    [{ ...HANDING, background: true }],
+    [{ ...HANDING, prompt: taskText(HANDING.prompt), background: true }],
     [],
     [{ text: REPORT_PROMPT }],
   ]);

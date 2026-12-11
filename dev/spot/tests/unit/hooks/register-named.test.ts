@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { reportText } from "../../../../../plugins/spot/hooks/commands";
+import { reportText, taskText } from "../../../../../plugins/spot/hooks/commands";
 import { eventOf, nextOf, settle, type Engine } from "./engine";
 import { changeRunning, handingOn, postedTo, pull, started, up } from "./mod";
 
@@ -66,7 +66,14 @@ test("Given a comment whose turn ended and another comment's turn running, when 
     reported,
     engine.argsOf("prompt.submit").at(-1),
   ]).toEqual([
-    [{ ...SPAWN, description: `(${COMMENT}) What counts`, background: true }],
+    [
+      {
+        ...SPAWN,
+        description: `(${COMMENT}) What counts`,
+        prompt: taskText(SPAWN.prompt),
+        background: true,
+      },
+    ],
     [{ id: COMMENT }],
     [],
     [
@@ -92,10 +99,13 @@ test("Given a comment's turn running, when two Agent calls of that turn name the
   const reported = [await reportOf(engine, FIRST), await reportOf(engine, SECOND)];
   expect([spawned, postedTo(engine, "/resumes"), reported]).toEqual([
     [
-      [{ ...nextOf("agent.spawn"), agentId: FIRST }, [{ ...(first as object), background: true }]],
+      [
+        { ...nextOf("agent.spawn"), agentId: FIRST },
+        [{ ...(first as object), prompt: taskText(SPAWN.prompt), background: true }],
+      ],
       [
         { ...nextOf("agent.spawn"), agentId: SECOND },
-        [{ ...(second as object), background: true }],
+        [{ ...(second as object), prompt: taskText(SPAWN.prompt), background: true }],
       ],
     ],
     [],

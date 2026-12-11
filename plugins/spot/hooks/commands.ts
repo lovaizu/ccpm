@@ -83,6 +83,14 @@ function promptText(kind: "comment" | "reply"): (params: Params, id: string) => 
   };
 }
 
+/**
+ * Gives the prompt that a subagent starts with on `prompt`, the task that an Agent call gives it
+ * for a comment of the page, with the fact that the user waits on the page for its report.
+ */
+export function taskText(prompt: string): string {
+  return `${prompt}\n\nThe user is waiting on spot's page for your report, and reads its result in the thread of their comment. Any work that you do before you report, such as the repository's checks, a commit, or a push, delays that result.`;
+}
+
 function isSaid(value: unknown): value is { comment: string; answer?: string } {
   return (
     isObject(value) &&
