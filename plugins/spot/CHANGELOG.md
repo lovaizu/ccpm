@@ -8,6 +8,7 @@
 
 ### Changed
 
+- A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
 - An answer in an open card counts as seen only once it shows on the page.
 
 ### Fixed
