@@ -13,19 +13,17 @@
 ### Changed
 
 - A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
-- An answer in an open card counts as seen only once it shows on the page.
-- Claude Code answers comments on different files at once, so none waits for your session's turn.
-- Claude Code works on each comment apart from your session's conversation, so write in the comment what it needs from the terminal.
-- Claude Code takes up a reply with what it already read and found for its comment.
-- Claude Code writes a first word in the thread at once, then the result, or a question on a card.
-- A question to choose shows only on its card, not in the terminal, and your answer goes as a reply.
+- An answer in an open card stays marked as new until it shows on the page.
+- Claude Code answers comments on different files at once, apart from your session, so write in each comment what it needs from the terminal.
+- A reply carries on from what Claude Code already found for its comment.
+- Claude Code writes a first word in the thread at once, then the result or a question, which shows only on its card.
 
 ### Fixed
 
 - The page stays where you scrolled it as Claude Code answers.
 - The lane of threads keeps the width you drag its border to.
-- Claude Code answers each comment in a few plain sentences again, on every version of Claude Code that spot supports.
-- A change that waits behind another no longer shows as an error in the terminal.
+- Claude Code's answers keep to a few plain sentences on each Claude Code version that spot supports.
+- A fix that waits for another no longer shows an error in the terminal.
 
 ## [0.3.0] - 2026-12-10
 
