@@ -25,7 +25,7 @@
   "tasks": [
     {
       "id": "007",
-      "task": "A mouse selection of text that opens the comment form also copies the selected text to the clipboard at once, silently, as herdr and iTerm2 copy on selection, on the source, the rendered Markdown, an HTML file, and the pull request's diff alike; spot's README, CHANGELOG, and design documents say so where they tell the selection.",
+      "task": "A mouse selection of text that opens the comment form also copies the selected text to the clipboard at once, as herdr and iTerm2 copy on selection, and a short notice such as Copied shows for a moment near the selection, on the source, the rendered Markdown, an HTML file, and the pull request's diff alike; spot's README, CHANGELOG, and design documents say so where they tell the selection.",
       "kind": "code",
       "next": "fixer",
       "entry": "01-fix"
@@ -49,7 +49,7 @@
     "Task 004's Round 2 holds.",
     "On a translated block, the selected text that reaches the prompt is the translated words as the page shows them, as they're what the developer asks about, and the block's source lines lead Claude Code to the words as written; architecture.md says so. Task 005's Round 2 adds it, and DESIGN.md's onSelect rule holds, as task 006 brings the diff's code to it.",
     "Task 005's Round 2 holds.",
-    "The user asked while trying that a selection copies its text to the clipboard at once, as herdr and iTerm2 do, as the comment form takes the focus and Cmd+C from the selection no longer works, so one selection serves both copying and commenting; the copy is silent, with no notice on the page, alike on all four views."
+    "The user asked while trying that a selection copies its text to the clipboard at once, as herdr and iTerm2 do, as the comment form takes the focus and Cmd+C from the selection no longer works, so one selection serves both copying and commenting; alike on all four views. The user then corrected it: a short notice such as Copied shows for a moment near the selection, and the earlier word of no notice is withdrawn."
   ],
   "rn": "0.16.0"
 }
