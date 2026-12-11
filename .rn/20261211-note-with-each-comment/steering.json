@@ -38,7 +38,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "017",
+      "task": "Mend comments.md so that, in a real session on a branch with a remote, the session gives the comment's answer once the file reads as asked, before the checks, commit, and push, and the user still learns in the thread where those fail.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The cause of #209: on Claude Code 2.1.345, a plugin's own prompt.submit hook isn't run on a prompt that its own code submits (the re-entry rule), and spot submits each comment from its clock, so its hook never adds the note.",
@@ -78,7 +86,8 @@
     "The user decided that a comment's thread holds no word of work that isn't that comment's: in the try, the interims of 9adca1f4 and 730f3638 told of the work on other comments, such as 「今は README.md の 7〜8 行目のコメントに取りかかっています」.",
     "The user decided that the README rewrites that the try's subagents pushed to this branch (8d9d773bf, 59adbe1fe, 2af9b10b2) lie outside this pull request and are reverted.",
     "The user decided that, once the fixes are made, the orchestrator first tries on the page what the user does first, such as three comments in a row on lines next to each other and a reply 「まだ？」 while they wait, looking at open and closed threads alike, and checks that each result shows at the bottom of its thread, that each comment's state shows right, and how fast the answers come; the try runs where no commit lands on this branch, and the hand-over reports what it showed.",
-    "The user decided that once the fixes under way settle, the branch takes in the latest main, which brings #214 (asking about the text the user selects) among others, with each conflict resolved so that both behaviors stay."
+    "The user decided that once the fixes under way settle, the branch takes in the latest main, which brings #214 (asking about the text the user selects) among others, with each conflict resolved so that both behaviors stay.",
+    "The orchestrator's own try on the page (session b2a1491c, a clone with no remote): three comments on README lines 7-8, 9-10, 11-12 ran side by side, each with a Japanese handoff, and all three answers came within about 72 s, each at the bottom of its thread below a 「まだ？」 reply and its answer; folded rows showed 順番待ち, then 対応中, then 新しい回答. Yet each subagent's prompt still told it to run the checks, commit, and push before its report, as the user's rules say to commit and push at once, so on a branch with a remote the answer would still wait on the pre-push check of about 106 s, and subagents committing at once take each other's changes. Two comments on one line were joined into the first's work, so the session never called `wait` in the try."
   ],
   "rn": "0.16.0"
 }
