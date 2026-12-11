@@ -9,6 +9,14 @@
       "next": "orchestrator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend spot's README and the CHANGELOG's Unreleased to the user's change of the design at 50dc28a85: each worker is a subagent that starts with spot's note, the comment, and its thread so far, not a fork of the session, so it doesn't know what the user talked through in the terminal.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

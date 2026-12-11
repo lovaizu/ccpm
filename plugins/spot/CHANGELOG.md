@@ -14,6 +14,7 @@
 - A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
 - An answer in an open card counts as seen only once it shows on the page.
 - Claude Code works on each comment and reply in the background at once, side by side across files and one at a time on each file, so none waits behind your session's turn.
+- Claude Code works on each comment with its thread alone, not your session's conversation, so write in the comment what it needs from the terminal.
 - Claude Code writes a first word in the thread at once, then the result, or a question on a card.
 - A question to choose shows on its card alone, and your answer goes as a reply.
 

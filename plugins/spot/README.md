@@ -133,9 +133,9 @@ You press **Resolve** at the bottom right of the thread, and the thread leaves t
 
 ## How it works
 
-spot hands each comment, with its file and lines, to a fork of your Claude Code session that works
-on it in the background, keeps the talk as a thread beside the lines, and shows the file again each
-time it changes.
+spot hands each comment, with its file and lines, to a Claude Code subagent that works on it in
+the background, keeps the talk as a thread beside the lines, and shows the file again each time it
+changes.
 
 ### "Telling Claude Code which lines you mean takes long, and it still guesses wrong."
 
@@ -155,17 +155,19 @@ its answer shows in a thread in that lane. Close the file to see those threads a
 
 ### "Does Claude Code know what you've talked through in the session?"
 
-Yes. Each fork starts from the conversation of the session that ran `/spot:up`, so Claude Code
-knows all that you've talked through so far. As each fork ends, the session gets a record of the
-exchange, the comment and each message in its thread, without a turn of its own. When you next talk
-in the terminal, Claude Code knows what the page said and what changed.
+No. Each subagent starts with spot's guide to answering on the page, your comment, and its thread so
+far, and not with the conversation of your session. It reads only what a comment on the page needs,
+so you wait less for each answer, and it costs less. Write in the comment what Claude Code needs to
+know from the terminal. As each subagent ends, the session gets a record of the exchange, the
+comment and each message in its thread, without a turn of its own. When you next talk in the
+terminal, Claude Code knows what the page said and what changed.
 
 ### "Do you wait for one answer before you send the next comment?"
 
-No. Each comment and reply goes to a fork at once, whatever your session is doing, and Claude Code
-writes a first word on what it does in the thread. Claude Code takes comments on different files,
-and questions on no file, side by side. It takes the comments on one file one at a time, in the
-order you sent them, so two changes never write over each other. Each comment shows **Waiting**,
+No. Each comment and reply goes to a subagent at once, whatever your session is doing, and Claude
+Code writes a first word on what it does in the thread. Claude Code takes comments on different
+files, and questions on no file, side by side. It takes the comments on one file one at a time, in
+the order you sent them, so two changes never write over each other. Each comment shows **Waiting**,
 **Doing**, or **Done** in its thread and on its folded row, so you see which are still to come
 without opening each thread.
 
@@ -178,8 +180,8 @@ commits, and pushes the change, and writes in the thread again only where that f
 
 ### "Does Claude Code's answer land in the right thread?"
 
-Yes. Each fork writes only to the thread of the comment that it works on, so each message and each
-question shows in that thread, in the order it came, even while Claude Code works on several
+Yes. Each subagent writes only to the thread of the comment that it works on, so each message and
+each question shows in that thread, in the order it came, even while Claude Code works on several
 comments. A turn that you start in the terminal shows in no thread. A reply brings Claude Code its
 thread so far, so a short reply such as "yes" answers what the thread last asked.
 
