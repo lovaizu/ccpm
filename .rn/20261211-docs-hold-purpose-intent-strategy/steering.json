@@ -30,9 +30,9 @@
       "id": "004",
       "task": "Cut dev/rn/architecture.md to the purpose, intent, and strategy its developers need, with no line restating the code or its docstrings.",
       "kind": "architecture",
-      "next": "orchestrator",
-      "entry": "01-content",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "005",
@@ -54,7 +54,8 @@
     "A document holds only purpose, intent, and strategy, the least that serves: a line stays only where its reader is at a loss without it, and a step the reader takes to install or run stays.",
     "The final check reads the pull request's whole diff and cuts every trivial addition.",
     "The user checks the result by reading the pull request's diff.",
-    "A finding that asks a document for more than it held, such as a recorded run, a License section, or more of the opening, stays out of this work, as the work only cuts what restates the code and mends a line found untrue."
+    "A finding that asks a document for more than it held, such as a recorded run, a License section, or more of the opening, stays out of this work, as the work only cuts what restates the code and mends a line found untrue.",
+    "dev/rn/architecture.md also drops the schema named as the steering's form in the Concept model, the hook's check against a schema in S1, the gh and git of S3, and the complexity numbers of Test strategy, which dev/checks/python/pyproject.toml holds; its figures stay as they are, as none of their lines is untrue."
   ],
   "rn": "0.16.0"
 }
