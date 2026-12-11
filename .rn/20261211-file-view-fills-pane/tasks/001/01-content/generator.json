@@ -1,7 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "dev/spot/src/features/file/FileMarkdown.tsx",
-    "plugins/spot/CHANGELOG.md"
-  ]
-}
