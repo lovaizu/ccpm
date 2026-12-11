@@ -48,7 +48,8 @@
       "id": "008",
       "task": "Cut the comments and docstrings of plugins/overnight/'s code to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
       "kind": "code",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "009",

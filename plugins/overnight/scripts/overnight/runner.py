@@ -127,9 +127,8 @@ def _until_next_look(
 
 
 def main() -> None:
-    """Runs the queue, as the command's own process for it does, with the system's clock, and with
-    the process's errors written to the log of each work it carries, as the README promises the
-    morning's state and log."""
+    """Runs the queue with the system's clock, and with the process's errors written to the log of
+    each work it carries, as no one reads the stderr of the process that the command starts."""
     run(work.Clock(), _errors_to_logs)
 
 

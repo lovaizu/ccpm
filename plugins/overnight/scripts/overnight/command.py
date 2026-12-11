@@ -1,6 +1,5 @@
-"""The command line of `overnight`: the options it takes, how it checks them, and what it prints as
-it adds a work to the queue, or resumes the queue, and has the queue run apart from the session
-that starts it."""
+"""The command line of `overnight`: the options it takes, how it checks them, what it prints, and
+how it has the queue run apart from the session that starts it."""
 
 from __future__ import annotations
 
@@ -31,8 +30,7 @@ def main(argv: list[str], root: str) -> None:
     start time that starts_at gives for its `--at`, or none, and prints its ID and folder: that it
     waits to start at its start time and date, where that time hasn't come; else that it waits its
     turn, where runner.startable, given the works of the queue that haven't ended, wouldn't start
-    it now, as the queue's count of works before it can start now or one before it runs in its
-    folder; else that it started; then the record folder that holds its state and log. With no
+    it now; else that it started; then the record folder that holds its state and log. With no
     argument but `--jobs`, if any, prints how many works the queue holds, so that a stopped queue
     goes on. Either way, has the queue keep the count that `--jobs` gives for the works after it,
     where it's given, and has the queue run in a process of its own, in a session of its own, so
@@ -186,8 +184,6 @@ def _parser(version: str) -> argparse.ArgumentParser:
         " reads it, so that a time already past today means that time tomorrow (default: as soon as"
         " its turn comes)",
     )
-    # The queue's count, apart from the options of a work, as the queue keeps it for the works
-    # after it, and `--jobs` with no prompt changes it alone.
     parser.add_argument(
         "--jobs",
         type=_jobs,

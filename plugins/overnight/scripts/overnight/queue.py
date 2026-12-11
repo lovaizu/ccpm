@@ -1,8 +1,6 @@
-"""The queue's file and who may change it at a time: the works that wait their turn or run, in the
-order added and with no limit on their number, each with its start time, and how many of them run
-at once, kept apart from the session that adds them, so that a stopped queue picks up from it with
-each work's start time and as many at once, and the works that a night doesn't reach still wait in
-it."""
+"""The queue's file and who may change it at a time. The queue is kept apart from the session that
+adds its works, so that a stopped queue picks up from it, and the works that a night doesn't reach
+still wait in it."""
 
 from __future__ import annotations
 

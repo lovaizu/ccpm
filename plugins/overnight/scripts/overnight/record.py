@@ -1,6 +1,4 @@
-"""Where overnight keeps what outlasts its process, and the form of a work's state and log: the
-work's record folder, which the start prints and which holds state.json and the work's one log, as
-overnight's README says."""
+"""Where overnight keeps what outlasts its process, and the form of a work's state and log."""
 
 from __future__ import annotations
 
