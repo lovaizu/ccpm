@@ -26,6 +26,14 @@
       "next": "orchestrator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend plugins/rn/README.md's question \"Does it change the repository's files, or merge on its own?\", whose answer No is untrue, as rn commits its work to the branch.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

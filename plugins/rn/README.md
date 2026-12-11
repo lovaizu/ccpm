@@ -251,8 +251,9 @@ removes only what you confirm.
 
 ### "Does it change the repository's files, or merge on its own?"
 
-No. rn works on the branch you start it on, makes a branch or a worktree only when you ask for one,
-and leaves the ready mark and the merge to you.
+It changes them only on the branch you start it on, where it commits and pushes its work as it
+goes. rn makes a branch or a worktree only when you ask for one, and leaves the ready mark and the
+merge to you.
 
 ## Documentation
 

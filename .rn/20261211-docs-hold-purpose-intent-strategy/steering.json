@@ -38,14 +38,8 @@
       "id": "005",
       "task": "Cut dev/README.md and dev/rn/README.md to the purpose, intent, and strategy a developer needs and the steps to run the checks, with no line restating the checks' code.",
       "kind": "readme",
-      "entry": "01-content"
-    },
-    {
-      "id": "006",
-      "task": "Mend plugins/rn/README.md's question \"Does it change the repository's files, or merge on its own?\", whose answer No is untrue, as rn commits its work to the branch.",
-      "kind": "readme",
-      "next": "fixer",
-      "entry": "01-fix"
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
