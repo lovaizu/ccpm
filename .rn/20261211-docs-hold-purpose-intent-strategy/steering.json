@@ -10,7 +10,6 @@
             "solutions": [
               {
                 "solution": "README.md, dev/README.md, dev/rn/README.md, dev/rn/architecture.md, plugins/rn/README.md, and plugins/overnight/README.md each hold only the purpose, intent, and strategy that its reader needs, and the steps a reader takes to start.",
-                "target": true,
                 "assumptions": [
                   "A newcomer still decides from each README whether the plugin fits their work, and starts with it.",
                   "A developer still knows from dev/ and rn's architecture what each part must do and why, without a line that restates the code."
@@ -20,7 +19,16 @@
             ]
           },
           {
-            "opportunity": "A developer who fixes the code of rn, overnight, or dev/ outside spot reads many comments that say again what the code says, or say nothing they'd miss."
+            "opportunity": "A developer who fixes the code of rn, overnight, or dev/ outside spot reads many comments that say again what the code says, or say nothing they'd miss.",
+            "solutions": [
+              {
+                "solution": "Each comment and docstring in the code of rn, overnight, their tests, dev/checks/, and the repository's own hooks, workflows, and configuration holds only what the developer who fixes that code can't read from the code itself.",
+                "target": true,
+                "assumptions": [
+                  "A developer who fixes the code still finds in its comments each reason the code can't show, and reads no comment that says the code again."
+                ]
+              }
+            ]
           },
           {
             "opportunity": "spot's documents, plugins/spot/README.md and those under dev/spot/, and spot's code comments restate what the code holds."
@@ -29,7 +37,32 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "007",
+      "task": "Cut the comments and docstrings of plugins/rn/'s code to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
+      "kind": "code",
+      "entry": "01-content"
+    },
+    {
+      "id": "008",
+      "task": "Cut the comments and docstrings of plugins/overnight/'s code to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
+      "kind": "code",
+      "entry": "01-content"
+    },
+    {
+      "id": "009",
+      "task": "Cut the comments and docstrings of the tests under dev/rn/ and dev/overnight/ to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
+      "kind": "test-implementation",
+      "entry": "01-content"
+    },
+    {
+      "id": "010",
+      "task": "Cut the comments of dev/checks/, .github/workflows/, lefthook.yml, lefthook-repo.yml, .claude/hooks/, and .config/ to what the code can't say, and mend lefthook-repo.yml's line that dev/README.md describes the checks, which it no longer does. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
+      "kind": "code",
+      "entry": "01-content"
+    }
+  ],
   "decisions": [
     "Talk in Japanese; the documents are written in English.",
     "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",
