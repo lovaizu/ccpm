@@ -146,6 +146,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Keep a comment's earlier handoff in its thread when a later turn ends with a new handoff for it, as when a report's turn names the comment again by SendMessage, with unit tests of the logic.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

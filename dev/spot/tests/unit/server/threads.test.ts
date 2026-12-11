@@ -628,17 +628,44 @@ test("Given a comment whose handoff shows below a later reply, when the reply ta
   });
 });
 
-test("Given a comment whose handoff shows below a reply since withdrawn, when a new handoff comes, then it shows with the comment", () => {
+// The comment of openedTaken as a second handoff stands, which each test adds to.
+const HANDED_ON_AGAIN = {
+  id: "t1",
+  comment: "Why?",
+  progress: "taken",
+  handoff: "Handed on again.",
+} as const;
+
+test("Given a comment whose handoff shows below a reply since withdrawn, when a new handoff comes, then the handoff before stays as said and the new one shows below it", () => {
   const { threads } = openedTaken();
   threads.take("r1", { command: "reply", params: { thread: "t1", comment: "Yet?" } });
   threads.putHandoff("t1", "Handed on.");
   threads.withdraw("r1", "spot: Claude Code didn't take the reply");
   threads.putHandoff("t1", "Handed on again.");
   expect(threads.all()[0]?.exchanges[0]).toEqual({
-    id: "t1",
-    comment: "Why?",
-    progress: "taken",
-    handoff: "Handed on again.",
+    ...HANDED_ON_AGAIN,
+    said: [{ text: "Handed on.", at: { after: "r1", nth: 1 } }],
+    handoffAt: { after: "r1", nth: 2 },
+  });
+});
+
+test("Given a comment handed on in place, when its report's turn hands it on again, then the handoff before stays as said and the new one stands as its handoff, in place", () => {
+  const { threads } = openedTaken();
+  threads.putHandoff("t1", "Handed on.");
+  threads.putHandoff("t1", "Handed on again.");
+  expect(threads.all()[0]?.exchanges[0]).toEqual({
+    ...HANDED_ON_AGAIN,
+    said: [{ text: "Handed on." }],
+  });
+});
+
+test("Given a comment handed on with a later reply answered, when its report's turn hands it on again, then the handoff before stays in place as said and the new one shows below the reply's answer", () => {
+  const { threads } = handedOnBelowAReply();
+  threads.putHandoff("t1", "Handed on again.");
+  expect(threads.all()[0]?.exchanges[0]).toEqual({
+    ...HANDED_ON_AGAIN,
+    said: [{ text: "Handed on." }],
+    handoffAt: { after: "r1", nth: 1 },
   });
 });
 

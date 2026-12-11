@@ -51,7 +51,8 @@ export type Lines = { start: number; end: number; side?: Side; cell?: Cell; text
  * started took up its work after that sentence stood as its answer; the session then writes
  * `answer` from the subagent's report, and
  * `handoff` stays once the answer comes. `said` are the texts that stood as its `handoff` before,
- * oldest first, each kept as a later one took its place, as its work was taken up again. Where a
+ * oldest first, each kept as a later one took its place, as its work was taken up again or a
+ * report's turn handed it on again. Where a
  * later reply of its thread takes the subagent on, `handoff` stands as its answer instead. `choices` are the cards of questions that its turns
  * asked, in the order asked, each but the last ended, as Claude Code asks one at a time. `permissions` are the cards of the permission
  * requests that its turns and subagents made, in the order made, several open at once where calls

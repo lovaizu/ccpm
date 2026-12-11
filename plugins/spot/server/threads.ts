@@ -47,17 +47,26 @@ function earlierOf(exchanges: Exchange[]): Array<{ comment: string; answer?: str
 
 // Where a message of `exchange` that comes now shows: with the comment or reply itself where no
 // message of its thread came after it yet, else below the newest comment or reply, after each
-// message put below one before.
+// message put below one before. Where the newest message shows below a comment or reply that the
+// thread no longer holds, which the page shows last, it shows below that message.
 function placeNow(thread: Thread, exchange: Exchange): Place | undefined {
   const places = thread.exchanges.flatMap((each) =>
     [...(each.said ?? []).map((said) => said.at), each.handoffAt, each.endingAt].filter(
       (place) => place !== undefined,
     ),
   );
+  const ids = new Set(thread.exchanges.map((each) => each.id));
+  const newest = places.toSorted((one, other) => one.nth - other.nth).at(-1);
+  const apart = newest !== undefined && !ids.has(newest.after) ? newest.after : undefined;
   const later = thread.exchanges.slice(thread.exchanges.indexOf(exchange) + 1);
-  if (later.length === 0 && !places.some((place) => place.after === exchange.id)) return undefined;
-  const after = later.at(-1)?.id ?? exchange.id;
-  return { after, nth: Math.max(0, ...places.map((place) => place.nth)) + 1 };
+  if (
+    apart === undefined &&
+    later.length === 0 &&
+    !places.some((place) => place.after === exchange.id)
+  ) {
+    return undefined;
+  }
+  return { after: apart ?? later.at(-1)?.id ?? exchange.id, nth: (newest?.nth ?? 0) + 1 };
 }
 
 function putAt(exchange: Exchange, key: "handoffAt" | "endingAt", place: Place | undefined): void {
@@ -65,16 +74,20 @@ function putAt(exchange: Exchange, key: "handoffAt" | "endingAt", place: Place |
   else exchange[key] = place;
 }
 
+// The handoff of `exchange` stays in `said`, where it showed, as a new one takes its place.
+function keepHandoff(exchange: Exchange): void {
+  const { handoff, handoffAt } = exchange;
+  if (handoff === undefined) return;
+  exchange.said = [
+    ...(exchange.said ?? []),
+    { text: handoff, ...(handoffAt && { at: handoffAt }) },
+  ];
+}
+
 // The answer of `exchange` stands as its handoff, where the answer showed, as it only said that
 // the work goes on, and the handoff before it stays, where it showed.
 function answerAsHandoff(exchange: Exchange, answer: string): void {
-  const { handoff, handoffAt } = exchange;
-  if (handoff !== undefined) {
-    exchange.said = [
-      ...(exchange.said ?? []),
-      { text: handoff, ...(handoffAt && { at: handoffAt }) },
-    ];
-  }
+  keepHandoff(exchange);
   delete exchange.answer;
   exchange.handoff = answer;
   putAt(exchange, "handoffAt", exchange.endingAt);
@@ -250,11 +263,14 @@ export class Threads {
    * Puts `handoff`, the sentence that Claude Code ended its turn with as it handed the comment or
    * reply `id` to a subagent, with it, leaving where it stands as it is, as the answer that the
    * session writes from the subagent's report is to come, below each message of its thread before
-   * it. Leaves the threads alone where none holds it, as once its thread was resolved.
+   * it, any handoff before kept in `said`, as a report's turn may hand it on again. Leaves the
+   * threads alone where none holds it, as once its thread was resolved.
    */
   putHandoff(id: string, handoff: string): void {
     this.#change(id, (exchange, thread) => {
-      putAt(exchange, "handoffAt", placeNow(thread, exchange));
+      const place = placeNow(thread, exchange);
+      keepHandoff(exchange);
+      putAt(exchange, "handoffAt", place);
       exchange.handoff = handoff;
       return true;
     });
