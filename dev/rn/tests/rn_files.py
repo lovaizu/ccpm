@@ -94,6 +94,150 @@ def target_of(value: dict[str, Any]) -> dict[str, Any]:
     return value["ost"]["opportunities"][0]["solutions"][0]
 
 
+# The basic flow's six stages in their order, as the steering's schema names them.
+STAGES = ("hearing", "requirements", "design", "development-and-tests", "refactoring", "inspection")
+
+# The words of the line for the user as the hearing starts, before the language of the talk is
+# settled, and once the walkthrough's user settled Japanese.
+STARTING_WORDS = {
+    "stages": {
+        "hearing": "hearing",
+        "requirements": "requirements",
+        "design": "design",
+        "development-and-tests": "development and tests",
+        "refactoring": "refactoring",
+        "inspection": "inspection",
+    },
+    "waiting": {
+        "hearing": "your agreement to the aim and its flow",
+        "requirements": "your word that what's asked is right",
+        "design": "your word on the design",
+        "development-and-tests": "your word that the work is enough",
+        "refactoring": "your word on the refactoring",
+    },
+    "none": "nothing waits on you",
+}
+WORDS = {
+    "stages": {
+        "hearing": "ヒアリング",
+        "requirements": "要件",
+        "design": "設計",
+        "development-and-tests": "開発とテスト",
+        "refactoring": "リファクタリング",
+        "inspection": "検査",
+    },
+    "waiting": {
+        "hearing": "目指すものと流れへのあなたの同意",
+        "requirements": "求めるものが正しいかのあなたの言葉",
+        "design": "部品の組み立てとテストケースへのあなたの言葉",
+        "development-and-tests": "十分かのあなたの言葉",
+        "refactoring": "読みやすく整えた結果へのあなたの言葉",
+    },
+    "none": "あなたを待つものはありません",
+}
+
+# The walkthrough's flow as its user chose it at the hearing, in the aim's form: the basic flow
+# whole, a prototype kept in the requirements, and the design seen.
+CHOSEN = [
+    {"stage": "requirements", "prototype": True},
+    {"stage": "design", "seen": True},
+    {"stage": "development-and-tests"},
+    {"stage": "refactoring"},
+    {"stage": "inspection"},
+]
+# The same flow as the steering holds it once the user agreed, each stage that waits on a word
+# with it awaited.
+HELD = [
+    {"stage": "hearing", "word": "given"},
+    {"stage": "requirements", "word": "awaited", "prototype": True},
+    {"stage": "design", "word": "awaited"},
+    {"stage": "development-and-tests", "word": "awaited"},
+    {"stage": "refactoring"},
+    {"stage": "inspection", "word": "awaited"},
+]
+HEARING = [{"stage": "hearing", "word": "awaited"}]
+
+# The walkthrough's tasks in a flow, as the aim that its user agreed to gives them, with no id yet.
+ARCHITECTURE = {
+    "task": "Lay out how the command reads a statement and prints an invoice.",
+    "kind": "architecture",
+    "stage": "requirements",
+}
+SKELETON = {
+    "task": "Lay out the command's parts and their test cases.",
+    "kind": "software-design",
+    "stage": "design",
+}
+REFACTORING = {
+    "task": "Refactor the command and its tests across the pull request.",
+    "kind": "code",
+    "refactor": "refactor-code",
+    "stage": "refactoring",
+}
+
+
+def told_flow(stages: list[dict[str, Any]] | None = None, words: Any = None) -> dict[str, Any]:
+    """A flow as an aim gives it: the hearing alone where no stages are given."""
+    told: dict[str, Any] = {"words": copy.deepcopy(WORDS if words is None else words)}
+    if stages is not None:
+        told["stages"] = copy.deepcopy(stages)
+    return told
+
+
+def agreed() -> dict[str, Any]:
+    """The aim that the walkthrough's user agreed to at the hearing: its tree, the requirements'
+    task, the refactoring's, its decision, and the basic flow as they chose it."""
+    return {
+        "ost": ost(),
+        "tasks": copy.deepcopy([ARCHITECTURE, REFACTORING]),
+        "decisions": [DECISION],
+        "flow": told_flow(CHOSEN),
+    }
+
+
+def held_flow(stages: list[dict[str, Any]], at: str | None, words: Any = None) -> dict[str, Any]:
+    """A flow as the steering holds it; at None, the flow has ended."""
+    held: dict[str, Any] = {
+        "stages": copy.deepcopy(stages),
+        "words": copy.deepcopy(WORDS if words is None else words),
+    }
+    if at is not None:
+        held["at"] = at
+    return held
+
+
+def standing_at(
+    at: str | None, word: str | None = None, stages: list[dict[str, Any]] | None = None
+) -> dict[str, Any]:
+    """A flow as the steering holds it once the work stands at a stage, its word as given there,
+    the word of each stage before it given, and each after it as the hearing left it: the
+    walkthrough's flow where no stages are given."""
+    held = copy.deepcopy(HELD if stages is None else stages)
+    names = [each["stage"] for each in held]
+    for each in held[: names.index(at)] if at is not None else held:
+        if "word" in each:
+            each["word"] = "given"
+    if at is not None and word is not None:
+        held[names.index(at)]["word"] = word
+    return held_flow(held, at)
+
+
+def flowing(
+    tasks: list[dict[str, Any]], flows: list[dict[str, Any]], with_ost: bool = True
+) -> dict[str, Any]:
+    """A steering in a flow, as this rn writes it, each task with no id of its own given one from
+    001 by its place."""
+    held: dict[str, Any] = {
+        "tasks": [{"id": f"{at:03d}", **each} for at, each in enumerate(tasks, start=1)],
+        "decisions": [DECISION],
+        "flows": copy.deepcopy(flows),
+        "rn": VERSION,
+    }
+    if with_ost:
+        held = {"ost": ost(), **held}
+    return held
+
+
 @functools.cache
 def _practice(kind: str) -> str:
     with open(os.path.join(PRACTICES, kind, "best-practice.json"), encoding="utf-8") as f:

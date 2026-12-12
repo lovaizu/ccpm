@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 import rn_files
 from fault import Wrong
-from practice import judged, kinds, read
+from practice import judged, judged_by, kinds, read
 
 _FILE = "best-practice.json"
 
@@ -94,3 +94,23 @@ def test_judged_gives_the_goal_and_each_condition_without_its_practice():
     given = judged(rn_files.practice("readme"))
     assert given == rn_files.judged_by("readme")
     assert "items" not in json.dumps(given) and '"why"' not in json.dumps(given)
+
+
+def test_judged_by_one_kind_gives_its_goal_under_its_kind():
+    """Given rn's best practice of the kind code, read from JSON
+    When what an evaluator judges a Round by is asked
+    Then it gives the code's goal, as judged gives it, under code alone"""
+    assert judged_by({"code": rn_files.practice("code")}) == {"code": rn_files.judged_by("code")}
+
+
+def test_judged_by_several_kinds_gives_each_goal_under_its_own_kind():
+    """Given rn's best practices of the kinds software-design and test-design, read from JSON,
+    each numbering its conditions from N1
+    When what an evaluator judges a Round by is asked
+    Then it gives each kind's goal, as judged gives it, under its kind, in the order given, so
+    that each N1 stays apart"""
+    practices = {kind: rn_files.practice(kind) for kind in ("software-design", "test-design")}
+    assert list(judged_by(practices).items()) == [
+        ("software-design", rn_files.judged_by("software-design")),
+        ("test-design", rn_files.judged_by("test-design")),
+    ]

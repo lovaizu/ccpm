@@ -8,14 +8,18 @@ from fault import Wrong
 from steering.record import LIMIT, marked, moved, taken_in
 
 
-def test_a_first_aim_makes_the_steering() -> None:
-    """Given the work with no steering and no closed task, and an aim with its tree, tasks, and
-    decision.
+def test_a_first_aim_makes_the_steering_with_its_flow_at_the_hearing() -> None:
+    """Given the work with no steering and no closed task, and the aim that the hearing gives as
+    it starts: no tree, no task, no decision, and its flow with the line's starting words.
     When the aim is taken in.
-    Then the steering holds each, the tasks with ids from 001 in their order, none started, and
-    no stage, its version for the command to mark, and no task is canceled."""
-    made, canceled = taken_in(None, rn_files.aim(), [])
-    assert ({**made, "rn": rn_files.VERSION}, canceled) == (rn_files.steering(), [])
+    Then the steering holds no task and no decision, and its one flow of the hearing alone, its
+    agreement awaited, the work standing in it, with those words, its version for the command to
+    mark, and no task is canceled."""
+    aim = {"tasks": [], "decisions": [], "flow": rn_files.told_flow(words=rn_files.STARTING_WORDS)}
+    made, canceled = taken_in(None, aim, [])
+    flow = rn_files.held_flow(rn_files.HEARING, "hearing", rn_files.STARTING_WORDS)
+    want = {"tasks": [], "decisions": [], "flows": [flow]}
+    assert (made, canceled) == (want, [])
 
 
 def command(steering: dict[str, Any]) -> dict[str, Any]:
@@ -365,3 +369,85 @@ def test_a_stage_that_is_not_one_is_refused() -> None:
     Then Wrong is raised, naming the stages."""
     with pytest.raises(Wrong, match="trying, enough, inspected"):
         marked(rn_files.steering(), "waiting")
+
+
+def hearing() -> dict[str, Any]:
+    return rn_files.flowing([], [rn_files.held_flow(rn_files.HEARING, "hearing")], with_ost=False)
+
+
+def test_the_aim_agreed_at_the_hearing_starts_each_task_at_its_stages_first_role() -> None:
+    """Given a steering whose one flow holds the hearing alone, and the aim that the user agreed
+    to: its tree, its decision, the requirements' task, the refactoring's task, and the basic flow
+    as they chose it.
+    When the aim is taken in.
+    Then the steering holds the tree, each task with its id from 001 and its stage's first role,
+    the generator, then the refactorer, the decision, and the flow that the user chose, still at
+    the hearing, as steering moves it on after."""
+    aim = rn_files.agreed()
+    made, canceled = taken_in(hearing(), aim, [])
+    tasks = [
+        {**rn_files.ARCHITECTURE, "next": "generator"},
+        {**rn_files.REFACTORING, "next": "refactorer"},
+    ]
+    flow = rn_files.held_flow(rn_files.HELD, "hearing")
+    want = rn_files.flowing(tasks, [flow])
+    del want["rn"]
+    assert (made, canceled) == (want, [])
+
+
+def in_the_design(**fields: Any) -> dict[str, Any]:
+    task = {**rn_files.SKELETON, "next": "evaluator", "entry": "01-content", **fields}
+    return rn_files.flowing([task], [rn_files.standing_at("design")])
+
+
+def test_a_task_in_a_flow_that_the_aim_says_nothing_of_keeps_its_way() -> None:
+    """Given a steering standing in the design, whose task waits on its evaluator in 01-content,
+    once evaluated.
+    When an aim that gives the task again by its id, with no next and no flow, is taken in.
+    Then the steering holds the task where it was on its way, and the flow as it was."""
+    held = in_the_design(evaluated=1)
+    aim = {
+        "ost": rn_files.ost(),
+        "tasks": [{"id": "001", **rn_files.SKELETON}],
+        "decisions": [rn_files.DECISION],
+    }
+    made, _ = taken_in(held, aim, [])
+    del held["rn"]
+    assert made == held
+
+
+def test_a_round_past_the_limit_in_a_flow_is_refused() -> None:
+    """Given a steering standing in the design, whose task waits on the orchestrator's weighing,
+    its LIMIT Rounds evaluated.
+    When an aim that has it made again is taken in.
+    Then Wrong is raised, saying that a fixer mends what's left or a new task makes it again, as
+    the limit holds in a flow as out of one."""
+    held = in_the_design(next="orchestrator", evaluated=LIMIT)
+    aim = {
+        "ost": rn_files.ost(),
+        "tasks": [{"id": "001", **rn_files.SKELETON, "next": "generator"}],
+        "decisions": [rn_files.DECISION],
+    }
+    with pytest.raises(Wrong, match="say fixer to mend what they left, or leave it out"):
+        taken_in(held, aim, [])
+
+
+def test_a_good_trial_in_a_flow_completes_its_task_with_the_round_counted() -> None:
+    """Given a steering standing in the design, whose task waits on its evaluator in 01-content,
+    once evaluated.
+    When the steering is moved on by the evaluator's result with nothing more.
+    Then the steering holds no task, and the task comes back completed, its evaluated Rounds at
+    2."""
+    held = in_the_design(evaluated=1)
+    made, completed = moved(held, results(generator=MADE, evaluator=GOOD))
+    task = {**held["tasks"][0], "evaluated": 2, "closed": "completed"}
+    assert (made["tasks"], completed) == ([], [task])
+
+
+def test_a_flow_on_the_work_of_an_rn_with_no_flow_is_refused() -> None:
+    """Given a steering that an rn with no flow wrote.
+    When an aim that gives a flow is taken in.
+    Then Wrong is raised, as that work goes on in no stage, as that rn left it."""
+    aim = {**rn_files.aim(rn_files.tasks()), "flow": rn_files.told_flow(rn_files.CHOSEN)}
+    with pytest.raises(Wrong, match="give the aim with no flow"):
+        taken_in(rn_files.steering(), aim, [])
