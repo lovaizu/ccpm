@@ -209,6 +209,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to it: where /pair:up finds no private repository named, pair asks the user there and then, writes the answer to the pair entry's options.repository under pluginConfigs of ~/.claude/settings.json (pair@inline under --plugin-dir, pair@<marketplace> otherwise), keeping all else in that file, and goes on with it in the same conversation, so that Claude Code gives it to pair from the next start and pair starts with no setting in its start command; the install and the first /pair:up as the user meets them.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

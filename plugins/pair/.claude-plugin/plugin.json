@@ -13,7 +13,7 @@
       "type": "string",
       "title": "Private repository",
       "description": "Your private GitHub repository, as owner/name, where pair keeps what you teach it and where each piece of your work stands.",
-      "required": true
+      "required": false
     }
   }
 }

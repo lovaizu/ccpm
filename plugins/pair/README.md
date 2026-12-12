@@ -55,19 +55,22 @@ picks the work up where it stopped, knowing what you taught it.
 
 ## Installation
 
-On each of your computers, install pair with your private repository's name, as `<owner>/<name>`:
+On each of your computers, install pair:
 
 ```console
 claude plugin marketplace add lovaizu/ccpm
-claude plugin install pair@ccpm --config repository=<owner>/<name>
+claude plugin install pair@ccpm
 ```
 
 The install ends with `Successfully installed plugin: pair@ccpm (scope: user) (+ 1 dependency:
 rn)`, as it installs rn with pair.
 
-To name another private repository later, run `/plugin configure pair@ccpm` in Claude Code.
+In Claude Code, `/pair:up` starts pair, and it tells you where each piece of your work stands. At
+its first start on a computer, it asks you for your private repository's name, as `<owner>/<name>`,
+and goes on with it. Claude Code keeps the name in `~/.claude/settings.json` and gives it to pair
+from then on, so you name it once on each computer. To name another private repository later, run
+`/plugin configure pair@ccpm` in Claude Code.
 
-In Claude Code, `/pair:up` starts pair, and it tells you where each piece of your work stands.
 `/pair:dn` stops pair and each piece's session, and keeps each piece where the next `/pair:up`, in
 a new conversation on any of your computers, picks it up.
 
@@ -85,8 +88,15 @@ You type:
 /pair:up
 ```
 
-At its first start, pair brings in what you taught Claude Code before, as one list sorted by whom
-each holds for:
+At its first start, pair asks where to keep your work:
+
+```text
+Which private GitHub repository of yours should I keep your work in? Name it as <owner>/<name>.
+```
+
+You type `lovaizu/double`. pair keeps the name where Claude Code keeps your plugins' settings, and
+goes on. It brings in what you taught Claude Code before, as one list sorted by whom each holds
+for:
 
 ```text
 Claude Code kept 41 notes of what you taught it. Of them, I'd keep these:
@@ -151,9 +161,10 @@ Stopped. #12 waits for you to try it. #15 is being made. /pair:up picks both up 
 computers.
 ```
 
-The next morning, on your laptop, where you installed pair with the same private repository, you
-open Claude Code and type `/pair:up`. pair reads your private repository, makes each piece's
-worktree again from what it pushed, and goes on:
+The next morning, on your laptop, where you installed pair, you open Claude Code and type
+`/pair:up`. pair asks for your private repository once more, as it's its first start there, and you
+type `lovaizu/double` again. pair reads your private repository, makes each piece's worktree again
+from what it pushed, and goes on:
 
 ```text
 Picked up. #12 waits for you to try it: run `invoice sample.csv` in its worktree, 12-invoice-csv in
@@ -176,16 +187,16 @@ them there, and asks you only what they don't show.
 
 ### "Does the work go on from another computer, or offline?"
 
-Yes. On another computer, you install pair and name the same private repository, and you clone
-nothing yourself: pair clones your private repository into its own data folder, and makes each
-piece's worktree when it picks the piece up, from all the piece pushed, in herdr where you have it.
-pair's request to try a piece names the folder of its worktree. pair commits a change made
-offline on the computer, and pushes it with the first push that the network lets through. A piece
-runs on one computer at a time, so two sessions never make it at once. Where you left a computer
-without `/pair:dn`, `/pair:up` on another computer lists the pieces that still run there. Once
-such a piece waits on you with all it made pushed, tell pair to move it, and pair picks it up where
-you are. pair's conversation on the computer that the piece left stops its session there, or the
-next one to start there does.
+Yes. On another computer, you install pair and give the same private repository's name when
+`/pair:up` asks for it, and you clone nothing yourself: pair clones your private repository into
+its own data folder, and makes each piece's worktree when it picks the piece up, from all the piece
+pushed, in herdr where you have it. pair's request to try a piece names the folder of its
+worktree. pair commits a change made offline on the computer, and pushes it with the first push
+that the network lets through. A piece runs on one computer at a time, so two sessions never make
+it at once. Where you left a computer without `/pair:dn`, `/pair:up` on another computer lists the
+pieces that still run there. Once such a piece waits on you with all it made pushed, tell pair to
+move it, and pair picks it up where you are. pair's conversation on the computer that the piece
+left stops its session there, or the next one to start there does.
 
 ### "Does every session's question come to you?"
 
