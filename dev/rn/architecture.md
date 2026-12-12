@@ -44,7 +44,9 @@ everything else thoroughly.
     user touches it.
   - P3.5: once the user says the target is enough, and not before, the pull request, taken whole,
     meets every necessary condition of the best practices of its design, its tests, its code, and
-    its documents before its inspection, keeping what each part does for its people, and a mend of
+    its documents before its inspection, by the least change where one isn't met, keeping what
+    each part does and means for its people; a change of what a part does or means, or a remaking
+    of a part that no best practice reached when it was made, is the user's to decide; and a mend of
     what the inspection finds ends with no refactoring.
   - P3.2: before the user, each deliverable is tried by one who didn't make it, with only what its
     people have.
@@ -258,13 +260,18 @@ Strategies:
 - A new refactorer for each refactoring task, with no evaluator, given the pull request whole, the
   work's decisions, and the best practices of its kind: for code with its tests, software-design,
   test-design, code, test-implementation, and refactor-code; for each other kind, a prompt,
-  general, and meta among them, its own and refactor-doc. A task's Rounds and each Fix end with no
-  refactoring. [P3.5]\
+  general, and meta among them, its own and refactor-doc. It changes only where a necessary
+  condition isn't met, by the least change, and confirms that code does what it did by its unit
+  tests and end-to-end tests. It drops a restatement or a duplicate from a document only where its
+  fact stays elsewhere, and lists each fact it dropped. A change of what a part does or means, or a
+  large gap in a part that no best practice reached when it was made, it hands back as a point. A
+  task's Rounds and each Fix end with no refactoring. [P3.5]\
   Intent: making and refactoring stay apart, as their practice has it; a refactoring that sees the
   pull request whole finds the needless structure, the tests that test nothing worth testing, and
   the parts that no one needs, which mends pile up across it; the work between the first making
-  and the target found enough goes fast; and what the user tried still holds, as a refactoring
-  keeps what each part does.\
+  and the target found enough goes fast; and what the user tried still holds, as each part met its
+  kind's best practice once when it was made, so a refactoring that changes the least keeps what
+  each part does, and a document, which no test checks, keeps each fact.\
   Over: a refactoring after each task's Rounds, or after a mend that changes a deliverable's shape,
   as each later task or mend that changes the same part throws it away, and none looks across the
   pull request.
@@ -451,15 +458,16 @@ sequenceDiagram
       O->>R: starts one with the pull request whole, the work's decisions, and the best practices of its kind (Deliverable, Best practice) [P3.5]
       alt a point that the work's decisions leave open [P2.1]
         R-->>O: the point, for the orchestrator to weigh or leave to the user (Round) [P4.1]
-        opt it would change a decision of the user's [P3.3]
+        opt it would change a decision of the user's, what a part does or means, or a part that no best practice reached [P3.3, P3.5]
           O->>U: the point, with a recommendation and why [P2.1]
           U->>O: decides [P2.1]
         end
         O->>S: weighs it, and takes in what settles it as a decision, the task's refactorer next (Steering) [P4.1]
       else
-        R->>R: refactors each deliverable of its kind across the pull request, keeping what each does for its people [P3.5]
-        R-->>O: ends, refactored (Round) [P5.2]
+        R->>R: refactors each deliverable of its kind across the pull request by the least change, keeping what each does and means for its people [P3.5]
+        R-->>O: ends, refactored, with each fact it dropped from a document (Round) [P5.2]
         H->>S: checks the result against its schema, and closes the task as completed, with its Rounds, and starts no role (Steering, Task, Round) [P5.3]
+        O->>U: each fact dropped from a document [P3.5]
       end
     end
     O->>O: commits and pushes it in the draft pull request [P6.1]

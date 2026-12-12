@@ -8,6 +8,14 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "dev/rn/architecture.md gives the exit's refactoring the bounds that the user settled: no evaluator, a part that no best practice ever reached handed back to the user, and changes kept small, with the fewest words.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
