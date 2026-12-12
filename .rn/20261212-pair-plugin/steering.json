@@ -33,7 +33,9 @@
     {
       "id": "001",
       "task": "dev/pair/architecture.md: pair's architecture, for the user to agree to before anything of pair is built.",
-      "kind": "architecture"
+      "kind": "architecture",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

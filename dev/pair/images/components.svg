@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700">
+  <title>pair&#x27;s components</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1180" height="700"/>
+  <rect class="box" x="40" y="40" width="160" height="70" rx="6"/>
+  <text class="name" x="120.0" y="80.0">user</text>
+  <rect class="box" x="330" y="40" width="220" height="70" rx="6"/>
+  <text class="name" x="440.0" y="71.0">orchestrator</text>
+  <text class="kind" x="440.0" y="91.0">[prompt]</text>
+  <rect class="box" x="720" y="40" width="180" height="70" rx="6"/>
+  <text class="name" x="810.0" y="71.0">evaluator</text>
+  <text class="kind" x="810.0" y="91.0">[prompt]</text>
+  <rect class="ext" x="40" y="240" width="160" height="80" rx="6"/>
+  <text class="name" x="120.0" y="274.0">GitHub</text>
+  <text class="kind" x="120.0" y="294.0">[issues, pull requests]</text>
+  <rect class="box" x="330" y="240" width="180" height="70" rx="6"/>
+  <text class="name" x="420.0" y="271.0">records</text>
+  <text class="kind" x="420.0" y="291.0">[script]</text>
+  <rect class="box" x="620" y="240" width="180" height="70" rx="6"/>
+  <text class="name" x="710.0" y="271.0">sessions</text>
+  <text class="kind" x="710.0" y="291.0">[script]</text>
+  <rect class="ext" x="920" y="240" width="220" height="80" rx="6"/>
+  <text class="name" x="1030.0" y="274.0">rn session</text>
+  <text class="kind" x="1030.0" y="294.0">[one for each piece of work]</text>
+  <rect class="box" x="40" y="440" width="160" height="70" rx="6"/>
+  <text class="name" x="120.0" y="471.0">guard</text>
+  <text class="kind" x="120.0" y="491.0">[hook]</text>
+  <rect class="store" x="330" y="440" width="180" height="70" rx="6"/>
+  <text class="name" x="420.0" y="480.0">private repository</text>
+  <rect class="store" x="920" y="440" width="220" height="70" rx="6"/>
+  <text class="name" x="1030.0" y="480.0">each piece&#x27;s worktree</text>
+  <path class="line" d="M200,62 L330,62" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="265" y="54">request, decisions</text>
+  <path class="line" d="M330,92 L200,92" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="265" y="112">points, what to try</text>
+  <path class="line" d="M550,62 L720,62" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="635" y="54">starts, with a piece of work</text>
+  <path class="line dashed" d="M720,92 L550,92" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="635" y="112">what the user would meet</text>
+  <path class="line" d="M345,110 L200,262" marker-end="url(#arrow)"/>
+  <text class="data halo end" x="262" y="176">opens issues,</text>
+  <text class="data halo end" x="250" y="192">merges (Issue)</text>
+  <path class="line" d="M420,110 L420,240" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="428" y="150">keeps, reads</text>
+  <text class="data halo start" x="428" y="166">(Lesson,</text>
+  <text class="data halo start" x="428" y="182">Piece of work)</text>
+  <path class="line" d="M530,110 L660,240" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="604" y="150">starts, tells, reads,</text>
+  <text class="data halo start" x="604" y="166">stops (Session)</text>
+  <path class="line dashed" d="M1030,240 L1030,210 L545,210 L545,110" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="790" y="202">tells: waits on the user, stopped, ready to merge (Notice)</text>
+  <path class="line" d="M800,275 L920,275" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="860" y="266">types in</text>
+  <text class="data halo mid" x="860" y="296">as the user</text>
+  <path class="line" d="M890,110 L890,475 L920,475" marker-end="url(#arrow)"/>
+  <text class="data halo end" x="882" y="400">tries, reads whole</text>
+  <path class="line" d="M1030,320 L1030,440" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="1038" y="385">works in</text>
+  <path class="line" d="M200,450 L340,310" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="278" y="392">stops a write that</text>
+  <text class="data halo start" x="278" y="408">holds a secret</text>
+  <path class="line" d="M420,310 L420,440" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="428" y="370">writes, keeps in step</text>
+  <text class="data halo start" x="428" y="386">on every computer</text>
+  <text class="label" x="620" y="560">Legend</text>
+  <rect class="box" x="620" y="572" width="22" height="16" rx="3"/>
+  <text class="label small" x="652" y="585">a part of pair</text>
+  <rect class="store" x="620" y="598" width="22" height="16" rx="3"/>
+  <text class="label small" x="652" y="611">a store of data</text>
+  <rect class="ext" x="620" y="624" width="22" height="16" rx="3"/>
+  <text class="label small" x="652" y="637">outside pair</text>
+  <path class="line dashed" d="M620,658 L642,658" marker-end="url(#arrow)"/>
+  <text class="label small" x="652" y="662">told back</text>
+</svg>
