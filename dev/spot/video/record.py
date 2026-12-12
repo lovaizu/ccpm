@@ -81,6 +81,10 @@ CHOOSE = 2.6
 # How long an answer's gist, its opening words, holds in view once it arrives, in seconds, read once
 # as the camera drifts in on it.
 GIST = 2.8
+# How long an answer's gist holds in No waiting, in seconds, and the pace at which its comments are
+# made, as a share of the time they'd take elsewhere, as there the viewer needs to see each comment
+# go and each answer come, and to read only the answer's opening words.
+GLANCE, BRISK = 1.6, 0.5
 # How much of an answer the camera frames for its gist, from its top, in the page's pixels: its
 # first lines, which carry its conclusion.
 GIST_HEIGHT = 92
@@ -467,8 +471,8 @@ class Recorder:
         self.page.evaluate("([x, y]) => window.videoPress(x, y)", [x, y])
         self.page.mouse.click(x, y)
 
-    def type(self, text):
-        self.page.keyboard.type(text, delay=int(KEY * 1000))
+    def type(self, text, key=KEY):
+        self.page.keyboard.type(text, delay=int(key * 1000))
 
 
 def lane(page):
@@ -530,7 +534,7 @@ def dismiss(rec):
     close.first.wait_for(state="detached")
 
 
-def gist(rec, mod, name, thread):
+def gist(rec, mod, name, thread, hold=GIST):
     """Scrolls the first lines of the answer of `name`, which carry its gist, to the middle of the
     page, as a user scrolls to read them, since its thread lies low beside its line, where the
     camera can't center them, then frames them and holds them until read once."""
@@ -544,17 +548,17 @@ def gist(rec, mod, name, thread):
     while last is None or box["y"] != last["y"]:
         rec.wait(0.1)
         last, box = box, answer.bounding_box()
-    rec.look({**box, "height": min(box["height"], GIST_HEIGHT)}, move=1.0)
-    rec.wait(GIST)
+    rec.look({**box, "height": min(box["height"], GIST_HEIGHT)}, move=min(1.0, hold / 2))
+    rec.wait(hold)
 
 
-def comment_on(rec, target, text, below=170):
+def comment_on(rec, target, text, below=170, pace=1.0):
     rec.look(beside(rec, target, below))
-    rec.wait(0.25)
+    rec.wait(0.25 * pace)
     rec.press(target)
-    rec.wait(0.2)
-    rec.type(text)
-    rec.wait(0.15)
+    rec.wait(0.2 * pace)
+    rec.type(text, KEY * pace)
+    rec.wait(0.15 * pace)
     rec.page.keyboard.press("Enter")
 
 
@@ -691,7 +695,7 @@ def no_wait(rec, mod):
     open_in_tree(rec, "src/tidy/cli.py")
     line = page.get_by_role("button", name="Line 60", exact=True)
     line.wait_for()
-    comment_on(rec, line, comment_text(mod, "read"), below=120)
+    comment_on(rec, line, comment_text(mod, "read"), below=120, pace=BRISK)
     mod.sent("read")
     rec.wait(0.26)
     mod.step("read")
@@ -700,30 +704,30 @@ def no_wait(rec, mod):
     rec.look(line, thread)
     dismiss(rec)
     said(rec, mod, "read", thread)
-    rec.wait(0.4)
+    rec.wait(0.2)
     said(rec, mod, "read", thread)
     mod.step("read")
-    gist(rec, mod, "read", thread)
+    gist(rec, mod, "read", thread, GLANCE)
     rec.look(page.get_by_role("tree"))
     open_in_tree(rec, "README.md")
     block = page.locator("pre").get_by_text("tidy notes.txt")
-    comment_on(rec, block, comment_text(mod, "folder"), below=150)
+    comment_on(rec, block, comment_text(mod, "folder"), below=150, pace=BRISK)
     mod.sent("folder")
     folder = thread_on(page, "line 18")
     folder.wait_for()
     rec.look(row_of(page, "line 7"), folder)
     dismiss(rec)
-    rec.wait(0.3)
+    rec.wait(0.2)
     # Line 7's work ends, so that the comment on line 18 starts.
     mod.step("pick")
-    rec.wait(0.3)
+    rec.wait(0.25)
     mod.step("folder")
-    rec.wait(0.3)
+    rec.wait(0.25)
     said(rec, mod, "folder", folder)
-    rec.wait(0.5)
+    rec.wait(0.2)
     said(rec, mod, "folder", folder)
     mod.step("folder")
-    gist(rec, mod, "folder", folder)
+    gist(rec, mod, "folder", folder, GLANCE)
 
 
 def diff(rec, mod):

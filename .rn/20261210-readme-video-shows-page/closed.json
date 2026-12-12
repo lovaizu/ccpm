@@ -60,6 +60,14 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Mend dev/spot/video/walkthrough.mp4 so that its No waiting scene runs only as long as its viewer needs to see that comments go on without waiting, near the storyboard's 10 seconds.",
+      "kind": "concept-video",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

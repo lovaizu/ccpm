@@ -28,12 +28,6 @@
   },
   "tasks": [
     {
-      "id": "009",
-      "task": "Mend dev/spot/video/walkthrough.mp4 so that its No waiting scene runs only as long as its viewer needs to see that comments go on without waiting, near the storyboard's 10 seconds.",
-      "kind": "concept-video",
-      "next": "fixer"
-    },
-    {
       "id": "010",
       "task": "Mend dev/spot/video/sounds.py and the video so that the sound through the middle scenes changes and thickens with the flow of the scenes, not a steady small tick alone, still sounding no press or answer.",
       "kind": "concept-video",
