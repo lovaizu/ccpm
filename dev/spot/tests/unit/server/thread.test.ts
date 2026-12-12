@@ -1,72 +1,79 @@
 import { expect, test } from "bun:test";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
-import { isLines, isThread, linesIn, onDiffIn } from "../../../../../plugins/spot/server/thread";
+import * as v from "../../../../../plugins/spot/packages/valibot.js";
+import {
+  isThread,
+  KeptThread,
+  Lines,
+  linesIn,
+  onDiffIn,
+} from "../../../../../plugins/spot/server/thread";
 import { thrown } from "../thrown";
 
 const CELL = { column: 2, header: "Role", text: "Owner" };
 
-test("Given lines 3 to 5, when isLines reads them, then they are lines", () => {
-  expect(isLines({ start: 3, end: 5 })).toBe(true);
+test("Given lines 3 to 5, when they are read as lines, then they are lines", () => {
+  expect(v.is(Lines, { start: 3, end: 5 })).toBe(true);
 });
 
-test("Given one line with a cell on it, when isLines reads it, then it is lines", () => {
-  expect(isLines({ start: 4, end: 4, cell: CELL })).toBe(true);
+test("Given one line with a cell on it, when it is read as lines, then it is lines", () => {
+  expect(v.is(Lines, { start: 4, end: 4, cell: CELL })).toBe(true);
 });
 
-test("Given removed lines of the pull request's diff, on its old side, when isLines reads them, then they are lines", () => {
-  expect(isLines({ start: 3, end: 5, side: "old" })).toBe(true);
+test("Given removed lines of the pull request's diff, on its old side, when they are read as lines, then they are lines", () => {
+  expect(v.is(Lines, { start: 3, end: 5, side: "old" })).toBe(true);
 });
 
-test("Given lines on a side of the diff other than old or new, when isLines reads them, then they are no lines", () => {
-  expect(isLines({ start: 3, end: 5, side: "both" })).toBe(false);
+test("Given lines on a side of the diff other than old or new, when they are read as lines, then they are no lines", () => {
+  expect(v.is(Lines, { start: 3, end: 5, side: "both" })).toBe(false);
 });
 
-test("Given two lines with a cell, when isLines reads them, then they are no lines, as a cell lies on one line", () => {
-  expect(isLines({ start: 4, end: 5, cell: CELL })).toBe(false);
+test("Given two lines with a cell, when they are read as lines, then they are no lines, as a cell lies on one line", () => {
+  expect(v.is(Lines, { start: 4, end: 5, cell: CELL })).toBe(false);
 });
 
-test("Given a cell whose column is 0, when isLines reads its line, then it is no lines", () => {
-  expect(isLines({ start: 4, end: 4, cell: { ...CELL, column: 0 } })).toBe(false);
+test("Given a cell whose column is 0, when its line is read as lines, then it is no lines", () => {
+  expect(v.is(Lines, { start: 4, end: 4, cell: { ...CELL, column: 0 } })).toBe(false);
 });
 
-test("Given a cell whose header is no text, when isLines reads its line, then it is no lines", () => {
-  expect(isLines({ start: 4, end: 4, cell: { ...CELL, header: 1 } })).toBe(false);
+test("Given a cell whose header is no text, when its line is read as lines, then it is no lines", () => {
+  expect(v.is(Lines, { start: 4, end: 4, cell: { ...CELL, header: 1 } })).toBe(false);
 });
 
-test("Given a cell whose text is no text, when isLines reads its line, then it is no lines", () => {
-  expect(isLines({ start: 4, end: 4, cell: { ...CELL, text: null } })).toBe(false);
+test("Given a cell whose text is no text, when its line is read as lines, then it is no lines", () => {
+  expect(v.is(Lines, { start: 4, end: 4, cell: { ...CELL, text: null } })).toBe(false);
 });
 
-test("Given a cell that is a list, when isLines reads its line, then it is no lines", () => {
-  expect(isLines({ start: 4, end: 4, cell: [] })).toBe(false);
+test("Given a cell that is a list, when its line is read as lines, then it is no lines", () => {
+  expect(v.is(Lines, { start: 4, end: 4, cell: [] })).toBe(false);
 });
 
-test("Given lines with the text selected on them, when isLines reads them, then they are lines", () => {
-  expect(isLines({ start: 3, end: 5, text: "the words\nover lines" })).toBe(true);
+test("Given lines with the text selected on them, when they are read as lines, then they are lines", () => {
+  expect(v.is(Lines, { start: 3, end: 5, text: "the words\nover lines" })).toBe(true);
 });
 
-test("Given lines with empty selected text, when isLines reads them, then they are no lines", () => {
-  expect(isLines({ start: 3, end: 5, text: "" })).toBe(false);
+test("Given lines with empty selected text, when they are read as lines, then they are no lines", () => {
+  expect(v.is(Lines, { start: 3, end: 5, text: "" })).toBe(false);
 });
 
-test("Given an end before the start, when isLines reads them, then they are no lines", () => {
-  expect(isLines({ start: 5, end: 4 })).toBe(false);
+test("Given an end before the start, when they are read as lines, then they are no lines", () => {
+  expect(v.is(Lines, { start: 5, end: 4 })).toBe(false);
 });
 
-test("Given a start of 0, when isLines reads it, then it is no lines, as lines count from 1", () => {
-  expect(isLines({ start: 0, end: 4 })).toBe(false);
+test("Given a start of 0, when it is read as lines, then it is no lines, as lines count from 1", () => {
+  expect(v.is(Lines, { start: 0, end: 4 })).toBe(false);
 });
 
-test("Given a start of 1.5, when isLines reads it, then it is no lines", () => {
-  expect(isLines({ start: 1.5, end: 4 })).toBe(false);
+test("Given a start of 1.5, when it is read as lines, then it is no lines", () => {
+  expect(v.is(Lines, { start: 1.5, end: 4 })).toBe(false);
 });
 
-test("Given an end that is text, when isLines reads it, then it is no lines", () => {
-  expect(isLines({ start: 1, end: "4" })).toBe(false);
+test("Given an end that is text, when it is read as lines, then it is no lines", () => {
+  expect(v.is(Lines, { start: 1, end: "4" })).toBe(false);
 });
 
-test("Given a list, when isLines reads it, then it is no lines", () => {
-  expect(isLines([1, 2])).toBe(false);
+test("Given a list, when it is read as lines, then it is no lines", () => {
+  expect(v.is(Lines, [1, 2])).toBe(false);
 });
 
 test("Given no start, no end and no cell, when linesIn reads them, then they name the whole file", () => {
@@ -116,27 +123,38 @@ const CELL_FORM =
   'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> } on one line, "start" and "end" the same, or left out';
 
 test("Given a start alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
-  expect(thrown(() => linesIn({ start: 2 }))).toEqual({ type: WrongMessage, message: BOTH });
+  expect(thrown(() => linesIn({ start: 2 }))).toEqual({
+    type: WrongMessage,
+    message: `${BOTH}, not left out`,
+  });
 });
 
 test("Given a cell alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
-  expect(thrown(() => linesIn({ cell: CELL }))).toEqual({ type: WrongMessage, message: BOTH });
+  expect(thrown(() => linesIn({ cell: CELL }))).toEqual({
+    type: WrongMessage,
+    message: `${BOTH}, not left out`,
+  });
 });
 
 test("Given a side of the diff alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
-  expect(thrown(() => linesIn({ side: "old" }))).toEqual({ type: WrongMessage, message: BOTH });
+  expect(thrown(() => linesIn({ side: "old" }))).toEqual({
+    type: WrongMessage,
+    message: `${BOTH}, not left out`,
+  });
 });
 
 test("Given lines on a side of the diff other than old or new, when linesIn reads them, then it refuses, naming the sides", () => {
   expect(thrown(() => linesIn({ start: 2, end: 3, side: "left" }))).toEqual({
     type: WrongMessage,
-    message:
-      'a comment\'s "side" must be "old" for removed lines of the pull request\'s diff or "new" for its other lines, or left out for lines of a file',
+    message: `a comment's "side" must be "old" for removed lines of the pull request's diff or "new" for its other lines, or left out for lines of a file, not "left"`,
   });
 });
 
 test("Given selected text alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
-  expect(thrown(() => linesIn({ text: "words" }))).toEqual({ type: WrongMessage, message: BOTH });
+  expect(thrown(() => linesIn({ text: "words" }))).toEqual({
+    type: WrongMessage,
+    message: `${BOTH}, not left out`,
+  });
 });
 
 const TEXT_FORM =
@@ -145,42 +163,42 @@ const TEXT_FORM =
 test("Given empty selected text, when linesIn reads it, then it refuses, naming the selected text", () => {
   expect(thrown(() => linesIn({ start: 2, end: 3, text: "" }))).toEqual({
     type: WrongMessage,
-    message: TEXT_FORM,
+    message: `${TEXT_FORM}, not ""`,
   });
 });
 
 test("Given selected text that is a number, when linesIn reads it, then it refuses, naming the selected text", () => {
   expect(thrown(() => linesIn({ start: 2, end: 3, text: 4 }))).toEqual({
     type: WrongMessage,
-    message: TEXT_FORM,
+    message: `${TEXT_FORM}, not 4`,
   });
 });
 
 test("Given a start that is no line number, when linesIn reads it, then it refuses, naming both as line numbers", () => {
   expect(thrown(() => linesIn({ start: 0, end: 2 }))).toEqual({
     type: WrongMessage,
-    message: BOTH,
+    message: `${BOTH}, not 0`,
   });
 });
 
 test("Given an end before the start, when linesIn reads them, then it refuses, naming the order", () => {
   expect(thrown(() => linesIn({ start: 3, end: 2 }))).toEqual({
     type: WrongMessage,
-    message: 'a comment\'s "end" must be no line before its "start"',
+    message: `a comment's "end" must be no line before its "start", not {"start":3,"end":2}`,
   });
 });
 
 test("Given a cell on two lines, when linesIn reads it, then it refuses, naming the cell's form", () => {
   expect(thrown(() => linesIn({ start: 2, end: 3, cell: CELL }))).toEqual({
     type: WrongMessage,
-    message: CELL_FORM,
+    message: `${CELL_FORM}, not {"start":2,"end":3,"cell":{"column":2,"header":"Role","text":"Owner"}}`,
   });
 });
 
 test("Given a cell that isn't one, when linesIn reads it, then it refuses, naming the cell's form", () => {
   expect(thrown(() => linesIn({ start: 2, end: 2, cell: { column: 1 } }))).toEqual({
     type: WrongMessage,
-    message: CELL_FORM,
+    message: `${CELL_FORM}, not left out at cell.header`,
   });
 });
 
@@ -199,8 +217,7 @@ test("Given the diff and no lines, when onDiffIn reads it, then the comment is o
 test("Given a diff that is text, when onDiffIn reads it, then it refuses, naming true or left out", () => {
   expect(thrown(() => onDiffIn({ diff: "yes" }, undefined))).toEqual({
     type: WrongMessage,
-    message:
-      "a comment's \"diff\" must be true for a comment on the pull request's diff, or left out for one on a file as it stands",
+    message: `a comment's "diff" must be true for a comment on the pull request's diff, or left out for one on a file as it stands, not "yes"`,
   });
 });
 
@@ -348,7 +365,7 @@ test("Given an exchange whose state is no state, when isThread reads its thread,
   expect(isThread(withExchange({ state: "running" }))).toBe(false);
 });
 
-test("Given a thread that spot 0.3.0 kept, its comment answered and its reply interrupted, when isThread reads it, then it is a thread whose comment is done with its answer as its message under its own id, and whose reply is done and stopped", () => {
+test("Given a thread that spot 0.3.0 kept, its comment answered and its reply interrupted, when it is read as kept, then it is a thread whose comment is done with its answer as its message under its own id, and whose reply is done and stopped", () => {
   const kept = {
     id: "t1",
     path: "a.md",
@@ -363,38 +380,34 @@ test("Given a thread that spot 0.3.0 kept, its comment answered and its reply in
       { id: "r1", comment: "And?", choices: [{ questions: [COLOR] }], interrupted: true },
     ],
   };
-  expect([isThread(kept), kept] as unknown).toEqual([
-    true,
-    {
-      id: "t1",
-      path: "a.md",
-      exchanges: [
-        { id: "t1", comment: "Why?", state: "done", messages: [{ id: "t1", text: "Because." }] },
-        { id: "r1", comment: "And?", state: "done", stopped: true },
-      ],
-    },
-  ]);
+  expect(v.safeParse(KeptThread, kept).output).toEqual({
+    id: "t1",
+    path: "a.md",
+    exchanges: [
+      { id: "t1", comment: "Why?", state: "done", messages: [{ id: "t1", text: "Because." }] },
+      { id: "r1", comment: "And?", state: "done", stopped: true },
+    ],
+  });
 });
 
-test("Given a comment that spot 0.3.0 kept failed, when isThread reads its thread, then the comment is done and failed for the same reason", () => {
+test("Given a comment that spot 0.3.0 kept failed, when its thread is read as kept, then the comment is done and failed for the same reason", () => {
   const kept = withExchange({ state: undefined, messages: undefined, failed: "spot: it failed." });
-  expect([isThread(kept), kept.exchanges[0]?.state, kept.exchanges[0]?.failed]).toEqual([
-    true,
-    "done",
-    "spot: it failed.",
-  ]);
+  expect(v.safeParse(KeptThread, kept).output).toEqual({
+    ...THREAD,
+    exchanges: [{ id: "t1", comment: "Why?", state: "done", failed: "spot: it failed." }],
+  });
 });
 
-test("Given a comment that spot 0.3.0 kept while its work went on, when isThread reads its thread, then it is being done, so that the server takes it as left by its last run", () => {
+test("Given a comment that spot 0.3.0 kept while its work went on, when its thread is read as kept, then it is being done, so that the server takes it as left by its last run", () => {
   const kept = {
     id: "t1",
     path: "a.md",
     exchanges: [{ id: "t1", comment: "Why?", progress: "running" }],
   };
-  expect([isThread(kept), kept.exchanges] as unknown).toEqual([
-    true,
-    [{ id: "t1", comment: "Why?", state: "doing" }],
-  ]);
+  expect(v.safeParse(KeptThread, kept).output).toEqual({
+    ...kept,
+    exchanges: [{ id: "t1", comment: "Why?", state: "doing" }],
+  });
 });
 
 test("Given an exchange whose failed is no text, when isThread reads its thread, then it is no thread", () => {

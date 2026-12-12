@@ -19,6 +19,14 @@ Build the page after each change to it, from this folder, and commit what it wri
 bun run build
 ```
 
+Build what spot's server, mod, and scripts take of valibot after a change to the names they use,
+which [packages/valibot.ts](packages/valibot.ts) lists, and commit what it writes in
+`plugins/spot/packages`, as the plugin's users get it only from there:
+
+```console
+bun packages/build.ts
+```
+
 The page's packages install from `dev/checks/typescript/`, as its lock holds this folder as one of
 its workspaces. [The checks on every push](../README.md#the-checks-on-every-push) check the page's
 code and the plugin's, and run spot's tests, as [tests/README.md](tests/README.md) and

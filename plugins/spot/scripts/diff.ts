@@ -1,5 +1,7 @@
 // The diff of one file of the branch's pull request, which the page shows in PR mode, as a script of
 // hooks/commands.ts's table.
+import * as v from "../packages/valibot.js";
+import { jsonOf, JsonObject, parsed, Text, WrongMessage } from "../server/message";
 import { rootOf } from "../server/root";
 
 // A larger diff would make the page slow to draw, and the mod reads at most 4 MiB of what a script
@@ -18,25 +20,18 @@ class Refusal extends Error {}
 
 type Sides = { old: string; new: string };
 
+const BASE = '"base" must be the full hash of the commit that pr gives';
+
+const Params = JsonObject(
+  {
+    base: v.pipe(v.string(BASE), v.regex(FULL_HASH, BASE)),
+    path: Text('"path" must be the path of a file from the repository\'s top, such as "README.md"'),
+  },
+  "the parameters must be a JSON object",
+);
+
 function paramsOf(text: string): { base: string; path: string } {
-  let params: unknown;
-  try {
-    params = JSON.parse(text);
-  } catch {
-    throw new Refusal("the parameters must be JSON");
-  }
-  const { base, path } = (params ?? {}) as { base?: unknown; path?: unknown };
-  if (typeof base !== "string" || !FULL_HASH.test(base)) {
-    throw new Refusal(
-      `"base" must be the full hash of the commit that pr gives, not ${JSON.stringify(base)}`,
-    );
-  }
-  if (typeof path !== "string" || path === "") {
-    throw new Refusal(
-      `"path" must be the path of a file from the repository's top, such as "README.md", not ${JSON.stringify(path)}`,
-    );
-  }
-  return { base, path };
+  return parsed(Params, jsonOf(text, "the parameters"));
 }
 
 // git diff exits with 1 where it finds a change.
@@ -151,8 +146,8 @@ function diffOf(params: { base: string; path: string }): { diff: string; sides: 
 try {
   console.log(JSON.stringify(diffOf(paramsOf(await Bun.stdin.text()))));
 } catch (error) {
-  /* istanbul ignore if -- the checks and git refuse by Refusal alone */
-  if (!(error instanceof Refusal)) throw error;
+  /* istanbul ignore if -- the checks and git refuse by WrongMessage and Refusal alone */
+  if (!(error instanceof WrongMessage || error instanceof Refusal)) throw error;
   console.error(`spot: diff: ${error.message}`);
   process.exit(1);
 }

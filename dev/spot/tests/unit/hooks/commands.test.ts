@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { routeOf, type Asked } from "../../../../../plugins/spot/hooks/commands";
 import { translatedOf, translateRequest } from "../../../../../plugins/spot/hooks/translate";
+import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
 
 const ID = "16327cd5-aec0-48d6-8720-7627ac96265f";
@@ -156,35 +157,36 @@ test("Given a reply to a comment on no file, when its work is made, then it has 
 
 test("Given a reply that names no thread, when its work is made, then it refuses, naming the thread", () => {
   expect(thrown(() => workOf("reply", { path: "a.md", comment: "Yes" }))).toEqual({
-    type: Error,
-    message: 'a reply\'s "thread" must be the id of its thread',
+    type: WrongMessage,
+    message: 'a reply\'s "thread" must be the id of its thread, not left out',
   });
 });
 
 test("Given a comment on lines with no path, when its work is made, then it refuses, naming the path", () => {
   expect(thrown(() => workOf("comment", { start: 1, end: 2, comment: "x" }))).toEqual({
-    type: Error,
-    message: "a comment's \"path\" must be the path of a file from the repository's top",
+    type: WrongMessage,
+    message:
+      "a comment's \"path\" must be the path of a file from the repository's top, not left out",
   });
 });
 
 test("Given a reply with an empty path, when its work is made, then it refuses, naming the reply's path", () => {
   expect(thrown(() => workOf("reply", { path: "", thread: "t1", comment: "x" }))).toEqual({
-    type: Error,
-    message: "a reply's \"path\" must be the path of a file from the repository's top",
+    type: WrongMessage,
+    message: 'a reply\'s "path" must be the path of a file from the repository\'s top, not ""',
   });
 });
 
 test("Given a comment of spaces alone, when its work is made, then it refuses, naming the comment", () => {
   expect(thrown(() => workOf("comment", { path: "a.md", comment: "  " }))).toEqual({
-    type: Error,
-    message: 'a comment\'s "comment" must be the text that the user wrote',
+    type: WrongMessage,
+    message: 'a comment\'s "comment" must be the text that the user wrote, not "  "',
   });
 });
 
 test("Given a reply whose comment is no text, when its work is made, then it refuses, naming the reply's comment", () => {
   expect(thrown(() => workOf("reply", { path: "a.md", thread: "t1", comment: 1 }))).toEqual({
-    type: Error,
-    message: 'a reply\'s "comment" must be the text that the user wrote',
+    type: WrongMessage,
+    message: 'a reply\'s "comment" must be the text that the user wrote, not 1',
   });
 });

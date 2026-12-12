@@ -22,7 +22,7 @@ test("Given a ready event whose session the page can't read, when the page conne
     {
       type: "error",
       title:
-        'spot: the server sent a session that the page can\'t read: a session must be a JSON object whose "isBusy" is true or false',
+        'spot: the server sent a session that the page can\'t read: a session must be a JSON object whose "isBusy" is true or false, not "no"',
     },
     1,
   ]);

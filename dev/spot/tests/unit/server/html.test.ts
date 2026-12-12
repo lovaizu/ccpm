@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import { addressOf, htmlFileOf } from "../../../../../plugins/spot/server/html";
@@ -17,9 +17,14 @@ beforeEach(() => {
   mkdirSync(join(top, "docs", "images"), { recursive: true });
 });
 
-const PICKER = new Bun.Transpiler({ loader: "ts" }).transformSync(
-  readFileSync(join(import.meta.dir, "../../../../../plugins/spot/server/picker.ts"), "utf-8"),
-);
+// The picker as a browser runs it, bundled with what it imports.
+const built = await Bun.build({
+  entrypoints: [join(import.meta.dir, "../../../../../plugins/spot/server/picker.ts")],
+  target: "browser",
+  format: "iife",
+  minify: true,
+});
+const PICKER = (await Promise.all(built.outputs.map((output) => output.text()))).join("");
 
 const HEADERS = {
   "access-control-allow-origin": "*",

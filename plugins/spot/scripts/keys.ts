@@ -3,6 +3,8 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import * as v from "../packages/valibot.js";
+import { hasCode, JsonObject, JsonRecord, parsed, WrongMessage } from "../server/message";
 
 const KEYBINDINGS = join(homedir(), ".claude", "keybindings.json");
 const SUBMIT = "chat:submit";
@@ -33,10 +35,6 @@ const KEYS: Readonly<Record<string, string>> = { return: "enter", esc: "escape" 
 
 class Refusal extends Error {}
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 // The keystroke as written out, so that two spellings of one keystroke bind it once. Claude Code
 // ignores a binding whose modifier it doesn't know, and a chord, of keystrokes apart by spaces,
 // takes more than one key press, so neither gives a keystroke.
@@ -55,31 +53,35 @@ function keystrokeOf(written: string): string | undefined {
   return [...ORDER.filter((modifier) => modifiers.has(modifier)), named].join("+");
 }
 
+const FILE = `${KEYBINDINGS} must be a JSON object whose "bindings" is an array of blocks`;
+
+// A file with no "bindings", as the "{}" that stands for no file, changes no key.
+const Keybindings = JsonObject({ bindings: v.optional(v.array(v.unknown(), FILE), []) }, FILE);
+
+function blockOf(where: string) {
+  const block = `${where} must be an object whose "bindings" maps keystrokes to actions`;
+  return JsonObject({ context: v.optional(v.unknown()), bindings: JsonRecord(block) }, block);
+}
+
 function chatBindingsOf(text: string): Array<[string, string | null]> {
   let file: unknown;
   try {
     file = JSON.parse(text);
   } catch (error) {
-    throw new Refusal(`${KEYBINDINGS} isn't JSON: ${(error as Error).message}`);
-  }
-  // A file with no "bindings", as the "{}" that stands for no file, changes no key.
-  const blocks = isObject(file) ? (file.bindings ?? []) : undefined;
-  if (!Array.isArray(blocks)) {
-    throw new Refusal(
-      `${KEYBINDINGS} must be a JSON object whose "bindings" is an array of blocks`,
-    );
+    /* istanbul ignore if -- JSON.parse() throws SyntaxError alone */
+    if (!(error instanceof SyntaxError)) throw error;
+    throw new Refusal(`${KEYBINDINGS} isn't JSON: ${error.message}`);
   }
   const found: Array<[string, string | null]> = [];
-  blocks.forEach((block: unknown, index) => {
+  parsed(Keybindings, file).bindings.forEach((each, index) => {
     const where = `${KEYBINDINGS}: bindings[${index}]`;
-    if (!isObject(block) || !isObject(block.bindings)) {
-      throw new Refusal(`${where} must be an object whose "bindings" maps keystrokes to actions`);
-    }
+    const block = parsed(blockOf(where), each);
     if (block.context !== "Chat") return;
-    for (const [written, action] of Object.entries(block.bindings)) {
-      if (action !== null && typeof action !== "string") {
-        throw new Refusal(`${where}.bindings["${written}"] must be an action's name or null`);
-      }
+    for (const [written, given] of Object.entries(block.bindings)) {
+      const action = parsed(
+        v.nullable(v.string(`${where}.bindings["${written}"] must be an action's name or null`)),
+        given,
+      );
       const keystroke = keystrokeOf(written);
       if (keystroke !== undefined) found.push([keystroke, action]);
     }
@@ -92,7 +94,7 @@ function textOfKeybindings(): string {
     return readFileSync(KEYBINDINGS, "utf8");
   } catch (error) {
     // Claude Code takes its defaults where the user has made no keybindings file.
-    if ((error as { code?: string }).code === "ENOENT") return "{}";
+    if (hasCode(error, "ENOENT")) return "{}";
     throw error;
   }
 }
@@ -108,7 +110,7 @@ function keysOf(text: string): { submit: string[]; newline: string[] } {
 try {
   console.log(JSON.stringify(keysOf(textOfKeybindings())));
 } catch (error) {
-  if (!(error instanceof Refusal)) throw error;
+  if (!(error instanceof WrongMessage || error instanceof Refusal)) throw error;
   console.error(`spot: keys: ${error.message}`);
   process.exit(1);
 }

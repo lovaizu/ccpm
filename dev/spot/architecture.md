@@ -505,6 +505,15 @@ sequenceDiagram
 - **A block whose translation fails stays as written, and a notice gives the reason, once for each
   reason.** The file still reads whole. When the link to the session ends, every waiting block
   fails for that one reason, so one notice says it.
+- **The server, the mod, and the scripts check each piece of data from outside the code where it
+  comes in, by a valibot schema whose type the code takes, and a wrong shape fails there, saying
+  what it must be and what came.** A type then holds the value that it names, so a developer of
+  spot trusts each type in its code, and whoever sent the wrong shape, Claude Code, the page, or a
+  file in `.spot/`, reads what to fix. Oxlint refuses `as`, `any`, and `!` in that code, as each
+  makes the type checker take a type on someone's word. The plugin carries only the part of
+  valibot that the code names, bundled into `plugins/spot/packages/`, as the plugin installs no
+  packages.\
+  Over: a type guard written by hand for each shape, which can drift from its type unseen.
 
 ## Related documents
 

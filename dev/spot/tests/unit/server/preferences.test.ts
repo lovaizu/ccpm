@@ -37,7 +37,7 @@ test("Given the workers' model named by a full id, when preferencesOf reads it, 
   expect(thrown(() => preferencesOf({ model: "claude-opus-5-5" }))).toEqual({
     type: WrongMessage,
     message:
-      'the preference "model" must be "opus", "sonnet", or "haiku", or left out for the session\'s model',
+      'the preference "model" must be "opus", "sonnet", or "haiku", or left out for the session\'s model, not "claude-opus-5-5"',
   });
 });
 
@@ -48,21 +48,22 @@ test("Given no preference, when preferencesOf reads them, then it gives none", (
 test("Given a list, when preferencesOf reads it, then it refuses, naming an object", () => {
   expect(thrown(() => preferencesOf([]))).toEqual({
     type: WrongMessage,
-    message: "preferences must be a JSON object",
+    message: "preferences must be a JSON object, not []",
   });
 });
 
 test("Given the scheme sepia, when preferencesOf reads it, then it refuses, naming the schemes", () => {
   expect(thrown(() => preferencesOf({ scheme: "sepia" }))).toEqual({
     type: WrongMessage,
-    message: 'the preference "scheme" must be "system", "light", or "dark", or left out',
+    message:
+      'the preference "scheme" must be "system", "light", or "dark", or left out, not "sepia"',
   });
 });
 
 test("Given the language fr, when preferencesOf reads it, then it refuses, naming the languages", () => {
   expect(thrown(() => preferencesOf({ language: "fr" }))).toEqual({
     type: WrongMessage,
-    message: 'the preference "language" must be "en" or "ja", or left out',
+    message: 'the preference "language" must be "en" or "ja", or left out, not "fr"',
   });
 });
 
@@ -72,21 +73,21 @@ const WIDTHS =
 test("Given a width of 0 for the files, when preferencesOf reads it, then it refuses, naming the widths", () => {
   expect(thrown(() => preferencesOf({ files: 0 }))).toEqual({
     type: WrongMessage,
-    message: WIDTHS,
+    message: `${WIDTHS}, not 0`,
   });
 });
 
 test("Given an endless width for the lane, when preferencesOf reads it, then it refuses, naming the widths", () => {
   expect(thrown(() => preferencesOf({ lane: Infinity }))).toEqual({
     type: WrongMessage,
-    message: WIDTHS,
+    message: `${WIDTHS}, not Infinity`,
   });
 });
 
 test("Given a width as text for the lane, when preferencesOf reads it, then it refuses, naming the widths", () => {
   expect(thrown(() => preferencesOf({ lane: "300" }))).toEqual({
     type: WrongMessage,
-    message: WIDTHS,
+    message: `${WIDTHS}, not "300"`,
   });
 });
 
@@ -110,6 +111,6 @@ test("Given a preferences.json with a wrong scheme, when readPreferences reads i
   writeFileSync(file, '{"scheme":"sepia"}');
   expect(thrown(() => readPreferences(folder))).toEqual({
     type: Unreadable,
-    message: `${file} can't be read: the preference "scheme" must be "system", "light", or "dark", or left out. Fix the file or remove it, then run /spot:up again`,
+    message: `${file} can't be read: the preference "scheme" must be "system", "light", or "dark", or left out, not "sepia". Fix the file or remove it, then run /spot:up again`,
   });
 });

@@ -1,15 +1,16 @@
 // How spot meets the Claude Code session.
 import type { AgentReportInput, EngineInterface, HttpResponse, Register, Timer } from "claude-code";
+import * as v from "../packages/valibot.js";
 import { isEveryAddress } from "../server/every";
-import { WrongMessage } from "../server/message";
-import { isDecision, type Decision, type PermissionRequest } from "../server/permission";
+import { jsonOf, JsonObject, JsonRecord, parsed, WrongMessage } from "../server/message";
+import { Decision, type PermissionRequest } from "../server/permission";
 import type { Session } from "../server/session";
-import type { Ending, State as Stand } from "../server/thread";
-import { routeOf, type Asked, type Params } from "./commands";
+import type { Ending, Said, State as Stand } from "../server/thread";
+import { routeOf, type Asked } from "./commands";
 import { headerOf } from "./header";
 import { isPublished } from "./published";
 import { keepServed, takeServed, type Served } from "./resume";
-import { THREAD_DESCRIPTION, THREAD_INPUT, saidOf, type Said } from "./said";
+import { THREAD_DESCRIPTION, THREAD_INPUT, saidOf } from "./said";
 import { addressOf, startResultOf, judgmentOf, type Judgment } from "./sandbox";
 import { Workers } from "./workers";
 
@@ -33,7 +34,16 @@ type Running = {
   ended: Promise<void>;
 };
 // Also in the server, as server/relay.ts's Command.
-type Command = { id: string; command: string; params: Params };
+const Commands = v.array(JsonObject({ id: v.string(), command: v.string(), params: JsonRecord() }));
+
+// What the page sends to stop work: the ids of its comments and replies.
+const Stop = JsonObject({ exchanges: v.array(v.string()) });
+
+// What the server answers a permission request with, and the workers' model with.
+const Answer = JsonObject({ decision: v.optional(Decision) });
+const Model = JsonObject({ model: v.optional(v.string()) });
+
+type Command = v.InferOutput<typeof Commands>[number];
 
 type Call = {
   id: string;
@@ -126,8 +136,8 @@ async function askPage(
     if (!(error instanceof Error)) throw error;
     return undefined;
   }
-  const { decision } = JSON.parse(answered.text) as { decision?: unknown };
-  return isDecision(decision) ? decision : undefined;
+  return parsed(Answer, jsonOf(answered.text, "the server's answer to a permission request"))
+    .decision;
 }
 
 async function postToPage(
@@ -159,8 +169,8 @@ function postEnding($: EngineInterface, state: State, id: string, ending: Ending
 
 async function modelOf($: EngineInterface, socket: string): Promise<{ model?: string }> {
   const answered = await $.http.fetch(`${SOCKET_URL}/model`, { socketPath: socket });
-  const { model } = JSON.parse(answered.text) as { model?: unknown };
-  return typeof model === "string" ? { model } : {};
+  const { model } = parsed(Model, jsonOf(answered.text, "the server's workers' model"));
+  return model === undefined ? {} : { model };
 }
 
 async function spawnWorker(
@@ -295,8 +305,8 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
   }
   try {
     const taken = await $.http.fetch(`${SOCKET_URL}/commands`, { socketPath: socket });
-    for (const command of JSON.parse(taken.text) as Command[]) {
-      if (command.command === "stop") stopWork($, state, command.params.exchanges as string[]);
+    for (const command of parsed(Commands, jsonOf(taken.text, "the server's commands"))) {
+      if (command.command === "stop") stopWork($, state, parsed(Stop, command.params).exchanges);
       else void runCommand($, state, socket, command);
     }
   } finally {
@@ -370,7 +380,9 @@ async function runStart(
   try {
     judgment = judgmentOf(sandboxName);
   } catch (error) {
-    return { deny: (error as Error).message };
+    /* istanbul ignore if -- judgmentOf() throws Error alone */
+    if (!(error instanceof Error)) throw error;
+    return { deny: error.message };
   }
   const address =
     state.running?.served.address ?? addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? "");
@@ -479,23 +491,20 @@ export const register: Register = (on) => {
   // comment or reply of its call, and its card ends once the call goes on, as when the terminal's
   // dialog answered first.
   on("tool.call", async ($, e, next) => {
-    const work = state.workers.workOf(e.agentId);
-    if (work === undefined) return next(e);
-    let settle: () => void;
-    const settled = new Promise<void>((resolve) => (settle = resolve));
-    const call: Call = {
-      id: work.id,
-      agentId: e.agentId as string,
-      tool: e.tool,
-      input: inputOf(e),
-      settled,
-    };
+    const { agentId } = e;
+    const work = state.workers.workOf(agentId);
+    if (agentId === undefined || work === undefined) return next(e);
+    let settle = /* istanbul ignore next -- the promise replaces it at once */ () => {};
+    const settled = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const call: Call = { id: work.id, agentId, tool: e.tool, input: inputOf(e), settled };
     state.calls.add(call);
     try {
       return await next(e);
     } finally {
       state.calls.delete(call);
-      settle!();
+      settle();
     }
   });
 

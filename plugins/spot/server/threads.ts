@@ -1,6 +1,7 @@
 // Which threads of feedback the page shows, and where what's in them stands, until the user resolves
 // the thread.
-import { WrongMessage } from "./message";
+import * as v from "../packages/valibot.js";
+import { JsonObject, parsed, Text, Words, WrongMessage } from "./message";
 import type { Decision, PermissionRequest } from "./permission";
 import type { Command } from "./relay";
 import {
@@ -21,13 +22,23 @@ type Asked = { command: string; params: Record<string, unknown> };
 
 const LEFT_BY_LAST_RUN = "spot's server stopped before the work ended.";
 
+const COMMENT = 'a comment\'s "comment" must be the text that the user wrote';
+
+const Comment = JsonObject({ comment: Words(COMMENT) }, COMMENT);
+
 function commentOf(params: Record<string, unknown>): string {
-  const { comment } = params;
-  if (typeof comment !== "string" || comment.trim() === "") {
-    throw new WrongMessage('a comment\'s "comment" must be the text that the user wrote');
-  }
-  return comment.trim();
+  return parsed(Comment, params).comment;
 }
+
+const PATH =
+  "a comment's \"path\" must be the path of a file from the repository's top, or left out for a question on no file";
+
+const Place = JsonObject({ path: v.optional(Text(PATH)) });
+
+const REPLY = 'a reply\'s "thread" must be the id of a thread on the page';
+
+const AGAIN =
+  'a command to send again must name by its "exchange" the id of a comment or reply on the page whose work failed or was stopped';
 
 // The parameters that the mod's hooks/commands.ts names the place by.
 function placeOf(thread: Thread): Record<string, unknown> {
@@ -83,12 +94,7 @@ export class Threads {
   }
 
   #open(id: string, params: Record<string, unknown>): Asked {
-    const { path } = params;
-    if (path !== undefined && (typeof path !== "string" || path === "")) {
-      throw new WrongMessage(
-        "a comment's \"path\" must be the path of a file from the repository's top, or left out for a question on no file",
-      );
-    }
+    const { path } = parsed(Place, params);
     const lines = linesIn(params);
     if (path === undefined && lines !== undefined) {
       throw new WrongMessage('a comment on lines must name their file by its "path"');
@@ -113,10 +119,9 @@ export class Threads {
   }
 
   #reply(id: string, params: Record<string, unknown>): Asked {
-    const thread = this.#threads.get(String(params.thread));
-    if (thread === undefined) {
-      throw new WrongMessage('a reply\'s "thread" must be the id of a thread on the page');
-    }
+    const named = parsed(JsonObject({ thread: v.string(REPLY) }, REPLY), params);
+    const thread = this.#threads.get(named.thread);
+    if (thread === undefined) throw new WrongMessage(REPLY);
     const exchange = waiting(id, commentOf(params));
     thread.exchanges.push(exchange);
     this.#tell("thread", thread);
@@ -124,13 +129,9 @@ export class Threads {
   }
 
   sendAgain(params: Record<string, unknown>): Command {
-    const id = params.exchange;
-    const held = typeof id === "string" ? this.#exchange(id) : undefined;
-    if (held === undefined || !isUnfinished(held.exchange)) {
-      throw new WrongMessage(
-        'a command to send again must name by its "exchange" the id of a comment or reply on the page whose work failed or was stopped',
-      );
-    }
+    const named = parsed(JsonObject({ exchange: v.string(AGAIN) }, AGAIN), params);
+    const held = this.#exchange(named.exchange);
+    if (held === undefined || !isUnfinished(held.exchange)) throw new WrongMessage(AGAIN);
     const { thread, exchange } = held;
     const again = waiting(exchange.id, exchange.comment);
     thread.exchanges[thread.exchanges.indexOf(exchange)] = again;

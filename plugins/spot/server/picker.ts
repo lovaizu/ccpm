@@ -3,7 +3,9 @@
 // file, so that it runs in the file's frame before the file's own. The messages it trades with the
 // page are in the page's features/file/htmlPicker.ts.
 //
-// It runs as it stands, by no module, so it names nothing outside itself.
+// html.ts bundles it with what it imports, as the frame loads nothing but the file.
+import * as v from "../packages/valibot.js";
+
 (() => {
   // The attribute that carries where an element starts in the source. Also in marks.ts.
   const MARK = "data-spot-at";
@@ -66,7 +68,20 @@
     event.stopImmediatePropagation();
   };
 
-  type Scroll = { at: number[]; left: number; top: number };
+  const Scroll = v.object({
+    at: v.array(v.pipe(v.number(), v.integer())),
+    left: v.pipe(v.number(), v.finite()),
+    top: v.pipe(v.number(), v.finite()),
+  });
+
+  type Scroll = v.InferOutput<typeof Scroll>;
+
+  // The frame hears the file's own messages too, which name none of these.
+  const FromPage = v.variant("spot", [
+    v.object({ spot: v.literal("point"), on: v.boolean() }),
+    v.object({ spot: v.literal("reload") }),
+    v.object({ spot: v.literal("restore"), scrolls: v.array(Scroll) }),
+  ]);
 
   const placeOf = (element: Element): number[] => {
     const at: number[] = [];
@@ -114,21 +129,6 @@
     else requestAnimationFrame(restoreStep);
   };
 
-  const scrollsOf = (value: unknown): Scroll[] | undefined => {
-    if (!Array.isArray(value)) return undefined;
-    const items = value as Partial<Scroll>[];
-    const fine = items.every(
-      (item) =>
-        typeof item === "object" &&
-        item !== null &&
-        Array.isArray(item.at) &&
-        item.at.every(Number.isInteger) &&
-        Number.isFinite(item.left) &&
-        Number.isFinite(item.top),
-    );
-    return fine ? (items as Scroll[]) : undefined;
-  };
-
   const restore = (back: Scroll[]) => {
     restoring = back;
     restoringUntil = performance.now() + RESTORE_MS;
@@ -136,15 +136,14 @@
   };
 
   window.addEventListener("message", (event: MessageEvent) => {
-    const data: unknown = event.data;
-    if (event.source !== window.parent || typeof data !== "object" || data === null) return;
-    const { spot, on, scrolls: sent } = data as Record<string, unknown>;
-    if (spot === "point" && typeof on === "boolean") setPointing(on);
-    if (spot === "reload") {
+    const heard = v.safeParse(FromPage, event.data);
+    if (event.source !== window.parent || !heard.success) return;
+    const message = heard.output;
+    if (message.spot === "point") setPointing(message.on);
+    if (message.spot === "reload") {
       window.parent.postMessage({ spot: "place", hash: location.hash, scrolls: scrolls() }, "*");
     }
-    const back = spot === "restore" ? scrollsOf(sent) : undefined;
-    if (back !== undefined) restore(back);
+    if (message.spot === "restore") restore(message.scrolls);
   });
 
   for (const act of ACTS) {
@@ -212,9 +211,9 @@
   const textsIn = (range: Range): Text[] => {
     const walker = document.createTreeWalker(document, NodeFilter.SHOW_TEXT);
     const texts: Text[] = [];
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (!range.intersectsNode(node)) continue;
-      const text = node as Text;
+    // A walker of text alone gives a Text or, at its end, null.
+    for (let text = walker.nextNode(); text instanceof Text; text = walker.nextNode()) {
+      if (!range.intersectsNode(text)) continue;
       const end = text === range.endContainer ? range.endOffset : text.length;
       const start = text === range.startContainer ? range.startOffset : 0;
       if (text.data.slice(start, end).trim() !== "") texts.push(text);

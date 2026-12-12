@@ -3,35 +3,16 @@ import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import {
   commandOf,
   endingOf,
-  isRefusal,
   messageOf,
-  objectOf,
   permissionAskedOf,
   permissionEndOf,
   permittedOf,
   Relay,
   resultOf,
   stateOf,
+  whyRefused,
 } from "../../../../../plugins/spot/server/relay";
 import { thrown } from "../thrown";
-
-test("Given a JSON object, when objectOf reads it, then it gives the object", () => {
-  expect(objectOf('{"a":1}', "a view")).toEqual({ a: 1 });
-});
-
-test("Given text that isn't JSON, when objectOf reads it, then it refuses, naming what must be JSON", () => {
-  expect(thrown(() => objectOf("{", "a view"))).toEqual({
-    type: WrongMessage,
-    message: "a view must be JSON",
-  });
-});
-
-test("Given a JSON list, when objectOf reads it, then it refuses, naming what must be an object", () => {
-  expect(thrown(() => objectOf("[]", "a view"))).toEqual({
-    type: WrongMessage,
-    message: "a view must be a JSON object",
-  });
-});
 
 test("Given a command of lowercase letters and hyphens with its parameters, when commandOf reads it, then it gives both alone", () => {
   expect(commandOf('{"command":"keys-read","params":{"a":1},"x":2}')).toEqual({
@@ -45,21 +26,21 @@ const NAME = 'a command\'s "command" must be a name of lowercase letters and hyp
 test("Given a command named in capitals, when commandOf reads it, then it refuses, naming the name's form", () => {
   expect(thrown(() => commandOf('{"command":"Tree","params":{}}'))).toEqual({
     type: WrongMessage,
-    message: NAME,
+    message: `${NAME}, not "Tree"`,
   });
 });
 
 test("Given a command whose name is no text, when commandOf reads it, then it refuses, naming the name's form", () => {
   expect(thrown(() => commandOf('{"command":1,"params":{}}'))).toEqual({
     type: WrongMessage,
-    message: NAME,
+    message: `${NAME}, not 1`,
   });
 });
 
 test("Given a command with no parameters, when commandOf reads it, then it refuses, naming the parameters", () => {
   expect(thrown(() => commandOf('{"command":"tree"}'))).toEqual({
     type: WrongMessage,
-    message: 'a command\'s "params" must be a JSON object',
+    message: `a command's "params" must be a JSON object, not left out`,
   });
 });
 
@@ -73,7 +54,7 @@ test("Given a result of any value under an id, when resultOf reads it, then it g
 test("Given a result whose id is a number, when resultOf reads it, then it refuses, naming the id", () => {
   expect(thrown(() => resultOf('{"id":1,"result":1}'))).toEqual({
     type: WrongMessage,
-    message: "a result's \"id\" must be a command's id",
+    message: `a result's "id" must be a command's id, not 1`,
   });
 });
 
@@ -94,39 +75,42 @@ const ENDING =
 test("Given a failure of spaces alone, when endingOf reads it, then it refuses, naming the two forms", () => {
   expect(thrown(() => endingOf('{"id":"c1","failed":" "}'))).toEqual({
     type: WrongMessage,
-    message: ENDING,
+    message: `${ENDING}, not {"id":"c1","failed":" "}`,
   });
 });
 
 test("Given a failure that is no text, when endingOf reads it, then it refuses, naming the two forms", () => {
   expect(thrown(() => endingOf('{"id":"c1","failed":true}'))).toEqual({
     type: WrongMessage,
-    message: ENDING,
+    message: `${ENDING}, not {"id":"c1","failed":true}`,
   });
 });
 
 test("Given neither a failure nor stopped, when endingOf reads it, then it refuses, naming the two forms", () => {
-  expect(thrown(() => endingOf('{"id":"c1"}'))).toEqual({ type: WrongMessage, message: ENDING });
+  expect(thrown(() => endingOf('{"id":"c1"}'))).toEqual({
+    type: WrongMessage,
+    message: `${ENDING}, not {"id":"c1"}`,
+  });
 });
 
 test("Given both a failure and stopped, when endingOf reads them, then it refuses, naming the two forms", () => {
   expect(thrown(() => endingOf('{"id":"c1","failed":"b","stopped":true}'))).toEqual({
     type: WrongMessage,
-    message: ENDING,
+    message: `${ENDING}, not {"id":"c1","failed":"b","stopped":true}`,
   });
 });
 
 test("Given stopped as false, when endingOf reads it, then it refuses, naming the two forms", () => {
   expect(thrown(() => endingOf('{"id":"c1","stopped":false}'))).toEqual({
     type: WrongMessage,
-    message: ENDING,
+    message: `${ENDING}, not {"id":"c1","stopped":false}`,
   });
 });
 
 test("Given an ending with no id, when endingOf reads it, then it refuses, naming the id", () => {
   expect(thrown(() => endingOf('{"stopped":true}'))).toEqual({
     type: WrongMessage,
-    message: "an ending's \"id\" must be a command's id",
+    message: `an ending's "id" must be a command's id, not left out`,
   });
 });
 
@@ -145,14 +129,14 @@ test("Given the state done, when stateOf reads it, then it gives the id and done
 test("Given the state running, when stateOf reads it, then it refuses, naming the three states", () => {
   expect(thrown(() => stateOf('{"id":"c1","state":"running"}'))).toEqual({
     type: WrongMessage,
-    message: 'a state\'s "state" must be "waiting", "doing", or "done"',
+    message: `a state's "state" must be "waiting", "doing", or "done", not "running"`,
   });
 });
 
 test("Given a state with no id, when stateOf reads it, then it refuses, naming the id", () => {
   expect(thrown(() => stateOf('{"state":"doing"}'))).toEqual({
     type: WrongMessage,
-    message: "a state's \"id\" must be a command's id",
+    message: `a state's "id" must be a command's id, not left out`,
   });
 });
 
@@ -188,39 +172,44 @@ test("Given a card whose question recommends no option of its own, when messageO
     ),
   ).toEqual({
     type: WrongMessage,
-    message:
-      'a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more',
+    message: `a card's "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more, not {"question":"Which color do you prefer?","header":"Color","options":[{"label":"Blue","description":"… at 0`,
   });
 });
 
 test("Given words of spaces alone, when messageOf reads them, then it refuses, naming the two forms", () => {
   expect(thrown(() => messageOf('{"id":"c1","text":"  "}'))).toEqual({
     type: WrongMessage,
-    message: MESSAGE,
+    message: `${MESSAGE}, not "  " at text`,
   });
 });
 
 test("Given words that are no text, when messageOf reads them, then it refuses, naming the two forms", () => {
   expect(thrown(() => messageOf('{"id":"c1","text":1}'))).toEqual({
     type: WrongMessage,
-    message: MESSAGE,
+    message: `${MESSAGE}, not 1 at text`,
   });
 });
 
 test("Given neither words nor a card, when messageOf reads it, then it refuses, naming the two forms", () => {
-  expect(thrown(() => messageOf('{"id":"c1"}'))).toEqual({ type: WrongMessage, message: MESSAGE });
+  expect(thrown(() => messageOf('{"id":"c1"}'))).toEqual({
+    type: WrongMessage,
+    message: `${MESSAGE}, not left out at text`,
+  });
 });
 
 test("Given both words and a card, when messageOf reads them, then it refuses, naming the two forms", () => {
   expect(
     thrown(() => messageOf(JSON.stringify({ id: "c1", text: "Which?", questions: [COLOR] }))),
-  ).toEqual({ type: WrongMessage, message: MESSAGE });
+  ).toEqual({
+    type: WrongMessage,
+    message: `${MESSAGE}, not [{"question":"Which color do you prefer?","header":"Color","options":[{"label":"Blue","description":… at questions`,
+  });
 });
 
 test("Given a message with no id, when messageOf reads it, then it refuses, naming the id", () => {
   expect(thrown(() => messageOf('{"text":"Looking."}'))).toEqual({
     type: WrongMessage,
-    message: "a message's \"id\" must be a command's id",
+    message: `a message's "id" must be a command's id, not left out`,
   });
 });
 
@@ -237,20 +226,20 @@ test("Given a permission request, when permissionAskedOf reads it, then it gives
 
 test("Given a permission request of no tool, when permissionAskedOf reads it, then it refuses, naming the request's form", () => {
   expect(thrown(() => permissionAskedOf(JSON.stringify({ id: "c1", ...ASKED, tool: "" })))).toEqual(
-    { type: WrongMessage, message: ASKED_REFUSAL },
+    { type: WrongMessage, message: `${ASKED_REFUSAL}, not "" at tool` },
   );
 });
 
 test("Given a permission request whose input is text, when permissionAskedOf reads it, then it refuses, naming the request's form", () => {
   expect(
     thrown(() => permissionAskedOf(JSON.stringify({ id: "c1", ...ASKED, input: "touch" }))),
-  ).toEqual({ type: WrongMessage, message: ASKED_REFUSAL });
+  ).toEqual({ type: WrongMessage, message: `${ASKED_REFUSAL}, not "touch" at input` });
 });
 
 test("Given a permission request with no id, when permissionAskedOf reads it, then it refuses, naming the id", () => {
   expect(thrown(() => permissionAskedOf(JSON.stringify(ASKED)))).toEqual({
     type: WrongMessage,
-    message: "a permission request's \"id\" must be a command's id",
+    message: `a permission request's "id" must be a command's id, not left out`,
   });
 });
 
@@ -264,8 +253,7 @@ test("Given a permission request's end, when permissionEndOf reads it, then it g
 test("Given a permission request's end with no request, when permissionEndOf reads it, then it refuses, naming the request", () => {
   expect(thrown(() => permissionEndOf(JSON.stringify({ id: "c1" })))).toEqual({
     type: WrongMessage,
-    message:
-      'an ended permission request\'s "request" must be the id that the mod gave the request',
+    message: `an ended permission request's "request" must be the id that the mod gave the request, not left out`,
   });
 });
 
@@ -277,19 +265,22 @@ test("Given the page's decision, when permittedOf reads it, then it gives the id
 test("Given the page's decision of ask, when permittedOf reads it, then it refuses, naming the decisions", () => {
   expect(
     thrown(() => permittedOf(JSON.stringify({ id: "c1", request: "p1", decision: "ask" }))),
-  ).toEqual({ type: WrongMessage, message: 'a decision\'s "decision" must be "allow" or "deny"' });
+  ).toEqual({
+    type: WrongMessage,
+    message: `a decision's "decision" must be "allow" or "deny", not "ask"`,
+  });
 });
 
-test("Given an object whose error is text, when isRefusal reads it, then it is a refusal", () => {
-  expect(isRefusal({ error: "no" })).toBe(true);
+test("Given an object whose error is text, when whyRefused reads it, then it gives the error", () => {
+  expect(whyRefused({ error: "no" })).toBe("no");
 });
 
-test("Given an object whose error is no text, when isRefusal reads it, then it is no refusal", () => {
-  expect(isRefusal({ error: 1 })).toBe(false);
+test("Given an object whose error is no text, when whyRefused reads it, then it gives no reason", () => {
+  expect(whyRefused({ error: 1 })).toBeUndefined();
 });
 
-test("Given text, when isRefusal reads it, then it is no refusal", () => {
-  expect(isRefusal("error")).toBe(false);
+test("Given text, when whyRefused reads it, then it gives no reason", () => {
+  expect(whyRefused("error")).toBeUndefined();
 });
 
 test("Given two commands held, when the mod takes them twice, then the first take gives both in order and the second none", () => {

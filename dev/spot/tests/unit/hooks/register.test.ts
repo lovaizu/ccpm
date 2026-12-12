@@ -369,13 +369,14 @@ test("Given translations of no text and of a language that the page doesn't show
         id: "0d8f4b8e-37a4-4d55-8f0e-0c9b1f6a2d47",
         result: {
           error:
-            'spot: translate failed: Error: a translation\'s "text" must be the block to translate',
+            'spot: translate failed: Error: a translation\'s "text" must be the block to translate, not " "',
         },
       },
       {
         id: "e2a6c1d9-4b7f-4c3e-a8d0-6f5e2b9c1a33",
         result: {
-          error: 'spot: translate failed: Error: a translation\'s "language" must be "en" or "ja"',
+          error:
+            'spot: translate failed: Error: a translation\'s "language" must be "en" or "ja", not "fr"',
         },
       },
     ],
@@ -505,7 +506,7 @@ test("Given what isn't a server kept, when claude --resume resumes the session, 
   await engine.raise("classic.SessionStart", eventOf("classic.SessionStart, the session resumed"));
   await settle();
   expect(toasts(engine)).toEqual([
-    "spot: the server didn't start again as the session resumed: what spot kept of its server for this session isn't a token, an address and a port. Run /spot:up to start it.",
+    "spot: the server didn't start again as the session resumed: what spot kept of its server for this session isn't a token, an address and a port, not \"not a server\". Run /spot:up to start it.",
   ]);
 });
 

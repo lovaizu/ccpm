@@ -9,21 +9,20 @@ import { addressOf, HTML_PATH, htmlFileOf } from "./html";
 import { IMAGE_PATH, imageOf } from "./image";
 import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
-import { WrongMessage } from "./message";
+import { hasCode, jsonOf, WrongMessage } from "./message";
 import type { Decision } from "./permission";
 import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
 import {
   commandOf,
   endingOf,
-  isRefusal,
   messageOf,
-  objectOf,
   permissionAskedOf,
   permissionEndOf,
   permittedOf,
   Relay,
   resultOf,
   stateOf,
+  whyRefused,
 } from "./relay";
 import { rootOf } from "./root";
 import { sessionOf, type Session } from "./session";
@@ -140,7 +139,7 @@ function keep(request: Request, pathname: string, kept: Kept): Promise<Response>
   if (pathname === "/api/view") {
     return answerMessage(
       request,
-      (text) => viewOf(objectOf(text, "a view")),
+      (text) => viewOf(jsonOf(text, "a view")),
       (view) => {
         kept.view = view;
         kept.keepWork();
@@ -151,7 +150,7 @@ function keep(request: Request, pathname: string, kept: Kept): Promise<Response>
   if (pathname === "/api/preferences") {
     return answerMessage(
       request,
-      (text) => preferencesOf(objectOf(text, "preferences")),
+      (text) => preferencesOf(jsonOf(text, "preferences")),
       (preferences) => {
         kept.preferences = preferences;
         kept.keepPreferences();
@@ -268,8 +267,9 @@ function servePage(
       return serveFile(request, pathname, folder, settings.token);
     },
   });
-  // Bun types the port as undefined for a server on a Unix socket, which this one isn't.
-  const port = server.port as number;
+  const port =
+    server.port ??
+    /* istanbul ignore next -- Bun gives no port to a server on a Unix socket alone */ 0;
   expected.host = pageHostOf({ ...settings, port });
   return port;
 }
@@ -349,7 +349,8 @@ function serveMod(
       if (pathname === "/results" && request.method === "POST") {
         return answerMessage(request, resultOf, (result) => {
           // A comment or reply that never reached the session leaves no trace in its thread.
-          if (isRefusal(result.result)) threads.withdraw(result.id, result.result.error);
+          const why = whyRefused(result.result);
+          if (why !== undefined) threads.withdraw(result.id, why);
           relay.tell("result", result);
           return NO_CONTENT();
         });
@@ -361,7 +362,7 @@ function serveMod(
       if (pathname === "/session" && request.method === "POST") {
         return answerMessage(
           request,
-          (text) => sessionOf(objectOf(text, "a session")),
+          (text) => sessionOf(jsonOf(text, "a session")),
           (session) => {
             kept.session = session;
             relay.tell("session", session);
@@ -424,7 +425,7 @@ let port: number;
 try {
   port = servePage(settings, relay, threads, undecided, kept, folder);
 } catch (error) {
-  if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
+  if (!hasCode(error, "EADDRINUSE")) throw error;
   if (settings.isPortFixed) fail(`port ${settings.port} of ${settings.address} is in use`);
   port = servePage({ ...settings, port: 0 }, relay, threads, undecided, kept, folder);
 }

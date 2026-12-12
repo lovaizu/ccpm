@@ -1,5 +1,6 @@
 // Which command of the page goes where in Claude Code, and what each is given.
-import { isText } from "../server/message";
+import * as v from "../packages/valibot.js";
+import { JsonObject, parsed, Text, Words } from "../server/message";
 import { linesIn, onDiffIn, type Cell } from "../server/thread";
 import { type Completed, type Completion, translatedOf, translateRequest } from "./translate";
 import type { Work } from "./workers";
@@ -45,13 +46,17 @@ function linesOf(params: Params): string {
   );
 }
 
-function placeOf(kind: "comment" | "reply", params: Params): string {
-  const { path } = params;
-  if (path === undefined && linesIn(params) === undefined) return "";
-  if (typeof path !== "string" || path === "") {
-    throw new Error(`a ${kind}'s "path" must be the path of a file from the repository's top`);
-  }
-  return ` on ${path}${linesOf(params)}`;
+type Kind = "comment" | "reply";
+
+// A comment on lines names their file.
+function placeOf(kind: Kind, params: Params): { path?: string; place: string } {
+  const file = `a ${kind}'s "path" must be the path of a file from the repository's top`;
+  const isOnLines = linesIn(params) !== undefined;
+  const { path } = parsed(
+    JsonObject({ path: isOnLines ? Text(file) : v.optional(Text(file)) }, file),
+    params,
+  );
+  return path === undefined ? { place: "" } : { path, place: ` on ${path}${linesOf(params)}` };
 }
 
 function selectedOf(params: Params): string {
@@ -61,21 +66,13 @@ function selectedOf(params: Params): string {
     : `\n\nThe text that the user selected on them:\n\n<selected>\n${text}\n</selected>`;
 }
 
-function commentOf(kind: "comment" | "reply", params: Params): string {
-  const { comment } = params;
-  if (typeof comment !== "string" || comment.trim() === "") {
-    throw new Error(`a ${kind}'s "comment" must be the text that the user wrote`);
-  }
-  return comment.trim();
-}
-
-function fileOf(kind: "comment" | "reply", params: Params): { path?: string; place: string } {
-  const place = placeOf(kind, params);
-  return place === "" ? { place } : { path: params.path as string, place };
+function commentOf(kind: Kind, params: Params): string {
+  const wrote = `a ${kind}'s "comment" must be the text that the user wrote`;
+  return parsed(JsonObject({ comment: Words(wrote) }, wrote), params).comment;
 }
 
 function commentWork(params: Params, id: string): Asked {
-  const { path, place } = fileOf("comment", params);
+  const { path, place } = placeOf("comment", params);
   const comment = commentOf("comment", params);
   return {
     id,
@@ -89,9 +86,9 @@ function commentWork(params: Params, id: string): Asked {
 // and the lines, so the reply names neither. The engine gives it to the worker as the coordinator's
 // message, so it says whose words it carries.
 function replyWork(params: Params, id: string): Asked {
-  const { path } = fileOf("reply", params);
-  const { thread } = params;
-  if (!isText(thread)) throw new Error('a reply\'s "thread" must be the id of its thread');
+  const { path } = placeOf("reply", params);
+  const named = 'a reply\'s "thread" must be the id of its thread';
+  const { thread } = parsed(JsonObject({ thread: Text(named) }, named), params);
   return {
     id,
     thread,

@@ -48,7 +48,7 @@ export class Workers<T extends Work> {
       if (each === work) this.#working.delete(agent);
     }
     const key = this.#queueOf(work);
-    const next = (this.#queues.get(key) as T[]).shift();
+    const next = this.#queues.get(key)?.shift();
     if (next === undefined) this.#queues.delete(key);
     return next;
   }

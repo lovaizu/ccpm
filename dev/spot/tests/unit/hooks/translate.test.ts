@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { translatedOf, translateRequest } from "../../../../../plugins/spot/hooks/translate";
 import { resultOf } from "./engine";
+import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
 
 function markdownSystemFor(language: string): string {
@@ -64,16 +65,16 @@ test("Given a paragraph of a plain-text file in English for a page in Japanese, 
 test("Given a block of spaces alone, when Haiku's request is made, then it fails, saying that the text must be the block to translate", () => {
   expect(thrown(() => translateRequest({ text: " \n", language: "ja", form: "markdown" }))).toEqual(
     {
-      type: Error,
-      message: 'a translation\'s "text" must be the block to translate',
+      type: WrongMessage,
+      message: 'a translation\'s "text" must be the block to translate, not " \\n"',
     },
   );
 });
 
 test("Given no text, when Haiku's request is made, then it fails, saying that the text must be the block to translate", () => {
   expect(thrown(() => translateRequest({ language: "ja", form: "markdown" }))).toEqual({
-    type: Error,
-    message: 'a translation\'s "text" must be the block to translate',
+    type: WrongMessage,
+    message: 'a translation\'s "text" must be the block to translate, not left out',
   });
 });
 
@@ -81,24 +82,24 @@ test("Given a language that the page doesn't show, when Haiku's request is made,
   expect(
     thrown(() => translateRequest({ text: "Run it.", language: "fr", form: "markdown" })),
   ).toEqual({
-    type: Error,
-    message: 'a translation\'s "language" must be "en" or "ja"',
+    type: WrongMessage,
+    message: 'a translation\'s "language" must be "en" or "ja", not "fr"',
   });
 });
 
 test("Given a form that the page doesn't show a block in, when Haiku's request is made, then it fails, saying that the form must be markdown or text", () => {
   expect(thrown(() => translateRequest({ text: "Run it.", language: "ja", form: "html" }))).toEqual(
     {
-      type: Error,
-      message: 'a translation\'s "form" must be "markdown" or "text"',
+      type: WrongMessage,
+      message: 'a translation\'s "form" must be "markdown" or "text", not "html"',
     },
   );
 });
 
 test("Given no form, when Haiku's request is made, then it fails, saying that the form must be markdown or text", () => {
   expect(thrown(() => translateRequest({ text: "Run it.", language: "ja" }))).toEqual({
-    type: Error,
-    message: 'a translation\'s "form" must be "markdown" or "text"',
+    type: WrongMessage,
+    message: 'a translation\'s "form" must be "markdown" or "text", not left out',
   });
 });
 
