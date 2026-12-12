@@ -12,7 +12,8 @@
               "The orchestrator's search before the plan finds rules kept outside Claude Code's own places, such as a CONTRIBUTING file or a design document, and the documents and code that a change reaches.",
               "Once the deliverables and the aim's decisions name them, the generator builds each deliverable on them from its first Round, with no change to the generator.",
               "A work so planned needs no later task to bring a README, a CHANGELOG, or an architecture document to the finished code."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
