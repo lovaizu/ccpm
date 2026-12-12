@@ -38,7 +38,7 @@
     "The README's parts on sbx and containers follow the range, as the user agreed.",
     "The logic is checked by unit tests, as the user asked.",
     "Inside sbx, where the page's port isn't published, /spot:up's answer gives one command that publishes all of 7531 to 7540, each port its own spec, as sbx's documents give several specs in one call and no range, so that one command does the once-only publish that the user agreed to.",
-    "Questions for the user, stops, and merge-ready are told to the session 'Spot本体関連IssueのWT' by SendMessage, as the user asked.",
+    "Questions for the user, stops, and merge-ready are told to the session Lovaizuのメモリーバックアップ by SendMessage, found by ListAgents each time, as the user asked.",
     "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot."
   ],
   "rn": "0.16.0"
