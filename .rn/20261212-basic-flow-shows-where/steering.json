@@ -25,9 +25,8 @@
       "task": "Make rn's design, dev/rn/architecture.md and its figures, which changes it to the basic flow of six stages, where the work stands in it, and each stage's roles, for the user to agree to on spot before any code is built on it.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "fixer"
     }
   ],
   "decisions": [
@@ -62,7 +61,8 @@
     "A user story carries the want this work started for: what the work makes for speed, such as a prototype, still goes through the design and comes out free of trivial parts.",
     "Where the flow takes the design after a prototype, the prototype's code goes through the software design and the test design, as the solution's assumption says.",
     "The stage the work stands in, and what waits for the user, come from a script's output that the orchestrator's message passes on, so that a unit test checks it rather than the prompt alone.",
-    "The work's record, with its flow at the hearing, is made as the hearing starts, so that where the work stands is known and picked up from the first question on."
+    "The work's record, with its flow at the hearing, is made as the hearing starts, so that where the work stands is known and picked up from the first question on.",
+    "A work started by an rn with no flow is picked up without stages, as that rn left it, since the work reads no old record into the new form."
   ],
   "rn": "0.16.0"
 }
