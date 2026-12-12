@@ -2,14 +2,8 @@
 // the text takes them, so that each block goes to be translated, and a comment points to its lines,
 // as a Markdown file's paragraph does.
 
-/** A block of a text file: its text, its lines joined, and its first and last lines from 1. */
 export type TextBlock = { text: string; lines: { start: number; end: number } };
 
-/**
- * Gives the blocks of the file whose lines are `lines`, in their order down the file: each run of
- * lines that holds more than space, its lines as written; or [] where it has none, as a file of
- * blank lines alone.
- */
 export function blocksOf(lines: string[]): TextBlock[] {
   const blocks: TextBlock[] = [];
   let open: TextBlock | undefined;

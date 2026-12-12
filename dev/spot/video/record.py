@@ -1,10 +1,7 @@
 """Records spot's walkthrough video: spot's page on the demo project, driven by headless Chromium.
 
-It starts spot's server on the demo project, as demo.sh makes it, and stands in for spot's mod,
-replaying the real replies of replies.json, which replies.ts got from Claude Code. It records each
-frame that Chromium paints, and what each scene does: its chapter, where the camera looks, and
-each sound. Then it films the frames as the camera moves, lays the chapters and captions over
-them, and encodes them with the sound effects of sounds.py into an MP4.
+It stands in for spot's mod, replaying the real replies of replies.json, which replies.ts got from
+Claude Code, and films the frames that Chromium paints as a camera moves over them.
 
     uv run --no-project --with playwright==1.65.3 --with pillow==12.0.0 python -I \\
         dev/spot/video/record.py <demo project> <sounds folder> <work folder> <video.mp4>
@@ -43,7 +40,6 @@ ZOOM = 1.9
 MOVE = 0.8
 # How long a chapter's title stays over the page, in seconds, while the page waits.
 CARD = 1.2
-# The video's colors: the dark page's ground, its ink, its muted ink, and spot's pink.
 GROUND, INK, MUTED, PINK = (18, 14, 17), (255, 255, 255), (205, 190, 198), (245, 116, 170)
 FONTS = Path("/usr/share/fonts/opentype/inter")
 # How each sound plays, by its file of sounds.py: where in the file it starts, in seconds, past the
@@ -59,7 +55,6 @@ SOUNDS = {
     "riser": (0.0, 2.2),
     "impact": (0.15, 1.0),
 }
-# Each scene's title, and the words under it in the band, in the scenes' order.
 TITLES = {
     "start": (
         "Start with /spot:up",

@@ -37,10 +37,6 @@ function viewOf(value: unknown): View {
   return value as View;
 }
 
-/**
- * Takes `value`, as the server tells it once the page's stream stands, for where the user stands,
- * and from then on has the server keep each change. Throws Error where it isn't one.
- */
 export function restoreView(value: unknown): void {
   current = viewOf(value);
   restored = true;
@@ -48,25 +44,15 @@ export function restoreView(value: unknown): void {
   setRestored(true);
 }
 
-/** Gives whether the page has where the user stands from the server, which `restoreView()` takes. */
 export { isRestored };
 
-/** Gives where the user stands as the page knows it now, tracked. */
 export { keptView };
 
-/**
- * Gives where the user stands with each change made so far, `keepView()`'s of this moment among
- * them, untracked, for a change that starts from it.
- */
+/** Untracked, for a change that starts from it. */
 export function viewNow(): View {
   return current;
 }
 
-/**
- * Changes where the user stands by `change`, a field set to undefined leaving it out, and has the
- * server keep it, once the page has what the server kept. Notifies the user of why where the server
- * didn't keep it.
- */
 export function keepView(change: Partial<View>): void {
   current = { ...current, ...change };
   setView(current);

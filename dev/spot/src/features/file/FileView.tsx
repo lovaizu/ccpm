@@ -240,8 +240,6 @@ function OpenSheet(props: {
     (range) => props.elementOn(range),
   );
   const selected = () => props.selectedOf(open(), openThread());
-  // The file as laid out, which the lane measures its elements' tops in, and a count of each change
-  // to its size, as a drag of a border or an edit moves the lines.
   let sheet: HTMLDivElement | undefined;
   const { observe, resized } = useResized();
   const topOf = (element: number): number => {
@@ -309,7 +307,6 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     changesOf(props.path);
     return linesOf(props.path);
   });
-  // A Markdown or an HTML file shows rendered, unless the user turned the switch to Source.
   const kind = () => kindOf(props.path);
   const isHtml = () => kind() === "html";
   const canRender = () => kind() === "markdown" || isHtml();
@@ -318,7 +315,6 @@ function OpenFile(props: { path: string; onClose: () => void }) {
   // A text file shows its lines as written, and by its paragraphs only while translated, as only a
   // paragraph goes to Haiku whole.
   const isParagraphs = () => kind() === "text" && translated();
-  // Whether Point is on, so that a click on the HTML file picks a part of it.
   const [pointing, setPointing] = createSignal(false);
   // Esc turns Point off where focus lies on the page, as the picker in the frame does where it lies
   // there.
@@ -409,7 +405,6 @@ function OpenFile(props: { path: string; onClose: () => void }) {
         const line = sheet.querySelector<HTMLElement>(`[data-line="${element}"]`);
         return line === null ? 0 : topIn(sheet, element, line);
       }}
-      // The lines that the open form or the open thread is on, up to its element.
       selectedOf={(open, thread) =>
         open?.kind === "form" ? open.range : markedOf(thread?.lines, elementOn(thread?.lines))
       }
@@ -425,8 +420,6 @@ function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElem
   );
 }
 
-// A Markdown file shows rendered, unless the user turned the switch to Source or the diff gives
-// neither side of the file whole.
 function OpenDiff(props: { path: string; onClose: () => void }) {
   const [translated, setTranslated] = createSignal(false);
   const base = createMemo(async () => (await pullRequest()).base);
@@ -440,9 +433,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
     return both === undefined ? undefined : renderedDiffOf(diff().diff, both);
   });
   const elements = () => rendered()?.elements;
-  // The rows of the diff, each unchanged line that it leaves out among them where it can expand.
   const rows = createMemo(() => rowsOf(diff().diff, diff().sides?.new));
-  // The element of each row, as the diff last showed, and a count of each time it showed.
   let rowAt = (_row: Row): HTMLElement | undefined => undefined;
   const [shown, setShown] = createSignal(0);
   const frameOf = (sheet: HTMLElement, element: number): HTMLElement | undefined => {
@@ -559,18 +550,6 @@ function NoFile() {
   );
 }
 
-/**
- * Shows the file at `path`, from the repository's top, or its pull request's diff where `onDiff` is
- * true, beside the lane of its threads, its header's x calling `onClose`; or, where `path` is
- * undefined, the file pane's header alone, beside the lane of the questions on no file. Each other
- * file, and each switch between the file and its diff, starts afresh, with no draft of a comment,
- * and as written, translation off. A Markdown file or its diff in the rendered view, and a file
- * that kindOf() of kinds.ts reads as "text", has a toggle of translation in its header. While it's
- * on, the prose shows in the page's language: a Markdown file's in the rendered view, and a text
- * file's by its paragraphs, each an element picked for a comment on its lines. While it's off, a
- * text file shows by its lines. The diff of a text file shows its lines with no toggle, and a code
- * or an HTML file, or its diff, has no toggle and stays as written.
- */
 export default function FileView(props: {
   path: string | undefined;
   onDiff: boolean;

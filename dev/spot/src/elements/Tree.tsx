@@ -1,6 +1,4 @@
-// How a tree of paths looks: folders first, the current item marked, and an item with something to
-// note carrying a count or a dot at its row's end, the pink dot of a new answer for what the user
-// acts on alone.
+// How a tree of paths looks, the pink dot of a new answer marking only what the user acts on.
 import {
   Tree as UiTree,
   TreeGroup,
@@ -97,15 +95,6 @@ function Rows(props: { items: TreeItemData[]; ends: RowEnds }) {
   );
 }
 
-/**
- * Shows `paths` as a tree named by `label`, each folder a branch that opens and closes, marking the
- * path at `current` and opening its folders. `onChoose` gets the path of each item the user opens,
- * a folder's among them. The item of each path in `counts` carries its count at its row's end, said
- * to a screen reader as `countLabel` gives it, and each other item whose path is in `marked` a gray
- * dot, said as `markLabel`; a count of 0 shows as none. Each item whose path is in `fresh` carries
- * the pink dot of a new answer, after its count, said as `freshLabel`, or, with no count, in place of
- * the gray dot, said as `holdsFreshLabel`. Each shows, goes, or changes as they do.
- */
 export default function Tree(props: {
   label: string;
   paths: string[];

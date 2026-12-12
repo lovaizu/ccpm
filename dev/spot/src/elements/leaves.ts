@@ -1,5 +1,5 @@
-// Which blocks of Markdown, as GitHub reads it, are leaves, those that hold no other block, the
-// lines of the text that a node comes from, and the line that a code block's code starts on.
+// Which blocks of Markdown, as GitHub reads it, are leaves, and the lines of the text that each
+// comes from.
 import type { Code, Nodes, Root } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
@@ -32,10 +32,6 @@ function isLeaf(node: Nodes): node is Leaf {
   return LEAVES.has(node.type);
 }
 
-/**
- * Gives the syntax tree of `text`, Markdown as GitHub reads it, its YAML front matter and its math
- * among it, as mdast names its nodes.
- */
 export function treeOf(text: string): Root {
   return fromMarkdown(text, {
     extensions: [frontmatter(["yaml"]), gfm(), math()],
@@ -43,10 +39,6 @@ export function treeOf(text: string): Root {
   });
 }
 
-/**
- * Gives the lines of the text that `node`, a node of a tree that treeOf() gives, comes from, its
- * first and its last, each counted from 1.
- */
 export function linesOf(node: Nodes): { start: number; end: number } {
   return {
     start: node.position?.start.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
@@ -54,23 +46,13 @@ export function linesOf(node: Nodes): { start: number; end: number } {
   };
 }
 
-/**
- * Gives the leaf blocks within `node`, in their order down the text, or [] where it holds none, as
- * an empty text's tree.
- */
 export function leavesIn(node: Nodes): Leaf[] {
   if (isLeaf(node)) return [node];
   return "children" in node ? node.children.flatMap(leavesIn) : [];
 }
 
-// The start of a fence, which a fenced code block opens with, and an indented one doesn't.
 const FENCE = /^(?:`{3}|~{3})/;
 
-/**
- * Gives the line of `text`, counted from 1, that the code of `code`, a code block of `text` as
- * treeOf() gives it, starts on: the line after its opening fence, or its own first line where it's
- * indented; each line of its `value` then lies on the next line of `text`.
- */
 export function codeStartOf(code: Code, text: string): number {
   const start = code.position?.start;
   if (start === undefined) return 1;
@@ -87,10 +69,6 @@ const UNRENDERED: Readonly<Record<string, string>> = {
   stl: "STL",
 };
 
-/**
- * Gives how the page draws `code`, a code block, in place of its code: `diagram` for a Mermaid
- * diagram, `formula` for a block of math, as GitHub draws each, or undefined for code.
- */
 export function drawingOf(code: Code): "diagram" | "formula" | undefined {
   const language = code.lang?.toLowerCase();
   if (language === "mermaid") return "diagram";
@@ -98,10 +76,6 @@ export function drawingOf(code: Code): "diagram" | "formula" | undefined {
   return undefined;
 }
 
-/**
- * Gives the name of what GitHub draws `code`, a code block, as, where the page shows its code in
- * place of the picture, such as GeoJSON for a map, or undefined for any other block.
- */
 export function unrenderedOf(code: Code): string | undefined {
   const language = code.lang?.toLowerCase() ?? "";
   return Object.hasOwn(UNRENDERED, language) ? UNRENDERED[language] : undefined;

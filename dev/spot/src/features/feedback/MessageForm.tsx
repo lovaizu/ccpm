@@ -52,14 +52,6 @@ function KeysHint(props: { id: string }) {
   );
 }
 
-/**
- * Shows the message `draft` in a field named by `label`, focused once shown, calling `onDraft` with
- * each change the user makes to it. A key with which the user's Claude Code submits a prompt calls
- * `onSend` where the draft holds more than spaces and no call of it is under way, so that one send
- * makes one message, and notifies the user of an Error that it throws; while no key sends, a button
- * named `sendLabel` sends in its place. A key with which Claude Code inserts a newline breaks the
- * line. Where `onCancel` is given, a Cancel button calls it, after `actions`.
- */
 export default function MessageForm(props: {
   label: string;
   draft: string;

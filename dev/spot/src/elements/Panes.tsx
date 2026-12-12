@@ -1,5 +1,4 @@
-// How panes side by side look: each scrolling its own content, or all scrolling as one, with a thin
-// rule between each two that the user drags, or moves by the arrow keys, to share the width.
+// How panes side by side look and share the width.
 import {
   createResizableController,
   Resizable,
@@ -11,14 +10,8 @@ import { createEffect, type ParentProps } from "solid-js";
 import { widthsToGive } from "./paneWidths";
 
 /**
- * Lays its `Pane`s and `PaneBorder`s out in a row across the whole of the place it's given. Each
- * pane scrolls on its own, or, where `together` is true, the row grows as tall as its tallest pane
- * and scrolls as one, so what lies side by side in the panes stays side by side, and an element
- * that sticks to the top of a pane sticks to the top of the row. Each pane whose `id` `widths`
- * names takes that width, in CSS pixels, within its bounds, once it's given, and each time it
- * changes to one that the pane doesn't already have; once the user ends a drag or a key press on a
- * border, `onWidth` is called with the id and the width, in whole CSS pixels, of each pane that
- * `widths` names.
+ * Where `together` is true, the panes scroll as one, so what lies side by side in them stays side
+ * by side.
  */
 export function Panes(
   props: ParentProps<{
@@ -68,12 +61,6 @@ export function Panes(
   );
 }
 
-/**
- * A pane showing `children` that starts at `size`, a percentage of the row's width as a number or
- * a string in `%`, `px` or `rem`, or takes what the panes with a size leave, and that the user
- * resizes no narrower than `min` and no wider than `max`. `id`, the element's id, names it to
- * `Panes`'s `widths`.
- */
 export function Pane(
   props: ParentProps<{
     id?: string;
@@ -96,7 +83,6 @@ export function Pane(
   );
 }
 
-/** The rule between the panes beside it, named by `label` to screen readers, as `Resize files`. */
 export function PaneBorder(props: { label: string }) {
   return (
     <ResizableHandle

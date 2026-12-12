@@ -2,11 +2,6 @@
 import type { JSX } from "@solidjs/web";
 import { t } from "../i18n/language";
 
-/**
- * A button showing `lines.start`, the first of the lines, counted from 1, that its element comes
- * from, named `Line 5` or `Lines 5-9`, in the language in use, to screen readers, and pressed while
- * `selected`. `onClick` runs on a press, with its event. `class` places it in the margin.
- */
 export default function LineNumber(props: {
   lines: { start: number; end: number };
   selected: boolean;

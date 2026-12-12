@@ -1,5 +1,4 @@
-// Where each part of the page sits: the header, the files at the side, at the width the user picked,
-// and the page the address names in the rest.
+// Where each part of the page sits.
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { createMemo, Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
 import CopiedNotice from "../elements/CopiedNotice";

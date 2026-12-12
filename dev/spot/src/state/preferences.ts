@@ -18,10 +18,8 @@ import { showError } from "./notices";
 // them.
 import type { Preferences } from "../../../../plugins/spot/server/preferences";
 
-/** A pane whose width the user picks: the file tree, or the lane of threads. */
 export type PaneName = "files" | "lane";
 
-/** A scheme that the user picks: the system's, light, or dark. */
 export type SchemeName = NonNullable<Preferences["scheme"]>;
 
 const SCHEMES: readonly SchemeName[] = ["system", "light", "dark"];
@@ -44,8 +42,8 @@ let current: Preferences = {};
 let isRestored = false;
 
 /**
- * The page's color scheme, as UI SDK's color scheme keeps it: once given to `Preferences`, it puts
- * `data-color-scheme` on `<html>`, by which App.css picks each token's light or dark value.
+ * Once given to `Preferences`, UI SDK puts `data-color-scheme` on `<html>`, by which App.css picks
+ * each token's light or dark value.
  */
 export const scheme = createColorScheme({ global: true });
 
@@ -71,11 +69,6 @@ function prefer(change: Preferences): void {
   keep("/api/preferences", current).catch(showError);
 }
 
-/**
- * Takes `value`, as the server tells it once the page's stream stands, for the user's preferences,
- * shows the scheme and the language that the user picked, where they did, and from then on has the
- * server keep each change. Throws Error where it isn't preferences.
- */
 export function restorePreferences(value: unknown): void {
   const kept = preferencesOf(value);
   current = kept;
@@ -85,7 +78,6 @@ export function restorePreferences(value: unknown): void {
   setLanguage(kept.language);
 }
 
-/** Gives the scheme that the header's button turns to from `name`: Light, Dark, then System. */
 export function nextScheme(name: SchemeName): SchemeName {
   return (
     SCHEMES[(SCHEMES.indexOf(name) + 1) % SCHEMES.length] ??
@@ -93,10 +85,6 @@ export function nextScheme(name: SchemeName): SchemeName {
   );
 }
 
-/**
- * Gives the scheme in use, the system's until the user picks another, and the function that turns
- * the page to the next one, as `nextScheme()` gives it, kept by the server.
- */
 export function useScheme(): [inUse: () => SchemeName, turn: () => void] {
   const state = usePreference(scheme);
   const inUse = () => state().value;
@@ -110,11 +98,6 @@ export function useScheme(): [inUse: () => SchemeName, turn: () => void] {
   ];
 }
 
-/**
- * Gives the language in use, the browser's until the user picks another, and the function that
- * turns the page to the next one, as `nextLanguage()` of i18n/language.ts gives it, kept by the
- * server.
- */
 export function useLanguage(): [inUse: () => LanguageName, turn: () => void] {
   return [
     language,
@@ -149,15 +132,10 @@ export function useModel(): [inUse: () => ModelName, turn: () => void] {
   ];
 }
 
-/**
- * Gives the width, in CSS pixels, that the user picked for the pane `pane`, or undefined until they
- * pick one, tracked.
- */
 export function widthOf(pane: PaneName): number | undefined {
   return preferences()[pane];
 }
 
-/** Keeps `width`, in CSS pixels, as the width that the user picked for the pane `pane`. */
 export function keepWidth(pane: PaneName, width: number): void {
   prefer({ [pane]: width });
 }

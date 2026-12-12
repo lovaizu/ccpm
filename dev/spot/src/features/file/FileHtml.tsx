@@ -20,16 +20,6 @@ function pathAt(address: string, frameAddress: string): string | undefined {
   }
 }
 
-/**
- * Shows the HTML file at `path`, from the repository's top, as a browser shows it, in a frame that
- * fills the rest of the height of the box it lies in, a box laid out as a column. While `pointing`
- * is true, a click in the frame picks a part, and calls `onPick` with the marks of the part and of
- * each element that holds it, nearest first, and the source of the file that the frame shows, as
- * htmlPicker.ts gives them; a pick, or Esc in the frame, calls `onStop`, as the picker turns Point
- * off. Once the server tells a change to the file, or to a file that the frame loaded from the
- * repository, a new frame shows the file, at the # that the address had and with each part
- * scrolled to where the user had it.
- */
 export default function FileHtml(props: {
   path: string;
   pointing: boolean;
@@ -43,15 +33,11 @@ export default function FileHtml(props: {
   const send = (message: unknown) => frame?.contentWindow?.postMessage(message, "*");
   const tell = (on: boolean) => send(pointMessage(on));
   createEffect(() => props.pointing, tell);
-  // Each file that the frame shows or loaded from the repository, with how many changes to it the
-  // server had told as the frame last loaded it.
   const [used, setUsed] = createSignal<ReadonlyMap<string, number>>(
     untrack(() => new Map([[props.path, changesOf(props.path)]])),
   );
   // The frame to show, by the # of its address; a new one for each time the file shows again.
   const [showing, showAgain] = createSignal({ hash: "" });
-  // Whether the page has asked the picker where the user is, and where they had scrolled the
-  // file's parts, as the picker told it, until the new frame scrolls them back.
   let asked = false;
   let scrollsBack: unknown;
   createEffect(

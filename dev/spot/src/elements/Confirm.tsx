@@ -1,6 +1,5 @@
-// How a question looks that the page asks before an action it can't undo: a dialog over the dimmed
-// page, the question as its title, and Cancel beside the answer that agrees, filled with the spot's
-// pink, as UI SDK's alert dialog does.
+// How a question looks that the page asks before an action it can't undo, as UI SDK's alert dialog
+// does.
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -12,21 +11,15 @@ import {
 import { t } from "../i18n/language";
 import { buttonClass } from "./Button";
 
-/** A question: its `title` and the agreeing answer. */
 export type Question = { title: string; agree: string };
 
-/** What asks a question of `Confirm`: called with a question, it resolves whether the user agreed. */
 export type Asker = ReturnType<typeof createConfirm<Question>>;
 
-/** Makes an `Asker` for a `Confirm`, once, as a component starts. */
+/** Called once, as a component starts. */
 export function createAsker(): Asker {
   return createConfirm<Question>();
 }
 
-/**
- * The dialog that shows each question that `asker` asks, one at a time, and resolves it true where
- * the user presses its agreeing answer, and false for Cancel or Escape.
- */
 export default function Confirm(props: { asker: Asker }) {
   return (
     <AlertDialog controller={props.asker.controller}>

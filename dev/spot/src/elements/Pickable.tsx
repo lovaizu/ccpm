@@ -3,13 +3,7 @@
 import type { ParentProps } from "solid-js";
 import LineNumber from "./LineNumber";
 
-/**
- * The kinds of element, each with its number placed its own way: `line`, a line of a file, its
- * number beside it in a row; `block`, a block of rendered Markdown, its number in the file's margin
- * and its corners rounded; `code`, a line of a rendered code block, its number in the file's margin,
- * square as a line is, and a line tall where it's empty; `cell`, a cell of a rendered table, with
- * no number, as it's a part of its row's line, filling its cell.
- */
+/** A `cell` of a rendered table takes no number, as it's a part of its row's line. */
 type Kind = "line" | "block" | "code" | "cell";
 
 // The frame of each kind. A line's glow reaches over the lines beside it, so the line lies above
@@ -29,14 +23,8 @@ const CONTENT: Record<Kind, string> = {
 };
 
 /**
- * Shows `children` as an element of the kind `kind`, `line` where it's not given, that comes from
- * `lines`, counted from 1, its number, as LineNumber shows it, placed as its kind places it: beside
- * it, or at the left of the nearest box placed around it, level with its top, as for an element
- * whose margin is the file's. A press on the number, or on `children` where it ends no drag that
- * selects text, so that such a drag leaves its text to copy, calls `onPick` with the event; a press
- * on an element inside `children` picks that one alone. While `selected` is true, it takes the
- * `mark` and its number the pink. Its frame carries `data-line` with `lines.start`, so what lies
- * beside the file finds where the element is.
+ * A press that ends a drag selecting text picks nothing, so that the drag leaves its text to copy.
+ * The frame carries `data-line`, so what lies beside the file finds where the element is.
  */
 export default function Pickable(
   props: ParentProps<{
