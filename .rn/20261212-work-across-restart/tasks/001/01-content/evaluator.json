@@ -1,0 +1,85 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// What the page is still to hear of each work while no server runs, and which works the next server",
+        "// of the session leaves under way, so that a work goes on across /spot:dn and /spot:up."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "  took(id: string): void {",
+        "  ended(id: string): void {",
+        "  keep(post: Post): void {",
+        "  takeKept(): Post[] {",
+        "  working(): string[] {",
+        "  // What the toast names where the post doesn't reach the page.",
+        "  /** The comments and replies whose work the mod still runs, from the server before. */"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "  if (state.running === undefined) {",
+        "    state.untold.keep(post);",
+        "    SPOT_WORKING: state.untold.working().join(\",\"),",
+        "  await tellKept($, state);",
+        "        if (isWorking(exchange) && !working.includes(exchange.id)) {",
+        "    return [...new Set([...this.#working, ...this.#kept.map(({ message }) => message.id)])];"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "  // A card that the last run left open doesn't reach this run, nor does its work, unless the mod",
+        "  // still runs it and tells this run how it goes on.",
+        "  // A work whose end is kept stays under way until the next server hears that end."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "test(\"Given a comment's worker at work, when /spot:dn runs, the worker writes to its thread and reports done, and /spot:up runs, then the next server starts told that the comment still runs and hears the message and then the state done\", async () => {",
+        "test(\"Given threads that the last run left with two comments being done, when the server starts told that the mod still runs one, then that one stays as it stood, and the other is done and failed\", () => {",
+        "test(\"Given two works that the mod still runs, when settingsOf reads SPOT_WORKING, then it gives their ids in order\", () => {",
+        "test(\"Given SPOT_WORKING with an empty id between two, when settingsOf reads it, then it refuses, naming the form it takes\", () => {",
+        "test(\"Given a work that ended while no server ran, when the next server is to start, then the work is under way until that server hears its end\", () => {",
+        "test(\"Given a message and then an end kept, when they're taken, then they come in that order and none stays kept\", () => {"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  await engine.raise(\"tool.call mcp__spot__thread\", eventOf(\"tool.run, thread of a worker\"));",
+        "  await engine.raise(\"agent.report\", eventOf(\"agent.report, a worker\"));",
+        "  const threads = new Threads(kept, working, (event, data) =>"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "  expect([toldWhileDown, spawned.env.SPOT_WORKING, threadPostsFrom(engine, upAgain)]).toEqual([",
+        "  expect(threads.all()).toEqual([",
+        "  expect([untold.takeKept(), untold.takeKept()]).toEqual([[SAID, DONE], []]);"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "(cd dev/checks/typescript && bun install --frozen-lockfile)",
+        "bun run --cwd dev/spot test"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "  if (working.includes(\"\")) {",
+        "      `SPOT_WORKING must be empty or the ids of comments and replies separated by commas, not \"${listed}\"`,"
+      ]
+    }
+  ],
+  "more": []
+}

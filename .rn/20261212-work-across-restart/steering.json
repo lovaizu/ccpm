@@ -22,8 +22,8 @@
       "task": "Carry a comment's work across /spot:dn and /spot:up in one session, the usual case alone: the mod keeps, in order, each message, state, and ending for the page while no server runs; the next server it starts learns which works still run and leaves those as they stand, failing only the rest as now; and the mod then hands it what it kept, in order. A unit test holds that case, plugins/spot/dist is built from the source as dev/spot/README.md says, and spot's CHANGELOG says the change in one Fixed line under Unreleased.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "refactorer",
+      "evaluated": 1
     }
   ],
   "decisions": [
