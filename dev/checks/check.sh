@@ -1,14 +1,9 @@
 #!/bin/sh
-# The checks that CI and the hook before each push run.
+# The checks that take seconds, which CI and the hook before each push run, so that a push waits
+# only for them. The tests take minutes, so they lie in tests.sh, which CI runs.
 set -e
 . dev/checks/scripts/findings.sh
-scratch="$(mktemp -d)"
-trap 'rm -r "$scratch"' EXIT
-# A shell stopped by a signal, as when a person stops a push or a tool times it out, skips the trap
-# on exit.
-for stop in INT TERM HUP; do
-  trap "rm -r \"\$scratch\"; trap - EXIT $stop; kill -s $stop \$\$" $stop
-done
+. dev/checks/scripts/scratch.sh
 
 # The Python tools take their settings from pyproject.toml, by its path, as none of them finds it
 # from the top of the repository.
@@ -102,24 +97,6 @@ python3 dev/checks/scripts/standalone.py check
 # A Mermaid diagram GitHub can't parse shows as an error in its place, unseen until someone opens
 # the page, so Mermaid's own parser parses each.
 sh dev/checks/mermaid/mermaid.sh
-
-# A behavior that no test checks can break unseen, so the tests run every line and branch of what
-# pyproject.toml has coverage count. pyproject.toml's testpaths begin at the top of the repository.
-COVERAGE_FILE="$scratch/.coverage" coverage run --rcfile="$python" -m pytest -c "$python" \
-  --rootdir . -q -n auto -p no:cacheprovider
-COVERAGE_FILE="$scratch/.coverage" coverage combine --rcfile="$python" -q
-COVERAGE_FILE="$scratch/.coverage" held tests coverage report --rcfile="$python"
-
-# spot's unit tests run every line and branch of spot's code, as dev/spot/tests/README.md says.
-SPOT_COVERAGE="$scratch/spot" bun run --cwd dev/spot --silent test
-held tests bun dev/spot/tests/coverage/report.ts "$scratch/spot"
-
-# The report of spot's E2E test decides whether its cases held, as dev/spot/tests/e2e/README.md
-# says, so it runs whether or not Playwright passed, to say which Then failed and where its record
-# shows it.
-SPOT_E2E_RECORDS="$scratch/e2e" dev/spot/node_modules/.bin/playwright test \
-  -c dev/spot/tests/e2e || :
-bun dev/spot/tests/e2e/report.ts "$scratch/e2e"
 
 if ! command -v claude >/dev/null 2>&1; then
   echo "check.sh: can't check the manifests and the mods' types, as claude is missing. Fix: run" \

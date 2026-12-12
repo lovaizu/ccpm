@@ -19,6 +19,7 @@ dev = [
   # On Python 3.9, pytest 8.4.2 keeps GHSA-6w46-j5rx-g56g, as no fixed release runs there. The risk
   # stays in the checks, which users never run.
   "pytest>=8.4",
+  "pytest-picked>=0.5.1",
   "pytest-xdist>=3.8.0",
   "ruff>=0.17.2",
   "vulture>=2.14",
