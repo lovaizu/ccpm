@@ -49,14 +49,6 @@
   },
   "tasks": [
     {
-      "id": "026",
-      "task": "Cut the comments and docstrings of plugins/spot/'s code, hooks/, scripts/, and server/, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
-      "kind": "code",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
-    },
-    {
       "id": "027",
       "task": "Cut the comments of dev/spot/'s page and tooling, src/, scripts/, video/'s code, and its configuration files, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
       "kind": "code",
@@ -66,9 +58,9 @@
       "id": "028",
       "task": "Cut the comments and docstrings of the tests under dev/spot/tests/ by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
       "kind": "test-implementation",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
+      "next": "fixer",
+      "evaluated": 2,
+      "entry": "03-fix"
     }
   ],
   "decisions": [
