@@ -795,7 +795,6 @@ test("Given a comment being done, when the page stops it and the mod pulls, then
   ]);
 });
 
-// The page's stop of the thread `id`, and what the mod pulls after it, once the server has stopped.
 async function stopped(server: Server, id: string): Promise<unknown[]> {
   const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: "POST" }));
   const pulled = await (await server.tell("/commands")).json();

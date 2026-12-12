@@ -2,12 +2,10 @@
 // work belongs to: one at a time on each file, in the order they came, as two workers that change
 // one file at once may write over each other's change, and at once across files.
 
-// `path` runs from the repository's top, and is left out for a comment on no file.
+// `path` runs from the repository's top.
 export type Work = { id: string; thread: string; path?: string };
 
 export class Workers<T extends Work> {
-  // The works that wait on each file, by the file's queue; a file has a queue while a work runs on
-  // it.
   #queues = new Map<string, T[]>();
   #working = new Map<string, T>();
   #agents = new Map<string, string>();

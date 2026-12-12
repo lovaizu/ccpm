@@ -25,7 +25,7 @@ import {
 import { keptView, restoreView } from "../../../../src/state/view";
 import { rejected, thrown } from "../../thrown";
 
-// The threads of the recorded stream: one on README.md, answered, and its reply being done.
+// The threads of the recorded stream.
 const [READY] = dataOf("GET /api/events, with work kept, then 10 seconds with nothing told");
 const ANSWERED: Thread = {
   id: "t1",

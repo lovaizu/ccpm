@@ -17,8 +17,6 @@ import {
 const PROMPT = "A comment from spot's page on README.md, line 3:\n\nWhy does this line say 41?";
 const NOTE = eventOf("agent.report, a worker").text;
 const CONSUMED = { consumed: "spot took the worker's report for the page and the session" };
-// A comment on another file and a reply to the record's comment, as the server hands each to the
-// mod.
 const ON_CALC = "0d7f3c2a-8b9e-4f1d-a6c5-3e2b1a0f9d8c";
 const CALC_COMMENT = {
   id: ON_CALC,
@@ -35,7 +33,7 @@ const REPLIED = { to: { agentId: WORKER }, text: "The user's reply in the thread
 // A worker of the engine's own that spot never started.
 const OTHERS = eventOf("agent.report, the subagent");
 
-// The worker reports, its note reaching the session; the hook has returned once this settles.
+// The hook has returned once this settles.
 async function reports(engine: Engine): Promise<unknown> {
   engine.answer("session.append", "session.append, a note");
   const reported = await engine.raise("agent.report", eventOf("agent.report, a worker"));
@@ -43,7 +41,6 @@ async function reports(engine: Engine): Promise<unknown> {
   return reported;
 }
 
-// The record's comment's worker reported, and took a reply to its thread.
 async function replyTaken(): Promise<Engine> {
   const engine = await started();
   await up(engine);

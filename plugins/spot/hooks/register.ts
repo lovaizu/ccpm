@@ -1,8 +1,4 @@
-// How spot meets the Claude Code session: the tools of /spot:up and /spot:dn, and of the workers,
-// the server's start again as the session resumes, the way each command of the page goes to
-// Claude Code, each comment and reply to a worker, and the page's stop of a thread's work to that
-// work, the way each worker's messages, permission requests, and state go back to the server, and
-// each worker's handover note to the main loop.
+// How spot meets the Claude Code session.
 import type { AgentReportInput, EngineInterface, HttpResponse, Register, Timer } from "claude-code";
 import { isEveryAddress } from "../server/every";
 import { WrongMessage } from "../server/message";
@@ -162,7 +158,6 @@ function postEnding($: EngineInterface, state: State, id: string, ending: Ending
   return postToPage($, state, "/endings", { id, ...ending }, "how a worker's work ended");
 }
 
-// None where the user keeps the session's model.
 async function modelOf($: EngineInterface, socket: string): Promise<{ model?: string }> {
   const answered = await $.http.fetch(`${SOCKET_URL}/model`, { socketPath: socket });
   const { model } = JSON.parse(answered.text) as { model?: unknown };
@@ -186,8 +181,7 @@ async function spawnWorker(
   return undefined;
 }
 
-// The worker of the reply's thread goes on in the conversation that it ended with. Its turn starts
-// before the send resolves, so it counts as working on the reply first.
+// The worker's turn starts before the send resolves, so it counts as working on the reply first.
 async function sendReply(
   $: EngineInterface,
   state: State,
@@ -284,8 +278,7 @@ async function runCommand(
   });
 }
 
-// A worker that the user stops tells the page so as it reports, and the mod tells the page of each
-// comment or reply that waited.
+// A worker that the user stops tells the page so itself as it reports.
 function stopWork($: EngineInterface, state: State, ids: string[]): void {
   for (const agentId of state.workers.agentsOn(ids)) {
     void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
@@ -510,10 +503,9 @@ export const register: Register = (on) => {
     }
   });
 
-  // A permission request of a worker's call shows as a card in its thread. The terminal's dialog,
-  // where Claude Code shows one, stays open beside it, and the first answer counts: the page's,
-  // returned while the dialog is open, closes it. A hook beneath that decides settles the request,
-  // with no card.
+  // The terminal's dialog, where Claude Code shows one, stays open beside the card, and the first
+  // answer counts: the page's, returned while the dialog is open, closes it. A hook beneath that
+  // decides settles the request, with no card.
   on("classic.PermissionRequest", async ($, e, next) => {
     const beneath = await next(e);
     const call = [...state.calls].find(

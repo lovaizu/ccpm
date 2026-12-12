@@ -1,5 +1,4 @@
-// Which command of the page goes where in Claude Code: to a worker, to one of Claude Code's slash
-// commands, to a script of scripts/, or to a model, and what each is given.
+// Which command of the page goes where in Claude Code, and what each is given.
 import { isText } from "../server/message";
 import { linesIn, onDiffIn, type Cell } from "../server/thread";
 import { type Completed, type Completion, translatedOf, translateRequest } from "./translate";
@@ -8,21 +7,10 @@ import type { Work } from "./workers";
 /** A command's parameters, as the page sent them. */
 export type Params = Record<string, unknown>;
 
-/**
- * A comment or reply of the page as its worker takes it: with `prompt`, a comment's, which a new
- * worker starts on, or with `reply`, which goes to the worker of its thread.
- */
+/** A comment or reply of the page as its worker takes it. */
 export type Asked = Work & ({ prompt: string } | { reply: string });
 
-/**
- * Where a command goes: `worker` gives `work(params, id)`, `id` being the command's, to a worker,
- * `work` throwing Error, naming what it takes, for parameters in another form; `slash` runs Claude
- * Code's slash command `/<name>` with no arguments, as the user would type it, once the session is
- * idle; `script` runs `bun scripts/<script>.ts` with the parameters as JSON on its standard input,
- * its standard output, as JSON, being the result; `model` runs one completion of `request(params)`
- * through the session's own client, which counts toward the session's cost, `result` of its reply
- * being the result.
- */
+/** `model` runs through the session's own client, which counts toward the session's cost. */
 export type Route =
   | { to: "worker"; work: (params: Params, id: string) => Asked }
   | { to: "slash"; name: string }
@@ -66,7 +54,6 @@ function placeOf(kind: "comment" | "reply", params: Params): string {
   return ` on ${path}${linesOf(params)}`;
 }
 
-// The selected text goes after the first line, which names the file and the lines.
 function selectedOf(params: Params): string {
   const text = linesIn(params)?.text;
   return text === undefined

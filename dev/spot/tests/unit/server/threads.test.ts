@@ -27,7 +27,6 @@ const COLOR = {
   recommended: "Red",
 };
 
-// A message that a worker wrote, as the server keeps it under an id of its own.
 const SAID = { id: "m1", text: "Because." };
 
 const LEFT = "spot's server stopped before the work ended.";
@@ -630,7 +629,6 @@ test("Given no thread holds the id, when a permission request of it is ended, th
   expect(threads.endPermission("c1", "p1", "allow")).toBe(false);
 });
 
-// A thread on line 2 of a.md, whose comment is done, before its reply.
 const ON_LINE_2 = { id: "t1", path: "a.md", lines: { start: 2, end: 2 } };
 const DONE = { id: "t1", comment: "Why?", state: "done" as const, messages: [SAID] };
 

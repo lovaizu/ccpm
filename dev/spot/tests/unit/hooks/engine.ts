@@ -92,7 +92,6 @@ export type Engine = {
   raise: (name: string, e: unknown, next?: (e: unknown) => unknown) => Promise<unknown>;
   /** Runs, once, each timer that `$.clock.every` set and that wasn't cancelled. */
   tick: () => void;
-  /** Runs each timer that `$.clock.after` set and that wasn't cancelled, as its time has come. */
   elapse: () => void;
   /** Gives each call of `call`'s arguments, in order. */
   argsOf: (call: string) => unknown[][];

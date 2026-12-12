@@ -10,7 +10,6 @@ const OTHER_ON_NO_FILE = { id: "q2", thread: "q2" };
 const REPLY_ON_NO_FILE = { id: "r1", thread: "q1" };
 const REPLY_ON_README = { id: "r2", thread: "c1", path: "README.md" };
 
-// The worker a1 at work on README.md, and a2 on calc.py.
 function atWorkOnTwoFiles(): Workers<Work> {
   const workers = new Workers<Work>();
   workers.take(ON_README);

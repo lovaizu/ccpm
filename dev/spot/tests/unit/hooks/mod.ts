@@ -1,6 +1,4 @@
-// spot's mod as the tests of its hooks drive it, on the double of Claude Code's engine: a session
-// started, /spot:up run, the page's commands pulled, a comment's worker started, and what the mod
-// posted to the server.
+// spot's mod as the tests of its hooks drive it, on the double of Claude Code's engine.
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { engineFor, eventOf, settle, type CallName, type Engine } from "./engine";
 
@@ -63,10 +61,8 @@ export async function pull(engine: Engine, pulled: CallName): Promise<void> {
 /** The comment of the record "http.fetch, the commands, a comment", by its command's id. */
 export const COMMENT = "16327cd5-aec0-48d6-8720-7627ac96265f";
 
-/** A second comment on the file of the record's comment, by its command's id. */
 export const NEXT = "5b0c1e7e-1f6a-4a3f-9d3e-2c1b0a9f8e7d";
 
-/** The second comment as the server hands it to the mod. */
 export const NEXT_COMMENT = {
   id: NEXT,
   command: "comment",
@@ -76,20 +72,12 @@ export const NEXT_COMMENT = {
 /** The worker that the engine starts for a comment, by its agentId. */
 export const WORKER = "ad39d4618642b2225";
 
-/**
- * Has the server answer the mod's ask for the workers' model with `chosen`, `{}` where the page
- * keeps the session's.
- */
 export function chooseModel(engine: Engine, chosen: { model?: string } = {}): void {
   engine.answerWith("http.fetch /model", "http.fetch, the commands, none", {
     text: JSON.stringify(chosen),
   });
 }
 
-/**
- * Has the mod pull the commands `commands`, each `{ id, command, params }` as the server hands it
- * to the mod.
- */
 export async function pullCommands(engine: Engine, commands: unknown[]): Promise<void> {
   engine.answerWith("http.fetch /commands", "http.fetch, the commands, none", {
     text: JSON.stringify(commands),
@@ -98,9 +86,6 @@ export async function pullCommands(engine: Engine, commands: unknown[]): Promise
   await settle();
 }
 
-/**
- * Has the comment of the record come from the page, and its worker start in the session's model.
- */
 export async function commentWorking(engine: Engine): Promise<void> {
   chooseModel(engine);
   engine.answer("agent.spawn", "agent.spawn, a worker started");

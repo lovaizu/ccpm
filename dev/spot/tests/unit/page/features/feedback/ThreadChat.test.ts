@@ -163,7 +163,6 @@ const COLOR = {
   recommended: "Blue",
 };
 
-// The comment done, its worker having written a first word, then a card.
 const CARDED: Thread = {
   ...ASKED,
   exchanges: [
@@ -193,7 +192,6 @@ test("Given a comment done whose worker wrote a first word and then a card, when
   ]);
 });
 
-// The comment done, its worker having written a first word, then asked to edit, then its result.
 const PERMITTED: Thread = {
   ...ASKED,
   exchanges: [
