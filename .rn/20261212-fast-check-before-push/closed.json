@@ -8,6 +8,14 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make dev/spot/tests/e2e/README.md's way to run the E2E test set up the Chromium it plays in, as the hook before each push no longer installs it.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

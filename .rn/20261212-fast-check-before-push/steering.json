@@ -13,7 +13,7 @@
               "A push that changes spot's page or a Python test runs the unit tests of what it changed.",
               "CI still runs every test, coverage, and the E2E test on each push."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
