@@ -1,4 +1,4 @@
-import { asked, replyWithId, settle } from "../../browser";
+import { asked, commandIdAt, replyTimes, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
 import { flush } from "solid-js";
@@ -8,18 +8,19 @@ import type { LineRange } from "../../../../../src/state/feedback";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { mount } from "./mount";
 
-const FIRST = "00000000-0000-4000-8000-000000000001";
-const SECOND = "00000000-0000-4000-8000-000000000002";
+// The page asks for the translation of each paragraph in turn.
+const FIRST = 0;
+const SECOND = 1;
 
 async function show(
   lines: string[],
-  ids: string[],
+  paragraphs: number,
   onPick: (range: LineRange) => void = () => {},
 ): Promise<HTMLElement> {
   setLanguage("en");
   flush();
   open();
-  for (const id of ids) replyWithId("POST /api/commands, tree", id);
+  replyTimes("POST /api/commands, tree", paragraphs);
   return mount(() =>
     createComponent(FileText, { path: "docs/notes.txt", lines, selected: undefined, onPick }),
   );
@@ -33,12 +34,12 @@ function paragraphsOf(sheet: HTMLElement): Array<[string | null, string]> {
 }
 
 test("Given a plain-text file in Japanese on a page in English, when it opens, then its paragraphs show as written, and the page asks for the translation of each", async () => {
-  const sheet = await show(["一行目と", "二行目です。", "", "次の段落です。"], [FIRST, SECOND]);
+  const sheet = await show(["一行目と", "二行目です。", "", "次の段落です。"], 2);
   const shown = paragraphsOf(sheet);
   const params = asked.map(({ body }) => JSON.parse(body ?? "{}"));
   // So that no command waits into the next case.
-  settleResult(FIRST, { text: "The first line and\nthe second." });
-  settleResult(SECOND, { text: "The next paragraph." });
+  settleResult(commandIdAt(FIRST), { text: "The first line and\nthe second." });
+  settleResult(commandIdAt(SECOND), { text: "The next paragraph." });
   await settle();
   expect([shown, params]).toEqual([
     [
@@ -56,9 +57,9 @@ test("Given a plain-text file in Japanese on a page in English, when it opens, t
 });
 
 test("Given the translations of a plain-text file's paragraphs, when they come, then each paragraph shows its translation on the lines it comes from", async () => {
-  const sheet = await show(["最初の段落です。", "", "二つ目の段落です。"], [FIRST, SECOND]);
-  settleResult(FIRST, { text: "The first paragraph." });
-  settleResult(SECOND, { text: "The second paragraph." });
+  const sheet = await show(["最初の段落です。", "", "二つ目の段落です。"], 2);
+  settleResult(commandIdAt(FIRST), { text: "The first paragraph." });
+  settleResult(commandIdAt(SECOND), { text: "The second paragraph." });
   await settle();
   flush();
   expect(paragraphsOf(sheet)).toEqual([
@@ -68,12 +69,12 @@ test("Given the translations of a plain-text file's paragraphs, when they come, 
 });
 
 test("Given a plain-text file in English on a page in English, when it opens, then its paragraphs show as written, and the page asks for no translation", async () => {
-  const sheet = await show(["Read it as written."], []);
+  const sheet = await show(["Read it as written."], 0);
   expect([paragraphsOf(sheet), asked]).toEqual([[["1", "Read it as written."]], []]);
 });
 
 test("Given a plain-text file of blank lines alone, when it opens, then the page says that the file is empty", async () => {
-  const sheet = await show(["", ""], []);
+  const sheet = await show(["", ""], 0);
   expect([sheet.querySelector("[data-line]"), sheet.textContent]).toEqual([
     null,
     "This file is empty.",
@@ -82,7 +83,7 @@ test("Given a plain-text file of blank lines alone, when it opens, then the page
 
 test("Given a plain-text file open, when a paragraph is pressed, then the pick names the lines it comes from", async () => {
   const picks: LineRange[] = [];
-  const sheet = await show(["Its first line,", "and its second.", "", "Another."], [], (range) =>
+  const sheet = await show(["Its first line,", "and its second.", "", "Another."], 0, (range) =>
     picks.push(range),
   );
   sheet.querySelector<HTMLElement>('[data-line="1"] p')?.click();

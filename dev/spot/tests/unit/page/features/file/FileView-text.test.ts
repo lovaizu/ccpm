@@ -1,4 +1,4 @@
-import { asked, idOf, reply, replyWithId, settle } from "../../browser";
+import { asked, commandIdAt, reply, replyTimes, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
@@ -17,16 +17,16 @@ async function after(act: () => void): Promise<void> {
   flush();
 }
 
-const PARAGRAPH = "00000000-0000-4000-8000-000000000001";
-const SECOND = "00000000-0000-4000-8000-000000000002";
+// The page asks for the file's lines first, then for the translation of each paragraph in turn.
+const PARAGRAPH = 1;
+const SECOND = 2;
 
-async function show(path: string, lines: string[], ids: string[] = []): Promise<void> {
+async function show(path: string, lines: string[], paragraphs = 0): Promise<void> {
   setLanguage("en");
   open();
-  reply("POST /api/commands, tree");
-  for (const id of ids) replyWithId("POST /api/commands, tree", id);
+  replyTimes("POST /api/commands, tree", 1 + paragraphs);
   page = await mount(() => createComponent(FileView, { path, onDiff: false, onClose: () => {} }));
-  settleResult(idOf("POST /api/commands, tree"), { lines });
+  settleResult(commandIdAt(0), { lines });
   await after(() => {});
 }
 
@@ -60,17 +60,13 @@ test.each(["docs/notes.txt", "logs/run.log", "NOTES"])(
 );
 
 test("Given a text file in Japanese shown, when the user turns translation on, then each paragraph shows on the lines it comes from, and goes to be translated", async () => {
-  await show(
-    "logs/run.log",
-    ["一行目と", "二行目です。", "", "次の段落です。"],
-    [PARAGRAPH, SECOND],
-  );
+  await show("logs/run.log", ["一行目と", "二行目です。", "", "次の段落です。"], 2);
   asked.length = 0;
   await after(() => toggle()?.click());
   const now = shown();
   // So that no translation waits into the next case.
-  settleResult(PARAGRAPH, { text: "The first line and\nthe second." });
-  settleResult(SECOND, { text: "The next paragraph." });
+  settleResult(commandIdAt(PARAGRAPH), { text: "The first line and\nthe second." });
+  settleResult(commandIdAt(SECOND), { text: "The next paragraph." });
   expect(now).toEqual({
     lines: [],
     paragraphs: [
@@ -90,9 +86,9 @@ test("Given a text file in Japanese shown, when the user turns translation on, t
 });
 
 test("Given a text file translated, when the user turns translation off, then its lines show as written again", async () => {
-  await show("NOTES", ["日本語の段落です。"], [PARAGRAPH]);
+  await show("NOTES", ["日本語の段落です。"], 1);
   await after(() => toggle()?.click());
-  settleResult(PARAGRAPH, { text: "A paragraph in Japanese." });
+  settleResult(commandIdAt(PARAGRAPH), { text: "A paragraph in Japanese." });
   await after(() => {});
   await after(() => toggle()?.click());
   expect([shown().lines, shown().paragraphs, shown().toggle]).toEqual([
@@ -110,9 +106,7 @@ test("Given a code file in Japanese picked, when the page shows it, then it show
 test("Given a text file translated, when the user picks another text file, then the other shows its lines as written with translation off, and none of it goes to be translated", async () => {
   setLanguage("en");
   open();
-  reply("POST /api/commands, tree");
-  replyWithId("POST /api/commands, tree", PARAGRAPH);
-  reply("POST /api/commands, tree");
+  reply("POST /api/commands, tree", "POST /api/commands, tree", "POST /api/commands, tree");
   const [path, setPath] = createSignal("NOTES");
   page = await mount(() =>
     createComponent(FileView, {
@@ -123,14 +117,14 @@ test("Given a text file translated, when the user picks another text file, then 
       onClose: () => {},
     }),
   );
-  settleResult(idOf("POST /api/commands, tree"), { lines: ["最初のファイルです。"] });
+  settleResult(commandIdAt(0), { lines: ["最初のファイルです。"] });
   await after(() => {});
   await after(() => toggle()?.click());
-  settleResult(PARAGRAPH, { text: "The first file." });
+  settleResult(commandIdAt(PARAGRAPH), { text: "The first file." });
   await after(() => {});
   asked.length = 0;
   await after(() => setPath("logs/run.log"));
-  settleResult(idOf("POST /api/commands, tree"), { lines: ["別のファイルです。"] });
+  settleResult(commandIdAt(2), { lines: ["別のファイルです。"] });
   await after(() => {});
   expect(shown()).toEqual({
     lines: ["1別のファイルです。"],
@@ -149,9 +143,9 @@ test("Given the diff of a text file in Japanese, when the page shows it, then it
   page = await mount(() =>
     createComponent(FileView, { path: "logs/run.log", onDiff: true, onClose: () => {} }),
   );
-  settleResult(idOf("POST /api/commands, tree"), { base: "abc123", paths: ["logs/run.log"] });
+  settleResult(commandIdAt(0), { base: "abc123", paths: ["logs/run.log"] });
   await after(() => {});
-  settleResult(idOf("POST /api/commands, tree"), {
+  settleResult(commandIdAt(1), {
     diff: "diff --git a/logs/run.log b/logs/run.log\n--- a/logs/run.log\n+++ b/logs/run.log\n@@ -1 +1,2 @@\n 一行目と\n+二行目です。\n",
     sides: { old: "一行目と\n", new: "一行目と\n二行目です。\n" },
   });
