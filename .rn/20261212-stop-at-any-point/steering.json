@@ -11,7 +11,7 @@
             "assumptions": [
               "Once spot knows the work that a Stop or a Resolve names while its worker starts, it stops the worker before the worker changes the file."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
