@@ -21,18 +21,19 @@
   "tasks": [
     {
       "id": "001",
-      "task": "In plugins/spot's server, hooks, and scripts, check each piece of data from outside the code where it comes in by a valibot schema, its type derived from the schema and a wrong shape failing there saying what came; leave no `as` but `as const`, no `any`, and no `!`; put valibot's published ESM file, unchanged, in plugins/spot with its license and its own package.json, which says its version; have Oxlint refuse `as`, `any`, and `!` in plugins/spot; add the decision to dev/spot/architecture.md's Decisions; each held by unit tests.",
+      "task": "In plugins/spot's server, hooks, and scripts, check each piece of data from outside the code where it comes in by a valibot schema, its type derived from the schema and a wrong shape failing there saying what came; leave no `as` but `as const`, no `any`, and no `!`; add valibot to dev/spot/package.json's dependencies, that line alone, its version held by the lock, and bundle the part that the server, the hooks, and the scripts use by a build, as the page is, its output and its license in plugins/spot; have Oxlint refuse `as`, `any`, and `!` in plugins/spot; add the decision to dev/spot/architecture.md's Decisions; each held by unit tests.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content"
     },
     {
       "id": "002",
-      "task": "In spot's tests under dev/spot/tests, leave no `as` but `as const`, no `any`, and no `!`, data from outside the code checked by the valibot copy in plugins/spot, and have Oxlint refuse them there too.",
+      "task": "In spot's tests under dev/spot/tests, leave no `as` but `as const`, no `any`, and no `!`, data from outside the code checked by valibot, and have Oxlint refuse them there too.",
       "kind": "code"
     },
     {
       "id": "003",
-      "task": "Once issue #227's pull request is on main, and on top of it: in spot's page under dev/spot/src, check each piece of data from outside the code where it comes in by a schema of the valibot copy in plugins/spot, leave no `as` but `as const`, no `any`, and no `!`, have Oxlint refuse them there too, and rebuild plugins/spot/dist.",
+      "task": "Once issue #227's pull request is on main, and on top of it: in spot's page under dev/spot/src, check each piece of data from outside the code where it comes in by a valibot schema, leave no `as` but `as const`, no `any`, and no `!`, have Oxlint refuse them there too, and rebuild plugins/spot/dist.",
       "kind": "code",
       "refactor": "refactor-code"
     }
@@ -43,8 +44,8 @@
     "Agreed order: first what issue #227 doesn't touch (plugins/spot's server, hooks, and scripts, the tests, and the check that stops new ones); spot's page under dev/spot/src only once #227 is on main, on top of it, as #227 rewrites the page's code and its dependencies.",
     "The user's decision: data from outside the code is checked by a schema library, its type derived from the schema, so that the type and its check stand in one place; no hand-written type guard, as a guard and its type drift apart.",
     "The user's decision: the library is valibot (1.6.0, MIT, no dependencies, released 2026-12-04).",
-    "The user's decision: one copy of valibot, kept in plugins/spot, serves the server, the hooks, the scripts, the tests, and the page, so that its version doesn't split, and the copy's version is shown beside it.",
-    "The copy is valibot's published ESM file, unchanged, beside its license and its own package.json, which says its version, as a mod's hooks and spot's server load only the plugin's own files, and dev/spot/package.json, which #227 changes, stays untouched.",
+    "The user's decision: valibot comes in as the page's packages do: one line in dev/spot/package.json's dependencies, that line alone as #227 rewrites that file, its version held by the lock; the part that the server and the hooks use is bundled by a build, as the page is, and the output lies in plugins/spot. The earlier copy of valibot's file into plugins/spot, and the page importing that copy, are withdrawn.",
+    "The build bundles only the part of valibot that the server, the hooks, and the scripts use, and their own sources stay in plugins/spot as they are, as the orchestrator read the user's words; the user may say they meant the whole server and hooks.",
     "`!` goes with `as` and `any`, as it is an assertion too; `as const` stays, as it asserts nothing the checker can't see.",
     "The check is Oxlint's typescript/consistent-type-assertions (assertionStyle never), typescript/no-explicit-any, and typescript/no-non-null-assertion, applied to each part of spot as that part is clean.",
     "Logic is held by unit tests and the repository's checks; the page looks as before, so the user's try isn't needed for it.",
