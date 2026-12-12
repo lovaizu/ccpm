@@ -23,7 +23,9 @@
       "id": "001",
       "task": "Give dev/rn/architecture.md, in sequence S1 and the principle and component that bear on it, that before rn plans a new work its orchestrator finds, wherever the repository keeps them, the rules and documents that each deliverable rests on and the existing documents and code that the change reaches, so that the deliverables name each reached file and the aim's decisions name what each deliverable rests on.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "002",

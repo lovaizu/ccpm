@@ -22,6 +22,10 @@ everything else thoroughly.
   - P1.3: a mend of a problem, once weighed, starts at once, with no new Rounds.
   - P1.4: the hearing, the tree, and the questions grow with what the request leaves open: a
     request whose state wanted is settled takes few questions, and its tree is one branch.
+  - P1.5: before the work is planned, rn finds, wherever the repository keeps them, the rules and
+    documents that each deliverable rests on, and the documents and code already there that the
+    change reaches, so that each deliverable is made on them from the first, and each one reached
+    changes in the plan, not after the rest is done.
 - P2: the user as one who uses it
   - P2.1: the user is asked only what the request and their words leave open, in plain words with
     a recommendation and why.
@@ -212,12 +216,22 @@ Strategies:
   Intent: the user talks a point through with the one who can answer why, and nothing is remade
   on a question they only asked.
 - What changes named as the files where they exist, and as the rough deliverables where they don't
-  yet, each with whether the user wants to see it once it's made. [P2.5, P2.6]\
-  Intent: the user knows what the work touches, and sees early each deliverable whose rework
-  would cost most if it came all at the end.
-- Each search, for the files a request bears on or the ways to make a need, handed by the
-  orchestrator to a subagent that checks each way's license, upkeep, open issues, and standing
-  before it's offered. [P5.1]\
+  yet, each with whether the user wants to see it once it's made. Those files hold every document
+  and every piece of code already there that the change reaches. [P1.5, P2.5, P2.6]\
+  Intent: the user knows what the work touches, each file that the change reaches changes in the
+  plan, and the user sees early each deliverable whose rework would cost most if it came all at the
+  end.
+- The rules and documents that each deliverable rests on, wherever the repository keeps them, such
+  as a CONTRIBUTING file or a design document, named in the work's decisions. [P1.5]\
+  Intent: each Round, from the first, makes the deliverable on what it rests on, as its maker
+  makes it by the work's decisions.\
+  Over: the rules that Claude Code loads, as it loads them only from its own places, and misses
+  rules that a repository keeps elsewhere; the inspector's review of the pull request, as it comes
+  only at the end, and each file it finds out of step takes a task after the code is done.
+- Each search, for the rules and documents that each deliverable rests on, for the documents and
+  code that the change reaches, or for the ways to make a need, handed by the orchestrator to a
+  subagent that checks each way's license, upkeep, open issues, and standing before it's offered.
+  [P1.5, P5.1]\
   Intent: the orchestrator's context holds the talk and the work, and the user picks only among
   ways that hold.
 - The orchestrator putting the purpose before rn's steps and scripts, and having the writer of a
@@ -349,7 +363,8 @@ sequenceDiagram
     O->>U: one question, with its recommendation and why, each fact looked up first [P2.5]
     U->>O: decides [P2.5]
   end
-  O->>S: makes the work's folder where it's started, and takes in the aim: the tree with its target, the tasks planned back from it, each deliverable the user would see before what rests on it, and the decisions (Steering, Opportunity, Solution, Task) [P5.2]
+  O->>O: has a subagent find, wherever the repository keeps them, the rules and documents each settled deliverable rests on, and the documents and code that the change reaches [P1.5]
+  O->>S: makes the work's folder where it's started, and takes in the aim: the tree with its target, the tasks planned back from it, each file the change reaches among their deliverables, each deliverable the user would see before what rests on it, and the decisions, what each deliverable rests on among them (Steering, Opportunity, Solution, Task) [P1.5, P5.2]
   O->>O: commits and pushes it, and opens the draft pull request in the repository's shape [P6.1, P7.2]
   opt the user asks a question, at any point [P2.7]
     U->>O: the question, in their own words [P2.7]
