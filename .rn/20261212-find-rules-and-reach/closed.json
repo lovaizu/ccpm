@@ -17,6 +17,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Give plugins/rn/CHANGELOG.md, under Unreleased, that rn now builds each part of the user's work on the rules and documents it rests on, and changes from the start what the change reaches.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
