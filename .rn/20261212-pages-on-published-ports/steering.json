@@ -16,15 +16,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "002",
-      "task": "Bring the sbx and container parts of plugins/spot/README.md to the range: the user publishes, or in a container makes reachable, ports 7531 to 7540 once, and spot's server listens on the first free one of them, or on a free port that the system gives where all ten are in use.",
-      "kind": "readme",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #233.",
