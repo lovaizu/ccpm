@@ -4,7 +4,7 @@
  "works": [
   {
    "name": "python",
-   "agent": "a3c2d92c8e6adc5be",
+   "agent": "aa77bdf8229384929",
    "asked": "A comment from spot's page on README.md, line 7:\n\nSay here which Python tidy needs.",
    "steps": [
     {
@@ -15,32 +15,32 @@
      }
     },
     {
-     "after": 1545,
+     "after": 1854,
      "post": "/messages",
      "body": {
-      "text": "On it: I'll find the Python version tidy requires and state it on line 7."
+      "text": "On it: I'll find the Python version tidy requires and state it on that line."
      }
     },
     {
-     "after": 9997,
+     "after": 13149,
      "post": "/messages",
      "body": {
       "questions": [
        {
-        "question": "tidy doesn't declare a Python version anywhere, and its code runs on any Python 3, so which should the README state?",
-        "header": "Python",
+        "question": "tidy declares no Python version anywhere, and its code runs on any Python 3. Which should line 7 state?",
+        "header": "Python version",
         "options": [
          {
           "label": "3.11 or later",
-          "description": "The oldest Python still supported upstream; I'd also set requires-python in pyproject.toml so pip enforces it."
-         },
-         {
-          "label": "3.8 or later",
-          "description": "Wider reach, matching what the code actually runs on, though 3.8 to 3.10 no longer get fixes."
+          "description": "The oldest Python still supported today; I'd also add requires-python = \">=3.11\" to pyproject.toml so pip enforces what the README says."
          },
          {
           "label": "Any Python 3",
-          "description": "Just say Python 3, with no minimum pinned in pyproject.toml."
+          "description": "Matches what the code needs; README only, pyproject.toml left as is."
+         },
+         {
+          "label": "Another version",
+          "description": "Reply with the version you want, and whether pyproject.toml should enforce it."
          }
         ],
         "multiSelect": false,
@@ -50,18 +50,20 @@
      }
     },
     {
-     "after": 11565,
+     "after": 14443,
      "post": "/states",
      "body": {
       "state": "done"
      }
     }
    ],
-   "note": "Asked: state which Python tidy needs on README.md:7\nChanged: nothing\nOpen: the user is choosing on the card which version to state (3.11 or later, recommended and also set as requires-python in pyproject.toml; 3.8 or later; or any Python 3), because the project declares no version"
+   "note": "Asked: state which Python tidy needs on README.md:7\nChanged: nothing\nOpen: the card asks which version to state: 3.11 or later, also adding requires-python to pyproject.toml (recommended), any Python 3, or another version",
+   "sent": 0,
+   "waited": 264
   },
   {
    "name": "folder",
-   "agent": "a0c05d1745d16c3e4",
+   "agent": "ad37ee6672de6c484",
    "asked": "A comment from spot's page on README.md, line 18:\n\nDoes this work on a whole folder too?",
    "steps": [
     {
@@ -72,32 +74,34 @@
      }
     },
     {
-     "after": 1602,
+     "after": 1480,
      "post": "/messages",
      "body": {
-      "text": "Checking whether tidy handles a folder; I'll answer here shortly."
+      "text": "Checking whether tidy handles a folder; answer shortly."
      }
     },
     {
-     "after": 6252,
+     "after": 4878,
      "post": "/messages",
      "body": {
-      "text": "No. tidy only takes files, and a folder fails with an \"Is a directory\" error because it opens each path as a file. To cover a folder, let the shell list the files instead, for example `tidy docs/*.md`, or `find docs -type f -exec tidy {} +` to include subfolders."
+      "text": "No: tidy only takes files, and given a folder it stops with an error, as it opens each path as a file. To cover a folder, pass its files from the shell, such as `tidy docs/*.md`."
      }
     },
     {
-     "after": 7055,
+     "after": 5821,
      "post": "/states",
      "body": {
       "state": "done"
      }
     }
    ],
-   "note": "Asked: whether tidy works on a whole folder, on README.md:18\nChanged: nothing\nOpen: nothing"
+   "note": "Asked: whether tidy works on a whole folder, on README.md:18\nChanged: nothing\nOpen: nothing",
+   "sent": 1,
+   "waited": 14716
   },
   {
    "name": "read",
-   "agent": "afd7e959d12d7e3e9",
+   "agent": "a58abb385ce8a63fb",
    "asked": "A comment from spot's page on src/tidy/cli.py, line 60:\n\nWhy read the whole file at once?",
    "steps": [
     {
@@ -108,32 +112,34 @@
      }
     },
     {
-     "after": 1507,
+     "after": 1926,
      "post": "/messages",
      "body": {
-      "text": "Looking at why line 60 reads the whole file, I'll answer shortly."
+      "text": "Looking at why line 60 reads the whole file, and I'll answer here."
      }
     },
     {
-     "after": 5541,
+     "after": 5705,
      "post": "/messages",
      "body": {
-      "text": "Because tidy writes the result back over the same file, and only once it knows whether anything changed, so it needs the old text in full to compare against and must finish reading before it writes. Dropping trailing blank lines also needs the end of the file in view. Reading line by line would mean writing to a temporary file and swapping it in, which only pays off for very large files."
+      "text": "It needs the whole text for two things: dropping blank lines at the end means knowing which lines come last, and `tidied == text` compares all of it to decide whether the file changes at all. Streaming line by line could do both, but it would need more code, and the text files tidy works on are small."
      }
     },
     {
-     "after": 6657,
+     "after": 6655,
      "post": "/states",
      "body": {
       "state": "done"
      }
     }
    ],
-   "note": "Asked: why the whole file is read at once on src/tidy/cli.py:60\nChanged: nothing\nOpen: nothing"
+   "note": "Asked: why the whole file is read at once, on src/tidy/cli.py:60\nChanged: nothing\nOpen: nothing",
+   "sent": 2,
+   "waited": 263
   },
   {
    "name": "pick",
-   "agent": "a3c2d92c8e6adc5be",
+   "agent": "aa77bdf8229384929",
    "asked": "The user's reply in the thread:\n\n3.11 or later",
    "steps": [
     {
@@ -144,65 +150,41 @@
      }
     },
     {
-     "after": 1814,
-     "post": "/permissions",
+     "after": 1764,
+     "post": "/messages",
      "body": {
-      "request": "f3146d4d-812d-4bdf-a1e6-4331c14afa9f",
-      "tool": "Edit",
-      "input": {
-       "file_path": "/tmp/claude-1000/s/609937734147/scratchpad/tidy3/README.md",
-       "old_string": "Install tidy with pip:",
-       "new_string": "tidy needs Python 3.11 or later. Install it with pip:",
-       "replace_all": false
-      }
+      "text": "Adding \"Python 3.11 or later\" to line 7 and enforcing it in pyproject.toml."
      }
     },
     {
-     "after": 2655,
+     "after": 4737,
      "files": {
-      "README.md": "# tidy\n\ntidy trims the spaces at the ends of lines and the blank lines at the end of your text files.\n\n## Installation\n\ntidy needs Python 3.11 or later. Install it with pip:\n\n```console\npip install tidy\n```\n\n## Usage\n\nGive tidy the files to trim:\n\n```console\ntidy notes.txt\n```\n\n## Options\n\n| Option | What it does |\n| --- | --- |\n| `--check` | Lists the files that tidy would change, and changes none |\n| `--tabs` | Turns the tabs at the start of each line into four spaces |\n"
-     }
-    },
-    {
-     "after": 2655,
-     "post": "/permissions",
-     "body": {
-      "request": "5e2ae36a-67fb-4311-83e3-0705c050dc75",
-      "tool": "Edit",
-      "input": {
-       "file_path": "/tmp/claude-1000/s/609937734147/scratchpad/tidy3/pyproject.toml",
-       "old_string": "text files.\"\n",
-       "new_string": "text files.\"\nrequires-python = \">=3.11\"\n",
-       "replace_all": false
-      }
-     }
-    },
-    {
-     "after": 4171,
-     "files": {
+      "README.md": "# tidy\n\ntidy trims the spaces at the ends of lines and the blank lines at the end of your text files.\n\n## Installation\n\ntidy needs Python 3.11 or later. Install it with pip:\n\n```console\npip install tidy\n```\n\n## Usage\n\nGive tidy the files to trim:\n\n```console\ntidy notes.txt\n```\n\n## Options\n\n| Option | What it does |\n| --- | --- |\n| `--check` | Lists the files that tidy would change, and changes none |\n| `--tabs` | Turns the tabs at the start of each line into four spaces |\n",
       "pyproject.toml": "[project]\nname = \"tidy\"\nversion = \"0.1.0\"\ndescription = \"Trims the spaces at the ends of lines and the blank lines at the end of text files.\"\nrequires-python = \">=3.11\"\n\n[project.scripts]\ntidy = \"tidy.cli:main\"\n"
      }
     },
     {
-     "after": 4171,
+     "after": 4737,
      "post": "/messages",
      "body": {
-      "text": "Line 7 now reads \"tidy needs Python 3.11 or later. Install it with pip:\", and pyproject.toml requires 3.11 too, so pip enforces it."
+      "text": "Line 7 now reads \"tidy needs Python 3.11 or later. Install it with pip:\", and pyproject.toml requires Python 3.11 or later so pip enforces it."
      }
     },
     {
-     "after": 6956,
+     "after": 7792,
      "post": "/states",
      "body": {
       "state": "done"
      }
     }
    ],
-   "note": "Asked: state which Python tidy needs on README.md:7\nChanged: README.md line 7 now says tidy needs Python 3.11 or later, and pyproject.toml has requires-python \">=3.11\", in b7c2ce9 (pushed to main)\nOpen: nothing"
+   "note": "Asked: state which Python tidy needs on README.md:7\nChanged: README.md line 7 now says Python 3.11 or later, and requires-python = \">=3.11\" added to pyproject.toml, in 45325cd\nOpen: nothing",
+   "sent": 21036,
+   "waited": 56
   },
   {
    "name": "slides",
-   "agent": "a76754c53a6f93fe4",
+   "agent": "afce0dc104f522c9a",
    "asked": "A comment from spot's page on docs/slides.html, lines 31-32:\n\nShow the --check run here too.",
    "steps": [
     {
@@ -213,20 +195,20 @@
      }
     },
     {
-     "after": 1300,
+     "after": 1207,
      "post": "/messages",
      "body": {
-      "text": "On it: I'll add a --check run to the slide next to these lines."
+      "text": "On it: I'll add a --check run example beside the one on these lines."
      }
     },
     {
-     "after": 5541,
+     "after": 6710,
      "post": "/permissions",
      "body": {
-      "request": "65608c95-24e7-48cc-82a9-efc3a08ef78a",
+      "request": "38372f7c-a6a7-4cd3-b013-9302d7dfc8bb",
       "tool": "Edit",
       "input": {
-       "file_path": "/tmp/claude-1000/s/609937734147/scratchpad/tidy3/docs/slides.html",
+       "file_path": "<demo project>/docs/slides.html",
        "old_string": "tidy notes.txt</pre>",
        "new_string": "tidy notes.txt\ntidy --check notes.txt</pre>",
        "replace_all": false
@@ -234,27 +216,29 @@
      }
     },
     {
-     "after": 6124,
+     "after": 8123,
      "files": {
       "docs/slides.html": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>tidy</title>\n    <style>\n      body { margin: 0; font-family: system-ui, sans-serif; background: #10141c; color: #e8ecf4; }\n      section { display: none; min-height: 100vh; box-sizing: border-box; padding: 14vh 10vw; }\n      section.shown { display: block; }\n      h1 { font-size: 4em; margin: 0 0 0.3em; }\n      h2 { font-size: 2.4em; margin: 0 0 0.8em; }\n      li, p { font-size: 1.5em; line-height: 1.6; }\n      pre { font-size: 1.4em; background: #1c2230; padding: 1em 1.4em; border-radius: 8px; }\n    </style>\n  </head>\n  <body>\n    <section id=\"1\">\n      <h1>tidy</h1>\n      <p>Clean ends for your text files.</p>\n    </section>\n    <section id=\"2\">\n      <h2>What it trims</h2>\n      <ul>\n        <li>Spaces at the ends of lines</li>\n        <li>Blank lines at the end of a file</li>\n        <li>Tabs at the start of lines, with <code>--tabs</code></li>\n      </ul>\n    </section>\n    <section id=\"3\">\n      <h2>Try it</h2>\n      <pre>pip install tidy\ntidy notes.txt\ntidy --check notes.txt</pre>\n    </section>\n    <script>\n      const slides = [...document.querySelectorAll(\"section\")];\n      function show() {\n        const shown = slides.find((slide) => \"#\" + slide.id === location.hash) ?? slides[0];\n        for (const slide of slides) slide.classList.toggle(\"shown\", slide === shown);\n      }\n      addEventListener(\"hashchange\", show);\n      addEventListener(\"keydown\", (event) => {\n        const at = slides.findIndex((slide) => slide.classList.contains(\"shown\"));\n        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];\n        const next = slides[at + (step ?? 0)];\n        if (step !== undefined && next !== undefined) location.hash = next.id;\n      });\n      show();\n    </script>\n  </body>\n</html>\n"
      }
     },
     {
-     "after": 6124,
+     "after": 8123,
      "post": "/messages",
      "body": {
-      "text": "The \"Try it\" slide now shows `tidy --check notes.txt` as a third line, under `tidy notes.txt`."
+      "text": "Done: the \"Try it\" slide now ends with `tidy --check notes.txt` after `tidy notes.txt`."
      }
     },
     {
-     "after": 8851,
+     "after": 11198,
      "post": "/states",
      "body": {
       "state": "done"
      }
     }
    ],
-   "note": "Asked: show the --check run on the Try it slide on docs/slides.html:31-32\nChanged: added `tidy --check notes.txt` under `tidy notes.txt` in /tmp/claude-1000/s/609937734147/scratchpad/tidy3/docs/slides.html in dbbd2b5\nOpen: nothing"
+   "note": "Asked: show the --check run on the Try it slide on docs/slides.html:31-32\nChanged: added `tidy --check notes.txt` after `tidy notes.txt` in <demo project>/docs/slides.html in 00c7929\nOpen: nothing",
+   "sent": 21037,
+   "waited": 57
   }
  ],
  "translated": [
@@ -271,7 +255,7 @@
    "language": "en",
    "form": "markdown",
    "result": {
-    "text": "Tidy reads the whole file at once, because it has to look all the way to the end of the file to remove the blank lines at its end."
+    "text": "`tidy` reads the whole file at once, because it has to look all the way to the end of the file to remove the blank lines at its end."
    }
   },
   {
@@ -279,7 +263,7 @@
    "language": "en",
    "form": "markdown",
    "result": {
-    "text": "If the tidied result is the same as the original content, tidy does not write to that file. `--check` uses this same comparison as is, lists the names of the files that would change, and exits with exit code 1."
+    "text": "If the tidied result matches the original content, tidy does not write to that file. `--check` uses this same comparison as is, lists the names of the files that would change, and then exits with code 1."
    }
   },
   {
@@ -287,9 +271,9 @@
    "language": "en",
    "form": "markdown",
    "result": {
-    "text": "When you start working with large files, consider switching to a line-by-line reading approach."
+    "text": "When you start working with large files, consider switching to a method that reads them one line at a time."
    }
   }
  ],
- "how": "Recorded by dev/spot/video/replies.ts from claude -p 2.1.346 in one session, on tidy as dev/spot/video/demo.sh makes it, given an origin of its own, so that the workers' pushes land, with --permission-mode default and Bash and mcp__spot__start allowed, so that each edit of a file asked for permission on its card, which the recording allowed at once, and --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it. The comments and replies are those of dev/spot/video/script.ts, each work's steps as dev/spot/tests/e2e/record.ts records them, a post to /permissions being a card that the recording allowed. translated holds what Haiku gave each block of the prose of docs/design.md for a page in English, as the mod's command translate gave it."
+ "how": "Recorded by dev/spot/video/replies.ts from claude -p 2.1.346 in one session, on tidy as dev/spot/video/demo.sh makes it, given an origin of its own, so that the workers' pushes land, with --permission-mode default and Bash and mcp__spot__start allowed, so that each edit by Edit or Write asked for permission on its card, which the recording allowed at once, and a file written by Bash asked nothing, and --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it. The comments and replies are those of dev/spot/video/script.ts, each work's steps as dev/spot/tests/e2e/record.ts records them, a post to /permissions being a card that the recording allowed. Each work's sent is the milliseconds from the first comment to its own, waited those from its own until it showed Doing, as it showed Waiting until a worker took it, such as once the work before it on the same file ended, and each step's after those from its Doing. <demo project> stands for the demo project's folder, which the replay names by its own. translated holds what Haiku gave each block of the prose of docs/design.md for a page in English, as the mod's command translate gave it."
 }

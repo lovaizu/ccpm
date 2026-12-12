@@ -24,7 +24,7 @@
       "task": "Capture Claude Code's real replies for the video under spot's current flow, in which each comment goes at once to a worker of its own, into dev/spot/video/replies.json: each worker's first word and result in its thread, the Waiting, Doing, and Done that each comment shows, the real choice and permission cards, and the real translation, on a demo project that also holds an HTML file and a file in the other language.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "generator",
+      "next": "evaluator",
       "evaluated": 1,
       "entry": "03-content"
     },

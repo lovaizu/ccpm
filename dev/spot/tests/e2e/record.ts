@@ -28,6 +28,7 @@ type Seen = { at: number; thread: Thread; files: Map<string, string> };
 
 type Block = { type: string; text?: string; name?: string; input?: Record<string, unknown> };
 type Row = {
+  at: number;
   agentId?: string;
   door: string;
   origin: { kind: string; model?: string };
@@ -48,7 +49,13 @@ export type Options = { editsAsked?: true; translations?: readonly Translation[]
 /** What Haiku gave a block: the page's result of its command `translate`. */
 export type Translated = Translation & { result: unknown };
 
-type Run = { claudeCode: string; model: string; works: Work[]; translated?: Translated[] };
+/**
+ * A work as the page met it: `sent`, the milliseconds from the run's first message to its own, and
+ * `waited`, those from its own until it showed Doing, as it showed Waiting until then.
+ */
+type Met = Work & { sent: number; waited: number };
+
+type Run = { claudeCode: string; model: string; works: Met[]; translated?: Translated[] };
 
 function git(project: string, ...args: string[]): string {
   const ran = Bun.spawnSync(["git", ...args], { cwd: project });
@@ -79,7 +86,7 @@ function putKeeper(plugin: string, rows: string): void {
     JSON.stringify({ name: "spot-record", version: "0.0.0" }),
   );
   writeFileSync(join(plugin, "hooks", "hooks.json"), JSON.stringify({ modules: ["./keep.ts"] }));
-  // One file for each row, named so that the names sort in the order the rows came.
+  // One file for each row, named by the time it came, so that the names sort in that order.
   writeFileSync(
     join(plugin, "hooks", "keep.ts"),
     `let count = 0;
@@ -347,7 +354,10 @@ function notesOf(rows: Row[], agent: string): string[] {
 function rowsIn(folder: string): Row[] {
   return readdirSync(folder)
     .sort()
-    .map((name) => JSON.parse(readFileSync(join(folder, name), "utf-8")) as Row);
+    .map((name) => ({
+      ...(JSON.parse(readFileSync(join(folder, name), "utf-8")) as Omit<Row, "at">),
+      at: Number(name.split("-")[0]),
+    }));
 }
 
 function modelOf(rows: Row[]): string {
@@ -372,37 +382,53 @@ function cardIn(seen: Seen[], thread: string): Question[] {
 
 const EDITS: ReadonlySet<unknown> = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 
-function editedBy(rows: Row[], agent: string, project: string): Set<string> {
-  return new Set(
-    rows
-      .filter((row) => row.agentId === agent && row.door === "response")
-      .flatMap((row) => (typeof row.message.content === "string" ? [] : row.message.content))
-      .filter((block) => block.type === "tool_use" && EDITS.has(block.name))
-      .map((block) => relative(resolve(project), String(block.input?.file_path ?? ""))),
+// A worker may write a file by Bash, as where Bash goes on unasked, and then names it in the
+// command, as another worker may in one that only reads it.
+function lastWriterOf(
+  rows: Row[],
+  project: string,
+): (path: string, at: number) => string | undefined {
+  const calls = rows.flatMap((row) =>
+    row.agentId === undefined || row.door !== "response" || typeof row.message.content === "string"
+      ? []
+      : row.message.content
+          .filter((block) => block.type === "tool_use")
+          .map((block) => ({ at: row.at, agent: row.agentId as string, block })),
   );
+  const names = (block: Block, path: string) =>
+    EDITS.has(block.name)
+      ? relative(resolve(project), String(block.input?.file_path ?? "")) === path
+      : block.name === "Bash" && String(block.input?.command ?? "").includes(path);
+  return (path, at) => calls.findLast((call) => call.at <= at && names(call.block, path))?.agent;
 }
 
 // Workers on other files change the working tree at the same time, and a worker's checks may leave
-// files of their own, such as Python's caches, so a work's files are those its worker edited.
-function ownSteps(steps: Step[], edited: Set<string>): Step[] {
+// files of their own, such as Python's caches, so a work's files are those its worker wrote.
+function ownSteps(steps: Step[], isOwn: (path: string, after: number) => boolean): Step[] {
   return steps.flatMap((step): Step[] => {
     if (!("files" in step)) return [step];
-    const files = Object.entries(step.files).filter(([path]) => edited.has(path));
+    const files = Object.entries(step.files).filter(([path]) => isOwn(path, step.after));
     return files.length === 0 ? [] : [{ after: step.after, files: Object.fromEntries(files) }];
   });
+}
+
+function doingAt(seen: Seen[], id: string): number {
+  return exchangeIn(seen, id).find(({ exchange }) => exchange.state !== "waiting")?.at as number;
 }
 
 function worksOf(
   messages: readonly Message[],
   ids: string[],
+  sentAt: number[],
   comments: string[],
   seen: Seen[],
   rows: Row[],
   project: string,
-): Work[] {
-  const works: Work[] = [];
+): Met[] {
+  const works: Met[] = [];
   const agents = new Map<string, string>();
   const notes = new Map<string, string[]>();
+  const writer = lastWriterOf(rows, project);
   for (const [index, message] of messages.entries()) {
     const id = ids[index] as string;
     const steps = stepsOf(seen, id);
@@ -427,8 +453,12 @@ function worksOf(
     if (!notes.has(agent)) notes.set(agent, notesOf(rows, agent));
     const ended = steps.some((step) => "post" in step && step.post === "/endings");
     const note = ended ? "" : (notes.get(agent)?.shift() ?? "");
-    const own = ownSteps(steps, editedBy(rows, agent, project));
-    works.push({ name: message.name, agent, asked, steps: own, note });
+    const doing = doingAt(seen, id);
+    const own = ownSteps(steps, (path, after) => writer(path, doing + after) === agent);
+    const at = sentAt[index] as number;
+    const sent = at - (sentAt[0] as number);
+    const waited = doing - at;
+    works.push({ name: message.name, agent, asked, steps: own, note, sent, waited });
   }
   return works;
 }
@@ -466,6 +496,7 @@ export async function recordRun(
     const asked = options.translations ?? [];
     const translating = await Promise.all(asked.map((block) => send("translate", block)));
     const ids: string[] = [];
+    const sentAt: number[] = [];
     const comments: string[] = [];
     const isDone = () =>
       ids.every((id) => exchangeIn(seen, id).at(-1)?.exchange.state === "done") &&
@@ -477,6 +508,7 @@ export async function recordRun(
       const text = typeof comment === "string" ? comment : comment(cardIn(seen, to ?? ""));
       comments.push(text);
       const params = to === undefined ? message.params : { thread: to };
+      sentAt.push(Date.now());
       ids.push(await send(message.command, { ...params, comment: text }));
     }
     await until(isDone, "end of the last work");
@@ -486,7 +518,7 @@ export async function recordRun(
     await session.exited;
     const kept = rowsIn(rows);
     const version = Bun.spawnSync(["claude", "--version"]).stdout.toString().split(" ")[0] ?? "";
-    const works = worksOf(messages, ids, comments, seen, kept, project);
+    const works = worksOf(messages, ids, sentAt, comments, seen, kept, project);
     const translated = asked.map((block, index) => ({
       ...block,
       result: results.get(translating[index] as string),
@@ -518,7 +550,7 @@ if (import.meta.main) {
   const repository = join(import.meta.dirname, "..", "..", "..", "..");
   const recording: Recording = {
     ...run,
-    how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${run.claudeCode} in one session, on tidy as ${relative(repository, played.project)} makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case ${played.slug} of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation.`,
+    how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${run.claudeCode} in one session, on tidy as ${relative(repository, played.project)} makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case ${played.slug} of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: when it was sent, from the first message, and how long it showed Waiting before Doing; the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation.`,
   };
   writeFileSync(out, `${JSON.stringify(recording, null, 1)}\n`);
 }
