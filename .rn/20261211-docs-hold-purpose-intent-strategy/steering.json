@@ -49,19 +49,12 @@
   },
   "tasks": [
     {
-      "id": "024",
-      "task": "Mend dev/spot/architecture.md and dev/spot/DESIGN.md by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
-      "kind": "architecture",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
-    },
-    {
       "id": "026",
       "task": "Cut the comments and docstrings of plugins/spot/'s code, hooks/, scripts/, and server/, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
       "kind": "code",
       "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "entry": "02-content"
     },
     {
       "id": "027",
@@ -73,8 +66,8 @@
       "id": "028",
       "task": "Cut the comments and docstrings of the tests under dev/spot/tests/ by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
       "kind": "test-implementation",
+      "next": "evaluator",
       "evaluated": 1,
-      "next": "generator",
       "entry": "02-content"
     }
   ],

@@ -5,8 +5,8 @@ read a file, point at a spot in it, and talk about what should change there. Thi
 Anthropic's
 [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design)
 skill, says why the page looks as it does. The values are in the tokens of
-[src/App.css](src/App.css), and each part of the page is an Element of
-[src/elements/](src/elements/) built from them.
+[src/App.css](src/App.css), and each part of the page takes its look from them, in the folder of
+its layer that [README.md](README.md) names.
 
 ## Principles
 
