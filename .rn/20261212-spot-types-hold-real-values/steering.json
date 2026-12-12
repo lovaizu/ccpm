@@ -15,6 +15,10 @@
             ]
           }
         ]
+      },
+      {
+        "opportunity": "A value that JSON.parse gives is `any` without the word `any` being written, so reading a property of it, as plugins/spot/server/index.ts:36 reads `.version`, passes the type checker and the Oxlint rules that this work adds; only a type-aware rule, such as no-unsafe-member-access, would stop it.",
+        "solutions": []
       }
     ]
   },
@@ -24,8 +28,8 @@
       "task": "In plugins/spot's server, hooks, and scripts, check each piece of data from outside the code where it comes in by a valibot schema, its type derived from the schema and a wrong shape failing there saying what came; leave no `as` but `as const`, no `any`, and no `!`; add valibot to dev/spot/package.json's dependencies, that line alone, its version held by the lock, and bundle the part that the server, the hooks, and the scripts use by a build, as the page is, its output and its license in plugins/spot; have Oxlint refuse `as`, `any`, and `!` in plugins/spot; add the decision to dev/spot/architecture.md's Decisions; each held by unit tests.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "refactorer",
+      "evaluated": 1
     },
     {
       "id": "002",
@@ -50,7 +54,8 @@
     "`!` goes with `as` and `any`, as it is an assertion too; `as const` stays, as it asserts nothing the checker can't see.",
     "The check is Oxlint's typescript/consistent-type-assertions (assertionStyle never), typescript/no-explicit-any, and typescript/no-non-null-assertion, applied to each part of spot as that part is clean.",
     "Logic is held by unit tests and the repository's checks; the page looks as before, so the user's try isn't needed for it.",
-    "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Lovaizuのメモリーバックアップ', found by ListAgents, as the user said on 2026-12-12."
+    "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Lovaizuのメモリーバックアップ', found by ListAgents, as the user said on 2026-12-12.",
+    "plugins/spot/dist is rebuilt in the page's task, after #227, as #227 rebuilds it too and this pull request merges only once that task is done; until then dist holds the page's former checks of the server's types."
   ],
   "rn": "0.16.0"
 }
