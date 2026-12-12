@@ -34,8 +34,8 @@
       "id": "001",
       "task": "dev/pair/architecture.md: pair's architecture, for the user to agree to before anything of pair is built.",
       "kind": "architecture",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -45,7 +45,8 @@
     "To rn, pair is the user; to the user, pair is the one who does the work. It runs rn sessions, talks with the user, opens issues more widely than rn does, and draws out and grows the user's tacit knowledge.",
     "pair uses herdr where the user has it, and runs with Claude Code alone where they don't, as rn does.",
     "Knowledge lies in three layers: the pair plugin (the same way of working for anyone), the user's private repository (their tacit knowledge and the state of their work, main only, each addition agreed with the user first, secrets stopped mechanically by a hook), and each repository's rules (what holds for that repository alone).",
-    "A first draft of the private repository: knowledge/ (one note a file with an index, as Claude Code's auto memory), work/ (the state of each piece of work under way, as Cline's memory bank), archive/ (work ended, as PARA). The user decides the repository's name and account; open for now.",
+    "A first draft of the private repository: knowledge/ (one note a file with an index, as Claude Code's auto memory), work/ (the state of each piece of work under way, as Cline's memory bank), archive/ (work ended, as PARA).",
+    "The user's private repository is lovaizu/double (private, empty, kiyobot can push to it); pair holds its name as a setting that the user can change.",
     "State lies in files, so that any conversation on any machine stops and resumes pair from where it stood.",
     "Each rn session tells pair by SendMessage when it waits on the user, stops, or is ready to merge, so pair relies on no watching.",
     "As pair's first content, what is kept as knowledge of the relay session's 41 notes under ~/.claude/projects/-Users-kiyo-work-lovaizu-ccpm/memory/ can be moved into it.",
