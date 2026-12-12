@@ -1,0 +1,61 @@
+{
+  "ost": {
+    "outcome": "A spot user keeps what they see and type on the page as a worker's message comes or a file changes, and a developer who knows Solid 2 changes spot's page by Solid 2's own ways.",
+    "opportunities": [
+      {
+        "opportunity": "As a worker's message comes, every message already shown in the open thread is drawn anew, so the user's selection goes and an image or a diagram draws again; as the file changes on disk, the comment form they type in is made anew, so the caret jumps to the end and text under IME conversion is committed twice.",
+        "solutions": [
+          {
+            "solution": "spot's page follows Solid 2's own ways throughout: a thread from the server goes into the store by reconcile, the comment form stays the same while it's open, each hand-written way named in issue #227 gives way to Solid 2's own, and the page's dependencies are at their newest.",
+            "target": true,
+            "assumptions": [
+              "A message shown in the open thread keeps the user's selection, and its image and diagram stay, as a worker's next message comes.",
+              "The comment form keeps its caret and the text under IME conversion as the file changes on disk.",
+              "Everything else on the page works as before."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Write in dev/spot/architecture.md's Decisions the three decisions agreed: a thread from the server goes into the store by reconcile by id, so a message that didn't change keeps its element; the comment form stays the same while it's open, and only its place follows the file's lines; and the page uses Solid 2's own way for each part that issue #227 names, each in the form of the decisions there with what it's chosen over.",
+      "kind": "architecture"
+    },
+    {
+      "id": "002",
+      "task": "Bring every dependency of dev/spot/package.json with a newer version to its newest, katex held at 0.18.10, with dev/checks/typescript/bun.lock, the records taken in Chromium 159 taken again in the Chromium 160 that Playwright 1.66 ships, and plugins/spot/dist built from the source as dev/spot/README.md says.",
+      "kind": "code"
+    },
+    {
+      "id": "003",
+      "task": "Take each thread from the server into the store by reconcile, keyed by id, and keep the comment form the same component while it's open, only its place following the file's lines, each held by unit tests that the elements shown stay the same; plugins/spot/dist built, and spot's CHANGELOG says each in one Fixed line under Unreleased.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "004",
+      "task": "Put Solid 2's own way in place of each other hand-written way that issue #227 names: createDeferred for the image, the code's colors, the diagram, and the formula, with settled.ts gone; a setter given a function in place of the copies kept in state/view.ts and state/preferences.ts; an async computation and refresh for the pull request's files and diffs, still one asking at a time; an async computation of its own for each translation, the emoji list, and the YAML reader; and onSettled for each wait for drawing; each held by unit tests, and plugins/spot/dist built.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #227, and the user's instruction is to bring all of it to what it should be.",
+    "Both visible troubles happen on the real page at 9f94ae6bd: the open thread's shown messages are drawn anew on each worker message, and the comment form is made anew on each change of the file, its caret jumping to the end and IME text committed again.",
+    "Agreed design 1: a thread from the server goes into the store by Solid's reconcile, matched by id, so that a message that didn't change isn't drawn anew and the selection, images, and diagrams stay; over replacing the whole thread.",
+    "Agreed design 2: the comment form stays the same one while it's open, and a change of the file's lines moves only its place, so that the caret and IME text stay.",
+    "Agreed design 3: the page uses Solid 2's own way: createDeferred for values that come later (image, code colors, diagram, formula), with settled.ts gone; a setter given a function in place of the copies in view and preferences; an async computation and refresh for the pull request's files and diffs, keeping the decision of one asking at a time with changes during a run sharing the next, and not the router's query, which is for data a navigation loads; an async computation of its own for translations, the emoji list, and the YAML reader, keeping 8 at a time in the file's order; onSettled in place of requestAnimationFrame and queueMicrotask.",
+    "Agreed: architecture.md's Decisions get designs 1 to 3; the dependencies are not a decision there.",
+    "Agreed: every dependency with a newer version goes to its newest, and the records taken in Chromium 159 are taken again in Chromium 160 with Playwright 1.66.",
+    "katex stays at 0.18.10, the newest in the range that mermaid 12.4.1 supports (^0.18.0), and rises once mermaid supports 0.19.",
+    "Designs 1 and 2 are checked by unit tests that the elements stay the same, then the user tries them on the real page; logic is held by unit tests.",
+    "PR #215 (#199) changes spot's comments and merges first; once it's merged, main is merged into this branch.",
+    "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Spot本体関連IssueのWT'.",
+    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot."
+  ],
+  "rn": "0.16.0"
+}
