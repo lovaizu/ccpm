@@ -414,7 +414,7 @@ const kept: Kept = {
   keepPreferences: () => writePreferences(settings.data, kept.preferences),
 };
 const undecided: Undecided = new Map();
-const threads = new Threads(work.threads, (event, data) => {
+const threads = new Threads(work.threads, settings.working, (event, data) => {
   relay.tell(event, data);
   kept.keepWork();
 });

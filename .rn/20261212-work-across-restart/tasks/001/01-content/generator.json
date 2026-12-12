@@ -1,0 +1,16 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/hooks/untold.ts",
+    "plugins/spot/hooks/register.ts",
+    "plugins/spot/server/settings.ts",
+    "plugins/spot/server/threads.ts",
+    "plugins/spot/server/index.ts",
+    "plugins/spot/CHANGELOG.md",
+    "dev/spot/tests/unit/hooks/register-restart.test.ts",
+    "dev/spot/tests/unit/hooks/untold.test.ts",
+    "dev/spot/tests/unit/hooks/register.test.ts",
+    "dev/spot/tests/unit/server/settings.test.ts",
+    "dev/spot/tests/unit/server/threads.test.ts"
+  ]
+}

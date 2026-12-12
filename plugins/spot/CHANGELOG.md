@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- A comment that Claude Code works on across `/spot:dn` and `/spot:up` keeps its answers and shows how its work really ended.
 - A folder in the file tree marks the unresolved threads and new answers it holds only while it's closed.
 - The page stays where you scrolled it as Claude Code answers.
 - The lane of threads keeps the width you drag its border to.

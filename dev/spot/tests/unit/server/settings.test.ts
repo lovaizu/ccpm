@@ -14,6 +14,7 @@ const ENV = {
   SPOT_PORT: "4100",
   SPOT_SOCKET: "/tmp/spot/abcd1234.sock",
   SPOT_DATA: "/home/u/.claude/plugins/data/spot",
+  SPOT_WORKING: "",
 };
 
 test("Given every setting as the mod gives them, when settingsOf reads them, then it gives each, the port as a number", () => {
@@ -24,6 +25,7 @@ test("Given every setting as the mod gives them, when settingsOf reads them, the
     isPortFixed: true,
     socket: "/tmp/spot/abcd1234.sock",
     data: "/home/u/.claude/plugins/data/spot",
+    working: [],
   });
 });
 
@@ -143,6 +145,18 @@ test("Given a relative data folder, when settingsOf reads it, then it refuses, n
   expect(thrown(() => settingsOf({ ...ENV, SPOT_DATA: "data" }))).toEqual({
     type: WrongSetting,
     message: 'SPOT_DATA must be an absolute path, not "data"',
+  });
+});
+
+test("Given two works that the mod still runs, when settingsOf reads SPOT_WORKING, then it gives their ids in order", () => {
+  expect(settingsOf({ ...ENV, SPOT_WORKING: "c1,r2" }).working).toEqual(["c1", "r2"]);
+});
+
+test("Given SPOT_WORKING with an empty id between two, when settingsOf reads it, then it refuses, naming the form it takes", () => {
+  expect(thrown(() => settingsOf({ ...ENV, SPOT_WORKING: "c1,,r2" }))).toEqual({
+    type: WrongSetting,
+    message:
+      'SPOT_WORKING must be empty or the ids of comments and replies separated by commas, not "c1,,r2"',
   });
 });
 
