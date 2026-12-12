@@ -103,10 +103,10 @@ Strategies:
   [P2.2, P1.4]\
   Intent: no need is dropped without the user's say, each part of the work serves the outcome
   through the tree, and the work knows which solution it serves.
-- The tree, the tasks planned back from the target, first to last, and the decisions planned
-  again by the orchestrator from the work's facts, at each role's result and at any other fact
-  whose content calls for it, such as the user's words or an inspector's finding, and given whole
-  to the aim, each task going once it's done. [P1.2, P4.1]\
+- The tree, the tasks, and the decisions each planned again by the orchestrator from the work's
+  facts, at each role's result and at any other fact whose content calls for it, such as the
+  user's words or an inspector's finding, the tasks back from the target, first to last, and the
+  whole plan given to the aim, each task going once it's done. [P1.2, P4.1]\
   Intent: the work puts the least that runs in the user's hands before it makes more, and a
   pick-up reads only the plan that the facts lead to now by the shortest way to the goal, as each
   task, decision, and word that no longer serves falls away, each need staying for the user to

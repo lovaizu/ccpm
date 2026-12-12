@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "004",
-      "task": "Make dev/rn/architecture.md's strategy anew to the target: the orchestrator plans the tree and the tasks again from the facts at each role's result, and at other facts by its judgment, and gives the aim that whole plan, so what no longer serves falls away; a reworded target keeps its stage. Replace the lines that round 1 of task 001 wrote where they no longer fit.",
-      "kind": "architecture",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "005",
       "task": "Rewrite in plugins/rn/domain/orchestrator.md the sentences on what `steering aim` is given next and on decisions so that they carry the target's intent, replacing them with no sentence added, and change plugins/rn/domain/schemas/steering.schema.json's descriptions only where they say otherwise.",
       "kind": "prompt"
@@ -47,7 +39,7 @@
     "The script's change stays only as much as planning again needs: `steering aim` takes a target whose words changed as a rename when it carries the target mark and the stage that the steering holds on its target; a target in new words with no stage is a new target. Only `steering mark` writes a stage.",
     "The user sees dev/rn/architecture.md's design once made, and the rule, the schema, and the script wait for their agreement to it.",
     "The user checks the script by unit tests, and the rule by reading it.",
-    "Round 1 of task 004 leaves one remedy: the new strategy's 'what no longer serves falls away' must not read as dropping a need that the user named, which P2.2 keeps for the user to decide; what falls away is tasks, decisions, and old words. The S1 arrows of /rn:gm and the inspector stay as they are, as the note at each role's end shows planning again and a remedy taken in as a task is part of a whole plan."
+    "Task 004's Rounds leave one mend: the new strategy's first sentence must read that the tree, the tasks, and the decisions are each planned again, not the decisions alone. Its strategy keeps each need for the user to decide, and what falls away is tasks, decisions, and old words. P2.1's and P3.3's lines stay as main holds them, as the new strategy says plainly which decisions fall away, and the S1 arrows of /rn:gm and the inspector stay, as the note at each role's end shows planning again."
   ],
   "rn": "0.16.0"
 }

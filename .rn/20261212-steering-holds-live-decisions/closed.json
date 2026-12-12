@@ -20,6 +20,15 @@
       "task": "Make `steering aim` in plugins/rn/domain/scripts/steering/record.py take a target in new words that carries the target mark and the stage the steering holds on its target as a rename, with unit tests in dev/rn/tests/unit/test_rn_steering_record.py, and add the line for users under Unreleased in plugins/rn/CHANGELOG.md.",
       "kind": "code",
       "closed": "canceled"
+    },
+    {
+      "id": "004",
+      "task": "Make dev/rn/architecture.md's strategy anew to the target: the orchestrator plans the tree and the tasks again from the facts at each role's result, and at other facts by its judgment, and gives the aim that whole plan, so what no longer serves falls away; a reworded target keeps its stage. Replace the lines that round 1 of task 001 wrote where they no longer fit.",
+      "kind": "architecture",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
     }
   ]
 }
