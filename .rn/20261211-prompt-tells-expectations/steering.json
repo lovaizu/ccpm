@@ -17,11 +17,10 @@
             "solution": "rn's prompt best practice has a prompt give its AI the context that Anthropic's Be clear and direct guide names, what its result is used for, who it's for, what workflow it's part of and where, and what success is, each where an existing condition doesn't already hold it; only a prompt whose AI decides forks in someone's place with no best practice for its own work, as rn's orchestrator does, gives that person's values as they showed them, in a section named for what it holds. rn's meta best practice has its maker take the kind's widely accepted guides first and ask each condition what it rests on, so that no condition comes from one example alone.",
             "assumptions": [
               "A prompt written by the changed best practice gives its AI the four contexts of Anthropic's guide, and values only where its AI decides in someone's place, so the AI judges a case its steps don't name toward its people's purpose.",
-              "A best practice made by the changed meta rests each condition on a widely accepted guide or on what its people showed, not on a generalization from one example.",
               "The change holds only purpose, intent, reason, and policy, with nothing trivial in it."
             ],
             "target": true,
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
@@ -38,7 +37,7 @@
     "rn's own five role prompts stay as main holds them, as the user decided; their How you judge sections were taken back.",
     "The user found the prompt best practice's How you judge condition a generalization from rn's orchestrator that no known guide gives: the context a prompt gives its AI follows Anthropic's Be clear and direct guide, its four contexts being what the results are used for, who they're for, the workflow and the task's place in it, and what success is, each added only where the Role, Steps, and Output conditions don't already hold it.",
     "Values are written only in a prompt whose AI decides forks in someone's place with no best practice for its own work, such as rn's orchestrator, and they're taken from what that person showed; their section is named for what it holds, not 'How you judge'.",
-    "rn's meta best practice is checked for why it let that generalization in, and mended where it doesn't ask a maker to take the kind's known guides first and to ask each condition what it rests on."
+    "rn's meta best practice stays as main holds it, as the user decided, though the target solution's words still name its change: it already holds the four contexts in N1, N2, and N7, so no best practice is checked again against it."
   ],
   "rn": "0.16.0"
 }
