@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Remake plugins/rn/domain/best-practices/refactor-doc/best-practice.json for refactoring's purpose: remove what AI writes too much of and the faults peculiar to AI, so that people read and understand the document easily, with conditions for an amount people read at once, figures grasped at once, and parts consistent with each other, each step written by its purpose and intent.",
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}
