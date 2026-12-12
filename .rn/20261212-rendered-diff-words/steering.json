@@ -18,7 +18,14 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Mend the rendered diff so that added inline code in a rewritten block shows on the added words ground, as removed inline code shows struck.",
+      "kind": "code",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #235.",

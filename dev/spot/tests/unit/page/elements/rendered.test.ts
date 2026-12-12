@@ -246,7 +246,12 @@ function changedTreeOf(): import("mdast").Root {
   heading.children = [
     { type: "text", value: "Use tidy " },
     { type: "change", change: "removed", children: [{ type: "text", value: "now" }] },
-    { type: "change", change: "added", children: [{ type: "text", value: "today" }] },
+    {
+      type: "change",
+      change: "added",
+      apart: true,
+      children: [{ type: "text", value: "today" }],
+    },
   ];
   paragraph.children = [
     { type: "text", value: "Run " },
@@ -255,16 +260,16 @@ function changedTreeOf(): import("mdast").Root {
   return tree;
 }
 
-test("Given words that a diff added and removed, when the Markdown is rendered, then each added one is an ins and each removed one a del, marked with its change", () => {
+test("Given words that a diff added and removed, when the Markdown is rendered, then each added one is an ins and each removed one a del, marked with its change and whether it stands apart", () => {
   const { tree, marks } = renderedOf(changedTreeOf(), "", LABELS);
   expect(
     elementsOf(tree, marks)
       .filter(({ mark }) => mark?.kind === "change")
       .map(({ tag, mark }) => [tag, mark]),
   ).toEqual([
-    ["del", { kind: "change", change: "removed" }],
-    ["ins", { kind: "change", change: "added" }],
-    ["ins", { kind: "change", change: "added" }],
+    ["del", { kind: "change", change: "removed", apart: false }],
+    ["ins", { kind: "change", change: "added", apart: true }],
+    ["ins", { kind: "change", change: "added", apart: false }],
   ]);
 });
 

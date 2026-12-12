@@ -33,10 +33,15 @@ import { type Leaf, leavesIn } from "./leaves";
 
 export type AlertKind = "note" | "tip" | "important" | "warning" | "caution";
 
-/** Words that a pull request added to a block or removed from it, shown where they stand. */
+/**
+ * Words that a pull request added to a block or removed from it, shown where they stand. `apart`
+ * marks added words that stand apart from the removed words right before them, as two words of a
+ * language that puts a space between its words would read as one.
+ */
 export interface Change extends Parent {
   type: "change";
   change: "added" | "removed";
+  apart?: boolean;
   children: PhrasingContent[];
 }
 
@@ -61,7 +66,7 @@ export type Mark =
   | { kind: "cell"; lineFrom1: number; columnFrom1: number; header: string; text: string }
   | { kind: "formula"; tex: string }
   | { kind: "alert"; alert: AlertKind }
-  | { kind: "change"; change: Change["change"] };
+  | { kind: "change"; change: Change["change"]; apart: boolean };
 
 /**
  * `shown` holds only the leaves that show, as a block may show nothing, as a comment of raw HTML
@@ -262,7 +267,7 @@ function handlersOf(
         children: state.all(node),
       };
       state.patch(node, element);
-      return mark(element, { kind: "change", change: node.change });
+      return mark(element, { kind: "change", change: node.change, apart: node.apart === true });
     },
     blockquote: (state: State, node: Blockquote) => {
       const element = defaultHandlers.blockquote(state, node);

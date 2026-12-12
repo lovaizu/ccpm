@@ -2,6 +2,7 @@
 // reads better with its words marked than as a removed block and an added block.
 import { type ChangeObject, diffWords } from "diff";
 import type { PhrasingContent } from "mdast";
+import { toString } from "mdast-util-to-string";
 import type { Change } from "../../elements/rendered";
 
 /** `text` is the whole file that `block` lies in. */
@@ -128,6 +129,29 @@ class Marker {
   }
 }
 
+// Scripts that put no space between their words, so that a removed word and the added one after it
+// read apart as they stand.
+const UNSPACED = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}]/u;
+
+const isUnspaced = (character: string | undefined) =>
+  character !== undefined && UNSPACED.test(character);
+
+function setApartIn(children: PhrasingContent[]): void {
+  children.forEach((child, index) => {
+    const before = children[index - 1];
+    if (
+      child.type === "change" &&
+      child.change === "added" &&
+      before?.type === "change" &&
+      before.change === "removed"
+    ) {
+      const last = [...toString(before)].at(-1);
+      const first = [...toString(child)][0];
+      if (!(isUnspaced(last) && isUnspaced(first))) child.apart = true;
+    } else if ("children" in child) setApartIn(child.children);
+  });
+}
+
 export function markedWordsOf(old: BlockInFile, now: BlockInFile): PhrasingContent[] | undefined {
   const standIns: StandIns = { bySource: new Map(), nodes: new Map() };
   const oldWords = wordsOf(old.block.children, old.text, standIns);
@@ -147,5 +171,7 @@ export function markedWordsOf(old: BlockInFile, now: BlockInFile): PhrasingConte
     at += part.value.length;
   }
   const marker = new Marker(removals, spans, standIns);
-  return [...marker.marked(now.block.children), ...marker.rest()];
+  const marked = [...marker.marked(now.block.children), ...marker.rest()];
+  setApartIn(marked);
+  return marked;
 }

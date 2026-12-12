@@ -322,7 +322,12 @@ function one(element: Element, how: How): JSX.Element {
     case "formula":
       return <Formula tex={what.tex} block={false} />;
     case "change":
-      return plain(element, how, all(element.children, how, false), `${element.tagName}.change`);
+      return plain(
+        element,
+        how,
+        all(element.children, how, false),
+        `${element.tagName}.change${what.apart ? ".apart" : ""}`,
+      );
     case "alert":
       return (
         <div class={classOf("alert", how.look)}>

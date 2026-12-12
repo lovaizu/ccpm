@@ -18,6 +18,14 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend the rendered diff so that a removed word and the added word right after it read as two words in English text, not run together as one.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
