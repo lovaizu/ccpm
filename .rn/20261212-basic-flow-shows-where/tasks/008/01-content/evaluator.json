@@ -1,0 +1,136 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N2",
+   "lines": [
+    "rn builds each deliverable up from only what its people need to reach their aim soonest, through",
+    "the stages of development that the user chooses for the work, and cuts everything else."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "- P8: one flow for each target, and where the work stands always shown",
+    "- S3: the user wants to know, at any moment and in any conversation, where in its development their",
+    "- steering (script)\\",
+    "  Answers for the work's record, and for where the work stands in its flow.",
+    "- Flow\\",
+    "  The stages that the user chose for a target, in the basic flow's order, and the one where the"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "![rn's concepts: the work's plan and where it stands](images/concepts-work.svg)",
+    "![rn's concepts: how a task makes its deliverables](images/concepts-task.svg)",
+    "- Stage\\",
+    "  One of the basic flow's six, holding what's left to make or mend in it and the word it waits on.",
+    "- Sign-off\\",
+    "  The word that ends a stage that waits on one: the user's agreement, their word on what they tried"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "- steering alone moves the work to the next stage of its flow, once nothing is left to make or",
+    "- steering decides which role a task takes next by its stage: in the requirements, a made Round",
+    "- orchestrator (prompt, in the main conversation)\\",
+    "  Leads the user's work in their place as they would lead it, as their one contact."
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "- commands (skills)\\",
+    "- orchestrator (prompt, in the main conversation)\\",
+    "- generator (prompt, subagent)\\",
+    "- steering (script)\\",
+    "- role-ended hook (hook, script)\\"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "#### S2: the stages the user chooses",
+    "  alt the user already holds what a stage makes, such as an architecture [S2]",
+    "#### S3: where the work stands",
+    "  S-->>O: names the stage where the work stands, and what's due in it (Stage) [P8.4]",
+    "  opt nothing is left to make or mend in the stage and the word it waits on is given [P8.10]",
+    "  else the stage is the design, or development and tests [P4.1]"
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "- Each record is JSON in the form of its schema, checked by a script on each read. [P7.4]\\",
+    "- Each record names the version of rn whose form it holds. [P7.5]\\",
+    "- The role-ended hook moves the work under a lock on the work's folder. [P7.4]\\",
+    "- The flow, the stage where the work stands, and each sign-off are kept in the steering, beside"
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "- Each task belongs to one stage of the flow. [P8.10]\\",
+    "- A flow belongs to its target, and a new target comes with its own. [P8.3]\\",
+    "  closes the task with no trial; in the design and in development and tests, a trial follows each"
+   ]
+  },
+  {
+   "condition": "N11",
+   "lines": [
+    "![rn's deployment](images/deployment.svg)",
+    "The user installs rn into Claude Code from the ccpm marketplace, and starts it by typing its start",
+    "- Each trial copy lies in the system's temporary folder, and goes once its Round ends. [P9.2]\\"
+   ]
+  },
+  {
+   "condition": "N12",
+   "lines": [
+    "plugins/rn/                        what Claude Code installs for the user",
+    "dev/rn/                            what only rn's developers need, never installed",
+    ".rn/                               rn's records, in the user's repository"
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "  Over: a file of their own, as a stop between the writes of two files would leave them telling",
+    "  two stages apart. Over: a label of the pull request, as anyone with access to the repository",
+    "  Over: the orchestrator moving the work by its own judgment, as an instruction is advice to an AI,",
+    "  Intent: one part decides where the work stands, so no two parts tell different stages.\\"
+   ]
+  },
+  {
+   "condition": "N17",
+   "lines": [
+    "  - P8.4: the work's own flow, and the stage where the work stands in it, are kept in the work's",
+    "    files, where the user, rn, and any conversation that picks the work up read them.",
+    "  - P9.2: the work's records lie in one folder of the repository named after rn, and what a run"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N1",
+   "good_when": "The user, reading the stories on spot, finds among them the want that started this work: that what rn makes fast, such as a prototype, still comes out designed and free of trivial parts, as a value they get on its own. Today S1 to S5 cover the deliverable, choosing stages, where the work stands, stopping, and calling off, but no story says this, so the user can't check the design against it and a developer can't tag the principles that serve it to a story."
+  },
+  {
+   "condition": "N4",
+   "good_when": "Two developers decide the same way what becomes of the prototype's code once the flow reaches the design: whether the software design and test design take that code in and development and tests bring it to them, or whether it stands as it was made. Today P8.12 says the prototype is kept and grows into the product and P8.14 says development and tests build what the design lays out, but no line says the prototype's code itself goes through the design, which is the assumption the user's work rests on."
+  },
+  {
+   "condition": "N13",
+   "good_when": "The developers find in the table each check that the product's own promises call for: data compatibility testing, as P7.5 and S4 have rn read records that an earlier version wrote when the user picks work up after an update, and configuration testing, as Deployment says rn runs on macOS or Linux with Python 3.9 or later. Today neither has a row, so nothing tells a developer that a pickup across versions or a run on the other system must pass."
+  },
+  {
+   "condition": "N14",
+   "good_when": "The user sees the stage where the work stands in each message, as S3's strategy promises, by a part whose result a unit test checks. Today it rests on the orchestrator's prompt alone, so no unit test can show it holds, and the user would meet messages that drop the stage as a long session goes on."
+  },
+  {
+   "condition": "N15",
+   "good_when": "A conversation that picks the work up during its first hearing, or that is asked then where the work stands, finds the work in its hearing, as S3 and S4 promise for any moment. Today S1's hearing makes the work's place and gives steering its aim only after the user agrees to the aim and the flow, so before that steering holds no work, and a stop mid-hearing leaves nothing for S4's pickup to find or S3's answer to read."
+  }
+ ]
+}

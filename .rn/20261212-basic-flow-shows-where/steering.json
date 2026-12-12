@@ -25,8 +25,8 @@
       "task": "Make rn's design, dev/rn/architecture.md and its figures, which changes it to the basic flow of six stages, where the work stands in it, and each stage's roles, for the user to agree to on spot before any code is built on it.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -57,7 +57,11 @@
     "Each principle item holds one decision, and no term comes before what says what it is.",
     "The design's test strategy gains no row for data compatibility, contracts, or configurations: the work reads no old record into the new form, as decided, and the other two lie outside what it changes.",
     "The design keeps its test strategy without a data compatibility row even where an evaluation asks for one, as the work reads no old record into the new form.",
-    "The design, dev/rn/architecture.md and its figures, is thrown away and written anew from a blank page, as the user decided: its maker works from the steering, the repository's code and settings, and the architecture best practice with its template, and may check a fact against an earlier version but takes none of its sentences or structure."
+    "The design, dev/rn/architecture.md and its figures, is thrown away and written anew from a blank page, as the user decided: its maker works from the steering, the repository's code and settings, and the architecture best practice with its template, and may check a fact against an earlier version but takes none of its sentences or structure.",
+    "A user story carries the want this work started for: what the work makes for speed, such as a prototype, still goes through the design and comes out free of trivial parts.",
+    "Where the flow takes the design after a prototype, the prototype's code goes through the software design and the test design, as the solution's assumption says.",
+    "The stage the work stands in, and what waits for the user, come from a script's output that the orchestrator's message passes on, so that a unit test checks it rather than the prompt alone.",
+    "The work's record, with its flow at the hearing, is made as the hearing starts, so that where the work stands is known and picked up from the first question on."
   ],
   "rn": "0.16.0"
 }
