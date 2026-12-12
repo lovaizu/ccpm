@@ -1,0 +1,1 @@
+The branch is 5 commits behind origin/main, and git merge-tree origin/main HEAD reports conflicts in plugins/spot/server/settings.ts, dev/spot/tests/unit/server/settings.test.ts, and plugins/spot/CHANGELOG.md: #234, merged into main, replaced port and isPortFixed with ports in Settings, which this work's new working field and its tests sit beside.
