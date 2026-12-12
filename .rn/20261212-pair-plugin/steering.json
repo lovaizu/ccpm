@@ -45,7 +45,8 @@
     "pair changes a flow, so the user agrees to its design, dev/pair/architecture.md, before anything else is built; the tasks after it are planned from the agreed design.",
     "The user tries pair with claude --plugin-dir once it's built.",
     "pair is a plugin's name, so it may be added to the Vale vocabulary .vale/styles/config/vocabularies/ccpm/accept.txt.",
-    "The first need is that a new conversation or another machine picks the relay up where it stopped, with the user's knowledge, as the user wants the relay reproducible, with stop and resume."
+    "The first need is that a new conversation or another machine picks the relay up where it stopped, with the user's knowledge, as the user wants the relay reproducible, with stop and resume.",
+    "dev/pair/architecture.md holds only decisions and why, as the user's standard and #215 say: nothing by default, only what doesn't change, such as purpose, intent, why, and policy; behavior is shown by the code and tests. Behavior, flows written out step by step, and principles repeated as strategies are cut."
   ],
   "rn": "0.16.0"
 }

@@ -24,6 +24,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "dev/pair/architecture.md: only the design's decisions and why each, short enough for the user to read and agree to.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
