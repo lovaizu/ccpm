@@ -134,5 +134,74 @@ if __name__ == "__main__":
     sys.exit(main())
 EOF
 
+mkdir docs
+
+cat > docs/slides.html <<'EOF'
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>tidy</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #10141c; color: #e8ecf4; }
+      section { display: none; min-height: 100vh; box-sizing: border-box; padding: 14vh 10vw; }
+      section.shown { display: block; }
+      h1 { font-size: 4em; margin: 0 0 0.3em; }
+      h2 { font-size: 2.4em; margin: 0 0 0.8em; }
+      li, p { font-size: 1.5em; line-height: 1.6; }
+      pre { font-size: 1.4em; background: #1c2230; padding: 1em 1.4em; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <section id="1">
+      <h1>tidy</h1>
+      <p>Clean ends for your text files.</p>
+    </section>
+    <section id="2">
+      <h2>What it trims</h2>
+      <ul>
+        <li>Spaces at the ends of lines</li>
+        <li>Blank lines at the end of a file</li>
+        <li>Tabs at the start of lines, with <code>--tabs</code></li>
+      </ul>
+    </section>
+    <section id="3">
+      <h2>Try it</h2>
+      <pre>pip install tidy
+tidy notes.txt</pre>
+    </section>
+    <script>
+      const slides = [...document.querySelectorAll("section")];
+      function show() {
+        const shown = slides.find((slide) => "#" + slide.id === location.hash) ?? slides[0];
+        for (const slide of slides) slide.classList.toggle("shown", slide === shown);
+      }
+      addEventListener("hashchange", show);
+      addEventListener("keydown", (event) => {
+        const at = slides.findIndex((slide) => slide.classList.contains("shown"));
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        const next = slides[at + (step ?? 0)];
+        if (step !== undefined && next !== undefined) location.hash = next.id;
+      });
+      show();
+    </script>
+  </body>
+</html>
+EOF
+
+cat > docs/design.md <<'EOF'
+# tidy の設計メモ
+
+tidy はファイルを一度に全部読み込みます。ファイルの末尾にある空行を消すには、ファイルの終わりまで見る必要があるからです。
+
+整えた結果が元の内容と同じなら、tidy はそのファイルに書き込みません。`--check` はこの比較をそのまま使い、変わるファイルの名前を表示して、終了コード 1 で終わります。
+
+```console
+tidy --check notes.txt
+```
+
+大きなファイルを扱うようになったら、一行ずつ読む方式に切り替えることを考えます。
+EOF
+
 git add -A
 git -c user.name=tidy -c user.email=tidy@example.invalid commit -q -m "tidy trims text files"

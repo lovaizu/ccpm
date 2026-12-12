@@ -1,5 +1,6 @@
-// The comments and the reply of the walkthrough video, in the order the video sends them, each as
-// spot's page sends it.
+// The comments and the replies of the walkthrough video, in the order the video sends them, each as
+// spot's page sends it, and when: the comments that the video sends without waiting go at once.
+import { NOTHING, replyOf, withOption } from "../src/features/feedback/choices";
 import type { Message } from "../tests/e2e/case";
 
 export const SCRIPT: Message[] = [
@@ -10,7 +11,7 @@ export const SCRIPT: Message[] = [
       path: "README.md",
       start: 7,
       end: 7,
-      comment: "Which Python does tidy need? The README doesn't say.",
+      comment: "Say here which Python tidy needs.",
     },
     sent: "at once",
   },
@@ -26,22 +27,6 @@ export const SCRIPT: Message[] = [
     sent: "at once",
   },
   {
-    name: "tabs",
-    command: "comment",
-    params: {
-      path: "README.md",
-      start: 26,
-      end: 26,
-      cell: {
-        column: 2,
-        header: "What it does",
-        text: "Turns the tabs at the start of each line into four spaces",
-      },
-      comment: "Does it touch tabs in the middle of a line too?",
-    },
-    sent: "at once",
-  },
-  {
     name: "read",
     command: "comment",
     params: {
@@ -50,13 +35,45 @@ export const SCRIPT: Message[] = [
       end: 60,
       comment: "Why read the whole file at once?",
     },
+    sent: "at once",
+  },
+  {
+    name: "pick",
+    command: "reply",
+    params: {
+      // The card has no "I don't know" picked, so its words never go.
+      comment: (card) =>
+        replyOf(
+          card,
+          card.map((question) => withOption(question, NOTHING, question.recommended)),
+          "",
+        ) ?? "",
+    },
+    to: "python",
     sent: "once done",
   },
   {
-    name: "fix",
-    command: "reply",
-    params: { comment: "Fix it so." },
-    to: "python",
-    sent: "once done",
+    name: "slides",
+    command: "comment",
+    params: {
+      path: "docs/slides.html",
+      start: 31,
+      end: 32,
+      comment: "Show the --check run here too.",
+    },
+    sent: "at once",
+  },
+  {
+    name: "diff",
+    command: "comment",
+    params: {
+      path: "src/tidy/cli.py",
+      start: 7,
+      end: 7,
+      side: "new",
+      diff: true,
+      comment: "Why four spaces?",
+    },
+    sent: "at once",
   },
 ];

@@ -1,0 +1,158 @@
+{
+ "goal": {
+  "what": "A reader of a product's README who plays its concept movie feels what working with the product, as it now stands, is like, and wants to try it.",
+  "critical_success_factors": [
+   {
+    "what": "The reader plays the video where they read the README, and its first seconds hold them.",
+    "necessary_conditions": [
+     {
+      "id": "N1",
+      "about": "the whole",
+      "what": "Does the video play in place on the README's page, as a file that the README's host takes and plays?",
+      "why": "A reader who has to leave the page or download a file to see the video seldom does, so the video plays where they already read. The host's own page on attaching files says which types and sizes it plays.",
+      "items": [
+       "To have the video play in place, open the README host's page on attaching files, such as GitHub's [Attaching files](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files), and take the file types and the largest size that its upload of a video takes for the repository's plan, such as a video of 10 MB or less on GitHub's free plan.",
+       "To have every reader's browser play it, encode the video in a form that browsers play without a plugin, such as H.264 video in yuv420p with AAC sound in an MP4, with its index at the front of the file, as ffmpeg's `-movflags +faststart` puts it.",
+       "To fit the size, choose the frame size by the width at which the README's page shows the video, such as 1280 by 720, and lower the bit rate before the frame size, as a smaller frame blurs the text that the scenes are about.",
+       "To check, read the file's type, codecs, and size, such as with `ffprobe`, against what the host takes."
+      ]
+     },
+     {
+      "id": "N2",
+      "about": "Storyboard",
+      "what": "Does the video open with the product's name and what it does in one line, then the command that starts it and what that opens, in a few seconds, before the product at work on the benefit at its core?",
+      "why": "The README shows the video's first frame before anyone plays it, and a viewer who doesn't know what the product is or how to start it doesn't want to use it, so the first frame names the product and what it does, and the next seconds show how it starts. A viewer decides in the first seconds whether to watch on, so the opening stays brief and leads straight to the benefit: [Google Play's guidelines for preview videos](https://support.google.com/googleplay/android-developer/answer/9866151) ask for the core of the experience within the first seconds, with title screens and logos kept few.",
+      "items": [
+       "To name the product, take its name and the one line that says what it does, as agreed for the product, such as the line that the README opens with, and show them large on the first frame, long enough to read them once.",
+       "To show how the product starts, take the command that starts it, as its users run it, and show it typed where they type it, such as `/spot:up` in Claude Code, then what it opens, such as the product's page, and leave each other step that sets the product up, such as its install, to the README's text.",
+       "To bring the benefit right after, choose the moment in the product's use where the benefit at its core shows most plainly, such as a comment landing beside the exact line it's about, and start the first scene there, on what the command opened.",
+       "To check, take the video's first frame, such as with `ffmpeg -frames:v 1`, and ask whether a reader who sees only it can say the product's name and what it does; then watch the opening, and ask whether they can say how to start it."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "The viewer sees each benefit happen in work like their own, on the product as it now stands, and trusts what they see.",
+    "necessary_conditions": [
+     {
+      "id": "N3",
+      "about": "Storyboard",
+      "what": "Does each scene show one benefit that the product promises its users, as it happens in work like theirs, from where they'd be stuck without it to what they get?",
+      "why": "A viewer wants a product once they see it end a trouble they know, and one benefit for each scene lets them take in each before the next comes. [App Store's guide to app previews](https://developer.apple.com/app-store/app-previews/) plans the story this way, from what will get people excited about the app, with each part showing something new.",
+      "items": [
+       "To choose the scenes, list the benefits that the product promises its users, as agreed for the product, and keep each that a viewer feels only by seeing it happen, such as a fix that appears on the screen, as the README's text tells the rest as well.",
+       "To order the scenes, put the benefit at the core first, then each that builds on it in the order a user meets them in one sitting of work, and the smaller ones last and brief.",
+       "To set the scenes in work like the viewer's, choose one small task of the kind that the product's users bring, such as reviewing a README that an agent wrote, and carry it through the scenes, so that each scene follows from the last.",
+       "For each scene, write its title as the benefit in the viewer's words, as what they get, such as `See it fixed, right there`, in place of the feature's name.",
+       "For each scene, choose the moment of the trouble that the benefit ends and the moment of the result, and keep between them only what the viewer needs to see the one lead to the other, as the README's text holds the steps.",
+       "To check, watch each scene alone with the sound off and say its benefit back in one sentence. Where you can't, or you say two, cut the scene to one benefit."
+      ]
+     },
+     {
+      "id": "N4",
+      "about": "Storyboard",
+      "what": "Is each screen, answer, and result in the video what the product, and each tool it works with, really gives as it now stands?",
+      "why": "A viewer who tries the product and meets something other than what the video showed stops trusting it, so the video shows the real experience. App Store's guide asks that a preview show only footage of the app itself, and Google Play's that the video set the right expectations.",
+      "items": [
+       "To show the product as it stands, record each scene from the product's current version, as its manifest names it, running on the task's files.",
+       "Where a scene shows an answer of another tool, such as an AI agent's reply, take the answer that the tool really gave to the same input through the product's current flow, and keep it with the video's files, such as in a JSON file, so that the recording replays it.",
+       "To keep each change on the screen true to the product, join the scenes by plain cuts, dissolves, or fades, and lay over the screen only the headlines and the marks of what really happens, such as a glow on what is pressed, so that no effect suggests a behavior that the product doesn't have.",
+       "To check, run the product's flow by hand on the task's files, and compare each scene with what the screen does there. Where they differ, record the scene again."
+      ]
+     },
+     {
+      "id": "N5",
+      "about": "Storyboard, Make it again",
+      "what": "Does the video's folder hold the video's storyboard and each file that makes the video again, and say how to run them on the product as it stands?",
+      "why": "The product changes, and a video made once drifts from it, so the next maker remakes it from the plan and by steps that run, not from memory.",
+      "items": [
+       "To let a remake start from the plan, write the video's storyboard in its folder's README by the template, as the plan that the recording follows.",
+       "To let the next maker run the recording, keep in the video's folder each script and captured answer that it takes, and write each step from the top of the repository as a command to copy, with each tool that it needs.",
+       "Where a file can't be held in the repository, such as a sound whose license forbids handing it on as a file of its own, write the step that fetches it.",
+       "To check, run the steps as written in a fresh copy of the repository, and compare the video that they make with the one in the folder."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "The viewer follows every scene at the size at which the README shows the video, with the sound on or off.",
+    "necessary_conditions": [
+     {
+      "id": "N6",
+      "about": "Storyboard",
+      "what": "Can a viewer read each headline and the gist of each answer that a scene is about, at the width at which the README shows the video, while something on the screen keeps moving, where the gist is the real answer's own words that the product shows at the scene's place, and each text stays only as long as it needs?",
+      "why": "A README shows the video at the width of its column, often on a laptop or a phone, where a whole screen's text turns too small to read, so the camera brings each scene's place close. App Store's guide asks that text stay legible and on the screen long enough to read, and a screen that stands still for seconds looks to a viewer as if the video stopped, so the screen keeps moving while the viewer reads, each text leaves once it's read, and a long answer shows its gist instead of being held to be read whole.",
+      "items": [
+       "For each scene, name the place on the screen where its benefit happens, such as the line commented on and the thread beside it.",
+       "To choose what the viewer reads of an answer, take the words of the real answer, unchanged, that the product puts before its user at the scene's place, and of them the gist that a viewer needs to see the benefit, such as an answer's first sentence, or a card's question and the option it recommends, and let the rest show arriving as the camera moves on.",
+       "To make that place readable, zoom the camera in on it as far as keeps what lies around it in view, and move the camera smoothly from one place to the next.",
+       "To keep stillness short, keep each headline and each gist on the screen only as long as a viewer takes to read it once, and move on, with something moving through that time, such as the camera drifting toward the place, or the answer arriving.",
+       "To check, play the video at the width of the README's column on a laptop, and on a phone, and read each scene's place and headline, and watch for a stretch where nothing on the screen moves, or a text stays after it's read. Where a text is too small, zoom closer; where it leaves too soon, show less of it; where it stays after it's read, cut it short; and where the screen stands still, move the camera through it."
+      ]
+     },
+     {
+      "id": "N7",
+      "about": "Storyboard",
+      "what": "Does each scene carry one large one-line headline at the bottom of the frame, saying what the viewer gets, where it covers nothing that the scene is about?",
+      "why": "Many viewers play a video with the sound off, so the headlines carry what a voice would, while the picture shows what happens, and one large line reads at a glance at the width of the README's column. App Store's guide adds copy for this, as previews play muted by default.",
+      "items": [
+       "For each scene, show its title as its headline: one short line of what the viewer gets, in the words that the product's users use, such as `Fixed right there`.",
+       "Place the headlines large at the bottom of the frame, where no scene's place lies, at the same place and size in every scene.",
+       "To check, watch with the sound off, and ask whether each scene's headline, with what the screen shows, says what happens and what it gives the viewer."
+      ]
+     },
+     {
+      "id": "N8",
+      "about": "Sound",
+      "what": "Does sound design play under the whole video with no silent stretch, building its flow and rhythm, while no sound plays for a press or an answer, which the screen shows instead by zooming, glowing, or moving?",
+      "why": "A concept movie that falls silent, or sounds only at each press and answer, feels flat and cluttered, while sound laid under the whole video carries the viewer from scene to scene and toward the end. A press or an answer is what the viewer sees, so the picture shows it, and the sound carries nothing that a viewer with the sound off misses.",
+      "items": [
+       "To build the flow and rhythm, lay the sound out by the storyboard: a whoosh at each scene change, small hits and typing ticking between at an even beat, hits quickening under a riser toward the end, and a heavy impact with a long tail on the closing message, so that no stretch is silent.",
+       "To show what happens on the screen without a sound for it, mark each press and each answer arriving by zooming in, a glow, or a move, and play no sound for it.",
+       "To use only sounds that the video may carry, make each by a script in the video's folder, such as one that synthesizes it, or take it from a library whose license lets a video use it without a fee, such as the [Pixabay Content License](https://pixabay.com/service/license-summary/), and write where each sound comes from and its license, with whether it asks for credit, in the video's folder by the template.",
+       "To lead the ear, keep the ticks soft under the scenes, the whooshes and the riser above them, and the closing impact loudest.",
+       "To check, watch with the sound on, and listen for a silent stretch and for a sound that plays for a press or an answer. Fill each silent stretch, and remove each such sound."
+      ]
+     },
+     {
+      "id": "N9",
+      "about": "the whole",
+      "what": "Does nothing in the video flash more than three times in any one second?",
+      "why": "Flashing can bring on seizures in viewers with photosensitive epilepsy, so the video stays under the threshold of the Web Content Accessibility Guidelines' [Three Flashes or Below Threshold](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html).",
+      "items": [
+       "To keep the screen steady, choose transitions and effects that change its brightness once, such as a fade, in place of a glitch or a strobe.",
+       "To check, step frame by frame through each transition and effect, such as with ffmpeg's `select` filter, and count the swings between light and dark within each second."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "The viewer stays to the end of the video and leaves it knowing what working with the product gives them, and wants it.",
+    "necessary_conditions": [
+     {
+      "id": "N10",
+      "about": "Storyboard",
+      "what": "Does the video, its closing message included, end within about 65 seconds of its start?",
+      "why": "A viewer gives a short video their attention to its end, and each second more loses some of them before the closing message gathers what they saw. A README's video plays only when its reader presses it, so it may run longer than a store's preview, which plays by itself: [App Store's guide to app previews](https://developer.apple.com/app-store/app-previews/) lets each preview run up to 30 seconds, and Google Play's guidelines ask to keep a video short and concise, as only its first 30 seconds play on their own. About 65 seconds gives the opening and the closing a few seconds each, and each of several benefits a scene of 5 to 10 seconds, long enough to read its headline and see its result.",
+      "items": [
+       "To plan the time, give the opening the few seconds that its name, line, and command take, as N2 sets it, the closing message the few seconds that it takes to read, and each scene of the storyboard its seconds: the time its texts take to read, as N6 sets it, and the time its action takes from the trouble to the result, with the most for the benefit at the core and a few seconds for each smaller one.",
+       "Where the opening, the scenes, and the closing add up to more than about 65 seconds, first cut from each scene what lies between its trouble and its result that the viewer can do without, then shorten each headline to what the viewer must read, and last drop the scene whose benefit the README's text tells well enough without seeing it happen."
+      ]
+     },
+     {
+      "id": "N11",
+      "about": "Storyboard",
+      "what": "Does the video end on one message, held on the screen, that says in the viewer's words what working with the product gives them?",
+      "why": "The last frame is what a viewer carries away and what stays on the screen once the video stops, so it gathers the scenes into the one promise that makes the viewer want to try the product.",
+      "items": [
+       "To find the message, take the benefits that the scenes showed and the one way by which the product gives them, as agreed for the product, and write them as one short line in the viewer's words, such as `Point at it. Talk it through. See it fixed.`",
+       "To make the message the frame that stays, show it large on a still screen after the last scene, and hold it until the video ends.",
+       "To check, watch the video once as someone who hasn't used the product, and say what the product would give you. Where you can't, rewrite the message or the scenes that it gathers."
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "template": "template.md"
+}

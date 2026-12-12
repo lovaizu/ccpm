@@ -1,0 +1,81 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make the best practice of a concept movie for a product's README at .rn/best-practices/concept-video/, from a light search of widely accepted guides and real examples, so that the video is judged by it and remade by it later.",
+      "kind": "meta",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Capture Claude Code's real replies for the video under spot's current flow, in which each comment goes at once to a worker of its own, into dev/spot/video/replies.json: each worker's first word and result in its thread, the Waiting, Doing, and Done that each comment shows, the real choice and permission cards, and the real translation, on a demo project that also holds an HTML file and a file in the other language.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 2,
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Record dev/spot/video/walkthrough.mp4 anew as the concept movie that the aim sets, scene by scene for each benefit chosen, replaying the captured replies, with dev/spot/video/README.md saying how to make it again.",
+      "kind": "concept-video",
+      "next": "fixer",
+      "evaluated": 2,
+      "entry": "05-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend .rn/best-practices/concept-video/ so that a concept movie opens with the product's name, what it does in one line, and the command that starts it, before the core benefit, and keeps the screen moving while a text is held, so that no stretch looks stopped.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend dev/spot/video/walkthrough.mp4 so that it opens as main's video did, with spot's name and what it does, then /spot:up typed in Claude Code and the page it opens, and so that no stretch of it looks stopped, line 60's answer included, with the closing message still within 60 seconds.",
+      "kind": "concept-video",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Mend .rn/best-practices/concept-video/ so that its sound is sound design that builds the flow and rhythm with no silence (a whoosh at each scene change, ticks between, a riser building toward the end, a heavy impact with a long tail on the closing logo), not a sound for each press or answer, which the screen shows instead by zooming, glowing, or moving; a held text stays only as long as it needs; each scene carries a large one-line headline at the bottom of the frame; and the length bound fits a video of about 65 seconds.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Make dev/spot/video/walkthrough.mp4 anew as the concept movie of the target solution, scene by scene as its storyboard sets, with the pull request's diff reply captured from Claude Code, the sounds made by sounds.py, and dev/spot/video/README.md saying how to make it again.",
+      "kind": "concept-video",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Mend dev/spot/video/walkthrough.mp4 so that its No waiting scene runs only as long as its viewer needs to see that comments go on without waiting, near the storyboard's 10 seconds.",
+      "kind": "concept-video",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Mend dev/spot/video/sounds.py and the video so that the sound through the middle scenes changes and thickens with the flow of the scenes, not a steady small tick alone, still sounding no press or answer.",
+      "kind": "concept-video",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
