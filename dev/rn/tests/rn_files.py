@@ -94,9 +94,6 @@ def target_of(value: dict[str, Any]) -> dict[str, Any]:
     return value["ost"]["opportunities"][0]["solutions"][0]
 
 
-# The basic flow's six stages in their order, as the steering's schema names them.
-STAGES = ("hearing", "requirements", "design", "development-and-tests", "refactoring", "inspection")
-
 # The words of the line for the user as the hearing starts, before the language of the talk is
 # settled, and once the walkthrough's user settled Japanese.
 STARTING_WORDS = {

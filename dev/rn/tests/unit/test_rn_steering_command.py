@@ -546,3 +546,63 @@ def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(
     ]
     want = "refactorer\n" + "".join(f"{name}: {value}\n" for name, value in lines)
     assert call(made, "start", rn_files.COMMAND_ID) == (0, want, "")
+
+
+def in_the_design(made: WorkPlace, **fields: Any) -> str:
+    task = {**rn_files.SKELETON, **fields}
+    steering(made, rn_files.flowing([task], [rn_files.standing_at("design")]))
+    return os.path.join(rounds_of(made), "01-content")
+
+
+def test_a_round_of_the_design_takes_the_software_design_and_the_test_design(
+    made: WorkPlace,
+) -> None:
+    """Given a steering standing in the design of the basic flow, whose one task waits on its
+    generator.
+    When its next role is started.
+    Then it gives the generator, 01-content, and the best practices of software-design and
+    test-design, in that order."""
+    folder = in_the_design(made, next="generator")
+    lines = [
+        ("Worktree", made.worktree),
+        ("Task", rn_files.SKELETON["task"]),
+        ("Steering", made.steering),
+        ("Kind", "software-design"),
+        ("Round", folder),
+        ("Best practice", practice_of("software-design")),
+        ("Best practice", practice_of("test-design")),
+    ]
+    want = "generator\n" + "".join(f"{name}: {value}\n" for name, value in lines)
+    assert call(made, "start", rn_files.COMMAND_ID) == (0, want, "")
+
+
+def test_a_round_of_the_design_is_judged_by_each_of_its_kinds(made: WorkPlace) -> None:
+    """Given a steering standing in the design of the basic flow, whose one task's 01-content is
+    made, its evaluator next.
+    When its next role is started.
+    Then it gives the evaluator, the work, 01-content, and judges-by.json there, holding the
+    conditions of software-design and of test-design, each under its kind, the outcome, and the
+    target solution with its assumptions."""
+    folder = in_the_design(made, next="evaluator", entry="01-content")
+    os.makedirs(folder)
+    judges = os.path.join(folder, "judges-by.json")
+    lines = [
+        ("Work", made.folder),
+        ("Worktree", made.worktree),
+        ("Task", rn_files.SKELETON["task"]),
+        ("Round", folder),
+        ("Judges by", judges),
+    ]
+    want = "evaluator\n" + "".join(f"{name}: {value}\n" for name, value in lines)
+    assert call(made, "start", rn_files.COMMAND_ID) == (0, want, "")
+    solution = rn_files.target_of(rn_files.ost())
+    with open(judges, encoding="utf-8") as f:
+        assert json.load(f) == {
+            "goals": {
+                "software-design": rn_files.judged_by("software-design"),
+                "test-design": rn_files.judged_by("test-design"),
+            },
+            "outcome": rn_files.OUTCOME,
+            "solution": rn_files.SOLUTION,
+            "assumptions": solution["assumptions"],
+        }

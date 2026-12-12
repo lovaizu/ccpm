@@ -24,7 +24,8 @@
       "id": "010",
       "task": "Make the test cases of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles, on the skeleton, each named by what it shows.",
       "kind": "test-design",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "011",
