@@ -98,11 +98,12 @@ Strategies:
   role's result. [P5.2]\
   Intent: no part of the record has two writers, and the work's standing moves the same way at
   each event.
-- Each need kept on the opportunity solution tree, as its people see it with no means in it, a
-  small request one branch, and the solution agreed to first marked as the work's target.
-  [P2.2, P1.4]\
+- Each need kept on the opportunity solution tree, as its people see it with no means in it, in
+  the words the work uses now, a small request one branch, and the solution agreed to first marked
+  as the work's target. [P2.2, P1.4, P6.1]\
   Intent: no need is dropped without the user's say, each part of the work serves the outcome
-  through the tree, and the work knows which solution it serves.
+  through the tree, the work knows which solution it serves, and a pick-up reads the tree as the
+  work talks now, not as it first talked.
 - The tasks planned back from the target, first to last, and changed by the orchestrator as the
   work shows what the solution takes, each going once it's done. [P1.2]\
   Intent: the work puts the least that runs in the user's hands before it makes more, and the
@@ -111,13 +112,19 @@ Strategies:
   once its task goes, before the next starts. [P2.6]\
   Intent: what rests on it waits for their word, from any conversation.
 - The target's stage, once no task is left, kept on the target itself as trying while it's in the
-  user's hands, enough once they say so, and inspected once the inspector passed it. [P6.1]\
-  Intent: the work's files alone say what waits for the user, and a new target, holding no stage,
-  is handed over anew with nothing to compare.
-- Each decision of the work's talk kept in a line. [P2.1]\
-  Intent: no conversation asks it again.
-- Each remedy that a Round's judgment brings kept as a decision of the work. [P3.3]\
-  Intent: the next Round and each later mend rest on what was weighed.
+  user's hands, enough once they say so, and inspected once the inspector passed it, and kept
+  when the work rewords the target. [P6.1]\
+  Intent: the work's files alone say what waits for the user, a reworded target is the same one,
+  and a new target, holding no stage, is handed over anew with nothing to compare.
+- Each decision of the work's talk kept in a line, in the words the work uses now, while it
+  holds, and dropped at the aim once a later decision replaces it or the work carries it out.
+  [P2.1]\
+  Intent: no conversation asks it again, and a pick-up judges by only what holds now, as the
+  commits keep the history.
+- Each remedy that a Round's judgment brings kept as a decision of the work until a Round of its
+  task carries it out. [P3.3]\
+  Intent: the next Round and each later mend rest on what was weighed, and once a Round carries a
+  remedy out, the deliverable alone holds it.
 - Each task's next role kept in the steering, said by the orchestrator where its weighing
   decides it, and by the hook where nothing is to weigh, a new task where its solution changed.
   A task that the orchestrator weighs as holding, with no refactoring left, closed as completed,
@@ -383,7 +390,7 @@ sequenceDiagram
         E->>E: tries it there as its people would, and names for each condition what's good or what would make it good [P3.2]
         E-->>O: ends, with the Round judged (Round) [P5.2]
         H->>S: moves the task on, to the orchestrator's weighing of what was found, else to its refactoring (Steering) [P5.3]
-        O->>S: weighs the judged Round, and takes in each remedy that the measure keeps as a decision, and what the task takes next (Round, Steering) [P3.3]
+        O->>S: weighs the judged Round, and takes in each remedy that the measure keeps as a decision, in place of each that the Round carried out, and what the task takes next (Round, Steering) [P3.3]
       end
     end
     opt what the Rounds leave at the limit [P3.3]

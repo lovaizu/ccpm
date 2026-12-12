@@ -22,7 +22,9 @@
     {
       "id": "001",
       "task": "Change the strategy of dev/rn/architecture.md at P2.1 and P3.3, so that the steering keeps each decision only while it holds and each remedy only until its task carries it out.",
-      "kind": "architecture"
+      "kind": "architecture",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "002",
