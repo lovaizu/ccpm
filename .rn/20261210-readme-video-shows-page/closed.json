@@ -76,6 +76,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Once the user uploads the video, put its address in plugins/spot/README.md and bring the Walkthrough's text in step with what the video shows.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
