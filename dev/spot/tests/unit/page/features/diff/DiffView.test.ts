@@ -12,8 +12,7 @@ type Asked = { command: string; params: { text?: string } };
 
 let page: HTMLElement | undefined;
 
-// The rendered diff reads the address for its links, as on the page's route. `translations` are
-// the commands that the page may send once the user turns translation on.
+// On the page's route, as the rendered diff reads the address for its links.
 async function show(path: string, results: unknown[], translations = 0): Promise<void> {
   setLanguage("en");
   open();

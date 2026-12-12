@@ -9,7 +9,6 @@ const FRONT_MATTER = /^---\r?\n/;
 
 type Reader = (source: string) => unknown;
 
-// Made at the first text that asks.
 let reader: Accessor<Reader | undefined> | undefined;
 
 export function yamlReaderOf(text: string): Reader | undefined {

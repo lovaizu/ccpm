@@ -31,7 +31,6 @@ export type Permission = NonNullable<Exchange["permissions"]>[number];
 
 export type Decision = NonNullable<Permission["decision"]>;
 
-// In the order that the server keeps them.
 const [threads, setThreads] = createStore<Thread[]>([]);
 
 // Matched by id, so that a message the server tells again keeps the element that shows it, as the

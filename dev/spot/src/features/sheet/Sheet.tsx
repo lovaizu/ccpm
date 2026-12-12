@@ -1,5 +1,3 @@
-// The sheet that a file or its diff opens on: its header, with what both show there, and the lane
-// of its threads beside it, which the page shows too before a file is picked.
 import type { JSX } from "@solidjs/web";
 import {
   createMemo,
@@ -93,7 +91,6 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
   );
 }
 
-// The card open in the lane, as `kept` gives it.
 function useCards(
   path: Accessor<string | undefined>,
   onDiff: Accessor<boolean>,
@@ -148,8 +145,8 @@ function useCards(
   };
 }
 
-// A count of each change to the size of the element that `observe` is given, as a drag of a border
-// or an edit moves what it lays out, until the component that calls it goes.
+// A drag of a border or an edit moves what the sheet lays out, so the lane measures each place again
+// on each change of the sheet's size.
 function useResized(): { observe: (element: Element) => void; resized: Accessor<number> } {
   const [resized, setResized] = createSignal(0);
   const observer = new ResizeObserver(() => setResized((count) => count + 1));
@@ -157,9 +154,8 @@ function useResized(): { observe: (element: Element) => void; resized: Accessor<
   return { observe: (element) => observer.observe(element), resized };
 }
 
-// For the file's own element, 0, its header's height and the room between cards, as the header
-// sticks at the top of the sheet and the lane's header beside it is as tall, so that the threads on
-// the file start below both.
+// The file's header sticks at the top of the sheet, and the lane's header beside it is as tall, so
+// the threads on the whole file start below both.
 export function topIn(sheet: HTMLElement, element: number, line: HTMLElement): number {
   if (element === 0) return line.offsetHeight + CARD_GAP_PX;
   return line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
@@ -281,8 +277,8 @@ export default function Sheet(props: {
 // A file's own threads lie beside its header, so the questions on no file lie beside the file pane's.
 export function NoFile() {
   const threads = () => threadsOn(undefined, false);
-  // The card open in the lane, as kept, while no file is kept as picked, as the card of a file kept
-  // as picked is that file's, which the page opens next.
+  // A card kept while a file is kept as picked is that file's, which the page opens next, so the
+  // lane on no file opens none.
   const { openThread, onOpen, openForm, form } = useCards(
     () => undefined,
     () => false,
@@ -290,8 +286,8 @@ export function NoFile() {
     () => (keptView().picked === undefined ? keptView().open : undefined),
     () => 0,
   );
-  // The height of the file pane's header, which the questions lie below, by the room between cards,
-  // measured as the page lays it out, as it has none yet as the lane first lays out its cards.
+  // Measured as the page lays the file pane's header out, as the header has no height yet when the
+  // lane first lays out its cards.
   const [header, setHeader] = createSignal(0);
   const observer = new ResizeObserver(([entry]) =>
     setHeader(entry?.borderBoxSize[0]?.blockSize ?? 0),

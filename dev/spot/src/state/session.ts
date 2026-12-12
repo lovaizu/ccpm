@@ -1,5 +1,3 @@
-// Which state takes each event of the server's stream, and what the page knows of the Claude Code
-// session that spot serves by it.
 import { createSignal } from "solid-js";
 import { events } from "../api/server";
 import { t } from "../i18n/language";
@@ -10,7 +8,8 @@ import { showError } from "./notices";
 import { keepPreferencesAgain, preferencesOf, restorePreferences } from "./preferences";
 import { keepViewAgain, restoreView, viewOf } from "./view";
 
-// The forms that the server sends, and the session's check, which spot's server and mod take too.
+// From spot's server, so that the page holds to the same forms and the same check of the session as
+// the server and the mod.
 import type { EventName, Ready, ServerEvents } from "../../../../plugins/spot/server/events";
 import { WrongMessage } from "../../../../plugins/spot/server/message";
 import { sessionOf, type Session } from "../../../../plugins/spot/server/session";

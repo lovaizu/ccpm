@@ -34,7 +34,6 @@ export default function FileHtml(props: {
   const send = (message: unknown) => frame?.contentWindow?.postMessage(message, "*");
   const tell = (on: boolean) => send(pointMessage(on));
   createEffect(() => props.pointing, tell);
-  // Each file that the frame loads beside its own, as a stylesheet of a deck.
   const used = new Set<string>();
   // The frame to show, by the # of its address; a new one for each time the file shows again.
   const [showing, showAgain] = createSignal({ hash: "" });

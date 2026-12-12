@@ -1,5 +1,4 @@
-// How a case shows a part of the page and waits for what it draws, each case starting from the page,
-// the view, and what the browser keeps as no other case left them.
+// Each case starts from the page, the view, and what the browser keeps as no other case left them.
 import { commandIdAt, settle } from "./browser";
 import { afterEach } from "bun:test";
 import { type JSX, render } from "@solidjs/web";

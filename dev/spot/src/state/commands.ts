@@ -1,5 +1,3 @@
-// How each command that the page sends gets its result, paired by the id that the page gave it
-// with the result that the stream brings, and whether the link to the session stands for it.
 import { createSignal } from "solid-js";
 import { v4 as uuidv4 } from "uuid";
 import { send } from "../api/server";

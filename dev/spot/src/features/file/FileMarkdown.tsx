@@ -1,4 +1,3 @@
-// How the page shows a Markdown file rendered, as a document on a sheet of its own.
 import { Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import { t } from "../../i18n/language";

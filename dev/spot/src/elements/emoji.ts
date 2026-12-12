@@ -7,7 +7,6 @@ import { createLasting } from "../state/lasting";
 
 const SHORTCODE = /:([a-z0-9_+-]+):/g;
 
-// Made at the first text that asks.
 let emojiByName: Accessor<Record<string, string> | undefined> | undefined;
 
 export function emojiOf(text: string): Record<string, string> | undefined {

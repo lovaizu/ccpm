@@ -76,8 +76,8 @@ function keepRecord({ own = untrack(preferences), language = pickedLanguage() } 
 }
 
 /**
- * `change` given a function starts from the preferences as they stand, the changes not yet shown
- * too.
+ * `change` may be a function, so that it builds on each change not yet shown, which the signal
+ * doesn't give until Solid flushes it.
  */
 function prefer(change: Own | ((was: Own) => Own)): void {
   const own = setPreferences((was) => ({

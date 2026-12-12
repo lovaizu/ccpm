@@ -47,7 +47,6 @@ function type(text: string): Promise<void> {
   });
 }
 
-// The lane's cards in their order down the lane, the form's as "form".
 function cards(): string[] {
   return [...(page?.querySelectorAll('aside[aria-label="Threads"] .absolute') ?? [])].map((card) =>
     card.querySelector(COMMENT_FORM) === null ? "thread" : "form",

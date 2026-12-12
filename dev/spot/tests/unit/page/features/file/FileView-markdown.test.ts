@@ -20,7 +20,7 @@ const CHANGED = "# 変えた見出し\n\n足した段落です。\n";
 
 const FILE = "/?path=docs%2Fa.md";
 
-// The page's route, which shows the file or its diff by the mode that the address names, and the
+// On the page's route, as it shows the file or its diff by the mode that the address names, and the
 // rendered file reads the address for its links.
 async function show(
   onDiff: boolean,

@@ -1,5 +1,3 @@
-// How the page shows a file of the repository in Local mode, on its sheet beside the lane of its
-// threads.
 import { toast } from "@ui-sdk/solid/toast";
 import { createMemo, createSignal, Match, onSettled, Show, Switch } from "solid-js";
 import Toggle from "../../elements/Toggle";

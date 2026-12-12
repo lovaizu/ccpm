@@ -155,7 +155,6 @@ test("Given a part that stopped hearing the changes, when the server tells a cha
   expect(heard).toEqual([]);
 });
 
-// A part that shows a computation of a file, with how often the computation ran.
 async function shownFor(path: string) {
   const runs = { count: 0 };
   const dispose = createRoot((dispose) => {

@@ -1,6 +1,3 @@
-// The rendered Markdown that a file and its diff both show, on a sheet of its own, its prose in the
-// page's language once the developer asks for it, each leaf block, each line of a code block, and
-// each table cell an element that the user picks for a comment on the source lines it comes from.
 import type { JSX } from "@solidjs/web";
 import type { Code, Root } from "mdast";
 import { createEffect, For, onSettled, type ParentProps } from "solid-js";
@@ -22,7 +19,6 @@ import ColoredLine from "./ColoredLine";
 import { useRuns } from "./highlight";
 import { linePicker } from "./linePick";
 
-// Colored as a file of the language is, by the name of a file in it.
 function CodeLines(props: {
   language: string;
   code: string;
@@ -148,7 +144,6 @@ export function MarkdownSheet(props: ParentProps<{ path: string }>) {
     () => headingOn(props.path),
     (fragment) => {
       if (fragment === undefined) return;
-      // Once the page has laid the file out.
       onSettled(() => {
         if (sheet !== undefined) namedIn(sheet, fragment)?.scrollIntoView({ block: "start" });
         landed();

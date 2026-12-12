@@ -9,7 +9,6 @@ import { withResult } from "../results";
 
 const BASE = "0123456789abcdef0123456789abcdef01234567";
 
-// A part of the page in PR mode, with each pull request that it showed, or why it failed.
 async function shown(): Promise<{ seen: unknown[]; dispose: () => void }> {
   const seen: unknown[] = [];
   open();

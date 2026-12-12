@@ -1,5 +1,3 @@
-// How the page shows a file's diff in PR mode, from where the branch left the pull request's base
-// branch, on its sheet beside the lane of its threads.
 import { createMemo, createSignal, Show } from "solid-js";
 import { t } from "../../i18n/language";
 import { useRefreshOnChange } from "../../state/files";
@@ -108,7 +106,8 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
       topPxOf={(sheet, element) => {
         const line = frameOf(sheet, element);
         if (line !== undefined) return topIn(sheet, element, line);
-        // The file's header, for its own threads, and for each line the diff folds until it expands.
+        // The threads on the whole file, and on each line that the diff folds until it expands, lie
+        // beside the file's header.
         const header = sheet.querySelector<HTMLElement>('[data-line="0"]');
         return header === null ? 0 : topIn(sheet, 0, header);
       }}

@@ -51,8 +51,9 @@ export function keptView(): View {
 }
 
 /**
- * `change` given a function starts from the view as it stands, the changes not yet shown too, and
- * gives `undefined` where it changes nothing.
+ * `change` may be a function, so that it builds on each change not yet shown, which the state
+ * doesn't give until Solid flushes it. It gives `undefined` where it changes nothing, so that
+ * nothing goes to the server.
  */
 export function keepView(change: Partial<View> | ((was: View) => Partial<View> | undefined)): void {
   let changed: Partial<View> | undefined;
