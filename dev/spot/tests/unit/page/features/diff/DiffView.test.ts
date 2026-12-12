@@ -1,41 +1,119 @@
-import { asked, commandIdAt, reply, settle } from "../../browser";
+import { asked, commandIdAt, replyTimes } from "../../browser";
 import { expect, test } from "bun:test";
+import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
-import { flush } from "solid-js";
 import DiffView from "../../../../../src/features/diff/DiffView";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
-import { mount } from "../../mount";
+import { after, mount, settleEach } from "../../mount";
 
-async function after(act: () => void): Promise<void> {
-  act();
-  flush();
-  await settle();
-  flush();
+type Asked = { command: string; params: { text?: string } };
+
+let page: HTMLElement | undefined;
+
+// The rendered diff reads the address for its links, as on the page's route. `translations` are
+// the commands that the page may send once the user turns translation on.
+async function show(path: string, results: unknown[], translations = 0): Promise<void> {
+  setLanguage("en");
+  open();
+  replyTimes("POST /api/commands, tree", results.length + translations);
+  const Router = createRouter({
+    routes: [
+      { path: "/", component: () => createComponent(DiffView, { path, onClose: () => {} }) },
+    ],
+    history: memoryHistory(`/?path=${encodeURIComponent(path)}&mode=pr`),
+  });
+  page = await mount(() => createComponent(Router, {}));
+  await settleEach(results);
+}
+
+const showMarkdown = () =>
+  show(
+    "docs/a.md",
+    [
+      { base: "abc123", paths: ["docs/a.md"] },
+      {
+        diff: "@@ -0,0 +1,3 @@\n+# 変えた見出し\n+\n+足した段落です。\n",
+        sides: { old: "", new: "# 変えた見出し\n\n足した段落です。\n" },
+      },
+    ],
+    2,
+  );
+
+const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
+
+function commands(): Asked[] {
+  return asked.map((each) => JSON.parse(each.body ?? "{}"));
+}
+
+function translations(): unknown[] {
+  return commands()
+    .filter((body) => body.command === "translate")
+    .map((body) => body.params.text);
+}
+
+// The page asks for the translations of the heading and the paragraph last, in turn, and so that
+// none waits into the next case, each is answered.
+function answer(): void {
+  settleResult(commandIdAt(-2), { text: "Heading" });
+  settleResult(commandIdAt(-1), { text: "A paragraph." });
+}
+
+async function changed(path: string, results: unknown[]): Promise<string[]> {
+  asked.length = 0;
+  replyTimes("POST /api/commands, tree", results.length);
+  await after(() => markChanged(path));
+  await settleEach(results);
+  return commands().map((body) => body.command);
 }
 
 test("Given the diff of a text file in Japanese, when the page shows it, then it shows the diff's lines with no toggle of translation, and none goes to be translated", async () => {
-  setLanguage("en");
-  open();
-  markChanged("logs/run.log");
-  reply("POST /api/commands, tree", "POST /api/commands, tree");
-  const page = await mount(() =>
-    createComponent(DiffView, { path: "logs/run.log", onClose: () => {} }),
-  );
-  settleResult(commandIdAt(0), { base: "abc123", paths: ["logs/run.log"] });
-  await after(() => {});
-  settleResult(commandIdAt(1), {
-    diff: "diff --git a/logs/run.log b/logs/run.log\n--- a/logs/run.log\n+++ b/logs/run.log\n@@ -1 +1,2 @@\n 一行目と\n+二行目です。\n",
-    sides: { old: "一行目と\n", new: "一行目と\n二行目です。\n" },
-  });
-  await after(() => {});
-  const diff = page.querySelector("diffs-container")?.shadowRoot;
+  await show("logs/run.log", [
+    { base: "abc123", paths: ["logs/run.log"] },
+    {
+      diff: "diff --git a/logs/run.log b/logs/run.log\n--- a/logs/run.log\n+++ b/logs/run.log\n@@ -1 +1,2 @@\n 一行目と\n+二行目です。\n",
+      sides: { old: "一行目と\n", new: "一行目と\n二行目です。\n" },
+    },
+  ]);
+  const diff = page?.querySelector("diffs-container")?.shadowRoot;
   expect([
     [...(diff?.querySelectorAll("[data-content] > [data-line]") ?? [])].map(
       (each) => each.textContent,
     ),
-    page.querySelector('[data-slot="toggle"]'),
-    asked.map((each) => JSON.parse(each.body ?? "{}").command),
+    toggle(),
+    commands().map((body) => body.command),
   ]).toEqual([["一行目と", "二行目です。"], null, ["pr", "diff"]]);
+});
+
+test("Given the diff of a Markdown file in Japanese shown rendered, when the user turns translation on, then its heading and its paragraph go to be translated, and none did before", async () => {
+  await showMarkdown();
+  const before = translations();
+  await after(() => toggle()?.click());
+  const now = translations();
+  answer();
+  expect([before, now]).toEqual([[], ["変えた見出し", "足した段落です。"]]);
+});
+
+test("Given the diff of a Markdown file shown, when the server tells a change to the file, then the page asks for the pull request and the file's diff again, and shows the new diff", async () => {
+  await showMarkdown();
+  const asking = await changed("docs/a.md", [
+    { base: "abc123", paths: ["docs/a.md"] },
+    {
+      diff: "@@ -0,0 +1,3 @@\n+# 新しい見出し\n+\n+足した段落です。\n",
+      sides: { old: "", new: "# 新しい見出し\n\n足した段落です。\n" },
+    },
+  ]);
+  expect([asking, page?.querySelector("h1")?.textContent]).toEqual([
+    ["pr", "diff"],
+    "新しい見出し",
+  ]);
+});
+
+test("Given the diff of a Markdown file shown, when the server tells a change to another file, then the page asks for the pull request alone, and the diff stays", async () => {
+  await showMarkdown();
+  const asking = await changed("docs/b.md", [
+    { base: "abc123", paths: ["docs/a.md", "docs/b.md"] },
+  ]);
+  expect([asking, page?.querySelector("h1")?.textContent]).toEqual([["pr"], "変えた見出し"]);
 });

@@ -1,22 +1,13 @@
-import { asked, commandIdAt, replyTimes, settle } from "../../browser";
+import { asked, commandIdAt, replyTimes } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
-import { flush } from "solid-js";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
-import { markChanged } from "../../../../../src/state/files";
 import FilePage from "../../../../../src/routes/index";
-import { choose, mount } from "../../mount";
+import { after, choose, mount, settleEach } from "../../mount";
 
 let page: HTMLElement | undefined;
-
-async function after(act: () => void): Promise<void> {
-  act();
-  flush();
-  await settle();
-  flush();
-}
 
 // The page asks for the translations of the heading and the paragraph last, in turn.
 const FIRST = -2;
@@ -44,13 +35,6 @@ async function show(
   page = await mount(() => createComponent(Router, {}));
   await settleEach(results);
   return (toDiff) => history.set({ value: toDiff ? `${FILE}&mode=pr` : FILE });
-}
-
-async function settleEach(results: unknown[]): Promise<void> {
-  for (const result of results) {
-    settleResult(commandIdAt(-1), result);
-    await after(() => {});
-  }
 }
 
 async function switchTo(
@@ -109,15 +93,6 @@ test("Given a Markdown file in Japanese shown rendered, when the user turns tran
   expect(now).toEqual(["見出し", "段落です。"]);
 });
 
-test("Given the diff of a Markdown file in Japanese shown rendered, when the user turns translation on, then its heading and its paragraph go to be translated, and none did before", async () => {
-  await showDiff();
-  const before = translations();
-  await after(() => toggle()?.click());
-  const now = translations();
-  answer();
-  expect([before, now]).toEqual([[], ["変えた見出し", "足した段落です。"]]);
-});
-
 test.each([
   ["a Markdown file", showFile],
   ["the diff of a Markdown file", showDiff],
@@ -171,36 +146,4 @@ test("Given the diff of a Markdown file translated, when the user switches to th
     [toggle()?.textContent, toggle()?.getAttribute("aria-pressed")],
     translations(),
   ]).toEqual(["ファイルの表題", ["Translate", "false"], []]);
-});
-
-// Each result comes once the command before it has, as the diff waits for the pull request's base.
-async function changed(path: string, results: unknown[]): Promise<unknown[]> {
-  asked.length = 0;
-  replyTimes("POST /api/commands, tree", results.length);
-  await after(() => markChanged(path));
-  await settleEach(results);
-  return asked.map((each) => JSON.parse(each.body ?? "{}").command);
-}
-
-test("Given the diff of a Markdown file shown, when the server tells a change to the file, then the page asks for the pull request and the file's diff again, and shows the new diff", async () => {
-  await showDiff();
-  const commands = await changed("docs/a.md", [
-    { base: "abc123", paths: ["docs/a.md"] },
-    {
-      diff: "@@ -0,0 +1,3 @@\n+# 新しい見出し\n+\n+足した段落です。\n",
-      sides: { old: "", new: "# 新しい見出し\n\n足した段落です。\n" },
-    },
-  ]);
-  expect([commands, page?.querySelector("h1")?.textContent]).toEqual([
-    ["pr", "diff"],
-    "新しい見出し",
-  ]);
-});
-
-test("Given the diff of a Markdown file shown, when the server tells a change to another file, then the page asks for the pull request alone, and the diff stays", async () => {
-  await showDiff();
-  const commands = await changed("docs/b.md", [
-    { base: "abc123", paths: ["docs/a.md", "docs/b.md"] },
-  ]);
-  expect([commands, page?.querySelector("h1")?.textContent]).toEqual([["pr"], "変えた見出し"]);
 });

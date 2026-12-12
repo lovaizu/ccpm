@@ -1,24 +1,16 @@
-import { commandIdAt, reply, settle } from "../../browser";
+import { commandIdAt, reply } from "../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
-import { flush } from "solid-js";
 import FileView from "../../../../../src/features/file/FileView";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { setAll } from "../../../../../src/state/feedback";
 import { markChanged } from "../../../../../src/state/files";
-import { mount } from "../../mount";
+import { after, mount } from "../../mount";
 
 const PATH = "NOTES";
 
 let page: HTMLElement | undefined;
-
-async function after(act: () => void): Promise<void> {
-  act();
-  flush();
-  await settle();
-  flush();
-}
 
 async function show(lines: string[]): Promise<void> {
   setLanguage("en");

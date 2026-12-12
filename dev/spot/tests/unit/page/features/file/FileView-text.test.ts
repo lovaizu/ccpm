@@ -1,22 +1,14 @@
-import { asked, commandIdAt, reply, replyTimes, settle } from "../../browser";
+import { asked, commandIdAt, reply, replyTimes } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
-import { flush } from "solid-js";
 import FileView from "../../../../../src/features/file/FileView";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import FilePage from "../../../../../src/routes/index";
-import { mount } from "../../mount";
+import { after, mount } from "../../mount";
 
 let page: HTMLElement | undefined;
-
-async function after(act: () => void): Promise<void> {
-  act();
-  flush();
-  await settle();
-  flush();
-}
 
 // The page asks for the file's lines first, then for the translation of each paragraph in turn.
 const PARAGRAPH = 1;

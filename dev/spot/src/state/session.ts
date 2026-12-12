@@ -43,8 +43,6 @@ function fieldOf(data: unknown, field: string, event: EventName): string {
   return value;
 }
 
-// In the order that the page reads them, where the user stands first, so that the threads forget
-// the answers seen of threads now gone.
 function readyOf(data: unknown): Ready {
   const ready = data as Partial<Record<keyof Ready, unknown>> | null;
   return {
@@ -57,7 +55,9 @@ function readyOf(data: unknown): Ready {
 }
 
 // The server's record of the view and the preferences lacks each change that the user made while
-// the link was down, so the page reads it as it first links alone, and sends its own after.
+// the link was down, so the page reads it as it first links alone, and sends its own after. Where
+// the user stands comes before the threads, so that the threads forget the messages seen of threads
+// now gone.
 function start({ view, preferences, threads, session, version }: Ready): void {
   if (link() === "connecting") {
     restoreView(view);

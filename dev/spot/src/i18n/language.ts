@@ -27,7 +27,6 @@ function browsersLanguage(): LanguageName {
 
 const [picked, setPicked] = createSignal<LanguageName | undefined>(undefined);
 
-/** The language that the user picked, where they picked one. */
 export function pickedLanguage(): LanguageName | undefined {
   return picked();
 }
