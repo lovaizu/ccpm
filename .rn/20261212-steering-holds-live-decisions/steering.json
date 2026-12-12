@@ -20,12 +20,11 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "Rewrite in plugins/rn/domain/orchestrator.md the sentences on what `steering aim` is given next and on decisions so that they carry the target's intent, replacing them with no sentence added, and change plugins/rn/domain/schemas/steering.schema.json's descriptions only where they say otherwise.",
-      "kind": "prompt",
-      "evaluated": 1,
-      "next": "generator",
-      "entry": "02-content"
+      "id": "007",
+      "task": "Make plugins/rn/CHANGELOG.md's Unreleased say, for users, that a conversation that picks the work up finds in its records only the plan that holds now, in the work's words now, with the line on a reworded target folded in where one line serves.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix"
     }
   ],
   "decisions": [
@@ -37,7 +36,7 @@
     "The script's change stays only as much as planning again needs: `steering aim` takes a target whose words changed as a rename when it carries the target mark and the stage that the steering holds on its target; a target in new words with no stage is a new target. Only `steering mark` writes a stage.",
     "The user checks the script by unit tests, and the rule by reading it.",
     "The user agreed to the design in dev/rn/architecture.md: the orchestrator plans the tree, the tasks, and the decisions each again from the work's facts and gives the aim the whole plan; each need stays for the user to decide; P2.1's and P3.3's lines stay as main holds them. The rule and the script follow it.",
-    "Round 1 of task 005 leaves two remedies: the rule on decisions must read that a decision of the user's also leaves the steering once the plan from here no longer turns on it, as a later decision of theirs replaced it or the work carried it out; and the `stage` description in steering.schema.json says that the target in new words carries the stage the steering holds on it, as `steering aim` now takes it. Both by rewording, no sentence added."
+    "orchestrator.md's 'How you lead' sentence on what the user named or decided now says it stays till they change it or the work carries it out, as the rule on decisions would contradict it otherwise; the user hears this at the hand-over."
   ],
   "rn": "0.16.0"
 }

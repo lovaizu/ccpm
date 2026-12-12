@@ -38,6 +38,15 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Rewrite in plugins/rn/domain/orchestrator.md the sentences on what `steering aim` is given next and on decisions so that they carry the target's intent, replacing them with no sentence added, and change plugins/rn/domain/schemas/steering.schema.json's descriptions only where they say otherwise.",
+      "kind": "prompt",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
