@@ -1,0 +1,49 @@
+{
+  "ost": {
+    "outcome": "A user who starts a piece of work through rn gets each deliverable built from the start on the rules and documents it rests on, wherever the repository keeps them, and each existing document and code that the change reaches changed in the plan from the start, so no task afterwards brings them to the finished code, as issue #221 asks.",
+    "opportunities": [
+      {
+        "opportunity": "rn builds my change without the rules and documents it rests on, such as the architecture, the design, the README, and rules kept in a CONTRIBUTING file, and without the documents and code my change reaches, so tasks come up after each change of the design to bring the README, the CHANGELOG, and the architecture to the finished code.",
+        "solutions": [
+          {
+            "solution": "Before rn plans a new work, its orchestrator finds, wherever the repository keeps them, the rules and documents that each deliverable rests on and the existing documents and code that the change reaches; the deliverables it settles with the user name each reached file by its path, and the aim's decisions name what each deliverable rests on, so the generator's first Round starts from them. dev/rn/architecture.md says it first, then plugins/rn/domain/orchestrator.md, then plugins/rn/CHANGELOG.md under Unreleased.",
+            "target": true,
+            "assumptions": [
+              "The orchestrator's search before the plan finds rules kept outside Claude Code's own places, such as a CONTRIBUTING file or a design document, and the documents and code that a change reaches.",
+              "Once the deliverables and the aim's decisions name them, the generator builds each deliverable on them from its first Round, with no change to the generator.",
+              "A work so planned needs no later task to bring a README, a CHANGELOG, or an architecture document to the finished code."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Give dev/rn/architecture.md, in sequence S1 and the principle and component that bear on it, that before rn plans a new work its orchestrator finds, wherever the repository keeps them, the rules and documents that each deliverable rests on and the existing documents and code that the change reaches, so that the deliverables name each reached file and the aim's decisions name what each deliverable rests on.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "002",
+      "task": "Give plugins/rn/domain/orchestrator.md, in the steps of a new work, what dev/rn/architecture.md now says of finding, before the plan, the rules and documents each deliverable rests on and the existing documents and code the change reaches.",
+      "kind": "prompt",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "003",
+      "task": "Give plugins/rn/CHANGELOG.md, under Unreleased, that rn now builds each part of the user's work on the rules and documents it rests on, and changes from the start what the change reaches.",
+      "kind": "general"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #221.",
+    "The user sees dev/rn/architecture.md once it's made, and plugins/rn/domain/orchestrator.md changes only after they agree to it, as the design comes before the build.",
+    "plugins/rn/domain/generator.md stays as it is, as the generator already makes each deliverable by the steering's decisions and what the repository holds that bears on it.",
+    "The user checks the design by reading dev/rn/architecture.md, and the experience by starting a work through rn; no unit test is made, as no script changes.",
+    "rn's version stays as it is; the CHANGELOG gives the change under Unreleased, as the user releases rn and spot together."
+  ],
+  "rn": "0.16.0"
+}
