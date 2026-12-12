@@ -58,8 +58,14 @@ MOVE = 0.8
 GLIDE = 0.35
 # How long a thread takes to scroll to its end as a card comes, in seconds.
 SETTLE = 0.6
-# How long a scene's title stays over the page, in seconds, while the page waits.
+# How long a scene's title stays over the page, in seconds.
 CARD = 1.1
+# How long the page waits under a scene's title before the scene acts, in seconds, as the title lies
+# at the top of the frame and the scene's first move only brings the camera to its place.
+LEAD = 0.5
+# How long the line 60 answer holds still in view, in seconds: its first sentence, which carries its
+# conclusion, 35 words read at about four words a second, and a beat more.
+READ = 9.4
 # The video's colors: the dark page's ground, its ink, its muted ink, and spot's pink.
 GROUND, INK, MUTED, PINK = (18, 14, 17), (255, 255, 255), (205, 190, 198), (245, 116, 170)
 FONTS = Path("/usr/share/fonts/opentype/inter")
@@ -330,7 +336,7 @@ class Recorder:
         title, words = TITLES[key]
         self.chapters.append((self.now(), title, words))
         self.sound("whoosh")
-        self.wait(CARD)
+        self.wait(LEAD)
 
     def look(self, *targets):
         boxes = [t if isinstance(t, dict) else t.bounding_box() for t in targets]
@@ -353,6 +359,43 @@ class Recorder:
         right = max(b["x"] + b["width"] for b in boxes)
         bottom = max(b["y"] + b["height"] for b in boxes)
         self.shots.append((self.now(), (left, top, right - left, bottom - top)))
+
+    def show_top(self, top, bottom):
+        """Scrolls the thread's messages so that `top` lies at their top, as a card taller than
+        half the list would show cut at the list's edge where it's centered, and checks that
+        `bottom` ends inside the list."""
+        self.page.evaluate("window.videoNudge(900)")
+        top.evaluate(
+            """(element) => {
+              const list = element.closest("ol");
+              list.scrollTo({ top: list.scrollTop + element.getBoundingClientRect().top
+                - list.getBoundingClientRect().top - 4, behavior: "smooth" });
+            }"""
+        )
+        self.wait(0.5)
+        end = bottom.evaluate(
+            """(element) => element.getBoundingClientRect().bottom
+              - element.closest("ol").getBoundingClientRect().bottom"""
+        )
+        if end > 0:
+            raise RuntimeError(f"the thread's list cuts the card's last {end:.0f}px")
+
+    def place(self, locator, at):
+        """Scrolls the page so that `locator`'s top lies `at` of the way down the page's view."""
+        self.page.evaluate("window.videoNudge(900)")
+        locator.evaluate(
+            """(element, at) => {
+              element.scrollIntoView({ block: "start" });
+              const top = element.getBoundingClientRect().top;
+              let box = element.parentElement;
+              while (box && !(box.scrollHeight > box.clientHeight
+                && /(auto|scroll)/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+              (box || document.scrollingElement).scrollBy({ top: top - innerHeight * at });
+            }""",
+            at,
+        )
+        self.wait(0.3)
+        return locator.bounding_box()
 
     def bring(self, locator, center=False):
         """Scrolls `locator` into view where it lies out of it, or to the middle of its thread
@@ -462,6 +505,10 @@ def opening(rec, mod):
     page = rec.page
     page.goto(f"{ADDRESS}#token={TOKEN}")
     page.evaluate(OVERLAY)
+    # The folders lie open in the tree, as a user who has looked through the project left them.
+    for name in ("docs", "src", "tidy"):
+        tree_item(page, name).click()
+        tree_item(page, {"docs": "slides.html", "src": "tidy", "tidy": "cli.py"}[name]).wait_for()
     tree_item(page, "README.md").click()
     paragraph = page.get_by_text("Install tidy with pip:")
     paragraph.wait_for()
@@ -505,9 +552,9 @@ def go_on(rec, mod):
     mod.sent("folder")
     thread_on(page, "line 18").wait_for()
     rec.look(row_of(page, "line 7"), thread_on(page, "line 18"))
-    rec.wait(1.6)
+    rec.wait(1.2)
     rec.look(page.get_by_role("tree"))
-    open_in_tree(rec, "src", "tidy", "cli.py")
+    open_in_tree(rec, "cli.py")
     line = page.get_by_role("button", name="Line 60", exact=True)
     line.wait_for()
     comment_on(rec, line, comment_text(mod, "read"), below=120)
@@ -517,21 +564,34 @@ def go_on(rec, mod):
     thread = thread_on(page, "line 60")
     thread.wait_for()
     rec.look(thread)
-    rec.wait(0.8)
-    said(mod, "read")
-    rec.sound("answer")
-    rec.wait(1.2)
-    said(mod, "read")
-    rec.sound("answer")
     rec.wait(0.5)
+    said(mod, "read")
+    rec.sound("answer")
+    # The answer comes under the first word, so the page lifts that word to the top of its view,
+    # above the notice that the comment was sent, and the camera waits there.
+    first = thread.get_by_text("Looking at why line 60", exact=False)
+    box = rec.place(first, 0.2)
+    rec.look({**thread.bounding_box(), "y": box["y"] - 8, "height": 250})
+    rec.wait(0.5)
+    said(mod, "read")
+    rec.sound("answer")
+    answer = thread.get_by_text("It needs the whole text", exact=False)
+    answer.wait_for()
+    notice = page.get_by_text("Comment on line 60 sent", exact=False)
+    end = answer.bounding_box()
+    if notice.count() and notice.first.is_visible():
+        if end["y"] + end["height"] > notice.first.bounding_box()["y"]:
+            raise RuntimeError("the notice that the comment was sent covers line 60's answer")
+    if end["y"] + end["height"] > box["y"] - 8 + 250:
+        raise RuntimeError("line 60's answer runs past the camera's view")
+    rec.wait(0.6)
     mod.step("read")
-    rec.wait(0.7)
+    rec.wait(READ - 0.6)
     # The card of line 7 comes, and its worker ends, so that the comment on line 18 starts.
     said(mod, "python")
     mod.step("python")
     rec.sound("answer")
     rec.look(page.get_by_role("tree"))
-    rec.wait(0.3)
     mod.step("folder")
     rec.wait(0.3)
 
@@ -550,10 +610,13 @@ def card(rec, mod):
     # The thread scrolls to its end as the card comes, so the camera finds the question after.
     rec.wait(SETTLE)
     choice = question.locator("label").filter(has_text="3.11 or later")
-    rec.bring(question.locator("legend"), center=True)
+    rec.show_top(question.locator("legend"), choice)
     rec.look(question.locator("legend"), choice)
-    rec.wait(2.6)
-    rec.press(choice)
+    # The cursor waits on the option's button, beside the text that the viewer reads.
+    radio = choice.get_by_role("radio")
+    rec.point_at(radio)
+    rec.wait(2.6 - GLIDE)
+    rec.press(radio)
     rec.wait(0.4)
     rec.press(question.get_by_role("button", name="Send answer"))
     mod.sent("pick")
@@ -584,18 +647,18 @@ def html(rec, mod):
     page = rec.page
     rec.chapter("html")
     rec.look()
-    open_in_tree(rec, "docs", "slides.html")
+    open_in_tree(rec, "slides.html")
     slide = page.frame_locator("iframe")
     slide.locator("h1").wait_for()
     rec.press(slide.locator("h1"))
     rec.key("ArrowRight")
-    rec.wait(0.3)
+    rec.wait(0.2)
     rec.key("ArrowRight")
     rec.wait(0.2)
     rec.press(page.get_by_role("button", name="Point"))
     block = slide.locator("pre")
     rec.point_at(block)
-    rec.wait(0.4)
+    rec.wait(0.1)
     rec.press(block)
     form = lane(page).get_by_role("textbox", name="Comment on lines 31-32")
     form.wait_for()
@@ -649,7 +712,7 @@ def translate(rec):
     rec.press(page.get_by_role("button", name="Translate"))
     page.get_by_role("heading", name="Design notes for tidy").wait_for()
     rec.sound("fixed")
-    rec.wait(2.6)
+    rec.wait(1.8)
 
 
 def message(rec):
