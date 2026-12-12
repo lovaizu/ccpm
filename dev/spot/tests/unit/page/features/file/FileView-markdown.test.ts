@@ -204,7 +204,7 @@ const showRewritten = () => {
         sides: { old: "設定ファイルを読み込みます。\n", new: "設定ファイルを書き込みます。\n" },
       },
     ],
-    [FIRST, SECOND],
+    2,
   );
 };
 
@@ -229,8 +229,8 @@ test("Given the diff of a Markdown file whose paragraph changed a word, when the
     "設定ファイルを書き込みます。": "Writes the settings file.",
   };
   const [first, second] = translations() as string[];
-  settleResult(FIRST, { text: english[first ?? ""] });
-  settleResult(SECOND, { text: english[second ?? ""] });
+  settleResult(commandIdAt(FIRST), { text: english[first ?? ""] });
+  settleResult(commandIdAt(SECOND), { text: english[second ?? ""] });
   await after(() => {});
   expect([textsOf('[data-side="old"] p'), textsOf("p ins"), textsOf("p del")]).toEqual([
     ["Reads the settings file."],

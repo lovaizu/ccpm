@@ -1,0 +1,7 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/tests/unit/page/features/diff/words.test.ts",
+  "dev/spot/tests/unit/page/features/file/FileView-markdown.test.ts"
+ ]
+}

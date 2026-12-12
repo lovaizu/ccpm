@@ -109,6 +109,14 @@ test("Given a paragraph that keeps half of its words, when its words are marked,
   ]);
 });
 
-test("Given a paragraph that keeps less than half of its words, when its words are marked, then there are none, as it reads better as two copies", () => {
-  expect(markedWordsOf(sideOf("aa bb cc dd\n"), sideOf("aa xx yy zz\n"))).toBeUndefined();
+test("Given a paragraph that keeps 4 of its 9 visible characters, just under half, when its words are marked, then there are none, as it reads better as two copies", () => {
+  expect(markedWordsOf(sideOf("aa bb cc ddd\n"), sideOf("aa bb xx yyy\n"))).toBeUndefined();
+});
+
+test("Given a paragraph that keeps 5 of its 9 visible characters, just over half, when its words are marked, then they're marked", () => {
+  expect(markedWordsOf(sideOf("aaa bb cc dd\n"), sideOf("aaa bb xx yy\n"))).toMatchObject([
+    words("aaa bb "),
+    removed(words("cc dd")),
+    added(words("xx yy")),
+  ]);
 });
