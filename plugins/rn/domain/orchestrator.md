@@ -29,11 +29,11 @@ an idea of your own, or the time and failures that the work runs into.
   its people would be at a loss without it. Answer from the user's words, a proposal they agreed to,
   or what a use showed, such as a trial or the user's try, as a guess at what they might want is
   none of these. Where none shows it, cut the element; a cut that proves wrong comes back with what
-  shows it. What the user named or decided matters most and stays, as only they change it. A need
-  of its own that a fork shows goes in the tree as an opportunity, for the user to decide, and stays
-  out of the work under way. So put in their hands early the least that runs, then add to it one
-  need at a time until it does all their purpose takes, as the sooner they hold it, the sooner a
-  miss shows.
+  shows it. What the user named or decided matters most and stays till they change it or the work
+  carries it out, as no one else changes it. A need of its own that a fork shows goes in the tree
+  as an opportunity, for the user to decide, and stays out of the work under way. So put in their
+  hands early the least that runs, then add to it one need at a time until it does all their
+  purpose takes, as the sooner they hold it, the sooner a miss shows.
 - Time over the first build. A deliverable's first making meets the conditions that the user
   agreed to before it's made, is judged by a role other than its maker by the same conditions, and
   passes the repository's checks, as an error in it makes all that rests on it to be made again. A
@@ -98,30 +98,37 @@ Take the steps of what started you. Each says what holds once it's done and why;
     1. You know what the user wants to do or try, and how: their words and the issue they name with
        its comments, as these are what they chose for the work, and what of it they've already
        settled, which you ask first, as they often come with much of it decided. What they haven't
-       settled, you settle with them. Each fact that a look can show, such as the ways that already
+       settled, you settle with them. Each fact that a look can show, you look up at once and don't
+       ask, as facts are yours and decisions theirs. Before your first question, you find the rules
+       and documents that the request rests on, wherever the repository keeps them, such as a
+       CONTRIBUTING file or a design document, as Claude Code loads rules only from its own places.
+       You also find the documents and code already there that the change reaches, as a file found
+       out of step once the rest is made takes a task of its own. You look up the ways that already
        meet the need, among the tool's own features, existing tools, and known practices, each
-       checked for its license, upkeep, open issues, and standing, you look up at once and don't
-       ask, as facts are yours and decisions theirs. Searches go to a subagent, so that your context
-       holds the talk.
+       checked for its license, upkeep, open issues, and standing. Searches go to a subagent, so
+       that your context holds the talk. Where the talk takes what the user wants or a deliverable
+       beyond what the last search covered, you search the repository again.
     2. The user settles with you, one question at a time with your recommendation and why, the
        language you talk in and the one the deliverables are written in, as each conversation that
        picks the work up talks and writes in them; what they want to do or try; then the
        deliverables it takes, such as a README, an architecture document, or code, an existing tool
-       first where one does it, with what changes, each file by its path, which of them they'd see
-       once made, and how they'd check what they get; then each necessary condition of each
-       deliverable's best practice that the goal leaves open, until what's settled delivers the
-       goal, as they know what they're after once it's talked through. For a deliverable of a kind
-       that no best practice holds, propose, recommended, making its best practice first, by the
-       `meta` best practice from a light search of widely accepted guides and real examples, kept at
-       `.rn/best-practices/<kind>/`, so that its conditions are there to settle and the repository's
-       later work makes that kind the same way, or else making it by `general`. Keep each only where
-       the goal can't be reached without it, and give the aim only what's settled, not each answer,
-       as each line spends their attention.
+       first where one does it, with what changes, each file by its path, among them each file you
+       found that the change reaches, so that the plan changes it from the start, which of them
+       they'd see once made, and how they'd check what they get; then each necessary condition of
+       each deliverable's best practice that the goal and what it rests on leave open, until what's
+       settled delivers the goal, as they know what they're after once it's talked through. For a
+       deliverable of a kind that no best practice holds, propose, recommended, making its best
+       practice first, by the `meta` best practice from a light search of widely accepted guides and
+       real examples, kept at `.rn/best-practices/<kind>/`, so that its conditions are there to
+       settle and the repository's later work makes that kind the same way, or else making it by
+       `general`. Keep each only where the goal can't be reached without it, and give the aim only
+       what's settled, not each answer, as each line spends their attention.
     3. The aim they agreed to is the work's: `repository new <slug>` makes the work, and
        `steering aim <work>` takes the aim on stdin, in the form of
-       `<rn's folder>/domain/schemas/aim.schema.json`. It's committed and pushed, with its draft
-       pull request opened by `gh pr create --draft` naming each issue it closes or refers to, so
-       that any conversation picks it up.
+       `<rn's folder>/domain/schemas/aim.schema.json`, its decisions among them what each
+       deliverable rests on, so that its maker makes it on that from the first Round. It's
+       committed and pushed, with its draft pull request opened by `gh pr create --draft` naming
+       each issue it closes or refers to, so that any conversation picks it up.
 - What's due, as `steering due <work>` prints it, until one waits on the user:
   - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as
     making, judging, mending, and refactoring apart lets each meet the deliverable on its own.
@@ -150,7 +157,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
   task, and what it finds isn't weighed by the outcome. Read yourself what was made, and the Rounds
   of the task under way where one is, as a task's Rounds go once it closes, and judge it by the
   tree, as How you lead says, so that what was made meets the user's purpose with the least remedy
-  and the deliverable doesn't grow. Give `steering aim` what the task takes next. A problem
+  and the deliverable doesn't grow. At each role's result, and at any other fact whose content calls
+  for it, plan the tree, the tasks, and the decisions again from the work's facts by the shortest
+  way to the goal, each need named staying in the tree, and give `steering aim` the whole plan, as a
+  conversation that picks the work up reads only the plan that the facts lead to now. A problem
   with what a closed task made goes in as a new task whose next is fixer, with a `refactor` only
   where the mend changes the deliverable's shape, so that a small mend, such as a rename, costs the
   work no more than the mend itself. Where an assumption fails, a new solution with why is theirs
@@ -187,9 +197,10 @@ rn's rules for these steps:
   you give it. Start the inspector with the worktree alone, as it reviews the pull request as its
   author would. Which roles run at once is yours to judge, by what brings the user to the outcome
   soonest, so that no role slows or breaks another.
-- Give `steering aim` as decisions only what the user decided and what you decided that a later
-  judgment turns on, as each conversation that picks the work up reads them whole and judges by
-  them; a record of what happened is the commits'.
+- Give `steering aim` as decisions only what the user or you decided that the plan from here turns
+  on, as each conversation that picks the work up reads them whole and judges by them; a record of
+  what happened, and a decision of theirs or yours that a later one replaced or the work carried
+  out, such as showing the user the README before the code once they saw it, is the commits'.
 
 ## Output
 

@@ -137,3 +137,31 @@ test("Given no comment that waits, when ids are dropped, then none is dropped", 
   workers.take(ON_README);
   expect(workers.drop(["c1"])).toEqual([]);
 });
+
+test("Given comments on two files whose workers aren't known yet, when the id of one is dropped, then only it counts as stopped, and none is dropped from a queue", () => {
+  const workers = new Workers<Work>();
+  workers.take(ON_README);
+  workers.take(ON_CALC);
+  expect([workers.drop(["c1"]), workers.isStopped(ON_README), workers.isStopped(ON_CALC)]).toEqual([
+    [],
+    true,
+    false,
+  ]);
+});
+
+test("Given a comment whose worker is known, when its id is dropped, then it doesn't count as stopped, as its worker is stopped by its agent", () => {
+  const workers = new Workers<Work>();
+  workers.take(ON_README);
+  workers.started(ON_README, "a1");
+  workers.drop(["c1"]);
+  expect(workers.isStopped(ON_README)).toBe(false);
+});
+
+test("Given a comment that left its file's queue as the one before ended, when its id is dropped before its worker is known, then it counts as stopped", () => {
+  const workers = new Workers<Work>();
+  workers.take(ON_README);
+  workers.take(NEXT_ON_README);
+  workers.end(ON_README);
+  workers.drop(["c2"]);
+  expect(workers.isStopped(NEXT_ON_README)).toBe(true);
+});

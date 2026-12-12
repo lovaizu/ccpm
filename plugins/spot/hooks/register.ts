@@ -11,6 +11,7 @@ import { isPublished } from "./published";
 import { keepServed, takeServed, type Served } from "./resume";
 import { THREAD_DESCRIPTION, THREAD_INPUT, saidOf, type Said } from "./said";
 import { addressOf, startResultOf, judgmentOf, type Judgment } from "./sandbox";
+import { Untold, type Post } from "./untold";
 import { Workers } from "./workers";
 
 const PULL_MS = 250;
@@ -50,6 +51,7 @@ type State = {
   session: Session;
   isPulling: boolean;
   workers: Workers<Asked>;
+  untold: Untold;
   calls: Set<Call>;
   permissionsEnded: PermissionEnded[];
 };
@@ -149,12 +151,36 @@ async function postToPage(
   }
 }
 
+async function postToThread($: EngineInterface, state: State, post: Post): Promise<void> {
+  if (state.running === undefined) {
+    state.untold.keep(post);
+    return;
+  }
+  await postToPage($, state, post.path, post.message, post.lost);
+}
+
 function postState($: EngineInterface, state: State, id: string, stands: Stand): Promise<void> {
-  return postToPage($, state, "/states", { id, state: stands }, "where a comment stands");
+  if (stands === "done") state.untold.ended(id);
+  return postToThread($, state, {
+    path: "/states",
+    message: { id, state: stands },
+    lost: "where a comment stands",
+  });
 }
 
 function postEnding($: EngineInterface, state: State, id: string, ending: Ending): Promise<void> {
-  return postToPage($, state, "/endings", { id, ...ending }, "how a worker's work ended");
+  state.untold.ended(id);
+  return postToThread($, state, {
+    path: "/endings",
+    message: { id, ...ending },
+    lost: "how a worker's work ended",
+  });
+}
+
+async function tellKept($: EngineInterface, state: State): Promise<void> {
+  for (const post of state.untold.takeKept()) {
+    await postToPage($, state, post.path, post.message, post.lost);
+  }
 }
 
 async function modelOf($: EngineInterface, socket: string): Promise<{ model?: string }> {
@@ -163,19 +189,28 @@ async function modelOf($: EngineInterface, socket: string): Promise<{ model?: st
   return typeof model === "string" ? { model } : {};
 }
 
+// A worker that the user stops tells the page so itself as it reports.
+function stopWorker($: EngineInterface, agentId: string): void {
+  void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
+}
+
 async function spawnWorker(
   $: EngineInterface,
   state: State,
   work: Asked & { prompt: string },
-): Promise<string | undefined> {
+): Promise<Ending | undefined> {
   const chosen = state.running === undefined ? {} : await modelOf($, state.running.socket);
+  if (state.workers.isStopped(work)) return { stopped: true };
   const spawned = await $.agent.spawn({
     subagentType: WORKER,
     prompt: work.prompt,
     description: `spot's comment on ${work.path ?? "no file"}`,
     ...chosen,
   });
-  if (spawned.agentId === undefined) return `the worker didn't start: ${spawned.deny}`;
+  if (spawned.agentId === undefined) {
+    return { failed: `spot: the worker didn't start: ${spawned.deny}` };
+  }
+  if (state.workers.isStopped(work)) stopWorker($, spawned.agentId);
   state.workers.started(work, spawned.agentId);
   return undefined;
 }
@@ -185,33 +220,39 @@ async function sendReply(
   $: EngineInterface,
   state: State,
   work: Asked & { reply: string },
-): Promise<string | undefined> {
+): Promise<Ending | undefined> {
   const agentId = state.workers.agentOf(work.thread);
   if (agentId === undefined) {
-    return "no worker took this thread in this session, so none goes on with what it found. Send the reply as a new comment.";
+    return {
+      failed:
+        "spot: no worker took this thread in this session, so none goes on with what it found. Send the reply as a new comment.",
+    };
   }
   state.workers.started(work, agentId);
   const sent = await $.session.send({ to: { agentId }, text: work.reply });
-  return sent.isDelivered ? undefined : `the thread's worker didn't take the reply: ${sent.reason}`;
+  return sent.isDelivered
+    ? undefined
+    : { failed: `spot: the thread's worker didn't take the reply: ${sent.reason}` };
 }
 
 async function startWork($: EngineInterface, state: State, work: Asked): Promise<void> {
-  let failed: string | undefined;
+  let ending: Ending | undefined;
   try {
-    failed = "prompt" in work ? await spawnWorker($, state, work) : await sendReply($, state, work);
+    ending = "prompt" in work ? await spawnWorker($, state, work) : await sendReply($, state, work);
   } catch (error) {
-    failed = String(error);
+    ending = { failed: `spot: ${String(error)}` };
   }
-  if (failed === undefined) {
+  if (ending === undefined) {
     await postState($, state, work.id, "doing");
     return;
   }
   const following = state.workers.end(work);
-  await postEnding($, state, work.id, { failed: `spot: ${failed}` });
+  await postEnding($, state, work.id, ending);
   if (following !== undefined) await startWork($, state, following);
 }
 
 function takeWork($: EngineInterface, state: State, work: Asked): { taken: true } {
+  state.untold.took(work.id);
   if (state.workers.take(work)) void startWork($, state, work);
   return { taken: true };
 }
@@ -277,11 +318,8 @@ async function runCommand(
   });
 }
 
-// A worker that the user stops tells the page so itself as it reports.
 function stopWork($: EngineInterface, state: State, ids: string[]): void {
-  for (const agentId of state.workers.agentsOn(ids)) {
-    void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
-  }
+  for (const agentId of state.workers.agentsOn(ids)) stopWorker($, agentId);
   for (const { id } of state.workers.drop(ids)) void postEnding($, state, id, { stopped: true });
 }
 
@@ -317,6 +355,7 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
     SPOT_DATA:
       hooked.CLAUDE_PLUGIN_DATA ??
       /* istanbul ignore next -- Claude Code names each plugin's data folder */ "",
+    SPOT_WORKING: state.untold.working().join(","),
   };
   // For /spot:dn to wait on. Promise.withResolvers would say it in one line, but the engine's
   // library, ES2023, has none.
@@ -342,6 +381,7 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
     isStopping: false,
     ended,
   };
+  await tellKept($, state);
   void refresh($, state);
   return url;
 }
@@ -428,6 +468,7 @@ export const register: Register = (on) => {
     session: { isBusy: false },
     isPulling: false,
     workers: new Workers(),
+    untold: new Untold(),
     calls: new Set(),
     permissionsEnded: [],
   };
@@ -471,7 +512,11 @@ export const register: Register = (on) => {
       if (!(error instanceof WrongMessage)) throw error;
       return { deny: `spot: ${error.message}` };
     }
-    await postToPage($, state, "/messages", { id: work.id, ...said }, "a worker's message");
+    await postToThread($, state, {
+      path: "/messages",
+      message: { id: work.id, ...said },
+      lost: "a worker's message",
+    });
     return { result: "It's in the thread." };
   });
 

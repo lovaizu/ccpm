@@ -7,6 +7,7 @@ import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { addressOf, HTML_PATH, htmlFileOf } from "./html";
 import { IMAGE_PATH, imageOf } from "./image";
+import { servedOnFirstFree } from "./ports";
 import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
 import { WrongMessage } from "./message";
@@ -216,6 +217,7 @@ function hold(
 
 function servePage(
   settings: Settings,
+  port: number,
   relay: Relay,
   threads: Threads,
   undecided: Undecided,
@@ -226,7 +228,7 @@ function servePage(
   const expected = { host: "", token: settings.token };
   const server = Bun.serve({
     hostname: settings.address,
-    port: settings.port,
+    port,
     async fetch(request) {
       const { pathname } = new URL(request.url);
       // The mod's probe from inside a sandbox names no host that the guard expects.
@@ -268,9 +270,9 @@ function servePage(
     },
   });
   // Bun types the port as undefined for a server on a Unix socket, which this one isn't.
-  const port = server.port as number;
-  expected.host = pageHostOf({ ...settings, port });
-  return port;
+  const listened = server.port as number;
+  expected.host = pageHostOf(settings.address, listened);
+  return listened;
 }
 
 function tellThread(
@@ -413,21 +415,19 @@ const kept: Kept = {
   keepPreferences: () => writePreferences(settings.data, kept.preferences),
 };
 const undecided: Undecided = new Map();
-const threads = new Threads(work.threads, (event, data) => {
+const threads = new Threads(work.threads, settings.working, (event, data) => {
   relay.tell(event, data);
   kept.keepWork();
 });
-// Where another program uses the first port, the server takes a free one, unless it starts again on
-// the port that a page left open links to.
-let port: number;
-try {
-  port = servePage(settings, relay, threads, undecided, kept, folder);
-} catch (error) {
-  if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
-  if (settings.isPortFixed) fail(`port ${settings.port} of ${settings.address} is in use`);
-  port = servePage({ ...settings, port: 0 }, relay, threads, undecided, kept, folder);
+// A server that starts again for a page left open, on the port that the page links to, takes that
+// port alone.
+const port = servedOnFirstFree(settings.ports, (tried) =>
+  servePage(settings, tried, relay, threads, undecided, kept, folder),
+);
+if (port === undefined) {
+  fail(`port ${settings.ports.join(", ")} of ${settings.address} is in use`);
 }
 serveMod(settings, relay, threads, undecided, kept);
 // The page reads a file again once it's told that the file changed.
 watchFiles(folder, (path) => relay.tell("changed", { path }));
-console.log(`ready http://${pageHostOf({ ...settings, port })}/`);
+console.log(`ready http://${pageHostOf(settings.address, port)}/`);
