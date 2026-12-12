@@ -1,0 +1,138 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "- S1: the user wants each piece of their feedback on the exact lines or words that they mean, or",
+        "- S5: the user wants to stop reviewing and pick it up later, in this session or a later one, where",
+        "- S6: the user wants their repository to stay unreadable to anyone else, and to any site that a"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "spot gives each piece of the user's feedback, with the exact place it's about, to a Claude Code of",
+        "its own, and keeps the talk and the fix beside that place, so that the user reviews on without",
+        "leaving the page or waiting."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "- P8: a page that a developer changes by what they know",
+        "- P3: the user's place kept",
+        "- picker (script)\\",
+        "  Tells the page what the user picked or selected in an HTML file, and where they were in it."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "  - P3.1: what the page already shows stays as drawn when a message comes or a file changes, the",
+        "  - P8.2: each piece of what the page holds has one holder, and a record kept for a later page is",
+        "  - P8.4: the parts that show a file and the parts that show its diff each change without the"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "- page (Solid page)\\",
+        "  Answers for what the user sees and types: each file, its diff, and its threads, and which lines",
+        "- mod (mod)\\",
+        "  Answers for which work takes each comment and reply, when it starts, and where each comment"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "- /spot:up, /spot:dn (skill)\\",
+        "- worker (agent)\\",
+        "- main loop (prompt)\\",
+        "- scripts (script)\\",
+        "- server (Bun server)\\"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "  B-->>P: sends the thread (Event, Thread) [P3.1]",
+        "  B-->>P: sends the result, which the open comment form keeps its text through (Event, File) [P3.2]",
+        "  alt the page's first start [P8.2]",
+        "  else a later one, as the link stands again [P8.2]"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "- The page takes Solid 2's own way for each thing that Solid 2 has one for, and writes none by",
+        "- The page takes each thread from the server into what it holds matched by id, so a message that",
+        "- `features/file/` and `features/diff/` import neither the other, and what both show lies in"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- The server holds the list of events, each name with the form of its data, and sends only an",
+        "│   │   └── session.ts     what hands each server event to its holder",
+        "│   ├── events.ts          the list of events that the server sends the page"
+      ]
+    },
+    {
+      "condition": "N11",
+      "lines": [
+        "The user types `/spot:up` in a Claude Code session in their repository, and opens the address that",
+        "it gives in their browser.",
+        "- The server keeps the threads and the view in `.spot/` at the repository's top, with a"
+      ]
+    },
+    {
+      "condition": "N12",
+      "lines": [
+        "plugins/spot/              what Claude Code installs for the user",
+        "dev/spot/                  what only spot's developers use",
+        "│   ├── state/             each piece of the page's state, in its one holder"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "  Intent: two works that change one file at once may write over each other's change, and the mod",
+        "  Intent: the type check finds an event that the server sends and the page doesn't take, or a form"
+      ]
+    },
+    {
+      "condition": "N15",
+      "lines": [
+        "- The page hands each event that the server sends to the one holder of what it says, by one table",
+        "  from each name of the server's list. Each holder stands from the page's start, and a command",
+        "  waits under its id before it goes. [P8.3]\\"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "- The comment form stays the same one while it's open, and a change to the file's lines moves only",
+        "  Intent: Claude Code may edit the file while the user writes a comment on it.\\",
+        "  Over: the form made again with its place, as each change to the file then made the form anew,"
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "- Each piece of the page's state has one holder, which writes the record that the server or the",
+        "  Intent: a developer finds each piece in one place, and no change reaches one copy and leaves"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N5",
+      "good_when": "A developer who follows each event that the server sends to what the page holds of it finds, in Concept model, every concept that those events carry: what the page shows of the Claude Code session in its header, such as whether a turn runs, the branch and its pull request, and how much of the conversation is used, and that an event can answer a command that the page sent. Then they know what each of these is for and which concepts it joins, as they do now for the threads, the file, the view, and the preferences, before they change the holder of any of them."
+    },
+    {
+      "condition": "N13",
+      "good_when": "A developer who changes the form of the preferences learns from Test strategy that the server must still read the preferences that each earlier version kept, as it must for the records in `.spot/`, so a user's picked model and settings survive an update. And a developer who changes the worker's prompt or the main loop's knows that the user's E2E run is part of the work and when it comes, or why the work goes on without it, since that run is the only check of the prompts."
+    }
+  ]
+}

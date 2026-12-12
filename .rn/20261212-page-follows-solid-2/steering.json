@@ -25,16 +25,18 @@
       "task": "Build the three by dev/spot/architecture.md's decisions on them: each piece of the page's state in one place, session.ts handing each server event as decided, and features/file and features/diff depending one way with their shared parts taken out; each held by unit tests, and plugins/spot/dist built.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "generator",
+      "evaluated": 1,
+      "entry": "02-content"
     },
     {
       "id": "011",
       "task": "Make spot's architecture document, dev/spot/architecture.md, again by #240's architecture best practice and its template at 8bd35773c, judged by the same, then refactor it by #240's refactor-doc at 8bd35773c, as a trial of them.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     }
   ],
   "decisions": [

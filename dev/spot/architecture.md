@@ -107,8 +107,11 @@ leaving the page or waiting.
   What the user's browser asks of the Claude Code session, such as a comment to work on, a file to
   read, or a block to translate.
 - Event\
-  What the session tells the browser as it happens, such as a thread or a file that changed, or
-  what a visit starts from.
+  What the session tells the browser as it happens, such as a thread or a file that changed, what
+  a visit starts from, or the answer to a command.
+- Session status\
+  What the Claude Code session is doing beside the page: whether a turn runs, the branch it works
+  on and that branch's pull request, and how much of its conversation it has used.
 - View\
   The file picked and the mode, kept for the next visit.
 - Preferences\
@@ -356,6 +359,7 @@ sequenceDiagram
   participant M as mod
   participant S as scripts
   participant G as GitHub
+  B-->>P: sends the branch and its pull request, as each changes (Event, Session status) [S2]
   U->>P: turns to PR [S2]
   P->>B: asks for the pull request's files (Command) [S2]
   M->>B: pulls it (Command) [S2]
@@ -588,7 +592,7 @@ sequenceDiagram
   D->>U: the page's address [S5]
   U->>P: opens it, or keeps the page left open [S5]
   P->>B: follows the server's events [S5]
-  B-->>P: what the page starts from: the threads, the view, and the preferences (Event, Thread, View, Preferences) [P3.4]
+  B-->>P: what the page starts from: the threads, the view, the preferences, and the session's status (Event, Thread, View, Preferences, Session status) [P3.4]
   alt the page's first start [P8.2]
     Note over P: takes the view and the preferences from the record [P8.2]
   else a later one, as the link stands again [P8.2]
@@ -735,10 +739,10 @@ Strategies:
 | Complexity analysis | Parts | Quality | During the work | Each limit of a function at the default of the tool that checks it. |
 | Unit testing | Parts | Quality | During the work | Every case passes. |
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, the scripts, and the page's code apart from what it draws, which the user checks on the page. |
-| Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in `.spot/`. |
+| Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in `.spot/` or in spot's data folder, the preferences among them. |
 | Security testing | Architecture | Quality | During the work | Each request that S6 names is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code, its workers, and GitHub's command-line tool, the real thing gives the same result as the double. |
-| Scenario testing | Product | Quality | During the work, as each case replays a recorded work in minutes, and the user's E2E run apart from the work | Every case passes, and the user's E2E run of a real comment reaches its result with no stop that a fault caused. |
+| Scenario testing | Product | Quality | During the work, as each case replays a recorded work in minutes. The user's E2E run comes at stages, once the unit tests pass, in each work that changes the worker's or the main loop's prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real comment reaches its result with no stop that a fault caused. |
 | Installation testing | Product | Quality | Apart from the work | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |
 | Configuration testing | Product | Quality | During the work | Every case passes inside a Docker Sandbox and outside one, and at an address that the user sets. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
