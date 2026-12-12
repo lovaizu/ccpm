@@ -18,16 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "002",
-      "task": "Give plugins/rn/domain/orchestrator.md, in the steps of a new work, what dev/rn/architecture.md now says of finding, before the plan, the rules and documents each deliverable rests on and the existing documents and code the change reaches.",
-      "kind": "prompt",
-      "refactor": "refactor-doc",
-      "next": "refactorer",
-      "evaluated": 1
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #221.",
@@ -38,7 +29,8 @@
     "Task 001's Round 1 is made again on one finding: S1 finds what each deliverable rests on and what the change reaches after the hearing, so the files reached join the deliverables unseen by the user, the hearing may ask what a rule found later settles, and the find overlaps the repository search S1 already runs before the hearing. Round 2 makes the find part of that search before the hearing, so the user settles each reached file among the deliverables, with whether they'd see it, and is asked nothing that a found rule or document settles.",
     "Task 001's Round 2 holds.",
     "The user agreed to the design of dev/rn/architecture.md, with one addition: the first search right after the request stays as it is, and where the hearing takes what the user wants to do or the deliverables beyond what was searched, the orchestrator searches again at that point. It goes to one fixer as a new task, with no refactor, and plugins/rn/domain/orchestrator.md and the CHANGELOG follow on the agreed design with no further showing.",
-    "Task 003's Round 1 holds."
+    "Task 003's Round 1 holds.",
+    "Task 002's Round 1 holds."
   ],
   "rn": "0.16.0"
 }
