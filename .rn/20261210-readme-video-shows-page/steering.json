@@ -7,11 +7,19 @@
         "solutions": [
           {
             "solution": "The README's video is a concept movie in the form of the one it replaces, each scene one benefit, with sound effects, the dark page, captions, and the camera zoomed in, ending on a big message. Its core is reviewing a document that Claude Code made: pointing at the place, talking in a thread, commenting on without waiting while each comment shows Waiting, Doing, and Done, and seeing the fix on the page, with Claude Code's choices and permission requests answered on cards along the way; HTML Point and Translate show briefly. Every answer and card in it is what Claude Code really gives under spot's current flow.",
-            "target": true,
             "assumptions": [
               "A reader who watches the video gets the feel of reviewing with spot and wants to try it.",
               "What the video shows matches what a user meets on the page with spot as it now stands.",
               "Claude Code's real answers and cards under the current flow can be captured for the video."
+            ]
+          },
+          {
+            "solution": "The README's video is a concept movie of about 65 seconds on the dark page, each scene with a large one-line headline at the bottom of the frame and one thing its viewer, who has Claude Code make documents or code and reviews them, notices: spot's name and line, then /spot:up opening the page; pointing at the line in a Markdown file as it reads; talking beside it, a card answered there; the fix on the page; commenting on further places without waiting; pointing at a line of the pull request's diff; pointing at an HTML slide as it looks; reading a Japanese file in English; ending on the logo, its line, and the install command. Its sound is sound design with no silence, made by sounds.py, building the flow and rhythm, not sounding each press or answer, which the screen shows by zooming, glowing, or moving; and no stretch stands still longer than its text needs. Every answer and card in it is what Claude Code really gives under spot's current flow.",
+            "target": true,
+            "assumptions": [
+              "A reader who watches the video sees what spot is, how it starts, and what it gives them, and wants to try it.",
+              "What the video shows matches what a user meets on the page with spot as it now stands.",
+              "Claude Code's real answers under the current flow, the pull request's diff included, can be captured for the video."
             ]
           }
         ]
@@ -19,6 +27,17 @@
     ]
   },
   "tasks": [
+    {
+      "id": "007",
+      "task": "Mend .rn/best-practices/concept-video/ so that its sound is sound design that builds the flow and rhythm with no silence (a whoosh at each scene change, ticks between, a riser building toward the end, a heavy impact with a long tail on the closing logo), not a sound for each press or answer, which the screen shows instead by zooming, glowing, or moving; a held text stays only as long as it needs; each scene carries a large one-line headline at the bottom of the frame; and the length bound fits a video of about 65 seconds.",
+      "kind": "meta",
+      "next": "fixer"
+    },
+    {
+      "id": "008",
+      "task": "Make dev/spot/video/walkthrough.mp4 anew as the concept movie of the target solution, scene by scene as its storyboard sets, with the pull request's diff reply captured from Claude Code, the sounds made by sounds.py, and dev/spot/video/README.md saying how to make it again.",
+      "kind": "concept-video"
+    },
     {
       "id": "004",
       "task": "Once the user uploads the video, put its address in plugins/spot/README.md and bring the Walkthrough's text in step with what the video shows.",
@@ -45,7 +64,8 @@
     "Task 003's third Round leaves the card in view about 3 seconds before the press, too short to read what is asked. As with line 60's answer, the viewer needs to read only the card's gist, not all its words: its last sentence, the question \"Which should line 7 state?\", and the recommended option's label, \"3.11 or later\" with Recommended, held still long enough to read them, as reading the whole card, about 45 words, would cost a scene that the user chose or the 60-second bound (2026-12-12).",
     "The user stopped the work while task 003's fix of the card's reading time was under way; what it left half made is committed as work in progress for the fix to go on from (2026-12-12).",
     "The user watched the video of task 003 and found it unclear and lacking the wish to use spot: it began on a comment with no word of what spot is or how it starts, and line 60's answer stood still about 8 seconds as if stopped. Its cause in the records: the concept-video best practice's N2 has the video open on the core benefit and leave the command that starts the product to the README, and N6 holds a text still as long as it takes to read, which the decision on line 60's answer stretched. So the video opens as main's did (b54046098), with spot's name, what it does in one line, and /spot:up typed in Claude Code, and no stretch stands still; a long answer shows arriving with the camera moving, not held to be read; the best practice changes to match, as the user's words override what it said (2026-12-12).",
-    "The user watched the mended video and found it less clear than main's (b54046098), too silent to feel like a concept movie, its sounds poor, and spot's selling features not coming across. The features the user named, such as PR mode, Translate, the preview, and sending comments one after another, were examples: the video's selling points are chosen again from what makes its viewer, who has Claude Code make documents or code and reviews them, want spot, as the first four paragraphs of plugins/spot/README.md say, each scene saying what its viewer notices. Its sound is no song but sound design, with no silent stretch, made by sounds.py, as in the reference the user showed: a whoosh at each scene change, small hits and typing ticking between, hits quickening under a riser toward the end, and a heavy impact with a long tail on the closing logo; each scene carries a large one-line headline at the bottom of the frame on the dark page (2026-12-12)."
+    "The user watched the mended video and found it less clear than main's (b54046098), too silent to feel like a concept movie, its sounds poor, and spot's selling features not coming across. The features the user named, such as PR mode, Translate, the preview, and sending comments one after another, were examples: the video's selling points are chosen again from what makes its viewer, who has Claude Code make documents or code and reviews them, want spot, as the first four paragraphs of plugins/spot/README.md say, each scene saying what its viewer notices. Its sound is no song but sound design, with no silent stretch, made by sounds.py, as in the reference the user showed: a whoosh at each scene change, small hits and typing ticking between, hits quickening under a riser toward the end, and a heavy impact with a long tail on the closing logo; each scene carries a large one-line headline at the bottom of the frame on the dark page (2026-12-12).",
+    "The user agreed to the storyboard of about 65 seconds, each scene with its headline and what its viewer notices: 0 the opening, spot's name and line, /spot:up, the page opens (5 s): a Claude Code plugin that opens a review page with one command; 1 Point at the line (7 s): the README that Claude Code wrote opens as it reads, the line pressed and commented on beside it: no telling which line you mean; 2 Talk beside it (8 s): the answer and a choice card come beside the line, and a press answers it: the talk stays by the line, not in the terminal; 3 Fixed right there (5 s): the line pointed at changes on the page with no reload: no hunting for whether it was fixed; 4 No waiting (10 s): while it's being fixed, comments go on another line and another file, each going Waiting, Doing, Done: findings go out as you find them, waiting for no answer or turn's end; 5 Point at the diff too (7 s): the page switches to the pull request, a line of the diff is pressed and commented on, and Claude Code starts beside it: a pull request's diff is reviewed the same way, with no wait for a PR review; 6 Point at it as you see it (6 s): an element of an HTML slide is pressed, and spot finds its lines: slides and figures are reviewed by their look; 7 Read it in your language (5 s): a Japanese file turns English with Translate: you review in the language you read; 8 the closing (6 s): the logo, its line, and the install command. The scene of allowing from the page is dropped. The diff scene's reply is captured anew from Claude Code; the other scenes use the replies already captured. No stretch stands still longer than its text needs, and no sound plays for a press or an answer: the screen shows each by zooming, glowing, or moving, and the sound builds the scene changes, the rhythm, the rise, and the end (2026-12-12)."
   ],
   "rn": "0.16.0"
 }
