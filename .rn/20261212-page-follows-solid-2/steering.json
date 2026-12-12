@@ -6,12 +6,13 @@
         "opportunity": "As a worker's message comes, every message already shown in the open thread is drawn anew, so the user's selection goes and an image or a diagram draws again; as the file changes on disk, the comment form they type in is made anew, so the caret jumps to the end and text under IME conversion is committed twice.",
         "solutions": [
           {
-            "solution": "spot's page follows Solid 2's own ways throughout: a thread from the server goes into the store by reconcile, the comment form stays the same while it's open, each hand-written way named in issue #227 gives way to Solid 2's own, and the page's dependencies are at their newest.",
+            "solution": "spot's page follows Solid 2's own ways throughout: a thread from the server goes into the store by reconcile, the comment form stays the same while it's open, each hand-written way named in issue #227 gives way to Solid 2's own, and the page's dependencies are at their newest. Beyond the issue, as the user agreed on 2026-12-12: each piece of the page's state is held in one place; src/state/session.ts hands each server event to its state in a shape where a result isn't easily lost; and features/file and features/diff depend one way, their shared parts taken out.",
             "target": true,
             "assumptions": [
               "A message shown in the open thread keeps the user's selection, and its image and diagram stay, as a worker's next message comes.",
               "The comment form keeps its caret and the text under IME conversion as the file changes on disk.",
-              "Everything else on the page works as before."
+              "Everything else on the page works as before.",
+              "A developer finds each piece of the page's state in one place, follows each server event from session.ts to its state, and changes features/file or features/diff without the other."
             ]
           }
         ]
@@ -20,11 +21,22 @@
   },
   "tasks": [
     {
+      "id": "006",
+      "task": "Write in dev/spot/architecture.md's Decisions the design of the three needs the user added: each piece of the page's state held in one place, naming each piece held twice today and where it goes; how src/state/session.ts hands each server event to its state so that a result isn't lost, as #239's loss went through it; and which shared parts of features/file and features/diff go where so that they depend one way; each with what it's chosen over.",
+      "kind": "architecture"
+    },
+    {
       "id": "004",
       "task": "Put Solid 2's own way in place of each other hand-written way that issue #227 names: createDeferred for the image, the code's colors, the diagram, and the formula, with settled.ts gone; a setter given a function in place of the copies kept in state/view.ts and state/preferences.ts; an async computation and refresh for the pull request's files and diffs, still one asking at a time; an async computation of its own for each translation, the emoji list, and the YAML reader; and onSettled for each wait for drawing; each held by unit tests, and plugins/spot/dist built.",
       "kind": "code",
       "refactor": "refactor-code",
       "entry": "01-content"
+    },
+    {
+      "id": "007",
+      "task": "Build the three by dev/spot/architecture.md's decisions on them: each piece of the page's state in one place, session.ts handing each server event as decided, and features/file and features/diff depending one way with their shared parts taken out; each held by unit tests, and plugins/spot/dist built.",
+      "kind": "code",
+      "refactor": "refactor-code"
     }
   ],
   "decisions": [
@@ -40,7 +52,11 @@
     "Designs 1 and 2 are checked by unit tests that the elements stay the same, then the user tries them on the real page; logic is held by unit tests.",
     "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Lovaizuのメモリーバックアップ', found by ListAgents, as the user said on 2026-12-12.",
     "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
-    "Design 3's loading again on the server's change notice covers every computation that a change counter of src/state/files.ts runs again, as issue #227 names files.ts beside pullRequest.ts; architecture.md says how the one asking at a time stays beside refresh."
+    "Design 3's loading again on the server's change notice covers every computation that a change counter of src/state/files.ts runs again, as issue #227 names files.ts beside pullRequest.ts; architecture.md says how the one asking at a time stays beside refresh.",
+    "Added by the user on 2026-12-12 (「あるべき姿にして」「うん、その順番で」): each piece of the page's state is held in one place; src/state/session.ts, which hands each server event to its state, takes a shape where a result isn't easily lost, as #239's loss went through it; features/file and features/diff, which import each other (file to diff 4 places, diff to file 7), get their shared parts taken out so that they depend one way.",
+    "The three added needs get their design in architecture.md first, which the user sees before the code that rests on it, as a change to how parts work together is agreed before it's built.",
+    "Only the cases that commonly happen are handled; no trivial many are added, as the user said on 2026-12-12.",
+    "A push runs whenever no role is writing files, with no waiting in turn, as the user said on 2026-12-12 after #247 made the check before a push about 9 seconds."
   ],
   "rn": "0.16.0"
 }
