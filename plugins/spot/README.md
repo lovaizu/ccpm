@@ -57,11 +57,15 @@ claude plugin install spot@ccpm
 
 Start Claude Code in your repository and run `/spot:up`. Open the address that its answer gives
 as it stands, with `127.0.0.1`, not `localhost`, as the server answers at that address alone.
+spot's server listens on the first free port from 7531 to 7540, or, where all ten are in use, on
+a free port that the system gives, so each page that you run at once has a port of its own.
 
 If Claude Code's environment holds the variable `SANDBOX_NAME`, which sbx sets to the sandbox's
-name, spot takes the session as one inside a Docker Sandbox (sbx), and its answer first gives the
-command that publishes the port. Run it in a terminal on the host, then open the address in the
-host's browser.
+name, spot takes the session as one inside a Docker Sandbox (sbx). Until you publish the page's
+port to the host, the answer first gives one command that publishes ports 7531 to 7540. Run it once
+in a terminal on the host, then open the address in the host's browser. Each page that you start in
+that sandbox afterwards opens in the host's browser with no further command. For a page on a port
+that the system gives, the answer gives the command that publishes that port alone.
 
 Where something other than sbx sets `SANDBOX_NAME`, or Claude Code runs in another kind of
 container, set the address that spot's server listens on as `SPOT_ADDRESS` under
@@ -76,8 +80,9 @@ such as `~/.claude/settings.json`: `0.0.0.0` in a container, or `127.0.0.1` outs
 }
 ```
 
-In a container, also make its port 7531 reachable from the host as you make the container. spot's
-server listens on port 7531, or on a free port where another program uses 7531.
+In a container, also make ports 7531 to 7540 reachable from the host's `127.0.0.1` once, as you
+make the container, such as by `-p 127.0.0.1:7531-7540:7531-7540` of `docker run`. A page on a
+port that the system gives isn't reachable from the host.
 
 Then start a new session and run `/spot:up`. In a container, open the address in the host's
 browser.
@@ -271,7 +276,7 @@ takes no reply, so write what you'd reply as a new comment.
 ### "Can someone else read your code through the page?"
 
 No one on another machine can. spot's server listens on `127.0.0.1` alone, or, inside a Docker
-Sandbox, behind a port that the command publishes to the host's `127.0.0.1` alone. It answers only
+Sandbox, behind ports that the command publishes to the host's `127.0.0.1` alone. It answers only
 a request from the page at the address that `/spot:up` gave, carrying the random token after its
 `#`. The token stays in your browser, never in a request's address.
 

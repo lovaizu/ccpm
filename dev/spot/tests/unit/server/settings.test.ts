@@ -5,6 +5,7 @@ import {
   settingsOf,
   WrongSetting,
 } from "../../../../../plugins/spot/server/settings";
+import { portsToTry } from "../../../../../plugins/spot/server/ports";
 import { thrown } from "../thrown";
 
 const TOKEN = "AAAAAAAAAAAAAAAAAAAAAA";
@@ -14,24 +15,25 @@ const ENV = {
   SPOT_PORT: "4100",
   SPOT_SOCKET: "/tmp/spot/abcd1234.sock",
   SPOT_DATA: "/home/u/.claude/plugins/data/spot",
+  SPOT_WORKING: "",
 };
 
 test("Given every setting as the mod gives them, when settingsOf reads them, then it gives each, the port as a number", () => {
   expect(settingsOf(ENV)).toEqual({
     token: TOKEN,
     address: "127.0.0.1",
-    port: 4100,
-    isPortFixed: true,
+    ports: [4100],
     socket: "/tmp/spot/abcd1234.sock",
     data: "/home/u/.claude/plugins/data/spot",
+    working: [],
   });
 });
 
 test("Given an IPv6 address and the ports 1 and 65535, when settingsOf reads them, then it takes each", () => {
   expect([
-    settingsOf({ ...ENV, SPOT_ADDRESS: "::1", SPOT_PORT: "1" }).port,
-    settingsOf({ ...ENV, SPOT_PORT: "65535" }).port,
-  ]).toEqual([1, 65535]);
+    settingsOf({ ...ENV, SPOT_ADDRESS: "::1", SPOT_PORT: "1" }).ports,
+    settingsOf({ ...ENV, SPOT_PORT: "65535" }).ports,
+  ]).toEqual([[1], [65535]]);
 });
 
 test("Given no token, when settingsOf reads the settings, then it refuses, naming SPOT_TOKEN as missing", () => {
@@ -93,16 +95,11 @@ test("Given the port 80.5, when settingsOf reads it, then it refuses, naming the
   });
 });
 
-test("Given no port or an empty one, when settingsOf reads the settings, then it gives port 7531, which the server may leave for a free one", () => {
-  expect(
-    [undefined, ""].map((given) => {
-      const { port, isPortFixed } = settingsOf({ ...ENV, SPOT_PORT: given });
-      return { port, isPortFixed };
-    }),
-  ).toEqual([
-    { port: 7531, isPortFixed: false },
-    { port: 7531, isPortFixed: false },
-  ]);
+test("Given no port or an empty one, when settingsOf reads the settings, then it gives the ports to try with no fixed port", () => {
+  expect([
+    settingsOf({ ...ENV, SPOT_PORT: undefined }).ports,
+    settingsOf({ ...ENV, SPOT_PORT: "" }).ports,
+  ]).toEqual([portsToTry(undefined), portsToTry(undefined)]);
 });
 
 test("Given no socket, when settingsOf reads the settings, then it refuses, naming SPOT_SOCKET as missing", () => {
@@ -146,20 +143,22 @@ test("Given a relative data folder, when settingsOf reads it, then it refuses, n
   });
 });
 
-const settings = settingsOf(ENV);
+test("Given two works that the mod still runs, when settingsOf reads SPOT_WORKING, then it gives their ids in order", () => {
+  expect(settingsOf({ ...ENV, SPOT_WORKING: "c1,r2" }).working).toEqual(["c1", "r2"]);
+});
 
 test("Given the server on 127.0.0.1, when pageHostOf names its host, then it is that address and the port", () => {
-  expect(pageHostOf(settings)).toBe("127.0.0.1:4100");
+  expect(pageHostOf("127.0.0.1", 4100)).toBe("127.0.0.1:4100");
 });
 
 test("Given the server on every IPv4 address, when pageHostOf names its host, then it is 127.0.0.1 and the port", () => {
-  expect(pageHostOf({ ...settings, address: "0.0.0.0" })).toBe("127.0.0.1:4100");
+  expect(pageHostOf("0.0.0.0", 4100)).toBe("127.0.0.1:4100");
 });
 
 test("Given the server on every IPv6 address, when pageHostOf names its host, then it is 127.0.0.1 and the port", () => {
-  expect(pageHostOf({ ...settings, address: "::" })).toBe("127.0.0.1:4100");
+  expect(pageHostOf("::", 4100)).toBe("127.0.0.1:4100");
 });
 
 test("Given the server on ::1, when pageHostOf names its host, then the address stands in brackets", () => {
-  expect(pageHostOf({ ...settings, address: "::1" })).toBe("[::1]:4100");
+  expect(pageHostOf("::1", 4100)).toBe("[::1]:4100");
 });
