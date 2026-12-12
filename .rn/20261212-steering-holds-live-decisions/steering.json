@@ -1,0 +1,36 @@
+{
+  "ost": {
+    "outcome": "A conversation that picks up an rn work reads, in its steering, the plan that the work's facts lead to now, by the shortest way to the goal, and not the history that the commits keep, as issue #219 asks.",
+    "opportunities": [
+      {
+        "opportunity": "The orchestrator copies the last steering and adds to it rather than planning again from the facts, so the tree keeps old words, tasks only pile on, and decisions only grow, as #216's steering grew from 7 to 29 decisions over 27 records.",
+        "solutions": [
+          {
+            "solution": "At each role's result, and at other facts such as the user's words by /rn:gm or an inspector's finding where their content calls for it, the orchestrator plans the tree and the tasks again from the facts by the shortest way to the goal, and gives `steering aim` that whole plan, so decisions, tasks, and words that no longer serve fall away.",
+            "target": true,
+            "assumptions": [
+              "Read by the user, dev/rn/architecture.md gives the strategy of planning again from the facts at each role's result, and at other facts by the orchestrator's judgment, with the whole plan given to the aim.",
+              "Read by the user, plugins/rn/domain/orchestrator.md says this intent by rewriting its existing sentences, the one on what `steering aim` is given next and the rule on decisions, with no sentence added.",
+              "`steering aim` takes the target in new words when it carries the target mark and the stage that the steering holds, as the unit tests show, and still refuses an aim that changes a stage."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #219.",
+    "The cause, as the user settled it: `steering aim` already replaces the tree, the tasks, and the decisions whole, so the script isn't the cause; the orchestrator copies the last steering and adds to it.",
+    "The orchestrator plans again at each role's result always, and at other facts, such as the user's words by /rn:gm or an inspector's finding, by its judgment of their content.",
+    "orchestrator.md gets no new rule: its existing sentences, the one on giving `steering aim` what the task takes next and the rule on decisions, are rewritten to carry the intent, replaced with no sentence added, so the prompt doesn't grow into trivial many.",
+    "The script's change stays only as much as planning again needs: `steering aim` takes a target whose words changed as a rename when it carries the target mark and the stage that the steering holds on its target; a target in new words with no stage is a new target. Only `steering mark` writes a stage.",
+    "The user checks the script by unit tests, and the rule by reading it.",
+    "The user agreed to the design in dev/rn/architecture.md: the orchestrator plans the tree, the tasks, and the decisions each again from the work's facts and gives the aim the whole plan; each need stays for the user to decide; P2.1's and P3.3's lines stay as main holds them. The rule and the script follow it.",
+    "orchestrator.md's 'How you lead' sentence on what the user named or decided says it stays till they change it or the work carries it out, as the rule on decisions would contradict it otherwise.",
+    "Whether the work keeps the decisions from growing over a long work is checked by the user after the merge, in the next rn work, not in this pull request; the user's word that the readability mends read well makes the target enough."
+  ],
+  "rn": "0.16.0"
+}
