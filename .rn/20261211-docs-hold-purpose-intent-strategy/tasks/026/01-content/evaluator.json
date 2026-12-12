@@ -1,0 +1,35 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N2",
+      "lines": [
+        "/** Inside sbx, a port published to the host reaches only a server on every address. */",
+        "/** So that the time of a comparison tells nothing of how much of `secret` a guess got right. */",
+        " * Outside a git repository, the folder itself, so that scripts/tree.ts says why git lists no file.",
+        "/** Takes what spot 0.3.0 kept into this form, so that the threads it kept still read. */",
+        "   * A comment or reply that the page sent again stays in its thread, as the thread held it before.",
+        "  /** As hooks/register.ts makes it and the page's api/token.ts reads it. */",
+        " * A sandbox's published port, which a server on every address takes, is reached at the host's\n * 127.0.0.1."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "// Each commit and each change of the work kept writes there.",
+        "// In the form that server/settings.ts checks and the page's api/token.ts reads.",
+        "  // For /spot:dn to wait on. Promise.withResolvers would say it in one line, but the engine's\n  // library, ES2023, has none.",
+        "  // GitHub's Files changed starts at the merge base. The remote branch is where the base stands as\n  // of the last fetch, where the local one may lag.",
+        " * `script` goes after a doctype that comes before the first start tag, so that the browser keeps\n * its mode.",
+        "// How a file that spot keeps across its server's runs is read and written, so that a run stopped in\n// the middle of a write leaves the file as it was before.",
+        "// runs in. The sandbox reaches the host's loopback as host.docker.internal."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N1",
+      "good_when": "A user who reads the description of spot's hooks before trusting them learns each thing the hooks let spot's page do in their session that they would not expect of a viewer: that the page's answer on a permission card allows or denies a worker's tool use, that the page can run /clear and /compact in their session, and that each worker's handover note goes into their main conversation. Today the description names only 'a card in the thread for each permission request of its worker', which reads as a notice, and names neither the page's /clear and /compact nor the handover note, all of which the hooks do (hooks/commands.ts's table holds `clear: { to: \"slash\", name: \"clear\" }`, and hooks/register.ts's agent.report hook calls `handOver($, e.text)`)."
+    }
+  ]
+}
