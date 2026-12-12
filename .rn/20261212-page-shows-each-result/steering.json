@@ -22,8 +22,13 @@
       "id": "002",
       "task": "Make the page's command ids by the uuid package (MIT), at its newest, in dev/spot/package.json and its lock and bundled into plugins/spot/dist, in place of the hand-written id maker in dev/spot/src/state/commands.ts, so that ids come in a page served over plain HTTP too, where crypto.randomUUID is absent and uuid falls back to getRandomValues; unit tests still hold.",
       "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "evaluator",
+      "entry": "01-content"
+    },
+    {
+      "id": "003",
+      "task": "Split the checks: dev/checks/check.sh keeps the fast checks (lint, format, types, duplicates, dead code, nesting, Mermaid, manifests) that run before each push and in CI; a new dev/checks/tests.sh holds the Python tests, spot's unit tests, their coverage, and spot's E2E test, which CI alone runs. Before each push, lefthook-repo.yml's pre-push also runs spot's unit tests that bun test --changed picks against the merge base with origin/main, and the changed Python test files that pytest-picked (--picked --mode=branch) picks, added to dev/checks/python's lock; it no longer installs Chromium. .github/workflows/tests.yml and nightly.yml run both scripts; dev/README.md's How it works says what runs where.",
+      "kind": "code"
     }
   ],
   "decisions": [
@@ -37,7 +42,9 @@
     "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
     "The user decided on 2026-12-12: the page keeps making each command's id, by the standard uuid package (MIT, works by getRandomValues where randomUUID is absent in a non-secure context), bundled with the page, in place of a hand-written UUID maker; done once task 001's role ends.",
     "The user decided on 2026-12-12 (\"あんまり色々なケース想定せず、普通に起きるケースのみでいいよ\"): the fix and its tests cover only the case that happens in normal use, the result coming before the POST's response, and no rare order or timing.",
-    "The user decided on 2026-12-12 (\"239でやって、Issueとかそんなことどうでもいい\"): this work also makes the check before each push fast, by common practice: a push waits only for fast checks such as lint and type checks, CI runs all the tests and the E2E test, and a merge needs CI passed; only the normal case. main's ruleset already requires the CI statuses tests and lint, seen on 2026-12-12."
+    "The user decided on 2026-12-12 (\"239でやって、Issueとかそんなことどうでもいい\"): this work also makes the check before each push fast, by common practice: a push waits only for fast checks such as lint and type checks, CI runs all the tests and the E2E test, and a merge needs CI passed; only the normal case. main's ruleset already requires the CI statuses tests and lint, seen on 2026-12-12.",
+    "The user decided on 2026-12-12: before each push run the unit tests of what one changed (\"push前、自分が変更したユニットテストはさすがに流す\"), chosen by the test runners' own features: spot's by bun test --changed, checked on 2026-12-12 to pick 27 of 115 test files, all that import the changed commands.ts, and Python's by pytest-picked (MIT, 0.5.1), which picks changed test files; all unit tests, coverage, and E2E run in CI.",
+    "The checks split into two scripts, check.sh for the fast checks and tests.sh for the tests, as the orchestrator recommended and the user took by choosing how to pick the Python tests."
   ],
   "rn": "0.16.0"
 }
