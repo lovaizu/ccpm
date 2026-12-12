@@ -1,4 +1,4 @@
-import { asked, dataOf, idOf, reply, settle } from "../browser";
+import { asked, commandIdAt, dataOf, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { language } from "../../../../src/i18n/language";
@@ -57,7 +57,7 @@ test("Given the link standing, when the page has Claude Code compact the convers
   reply("POST /api/commands, tree");
   const done = upkeep("compact");
   await settle();
-  settleResult(idOf("POST /api/commands, tree"), { text: "" });
+  settleResult(commandIdAt(0), { text: "" });
   await done;
   stop();
   expect(asked.filter((each) => each.path === "/api/commands").map((each) => each.body)).toEqual([

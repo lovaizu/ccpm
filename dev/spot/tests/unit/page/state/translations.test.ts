@@ -1,4 +1,4 @@
-import { asked, notices, replyWithId, settle } from "../browser";
+import { asked, commandIdAt, notices, reply, replyTimes, settle } from "../browser";
 import { afterEach, expect, test } from "bun:test";
 import { createMemo, createRoot, flush } from "solid-js";
 import { setLanguage } from "../../../../src/i18n/language";
@@ -16,17 +16,13 @@ function inLanguage(name: "en" | "ja"): void {
 
 function answerEach(first: number, end: number): void {
   for (let index = first; index < end; index += 1) {
-    settleResult(idAt(index), { text: `Block ${index + 1}` });
+    settleResult(commandIdAt(index), { text: `Block ${index + 1}` });
   }
 }
 
-function idAt(index: number): string {
-  return `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
-}
-
-async function read(sources: string[], first = 0): Promise<unknown[]> {
+async function read(sources: string[]): Promise<unknown[]> {
   open();
-  sources.forEach((_, index) => replyWithId("POST /api/commands, tree", idAt(first + index)));
+  replyTimes("POST /api/commands, tree", sources.length);
   for (const source of sources) translationOf(source, "markdown");
   await settle();
   return asked.map(({ body }) => JSON.parse(body ?? "{}"));
@@ -41,7 +37,7 @@ test("Given a block of prose read for the first time, when its translation comes
   flush();
   const before = shown();
   const params = await read(["このファイルは**開いてすぐ**読めます。"]);
-  settleResult(idAt(0), { text: "This file reads **as soon as it opens**." });
+  settleResult(commandIdAt(0), { text: "This file reads **as soon as it opens**." });
   await settle();
   flush();
   expect([before, params, shown()]).toEqual([
@@ -64,7 +60,7 @@ test("Given a block of prose read for the first time, when its translation comes
 test("Given a block whose translation the page asked for, when the block is read again, then the page asks for it no more", async () => {
   inLanguage("en");
   await read(["一度だけ訳します。"]);
-  settleResult(idAt(0), { text: "It's translated once." });
+  settleResult(commandIdAt(0), { text: "It's translated once." });
   await settle();
   asked.length = 0;
   await settle();
@@ -77,11 +73,11 @@ test("Given a block whose translation the page asked for, when the block is read
 test("Given a block translated into English, when the page shows Japanese, then the page asks for it into Japanese", async () => {
   inLanguage("en");
   await read(["Read it in both."]);
-  settleResult(idAt(0), { text: "Read it in both." });
+  settleResult(commandIdAt(0), { text: "Read it in both." });
   asked.length = 0;
   inLanguage("ja");
-  const params = await read(["Read it in both."], 1);
-  settleResult(idAt(1), { text: "両方で読みます。" });
+  const params = await read(["Read it in both."]);
+  settleResult(commandIdAt(1), { text: "両方で読みます。" });
   await settle();
   expect([params, translationOf("Read it in both.", "markdown")]).toEqual([
     [
@@ -98,15 +94,15 @@ test("Given a block translated into English, when the page shows Japanese, then 
 test("Given a block translated as a block of Markdown, when the same text is read as a paragraph of plain text, then the page asks for it as plain text", async () => {
   inLanguage("en");
   await read(["同じ文です。"]);
-  settleResult(idAt(0), { text: "The same sentence." });
+  settleResult(commandIdAt(0), { text: "The same sentence." });
   await settle();
   asked.length = 0;
   open();
-  replyWithId("POST /api/commands, tree", idAt(1));
+  reply("POST /api/commands, tree");
   const before = translationOf("同じ文です。", "text");
   await settle();
   const params = asked.map(({ body }) => JSON.parse(body ?? "{}"));
-  settleResult(idAt(1), { text: "The same sentence, as plain text." });
+  settleResult(commandIdAt(1), { text: "The same sentence, as plain text." });
   await settle();
   expect([before, params, translationOf("同じ文です。", "text")]).toEqual([
     undefined,
@@ -136,8 +132,8 @@ test("Given two blocks whose translation fails for one reason, when their refusa
   inLanguage("en");
   const before = (await notices()).length;
   await read(["失敗します。", "これも失敗します。"]);
-  settleResult(idAt(0), { error: "spot: Haiku didn't translate the block: aborted" });
-  settleResult(idAt(1), { error: "spot: Haiku didn't translate the block: aborted" });
+  settleResult(commandIdAt(0), { error: "spot: Haiku didn't translate the block: aborted" });
+  settleResult(commandIdAt(1), { error: "spot: Haiku didn't translate the block: aborted" });
   await settle();
   expect([
     translationOf("失敗します。", "markdown"),
@@ -153,7 +149,7 @@ test("Given two blocks whose translation fails for one reason, when their refusa
 test("Given a result with no text, when it comes, then the block stays as written, and the user is told that the result has no text", async () => {
   inLanguage("en");
   await read(["結果に訳がありません。"]);
-  settleResult(idAt(0), { submitted: true });
+  settleResult(commandIdAt(0), { submitted: true });
   await settle();
   expect([translationOf("結果に訳がありません。", "markdown"), (await notices()).at(-1)]).toEqual([
     undefined,
@@ -171,12 +167,12 @@ test("Given prose in the language in use, when the page asks how to read it, the
 test("Given prose in the other language, when the page asks how to read it, then each block reads in the translation that Haiku gives into the language in use, in the form that the page names", async () => {
   inLanguage("ja");
   open();
-  replyWithId("POST /api/commands, tree", idAt(0));
+  reply("POST /api/commands, tree");
   const translator = translatorOf(["Read it in Japanese."], "text");
   translator?.("Read it in Japanese.");
   await settle();
   const params = asked.map(({ body }) => JSON.parse(body ?? "{}"));
-  settleResult(idAt(0), { text: "日本語で読みます。" });
+  settleResult(commandIdAt(0), { text: "日本語で読みます。" });
   await settle();
   expect([params, translator?.("Read it in Japanese.")]).toEqual([
     [
@@ -198,7 +194,7 @@ test("Given prose with no letter, when the page asks how to read it, then it rea
 test("Given a block translated on a page before, when a page opened again reads it, then it reads in its translation at once, and the page asks for it no more", async () => {
   inLanguage("en");
   await read(["前のページで訳しました。"]);
-  settleResult(idAt(0), { text: "It was translated on the page before." });
+  settleResult(commandIdAt(0), { text: "It was translated on the page before." });
   await settle();
   asked.length = 0;
   // The module anew, as a page opened again loads it.
@@ -214,7 +210,7 @@ test("Given the browser's room for the page full, when a translation comes, then
   inLanguage("en");
   localStorage.setItem("another page", "its own");
   await read(["先に訳しました。"]);
-  settleResult(idAt(0), { text: "It was translated first." });
+  settleResult(commandIdAt(0), { text: "It was translated first." });
   await settle();
   // happy-dom keeps whatever it's given, where the HTML standard has the browser refuse a value
   // past its room with QuotaExceededError
@@ -236,19 +232,20 @@ test("Given the browser's room for the page full, when a translation comes, then
   });
   Object.defineProperty(globalThis, "localStorage", { value: full, configurable: true });
   asked.length = 0;
-  await read(["後で訳しました。"], 1);
-  settleResult(idAt(1), { text: "It was translated later." });
+  await read(["後で訳しました。"]);
+  settleResult(commandIdAt(1), { text: "It was translated later." });
   await settle();
   Object.defineProperty(globalThis, "localStorage", { value: room, configurable: true });
   const again: typeof import("../../../../src/state/translations") = await import(
     `../../../../src/state/translations.ts?${"full"}`
   );
-  replyWithId("POST /api/commands, tree", idAt(2));
+  reply("POST /api/commands, tree");
   const shown = [
     again.translationOf("先に訳しました。", "markdown"),
     again.translationOf("後で訳しました。", "markdown"),
   ];
-  settleResult(idAt(2), { text: "It was translated first." });
+  await settle();
+  settleResult(commandIdAt(2), { text: "It was translated first." });
   await settle();
   expect([...shown, localStorage.getItem("another page")]).toEqual([
     undefined,
