@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Take each thread from the server into the store by reconcile, keyed by id, and keep the comment form the same component while it's open, only its place following the file's lines, each held by unit tests that the elements shown stay the same; plugins/spot/dist built, and spot's CHANGELOG says each in one Fixed line under Unreleased.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer",
-      "evaluated": 1
-    },
-    {
       "id": "004",
       "task": "Put Solid 2's own way in place of each other hand-written way that issue #227 names: createDeferred for the image, the code's colors, the diagram, and the formula, with settled.ts gone; a setter given a function in place of the copies kept in state/view.ts and state/preferences.ts; an async computation and refresh for the pull request's files and diffs, still one asking at a time; an async computation of its own for each translation, the emoji list, and the YAML reader; and onSettled for each wait for drawing; each held by unit tests, and plugins/spot/dist built.",
       "kind": "code",
