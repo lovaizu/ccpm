@@ -248,6 +248,14 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "030",
+      "task": "Mend dev/README.md, dev/spot/tests/e2e/README.md, and plugins/spot/domain/main-loop.md where the final check found a line untrue, failing, or outside this work, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

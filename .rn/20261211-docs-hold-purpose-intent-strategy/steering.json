@@ -48,7 +48,18 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "031",
+      "task": "Make rn's best practices that judge comments, code, refactor-code, and software-design with code/template.md, allow a doc comment that states a unit or a base, such as pixels or counted from 1, only where the name can't carry it, as such as widthPx or lineFrom1 do, and ask first that the name carry it; change nothing else of their criterion.",
+      "kind": "meta"
+    },
+    {
+      "id": "032",
+      "task": "In the code of the repository, make each unit or base of a name that a caller needs, such as pixels or counted from 1, which no name or type says, part of the name, such as widthPx or lineFrom1, and keep a doc comment for it only where the name can't carry it, its one line saying the unit or base; this brings back such a unit or base that this work cut, such as ShowCell's and ShowItem's counted from 1 in dev/spot/src/elements/Markdown.tsx, Mark's in rendered.ts, and PatchLine's old and new in patch.ts. Change no behavior.",
+      "kind": "code"
+    }
+  ],
   "decisions": [
     "Talk in Japanese; the documents are written in English.",
     "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",
@@ -66,7 +77,9 @@
     "The user widened the work to everything outside spot by that criterion: every best practice of rn, so that none asks for what the criterion leaves out; every document, the READMEs, dev/'s documents, .claude/rules/, and rn's prompts among them; and every comment and docstring. spot's code and documents come after #210 and #214 are merged, and each step starts on the latest main.",
     "The user started spot's documents, prompts, and comments once #216 was merged, #210 having closed unmerged: the branch takes the latest main first, and where CHANGELOG conflicts, both sides' lines stay.",
     "The user goes on without waiting for #222 and #218: this pull request is finished and taken to merge first, and whichever of them merges later brings its overlap into line, which is FileTree.tsx and Tree.tsx for #222, and the prompt best practice's best-practice.json and CHANGELOG for #218.",
-    "The user took the inspection's finding into this work: dev/spot/tests/README.md and dev/spot/tests/e2e/README.md are mended by the same criterion in this pull request, as #199 asks it of every README under dev/."
+    "The user took the inspection's finding into this work: dev/spot/tests/README.md and dev/spot/tests/e2e/README.md are mended by the same criterion in this pull request, as #199 asks it of every README under dev/.",
+    "main-loop.md's paragraph on the handover note goes back to main's, as its new instruction cuts nothing and no use showed the main loop mistaking a note; #222's two doc comments that main brought back stay cut, as they say the behavior.",
+    "The user decided that a unit or a base, such as pixels or counted from 1, belongs to the criterion, as no code shows it and it stays true as the code changes: the name carries it first, such as widthPx or lineFrom1, and a doc comment keeps it only where the name can't, which rn's code best practice allows in the same way; renames for it are the one change of code that this work makes."
   ],
   "rn": "0.16.0"
 }

@@ -20,7 +20,7 @@ From the top of a clone of ccpm:
 
 ```console
 mise install
-mise exec -- lefthook install
+mise exec lefthook -- lefthook install
 ```
 
 `lefthook install` prints `sync hooks: ✔️(pre-commit, pre-push)`. From then on, the checks run
@@ -34,7 +34,7 @@ From the top of the repository, run the hook before each push without pushing, e
 branch has nothing new to push:
 
 ```console
-mise exec -- lefthook run pre-push --force
+mise exec lefthook -- lefthook run pre-push --force
 ```
 
 Where a check fails, it prints what it found, and the same failure stops a push.
@@ -47,7 +47,7 @@ on the oldest Python that users run, as the plugins run on it too.
 
 ### The checks on every push
 
-`check.sh` holds each check with the reason for it.
+`check.sh` holds the checks.
 
 ### A missing tool fails the check
 
@@ -58,8 +58,8 @@ Python.
 
 ### Each tool is the one its lock names
 
-Each tool installs only where it matches the hashes in its lock, so a version replaced on PyPI or npm
-after its lock doesn't install.
+Each tool installs only where it matches the hashes in its lock, so a version replaced on PyPI or
+npm after its lock doesn't install.
 
 ### The checks before each commit
 
@@ -72,6 +72,7 @@ the prompts.
 - [rn](rn/): rn's product vision, architecture, and tests.
 - [overnight](overnight/): overnight's tests.
 - [spot](spot/): spot's page source, architecture, and tests.
-- [Plugin development in ccpm](../.claude/rules/dev.md): the rules that every plugin of ccpm follows.
+- [Plugin development in ccpm](../.claude/rules/dev.md): the rules that every plugin of ccpm
+  follows.
 - [Plugin development guide](../.claude/rules/plugin-development.md): how a plugin's roles work
   together to make a work.

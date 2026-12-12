@@ -17,27 +17,27 @@ of its own, as the golden path follows the Walkthrough, which opens a file first
 
 The pull request's diff takes PR mode's golden path, the review of a pull request that
 [How it works in spot's README](../../../../plugins/spot/README.md#how-it-works) describes, in the
-unified diff. The rendered diff takes the same path in the diff as rendered. The two cases stand for the page's parts
-that draw each view of the diff and lay the threads beside its lines and blocks, which the unit
-tests leave out, so that an update of @pierre/diffs that breaks them fails one. They send the same
-messages, so the rendered diff replays the pull request's diff's record. The user sends the
-second comment at once, so that it waits while the first comment's worker works on the same file.
-The second comment names the Python version that tidy needs, as tidy's files state none, so that
-the worker makes the fix that the case checks for, where it would rightly ask the user which
-version first.
+unified diff. The rendered diff takes the same path in the diff as rendered. The two cases stand
+for the page's parts that draw each view of the diff and lay the threads beside its lines and
+blocks, which the unit tests leave out, so that an update of @pierre/diffs that breaks them fails
+one. They send the same messages, so the rendered diff replays the pull request's diff's record.
+The user sends the second comment at once, so that it waits while the first comment's worker works
+on the same file. The second comment names the Python version that tidy needs, as tidy's files
+state none, so that the worker makes the fix that the case checks for, where it would rightly ask
+the user which version first.
 
 A thread is beside its line where its card's top and the top of the line's element lie less than
 the element's height apart, as the lane puts the open thread's card at its element's top.
 
-The case of the lane's width puts the page in the state where the lane outgrew the drag in spot 0.3.0, as issue
-#205 reports: the file list's width kept, and the window resized since.
+The case of the lane's width puts the page in the state where the lane outgrew the drag in spot
+0.3.0, as issue #205 reports: the file list's width kept, and the window resized since.
 
 [report.ts](report.ts) counts each Then only from the runs that ran as their case means, and
 answers yes only where each case ran, each Then held in every run of its case, and every run ran
 as its case means.
 
-Run the test and the report from the top of the repository, once you set up the tools as
-[dev/README.md](../../../README.md) says:
+Run the test and the report from the top of the repository, once the hook of
+[dev/README.md's Walkthrough](../../../README.md#walkthrough) has set up the tools:
 
 ```console
 export SPOT_E2E_RECORDS="$(mktemp -d)"
