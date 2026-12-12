@@ -1,0 +1,44 @@
+{
+  "ost": {
+    "outcome": "A spot user who runs several spot pages at once in a sandbox or a container publishes a short, fixed range of ports once, and opens each page that they start at once, with no further command on the host.",
+    "opportunities": [
+      {
+        "opportunity": "Every spot page after the first sits on a port that the user hasn't published, so before they open it they run another sbx port publish on the host.",
+        "solutions": [
+          {
+            "solution": "spot tries port 7531, then 7532, 7533, and so on to 7540, and takes a free port that the system gives only where all ten are in use; the user publishes 7531 to 7540 once, and afterwards only opens the URL.",
+            "target": true,
+            "assumptions": [
+              "Ten ports, 7531 to 7540, are enough for the pages that a user runs at once in one sandbox or container."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make spot's server try port 7531, then each next port to 7540, and take a free port that the system gives only where all of 7531 to 7540 are in use; a port fixed by SPOT_PORT behaves as it does now; inside sbx, where the page's port isn't published, /spot:up's answer gives one sbx port publish command that publishes 7531 to 7540, each port as its own spec, as sbx documents no port range (https://docs.docker.com/reference/cli/sbx/port/publish/), or the single port where the page sits outside that range; the logic is held by unit tests; plugins/spot/dist is built from the source as dev/spot/README.md says, and spot's CHANGELOG says the change under Unreleased.",
+      "kind": "code"
+    },
+    {
+      "id": "002",
+      "task": "Bring the sbx and container parts of plugins/spot/README.md to the range: the user publishes, or in a container makes reachable, ports 7531 to 7540 once, and spot's server listens on the first free one of them, or on a free port that the system gives where all ten are in use.",
+      "kind": "readme"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #233.",
+    "spot tries 7531, then 7532, 7533, and so on to 7540, and only where the whole range is in use takes a free port as it does now, as the user agreed.",
+    "The user publishes ports 7531 to 7540 to the host once at the start, and afterwards only opens the URL, as the user agreed.",
+    "A port fixed by SPOT_PORT or the like behaves as it does now, as the user agreed.",
+    "The README's parts on sbx and containers follow the range, as the user agreed.",
+    "The logic is checked by unit tests, as the user asked.",
+    "Inside sbx, where the page's port isn't published, /spot:up's answer gives one command that publishes all of 7531 to 7540, each port its own spec, as sbx's documents give several specs in one call and no range, so that one command does the once-only publish that the user agreed to.",
+    "Questions for the user, stops, and merge-ready are told to the session 'Spot本体関連IssueのWT' by SendMessage, as the user asked.",
+    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot."
+  ],
+  "rn": "0.16.0"
+}
