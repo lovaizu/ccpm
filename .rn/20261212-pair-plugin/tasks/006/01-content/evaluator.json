@@ -1,0 +1,88 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "pair is a Claude Code plugin that stands in your place toward each rn session, brings you only",
+        "pair is for you when you have [rn](../rn/README.md) make several things at once in your GitHub",
+        "only the purpose and your own decisions, and a new conversation on any of your computers picks the"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "- pair doesn't make anything itself: rn makes each piece of your work, with pair as its user.",
+        "- pair doesn't mark a pull request ready, merge it, or do anything else that can't be undone or",
+        "- pair doesn't run one piece of work on two computers at once: a piece moves to another computer",
+        "- pair doesn't run in two conversations on one computer at once: start it in one, and talk with it",
+        "- pair doesn't move or delete what Claude Code kept of your teaching: it copies what you agree to,"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "pair is in development, at version 0.1.0, and doesn't run your work yet. This README describes pair",
+        "This run is the one that pair's design draws. No run of this version records it yet."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "[MIT](LICENSE)"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "## Non-goals",
+        "## Requirements",
+        "## Installation",
+        "## Walkthrough",
+        "## How it works",
+        "## Documentation",
+        "## License"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "At the end, you go on with two pieces of your work on your laptop, in a new conversation, from",
+        "Claude Code kept 41 notes of what you taught it. Of them, I'd keep these:",
+        "#15 waits on you. An invoice in a foreign currency: print the amount in that currency alone, or",
+        "Stopped. #12 waits for you to try it. #15 is being made. /pair:up picks both up on any of your",
+        "Picked up. #12 waits for you to try it: run `invoice sample.csv` in its worktree. #15 goes on."
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "pair talks with each rn session in your place, and writes what you teach it and where each piece",
+        "of your work stands to your private GitHub repository the moment either changes."
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "- A private GitHub repository of yours that holds nothing else, for pair to keep your work in,",
+        "claude plugin marketplace add lovaizu/ccpm",
+        "claude plugin install pair@ccpm --config repository=<owner>/<name>",
+        "The install ends with `Successfully installed plugin: pair@ccpm (scope: user) (+ 1 dependency:",
+        "In Claude Code, `/pair:up` starts pair, and it tells you where each piece of your work stands."
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+        "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N8",
+      "good_when": "A reader who plans to go on from their laptop with work started on their desktop learns, under the question of going on from another computer, what that computer needs beyond pair's install: whether they clone the private repository and each work repository there themselves or pair does, and where a piece's worktree is on that computer, so that 'run `invoice sample.csv` in its worktree' on the laptop leads them to a folder they know exists. Now the answer says only 'Each of your computers clones the same private repository', which reads as a step of theirs that Installation never gives, and says nothing of the work's repositories or the worktree that /pair:dn removed on the desktop."
+    }
+  ]
+}

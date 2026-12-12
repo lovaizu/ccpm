@@ -7,7 +7,7 @@ private GitHub repository of yours.
 pair is in development, at version 0.1.0, and doesn't run your work yet. This README describes pair
 as its design draws it.
 
-pair is for you when you have [rn](../rn/README.md) make several things at once in your GitHub
+pair is for you when you have [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md) make several things at once in your GitHub
 repositories, and you go on with that work across conversations and computers. With it, you give
 only the purpose and your own decisions, and a new conversation on any of your computers picks the
 work up where it stopped, knowing what you taught it.
@@ -39,7 +39,7 @@ work up where it stopped, knowing what you taught it.
   such as one made by `gh repo create double --private`:
   `gh repo view <owner>/<name> --json visibility,viewerPermission` shows `PRIVATE`, and `WRITE`,
   `MAINTAIN`, or `ADMIN`.
-- What [rn](../rn/README.md#requirements) needs, for each repository that you have rn work in.
+- What [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md#requirements) needs, for each repository that you have rn work in.
 - Optionally, herdr, for each piece's session to run in herdr, where you can open it:
   `herdr --version` shows it. Without herdr, each runs as a background session of Claude Code.
 
@@ -101,7 +101,7 @@ two pieces of work:
 Start lovaizu/shop#12 and lovaizu/shop#15.
 ```
 
-pair starts an rn session for each, in a worktree of its own, and answers each session's points
+pair starts an rn session for each in herdr, in a worktree of its own, and answers each session's points
 that your words, your lessons, the issue, or the repository's rules settle. When the session of #15
 stops on a point that only you can settle, pair brings it to you at once, in your terms:
 
@@ -135,11 +135,13 @@ Stopped. #12 waits for you to try it. #15 is being made. /pair:up picks both up 
 computers.
 ```
 
-The next morning, on your laptop, you open Claude Code and type `/pair:up`. pair reads your private
-repository and goes on:
+The next morning, on your laptop, where you installed pair with the same private repository, you
+open Claude Code and type `/pair:up`. pair reads your private repository, makes each piece's
+worktree again from what it pushed, and goes on:
 
 ```text
-Picked up. #12 waits for you to try it: run `invoice sample.csv` in its worktree. #15 goes on.
+Picked up. #12 waits for you to try it: run `invoice sample.csv` in its worktree, 12-invoice-csv in
+herdr. #15 goes on.
 ```
 
 You try #12 in its worktree, and pair goes on with #15 by each lesson you agreed to on your
@@ -158,9 +160,12 @@ them there, and asks you only what they don't show.
 
 ### "Does the work go on from another computer, or offline?"
 
-Yes. Each of your computers clones the same private repository. pair commits a change made offline
-on the computer, and pushes it with the first push that the network lets through. A piece runs on
-one computer at a time, so two sessions never make it at once.
+Yes. On another computer, you install pair and name the same private repository, and you clone
+nothing yourself: pair clones your private repository into its own data folder, and makes each
+piece's worktree when it picks the piece up, from all the piece pushed, in herdr where you have it.
+pair's request to try a piece names the folder of its worktree. pair commits a change made
+offline on the computer, and pushes it with the first push that the network lets through. A piece
+runs on one computer at a time, so two sessions never make it at once.
 
 ### "Does every session's question come to you?"
 
