@@ -33,7 +33,8 @@
       "task": "Make spot's architecture document, dev/spot/architecture.md, again by #240's architecture best practice and its template at 8bd35773c, judged by the same, then refactor it by #240's refactor-doc at 8bd35773c, as a trial of them.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

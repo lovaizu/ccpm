@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 600">
+  <title>spot's concepts of a comment and its work</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1140" height="600"/>
+  <rect class="box" x="80" y="60" width="220" height="72" rx="0"/>
+  <text class="name mid" x="190.0" y="101.0" text-anchor="middle">Comment</text>
+  <rect class="box" x="460" y="60" width="220" height="72" rx="0"/>
+  <text class="name mid" x="570.0" y="101.0" text-anchor="middle">Thread</text>
+  <rect class="box" x="840" y="60" width="220" height="72" rx="0"/>
+  <text class="name mid" x="950.0" y="101.0" text-anchor="middle">Reply</text>
+  <rect class="box" x="80" y="260" width="220" height="72" rx="0"/>
+  <text class="name mid" x="190.0" y="301.0" text-anchor="middle">File</text>
+  <rect class="box" x="460" y="260" width="220" height="72" rx="0"/>
+  <text class="name mid" x="570.0" y="301.0" text-anchor="middle">Message</text>
+  <rect class="box" x="840" y="260" width="220" height="72" rx="0"/>
+  <text class="name mid" x="950.0" y="301.0" text-anchor="middle">Work</text>
+  <rect class="box" x="80" y="450" width="220" height="72" rx="0"/>
+  <text class="name mid" x="190.0" y="491.0" text-anchor="middle">Diff</text>
+  <rect class="box" x="840" y="450" width="220" height="72" rx="0"/>
+  <text class="name mid" x="950.0" y="491.0" text-anchor="middle">Handover note</text>
+  <path class="line" d="M300,96 L460,96"/>
+  <path class="head" d="M460.0,96.0 L451.0,102.0 L442.0,96.0 L451.0,90.0 Z"/>
+  <text class="label small halo mid" x="318" y="116" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="440" y="116" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="380" y="86" text-anchor="middle">starts with</text>
+  <path class="line" d="M680,96 L840,96"/>
+  <path class="head" d="M680.0,96.0 L689.0,90.0 L698.0,96.0 L689.0,102.0 Z"/>
+  <text class="label small halo mid" x="698" y="116" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="816" y="116" text-anchor="middle">0..*</text>
+  <text class="label small halo mid" x="760" y="86" text-anchor="middle">holds</text>
+  <path class="line" d="M570,132 L570,260"/>
+  <path class="head" d="M570.0,132.0 L576.0,141.0 L570.0,150.0 L564.0,141.0 Z"/>
+  <text class="label small halo mid" x="586" y="152" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="592" y="250" text-anchor="middle">0..*</text>
+  <text class="label small halo start" x="580" y="200" text-anchor="start">holds</text>
+  <path class="line" d="M190,132 L190,260"/>
+  <text class="label small halo mid" x="212" y="152" text-anchor="middle">0..*</text>
+  <text class="label small halo mid" x="212" y="250" text-anchor="middle">0..1</text>
+  <text class="label small halo start" x="200" y="200" text-anchor="start">is on lines of</text>
+  <path class="line" d="M190,450 L190,332"/>
+  <text class="label small halo mid" x="212" y="440" text-anchor="middle">0..1</text>
+  <text class="label small halo mid" x="206" y="352" text-anchor="middle">1</text>
+  <text class="label small halo end" x="182" y="425" text-anchor="end">shows the change of</text>
+  <path class="line" d="M80,100 L50,100 L50,490 L80,490"/>
+  <text class="label small halo mid" x="66" y="90" text-anchor="middle">0..*</text>
+  <text class="label small halo mid" x="66" y="510" text-anchor="middle">0..1</text>
+  <text class="label small halo start" x="58" y="372" text-anchor="start">is on one side of</text>
+  <path class="line" d="M840,296 L680,296"/>
+  <text class="label small halo mid" x="822" y="316" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="702" y="316" text-anchor="middle">0..*</text>
+  <text class="label small halo mid" x="760" y="286" text-anchor="middle">writes</text>
+  <path class="line" d="M870,260 L650,132"/>
+  <text class="label small halo mid" x="860" y="238" text-anchor="middle">0..*</text>
+  <text class="label small halo mid" x="672" y="152" text-anchor="middle">1</text>
+  <text class="label small halo start" x="770" y="188" text-anchor="start">works on</text>
+  <path class="line" d="M950,332 L950,450"/>
+  <text class="label small halo mid" x="966" y="352" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="972" y="440" text-anchor="middle">0..1</text>
+  <text class="label small halo start" x="960" y="396" text-anchor="start">ends with</text>
+  <path class="line" d="M880,332 L880,400 L250,400 L250,332"/>
+  <text class="label small halo mid" x="900" y="352" text-anchor="middle">0..*</text>
+  <text class="label small halo mid" x="272" y="352" text-anchor="middle">0..*</text>
+  <text class="label small halo mid" x="565" y="392" text-anchor="middle">changes</text>
+  <text class="frame-name start" x="40" y="575" text-anchor="start">Legend</text>
+  <text class="label small start" x="115" y="575" text-anchor="start">a number at a line's end: how many of the data at that end the other joins</text>
+  <path class="head" d="M640,570 L649,564 L658,570 L649,576 Z"/>
+  <path class="line" d="M658,570 L690,570"/>
+  <text class="label small start" x="700" y="575" text-anchor="start">at the whole, which holds its parts</text>
+</svg>
