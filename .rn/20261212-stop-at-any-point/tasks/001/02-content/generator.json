@@ -1,9 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "dev/spot/architecture.md",
-    "plugins/spot/CHANGELOG.md",
-    "plugins/spot/hooks/workers.ts",
-    "plugins/spot/hooks/register.ts"
-  ]
-}

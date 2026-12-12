@@ -18,14 +18,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "dev/spot/architecture.md's decision that Stop and Resolve end a thread's work through the mod says, in the fewest words that serve, that they stop the work also right after the comment was sent, while its worker starts, with why; the CHANGELOG gives the fix under ## [Unreleased], with no version raised; plugins/spot/hooks/workers.ts and register.ts carry TODO(rn@ccpm) marks where the code changes go.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "next": "refactorer",
-      "evaluated": 1
-    },
-    {
       "id": "002",
       "task": "plugins/spot/hooks/workers.ts and register.ts make a Stop or a Resolve given while a comment's worker starts stop that work, whether it is the first on its file or the next that leaves the file's queue after a report, and keep the stop of a comment waiting on its file; unit tests first reproduce the stop that comes while the worker starts, then hold the fix, at the coverage the checks take.",
       "kind": "code",

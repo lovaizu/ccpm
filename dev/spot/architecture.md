@@ -282,13 +282,14 @@ sequenceDiagram
   without writing the comment again. As the comment keeps its own id, the thread shows one comment
   where the user sent one.
 - **Stop and Resolve end a thread's work through the mod, from the moment the mod takes the
-  comment or reply: one that waits on its file leaves the queue, one whose worker the mod hasn't
-  asked for yet gets none, and its worker stops at once, or, where it's still starting, once Claude
-  Code names it.** Only the mod reaches Claude Code's engine. The user often stops a comment right
-  after sending it, and trusts that no worker changes the file after that. Claude Code names a
-  worker once it has started, before its first tool call, which waits on the model's first answer.\
-  Over: stopping only a worker that Claude Code had named, as spot did before issue #242: a stop
-  given while the worker started found none, and the worker went on to change the file.
+  comment or reply.** Only the mod reaches Claude Code's engine. The user often stops a comment
+  right after sending it, and trusts that no worker changes the file after that. A comment or reply
+  that waits on its file leaves the queue, and one whose worker the mod hasn't asked for yet gets
+  none. The thread's worker stops at once, or, if it's still starting, once Claude Code gives its
+  agent ID. Claude Code gives the ID once the worker has started, before its first tool call, which
+  waits on the model's first answer.\
+  Over: stopping only a worker whose agent ID Claude Code had given, as spot did before issue #242.
+  A stop given while the worker started found no worker, and the worker went on to change the file.
 - **A mouse selection of text on any view opens the comment form at once, on the lines from the
   first that it selects text of to the last, and the comment carries the selected text.** The user
   selects text on the page only to comment on it, and Claude Code answers about those words alone

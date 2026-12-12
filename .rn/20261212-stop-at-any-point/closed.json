@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "dev/spot/architecture.md's decision that Stop and Resolve end a thread's work through the mod says, in the fewest words that serve, that they stop the work also right after the comment was sent, while its worker starts, with why; the CHANGELOG gives the fix under ## [Unreleased], with no version raised; plugins/spot/hooks/workers.ts and register.ts carry TODO(rn@ccpm) marks where the code changes go.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "03-refactor",
+      "closed": "completed"
+    }
+  ]
+}
