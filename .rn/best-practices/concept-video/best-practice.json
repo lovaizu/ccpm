@@ -56,7 +56,7 @@
       "items": [
        "To show the product as it stands, record each scene from the product's current version, as its manifest names it, running on the task's files.",
        "Where a scene shows an answer of another tool, such as an AI agent's reply, take the answer that the tool really gave to the same input through the product's current flow, and keep it with the video's files, such as in a JSON file, so that the recording replays it.",
-       "To keep each change on the screen true to the product, join the scenes by plain cuts, dissolves, or fades, and lay over the screen only titles and captions, so that no effect suggests a behavior that the product doesn't have.",
+       "To keep each change on the screen true to the product, join the scenes by plain cuts, dissolves, or fades, and lay over the screen only the headlines and the marks of what really happens, such as a glow on what is pressed, so that no effect suggests a behavior that the product doesn't have.",
        "To check, run the product's flow by hand on the task's files, and compare each scene with what the screen does there. Where they differ, record the scene again."
       ]
      },
@@ -80,37 +80,38 @@
      {
       "id": "N6",
       "about": "Storyboard",
-      "what": "Can a viewer read each caption and the gist of each answer that a scene is about, at the width at which the README shows the video, while something on the screen keeps moving, where the gist is the real answer's own words that the product shows at the scene's place?",
-      "why": "A README shows the video at the width of its column, often on a laptop or a phone, where a whole screen's text turns too small to read, so the camera brings each scene's place close. App Store's guide asks that text stay legible and on the screen long enough to read, and a screen that stands still for seconds looks to a viewer as if the video stopped, so the screen keeps moving while the viewer reads, and a long answer shows its gist instead of being held to be read whole.",
+      "what": "Can a viewer read each headline and the gist of each answer that a scene is about, at the width at which the README shows the video, while something on the screen keeps moving, where the gist is the real answer's own words that the product shows at the scene's place, and each text stays only as long as it needs?",
+      "why": "A README shows the video at the width of its column, often on a laptop or a phone, where a whole screen's text turns too small to read, so the camera brings each scene's place close. App Store's guide asks that text stay legible and on the screen long enough to read, and a screen that stands still for seconds looks to a viewer as if the video stopped, so the screen keeps moving while the viewer reads, each text leaves once it's read, and a long answer shows its gist instead of being held to be read whole.",
       "items": [
        "For each scene, name the place on the screen where its benefit happens, such as the line commented on and the thread beside it.",
        "To choose what the viewer reads of an answer, take the words of the real answer, unchanged, that the product puts before its user at the scene's place, and of them the gist that a viewer needs to see the benefit, such as an answer's first sentence, or a card's question and the option it recommends, and let the rest show arriving as the camera moves on.",
        "To make that place readable, zoom the camera in on it as far as keeps what lies around it in view, and move the camera smoothly from one place to the next.",
-       "To give each text time, read aloud at an even pace each caption and each gist that a scene is about, and keep it on the screen that long and a beat more, with something moving through that time, such as the camera drifting slowly toward the place, or the answer arriving.",
-       "To check, play the video at the width of the README's column on a laptop, and on a phone, and read each scene's place and caption, and watch for a stretch where nothing on the screen moves. Where a text is too small, zoom closer; where it leaves too soon, give it longer or show less of it; and where the screen stands still, move the camera through it."
+       "To keep stillness short, keep each headline and each gist on the screen only as long as a viewer takes to read it once, and move on, with something moving through that time, such as the camera drifting toward the place, or the answer arriving.",
+       "To check, play the video at the width of the README's column on a laptop, and on a phone, and read each scene's place and headline, and watch for a stretch where nothing on the screen moves, or a text stays after it's read. Where a text is too small, zoom closer; where it leaves too soon, show less of it; where it stays after it's read, cut it short; and where the screen stands still, move the camera through it."
       ]
      },
      {
       "id": "N7",
       "about": "Storyboard",
-      "what": "Does each scene's caption say what the viewer sees happen and what it gives them, where it covers nothing that the scene is about?",
-      "why": "Many viewers play a video with the sound off, so the captions carry what a voice would, and they lie apart from the place that the scene is about. App Store's guide adds copy for this, as previews play muted by default.",
+      "what": "Does each scene carry one large one-line headline at the bottom of the frame, saying what the viewer gets, where it covers nothing that the scene is about?",
+      "why": "Many viewers play a video with the sound off, so the headlines carry what a voice would, while the picture shows what happens, and one large line reads at a glance at the width of the README's column. App Store's guide adds copy for this, as previews play muted by default.",
       "items": [
-       "For each scene, write one caption: what the viewer does or sees on the screen and what it gives them, in the words that the product's users use, such as `Reply, and the file changes on the page as Claude Code edits it.`",
-       "Place the captions where no scene's place lies, such as in a band of their own below the screen, at a size readable at the width of the README's column.",
-       "To check, watch with the sound off, and ask whether each scene's caption alone says what happens and what it gives the viewer."
+       "For each scene, show its title as its headline: one short line of what the viewer gets, in the words that the product's users use, such as `Fixed right there`.",
+       "Place the headlines large at the bottom of the frame, where no scene's place lies, at the same place and size in every scene.",
+       "To check, watch with the sound off, and ask whether each scene's headline, with what the screen shows, says what happens and what it gives the viewer."
       ]
      },
      {
       "id": "N8",
       "about": "Sound",
-      "what": "Does each sound in the video play with a change that the viewer sees on the screen?",
-      "why": "A sound that comes with a press, a keystroke, or a new answer makes the screen feel alive and draws the eye to the change, and it carries nothing that a viewer with the sound off misses. App Store's guide suggests sound effects from the app's interface to reinforce what the app does.",
+      "what": "Does sound design play under the whole video with no silent stretch, building its flow and rhythm, while no sound plays for a press or an answer, which the screen shows instead by zooming, glowing, or moving?",
+      "why": "A concept movie that falls silent, or sounds only at each press and answer, feels flat and cluttered, while sound laid under the whole video carries the viewer from scene to scene and toward the end. A press or an answer is what the viewer sees, so the picture shows it, and the sound carries nothing that a viewer with the sound off misses.",
       "items": [
-       "To choose the sounds, list the kinds of change on the screen that the scenes hold, such as a keystroke, a press, a new answer, a scene's start, and the closing message, and choose one sound for each kind, so that the same change always sounds the same.",
-       "To use only sounds that the video may carry, take each from a library whose license lets a video use it without a fee, such as the [Pixabay Content License](https://pixabay.com/service/license-summary/), and write each sound's title, author, and license, with whether it asks for credit, in the video's folder by the template.",
-       "To lead the ear to what matters, set each sound's loudness by how much its change matters, such as a keystroke softer than a new answer, and the closing message's sound loudest.",
-       "To check, watch with the sound on, and ask of each sound which change on the screen it comes with. Remove each sound that comes with none."
+       "To build the flow and rhythm, lay the sound out by the storyboard: a whoosh at each scene change, small hits and typing ticking between at an even beat, hits quickening under a riser toward the end, and a heavy impact with a long tail on the closing message, so that no stretch is silent.",
+       "To show what happens on the screen without a sound for it, mark each press and each answer arriving by zooming in, a glow, or a move, and play no sound for it.",
+       "To use only sounds that the video may carry, make each by a script in the video's folder, such as one that synthesizes it, or take it from a library whose license lets a video use it without a fee, such as the [Pixabay Content License](https://pixabay.com/service/license-summary/), and write where each sound comes from and its license, with whether it asks for credit, in the video's folder by the template.",
+       "To lead the ear, keep the ticks soft under the scenes, the whooshes and the riser above them, and the closing impact loudest.",
+       "To check, watch with the sound on, and listen for a silent stretch and for a sound that plays for a press or an answer. Fill each silent stretch, and remove each such sound."
       ]
      },
      {
@@ -131,11 +132,11 @@
      {
       "id": "N10",
       "about": "Storyboard",
-      "what": "Does the closing message come on the screen within 60 seconds of the video's start?",
-      "why": "A viewer gives a short video their attention to its end, and each second more loses some of them before the closing message gathers what they saw. A README's video plays only when its reader presses it, so it may run longer than a store's preview, which plays by itself: [App Store's guide to app previews](https://developer.apple.com/app-store/app-previews/) lets each preview run up to 30 seconds, and Google Play's guidelines ask to keep a video short and concise, as only its first 30 seconds play on their own. About 60 seconds gives each of several benefits a scene of about 7 seconds, long enough to read its text and see its result.",
+      "what": "Does the video, its closing message included, end within about 65 seconds of its start?",
+      "why": "A viewer gives a short video their attention to its end, and each second more loses some of them before the closing message gathers what they saw. A README's video plays only when its reader presses it, so it may run longer than a store's preview, which plays by itself: [App Store's guide to app previews](https://developer.apple.com/app-store/app-previews/) lets each preview run up to 30 seconds, and Google Play's guidelines ask to keep a video short and concise, as only its first 30 seconds play on their own. About 65 seconds gives the opening and the closing a few seconds each, and each of several benefits a scene of 5 to 10 seconds, long enough to read its headline and see its result.",
       "items": [
-       "To plan the time, give the opening the few seconds that its name, line, and command take, as N2 sets it, and each scene of the storyboard its seconds: the time its texts take to read, as N6 sets it, and the time its action takes from the trouble to the result, with the most for the benefit at the core and a few seconds for each smaller one.",
-       "Where the opening and the scenes add up to more than 60 seconds, first cut from each scene what lies between its trouble and its result that the viewer can do without, then shorten each caption to what the viewer must read, and last drop the scene whose benefit the README's text tells well enough without seeing it happen."
+       "To plan the time, give the opening the few seconds that its name, line, and command take, as N2 sets it, the closing message the few seconds that it takes to read, and each scene of the storyboard its seconds: the time its texts take to read, as N6 sets it, and the time its action takes from the trouble to the result, with the most for the benefit at the core and a few seconds for each smaller one.",
+       "Where the opening, the scenes, and the closing add up to more than about 65 seconds, first cut from each scene what lies between its trouble and its result that the viewer can do without, then shorten each headline to what the viewer must read, and last drop the scene whose benefit the README's text tells well enough without seeing it happen."
       ]
      },
      {
