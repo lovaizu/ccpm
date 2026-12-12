@@ -44,7 +44,8 @@ everything else thoroughly.
     user touches it.
   - P3.5: once the user says the target is enough, and not before, the pull request, taken whole,
     meets every necessary condition of the best practices of its design, its tests, its code, and
-    its documents before the merge, keeping what each part does for its people.
+    its documents before its inspection, keeping what each part does for its people, and a mend of
+    what the inspection finds ends with no refactoring.
   - P3.2: before the user, each deliverable is tried by one who didn't make it, with only what its
     people have.
   - P3.3: remaking has a limit, and what it leaves is weighed like any other fact, the user's
@@ -466,7 +467,10 @@ sequenceDiagram
   O->>I: starts one with the worktree [P3.2]
   I-->>O: ends, with each finding [P5.2]
   opt a finding [P3.2]
-    O->>O: takes it as a problem with the deliverable whose file it is, weighed and mended as /rn:gm's [P1.3]
+    O->>S: weighs it as a problem with the deliverable whose file it is, and starts its Fix, with the finding in the inspector's words (Fix) [P1.3]
+    O->>F: starts one with the Fix, the deliverable, its best practice, and the work's decisions (Fix) [P5.1]
+    F->>F: confirms that what's there holds, mends the least, and confirms again the same way, with no refactoring [P3.4, P3.5]
+    F-->>O: ends, mended, or with a point for the orchestrator to weigh (Fix) [P5.2]
   end
   O->>S: marks the work inspected (Steering) [P6.1]
   opt a need left [P2.2]

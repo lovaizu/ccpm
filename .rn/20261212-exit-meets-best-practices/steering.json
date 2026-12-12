@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "dev/rn/architecture.md gives the new flow: no refactoring after a task's Rounds, and once the user says the target is enough, the pull request refactored whole before its inspection, with P3.1 changed to match.",
-      "kind": "architecture",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "002",
       "task": "rn's steering scripts and schemas, plugins/rn/domain/scripts/steering/ and plugins/rn/domain/schemas/, carry the new flow as dev/rn/architecture.md gives it, with its unit tests in dev/rn/tests/unit/test_rn_steering_*.py.",
       "kind": "code"
@@ -53,7 +45,8 @@
     "This work runs on the released rn 0.16.0, so no task of it gives a refactor, by the decision above, and once the user says the target is enough, the orchestrator gives refactoring tasks of the pull request whole by hand before the inspection.",
     "The exit's refactoring runs as one task for each kind of deliverable that the pull request changes, so that each refactorer holds only its kind's best practices.",
     "Which best practices each kind's exit refactoring takes: code, with its tests, takes software-design, test-design, code, test-implementation, and refactor-code, as tests are made by test-implementation; each other kind, a prompt included, takes its own best practice and refactor-doc.",
-    "Round 1 of task 001 left these remedies: P3.1 is split into two principles, the first making and the exit, each place tagged by the one it carries out, and the exit's names code with design, tests, and documents; S1 shows a refactorer's point weighed by the orchestrator, and that a new target taken in after the inspection is refactored at its exit anew; dev/rn/images/concept-model.svg matches the new Task and Round; the strategy says which best practices each kind takes, as the decision above gives."
+    "Round 1 of task 001 left these remedies: P3.1 is split into two principles, the first making and the exit, each place tagged by the one it carries out, and the exit's names code with design, tests, and documents; S1 shows a refactorer's point weighed by the orchestrator, and that a new target taken in after the inspection is refactored at its exit anew; dev/rn/images/concept-model.svg matches the new Task and Round; the strategy says which best practices each kind takes, as the decision above gives.",
+    "A mend of an inspector's finding goes to the fixer and ends with no refactoring, as an inspection finds small things, such as a description out of step or a file left behind, and the time after the first making goes for speed; P3.5 promises the refactoring whole before the inspection, not after it."
   ],
   "rn": "0.16.0"
 }

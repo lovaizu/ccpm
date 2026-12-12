@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "dev/rn/architecture.md gives the new flow: no refactoring after a task's Rounds, and once the user says the target is enough, the pull request refactored whole before its inspection, with P3.1 changed to match.",
+      "kind": "architecture",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    }
+  ]
+}
