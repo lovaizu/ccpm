@@ -20,6 +20,18 @@
   },
   "tasks": [
     {
+      "id": "005",
+      "task": "Mend .rn/best-practices/concept-video/ so that a concept movie opens with the product's name, what it does in one line, and the command that starts it, before the core benefit, and keeps the screen moving while a text is held, so that no stretch looks stopped.",
+      "kind": "meta",
+      "next": "fixer"
+    },
+    {
+      "id": "006",
+      "task": "Mend dev/spot/video/walkthrough.mp4 so that it opens as main's video did, with spot's name and what it does, then /spot:up typed in Claude Code and the page it opens, and so that no stretch of it looks stopped, line 60's answer included, with the closing message still within 60 seconds.",
+      "kind": "concept-video",
+      "next": "fixer"
+    },
+    {
       "id": "004",
       "task": "Once the user uploads the video, put its address in plugins/spot/README.md and bring the Walkthrough's text in step with what the video shows.",
       "kind": "readme",
@@ -40,10 +52,11 @@
     "#207 and #209 closed with #216, in which each comment goes at once to a worker of its own and shows Waiting, Doing, or Done in its thread; the user took main in after #212 to #214 and #216 merged, and asked for the video to be recorded on this flow, so task 002 captures the replies anew on it (2026-12-12).",
     "The replies record only the cards the recording met, and not the cards for git commit and push that a user with no allow rules would also meet, as each card the video shows is real and more of them would add nothing to its benefit but length (2026-12-12).",
     "The user stopped the work while task 002's third Round captured the replies, until #222, which marks the folders in the page's file tree, is merged into main, as the video shows the page; the work then takes main in and goes on (2026-12-12).",
-    "The video keeps the Translate scene, which the user chose to show briefly; an answer too long to read whole in its scene shows uncovered long enough to read its first sentence, which carries its conclusion, as the viewer needs to see that a comment sent without waiting gets its answer, not to read it all (2026-12-12).",
+    "The video keeps the Translate scene, which the user chose to show briefly (2026-12-12).",
     "The user stopped the work while task 003's third Round recorded the video again; its half-made record.py is committed as work in progress for the Round to go on from (2026-12-12).",
     "Task 003's third Round leaves the card in view about 3 seconds before the press, too short to read what is asked. As with line 60's answer, the viewer needs to read only the card's gist, not all its words: its last sentence, the question \"Which should line 7 state?\", and the recommended option's label, \"3.11 or later\" with Recommended, held still long enough to read them, as reading the whole card, about 45 words, would cost a scene that the user chose or the 60-second bound (2026-12-12).",
-    "The user stopped the work while task 003's fix of the card's reading time was under way; what it left half made is committed as work in progress for the fix to go on from (2026-12-12)."
+    "The user stopped the work while task 003's fix of the card's reading time was under way; what it left half made is committed as work in progress for the fix to go on from (2026-12-12).",
+    "The user watched the video of task 003 and found it unclear and lacking the wish to use spot: it began on a comment with no word of what spot is or how it starts, and line 60's answer stood still about 8 seconds as if stopped. Its cause in the records: the concept-video best practice's N2 has the video open on the core benefit and leave the command that starts the product to the README, and N6 holds a text still as long as it takes to read, which the decision on line 60's answer stretched. So the video opens as main's did (b54046098), with spot's name, what it does in one line, and /spot:up typed in Claude Code, and no stretch stands still; a long answer shows arriving with the camera moving, not held to be read; the best practice changes to match, as the user's words override what it said (2026-12-12)."
   ],
   "rn": "0.16.0"
 }
