@@ -19,7 +19,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "006",
+      "task": "Refactor rn's design, dev/rn/architecture.md and its figures, which changes it to the basic flow of six stages, where the work stands in it, and each stage's roles, for the user to agree to on spot before any code is built on it.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",
@@ -28,7 +36,7 @@
     "rn's roles keep their functions as they are; the work adds the basic flow, where the work stands in it, and each stage's roles.",
     "Each stage's roles: hearing is the orchestrator's; the design (software design and test design) is the generator's and the evaluator's; development and tests are the generator's and the evaluator's; inspection is the inspector's, its findings mended by the fixer, with no refactoring after each mend.",
     "Requirements is one stage, as the architecture and the prototype can't be separated: the generator makes both together, with no evaluation; the user tries the prototype and reads the architecture, and the fixer mends both on what they find; the stage is done once the user agrees it meets what's asked. Where nothing is unknown and no prototype is needed, the generator makes the architecture alone, and the user approves it.",
-    "Refactoring is the refactorer's, over the whole pull request, kind by kind: code by software-design, test-design, code, test-implementation, and refactor-code; a document by its kind's best practice and refactor-doc. It has no evaluator, changes the least, hands back to the user each change that alters behavior or meaning and each large gap in a part that no best practice has ever been applied to, and drops no fact of a document.",
+    "Refactoring is the refactorer's, over the whole pull request, kind by kind: code by software-design, test-design, code, test-implementation, and refactor-code; a document by its kind's best practice and refactor-doc. It has no evaluator. Its purpose, agreed with the user, is to clear what AI writes too much of and what is peculiar to AI, so that a person reads and understands the deliverable easily; it hands back to the user each change that alters what a deliverable does for its people or what it means, and each large gap in a part that no best practice has ever been applied to.",
     "The user tries the work twice: after the prototype, whether what's asked is right, and after development and tests, whether it's enough.",
     "Where the work stands: the user, rn, and any conversation that picks the work up always know where in the flow it is.",
     "Scale: rn takes the basic flow through one piece of work, one branch and one pull request. Managing work across several issues or sessions is the user's, outside rn, so rn holds nothing for it. A stop and a pickup by another conversation stay as they are.",

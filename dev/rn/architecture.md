@@ -59,8 +59,9 @@ everything else thoroughly.
   - P3.3: remaking has a limit, and what it leaves is weighed like any other fact, the user's
     only where a mend would change a decision of theirs.
   - P3.4: a mend confirms, the same way before it and after it, that what was there still holds.
-  - P3.5: a refactoring changes the least, drops no fact of a document, and leaves to the user
-    each change that would alter what a deliverable does or means.
+  - P3.5: a refactoring clears what AI writes too much of and what is peculiar to AI, so that a
+    person reads and understands each deliverable easily, and leaves to the user each change that
+    would alter what a deliverable does for its people or what it means.
 - P4: one measure of what a deliverable's people need to reach their aim soonest
   - P4.1: each fact that would change what the work aims at is weighed by one shared measure,
     before it does, by the one who holds the talk and reads what was made.
@@ -306,8 +307,8 @@ Strategies:
   request, what was made for speed among it, meets the practices once it's whole, and the user
   tries what the deliverables do, which a refactoring keeps.
 - The refactorer handing back as a point, for the user to decide, each change that would alter
-  what a deliverable does or means, and each large gap in a part that no best practice has ever
-  been applied to. [P3.5, P2.1]\
+  what a deliverable does for its people or what it means, and each large gap in a part that no
+  best practice has ever been applied to. [P3.5, P2.1]\
   Intent: what the work does and means stays the user's, and the refactoring makes only what
   keeps it.
 - A new fixer for each Fix, with only what the mend needs, confirming what holds the same way
@@ -560,7 +561,7 @@ sequenceDiagram
   loop each kind of deliverable in the pull request [P3.1]
     O->>S: starts the kind's task, in a new Round (Task, Round) [P5.3]
     O->>R: starts one (Deliverable, Best practice) [P3.1]
-    R->>R: changes the least that meets each best practice [P3.5]
+    R->>R: clears what AI writes too much of, by each best practice [P3.5]
     R-->>O: ends, with the Round written or a point (Round) [P3.5]
     opt a point [P3.5]
       O->>U: the point, with a recommendation [P2.1]

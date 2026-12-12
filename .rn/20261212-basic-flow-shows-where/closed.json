@@ -35,6 +35,14 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend P3.5 of rn's design in dev/rn/architecture.md to the refactoring's purpose that the user agreed to.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
