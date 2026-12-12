@@ -1,0 +1,24 @@
+{
+ "result": "evaluated",
+ "good": [
+  {"condition": "N1", "lines": ["- S1: the user wants what they asked for, as they mean it, working for the one need they agree to", "  first, early, asking in their own words, through the stages of development they choose for it as", "  it starts, knowing at every point which of them it stands in, and to decide what happens to each"]},
+  {"condition": "N2", "lines": ["rn builds each deliverable up from only what its people need to reach their aim soonest, and cuts", "everything else thoroughly."]},
+  {"condition": "N3", "lines": ["- P8: one flow, its place always in sight", "- Stage\\", "  One step of the basic flow, in its order: hearing, requirements, design, development and tests,"]},
+  {"condition": "N4", "lines": ["  - P8.2: the user tries the work in each of two stages that its flow takes: in the requirements,", "  - P8.3: the flow that the user decides is kept as the work's own, with the stage the work stands"]},
+  {"condition": "N5", "lines": ["  refactoring, or inspection. The stages that a piece of work takes are its own flow, and the one", "  it stands in says where the work is within it."]},
+  {"condition": "N6", "lines": ["- scripts (script)\\", "  Does each step that has one right result, and alone writes where the work stands.", "- refactorer (prompt)\\", "  Refactors the pull request's deliverables of one kind by the best practices of that kind,"]},
+  {"condition": "N7", "lines": ["- orchestrator (prompt)\\", "- scripts (script)\\", "- hook (hook)\\"]},
+  {"condition": "N8", "lines": ["  O->>U: the basic flow, with the stages it recommends for this work, such as where to start and whether to make a prototype, and why [P8.1]", "  U->>O: decides which stages the work takes [P8.1]", "  opt the work's flow takes the refactoring [P8.1]"]},
+  {"condition": "N9", "lines": ["- The work's own flow, the stages that the user decides at the hearing, kept in the steering, and", "  the stage the work stands in kept within it from the hearing on, moved on to the flow's next"]},
+  {"condition": "N11", "lines": ["![rn's deployment](images/deployment.svg)", "The user installs rn as [the README](../../plugins/rn/README.md#installation) says, and types"]},
+  {"condition": "N12", "lines": ["<worktree>/.rn/                    rn's folder in the user's repository, on the work's branch", "    ├── steering.json              the steering"]},
+  {"condition": "N13", "lines": ["| Unit testing | Parts | Quality | During the work | A case for each class of input that an interface's contract treats apart, and every case passes. |"]},
+  {"condition": "N14", "lines": ["  Does each step that has one right result, and alone writes where the work stands."]},
+  {"condition": "N16", "lines": ["  a new fixer, with no refactoring after it. [P1.3]\\", "  mend, such as a rename, costs the work no more than the mend itself, and the refactoring stage", "  brings what the mends before it made to the best practices once."]},
+  {"condition": "N17", "lines": ["  - P8.1: each piece of work, on one branch and one pull request, is offered the basic flow of"]}
+ ],
+ "more": [
+  {"condition": "N10", "good_when": "A developer who builds a work where the user chose no prototype knows whether rn still brings the least that runs, through every kind of deliverable, into the user's hands before more is made: the principle that the first task puts each deliverable in its end shape (with TODO(rn@ccpm): marks) and the scenario test's 'walking skeleton' rest on now speaks only of a prototype, so the strategy, its tag, and the Test strategy agree with the principles on when a walking skeleton is made, and the user agreeing to the design sees whether dropping it for a work without a prototype is something they decided."},
+  {"condition": "N15", "good_when": "When the last task of a stage, such as the design, closes on a deliverable the user chose to see, and the next task waits for their word, the user, rn, and a conversation that picks the work up see the work standing in the stage the user is still being asked about, as the design says which stages end on the user's word and the sequence moves the stage at the same point."}
+ ]
+}
