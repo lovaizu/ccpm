@@ -25,8 +25,14 @@
       "task": "Put Solid 2's own way in place of each other hand-written way that issue #227 names: createDeferred for the image, the code's colors, the diagram, and the formula, with settled.ts gone; a setter given a function in place of the copies kept in state/view.ts and state/preferences.ts; an async computation and refresh for the pull request's files and diffs, still one asking at a time; an async computation of its own for each translation, the emoji list, and the YAML reader; and onSettled for each wait for drawing; each held by unit tests, and plugins/spot/dist built.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
+    },
+    {
+      "id": "010",
+      "task": "Refactor dev/spot/architecture.md again by #240's refactor-doc once #240 has fixed it (N1's keeping of every fact, and an N on how much the document holds), with #240's architecture best practice, as a further trial of them; started on the relay's word that the fix is pushed.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
     },
     {
       "id": "007",
@@ -55,7 +61,8 @@
     "A push runs whenever no role is writing files, with no waiting in turn, as the user said on 2026-12-12 after #247 made the check before a push about 9 seconds.",
     "The user said on 2026-12-12 that the design of the three added needs is made again by the improved best practice of #240 (the reader is a person; refactoring looks at cognitive load), and that its remaking waits until #240 is in main; work that doesn't rest on that design goes on meanwhile.",
     "The user said on 2026-12-12 「227でやって、改善はどんどんやる、Issueにしまくったら無駄なコストかかる」: once #240 is in main, the whole of spot's architecture document is made again in this work by its improved best practice, as its figures are too small to read, its text too long, and it's full of details that rest on the spec or the code, trivial many; until then, only work that doesn't rest on the architecture document goes on.",
-    "The user said on 2026-12-12 「240がmainに入る前、今ためしとしてもやるの、一石二鳥でしょ」: spot's architecture document is refactored now, by #240's architecture and refactor-doc best practices at cf94d340d from its worktree, not this rn's, as a trial of them; no instruction aimed at the result is added, the refactorer says for each section and figure whether it changed it and why, and that is relayed to 'Lovaizuのメモリーバックアップ' as it stands, for #240's fixes."
+    "The user said on 2026-12-12 「240がmainに入る前、今ためしとしてもやるの、一石二鳥でしょ」: spot's architecture document is refactored now, by #240's architecture and refactor-doc best practices at cf94d340d from its worktree, not this rn's, as a trial of them; no instruction aimed at the result is added, the refactorer says for each section and figure whether it changed it and why, and that is relayed to 'Lovaizuのメモリーバックアップ' as it stands, for #240's fixes.",
+    "The relay said on 2026-12-12: the architecture document's length and details stayed because of refactor-doc's N1 (every fact kept) and the lack of an N on quantity, which #240 is fixing; once it's fixed, the document is refactored again by it, and until then only work that doesn't rest on the document goes on."
   ],
   "rn": "0.16.0"
 }
