@@ -1,0 +1,1 @@
+The Directory structure of dev/spot/architecture.md says that state/ holds all of the page's state, but the page's language is held by src/i18n/language.ts, so a developer who looks for it where the document says doesn't find it. Make the document say where the page's state is held as the code holds it.

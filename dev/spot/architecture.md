@@ -709,10 +709,10 @@ dev/spot/                  what only spot's developers use
 │   │   ├── feedback/      the lane of threads and the comment form
 │   │   └── about/
 │   ├── elements/
-│   ├── state/             each piece of the page's state, in its one holder
+│   ├── state/             each piece of the page's state in its one holder, but its language
 │   │   └── session.ts     what hands each server event to its holder
 │   ├── api/               the page's requests to the server
-│   └── i18n/              the page's words in English and Japanese
+│   └── i18n/              the page's words in English and Japanese, and the language it shows
 ├── tests/                 the unit and E2E tests
 └── images/                this document's figures
 ```

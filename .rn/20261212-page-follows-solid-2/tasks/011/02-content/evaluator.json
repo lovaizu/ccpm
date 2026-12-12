@@ -1,0 +1,234 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "- S1: the user wants each piece of their feedback on the exact lines or words that they mean, or",
+    "  on no file, settled beside where they meant it, with the file shown as fixed, while they go on",
+    "  reviewing and sending more.",
+    "- S2: the user wants to review what their branch's pull request changes, each fix included the",
+    "  moment that it's made.",
+    "- S3: the user wants to review an HTML file, such as a slide deck, as it looks and works, and give",
+    "  feedback on what they see in it.",
+    "- S4: the user wants to read a file's prose written in the other of English and Japanese in their",
+    "  own language, and give feedback on what they read.",
+    "- S5: the user wants to stop reviewing and pick it up later, in this session or a later one, where",
+    "  they left off.",
+    "- S6: the user wants their repository to stay unreadable to anyone else, and to any site that a",
+    "  file they review loads from."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "spot gives each piece of the user's feedback, with the exact place it's about, to a Claude Code of",
+    "its own, and keeps the talk and the fix beside that place, so that the user reviews on without",
+    "leaving the page or waiting."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "- P8: a page that a developer changes by what they know",
+    "  - P8.1: the page takes its framework's own way for each thing that the framework has one for, and",
+    "    writes none by hand.",
+    "  - P8.2: each piece of what the page holds has one holder, and a record kept for a later page is",
+    "    read once, where the piece is first needed.",
+    "  - P8.3: each event that the server sends reaches the one holder of what it says, and a check finds",
+    "    an event that no holder takes.",
+    "  - P8.4: the parts that show a file and the parts that show its diff each change without the",
+    "    other, and what both show lies in one place.",
+    "  holds them during a visit. [P3.4, P8.2]\\",
+    "- spot's agent `worker` holds what each worker needs to know: what spot is, what the user expects",
+    "  of the page, and why. The mod starts each worker as that agent. [P4.1]\\",
+    "- The page takes Solid 2's own way for each thing that Solid 2 has one for, and writes none by",
+    "- The page takes each thread from the server into what it holds matched by id, so a message that",
+    "- Each piece of the page's state has one holder, which writes the record that the server or the",
+    "- The server holds the list of events, each name with the form of its data, and sends only an",
+    "- The page hands each event that the server sends to the one holder of what it says, by one table",
+    "- `features/file/` and `features/diff/` import neither the other, and what both show lies in"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "- Thread\\",
+    "  Holds the talk on one comment, and where its work stands.",
+    "- Comment\\",
+    "  What the user asks, on a place of a file or on no file, with the words that they selected there.",
+    "- Work\\",
+    "  One run of Claude Code on a comment or a reply, from its start to its end.",
+    "- Event\\",
+    "  What the session tells the browser as it happens, such as a thread or a file that changed, what",
+    "  a visit starts from, or the answer to a command.",
+    "- View\\",
+    "  The file picked and the mode, kept for the next visit."
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "- mod (mod)\\",
+    "  Answers for which work takes each comment and reply, when it starts, and where each comment",
+    "  stands, as the one part that reaches Claude Code's engine.",
+    "- server (Bun server)\\",
+    "  Answers for the threads, and for what of the repository the page and a shown HTML file may reach.",
+    "- page (Solid page)\\",
+    "  Answers for what the user sees and types: each file, its diff, and its threads, and which lines",
+    "  each pick names.",
+    "- picker (script)\\",
+    "  Tells the page what the user picked or selected in an HTML file, and where they were in it.",
+    "- The server holds the list of events, each name with the form of its data, and sends only an",
+    "  event of the list. The page takes the list as the type of what it reads. [P8.3]\\"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "- /spot:up, /spot:dn (skill)\\",
+    "- mod (mod)\\",
+    "- worker (agent)\\",
+    "- main loop (prompt)\\",
+    "- scripts (script)\\",
+    "- server (Bun server)\\",
+    "- page (Solid page)\\",
+    "- picker (script)\\"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "#### S1: a comment settled beside its lines",
+    "  P->>B: sends the comment, with its lines and words (Command, Comment) [P1.1]",
+    "  opt a work on the comment's file still runs [P2.2]",
+    "#### S2: the pull request's changes reviewed",
+    "#### S3: an HTML file reviewed as it looks",
+    "#### S4: a file's prose read in the user's language",
+    "#### S5: the review stopped and picked up later",
+    "  B-->>P: what the page starts from: the threads, the view, the preferences, and the session's status (Event, Thread, View, Preferences, Session status) [P3.4]",
+    "  alt the page's first start [P8.2]",
+    "    Note over P: takes the view and the preferences from the record [P8.2]",
+    "  else a later one, as the link stands again [P8.2]",
+    "    P->>B: keeps the view and the preferences that it holds (View, Preferences) [P8.2]",
+    "#### S6: the repository kept from others"
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "- page (Solid page)\\",
+    "  Answers for what the user sees and types: each file, its diff, and its threads, and which lines",
+    "- The page takes each thread from the server into what it holds matched by id, so a message that",
+    "  didn't change keeps what shows it. [P3.1]\\",
+    "- The server holds the list of events, each name with the form of its data, and sends only an",
+    "  event of the list. The page takes the list as the type of what it reads. [P8.3]\\",
+    "- The page hands each event that the server sends to the one holder of what it says, by one table",
+    "  from each name of the server's list. Each holder stands from the page's start, and a command",
+    "│   │   ├── sheet/         what a file's view and its diff both show",
+    "│   │   ├── file/          a file in Local mode",
+    "│   │   ├── diff/          a file's diff in PR mode",
+    "│   ├── state/             each piece of the page's state, in its one holder",
+    "│   │   └── session.ts     what hands each server event to its holder",
+    "- `features/file/` and `features/diff/` import neither the other, and what both show lies in",
+    "  `features/sheet/`, which both import. The file tree, which the layout shows beside the sheet in"
+   ]
+  },
+  {
+   "condition": "N11",
+   "lines": [
+    "![spot's deployment](images/deployment.svg)",
+    "The user types `/spot:up` in a Claude Code session in their repository, and opens the address that",
+    "it gives in their browser.",
+    "- The server keeps the threads and the view in `.spot/` at the repository's top, with a",
+    "  `.gitignore` of its own, and the preferences in spot's data folder. [P3.4]\\"
+   ]
+  },
+  {
+   "condition": "N13",
+   "lines": [
+    "| Check | Test target | Kind | When | Exit criteria or measure |",
+    "| Lint | Parts | Quality | During the work | 0 findings. |",
+    "| Static analysis | Parts | Quality | During the work | 0 findings of mismatched types, unused code, copied code, or import cycles. |",
+    "| Complexity analysis | Parts | Quality | During the work | Each limit of a function at the default of the tool that checks it. |",
+    "| Unit testing | Parts | Quality | During the work | Every case passes. |",
+    "| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, the scripts, and the page's code apart from what it draws, which the user checks on the page. |",
+    "| Security testing | Architecture | Quality | During the work | Each request that S6 names is refused. |",
+    "| Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code, its workers, and GitHub's command-line tool, the real thing gives the same result as the double. |",
+    "| Scenario testing | Product | Quality | During the work, as each case replays a recorded work in minutes. The user's E2E run comes at stages, once the unit tests pass, in each work that changes the worker's or the main loop's prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real comment reaches its result with no stop that a fault caused. |",
+    "| Installation testing | Product | Quality | Apart from the work | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |",
+    "| Configuration testing | Product | Quality | During the work | Every case passes inside a Docker Sandbox and outside one, and at an address that the user sets. |",
+    "| Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |"
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "- The page takes Solid 2's own way for each thing that Solid 2 has one for, and writes none by",
+    "  Intent: a developer who knows Solid 2 reads and changes the page by what they know, and Solid",
+    "  holds the cases that a way written by hand had to check, such as a result that comes after the",
+    "  Over: the ways written by hand that issue #227 found, as each was made of what one call of Solid",
+    "  2 does, which the lint doesn't catch.\\",
+    "  Over: the router's own loading for the pull request's files and diffs, as it's for data that a",
+    "  navigation loads, and these change as the server reports a change, with no navigation.",
+    "- The page takes each thread from the server into what it holds matched by id, so a message that",
+    "  selection, an image, and a diagram in a message already shown stay as they were.\\",
+    "  Over: the thread put whole in place of the one held, as each message from a worker then drew",
+    "  every message of the open thread anew (issue #227).",
+    "- The server holds the list of events, each name with the form of its data, and sends only an",
+    "  Intent: the type check finds an event that the server sends and the page doesn't take, or a form",
+    "  that changed on one side alone.\\",
+    "  Over: each event's name as a bare string on both sides, as spot 0.3.0 did, as no type check held",
+    "  the two together.",
+    "- The page hands each event that the server sends to the one holder of what it says, by one table",
+    "  Intent: a developer follows each event to its holder in one line, and no event comes before what",
+    "  takes it.\\",
+    "  Over: a chain of tests of the event's name, as spot 0.3.0 did, as it dropped without a word an",
+    "  event whose name it didn't hold.\\",
+    "  Over: a listener of each holder on the stream, as one added after the stream opened missed what",
+    "  came before it, and the page lost a result that came before its waiter (issue #239).",
+    "- `features/file/` and `features/diff/` import neither the other, and what both show lies in",
+    "  Intent: a developer changes how a file shows, or how a diff shows, without reading the other, and",
+    "  finds what both show in one place.\\",
+    "  Over: `features/diff/` importing `features/file/`, as a change to a file's view then reached the",
+    "  diff unseen.\\"
+   ]
+  },
+  {
+   "condition": "N17",
+   "lines": [
+    "- The page takes Solid 2's own way for each thing that Solid 2 has one for, and writes none by",
+    "  hand: a value that comes later, a copy of a signal's value, a load again on the server's notice",
+    "  of a change, and a wait for drawing among them. [P8.1]\\",
+    "- Each piece of the page's state has one holder, which writes the record that the server or the",
+    "  browser keeps of it for a later page. The page reads that record only the first time that the",
+    "  server tells it what to start from. At a later time, as the link stands again after",
+    "  `claude --resume`, it keeps what it holds and sends it to the server again. Where a library",
+    "  keeps a value whatever the page does, such as UI SDK's color scheme, the library holds it, and",
+    "  the record takes it from there. [P8.2, P3.4]\\"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "A developer who adds a value that the page holds, such as a toggle that one view shows or the text of a comment being written, decides from Principles alone, as any other developer would, whether it stays with the part that shows it or goes to the page's one holder of that piece, and knows from P8.2 itself which record of the user's place is read once and at which moment, each of P8.2's decisions read on its own."
+  },
+  {
+   "condition": "N9",
+   "good_when": "A developer who adds a part of the page that waits for a value or can fail, such as a new view that loads from the server, knows where the page shows that a value hasn't come yet or that it failed, and what the rest of the page keeps showing meanwhile, so that what the user sees stays as drawn while a file changes."
+  },
+  {
+   "condition": "N12",
+   "good_when": "A developer who changes how the page holds the language that it shows its words in, one piece of the page's state, names from Directory structure the one folder that holds it, as for each other piece."
+  },
+  {
+   "condition": "N14",
+   "good_when": "The statement that the parts that show a file and the parts that show its diff each change without the other stays true as developers change them: a check that the developers run during the work fails the moment one of the two comes to depend on the other, as it did before."
+  },
+  {
+   "condition": "N15",
+   "good_when": "A developer who builds S5's later link, for a page left open across /spot:dn and /spot:up or a resumed session, finds in the document what ends the page's link, what brings it back without the user, and what the user sees meanwhile, so that each test case through that path names the part that it checks."
+  }
+ ]
+}
