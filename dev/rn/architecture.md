@@ -89,9 +89,11 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P8.4: the work's own flow, and the stage where the work stands in it, are kept in the work's
     files, where the user, rn, and any conversation that picks the work up read them.
   - P8.5: the hearing waits on the user's agreement to what the work aims at and to its flow.
-  - P8.6: a stage whose deliverable the user chose to see waits on their word on it.
-  - P8.7: where the flow takes them, the user tries the work in the requirements, whether what's
-    asked is right, and in development and tests, whether it's enough.
+  - P8.6: the design and the refactoring each wait on the user's word on their deliverables where
+    the user chose to see them.
+  - P8.7: the requirements wait on the user's word that what's asked is right, and development and
+    tests on their word that the work is enough, as the user tries the work in each, whichever
+    deliverables they chose to see.
   - P8.8: the work stands in development and tests while the user tries whether it's enough.
   - P8.9: the inspection waits on its pass, given once a review of the pull request leaves nothing
     to mend.
@@ -101,7 +103,9 @@ the stages of development that the user chooses for the work, and cuts everythin
     work never moves back.
   - P8.12: the requirements make the architecture and, where something is unknown, a prototype
     that the work keeps and grows into the product, together, with the user as their first reader.
-  - P8.13: a mend in the requirements reaches the architecture and the prototype alike.
+  - P8.13: a mend reaches each deliverable of the work that lays out what it changes, such as the
+    architecture and the prototype alike in the requirements, and the architecture, the software
+    design, and the test design where a change asked in development and tests departs from them.
   - P8.14: the design makes the software design and the test design, and development and tests
     build what they lay out.
   - P8.15: the design takes the prototype's code into the software design and the test design
@@ -141,8 +145,9 @@ the stages of development that the user chooses for the work, and cuts everythin
 - Decision\
   A point that the work's talk settled, which no conversation asks again.
 - Flow\
-  The stages that the user chose for a target, in the basic flow's order, and the one where the
-  work stands.
+  The stages that the user chose at a hearing, in the basic flow's order, and the one where the
+  work stands. It holds the hearing alone until the user agrees to a target, and is that target's
+  from then on.
 - Stage\
   One of the basic flow's six, holding what's left to make or mend in it and the word it waits on.
 - Sign-off\
@@ -175,7 +180,7 @@ the stages of development that the user chooses for the work, and cuts everythin
 Strategies:
 
 - The flow, the stage where the work stands, and each sign-off are kept in the steering, beside
-  the tree and the tasks. [P8.4]\
+  what the work aims at and its tasks. [P8.4]\
   Intent: one record answers where the work stands and what's due in it, for any conversation.\
   Over: a file of their own, as a stop between the writes of two files would leave them telling
   two stages apart. Over: a label of the pull request, as anyone with access to the repository
@@ -191,8 +196,13 @@ Strategies:
   Over: the talk alone, which a stop loses, as does a compacted conversation.
 - Each task belongs to one stage of the flow. [P8.10]\
   Intent: whether a stage holds anything left to make or mend reads from the steering alone.
-- A flow belongs to its target, and a new target comes with its own. [P8.3]\
+- A new target comes with a flow of its own, which its hearing chooses. [P8.3]\
   Intent: each target goes through the stages that its own hearing chose.
+- A steering that an rn without the flow wrote stays without one, and its work stands in no stage,
+  going on as that rn led it. [P7.5]\
+  Intent: the work goes on as the user left it, through nothing they didn't choose.\
+  Over: giving it the basic flow on its pickup, as the user would then go through stages that no
+  hearing of theirs chose.
 - Each record is JSON in the form of its schema, checked by a script on each read. [P7.4]\
   Intent: a record out of its form stops the step that reads it, before anything builds on it.\
   Over: a Markdown record, as no script can check its form.
@@ -258,8 +268,9 @@ Strategies:
   the result to steering. [P7.4]\
   Intent: no step reads a result out of its form.\
   Over: the role's last message, as no script can check free text.
-- The role-ended hook moves the work under a lock on the work's folder. [P7.4]\
-  Intent: roles that end at the same moment each move the work on, none undoing another's move.\
+- steering writes the work's record under a lock on the work's folder. [P7.4]\
+  Intent: writes that come at the same moment, such as the orchestrator's and a role's end, each
+  land, none undoing another's.\
   Over: a lock file in the work's folder, as it would go into the pull request.
 - The orchestrator runs in the main conversation, and each other role in a subagent of its own.
   [P2.6]\
@@ -377,7 +388,7 @@ sequenceDiagram
     alt the user finds something to change [P2.4]
       U->>O: says what to change, in their words (Problem) [S1]
       O->>S: gives the aim, with a task in this stage to mend it (Problem) [P8.11]
-      O->>F: mends it, in the requirements the architecture and the prototype alike (Fix) [P8.13]
+      O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P8.13]
       F-->>O: gives its result (Result) [P5.2]
       O->>U: hands the mend over (Deliverable) [P5.2]
     else the user asks a question [P2.3]
@@ -469,7 +480,7 @@ sequenceDiagram
   else the request needs every stage [P8.1]
     U->>O: takes the basic flow whole (Flow) [P8.2]
   end
-  U->>O: chooses which stages' deliverables to see (Flow) [P8.6]
+  U->>O: chooses whether to see the deliverables of the design and the refactoring (Flow) [P8.6]
   O->>U: proposes what the work aims at, with its flow (Solution) [P1.1]
   U->>O: agrees (Sign-off) [P8.5]
   O->>S: gives the aim, with the work's flow and each task in its stage (Steering) [P8.4]
@@ -530,7 +541,11 @@ sequenceDiagram
     N->>D: brings each into this version's form (Steering) [P7.5]
     N->>S: asks what's due again (Stage) [P7.5]
   end
-  S-->>N: names the stage where the work stands, and what's due in it (Stage) [P8.4]
+  alt the records hold a flow [P8.4]
+    S-->>N: names the stage where the work stands, and what's due in it (Stage) [P8.4]
+  else an rn without the flow wrote the records [P7.5]
+    S-->>N: names what's due, in no stage (Steering) [P7.5]
+  end
   N->>RL: starts again each role that the stop left without its result (Round) [P7.3]
   N->>U: tells where the work stands, by steering's line as given (Stage) [S3]
 ```

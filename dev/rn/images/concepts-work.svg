@@ -98,9 +98,14 @@
   <text class="label small halo mid" x="492" y="310" text-anchor="middle">0..1</text>
   <text class="label small halo end" x="466" y="284" text-anchor="end">aims at</text>
   <path class="line" d="M580,360 L700,360"/>
-  <text class="label small halo mid" x="604" y="352" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="604" y="352" text-anchor="middle">0..1</text>
   <text class="label small halo mid" x="676" y="352" text-anchor="middle">1</text>
   <text class="label small halo mid" x="640" y="378" text-anchor="middle">takes</text>
+  <path class="line" d="M540,230 L540,280 L800,280 L800,330"/>
+  <path class="head" d="M540.0,230.0 L534.0,236.0 L540.0,242.0 L546.0,236.0 Z"/>
+  <text class="label small halo mid" x="552" y="258" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="816" y="312" text-anchor="middle">1..*</text>
+  <text class="label small halo mid" x="670" y="272" text-anchor="middle">holds</text>
   <path class="line" d="M760,390 L760,480"/>
   <path class="head" d="M760.0,390.0 L754.0,396.0 L760.0,402.0 L766.0,396.0 Z"/>
   <text class="label small halo mid" x="772" y="418" text-anchor="middle">1</text>
