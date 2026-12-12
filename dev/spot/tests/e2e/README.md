@@ -37,9 +37,12 @@ answers yes only where each case ran, each Then held in every run of its case, a
 as its case means.
 
 Run the test and the report from the top of the repository, once the hook of
-[dev/README.md's Walkthrough](../../../README.md#walkthrough) has set up the tools:
+[dev/README.md's Walkthrough](../../../README.md#walkthrough) has set up the tools. The first
+command gets the Chromium that the test plays in, which Playwright downloads only where it's
+missing:
 
 ```console
+dev/spot/node_modules/.bin/playwright install chromium
 export SPOT_E2E_RECORDS="$(mktemp -d)"
 dev/spot/node_modules/.bin/playwright test -c dev/spot/tests/e2e
 bun dev/spot/tests/e2e/report.ts "$SPOT_E2E_RECORDS"

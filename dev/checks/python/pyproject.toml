@@ -9,16 +9,18 @@ version = "0"
 requires-python = ">=3.9"
 
 [dependency-groups]
-# The checks of check.sh, on every Python users run.
+# The checks and tests of check.sh, tests.sh, and the hook before each push, on every Python users
+# run.
 dev = [
-  # coverage counts which lines the tests run on each machine that pushes, on every Python, so its
-  # last release for each Python older than 3.11 serves there.
+  # coverage counts which lines the tests run on every Python, so its last release for each Python
+  # older than 3.11 serves there.
   "coverage>=7.10.7; python_full_version < '3.11'",
   "coverage>=7.17.2; python_full_version >= '3.11'",
   "pyrefly>=1.4.0",
   # On Python 3.9, pytest 8.4.2 keeps GHSA-6w46-j5rx-g56g, as no fixed release runs there. The risk
   # stays in the checks, which users never run.
   "pytest>=8.4",
+  "pytest-picked>=0.5.1",
   "pytest-xdist>=3.8.0",
   "ruff>=0.17.2",
   "vulture>=2.14",
@@ -86,7 +88,7 @@ python-version = "3.9"
 # unittest's own pattern, which the names of the tests follow.
 python_files = ["test*.py"]
 # Each plugin's tests lie under dev/, as pytest finds them from the top of the repository, which
-# check.sh gives it as its root.
+# tests.sh gives it as its root.
 testpaths = ["dev"]
 norecursedirs = [".*", "__pycache__", "node_modules"]
 addopts = ["-p", "no:cacheprovider"]

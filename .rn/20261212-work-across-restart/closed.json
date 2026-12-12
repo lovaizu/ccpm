@@ -9,6 +9,14 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Merge origin/main into the branch and resolve its conflicts in plugins/spot/server/settings.ts, dev/spot/tests/unit/server/settings.test.ts, and plugins/spot/CHANGELOG.md, keeping both main's `ports` from #234 and this work's `working`, so that the pull request merges into main.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

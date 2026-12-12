@@ -1,4 +1,4 @@
-import { asked, dataOf, idOf, reply, settle } from "../browser";
+import { asked, commandIdAt, dataOf, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { open, settle as settleResult } from "../../../../src/state/commands";
@@ -46,7 +46,6 @@ const QUESTION: Thread = {
   id: "q1",
   exchanges: [{ id: "q1", comment: "Where to start?", state: "waiting" }],
 };
-const COMMENT = idOf("POST /api/commands, a comment");
 const ON_DIFF: Thread = {
   id: "d1",
   path: "README.md",
@@ -239,9 +238,9 @@ test("Given a comment on lines, when the page sends it, then it resolves with th
   asked.length = 0;
   reply("POST /api/commands, a comment");
   const sent = await comment("README.md", { start: 1, end: 2 }, "Why?", false);
-  settleResult(COMMENT, { submitted: true });
+  settleResult(commandIdAt(0), { submitted: true });
   expect([sent.id, await sent.taken, asked[0]?.body]).toEqual([
-    COMMENT,
+    commandIdAt(0),
     undefined,
     '{"command":"comment","params":{"path":"README.md","start":1,"end":2,"comment":"Why?"}}',
   ]);
@@ -289,7 +288,7 @@ test("Given a comment the session doesn't take, when its result comes, then take
   open();
   reply("POST /api/commands, a comment");
   const sent = await comment("README.md", undefined, "Title?", false);
-  settleResult(COMMENT, {
+  settleResult(commandIdAt(0), {
     error: "spot: Claude Code didn't take the comment: the session was stopped",
   });
   expect(await rejected(sent.taken)).toEqual({
@@ -315,13 +314,13 @@ test("Given a thread, when the page replies in it, then it sends the reply by th
   expect(asked[0]?.body).toBe('{"command":"reply","params":{"thread":"t1","comment":"And?"}}');
 });
 
-test("Given a comment whose work failed, when the page sends it again, then it names the comment, and resolves with the id that the server gave once the server holds it", async () => {
+test("Given a comment whose work failed, when the page sends it again, then it names the comment, and resolves with the comment's id once the server holds it", async () => {
   open();
   asked.length = 0;
   reply("POST /api/commands, a comment");
   const sent = await sendAgain("t1");
   expect([sent.id, asked[0]?.body]).toEqual([
-    COMMENT,
+    "t1",
     '{"command":"again","params":{"exchange":"t1"}}',
   ]);
 });

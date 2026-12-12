@@ -50,15 +50,48 @@ test("Given inside sbx with the port published, when /spot:up's answer is made, 
   );
 });
 
-test("Given inside sbx with the port not published, when /spot:up's answer is made, then it gives what spot found, the command that publishes the port, then the URL", () => {
+test("Given inside sbx with a port outside 7531 to 7540 not published, when /spot:up's answer is made, then it gives what spot found, the command that publishes that port, then the URL", () => {
   expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "0.0.0.0", URL, false)).toBe(
     `spot found SANDBOX_NAME set to lovaizu, so this session runs inside the Docker Sandbox (sbx) lovaizu. On the host, run:\n\nsbx port publish lovaizu 7612:7612\n\nThen open ${URL}`,
   );
 });
 
-test("Given inside sbx with the server on every IPv6 address and the port not published, when /spot:up's answer is made, then it gives the command that publishes the port, then the URL", () => {
+test("Given inside sbx with the server on every IPv6 address and a port outside 7531 to 7540 not published, when /spot:up's answer is made, then it gives the command that publishes the port, then the URL", () => {
   expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "::", URL, false)).toBe(
     `${INSIDE}. On the host, run:\n\nsbx port publish lovaizu 7612:7612\n\nThen open ${URL}`,
+  );
+});
+
+const RANGE_PUBLISHED =
+  "sbx port publish lovaizu 7531:7531 7532:7532 7533:7533 7534:7534 7535:7535 7536:7536 7537:7537 7538:7538 7539:7539 7540:7540";
+const inRange = (url: string) =>
+  `${INSIDE}. On the host, run this once, as it publishes ports 7531 to 7540, where spot's pages in this sandbox listen:\n\n${RANGE_PUBLISHED}\n\nThen open ${url}`;
+
+test("Given inside sbx with port 7531 not published, when /spot:up's answer is made, then it gives the command that publishes 7531 to 7540, each its own spec, then the URL", () => {
+  const url = "http://127.0.0.1:7531/#token=PM0mWATtMWrk8ORqrghs0A";
+  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "0.0.0.0", url, false)).toBe(
+    inRange(url),
+  );
+});
+
+test("Given inside sbx with port 7540 not published, when /spot:up's answer is made, then it gives the command that publishes 7531 to 7540, then the URL", () => {
+  const url = "http://127.0.0.1:7540/#token=PM0mWATtMWrk8ORqrghs0A";
+  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "0.0.0.0", url, false)).toBe(
+    inRange(url),
+  );
+});
+
+test("Given inside sbx with port 7530 not published, when /spot:up's answer is made, then it gives the command that publishes 7530 alone, then the URL", () => {
+  const url = "http://127.0.0.1:7530/#token=PM0mWATtMWrk8ORqrghs0A";
+  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "0.0.0.0", url, false)).toBe(
+    `${INSIDE}. On the host, run:\n\nsbx port publish lovaizu 7530:7530\n\nThen open ${url}`,
+  );
+});
+
+test("Given inside sbx with port 7541 not published, when /spot:up's answer is made, then it gives the command that publishes 7541 alone, then the URL", () => {
+  const url = "http://127.0.0.1:7541/#token=PM0mWATtMWrk8ORqrghs0A";
+  expect(startResultOf({ isInsideSbx: true, sandboxName: "lovaizu" }, "0.0.0.0", url, false)).toBe(
+    `${INSIDE}. On the host, run:\n\nsbx port publish lovaizu 7541:7541\n\nThen open ${url}`,
   );
 });
 
