@@ -1,1 +1,0 @@
-origin/main now holds #244 (525e869c4), and git merge-tree origin/main HEAD reports a conflict in plugins/spot/CHANGELOG.md, both adding Fixed lines under Unreleased; plugins/spot/hooks/register.ts and dev/spot/architecture.md merge by themselves, though both works change how a comment's work starts and ends in register.ts.
