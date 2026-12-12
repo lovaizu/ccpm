@@ -11,7 +11,8 @@
             "assumptions": [
               "pair started in a new conversation works with the user as the relay session did, without the user teaching it again.",
               "pair started after a stop, in another conversation or on another machine, goes on with each piece of work from where it stood, without the user telling it.",
-              "A new CI failure of an open pull request is found within about five minutes and mended by pair's CI agent in a pull request of its own from the failure's branch, from what CI's records show, without the user explaining it and merged by pair once it has checked it, with nothing asked of the user."
+              "A new CI failure of an open pull request is found within about five minutes and mended by pair's CI agent in a pull request of its own from the failure's branch, from what CI's records show, without the user explaining it and merged by pair once it has checked it, with nothing asked of the user.",
+              "A piece's session whose context grows large goes on from where it stood after pair restarts it at a pause, by /rn:dn, /clear and /rn:up, with no work cut short and nothing asked of the user."
             ],
             "stage": "trying"
           }
@@ -40,8 +41,20 @@
       "task": "Take pair's CI agent into dev/pair/architecture.md as the user agreed to it, with only its decisions and why each: the watch of each open pull request's CI by gh queries every five minutes or so, widened where GitHub's rate limit runs low, waking the CI agent only for a new failure; the CI agent finding each cause from CI's records and mending it in a worktree and pull request of its own, cut from and into the failure's branch, leaving a failure the pull request's plan expects; pair checking that pull request and merging it itself; the rn session that drives the failing pull request given no mend.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "evaluator",
+      "entry": "01-content"
+    },
+    {
+      "id": "016",
+      "task": "Take into dev/pair/architecture.md, with only its decisions and why each, pair's restart of a piece's session whose context runs large: at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood, stopping no other work and never mid-turn, as the steering's decision holds the user's words.",
+      "kind": "architecture",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "017",
+      "task": "Make, by TDD with unit tests under dev/pair, what lets pair restart a piece's session whose context runs large as dev/pair/architecture.md decides: the context that the session uses, known at each turn's end, carried to pair with the notice, and the restart at a pause by /rn:dn, /clear, then /rn:up through the sessions script.",
+      "kind": "code",
+      "refactor": "refactor-code"
     },
     {
       "id": "013",
@@ -51,13 +64,13 @@
     },
     {
       "id": "014",
-      "task": "Write pair's CI agent, its agent's entry and its part, and the orchestrator's steps for it, as dev/pair/architecture.md decides: the CI agent finds a failure's cause from CI's records and mends it in a worktree and pull request of its own, cut from and into the failure's branch, or says what the records don't show, and leaves a failure the pull request's plan expects; the orchestrator keeps the watch running, starts the CI agent on a new failure, checks its pull request, merges it, and tells the rn session of the failing branch to take it in.",
+      "task": "Write pair's CI agent, its agent's entry and its part, and the orchestrator's steps for it, as dev/pair/architecture.md decides: the CI agent finds a failure's cause from CI's records and mends it in a worktree and pull request of its own, cut from and into the failure's branch, or says what the records don't show, and leaves a failure the pull request's plan expects; the orchestrator keeps the watch running, starts the CI agent on a new failure, checks its pull request, merges it, and tells the rn session of the failing branch to take it in. The orchestrator also restarts a piece's session whose context runs large, at a pause, by /rn:dn, /clear, then /rn:up.",
       "kind": "prompt",
       "refactor": "refactor-doc"
     },
     {
       "id": "015",
-      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to pair's CI agent: what it does for the user when CI fails on an open pull request, up to its merge.",
+      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to pair's CI agent: what it does for the user when CI fails on an open pull request, up to its merge, and that pair restarts a piece's session whose context runs large so that it goes on from where it stood.",
       "kind": "readme",
       "refactor": "refactor-doc"
     }
@@ -85,7 +98,8 @@
     "pair watches the CI of each open pull request every five minutes or so, by gh queries that use no model, and wakes the CI agent only for a new failure; it watches GitHub's rate limit left and widens the interval where little is left (\"５分おきぐらいじゃだめなの？\", \"上限に当たらない程度にモニタリングしてね\").",
     "The CI agent finds each cause as a fact from CI's records, never a guess, and says so where the records don't show it; it mends no failure that the pull request's plan expects, such as a dist mismatch waiting on another pull request.",
     "The CI agent's design is what the user agreed to in the four points above, so dev/pair/architecture.md takes it in before it's built, with no new agreement asked.",
-    "The relay session's own CI watch and prompts, which served the user on 2026-12-12, are the CI agent's starting point: /tmp/claude-1000/-Users-kiyo-work-lovaizu-ccpm/34719d17-899f-4214-9e66-723042c2c72d/scratchpad/ciwatch/watch.sh and prompts.md there (an investigator that reads only the records and writes nothing, and a fixer that makes a pull request to main from a herdr worktree, each reporting in short Japanese)."
+    "The relay session's own CI watch and prompts, which served the user on 2026-12-12, are the CI agent's starting point: /tmp/claude-1000/-Users-kiyo-work-lovaizu-ccpm/34719d17-899f-4214-9e66-723042c2c72d/scratchpad/ciwatch/watch.sh and prompts.md there (an investigator that reads only the records and writes nothing, and a fixer that makes a pull request to main from a herdr worktree, each reporting in short Japanese).",
+    "pair watches the context that each session it started uses, and where it runs large, restarts the session at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood; it stops no other work and never restarts a session mid-turn (\"起動したCC、コンテキスト使用量が多い時はdn、clear、upしてね。これもpairの仕事だよ\"). The relay does it today every five minutes, from each session's status line, for a waiting session past 300k tokens."
   ],
   "rn": "0.16.0"
 }
