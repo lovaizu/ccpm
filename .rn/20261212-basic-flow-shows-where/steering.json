@@ -24,7 +24,8 @@
       "task": "Change rn's design in dev/rn/architecture.md to the basic flow of six stages, where the work stands in it, and each stage's roles, as the decisions say, for the user to agree to on spot before any code is built on it.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
