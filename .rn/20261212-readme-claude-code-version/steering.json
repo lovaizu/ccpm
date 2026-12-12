@@ -20,7 +20,9 @@
     {
       "id": "001",
       "task": "Raise the Claude Code version that spot's README asks for to 2.1.345, and say it in spot's CHANGELOG under Unreleased.",
-      "kind": "readme"
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
