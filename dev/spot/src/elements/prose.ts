@@ -11,6 +11,9 @@ export type Look = "document" | "compact";
 const ENDS = "[&>:last-child]:mb-0 [&>:last-child>:last-child>:last-child]:mb-0";
 const STARTS = "[&>:first-child]:mt-0 [&>:first-child>:last-child>:first-child]:mt-0";
 
+// Code among added words would hide their ground under its own.
+const ADDED_WORDS = "bg-tip/20 no-underline [&_code]:bg-transparent";
+
 // What both looks share, by the element's kind: its tag name, or a name for one kind of it.
 const SHARED: Record<string, string> = {
   // A heading or a footnote that a link scrolls to lies below the file's header, which sticks.
@@ -37,6 +40,11 @@ const SHARED: Record<string, string> = {
   del: "line-through",
   s: "line-through",
   strike: "line-through",
+  // Words that a diff added or removed, in the hues of an added and a removed block, with the
+  // room of a space between removed words and the added words right after them.
+  "ins.change": ADDED_WORDS,
+  "ins.change.apart": `${ADDED_WORDS} ml-[0.25em]`,
+  "del.change": "text-danger line-through",
   sup: "text-[0.75em]",
   sub: "text-[0.75em]",
   "h2.hidden": "sr-only",

@@ -1,17 +1,23 @@
-// Which blocks the diff of a Markdown file shows rendered, in their order down the page, and which
-// of them a comment or a thread on lines of a side lies beside.
-import type { Nodes } from "mdast";
-import { type Leaf, linesFrom1Of, treeOf } from "../../elements/leaves";
+// Which blocks the diff of a Markdown file shows rendered, in their order down the page, which of
+// them show once with their words marked, and which of them a comment or a thread on lines of a side
+// lies beside.
+import type { Heading, Nodes, Paragraph, PhrasingContent, Root } from "mdast";
+import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "../../elements/leaves";
 import type { LineRange } from "../../state/feedback";
 import type { Diff } from "../../state/pullRequest";
 import { elementsOf, leavesShownIn, markedOf } from "../file/element";
 import { countOn, type Hunk, hunksOf, isOn, wholeSidesOf } from "./patch";
+import { markedWordsOf } from "./words";
 
 type Sides = { old: string; new: string };
 
+type Side = "old" | "new";
+
+type Lines = { start: number; end: number };
+
 /** `atFrom1` is the line that the element's frame carries as `data-line`. */
 export type DiffElement = {
-  side: "old" | "new";
+  side: Side;
   lines: LineRange;
   atFrom1: number;
 };
@@ -28,7 +34,9 @@ type StartFrom1 = { line: number; column: number };
 export type RenderedDiff = {
   removedAt: (lineFrom1: number | undefined) => string[];
   removedBeforeItem: (start: StartFrom1) => string[];
-  isAdded: (linesFrom1: { start: number; end: number }) => boolean;
+  isAdded: (linesFrom1: Lines) => boolean;
+  isRewritten: (linesFrom1: Lines) => boolean;
+  markWordsIn: (newTree: Root) => void;
   elements: DiffElement[];
 };
 
@@ -50,7 +58,7 @@ function itemColumnsIn(node: Nodes, columns = new Map<number, number>()): Map<nu
   return columns;
 }
 
-function changedOn(hunks: Hunk[], side: "old" | "new"): Set<number> {
+function changedOn(hunks: Hunk[], side: Side): Set<number> {
   return new Set(
     hunks.flatMap((hunk) =>
       hunk.lines
@@ -60,15 +68,18 @@ function changedOn(hunks: Hunk[], side: "old" | "new"): Set<number> {
   );
 }
 
-function newLineOf(hunks: Hunk[], old: number): number {
+const otherOf = (side: Side): Side => (side === "old" ? "new" : "old");
+
+function lineAcrossOf(hunks: Hunk[], from: Side, line: number): number {
+  const to = otherOf(from);
   let shift = 0;
   for (const hunk of hunks) {
-    if (old < hunk.old) break;
-    const line = hunk.lines.find((each) => each.old === old && isOn(each.kind, "old"));
-    if (line !== undefined) return line.new;
-    shift = hunk.new + countOn(hunk, "new") - (hunk.old + countOn(hunk, "old"));
+    if (line < hunk[from]) break;
+    const found = hunk.lines.find((each) => each[from] === line && isOn(each.kind, from));
+    if (found !== undefined) return found[to];
+    shift = hunk[to] + countOn(hunk, to) - (hunk[from] + countOn(hunk, from));
   }
-  return old + shift;
+  return line + shift;
 }
 
 function runTextOf(text: string, start: number, end: number): string {
@@ -77,7 +88,7 @@ function runTextOf(text: string, start: number, end: number): string {
   return "\n".repeat(start - 1) + lines.map((line) => line.slice(indent)).join("\n");
 }
 
-type Run = { before: number | undefined; start: number; end: number };
+type Run = { before: number | undefined; start: number; end: number; leaves: Leaf[] };
 
 function runsOf(hunks: Hunk[], sides: Sides, newLeaves: Leaf[]): Run[] {
   const removed = changedOn(hunks, "old");
@@ -89,14 +100,15 @@ function runsOf(hunks: Hunk[], sides: Sides, newLeaves: Leaf[]): Run[] {
       open = undefined;
       continue;
     }
-    const line = newLineOf(hunks, start);
+    const line = lineAcrossOf(hunks, "old", start);
     const next = newLeaves.find((each) => linesFrom1Of(each).end >= line);
     const before = next === undefined ? undefined : linesFrom1Of(next).start;
     if (open !== undefined && open.before === before) {
       open.end = end;
+      open.leaves.push(leaf);
       continue;
     }
-    open = { before, start, end };
+    open = { before, start, end, leaves: [leaf] };
     runs.push(open);
   }
   return runs;
@@ -107,10 +119,66 @@ function holdsAny(lines: Set<number>, start: number, end: number): boolean {
   return false;
 }
 
-export function renderedDiffOf(diff: string, sides: Sides): RenderedDiff {
+type Worded = Paragraph | Heading;
+
+function isWorded(leaf: Leaf): leaf is Worded {
+  return leaf.type === "paragraph" || leaf.type === "heading";
+}
+
+// A paragraph, or a heading of one depth, in the same place of the blocks that hold it, as a list's
+// item, a quote, or none, which the text before it on its first line tells.
+function kindOf(leaf: Worded, text: string): string {
+  const { line, column } = leaf.position
+    ?.start ?? /* istanbul ignore next -- treeOf() places each node */ { line: 1, column: 1 };
+  const lead = text.split("\n")[line - 1]?.slice(0, column - 1);
+  return leaf.type === "heading" ? `${lead}h${leaf.depth}` : `${lead}p`;
+}
+
+// A block shows once only where it pairs with one old block alone, so that no removed block goes
+// unseen in it, and no other block's words show as kept in it.
+function keepsOnlyLinesOf(hunks: Hunk[], from: Side, lines: Lines, other: Lines): boolean {
+  const changed = changedOn(hunks, from);
+  for (let line = lines.start; line <= lines.end; line++) {
+    if (changed.has(line)) continue;
+    const across = lineAcrossOf(hunks, from, line);
+    if (across < other.start || other.end < across) return false;
+  }
+  return true;
+}
+
+// By the first line of the new block that each rewrites.
+function rewritesOf(
+  hunks: Hunk[],
+  runs: Run[],
+  newLeaves: Leaf[],
+  sides: Sides,
+): Map<number, PhrasingContent[]> {
+  const added = changedOn(hunks, "new");
+  const rewrites = new Map<number, PhrasingContent[]>();
+  for (const { before, leaves } of runs) {
+    if (leaves.length !== 1) continue;
+    const [old] = leaves as [Leaf];
+    const now = newLeaves.find((leaf) => linesFrom1Of(leaf).start === before);
+    if (now === undefined || !isWorded(old) || !isWorded(now)) continue;
+    const [oldLines, newLines] = [linesFrom1Of(old), linesFrom1Of(now)];
+    if (kindOf(old, sides.old) !== kindOf(now, sides.new)) continue;
+    if (!holdsAny(added, newLines.start, newLines.end)) continue;
+    if (!keepsOnlyLinesOf(hunks, "old", oldLines, newLines)) continue;
+    if (!keepsOnlyLinesOf(hunks, "new", newLines, oldLines)) continue;
+    const words = markedWordsOf({ block: old, text: sides.old }, { block: now, text: sides.new });
+    if (words !== undefined) rewrites.set(newLines.start, words);
+  }
+  return rewrites;
+}
+
+/** `marksWords` is false while the page translates, as marked words have no place in a translation. */
+export function renderedDiffOf(diff: string, sides: Sides, marksWords: boolean): RenderedDiff {
   const hunks = hunksOf(diff);
   const added = changedOn(hunks, "new");
-  const runs = runsOf(hunks, sides, leavesShownIn(sides.new));
+  const newLeaves = leavesShownIn(sides.new);
+  const all = runsOf(hunks, sides, newLeaves);
+  const rewrites = marksWords ? rewritesOf(hunks, all, newLeaves, sides) : new Map();
+  const runs = all.filter((run) => run.before === undefined || !rewrites.has(run.before));
   const itemColumns = itemColumnsIn(treeOf(sides.new));
   const removedBefore = (line: number | undefined) =>
     runs
@@ -130,6 +198,14 @@ export function renderedDiffOf(diff: string, sides: Sides): RenderedDiff {
     removedBeforeItem: ({ line, column }) =>
       itemColumns.get(line) === column ? removedBefore(line) : [],
     isAdded: ({ start, end }) => holdsAny(added, start, end),
+    isRewritten: ({ start }) => rewrites.has(start),
+    markWordsIn: (newTree) => {
+      for (const leaf of leavesIn(newTree)) {
+        const words = rewrites.get(linesFrom1Of(leaf).start);
+        // A copy for each tree, as the page puts emoji into a tree's text in place.
+        if (words !== undefined && isWorded(leaf)) leaf.children = structuredClone(words);
+      }
+    },
     elements: [...elements, ...oldElementsOf(removedBefore(undefined))],
   };
 }

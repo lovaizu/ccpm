@@ -29,3 +29,7 @@ test("Given a footnotes' section in a document, when its classes are asked, then
 test("Given a kind with no look of its own, when its classes are asked, then there are none", () => {
   expect(classOf("span", "compact")).toBe("");
 });
+
+test("Given added words of a diff, when their classes are asked, then code among them drops its own ground, so that it shows on theirs", () => {
+  expect(classOf("ins.change", "document")).toContain("[&_code]:bg-transparent");
+});
