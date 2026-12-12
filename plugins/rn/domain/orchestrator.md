@@ -129,6 +129,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
        deliverable rests on, so that its maker makes it on that from the first Round. It's
        committed and pushed, with its draft pull request opened by `gh pr create --draft` naming
        each issue it closes or refers to, so that any conversation picks it up.
+- TODO(rn@ccpm): the hearing's steps in a work's flow: its aim given as the hearing starts, the
+  basic flow proposed, and the flow that the user chose given with the aim they agreed to; what's
+  due in each stage, and the hand-over and the word of each stage that waits on one, by
+  `steering mark <work> handed|signed`; and the line for the user that `steering due` ends with,
+  carried as given in each message.
 - What's due, as `steering due <work>` prints it, until one waits on the user:
   - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as
     making, judging, mending, and refactoring apart lets each meet the deliverable on its own.

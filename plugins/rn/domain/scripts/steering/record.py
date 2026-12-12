@@ -7,6 +7,8 @@ from typing import Any
 
 from fault import Wrong
 
+from steering import roles, stages
+
 # A steering, and the orchestrator's aim, as `json.load` gives them, each in its schema's form.
 Steering = dict[str, Any]
 # Each stage of the target once no task is left, as the steering's schema names them.
@@ -50,7 +52,23 @@ def taken_in(
     kept = {each["id"] for each in [*tasks, *completed]}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
     told = {"ost": copy.deepcopy(aim["ost"]), "tasks": tasks, "decisions": list(aim["decisions"])}
+    flows = _flows(steering, aim)
+    if flows is not None:
+        told["flows"] = flows
     return told, [*completed, *canceled]
+
+
+def _flows(steering: Steering | None, aim: dict[str, Any]) -> list[stages.Flow] | None:
+    if steering is None:
+        return stages.heard([], aim.get("flow"))
+    if "flows" in steering:
+        return stages.heard(steering["flows"], aim.get("flow"))
+    if "flow" in aim:
+        raise Wrong(
+            "the work was started by an rn with no flow, and goes on in no stage as that rn left"
+            " it; give the aim with no flow"
+        )
+    return None
 
 
 def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -94,10 +112,12 @@ def _completed(told: dict[str, Any], held: dict[str, dict[str, Any]]) -> dict[st
 
 def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
     kept = {"id": told.get("id", new)}
-    kept.update({key: told[key] for key in ("task", "kind", "refactor") if key in told})
+    kept.update({key: told[key] for key in ("task", "kind", "refactor", "stage") if key in told})
     if had:
         kept.update({key: had[key] for key in _WAY if key in had})
     said = told.get("next")
+    if "stage" in told and (said is not None or had is None):
+        said = roles.first(told["stage"], said)
     if said is None:
         return kept
     for key in ("next", "entry"):
@@ -127,6 +147,12 @@ def moved(
 
 
 def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
+    if "stage" in each:
+        goes_on = roles.ended(each["stage"], each, role, found)
+        if goes_on is not None:
+            each.clear()
+            each.update(goes_on)
+        return goes_on is None
     if found["result"] == "point":
         each["next"] = "orchestrator"
         return False

@@ -14,12 +14,12 @@ from host import Host
 from place import WorkPlace, of_folder, version
 from repository import todo
 
-from steering import closed, due, older, record, rounds, start
+from steering import closed, due, flow, kept, older, record, rounds, start
 
 USAGE = """\
 usage: steering aim <work>   (the aim on stdin)
        steering start <work> <id>   (a Fix's problem in words on stdin)
-       steering mark <work> trying|enough|inspected
+       steering mark <work> trying|enough|inspected|handed|signed
        steering due <work>
 """
 
@@ -36,19 +36,29 @@ def main(
         return aligned
     if argv[0] == "start":
         return answered(
-            "steering", lambda: _start(of_folder(cwd, argv[1]), argv[2], plugin_root, stdin)
+            "steering",
+            lambda: _alone(argv[1], cwd, lambda work: _start(work, argv[2], plugin_root, stdin)),
         )
     if argv[0] == "aim":
-        return answered("steering", lambda: _aim(of_folder(cwd, argv[1]), plugin_root, stdin))
+        return answered(
+            "steering", lambda: _alone(argv[1], cwd, lambda work: _aim(work, plugin_root, stdin))
+        )
     if argv[0] == "mark":
         return answered(
-            "steering", lambda: _mark(of_folder(cwd, argv[1]), argv[2], plugin_root, host)
+            "steering",
+            lambda: _alone(argv[1], cwd, lambda work: _mark(work, argv[2], plugin_root, host)),
         )
     subcommand = _SUBCOMMANDS[argv[0]][0]
     schemas = os.path.join(plugin_root, "domain", "schemas")
     return answered(
         "steering", lambda: subcommand(of_folder(cwd, argv[1]), list(argv[2:]), schemas)
     )
+
+
+def _alone(folder: str, cwd: str, write: Callable[[WorkPlace], Answer]) -> Answer:
+    work = of_folder(cwd, folder)
+    with kept.alone(work):
+        return write(work)
 
 
 def _aligned(work: WorkPlace, plugin_root: str) -> Answer:
@@ -93,19 +103,26 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
         raise Wrong("the aim leaves its schema, aim.schema.json: " + "; ".join(found))
     held = _steering(work, schemas) if os.path.isfile(work.steering) else None
     steering, ended = record.taken_in(held, aim, closed.held(work, schemas))
-    _written(work, {**steering, "rn": version(plugin_root)})
+    if "flows" in steering:
+        flow.staged(steering)
+        steering = flow.moved(steering)
+    kept.written(work, {**steering, "rn": version(plugin_root)})
     closed.added(work, ended, schemas)
     return 0, _lines(due.due(steering)), ""
 
 
-def _mark(work: WorkPlace, stage: str, plugin_root: str, host: Host) -> Answer:
+def _mark(work: WorkPlace, word: str, plugin_root: str, host: Host) -> Answer:
     schemas = os.path.join(plugin_root, "domain", "schemas")
-    steering = record.marked(_steering(work, schemas), stage)
-    left = todo.left(work.worktree, host) if stage in _MADE else []
+    held = _steering(work, schemas)
+    if "flows" in held:
+        steering = flow.moved(flow.signed(held, word))
+    else:
+        steering = record.marked(held, word)
+    left = todo.left(work.worktree, host) if _claims_made(held, word) else []
     if left:
         places = "; ".join(left)
         raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
-    _written(work, steering)
+    kept.written(work, steering)
     return 0, _lines(due.due(steering)), ""
 
 
@@ -115,7 +132,7 @@ def _start(work: WorkPlace, task: str, plugin_root: str, stdin: Callable[[], str
     words = stdin() if _next(held, task) == "fixer" else ""
     marked, line = start.started(work, held, task, words, plugin_root)
     if marked != held:
-        _written(work, marked)
+        kept.written(work, marked)
     return 0, line, ""
 
 
@@ -136,18 +153,20 @@ def _steering(work: WorkPlace, schemas: str) -> dict[str, Any]:
     )
 
 
-def _written(work: WorkPlace, steering: dict[str, Any]) -> None:
-    with open(work.steering, "w", encoding="utf-8") as f:
-        json.dump(steering, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+def _claims_made(steering: dict[str, Any], word: str) -> bool:
+    if "flows" not in steering:
+        return word in _MADE
+    return (word, steering["flows"][-1].get("at")) in _MADE_IN_FLOW
 
 
 def _lines(lines: list[str]) -> str:
     return "".join(f"{each}\n" for each in lines)
 
 
-# The stages that claim each part made, which a part still marked to make belies.
+# The marks that claim each part made, which a part still marked to make belies: in a work with no
+# flow, its stages; in a flow, the hand-over of development and tests, and the inspection's pass.
 _MADE = {"trying", "inspected"}
+_MADE_IN_FLOW = {("handed", "development-and-tests"), ("signed", "inspection")}
 _SUBCOMMANDS: dict[str, tuple[Callable[[WorkPlace, list[str], str], Answer], int]] = {
     "aim": (_due, 2),
     "start": (_due, 3),

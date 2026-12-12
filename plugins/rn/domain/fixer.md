@@ -24,7 +24,8 @@ Each step says what holds once it's done and why; how is yours.
 
 rn's rules for these steps:
 
-- `<fix>` and `<best practice>` are the folders that your start names `Fix` and `Best practice`.
+- `<fix>` is the folder that your start names `Fix`, and `<best practice>` each folder that it names
+  `Best practice`, one for each kind that the deliverable takes.
   `<fix>/problem.md` holds the problem in the words that raised it. The steering takes the form of
   `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`.
   Leave the Rounds unread, as your mend rests on the problem and the decisions alone.

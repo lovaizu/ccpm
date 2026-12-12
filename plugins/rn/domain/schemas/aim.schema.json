@@ -34,6 +34,10 @@
      "kind": {
       "$ref": "steering.schema.json#/definitions/task/properties/kind"
      },
+     "stage": {
+      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the hearing, as the hearing is the orchestrator's alone and the work never moves back. Required in a work with a flow, absent in one with none.",
+      "$ref": "steering.schema.json#/definitions/task/properties/stage"
+     },
      "refactor": {
       "$ref": "steering.schema.json#/definitions/task/properties/refactor"
      },
@@ -51,6 +55,40 @@
   },
   "decisions": {
    "$ref": "steering.schema.json#/properties/decisions"
+  },
+  "flow": {
+   "description": "The flow that the user chose at the hearing for the target that the aim names, given only once they agreed to the target and to the flow, as that agreement is the word that the hearing waits on. A new target takes a flow of its own. Absent, the work's flows stay as the steering holds them.",
+   "type": "object",
+   "required": [
+    "stages"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "stages": {
+     "description": "The stages after the hearing that the work takes, in the basic flow's order.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "stage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "stage": {
+        "$ref": "steering.schema.json#/definitions/stage/properties/stage"
+       },
+       "seen": {
+        "description": "On the design or the refactoring, true where the user chose to see what it makes, so that the stage waits on their word on it.",
+        "const": true
+       },
+       "prototype": {
+        "$ref": "steering.schema.json#/definitions/stage/properties/prototype"
+       }
+      }
+     }
+    }
+   }
   }
  }
 }

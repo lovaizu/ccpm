@@ -30,6 +30,9 @@
      "kind": {
       "$ref": "steering.schema.json#/definitions/task/properties/kind"
      },
+     "stage": {
+      "$ref": "steering.schema.json#/definitions/task/properties/stage"
+     },
      "refactor": {
       "$ref": "steering.schema.json#/definitions/task/properties/refactor"
      },

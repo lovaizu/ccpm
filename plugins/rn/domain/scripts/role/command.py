@@ -3,18 +3,16 @@ it holds what must happen every time."""
 
 from __future__ import annotations
 
-import fcntl
 import json
 import os
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from collections.abc import Sequence
 from typing import Any
 
 import form
 from fault import Answer, Wrong
 from place import WorkPlace, of_folder
 from repository import trial
-from steering import closed, older, record, rounds
+from steering import closed, flow, kept, older, record, rounds
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
 # The roles of rn that write a result, as Claude Code names a plugin's agent in `agent_type`.
@@ -63,17 +61,17 @@ def _served(reply: str, name: str) -> tuple[WorkPlace, str] | None:
 
 
 def _moved(work: WorkPlace, entry: str, results: dict[str, dict[str, Any]], schemas: str) -> None:
-    with _alone(work):
+    with kept.alone(work):
         held = _steering(work, schemas)
         # A work with no steering is before its first aim, with no task to move on.
         if held is None:
             return
         steering, completed = record.moved(held, _by_task(held, entry, results))
         closed.added(work, completed, schemas)
+        if "flows" in steering:
+            steering = flow.moved(steering)
         if steering != held:
-            with open(work.steering, "w", encoding="utf-8") as f:
-                json.dump(steering, f, indent=2, ensure_ascii=False)
-                f.write("\n")
+            kept.written(work, steering)
 
 
 def _by_task(
@@ -85,19 +83,6 @@ def _by_task(
     # would move the task on from where it stands now.
     current = any(each["id"] == task and each.get("entry") == named for each in steering["tasks"])
     return {task: results} if current else {}
-
-
-@contextmanager
-def _alone(work: WorkPlace) -> Iterator[None]:
-    # Roles of different tasks end at the same moment, and each hook writes back the whole steering
-    # and closed tasks it read, so the later would undo the earlier's move. The lock is on the
-    # work's folder itself, as a lock file in it would go into the pull request with the work.
-    folder = os.open(work.folder, os.O_RDONLY)
-    try:
-        fcntl.flock(folder, fcntl.LOCK_EX)
-        yield
-    finally:
-        os.close(folder)
 
 
 def _steering(work: WorkPlace, schemas: str) -> dict[str, Any] | None:

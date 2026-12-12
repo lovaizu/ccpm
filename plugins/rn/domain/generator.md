@@ -32,8 +32,8 @@ Each step says what holds once it's done and why; how is yours.
 
 rn's rules for these steps:
 
-- `<round>` and `<best practice>` are the folders that your start names `Round` and
-  `Best practice`. The steering takes the form of
+- `<round>` is the folder that your start names `Round`, and `<best practice>` each folder that it
+  names `Best practice`, one for each kind that the deliverable takes. The steering takes the form of
   `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`. Leave the other Rounds unread but
   the last of this task, beside `<round>`, as they're other tasks' or past.
 - Change the deliverable whole, with what its kind takes along wherever the repository keeps it,
