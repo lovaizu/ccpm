@@ -6,10 +6,11 @@
         "opportunity": "Neither the user nor a conversation that picks the work up can tell from the steering which part of the development the work is in, nor whether a part was skipped, so code made for speed never goes through software design or test design afterward.",
         "solutions": [
           {
-            "solution": "rn keeps its roles as they are, holds the work's place in the basic flow of six stages, hearing, requirements, design, development and tests, refactoring, and inspection, where the user, rn, and any conversation that picks the work up see it, and gives each stage its roles as the user agreed; one piece of work, one branch and one pull request, takes the flow whole.",
+            "solution": "rn keeps its roles as they are, offers the basic flow of six stages, hearing, requirements, design, development and tests, refactoring, and inspection, from which the user chooses at hearing the stages the work takes, holds that flow as the work's own and where the work stands in it, where the user, rn, and any conversation that picks the work up see it, and gives each stage its roles as the user agreed; one piece of work, one branch and one pull request, takes its flow whole.",
             "assumptions": [
-              "The user, rn, and any conversation that picks the work up always see in which of the six stages the work stands.",
-              "Code that a prototype made for speed goes through software design and test design before the work ends."
+              "The user, rn, and any conversation that picks the work up always see in which stage of the work's own flow the work stands.",
+              "Where the user keeps design in the work's flow, code that a prototype made for speed goes through software design and test design before the work ends.",
+              "At hearing, the user chooses the stages the work takes, such as starting at requirements or at design, or making a prototype or not, without rn holding them to all six."
             ],
             "target": true
           }
@@ -30,6 +31,7 @@
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",
     "The basic flow is hearing, then requirements (the architecture, and where something is unknown, a prototype that the work keeps and grows rather than throws away), then design (the software design and the test design), then development and tests, then refactoring, then inspection.",
+    "rn offers the basic flow as a proposal; at hearing, the user decides which stages the work takes and which it skips, such as starting at requirements or at design, or making a prototype or not. The flow they decide is recorded as the work's own flow, and where the work stands is shown within it.",
     "rn's roles keep their functions as they are; the work adds the basic flow, where the work stands in it, and each stage's roles.",
     "Each stage's roles: hearing is the orchestrator's; the design (software design and test design) is the generator's and the evaluator's; development and tests are the generator's and the evaluator's; inspection is the inspector's, its findings mended by the fixer, with no refactoring after each mend.",
     "Requirements is one stage, as the architecture and the prototype can't be separated: the generator makes both together, with no evaluation; the user tries the prototype and reads the architecture, and the fixer mends both on what they find; the stage is done once the user agrees it meets what's asked. Where nothing is unknown and no prototype is needed, the generator makes the architecture alone, and the user approves it.",
