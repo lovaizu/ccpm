@@ -24,8 +24,9 @@
       "id": "009",
       "task": "Make the skeleton of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles: each module's opening and each interface, with bodies that fail.",
       "kind": "software-design",
-      "next": "evaluator",
-      "entry": "02-content"
+      "next": "orchestrator",
+      "entry": "02-content",
+      "evaluated": 1
     },
     {
       "id": "010",
