@@ -10,21 +10,14 @@
             "target": true,
             "assumptions": [
               "spot works as its README says on Claude Code 2.1.345 and later."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Raise the Claude Code version that spot's README asks for to 2.1.345, and say it in spot's CHANGELOG under Unreleased.",
-      "kind": "readme",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #236.",
