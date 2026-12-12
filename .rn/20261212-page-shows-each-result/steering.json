@@ -1,0 +1,36 @@
+{
+  "ost": {
+    "outcome": "A spot user sees the result of each command the page sends, such as the file list, and never meets a page that stays loading; a developer's pre-push check fails only on a fault to fix.",
+    "opportunities": [
+      {
+        "opportunity": "The page learns a command's id only from the POST's response, so a result that the stream brings before that response finds no one waiting and is dropped: the file list stays on Loading files, and Claude Code's keys never come.",
+        "solutions": [
+          {
+            "solution": "The page makes each command's id and waits for its result under it before it sends the command, and spot's server takes that id; a command sent again keeps the id of the exchange it names.",
+            "target": true,
+            "assumptions": [
+              "The page shows a command's result whichever comes first, the result or the POST's response.",
+              "spot's E2E tests pass in the sandbox, where lane-width.spec.ts:51 now fails at each run."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #239.",
+    "Cause seen on 2026-12-12 in the sandbox: running lane-width.spec.ts:51 alone, the page received the tree's result on the stream at 558 ms and the POST's response with its id at 563 ms, and the file list stayed on Loading files; the race fails there at each run.",
+    "The user chose design 1 on 2026-12-12: the page makes the id before it sends, so that no result can come before its waiter.",
+    "The page's ask() keeps its signature, so that #227 (PR #232), which rewrites its callers in files.ts, pullRequest.ts, and translations.ts, doesn't conflict; plugins/spot/dist and the CHANGELOG are rebuilt or merged by whichever merges second.",
+    "The logic is held by unit tests, and the E2E tests passing in the sandbox show the fix on the real page.",
+    "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Lovaizuのメモリーバックアップ', found by ListAgents; a failed pre-push check keeps its whole output in a new file and sends the failing tests' names and full errors to it before any rerun, as the user said on 2026-12-12.",
+    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
+    "The user decided on 2026-12-12: the page keeps making each command's id, by the standard uuid package (MIT, works by getRandomValues where randomUUID is absent in a non-secure context), bundled with the page, in place of a hand-written UUID maker; done once task 001's role ends.",
+    "The user decided on 2026-12-12 (\"あんまり色々なケース想定せず、普通に起きるケースのみでいいよ\"): the fix and its tests cover only the case that happens in normal use, the result coming before the POST's response, and no rare order or timing.",
+    "The user decided on 2026-12-12 (\"とにかく早く239直して、全部止まってるよね\"): merging the E2E fix comes first; making the check before each push fast leaves this pull request, its half-made code parked on the local branch check-split from origin/main, and goes on in a pull request of its own once #246 merges. The 10-run before-and-after comparison of the E2E is skipped, CI and the pre-push check passing standing in for it."
+  ],
+  "rn": "0.16.0"
+}
