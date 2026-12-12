@@ -37,14 +37,6 @@
   },
   "tasks": [
     {
-      "id": "012",
-      "task": "Take pair's CI agent into dev/pair/architecture.md as the user agreed to it, with only its decisions and why each: the watch of each open pull request's CI by gh queries every five minutes or so, widened where GitHub's rate limit runs low, waking the CI agent only for a new failure; the CI agent finding each cause from CI's records and mending it in a worktree and pull request of its own, cut from and into the failure's branch, leaving a failure the pull request's plan expects; pair checking that pull request and merging it itself; the rn session that drives the failing pull request given no mend.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
-    },
-    {
       "id": "016",
       "task": "Take into dev/pair/architecture.md, with only its decisions and why each, pair's restart of a piece's session whose context runs large: at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood, stopping no other work and never mid-turn, as the steering's decision holds the user's words.",
       "kind": "architecture",

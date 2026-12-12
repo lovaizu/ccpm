@@ -234,12 +234,14 @@ Strategies:
   one stream of notices, as two waits would split them.\
   Over: the orchestrator or an agent looking, as each look spends the model; GitHub's webhooks, as
   they need a server that GitHub reaches, and the user's computers aren't one.
-- Each failing branch's failures handled by the pair of the computer that runs its piece, whose
-  watch looks only at the open pull requests of the pieces that run there. [P2.4, P6.4]\
-  Intent: the mend, its check, and the word to the piece's session all lie on one computer, and no
-  two computers mend one branch.\
-  Over: every computer watching every pull request, as the sessions script reaches only its own
-  computer's sessions, and two computers would mend one failure twice.
+- Each open pull request watched on every computer. A failing branch's failures are handled by the
+  pair of the computer that runs its piece, and those of a branch that no piece holds by the pair
+  that first opens a mend's pull request into it, as no pair cuts a mend for a branch whose mend's
+  pull request is open on GitHub. [P2.4, P6.1, P6.4]\
+  Intent: every open pull request's failure gets a mend, whoever opened it, and no two computers
+  mend one branch. A piece's mend, its check, and the word to its session lie on one computer.\
+  Over: each computer watching only the pull requests of the pieces that run there, as a pull
+  request that the user or another session opened would never be watched.
 - Each watched pull request looked at every five minutes or so, the interval widened so that
   GitHub's rate limit left lasts until it resets. [P6.1]\
   Intent: pair finds a failure within minutes, and the watch never takes from the user's other use of
