@@ -23,7 +23,7 @@
       "id": "003",
       "task": "Record dev/spot/video/walkthrough.mp4 anew as the concept movie that the aim sets, scene by scene for each benefit chosen, replaying the captured replies, with dev/spot/video/README.md saying how to make it again.",
       "kind": "concept-video",
-      "next": "generator",
+      "next": "evaluator",
       "evaluated": 1,
       "entry": "03-content"
     },

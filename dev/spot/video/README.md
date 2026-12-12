@@ -9,12 +9,12 @@ tidy, the demo project of [demo.sh](demo.sh).
 | Title | Benefit | On screen | Caption | Seconds |
 | --- | --- | --- | --- | --- |
 | Point at the exact line | Pointing at the exact place that the feedback is about | tidy's README, which Claude Code wrote, doesn't say which Python tidy needs. With line 7 pressed, the comment form waits beside it, the comment goes, and its thread shows Doing and Claude Code's first word. The camera holds on line 7 and its thread. | Press the line your feedback is about, and comment on it right there. | 7 |
-| Keep going, no waiting | Sending the next comment without waiting for an answer | While line 7's comment is at work, a comment on line 18 goes at once and shows Waiting, as it waits for the work on its file. A comment on line 60 of `src/tidy/cli.py` shows Doing at once, then its answer and Done. The camera moves from the rows of lines 7 and 18 to line 60's thread. | Comment on the next place at once. Each comment shows Waiting, Doing, or Done. | 15 |
-| Choose on a card | Answering Claude Code's choices on a card | Claude Code asks which Python line 7 should state. The card in its thread offers 3.11 or later as its recommendation, and the answer goes with a press. The camera holds on the question and its recommended option. | When Claude Code asks you to choose, pick an answer on a card in the thread. | 8 |
+| Keep going, no waiting | Sending the next comment without waiting for an answer | While line 7's comment is at work, a comment on line 18 goes at once and shows Waiting, as it waits for the work on its file. A comment on line 60 of `src/tidy/cli.py` shows Doing at once, then its answer and Done. The camera moves from the rows of lines 7 and 18 to line 60's thread, and holds on the answer long enough to read its first sentence, which carries its conclusion. | Comment on the next place at once. Each comment shows Waiting, Doing, or Done. | 20 |
+| Choose on a card | Answering Claude Code's choices on a card | Claude Code asks which Python line 7 should state. The card in its thread offers 3.11 or later as its recommendation, and the answer goes with a press. The camera holds on the question and its recommended option. | When Claude Code asks you to choose, pick an answer on a card in the thread. | 7 |
 | See it fixed, right there | Seeing each fix on the page | Claude Code says what it changes, edits `README.md`, and line 7 reads "tidy needs Python 3.11 or later. Install it with pip:" on the page with no reload. The camera holds on the reply in the thread, then on line 7. | Claude Code edits the file, and the page shows the change with no reload. | 6 |
-| Point at a slide as you see it | Pointing at an element of an HTML file as the browser shows it | `docs/slides.html` opens as the browser shows it. On its Try it slide, Point picks the command block, and the comment form opens for lines 31-32. The camera holds on the slide and the form. | Press Point in an HTML file and click what you mean. spot finds its lines. | 9 |
-| Allow it from the page | Answering Claude Code's permission requests on a card | Claude Code asks to use Edit on the slide. Allow on the card in the thread lets it, and the slide shows `tidy --check notes.txt`. The camera holds on the card, then on the slide and its thread. | When Claude Code asks to edit a file, allow it on a card in the thread. | 8 |
-| Read it in your language | Translating a file into the page's language | A press of Translate turns `docs/design.md` from Japanese into English, its command as written. The camera holds on the file's text. | Press Translate, and a file in Japanese reads in English, its code as written. | 6 |
+| Point at a slide as you see it | Pointing at an element of an HTML file as the browser shows it | `docs/slides.html` opens as the browser shows it. On its Try it slide, Point picks the command block, and the comment form opens for lines 31-32. The camera holds on the slide and the form. | Press Point in an HTML file and click what you mean. spot finds its lines. | 7 |
+| Allow it from the page | Answering Claude Code's permission requests on a card | Claude Code asks to use Edit on the slide. Allow on the card in the thread lets it, and the slide shows `tidy --check notes.txt`. The camera holds on the card, then on the slide and its thread. | When Claude Code asks to edit a file, allow it on a card in the thread. | 7 |
+| Read it in your language | Translating a file into the page's language | A press of Translate turns `docs/design.md` from Japanese into English, its command as written. The camera holds on the file's text. | Press Translate, and a file in Japanese reads in English, its code as written. | 5 |
 
 Closing message, from 59 seconds: "Point at it. Talk it through. See it fixed." The line under it
 names spot, a Claude Code plugin.
@@ -47,15 +47,17 @@ libx264 on the `PATH`, and the Inter fonts in `/usr/share/fonts/opentype/inter`,
    ```
 
 2. Fetch the sounds, which the repository doesn't hold, as their license forbids handing them on
-   as files of their own. This step opens Pixabay's pages in a headless Chromium:
+   as files of their own. This step downloads Playwright's Chromium, with the system libraries it
+   needs, and opens Pixabay's pages in it:
 
    ```console
+   uv run --no-project --with playwright==1.65.3 python -m playwright install --with-deps chromium
    uv run --no-project --with playwright==1.65.3 python -I dev/spot/video/sounds.py /tmp/sounds
    ```
 
 3. Record the video on a fresh demo project, which [record.py](record.py) plays the scenes on. The
    recording starts spot's server on port 7642, with its socket in the system's temporary folder,
-   and keeps about 600 MB of frames in the work folder:
+   and keeps about 400 MB of frames in the work folder:
 
    ```console
    sh dev/spot/video/demo.sh /tmp/tidy
