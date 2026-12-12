@@ -1,0 +1,87 @@
+{
+ "what": "A reader of a product's README who plays its concept movie feels what working with the product, as it now stands, is like, and wants to try it.",
+ "critical_success_factors": [
+  {
+   "what": "The reader plays the video where they read the README, and its first seconds hold them.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "the whole",
+     "what": "Does the video play in place on the README's page, as a file that the README's host takes and plays?"
+    },
+    {
+     "id": "N2",
+     "about": "Storyboard",
+     "what": "Does the video open with the product's name and what it does in one line, then the command that starts it and what that opens, in a few seconds, before the product at work on the benefit at its core?"
+    }
+   ]
+  },
+  {
+   "what": "The viewer sees each benefit happen in work like their own, on the product as it now stands, and trusts what they see.",
+   "necessary_conditions": [
+    {
+     "id": "N3",
+     "about": "Storyboard",
+     "what": "Does each scene show one benefit that the product promises its users, as it happens in work like theirs, from where they'd be stuck without it to what they get?"
+    },
+    {
+     "id": "N4",
+     "about": "Storyboard",
+     "what": "Is each screen, answer, and result in the video what the product, and each tool it works with, really gives as it now stands?"
+    },
+    {
+     "id": "N5",
+     "about": "Storyboard, Make it again",
+     "what": "Does the video's folder hold the video's storyboard and each file that makes the video again, and say how to run them on the product as it stands?"
+    }
+   ]
+  },
+  {
+   "what": "The viewer follows every scene at the size at which the README shows the video, with the sound on or off.",
+   "necessary_conditions": [
+    {
+     "id": "N6",
+     "about": "Storyboard",
+     "what": "Can a viewer read each headline and the gist of each answer that a scene is about, at the width at which the README shows the video, while something on the screen keeps moving, where the gist is the real answer's own words that the product shows at the scene's place, and each text stays only as long as it needs?"
+    },
+    {
+     "id": "N7",
+     "about": "Storyboard",
+     "what": "Does each scene carry one large one-line headline at the bottom of the frame, saying what the viewer gets, where it covers nothing that the scene is about?"
+    },
+    {
+     "id": "N8",
+     "about": "Sound",
+     "what": "Does sound design play under the whole video with no silent stretch, building its flow and rhythm, while no sound plays for a press or an answer, which the screen shows instead by zooming, glowing, or moving?"
+    },
+    {
+     "id": "N9",
+     "about": "the whole",
+     "what": "Does nothing in the video flash more than three times in any one second?"
+    }
+   ]
+  },
+  {
+   "what": "The viewer stays to the end of the video and leaves it knowing what working with the product gives them, and wants it.",
+   "necessary_conditions": [
+    {
+     "id": "N10",
+     "about": "Storyboard",
+     "what": "Does the video, its closing message included, end within about 65 seconds of its start?"
+    },
+    {
+     "id": "N11",
+     "about": "Storyboard",
+     "what": "Does the video end on one message, held on the screen, that says in the viewer's words what working with the product gives them?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A reader of spot's README who watches its video gets the feel of reviewing with spot as a user now meets it, with Claude Code's real answers, and wants to try it.",
+ "solution": "The README's video is a concept movie of about 65 seconds on the dark page, each scene with a large one-line headline at the bottom of the frame and one thing its viewer, who has Claude Code make documents or code and reviews them, notices: spot's name and line, then /spot:up opening the page; pointing at the line in a Markdown file as it reads; talking beside it, a card answered there; the fix on the page; commenting on further places without waiting; pointing at a line of the pull request's diff; pointing at an HTML slide as it looks; reading a Japanese file in English; ending on the logo, its line, and the install command. Its sound is sound design with no silence, made by sounds.py, building the flow and rhythm, not sounding each press or answer, which the screen shows by zooming, glowing, or moving; and no stretch stands still longer than its text needs. Every answer and card in it is what Claude Code really gives under spot's current flow.",
+ "assumptions": [
+  "A reader who watches the video sees what spot is, how it starts, and what it gives them, and wants to try it.",
+  "What the video shows matches what a user meets on the page with spot as it now stands.",
+  "Claude Code's real answers under the current flow, the pull request's diff included, can be captured for the video."
+ ]
+}

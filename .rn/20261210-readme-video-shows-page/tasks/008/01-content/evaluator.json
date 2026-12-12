@@ -1,0 +1,18 @@
+{
+ "result": "evaluated",
+ "good": [
+  {"condition": "N1", "lines": ["walkthrough.mp4: H.264 High, yuv420p, 1280x720 at 30 fps, AAC LC sound, moov before mdat, 6,428,512 bytes, 57.01 seconds"]},
+  {"condition": "N2", "lines": ["spot", "Comment on any line. Claude Code takes it from there.", "A Claude Code plugin", "❯ /spot:up", "One command opens your review page"]},
+  {"condition": "N3", "lines": ["Point at the line", "Talk beside it", "Fixed right there", "No waiting", "Point at the diff too", "Point at it as you see it", "Read it in your language"]},
+  {"condition": "N4", "lines": ["Recorded by dev/spot/video/replies.ts from claude -p 2.1.346 in one session, on tidy as dev/spot/video/demo.sh makes it", "No: tidy only takes files, and given a folder it stops with an error, as it opens each path as a file.", "Four is the common convention, for example PEP 8 indentation in Python.", "spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx)."]},
+  {"condition": "N5", "lines": ["## Storyboard", "## Make it again", "sh dev/spot/video/pull-request.sh /tmp/tidy", "uv run --no-project --python 3.13 --with playwright==1.65.3 --with pillow==12.0.0 \\", "  --with numpy==2.3.5 python -I dev/spot/video/record.py /tmp/tidy /tmp/video \\", "  dev/spot/video/walkthrough.mp4"]},
+  {"condition": "N7", "lines": ["One command opens your review page", "Point at the line", "Talk beside it", "Fixed right there", "No waiting", "Point at the diff too", "Point at it as you see it", "Read it in your language"]},
+  {"condition": "N8", "lines": ["| The whole video | A soft bed of air and a low hum | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |", "| From the first frame to the closing message | Small hits on an even beat, with typing ticks between | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |", "| The last scenes | Hits quickening under a riser | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |", "| The closing message | A heavy impact with a long tail | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |"]},
+  {"condition": "N9", "lines": ["walkthrough.mp4: no frame's mean brightness moves more than 9 of 255 from the frame before it"]},
+  {"condition": "N10", "lines": ["walkthrough.mp4: 57.01 seconds", "Closing message, from 51 to 57 seconds: the two commands that install spot, under its name and"]},
+  {"condition": "N11", "lines": ["spot", "Comment on any line. Claude Code takes it from there.", "claude plugin marketplace add lovaizu/ccpm", "claude plugin install spot@ccpm"]}
+ ],
+ "more": [
+  {"condition": "N6", "good_when": "At the width the README shows the video, the viewer gets through the gist of each of the three answers in No waiting and Point at the diff too, such as \"No: tidy only takes files, and given a folder it stops with an error\" and \"Four is the common convention\", before the camera leaves it. Today each is readable for only about one and a half to two seconds, too short for a sentence of 20 words or more, and the \"Comment on line N sent to Claude Code\" notice sits over the answer's next lines (as also over the card's Recommended option in Talk beside it) for that whole time."}
+ ]
+}
