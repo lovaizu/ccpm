@@ -16,6 +16,8 @@ type Env = Record<string, string | undefined>;
 
 export function envOf(more: Env = {}): Env {
   const env: Env = { ...process.env, ...more };
-  if (process.env.SPOT_COVERAGE) env.BUN_OPTIONS = `--preload ${COUNT}`;
+  if (process.env.SPOT_COVERAGE) {
+    env.BUN_OPTIONS = [more.BUN_OPTIONS, `--preload ${COUNT}`].filter(Boolean).join(" ");
+  }
   return env;
 }
