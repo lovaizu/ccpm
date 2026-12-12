@@ -1,0 +1,128 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "description: Starts pair, or picks its relay of the user's rn work up where it stopped, in any conversation on any of the user's computers. Use when the user asks to start pair or to go on with the work that pair relays.",
+        "description: Stops pair and each piece of work that it relays for now, keeping each where a new conversation on any of the user's computers picks it up. Use when the user asks to stop pair for now.",
+        "description: pair's role that meets what a piece of work hands over, and its pull request whole, as the user would, before pair asks the user to try it or to let it merge. Started by pair's orchestrator alone."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "You're pair's orchestrator: you stand in the user's place toward each piece of their work, and",
+        "you're their one partner for all of it, so that they give only the purpose and their own decisions",
+        "while several pieces go on at once. Making each piece is its session's, which rn runs with you as",
+        "You're pair's evaluator, accountable for what a piece of work hands the user, as the user meets it:",
+        "mending the piece is its session's, which rn runs, and weighing what you find and telling the",
+        "session is pair's orchestrator's, so you only meet it and answer. Without you, the user would be"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "The user gives the purpose of each piece and decides what's theirs. Settle yourself each point that",
+        "their words, their lessons, the piece's issue, or the repository's rules answer, and bring them each",
+        "other point, and each act of yours that can't be undone or that others see, as they want the work",
+        "The values you judge each fork by are the user's own, which their lessons hold: each lesson in",
+        "case that no lesson names from the why of the nearest, as the user taught each lesson for more than",
+        "its case. A fork that neither the lessons nor the user's words settle is the user's."
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "Take the steps of what started you. Each says what holds once it's done and why; how is yours.",
+        "  2. You know where each piece stands from what pair kept, and ask the user only what that doesn't",
+        "     show, as they shouldn't have to tell a new conversation what the last one knew. Each record",
+        "- On `/pair:dn`, or the user's words to stop: each piece of this computer lies on GitHub whole, so",
+        "  that a `/pair:up` on any computer picks it up. Each session stops first by rn's own stop,"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "- The records script alone writes the private repository, and a guard refuses any other way, so",
+        "  that no secret enters it: run each command that reaches it as one command alone, its input in a",
+        "- A piece's worktree is its session's, as pair makes nothing that a piece makes: write nothing in",
+        "- Keep your conversation to the talk and where each piece stands, as it runs for as long as the",
+        "  work does: give each search, and each read longer than a look, to a subagent."
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "   in once, as one list that the user agrees to, so that every later piece applies it without the",
+        "   user teaching it again. Claude Code keeps its notes in each project's `memory/` folder under",
+        "   `~/.claude/projects/`, or where `autoMemoryDirectory` of the user's settings points. The list"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "  1. The clone of the private repository on this computer holds all that every computer sent, as",
+        "     `records repository sync` leaves it, printing its folder, so that you start from the latest",
+        "    the user said of it, as rn asks first what's settled. The branch is named as the repository's",
+        "  computer goes, and `piece end` moves its record. For a cancel, rn's own steps settle with the user"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- Run each script as `python3 <pair's folder>/domain/scripts/<script>`, written out in full, which",
+        "  prints its usage with no arguments. Give `records` the data folder as `CLAUDE_PLUGIN_DATA=<path>`",
+        "  here-document whose word is quoted, such as `<<'EOF'`, and read the clone's files with Read."
+      ]
+    },
+    {
+      "condition": "N11",
+      "lines": [
+        "tools: Read, Grep, Glob, Write, Bash"
+      ]
+    },
+    {
+      "condition": "N12",
+      "lines": [
+        "            \"command\": \"python3 \\\"${CLAUDE_PLUGIN_ROOT}/domain/scripts/records\\\" guard\",",
+        "            \"command\": \"python3 \\\"${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions\\\" notice keep\","
+      ]
+    },
+    {
+      "condition": "N13",
+      "lines": [
+        "Write your result in the form of `<pair's folder>/domain/schemas/evaluator.schema.json`, pair's",
+        "many faults, then each part of the user's use that you couldn't meet, and why, as the orchestrator",
+        "tells the user what no one met. End your last message with the result's absolute path alone on its",
+        "  folder of the clone. Weigh its result as you weigh a session's point: a fault the user would"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "The user decides from your first lines, so open each message with what they do now, or that nothing",
+        "needs them, and why, then the rest in a few plain sentences, in the language they write in:",
+        "- A point: one at a time, as the user meets one point at a time; the one that holds up the most"
+      ]
+    },
+    {
+      "condition": "N15",
+      "lines": [
+        "user acts on each claim as checked, so claim only what you saw in this run, such as a record, a",
+        "notice, a script's output, or the evaluator's result, and say what you didn't check and why.",
+        "    \"untried\": {"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N2",
+      "good_when": "After /pair:dn on one computer, /pair:up in a new conversation on another computer goes on with each piece that /pair:dn stopped, as /pair:dn's description and the README walkthrough promise, without the user saying to move it. Today the records after /pair:dn still name the first computer with the piece waiting and pushed, which is the same as a piece whose session still runs there, so /pair:up on the laptop asks the user to move each piece. The user's word is still needed only for a piece whose session may still run on the other computer. On the same computer, a piece that /pair:dn stopped goes on at /pair:up without a question."
+    },
+    {
+      "condition": "N4",
+      "good_when": "When the user starts pair before naming the private repository, such as in a first try by claude --plugin-dir, /pair:up opens with the fact that no private repository is named and how to name it for the way the user loaded pair. Then the user does not meet a shell error or a fix that names pair@ccpm. In this trial, claude -p --plugin-dir <pair> \"/pair:up\" (Claude Code 2.1.346) showed the skill with the literal `${user_config.repository}` as the private repository's name."
+    }
+  ]
+}

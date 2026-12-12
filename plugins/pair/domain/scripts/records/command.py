@@ -14,7 +14,7 @@ from records.fault import CantRun, Refused
 USAGE = (
     "usage: records repository sync\n"
     "       records lesson keep <name>   (the lesson's Markdown on stdin)\n"
-    "       records piece take|run|end <owner>/<repository> <branch>\n"
+    "       records piece take|run|stop|end <owner>/<repository> <branch>\n"
     "       records piece wait <owner>/<repository> <branch> pushed|unpushed\n"
     "       records guard                (Claude Code's input of PreToolUse on stdin)\n"
     "Each but guard takes pair's data folder in CLAUDE_PLUGIN_DATA, and the private repository,"
@@ -131,6 +131,10 @@ def _run(args: list[str], _: TextIO, outside: Outside) -> Answer:
     return _at_once(args, outside, piece.ran, "takes a turn on")
 
 
+def _stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    return _at_once(args, outside, piece.stopped, "stops on")
+
+
 def _at_once(
     args: list[str],
     outside: Outside,
@@ -240,5 +244,6 @@ _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], An
     ("piece", "take", 4): _take,
     ("piece", "run", 4): _run,
     ("piece", "wait", 5): _wait,
+    ("piece", "stop", 4): _stop,
     ("piece", "end", 4): _end,
 }

@@ -5,6 +5,7 @@ host name, as records takes them from outside."""
 from __future__ import annotations
 
 import io
+import json
 import os
 import subprocess
 import sys
@@ -118,10 +119,10 @@ def on_github(github: str, path: str) -> str | None:
     return done.stdout if done.returncode == 0 else None
 
 
-def record_of(computer: str, waiting: bool, pushed: bool) -> str:
+def record_of(computer: str | None, waiting: bool, pushed: bool) -> str:
     return (
         "{\n"
-        f'  "computer": "{computer}",\n'
+        f'  "computer": {json.dumps(computer)},\n'
         f'  "waiting": {str(waiting).lower()},\n'
         f'  "pushed": {str(pushed).lower()}\n'
         "}\n"

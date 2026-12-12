@@ -18,7 +18,7 @@ _PART = re.compile(r"(?!\.\.?\Z)[\w.+-]+\Z", re.ASCII)
 
 
 class Record(NamedTuple):
-    computer: str
+    computer: str | None
     waiting: bool
     pushed: bool
 
@@ -65,7 +65,7 @@ def write(path: str, record: Record) -> None:
 def taken(held: Record | None, name: str, computer: str) -> Record:
     if held is None:
         return Record(computer, waiting=False, pushed=True)
-    if held.computer != computer and not (held.waiting and held.pushed):
+    if held.computer not in (None, computer) and not (held.waiting and held.pushed):
         raise Refused(
             f"{name} runs on {held.computer}, and moves only once it waits on its user with all it"
             " made pushed."
@@ -83,6 +83,10 @@ def waited(held: Record | None, name: str, computer: str, pushed: bool) -> Recor
     return Record(computer, waiting=True, pushed=pushed)
 
 
+def stopped(held: Record | None, name: str, computer: str) -> Record:
+    return _run_here(held, name, computer)._replace(computer=None, pushed=True)
+
+
 def ended(held: Record | None, name: str, computer: str) -> Record:
     return _run_here(held, name, computer)
 
@@ -90,6 +94,8 @@ def ended(held: Record | None, name: str, computer: str) -> Record:
 def _run_here(held: Record | None, name: str, computer: str) -> Record:
     if held is None:
         raise Refused(f"{name} isn't under way: take it first.")
+    if held.computer is None:
+        raise Refused(f"{name} was stopped and runs on no computer: take it first.")
     if held.computer != computer:
         raise Refused(f"{name} runs on {held.computer}, not on this computer, {computer}.")
     return held
@@ -99,5 +105,9 @@ def _in_form(held: object) -> Record | None:
     if not (isinstance(held, dict) and set(held) == set(Record._fields)):
         return None
     record = Record(held["computer"], held["waiting"], held["pushed"])
-    kinds = (type(record.computer), type(record.waiting), type(record.pushed))
-    return record if kinds == (str, bool, bool) and record.computer else None
+    kinds = (type(record.waiting), type(record.pushed))
+    return record if kinds == (bool, bool) and _is_computer(record.computer) else None
+
+
+def _is_computer(held: object) -> bool:
+    return held is None or (isinstance(held, str) and held != "")

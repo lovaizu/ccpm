@@ -68,6 +68,14 @@
       "evaluated": 1,
       "next": "refactorer",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Make the records script keep that /pair:dn stopped a piece, so that /pair:up on any computer takes it without asking the user: a piece whose session pair stopped at /pair:dn, with all it made pushed, is recorded as run on no computer, and `piece take` takes such a piece on any computer, as dev/pair/architecture.md and plugins/pair/README.md say a stopped piece is picked up anywhere.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "completed"
     }
   ]
 }

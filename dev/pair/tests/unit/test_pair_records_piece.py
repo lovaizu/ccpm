@@ -116,6 +116,68 @@ def test_take_of_a_piece_that_another_computer_hasn_t_left_whole_is_refused(
     assert on_github(github, RECORD) == record
 
 
+def test_stop_records_that_the_piece_runs_on_no_computer_with_all_it_made_pushed(
+    github: str, tmp_path: Any
+):
+    """Given a piece whose turn runs on the desktop
+    When /pair:dn stops its session there once all it made is pushed, and records runs
+    `piece stop` for it
+    Then it exits 0 printing that its record was sent, and GitHub's record names no computer, not
+    waiting on its user, with all it made pushed"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "run", SHOP, BRANCH)
+    assert records(desktop, "piece", "stop", SHOP, BRANCH) == (0, f"sent: {RECORD}\n", "")
+    assert on_github(github, RECORD) == record_of(None, waiting=False, pushed=True)
+
+
+def test_take_of_a_piece_stopped_on_another_computer_moves_it_here(github: str, tmp_path: Any):
+    """Given a piece whose turn ran on the desktop until /pair:dn stopped it there
+    When the laptop's /pair:up runs `piece take` for it, with no word of the user's
+    Then it exits 0 printing that its record was sent, and GitHub's record names the laptop, not
+    waiting on its user, with all it made pushed"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "run", SHOP, BRANCH)
+    records(desktop, "piece", "stop", SHOP, BRANCH)
+    assert records(laptop, "piece", "take", SHOP, BRANCH) == (0, f"sent: {RECORD}\n", "")
+    assert on_github(github, RECORD) == record_of("laptop", waiting=False, pushed=True)
+
+
+def test_stop_on_a_computer_after_another_took_the_piece_is_refused(github: str, tmp_path: Any):
+    """Given a piece that the laptop took from the desktop
+    When the desktop's /pair:dn runs `piece stop` for it there
+    Then it exits 1 saying that the laptop runs it, and GitHub's record still names the laptop"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "wait", SHOP, BRANCH, "pushed")
+    records(laptop, "piece", "take", SHOP, BRANCH)
+    assert records(desktop, "piece", "stop", SHOP, BRANCH) == (
+        1,
+        "",
+        f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop.\n",
+    )
+    assert on_github(github, RECORD) == record_of("laptop", waiting=True, pushed=True)
+
+
+def test_run_of_a_stopped_piece_before_its_take_is_refused(github: str, tmp_path: Any):
+    """Given a piece that /pair:dn stopped on the desktop
+    When records runs `piece run` for it there before any computer takes it
+    Then it exits 1 saying that it was stopped and runs on no computer, and GitHub's record still
+    names no computer"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "stop", SHOP, BRANCH)
+    assert records(desktop, "piece", "run", SHOP, BRANCH) == (
+        1,
+        "",
+        f"records: {SHOP} {BRANCH} was stopped and runs on no computer: take it first.\n",
+    )
+    assert on_github(github, RECORD) == record_of(None, waiting=False, pushed=True)
+
+
 def test_run_on_the_computer_that_runs_the_piece_puts_its_turn_on_github_at_once(
     github: str, tmp_path: Any
 ):
