@@ -43,7 +43,8 @@
     "refactor-code takes the same thinking and adds only what it lacks: the amount people understand without strain at once in a function or a module, no contradiction or disagreement, and nothing that AI wrote too much of.",
     "No instruction aims at a result, such as a document's figures being split.",
     "The refactor best practices are made by rn's own flow: a generator makes each by the meta best practice, and an evaluator judges it as the refactorer that uses it, given only this best practice and refactoring's purpose, never another work's documents or a result to reach, so the trial can't be a fixed match.",
-    "refactor-code keeps the scope of files to read that it had at cf94d340d, as the user agreed to no change of scope."
+    "refactor-code keeps the scope of files to read that it had at cf94d340d, as the user agreed to no change of scope.",
+    "Each refactor best practice changes from main only where the user's agreed changes need it; every other sentence keeps main's words unless a refactorer given only the best practice needs the change, judged by content, never by word count. The basis of the cognitive-load measure stands in one place, and other conditions point to it. The best practice itself meets its purpose: an amount people read without strain, nothing AI wrote too much of."
   ],
   "rn": "0.16.0"
 }

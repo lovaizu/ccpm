@@ -139,6 +139,22 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Cut from refactor-code each sentence that a refactorer given only it doesn't need to leave code people read, keeping what the user's agreed changes need, and stating the basis of the cognitive-load measure in one place.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Cut from refactor-doc each sentence that a refactorer given only it doesn't need to leave documents people read, keeping what the user's agreed changes need, and stating the basis of the cognitive-load measure in one place.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
