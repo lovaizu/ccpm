@@ -1,0 +1,88 @@
+{
+ "claudeCode": "2.1.346",
+ "how": "Recorded from Claude Code 2.1.346 on Linux, with --model haiku and a --settings file whose UserPromptSubmit and Stop hooks wrote their input: its background sessions started by `claude --bg` in a worktree of a repository made for it, with `--` before the prompt, `claude agents --json --all` while the session's turn ran and once it ended, `claude stop` and `claude rm`, `claude --resume <its session id> --bg` once it was stopped, and `claude --bg` in a repository not yet trusted; and the hooks' input from the session that herdr started, for its prompt and its turn's end. Each run's exit code, stdout, and stderr as Claude Code gave them. Then curated: the paths put as those of the worktree of lovaizu/shop's branch 12-invoice-csv in pair's data folder, or herdr's, the session's name put as `lovaizu/shop 12-invoice-csv`, --model left out of the saved options, and `claude agents` cut to the background session alone, as it lists every session of the computer. The stop of a session that isn't there named another ID, put as the session's, and `claude agents` with no background session is the list cut to none. The resume while the session still ran was of another session, 95f64a24, put as the session's ID.",
+ "calls": {
+  "--bg": {
+   "exit": 0,
+   "stdout": "backgrounded · ae3a82bb · lovaizu/shop 12-invoice-csv\n  claude agents             list sessions\n  claude attach ae3a82bb    open in this terminal\n  claude logs ae3a82bb      show recent output\n  claude stop ae3a82bb      stop this session\n",
+   "stderr": "Starting background service…\n"
+  },
+  "--bg, in a repository not yet trusted": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Workspace not trusted. Run `claude` in /home/kiyo/.claude/plugins/data/pair-ccpm/worktrees/lovaizu/shop/12-invoice-csv once and accept the trust prompt, then retry.\n"
+  },
+  "agents --json --all, once the turn ended": {
+   "exit": 0,
+   "stdout": "[{\"pid\": 2233845, \"id\": \"ae3a82bb\", \"cwd\": \"/home/kiyo/.claude/plugins/data/pair-ccpm/worktrees/lovaizu/shop/12-invoice-csv\", \"kind\": \"background\", \"startedAt\": 1797079176872, \"sessionId\": \"ae3a82bb-780c-474b-af11-072f7ddbf921\", \"name\": \"lovaizu/shop 12-invoice-csv\", \"status\": \"idle\", \"state\": \"done\"}]\n",
+   "stderr": ""
+  },
+  "agents --json --all, while the turn runs": {
+   "exit": 0,
+   "stdout": "[{\"pid\": 2233845, \"id\": \"ae3a82bb\", \"cwd\": \"/home/kiyo/.claude/plugins/data/pair-ccpm/worktrees/lovaizu/shop/12-invoice-csv\", \"kind\": \"background\", \"startedAt\": 1797079176872, \"sessionId\": \"ae3a82bb-780c-474b-af11-072f7ddbf921\", \"name\": \"lovaizu/shop 12-invoice-csv\", \"status\": \"busy\", \"state\": \"working\"}]\n",
+   "stderr": ""
+  },
+  "stop": {
+   "exit": 0,
+   "stdout": "stopped ae3a82bb\n",
+   "stderr": ""
+  },
+  "rm": {
+   "exit": 0,
+   "stdout": "removed ae3a82bb\n",
+   "stderr": ""
+  },
+  "--resume --bg, once stopped": {
+   "exit": 0,
+   "stdout": "backgrounded · ae3a82bb · lovaizu/shop 12-invoice-csv\n  claude agents             list sessions\n  claude attach ae3a82bb    open in this terminal\n  claude logs ae3a82bb      show recent output\n  claude stop ae3a82bb      stop this session\n",
+   "stderr": "note: woke session ae3a82bb with its saved options (--name, --settings).\n"
+  },
+  "stop, of a session that isn't there": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "No session matching 'ae3a82bb'. Run 'claude agents' to list running sessions.\n"
+  },
+  "agents --json --all, with no background session": {
+   "exit": 0,
+   "stdout": "[]\n",
+   "stderr": ""
+  },
+  "--resume --bg, while the session still runs": {
+   "exit": 0,
+   "stdout": "backgrounded · afadc0dd\n  claude agents             list sessions\n  claude attach afadc0dd    open in this terminal\n  claude logs afadc0dd      show recent output\n  claude stop afadc0dd      stop this session\n",
+   "stderr": "note: session ae3a82bb is already running in the background, so this started a copy as afadc0dd. `claude attach ae3a82bb` opens the original.\n"
+  }
+ },
+ "hook inputs": {
+  "UserPromptSubmit": {
+   "session_id": "57896f2c-acd7-4e41-9fbf-f93a2380efce",
+   "transcript_path": "/home/kiyo/.claude/projects/-home-kiyo--herdr-worktrees-shop-12-invoice-csv/57896f2c-acd7-4e41-9fbf-f93a2380efce.jsonl",
+   "cwd": "/home/kiyo/.herdr/worktrees/shop/12-invoice-csv",
+   "scratchpad_dir": "/tmp/claude-1000/-home-kiyo--herdr-worktrees-shop-12-invoice-csv/57896f2c-acd7-4e41-9fbf-f93a2380efce/scratchpad",
+   "prompt_id": "c2437f41-96df-4993-b0db-518d449f22e4",
+   "permission_mode": "bypassPermissions",
+   "hook_event_name": "UserPromptSubmit",
+   "prompt": "Reply with the one word: ready"
+  },
+  "Stop": {
+   "session_id": "57896f2c-acd7-4e41-9fbf-f93a2380efce",
+   "transcript_path": "/home/kiyo/.claude/projects/-home-kiyo--herdr-worktrees-shop-12-invoice-csv/57896f2c-acd7-4e41-9fbf-f93a2380efce.jsonl",
+   "cwd": "/home/kiyo/.herdr/worktrees/shop/12-invoice-csv",
+   "scratchpad_dir": "/tmp/claude-1000/-home-kiyo--herdr-worktrees-shop-12-invoice-csv/57896f2c-acd7-4e41-9fbf-f93a2380efce/scratchpad",
+   "prompt_id": "c2437f41-96df-4993-b0db-518d449f22e4",
+   "permission_mode": "bypassPermissions",
+   "effort": {
+    "level": "medium"
+   },
+   "model": "claude-haiku-5-5",
+   "context_window": {
+    "context_window_size": 1000000
+   },
+   "hook_event_name": "Stop",
+   "stop_hook_active": false,
+   "last_assistant_message": "ready",
+   "background_tasks": [],
+   "session_crons": []
+  }
+ }
+}

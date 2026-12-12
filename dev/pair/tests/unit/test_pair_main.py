@@ -38,12 +38,21 @@ def test_each_script_run_with_no_arguments_exits_2_with_its_usage(script: str, u
     assert _run(script) == (2, "", usage)
 
 
-def test_the_notice_hook_of_sessions_exits_0_saying_nothing():
-    """Given sessions and the subcommand that its hook in hooks.json runs, notice
-    When python3 runs its folder from the repository's top with that subcommand and nothing on
-    stdin
-    Then it exits 0, having written nothing on stdout or stderr, so that the call goes on"""
-    assert _run("sessions", "notice") == (0, "", "")
+def test_the_notice_hook_of_sessions_in_a_session_of_no_piece_exits_0_saying_nothing(
+    tmp_path: Any,
+):
+    """Given sessions and the subcommand that its hook in hooks.json runs, notice keep, with the
+    environment that Claude Code gives a plugin's hook
+    When python3 runs its folder from the repository's top with that subcommand, and Claude Code's
+    input of Stop from a session in no piece's worktree on stdin
+    Then it exits 0, having written nothing on stdout or stderr, so that the turn ends"""
+    environ = {"CLAUDE_PLUGIN_DATA": os.path.join(str(tmp_path), "data")}
+    turn = {"hook_event_name": "Stop", "cwd": str(tmp_path), "last_assistant_message": "ready"}
+    assert _run("sessions", "notice", "keep", given=json.dumps(turn), environ=environ) == (
+        0,
+        "",
+        "",
+    )
 
 
 def test_the_guard_hook_of_records_lets_a_write_outside_the_private_repository_go_on(

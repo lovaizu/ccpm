@@ -1,20 +1,158 @@
-"""Decides how a piece's session runs on this computer, with herdr where the user has it and with
-Claude Code alone where they don't, so that pair works the same with either."""
+"""Decides what each of sessions' subcommands does with a piece's session on this computer, and
+which way runs it: herdr where pair's conversation runs in herdr, and Claude Code's background
+sessions where it doesn't, each an Adapter behind start, say, and stop, so that pair works the
+same with either."""
 
 from __future__ import annotations
 
-import sys
+import json
+import os
+import time
 from collections.abc import Sequence
+from functools import partial
+from typing import Any, Callable, TextIO
 
-# TODO(rn@ccpm): the subcommands that start and stop a piece's session with its worktree, and give
-# it each word as its user's own input.
-USAGE = "usage: sessions notice   (Claude Code's input of UserPromptSubmit or Stop on stdin)\n"
+from records.command import Outside
+from records.fault import CantRun, Refused
+
+from sessions import background, checkout, herdr, notice, register, turn
+from sessions.register import Launch, Piece, Session
+
+USAGE = (
+    "usage: sessions session start <owner>/<repository> <branch> <checkout>"
+    "   (the first word on stdin)\n"
+    "       sessions session say <owner>/<repository> <branch>   (the word on stdin)\n"
+    "       sessions session stop <owner>/<repository> <branch>\n"
+    "       sessions notice wait\n"
+    "       sessions notice keep   (Claude Code's input of UserPromptSubmit or Stop on stdin)\n"
+    "Each takes pair's data folder in CLAUDE_PLUGIN_DATA.\n"
+)
+_DATA = "CLAUDE_PLUGIN_DATA"
+_WAYS = {herdr.WAY: herdr, background.WAY: background}
+# The data folder that Claude Code gives pair where pair's conversation loads it by --plugin-dir,
+# as pair@inline. Each piece's session then loads pair by the same folder, so that its hook keeps
+# the notices in that same data folder.
+_INLINE = "pair-inline"
+_PLUGIN = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+)
+_WORKTREES = "worktrees"
+# How often a wait looks for a notice: far below what the user notices, far above what a look
+# costs.
+_LOOK_SECONDS = 0.2
+
+Answer = tuple[int, str, str]
 
 
-def main(argv: Sequence[str]) -> int:
-    if list(argv) == ["notice"]:
-        # TODO(rn@ccpm): keep each turn's start and end in a piece's session on the computer, and
-        # wake pair's conversation by it.
-        return 0
-    sys.stderr.write(USAGE)
-    return 2
+def main(argv: Sequence[str], given: TextIO, outside: Outside) -> Answer:
+    run = _SUBCOMMANDS.get((*argv[:2], len(argv)))
+    if run is None:
+        return 2, "", USAGE
+    try:
+        return run(list(argv[2:]), given, outside)
+    except Refused as refused:
+        return 1, "", f"sessions: {refused}\n"
+    except CantRun as stopped:
+        return 2, "", f"sessions: {stopped}\n"
+
+
+def _start(args: list[str], given: TextIO, outside: Outside) -> Answer:
+    data = _data(outside)
+    repository, branch, folder = args
+    if register.read(data, repository, branch):
+        raise Refused(
+            f"{repository} {branch} has a session on this computer already: give it a word by"
+            " session say, or stop it by session stop first."
+        )
+    piece = Piece(repository, branch, os.path.abspath(folder))
+    checkout.check(piece.checkout, repository)
+    word = _word(given)
+    checkout.prepare(piece.checkout, branch)
+    worktree = os.path.join(data, _WORKTREES, *repository.split("/"), *branch.split("/"))
+    claude = ("--plugin-dir", _PLUGIN) if os.path.basename(data) == _INLINE else ()
+    way = herdr if outside.environ.get("HERDR_ENV") == "1" else background
+    try:
+        session = way.start(Launch(piece, word, claude, worktree), partial(register.write, data))
+    except CantRun:
+        register.remove(data, piece)
+        raise
+    register.write(data, session)
+    return 0, session.worktree + "\n", ""
+
+
+def _say(args: list[str], given: TextIO, outside: Outside) -> Answer:
+    session = _session(_data(outside), args)
+    _WAYS[session.way].say(session, _word(given))
+    return 0, "", ""
+
+
+def _stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    data = _data(outside)
+    session = _session(data, args)
+    unpushed = checkout.unpushed(session.worktree)
+    if unpushed:
+        raise Refused(
+            f"{session.worktree} holds {unpushed}: have the session push all it made, as rn's stop"
+            " does, and stop it then."
+        )
+    _WAYS[session.way].stop(session)
+    register.remove(data, session.piece)
+    return 0, "", ""
+
+
+def _wait(_: list[str], __: TextIO, outside: Outside) -> Answer:
+    data = _data(outside)
+    taken = notice.take(data)
+    while not taken:
+        time.sleep(_LOOK_SECONDS)
+        taken = notice.take(data)
+    return 0, "".join(json.dumps(each) + "\n" for each in taken), ""
+
+
+def _keep(_: list[str], given: TextIO, outside: Outside) -> Answer:
+    data = _data(outside)
+    hook: dict[str, Any] = json.loads(given.read())
+    event = hook.get("hook_event_name")
+    if event not in ("UserPromptSubmit", "Stop"):
+        raise CantRun(
+            f"notice keep takes Claude Code's input of UserPromptSubmit or Stop, not {event!r}:"
+            " run it by pair's notice hook alone."
+        )
+    session = register.find(data, hook["cwd"])
+    if session is None:
+        return 0, "", ""
+    if event == "UserPromptSubmit":
+        return turn.started(data, session, outside)
+    return turn.ended(data, session, hook, outside)
+
+
+def _data(outside: Outside) -> str:
+    data = outside.environ.get(_DATA)
+    if not data:
+        raise Refused(f"{_DATA} isn't set: run sessions with pair's data folder in it.")
+    return data
+
+
+def _session(data: str, args: list[str]) -> Session:
+    session = register.read(data, *args)
+    if session is None:
+        raise Refused(
+            f"no session of {args[0]} {args[1]} runs on this computer: start it by session start."
+        )
+    return session
+
+
+def _word(given: TextIO) -> str:
+    word = given.read().strip()
+    if not word:
+        raise Refused("the word on stdin is empty: give it in a here-document, as <<'EOF'.")
+    return word
+
+
+_SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], Answer]] = {
+    ("session", "start", 5): _start,
+    ("session", "say", 4): _say,
+    ("session", "stop", 4): _stop,
+    ("notice", "wait", 2): _wait,
+    ("notice", "keep", 2): _keep,
+}

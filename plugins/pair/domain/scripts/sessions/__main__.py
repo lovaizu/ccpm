@@ -1,7 +1,7 @@
-"""sessions, as pair's orchestrator runs it to start and stop the session of a piece of work, and
-as Claude Code runs it by pair's notice hook at each turn's start and end:
-`python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions notice`. It runs the code of this folder,
-whose `command` module says what it takes and gives."""
+"""sessions, as pair's orchestrator runs it to start, drive, and stop the session of a piece of
+work, and to wait for a notice, and as Claude Code runs it by pair's notice hook at each turn's
+start and end: `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions notice keep`. It runs the
+code of this folder, whose `command` module says what it takes and gives."""
 
 from __future__ import annotations
 
@@ -12,7 +12,9 @@ import sys
 # this folder's parent, so that folder takes its place.
 sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+from command_line import answer
+
 from sessions.command import main
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    answer(main)
