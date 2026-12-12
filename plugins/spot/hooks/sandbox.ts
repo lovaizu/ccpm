@@ -2,6 +2,7 @@
 // changes: the address that spot's server listens on, and what /spot:up tells the user to open the
 // page.
 import { isEveryAddress } from "../server/every";
+import { PUBLISHED_PORTS } from "../server/ports";
 
 export type Judgment = { isInsideSbx: true; sandboxName: string } | { isInsideSbx: false };
 
@@ -43,10 +44,17 @@ export function startResultOf(
   if (isPortPublished) {
     return `${inside}, whose port ${port} is published to the host. Open ${url}`;
   }
+  // sbx publishes no range of ports, but takes several in one call.
+  const isInRange = PUBLISHED_PORTS.includes(Number(port));
+  const ports = isInRange ? PUBLISHED_PORTS : [Number(port)];
+  const specs = ports.map((each) => `${each}:${each}`).join(" ");
+  const run = isInRange
+    ? `On the host, run this once, as it publishes ports ${PUBLISHED_PORTS[0]} to ${PUBLISHED_PORTS.at(-1)}, where spot's pages in this sandbox listen:`
+    : "On the host, run:";
   return [
-    `${inside}. On the host, run:`,
+    `${inside}. ${run}`,
     "",
-    `sbx port publish ${judgment.sandboxName} ${port}:${port}`,
+    `sbx port publish ${judgment.sandboxName} ${specs}`,
     "",
     `Then open ${url}`,
   ].join("\n");

@@ -338,12 +338,16 @@ sequenceDiagram
   at the host's loopback address, and a server on one address refuses that `Host`. On any other
   address, `/spot:up` says why the host's browser can't open the page and how to set the address.\
   Over: the command on every address, as spot 0.1.0 gave it, which the user ran to no end.
-- **The server listens on spot's own port first, and on a free port only where another program
-  uses that one.** The user publishes a port that stays the same to the host of a sandbox once, and
-  a page left open links to it again. A free port keeps a second server, as of another repository,
-  from failing. The server started again by `claude --resume` takes the kept port alone.\
-  Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
-  each start too, which needs a new `sbx port publish` each time.
+- **The server listens on the first free port of 7531 to 7540, and on a free port that the system
+  gives only where all ten are in use.** The user publishes the ten ports to the host of a sandbox
+  once, and then opens each page that they run there at once, as of other repositories, with no
+  other command. Ten ports cover the pages that a user runs at once in one sandbox. The port that
+  the system gives keeps one more server from failing. The server started again by
+  `claude --resume` takes the kept port alone, so a page left open links to it again.\
+  Over: one port of spot's own, and a free port where another program uses it, which needs a new
+  `sbx port publish` for each page after the first. Over a port that the user sets, which asks the
+  user what spot can pick. Over a free port on each start too, which needs a new
+  `sbx port publish` each time.
 - **An HTML file shows in a frame, sandboxed by the policy that it's sent with, with its scripts
   and pop-ups allowed but no origin of its own, and only spot's page may frame it.** The file's own
   styles and scripts run, so the file shows as it looks and works as in a browser. The frame keeps
