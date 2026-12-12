@@ -1,6 +1,4 @@
-"""repository, as the orchestrator and each role run it to act on the user's repository: `python3
-${CLAUDE_PLUGIN_ROOT}/domain/scripts/repository <subcommand> ...`. It runs the code of this folder,
-whose `command` module says what each subcommand takes and gives."""
+"""The entry by which repository runs as a script."""
 
 from __future__ import annotations
 

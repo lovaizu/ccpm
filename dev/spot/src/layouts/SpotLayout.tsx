@@ -1,5 +1,4 @@
-// Where each part of the page sits: the header, the files at the side, at the width the user picked,
-// and the page the address names in the rest.
+// Where each part of the page sits.
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { createMemo, Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
 import CopiedNotice from "../elements/CopiedNotice";
@@ -22,7 +21,7 @@ import { readKeys } from "../state/keys";
 import { useKeptMode, useMode } from "../state/mode";
 import { useKeptPick, usePicked } from "../state/picked";
 import {
-  keepWidth,
+  keepWidthPx,
   type ModelName,
   nextModel,
   nextScheme,
@@ -31,7 +30,7 @@ import {
   useLanguage,
   useModel,
   useScheme,
-  widthOf,
+  widthPxOf,
 } from "../state/preferences";
 import { pullRequest } from "../state/pullRequest";
 import { connect } from "../state/session";
@@ -123,8 +122,8 @@ export default function SpotLayout(props: ParentProps) {
             answer, scrolls in that pane in place of widening the page. */}
         <div class="min-h-0 min-w-0">
           <Panes
-            widths={{ files: widthOf("files") }}
-            onWidth={(_, width) => keepWidth("files", width)}
+            widthsPx={{ files: widthPxOf("files") }}
+            onWidthPx={(_, widthPx) => keepWidthPx("files", widthPx)}
           >
             <Pane id="files" size="16rem" min="10rem" max="50%">
               <nav aria-label={t("files.label")}>

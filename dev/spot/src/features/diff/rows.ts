@@ -4,36 +4,32 @@ import type { LineRange } from "../../state/feedback";
 import { countOn, hunksOf } from "./patch";
 
 /**
- * A row of the diff: a line of one side, `old` for a removed line, by its number in the file where
- * the branch left the pull request's base branch, or `new` for an added or unchanged line, by its
- * number in the working tree.
+ * `old` numbers a line in the file where the branch left the pull request's base branch, and `new`
+ * in the working tree.
  */
-export type Row = { side: "old" | "new"; line: number };
+export type Row = { side: "old" | "new"; lineFrom1: number };
 
 function countOf(text: string): number {
   if (text === "") return 0;
   return text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
 }
 
-/**
- * Gives the rows of `diff`, a file's unified diff, in their order, or [] for a diff of no hunk.
- * Where `whole`, the file's whole text on the new side, is given, the rows hold too each unchanged
- * line that the diff leaves out, on the new side, where the user can expand it.
- */
+/** `whole` brings in the unchanged lines that the diff leaves out, as the user can expand them. */
 export function rowsOf(diff: string, whole?: string): Row[] {
   const rows: Row[] = [];
-  // The number of the next line of the new side that no hunk has shown.
   let next = 1;
   const leftOut = (last: number) => {
     if (whole === undefined) return;
-    while (next <= last) rows.push({ side: "new", line: next++ });
+    while (next <= last) rows.push({ side: "new", lineFrom1: next++ });
   };
   const hunks = hunksOf(diff);
   for (const hunk of hunks) {
     leftOut(hunk.new - 1);
     for (const line of hunk.lines) {
       rows.push(
-        line.kind === "removed" ? { side: "old", line: line.old } : { side: "new", line: line.new },
+        line.kind === "removed"
+          ? { side: "old", lineFrom1: line.old }
+          : { side: "new", lineFrom1: line.new },
       );
     }
     next = hunk.new + countOn(hunk, "new");
@@ -43,11 +39,10 @@ export function rowsOf(diff: string, whole?: string): Row[] {
 }
 
 /**
- * Gives the row, counted from 1 down `rows`, that what's on `lines` lies beside: the row of their
- * last line on their side; or 0, the file's header, where `lines` is undefined or no row holds that
- * line, as once a fix has taken it out of the diff.
+ * 0 is the file's header, for lines that no row holds, as once a fix has taken them out of the
+ * diff.
  */
-export function rowOf(rows: Row[], lines: LineRange | undefined): number {
+export function rowFrom1Of(rows: Row[], lines: LineRange | undefined): number {
   if (lines === undefined) return 0;
-  return rows.findIndex((row) => row.side === lines.side && row.line === lines.end) + 1;
+  return rows.findIndex((row) => row.side === lines.side && row.lineFrom1 === lines.end) + 1;
 }

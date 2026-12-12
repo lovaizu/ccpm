@@ -10,12 +10,10 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 // The picker, which holds no module's exports, as it runs in the frame by no module.
 const PICKER = "../../../../../plugins/spot/server/picker";
 
-// The source of the file that the frame shows, which the server puts in the picker's element.
 const SHOWN = '<section>\n  <h1><em>Deck</em></h1>\n</section>\n<p title="a &amp; b">plain</p>\n';
 
 GlobalRegistrator.register({ url: "http://127.0.0.1:7612/html/key/deck.html" });
 
-// What the picker observes, and the observer's callback, which hands it the entries a test names.
 let observed: unknown;
 let handEntries: (names: string[]) => void = () => {};
 globalThis.PerformanceObserver = class {
@@ -46,7 +44,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   await delivered();
-  // A part still scrolling back scrolls no further once the user acts.
+  // So that no part scrolls back into the next case, as the picker stops a scroll once the user
+  // acts.
   window.dispatchEvent(new WheelEvent("wheel"));
   document.documentElement.scrollTop = 0;
   for (const type of ["click", "pointerdown", "keydown"]) document.removeEventListener(type, hear);

@@ -1,4 +1,4 @@
-import { notices, replyThenStop, replyWithId, settle } from "../browser";
+import { notices, reply, replyThenStop, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { setLanguage } from "../../../../src/i18n/language";
 import { connect } from "../../../../src/state/session";
@@ -12,8 +12,7 @@ test("Given two blocks waiting for their translation, when the link to the sessi
   translationOf("リンクが切れます。", "markdown");
   translationOf("これも待ちます。", "markdown");
   replyThenStop("GET /api/events");
-  replyWithId("POST /api/commands, tree", "00000000-0000-4000-8000-000000000000");
-  replyWithId("POST /api/commands, tree", "00000000-0000-4000-8000-000000000001");
+  reply("POST /api/commands, tree", "POST /api/commands, tree");
   const stop = connect();
   await settle();
   stop();

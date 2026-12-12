@@ -3,10 +3,6 @@
 import type { EngineInterface } from "claude-code";
 import { isObject } from "../server/message";
 
-/**
- * Where a server listened, and its token, as the mod gives them to it in its environment: an empty
- * port where the server picks one.
- */
 export type Served = { token: string; address: string; port: string };
 
 // One key for each session, as several sessions may end with a server each.
@@ -14,7 +10,6 @@ function keyOf(sessionId: string): string {
   return `served:${sessionId}`;
 }
 
-/** Keeps `served`, the server that ran as the session `sessionId` ended, for its resumption. */
 export async function keepServed(
   $: EngineInterface,
   sessionId: string,
@@ -23,10 +18,6 @@ export async function keepServed(
   await $.store.set(keyOf(sessionId), served);
 }
 
-/**
- * Gives the server that ran as the session `sessionId` ended, and keeps it no longer, or undefined
- * where none ran then. Throws Error, saying so, where what's kept isn't one.
- */
 export async function takeServed(
   $: EngineInterface,
   sessionId: string,

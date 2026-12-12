@@ -1,5 +1,3 @@
-"""The unit cases of steering/command.py."""
-
 from __future__ import annotations
 
 import json
@@ -32,13 +30,11 @@ def steering(work: WorkPlace, value: Any) -> None:
 
 
 def call(work: WorkPlace, *argv: str, words: str = "") -> tuple[int, str, str]:
-    """What `steering` gives with the arguments on the work, and the words given on stdin."""
     given = argv[:1] + (FOLDER,) + argv[1:]
     return main(given, work.worktree, rn_files.RN, lambda: words, run)
 
 
 def unchanged(work: WorkPlace) -> bool:
-    """Whether the work's worktree holds nothing but what was committed, as no script commits."""
     return git(work.worktree, "status", "--porcelain") == ""
 
 
@@ -223,13 +219,11 @@ def practice_of(kind: str) -> str:
 
 
 def given(made: WorkPlace, role: str, *things: tuple[str, str]) -> str:
-    """What starting the command's role gives."""
     lines = [("Worktree", made.worktree), ("Task", rn_files.TASKS[0]["task"]), *things]
     return role + "\n" + "".join(f"{name}: {value}\n" for name, value in lines)
 
 
 def kept(made: WorkPlace, place: str, folder: str) -> list[tuple[str, str]]:
-    """What each role but the evaluator is given beside the worktree and the task."""
     return [("Steering", made.steering), ("Kind", "code"), (place, folder)]
 
 

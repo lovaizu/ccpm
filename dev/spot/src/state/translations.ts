@@ -26,7 +26,6 @@ export type Form = "markdown" | "text";
 type Block = { key: string; source: string; to: LanguageName; form: Form };
 
 const [translated, setTranslated] = createStore<Record<string, string>>({});
-// Each block asked for, in each language, whether it waits, runs, came, or failed.
 const asked = new Set<string>();
 const waiting: Block[] = [];
 let running = 0;
@@ -91,16 +90,6 @@ function startWaiting(): void {
   }
 }
 
-/**
- * Gives, tracked, the translation of `source`, a block of a file's prose in `form`, into the
- * language in use, as Haiku gave it on this page or on one before, or undefined until it has come,
- * or where it failed. The first time that a block whose translation the browser doesn't keep is
- * read in a language and a form, it goes to Haiku, after the blocks read before it, at most 8 at a
- * time; where its translation fails, the page notifies the user of why, once for each reason, and
- * not where the link to the session ended, as connect() of session.ts notifies of that. Where
- * the browser's room for the page is full as a translation comes, the browser forgets the
- * translations kept before and keeps that one.
- */
 export function translationOf(source: string, form: Form): string | undefined {
   const to = language();
   const key = `${to}\n${form}\n${source}`;
@@ -114,11 +103,8 @@ export function translationOf(source: string, form: Form): string | undefined {
 }
 
 /**
- * Gives, tracked, how a file's prose reads, given `prose`, the text of each of its blocks as it
- * reads, and their `form`: the translation of each block, as translationOf() gives it in `form`,
- * where the prose is written in the other language than the one in use, as writtenIn() of
- * i18n/written.ts reads it; or undefined, where it's written in the language in use or holds no
- * letter, as the file then reads as written and none of its blocks goes to Haiku.
+ * Prose written in the language in use, or holding no letter, reads as written, and none of its
+ * blocks goes to Haiku.
  */
 export function translatorOf(
   prose: string[],

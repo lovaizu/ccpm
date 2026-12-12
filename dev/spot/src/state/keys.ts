@@ -6,7 +6,6 @@ import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { showError } from "./notices";
 
-/** What a key press in the comment form does, where it does what Claude Code's prompt does. */
 export type KeyAction = "send" | "newline";
 
 // No key sends or breaks a line by Claude Code's keys until they're read, or where they can't be.
@@ -23,12 +22,6 @@ function keystrokesOf(result: unknown, field: string): string[] {
   return value;
 }
 
-/**
- * Reads the keys with which the user's Claude Code submits a prompt and inserts a newline, for
- * `actionOf()` and `keysShown()`. Where they can't be read, as from a keybindings.json that isn't
- * JSON, it notifies the user of why, and that the comment form sends by its button alone until the
- * page reloads.
- */
 export async function readKeys(): Promise<void> {
   try {
     const result = await ask("keys", {});
@@ -41,10 +34,7 @@ export async function readKeys(): Promise<void> {
 }
 
 /**
- * Gives what the key press does in the comment form: `send` for a key that submits a prompt in the
- * user's Claude Code, `newline` for one that inserts a newline there, or undefined for any other
- * key and for each press while an input method composes, such as the Enter that confirms a
- * conversion.
+ * A press while an input method composes, such as the Enter that confirms a conversion, does none.
  */
 export function actionOf(event: KeyboardEvent): KeyAction | undefined {
   if (isComposing(event)) return undefined;
@@ -53,12 +43,6 @@ export function actionOf(event: KeyboardEvent): KeyAction | undefined {
   return undefined;
 }
 
-/**
- * Gives the keys with which the user's Claude Code submits a prompt, as `send`, and inserts a
- * newline, as `newline`, tracked, each named as the user's platform names it, such as "⇧↩" on a Mac
- * and "Shift+Enter" elsewhere, in the order that `actionOf()` tries them. Each list is empty until
- * `readKeys()` has read the keys, where they can't be read, and where no key is bound to its action.
- */
 export function keysShown(): Record<KeyAction, string[]> {
   return {
     send: keys().submit.map((keystroke) => formatShortcut(keystroke)),

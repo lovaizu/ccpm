@@ -14,7 +14,6 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-# Each sound: the file it's saved as, and its page on Pixabay, under PAGES.
 PAGES = "https://pixabay.com/sound-effects/"
 SOUNDS = {
     "typing.mp3": "film-special-effects-mechanical-keyboard-typing-hd-372290/",
@@ -24,7 +23,6 @@ SOUNDS = {
     "whoosh.mp3": "film-special-effects-whoosh-velocity-383019/",
     "impact.mp3": "film-special-effects-impact-whoosh-351956/",
 }
-# The address of a page's sound, as the page names it.
 AUDIO = re.compile(r"https://cdn\.pixabay\.com/download/audio/[^\"'\s<>]+")
 # A browser's own name, as Pixabay's site turns away one that names itself headless.
 AGENT = (

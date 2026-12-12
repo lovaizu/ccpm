@@ -22,10 +22,6 @@ function eventText(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
-/**
- * Gives the JSON object of `text`. Throws WrongMessage, saying that `what` must be one, for any
- * other text.
- */
 export function objectOf(text: string, what: string): Record<string, unknown> {
   let value: unknown;
   try {
@@ -42,26 +38,18 @@ function idOf(id: unknown, what: string): string {
   return id;
 }
 
-/**
- * Gives the command and its parameters of a page's JSON, `{ "command": <name>, "params": {...} }`,
- * the name of lowercase letters and hyphens. Throws WrongMessage, naming what it accepts, for any
- * other text.
- */
-export function commandOf(text: string): Omit<Command, "id"> {
-  const { command, params } = objectOf(text, "a command");
+export function commandOf(text: string): Command {
+  const { id, command, params } = objectOf(text, "a command");
   if (typeof command !== "string" || !NAME.test(command)) {
     throw new WrongMessage(
       'a command\'s "command" must be a name of lowercase letters and hyphens',
     );
   }
   if (!isObject(params)) throw new WrongMessage('a command\'s "params" must be a JSON object');
-  return { command, params };
+  // The page makes the id, so that it waits for the result before the result can come.
+  return { id: idOf(id, "a command"), command, params };
 }
 
-/**
- * Gives the id and the result of the mod's JSON, `{ "id": <a command's id>, "result": <any> }`.
- * Throws WrongMessage, naming what it accepts, for any other text.
- */
 export function resultOf(text: string): { id: string; result: unknown } {
   const { id, result } = objectOf(text, "a result");
   return { id: idOf(id, "a result"), result };
@@ -130,11 +118,6 @@ export function permissionAskedOf(text: string): { id: string; asked: Permission
   return { id: idOf(id, "a permission request"), asked };
 }
 
-/**
- * Gives the id and the request of the mod's JSON, `{ "id": <a command's id>, "request": <its id> }`,
- * with a permission request that was settled elsewhere than on the page. Throws WrongMessage, naming
- * what it accepts, for any other text.
- */
 export function permissionEndOf(text: string): { id: string; request: string } {
   const message = objectOf(text, "an ended permission request");
   return {
@@ -143,11 +126,6 @@ export function permissionEndOf(text: string): { id: string; request: string } {
   };
 }
 
-/**
- * Gives the id, the request, and the decision of the page's JSON, `{ "id": <a command's id>,
- * "request": <its id>, "decision": "allow" or "deny" }`. Throws WrongMessage, naming what it
- * accepts, for any other text.
- */
 export function permittedOf(text: string): { id: string; request: string; decision: Decision } {
   const message = objectOf(text, "a decision");
   const { decision } = message;
@@ -161,7 +139,6 @@ export function permittedOf(text: string): { id: string; request: string; decisi
   };
 }
 
-/** Gives whether a command's result is a refusal, `{ "error": <why> }`, as the mod writes one. */
 export function isRefusal(result: unknown): result is { error: string } {
   return isObject(result) && typeof result.error === "string";
 }
@@ -171,26 +148,19 @@ export class Relay {
   #held: Command[] = [];
   #pages = new Set<ReadableStreamDefaultController<string>>();
 
-  /** Holds the command for the mod, its result coming back under its id. */
   hold(command: Command): void {
     this.#held.push(command);
   }
 
-  /** Gives each command held, in the order the page sent them, and holds none after. */
   take(): Command[] {
     return this.#held.splice(0);
   }
 
-  /** Sends the event, its data as JSON, to each page that follows the stream. */
   tell(event: string, data: unknown): void {
     const message = eventText(event, data);
     for (const page of this.#pages) page.enqueue(message);
   }
 
-  /**
-   * Gives a page's stream of server-sent events, which starts with the event `ready`, its data
-   * `ready`, and ends when `signal` aborts.
-   */
   stream(signal: AbortSignal, ready: unknown): ReadableStream<string> {
     const pages = this.#pages;
     let beat: ReturnType<typeof setInterval>;

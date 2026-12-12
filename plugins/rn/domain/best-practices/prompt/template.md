@@ -13,6 +13,17 @@
 >   the prompt, such as `agents/<role>.md`, holds its name, description, and tools, in the form
 >   Claude Code fixes.
 
+## Values
+
+`<values>`
+
+> [!NOTE]
+> DELETE_TEMPLATE_COMMENT:
+> - `<values>`: only where the AI decides forks in someone's place with no best practice for its
+>   own work, the values that person showed: a sentence that names them as that person's, by which
+>   the AI judges each fork, then a list that gives each value, what it asks of the AI, and why.
+>   Every other prompt deletes this section.
+
 ## Steps
 
 `<steps>`
@@ -33,5 +44,5 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<output>`: what the AI hands back, in what form, and to whom, with the intent from which the AI
->   writes each message and each claim.
+> - `<output>`: what the AI hands back, in what form, to whom, and what they do with it, with the
+>   intent from which the AI writes each message and each claim.

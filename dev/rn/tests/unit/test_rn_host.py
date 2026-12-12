@@ -1,5 +1,3 @@
-"""The unit cases of host.py."""
-
 from __future__ import annotations
 
 import os

@@ -1,11 +1,7 @@
-"""Keeps every figure's look in one place, dev/images/figures.css: its colors in light and dark, its
-lines, and its fonts. Run it from the top of the repository as
-`python3 dev/checks/scripts/figures.py write|check`.
+"""Keeps every figure's look in one place, dev/images/figures.css.
 
 A page shows a figure through `<img>`, which reads no other file, so each SVG that git holds
-carries a copy of the style in its own `<style>`. `write` puts the copy in each figure. `check`,
-which dev/checks/check.sh runs, fails on any figure whose copy lags behind, and on any figure that
-sets a font or a color of its own, as the figure would then look unlike the rest."""
+carries a copy of the style in its own `<style>`."""
 
 from __future__ import annotations
 

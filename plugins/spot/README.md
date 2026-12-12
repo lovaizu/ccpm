@@ -4,7 +4,7 @@ spot is a Claude Code plugin that lets you comment on any lines of any file in y
 of the diff of your branch's pull request, from a page in your browser, and has Claude Code work on
 each comment in the background, beside your session.
 
-spot is in development, at version 0.3.0.
+spot is in development: what it does may still change.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. With it, you point at the exact lines that your feedback is about, talk the fix
@@ -16,10 +16,9 @@ You review an HTML file the same way, such as a slide deck or a diagram that Cla
 opens as your browser shows it, and you point at an element of it as you see it. spot finds the
 source lines of that element for you.
 
-When Claude Code writes in English and you read Japanese, or the other way round, press
-**Translate** on a Markdown file or another text file that isn't code, such as a `.txt` or `.log`
-file. The file then reads on the page in the language that the page shows, with its code, diagrams,
-and math as written, so you review it without a browser translator.
+When Claude Code writes in English and you read Japanese, or the other way round, the page
+translates a text file that isn't code into the language that it shows, so you review the file
+without a browser translator.
 
 ## Non-goals
 
@@ -56,26 +55,17 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install spot@ccpm
 ```
 
-Start Claude Code in your repository and run `/spot:up`. The answer gives the page's address:
-
-```console
-❯ /spot:up
-
-● spot - start (MCP)
-  ⎿  spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=V9ksX4O4qUfXo5w225TMBg
-
-● spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx). Open http://127.0.0.1:7531/#token=V9ksX4O4qUfXo5w225TMBg
-```
-
-Open the address as it stands, with `127.0.0.1`, not `localhost`, as the server answers at that
-address alone. spot's server listens on port 7531, or on a free port where another program uses
-7531.
+Start Claude Code in your repository and run `/spot:up`. Open the address that its answer gives
+as it stands, with `127.0.0.1`, not `localhost`, as the server answers at that address alone.
+spot's server listens on the first free port from 7531 to 7540, or, where all ten are in use, on
+a free port that the system gives, so each page that you run at once has a port of its own.
 
 If Claude Code's environment holds the variable `SANDBOX_NAME`, which sbx sets to the sandbox's
-name, spot takes the session as one inside a Docker Sandbox (sbx). Inside sbx, the answer
-first gives the command that publishes the port, such as `sbx port publish my-sandbox 7531:7531`.
-Run it in a terminal on the host, then open the address in the host's browser. Once you've published
-the port, `/spot:up` gives the address alone.
+name, spot takes the session as one inside a Docker Sandbox (sbx). Until you publish the page's
+port to the host, the answer first gives one command that publishes ports 7531 to 7540. Run it once
+in a terminal on the host, then open the address in the host's browser. Each page that you start in
+that sandbox afterwards opens in the host's browser with no further command. For a page on a port
+that the system gives, the answer gives the command that publishes that port alone.
 
 Where something other than sbx sets `SANDBOX_NAME`, or Claude Code runs in another kind of
 container, set the address that spot's server listens on as `SPOT_ADDRESS` under
@@ -90,14 +80,15 @@ such as `~/.claude/settings.json`: `0.0.0.0` in a container, or `127.0.0.1` outs
 }
 ```
 
-Then start a new session and run `/spot:up`.
+In a container, also make ports 7531 to 7540 reachable from the host's `127.0.0.1` once, as you
+make the container, such as by `-p 127.0.0.1:7531-7540:7531-7540` of `docker run`. A page on a
+port that the system gives isn't reachable from the host.
 
-Inside sbx, the host's browser opens the page only where spot's server listens on every address,
-`0.0.0.0` or `::`. On any other address, such as `127.0.0.1`, `/spot:up` gives no `sbx port publish`
-command, but says why the host's browser can't open the page and what to do.
+Then start a new session and run `/spot:up`. In a container, open the address in the host's
+browser.
 
-When you're done, run `/spot:dn`. spot's server stops and frees its port. The next `/spot:up`, in
-this session or a later one, opens the page where you left off.
+When you're done, run `/spot:dn`. The next `/spot:up`, in this session or a later one, opens the
+page where you left off.
 
 ## Walkthrough
 
@@ -159,43 +150,37 @@ the conversation of your session. The subagent reads only what a comment on the 
 answer comes sooner and costs less. Write in the comment what Claude Code needs to know from the
 terminal.
 
-Each subagent ends with a handover note to your session: what you asked on which file and lines,
-what it changed, and what it left open. The note comes into your session's conversation without a
-turn of its own, so your session's work goes on. When you next talk in the terminal, Claude Code
-knows what the page said and what changed. `/spot:up` adds to your session's conversation that
-subagents take the page's comments, so your session doesn't take a comment on again or write over
-their changes.
+Each subagent ends with a note to your session on what it changed and what it left open. The note
+comes in without a turn of its own, so your session's work goes on, and when you next talk in the
+terminal, Claude Code knows what changed. Your session knows that subagents take the page's
+comments, so it doesn't take a comment on again or write over their changes.
 
 ### "Do you wait for one answer before you send the next comment?"
 
 No. Each comment and reply goes to a subagent at once, whatever your session is doing. Claude Code
-writes a first word on what it does in the thread. Claude Code takes comments on different
-files, and questions on no file, side by side. It takes the comments and replies on one file one at
-a time, in the order you sent them, so two changes never write over each other. Each comment shows
-**Waiting**, **Doing**, or **Done** in its thread and on its folded row, so you see which are still
+takes comments on different files, and questions on no file, side by side. It takes the comments
+and replies on one file one at a time, in the order you sent them, so two changes never write over
+each other. Each comment shows where its work stands on its folded row, so you see which are still
 to come without opening each thread.
 
 ### "Do you read long reports in the thread?"
 
-No. Each message gives the conclusion and one reason, in one to three plain sentences in the
-language of your comment, and names paths and code only when you ask. Once the file changes, Claude
-Code says what now reads differently, and the page shows the file anew. Claude Code then checks,
-commits, and pushes the change, and writes in the thread again only where that fails.
+No. Each message gives the conclusion and its reason in a few plain sentences in the language of
+your comment, and names paths and code only when you ask. Once the file changes, Claude Code says
+what now reads differently, then checks, commits, and pushes the change, and writes in the thread
+again only where that fails.
 
 ### "Does Claude Code's answer land in the right thread?"
 
-Yes. Each subagent writes only to the thread of the comment that it works on, so each message and
-each question shows in that thread, in the order it came, even while Claude Code works on several
-comments. A turn that you start in the terminal shows in no thread. A reply goes to the subagent of
-its thread, which goes on with what it already read and found, so a short reply such as "yes"
-answers what it last asked.
+Yes. Each subagent writes only to the thread of the comment that it works on, even while Claude
+Code works on several comments. A reply goes to the subagent of its thread, which goes on with what
+it already read and found, so a short reply such as "yes" answers what it last asked.
 
 ### "Do you go back to the terminal when Claude Code asks you to choose?"
 
 No. When Claude Code needs your choice for a comment, it asks on a card in that comment's thread,
-with every option and the one that it recommends, and the comment shows **Done**. You pick the
-options that apply, or write an answer of your own, and your answer goes as a reply, so Claude Code
-goes on in the same thread. No other comment on the file waits for your answer.
+and your answer goes as a reply, so Claude Code goes on in the same thread. No other comment on the
+file waits for your answer.
 
 When Claude Code asks for permission for a comment's work, such as to edit a file or to run a
 command, a card in that comment's thread lets you allow or deny it. Where the terminal shows the
@@ -206,22 +191,17 @@ the terminal alone.
 
 ### "What if the work on a comment fails, or you want it to stop?"
 
-While Claude Code works on a comment, **Stop** beside **Resolve** in its thread ends that work.
-**Resolve** ends it too, before it closes the thread. The thread shows that the work failed and
-why, or that you stopped it, so you never wait on a comment whose work has ended.
-**Send again** in the thread sends the comment once more.
+You stop a comment's work from its thread, and you send the comment again there. The thread shows
+that the work failed and why, or that you stopped it, so you never wait on a comment whose work has
+ended.
 
 ### "Can you review what a pull request changes?"
 
-Yes. **PR** in the page's header lists the files that your branch's pull request changes. A
-Markdown file opens rendered with its diff on it, as **Local** opens it rendered: the page marks
-each block that the pull request adds to as added, and shows each block that it removes where it
-stood, marked as removed. **Source** in the file's header, and any other file, shows the diff,
-colored by its language, and a press beside a change shows the unchanged lines around it. You
-select added or removed lines of the diff, or blocks of the rendered file, and comment on them, as
-on a file. Claude Code learns which side of the diff you mean and that the comment is on the pull
-request, so it commits and pushes each fix to the pull request. **Local** brings back your
-repository's files as they stand.
+Yes. **PR** in the page's header lists the files that your branch's pull request changes, each with
+its diff, a Markdown file rendered with its changes marked on it. You comment on added or removed
+lines, or on blocks of the rendered file, as on a file. Claude Code learns which side of the diff
+you mean and that the comment is on the pull request, so it commits and pushes each fix to the pull
+request.
 
 ### "Does the diff show what the pull request holds?"
 
@@ -231,31 +211,21 @@ no reload.
 
 ### "Can you review a Markdown file as it reads?"
 
-Yes. A Markdown file opens rendered, as GitHub renders it, with its raw HTML, alerts, footnotes,
-math, Mermaid diagrams, and images, and a link to another file of your repository opens that file.
-There you comment on a paragraph, a diagram, or another block, on lines of a code block, on one
-cell of a table, or on words that you select in any of them, and the prompt names the source lines
-it comes from. **Source** in the file's header shows its numbered lines.
+Yes. A Markdown file opens rendered, as GitHub renders it. There you comment on a block, a cell of a
+table, or words that you select, and the prompt names the source lines it comes from.
 
 ### "Can you review a Japanese file on an English page, or the other way round?"
 
-Yes. Each file opens as written. Press **Translate** in the header of a rendered Markdown file, or
-of any other text file that isn't code, one that the page doesn't color as code, such as a `.txt` or
-`.log` file or one with no extension. The file's paragraphs and headings then read in the page's
-language, from the top of the file down. A translated file that isn't Markdown shows as paragraphs.
-A block shows as written until its translation comes. Code blocks, diagrams, math, tables, and raw
-HTML stay as written, and so do the code, math, and URLs within a paragraph. A file already in the
-page's language stays as written. Press **Translate** again to read the file as written. When you
-open the file again, it opens as written, too. In **PR**, a Markdown file's rendered diff has
-**Translate** too. A comment on a translated block names the source lines it comes from, so Claude
-Code reads what you read in the words of the file.
+Yes. Each file opens as written. **Translate** in the header of a rendered Markdown file, or of any
+other text file that the page doesn't color as code, has its prose read in the page's language,
+while code, diagrams, and math stay as written. A comment on a translated block names the source
+lines it comes from, so Claude Code reads what you read in the words of the file.
 
-Claude Haiku translates each block through your Claude Code, apart from the session's conversation.
-So the translation comes even while Claude Code is busy, and your conversation never holds it. Haiku
-translates nothing until you press **Translate**. Each block that Haiku translates counts toward the
-session's cost. Your browser keeps each translation, so Haiku translates a block only once for each
-language. When you translate a file again, or Claude Code edits it while it reads translated, the
-page sends Haiku only the blocks that Haiku hasn't translated yet.
+Claude Haiku translates each block through your Claude Code, apart from the session's conversation,
+so the translation comes even while Claude Code is busy, and your conversation never holds it. Each
+block that Haiku translates counts toward the session's cost, so Haiku translates nothing until you
+press **Translate**, and your browser keeps each translation, so Haiku translates a block only once
+for each language.
 
 ### "Can you review an HTML file as it looks?"
 
@@ -264,18 +234,14 @@ repository, and it works as it does there: its links, buttons, keys, and a slide
 controls respond as usual, so you still turn a deck's slides as you always do.
 
 To comment on an element of the file, such as a slide or a part of a diagram, pick it with
-**Point** in the file's header, as you would with a browser's element picker:
+**Point** in the file's header, as you would with a browser's element picker. Esc turns **Point**
+off. The prompt names the source lines of what you clicked, so the thread and the fix go as on
+lines of text.
 
-1. Press **Point**. Each element lights up as the pointer passes over it.
-2. Click the element that you mean. The comment form opens, and **Point** turns off. Esc also
-   turns it off.
-
-The prompt names the source lines of what you clicked, so the thread and the fix go as on lines of
-text. Once Claude Code changes the file or a file that it uses, the page shows the new version at
-once, scrolled to where you were. A slide deck shows the same slide again where it keeps its slide
-in the address after `#`. A deck that keeps its slide only in its own script, such as reveal.js on
-its default settings, starts again at its first slide. **Source** in the file's header shows its
-numbered lines.
+Once Claude Code changes the file or a file that it uses, the page shows the new version at once,
+scrolled to where you were. A slide deck shows the same slide again where it keeps its slide in the
+address after `#`. A deck that keeps its slide only in its own script, such as reveal.js on its
+default settings, starts again at its first slide.
 
 To ask about words in the file, select them with the mouse, with no need for **Point**.
 
@@ -295,28 +261,22 @@ your repository, see
 ### "Does the page fit how you work?"
 
 The comment and reply fields send by the keys of your Claude Code's prompt, including those that
-your `~/.claude/keybindings.json` sets, and the line under each field names them. The page colors
-code by its language, starts in your system's light or dark, and shows its words in English or
-Japanese, which the buttons at the right of its header change. The button beside them picks the
-model that works on each comment that you send next. Until you pick another, the model is your
-session's. Where a result falls short or speed comes first, pick Opus, Sonnet, or Haiku. The header
-also shows the branch, its pull request, and the session's context in use, which a press compacts or
-clears.
+your `~/.claude/keybindings.json` sets. The page starts in your system's light or dark. The model
+that works on your comments is your session's until you pick another in the page's header, such as
+where a result falls short or speed comes first.
 
 ### "What stays after a reload or `/spot:dn`?"
 
-Each thread that you haven't resolved stays with its answers in the folder `.spot/` at the top
-of your repository. That folder leaves itself out of git, so `git status` never shows it. The
-color scheme, the language, the model for your comments, and the widths of the panes stay in
-spot's data folder, the same in every repository. Where you resume the session by
-`claude --resume`, the server starts again on the same address, and the page that you left open
-links to it again. A thread from before the resume takes no reply, so write what you'd reply as a
-new comment.
+Each thread that you haven't resolved stays with its answers in the folder `.spot/` at the top of
+your repository, and that folder keeps itself out of git. What you set on the page stays the same in
+every repository. Where you resume the session by `claude --resume`, the server starts again on the
+same address, and the page that you left open links to it again. A thread from before the resume
+takes no reply, so write what you'd reply as a new comment.
 
 ### "Can someone else read your code through the page?"
 
 No one on another machine can. spot's server listens on `127.0.0.1` alone, or, inside a Docker
-Sandbox, behind a port that the command publishes to the host's `127.0.0.1` alone. It answers only
+Sandbox, behind ports that the command publishes to the host's `127.0.0.1` alone. It answers only
 a request from the page at the address that `/spot:up` gave, carrying the random token after its
 `#`. The token stays in your browser, never in a request's address.
 

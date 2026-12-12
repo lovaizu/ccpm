@@ -1,6 +1,4 @@
-"""steering, as the orchestrator runs it to write where the work stands and to read what's due:
-`python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/steering <subcommand> <work> ...`. It runs the code of
-this folder, whose `command` module says what each subcommand takes and gives."""
+"""The entry by which steering runs as a script."""
 
 from __future__ import annotations
 

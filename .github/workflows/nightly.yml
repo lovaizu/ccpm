@@ -73,10 +73,11 @@ jobs:
           done
           node claude-code/node_modules/@anthropic-ai/claude-code/install.cjs
           echo "$PWD/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
-      # spot's E2E test, which dev/checks/check.sh runs, plays in this Chromium.
+      # spot's E2E test, which dev/checks/tests.sh runs, plays in this Chromium.
       - working-directory: dev/spot
         run: node_modules/.bin/playwright install --with-deps chromium
       - run: uv run --project dev/checks/python --no-sync sh dev/checks/check.sh
+      - run: uv run --project dev/checks/python --no-sync sh dev/checks/tests.sh
 
   prose:
     if: github.event_name == 'workflow_dispatch'

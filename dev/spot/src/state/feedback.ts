@@ -50,7 +50,6 @@ export function setAll(list: unknown): void {
   });
 }
 
-/** Takes the thread that the server told was opened or changed. Throws Error where it isn't one. */
 export function put(value: unknown): void {
   const thread = threadOf(value);
   setThreads((draft) => {
@@ -58,7 +57,6 @@ export function put(value: unknown): void {
   });
 }
 
-/** Takes the thread `id` off the page, as the server told that it was resolved. */
 export function drop(id: string): void {
   setThreads((draft) => {
     delete draft[id];
@@ -72,21 +70,12 @@ function threadsOnFiles(onDiff: boolean): Array<Thread & { path: string }> {
   );
 }
 
-/**
- * Gives the threads on the file at `path`, on its pull request's diff where `onDiff` is true, else
- * on the file as it stands, or the questions on no file where `path` is undefined, whatever
- * `onDiff`, in the order they were opened.
- */
 export function threadsOn(path: string | undefined, onDiff: boolean): Thread[] {
   return path === undefined
     ? Object.values(threads).filter((thread) => thread.path === undefined)
     : threadsOnFiles(onDiff).filter((thread) => thread.path === path);
 }
 
-/**
- * Gives, tracked, how many threads lie on each file that holds one, by the file's path, on its pull
- * request's diff where `onDiff` is true, else on the file as it stands.
- */
 export function countsByPath(onDiff: boolean): ReadonlyMap<string, number> {
   const counts = new Map<string, number>();
   for (const { path } of threadsOnFiles(onDiff)) {
@@ -121,10 +110,6 @@ export function seeMessages(thread: Thread): void {
   see(messagesOf(thread).map((message) => message.id));
 }
 
-/**
- * A comment or reply that the server holds: its id, and whether the session took it, which
- * rejects, with spot's message, where it didn't, and the server has taken it back.
- */
 export type Sent = { id: string; taken: Promise<void> };
 
 async function sent(command: string, params: Record<string, unknown>): Promise<Sent> {
@@ -157,31 +142,18 @@ export async function sendAgain(id: string): Promise<Sent> {
   return sent("again", { exchange: id });
 }
 
-/**
- * Sends `decision` on the open permission request `request` of the comment or reply `id`. Throws
- * what `answerPermission()` of api/server.ts throws.
- */
 export async function permit(id: string, request: string, decision: Decision): Promise<void> {
   await answerPermission(id, request, decision);
 }
 
-/** Stops Claude Code's work in the thread `id`. Throws what `stopThread()` of api/server.ts throws. */
 export async function stop(id: string): Promise<void> {
   await stopThread(id);
 }
 
-/**
- * Takes the thread `id` off the page, its work stopped. Throws what `resolveThread()` of
- * api/server.ts throws.
- */
 export async function resolve(id: string): Promise<void> {
   await resolveThread(id);
 }
 
-/**
- * Takes each thread of `ids` off the page, all at once. Throws an Error that says how many of them
- * stay, and why the first of those failed, where any of them does, the rest taken off still.
- */
 export async function resolveAll(ids: string[]): Promise<void> {
   const results = await Promise.allSettled(ids.map((id) => resolveThread(id)));
   const failed = results.filter((result) => result.status === "rejected");

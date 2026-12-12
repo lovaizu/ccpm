@@ -24,10 +24,10 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<interface>`: each name a module offers to others, with everything a caller needs to call it
->   without reading its body: the types it takes and gives, and of the rest only what the types
->   don't say, such as what comes back when there's nothing to give, what else it changes, and each
->   way it refuses a call.
+> - `<interface>`: each name a module offers to others, with the types it takes and gives, and a
+>   doc comment only for the purpose, the intent, the reason for a choice, a policy, or a unit or a
+>   base, such as pixels or counted from 1, that the name can't carry as `widthPx` or `lineFrom1`
+>   does, never a behavior, such as what the name gives, refuses, or changes elsewhere.
 
 ## Body
 

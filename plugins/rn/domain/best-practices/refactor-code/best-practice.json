@@ -120,12 +120,13 @@
       "id": "N9",
       "about": "the whole",
       "what": "Where code looks wrong or roundabout, does it say why right there?",
-      "why": "A maintainer who doesn't know why odd code is there may straighten it and undo what it's there for, while a comment that says only what the code says is one more line to read past, as Fowler's smell Comments marks.",
+      "why": "A maintainer who doesn't know why odd code is there may straighten it and undo what it's there for, while a comment that states what the code does is one more place to change with it, as Fowler's smell Comments marks.",
       "items": [
        "Read the files that change most as a maintainer who knows the language but not the purpose, and mark code that looks wrong, roundabout, or more than it needs, such as a sleep before a retry or a copy of a list that nothing changes.",
        "For each mark, where a name of a few words can say the reason, extract the code into a function or a constant of that name, else find the reason in the commit that brought the line, such as by `git log -L 40,42:sync.py`, or in the decisions agreed for the code, and write it in a comment right there.",
        "Where none of these gives the reason, leave the code unchanged, and name the line in the `point` you end with, since a guessed reason misleads the next maintainer.",
-       "Remove each comment that says only what the code under it says plainly, or that holds code taken out of use, and correct each that says what the code no longer does."
+       "Remove each comment and doc comment that states a behavior, such as what the code does, gives, refuses, or changes elsewhere, or that holds code taken out of use, keep only the purpose, the intent, the reason for a choice, a policy, or, in a doc comment, a unit or a base that the name can't carry, and correct each that no longer holds.",
+       "Where a doc comment states a unit or a base, such as pixels or counted from 1, put it in the name, such as `widthPx` or `lineFrom1`, and remove it from the doc comment, keeping it there only where the name can't carry it, such as a field whose name a file format fixes, since the caller then reads it at each call."
       ]
      }
     ]

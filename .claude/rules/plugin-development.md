@@ -73,13 +73,7 @@ sequenceDiagram
 └── dev/                                what only the developers need, never installed
     ├── README.md                       how to build and check the plugins <Markdown>
     ├── images/                         the figures' style, and this document's figures <CSS, SVG>
-    ├── checks/                         what the plugins' checks share
-    │   ├── check.sh                    the entry of all the checks <POSIX sh>
-    │   ├── scripts/                    the scripts of each check <Python 3, POSIX sh>
-    │   ├── typescript/                 the TypeScript checks: their tools, settings, and lock
-    │   ├── python/                     the Python tools and their settings: pyproject.toml, uv.lock
-    │   ├── claude-code/                the Claude Code that checks the manifests, with its lock
-    │   └── mermaid/                    Mermaid's parser, with its lock, and the check that calls it
+    ├── checks/                         what the plugins' checks share, entered by check.sh and tests.sh
     └── <plugin>/                       one for each folder in plugins/
         ├── README.md                   how to build and check the plugin <Markdown>
         ├── product-vision.md           the plugin's product vision, where it keeps one <Markdown>
@@ -206,9 +200,8 @@ so the hooks live in the plugin's `hooks/hooks.json`.
 A plugin writes the files of its own run in these places. It writes what may be kept in the run's
 folder, `.<plugin>/<yyyymmdd>-<name>/` at the root of the repository or of the plugin's own
 worktree. It writes what it uses only while it runs in the system's temporary folder, under a name
-that starts with the plugin's, its tests' files included. That folder is the one
-`tempfile.gettempdir()` gives, and TMPDIR moves it. The plugin writes what must outlast an update in
-`${CLAUDE_PLUGIN_DATA}`. It writes nothing in `${CLAUDE_PLUGIN_ROOT}`.
+that starts with the plugin's, its tests' files included. The plugin writes what must outlast an
+update in `${CLAUDE_PLUGIN_DATA}`. It writes nothing in `${CLAUDE_PLUGIN_ROOT}`.
 
 A deliverable that a run makes for the user is not a file of the run. It lies where the
 repository's layout or the tool that reads it puts it.
@@ -364,9 +357,7 @@ caller does not care about spends their time on the plugin's job
 ### Read by those who did not make it
 
 An evaluator that did not make the work checks it first, in the place of the work's user, toward
-that user's aim. The evaluator puts each question of the checklist in `good`, with the lines that
-meet it, or in `more`, with `good_when`, by what that aim needs. `good_when` says what the user gets
-once the work is good, never how to make it.
+that user's aim. It says what the user gets once the work is good, never how to make it.
 Where the caller reads the whole work to approve it, such as a plan, no evaluator reads it first:
 the caller is its first reader.
 
@@ -414,9 +405,8 @@ how to fix the input. Where a role changes many things at once, it writes the pl
 script checks the plan before another applies it. Each constant of a script carries its reason
 beside it. The plugin's Python lies in `domain/scripts/`. Each script is a package there, run as
 `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/<script> ...`. Its `__main__.py` only starts the
-code: it puts `domain/scripts/` on the import path, and hands the code what lies outside the plugin,
-such as the host that runs git. Code that several scripts share is a module or a package beside
-them.
+code, and hands it what lies outside the plugin, such as the host that runs git. Code that several
+scripts share is a module or a package beside them.
 
 *When*: a plugin whose roles take a step that has one right result.
 
@@ -458,11 +448,10 @@ that depend on each other can't change or install alone.
 
 ## Test
 
-A plugin's code is checked on each push: the unit tests of its scripts, the static analysis of its
-code, and the coverage of every line and branch of it by the unit tests. Its prompts are checked by
-an end-to-end (E2E) run alone: the user runs a real request through the plugin, and the developer
-watches the run and proposes each fix with its cause. Its architecture's Test strategy sets the
-tools and the criteria. This section holds only what every plugin adds to them.
+A plugin's code is checked by machines on each push. Its prompts are checked by an end-to-end
+(E2E) run alone: the user runs a real request through the plugin, and the developer watches the run
+and proposes each fix with its cause. Its architecture's Test strategy sets the tools and the
+criteria. This section holds only what every plugin adds to them.
 
 *Why*: a script gives one right result for each input, so a unit test checks it whole and in a
 moment. A prompt's result varies from run to run, and a test that plays a prompt's part checks
@@ -472,7 +461,7 @@ scripts serve them.
 ### Each case a test with its Given, When, and Then
 
 Each test case is a pytest test of the plugin's code. Its docstring states its Given, When, and
-Then, a line each. A plugin's cases lie in `dev/<plugin>/tests/unit/`.
+Then, a line each.
 
 *Why*: the docstring says what the case holds in the words of the requirement, so a reader sees
 what breaks where it fails without reading its code.
@@ -485,12 +474,6 @@ the real thing gave, in the `recorded/` folder beside it, as record and replay d
 *Why*: a double that gives what the real thing never would passes a test that the real one fails.
 
 ## Release
-
-### The manifests checked
-
-Each plugin and the marketplace pass `claude plugin validate --strict`.
-
-*Why*: a malformed manifest fails every user at install.
 
 ### The version and the CHANGELOG
 

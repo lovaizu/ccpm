@@ -50,15 +50,16 @@ jobs:
           done
           node claude-code/node_modules/@anthropic-ai/claude-code/install.cjs
           echo "$PWD/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
-      # spot's E2E test, which dev/checks/check.sh runs, plays in this Chromium.
+      # spot's E2E test, which dev/checks/tests.sh runs, plays in this Chromium.
       - working-directory: dev/spot
         run: node_modules/.bin/playwright install --with-deps chromium
       - run: uv run --project dev/checks/python --no-sync sh dev/checks/check.sh
+      - run: uv run --project dev/checks/python --no-sync sh dev/checks/tests.sh
 
   # That plugins/spot/dist holds what spot's page builds from its source, from a clean install, as
   # users run the page from that folder and a person builds and commits it by hand. It runs here
-  # only, not before each push, so that a push takes no longer. intent-to-add makes git diff show a
-  # file that the build adds, and ignore-removal keeps a file that it removes in the diff too.
+  # only, not before each push, so that a push takes no longer. A file that the build adds or
+  # removes is a difference too.
   dist:
     runs-on: ubuntu-latest
     steps:

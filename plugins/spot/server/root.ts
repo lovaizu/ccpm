@@ -6,8 +6,7 @@ import { realpathSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 
 /**
- * Gives the top of the git repository that `folder` lies in, or `folder` itself where git finds no
- * repository there, as git then can't list its files, which scripts/tree.ts says.
+ * Outside a git repository, the folder itself, so that scripts/tree.ts says why git lists no file.
  */
 export function rootOf(folder: string = process.cwd()): string {
   const ran = Bun.spawnSync(["git", "rev-parse", "--show-toplevel"], { cwd: folder });
@@ -21,11 +20,6 @@ export class NoSuchFile extends Error {}
 /** The path leads outside the repository, by `..` or through a link. Its message says so. */
 export class Outside extends Error {}
 
-/**
- * Gives the real path, through any link, of the file at `path`, a path from the top of the
- * repository `folder`. Throws NoSuchFile where nothing lies at `path` or a folder does, and Outside
- * where it leads out of `folder`, so that a link can't lead the page outside the repository.
- */
 export function realPathOf(path: string, folder: string): string {
   const top = realpathSync(folder);
   let real: string;
@@ -40,16 +34,10 @@ export function realPathOf(path: string, folder: string): string {
   return real;
 }
 
-/** Gives the refusal of a request, with `status` and the text `spot: ` and `message`. */
 export function refusal(status: number, message: string): Response {
   return new Response(`spot: ${message}`, { status });
 }
 
-/**
- * Gives what `read` gives, such as the real path that realPathOf() gives, or, where it throws, the
- * refusal of the request for that file with the error's message: with 404 for NoSuchFile, and with
- * 403 for Outside. Any other error passes as it is.
- */
 export function realOrRefusal(read: () => string): string | Response {
   try {
     return read();

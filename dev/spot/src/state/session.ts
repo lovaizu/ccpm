@@ -1,6 +1,5 @@
 // What the page knows of the Claude Code session that spot serves, by the stream of the server's
-// events: whether its link to the session stands, made again once it ends, and what each event
-// brings.
+// events.
 import { createSignal } from "solid-js";
 import { events } from "../api/server";
 import { t } from "../i18n/language";
@@ -15,7 +14,6 @@ import { restoreView } from "./view";
 import { WrongMessage } from "../../../../plugins/spot/server/message";
 import { sessionOf, type Session } from "../../../../plugins/spot/server/session";
 
-/** The link to the session: being made, standing, or ended. */
 type Link = "connecting" | "open" | "lost";
 
 const [link, setLink] = createSignal<Link>("connecting");
@@ -107,33 +105,16 @@ async function follow(signal: AbortSignal): Promise<void> {
   }
 }
 
-/** Gives the link to the session as it stands now. */
 export { link };
 
-/**
- * Gives the session as the server last told it, tracked, or undefined before the link first
- * stands.
- */
 export { session };
 
-/** Gives spot's version, as its server tells it, or undefined until the stream stands. */
 export { version };
 
-/**
- * Has Claude Code run `/compact` or `/clear` in the session, as the user would type it, once the
- * session is idle, and resolves once it has run. Throws what `ask()` of commands.ts throws.
- */
 export async function upkeep(command: "compact" | "clear"): Promise<void> {
   await ask(command, {});
 }
 
-/**
- * Opens the stream of the server's events, keeping `link()` and `session()` up to date and handing
- * each event to the state that takes it, and notifies the user, with what to do, where the address
- * has no token, the server refuses it, an event can't be read, or the link ends. Once the link ends,
- * opens the stream again every 2 seconds, until the server takes it, refuses it, or sends an event
- * that the page can't read. Gives the function that closes the stream.
- */
 export function connect(): () => void {
   const stop = new AbortController();
   void follow(stop.signal);

@@ -1,5 +1,3 @@
-"""The unit cases of repository/worktree.py."""
-
 from __future__ import annotations
 
 import os
@@ -19,7 +17,6 @@ OTHER = "20261127-invoice-rules"
 
 @pytest.fixture
 def worktree(tmp_path: Any) -> str:
-    """The user's repository, checked out on the work's branch."""
     return rn_files.repository(str(tmp_path / "accounting"), "invoices")
 
 

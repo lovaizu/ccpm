@@ -1,5 +1,3 @@
-"""The unit cases of steering/record.py."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -31,7 +29,6 @@ def holding(stage: str | None = None, **fields: Any) -> dict[str, Any]:
 
 
 def told(next_: str) -> dict[str, Any]:
-    """An aim that keeps each task by its id and says what the command takes next."""
     held = rn_files.aim(rn_files.tasks())
     command(held)["next"] = next_
     return held
@@ -173,6 +170,56 @@ def test_an_aim_that_changes_a_stage_is_refused(held: str | None, given: str | N
         rn_files.target_of(aim)["stage"] = given
     with pytest.raises(Wrong, match="changes the stage of the solution"):
         taken_in(rn_files.steering(stage=held), aim, [])
+
+
+REWORDED = "A command that prints one invoice from a statement file."
+
+
+def test_an_aim_that_rewords_the_target_keeps_its_stage() -> None:
+    """Given a steering whose target is in the user's hands.
+    When an aim whose target in new words carries the stage trying is taken in.
+    Then the steering's target holds the new words at the stage trying, as a reworded target is
+    the same one."""
+    aim = rn_files.aim()
+    rn_files.target_of(aim).update(solution=REWORDED, stage="trying")
+    made, _ = taken_in(rn_files.steering(stage="trying"), aim, [])
+    assert rn_files.target_of(made) == {
+        "solution": REWORDED,
+        "assumptions": rn_files.target_of(aim)["assumptions"],
+        "target": True,
+        "stage": "trying",
+    }
+
+
+def test_a_reworded_target_at_another_stage_is_refused() -> None:
+    """Given a steering whose target is in the user's hands.
+    When an aim whose target in new words carries the stage enough is taken in.
+    Then Wrong is raised, naming the new words, and telling to give a target in new words the
+    stage of the target it rewords, or none for a new target."""
+    aim = rn_files.aim()
+    rn_files.target_of(aim).update(solution=REWORDED, stage="enough")
+    with pytest.raises(Wrong) as refused:
+        taken_in(rn_files.steering(stage="trying"), aim, [])
+    assert str(refused.value) == (
+        f"the aim changes the stage of the solution {REWORDED!r}; a stage is written by"
+        " `steering mark` alone, so give each solution's stage as the steering holds it, and a"
+        " target in new words the stage of the target it rewords, or none for a new target"
+    )
+
+
+def test_a_stage_on_new_words_with_no_target_mark_is_refused() -> None:
+    """Given a steering whose target is in the user's hands.
+    When an aim that keeps the solution at its stage with no target mark, and adds another in new
+    words at the same stage with no target mark, is taken in.
+    Then Wrong is raised, naming the new words, as only the target carries its stage into new
+    words."""
+    aim = rn_files.aim(target=False)
+    rn_files.target_of(aim)["stage"] = "trying"
+    aim["ost"]["opportunities"][1]["solutions"] = [
+        {"solution": REWORDED, "assumptions": ["x"], "stage": "trying"}
+    ]
+    with pytest.raises(Wrong, match=f"changes the stage of the solution {REWORDED!r}"):
+        taken_in(rn_files.steering(stage="trying"), aim, [])
 
 
 def test_a_first_aim_with_a_stage_is_refused() -> None:

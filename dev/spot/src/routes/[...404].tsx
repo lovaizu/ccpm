@@ -1,4 +1,3 @@
-// The page of an address that names no page of spot.
 import { t } from "../i18n/language";
 
 export default function NotFound() {

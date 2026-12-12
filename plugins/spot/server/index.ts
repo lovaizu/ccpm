@@ -1,13 +1,13 @@
 // spot's server: which answer each request gets, from the page on its address and from the mod on
 // the Unix socket, and when what it keeps is read and written. Run it with Bun in the session's
-// working folder, with the settings that settings.ts reads from the environment; it prints `ready`
-// and the page's address once both listen.
+// working folder, with the settings that settings.ts reads from the environment.
 import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { addressOf, HTML_PATH, htmlFileOf } from "./html";
 import { IMAGE_PATH, imageOf } from "./image";
+import { servedOnFirstFree } from "./ports";
 import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
 import { WrongMessage } from "./message";
@@ -197,11 +197,10 @@ function hold(
 ): Promise<Response> | undefined {
   if (pathname === "/api/commands") {
     return answerMessage(request, commandOf, (command) => {
-      const id = crypto.randomUUID();
       const held =
         command.command === "again"
           ? threads.sendAgain(command.params)
-          : { id, ...threads.take(id, command) };
+          : { id: command.id, ...threads.take(command.id, command) };
       relay.hold(held);
       return Response.json({ id: held.id }, { status: 202 });
     });
@@ -218,6 +217,7 @@ function hold(
 
 function servePage(
   settings: Settings,
+  port: number,
   relay: Relay,
   threads: Threads,
   undecided: Undecided,
@@ -228,7 +228,7 @@ function servePage(
   const expected = { host: "", token: settings.token };
   const server = Bun.serve({
     hostname: settings.address,
-    port: settings.port,
+    port,
     async fetch(request) {
       const { pathname } = new URL(request.url);
       // The mod's probe from inside a sandbox names no host that the guard expects.
@@ -270,9 +270,9 @@ function servePage(
     },
   });
   // Bun types the port as undefined for a server on a Unix socket, which this one isn't.
-  const port = server.port as number;
-  expected.host = pageHostOf({ ...settings, port });
-  return port;
+  const listened = server.port as number;
+  expected.host = pageHostOf(settings.address, listened);
+  return listened;
 }
 
 function tellThread(
@@ -301,12 +301,6 @@ function tellThread(
   return undefined;
 }
 
-/**
- * Opens the card of the mod's permission request, and answers once it ends: with `{ "decision":
- * "allow" }` or `{ "decision": "deny" }` where the page decided, `{}` where the request was settled
- * elsewhere, or at once where no thread holds its command. The mod waits on this answer, as the
- * engine counts none of a hook's wait on a call of its own against the hook's time.
- */
 function waitForDecision(
   request: Request,
   threads: Threads,
@@ -421,21 +415,19 @@ const kept: Kept = {
   keepPreferences: () => writePreferences(settings.data, kept.preferences),
 };
 const undecided: Undecided = new Map();
-const threads = new Threads(work.threads, (event, data) => {
+const threads = new Threads(work.threads, settings.working, (event, data) => {
   relay.tell(event, data);
   kept.keepWork();
 });
-// Where another program uses the first port, the server takes a free one, unless it starts again on
-// the port that a page left open links to.
-let port: number;
-try {
-  port = servePage(settings, relay, threads, undecided, kept, folder);
-} catch (error) {
-  if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
-  if (settings.isPortFixed) fail(`port ${settings.port} of ${settings.address} is in use`);
-  port = servePage({ ...settings, port: 0 }, relay, threads, undecided, kept, folder);
+// A server that starts again for a page left open, on the port that the page links to, takes that
+// port alone.
+const port = servedOnFirstFree(settings.ports, (tried) =>
+  servePage(settings, tried, relay, threads, undecided, kept, folder),
+);
+if (port === undefined) {
+  fail(`port ${settings.ports.join(", ")} of ${settings.address} is in use`);
 }
 serveMod(settings, relay, threads, undecided, kept);
 // The page reads a file again once it's told that the file changed.
 watchFiles(folder, (path) => relay.tell("changed", { path }));
-console.log(`ready http://${pageHostOf({ ...settings, port })}/`);
+console.log(`ready http://${pageHostOf(settings.address, port)}/`);
