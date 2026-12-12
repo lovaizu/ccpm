@@ -179,20 +179,28 @@ test("Given a request of another Host, when it asks for the page, then it is ref
   });
 });
 
-test("Given a comment from the page, when the server takes it and the mod pulls, then the page gets 202 with an id, the stream tells the thread, and the mod gets the comment under that id", async () => {
+const ID = "2a3a4134-3756-4e58-affd-083f7b3fa585";
+
+test("Given a comment from the page under its id, when the server takes it and the mod pulls, then the page gets 202 with the id, the stream tells the thread, and the mod gets the comment under that id", async () => {
   const server = await startServer(newRepository());
-  let id = "";
+  const id = ID;
+  let sent: unknown;
   const events = await eventsOf(server, 2, async () => {
     const response = await server.ask("/api/commands", {
       method: "POST",
-      ...json({ command: "comment", params: { path: "a.md", start: 1, end: 1, comment: "Why?" } }),
+      ...json({
+        id,
+        command: "comment",
+        params: { path: "a.md", start: 1, end: 1, comment: "Why?" },
+      }),
     });
-    id = ((await response.json()) as { id: string }).id;
+    sent = { status: response.status, body: await response.json() };
   });
   const pulled = await (await server.tell("/commands")).json();
   const again = await (await server.tell("/commands")).json();
   await server.stop();
-  expect([events[1], pulled, again]).toEqual([
+  expect([sent, events[1], pulled, again]).toEqual([
+    { status: 202, body: { id } },
     {
       event: "thread",
       data: {
@@ -350,11 +358,11 @@ test("Given a file of the repository, when it is written, then the stream tells 
 
 async function withComment(): Promise<{ server: Server; id: string }> {
   const server = await startServer(newRepository());
-  const response = await server.ask("/api/commands", {
+  await server.ask("/api/commands", {
     method: "POST",
-    ...json({ command: "comment", params: { path: "a.md", comment: "Why?" } }),
+    ...json({ id: ID, command: "comment", params: { path: "a.md", comment: "Why?" } }),
   });
-  return { server, id: ((await response.json()) as { id: string }).id };
+  return { server, id: ID };
 }
 
 test("Given a comment, when the mod tells its result, then the stream tells the result and the thread stays", async () => {
@@ -479,7 +487,7 @@ test("Given a comment whose work failed, when the page sends it again and the mo
     await server.tell("/endings", { method: "POST", ...json({ id, failed: "spot: it failed." }) });
     const response = await server.ask("/api/commands", {
       method: "POST",
-      ...json({ command: "again", params: { exchange: id } }),
+      ...json({ id, command: "again", params: { exchange: id } }),
     });
     sent = { status: response.status, body: await response.json() };
   });
@@ -500,7 +508,7 @@ test("Given a comment sent again, when the mod tells the session refused it, the
   await server.tell("/endings", { method: "POST", ...json({ id, stopped: true }) });
   await server.ask("/api/commands", {
     method: "POST",
-    ...json({ command: "again", params: { exchange: id } }),
+    ...json({ id, command: "again", params: { exchange: id } }),
   });
   const events = await refusedOf(server, id);
   expect(events.slice(1)).toEqual([
@@ -521,7 +529,7 @@ test("Given a comment still at work, when the page sends it again, then it is re
   const read = await answerOf(
     await server.ask("/api/commands", {
       method: "POST",
-      ...json({ command: "again", params: { exchange: id } }),
+      ...json({ id, command: "again", params: { exchange: id } }),
     }),
   );
   await server.stop();

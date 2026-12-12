@@ -1,4 +1,4 @@
-import { asked, replyWithId, settle } from "../../browser";
+import { asked, commandIdAt, reply, replyTimes, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
@@ -14,22 +14,23 @@ function fileOf(heading: string, paragraph: string): string {
   return [`# ${heading}`, "", paragraph, "", "```sh", "tidy --check", "```"].join("\n");
 }
 
-const FIRST = "00000000-0000-4000-8000-000000000001";
-const SECOND = "00000000-0000-4000-8000-000000000002";
-const THIRD = "00000000-0000-4000-8000-000000000003";
-const FOURTH = "00000000-0000-4000-8000-000000000004";
+// The page asks for the translation of each block in turn.
+const FIRST = 0;
+const SECOND = 1;
+const THIRD = 2;
+const FOURTH = 3;
 
 // FileMarkdown reads the address for its links, so it mounts under a router as on the page. A
 // function as `text` stands for an edit to the file on the disk reaching the page.
 async function show(
   text: string | (() => string),
-  ids = [FIRST, SECOND],
+  translations = 2,
   translated = true,
 ): Promise<HTMLElement> {
   setLanguage("en");
   flush();
   open();
-  for (const id of ids) replyWithId("POST /api/commands, tree", id);
+  replyTimes("POST /api/commands, tree", translations);
   const Router = createRouter({
     routes: [
       {
@@ -67,7 +68,7 @@ function shownBy(sheet: HTMLElement, selector: string): Array<[string | null, st
 }
 
 test("Given a Markdown file in Japanese on a page in English with translation off, when it opens, then its blocks show as written, and the page asks for no translation", async () => {
-  const sheet = await show(fileOf("原文", "そのまま読みます。"), [], false);
+  const sheet = await show(fileOf("原文", "そのまま読みます。"), 0, false);
   expect([shownBy(sheet, "h1"), shownBy(sheet, "p"), asked]).toEqual([
     [["1", "原文"]],
     [["3", "そのまま読みます。"]],
@@ -80,8 +81,8 @@ test("Given a Markdown file in Japanese on a page in English, when it opens, the
   const shown = [shownBy(sheet, "h1"), shownBy(sheet, "p")];
   const params = askedCommands();
   // So that no command waits into the next case.
-  settleResult(FIRST, { text: "Heading" });
-  settleResult(SECOND, { text: "Run `tidy` **now**." });
+  settleResult(commandIdAt(FIRST), { text: "Heading" });
+  settleResult(commandIdAt(SECOND), { text: "Run `tidy` **now**." });
   await settle();
   expect([shown, params]).toEqual([
     [[["1", "見出し"]], [["3", "tidy を今実行します。"]]],
@@ -91,8 +92,8 @@ test("Given a Markdown file in Japanese on a page in English, when it opens, the
 
 test("Given the translations of a Markdown file's heading and paragraph, when they come, then each block shows its translation, marks rendered, on the lines it comes from, and the code stays as written", async () => {
   const sheet = await show(fileOf("始め方", "`tidy` を**すぐ**実行します。"));
-  settleResult(FIRST, { text: "Heading" });
-  settleResult(SECOND, { text: "Run `tidy` **now**." });
+  settleResult(commandIdAt(FIRST), { text: "Heading" });
+  settleResult(commandIdAt(SECOND), { text: "Run `tidy` **now**." });
   await settle();
   flush();
   expect([
@@ -106,7 +107,7 @@ test("Given the translations of a Markdown file's heading and paragraph, when th
 
 test("Given the translation of a task of a list, when it comes, then the task's box stays before its translation", async () => {
   const sheet = await show("- [x] 確認する");
-  settleResult(FIRST, { text: "Check it" });
+  settleResult(commandIdAt(FIRST), { text: "Check it" });
   await settle();
   flush();
   expect([
@@ -128,12 +129,12 @@ test("Given the translation of a paragraph with a reference link and the file's 
       "",
       "[^b]: 二つ目。",
     ].join("\n"),
-    [FIRST, SECOND, THIRD, FOURTH],
+    4,
   );
-  settleResult(FIRST, { text: "Guide" });
-  settleResult(SECOND, { text: "Two[^b] and one[^a] of [the guide][guide]." });
-  settleResult(THIRD, { text: "The first." });
-  settleResult(FOURTH, { text: "The second." });
+  settleResult(commandIdAt(FIRST), { text: "Guide" });
+  settleResult(commandIdAt(SECOND), { text: "Two[^b] and one[^a] of [the guide][guide]." });
+  settleResult(commandIdAt(THIRD), { text: "The first." });
+  settleResult(commandIdAt(FOURTH), { text: "The second." });
   await settle();
   flush();
   const paragraph = sheet.querySelector<HTMLElement>('p[data-line="3"], [data-line="3"] p');
@@ -157,7 +158,7 @@ test("Given the translation of a paragraph with a reference link and the file's 
 test("Given the translation of an alert's first paragraph, when it comes, then the paragraph shows its translation, and the page asked for its words without the line that names the alert", async () => {
   const sheet = await show("> [!NOTE]\n> 先に読んでください。");
   const params = askedCommands();
-  settleResult(FIRST, { text: "Read this first." });
+  settleResult(commandIdAt(FIRST), { text: "Read this first." });
   await settle();
   flush();
   expect([params, shownBy(sheet, "p")]).toEqual([
@@ -170,7 +171,7 @@ test("Given the translation of an alert's first paragraph, when it comes, then t
 });
 
 test("Given a Markdown file in English on a page in English, when it opens, then its blocks show as written, and the page asks for no translation", async () => {
-  const sheet = await show(fileOf("Getting started", "Run `tidy` **now**."), []);
+  const sheet = await show(fileOf("Getting started", "Run `tidy` **now**."), 0);
   expect([shownBy(sheet, "h1"), shownBy(sheet, "p"), asked]).toEqual([
     [["1", "Getting started"]],
     [["3", "Run tidy now."]],
@@ -183,8 +184,8 @@ test("Given a Markdown file in Japanese whose paragraph holds an emoji's shortco
   await settle();
   flush();
   const params = askedCommands();
-  settleResult(FIRST, { text: "Celebration" });
-  settleResult(SECOND, { text: "It's done :tada:" });
+  settleResult(commandIdAt(FIRST), { text: "Celebration" });
+  settleResult(commandIdAt(SECOND), { text: "It's done :tada:" });
   await settle();
   flush();
   expect([params, shownBy(sheet, "p")]).toEqual([
@@ -216,10 +217,10 @@ test("Given a Markdown file in Japanese with a code block, a diagram, a formula,
       "| - |",
       "| 値 |",
     ].join("\n"),
-    [FIRST],
+    1,
   );
   const params = askedCommands();
-  settleResult(FIRST, { text: "A paragraph." });
+  settleResult(commandIdAt(FIRST), { text: "A paragraph." });
   await settle();
   flush();
   expect([
@@ -239,8 +240,8 @@ test("Given a Markdown file in Japanese with a code block, a diagram, a formula,
 
 test("Given the translation of a paragraph that reads as a list, when it comes, then the paragraph shows the translation's text as it stands, on the lines it comes from", async () => {
   const sheet = await show(fileOf("手順", "まず確認します。"));
-  settleResult(FIRST, { text: "Steps" });
-  settleResult(SECOND, { text: "1. Check it first." });
+  settleResult(commandIdAt(FIRST), { text: "Steps" });
+  settleResult(commandIdAt(SECOND), { text: "1. Check it first." });
   await settle();
   flush();
   expect([shownBy(sheet, "p"), sheet.querySelector("ol")]).toEqual([
@@ -252,18 +253,18 @@ test("Given the translation of a paragraph that reads as a list, when it comes, 
 test("Given a Markdown file in Japanese whose translations have come, when one of its paragraphs is edited, then the page asks for the translation of that paragraph alone, and each block left as it was shows its translation at once", async () => {
   const [text, setText] = createSignal(fileOf("編集", "前の段落です。"));
   const sheet = await show(text);
-  settleResult(FIRST, { text: "Editing" });
-  settleResult(SECOND, { text: "The paragraph before." });
+  settleResult(commandIdAt(FIRST), { text: "Editing" });
+  settleResult(commandIdAt(SECOND), { text: "The paragraph before." });
   await settle();
   flush();
   asked.length = 0;
-  replyWithId("POST /api/commands, tree", THIRD);
+  reply("POST /api/commands, tree");
   setText(fileOf("編集", "書き直した段落です。"));
   flush();
   await settle();
   const params = askedCommands();
   const shown = [shownBy(sheet, "h1"), shownBy(sheet, "p")];
-  settleResult(THIRD, { text: "The paragraph rewritten." });
+  settleResult(commandIdAt(THIRD), { text: "The paragraph rewritten." });
   await settle();
   flush();
   expect([params, shown, shownBy(sheet, "p")]).toEqual([

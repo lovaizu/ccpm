@@ -24,16 +24,21 @@ async function checked(response: Response): Promise<Response> {
   return response;
 }
 
-export async function send(command: string, params: Record<string, unknown>): Promise<string> {
+export async function send(
+  id: string,
+  command: string,
+  params: Record<string, unknown>,
+): Promise<void> {
   const response = await checked(
     await fetch("/api/commands", {
       method: "POST",
       headers: { ...headers(), "Content-Type": "application/json" },
-      body: JSON.stringify({ command, params }),
+      body: JSON.stringify({ id, command, params }),
     }),
   );
-  const { id } = (await response.json()) as { id: string };
-  return id;
+  // A response left unread holds its connection, and the browser opens six at most to the server,
+  // one of them the stream.
+  await response.text();
 }
 
 export async function resolveThread(id: string): Promise<void> {

@@ -1,6 +1,6 @@
 // The frame loads the file from spot's own server/html.ts, with the picker that it puts in, so
 // that the pick that the page hears is the one the browser would carry from the frame.
-import { asked, idOf, notices, reply, settle, TOKEN } from "../../browser";
+import { asked, commandIdAt, notices, reply, settle, TOKEN } from "../../browser";
 import { beforeEach, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -74,7 +74,7 @@ async function showDeck(lines: string[] = DECK): Promise<void> {
   page = await mount(() =>
     createComponent(FileView, { path: "docs/deck.html", onDiff: false, onClose: () => {} }),
   );
-  settleResult(idOf("POST /api/commands, tree"), { lines });
+  settleResult(commandIdAt(-1), { lines });
   await after(() => {});
   postsAsTheFrame();
 }
@@ -108,7 +108,7 @@ async function changeDeck(text: string): Promise<void> {
   writeFileSync(join(top, "docs", "deck.html"), text);
   reply("POST /api/commands, tree");
   await after(() => markChanged("docs/deck.html"));
-  settleResult(idOf("POST /api/commands, tree"), { lines: text.split("\n").slice(0, -1) });
+  settleResult(commandIdAt(-1), { lines: text.split("\n").slice(0, -1) });
   await after(() => {});
 }
 

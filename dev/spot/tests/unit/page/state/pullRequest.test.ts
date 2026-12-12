@@ -1,4 +1,4 @@
-import { asked, idOf, reply, settle } from "../browser";
+import { asked, commandIdAt, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { open, settle as settleResult } from "../../../../src/state/commands";
@@ -8,7 +8,6 @@ import { rejected } from "../../thrown";
 import { withResult } from "../results";
 
 const BASE = "0123456789abcdef0123456789abcdef01234567";
-const TREE = idOf("POST /api/commands, tree");
 
 function changed(): void {
   markChanged("src/pr.ts");
@@ -53,9 +52,9 @@ test("Given changes while the pull request is asked, when the page asks at each,
   const third = pullRequest();
   asked.length = 0;
   reply("POST /api/commands, tree");
-  settleResult(TREE, { base: BASE, paths: ["a.ts"] });
+  settleResult(commandIdAt(0), { base: BASE, paths: ["a.ts"] });
   await settle();
-  settleResult(TREE, { base: BASE, paths: ["a.ts", "b.ts"] });
+  settleResult(commandIdAt(1), { base: BASE, paths: ["a.ts", "b.ts"] });
   const last = { base: BASE, paths: ["a.ts", "b.ts"] };
   expect([await first, await second, await third, asked.length]).toEqual([
     { base: BASE, paths: ["a.ts"] },
