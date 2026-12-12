@@ -187,7 +187,8 @@
   "flow": {
    "type": "object",
    "required": [
-    "stages"
+    "stages",
+    "words"
    ],
    "additionalProperties": false,
    "properties": {
@@ -202,6 +203,10 @@
     "at": {
      "description": "The stage where the work stands, which steering alone moves on; absent once the flow has ended.",
      "$ref": "#/definitions/stage/properties/stage"
+    },
+    "words": {
+     "description": "The words that steering builds the line for the user from, in the language of the talk, as the last aim that gave the flow gave them.",
+     "$ref": "#/definitions/words"
     }
    }
   },
@@ -236,6 +241,87 @@
      "const": true
     }
    }
+  },
+  "words": {
+   "type": "object",
+   "required": [
+    "stages",
+    "waiting",
+    "none"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "stages": {
+     "description": "Each stage's name, as the line names it.",
+     "type": "object",
+     "required": [
+      "hearing",
+      "requirements",
+      "design",
+      "development-and-tests",
+      "refactoring",
+      "inspection"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "hearing": {
+       "$ref": "#/definitions/said"
+      },
+      "requirements": {
+       "$ref": "#/definitions/said"
+      },
+      "design": {
+       "$ref": "#/definitions/said"
+      },
+      "development-and-tests": {
+       "$ref": "#/definitions/said"
+      },
+      "refactoring": {
+       "$ref": "#/definitions/said"
+      },
+      "inspection": {
+       "$ref": "#/definitions/said"
+      }
+     }
+    },
+    "waiting": {
+     "description": "What the line says waits on the user in each stage that can wait on their word: their agreement at the hearing, or their word on what they try or read.",
+     "type": "object",
+     "required": [
+      "hearing",
+      "requirements",
+      "design",
+      "development-and-tests",
+      "refactoring"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "hearing": {
+       "$ref": "#/definitions/said"
+      },
+      "requirements": {
+       "$ref": "#/definitions/said"
+      },
+      "design": {
+       "$ref": "#/definitions/said"
+      },
+      "development-and-tests": {
+       "$ref": "#/definitions/said"
+      },
+      "refactoring": {
+       "$ref": "#/definitions/said"
+      }
+     }
+    },
+    "none": {
+     "description": "What the line says while nothing waits on the user.",
+     "$ref": "#/definitions/said"
+    }
+   }
+  },
+  "said": {
+   "type": "string",
+   "minLength": 1
   }
  }
 }

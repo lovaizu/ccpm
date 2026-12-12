@@ -1,5 +1,5 @@
-"""How the user is told where the work stands in its flow, in the line that each message of the
-orchestrator's carries as given."""
+"""How the line that tells the user where the work stands is built from its flow's words, the line
+that each message of the orchestrator's carries as given."""
 
 from __future__ import annotations
 
