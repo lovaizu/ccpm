@@ -19,7 +19,22 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "008",
+      "task": "In dev/rn/architecture.md, rewrite the Strategy line on planning the tree, the tasks, and the decisions again from the work's facts [P1.2, P4.1], whose one sentence packs the occasions, the intent, and the Over, so that a reader follows it at one reading, changing none of what it says.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "009",
+      "task": "In plugins/rn/domain/orchestrator.md's rule on decisions, replace the example 'such as the user's seeing the README once made after they saw it' with one a reader sees at once is a decision carried out, or drop it where the rule reads clearly without it, changing none of what the rule says.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #219.",
@@ -29,7 +44,8 @@
     "The script's change stays only as much as planning again needs: `steering aim` takes a target whose words changed as a rename when it carries the target mark and the stage that the steering holds on its target; a target in new words with no stage is a new target. Only `steering mark` writes a stage.",
     "The user checks the script by unit tests, and the rule by reading it.",
     "The user agreed to the design in dev/rn/architecture.md: the orchestrator plans the tree, the tasks, and the decisions each again from the work's facts and gives the aim the whole plan; each need stays for the user to decide; P2.1's and P3.3's lines stay as main holds them. The rule and the script follow it.",
-    "orchestrator.md's 'How you lead' sentence on what the user named or decided now says it stays till they change it or the work carries it out, as the rule on decisions would contradict it otherwise; the user hears this at the hand-over."
+    "orchestrator.md's 'How you lead' sentence on what the user named or decided says it stays till they change it or the work carries it out, as the rule on decisions would contradict it otherwise.",
+    "Whether the work keeps the decisions from growing over a long work is checked by the user after the merge, in the next rn work, not in this pull request; the user's word that the readability mends read well makes the target enough."
   ],
   "rn": "0.16.0"
 }
