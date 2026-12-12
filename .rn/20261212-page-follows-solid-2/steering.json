@@ -22,7 +22,9 @@
     {
       "id": "001",
       "task": "Write in dev/spot/architecture.md's Decisions the three decisions agreed: a thread from the server goes into the store by reconcile by id, so a message that didn't change keeps its element; the comment form stays the same while it's open, and only its place follows the file's lines; and the page uses Solid 2's own way for each part that issue #227 names, each in the form of the decisions there with what it's chosen over.",
-      "kind": "architecture"
+      "kind": "architecture",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "002",
