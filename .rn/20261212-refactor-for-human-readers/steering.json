@@ -35,7 +35,8 @@
     "Both refactor best practices name people as their readers.",
     "The know-how of the refactor best practices, each condition's why and its sources, states how much people take in at once without strain, from the field with sources, such as working memory's limit of about four chunks (Cowan), cognitive load theory (Sweller), and plain-language sentence length, written so that it holds for prose, figures, and code alike, never naming a symptom such as a figure's lines or an arrow's length.",
     "The step that lets a refactoring change a place only where a reader would misread or guess also lets it change each place that makes a reader read what their aim doesn't need, what AI writes too much of, and leaves each other place as it stands, so that no change burdens reviewers for nothing.",
-    "The work doesn't aim at #230's figures being split; the user judges the trial by reading it. The refactorer's two points on the trial copy go to #230 when it resumes, not to #240."
+    "The work doesn't aim at #230's figures being split; the user judges the trial by reading it. The refactorer's two points on the trial copy go to #230 when it resumes, not to #240.",
+    "The best practices take only three changes: people as the readers, the measure of people's cognitive load with its sources, for sentences, documents, figures, and code alike, and the change scope fitted to refactoring's purpose. Nothing else is added; if the trial doesn't improve with these, nothing more is added to mend it."
   ],
   "rn": "0.16.0"
 }
