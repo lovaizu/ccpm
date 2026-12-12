@@ -6,13 +6,16 @@ from __future__ import annotations
 import os
 from typing import Any
 
+import pytest
 from private_bench import (
+    GH_LOGIN,
     LESSON,
     LESSON_LINE,
     YEN,
     YEN_LINE,
     clone_of,
     computer,
+    github_asking_a_login,
     on_github,
     records,
     unreachable,
@@ -35,6 +38,22 @@ def test_sync_clones_the_empty_private_repository_and_gives_github_an_empty_inde
     desktop = computer(github, str(tmp_path), "desktop")
     assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n", "")
     assert on_github(github, "knowledge/index.md") == ""
+
+
+def test_sync_clones_with_the_login_of_gh_on_a_computer_whose_git_keeps_none(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+):
+    """Given GitHub asking git for a login, gh logged in, and a computer that never ran pair and
+    whose git keeps no login for GitHub
+    When records runs `repository sync` there
+    Then the clone is made, its folder printed, and GitHub got gh's login"""
+    github, programs = github_asking_a_login(str(tmp_path))
+    monkeypatch.setenv("PATH", programs + os.pathsep + os.environ["PATH"])
+    monkeypatch.setenv("GIT_TERMINAL_PROMPT", "0")
+    desktop = computer(github, str(tmp_path), "desktop")
+    code, printed, _ = records(desktop, "repository", "sync")
+    assert (code, printed) == (0, clone_of(desktop) + "\n")
+    assert _read(os.path.join(str(tmp_path), "login")) == GH_LOGIN
 
 
 def test_sync_takes_in_the_lessons_that_another_computer_kept_since_its_last(

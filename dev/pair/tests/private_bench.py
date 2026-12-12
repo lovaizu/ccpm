@@ -7,6 +7,7 @@ from __future__ import annotations
 import io
 import os
 import subprocess
+import sys
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -52,6 +53,45 @@ def github(folder: str) -> str:
     os.makedirs(bare)
     _git(bare, "init", "--quiet", "--bare", "--initial-branch=main")
     return base
+
+
+GH_LOGIN = "login-of-gh"
+
+
+def github_asking_a_login(folder: str) -> tuple[str, str]:
+    """GitHub as git reaches it over HTTPS, asking for a login before it lists the repository, and
+    gh logged in to it, on a computer whose git keeps no login for GitHub. Gives where GitHub
+    serves, and the folder to put first on PATH; GitHub writes the login it got to `login` in
+    `folder`."""
+    programs = os.path.join(folder, "programs")
+    os.makedirs(programs)
+    _program(
+        programs,
+        "gh",
+        "import sys\n"
+        "sys.stdin.read()\n"
+        f"print('username=x-access-token\\npassword={GH_LOGIN}\\n')\n",
+    )
+    login = os.path.join(folder, "login")
+    _program(
+        programs,
+        "git-remote-asking",
+        "import subprocess, sys\n"
+        "for line in sys.stdin:\n"
+        "    if line.startswith('capabilities'):\n"
+        "        print('fetch\\n', flush=True)\n"
+        "    elif line.startswith('list'):\n"
+        "        asked = subprocess.run(['git', 'credential', 'fill'],"
+        " input=f'url={sys.argv[2]}\\n\\n', capture_output=True, text=True)\n"
+        "        if asked.returncode:\n"
+        "            sys.exit(asked.stderr)\n"
+        f"        with open({login!r}, 'w') as f:\n"
+        "            f.write(dict(l.split('=', 1) for l in asked.stdout.split())['password'])\n"
+        "        print('', flush=True)\n"
+        "    else:\n"
+        "        break\n",
+    )
+    return "asking::https://github.com", programs
 
 
 def computer(github: str, folder: str, name: str) -> Outside:
@@ -170,3 +210,10 @@ def _bare(github: str) -> str:
 
 def _git(folder: str, *args: str) -> None:
     subprocess.run(["git", *args], cwd=folder, capture_output=True, text=True, check=True)
+
+
+def _program(folder: str, name: str, body: str) -> None:
+    path = os.path.join(folder, name)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(f"#!{sys.executable}\n{body}")
+    os.chmod(path, 0o755)

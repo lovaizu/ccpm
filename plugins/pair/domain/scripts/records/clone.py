@@ -76,11 +76,10 @@ def send(folder: str) -> str | None:
 
 def _clone(url: str, folder: str) -> None:
     os.makedirs(os.path.dirname(folder), exist_ok=True)
-    _must(os.path.dirname(folder), "clone", "--quiet", url, folder)
+    login = ("--config", f"{_HELPER}=", "--config", f"{_HELPER}=!gh auth git-credential")
+    _must(os.path.dirname(folder), "clone", "--quiet", url, folder, *login)
     # GitHub's repository, as the user made it, is empty, and has no branch yet.
     _must(folder, "symbolic-ref", "HEAD", f"refs/heads/{_BRANCH}")
-    _must(folder, "config", _HELPER, "")
-    _must(folder, "config", "--add", _HELPER, "!gh auth git-credential")
 
 
 def _must(folder: str, *args: str) -> str:
