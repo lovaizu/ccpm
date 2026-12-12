@@ -7,6 +7,7 @@ import {
   TreeItemLabel,
   treeFromPaths,
   type TreeItemData,
+  type TreeItemState,
 } from "@ui-sdk/solid/tree";
 import { For, Match, type ParentProps, Show, Switch } from "solid-js";
 import Dot from "./Dot";
@@ -76,11 +77,18 @@ function Rows(props: { items: TreeItemData[]; ends: RowEnds }) {
           {/* The focused row's ring reaches over the rows beside it, so the row lies above them,
               where none covers its ring. */}
           <TreeItemLabel class="rounded-control data-current:bg-hover data-current:font-semibold [[data-slot=tree-item]:focus-visible>&]:relative [[data-slot=tree-item]:focus-visible>&]:z-1">
-            <Show when={item.children}>
-              <TreeItemIndicator />
-            </Show>
-            <span>{item.label}</span>
-            <RowEnd value={item.value} ends={props.ends} />
+            {(state: TreeItemState) => (
+              <>
+                <Show when={item.children}>
+                  <TreeItemIndicator />
+                </Show>
+                <span>{item.label}</span>
+                {/* An open folder's items show their own marks, so the folder's would repeat them. */}
+                <Show when={!state.expanded}>
+                  <RowEnd value={item.value} ends={props.ends} />
+                </Show>
+              </>
+            )}
           </TreeItemLabel>
           <Show when={item.children}>
             {(children) => (
