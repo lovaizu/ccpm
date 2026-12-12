@@ -31,14 +31,6 @@
   },
   "tasks": [
     {
-      "id": "008",
-      "task": "Make, by TDD with unit tests under dev/pair, the sessions script and the notice hook as dev/pair/architecture.md decides: a piece's session started and stopped in herdr where the user has it and as a background session of Claude Code with its worktree where they don't, each word given to it as its user's own input, and each turn's start and end in a piece's session kept on the computer and reaching pair's conversation at once, waking it while its talk goes on, so that a wait of any session reaches pair at once.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "009",
       "task": "Write pair's orchestrator and evaluator and the skills up and dn as dev/pair/architecture.md decides: pair stands in the user's place toward each piece through rn, picks the relay up from the records at any start, brings the user only their own decisions one at a time, proposes each lesson with its case and keeps it once agreed, brings in once what the user taught Claude Code before as one list they agree to, and stops each piece whole at /pair:dn.",
       "kind": "prompt",

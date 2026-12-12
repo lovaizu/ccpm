@@ -116,13 +116,17 @@ def test_a_turns_end_with_a_change_not_committed_records_that_the_piece_waits_un
     """Given a piece whose session runs on the desktop, its worktree holding a change not
     committed
     When a turn of its session ends with nothing in flight
-    Then GitHub's record says the piece waits on its user with something unpushed"""
+    Then the hook exits 0 saying nothing, GitHub's record says the piece waits on its user with
+    something unpushed, and a wait gives the turn's end with the session's last message"""
     records(_desktop(shop, github), "piece", "take", SHOP, BRANCH)
     _pushed(shop)
     with open(os.path.join(_worktree(shop), "invoice.py"), "w", encoding="utf-8") as f:
         f.write("print('invoice')\n")
-    _keep(shop, github, "Stop")
+    assert _keep(shop, github, "Stop") == (0, "", "")
     assert on_github(github, RECORD) == record_of("desktop", waiting=True, pushed=False)
+    assert _wait(shop) == [
+        {"repository": SHOP, "branch": BRANCH, "turn": "end", "waits": True, "message": "ready"}
+    ]
 
 
 def test_a_turns_end_with_background_work_in_flight_keeps_a_notice_that_it_doesnt_wait(
