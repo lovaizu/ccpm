@@ -11,7 +11,8 @@ export type Look = "document" | "compact";
 const ENDS = "[&>:last-child]:mb-0 [&>:last-child>:last-child>:last-child]:mb-0";
 const STARTS = "[&>:first-child]:mt-0 [&>:first-child>:last-child>:first-child]:mt-0";
 
-const ADDED_WORDS = "bg-tip/20 no-underline";
+// Code among added words would hide their ground under its own.
+const ADDED_WORDS = "bg-tip/20 no-underline [&_code]:bg-transparent";
 
 // What both looks share, by the element's kind: its tag name, or a name for one kind of it.
 const SHARED: Record<string, string> = {
