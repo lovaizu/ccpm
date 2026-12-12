@@ -1,5 +1,6 @@
 // How the page reads the unified diff of a file as git writes it.
 
+/** `old` and `new` count lines from 1 on each side. */
 type PatchLine = {
   kind: "removed" | "added" | "unchanged";
   old: number;
@@ -7,6 +8,7 @@ type PatchLine = {
   text: string;
 };
 
+/** `old` and `new` count lines from 1 on each side. */
 export type Hunk = { old: number; new: number; lines: PatchLine[] };
 
 // git leaves out a count of 1.

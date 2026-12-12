@@ -19,7 +19,12 @@ export type Said = { text: string } | { questions: Question[] };
 export type Message = { id: string } & Said;
 
 /** A cell of a table in a rendered Markdown file, its texts as the page shows them. */
-export type Cell = { column: number; header: string; text: string };
+export type Cell = {
+  /** Counted from 1. */
+  column: number;
+  header: string;
+  text: string;
+};
 
 /**
  * The side of the pull request's diff that lines are on: `old`, the file where the branch left the
@@ -33,7 +38,15 @@ export type Side = (typeof SIDES)[number];
  * The lines a thread is on: with `side`, where they're lines of the pull request's diff, counted on
  * that side; with `cell`, where it's on one cell of the table's row that its one line holds.
  */
-export type Lines = { start: number; end: number; side?: Side; cell?: Cell; text?: string };
+export type Lines = {
+  /** Counted from 1. */
+  start: number;
+  /** Counted from 1. */
+  end: number;
+  side?: Side;
+  cell?: Cell;
+  text?: string;
+};
 
 // `after` keeps where the card came among its worker's messages, which a list of its own loses.
 type PermissionCard = Permission & { after: number };

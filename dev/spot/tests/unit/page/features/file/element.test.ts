@@ -1,7 +1,7 @@
 import "../../browser";
 import { expect, test } from "bun:test";
 import {
-  elementOf,
+  elementLineFrom1Of,
   elementsOf,
   leavesShownIn,
   markedOf,
@@ -69,33 +69,37 @@ test("Given a plain-text file of two paragraphs, when its rendered elements are 
 const elements = elementsOf(TEXT);
 
 test("Given a thread on the whole file, when the element it lies beside is asked, then it's the file's header", () => {
-  expect(elementOf(undefined, 15, elements)).toBe(0);
+  expect(elementLineFrom1Of(undefined, 15, elements)).toBe(0);
 });
 
 test("Given a thread on lines in the source view, when the element it lies beside is asked, then it's its last line, or the file's last where the file grew shorter", () => {
   expect([
-    elementOf({ start: 2, end: 4 }, 15, undefined),
-    elementOf({ start: 2, end: 20 }, 15, undefined),
+    elementLineFrom1Of({ start: 2, end: 4 }, 15, undefined),
+    elementLineFrom1Of({ start: 2, end: 20 }, 15, undefined),
   ]).toEqual([4, 15]);
 });
 
 test("Given threads in the rendered view, when the elements they lie beside are asked, then the element that holds the line, the one before a blank line, and the first for a line above all", () => {
   expect([
-    elementOf({ start: 4, end: 4 }, 15, elements),
-    elementOf({ start: 5, end: 5 }, 15, elements),
-    elementOf({ start: 8, end: 8 }, 15, elements),
-    elementOf({ start: 1, end: 1 }, 15, [{ lines: { start: 3, end: 3 }, at: 3 }]),
+    elementLineFrom1Of({ start: 4, end: 4 }, 15, elements),
+    elementLineFrom1Of({ start: 5, end: 5 }, 15, elements),
+    elementLineFrom1Of({ start: 8, end: 8 }, 15, elements),
+    elementLineFrom1Of({ start: 1, end: 1 }, 15, [{ lines: { start: 3, end: 3 }, at: 3 }]),
   ]).toEqual([3, 3, 8, 3]);
 });
 
 test("Given a thread on a cell in the rendered view, when the element it lies beside is asked, then it's the cell's own line", () => {
   expect(
-    elementOf({ start: 4, end: 4, cell: { column: 1, header: "", text: "" } }, 15, elements),
+    elementLineFrom1Of(
+      { start: 4, end: 4, cell: { column: 1, header: "", text: "" } },
+      15,
+      elements,
+    ),
   ).toBe(4);
 });
 
 test("Given a rendered file that holds no element, when the element of a thread on lines is asked, then it's the header", () => {
-  expect(elementOf({ start: 1, end: 1 }, 1, [])).toBe(0);
+  expect(elementLineFrom1Of({ start: 1, end: 1 }, 1, [])).toBe(0);
 });
 
 test("Given a thread open beside its element, when the lines the file marks are asked, then from its first line, or the element where it lies above, to the element, the cell kept", () => {

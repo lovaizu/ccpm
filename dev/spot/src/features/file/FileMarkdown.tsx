@@ -6,7 +6,7 @@ import type { Code } from "mdast";
 import { createEffect, For, type ParentProps, Show } from "solid-js";
 import CodeBlock from "../../elements/CodeBlock";
 import Hint from "../../elements/Hint";
-import { codeStartOf, drawingOf, type Leaf, linesOf } from "../../elements/leaves";
+import { codeStartFrom1Of, drawingOf, type Leaf, linesFrom1Of } from "../../elements/leaves";
 import { namedIn } from "../../elements/links";
 import Markdown, {
   type ShowCell,
@@ -43,7 +43,7 @@ function CodeLines(props: {
           return (
             <Pickable
               kind="code"
-              lines={{ start: number(), end: number() }}
+              linesFrom1={{ start: number(), end: number() }}
               selected={props.isSelected(number())}
               onPick={(event) => props.onPick(linesOf(number(), event.shiftKey, props.first))}
             >
@@ -85,32 +85,38 @@ export function PickedMarkdown(props: {
       <CodeLines
         language={code.lang ?? ""}
         code={code.value}
-        first={codeStartOf(code, props.text)}
+        first={codeStartFrom1Of(code, props.text)}
         isSelected={(line) => isSelected({ start: line, end: line })}
         onPick={pick}
       />
     </>
   );
   const image: ShowImage = (shown) => <FileImage {...shown} />;
-  const cell: ShowCell = ({ line, column, header, text }, rendered) => (
+  const cell: ShowCell = ({ lineFrom1, columnFrom1, header, text }, rendered) => (
     <Pickable
       kind="cell"
-      lines={{ start: line, end: line }}
-      selected={onSide()?.cell?.column === column && onSide()?.start === line}
-      onPick={() => pick({ start: line, end: line, cell: { column, header, text } })}
+      linesFrom1={{ start: lineFrom1, end: lineFrom1 }}
+      selected={onSide()?.cell?.column === columnFrom1 && onSide()?.start === lineFrom1}
+      onPick={() =>
+        pick({
+          start: lineFrom1,
+          end: lineFrom1,
+          cell: { column: columnFrom1, header, text },
+        })
+      }
     >
       {rendered()}
     </Pickable>
   );
   const block = (leaf: Leaf, rendered: () => JSX.Element): JSX.Element => {
-    const range = linesOf(leaf);
+    const range = linesFrom1Of(leaf);
     const shown =
       leaf.type === "code" && drawingOf(leaf) === undefined ? (
         codeOf(leaf)
       ) : (
         <Pickable
           kind="block"
-          lines={range}
+          linesFrom1={range}
           selected={isSelected(range)}
           onPick={() => pick(range)}
         >

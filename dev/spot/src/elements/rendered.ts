@@ -38,8 +38,8 @@ export type AlertKind = "note" | "tip" | "important" | "warning" | "caution";
  */
 export type Mark =
   | { kind: "leaf"; leaf: Leaf; tight: boolean; inside: boolean }
-  | { kind: "item"; start: { line: number; column: number } }
-  | { kind: "cell"; line: number; column: number; header: string; text: string }
+  | { kind: "item"; startFrom1: { line: number; column: number } }
+  | { kind: "cell"; lineFrom1: number; columnFrom1: number; header: string; text: string }
   | { kind: "formula"; tex: string }
   | { kind: "alert"; alert: AlertKind };
 
@@ -167,8 +167,8 @@ function handlersOf(
         if (target === undefined) return;
         mark(target, {
           kind: "cell",
-          line: node.position?.start.line ?? 1,
-          column: index + 1,
+          lineFrom1: node.position?.start.line ?? 1,
+          columnFrom1: index + 1,
           header: toString(header?.children[index]),
           text: toString(cell),
         });
@@ -219,13 +219,13 @@ function handlersOf(
         children: state.wrap(results, true),
       };
       state.patch(node, element);
-      const start = {
+      const startFrom1 = {
         line:
           node.position?.start.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
         column:
           node.position?.start.column ?? /* istanbul ignore next -- treeOf() places each node */ 1,
       };
-      return state.applyData(node, mark(element, { kind: "item", start }));
+      return state.applyData(node, mark(element, { kind: "item", startFrom1 }));
     },
     blockquote: (state: State, node: Blockquote) => {
       const element = defaultHandlers.blockquote(state, node);

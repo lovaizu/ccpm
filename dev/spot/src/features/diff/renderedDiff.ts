@@ -1,7 +1,7 @@
 // Which blocks the diff of a Markdown file shows rendered, in their order down the page, and which
 // of them a comment or a thread on lines of a side lies beside.
 import type { Nodes } from "mdast";
-import { type Leaf, linesOf, treeOf } from "../../elements/leaves";
+import { type Leaf, linesFrom1Of, treeOf } from "../../elements/leaves";
 import type { LineRange } from "../../state/feedback";
 import type { Diff } from "../../state/pullRequest";
 import { elementsOf, leavesShownIn, markedOf } from "../file/element";
@@ -16,7 +16,7 @@ export type DiffElement = {
   at: number;
 };
 
-type Start = { line: number; column: number };
+type StartFrom1 = { line: number; column: number };
 
 /**
  * `removedAt` takes the first line of a block of the new side, or undefined for the blocks removed
@@ -27,7 +27,7 @@ type Start = { line: number; column: number };
  */
 export type RenderedDiff = {
   removedAt: (line: number | undefined) => string[];
-  removedBeforeItem: (start: Start) => string[];
+  removedBeforeItem: (start: StartFrom1) => string[];
   isAdded: (lines: { start: number; end: number }) => boolean;
   elements: DiffElement[];
 };
@@ -43,7 +43,7 @@ function itemColumnsIn(node: Nodes, columns = new Map<number, number>()): Map<nu
   // Set after the items within it, so that the outermost one stays.
   if (node.type === "listItem") {
     columns.set(
-      linesOf(node).start,
+      linesFrom1Of(node).start,
       node.position?.start.column ?? /* istanbul ignore next -- treeOf() places each node */ 1,
     );
   }
@@ -84,14 +84,14 @@ function runsOf(hunks: Hunk[], sides: Sides, newLeaves: Leaf[]): Run[] {
   const runs: Run[] = [];
   let open: Run | undefined;
   for (const leaf of leavesShownIn(sides.old)) {
-    const { start, end } = linesOf(leaf);
+    const { start, end } = linesFrom1Of(leaf);
     if (!holdsAny(removed, start, end)) {
       open = undefined;
       continue;
     }
     const line = newLineOf(hunks, start);
-    const next = newLeaves.find((each) => linesOf(each).end >= line);
-    const before = next === undefined ? undefined : linesOf(next).start;
+    const next = newLeaves.find((each) => linesFrom1Of(each).end >= line);
+    const before = next === undefined ? undefined : linesFrom1Of(next).start;
     if (open !== undefined && open.before === before) {
       open.end = end;
       continue;
@@ -135,12 +135,11 @@ export function renderedDiffOf(diff: string, sides: Sides): RenderedDiff {
 }
 
 /**
- * Gives the element counted from 1 down `elements`. On the new side, lines that no element holds
- * lie beside the last element before them, as a blank line between two lies in none. 0 is the
- * file's header, for lines that no element of their side holds, as once a fix has put a removed
- * line back.
+ * On the new side, lines that no element holds lie beside the last element before them, as a blank
+ * line between two lies in none. 0 is the file's header, for lines that no element of their side
+ * holds, as once a fix has put a removed line back.
  */
-export function elementOnDiff(elements: DiffElement[], lines: LineRange | undefined): number {
+export function elementFrom1OnDiff(elements: DiffElement[], lines: LineRange | undefined): number {
   if (lines === undefined) return 0;
   const line = lines.end;
   const onSide = elements
@@ -158,6 +157,6 @@ export function markedOnDiff(
   lines: LineRange | undefined,
 ): LineRange | undefined {
   if (lines === undefined || lines.cell !== undefined) return lines;
-  const element = elements[elementOnDiff(elements, lines) - 1];
+  const element = elements[elementFrom1OnDiff(elements, lines) - 1];
   return element === undefined ? lines : markedOf(lines, element.at);
 }

@@ -2,8 +2,8 @@
 // there names its source lines, and the place in the file of the script that picks it.
 
 /**
- * Where an element starts in its file's source, counted as parse5 counts it, as the page's
- * features/file/htmlLines.ts reads it. The name is also in picker.ts.
+ * Where an element starts in its file's source, its line and column each counted from 1, as parse5
+ * counts them and the page's features/file/htmlLines.ts reads them. The name is also in picker.ts.
  */
 export const MARK = "data-spot-at";
 

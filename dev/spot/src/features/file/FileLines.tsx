@@ -35,7 +35,7 @@ export default function FileLines(props: {
               return (
                 <li class="relative">
                   <Pickable
-                    lines={{ start: number, end: number }}
+                    linesFrom1={{ start: number, end: number }}
                     selected={isSelected(number)}
                     onPick={(event) => props.onPick(linesOf(number, event.shiftKey, 1))}
                   >

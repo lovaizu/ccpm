@@ -99,32 +99,33 @@ export default function ThreadLane(props: {
   onPick: () => void;
   threads: Thread[];
   elementOf: (thread: Thread) => number;
-  /** In pixels from the lane's top. */
-  topOf: (element: number) => number;
+  topPxOf: (element: number) => number;
   open: string | undefined;
   onOpen: (id: string | undefined) => void;
   form: { element: number; view: JSX.Element } | undefined;
 }) {
   const groups = createMemo(() =>
-    groupsOf(props.threads, props.elementOf, props.topOf, props.open),
+    groupsOf(props.threads, props.elementOf, props.topPxOf, props.open),
   );
   const cards = createMemo(() => {
     const form = props.form;
     return cardsOf(
       groups(),
-      form === undefined ? undefined : { element: form.element, top: props.topOf(form.element) },
+      form === undefined
+        ? undefined
+        : { element: form.element, topPx: props.topPxOf(form.element) },
     );
   });
   let aside: HTMLElement | undefined;
   let topEdge: HTMLDivElement | undefined;
   let bottomEdge: HTMLDivElement | undefined;
-  const [view, setView] = createSignal<View>({ top: 0, bottom: 0 });
+  const [view, setView] = createSignal<View>({ topPx: 0, bottomPx: 0 });
   const measure = () => {
     if (aside === undefined || topEdge === undefined || bottomEdge === undefined) return;
     const from = aside.getBoundingClientRect().top;
     setView({
-      top: topEdge.getBoundingClientRect().top - from,
-      bottom: bottomEdge.getBoundingClientRect().bottom - from,
+      topPx: topEdge.getBoundingClientRect().top - from,
+      bottomPx: bottomEdge.getBoundingClientRect().bottom - from,
     });
   };
   onSettled(() => {

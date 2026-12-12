@@ -16,31 +16,29 @@ import { widthsToGive } from "./paneWidths";
 export function Panes(
   props: ParentProps<{
     together?: boolean;
-    /** In CSS pixels. */
-    widths?: Record<string, number | undefined>;
-    /** `width` is in whole CSS pixels. */
-    onWidth?: (id: string, width: number) => void;
+    widthsPx?: Record<string, number | undefined>;
+    onWidthPx?: (id: string, widthPx: number) => void;
   }>,
 ) {
   const together = () => props.together === true;
   const controller = createResizableController();
-  const shown = new Map<string, number>();
+  const shownPx = new Map<string, number>();
   createEffect(
-    () => ({ ...props.widths }),
-    (widths) => {
-      for (const [id, width] of widthsToGive(widths, shown)) {
-        shown.set(id, width);
-        controller.resize(id, `${width}px`);
+    () => ({ ...props.widthsPx }),
+    (widthsPx) => {
+      for (const [id, widthPx] of widthsToGive(widthsPx, shownPx)) {
+        shownPx.set(id, widthPx);
+        controller.resize(id, `${widthPx}px`);
       }
     },
   );
   const tellWidths = () => {
-    for (const id of Object.keys(props.widths ?? {})) {
+    for (const id of Object.keys(props.widthsPx ?? {})) {
       const pane = document.getElementById(id);
       if (pane === null) continue;
-      const width = Math.round(pane.getBoundingClientRect().width);
-      shown.set(id, width);
-      props.onWidth?.(id, width);
+      const widthPx = Math.round(pane.getBoundingClientRect().width);
+      shownPx.set(id, widthPx);
+      props.onWidthPx?.(id, widthPx);
     }
   };
   return (

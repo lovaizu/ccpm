@@ -36,9 +36,9 @@ export default function FileText(props: {
             {(block) => (
               <Pickable
                 kind="block"
-                lines={block.lines}
-                selected={isSelected(block.lines)}
-                onPick={() => props.onPick(block.lines)}
+                linesFrom1={block.linesFrom1}
+                selected={isSelected(block.linesFrom1)}
+                onPick={() => props.onPick(block.linesFrom1)}
               >
                 <p class={[classOf("p", "document"), "whitespace-pre-wrap"]}>
                   {translator()?.(block.text) ?? block.text}

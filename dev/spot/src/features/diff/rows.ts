@@ -37,10 +37,10 @@ export function rowsOf(diff: string, whole?: string): Row[] {
 }
 
 /**
- * Gives the row counted from 1 down `rows`. 0 is the file's header, for lines that no row holds, as
- * once a fix has taken them out of the diff.
+ * 0 is the file's header, for lines that no row holds, as once a fix has taken them out of the
+ * diff.
  */
-export function rowOf(rows: Row[], lines: LineRange | undefined): number {
+export function rowFrom1Of(rows: Row[], lines: LineRange | undefined): number {
   if (lines === undefined) return 0;
   return rows.findIndex((row) => row.side === lines.side && row.line === lines.end) + 1;
 }

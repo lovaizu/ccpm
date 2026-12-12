@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { rowOf, rowsOf } from "../../../../../src/features/diff/rows";
+import { rowFrom1Of, rowsOf } from "../../../../../src/features/diff/rows";
 
 const DIFF = [
   "diff --git a/calc.py b/calc.py",
@@ -66,7 +66,9 @@ test("Given a hunk that only removes lines with the file's new side, when its ro
 
 test("Given an expanded line's lines, when the row they lie beside is asked, then it's that line's row among the hunks' rows", () => {
   const diff = "@@ -2,2 +2,2 @@\n-two\n+2\n three\n";
-  expect(rowOf(rowsOf(diff, "one\n2\nthree\nfour\n"), { start: 4, end: 4, side: "new" })).toBe(5);
+  expect(rowFrom1Of(rowsOf(diff, "one\n2\nthree\nfour\n"), { start: 4, end: 4, side: "new" })).toBe(
+    5,
+  );
 });
 
 test("Given no diff, when its rows are read, then there are none", () => {
@@ -74,17 +76,17 @@ test("Given no diff, when its rows are read, then there are none", () => {
 });
 
 test("Given lines of the old side, when the row they lie beside is asked, then it's the row of their last line on that side", () => {
-  expect(rowOf(rowsOf(DIFF), { start: 8, end: 8, side: "old" })).toBe(2);
+  expect(rowFrom1Of(rowsOf(DIFF), { start: 8, end: 8, side: "old" })).toBe(2);
 });
 
 test("Given lines of the new side, when the row they lie beside is asked, then it's the row of their last line on that side, not the old side's of the same number", () => {
-  expect(rowOf(rowsOf(DIFF), { start: 7, end: 8, side: "new" })).toBe(3);
+  expect(rowFrom1Of(rowsOf(DIFF), { start: 7, end: 8, side: "new" })).toBe(3);
 });
 
 test("Given lines that the diff no longer holds, when the row they lie beside is asked, then it's the file's header, 0", () => {
-  expect(rowOf(rowsOf(DIFF), { start: 20, end: 20, side: "new" })).toBe(0);
+  expect(rowFrom1Of(rowsOf(DIFF), { start: 20, end: 20, side: "new" })).toBe(0);
 });
 
 test("Given no lines, as for the whole file, when the row it lies beside is asked, then it's the file's header, 0", () => {
-  expect(rowOf(rowsOf(DIFF), undefined)).toBe(0);
+  expect(rowFrom1Of(rowsOf(DIFF), undefined)).toBe(0);
 });

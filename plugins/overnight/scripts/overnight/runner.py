@@ -62,7 +62,7 @@ def run(
                 lock.close()
                 break
             wait = _until_next_look(held.entries, carriers.running(), now)
-        clock.wait(carriers.ended, wait.total_seconds())
+        clock.wait_seconds(carriers.ended, wait.total_seconds())
 
 
 class _Carriers:

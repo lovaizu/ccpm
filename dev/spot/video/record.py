@@ -36,10 +36,10 @@ SCALE = 2
 FPS = 30
 # How far the camera zooms at most, so that a close-up still shows what lies around its subject.
 ZOOM = 1.9
-# How long the camera takes to move, in seconds.
-MOVE = 0.8
-# How long a chapter's title stays over the page, in seconds, while the page waits.
-CARD = 1.2
+# How long the camera takes to move.
+MOVE_SECONDS = 0.8
+# How long a chapter's title stays over the page while the page waits.
+CARD_SECONDS = 1.2
 GROUND, INK, MUTED, PINK = (18, 14, 17), (255, 255, 255), (205, 190, 198), (245, 116, 170)
 FONTS = Path("/usr/share/fonts/opentype/inter")
 # How each sound plays, by its file of sounds.py: where in the file it starts, in seconds, past the
@@ -86,7 +86,7 @@ TITLES = {
     ),
 }
 # How long the riser plays before the impact, so that the impact lands on its peak.
-RISE = 1.75
+RISE_SECONDS = 1.75
 
 
 class UnixConnection(http.client.HTTPConnection):
@@ -276,7 +276,7 @@ class Recorder:
     def chapter(self, title, words):
         self.chapters.append((self.now(), title, words))
         self.sound("whoosh")
-        self.wait(CARD)
+        self.wait(CARD_SECONDS)
 
     def look(self, *targets):
         boxes = [t if isinstance(t, dict) else t.bounding_box() for t in targets]
@@ -330,7 +330,7 @@ def terminal(rec, url):
     show = "(html) => { document.getElementById('screen').innerHTML = html; }"
     prompt = '<span class="muted">❯</span> '
     rec.look({"x": 0, "y": 0, "width": 560, "height": 160})
-    rec.wait(MOVE)
+    rec.wait(MOVE_SECONDS)
     rec.sound("typing", len("/spot:up") * 0.1)
     for end in range(len("/spot:up") + 1):
         page.evaluate(show, f'{prompt}{"/spot:up"[:end]}<span class="caret"> </span>')
@@ -375,7 +375,7 @@ def beside(page, target, below=170):
 
 def comment_on(rec, target, text):
     rec.look(beside(rec.page, target))
-    rec.wait(MOVE)
+    rec.wait(MOVE_SECONDS)
     rec.press(target)
     rec.wait(0.3)
     rec.type(text)
@@ -431,7 +431,7 @@ def never_miss(rec, mod, replies, first):
     rec.chapter(*TITLES["notice"])
     paragraph = page.get_by_text("Install tidy with pip:")
     rec.look(beside(page, paragraph, below=60))
-    rec.wait(MOVE)
+    rec.wait(MOVE_SECONDS)
     mod.tell("/answers", id=first, answer=replies["python"]["answer"])
     rec.sound("answer")
     rec.wait(1.3)
@@ -449,7 +449,7 @@ def see_it_fixed(rec, mod, replies, project, context):
     field.scroll_into_view_if_needed()
     rec.wait(0.7)
     rec.look(field)
-    rec.wait(MOVE)
+    rec.wait(MOVE_SECONDS)
     rec.press(field)
     rec.type(comment_of(replies, "fix"))
     rec.send()
@@ -470,7 +470,7 @@ def see_it_fixed(rec, mod, replies, project, context):
     rec.wait(2.0)
     resolve = page.get_by_role("button", name="Resolve")
     rec.look(resolve, line)
-    rec.wait(MOVE)
+    rec.wait(MOVE_SECONDS)
     rec.press(resolve)
     rec.wait(1.4)
 
@@ -483,7 +483,7 @@ def find_again(rec, mod, replies, ids):
         mod.tell("/answers", id=ids[name], answer=replies[name]["answer"])
     tree = page.get_by_role("tree")
     rec.look(tree)
-    rec.wait(MOVE)
+    rec.wait(MOVE_SECONDS)
     rec.press(tree.get_by_role("treeitem", name=re.compile("^src")))
     rec.wait(0.4)
     rec.press(tree.get_by_role("treeitem", name=re.compile("^tidy")).last)
@@ -511,7 +511,7 @@ def little_things(rec):
             "height": 240,
         }
     )
-    rec.wait(MOVE)
+    rec.wait(MOVE_SECONDS)
     rec.press(page.get_by_role("button", name=re.compile("^Language")))
     rec.wait(0.9)
     scheme = page.get_by_role("button", name=re.compile("^(Scheme|配色)"))
@@ -525,7 +525,7 @@ def little_things(rec):
     rec.sound("riser")
     rec.wait(0.4)
     rec.look()
-    rec.wait(RISE - 0.4)
+    rec.wait(RISE_SECONDS - 0.4)
 
 
 def message(rec):
@@ -650,7 +650,7 @@ class Camera:
 
     @staticmethod
     def position(before, view, since):
-        p = ease(since / MOVE)
+        p = ease(since / MOVE_SECONDS)
         zoom = math.exp(math.log(before[2]) + (math.log(view[2]) - math.log(before[2])) * p)
         return (before[0] + (view[0] - before[0]) * p, before[1] + (view[1] - before[1]) * p, zoom)
 
@@ -682,9 +682,9 @@ class Titles:
         index = max(i for i, (at, _, _) in enumerate(self.chapters) if at <= t)
         at, title, words = self.chapters[index]
         since = t - at
-        if since < CARD:
+        if since < CARD_SECONDS:
             self.card(frame, index, title, since)
-        self.caption(draw, index, title, words, since - CARD + 0.3)
+        self.caption(draw, index, title, words, since - CARD_SECONDS + 0.3)
 
     def opening(self, frame, t):
         alpha = min(1.0, t / 0.5, (self.chapters[0][0] - t) / 0.4)
@@ -704,7 +704,7 @@ class Titles:
         )
 
     def card(self, frame, index, title, since):
-        alpha = min(1.0, since / 0.25, (CARD - since) / 0.3)
+        alpha = min(1.0, since / 0.25, (CARD_SECONDS - since) / 0.3)
         draw = ImageDraw.Draw(frame, "RGBA")
         draw.rectangle((0, 0, WIDTH, HEIGHT - BAND), fill=(*GROUND, int(225 * alpha)))
         a = int(255 * alpha)

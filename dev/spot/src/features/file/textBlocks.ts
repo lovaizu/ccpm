@@ -2,7 +2,7 @@
 // the text takes them, so that each block goes to be translated, and a comment points to its lines,
 // as a Markdown file's paragraph does.
 
-export type TextBlock = { text: string; lines: { start: number; end: number } };
+export type TextBlock = { text: string; linesFrom1: { start: number; end: number } };
 
 export function blocksOf(lines: string[]): TextBlock[] {
   const blocks: TextBlock[] = [];
@@ -12,11 +12,11 @@ export function blocksOf(lines: string[]): TextBlock[] {
     if (line.trim() === "") {
       open = undefined;
     } else if (open === undefined) {
-      open = { text: line, lines: { start: number, end: number } };
+      open = { text: line, linesFrom1: { start: number, end: number } };
       blocks.push(open);
     } else {
       open.text += `\n${line}`;
-      open.lines.end = number;
+      open.linesFrom1.end = number;
     }
   });
   return blocks;

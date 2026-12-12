@@ -1,6 +1,12 @@
 // Which elements a rendered Markdown file or a text file shown by its paragraphs holds, which of
 // them a comment or a thread lies beside, and which lines the file marks while it's open.
-import { codeStartOf, drawingOf, type Leaf, linesOf, treeOf } from "../../elements/leaves";
+import {
+  codeStartFrom1Of,
+  drawingOf,
+  type Leaf,
+  linesFrom1Of,
+  treeOf,
+} from "../../elements/leaves";
 import { renderedOf } from "../../elements/rendered";
 import type { LineRange } from "../../state/feedback";
 import { blocksOf } from "./textBlocks";
@@ -14,11 +20,11 @@ type Element = { lines: LineRange; at: number };
 // A code block that shows as code is picked line by line, its first and last elements holding its
 // fences, which show nothing of their own.
 function elementsIn(leaf: Leaf, text: string): Element[] {
-  const block = linesOf(leaf);
+  const block = linesFrom1Of(leaf);
   if (leaf.type !== "code" || drawingOf(leaf) !== undefined) {
     return [{ lines: block, at: block.start }];
   }
-  const first = codeStartOf(leaf, text);
+  const first = codeStartFrom1Of(leaf, text);
   const count = leaf.value.split("\n").length;
   return Array.from({ length: count }, (_, index) => {
     const at = first + index;
@@ -41,7 +47,7 @@ export function elementsOf(text: string): Element[] {
 }
 
 export function textElementsOf(lines: string[]): Element[] {
-  return blocksOf(lines).map((block) => ({ lines: block.lines, at: block.lines.start }));
+  return blocksOf(lines).map((block) => ({ lines: block.linesFrom1, at: block.linesFrom1.start }));
 }
 
 function elementHolding(elements: Element[], line: number): number {
@@ -50,12 +56,11 @@ function elementHolding(elements: Element[], line: number): number {
 }
 
 /**
- * Gives the element by its line, not by its place down `elements`. `length` is the file's count of
- * lines, and `elements` is undefined for a file shown line by line. Lines that no element holds lie
- * beside the last element before them, as a blank line between two lies in none, and a cell's
- * thread lies beside its row. 0 is the file's header.
+ * `length` is the file's count of lines, and `elements` is undefined for a file shown line by line.
+ * Lines that no element holds lie beside the last element before them, as a blank line between two
+ * lies in none, and a cell's thread lies beside its row. 0 is the file's header.
  */
-export function elementOf(
+export function elementLineFrom1Of(
   lines: LineRange | undefined,
   length: number,
   elements: Element[] | undefined,

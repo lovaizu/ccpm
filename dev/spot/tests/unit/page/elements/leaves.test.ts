@@ -2,10 +2,10 @@ import "../browser";
 import { expect, test } from "bun:test";
 import type { Code } from "mdast";
 import {
-  codeStartOf,
+  codeStartFrom1Of,
   drawingOf,
   leavesIn,
-  linesOf,
+  linesFrom1Of,
   treeOf,
   unrenderedOf,
 } from "../../../../src/elements/leaves";
@@ -58,7 +58,10 @@ test("Given a text node, which holds no block, when its leaves are listed, then 
 
 test("Given a paragraph over two lines after a heading, when the lines it comes from are asked, then they're its first and its last line", () => {
   const [, paragraph] = leavesIn(treeOf("# a\n\nb\nc\n"));
-  expect(paragraph === undefined ? undefined : linesOf(paragraph)).toEqual({ start: 3, end: 4 });
+  expect(paragraph === undefined ? undefined : linesFrom1Of(paragraph)).toEqual({
+    start: 3,
+    end: 4,
+  });
 });
 
 const codeIn = (text: string) =>
@@ -66,21 +69,21 @@ const codeIn = (text: string) =>
 
 test("Given a fenced code block of backticks, when the line its code starts on is asked, then it's the line after the fence", () => {
   const text = "# a\n\n```ts\nconst a = 1;\n```\n";
-  expect(codeStartOf(codeIn(text), text)).toBe(4);
+  expect(codeStartFrom1Of(codeIn(text), text)).toBe(4);
 });
 
 test("Given a fenced code block of tildes in a list, when the line its code starts on is asked, then it's the line after the fence", () => {
   const text = "- item\n\n  ~~~\n  code\n  ~~~\n";
-  expect(codeStartOf(codeIn(text), text)).toBe(4);
+  expect(codeStartFrom1Of(codeIn(text), text)).toBe(4);
 });
 
 test("Given an indented code block, when the line its code starts on is asked, then it's its own first line", () => {
   const text = "a\n\n    code\n";
-  expect(codeStartOf(codeIn(text), text)).toBe(3);
+  expect(codeStartFrom1Of(codeIn(text), text)).toBe(3);
 });
 
 test("Given a code block with no position, when the line its code starts on is asked, then it's the first", () => {
-  expect(codeStartOf({ type: "code", value: "a" }, "a")).toBe(1);
+  expect(codeStartFrom1Of({ type: "code", value: "a" }, "a")).toBe(1);
 });
 
 test("Given code blocks of Mermaid, math and TypeScript, when how the page draws each is asked, then a diagram, a formula, and none", () => {

@@ -39,7 +39,7 @@ export function treeOf(text: string): Root {
   });
 }
 
-export function linesOf(node: Nodes): { start: number; end: number } {
+export function linesFrom1Of(node: Nodes): { start: number; end: number } {
   return {
     start: node.position?.start.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
     end: node.position?.end.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
@@ -53,7 +53,7 @@ export function leavesIn(node: Nodes): Leaf[] {
 
 const FENCE = /^(?:`{3}|~{3})/;
 
-export function codeStartOf(code: Code, text: string): number {
+export function codeStartFrom1Of(code: Code, text: string): number {
   const start = code.position?.start;
   if (start === undefined) return 1;
   const first =

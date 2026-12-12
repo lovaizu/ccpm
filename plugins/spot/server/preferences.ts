@@ -8,7 +8,9 @@ import { isObject, WrongMessage } from "./message";
 export type Preferences = {
   scheme?: "system" | "light" | "dark";
   language?: "en" | "ja";
+  /** In CSS pixels. */
   files?: number;
+  /** In CSS pixels. */
   lane?: number;
   model?: "opus" | "sonnet" | "haiku";
 };

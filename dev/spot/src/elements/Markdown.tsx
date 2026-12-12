@@ -26,12 +26,12 @@ import UnshownImage from "./UnshownImage";
 export type ShowLeaf = (leaf: Leaf, rendered: () => JSX.Element) => JSX.Element;
 
 export type ShowItem = (
-  start: { line: number; column: number },
+  startFrom1: { line: number; column: number },
   rendered: () => JSX.Element,
 ) => JSX.Element;
 
 export type ShowCell = (
-  cell: { line: number; column: number; header: string; text: string },
+  cell: { lineFrom1: number; columnFrom1: number; header: string; text: string },
   rendered: () => JSX.Element,
 ) => JSX.Element;
 
@@ -315,7 +315,7 @@ function one(element: Element, how: How): JSX.Element {
       return leafOf(element, what, how);
     case "item": {
       const rendered = () => plain(element, how, all(element.children, how, false));
-      return how.item === undefined ? rendered() : how.item(what.start, rendered);
+      return how.item === undefined ? rendered() : how.item(what.startFrom1, rendered);
     }
     case "cell":
       return cellOf(element, what, how);

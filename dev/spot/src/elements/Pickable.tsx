@@ -28,7 +28,7 @@ const CONTENT: Record<Kind, string> = {
  */
 export default function Pickable(
   props: ParentProps<{
-    lines: { start: number; end: number };
+    linesFrom1: { start: number; end: number };
     selected: boolean;
     kind?: Kind;
     onPick: (event: MouseEvent) => void;
@@ -43,20 +43,20 @@ export default function Pickable(
         "[&:hover:not(:has([data-line]:hover))]:shadow-glow",
         { "bg-mark": props.selected },
       ]}
-      data-line={props.lines.start}
+      data-line={props.linesFrom1.start}
     >
       {kind() === "cell" ? undefined : (
         <LineNumber
           class={kind() === "line" ? "shrink-0" : "absolute left-0"}
-          lines={props.lines}
+          linesFrom1={props.linesFrom1}
           selected={props.selected}
           onClick={(event) => props.onPick(event)}
         />
       )}
       <div
         class={["cursor-pointer", CONTENT[kind()]]}
-        data-start={props.lines.start}
-        data-end={props.lines.end}
+        data-start={props.linesFrom1.start}
+        data-end={props.linesFrom1.end}
         onClick={(event) => {
           if (getSelection()?.isCollapsed === false) return;
           event.stopPropagation();

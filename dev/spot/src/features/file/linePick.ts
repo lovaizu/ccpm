@@ -2,11 +2,15 @@
 // line alone, or, with Shift held, the lines from the one picked before to this one.
 import type { LineRange } from "../../state/feedback";
 
-export function linePicker(): (line: number, extending: boolean, first: number) => LineRange {
+export function linePicker(): (
+  lineFrom1: number,
+  extending: boolean,
+  firstFrom1: number,
+) => LineRange {
   let anchor: number | undefined;
-  return (line, extending, first) => {
-    const from = extending ? (anchor ?? first) : line;
+  return (lineFrom1, extending, firstFrom1) => {
+    const from = extending ? (anchor ?? firstFrom1) : lineFrom1;
     anchor = from;
-    return { start: Math.min(from, line), end: Math.max(from, line) };
+    return { start: Math.min(from, lineFrom1), end: Math.max(from, lineFrom1) };
   };
 }

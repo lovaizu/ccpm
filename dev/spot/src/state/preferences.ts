@@ -132,10 +132,10 @@ export function useModel(): [inUse: () => ModelName, turn: () => void] {
   ];
 }
 
-export function widthOf(pane: PaneName): number | undefined {
+export function widthPxOf(pane: PaneName): number | undefined {
   return preferences()[pane];
 }
 
-export function keepWidth(pane: PaneName, width: number): void {
-  prefer({ [pane]: width });
+export function keepWidthPx(pane: PaneName, widthPx: number): void {
+  prefer({ [pane]: widthPx });
 }

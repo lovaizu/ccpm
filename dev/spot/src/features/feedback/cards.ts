@@ -2,15 +2,14 @@
 // stays beside its element.
 import type { Thread } from "../../state/feedback";
 
-type Group = { key: string; top: number; element: number; threads: Thread[] };
+type Group = { key: string; topPx: number; element: number; threads: Thread[] };
 
-type LaneCard = (Group & { kind: "threads" }) | { kind: "form"; key: string; top: number };
+type LaneCard = (Group & { kind: "threads" }) | { kind: "form"; key: string; topPx: number };
 
-/** `topOf` gives pixels from the lane's top. */
 export function groupsOf(
   threads: Thread[],
   elementOf: (thread: Thread) => number,
-  topOf: (element: number) => number,
+  topPxOf: (element: number) => number,
   open: string | undefined,
 ): Group[] {
   const byElement = new Map<number, Thread[]>();
@@ -22,7 +21,7 @@ export function groupsOf(
     .sort(([one], [other]) => one - other)
     .map(([element, held]) => ({
       key: String(element),
-      top: topOf(element),
+      topPx: topPxOf(element),
       element,
       threads: [
         ...held.filter((thread) => thread.id === open),
@@ -33,12 +32,12 @@ export function groupsOf(
 
 export function cardsOf(
   groups: Group[],
-  form: { element: number; top: number } | undefined,
+  form: { element: number; topPx: number } | undefined,
 ): LaneCard[] {
   const all: LaneCard[] = groups.map((group) => ({ ...group, kind: "threads" }));
   if (form === undefined) return all;
   const at = all.findIndex((card) => card.kind === "threads" && card.element >= form.element);
-  const card: LaneCard = { kind: "form", key: "form", top: form.top };
+  const card: LaneCard = { kind: "form", key: "form", topPx: form.topPx };
   return at === -1 ? [...all, card] : [...all.slice(0, at), card, ...all.slice(at)];
 }
 

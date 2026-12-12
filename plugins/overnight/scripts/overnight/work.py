@@ -35,8 +35,8 @@ class Clock:
     """The time and the waits of a work and of the runner, which a case replaces with its own."""
 
     now: Callable[[], datetime] = datetime.now
-    sleep: Callable[[float], None] = time.sleep
-    wait: Callable[[threading.Event, float], object] = threading.Event.wait
+    sleep_seconds: Callable[[float], None] = time.sleep
+    wait_seconds: Callable[[threading.Event, float], object] = threading.Event.wait
 
 
 def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
@@ -68,7 +68,7 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
         wait = _wait_before(runs)
         at = _hhmm(clock.now() + wait)
         record.log(record_dir, f"{stop} Retry {runs} of {work.retries} at {at}.")
-        clock.sleep(wait.total_seconds())
+        clock.sleep_seconds(wait.total_seconds())
 
 
 def _wait_before(retry: int) -> timedelta:

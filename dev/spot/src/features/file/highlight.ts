@@ -144,12 +144,12 @@ function styleOf(variants: Record<keyof typeof THEMES, TokenStyles>): JSX.CSSPro
 
 /**
  * Called where a component runs, as it reads the runs again on each change to `path()` or
- * `lines()`. The function given takes the line's `index` from 0.
+ * `lines()`.
  */
 export function useRuns(
   path: () => string,
   lines: () => string[],
-): (index: number, line: string) => Run[] | undefined {
+): (indexFrom0: number, line: string) => Run[] | undefined {
   // The runs of the lines as last read, which the lines that Claude Code left keep while the
   // changed ones wait for their new colors.
   const [runs, setRuns] = createSignal<Run[][] | undefined>();
@@ -166,8 +166,8 @@ export function useRuns(
       };
     },
   );
-  return (index, line) => {
-    const read = runs()?.[index];
+  return (indexFrom0, line) => {
+    const read = runs()?.[indexFrom0];
     return read?.map((run) => run.text).join("") === line ? read : undefined;
   };
 }

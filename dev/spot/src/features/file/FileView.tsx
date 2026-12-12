@@ -17,7 +17,7 @@ import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
 import { Cross } from "../../elements/Icons";
-import { CARD_GAP } from "../../elements/stack";
+import { CARD_GAP_PX } from "../../elements/stack";
 import PaneHeader from "../../elements/PaneHeader";
 import { Pane, PaneBorder, Panes } from "../../elements/Panes";
 import Segments from "../../elements/Segments";
@@ -26,22 +26,22 @@ import { t } from "../../i18n/language";
 import { copySelected } from "../../state/copied";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
 import { changesOf, linesOf } from "../../state/files";
-import { keepWidth, widthOf } from "../../state/preferences";
+import { keepWidthPx, widthPxOf } from "../../state/preferences";
 import { diffOf, pullRequest } from "../../state/pullRequest";
 import { keepView, keptView, type Open } from "../../state/view";
 import DiffLines from "../diff/DiffLines";
 import DiffMarkdown from "../diff/DiffMarkdown";
 import {
   type DiffElement,
-  elementOnDiff,
+  elementFrom1OnDiff,
   markedOnDiff,
   renderedDiffOf,
   sidesOfDiff,
 } from "../diff/renderedDiff";
-import { rowOf, rowsOf, type Row } from "../diff/rows";
+import { rowFrom1Of, rowsOf, type Row } from "../diff/rows";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
-import { elementOf, elementsOf, markedOf, textElementsOf } from "./element";
+import { elementLineFrom1Of, elementsOf, markedOf, textElementsOf } from "./element";
 import { partOf, spanOf, type Part } from "./htmlLines";
 import FileLines from "./FileLines";
 import FileHtml from "./FileHtml";
@@ -99,8 +99,8 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
   return (
     <Panes
       together
-      widths={{ lane: widthOf("lane") }}
-      onWidth={(_, width) => keepWidth("lane", width)}
+      widthsPx={{ lane: widthPxOf("lane") }}
+      onWidthPx={(_, widthPx) => keepWidthPx("lane", widthPx)}
     >
       <Pane min="20rem" class={props.rendered === true ? "bg-canvas" : undefined}>
         {props.file}
@@ -109,7 +109,7 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
       {/* At the width the user picked, where the page already has it as the lane opens. */}
       <Pane
         id="lane"
-        size={widthOf("lane") === undefined ? 35 : (`${widthOf("lane") ?? 0}px` as const)}
+        size={widthPxOf("lane") === undefined ? 35 : (`${widthPxOf("lane") ?? 0}px` as const)}
         min="18rem"
         class="bg-canvas"
       >
@@ -184,7 +184,7 @@ function useResized(): { observe: (element: Element) => void; resized: Accessor<
 // sticks at the top of the sheet and the lane's header beside it is as tall, so that the threads on
 // the file start below both.
 function topIn(sheet: HTMLElement, element: number, line: HTMLElement): number {
-  if (element === 0) return line.offsetHeight + CARD_GAP;
+  if (element === 0) return line.offsetHeight + CARD_GAP_PX;
   return line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
 }
 
@@ -228,7 +228,7 @@ function OpenSheet(props: {
     onPick: (range: LineRange) => void,
   ) => JSX.Element;
   elementOn: (range: LineRange | undefined) => number;
-  topOf: (sheet: HTMLElement, element: number) => number;
+  topPxOf: (sheet: HTMLElement, element: number) => number;
   selectedOf: (open: Open | undefined, thread: Thread | undefined) => LineRange | undefined;
 }) {
   const threads = () => threadsOn(props.path, props.onDiff);
@@ -242,9 +242,9 @@ function OpenSheet(props: {
   const selected = () => props.selectedOf(open(), openThread());
   let sheet: HTMLDivElement | undefined;
   const { observe, resized } = useResized();
-  const topOf = (element: number): number => {
+  const topPxOf = (element: number): number => {
     resized();
-    return sheet === undefined ? 0 : props.topOf(sheet, element);
+    return sheet === undefined ? 0 : props.topPxOf(sheet, element);
   };
   const openOnSelection = (event: MouseEvent & { currentTarget: HTMLElement }) => {
     const selection = getSelection();
@@ -288,7 +288,7 @@ function OpenSheet(props: {
                 onPick={() => openForm()}
                 threads={threads()}
                 elementOf={(thread) => props.elementOn(thread.lines)}
-                topOf={topOf}
+                topPxOf={topPxOf}
                 open={openThread()?.id}
                 onOpen={onOpen}
                 form={form()}
@@ -331,7 +331,8 @@ function OpenFile(props: { path: string; onClose: () => void }) {
     if (!isRendered()) return undefined;
     return isHtml() ? [] : elementsOf(lines().join("\n"));
   });
-  const elementOn = (range: LineRange | undefined) => elementOf(range, lines().length, elements());
+  const elementOn = (range: LineRange | undefined) =>
+    elementLineFrom1Of(range, lines().length, elements());
   const openFormOnPart = (onPick: (range: LineRange) => void, part: Part, text?: string) => {
     if (part.kind === "lines") onPick({ ...part.range, ...(text !== undefined && { text }) });
     else if (part.kind === "changed") toast.info(t("file.pickedChanged"));
@@ -400,7 +401,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
         </Switch>
       )}
       elementOn={elementOn}
-      topOf={(sheet, element) => {
+      topPxOf={(sheet, element) => {
         lines();
         const line = sheet.querySelector<HTMLElement>(`[data-line="${element}"]`);
         return line === null ? 0 : topIn(sheet, element, line);
@@ -494,9 +495,9 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
       )}
       elementOn={(range) => {
         const laid = elements();
-        return laid === undefined ? rowOf(rows(), range) : elementOnDiff(laid, range);
+        return laid === undefined ? rowFrom1Of(rows(), range) : elementFrom1OnDiff(laid, range);
       }}
-      topOf={(sheet, element) => {
+      topPxOf={(sheet, element) => {
         const line = frameOf(sheet, element);
         if (line !== undefined) return topIn(sheet, element, line);
         // The file's header, for its own threads, and for each line the diff folds until it expands.
@@ -540,7 +541,7 @@ function NoFile() {
           onPick={() => openForm()}
           threads={threads()}
           elementOf={() => 0}
-          topOf={() => header() + CARD_GAP}
+          topPxOf={() => header() + CARD_GAP_PX}
           open={openThread()?.id}
           onOpen={onOpen}
           form={form()}

@@ -54,9 +54,9 @@ export default function DiffMarkdown(props: {
         selected={props.selected}
         onPick={props.onPick}
         translated={props.translated}
-        item={(start, item) => (
+        item={(startFrom1, item) => (
           <>
-            <For each={props.shown.removedBeforeItem(start)}>
+            <For each={props.shown.removedBeforeItem(startFrom1)}>
               {(text) => <li class={AMONG_ITEMS}>{run(text, "")}</li>}
             </For>
             {item()}

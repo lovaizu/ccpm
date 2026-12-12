@@ -5,7 +5,7 @@ import { language } from "../../../../src/i18n/language";
 import { settle as settleResult } from "../../../../src/state/commands";
 import { countsByPath, threadsOn } from "../../../../src/state/feedback";
 import { changesOf } from "../../../../src/state/files";
-import { widthOf } from "../../../../src/state/preferences";
+import { widthPxOf } from "../../../../src/state/preferences";
 import { connect, link, session, upkeep, version } from "../../../../src/state/session";
 import { keptView } from "../../../../src/state/view";
 
@@ -21,7 +21,7 @@ test("Given the stream of a server that kept the work, when the page connects, t
     version(),
     keptView(),
     language(),
-    widthOf("lane"),
+    widthPxOf("lane"),
     threadsOn(ready.threads[0].path, false),
   ];
   stop();
