@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { Question } from "../../../../plugins/spot/server/choice";
 
 export const PLUGIN = join(import.meta.dirname, "..", "..", "..", "..", "plugins", "spot");
 
@@ -17,7 +18,9 @@ export type Message = {
     end?: number;
     side?: "old" | "new";
     diff?: true;
-    comment: string;
+    // A function stands for a pick on the card that the reply's thread showed last, which the page
+    // sends as the reply's text.
+    comment: string | ((card: Question[]) => string);
   };
   to?: string;
   sent: "at once" | "once done";

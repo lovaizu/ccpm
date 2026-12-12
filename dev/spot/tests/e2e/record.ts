@@ -1,8 +1,9 @@
 import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
+import type { Question } from "../../../../plugins/spot/server/choice";
 import { CASES, PLUGIN, type Message } from "./case";
 import type { Recording, Step, Work } from "./recorded";
 
@@ -12,11 +13,13 @@ const POLL_MS = 500;
 // The mod adds the last handover note just after the last work shows done.
 const NOTE_MS = 5_000;
 
-type Said = { text: string } | { questions: { question: string }[] };
+type Said = { text: string } | { questions: Question[] };
+type Card = { request: string; tool: string; input: Record<string, unknown>; ended?: true };
 type Exchange = {
   id: string;
   state: string;
   messages?: (Said & { id: string })[];
+  permissions?: Card[];
   failed?: string;
   stopped?: true;
 };
@@ -31,7 +34,21 @@ type Row = {
   message: { content: string | Block[] };
 };
 
-type Run = { claudeCode: string; model: string; works: Work[] };
+/** A block of a file's prose that the page sends Haiku, as its command `translate` takes it. */
+export type Translation = { text: string; language: "en" | "ja"; form: "markdown" | "text" };
+
+/**
+ * How a run goes beyond its messages: with `editsAsked`, each edit of a file asks for permission
+ * on its card, which the run allows at once as the user would, and every other tool goes on
+ * unasked, where without it every tool goes on unasked; with `translations`, the page sends each
+ * block to Haiku as the run starts.
+ */
+export type Options = { editsAsked?: true; translations?: readonly Translation[] };
+
+/** What Haiku gave a block: the page's result of its command `translate`. */
+export type Translated = Translation & { result: unknown };
+
+type Run = { claudeCode: string; model: string; works: Work[]; translated?: Translated[] };
 
 function git(project: string, ...args: string[]): string {
   const ran = Bun.spawnSync(["git", ...args], { cwd: project });
@@ -92,7 +109,17 @@ async function* piecesOf(stream: ReadableStream<Uint8Array>, end: string): Async
   }
 }
 
-function startSession(project: string, keeper: string, done: string, log: string) {
+// The main loop's wait runs on Bash, and spot's start is the main loop's own call.
+const EDITS_ASKED = ["--permission-mode", "default", "--allowedTools", "Bash,mcp__spot__start"];
+const NONE_ASKED = ["--permission-mode", "bypassPermissions"];
+
+function startSession(
+  project: string,
+  keeper: string,
+  done: string,
+  log: string,
+  editsAsked: boolean,
+) {
   const ask = [
     "Call the tool mcp__spot__start.",
     "Then run this command with Bash, with a timeout of 600000 milliseconds, and run it again each time it exits with 1, until it exits with 0:",
@@ -117,8 +144,7 @@ function startSession(project: string, keeper: string, done: string, log: string
       PLUGIN,
       "--plugin-dir",
       keeper,
-      "--permission-mode",
-      "bypassPermissions",
+      ...(editsAsked ? EDITS_ASKED : NONE_ASKED),
       "--",
       ask,
     ],
@@ -138,32 +164,67 @@ function startSession(project: string, keeper: string, done: string, log: string
   return { session, page };
 }
 
-function pageOf(url: URL, project: string, seen: Seen[], isEnding: () => boolean) {
+type Page = {
+  send: (command: string, params: Record<string, unknown>) => Promise<string>;
+  results: Map<string, unknown>;
+};
+
+function pageOf(
+  url: URL,
+  project: string,
+  seen: Seen[],
+  isEnding: () => boolean,
+  editsAsked: boolean,
+): Page {
   const origin = `http://${url.host}`;
   const token = url.hash.slice("#token=".length);
+  const headers = { "X-Spot-Token": token, Origin: origin, "Content-Type": "application/json" };
+  const results = new Map<string, unknown>();
+  const allowed = new Set<string>();
+  const allowOpenCards = (thread: Thread) => {
+    for (const { id, permissions } of thread.exchanges) {
+      for (const { request, ended } of permissions ?? []) {
+        if (ended === true || allowed.has(request)) continue;
+        allowed.add(request);
+        void fetch(`${origin}/api/permissions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ id, request, decision: "allow" }),
+        });
+      }
+    }
+  };
   void (async () => {
     const answer = await fetch(`${origin}/api/events`, { headers: { "X-Spot-Token": token } });
     try {
       for await (const block of piecesOf(answer.body as ReadableStream<Uint8Array>, "\n\n")) {
         const event = /^event: (.*)$/m.exec(block)?.[1];
         const data = /^data: (.*)$/m.exec(block)?.[1];
-        if (event !== "thread" || data === undefined) continue;
-        seen.push({ at: Date.now(), thread: JSON.parse(data) as Thread, files: filesOf(project) });
+        if (data === undefined) continue;
+        if (event === "result") {
+          const { id, result } = JSON.parse(data) as { id: string; result: unknown };
+          results.set(id, result);
+        }
+        if (event !== "thread") continue;
+        const thread = JSON.parse(data) as Thread;
+        seen.push({ at: Date.now(), thread, files: filesOf(project) });
+        if (editsAsked) allowOpenCards(thread);
       }
     } catch (error) {
       // The server ends with the session, and its end ends the events.
       if (!isEnding()) console.error(`record.ts: the page's events ended: ${String(error)}`);
     }
   })();
-  return async (command: string, params: Record<string, unknown>): Promise<string> => {
+  const send = async (command: string, params: Record<string, unknown>): Promise<string> => {
     const sent = await fetch(`${origin}/api/commands`, {
       method: "POST",
-      headers: { "X-Spot-Token": token, Origin: origin, "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({ command, params }),
     });
     if (sent.status !== 202) throw new Error(`the server refused ${command}: ${await sent.text()}`);
     return ((await sent.json()) as { id: string }).id;
   };
+  return { send, results };
 }
 
 function exchangeIn(
@@ -193,6 +254,14 @@ function saidOf(message: Said & { id: string }): Said {
   return said;
 }
 
+function standingOf(exchange: Exchange, after: number): Step {
+  if (exchange.failed !== undefined) {
+    return { after, post: "/endings", body: { failed: exchange.failed } };
+  }
+  if (exchange.stopped === true) return { after, post: "/endings", body: { stopped: true } };
+  return { after, post: "/states", body: { state: exchange.state } };
+}
+
 // A worker writes its result once the file holds it, so a file that changed comes before the post.
 function stepsOf(seen: Seen[], id: string): Step[] {
   const shown = exchangeIn(seen, id);
@@ -201,6 +270,7 @@ function stepsOf(seen: Seen[], id: string): Step[] {
   const steps: Step[] = [];
   let state = "waiting";
   let said = 0;
+  let asked = 0;
   let files = seen[seen.findIndex((each) => each.at === start.at) - 1]?.files ?? start.files;
   for (const { at, exchange, files: now } of shown.filter((each) => each.at >= start.at)) {
     const after = at - start.at;
@@ -211,15 +281,13 @@ function stepsOf(seen: Seen[], id: string): Step[] {
       steps.push({ after, post: "/messages", body: saidOf(message) });
     }
     said = exchange.messages?.length ?? 0;
+    for (const { request, tool, input } of (exchange.permissions ?? []).slice(asked)) {
+      steps.push({ after, post: "/permissions", body: { request, tool, input } });
+    }
+    asked = exchange.permissions?.length ?? 0;
     if (exchange.state === state) continue;
     state = exchange.state;
-    if (exchange.failed !== undefined) {
-      steps.push({ after, post: "/endings", body: { failed: exchange.failed } });
-    } else if (exchange.stopped === true) {
-      steps.push({ after, post: "/endings", body: { stopped: true } });
-    } else {
-      steps.push({ after, post: "/states", body: { state } });
-    }
+    steps.push(standingOf(exchange, after));
     if (state === "done") break;
   }
   return steps;
@@ -291,7 +359,47 @@ function idOf(messages: readonly Message[], ids: string[], name?: string): strin
   return name === undefined ? undefined : ids[messages.findIndex((each) => each.name === name)];
 }
 
-function worksOf(messages: readonly Message[], ids: string[], seen: Seen[], rows: Row[]): Work[] {
+function cardIn(seen: Seen[], thread: string): Question[] {
+  const said = seen
+    .findLast((each) => each.thread.id === thread)
+    ?.thread.exchanges.flatMap((exchange) => exchange.messages ?? []);
+  const card = said?.findLast((message) => "questions" in message);
+  if (card === undefined || !("questions" in card)) {
+    throw new Error(`the thread ${thread} shows no card to pick on`);
+  }
+  return card.questions;
+}
+
+const EDITS: ReadonlySet<unknown> = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
+
+function editedBy(rows: Row[], agent: string, project: string): Set<string> {
+  return new Set(
+    rows
+      .filter((row) => row.agentId === agent && row.door === "response")
+      .flatMap((row) => (typeof row.message.content === "string" ? [] : row.message.content))
+      .filter((block) => block.type === "tool_use" && EDITS.has(block.name))
+      .map((block) => relative(resolve(project), String(block.input?.file_path ?? ""))),
+  );
+}
+
+// Workers on other files change the working tree at the same time, and a worker's checks may leave
+// files of their own, such as Python's caches, so a work's files are those its worker edited.
+function ownSteps(steps: Step[], edited: Set<string>): Step[] {
+  return steps.flatMap((step): Step[] => {
+    if (!("files" in step)) return [step];
+    const files = Object.entries(step.files).filter(([path]) => edited.has(path));
+    return files.length === 0 ? [] : [{ after: step.after, files: Object.fromEntries(files) }];
+  });
+}
+
+function worksOf(
+  messages: readonly Message[],
+  ids: string[],
+  comments: string[],
+  seen: Seen[],
+  rows: Row[],
+  project: string,
+): Work[] {
   const works: Work[] = [];
   const agents = new Map<string, string>();
   const notes = new Map<string, string[]>();
@@ -307,7 +415,7 @@ function worksOf(messages: readonly Message[], ids: string[], seen: Seen[], rows
       const thread = idOf(messages, ids, message.to) as string;
       const route = routeOf("reply");
       if (route?.to !== "worker") throw new Error("spot's mod gives a reply to no worker");
-      const given = route.work({ thread, comment: message.params.comment }, id);
+      const given = route.work({ thread, comment: comments[index] }, id);
       asked = "reply" in given ? given.reply : "";
       agent =
         [...new Set(rows.map((row) => row.agentId))].find(
@@ -319,35 +427,57 @@ function worksOf(messages: readonly Message[], ids: string[], seen: Seen[], rows
     if (!notes.has(agent)) notes.set(agent, notesOf(rows, agent));
     const ended = steps.some((step) => "post" in step && step.post === "/endings");
     const note = ended ? "" : (notes.get(agent)?.shift() ?? "");
-    works.push({ name: message.name, agent, asked, steps, note });
+    const own = ownSteps(steps, editedBy(rows, agent, project));
+    works.push({ name: message.name, agent, asked, steps: own, note });
   }
   return works;
 }
 
-async function recordRun(project: string, messages: readonly Message[]): Promise<Run> {
+/**
+ * Runs `messages` through spot in a real session of Claude Code on `project`, a git repository,
+ * as `options` say, and gives what each worker did and what Haiku gave each block, as the page saw
+ * them. Gives `project` an origin of its own where it has none, so that the workers' pushes land,
+ * and leaves the workers' changes in it. Throws Error where the session gives no page, the server
+ * refuses a command, a reply that picks on a card finds none in its thread, or the work runs past
+ * 30 minutes.
+ */
+export async function recordRun(
+  project: string,
+  messages: readonly Message[],
+  options: Options = {},
+): Promise<Run> {
   const scratch = mkdtempSync(join(tmpdir(), "spot-record-"));
   const keeper = join(scratch, "keeper");
   const rows = join(scratch, "rows");
   const done = join(scratch, "done");
   mkdirSync(rows);
+  let session: ReturnType<typeof startSession>["session"] | undefined;
   try {
     giveOrigin(project, scratch);
     putKeeper(keeper, rows);
-    const { session, page } = startSession(project, keeper, done, join(scratch, "session.jsonl"));
+    const editsAsked = options.editsAsked === true;
+    const log = join(scratch, "session.jsonl");
+    const started = startSession(project, keeper, done, log, editsAsked);
+    session = started.session;
+    const { page } = started;
     const seen: Seen[] = [];
     let isEnding = false;
-    const send = pageOf(await page, project, seen, () => isEnding);
+    const { send, results } = pageOf(await page, project, seen, () => isEnding, editsAsked);
+    const asked = options.translations ?? [];
+    const translating = await Promise.all(asked.map((block) => send("translate", block)));
     const ids: string[] = [];
-    const isDone = () => ids.every((id) => exchangeIn(seen, id).at(-1)?.exchange.state === "done");
+    const comments: string[] = [];
+    const isDone = () =>
+      ids.every((id) => exchangeIn(seen, id).at(-1)?.exchange.state === "done") &&
+      translating.every((id) => results.has(id));
     for (const message of messages) {
       if (message.sent === "once done") await until(isDone, "end of the work before");
       const to = idOf(messages, ids, message.to);
-      ids.push(
-        await send(
-          message.command,
-          to === undefined ? message.params : { thread: to, comment: message.params.comment },
-        ),
-      );
+      const { comment } = message.params;
+      const text = typeof comment === "string" ? comment : comment(cardIn(seen, to ?? ""));
+      comments.push(text);
+      const params = to === undefined ? message.params : { thread: to };
+      ids.push(await send(message.command, { ...params, comment: text }));
     }
     await until(isDone, "end of the last work");
     await Bun.sleep(NOTE_MS);
@@ -356,8 +486,20 @@ async function recordRun(project: string, messages: readonly Message[]): Promise
     await session.exited;
     const kept = rowsIn(rows);
     const version = Bun.spawnSync(["claude", "--version"]).stdout.toString().split(" ")[0] ?? "";
-    return { claudeCode: version, model: modelOf(kept), works: worksOf(messages, ids, seen, kept) };
+    const works = worksOf(messages, ids, comments, seen, kept, project);
+    const translated = asked.map((block, index) => ({
+      ...block,
+      result: results.get(translating[index] as string),
+    }));
+    return {
+      claudeCode: version,
+      model: modelOf(kept),
+      works,
+      ...(options.translations !== undefined && { translated }),
+    };
   } finally {
+    // A run that fails leaves no session waiting on the file that would end it.
+    session?.kill();
     rmSync(scratch, { recursive: true, force: true });
   }
 }
