@@ -18,6 +18,7 @@
 - Claude Code answers comments on different files at once, apart from your session, so write in each comment what it needs from the terminal.
 - A reply carries on from what Claude Code already found for its comment.
 - Claude Code writes a first word in the thread at once, then the result or a question, which shows only on its card.
+- spot needs Claude Code 2.1.345 or later, so update Claude Code if yours is older.
 
 ### Fixed
 
