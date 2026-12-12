@@ -1,0 +1,47 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N9",
+      "lines": [
+        "- **The page takes each thread that the server sends into its store by Solid's `reconcile`, matched",
+        "  by id, so a message that didn't change keeps the element that shows it.** A worker writes to its",
+        "- **The comment form stays the same one while it's open, and a change to the file's lines moves",
+        "- **The page takes Solid 2's own way for each thing that Solid 2 has one for, and writes none by",
+        "  hand.** A developer who knows Solid 2 reads and changes the page by what they know, and Solid"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "  thread many times while the user reads it, and the user's selection, an image, and a diagram in a",
+        "  Over: the thread put whole in place of the one held, as `<For>` keys each message by its object,",
+        "  so each message from a worker drew every message of the open thread anew, as issue #227 found.",
+        "  only where it lies.** Claude Code may edit the file while the user writes a comment on it, and",
+        "  Over: the form made again with its place, as each change to the file then made the form anew, its",
+        "  caret jumping to the end and the input method's text committed again, as issue #227 found.",
+        "  Over: the ways written by hand, each made of what one call of Solid 2 does, which the lint of",
+        "  `eslint-plugin-solid` doesn't catch. Over the router's `query` and `revalidate` for the pull",
+        "  request's files and diffs too, as `query` is for data that a navigation loads, and these change"
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "  - A value that comes later, such as an image, a code's colors, a diagram, or a formula, comes by",
+        "    `createDeferred`, in place of an effect, a signal, and a check of a stale result.",
+        "  - `onSettled` waits for drawing, in place of `requestAnimationFrame` or `queueMicrotask`."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A developer who changes how Local mode's file list, a file's lines, an image, or an HTML file's frame load again as the server reports a change to a file reads in the Solid 2 decision which of Solid 2's ways that takes, as they read it for the pull request's files and diffs. Issue #227 names `src/state/files.ts` beside `src/state/pullRequest.ts`, and today a file's lines, its image, and its frame run again by the same counts of changes, yet the list names only the pull request's files and diffs, so one developer moves them to `refresh` and another keeps the counts."
+    },
+    {
+      "condition": "N10",
+      "good_when": "A developer who moves the pull request's files to an async computation that `refresh` loads again also reads how the decision just after it still holds: that the page asks for the pull request's files no more than once at a time, and the changes during a run share the next run. Today one decision drops the hand-written cache and signals for `refresh`, and the next one asks for what that hand-written queue does, with nothing to say whether Solid 2's own way gives it or the queue stays beside it."
+    }
+  ]
+}
