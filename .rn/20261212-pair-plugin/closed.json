@@ -120,6 +120,16 @@
       "next": "refactorer",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Make, by TDD with unit tests under dev/pair, what lets pair restart a piece's session whose context runs large as dev/pair/architecture.md decides: the context that the session uses, known at each turn's end, carried to pair with the notice, and the restart at a pause by /rn:dn, /clear, then /rn:up through the sessions script.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
