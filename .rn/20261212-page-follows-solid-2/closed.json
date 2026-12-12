@@ -50,6 +50,15 @@
       "refactor": "refactor-code",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Refactor the whole of dev/spot/architecture.md, the three added needs' decisions among them, by the architecture and refactor-doc best practices of #240 at cf94d340d, as a trial of them.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }
