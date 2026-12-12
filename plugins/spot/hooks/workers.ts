@@ -5,9 +5,6 @@
 // `path` runs from the repository's top.
 export type Work = { id: string; thread: string; path?: string };
 
-// TODO(rn@ccpm): hold each work from take until its report has been handled, with where it stands:
-// waiting, its worker asked for, its worker known, or its report under way, and whether it was
-// stopped, as dev/spot/architecture.md's decision on Stop and Resolve says.
 export class Workers<T extends Work> {
   #queues = new Map<string, T[]>();
   #working = new Map<string, T>();
@@ -18,7 +15,8 @@ export class Workers<T extends Work> {
     return work.path === undefined ? `thread ${work.thread}` : `file ${work.path}`;
   }
 
-  // TODO(rn@ccpm): the first work on a key is held too, not only the ones that wait behind it.
+  // TODO(rn@ccpm): hold the first work on a key too, from its take, so that a stop finds it before
+  // its worker is known.
   take(work: T): boolean {
     const key = this.#queueOf(work);
     const waiting = this.#queues.get(key);
@@ -30,8 +28,8 @@ export class Workers<T extends Work> {
     return false;
   }
 
-  // TODO(rn@ccpm): tie the worker to its work at whichever comes first, its first turn or the
-  // answer to its start, and say whether the work was stopped meanwhile, for the caller to stop it.
+  // TODO(rn@ccpm): say whether the work was stopped while its worker started, for the caller to
+  // stop the worker.
   started(work: T, agentId: string): void {
     this.#working.set(agentId, work);
     this.#agents.set(work.thread, agentId);
@@ -49,8 +47,6 @@ export class Workers<T extends Work> {
     return [...this.#working].filter(([, work]) => ids.includes(work.id)).map(([agent]) => agent);
   }
 
-  // TODO(rn@ccpm): the next work stays in the queue until it starts, once the report of the one
-  // before has been handled.
   end(work: T): T | undefined {
     for (const [agent, each] of this.#working) {
       if (each === work) this.#working.delete(agent);
@@ -61,8 +57,7 @@ export class Workers<T extends Work> {
     return next;
   }
 
-  // TODO(rn@ccpm): mark each work that the ids name as stopped at whatever point it stands, and give
-  // back the ones that end at once and the workers to stop.
+  // TODO(rn@ccpm): mark as stopped each work that the ids name whose worker isn't known yet.
   drop(ids: readonly string[]): T[] {
     const dropped: T[] = [];
     for (const [key, waiting] of this.#queues) {

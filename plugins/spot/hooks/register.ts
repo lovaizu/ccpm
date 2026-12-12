@@ -169,8 +169,8 @@ async function spawnWorker(
   work: Asked & { prompt: string },
 ): Promise<string | undefined> {
   const chosen = state.running === undefined ? {} : await modelOf($, state.running.socket);
-  // TODO(rn@ccpm): start no worker for a work stopped while the model was read, and keep the prompt
-  // of each start in flight, for the worker's first turn to find its work by.
+  // TODO(rn@ccpm): start no worker for a work stopped while the model was read, and end it as
+  // stopped.
   const spawned = await $.agent.spawn({
     subagentType: WORKER,
     prompt: work.prompt,
@@ -178,8 +178,7 @@ async function spawnWorker(
     ...chosen,
   });
   if (spawned.agentId === undefined) return `the worker didn't start: ${spawned.deny}`;
-  // TODO(rn@ccpm): where the first turn already tied the worker, this answer only confirms it; where
-  // the work was stopped meanwhile, stop the worker.
+  // TODO(rn@ccpm): stop the worker where its work was stopped while it started.
   state.workers.started(work, spawned.agentId);
   return undefined;
 }
@@ -282,8 +281,6 @@ async function runCommand(
 }
 
 // A worker that the user stops tells the page so itself as it reports.
-// TODO(rn@ccpm): stop the work at whatever point it stands, as Workers says where: end a work that
-// waits or isn't asked for yet at once, and stop a worker once it's known.
 function stopWork($: EngineInterface, state: State, ids: string[]): void {
   for (const agentId of state.workers.agentsOn(ids)) {
     void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
@@ -465,7 +462,6 @@ export const register: Register = (on) => {
   // Served at tool.call, ahead of the permission check, as a worker writes only to its own thread:
   // a card that asked for each message would hold the thread silent until the user allowed it.
   on("tool.call", { tool: "mcp__spot__thread" }, async ($, e) => {
-    // TODO(rn@ccpm): refuse the call of a worker whose work was stopped.
     const work = state.workers.workOf(e.agentId);
     if (work === undefined) {
       return { deny: "spot: only a worker that spot started on a comment writes to a thread." };
@@ -488,7 +484,6 @@ export const register: Register = (on) => {
   on("tool.call", async ($, e, next) => {
     const work = state.workers.workOf(e.agentId);
     if (work === undefined) return next(e);
-    // TODO(rn@ccpm): refuse each tool call of a worker whose work was stopped, until it ends.
     let settle: () => void;
     const settled = new Promise<void>((resolve) => (settle = resolve));
     const call: Call = {
@@ -541,8 +536,6 @@ export const register: Register = (on) => {
     };
   });
 
-  // TODO(rn@ccpm): at a worker's first turn, tie its agent to the work whose prompt it starts with,
-  // before its first request to the model, and stop it where that work was stopped.
   on("turn.start", ($, e, next) => {
     if (e.agentId === undefined) setBusy($, state, true);
     return next(e);
@@ -562,8 +555,6 @@ export const register: Register = (on) => {
   on("agent.report", async ($, e, next) => {
     const work = state.workers.workOf(e.agentId);
     if (work === undefined) return next(e);
-    // TODO(rn@ccpm): start the next work on the file only once the page and the session have taken
-    // this report and the hook has returned, keeping it in the queue until then.
     const following = state.workers.end(work);
     if (following !== undefined) $.clock.after(0, () => void startWork($, state, following));
     const ending = endingOf(e);

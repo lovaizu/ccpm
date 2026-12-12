@@ -6,11 +6,10 @@
         "opportunity": "I press Stop or resolve the thread right after sending a comment, but its worker starts anyway, the comment goes on to Doing and Done, and it may change the file.",
         "solutions": [
           {
-            "solution": "A Stop or a Resolve that the developer gives stops the work it names at whatever point the work stands, before its worker starts, while it starts, while it waits on the file, while it runs, and while the next work of the file's queue starts after a report; the thread shows it stopped, and no worker changes the file after it.",
+            "solution": "A Stop or a Resolve that the developer gives right after sending a comment, while its worker starts, or while the comment waits on the file behind another, stops that work; the thread shows it stopped, and no worker changes the file after it.",
             "target": true,
             "assumptions": [
-              "Once spot knows which work a Stop or a Resolve names at every point, it can keep that work's worker from changing the file.",
-              "The two handoff faults found beside it, a reply sent to a worker whose report hook is still under way, and a worker's report or tool call that comes before its spawn resolves, happen as described, and fixing them with the same handoff keeps a file's queue moving."
+              "Once spot knows the work that a Stop or a Resolve names while its worker starts, it stops the worker before the worker changes the file."
             ]
           }
         ]
@@ -20,15 +19,15 @@
   "tasks": [
     {
       "id": "001",
-      "task": "dev/spot/architecture.md's decision that Stop and Resolve end a thread's work through the mod says that they stop the work at whatever point it stands, with why, and how the mod knows each work from the moment it's taken until its report has been handled; the CHANGELOG gives the fix under ## [Unreleased], with no version raised; plugins/spot/hooks/workers.ts and register.ts carry TODO(rn@ccpm) marks where the code changes go.",
+      "task": "dev/spot/architecture.md's decision that Stop and Resolve end a thread's work through the mod says, in the fewest words that serve, that they stop the work also right after the comment was sent, while its worker starts, with why; the CHANGELOG gives the fix under ## [Unreleased], with no version raised; plugins/spot/hooks/workers.ts and register.ts carry TODO(rn@ccpm) marks where the code changes go.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "002",
-      "task": "plugins/spot/hooks/workers.ts and register.ts make a Stop or a Resolve stop the work it names at every point, before, during, and after its worker's start and around its report, and keep a file's queue moving when a worker's report or tool call comes before its spawn resolves, or a reply comes while a report hook runs; unit tests first reproduce each of #242's race and the two handoff faults, (a) at register.ts:556 and (b) of workOf before the spawn resolves, then hold each fix, at the coverage the checks take.",
+      "task": "plugins/spot/hooks/workers.ts and register.ts make a Stop or a Resolve given while a comment's worker starts stop that work, and keep the stop of a comment waiting on its file; unit tests first reproduce the stop that comes while the worker starts, then hold the fix, at the coverage the checks take.",
       "kind": "code",
       "refactor": "refactor-code"
     }
@@ -41,7 +40,10 @@
     "spot's version stays as it is; the CHANGELOG gives the change under ## [Unreleased], as the user releases rn and spot together.",
     "The user sees the architecture decision once made, before the code rests on it, as a change to the flow of a comment's work gets its design agreed first.",
     "#243 changes the same register.ts and workers.ts; whichever pull request merges later resolves the conflicts.",
-    "Pushes run only while no role writes files; a pre-push failure keeps its full output in a new file sent to the relay session; spot's E2E gets one rerun, and if it fails again the push waits until #239 is fixed."
+    "Pushes run only while no role writes files; a pre-push failure keeps its full output in a new file sent to the relay session; spot's E2E gets one rerun, and if it fails again the push waits until #239 is fixed.",
+    "The user asked that the work fix and check only the cases that happen in ordinary use, not rare orders or timings: a Stop or a Resolve right after the comment is sent, while its worker starts, and one on a comment waiting on its file. Task 001's Round 1 is made again on it, as it guarded rare timings too, such as tool calls before a stop takes hold, a stop at the worker's first turn, and the report's handoff.",
+    "Fault (b), a worker's report or tool call before agent.spawn resolves, is left out, as the spawn resolves once the worker has started, long before it works through a comment to its report.",
+    "Fault (a), the next work started by register.ts:556 while the report hook still runs, is left out unless a reply sent while its thread's worker works shows it in ordinary use."
   ],
   "rn": "0.16.0"
 }
