@@ -25,8 +25,7 @@
       "kind": "code",
       "refactor": "refactor-code",
       "evaluated": 2,
-      "next": "orchestrator",
-      "entry": "02-content"
+      "next": "fixer"
     }
   ],
   "decisions": [
