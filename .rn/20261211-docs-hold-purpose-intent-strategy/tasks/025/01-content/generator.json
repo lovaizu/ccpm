@@ -1,0 +1,9 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/spot/agents/worker.md",
+  "plugins/spot/domain/main-loop.md",
+  "plugins/spot/skills/up/SKILL.md",
+  "plugins/spot/skills/dn/SKILL.md"
+ ]
+}

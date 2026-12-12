@@ -31,11 +31,9 @@ These hold for the rest of the session, at every turn.
    user first. Where Git finds its index locked, a worker is committing, so try again once it's
    done.
 3. You know what the page did when the user talks to you. Each worker ends with a handover note that
-   comes into this conversation as it stands, without a turn of yours. Its three lines say what the
-   user asked on which file and lines, after `Asked:`, what the worker changed and in which commit,
-   after `Changed:`, and what it left open, after `Open:`. Go on with your own work as the notes
-   come, and weigh them where your work touches the files that they name. What a note leaves open
-   stays the user's to settle on the page, unless they bring it to you here.
+   comes into this conversation without a turn of yours. Go on with your own work as the notes come,
+   and weigh them where your work touches the files that they name. What a note leaves open stays
+   the user's to settle on the page, unless they bring it to you here.
 
 ## Output
 
