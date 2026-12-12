@@ -13,6 +13,8 @@
 - S4: the user wants each need that the work turns up kept as an issue, so that none is lost.
 - S5: the user wants what they already taught Claude Code in earlier conversations brought in once,
   so that every later piece of work applies it.
+- S6: the user wants each failure of CI on their open pull requests mended up to its merge, without
+  explaining to anyone how to look into it.
 
 ## Solution strategy
 
@@ -73,6 +75,16 @@ the reason for each departure from the guide or rn, which the strategy that depa
   - P5.3: each need that no piece holds becomes an issue in the repository where it lies, in that
     repository's form.
   - P5.4: a need kept as an issue becomes a piece only once the user says to start it.
+- P6: each CI failure mended without the user
+  - P6.1: pair finds each new failure of CI on an open pull request within minutes, and spends no
+    model use while nothing fails.
+  - P6.2: pair takes each failure's cause as a fact from CI's own records, and says that a cause
+    the records don't show is unknown, never guessing it.
+  - P6.3: pair leaves alone each failure that the pull request's plan expects.
+  - P6.4: pair makes each mend apart from the work that fails, and the mend reaches that work only
+    once pair has checked it.
+  - P6.5: pair merges each mend that it has checked, as the user gave their word once for every
+    mend, and asks the user nothing for it.
 
 ### Concept model
 
@@ -97,6 +109,11 @@ the reason for each departure from the guide or rn, which the strategy that depa
   A request that starts a piece, or a need that the work turned up.
 - Repository\
   A repository that pieces change. Its issues and its rules lie in it too.
+- CI failure\
+  A check of CI that failed on a commit of an open pull request, so that it's mended once.
+- Mend\
+  A change that undoes a CI failure, made apart from the work that fails, until that work takes it
+  in.
 
 Strategies:
 
@@ -143,6 +160,10 @@ Strategies:
   Makes each turn's start and end in a piece's session known, on every run.
 - guard (hook)\
   Keeps each write into the private repository to the records script.
+- CI watch (script)\
+  Finds each new CI failure of the open pull requests, and wakes pair only for one.
+- CI agent (prompt)\
+  Mends a CI failure from what CI's records show, apart from the work that fails.
 
 Strategies:
 
@@ -205,6 +226,52 @@ Strategies:
   repository or of pair's. [P3.3]\
   Intent: a repository's rules and pair's way of working change by their own review, as any change
   does.
+- CI failures found by a script that asks GitHub, with no model. [P6.1]\
+  Intent: watching costs the user nothing while nothing fails.\
+  Over: the orchestrator or an agent looking, as each look spends the model; GitHub's webhooks, as
+  they need a server that GitHub reaches, and the user's computers aren't one.
+- The open pull requests of each repository that a piece under way changes watched, each one
+  every five minutes or so, the interval widened so that GitHub's rate limit left lasts until it
+  resets. [P6.1]\
+  Intent: pair finds a failure within minutes, and the watch never takes from the user's other use of
+  GitHub.\
+  Over: a fixed interval, as every call made with the user's GitHub account, by rn's sessions too,
+  shares the one limit.
+- A failure new when its check failed on a commit that the watch hasn't met failing. [P6.1]\
+  Intent: a failure wakes the CI agent once, and fails anew only after a push.
+- The CI agent a subagent of pair's conversation, started for one failure, with its role in its
+  agent's definition. [S6]\
+  Intent: it runs without anyone explaining it each time, as the user asked.\
+  Over: a prompt written for each failure, as the relay session did, as the user had to explain each.
+- Each cause taken from CI's records of the failing run and from the failing branch, with the words
+  that show it. [P6.2]\
+  Intent: pair acts on the cause as checked, and a mend undoes what failed, not what might have.
+- A cause that the records don't show brought to the user by the orchestrator, with what the
+  records do show. [P6.2, P1.1]\
+  Intent: a failure that no fact explains reaches the one who decides what to do with it.
+- What the failing pull request's plan expects read from rn's records on its branch. [P6.3]\
+  Intent: a failure that the work waits for, such as one that another pull request's merge clears,
+  costs no mend.
+- Each mend made in a worktree of its own, with a branch cut from the failing branch and a pull
+  request into it. This departs from rn's pull request into main. [P6.4, P6.5]\
+  Intent: the mend reaches the work only by a merge that pair checked, and main's ruleset, which
+  asks for an approving review, doesn't apply to it.\
+  Over: the rn session that drives the failing pull request, as the user had the mend made apart;
+  a commit on the failing branch, as it would clash with the session's own; a pull request into
+  main, as it would wait on the user's approving review, and reach the failing branch only after
+  main.
+- A mend's pull request handed to pair once CI passes on it, its own failures left to its CI agent.
+  [P6.4]\
+  Intent: the one who made a mend mends its failures, and pair checks only a mend that passes.
+- Each mend's pull request read whole by a new evaluator, and merged by the orchestrator once the
+  evaluator passes it, with no word asked of the user. This departs from pair's merge only on the
+  user's word, as the user gave that word once for every mend. [P6.5, P1.6]\
+  Intent: pair asks the user nothing for a mend, and a mend reaches the work only once met by one
+  who didn't make it.\
+  Over: the CI agent merging its own, as it made what it would check.
+- The rn session of the failing branch told, through the sessions script as its user's input, that
+  pair merged the mend, so that it takes it in. [P6.4, P5.1]\
+  Intent: the session goes on from the mended branch, and its next push carries the mend.
 
 ### Sequences
 
@@ -238,6 +305,13 @@ Strategies:
 - Claude Code's notes read where it keeps them, and left there. [P3.5]\
   Intent: the notes come in as the user agreed to them, and the user decides apart whether Claude
   Code keeps loading them.
+- The CI watch run while a conversation of pair runs, its first look at each start meeting each
+  failure since the last. [S1, P6.1]\
+  Intent: pair mends at its next start each failure that came while it was stopped.
+- A failure whose branch already has an open mend's pull request left to that mend. [P6.4]\
+  Intent: two computers that each run pair make one mend for a failure.
+- A mend's worktree and branch removed at its merge. [P4.6]\
+  Intent: a mend leaves nothing on the user's computers.
 
 ### Deployment
 
@@ -257,6 +331,9 @@ Strategies:
   Intent: both outlast each conversation and each update, with nothing to set up, and what holds
   for one computer stays out of the private repository.\
   Over: a folder that the user picks, as it's one more thing to keep on each computer.
+- The CI failures that the watch met kept in pair's data folder. [P6.1]\
+  Intent: a failure wakes the CI agent once across the conversations of pair on a computer.\
+  Over: the private repository, as each look would write to it and send it.
 - Each session and worktree in herdr where the user has it, and a background session of Claude
   Code with a worktree of the sessions script's where they don't. [P4.4, P4.1]\
   Intent: the user sees and opens each session in the tools they already use, and needs nothing
@@ -274,6 +351,7 @@ plugins/pair/                         what Claude Code installs for the user, wi
 └── domain/
     ├── orchestrator.md
     ├── evaluator.md
+    ├── ci-agent.md
     ├── schemas/
     └── scripts/
 
@@ -299,7 +377,7 @@ dev/pair/                             what only pair's developers use
 | Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each note that Claude Code keeps, and each lesson and each piece's record that each earlier version of pair wrote. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, a lesson kept, a need kept as an issue, earlier notes brought in, and the work stopped and picked up on another computer. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, a lesson kept, a need kept as an issue, earlier notes brought in, a new CI failure of an open pull request mended and merged with nothing asked of the user, and the work stopped and picked up on another computer. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |

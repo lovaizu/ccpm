@@ -55,8 +55,9 @@
   <text class="name" x="132.0" y="140.0">orchestrator</text>
   <text class="kind" x="132.0" y="160.0">[main conversation]</text>
   <rect class="box" x="222" y="100" width="140" height="90" rx="6"/>
-  <text class="name" x="292.0" y="140.0">evaluator</text>
-  <text class="kind" x="292.0" y="160.0">[subagent]</text>
+  <text class="name" x="292.0" y="132.0">evaluator,</text>
+  <text class="name" x="292.0" y="152.0">CI agent</text>
+  <text class="kind" x="292.0" y="172.0">[subagents]</text>
   <rect class="box" x="372" y="100" width="176" height="90" rx="6"/>
   <text class="name" x="460.0" y="130.0">rn sessions</text>
   <text class="kind" x="460.0" y="150.0">[a pane of herdr, or</text>
@@ -71,9 +72,10 @@
   <text class="name" x="480.0" y="290.0">each piece&#x27;s worktree</text>
   <text class="kind" x="480.0" y="310.0">[branch, rn&#x27;s records, deliverables]</text>
   <rect class="store" x="620" y="250" width="220" height="90" rx="6"/>
-  <text class="name" x="730.0" y="280.0">pair&#x27;s data folder</text>
-  <text class="kind" x="730.0" y="300.0">[the private repository&#x27;s clone,</text>
-  <text class="kind" x="730.0" y="316.0">notices, this computer&#x27;s sessions]</text>
+  <text class="name" x="730.0" y="274.0">pair&#x27;s data folder</text>
+  <text class="kind" x="730.0" y="294.0">[the private repository&#x27;s clone,</text>
+  <text class="kind" x="730.0" y="310.0">notices, this computer&#x27;s sessions,</text>
+  <text class="kind" x="730.0" y="326.0">CI failures met]</text>
   <rect class="store" x="370" y="390" width="220" height="90" rx="6"/>
   <text class="name" x="480.0" y="430.0">earlier notes</text>
   <text class="kind" x="480.0" y="450.0">[Claude Code&#x27;s auto memory]</text>
@@ -84,9 +86,10 @@
   <text class="name" x="1020.0" y="65.0">Claude</text>
   <text class="kind" x="1020.0" y="85.0">[the model]</text>
   <rect class="ext" x="900" y="140" width="240" height="110" rx="6"/>
-  <text class="name" x="1020.0" y="180.0">GitHub</text>
-  <text class="kind" x="1020.0" y="200.0">[the private repository, work</text>
-  <text class="kind" x="1020.0" y="216.0">repositories, issues, pull requests]</text>
+  <text class="name" x="1020.0" y="172.0">GitHub</text>
+  <text class="kind" x="1020.0" y="192.0">[the private repository, work</text>
+  <text class="kind" x="1020.0" y="208.0">repositories, issues, pull requests,</text>
+  <text class="kind" x="1020.0" y="224.0">CI&#x27;s runs, the rate limit]</text>
   <rect class="ext" x="40" y="660" width="300" height="70" rx="6"/>
   <text class="name" x="190.0" y="690.0">ccpm marketplace</text>
   <text class="kind" x="190.0" y="710.0">[on GitHub]</text>
@@ -109,5 +112,7 @@
   <path class="line" d="M840,295 L960,250" marker-end="url(#arrow)"/>
   <text class="data halo start" x="880" y="300">pulls, pushes</text>
   <path class="line" d="M590,320 L605,320 L605,540 L1080,540 L1080,250" marker-end="url(#arrow)"/>
+  <path class="line" d="M40,295 L30,295 L30,600 L1110,600 L1110,250" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="840" y="592">reads CI&#x27;s runs and the rate limit</text>
   <text class="data halo mid" x="840" y="532">pushes branches, opens pull requests</text>
 </svg>
