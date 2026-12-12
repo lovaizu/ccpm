@@ -32,8 +32,10 @@ const request = (what: string) =>
 
 const NAME = 'a command\'s "command" must be a name of lowercase letters and hyphens';
 
-export function commandOf(text: string): Omit<Command, "id"> {
+export function commandOf(text: string): Command {
+  // The page makes the id, so that it waits for the result before the result can come.
   return fieldsOf(jsonOf(text, "a command"), "a command", {
+    id: id("a command"),
     command: v.pipe(v.string(NAME), v.regex(/^[a-z][a-z-]*$/, NAME)),
     params: JsonRecord('a command\'s "params" must be a JSON object'),
   });

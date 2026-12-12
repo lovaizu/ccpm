@@ -1,4 +1,4 @@
-import { idOf, reply, settle } from "./browser";
+import { commandIdAt, reply, settle } from "./browser";
 import { open, settle as settleResult } from "../../../src/state/commands";
 
 export async function withResult<T>(asking: () => Promise<T>, result: unknown): Promise<T> {
@@ -6,6 +6,6 @@ export async function withResult<T>(asking: () => Promise<T>, result: unknown): 
   reply("POST /api/commands, tree");
   const given = asking();
   await settle();
-  settleResult(idOf("POST /api/commands, tree"), result);
+  settleResult(commandIdAt(-1), result);
   return given;
 }

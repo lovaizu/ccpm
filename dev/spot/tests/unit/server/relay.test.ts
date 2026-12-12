@@ -14,31 +14,41 @@ import {
 } from "../../../../../plugins/spot/server/relay";
 import { thrown } from "../thrown";
 
-test("Given a command of lowercase letters and hyphens with its parameters, when commandOf reads it, then it gives both alone", () => {
-  expect(commandOf('{"command":"keys-read","params":{"a":1},"x":2}')).toEqual({
+const ID = "0d9bec9f-a12b-4862-851c-923e8844b970";
+
+test("Given a command of lowercase letters and hyphens with its id and its parameters, when commandOf reads it, then it gives the three alone", () => {
+  expect(commandOf(`{"id":"${ID}","command":"keys-read","params":{"a":1},"x":2}`)).toEqual({
+    id: ID,
     command: "keys-read",
     params: { a: 1 },
+  });
+});
+
+test("Given a command with no id, when commandOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => commandOf('{"command":"tree","params":{}}'))).toEqual({
+    type: WrongMessage,
+    message: `a command's "id" must be a command's id, not left out`,
   });
 });
 
 const NAME = 'a command\'s "command" must be a name of lowercase letters and hyphens';
 
 test("Given a command named in capitals, when commandOf reads it, then it refuses, naming the name's form", () => {
-  expect(thrown(() => commandOf('{"command":"Tree","params":{}}'))).toEqual({
+  expect(thrown(() => commandOf(`{"id":"${ID}","command":"Tree","params":{}}`))).toEqual({
     type: WrongMessage,
     message: `${NAME}, not "Tree"`,
   });
 });
 
 test("Given a command whose name is no text, when commandOf reads it, then it refuses, naming the name's form", () => {
-  expect(thrown(() => commandOf('{"command":1,"params":{}}'))).toEqual({
+  expect(thrown(() => commandOf(`{"id":"${ID}","command":1,"params":{}}`))).toEqual({
     type: WrongMessage,
     message: `${NAME}, not 1`,
   });
 });
 
 test("Given a command with no parameters, when commandOf reads it, then it refuses, naming the parameters", () => {
-  expect(thrown(() => commandOf('{"command":"tree"}'))).toEqual({
+  expect(thrown(() => commandOf(`{"id":"${ID}","command":"tree"}`))).toEqual({
     type: WrongMessage,
     message: `a command's "params" must be a JSON object, not left out`,
   });

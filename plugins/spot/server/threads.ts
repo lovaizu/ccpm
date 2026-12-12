@@ -17,7 +17,7 @@ import {
   type Thread,
 } from "./thread";
 
-/** A command of the page, without the id that the relay gives it. */
+/** A command of the page, apart from its id. */
 type Asked = { command: string; params: Record<string, unknown> };
 
 const LEFT_BY_LAST_RUN = "spot's server stopped before the work ended.";
