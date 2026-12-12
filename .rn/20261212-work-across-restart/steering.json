@@ -17,14 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Record in dev/spot/architecture.md, among its decisions in their rule, reason, and Over form, that while no server runs the mod keeps what goes to the page and tells the next server of the session which works still run, so that a comment's work carries across /spot:dn and /spot:up, while a work lost with its session still ends as failed.",
-      "kind": "code",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #243.",
