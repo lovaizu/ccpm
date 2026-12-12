@@ -72,14 +72,14 @@ test("Given a pull request of null, when sessionOf reads it, then it refuses, na
 });
 
 test("Given a session with every field, when sessionOf reads it, then it gives each field", () => {
-  expect(
+  expect<unknown>(
     sessionOf({
       isBusy: true,
       branch: "main",
       pullRequest: PULL,
       context: CONTEXT,
       extra: 1,
-    }) as unknown,
+    }),
   ).toEqual({ isBusy: true, branch: "main", pullRequest: PULL, context: CONTEXT });
 });
 

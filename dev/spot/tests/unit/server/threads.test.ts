@@ -93,7 +93,7 @@ test("Given a comment on lines with spaces at its ends, when the server takes it
     lines: { start: 2, end: 3 },
     exchanges: [{ id: "c1", comment: "Why?", state: "waiting" }],
   };
-  expect([asked, told, threads.all()] as unknown).toEqual([
+  expect<unknown>([asked, told, threads.all()]).toEqual([
     { command: "comment", params: { path: "a.md", start: 2, end: 3, comment: "Why?" } },
     [["thread", opened]],
     [opened],
@@ -133,7 +133,7 @@ test("Given a comment on lines with selected text, when the server takes it, the
     command: "comment",
     params: { path: "a.md", start: 3, end: 4, text: "the words", comment: "Why?" },
   });
-  expect([asked, threads.all()] as unknown).toEqual([
+  expect<unknown>([asked, threads.all()]).toEqual([
     {
       command: "comment",
       params: { path: "a.md", start: 3, end: 4, text: "the words", comment: "Why?" },
@@ -155,7 +155,7 @@ test("Given a comment on removed lines of the pull request's diff, when the serv
     command: "comment",
     params: { path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" },
   });
-  expect([asked, threads.all()] as unknown).toEqual([
+  expect<unknown>([asked, threads.all()]).toEqual([
     {
       command: "comment",
       params: { path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" },
@@ -178,7 +178,7 @@ test("Given a comment on a whole file of the pull request's diff, when the serve
     command: "comment",
     params: { path: "a.ts", diff: true, comment: "Split it." },
   });
-  expect([asked, threads.all()] as unknown).toEqual([
+  expect<unknown>([asked, threads.all()]).toEqual([
     { command: "comment", params: { path: "a.ts", diff: true, comment: "Split it." } },
     [
       {
@@ -231,7 +231,7 @@ test("Given a question on no file, when the server takes it, then it opens a thr
     { command: "comment", params: { comment: "Where to start?" } },
     [["thread", opened]],
   ]);
-  expect(threads.all()).toEqual([opened as Thread]);
+  expect<unknown>(threads.all()).toEqual([opened]);
 });
 
 test("Given an answered question on no file, when the server takes a reply to it, then the mod gets the thread's id and the reply, with no place", () => {
@@ -439,7 +439,7 @@ test("Given a comment doing, when its worker writes its first word, then it hold
       },
     ],
   };
-  expect([told, threads.all()] as unknown).toEqual([[["thread", changed]], [changed]]);
+  expect<unknown>([told, threads.all()]).toEqual([[["thread", changed]], [changed]]);
 });
 
 test("Given a comment with its worker's first word, when the worker writes its result and then a card, then it holds the three in the order they came, each under an id of its own", () => {
@@ -572,7 +572,7 @@ test("Given a comment doing, when its worker makes a permission request, then it
       { id: "c1", comment: "Make it.", state: "doing", permissions: [{ ...BASH, after: 0 }] },
     ],
   };
-  expect([opened, told, threads.all()] as unknown).toEqual([true, [["thread", thread]], [thread]]);
+  expect<unknown>([opened, told, threads.all()]).toEqual([true, [["thread", thread]], [thread]]);
 });
 
 test("Given a comment whose worker wrote a first word, when its worker makes a permission request, then its card comes after that one message", () => {

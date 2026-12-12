@@ -1,25 +1,51 @@
 import goldenPath from "./recorded/golden-path/claude-code-2.1.345.json" with { type: "json" };
 import prDiff from "./recorded/pr-diff/claude-code-2.1.345.json" with { type: "json" };
 import question from "./recorded/question/claude-code-2.1.345.json" with { type: "json" };
+import * as v from "valibot";
+import { parsed } from "../../../../plugins/spot/server/message";
 
-export type Step = { after: number } & (
-  | { post: "/states" | "/messages" | "/endings"; body: Record<string, unknown> }
-  | { files: Record<string, string> }
-);
+const Step = v.union([
+  v.object({
+    after: v.number(),
+    post: v.picklist(["/states", "/messages", "/endings"]),
+    body: v.record(v.string(), v.unknown()),
+  }),
+  v.object({ after: v.number(), files: v.record(v.string(), v.string()) }),
+]);
+export type Step = v.InferOutput<typeof Step>;
 
-export type Work = { name: string; agent: string; asked: string; steps: Step[]; note: string };
+const Work = v.object({
+  name: v.string(),
+  agent: v.string(),
+  asked: v.string(),
+  steps: v.array(Step),
+  note: v.string(),
+});
+export type Work = v.InferOutput<typeof Work>;
 
-export type Recording = { claudeCode: string; model: string; how: string; works: Work[] };
+const Recording = v.object({
+  claudeCode: v.string(),
+  model: v.string(),
+  how: v.string(),
+  works: v.array(Work),
+});
+export type Recording = v.InferOutput<typeof Recording>;
+
+function recordingIn(json: unknown, slug: string): Recording {
+  const message = `recorded/${slug}'s record must hold the works as record.ts writes them`;
+  return parsed(Recording, json, message);
+}
 
 // The lane's width sends no message, so it takes the record of the golden path, on the same demo
-// project. TypeScript reads a work that changed no file as one whose files may name another's
-// paths with no text, so each record is read in this form.
+// project.
+const GOLDEN_PATH_RECORD = recordingIn(goldenPath, "golden-path");
+const PR_DIFF_RECORD = recordingIn(prDiff, "pr-diff");
 const RECORDINGS: Readonly<Record<string, Recording>> = {
-  "golden-path": goldenPath as Recording,
-  question: question as Recording,
-  "pr-diff": prDiff as Recording,
-  "pr-diff-rendered": prDiff as Recording,
-  "lane-width": goldenPath as Recording,
+  "golden-path": GOLDEN_PATH_RECORD,
+  question: recordingIn(question, "question"),
+  "pr-diff": PR_DIFF_RECORD,
+  "pr-diff-rendered": PR_DIFF_RECORD,
+  "lane-width": GOLDEN_PATH_RECORD,
 };
 
 export function recordingOf(slug: string): Recording {

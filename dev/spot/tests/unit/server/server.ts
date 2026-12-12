@@ -3,6 +3,7 @@
 import { afterEach } from "bun:test";
 import type { Subprocess } from "bun";
 import { join } from "node:path";
+import * as v from "valibot";
 import { newFolder } from "../folders";
 import { envOf, PLUGIN } from "../processes";
 
@@ -26,12 +27,12 @@ afterEach(() => {
 
 export function freePort(): number {
   const probe = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response() });
-  const port = probe.port as number;
+  const port = v.parse(v.number(), probe.port);
   probe.stop(true);
   return port;
 }
 
-export function settingsFor(port: number): Record<string, string> {
+export function settingsFor(port: number) {
   const folder = newFolder();
   return {
     SPOT_TOKEN: TOKEN,
@@ -85,11 +86,11 @@ export async function startServer(
   }
   // Read from what it prints, as it picks the port where SPOT_PORT is empty.
   const page = /^ready (\S+)\/$/m.exec(printed)?.[1] ?? "";
-  const socket = settings.SPOT_SOCKET as string;
+  const socket = settings.SPOT_SOCKET;
   return {
     page,
     socket,
-    data: settings.SPOT_DATA as string,
+    data: settings.SPOT_DATA,
     ask: (path, init = {}) =>
       fetch(`${page}${path}`, {
         ...init,

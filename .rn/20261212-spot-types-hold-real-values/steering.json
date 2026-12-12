@@ -25,12 +25,14 @@
   "tasks": [
     {
       "id": "002",
-      "task": "In spot's tests under dev/spot/tests, leave no `as` but `as const`, no `any`, and no `!`, data from outside the code checked by valibot, and have Oxlint refuse them there too.",
-      "kind": "code"
+      "task": "In spot's tests under dev/spot/tests, but for the page's unit tests under dev/spot/tests/unit/page, leave no `as` but `as const`, no `any`, and no `!`, data from outside the code checked by valibot, and have Oxlint refuse them there too.",
+      "kind": "code",
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "003",
-      "task": "Once issue #227's pull request is on main, and on top of it: in spot's page under dev/spot/src, check each piece of data from outside the code where it comes in by a valibot schema, leave no `as` but `as const`, no `any`, and no `!`, have Oxlint refuse them there too, and rebuild plugins/spot/dist.",
+      "task": "Once issue #227's pull request is on main, and on top of it: in spot's page under dev/spot/src and its unit tests under dev/spot/tests/unit/page, check each piece of data from outside the code where it comes in by a valibot schema, leave no `as` but `as const`, no `any`, and no `!`, have Oxlint refuse them there too, and rebuild plugins/spot/dist.",
       "kind": "code",
       "refactor": "refactor-code"
     }
@@ -42,14 +44,16 @@
     "The user's decision: data from outside the code is checked by a schema library, its type derived from the schema, so that the type and its check stand in one place; no hand-written type guard, as a guard and its type drift apart.",
     "The user's decision: the library is valibot (1.6.0, MIT, no dependencies, released 2026-12-04).",
     "The user's decision: valibot comes in as the page's packages do: one line in dev/spot/package.json's dependencies, that line alone as #227 rewrites that file, its version held by the lock; the part that the server and the hooks use is bundled by a build, as the page is, and the output lies in plugins/spot. The earlier copy of valibot's file into plugins/spot, and the page importing that copy, are withdrawn.",
-    "The build bundles only the part of valibot that the server, the hooks, and the scripts use, and their own sources stay in plugins/spot as they are, as the orchestrator read the user's words; the user may say they meant the whole server and hooks.",
+    "The user's decision: the build bundles only the part of valibot that the server, the hooks, and the scripts use, and their own sources stay in plugins/spot as they are, as the work's aim needs valibot alone, and bundling the sources would change how the plugin is shipped, which the aim doesn't need.",
     "`!` goes with `as` and `any`, as it is an assertion too; `as const` stays, as it asserts nothing the checker can't see.",
     "The check is Oxlint's typescript/consistent-type-assertions (assertionStyle never), typescript/no-explicit-any, and typescript/no-non-null-assertion, applied to each part of spot as that part is clean.",
     "Logic is held by unit tests and the repository's checks; the page looks as before, so the user's try isn't needed for it.",
     "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Lovaizuのメモリーバックアップ', found by ListAgents, as the user said on 2026-12-12.",
     "plugins/spot/dist is rebuilt in the page's task, after #227, as #227 rebuilds it too and this pull request merges only once that task is done; until then dist holds the page's former checks of the server's types.",
     "A push goes whenever no role is writing files in the worktree, with no turn to wait for, as the user said on 2026-12-12 once #247 made the pre-push check take seconds.",
-    "Only the cases that commonly happen are handled; no trivial many are added, as the user said on 2026-12-12."
+    "Only the cases that commonly happen are handled; no trivial many are added, as the user said on 2026-12-12.",
+    "The page's unit tests under dev/spot/tests/unit/page go with the page's task, after #227, as #227's pull request rewrites them too.",
+    "The mod's unit tests under dev/spot/tests/unit/hooks keep their stand-in engine's own type, with no `as`, though 11 of its calls don't fit Claude Code's whole EngineInterface: no check of the repository reads Claude Code's declarations there, and fitting them would change the mod's signatures and add a schema for each engine result, beyond the cases that commonly happen."
   ],
   "rn": "0.16.0"
 }

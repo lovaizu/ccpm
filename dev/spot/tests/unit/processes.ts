@@ -12,8 +12,10 @@ export const PLUGIN = join(import.meta.dir, "..", "..", "..", "..", "plugins", "
 
 const COUNT = join(import.meta.dir, "..", "coverage", "process.ts");
 
-export function envOf(more: Record<string, string> = {}): Record<string, string> {
-  const env: Record<string, string> = { ...(process.env as Record<string, string>), ...more };
+type Env = Record<string, string | undefined>;
+
+export function envOf(more: Env = {}): Env {
+  const env: Env = { ...process.env, ...more };
   if (process.env.SPOT_COVERAGE) env.BUN_OPTIONS = `--preload ${COUNT}`;
   return env;
 }

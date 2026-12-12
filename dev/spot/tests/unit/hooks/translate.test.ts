@@ -1,8 +1,20 @@
 import { expect, test } from "bun:test";
 import { translatedOf, translateRequest } from "../../../../../plugins/spot/hooks/translate";
+import * as v from "valibot";
 import { resultOf } from "./engine";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
+
+// As ModelCompleteResult of "claude-code", which a record holds as JSON.
+const Answered = v.object({ isAnswered: v.literal(true), text: v.string() });
+const Completed = v.variant("isAnswered", [
+  Answered,
+  v.object({ isAnswered: v.literal(false), reason: v.string() }),
+]);
+
+function completedOf(name: Parameters<typeof resultOf>[0]) {
+  return v.parse(Completed, resultOf(name));
+}
 
 function markdownSystemFor(language: string): string {
   return [
@@ -104,20 +116,20 @@ test("Given no form, when Haiku's request is made, then it fails, saying that th
 });
 
 test("Given Haiku's translation, when the page's result is read, then it is the translation", () => {
-  expect(translatedOf(resultOf("model.complete, Japanese into English"))).toEqual({
+  expect(translatedOf(completedOf("model.complete, Japanese into English"))).toEqual({
     text: "This file can be read in the page's language as soon as it is **opened**.",
   });
 });
 
 test("Given a translation with spaces at either end, when the page's result is read, then the spaces are left off", () => {
-  const completed = resultOf("model.complete, Japanese into English");
-  expect(translatedOf({ ...completed, text: `\n ${completed.text} \n` })).toEqual({
+  const completed = v.parse(Answered, resultOf("model.complete, Japanese into English"));
+  expect(translatedOf({ isAnswered: true, text: `\n ${completed.text} \n` })).toEqual({
     text: "This file can be read in the page's language as soon as it is **opened**.",
   });
 });
 
 test("Given a completion cut short, when the page's result is read, then it is a refusal that names the reason", () => {
-  expect(translatedOf(resultOf("model.complete, cut short"))).toEqual({
+  expect(translatedOf(completedOf("model.complete, cut short"))).toEqual({
     error: "spot: Haiku didn't translate the block: aborted",
   });
 });

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
+import * as v from "valibot";
 import { newRepository } from "../folders";
 import { PLUGIN } from "../processes";
 import { freePort, runServer, settingsFor, startServer, TOKEN, type Server } from "./server";
@@ -28,7 +29,8 @@ async function eventsOf(
 ) {
   const leave = new AbortController();
   const response = await server.ask("/api/events", { signal: leave.signal });
-  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+  if (response.body === null) throw new Error("the events came with no body");
+  const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let text = "";
   const read = async () => {
@@ -88,8 +90,8 @@ test("Given the work and the preferences that the last run kept, when the server
     join(top, ".spot", "state.json"),
     JSON.stringify({ threads: [thread], view: { seen: ["m1"], picked: "a.md" } }),
   );
-  mkdirSync(settings.SPOT_DATA as string);
-  writeFileSync(join(settings.SPOT_DATA as string, "preferences.json"), '{"scheme":"dark"}');
+  mkdirSync(settings.SPOT_DATA);
+  writeFileSync(join(settings.SPOT_DATA, "preferences.json"), '{"scheme":"dark"}');
   const server = await startServer(top, settings);
   const [ready] = await eventsOf(server, 1);
   await server.stop();
@@ -727,7 +729,7 @@ test("Given a state.json that is a folder, when the server starts, then it stops
 test("Given the port of a server kept in use, when the server starts again on it, then it exits with 2, naming the port", async () => {
   const taken = createServer().listen(0, "127.0.0.1");
   await new Promise((resolve) => taken.once("listening", resolve));
-  const port = (taken.address() as { port: number }).port;
+  const { port } = v.parse(v.object({ port: v.number() }), taken.address());
   const ended = await runServer(newRepository(), settingsFor(port));
   taken.close();
   expect(ended).toEqual({

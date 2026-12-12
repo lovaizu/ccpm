@@ -2,10 +2,13 @@
  * A case's Then names an error's class too, as bun's matchers compare an error by its message
  * alone.
  */
-export type Thrown = { type: unknown; message: string };
+export type Thrown = { type: unknown; message: string | undefined };
 
 function thrownOf(error: unknown): Thrown {
-  return { type: (error as object).constructor, message: (error as Error).message };
+  return {
+    type: new Object(error).constructor,
+    message: error instanceof Error ? error.message : undefined,
+  };
 }
 
 export function thrown(call: () => unknown): Thrown | undefined {

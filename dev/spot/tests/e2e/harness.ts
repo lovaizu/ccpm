@@ -9,6 +9,8 @@ import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
+import * as v from "valibot";
+import { parsed } from "../../../../plugins/spot/server/message";
 import gh from "../unit/scripts/recorded/gh-2.105.0.json" with { type: "json" };
 import { caseOf, PLACE, PLUGIN, PULL_REQUEST, type StepName } from "./case";
 import { ModDouble } from "./mod";
@@ -35,7 +37,11 @@ function freePort(): Promise<number> {
   });
 }
 
-function serve(project: string, env: Record<string, string>, log: string): Promise<ChildProcess> {
+function serve(
+  project: string,
+  env: Record<string, string | undefined>,
+  log: string,
+): Promise<ChildProcess> {
   const server = spawn("bun", [join(PLUGIN, "server", "index.ts")], { cwd: project, env });
   const kept = createWriteStream(log);
   server.stdout.pipe(kept);
@@ -78,6 +84,21 @@ function putGh(bin: string): void {
   chmodSync(join(bin, "gh"), 0o755);
 }
 
+const Manifest = v.object({ version: v.string() });
+const Packages = v.object({ devDependencies: v.object({ "@playwright/test": v.string() }) });
+
+function versionIn<const TSchema extends v.GenericSchema>(
+  schema: TSchema,
+  path: string,
+  of: string,
+): v.InferOutput<TSchema> {
+  return parsed(
+    schema,
+    JSON.parse(readFileSync(path, "utf-8")),
+    `${path} must name ${of}'s version`,
+  );
+}
+
 function tookOf(
   title: string,
   recording: Recording,
@@ -87,10 +108,12 @@ function tookOf(
 ): RunRecord {
   return {
     case: title,
-    spot: JSON.parse(readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf-8")).version,
+    spot: versionIn(Manifest, join(PLUGIN, ".claude-plugin", "plugin.json"), "spot").version,
     bun: spawnSync("bun", ["--version"], { encoding: "utf-8" }).stdout.trim(),
-    playwright: JSON.parse(
-      readFileSync(join(import.meta.dirname, "..", "..", "package.json"), "utf-8"),
+    playwright: versionIn(
+      Packages,
+      join(import.meta.dirname, "..", "..", "package.json"),
+      "Playwright",
     ).devDependencies["@playwright/test"],
     chromium,
     claudeCode: recording.claudeCode,
@@ -140,7 +163,10 @@ export async function openReadme(page: Page, spot: Spot): Promise<void> {
 }
 
 export async function expectNoReload(page: Page): Promise<string | undefined> {
-  const load = await page.evaluate(() => (window as { spotE2eLoad?: string }).spotE2eLoad);
+  const load = v.parse(
+    v.optional(v.string()),
+    await page.evaluate(() => ("spotE2eLoad" in window ? window.spotE2eLoad : undefined)),
+  );
   expect(load).toBe("first");
   return load;
 }
@@ -156,10 +182,15 @@ function shownStart(text: string): string {
   return toString(first);
 }
 
+const Said = v.object({
+  text: v.optional(v.string()),
+  questions: v.optional(v.array(v.object({ question: v.string() }))),
+});
+
 function messagesOf(work: Work): string[] {
   return work.steps.flatMap((step) => {
     if (!("post" in step) || step.post !== "/messages") return [];
-    const { text, questions } = step.body as { text?: string; questions?: { question: string }[] };
+    const { text, questions } = v.parse(Said, step.body);
     return [text === undefined ? (questions?.[0]?.question ?? "") : shownStart(text)];
   });
 }
@@ -234,7 +265,7 @@ export const test = base.extend<{ spot: Spot }>({
       const port = await freePort();
       const socket = join(clean, "spot.sock");
       const env = {
-        ...(process.env as Record<string, string>),
+        ...process.env,
         HOME: home,
         ...(hasGh ? { PATH: `${bin}:${process.env.PATH}` } : {}),
       };
@@ -259,7 +290,9 @@ export const test = base.extend<{ spot: Spot }>({
         workOf: (name) => workOf(recording, name),
         workAt: async (index) => {
           await expect.poll(() => double.works.length).toBeGreaterThan(index);
-          return double.works[index] as (typeof double.works)[number];
+          const work = double.works[index];
+          if (work === undefined) throw new Error(`the double started no work ${index}`);
+          return work;
         },
         did: stepper(info, "did"),
         then: stepper(info, "then"),

@@ -1,14 +1,14 @@
 import { expect, test } from "bun:test";
 import { eventOf, settle, type Engine } from "./engine";
-import { COMMENT, commentWorking, started, up } from "./mod";
+import { bodyOf, COMMENT, commentWorking, spawnedEnv, started, up } from "./mod";
 
 const THREAD_POSTS = ["http://spot/messages", "http://spot/states", "http://spot/endings"];
 
 function threadPostsFrom(engine: Engine, from: number): unknown[] {
   return engine.calls
     .slice(from)
-    .filter(({ call, args }) => call === "http.fetch" && THREAD_POSTS.includes(args[0] as string))
-    .map(({ args }) => [args[0], JSON.parse((args[1] as { body: string }).body)]);
+    .filter(({ call, args }) => call === "http.fetch" && THREAD_POSTS.includes(String(args[0])))
+    .map(({ args }) => [args[0], bodyOf(args[1])]);
 }
 
 async function down(engine: Engine): Promise<void> {
@@ -31,8 +31,11 @@ test("Given a comment's worker at work, when /spot:dn runs, the worker writes to
   const toldWhileDown = threadPostsFrom(engine, whileDown);
   const upAgain = engine.calls.length;
   await up(engine);
-  const spawned = engine.argsOf("process.spawn").at(-1)?.[0] as { env: Record<string, string> };
-  expect([toldWhileDown, spawned.env.SPOT_WORKING, threadPostsFrom(engine, upAgain)]).toEqual([
+  expect([
+    toldWhileDown,
+    spawnedEnv(engine, -1).SPOT_WORKING,
+    threadPostsFrom(engine, upAgain),
+  ]).toEqual([
     [],
     COMMENT,
     [

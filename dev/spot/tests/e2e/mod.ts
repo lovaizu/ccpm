@@ -3,6 +3,7 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import * as v from "valibot";
 import { routeOf, type Asked } from "../../../../plugins/spot/hooks/commands";
 import { Workers } from "../../../../plugins/spot/hooks/workers";
 import { PLUGIN } from "./case";
@@ -12,7 +13,12 @@ import type { ModLine } from "./records";
 // How often the mod asks the server for the page's commands, as hooks/register.ts's PULL_MS.
 const PULL_MS = 250;
 
-type Command = { id: string; command: string; params: Record<string, unknown> };
+const Command = v.object({
+  id: v.string(),
+  command: v.string(),
+  params: v.record(v.string(), v.unknown()),
+});
+type Command = v.InferOutput<typeof Command>;
 
 type Untimed<Line> = Line extends unknown ? Omit<Line, "at"> : never;
 
@@ -20,7 +26,7 @@ export class ModDouble {
   readonly #socket: string;
   readonly #project: string;
   readonly #record: string;
-  readonly #env: Record<string, string>;
+  readonly #env: Record<string, string | undefined>;
   readonly #recording: Recording;
   readonly #workers = new Workers<Asked>();
   #pull: ReturnType<typeof setInterval> | undefined;
@@ -32,7 +38,7 @@ export class ModDouble {
   constructor(
     socket: string,
     project: string,
-    env: Record<string, string>,
+    env: Record<string, string | undefined>,
     recording: Recording,
     record: string,
   ) {
@@ -84,7 +90,7 @@ export class ModDouble {
     this.#isPulling = true;
     try {
       const taken = await this.#call("GET", "/commands");
-      for (const command of JSON.parse(taken.text) as Command[]) {
+      for (const command of v.parse(v.array(Command), JSON.parse(taken.text))) {
         this.#keep({ kind: "took", ...command });
         await this.#carry(command);
       }
@@ -124,9 +130,9 @@ export class ModDouble {
   async #work(asked: Asked): Promise<void> {
     const isComment = "prompt" in asked;
     const text = isComment ? asked.prompt : asked.reply;
-    const agent = isComment
-      ? (workerOf(this.#recording, text) ?? `unrecorded ${asked.id}`)
-      : (this.#workers.agentOf(asked.thread) as string);
+    const agent =
+      (isComment ? workerOf(this.#recording, text) : this.#workers.agentOf(asked.thread)) ??
+      `unrecorded ${asked.id}`;
     const work = workTo(this.#recording, agent, text);
     this.#workers.started(asked, agent);
     this.works.push({ agent, work: work?.name ?? null });

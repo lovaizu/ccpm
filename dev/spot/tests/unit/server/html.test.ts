@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "bun:test";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parse, type DefaultTreeAdapterMap } from "parse5";
+import { defaultTreeAdapter, parse, type DefaultTreeAdapterMap } from "parse5";
 import { addressOf, htmlFileOf } from "../../../../../plugins/spot/server/html";
 import { newFolder } from "../folders";
 
@@ -55,12 +55,12 @@ test("Given an HTML file whose name has a space, when the page asks for its addr
 
 test("Given two HTML files of one folder, when the page asks for their addresses, then both carry the same key", () => {
   const key = (path: string) => addressOf(path, TOKEN).split("/")[2];
-  expect(key("docs/slides/a.html")).toBe(key("docs/slides/b.html") as string);
+  expect(key("docs/slides/a.html")).toBe(key("docs/slides/b.html"));
 });
 
 test("Given HTML files of two folders, when the page asks for their addresses, then each carries a key of its own", () => {
   const key = (path: string) => addressOf(path, TOKEN).split("/")[2];
-  expect(key("docs/slides/a.html")).not.toBe(key("docs/a.html") as string);
+  expect(key("docs/slides/a.html")).not.toBe(key("docs/a.html"));
 });
 
 test("Given one HTML file, when servers of two tokens give its address, then each carries a key of its own", () => {
@@ -77,15 +77,22 @@ test("Given an HTML file, when the browser asks for it at its address, then it g
   });
 });
 
+function firstElementIn(
+  parent: DefaultTreeAdapterMap["parentNode"],
+): DefaultTreeAdapterMap["element"] {
+  const [first] = parent.childNodes;
+  if (first === undefined || !defaultTreeAdapter.isElementNode(first))
+    throw new Error("the page's first node isn't an element");
+  return first;
+}
+
 test("Given an HTML file whose source holds quotes, an ampersand and CR LF, when the browser reads the picker's element, then it reads the source as it is", async () => {
   const source = '<p title="a">Q&amp;A\r\n&quot;b\' &</p>\r\n';
   writeFileSync(join(top, "docs", "a.html"), source);
   const page = parse(
     (await answerOf(htmlFileOf(addressOf("docs/a.html", TOKEN), top, TOKEN))).text,
   );
-  const html = page.childNodes[0] as DefaultTreeAdapterMap["element"];
-  const head = html.childNodes[0] as DefaultTreeAdapterMap["element"];
-  const picker = head.childNodes[0] as DefaultTreeAdapterMap["element"];
+  const picker = firstElementIn(firstElementIn(firstElementIn(page)));
   expect(picker.attrs).toEqual([{ name: "data-spot-shown", value: source }]);
 });
 

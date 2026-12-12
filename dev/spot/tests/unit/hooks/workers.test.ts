@@ -86,7 +86,9 @@ test("Given a reply that goes to its thread's worker, when the worker's work is 
   workers.take(ON_README);
   workers.started(ON_README, "a1");
   workers.take(REPLY_ON_README);
-  workers.started(workers.end(ON_README) as Work, "a1");
+  const reply = workers.end(ON_README);
+  if (reply === undefined) throw new Error("no reply waited on the work's end");
+  workers.started(reply, "a1");
   expect(workers.workOf("a1")).toEqual(REPLY_ON_README);
 });
 

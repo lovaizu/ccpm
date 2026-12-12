@@ -12,7 +12,9 @@ import {
   QUESTION,
   type Case,
 } from "../../e2e/case";
-import { CHECKS } from "../../e2e/checks";
+import * as v from "valibot";
+import { CHECKS, runOf } from "../../e2e/checks";
+import { PageLine } from "../../e2e/records";
 import { DECISION, reportOf, textOf } from "../../e2e/report";
 import { newFolder } from "../folders";
 
@@ -40,13 +42,11 @@ function oneRunOfEach(records: string): void {
 function failAt(folder: string, failed: number): void {
   const page = join(folder, "page.jsonl");
   const lines = readFileSync(page, "utf-8").split("\n").slice(0, failed);
-  const last = { ...JSON.parse(lines[failed - 1] ?? ""), passed: false, error: "not shown" };
-  delete last.saw;
-  lines[failed - 1] = JSON.stringify(last);
+  const { saw: _saw, ...last } = v.parse(PageLine, JSON.parse(lines[failed - 1] ?? ""));
+  lines[failed - 1] = JSON.stringify({ ...last, passed: false, error: "not shown" });
   writeFileSync(page, `${lines.join("\n")}\n`);
-  const runPath = join(folder, "run.json");
-  const ran = JSON.parse(readFileSync(runPath, "utf-8"));
-  writeFileSync(runPath, JSON.stringify({ ...ran, end: { status: "failed" } }));
+  const ran = runOf(folder);
+  writeFileSync(join(folder, "run.json"), JSON.stringify({ ...ran, end: { status: "failed" } }));
 }
 
 test("Given three runs of each case that ran as meant and passed, when the report counts them, then each Then of each case holds in 3 of 3, each at its line", () => {
@@ -132,7 +132,7 @@ test("Given a run that stopped before its end beside one that passed, when the r
   const records = newFolder();
   oneRunOfEach(records);
   const stopped = run(records, "b");
-  const { end: _end, ...ran } = JSON.parse(readFileSync(join(stopped, "run.json"), "utf-8"));
+  const { end: _end, ...ran } = runOf(stopped);
   writeFileSync(join(stopped, "run.json"), JSON.stringify(ran));
   const report = reportOf(records);
   expect(report.holds).toBe(false);

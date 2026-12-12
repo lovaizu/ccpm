@@ -2,7 +2,9 @@ import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSy
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
+import * as v from "valibot";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
+import { parsed } from "../../../../plugins/spot/server/message";
 import { CASES, PLUGIN, type Message } from "./case";
 import type { Recording, Step, Work } from "./recorded";
 
@@ -12,24 +14,36 @@ const POLL_MS = 500;
 // The mod adds the last handover note just after the last work shows done.
 const NOTE_MS = 5_000;
 
-type Said = { text: string } | { questions: { question: string }[] };
-type Exchange = {
-  id: string;
-  state: string;
-  messages?: (Said & { id: string })[];
-  failed?: string;
-  stopped?: true;
-};
-type Thread = { id: string; exchanges: Exchange[] };
-type Seen = { at: number; thread: Thread; files: Map<string, string> };
+const Said = v.union([
+  v.object({ text: v.string() }),
+  v.object({ questions: v.array(v.object({ question: v.string() })) }),
+]);
+// A message keeps each field that the server told, as a recorded post gives it to the page as told.
+const ThreadMessage = v.looseObject({ id: v.string() });
+const Exchange = v.object({
+  id: v.string(),
+  state: v.string(),
+  messages: v.optional(v.array(ThreadMessage)),
+  failed: v.optional(v.string()),
+  stopped: v.optional(v.literal(true)),
+});
+type Exchange = v.InferOutput<typeof Exchange>;
+const Thread = v.object({ id: v.string(), exchanges: v.array(Exchange) });
+type Seen = { at: number; thread: v.InferOutput<typeof Thread>; files: Map<string, string> };
 
-type Block = { type: string; text?: string; name?: string; input?: Record<string, unknown> };
-type Row = {
-  agentId?: string;
-  door: string;
-  origin: { kind: string; model?: string };
-  message: { content: string | Block[] };
-};
+const Block = v.object({
+  type: v.string(),
+  text: v.optional(v.string()),
+  name: v.optional(v.string()),
+  input: v.optional(v.record(v.string(), v.unknown())),
+});
+const Row = v.object({
+  agentId: v.optional(v.string()),
+  door: v.string(),
+  origin: v.object({ kind: v.string(), model: v.optional(v.string()) }),
+  message: v.object({ content: v.union([v.string(), v.array(Block)]) }),
+});
+type Row = v.InferOutput<typeof Row>;
 
 type Run = { claudeCode: string; model: string; works: Work[] };
 
@@ -144,11 +158,13 @@ function pageOf(url: URL, project: string, seen: Seen[], isEnding: () => boolean
   void (async () => {
     const answer = await fetch(`${origin}/api/events`, { headers: { "X-Spot-Token": token } });
     try {
-      for await (const block of piecesOf(answer.body as ReadableStream<Uint8Array>, "\n\n")) {
+      if (answer.body === null) throw new Error("the events came with no body");
+      for await (const block of piecesOf(answer.body, "\n\n")) {
         const event = /^event: (.*)$/m.exec(block)?.[1];
         const data = /^data: (.*)$/m.exec(block)?.[1];
         if (event !== "thread" || data === undefined) continue;
-        seen.push({ at: Date.now(), thread: JSON.parse(data) as Thread, files: filesOf(project) });
+        const thread = v.parse(Thread, JSON.parse(data));
+        seen.push({ at: Date.now(), thread, files: filesOf(project) });
       }
     } catch (error) {
       // The server ends with the session, and its end ends the events.
@@ -162,7 +178,7 @@ function pageOf(url: URL, project: string, seen: Seen[], isEnding: () => boolean
       body: JSON.stringify({ id: crypto.randomUUID(), command, params }),
     });
     if (sent.status !== 202) throw new Error(`the server refused ${command}: ${await sent.text()}`);
-    return ((await sent.json()) as { id: string }).id;
+    return v.parse(v.object({ id: v.string() }), await sent.json()).id;
   };
 }
 
@@ -188,7 +204,7 @@ function changed(before: Map<string, string>, after: Map<string, string>): Recor
   return Object.fromEntries([...after].filter(([path, text]) => before.get(path) !== text));
 }
 
-function saidOf(message: Said & { id: string }): Said {
+function saidOf(message: v.InferOutput<typeof ThreadMessage>): Record<string, unknown> {
   const { id: _, ...said } = message;
   return said;
 }
@@ -233,24 +249,20 @@ function textsOf(row: Row): string[] {
 }
 
 function threadCalls(rows: Row[]): { agent: string; said: Record<string, unknown> }[] {
-  return rows.flatMap((row) => {
-    if (
-      row.agentId === undefined ||
-      row.door !== "response" ||
-      typeof row.message.content === "string"
-    ) {
+  return rows.flatMap(({ agentId, door, message }) => {
+    if (agentId === undefined || door !== "response" || typeof message.content === "string") {
       return [];
     }
-    return row.message.content
+    return message.content
       .filter((block) => block.type === "tool_use" && block.name === "mcp__spot__thread")
-      .map((block) => ({ agent: row.agentId as string, said: block.input ?? {} }));
+      .map((block) => ({ agent: agentId, said: block.input ?? {} }));
   });
 }
 
 function writerOf(rows: Row[], steps: Step[]): string {
   const first = steps.find((step) => "post" in step && step.post === "/messages");
   if (first === undefined || !("body" in first)) return "";
-  const body = first.body as Said;
+  const body = v.parse(Said, first.body);
   const call = threadCalls(rows).find(({ said }) =>
     "text" in body
       ? String(said.text ?? "").trim() === body.text
@@ -279,7 +291,11 @@ function notesOf(rows: Row[], agent: string): string[] {
 function rowsIn(folder: string): Row[] {
   return readdirSync(folder)
     .sort()
-    .map((name) => JSON.parse(readFileSync(join(folder, name), "utf-8")) as Row);
+    .map((name) => {
+      const path = join(folder, name);
+      const message = `${path} must hold a row as the keeper writes it`;
+      return parsed(Row, JSON.parse(readFileSync(path, "utf-8")), message);
+    });
 }
 
 function modelOf(rows: Row[]): string {
@@ -291,12 +307,29 @@ function idOf(messages: readonly Message[], ids: string[], name?: string): strin
   return name === undefined ? undefined : ids[messages.findIndex((each) => each.name === name)];
 }
 
+function replyIn(
+  rows: Row[],
+  params: Record<string, unknown>,
+  id: string,
+): { agent: string; asked: string } {
+  const route = routeOf("reply");
+  if (route?.to !== "worker") throw new Error("spot's mod gives a reply to no worker");
+  const given = route.work(params, id);
+  const asked = "reply" in given ? given.reply : "";
+  const agent =
+    [...new Set(rows.map((row) => row.agentId))].find(
+      (each) => each !== undefined && promptsTo(rows, each).some((text) => text.includes(asked)),
+    ) ?? "";
+  return { agent, asked };
+}
+
 function worksOf(messages: readonly Message[], ids: string[], seen: Seen[], rows: Row[]): Work[] {
   const works: Work[] = [];
   const agents = new Map<string, string>();
   const notes = new Map<string, string[]>();
   for (const [index, message] of messages.entries()) {
-    const id = ids[index] as string;
+    const id = ids[index];
+    if (id === undefined) throw new Error(`the server gave ${message.name} no id`);
     const steps = stepsOf(seen, id);
     let agent: string;
     let asked: string;
@@ -304,16 +337,9 @@ function worksOf(messages: readonly Message[], ids: string[], seen: Seen[], rows
       agent = writerOf(rows, steps);
       asked = promptsTo(rows, agent)[0] ?? "";
     } else {
-      const thread = idOf(messages, ids, message.to) as string;
-      const route = routeOf("reply");
-      if (route?.to !== "worker") throw new Error("spot's mod gives a reply to no worker");
-      const given = route.work({ thread, comment: message.params.comment }, id);
-      asked = "reply" in given ? given.reply : "";
-      agent =
-        [...new Set(rows.map((row) => row.agentId))].find(
-          (each) =>
-            each !== undefined && promptsTo(rows, each).some((text) => text.includes(asked)),
-        ) ?? "";
+      const thread = idOf(messages, ids, message.to);
+      if (thread === undefined) throw new Error(`the reply ${message.name} names no thread`);
+      ({ agent, asked } = replyIn(rows, { thread, comment: message.params.comment }, id));
     }
     agents.set(message.name, agent);
     if (!notes.has(agent)) notes.set(agent, notesOf(rows, agent));

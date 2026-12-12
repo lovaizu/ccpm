@@ -68,7 +68,8 @@ test("Given a comment on one line, when its work is made, then its prompt names 
 });
 
 function promptOf(params: Record<string, unknown>): unknown {
-  return (workOf("comment", params) as { prompt: string }).prompt;
+  const work = workOf("comment", params);
+  return "prompt" in work ? work.prompt : undefined;
 }
 
 test("Given a comment on removed lines of the pull request's diff, when its prompt is made, then it names the file, the lines on the old side, and that they're of the pull request's diff", () => {
