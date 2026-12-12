@@ -25,8 +25,9 @@
       "id": "002",
       "task": "Remake plugins/rn/domain/best-practices/refactor-code/best-practice.json for the same purpose, with human readers as its readers, each step written by its purpose and intent.",
       "kind": "meta",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -38,7 +39,8 @@
     "Judge from facts, never guesses; handle only cases that commonly happen; add no mechanism or condition per symptom and no trivial many.",
     "Whether to change the orchestrator's brief that narrows refactoring to the diff is not decided; any proposal goes to the user with its facts.",
     "The user checks the work by a trial: a copy of #231's dev/rn/architecture.md and its figures, refactored whole by the new refactor-doc by a refactorer, read on spot. The relay session reads it first and is told before the user gets it.",
-    "refactor-code gets no trial of its own, as no code case like #230 has happened yet."
+    "refactor-code gets no trial of its own, as no code case like #230 has happened yet.",
+    "refactor-code covers every file of the deliverable, as code AI just wrote may sit in a file that seldom changes; how often a file changes sets only the order in which the refactorer takes the files."
   ],
   "rn": "0.16.0"
 }
