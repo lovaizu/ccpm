@@ -39,7 +39,8 @@
                 "assumptions": [
                   "A newcomer still decides from spot's README whether spot fits their work, and starts with it.",
                   "A developer who fixes spot still finds in its documents and comments each reason and policy the code can't show, and reads no line that says the code again."
-                ]
+                ],
+                "stage": "enough"
               }
             ]
           }
@@ -47,16 +48,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "027",
-      "task": "Cut the comments of dev/spot/'s page and tooling, src/, scripts/, video/'s code, and its configuration files, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
-      "kind": "code",
-      "next": "fixer",
-      "evaluated": 2,
-      "entry": "03-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese; the documents are written in English.",
     "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",

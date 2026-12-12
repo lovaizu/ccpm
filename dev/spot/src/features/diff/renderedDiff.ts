@@ -19,9 +19,11 @@ export type DiffElement = {
 type Start = { line: number; column: number };
 
 /**
- * `removedBeforeItem` stands apart from `removedAt`, so that a removed item shows among the items
- * of its list, not inside the next one. Each text keeps its blocks' line numbers of the old side,
- * and drops the indent that its lines share, so that an item nested deep reads as an item.
+ * `removedAt` takes the first line of a block of the new side, or undefined for the blocks removed
+ * after the last one. `removedBeforeItem` stands apart from `removedAt`, so that a removed item
+ * shows among the items of its list, not inside the next one. Each text keeps its blocks' line
+ * numbers of the old side, and drops the indent that its lines share, so that an item nested deep
+ * reads as an item.
  */
 export type RenderedDiff = {
   removedAt: (line: number | undefined) => string[];
