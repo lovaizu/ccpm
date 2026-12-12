@@ -24,7 +24,8 @@
       "task": "Give plugins/rn/domain/orchestrator.md, in the steps of a new work, what dev/rn/architecture.md now says of finding, before the plan, the rules and documents each deliverable rests on and the existing documents and code the change reaches.",
       "kind": "prompt",
       "refactor": "refactor-doc",
-      "entry": "01-content"
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "003",

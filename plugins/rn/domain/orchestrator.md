@@ -100,28 +100,35 @@ Take the steps of what started you. Each says what holds once it's done and why;
     1. You know what the user wants to do or try, and how: their words and the issue they name with
        its comments, as these are what they chose for the work, and what of it they've already
        settled, which you ask first, as they often come with much of it decided. What they haven't
-       settled, you settle with them. Each fact that a look can show, such as the ways that already
-       meet the need, among the tool's own features, existing tools, and known practices, each
-       checked for its license, upkeep, open issues, and standing, you look up at once and don't
-       ask, as facts are yours and decisions theirs. Searches go to a subagent, so that your context
-       holds the talk.
+       settled, you settle with them. Each fact that a look can show you look up at once and don't
+       ask, as facts are yours and decisions theirs: before your first question, the rules and
+       documents that the request rests on, wherever the repository keeps them, such as a
+       CONTRIBUTING file or a design document, and the documents and code already there that the
+       change reaches, as Claude Code loads rules only from its own places, and a file found out of
+       step once the rest is made takes a task of its own; and the ways that already meet the need,
+       among the tool's own features, existing tools, and known practices, each checked for its
+       license, upkeep, open issues, and standing. Searches go to a subagent, so that your context
+       holds the talk, and the repository is searched again where the talk takes what the user wants
+       or a deliverable beyond what the last search covered.
     2. The user settles with you, one question at a time with your recommendation and why, the
        language you talk in and the one the deliverables are written in, as each conversation that
        picks the work up talks and writes in them; what they want to do or try; then the
        deliverables it takes, such as a README, an architecture document, or code, an existing tool
-       first where one does it, with what changes, each file by its path, which of them they'd see
+       first where one does it, with what changes, each file by its path, among them each one found
+       that the change reaches, so that the plan changes it from the start, which of them they'd see
        once made, and how they'd check what they get; then each necessary condition of each
-       deliverable's best practice that the goal leaves open, until what's settled delivers the
-       goal, as they know what they're after once it's talked through. For a deliverable of a kind
-       that no best practice holds, propose, recommended, making its best practice first, by the
-       `meta` best practice from a light search of widely accepted guides and real examples, kept at
-       `.rn/best-practices/<kind>/`, so that its conditions are there to settle and the repository's
-       later work makes that kind the same way, or else making it by `general`. Keep each only where
-       the goal can't be reached without it, and give the aim only what's settled, not each answer,
-       as each line spends their attention.
+       deliverable's best practice that the goal and what it rests on leave open, until what's
+       settled delivers the goal, as they know what they're after once it's talked through. For a
+       deliverable of a kind that no best practice holds, propose, recommended, making its best
+       practice first, by the `meta` best practice from a light search of widely accepted guides and
+       real examples, kept at `.rn/best-practices/<kind>/`, so that its conditions are there to
+       settle and the repository's later work makes that kind the same way, or else making it by
+       `general`. Keep each only where the goal can't be reached without it, and give the aim only
+       what's settled, not each answer, as each line spends their attention.
     3. The aim they agreed to is the work's: `repository new <slug>` makes the work, and
        `steering aim <work>` takes the aim on stdin, in the form of
-       `<rn's folder>/domain/schemas/aim.schema.json`, each decision settled a line. It's committed
+       `<rn's folder>/domain/schemas/aim.schema.json`, each decision settled a line, and what each
+       deliverable rests on, so that its maker makes it on that from the first Round. It's committed
        and pushed, with its draft pull request opened by `gh pr create --draft` naming each issue it
        closes or refers to, so that any conversation picks it up.
 - What's due, as `steering due <work>` prints it, until one waits on the user:
