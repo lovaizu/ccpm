@@ -1,0 +1,53 @@
+{
+  "ost": {
+    "outcome": "A user who runs a piece of work through rn gets, before they merge, a pull request whose design, tests, and documents hold nothing needless, while the work between its first making and its exit goes fast.",
+    "opportunities": [
+      {
+        "opportunity": "The fixer's mends pile up across the pull request, and before the merge I worry that its design and its tests hold many trivial parts, as no check at the end looks at them across the pull request.",
+        "solutions": [
+          {
+            "solution": "Once the user says the target is enough and before the inspection, rn refactors the pull request whole: its code by the software-design, test-design, code, and refactor-code best practices, and each document by its kind's best practice and refactor-doc, keeping what each does for its people; a task's own refactoring after its Rounds goes, so that the work between the first making and the exit goes for speed.",
+            "target": true,
+            "assumptions": [
+              "The refactoring at the exit leaves the pull request's design with no needless structure, its tests with none that test nothing worth testing, and its documents with no part that no one needs, keeping what each does for its people.",
+              "With a task's own refactoring gone, the work reaches the user's try sooner, and nothing it made is left unrefactored before the merge."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "dev/rn/architecture.md gives the new flow: no refactoring after a task's Rounds, and once the user says the target is enough, the pull request refactored whole before its inspection, with P3.1 changed to match.",
+      "kind": "architecture"
+    },
+    {
+      "id": "002",
+      "task": "rn's steering scripts and schemas, plugins/rn/domain/scripts/steering/ and plugins/rn/domain/schemas/, carry the new flow as dev/rn/architecture.md gives it, with its unit tests in dev/rn/tests/unit/test_rn_steering_*.py.",
+      "kind": "code"
+    },
+    {
+      "id": "003",
+      "task": "plugins/rn/domain/orchestrator.md, plugins/rn/domain/refactorer.md, and plugins/rn/agents/refactorer.md lead and run the refactoring of the pull request whole at the exit, as dev/rn/architecture.md gives it.",
+      "kind": "prompt"
+    },
+    {
+      "id": "004",
+      "task": "plugins/rn/CHANGELOG.md says the change under Unreleased, in the user's terms.",
+      "kind": "general"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #220.",
+    "The user decided that the exit adds a refactoring of the pull request whole, after the user says the target is enough and before the inspector: its code by the software-design, test-design, code, and refactor-code best practices, and each document by its kind's best practice and refactor-doc, as the issue asks the first making and the exit done with care and all between them fast.",
+    "The user decided that a task's own refactoring after its Rounds goes, the refactoring at the exit alone remaining, as each later task or mend that changes the same part throws a task's refactoring away.",
+    "The deliverables are dev/rn/architecture.md; plugins/rn/domain/orchestrator.md, plugins/rn/domain/refactorer.md, and plugins/rn/agents/refactorer.md; plugins/rn/domain/scripts/steering/ and plugins/rn/domain/schemas/; dev/rn/tests/unit/test_rn_steering_*.py; and an Unreleased line in plugins/rn/CHANGELOG.md, with no version raised, as the user releases rn in batches.",
+    "The user sees dev/rn/architecture.md once it's made, and the other tasks start only once they agree to it, as the work changes rn's flow.",
+    "The user judges the design by reading dev/rn/architecture.md; what the scripts decide is checked by unit tests; the repository's checks pass.",
+    "This work runs on the released rn 0.16.0, so no task of it gives a refactor, by the decision above, and once the user says the target is enough, the orchestrator gives refactoring tasks of the pull request whole by hand before the inspection."
+  ],
+  "rn": "0.16.0"
+}
