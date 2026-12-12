@@ -155,6 +155,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Add to plugins/rn/CHANGELOG.md under Unreleased, Changed, one short sentence on how the documents and code that rn hands over now read for people after its refactoring.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

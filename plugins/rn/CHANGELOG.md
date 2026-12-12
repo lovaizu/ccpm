@@ -6,6 +6,7 @@
 
 - The code and the architecture document that rn makes hold only what stays true as the code changes, such as the reason for a choice or the policy that sets a check's limits, never what the code does or a number that a check's configuration holds.
 - A prompt that rn makes tells its AI what its result is for, and gives your values only where its AI decides in your place.
+- The documents and code that rn hands over read easily for people, with nothing that AI tends to write too much of, and each view or story of an architecture document takes only as many figures as its reader takes in at once.
 
 ## [0.16.0] - 2026-12-11
 

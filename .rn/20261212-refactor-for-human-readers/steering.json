@@ -25,7 +25,7 @@
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #240, whose body stays as first asked; the aim as it changes lives in this steering and the pull request.",
-    "The content best practices, such as architecture, stay as they are; refactoring is the trouble.",
+    "The content best practices, such as architecture, stay as they are, but where their form binds the content; refactoring is the trouble.",
     "Refactoring's purpose, in the user's words: 「AIが書き過ぎる問題、AI特有の問題を解消して、人が読みやすい、理解しやすい状態にすること」.",
     "Each best practice keeps its steps, each written by its purpose and intent.",
     "Judge from facts, never guesses; handle only cases that commonly happen; add no mechanism or condition per symptom and no trivial many.",
