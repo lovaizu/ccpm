@@ -22,12 +22,11 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Remake plugins/rn/domain/best-practices/refactor-code/best-practice.json for the same purpose, with human readers as its readers, each step written by its purpose and intent.",
+      "id": "003",
+      "task": "Mend plugins/rn/domain/best-practices/refactor-doc/best-practice.json so that a refactoring by it leaves less for people to read: the document in fewer words than before, and each figure with short labels and no step within one part.",
       "kind": "meta",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
+      "next": "fixer",
+      "entry": "01-fix"
     }
   ],
   "decisions": [
@@ -40,7 +39,8 @@
     "Whether to change the orchestrator's brief that narrows refactoring to the diff is not decided; any proposal goes to the user with its facts.",
     "The user checks the work by a trial: a copy of #231's dev/rn/architecture.md and its figures, refactored whole by the new refactor-doc by a refactorer, read on spot. The relay session reads it first and is told before the user gets it.",
     "refactor-code gets no trial of its own, as no code case like #230 has happened yet.",
-    "refactor-code covers every file of the deliverable, as code AI just wrote may sit in a file that seldom changes; how often a file changes sets only the order in which the refactorer takes the files."
+    "refactor-code covers every file of the deliverable, as code AI just wrote may sit in a file that seldom changes; how often a file changes sets only the order in which the refactorer takes the files.",
+    "A refactoring leaves the document shorter than before, as refactoring is to cut what AI writes too much of: what it adds, such as a heading or a lead sentence, takes the place of longer text, and each figure says in a few words what passes, its details in the text beside it."
   ],
   "rn": "0.16.0"
 }
