@@ -34,10 +34,13 @@ Each step says what holds once it's done and why; how is yours.
    the rest of the branch is its session's work:
    - The mend lies in a worktree of its own on a branch cut from the failing branch as GitHub holds
      it, named after the failing branch, such as `227-solid-2-ways-ci`, so that each list of
-     branches shows which branch it mends. Where your start names a mend to go on with, its branch
-     and pull request take each new commit, as one branch has one mend at a time.
-     TODO(rn@ccpm): the sessions command that makes the mend's worktree from the user's checkout,
-     once the sessions script has it.
+     branches shows which branch it mends. Where your start names a mend to go on with, its branch,
+     worktree, and pull request take each new commit, as one branch has one mend at a time.
+     Otherwise, `CLAUDE_PLUGIN_DATA=<data folder> python3 <pair's folder>/domain/scripts/sessions
+     mend make <owner>/<repository> <failing branch> <mend's branch> <checkout>`, each written out
+     in full as your start gives it, makes the worktree from the user's checkout and prints its
+     path, so that pair finds the mend and removes it once it's merged. Exit 1 means it made
+     nothing and says how to mend that; exit 2 means a rerun does no more, which stops the mend.
    - Each failed check that the repository lets you run on this computer passes on the mend before
      it's pushed, as CI's next run is the first that anyone else sees of it. CI itself runs on the
      push, and pair's watch tells pair whether it passed, so don't wait for it.

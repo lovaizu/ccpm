@@ -106,11 +106,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
     merge, started with the mend's repository, branch, worktree, and pull request's URL, and the
     failures that it undoes. Each fault that the user would really meet goes to a new CI agent that
     goes on with that mend. Once the evaluator finds none, the mend is merged the way the repository
-    merges, its worktree and branch go, and the session of the failing branch, where it runs here,
-    takes the mend in from your word by `session say`, which names the mend's pull request, so that
-    its next push carries the mend.
-    TODO(rn@ccpm): the sessions command that removes the mend's worktree and branch, once the
-    sessions script has it.
+    merges, `mend remove` takes its worktree and branch off this computer, as a mend leaves nothing
+    there, and the session of the failing branch, where it runs here, takes the mend in from your
+    word by `session say`, which names the mend's pull request, so that its next push carries the
+    mend.
 - On the CI agent's result: `mended` waits for the watch to tell whether CI passed on the mend;
   `expected` needs nothing, as the work waits for it; `unknown` is the user's to decide, as no fact
   explains the failure; and `stopped` tells the user what stopped the mend.
