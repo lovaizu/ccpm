@@ -54,7 +54,7 @@
       "id": "N4",
       "about": "the whole",
       "what": "Does the code do each kind of thing one way throughout, with a reason beside each difference?",
-      "why": "When the code does each kind of thing one way, the maintainer who learned the way once reads it everywhere, and a difference tells them of a real difference.",
+      "why": "When the code does each kind of thing one way, the maintainer who learned the way once reads it everywhere as one chunk of the few that N8 says a reader holds at once, and a difference tells them of a real difference.",
       "items": [
        "To see where the code does one kind of thing in several ways, list in the files that change most the kinds of thing that several places do, such as reporting an error, checking an input, reading a file, or laying out a module or a test, and for each, every way the code does it and where.",
        "So that the reader learns each way once, take for each kind the way that the project's style settings name, such as the rules of ruff in pyproject.toml, else the way that the code uses most, and where two are alike, the way nearest the place, the order of consistency that [Python's style guide](https://peps.python.org/pep-0008/#a-foolish-consistency-is-the-hobgoblin-of-little-minds) gives.",
@@ -70,7 +70,7 @@
       "id": "N5",
       "about": "the whole",
       "what": "Does each module, class, function, parameter, and kind of data serve a behavior that a test or a design decision asks for, with none that only works around another or passes a call on?",
-      "why": "Each element is one more thing that the maintainer holds in mind on each change, so the code is simplest with the fewest elements that pass the tests and reveal the intent, the last of Kent Beck's [rules of simple design](https://martinfowler.com/bliki/BeckDesignRules.html). An element that only works around another hides the design that the code could have, so the maintainer pays for both.",
+      "why": "Each element is one more thing that the maintainer holds in mind on each change, so the code is simplest with the fewest elements that pass the tests and reveal the intent, the last of Kent Beck's [rules of simple design](https://martinfowler.com/bliki/BeckDesignRules.html). John Sweller's [cognitive load theory](https://doi.org/10.1007/s10648-010-9128-5) calls intrinsic the load of what a reader must hold together because the task needs it, and extraneous the load that only the way it's presented adds. Both draw on the few chunks that N8 says a reader holds at once, so each element that no behavior needs takes room from what the maintainer came to understand. An element that only works around another hides the design that the code could have, so the maintainer pays for both.",
       "items": [
        "To find what the reader would hold in mind for nothing, write for each module of the files that change most its job in one sentence from its opening and the part's agreed job, and for each element of it, ask which behavior that a test or a design decision asks for fails without it.",
        "To name what the code holds beyond its behaviors, list each element for which none fails, and each place of Lazy Element, a function or class that adds nothing to what it calls; Middle Man, a module whose functions only pass calls on; Speculative Generality, a parameter, branch, or hook that no caller uses; Temporary Field, data set only on some paths; Message Chains, a caller that walks through several objects to reach one; and a kind of data or a mechanism that exists only to work around another, such as two records of one fact that the code keeps in step.",
@@ -88,7 +88,7 @@
       "id": "N6",
       "about": "the whole",
       "what": "Does each name say what it holds or does, without its definition?",
-      "why": "A name that says what it holds or does lets the maintainer read each line where it stands, without opening a definition, which Fowler's smell Mysterious Name marks where it fails.",
+      "why": "A name that says what it holds or does lets the maintainer read each line where it stands, without opening a definition, which Fowler's smell Mysterious Name marks where it fails. A reader who has to open the definition holds the line in mind while they read elsewhere, the split attention that cognitive load theory counts as extraneous load.",
       "items": [
        "To find each name that sends the reader to its definition, read in the files that change most each name that another module uses, or that the code uses far from its definition, at a place that uses it, and write in a few words what it holds or does from that place alone.",
        "So that the reader reads each line where it stands, open the definition and compare it with those words, and where the two differ, rename the name at every place to words that say what the definition holds or does, with as many words as a reader at its farthest use needs, such as `open_orders` in place of `data`."
@@ -109,7 +109,7 @@
       "id": "N8",
       "about": "the whole",
       "what": "Can the maintainer say in one sentence what each function does after one reading from the top?",
-      "why": "A maintainer who can sum up a function after one reading can change it without reading what it calls or what calls it. Fowler's smells Long Function, Long Parameter List, and Loops mark where they can't.",
+      "why": "A maintainer who can sum up a function after one reading can change it without reading what it calls or what calls it. A reader holds only about four chunks in mind at once, as [Nelson Cowan's review of short-term memory](https://doi.org/10.1017/S0140525X01003922) found, where a chunk is whatever the reader already knows as one unit, such as a call whose name says what it does. So code, like a sentence or a figure, reads in one go only where what it asks the reader to hold together fits in those few, and each further thing pushes out one they held. Fowler's smells Long Function, Long Parameter List, and Loops mark where they can't.",
       "items": [
        "To find each function that the reader can't sum up at once, read each function of the files that change most, and each function that your steps made or changed, once from the top, and write in one sentence what it does.",
        "So that the reader takes in one task at a time, where the sentence needs `and` to join two tasks that a caller could want apart, such as `reads the file and checks each row`, extract each task into a function named for it. Fowler's Extract Function and Split Phase do this.",

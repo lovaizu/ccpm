@@ -49,6 +49,22 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Give plugins/rn/domain/best-practices/refactor-doc/best-practice.json the measure of how much people take in at once, in the why and sources of its conditions, and widen the step that lets a refactoring change only where a reader would misread or guess to also each place that makes a reader read what their aim doesn't need.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Give plugins/rn/domain/best-practices/refactor-code/best-practice.json the same measure of how much people take in at once, in the why and sources of its conditions.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
