@@ -40,10 +40,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
      goes by where it stands:
      - Run here, with its session: it goes on, and the notices that it kept meanwhile reach you by
        the next step.
-     - Run here, without its session, as `/pair:dn` leaves it, or run on another computer, waiting
-       on its user with all it made pushed, and the user's word to move it here: its session runs
-       here again from all it pushed, by `piece take` and `session start` with `/rn:up` as its first
-       word, as rn picks its own work up.
+     - Run on no computer, as `/pair:dn` leaves it whole on GitHub, or run here without its
+       session: it goes on here without the user's word, as no other session can run it. Its
+       session runs here again from all it pushed, by `piece take` and `session start` with
+       `/rn:up` as its first word, as rn picks its own work up.
+     - Run on another computer, waiting on its user with all it made pushed, and the user's word to
+       move it here: its session runs here again the same way.
      - Run on another computer while its session runs here: the piece moved, and its session here
        stops, so that one session alone goes on with it.
      - Run on another computer otherwise: it stays there, and the user knows that it does and what
@@ -116,12 +118,21 @@ Take the steps of what started you. Each says what holds once it's done and why;
   what else goes first.
 - On `/pair:dn`, or the user's words to stop: each piece of this computer lies on GitHub whole, so
   that a `/pair:up` on any computer picks it up. Each session stops first by rn's own stop,
-  `/rn:dn`, and by `session stop` once its turn has ended, which also removes its worktree. Then the
-  wait for notices ends, so that the next conversation of pair here takes each notice. A piece that
-  runs on another computer stays as it is.
+  `/rn:dn`, and by `session stop` once its turn has ended, which also removes its worktree, and
+  `piece stop` records that it runs on no computer, so that the next `/pair:up` anywhere goes on
+  with it without asking the user. Then the wait for notices ends, so that the next conversation of
+  pair here takes each notice. A piece that runs on another computer stays as it is.
 
 pair's rules for these steps:
 
+- pair holds nothing without the private repository, so where the name that your start gives for it
+  isn't `<owner>/<name>`, as when the user never named it and the start shows the setting's
+  reference as it stands, run nothing and open with how to name it for the way pair was loaded,
+  then start Claude Code again. The data folder's name, `pair-<marketplace>`, tells the way:
+  - `pair-inline`, by `--plugin-dir`, whose setting Claude Code reads as `pair@inline`: start
+    Claude Code with `--settings '{"pluginConfigs":{"pair@inline":{"options":{"repository":"<owner>/<name>"}}}}'`
+    beside `--plugin-dir`, or keep that `pluginConfigs` entry in `~/.claude/settings.json`.
+  - Any other: `/plugin configure pair@<marketplace>`.
 - Run each script as `python3 <pair's folder>/domain/scripts/<script>`, written out in full, which
   prints its usage with no arguments. Give `records` the data folder as `CLAUDE_PLUGIN_DATA=<path>`
   and the private repository as `CLAUDE_PLUGIN_OPTION_REPOSITORY=<owner>/<name>` before
