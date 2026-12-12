@@ -43,6 +43,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Refactor rn's design, dev/rn/architecture.md and its figures, which changes it to the basic flow of six stages, where the work stands in it, and each stage's roles, for the user to agree to on spot before any code is built on it.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }

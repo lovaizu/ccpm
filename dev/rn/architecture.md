@@ -2,10 +2,10 @@
 
 ## User stories
 
-- S1: the user wants what they asked for, as they mean it, working for the one need they agree to
-  first, early, asking in their own words, through the stages of development they choose as the
-  work starts, knowing at every point which stage the work stands in, and to decide what happens to
-  each need left.
+- S1: the user wants to ask in their own words, and to get early what they asked for, working as
+  they mean it, for the one need they agree to first. They want to choose, as the work starts, the
+  stages of development that the work goes through, and to know at every point which stage it
+  stands in. They want to decide what happens to each need left.
 - S2: the user wants to stop rn's work and go on with it later, in any conversation, losing nothing.
 - S3: the user wants to call rn's work off and have nothing of it stay on their computer or on
   GitHub.
@@ -19,10 +19,10 @@ everything else thoroughly.
 
 - P1: the goal reached earliest
   - P1.1: each piece of work aims at one need, the one the user agrees to first.
-  - P1.2: the least that runs, through every kind of deliverable that the need takes, goes to the
-    user before anything more is made, after only the deliverables they chose to see first; a
-    prototype that the user chooses in the requirements is that least, in their hands before the
-    design rests on it, and the work keeps it and grows it into the product.
+  - P1.2: the least that runs, through every kind of deliverable that the need takes, reaches the
+    user before anything more is made, with only the deliverables they chose to see shown before
+    it; a prototype that the user chooses in the requirements is that least, in their hands before
+    the design rests on it, and the work keeps it and grows it into the product.
   - P1.3: a mend of a problem, once weighed, starts at once, with no new Rounds.
   - P1.4: the hearing, the tree, and the questions grow with what the request leaves open: a
     request whose state wanted is settled takes few questions, and its tree is one branch.
@@ -82,10 +82,10 @@ everything else thoroughly.
 - P8: one flow, its place always in sight
   - P8.1: each piece of work, on one branch and one pull request, is offered the basic flow of
     hearing, requirements, design, development and tests, refactoring, and inspection, in that
-    order, as a proposal with the stages that rn recommends for this work and why, such as where
-    to start and whether to make a prototype, and at the hearing the user decides which stages it
-    takes and which it skips; a target added to the same work after the inspection takes a flow
-    of its own, decided at a hearing of its own.
+    order, as a proposal in which rn recommends the stages for it, such as where to start and
+    whether to make a prototype, and says why. At the hearing, the user decides which stages the
+    work takes and which it skips. A target added to the same work after the inspection takes a
+    flow of its own, decided at a hearing of its own.
   - P8.2: the user tries the work in each of two stages that its flow takes: in the requirements,
     whether it asks for the right thing, and after development and tests, whether it's enough.
   - P8.3: the flow that the user decides is kept as the work's own, with the stage the work stands
@@ -110,15 +110,14 @@ everything else thoroughly.
   refactoring, or inspection. The stages that a piece of work takes are its own flow, and the one
   it stands in says where the work is within it.
 - Task\
-  One thing to do for the solution that the work aims at, within one stage, which goes once it's
-  done. It changes one deliverable, except that a task of the requirements changes the
-  architecture and the prototype together, and a task of the refactoring changes the pull
-  request's deliverables of one kind.
+  One thing to do for the solution that the work aims at, within one stage. It changes one
+  deliverable, except that a task of the requirements changes the architecture and the prototype
+  together, and a task of the refactoring changes the pull request's deliverables of one kind.
 - Deliverable\
   One file or folder that the work makes for the people, of one kind.
 - Best practice\
-  The field's established way to make one kind of deliverable, and its conditions, which making
-  and judging both stand on.
+  The field's established way to make one kind of deliverable, and its conditions, which making,
+  judging, mending, and refactoring all stand on.
 - Round\
   One making of a deliverable, judged by one who didn't make it where its stage takes a judgment,
   or one refactoring of the deliverables of one kind.
@@ -157,11 +156,11 @@ Strategies:
 - Each deliverable that the user wants to see once it's made kept as a decision, and shown to them
   once its task goes, before the next starts. [P2.6]\
   Intent: what rests on it waits for their word, from any conversation.
-- The work's own flow, the stages that the user decides at the hearing, kept in the steering, and
-  the stage the work stands in kept within it from the hearing on, moved on to the flow's next
-  stage by scripts alone once the stage has no task left and the user has given their word on
-  each of its deliverables that they chose to see, or on the stage itself where it ends with their
-  word, and kept when the work rewords the target. [P8.1, P8.3, P5.2, P2.6, P6.1]\
+- The work's own flow, the stages that the user decides at the hearing, and the stage the work
+  stands in within it, both kept in the steering from the hearing on and both kept when the work
+  rewords the target, the work moved on to the flow's next stage by scripts alone once the stage
+  has no task left and the user has given their word on each of its deliverables that they chose
+  to see, or on the stage itself where it ends with their word. [P8.1, P8.3, P5.2, P2.6, P6.1]\
   Intent: the work's files alone say at every point which stages the work takes, where it stands
   among them, and what waits for the user, while a reworded target stays the same one and a new
   target decides its flow anew.
@@ -386,7 +385,7 @@ sequenceDiagram
   participant S as scripts
   participant W as a role at work
   opt a role ends [P6.1]
-    O->>S: the whole plan, made again from the work's facts (Steering) [P4.1]
+    O->>S: gives the whole plan, made again from the work's facts (Steering) [P4.1]
     O->>O: commits and pushes the work [P6.1]
   end
   opt the user asks a question [P2.7]
@@ -561,7 +560,7 @@ sequenceDiagram
   loop each kind of deliverable in the pull request [P3.1]
     O->>S: starts the kind's task, in a new Round (Task, Round) [P5.3]
     O->>R: starts one (Deliverable, Best practice) [P3.1]
-    R->>R: clears what AI writes too much of, by each best practice [P3.5]
+    R->>R: clears what AI writes too much of and what is peculiar to AI, by each best practice [P3.5]
     R-->>O: ends, with the Round written or a point (Round) [P3.5]
     opt a point [P3.5]
       O->>U: the point, with a recommendation [P2.1]
