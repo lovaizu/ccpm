@@ -35,6 +35,7 @@
     "property-information": "7.2.0",
     "shiki": "4.6.0",
     "solid-js": "2.0.4",
+    "uuid": "14.0.3",
     "vfile": "6.0.3",
     "yaml": "2.9.1"
   },

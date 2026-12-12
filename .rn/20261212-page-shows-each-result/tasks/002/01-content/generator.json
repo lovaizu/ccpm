@@ -1,0 +1,26 @@
+{
+  "result": "made",
+  "files": [
+    "dev/checks/typescript/bun.lock",
+    "dev/spot/package.json",
+    "dev/spot/src/state/commands.ts",
+    "plugins/spot/dist/LICENSES.md",
+    "plugins/spot/dist/assets/_.404_-Cpw_MQ10.js",
+    "plugins/spot/dist/assets/core-zj2vatf8.js",
+    "plugins/spot/dist/assets/engine-javascript-Dto5ISMx.js",
+    "plugins/spot/dist/assets/index-Bnah2Y2L.js",
+    "plugins/spot/dist/assets/sheet-presentation-pNJeaEEm.js",
+    "plugins/spot/dist/assets/shiki-eIqsqERM.js",
+    "plugins/spot/dist/assets/vendor-TIurs5Ji.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-gVW6Owoc.js",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-DUOCVbFf.js",
+    "plugins/spot/dist/assets/core-BxvifEG6.js",
+    "plugins/spot/dist/assets/engine-javascript-BeUkMlbI.js",
+    "plugins/spot/dist/assets/index-8TBrPySK.js",
+    "plugins/spot/dist/assets/sheet-presentation-BLvoSf3J.js",
+    "plugins/spot/dist/assets/shiki-w7EfOI8S.js",
+    "plugins/spot/dist/assets/vendor-C1MN6ZOD.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-Cb3hGNPc.js"
+  ]
+}

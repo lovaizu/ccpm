@@ -1,5 +1,6 @@
 // How each command that the page sends gets its result, paired by the id that the page gave it
 // with the result that the stream brings.
+import { v4 as uuidv4 } from "uuid";
 import { send } from "../api/server";
 import { t } from "../i18n/language";
 
@@ -26,24 +27,9 @@ function isRefusal(result: unknown): result is { error: string } {
   );
 }
 
-// The version and variant of a random UUID, by RFC 9562.
-function marked(byte: number, at: number): number {
-  if (at === 6) return (byte & 0x0f) | 0x40;
-  if (at === 8) return (byte & 0x3f) | 0x80;
-  return byte;
-}
-
-// crypto.randomUUID() is only in a secure context, which a page over HTTP on an address other than
-// loopback, as SPOT_ADDRESS allows, isn't.
-function newId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16)).map(marked);
-  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
-
 // A comment or reply sent again keeps its id, as its thread holds it under that id.
 function idOf(command: string, params: Record<string, unknown>): string {
-  return command === "again" ? String(params.exchange) : newId();
+  return command === "again" ? String(params.exchange) : uuidv4();
 }
 
 // The page waits under the id before it sends, as the stream may bring the result before the
