@@ -1,0 +1,87 @@
+{
+ "what": "A reader of a product's README who plays its concept movie feels what working with the product, as it now stands, is like, and wants to try it.",
+ "critical_success_factors": [
+  {
+   "what": "The reader plays the video where they read the README, and its first seconds hold them.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "the whole",
+     "what": "Does the video play in place on the README's page, as a file that the README's host takes and plays?"
+    },
+    {
+     "id": "N2",
+     "about": "Storyboard",
+     "what": "Does the video open, from its first frame, on the product at work on the benefit at its core?"
+    }
+   ]
+  },
+  {
+   "what": "The viewer sees each benefit happen in work like their own, on the product as it now stands, and trusts what they see.",
+   "necessary_conditions": [
+    {
+     "id": "N3",
+     "about": "Storyboard",
+     "what": "Does each scene show one benefit that the product promises its users, as it happens in work like theirs, from where they'd be stuck without it to what they get?"
+    },
+    {
+     "id": "N4",
+     "about": "Storyboard",
+     "what": "Is each screen, answer, and result in the video what the product, and each tool it works with, really gives as it now stands?"
+    },
+    {
+     "id": "N5",
+     "about": "Storyboard, Make it again",
+     "what": "Does the video's folder hold the video's storyboard and each file that makes the video again, and say how to run them on the product as it stands?"
+    }
+   ]
+  },
+  {
+   "what": "The viewer follows every scene at the size at which the README shows the video, with the sound on or off.",
+   "necessary_conditions": [
+    {
+     "id": "N6",
+     "about": "Storyboard",
+     "what": "Can a viewer read each text that a scene is about, at the width at which the README shows the video, for long enough to read it, where the text of an answer is the part of the real answer that the product shows at the scene's place, unchanged?"
+    },
+    {
+     "id": "N7",
+     "about": "Storyboard",
+     "what": "Does each scene's caption say what the viewer sees happen and what it gives them, where it covers nothing that the scene is about?"
+    },
+    {
+     "id": "N8",
+     "about": "Sound",
+     "what": "Does each sound in the video play with a change that the viewer sees on the screen?"
+    },
+    {
+     "id": "N9",
+     "about": "the whole",
+     "what": "Does nothing in the video flash more than three times in any one second?"
+    }
+   ]
+  },
+  {
+   "what": "The viewer stays to the end of the video and leaves it knowing what working with the product gives them, and wants it.",
+   "necessary_conditions": [
+    {
+     "id": "N10",
+     "about": "Storyboard",
+     "what": "Does the closing message come on the screen within 60 seconds of the video's start?"
+    },
+    {
+     "id": "N11",
+     "about": "Storyboard",
+     "what": "Does the video end on one message, held on the screen, that says in the viewer's words what working with the product gives them?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A reader of spot's README who watches its video gets the feel of reviewing with spot as a user now meets it, with Claude Code's real answers, and wants to try it.",
+ "solution": "The README's video is a concept movie in the form of the one it replaces, each scene one benefit, with sound effects, the dark page, captions, and the camera zoomed in, ending on a big message. Its core is reviewing a document that Claude Code made: pointing at the place, talking in a thread, commenting on without waiting while each comment shows Waiting, Doing, and Done, and seeing the fix on the page, with Claude Code's choices and permission requests answered on cards along the way; HTML Point and Translate show briefly. Every answer and card in it is what Claude Code really gives under spot's current flow.",
+ "assumptions": [
+  "A reader who watches the video gets the feel of reviewing with spot and wants to try it.",
+  "What the video shows matches what a user meets on the page with spot as it now stands.",
+  "Claude Code's real answers and cards under the current flow can be captured for the video."
+ ]
+}
