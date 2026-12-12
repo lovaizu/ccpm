@@ -12,7 +12,8 @@
               "Where the user keeps design in the work's flow, code that a prototype made for speed goes through software design and test design before the work ends.",
               "At hearing, the user chooses the stages the work takes, such as starting at requirements or at design, or making a prototype or not, without rn holding them to all six."
             ],
-            "target": true
+            "target": true,
+            "stage": "trying"
           }
         ]
       }
