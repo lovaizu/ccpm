@@ -156,6 +156,35 @@
       "evaluated": 1,
       "next": "refactorer",
       "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Bring dev/pair/architecture.md to it: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; the strategy on the name and the deployment's words changed, with only the decision and why.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "020",
+      "task": "Bring the records script and its unit tests under dev/pair to it, by TDD: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; a command that keeps the name, each command and the guard reading the kept name, and the userConfig dropped from plugins/pair/.claude-plugin/plugin.json.",
+      "kind": "code",
+      "next": "fixer",
+      "closed": "canceled"
+    },
+    {
+      "id": "021",
+      "task": "Bring plugins/pair/skills/up/SKILL.md and plugins/pair/domain/orchestrator.md to it: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; the rule that stops /pair:up and tells how to set the name replaced by asking the user and keeping the answer.",
+      "kind": "prompt",
+      "next": "fixer",
+      "closed": "canceled"
+    },
+    {
+      "id": "022",
+      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to it: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; the install and the first /pair:up as the user meets them.",
+      "kind": "readme",
+      "next": "fixer",
+      "closed": "canceled"
     }
   ]
 }
