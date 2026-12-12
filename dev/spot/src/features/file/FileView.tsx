@@ -119,8 +119,7 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
   );
 }
 
-// The card open in the lane, as `kept` gives it. The form's card is made again only as what it's on
-// or the view changes, so that a draft in it stays as threads change.
+// The card open in the lane, as `kept` gives it.
 function useCards(
   path: Accessor<string | undefined>,
   onDiff: Accessor<boolean>,
@@ -140,26 +139,30 @@ function useCards(
     setOpen(undefined);
     setDraft("");
   };
+  // Made once for each form that opens, as a change of the file's lines moves only its place, so
+  // that the caret and the text that an input method still converts stay.
+  const formView = createMemo(() => {
+    const now = open();
+    if (now?.kind !== "form") return undefined;
+    return (
+      <CommentForm
+        path={path()}
+        range={now.range}
+        onDiff={onDiff()}
+        draft={draft()}
+        onDraft={setDraft}
+        onSent={(id) => {
+          setDraft("");
+          setOpen({ kind: "thread", id });
+        }}
+        onCancel={close}
+      />
+    );
+  });
   const form = createMemo(() => {
     const now = open();
     if (now?.kind !== "form") return undefined;
-    return {
-      element: elementOn(now.range),
-      view: (
-        <CommentForm
-          path={path()}
-          range={now.range}
-          onDiff={onDiff()}
-          draft={draft()}
-          onDraft={setDraft}
-          onSent={(id) => {
-            setDraft("");
-            setOpen({ kind: "thread", id });
-          }}
-          onCancel={close}
-        />
-      ),
-    };
+    return { element: elementOn(now.range), view: formView() };
   });
   return {
     open,

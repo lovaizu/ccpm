@@ -307,3 +307,62 @@ test("Given an open card that shows with its first word seen, when the server te
   await settle();
   expect(unseen()).toBe(false);
 });
+
+const SHOWN = (): Element[] => [...document.querySelectorAll("ol > li > *")];
+
+const WORKING: Thread = {
+  ...ASKED,
+  exchanges: [
+    {
+      id: "t1",
+      comment: "Why?",
+      state: "doing",
+      messages: [{ id: "m1", text: "Looking at line 1." }],
+    },
+  ],
+};
+
+const WROTE_AGAIN: Thread = {
+  ...WORKING,
+  exchanges: [
+    {
+      ...WORKING.exchanges[0]!,
+      messages: [...WORKING.exchanges[0]!.messages!, { id: "m2", text: "Edited line 1." }],
+    },
+  ],
+};
+
+test("Given an open card that shows a worker's message, when the server tells the worker's next message in its thread, then each element shown before stays the same one, and the next message shows in a new one", async () => {
+  await show(WORKING, true);
+  const before = SHOWN();
+  put(WROTE_AGAIN);
+  flush();
+  await settle();
+  expect(SHOWN().map((each) => before.includes(each))).toEqual([true, true, false, true]);
+});
+
+test("Given an open card that shows a worker's message, when the page reads every thread again with the worker's next message, then each element shown before stays the same one, and the next message shows in a new one", async () => {
+  await show(WORKING, true);
+  const before = SHOWN();
+  setAll([WROTE_AGAIN]);
+  flush();
+  await settle();
+  expect(SHOWN().map((each) => before.includes(each))).toEqual([true, true, false, true]);
+});
+
+const ASKING: Thread = {
+  ...WORKING,
+  exchanges: [{ ...WORKING.exchanges[0]!, permissions: PERMITTED.exchanges[0]!.permissions }],
+};
+
+test("Given an open card that shows a permission card after a worker's message, when the server tells the worker's next message in its thread, then the permission card stays the same element", async () => {
+  await show(ASKING, true);
+  const before = SHOWN();
+  put({
+    ...ASKING,
+    exchanges: [{ ...ASKING.exchanges[0]!, messages: WROTE_AGAIN.exchanges[0]!.messages }],
+  });
+  flush();
+  await settle();
+  expect(SHOWN().map((each) => before.includes(each))).toEqual([true, true, true, false, true]);
+});
