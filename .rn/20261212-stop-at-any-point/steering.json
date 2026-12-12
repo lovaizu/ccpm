@@ -36,7 +36,8 @@
     "The user asked that the work fix and check only the cases that happen in ordinary use, not rare orders or timings: a Stop or a Resolve right after the comment is sent, while its worker starts, and one on a comment waiting on its file. Task 001's Round 1 is made again on it, as it guarded rare timings too, such as tool calls before a stop takes hold, a stop at the worker's first turn, and the report's handoff.",
     "Fault (b), a worker's report or tool call before agent.spawn resolves, is left out, as the spawn resolves once the worker has started, long before it works through a comment to its report.",
     "Fault (a), the next work started by register.ts:556 while the report hook still runs, is left out unless a reply sent while its thread's worker works shows it in ordinary use.",
-    "Task 001's Round 2 holds."
+    "Task 001's Round 2 holds.",
+    "The user agreed to task 001's design, and asked that the code fix and check only the two ordinary cases: a comment whose worker is still starting right after it was sent, and a comment waiting on its file."
   ],
   "rn": "0.16.0"
 }
