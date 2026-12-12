@@ -5,6 +5,7 @@ import {
   settingsOf,
   WrongSetting,
 } from "../../../../../plugins/spot/server/settings";
+import { portsToTry } from "../../../../../plugins/spot/server/ports";
 import { thrown } from "../thrown";
 
 const TOKEN = "AAAAAAAAAAAAAAAAAAAAAA";
@@ -92,11 +93,11 @@ test("Given the port 80.5, when settingsOf reads it, then it refuses, naming the
   });
 });
 
-test("Given no port or an empty one, when settingsOf reads the settings, then it gives 7531 to 7540 in turn, then 0 for a free port that the system gives", () => {
-  expect([undefined, ""].map((given) => settingsOf({ ...ENV, SPOT_PORT: given }).ports)).toEqual([
-    [7531, 7532, 7533, 7534, 7535, 7536, 7537, 7538, 7539, 7540, 0],
-    [7531, 7532, 7533, 7534, 7535, 7536, 7537, 7538, 7539, 7540, 0],
-  ]);
+test("Given no port or an empty one, when settingsOf reads the settings, then it gives the ports to try with no fixed port", () => {
+  expect([
+    settingsOf({ ...ENV, SPOT_PORT: undefined }).ports,
+    settingsOf({ ...ENV, SPOT_PORT: "" }).ports,
+  ]).toEqual([portsToTry(undefined), portsToTry(undefined)]);
 });
 
 test("Given no socket, when settingsOf reads the settings, then it refuses, naming SPOT_SOCKET as missing", () => {

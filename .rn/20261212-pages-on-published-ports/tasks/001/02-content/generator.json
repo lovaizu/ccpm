@@ -1,0 +1,7 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/tests/unit/server/ports.test.ts",
+    "dev/spot/tests/unit/server/settings.test.ts"
+  ]
+}
