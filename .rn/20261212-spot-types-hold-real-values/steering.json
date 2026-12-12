@@ -29,7 +29,8 @@
       "kind": "code",
       "refactor": "refactor-code",
       "next": "refactorer",
-      "evaluated": 1
+      "evaluated": 1,
+      "entry": "02-refactor"
     },
     {
       "id": "002",
