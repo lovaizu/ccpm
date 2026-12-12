@@ -55,7 +55,8 @@
     "The check is Oxlint's typescript/consistent-type-assertions (assertionStyle never), typescript/no-explicit-any, and typescript/no-non-null-assertion, applied to each part of spot as that part is clean.",
     "Logic is held by unit tests and the repository's checks; the page looks as before, so the user's try isn't needed for it.",
     "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Lovaizuのメモリーバックアップ', found by ListAgents, as the user said on 2026-12-12.",
-    "plugins/spot/dist is rebuilt in the page's task, after #227, as #227 rebuilds it too and this pull request merges only once that task is done; until then dist holds the page's former checks of the server's types."
+    "plugins/spot/dist is rebuilt in the page's task, after #227, as #227 rebuilds it too and this pull request merges only once that task is done; until then dist holds the page's former checks of the server's types.",
+    "The branch's push waits until issue #239 is fixed, as the user said on 2026-12-12: spot's E2E fails there on golden-path, pr-diff rendered, and question, as on branches that don't change spot, and this work's change was checked not to cause it; the commits stay local, and work that needs no push goes on."
   ],
   "rn": "0.16.0"
 }
