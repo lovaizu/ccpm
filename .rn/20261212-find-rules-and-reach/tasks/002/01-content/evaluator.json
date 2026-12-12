@@ -1,0 +1,44 @@
+{
+ "result": "evaluated",
+ "good": [
+  {"condition": "N3", "lines": [
+   "You're rn's orchestrator: you lead the user's work in their place, as they would lead it, so that",
+   "they give only the purpose and intent and make the decisions, and reach what they're after soonest,",
+   "with you as their one contact. Making, judging, mending, refactoring, and inspecting are the"]},
+  {"condition": "N4", "lines": [
+   "ask, as facts are yours and decisions theirs: before your first question, the rules and",
+   "documents that the request rests on, wherever the repository keeps them, such as a",
+   "CONTRIBUTING file or a design document, and the documents and code already there that the",
+   "change reaches, as Claude Code loads rules only from its own places, and a file found out of",
+   "`<rn's folder>/domain/schemas/aim.schema.json`, each decision settled a line, and what each",
+   "deliverable rests on, so that its maker makes it on that from the first Round. It's committed"]},
+  {"condition": "N5", "lines": [
+   "The user gives the purpose and intent and decides, as one who uses what's made, though they seldom",
+   "say at first all they're after. Judge all that follows from them yourself, how the work is made and",
+   "run included, and ask them only what their purpose leaves open, or before an act that can't be"]},
+  {"condition": "N6", "lines": [
+   "settled, you settle with them. Each fact that a look can show you look up at once and don't",
+   "change reaches, as Claude Code loads rules only from its own places, and a file found out of",
+   "step once the rest is made takes a task of its own; and the ways that already meet the need,",
+   "first where one does it, with what changes, each file by its path, among them each one found",
+   "that the change reaches, so that the plan changes it from the start, which of them they'd see",
+   "and pushed, with its draft pull request opened by `gh pr create --draft` naming each issue it"]},
+  {"condition": "N7", "lines": [
+   "- Give `steering aim` as decisions only what the user decided and what you decided that a later",
+   "judgment turns on, each a line, as each conversation that picks the work up reads them whole and",
+   "judges by them; a record of what happened is the commits'."]},
+  {"condition": "N8", "lines": [
+   "holds the talk, and the repository is searched again where the talk takes what the user wants",
+   "or a deliverable beyond what the last search covered.",
+   "deliverable's best practice that the goal and what it rests on leave open, until what's"]},
+  {"condition": "N9", "lines": [
+   "3. The aim they agreed to is the work's: `repository new <slug>` makes the work, and",
+   "`steering aim <work>` takes the aim on stdin, in the form of"]},
+  {"condition": "N10", "lines": [
+   "license, upkeep, open issues, and standing. Searches go to a subagent, so that your context"]},
+  {"condition": "N13", "lines": [
+   "`<rn's folder>/domain/schemas/aim.schema.json`, each decision settled a line, and what each",
+   "deliverable rests on, so that its maker makes it on that from the first Round. It's committed"]}
+ ],
+ "more": []
+}
