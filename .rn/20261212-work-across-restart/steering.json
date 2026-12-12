@@ -19,7 +19,7 @@
   "tasks": [
     {
       "id": "001",
-      "task": "Carry a comment's work across /spot:dn and /spot:up in one session: the mod keeps, in order, each message, state, and ending for the page while no server runs; the next server it starts learns which works still run and leaves those as they stand, failing only the rest as now; and the mod then hands it what it kept, in order. Unit tests hold each of these, plugins/spot/dist is built from the source as dev/spot/README.md says, and spot's CHANGELOG says the change in one Fixed line under Unreleased.",
+      "task": "Carry a comment's work across /spot:dn and /spot:up in one session, the usual case alone: the mod keeps, in order, each message, state, and ending for the page while no server runs; the next server it starts learns which works still run and leaves those as they stand, failing only the rest as now; and the mod then hands it what it kept, in order. A unit test holds that case, plugins/spot/dist is built from the source as dev/spot/README.md says, and spot's CHANGELOG says the change in one Fixed line under Unreleased.",
       "kind": "code",
       "refactor": "refactor-code"
     }
@@ -29,7 +29,8 @@
     "The work answers issue #243.",
     "The mod keeps what comes while no server runs and hands it, in order, to the next server of the same session, which leaves the works that still run as they stand; a work lost with the session, as by claude --resume, still shows as failed. The user's way of using the page doesn't change.",
     "The user checks the UX by trying a comment's work across /spot:dn and /spot:up, which the orchestrator runs once first and checks what the page shows; what logic can show, unit tests show.",
-    "#242 changes the same plugins/spot/hooks/register.ts and workers.ts: this work touches as little of workers.ts and of the start and stop of a worker as it can, and whichever pull request merges second makes the works that still run include the ones #242 tracks as starting.",
+    "Only the usual case is mended and tested, a comment's work that runs while the user runs /spot:dn and then /spot:up in one session; no rare order or timing and no other kind of restart, as the user said.",
+    "#242 changes the same plugins/spot/hooks/register.ts and workers.ts, so this work touches as little of workers.ts and of a worker's start and stop as it can.",
     "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot."
   ],
   "rn": "0.16.0"
