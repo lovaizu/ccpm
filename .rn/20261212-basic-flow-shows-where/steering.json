@@ -25,8 +25,8 @@
       "kind": "architecture",
       "refactor": "refactor-doc",
       "evaluated": 2,
-      "next": "orchestrator",
-      "entry": "02-content"
+      "next": "fixer",
+      "entry": "03-fix"
     }
   ],
   "decisions": [
@@ -47,7 +47,9 @@
     "The design's user stories carry what the user gets from the flow, choosing the stages at the hearing and always knowing where the work stands, so that P8 rests on a story.",
     "The refactoring starts once the stage before it in the work's flow ends, not only on the user's word that the work is enough, as a flow may skip development and tests.",
     "A mend in the requirements reaches both the architecture and the prototype, and the design's Fix says how without contradicting itself.",
-    "A target added to the same work after the inspection takes its own flow, decided at a hearing, and P8.1 says so; the user sees this point on spot."
+    "A target added to the same work after the inspection takes its own flow, decided at a hearing, and P8.1 says so; the user sees this point on spot.",
+    "The design keeps rn's principle that the least that runs, through every kind of deliverable the need takes, reaches the user before more is made, as no decision drops it; the prototype the user chooses in the requirements is one case of it, and the walking skeleton of development and tests still rests on it.",
+    "A stage whose deliverable the user chose to see ends only once they give their word on it, so that the steering never shows the next stage while the user is still asked about one of this stage."
   ],
   "rn": "0.16.0"
 }
