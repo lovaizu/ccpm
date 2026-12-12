@@ -1,0 +1,47 @@
+{
+  "ost": {
+    "outcome": "Each person who uses a deliverable that rn makes reaches their own aim with it, as rn hands it over readable and understandable from the start, without the user pointing out the same faults again.",
+    "opportunities": [
+      {
+        "opportunity": "The user receives documents they can't read, such as #230's design with a 162-line sequence diagram and a deployment diagram that disagrees with the components diagram, and points out the same faults again and again.",
+        "solutions": [
+          {
+            "solution": "Refactoring has the purpose of removing what AI writes too much of and the faults peculiar to AI, so that people read and understand the deliverable easily, and the refactor-doc and refactor-code best practices meet that purpose, each step written by its purpose and intent.",
+            "target": true,
+            "assumptions": [
+              "Refactored whole by the new refactor-doc, a copy of #231's dev/rn/architecture.md and its figures becomes a design that the user reads and understands: each diagram graspable at once and the parts consistent with each other."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "In #230 the orchestrator told the refactorer that the deliverable is the part the branch changed against main, so the refactorer touched only sentences of the diff and left the diagrams as they were.",
+        "solutions": []
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Remake plugins/rn/domain/best-practices/refactor-doc/best-practice.json for refactoring's purpose: remove what AI writes too much of and the faults peculiar to AI, so that people read and understand the document easily, with conditions for an amount people read at once, figures grasped at once, and parts consistent with each other, each step written by its purpose and intent.",
+      "kind": "meta"
+    },
+    {
+      "id": "002",
+      "task": "Remake plugins/rn/domain/best-practices/refactor-code/best-practice.json for the same purpose, with human readers as its readers, each step written by its purpose and intent.",
+      "kind": "meta"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #240, whose body stays as first asked; the aim as it changes lives in this steering and the pull request.",
+    "The content best practices, such as architecture, stay as they are; refactoring is the trouble.",
+    "Refactoring's purpose, in the user's words: 「AIが書き過ぎる問題、AI特有の問題を解消して、人が読みやすい、理解しやすい状態にすること」.",
+    "Each best practice keeps its steps, each written by its purpose and intent.",
+    "Judge from facts, never guesses; handle only cases that commonly happen; add no mechanism or condition per symptom and no trivial many.",
+    "Whether to change the orchestrator's brief that narrows refactoring to the diff is not decided; any proposal goes to the user with its facts.",
+    "The user checks the work by a trial: a copy of #231's dev/rn/architecture.md and its figures, refactored whole by the new refactor-doc by a refactorer, read on spot. The relay session reads it first and is told before the user gets it.",
+    "refactor-code gets no trial of its own, as no code case like #230 has happened yet."
+  ],
+  "rn": "0.16.0"
+}
