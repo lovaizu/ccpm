@@ -22,12 +22,10 @@
     {
       "id": "005",
       "task": "Rewrite in plugins/rn/domain/orchestrator.md the sentences on what `steering aim` is given next and on decisions so that they carry the target's intent, replacing them with no sentence added, and change plugins/rn/domain/schemas/steering.schema.json's descriptions only where they say otherwise.",
-      "kind": "prompt"
-    },
-    {
-      "id": "006",
-      "task": "Make `steering aim` in plugins/rn/domain/scripts/steering/record.py take a target in new words that carries the target mark and the stage the steering holds on its target, as much as planning again needs, with unit tests in dev/rn/tests/unit/test_rn_steering_record.py, and add the line for users under Unreleased in plugins/rn/CHANGELOG.md.",
-      "kind": "code"
+      "kind": "prompt",
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -37,9 +35,9 @@
     "The orchestrator plans again at each role's result always, and at other facts, such as the user's words by /rn:gm or an inspector's finding, by its judgment of their content.",
     "orchestrator.md gets no new rule: its existing sentences, the one on giving `steering aim` what the task takes next and the rule on decisions, are rewritten to carry the intent, replaced with no sentence added, so the prompt doesn't grow into trivial many.",
     "The script's change stays only as much as planning again needs: `steering aim` takes a target whose words changed as a rename when it carries the target mark and the stage that the steering holds on its target; a target in new words with no stage is a new target. Only `steering mark` writes a stage.",
-    "The user sees dev/rn/architecture.md's design once made, and the rule, the schema, and the script wait for their agreement to it.",
     "The user checks the script by unit tests, and the rule by reading it.",
-    "Task 004's Rounds leave one mend: the new strategy's first sentence must read that the tree, the tasks, and the decisions are each planned again, not the decisions alone. Its strategy keeps each need for the user to decide, and what falls away is tasks, decisions, and old words. P2.1's and P3.3's lines stay as main holds them, as the new strategy says plainly which decisions fall away, and the S1 arrows of /rn:gm and the inspector stay, as the note at each role's end shows planning again."
+    "The user agreed to the design in dev/rn/architecture.md: the orchestrator plans the tree, the tasks, and the decisions each again from the work's facts and gives the aim the whole plan; each need stays for the user to decide; P2.1's and P3.3's lines stay as main holds them. The rule and the script follow it.",
+    "Round 1 of task 005 leaves two remedies: the rule on decisions must read that a decision of the user's also leaves the steering once the plan from here no longer turns on it, as a later decision of theirs replaced it or the work carried it out; and the `stage` description in steering.schema.json says that the target in new words carries the stage the steering holds on it, as `steering aim` now takes it. Both by rewording, no sentence added."
   ],
   "rn": "0.16.0"
 }

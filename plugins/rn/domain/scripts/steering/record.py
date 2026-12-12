@@ -36,18 +36,23 @@ def taken_in(
     Changes: nothing.
     Refuses: Wrong where the aim gives a solution a stage other than the one that the steering
     holds on the solution of its words, none where it holds none, as only `marked` writes a stage,
-    naming the solution; where an aim's id names no task that the steering holds, naming the id
+    naming the solution, but for a target in words that the steering holds on no solution, which
+    may also carry the stage that the steering holds on its target, as a reworded target is the
+    same one; where an aim's id names no task that the steering holds, naming the id
     and the new task to give instead, whose next is fixer to mend what a closed task made, or
     with no next to make it again from its first Round; where a new task's next is completed, as
     it has made nothing; or where it would make a task again past LIMIT evaluated Rounds, naming
     the task and what it takes instead.
     """
     held_stages = _stages(steering["ost"]["opportunities"]) if steering else {}
+    reworded = _reworded(steering, aim, held_stages)
     for words, stage in _stages(aim["ost"]["opportunities"]).items():
-        if stage != held_stages.get(words):
+        if stage != held_stages.get(words) and (words, stage) != reworded:
             raise Wrong(
                 f"the aim changes the stage of the solution {words!r}; a stage is written by"
-                " `steering mark` alone, so give each solution's stage as the steering holds it"
+                " `steering mark` alone, so give each solution's stage as the steering holds it,"
+                " and a target in new words the stage of the target it rewords, or none for a new"
+                " target"
             )
     held = {each["id"]: each for each in (steering["tasks"] if steering else [])}
     last = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
@@ -82,6 +87,16 @@ def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
         if found is not None:
             return found
     return None
+
+
+def _reworded(
+    steering: Steering | None, aim: dict[str, Any], held_stages: dict[str, str | None]
+) -> tuple[str, str | None] | None:
+    was = aimed(steering["ost"]["opportunities"]) if steering else None
+    now = aimed(aim["ost"]["opportunities"])
+    if was is None or now is None or now["solution"] in held_stages:
+        return None
+    return now["solution"], was.get("stage")
 
 
 def _stages(opportunities: list[dict[str, Any]]) -> dict[str, str | None]:

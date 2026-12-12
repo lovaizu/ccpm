@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Where your work puts the solution that it aims at in new words, rn now takes those words and keeps where the solution stands with you, such as a try in your hands, so a conversation that picks the work up reads the solution as the work puts it now.
+
 ## [0.16.0] - 2026-12-11
 
 ### Changed

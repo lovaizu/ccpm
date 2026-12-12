@@ -29,6 +29,15 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Make `steering aim` in plugins/rn/domain/scripts/steering/record.py take a target in new words that carries the target mark and the stage the steering holds on its target, as much as planning again needs, with unit tests in dev/rn/tests/unit/test_rn_steering_record.py, and add the line for users under Unreleased in plugins/rn/CHANGELOG.md.",
+      "kind": "code",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
