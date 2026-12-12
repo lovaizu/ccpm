@@ -13,7 +13,7 @@
               "Read by the user, plugins/rn/domain/orchestrator.md says this intent by rewriting its existing sentences, the one on what `steering aim` is given next and the rule on decisions, with no sentence added.",
               "`steering aim` takes the target in new words when it carries the target mark and the stage that the steering holds, as the unit tests show, and still refuses an aim that changes a stage."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
