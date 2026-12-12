@@ -36,15 +36,15 @@ waiting or leaving the page.
     or on no file, goes alongside it.
   - P2.3: a choice or a permission that a work needs is asked in its thread, and nothing else waits
     on the answer.
-  - P2.4: a fix shows on the page the moment that the file changes, as the page draws that file
-    anew as it now stands wherever it shows it, and only that file.
+  - P2.4: a fix shows on the page the moment that the file changes: the page draws that file anew
+    wherever it shows it, and draws no other file anew.
   - P2.5: the terminal's session goes on undisturbed, and learns at its next turn what each work
     changed.
 - P3: what the user sees and types, kept
   - P3.1: as a message comes or a file changes, all that doesn't show the changed file stays as
     drawn: the threads and each message in them, with the user's selection, images, and diagrams.
-  - P3.2: what the user types, its caret, and the text that an input method still converts stay
-    as the user left them as the file changes.
+  - P3.2: when the file changes, what the user types, its caret, and the text that an input method
+    still converts stay as the user left them.
   - P3.3: a file shown again after a change opens where the user was in it.
   - P3.4: a reload, a stop and a start, or a resumed session brings back the open threads, the file
     and the mode, and the works that still run.
@@ -70,7 +70,7 @@ waiting or leaving the page.
   - P8.1: the page does each thing that its framework has a way for by that way, and by no way
     written by hand.
   - P8.2: each piece of what the page holds lies in one place, and what was kept of it for a later
-    visit is read only as the page first links.
+    visit is read only when the page first links.
   - P8.3: each thing that the page hears from the session goes to the one place that holds what it
     says, and a check finds one that no place takes.
   - P8.4: how a file shows and how its diff shows each change without the other, and what both show
@@ -182,11 +182,12 @@ Strategies:
 - The page shows its words in English or Japanese, the one that the user picks or else the
   browser's, and translates a file into that language. [S4]\
   Intent: the user reads the page and the file's prose in one language.
-- The page meets each kind of case that Solid 2 has a way for by that way: a value that comes later
-  by a deferred value, a change of what a holder keeps by a setter given a function, what loads
-  again on the server's notice of a change by an async computation and its refresh, what loads once
-  a part first needs it by an async computation of its own, and a step that acts on what the page
-  drew by a wait for the page to settle. [P8.1]\
+- The page meets each kind of case that Solid 2 has a way for by that way. For a value that comes
+  later, it takes a deferred value. For a change of what a holder keeps, it takes a setter given a
+  function. For what loads again when the server says that something changed, it takes an async
+  computation and its refresh. For what loads once a part first needs it, it takes an async
+  computation of its own. For a step that acts on what the page drew, it waits for the page to
+  settle. [P8.1]\
   Intent: a developer who knows Solid 2 reads and changes the page by what they know, and Solid
   holds the cases that a hand-written way had to check, such as an answer that comes after a newer
   one was asked for.\
@@ -205,16 +206,16 @@ Strategies:
   Over: the form made again with its place, as each change of the file then moved the caret to the
   end and committed the input method's text again (issue #227).
 - Each piece of the page's state has one holder, which alone writes it and the record that the
-  server or the browser keeps of it. The page reads the record only as it first links, and as it
-  links again after a lost link, it sends the server what it holds. [P8.2, P3.4]\
+  server or the browser keeps of it. The page reads the record only when it first links. When the
+  page links again after it lost the link, it sends the server what it holds. [P8.2, P3.4]\
   Intent: a developer finds each piece in one place, and a change made while the link was down
   stays.\
   Over: two holders kept in step by hand, as one written alone then showed a value that the server
   didn't keep.\
   Over: the record read at each link, as it took back each change made while the link was down.
-- The server holds the one list of its events, each name with the form of its data, and the page
-  hands each event, by one table from that list, to the holder of what it says. Each holder stands
-  from the page's start. [P8.3]\
+- The server holds the one list of its events, each event's name with the form of its data. The
+  page hands each event to the holder of what it says, by one table made from that list. Each holder
+  exists from the page's start. [P8.3]\
   Intent: a developer follows each event to its holder in one line, the type check finds an event
   that one side alone changed, and no event comes before what takes it.\
   Over: a listener of each holder on the stream, as a holder that began to listen late lost what
@@ -234,7 +235,7 @@ sequenceDiagram
   participant W as worker
   participant S as scripts
   participant L as main loop
-  P->>B: asks for the keys that send in the user's prompt, as for the file below (Command) [P7.1]
+  P->>B: asks for the keys that send in the user's prompt, as it asks for the file below (Command) [P7.1]
   U->>P: picks lines or words, or none, and writes a comment (Pick, Comment) [S1]
   P->>B: sends it by those keys (Command) [P1.1]
   M->>B: pulls it (Command) [P2.1]
@@ -293,10 +294,10 @@ Strategies:
   Intent: a subagent can't use Claude Code's own question, and a worker that has ended holds back
   no other comment on its file.
 - A permission request shows as a card in its thread. Where the terminal shows it too, the first
-  answer counts. The mod waits for the answer as the answer to its own request to the server.
+  answer counts. The mod waits for the answer as the response to its own request to the server.
   [P2.3]\
-  Intent: the user answers where they work, and may take minutes, while Claude Code counts a hook's
-  own waiting against a budget of seconds but not a request that it has in flight.
+  Intent: the user answers where they work, and may take minutes. Claude Code counts a hook's own
+  waiting against a budget of seconds, but not a request that the hook has in flight.
 - Stop and Resolve end a thread's work from the moment the mod takes its comment or reply. [P4.3]\
   Intent: the user often stops a comment right after sending it, and trusts that no worker changes
   the file after that.\
@@ -304,8 +305,8 @@ Strategies:
   to change the file (issue #242).
 - A mouse selection of text opens the comment form on its lines at once, and copies its words.
   [P1.1]\
-  Intent: the user selects text on the page to comment on it, and the form takes the keys that
-  would copy it.
+  Intent: the user selects text on the page to comment on it, and the open form takes the keys
+  that would copy the text.
 
 #### S2: the pull request's changes reviewed
 
@@ -335,7 +336,7 @@ sequenceDiagram
   P->>B: sends the comment, on the pull request, which goes on as in S1 (Command) [S2]
   loop each change of a file [P2.4]
     B-->>P: streams the change (Event) [P2.4]
-    P->>B: asks for the files again, one asking at a time (Command, Diff) [P8.1]
+    P->>B: asks for the files again, one request at a time (Command, Diff) [P8.1]
   end
 ```
 
@@ -352,9 +353,9 @@ Strategies:
   Over: the unified diff alone, as it shows a Markdown file's source, not how it reads.
 - A comment in PR mode says that it's on the pull request. [S2]\
   Intent: Claude Code commits and pushes its fix to the pull request with no word from the user.
-- The page asks for the pull request's files once at a time, and the changes that come meanwhile
-  share the next asking, by Solid 2's refresh of an async computation. [P8.1, P2.4]\
-  Intent: each asking reaches GitHub over the network, and one fix writes many files at once.
+- The page asks for the pull request's files one request at a time, and the changes that come
+  meanwhile share the next request, by Solid 2's refresh of an async computation. [P8.1, P2.4]\
+  Intent: each request reaches GitHub over the network, and one fix writes many files at once.
 
 #### S3: an HTML file reviewed as it looks
 
@@ -482,7 +483,7 @@ Strategies:
   color as code, and a few blocks at a time down the file. [P1.2, S4]\
   Intent: code, diagrams, formulas, and tables stay exactly as the file holds them, a comment on a
   block names the lines that it comes from, and the top of the file reads first.
-- The browser keeps each translation, and the page clears them where its storage is full. [P6.1]\
+- The browser keeps each translation, and the page clears them when its storage is full. [P6.1]\
   Intent: a translation rests on the block's text and the language, not on the review, so it needs
   no route of the server.
 
@@ -568,16 +569,18 @@ Strategies:
   page's port listens on every address of a sandbox.\
   Over: the mod's requests on the page's port, as anyone who reaches that port could send them.
 - The token lies after `#` in the page's address, and the page sends it in a header. The server
-  takes a request only with the token, and a host and an origin of the address that `/spot:up`
-  gave, or a shown HTML file's read of its folder. [P5.1]\
+  takes a request only where it carries the token, with the host and the origin of the address that
+  `/spot:up` gave. The one other request that it takes is a shown HTML file's read of its folder.
+  [P5.1]\
   Intent: a browser never sends what follows `#`, and sends a header only with the page's own
   requests.\
   Over: a query string, as it goes with every request and into logs.\
   Over: a cookie, as the browser sends it with requests that other sites start.
-- The server listens on the loopback address, and on every address only inside a Docker Sandbox,
-  or at the address that the user sets in Claude Code's environment. [P5.1, P7.3]\
-  Intent: only a port published to a sandbox's host needs every address, and spot finds this alone
-  where the environment says it.\
+- The server listens on the loopback address. Inside a Docker Sandbox, it listens on every address,
+  and where the user sets an address in Claude Code's environment, it listens on that one.
+  [P5.1, P7.3]\
+  Intent: only a port published to a sandbox's host needs every address, and spot learns that it
+  runs in a sandbox from the environment, with no word from the user.\
   Over: an option in the plugin's manifest, as Claude Code asks for it at each install.
 - The server listens on the first free port of ten, and on a port that the system gives only where
   all ten are in use. [P7.3]\
