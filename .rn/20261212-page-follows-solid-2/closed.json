@@ -14,6 +14,15 @@
       "task": "Bring every dependency of dev/spot/package.json with a newer version to its newest, katex held at 0.18.10, with dev/checks/typescript/bun.lock, the records taken in Chromium 159 taken again in the Chromium 160 that Playwright 1.66 ships, and plugins/spot/dist built from the source as dev/spot/README.md says.",
       "kind": "code",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Bring every dependency of dev/spot/package.json with a newer version to its newest, katex held at 0.18.10, with dev/checks/typescript/bun.lock, the records taken in Chromium 159 taken again in the Chromium 160 that Playwright 1.66 ships, and plugins/spot/dist built from the source as dev/spot/README.md says.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
