@@ -130,6 +130,14 @@
       "next": "orchestrator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Make, by TDD with unit tests under dev/pair, the sessions script's handling of a mend's worktree as dev/pair/architecture.md decides: a command that makes a mend's worktree on a branch cut from the failing branch, through herdr where the user has it, and a command that removes the worktree and its branch once the mend is merged.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "completed"
     }
   ]
 }

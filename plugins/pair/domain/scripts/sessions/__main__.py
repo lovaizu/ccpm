@@ -1,7 +1,8 @@
 """sessions, as pair's orchestrator runs it to start, drive, and stop the session of a piece of
-work, and to wait for a notice, and as Claude Code runs it by pair's notice hook at each turn's
-start and end: `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions notice keep`. It runs the
-code of this folder, whose `command` module says what it takes and gives."""
+work, to wait for a notice, and to make and remove a mend's worktree, and as Claude Code runs it
+by pair's notice hook at each turn's start and end:
+`python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions notice keep`. It runs the code of this
+folder, whose `command` module says what it takes and gives."""
 
 from __future__ import annotations
 

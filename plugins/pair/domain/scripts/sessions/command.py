@@ -1,7 +1,7 @@
-"""Decides what each of sessions' subcommands does with a piece's session on this computer, and
-which way runs it: herdr where pair's conversation runs in herdr, and Claude Code's background
-sessions where it doesn't, each an Adapter behind start, say, and stop, so that pair works the
-same with either."""
+"""Decides what each of sessions' subcommands does with a piece's session or a mend's worktree on
+this computer, and which way runs it: herdr where pair's conversation runs in herdr, and Claude
+Code's background sessions where it doesn't, each an Adapter behind start, say, and stop, so that
+pair works the same with either."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from typing import Any, Callable, TextIO
 from records.command import Outside
 from records.fault import CantRun, Refused
 
-from sessions import background, checkout, herdr, notice, register, restart, turn
+from sessions import background, checkout, herdr, mend, notice, register, restart, turn
 from sessions.register import Launch, Piece, Session
 
 USAGE = (
@@ -24,6 +24,8 @@ USAGE = (
     "       sessions session say <owner>/<repository> <branch>   (the word on stdin)\n"
     "       sessions session restart <owner>/<repository> <branch>\n"
     "       sessions session stop <owner>/<repository> <branch>\n"
+    "       sessions mend make <owner>/<repository> <failing branch> <mend's branch> <checkout>\n"
+    "       sessions mend remove <owner>/<repository> <mend's branch>   (once the mend is merged)\n"
     "       sessions notice wait\n"
     "       sessions notice keep   (Claude Code's input of UserPromptSubmit, Stop, or SessionStart"
     " of a clear on stdin)\n"
@@ -70,9 +72,9 @@ def _start(args: list[str], given: TextIO, outside: Outside) -> Answer:
     checkout.check(piece.checkout, repository)
     word = _word(given)
     checkout.prepare(piece.checkout, branch)
-    worktree = os.path.join(data, _WORKTREES, *repository.split("/"), *branch.split("/"))
+    worktree = _own_worktree(data, repository, branch)
     claude = ("--plugin-dir", _PLUGIN) if os.path.basename(data) == _INLINE else ()
-    way = herdr if outside.environ.get("HERDR_ENV") == "1" else background
+    way = herdr if _in_herdr(outside) else background
     try:
         session = way.start(Launch(piece, word, claude, worktree), partial(register.write, data))
     except CantRun:
@@ -115,6 +117,21 @@ def _stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
     return 0, "", ""
 
 
+def _make(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    data = _data(outside)
+    repository, failing, branch, folder = args
+    own = _own_worktree(data, repository, branch)
+    made = mend.make(
+        data, Piece(repository, branch, os.path.abspath(folder)), failing, own, _in_herdr(outside)
+    )
+    return 0, made + "\n", ""
+
+
+def _remove(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    mend.remove_merged(_data(outside), *args)
+    return 0, "", ""
+
+
 def _wait(_: list[str], __: TextIO, outside: Outside) -> Answer:
     data = _data(outside)
     taken = notice.take(data)
@@ -148,6 +165,14 @@ def _data(outside: Outside) -> str:
     return data
 
 
+def _own_worktree(data: str, repository: str, branch: str) -> str:
+    return os.path.join(data, _WORKTREES, *repository.split("/"), *branch.split("/"))
+
+
+def _in_herdr(outside: Outside) -> bool:
+    return outside.environ.get("HERDR_ENV") == "1"
+
+
 def _session(data: str, args: list[str]) -> Session:
     session = register.read(data, *args)
     if session is None:
@@ -177,6 +202,8 @@ _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], An
     ("session", "say", 4): _say,
     ("session", "restart", 4): _restart,
     ("session", "stop", 4): _stop,
+    ("mend", "make", 6): _make,
+    ("mend", "remove", 4): _remove,
     ("notice", "wait", 2): _wait,
     ("notice", "keep", 2): _keep,
 }

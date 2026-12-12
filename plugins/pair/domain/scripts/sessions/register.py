@@ -12,6 +12,9 @@ from typing import Callable, NamedTuple
 from records.piece import path_of as _path_in_work
 
 FOLDER = "sessions"
+# Each mend's worktree kept apart from the sessions, so that no session's subcommand or notice
+# takes a mend for a piece.
+MENDS = "mends"
 
 
 class Piece(NamedTuple):
@@ -55,12 +58,12 @@ Keep = Callable[[Session], None]
 word starts finds the piece."""
 
 
-def path_of(data: str, repository: str, branch: str) -> str:
-    return os.path.join(data, FOLDER, _path_in_work(repository, branch))
+def path_of(data: str, repository: str, branch: str, kept: str = FOLDER) -> str:
+    return os.path.join(data, kept, _path_in_work(repository, branch))
 
 
-def write(data: str, session: Session) -> None:
-    path = path_of(data, session.piece.repository, session.piece.branch)
+def write(data: str, session: Session, kept: str = FOLDER) -> None:
+    path = path_of(data, session.piece.repository, session.piece.branch, kept)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     held = {**session.piece._asdict(), "worktree": session.worktree, "way": session.way}
     held["ids"] = session.ids
@@ -68,8 +71,8 @@ def write(data: str, session: Session) -> None:
         f.write(json.dumps(held, indent=2) + "\n")
 
 
-def read(data: str, repository: str, branch: str) -> Session | None:
-    return _read(path_of(data, repository, branch))
+def read(data: str, repository: str, branch: str, kept: str = FOLDER) -> Session | None:
+    return _read(path_of(data, repository, branch, kept))
 
 
 def find(data: str, folder: str) -> Session | None:
@@ -81,9 +84,9 @@ def find(data: str, folder: str) -> Session | None:
     return None
 
 
-def remove(data: str, piece: Piece) -> None:
+def remove(data: str, piece: Piece, kept: str = FOLDER) -> None:
     with contextlib.suppress(FileNotFoundError):
-        os.remove(path_of(data, piece.repository, piece.branch))
+        os.remove(path_of(data, piece.repository, piece.branch, kept))
 
 
 def _read(path: str) -> Session | None:

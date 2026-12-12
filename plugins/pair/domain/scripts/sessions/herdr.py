@@ -11,7 +11,7 @@ from records.fault import CantRun
 
 from sessions import checkout
 from sessions.program import run
-from sessions.register import Keep, Launch, Session
+from sessions.register import Keep, Launch, Piece, Session
 
 WAY = "herdr"
 # herdr's code for an agent that stopped at a question of its interface as it started, such as
@@ -26,12 +26,8 @@ class _Failed(Exception):
 
 
 def start(launch: Launch, keep: Keep) -> Session:
-    piece = launch.piece
-    made = _herdr(
-        "worktree", "create", "--cwd", piece.checkout, "--branch", piece.branch, "--no-focus"
-    )
-    ids = {"workspace": made["workspace"]["workspace_id"], "pane": made["root_pane"]["pane_id"]}
-    session = Session(piece, made["worktree"]["path"], WAY, ids)
+    session = worktree(launch.piece)
+    ids = session.ids
     keep(session)
     # herdr names an agent by a name unique among its live agents, as each pane's ID is.
     name = "pair-" + ids["pane"].replace(":", "-")
@@ -44,6 +40,16 @@ def start(launch: Launch, keep: Keep) -> Session:
         said = launch.at_a_question() if failed.code == _NOT_READY else str(failed)
         raise CantRun(f"herdr didn't start the session of {_named(session)}: {said}") from None
     return session
+
+
+def worktree(piece: Piece) -> Session:
+    """herdr's worktree of the piece's branch, in a workspace of its own, which herdr shows the
+    user as it shows only the worktrees that it made."""
+    made = _herdr(
+        "worktree", "create", "--cwd", piece.checkout, "--branch", piece.branch, "--no-focus"
+    )
+    ids = {"workspace": made["workspace"]["workspace_id"], "pane": made["root_pane"]["pane_id"]}
+    return Session(piece, made["worktree"]["path"], WAY, ids)
 
 
 def say(session: Session, word: str) -> None:
