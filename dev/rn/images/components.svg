@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 736">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 890">
   <title>rn&#x27;s components</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
@@ -46,99 +46,112 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" width="1100" height="736"/>
-  <rect class="ext" x="40" y="40" width="160" height="70" rx="6"/>
-  <text class="name" x="120.0" y="80.0">user</text>
-  <rect class="box" x="300" y="40" width="220" height="70" rx="6"/>
-  <text class="name" x="410.0" y="71.0">orchestrator</text>
-  <text class="kind" x="410.0" y="91.0">[prompt]</text>
-  <rect class="box" x="40" y="220" width="160" height="70" rx="6"/>
-  <text class="name" x="120.0" y="251.0">hook</text>
-  <text class="kind" x="120.0" y="271.0">[hook]</text>
-  <rect class="box" x="330" y="220" width="190" height="70" rx="6"/>
-  <text class="name" x="425.0" y="251.0">scripts</text>
-  <text class="kind" x="425.0" y="271.0">[script]</text>
-  <rect class="store" x="700" y="220" width="180" height="70" rx="6"/>
-  <text class="name" x="790.0" y="260.0">Steering</text>
-  <rect class="frame" x="20" y="380" width="800" height="140" rx="10"/>
-  <text class="frame-name" x="36" y="402">roles started for the work</text>
-  <rect class="box" x="40" y="420" width="140" height="70" rx="6"/>
-  <text class="name" x="110.0" y="451.0">generator</text>
-  <text class="kind" x="110.0" y="471.0">[prompt]</text>
-  <rect class="box" x="195" y="420" width="140" height="70" rx="6"/>
-  <text class="name" x="265.0" y="451.0">evaluator</text>
-  <text class="kind" x="265.0" y="471.0">[prompt]</text>
-  <rect class="box" x="350" y="420" width="140" height="70" rx="6"/>
-  <text class="name" x="420.0" y="451.0">fixer</text>
-  <text class="kind" x="420.0" y="471.0">[prompt]</text>
-  <rect class="box" x="505" y="420" width="140" height="70" rx="6"/>
-  <text class="name" x="575.0" y="451.0">refactorer</text>
-  <text class="kind" x="575.0" y="471.0">[prompt]</text>
-  <rect class="box" x="660" y="420" width="140" height="70" rx="6"/>
-  <text class="name" x="730.0" y="451.0">inspector</text>
-  <text class="kind" x="730.0" y="471.0">[prompt]</text>
-  <rect class="store" x="860" y="420" width="200" height="70" rx="6"/>
-  <text class="name" x="960.0" y="460.0">Rounds and Fixes</text>
-  <rect class="box" x="40" y="600" width="160" height="60" rx="6"/>
-  <text class="name" x="120.0" y="626.0">references</text>
-  <text class="kind" x="120.0" y="646.0">[document]</text>
-  <rect class="store" x="290" y="600" width="200" height="60" rx="6"/>
-  <text class="name" x="390.0" y="635.0">Best practices</text>
-  <rect class="store" x="620" y="600" width="200" height="60" rx="6"/>
-  <text class="name" x="720.0" y="635.0">Deliverables</text>
-  <path class="line" d="M200,65 L300,65" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="250" y="56">request, answers</text>
-  <path class="line" d="M300,95 L200,95" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="250" y="114">points, what to try</text>
-  <path class="line" d="M440,110 L440,220" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="448" y="170">runs, with the aim</text>
-  <path class="line dashed" d="M380,220 L380,110" marker-end="url(#arrow)"/>
-  <text class="data halo end" x="372" y="170">what&#x27;s due</text>
-  <path class="line" d="M520,255 L700,255" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="590" y="246">writes the aim and</text>
-  <text class="data halo mid" x="590" y="272">where it stands</text>
-  <path class="line" d="M200,255 L330,255" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="265" y="246">runs as a role ends</text>
-  <text class="data halo mid" x="265" y="272">or a prompt comes up</text>
-  <path class="line" d="M190,220 L330,110" marker-end="url(#arrow)"/>
-  <text class="data halo end" x="236" y="160">turns down a prompt</text>
-  <path class="line" d="M120,290 L120,380" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="128" y="340">turns down a prompt</text>
-  <path class="line" d="M310,110 L310,380" marker-end="url(#arrow)"/>
-  <text class="data halo end" x="302" y="314">starts each</text>
-  <path class="line dashed" d="M660,380 L660,75 L520,75" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="668" y="370">done, with each result</text>
-  <path class="line" d="M430,380 L430,290" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="438" y="350">the evaluator runs a trial</text>
-  <path class="line" d="M500,290 L500,330 L960,330 L960,420" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="820" y="322">opens and removes</text>
-  <path class="line" d="M820,455 L860,455" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="840" y="446">writes</text>
-  <path class="line" d="M110,490 L300,600" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="218" y="540">makes by</text>
-  <path class="line" d="M265,490 L350,600" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="318" y="548">judges by</text>
-  <path class="line" d="M420,490 L410,600" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="420" y="560">mends by</text>
-  <path class="line" d="M575,490 L480,600" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="540" y="545">refactors by</text>
-  <path class="line" d="M70,520 L70,600" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="78" y="552">makers and the</text>
-  <text class="data halo start" x="78" y="568">evaluator read</text>
-  <path class="line" d="M720,520 L720,600" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="728" y="552">make, mend, refactor,</text>
-  <text class="data halo start" x="728" y="568">try, review</text>
-  <text class="label" x="860" y="560">Legend</text>
-  <rect class="box" x="860" y="572" width="22" height="16" rx="3"/>
-  <text class="label small" x="892" y="585">a component</text>
-  <rect class="store" x="860" y="598" width="22" height="16" rx="3"/>
-  <text class="label small" x="892" y="611">a store of data</text>
-  <rect class="ext" x="860" y="624" width="22" height="16" rx="3"/>
-  <text class="label small" x="892" y="637">outside the product</text>
-  <rect class="frame" x="860" y="650" width="22" height="16" rx="3"/>
-  <text class="label small" x="892" y="663">roles started for the work</text>
-  <path class="line dashed" d="M860,684 L882,684" marker-end="url(#arrow)"/>
-  <text class="label small" x="892" y="688">a result handed back</text>
-  <path class="line" d="M860,710 L882,710" marker-end="url(#arrow)"/>
-  <text class="label small" x="892" y="714">what one does to another</text>
+  <rect class="bg" x="0" y="0" width="1300" height="890"/>
+  <circle class="ext" cx="140.0" cy="40" r="11"/>
+  <rect class="ext" x="40" y="50" width="200" height="90" rx="22"/>
+  <text class="name mid" x="140.0" y="91.0" text-anchor="middle">user</text>
+  <text class="kind mid" x="140.0" y="111.0" text-anchor="middle">[asks rn for a deliverable]</text>
+  <rect class="box" x="380" y="50" width="300" height="90" rx="0"/>
+  <text class="name mid" x="530.0" y="91.0" text-anchor="middle">orchestrator</text>
+  <text class="kind mid" x="530.0" y="111.0" text-anchor="middle">[prompt]</text>
+  <rect class="ext" x="920" y="50" width="260" height="90" rx="6"/>
+  <text class="name mid" x="1050.0" y="100.0" text-anchor="middle">search subagent</text>
+  <rect class="box" x="40" y="250" width="200" height="90" rx="0"/>
+  <text class="name mid" x="140.0" y="291.0" text-anchor="middle">hook</text>
+  <text class="kind mid" x="140.0" y="311.0" text-anchor="middle">[hook]</text>
+  <rect class="box" x="480" y="250" width="200" height="90" rx="0"/>
+  <text class="name mid" x="580.0" y="291.0" text-anchor="middle">scripts</text>
+  <text class="kind mid" x="580.0" y="311.0" text-anchor="middle">[script]</text>
+  <rect class="box" x="920" y="250" width="260" height="90" rx="0"/>
+  <text class="name mid" x="1050.0" y="300.0" text-anchor="middle">Steering</text>
+  <rect class="frame" x="20" y="420" width="840" height="140" rx="10"/>
+  <text class="frame-name start" x="36" y="442" text-anchor="start">roles started for the work</text>
+  <rect class="box" x="40" y="460" width="145" height="80" rx="0"/>
+  <text class="name mid" x="112.5" y="496.0" text-anchor="middle">generator</text>
+  <text class="kind mid" x="112.5" y="516.0" text-anchor="middle">[prompt]</text>
+  <rect class="box" x="200" y="460" width="145" height="80" rx="0"/>
+  <text class="name mid" x="272.5" y="496.0" text-anchor="middle">evaluator</text>
+  <text class="kind mid" x="272.5" y="516.0" text-anchor="middle">[prompt]</text>
+  <rect class="box" x="360" y="460" width="145" height="80" rx="0"/>
+  <text class="name mid" x="432.5" y="496.0" text-anchor="middle">fixer</text>
+  <text class="kind mid" x="432.5" y="516.0" text-anchor="middle">[prompt]</text>
+  <rect class="box" x="520" y="460" width="145" height="80" rx="0"/>
+  <text class="name mid" x="592.5" y="496.0" text-anchor="middle">refactorer</text>
+  <text class="kind mid" x="592.5" y="516.0" text-anchor="middle">[prompt]</text>
+  <rect class="box" x="680" y="460" width="145" height="80" rx="0"/>
+  <text class="name mid" x="752.5" y="496.0" text-anchor="middle">inspector</text>
+  <text class="kind mid" x="752.5" y="516.0" text-anchor="middle">[prompt]</text>
+  <rect class="box" x="920" y="460" width="260" height="80" rx="0"/>
+  <text class="name mid" x="1050.0" y="505.0" text-anchor="middle">Round, Fix</text>
+  <rect class="box" x="40" y="660" width="200" height="80" rx="0"/>
+  <text class="name mid" x="140.0" y="696.0" text-anchor="middle">references</text>
+  <text class="kind mid" x="140.0" y="716.0" text-anchor="middle">[document]</text>
+  <rect class="box" x="300" y="660" width="240" height="80" rx="0"/>
+  <text class="name mid" x="420.0" y="705.0" text-anchor="middle">Best practice</text>
+  <rect class="box" x="600" y="660" width="240" height="80" rx="0"/>
+  <text class="name mid" x="720.0" y="705.0" text-anchor="middle">Deliverable</text>
+  <rect class="ext" x="920" y="660" width="260" height="80" rx="6"/>
+  <text class="name mid" x="1050.0" y="705.0" text-anchor="middle">git and GitHub</text>
+  <path class="line" d="M240,75 L376,75" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="308" y="66" text-anchor="middle">asks, answers, tries</text>
+  <path class="line" d="M380,112 L244,112" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="310" y="130" text-anchor="middle">puts points</text>
+  <text class="data halo mid" x="310" y="146" text-anchor="middle">Deliverable</text>
+  <path class="line" d="M680,70 L916,70" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="798" y="62" text-anchor="middle">has it search</text>
+  <path class="line dashed" d="M920,100 L684,100" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="760" y="118" text-anchor="middle">what it found</text>
+  <path class="line" d="M640,140 L640,246" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="648" y="190" text-anchor="start">runs, with the aim</text>
+  <text class="data halo start" x="648" y="206" text-anchor="start">Steering</text>
+  <path class="line dashed" d="M520,250 L520,144" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="528" y="190" text-anchor="start">what&#x27;s due</text>
+  <text class="data halo start" x="528" y="206" text-anchor="start">Steering</text>
+  <path class="line" d="M680,295 L916,295" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="760" y="286" text-anchor="middle">writes</text>
+  <text class="data halo mid" x="760" y="312" text-anchor="middle">Stage, Task</text>
+  <path class="line" d="M240,295 L476,295" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="322" y="286" text-anchor="middle">runs as a role ends,</text>
+  <text class="label small halo mid" x="322" y="312" text-anchor="middle">or a prompt comes up</text>
+  <path class="line" d="M200,250 L390,144" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="290" y="185" text-anchor="end">turns down a prompt</text>
+  <path class="line" d="M140,340 L140,416" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="148" y="384" text-anchor="start">turns down a prompt</text>
+  <path class="line" d="M400,140 L400,416" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="392" y="222" text-anchor="end">starts each</text>
+  <text class="data halo end" x="392" y="238" text-anchor="end">Deliverable, Best practice</text>
+  <path class="line dashed" d="M840,420 L840,130 L684,130" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="848" y="396" text-anchor="start">ends, with each result</text>
+  <text class="data halo start" x="848" y="412" text-anchor="start">Round, Fix</text>
+  <path class="line" d="M330,460 L490,344" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="420" y="410" text-anchor="start">has the worktree cloned</text>
+  <path class="line" d="M660,340 L660,370 L1050,370 L1050,456" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="960" y="362" text-anchor="middle">opens and removes</text>
+  <path class="line" d="M860,500 L916,500" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="888" y="492" text-anchor="middle">writes</text>
+  <path class="line" d="M100,560 L100,656" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="108" y="610" text-anchor="start">read</text>
+  <path class="line" d="M400,560 L420,656" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="418" y="600" text-anchor="start">make, judge, mend,</text>
+  <text class="label small halo start" x="418" y="616" text-anchor="start">and refactor by</text>
+  <path class="line" d="M720,560 L720,656" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="728" y="600" text-anchor="start">make, mend, refactor,</text>
+  <text class="label small halo start" x="728" y="616" text-anchor="start">try, and review</text>
+  <path class="line" d="M600,50 L600,24 L1240,24 L1240,700 L1184,700" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="920" y="18" text-anchor="middle">commits, pushes, opens the draft pull request and issues</text>
+  <path class="line" d="M40,120 L10,120 L10,790 L1050,790 L1050,744" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="530" y="782" text-anchor="middle">marks the pull request ready, and merges</text>
+  <text class="frame-name start" x="40" y="840" text-anchor="start">Legend</text>
+  <rect class="box" x="110" y="825" width="36" height="22" rx="0"/>
+  <text class="label small start" x="154" y="840" text-anchor="start">component or store of data</text>
+  <rect class="ext" x="350" y="825" width="36" height="22" rx="6"/>
+  <text class="label small start" x="394" y="840" text-anchor="start">outside the product, with a head: a role of the product vision</text>
+  <rect class="frame" x="810" y="825" width="36" height="22" rx="4"/>
+  <text class="label small start" x="854" y="840" text-anchor="start">roles started for the work</text>
+  <text class="label small start" x="110" y="872" text-anchor="start">a box: name and [type], or a store by its data</text>
+  <text class="data start" x="400" y="872" text-anchor="start">data handed on, named as in Concept model</text>
+  <path class="line" d="M680,868 L716,868" marker-end="url(#arrow)"/>
+  <text class="label small start" x="724" y="872" text-anchor="start">what one does to another</text>
+  <path class="line dashed" d="M900,868 L936,868" marker-end="url(#arrow)"/>
+  <text class="label small start" x="944" y="872" text-anchor="start">a result handed back</text>
 </svg>

@@ -23,14 +23,15 @@ everything else thoroughly.
     user before anything more is made, with only the deliverables they chose to see shown before
     it; a prototype that the user chooses in the requirements is that least, in their hands before
     the design rests on it, and the work keeps it and grows it into the product.
-  - P1.3: a mend of a problem, once weighed, starts at once, with no new Rounds.
+  - P1.3: once a problem is weighed, its mend starts at once, and the deliverable isn't made and
+    judged again before it.
   - P1.4: the hearing, the tree, and the questions grow with what the request leaves open: a
     request whose state wanted is settled takes few questions, and its tree is one branch.
   - P1.5: before the user is asked about the work, rn finds, wherever the repository keeps them,
     the rules and documents that the work rests on, and the documents and code already there that
     the change reaches. That way, the user settles each file that the change reaches among what the
-    plan changes, not after the rest is done, and each deliverable is made from its first Round on
-    what it rests on.
+    plan changes, not after the rest is done, and each deliverable is made on what it rests on from
+    its first making.
 - P2: the user as one who uses it
   - P2.1: the user is asked only what the request and their words leave open, in plain words with
     a recommendation and why.
@@ -71,7 +72,8 @@ everything else thoroughly.
     at.
   - P5.2: each part of the work's record has one writer.
   - P5.3: a step that has one right result is done the same way each time, without a role's
-    judgment, and what must hold every time is held by a hook.
+    judgment, and what must hold every time is held by a check that runs every time, whatever a
+    role judges.
 - P6: nothing lost on a stop
   - P6.1: the work's state lives in files on its branch, so that it goes on from any conversation.
   - P6.2: a stop lets each record being written end whole before the work halts.
@@ -129,38 +131,32 @@ everything else thoroughly.
 
 Strategies:
 
-- The steering written by scripts alone, from the aim that the orchestrator weighed and from each
-  role's result. [P5.2]\
-  Intent: no part of the record has two writers, and the work's standing moves the same way at
-  each event.
 - Each need kept on the opportunity solution tree, as its people see it with no means in it, a
   small request one branch, and the solution agreed to first marked as the work's target.
   [P2.2, P1.4]\
   Intent: no need is dropped without the user's say, each part of the work serves the outcome
   through the tree, and the work knows which solution it serves.
-- The tree, the tasks, and the decisions each planned again by the orchestrator from the work's
-  facts, with the tasks laid back from the target, first to last, each in the stage of the work's
-  flow it belongs to and in the stages' order, and the whole plan given to the aim. The
-  orchestrator plans again at each role's result, and at any other fact whose content calls for
-  it, such as the user's words or an inspector's finding. Each task goes once it's done.
-  [P1.2, P4.1, P8.1]\
+- The tree, the tasks, and the decisions each planned again whole from the work's facts, with the
+  tasks laid back from the target, first to last, each in the stage of the work's flow it belongs
+  to and in the stages' order. The plan is made again at each role's result, and at any other fact
+  whose content calls for it, such as the user's words or a finding of the review. Each task goes
+  once it's done. [P1.2, P4.1, P8.1]\
   Intent: the work puts the least that runs in the user's hands before it makes more. A pick-up
   reads only the plan that the facts lead to now by the shortest way to the goal, as each task,
   decision, and word that no longer serves falls away. Each need stays for the user to decide, and
   the commits keep the history.\
-  Over: the orchestrator taking the last steering and adding to it, as #216's steering kept the
-  tree's first words but for a few, only gained tasks, and grew from 7 to 29 decisions over 27
-  records; each decision dropped by a rule once a later one replaces it or the work carries it
-  out, as only a plan made again from the facts drops each task, decision, and word that no longer
-  serves the goal.
+  Over: the last steering taken and added to, as #216's steering kept the tree's first words but
+  for a few, only gained tasks, and grew from 7 to 29 decisions over 27 records; each decision
+  dropped by a rule once a later one replaces it or the work carries it out, as only a plan made
+  again from the facts drops each task, decision, and word that no longer serves the goal.
 - Each deliverable that the user wants to see once it's made kept as a decision, and shown to them
   once its task goes, before the next starts. [P2.6]\
   Intent: what rests on it waits for their word, from any conversation.
 - The work's own flow, the stages that the user decides at the hearing, and the stage the work
   stands in within it, both kept in the steering from the hearing on and both kept when the work
-  rewords the target, the work moved on to the flow's next stage by scripts alone once the stage
-  has no task left and the user has given their word on each of its deliverables that they chose
-  to see, or on the stage itself where it ends with their word. [P8.1, P8.3, P5.2, P2.6, P6.1]\
+  rewords the target, the work moved on to the flow's next stage once the stage has no task left
+  and the user has given their word on each of its deliverables that they chose to see, or on the
+  stage itself where it ends with their word. [P8.1, P8.3, P2.6, P6.1]\
   Intent: the work's files alone say at every point which stages the work takes, where it stands
   among them, and what waits for the user, while a reworded target stays the same one and a new
   target decides its flow anew.
@@ -176,20 +172,16 @@ Strategies:
   [P5.2]\
   Intent: a task's words, its Rounds, and its record name one task, as a deliverable that spans
   many files, or one that two tasks make in turn, has no one path to name it by.
-- Each task's Rounds and Fixes kept on the branch while the task is under way, and removed for
-  good once it closes. [P7]\
-  Intent: whoever reviews the pull request reads only what the work changed, as no step reads the
-  Rounds and Fixes of a task that has closed.
+- Each task's Rounds and Fixes kept on the branch while the task is under way, beside one another,
+  each Fix with the problem in the words that raised it, and removed for good once the task
+  closes. [P6.1]\
+  Intent: a pick-up finds each Round and Fix under way and starts it again on the same deliverable
+  and problem, and whoever reviews the pull request reads only what the work changed, as no step
+  reads the Rounds and Fixes of a task that has closed.
 - The version of rn that the work is caught up to kept in the steering, and a work of another
   version caught up to this rn whole before it goes on. [P5.2]\
   Intent: the user updates rn between conversations for what the new one does, and the work goes
   on from where it stopped as this rn would have made it.
-- What the Rounds leave at the limit weighed by the orchestrator, and mended by a fixer or left.
-  [P3.3]\
-  Intent: the user is asked only what's theirs to decide.
-- Each Fix kept beside its task's Rounds, with the problem in the words that raised it.
-  [P6.1]\
-  Intent: a pick-up finds a Fix under way and starts it again on the same problem.
 
 ### Components
 
@@ -220,6 +212,10 @@ Strategies:
 
 Strategies:
 
+- The steering written by scripts alone, from the aim that the orchestrator weighed and from each
+  role's result, the work moved on to its flow's next stage among them. [P5.2, P8.3]\
+  Intent: no part of the record has two writers, and the work's standing moves the same way at
+  each event.
 - Each fact that would change what the work aims at weighed by the orchestrator itself, against
   the user's words and the deliverables as they stand, and given to a script that takes it into
   the steering. [P4.1, P5.2]\
@@ -233,11 +229,13 @@ Strategies:
 - The outcome kept as the user agreed to it: what they're after behind their words, as the
   orchestrator read it from them. [P2.5]\
   Intent: the work aims at what the user is after, which their first words seldom say in full.
-- Each problem with a deliverable whose Rounds are over weighed by the orchestrator, then handed to
-  a new fixer, with no refactoring after it. [P1.3]\
+- Each problem with a deliverable whose Rounds are over, what the Rounds leave at the limit among
+  them, weighed by the orchestrator, then handed to a new fixer or left, with no refactoring after
+  a mend. [P1.3, P3.3]\
   Intent: the mend changes only what was weighed, and starts without new Rounds, so that a small
   mend, such as a rename, costs the work no more than the mend itself, and the refactoring stage
-  brings what the mends before it made to the best practices once.
+  brings what the mends before it made to the best practices once, while the user is asked only
+  what's theirs to decide.
 - The hearing, the first stage, the orchestrator's alone, held as talk that starts from what the
   user has already settled, one question at a time with a recommendation, with each fact looked up
   rather than asked, such as what the repository's rules and documents settle, and each decision
@@ -246,6 +244,10 @@ Strategies:
   Intent: a user who comes with much of the work decided gives it at once, and what they haven't
   thought through is drawn out, so that only the decisions the goal needs fix the work's direction,
   before anything is made.
+- How a maker and an evaluator use a best practice kept once, in the references, which each of
+  them reads before its work. [P3.1, P3.2]\
+  Intent: each role that makes, mends, refactors, or judges reads a best practice the same way, so
+  that the evaluator asks what the maker answered.
 - Each best practice naming no other kind as what it rests on. [P3.1]\
   Intent: each best practice serves alone.
 - Each question of the user's answered by the orchestrator from the work as it stands, before
@@ -384,9 +386,10 @@ sequenceDiagram
   participant H as hook
   participant S as scripts
   participant W as a role at work
+  participant GH as git and GitHub
   opt a role ends [P6.1]
     O->>S: gives the whole plan, made again from the work's facts (Steering) [P4.1]
-    O->>O: commits and pushes the work [P6.1]
+    O->>GH: commits and pushes the work (Steering, Round, Fix, Deliverable) [P6.1]
   end
   opt the user asks a question [P2.7]
     U->>O: the question [P2.7]
@@ -394,9 +397,7 @@ sequenceDiagram
   end
   opt Claude Code would ask the user to approve a role's act [P2.1]
     H->>W: turns the prompt down [P5.3]
-    alt the act can be written to meet what the prompt guards against [P2.1]
-      W->>W: writes it so, and goes on [P2.1]
-    else it can't [P2.1]
+    opt the act can't be written to meet what the prompt guards against [P2.1]
       W-->>O: asks for the act, with what it does and why [P2.1]
       O->>U: the act, weighed [P4.1]
       U->>O: decides [P2.1]
@@ -411,6 +412,8 @@ sequenceDiagram
   actor U as user
   participant O as orchestrator
   participant S as scripts
+  participant X as search subagent
+  participant GH as git and GitHub
   U->>O: /rn:up [S1]
   opt the branch isn't one for the work [P7.1]
     O->>U: what to do, with a recommendation [P2.1]
@@ -419,21 +422,25 @@ sequenceDiagram
   O->>U: asks what it can help with [S1]
   U->>O: the request, an issue's number or their own words [S1]
   O->>S: starts the work in the hearing (Steering, Stage) [P8.3]
-  O->>O: reads the issue, and has searched what it rests on, what it reaches, and the ways [P1.5, P5.1]
-  O->>O: weighs the request into the tree (Opportunity, Solution) [P1.4]
+  opt the request names an issue [S1]
+    O->>GH: reads the issue and its comments (Opportunity) [S1]
+  end
+  O->>X: has it search what the request rests on and reaches, and the ways to meet it [P1.5, P5.1]
+  X-->>O: what it found, each way checked [P1.5]
   O->>U: asks what they've settled [P2.5]
   U->>O: what they've settled [P2.5]
   loop until what's settled delivers the goal [P2.5]
     O->>U: one question, with a recommendation [P2.5]
     U->>O: decides [P2.5]
     opt the talk goes beyond what the search covered [P1.5]
-      O->>O: has it searched again [P1.5]
+      O->>X: has it search again [P1.5]
+      X-->>O: what it found [P1.5]
     end
   end
   O->>U: the basic flow, with the stages it recommends and why [P8.1]
   U->>O: the stages the work takes [P8.1]
-  O->>S: takes in the aim, and moves the work to its next stage (Steering, Opportunity, Solution, Task, Stage) [P5.2, P8.3]
-  O->>O: commits, pushes, and opens the draft pull request [P6.1, P7.2]
+  O->>S: takes in the aim, the tree weighed from the request, and moves the work to its next stage (Steering, Opportunity, Solution, Task, Stage) [P1.4, P5.2, P8.3]
+  O->>GH: commits, pushes, and opens the draft pull request [P6.1, P7.2]
 ```
 
 ##### The requirements
@@ -451,19 +458,18 @@ sequenceDiagram
     O->>G: starts one (Steering, Deliverable, Best practice) [P5.1]
     alt a point the user's purpose leaves open [P2.1]
       G-->>O: the point (Round) [P4.1]
-    else
-      G->>G: makes the architecture, and the prototype where the user chose one [P1.2]
-      G-->>O: ends (Round) [P5.2]
+    else the requirements made [P1.2]
+      G-->>O: ends, with the architecture, and the prototype where the user chose one (Round, Deliverable) [P1.2]
       H->>S: checks the result, and leaves the task to the user (Round, Steering) [P3.2]
     end
   end
   loop until the user agrees that the requirements meet what they ask [P8.2]
-    O->>U: the architecture, and the prototype with how to try it [P3.2]
+    O->>U: the architecture, and the prototype with how to try it (Deliverable) [P3.2]
     U->>O: /rn:ty, or /rn:gm with what to change [P8.2]
     alt /rn:gm [P1.3]
       O->>S: starts a Fix, with the problem in the user's words (Fix) [P4.1]
       O->>F: starts one (Fix) [P5.1]
-      F-->>O: ends, mended or with a point (Fix) [P5.2]
+      F-->>O: ends, with the architecture and the prototype mended, or with a point (Fix) [P5.2]
     else /rn:ty [P8.2]
       O->>S: closes the tasks, and moves the work to its next stage (Steering, Task, Round, Fix, Stage) [P8.3]
     end
@@ -487,17 +493,15 @@ sequenceDiagram
       O->>G: starts one (Steering, Deliverable, Best practice) [P5.1]
       alt a point the user's purpose leaves open [P2.1]
         G-->>O: the point (Round) [P4.1]
-      else
-        G->>G: makes the deliverable [P3.1]
-        G-->>O: ends (Round) [P5.2]
+      else the deliverable made [P3.1]
+        G-->>O: ends, with the deliverable made by its best practice (Round, Deliverable) [P3.1]
         H->>S: checks the result (Round, Steering) [P5.3]
         O->>E: starts one (Deliverable, Best practice, Solution) [P3.2]
         E->>S: clones the worktree as it stands [P3.2]
-        E->>E: tries it as its people would, and judges each condition [P3.2]
-        E-->>O: ends (Round) [P5.2]
+        E-->>O: ends, with each condition judged as its people would (Round) [P3.2]
         alt nothing to weigh [P5.3]
           H->>S: closes the task as completed (Steering, Task, Round, Fix) [P5.3]
-        else
+        else a condition short [P3.3]
           H->>S: hands the task to the orchestrator (Steering) [P5.3]
           O->>S: takes in the remedies and the task's next step (Round, Steering, Task) [P3.3]
         end
@@ -508,13 +512,12 @@ sequenceDiagram
       opt a mend now [P1.3]
         O->>S: starts a Fix (Fix) [P6.1]
         O->>F: starts one (Fix, Deliverable, Best practice, Steering) [P5.1]
-        F->>F: confirms what holds, mends the least, and confirms again [P3.4]
-        F-->>O: ends, mended or with a point (Fix) [P5.2]
+        F-->>O: ends, with what held confirmed before and after the mend, or with a point (Fix) [P3.4]
       end
     end
     O->>U: what was done, the stage, and the tasks left [P2.3]
     opt a deliverable the user chose to see [P2.6]
-      O->>U: the deliverable [P2.6]
+      O->>U: the deliverable (Deliverable) [P2.6]
       U->>O: their word on it [P2.6]
     end
     opt the design's last task [P8.3]
@@ -560,8 +563,7 @@ sequenceDiagram
   loop each kind of deliverable in the pull request [P3.1]
     O->>S: starts the kind's task, in a new Round (Task, Round) [P5.3]
     O->>R: starts one (Deliverable, Best practice) [P3.1]
-    R->>R: clears what AI writes too much of and what is peculiar to AI, by each best practice [P3.5]
-    R-->>O: ends, with the Round written or a point (Round) [P3.5]
+    R-->>O: ends, with what AI writes too much of and what is peculiar to AI cleared, or a point (Round) [P3.5]
     opt a point [P3.5]
       O->>U: the point, with a recommendation [P2.1]
       U->>O: decides [P3.5]
@@ -598,6 +600,7 @@ sequenceDiagram
   actor U as user
   participant O as orchestrator
   participant S as scripts
+  participant GH as git and GitHub
   opt a need left [P2.2]
     O->>U: the need reached, and a proposal for each need left (Opportunity) [P2.2]
     U->>O: decides, for each, now or an issue [P2.2]
@@ -606,9 +609,9 @@ sequenceDiagram
     O->>S: takes in its solution as the target, and moves the work back to the hearing (Steering, Solution, Task, Stage) [P8.1]
     Note over O,S: its flow runs as above, on the added part [P8.1]
   end
-  O->>S: opens an issue for each need kept (Opportunity) [P2.2]
+  O->>GH: opens an issue for each need kept (Opportunity) [P2.2]
   O->>U: each issue, and the merge proposed [P2.3]
-  U->>U: marks the pull request ready, and merges [P7.2]
+  U->>GH: marks the pull request ready, and merges [P7.2]
 ```
 
 #### S2: the work stopped, and picked up later
@@ -619,10 +622,10 @@ sequenceDiagram
   participant O as orchestrator
   participant S as scripts
   participant W as each other role at work
+  participant GH as git and GitHub
   U->>O: /rn:dn, or asks to stop [S2]
-  O->>O: ends its write of the steering [P6.2]
-  O->>W: stops it [S2]
-  O->>O: commits and pushes the work (Steering, Round, Fix) [P6.2]
+  O->>W: stops it, once the orchestrator's write of the steering ends [P6.2]
+  O->>GH: commits and pushes the work, what a role left half made as work in progress (Steering, Round, Fix) [P6.2]
   O->>U: where it stopped, and what waits for the user [P2.3]
   Note over U,O: Later, in any conversation
   U->>O: /rn:up on the work's branch [S2]
@@ -637,7 +640,7 @@ sequenceDiagram
   end
   O->>U: the flow, the stage, and what waits for the user [P2.3]
   opt a Round or a Fix under way [P6.1]
-    O->>W: starts a new one from its files [P6.1]
+    O->>W: starts a new one from its files (Round, Fix) [P6.1]
   end
 ```
 
@@ -647,11 +650,13 @@ sequenceDiagram
 sequenceDiagram
   actor U as user
   participant O as orchestrator
+  participant W as each role at work
+  participant GH as git and GitHub
   U->>O: asks to call the work off [S3]
   O->>U: what would go, to confirm [P2.1]
   U->>O: confirms [S3]
-  O->>O: stops each role at work [S3]
-  O->>O: removes what the user confirmed [S3]
+  O->>W: stops it [S3]
+  O->>GH: removes what the user confirmed, such as the pull request, the branch, or the worktree [S3]
   O->>U: what went, and what couldn't, with why [P2.3]
 ```
 
@@ -705,17 +710,14 @@ dev/rn/                            what only rn's developers use
 
 ## Test strategy
 
-A test at a higher level than the unit tests is added only for a fault that a real request found
-and that a test should have caught before it, or for an operation that can't be undone.
-
 | Check | Test target | Kind | When | Exit criteria or measure |
 |---|---|---|---|---|
 | Lint | Parts | Quality | During the work | 0 findings. |
-| Static analysis | Parts | Quality | During the work | 0 findings of mismatched types, copied code, or import cycles. |
+| Static analysis | Parts | Quality | During the work | 0 findings. |
 | Complexity analysis | Parts | Quality | During the work | Each limit of a function, such as its nesting, branches, returns, arguments, and statements, at the default of the tool that checks it. |
-| Unit testing | Parts | Quality | During the work | A case for each class of input that an interface's contract treats apart, and every case passes. |
-| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
-| Scenario testing | Product | Quality | Apart from the work | A real request that the user puts through rn brings the walking skeleton to their hands, with no stop that a fault caused. |
-| Installation testing | Product | Quality | Apart from the work | Once ccpm's marketplace lists rn, it installs alone by the README's commands in a fresh home. |
+| Unit testing | Parts | Quality | During the work | Every case passes. |
+| Code coverage | Parts | Quality | During the work | Every statement (C0) and branch (C1) of rn's code run by a test. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run of a real request reaches its result with no stop that a fault caused. |
+| Installation testing | Product | Quality | Apart from the work, as it installs rn as ccpm's marketplace lists it, which changes only at a release | The README's commands install rn in a fresh home, as Claude Code's own commands update and uninstall a plugin. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python. |
-| Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
+| Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin finds 0 faults. |
