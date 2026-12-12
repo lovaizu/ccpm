@@ -13,7 +13,8 @@
               "The comment form keeps its caret and the text under IME conversion as the file changes on disk.",
               "Everything else on the page works as before.",
               "A developer finds each piece of the page's state in one place, follows each server event from session.ts to its state, and changes features/file or features/diff without the other."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
