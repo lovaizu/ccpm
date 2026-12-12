@@ -25,8 +25,8 @@ export default {
     },
     // The page: the files of src/ that the routes and Solid's start mode reach; spot's unit
     // tests, with what bun test loads before them, by spot's bunfig.toml, and the report of their
-    // coverage, which check.sh runs; and spot's E2E test, by its Playwright settings, with its
-    // report, which check.sh runs, and the recording of the replies that it replays, which a
+    // coverage, which tests.sh runs; and spot's E2E test, by its Playwright settings, with its
+    // report, which tests.sh runs, and the recording of the replies that it replays, which a
     // developer runs.
     "../../spot": {
       entry: [
