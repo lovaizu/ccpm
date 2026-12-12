@@ -23,6 +23,12 @@
       "description": "spot lets you give feedback on any file of your repository, or on the diff of your branch's pull request, at the very place it's about, from a page in your browser, talk it through in the same Claude Code session, and see each fix on the page as Claude Code makes it.",
       "source": "./plugins/spot",
       "category": "development"
+    },
+    {
+      "name": "pair",
+      "description": "pair is your partner for your work through rn: it runs several pieces of your work at once, brings you only your own decisions, and keeps what you teach it and where each piece stands in a private repository of yours, so that a new conversation on any of your computers picks the work up where it stopped.",
+      "source": "./plugins/pair",
+      "category": "development"
     }
   ]
 }

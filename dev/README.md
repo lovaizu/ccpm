@@ -77,6 +77,7 @@ the prompts.
 - [rn](rn/): rn's product vision, architecture, and tests.
 - [overnight](overnight/): overnight's tests.
 - [spot](spot/): spot's page source, architecture, and tests.
+- [pair](pair/): pair's architecture and tests.
 - [Plugin development in ccpm](../.claude/rules/dev.md): the rules that every plugin of ccpm
   follows.
 - [Plugin development guide](../.claude/rules/plugin-development.md): how a plugin's roles work

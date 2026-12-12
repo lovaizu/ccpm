@@ -1,0 +1,263 @@
+"""Decides what each of records' subcommands does with the user's private repository, so that each
+record has one writer, holds its form and no secret, and reaches every computer of the user's."""
+
+from __future__ import annotations
+
+import json
+import os
+from collections.abc import Mapping, Sequence
+from typing import Any, Callable, NamedTuple, TextIO
+
+from records import clone, computer, guard, lesson, piece
+from records.fault import CantRun, Refused
+
+USAGE = (
+    "usage: records repository sync\n"
+    "       records lesson keep <name>   (the lesson's Markdown on stdin)\n"
+    "       records piece take|run|stop|end <owner>/<repository> <branch>\n"
+    "       records piece wait <owner>/<repository> <branch> pushed|unpushed\n"
+    "       records piece list\n"
+    "       records guard                (Claude Code's input of PreToolUse on stdin)\n"
+    "Each but guard takes pair's data folder in CLAUDE_PLUGIN_DATA, and the private repository,"
+    " as <owner>/<name>, in CLAUDE_PLUGIN_OPTION_REPOSITORY.\n"
+)
+_DATA = "CLAUDE_PLUGIN_DATA"
+_REPOSITORY = "CLAUDE_PLUGIN_OPTION_REPOSITORY"
+_ROOT = "CLAUDE_PLUGIN_ROOT"
+_HOW_TO_SET = {
+    _DATA: "run records with pair's data folder in it, as pair's skill gives it",
+    _REPOSITORY: "name your private repository by /plugin configure pair@ccpm, and run records"
+    " with it, as pair's skill gives it",
+}
+_PUSHED = {"pushed": True, "unpushed": False}
+
+Answer = tuple[int, str, str]
+
+
+class Outside(NamedTuple):
+    environ: Mapping[str, str]
+    hostname: str
+    github: str
+    """Where GitHub serves repositories to git, as https://github.com."""
+
+
+class _Usage(Exception):
+    pass
+
+
+class _Private(NamedTuple):
+    data: str
+    repository: str
+    url: str
+    computer: str
+
+
+def main(argv: Sequence[str], given: TextIO, outside: Outside) -> Answer:
+    try:
+        return _answered(list(argv), given, outside)
+    except _Usage:
+        return 2, "", USAGE
+    except Refused as refused:
+        return 1, "", f"records: {refused}\n"
+    except CantRun as stopped:
+        return 2, "", f"records: {stopped}\n"
+
+
+def _answered(argv: list[str], given: TextIO, outside: Outside) -> Answer:
+    if argv == ["guard"]:
+        return _guard(json.loads(given.read()), outside.environ)
+    run = _SUBCOMMANDS.get((*argv[:2], len(argv)))
+    if run is None:
+        raise _Usage
+    return run(argv[2:], given, outside)
+
+
+def _sync(_: list[str], __: TextIO, outside: Outside) -> Answer:
+    private = _private_of(outside)
+    with clone.held(private.data, private.repository, private.url) as folder:
+        unreached = _take_in(folder) or clone.send(folder)
+    if unreached:
+        warned = (
+            "records: GitHub can't be reached, so the clone may miss what other computers kept"
+            f" since its last sync: {unreached}\n"
+        )
+        return 0, folder + "\n", warned
+    return 0, folder + "\n", ""
+
+
+def _keep(args: list[str], given: TextIO, outside: Outside) -> Answer:
+    path = lesson.path_of(args[0])
+    text = given.read()
+    lesson.check(text)
+
+    def write(folder: str) -> None:
+        lesson.write(folder, path, text)
+
+    return _kept(_private_of(outside), path, f"Keep the lesson {args[0]}", write)
+
+
+def _wait(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    if args[2] not in _PUSHED:
+        raise _Usage
+    path = f"{piece.WORK}/{piece.path_of(args[0], args[1])}"
+    private = _private_of(outside)
+
+    def write(folder: str) -> None:
+        held = piece.read(os.path.join(folder, path))
+        waited = piece.waited(held, _named(args), private.computer, _PUSHED[args[2]])
+        piece.write(os.path.join(folder, path), waited)
+
+    return _kept(private, path, f"{_named(args)} waits on its user", write)
+
+
+def _list(_: list[str], __: TextIO, outside: Outside) -> Answer:
+    private = _private_of(outside)
+    with clone.held(private.data, private.repository, private.url) as folder:
+        pieces = piece.under_way(folder)
+    lines = (
+        json.dumps({"repository": each.repository, "branch": each.branch, **each.record._asdict()})
+        + "\n"
+        for each in pieces
+    )
+    return 0, "".join(lines), ""
+
+
+def _end(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    relative = piece.path_of(args[0], args[1])
+    under_way = f"{piece.WORK}/{relative}"
+    ended = f"{piece.ARCHIVE}/{relative}"
+    private = _private_of(outside)
+
+    def write(folder: str) -> None:
+        held = piece.read(os.path.join(folder, under_way))
+        piece.write(os.path.join(folder, ended), piece.ended(held, _named(args), private.computer))
+        os.remove(os.path.join(folder, under_way))
+
+    return _kept(private, ended, f"{_named(args)} ends", write)
+
+
+def _take(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    return _at_once(args, outside, piece.taken, "runs on")
+
+
+def _run(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    return _at_once(args, outside, piece.ran, "takes a turn on")
+
+
+def _stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    return _at_once(args, outside, piece.stopped, "stops on")
+
+
+def _at_once(
+    args: list[str],
+    outside: Outside,
+    decide: Callable[[piece.Record | None, str, str], piece.Record],
+    what: str,
+) -> Answer:
+    """Sent before the piece goes on, and refused where GitHub's record isn't known, so that when
+    two computers act on one piece at once, one alone goes on with it."""
+    path = f"{piece.WORK}/{piece.path_of(args[0], args[1])}"
+    private = _private_of(outside)
+    with clone.held(private.data, private.repository, private.url) as folder:
+        unreached = _take_in(folder)
+        if unreached:
+            raise CantRun(
+                "GitHub can't be reached, and only GitHub's record says whether another computer"
+                f" took the piece: {unreached}"
+            )
+        before = clone.head(folder)
+        held = piece.read(os.path.join(folder, path))
+        piece.write(os.path.join(folder, path), decide(held, _named(args), private.computer))
+        clone.commit(folder, f"{_named(args)} {what} {private.computer}")
+        turned_down = clone.send(folder)
+        if turned_down:
+            clone.back_to(folder, before)
+            raise CantRun(f"GitHub didn't take {path}: {turned_down}")
+    return 0, f"sent: {path}\n", ""
+
+
+def _kept(private: _Private, path: str, message: str, write: Callable[[str], None]) -> Answer:
+    """Committed at once, and sent with the next write where GitHub can't be reached, so that a
+    write made offline reaches the other computers once it can."""
+    with clone.held(private.data, private.repository, private.url) as folder:
+        write(folder)
+        clone.commit(folder, message)
+        unreached = _take_in(folder) or clone.send(folder)
+    if unreached:
+        return (
+            0,
+            (
+                f"kept, not sent: {path}, as GitHub can't be reached: {unreached}. The next write"
+                " sends it.\n"
+            ),
+            "",
+        )
+    return 0, f"sent: {path}\n", ""
+
+
+def _take_in(folder: str) -> str | None:
+    """The index made anew after each take-in, so that two computers that each keep a lesson at
+    once never clash."""
+    unreached = clone.take_in(folder)
+    lesson.remake_index(folder)
+    clone.commit(folder, "Make the index of the lessons anew")
+    return unreached
+
+
+def _guard(call: Mapping[str, Any], environ: Mapping[str, str]) -> Answer:
+    data = environ.get(_DATA)
+    root = environ.get(_ROOT)
+    if not (data and root):
+        raise CantRun(
+            f"the guard can't check the call, as Claude Code gave its hook no {_DATA} or {_ROOT},"
+            " which it gives each hook of a plugin."
+        )
+    guarded = guard.Guarded(
+        os.path.join(data, clone.PRIVATE),
+        os.path.join(root, "domain", "scripts", "records"),
+        environ.get(_REPOSITORY),
+    )
+    reason = guard.refusal(call, guarded)
+    if reason is None:
+        return 0, "", ""
+    decision = {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": reason,
+    }
+    return 0, json.dumps({"hookSpecificOutput": decision}) + "\n", ""
+
+
+def _private_of(outside: Outside) -> _Private:
+    data = _setting(outside.environ, _DATA)
+    repository = _setting(outside.environ, _REPOSITORY)
+    if not piece.is_repository(repository):
+        raise Refused(
+            f"{_REPOSITORY} is {repository!r}, not a repository of GitHub's as <owner>/<name>:"
+            " name your private repository so by /plugin configure pair@ccpm."
+        )
+    url = f"{outside.github}/{repository}.git"
+    return _Private(data, repository, url, computer.name_of(data, outside.hostname))
+
+
+def _setting(environ: Mapping[str, str], name: str) -> str:
+    value = environ.get(name)
+    if not value:
+        raise Refused(f"{name} isn't set: {_HOW_TO_SET[name]}.")
+    return value
+
+
+def _named(args: list[str]) -> str:
+    return f"{args[0]} {args[1]}"
+
+
+_SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], Answer]] = {
+    ("repository", "sync", 2): _sync,
+    ("lesson", "keep", 3): _keep,
+    ("piece", "take", 4): _take,
+    ("piece", "run", 4): _run,
+    ("piece", "wait", 5): _wait,
+    ("piece", "stop", 4): _stop,
+    ("piece", "end", 4): _end,
+    ("piece", "list", 2): _list,
+}

@@ -1,0 +1,66 @@
+{
+  "ost": {
+    "outcome": "A user who runs their work through rn has pair as an equal partner: to rn it stands in the user's place, to the user it does the work, so that the user gives only purpose and decisions while several pieces of work go on at once, and what the user taught it and where each piece stands outlast any one conversation or machine.",
+    "opportunities": [
+      {
+        "opportunity": "When the session that relays my work ends, how it works, what I taught it, and where each piece of work stands are gone, so a new conversation, or another machine, can't pick the work up where it stopped.",
+        "solutions": [
+          {
+            "solution": "From a new conversation on any machine, the user starts pair, and it picks the relay up where it stopped: it works the way the relay session worked, knows what the user taught it, including what is kept of the 41 auto-memory notes, and knows which issue runs in which worktree and session and what each waits on; the user can stop it and resume it later the same way.",
+            "target": true,
+            "assumptions": [
+              "pair started in a new conversation works with the user as the relay session did, without the user teaching it again.",
+              "pair started after a stop, in another conversation or on another machine, goes on with each piece of work from where it stood, without the user telling it.",
+              "A new CI failure of an open pull request is found within about five minutes and mended by pair's CI agent in a pull request of its own from the failure's branch, from what CI's records show, without the user explaining it and merged by pair once it has checked it, with nothing asked of the user.",
+              "A piece's session whose context grows large goes on from where it stood after pair restarts it at a pause, by /rn:dn, /clear and /rn:up, with no work cut short and nothing asked of the user."
+            ],
+            "stage": "trying"
+          }
+        ]
+      },
+      {
+        "opportunity": "An rn session stopped on a question for me goes unseen until someone happens to look."
+      },
+      {
+        "opportunity": "I want several pieces of work to go on at once, each in a worktree of its own, with herdr where I have it and with Claude Code alone where I don't."
+      },
+      {
+        "opportunity": "What I know but haven't said stays unsaid, unless the one I work with draws it out, puts it into words I agree to, and keeps it."
+      },
+      {
+        "opportunity": "Needs the work finds beyond what rn opens an issue for get lost."
+      },
+      {
+        "opportunity": "Each time CI fails on a pull request, I have to explain to an agent how to look into it and mend it."
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #228.",
+    "The plugin is named pair, a plugin of ccpm, built as the plugin that bundles the roles of .claude/rules/plugin-development.md.",
+    "To rn, pair is the user; to the user, pair is the one who does the work. It runs rn sessions, talks with the user, opens issues more widely than rn does, and draws out and grows the user's tacit knowledge.",
+    "pair uses herdr where the user has it, and runs with Claude Code alone where they don't, as rn does.",
+    "Knowledge lies in three layers: the pair plugin (the same way of working for anyone), the user's private repository (their tacit knowledge and the state of their work, main only, each addition agreed with the user first, secrets stopped mechanically by a hook), and each repository's rules (what holds for that repository alone).",
+    "A first draft of the private repository: knowledge/ (one note a file with an index, as Claude Code's auto memory), work/ (the state of each piece of work under way, as Cline's memory bank), archive/ (work ended, as PARA).",
+    "The user's private repository is lovaizu/double (private, empty, kiyobot can push to it); pair holds its name as a setting that the user can change.",
+    "State lies in files, so that any conversation on any machine stops and resumes pair from where it stood.",
+    "As pair's first content, what is kept as knowledge of the relay session's 41 notes under ~/.claude/projects/-Users-kiyo-work-lovaizu-ccpm/memory/ can be moved into it.",
+    "pair changes a flow, so the user agrees to its design, dev/pair/architecture.md, before anything else is built; the tasks after it are planned from the agreed design.",
+    "The user agreed to dev/pair/architecture.md as it stands at fb4d7c3b5, and the tasks are planned from it.",
+    "A piece's wait on the user reaches pair by the notice hook, not by SendMessage, as the user's test is only that no wait goes unseen, by any means; the try checks that a wait of any session reaches pair's conversation at once.",
+    "The user tries pair with claude --plugin-dir once it's built.",
+    "pair is a plugin's name, so it may be added to the Vale vocabulary .vale/styles/config/vocabularies/ccpm/accept.txt.",
+    "The first need is that a new conversation or another machine picks the relay up where it stopped, with the user's knowledge, as the user wants the relay reproducible, with stop and resume.",
+    "dev/pair/architecture.md holds only decisions and why, as the user's standard and #215 say: nothing by default, only what doesn't change, such as purpose, intent, why, and policy; behavior is shown by the code and tests. Behavior, flows written out step by step, and principles repeated as strategies are cut.",
+    "pair takes in a CI agent within this work, as the user asked: \"CI対応サブエージェント、毎回説明してるの、めんどいのではやくpairに入れて欲しいんだけど\". The role lies in its agent's definition, so it runs without being explained each time.",
+    "The CI agent mends a failure in a worktree and a pull request of its own, from the failure's branch; pair checks that pull request (\"専用エージェントが直す、原因のブランチからPRだけ作って、あなたが確認してOKならマージしたらいいでしょ\"). The rn session that drives the failing pull request gets no mend (\"直しも別でやってね\"). The CI agent's pull request is cut from the failing pull request's branch and targets that branch, and pair merges it once it has checked it; as it doesn't target main, main's ruleset and its approving review don't apply. pair then tells the rn session of that branch that the mend was merged, so it takes it in (\"CIエラーはマージまでpairでやって\", \"サブエージェントがCIエラー検知したら、起因ブランチからPR作って、原因調査と対応して、pairが確認してマージ、シンプルな話では？\").",
+    "pair watches the CI of each open pull request every five minutes or so, by gh queries that use no model, and wakes the CI agent only for a new failure; it watches GitHub's rate limit left and widens the interval where little is left (\"５分おきぐらいじゃだめなの？\", \"上限に当たらない程度にモニタリングしてね\").",
+    "The CI agent finds each cause as a fact from CI's records, never a guess, and says so where the records don't show it; it mends no failure that the pull request's plan expects, such as a dist mismatch waiting on another pull request.",
+    "The CI agent's design is what the user agreed to in the four points above, so dev/pair/architecture.md takes it in before it's built, with no new agreement asked.",
+    "The relay session's own CI watch and prompts, which served the user on 2026-12-12, are the CI agent's starting point: /tmp/claude-1000/-Users-kiyo-work-lovaizu-ccpm/34719d17-899f-4214-9e66-723042c2c72d/scratchpad/ciwatch/watch.sh and prompts.md there (an investigator that reads only the records and writes nothing, and a fixer that makes a pull request to main from a herdr worktree, each reporting in short Japanese).",
+    "pair watches the context that each session it started uses, and where it runs large, restarts the session at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood; it stops no other work and never restarts a session mid-turn (\"起動したCC、コンテキスト使用量が多い時はdn、clear、upしてね。これもpairの仕事だよ\"). The relay does it today every five minutes, from each session's status line, for a waiting session past 300k tokens."
+  ],
+  "rn": "0.16.0"
+}
