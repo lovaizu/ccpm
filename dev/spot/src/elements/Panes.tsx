@@ -16,7 +16,9 @@ import { widthsToGive } from "./paneWidths";
 export function Panes(
   props: ParentProps<{
     together?: boolean;
+    /** In CSS pixels. */
     widths?: Record<string, number | undefined>;
+    /** `width` is in whole CSS pixels. */
     onWidth?: (id: string, width: number) => void;
   }>,
 ) {
@@ -64,6 +66,7 @@ export function Panes(
 export function Pane(
   props: ParentProps<{
     id?: string;
+    /** A bare number is a percentage of the row's width. */
     size?: ResizableSize;
     min?: ResizableSize;
     max?: ResizableSize;

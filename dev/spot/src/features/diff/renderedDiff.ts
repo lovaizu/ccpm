@@ -133,9 +133,10 @@ export function renderedDiffOf(diff: string, sides: Sides): RenderedDiff {
 }
 
 /**
- * On the new side, lines that no element holds lie beside the last element before them, as a blank
- * line between two lies in none. 0 is the file's header, for lines that no element of their side
- * holds, as once a fix has put a removed line back.
+ * Gives the element counted from 1 down `elements`. On the new side, lines that no element holds
+ * lie beside the last element before them, as a blank line between two lies in none. 0 is the
+ * file's header, for lines that no element of their side holds, as once a fix has put a removed
+ * line back.
  */
 export function elementOnDiff(elements: DiffElement[], lines: LineRange | undefined): number {
   if (lines === undefined) return 0;

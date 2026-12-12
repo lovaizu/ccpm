@@ -144,7 +144,7 @@ function styleOf(variants: Record<keyof typeof THEMES, TokenStyles>): JSX.CSSPro
 
 /**
  * Called where a component runs, as it reads the runs again on each change to `path()` or
- * `lines()`.
+ * `lines()`. The function given takes the line's `index` from 0.
  */
 export function useRuns(
   path: () => string,

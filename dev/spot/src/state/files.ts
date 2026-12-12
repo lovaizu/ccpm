@@ -1,4 +1,5 @@
-// What the page knows of the files of the session's repository, as the server tells it.
+// What the page knows of the files of the session's repository, as the server tells it. Each path
+// is from the repository's top.
 import { createSignal, createStore } from "solid-js";
 import { fetchImage } from "../api/server";
 import { t } from "../i18n/language";

@@ -31,6 +31,7 @@ function addressOf(url: string, path: string): URL | undefined {
   }
 }
 
+/** `path` is the file whose folder `url` starts from, or "" for the repository's top. */
 export function repositoryPathOf(url: string, path: string): string | undefined {
   const address = addressOf(url, path);
   if (address?.origin !== REPOSITORY) return undefined;

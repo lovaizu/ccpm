@@ -6,6 +6,7 @@ type Group = { key: string; top: number; element: number; threads: Thread[] };
 
 type LaneCard = (Group & { kind: "threads" }) | { kind: "form"; key: string; top: number };
 
+/** `topOf` gives pixels from the lane's top. */
 export function groupsOf(
   threads: Thread[],
   elementOf: (thread: Thread) => number,

@@ -362,6 +362,7 @@ function one(element: Element, how: How): JSX.Element {
 export default function Markdown(props: {
   text: string;
   look?: Look;
+  /** The file whose folder relative links and images start from. */
   path?: string;
   leaf?: ShowLeaf;
   item?: ShowItem;

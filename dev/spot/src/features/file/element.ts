@@ -50,8 +50,9 @@ function elementHolding(elements: Element[], line: number): number {
 }
 
 /**
- * Lines that no element holds lie beside the last element before them, as a blank line between two
- * lies in none, and a cell's thread lies beside its row. 0 is the file's header.
+ * Gives the element by its line. Lines that no element holds lie beside the last element before
+ * them, as a blank line between two lies in none, and a cell's thread lies beside its row. 0 is the
+ * file's header.
  */
 export function elementOf(
   lines: LineRange | undefined,

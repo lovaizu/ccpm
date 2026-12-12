@@ -23,6 +23,7 @@ function pathAt(address: string, frameAddress: string): string | undefined {
 export default function FileHtml(props: {
   path: string;
   pointing: boolean;
+  /** `marks` come nearest first, and `shown` is the source of the file that the frame shows. */
   onPick: (marks: string[], shown: string) => void;
   onSelect: (selected: Extract<Heard, { kind: "selected" }>) => void;
   onStop: () => void;

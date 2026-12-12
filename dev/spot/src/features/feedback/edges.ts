@@ -1,6 +1,7 @@
 // Which threads of a file lie out of view above the part of the lane that shows and which below it,
 // as the arrows at the lane's edges count and mark them.
 
+/** In pixels from the lane's top. */
 export type View = { top: number; bottom: number };
 
 type Beyond<G> = { count: number; nearest: G | undefined; unseen: boolean };

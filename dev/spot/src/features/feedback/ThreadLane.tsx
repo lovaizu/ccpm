@@ -99,6 +99,7 @@ export default function ThreadLane(props: {
   onPick: () => void;
   threads: Thread[];
   elementOf: (thread: Thread) => number;
+  /** In pixels from the lane's top. */
   topOf: (element: number) => number;
   open: string | undefined;
   onOpen: (id: string | undefined) => void;
