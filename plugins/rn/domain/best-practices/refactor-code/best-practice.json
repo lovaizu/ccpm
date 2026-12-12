@@ -1,6 +1,6 @@
 {
  "goal": {
-  "what": "Maintainers, people or AI agents who come to the code at any time, understand each part in one reading and change it in one place, as each refactoring leaves the code simple: passing its tests, saying each decision once, holding the fewest elements, and revealing its intent.",
+  "what": "Each person who reads the code to review, use, or change it, the one who asked for it among them, understands each part their aim needs at one reading and changes it in one place, without breaking what it did.",
   "critical_success_factors": [
    {
     "what": "Each behavior and each design decision holds as before, as the tests show.",
@@ -11,14 +11,14 @@
       "what": "Do the tests that passed before the refactoring pass after it, each expecting what it expected before?",
       "why": "A refactoring changes how the code does its work and never what it does, so the maintainer trusts it only where the tests that pinned each behavior before still pass, expecting the same results. Practitioners do this by Martin Fowler's [refactoring](https://refactoring.com): a series of small steps, each of which keeps every behavior, with the tests run after each one, so that a step that broke something is still the only one to undo.",
       "items": [
-       "Note each design decision that the code carries out, from the decisions agreed for it and what the repository already holds, such as a component's job or the data that one part hands another, and the command that runs the tests, since the refactoring keeps the first and runs the second.",
-       "Where neither gives a command, take the one that the code's manifest gives, such as pyproject.toml or a Makefile, else the runner that the test files import, such as `python -m pytest` for files that import pytest.",
-       "Run the command. If a test fails, change nothing, and end with `point`, naming the test and its failure, since a test that already fails can't tell you whether a step broke something.",
-       "Take each change as the smallest step after which the tests can run again, such as renaming one name, moving one function, or changing the form of one kind of data, and where a step needs a second step before the tests can run, take the second first.",
-       "Before each step, search the tests for each function or class that the step reaches, such as by `grep -rn parse_date tests/`, and where a behavior it reaches, such as a branch or a refusal, has no test, write one that pins what the code does now: assert a value you know is wrong, run it, and put into the assertion the value that the failure shows.",
-       "Where a step renames or moves a name that a test calls, change only the test's call, and leave each expected result as it was, since a changed expectation hides a changed behavior.",
-       "After each step, run the tests, and where one fails, undo the step, such as by `git restore` on the files it changed, and take a smaller one.",
-       "Where a behavior looks wrong, because its name, its comment, or what its callers do with it says otherwise, leave the behavior and its test as they are, and name it in the `point` you end with, with the test that pins it, since a caller may rest on it and only the person can decide to change it."
+       "To know what the refactoring must keep and how to check it, note each design decision that the code carries out, from the decisions agreed for it and what the repository already holds, such as a component's job or the data that one part hands another, and the command that runs the tests.",
+       "Where neither gives a command, to run the tests that the code's own tools run, take the one that the code's manifest gives, such as pyproject.toml or a Makefile, else the runner that the test files import, such as `python -m pytest` for files that import pytest.",
+       "To start from tests that can tell a broken step, run the command. If a test fails, change nothing, and end with `point`, naming the test and its failure, since a test that already fails can't tell you whether a step broke something.",
+       "To keep the step that broke something the only one to undo, take each change as the smallest step after which the tests can run again, such as renaming one name, moving one function, or changing the form of one kind of data, and where a step needs a second step before the tests can run, take the second first.",
+       "To have each behavior that a step reaches pinned before the step, search the tests for each function or class that the step reaches, such as by `grep -rn parse_date tests/`, and where a behavior it reaches, such as a branch or a refusal, has no test, write one that pins what the code does now: assert a value you know is wrong, run it, and put into the assertion the value that the failure shows.",
+       "To keep each test a judge of the same behavior, where a step renames or moves a name that a test calls, change only the test's call, and leave each expected result as it was, since a changed expectation hides a changed behavior.",
+       "To catch a broken behavior at the step that broke it, run the tests after each step, and where one fails, undo the step, such as by `git restore` on the files it changed, and take a smaller one.",
+       "To leave a change of behavior to the person who owns the code, where a behavior looks wrong, because its name, its comment, or what its callers do with it says otherwise, leave the behavior and its test as they are, and name it in the `point` you end with, with the test that pins it, since a caller may rest on it."
       ]
      },
      {
@@ -27,8 +27,8 @@
       "what": "Does the code still carry out each design decision: each part's job, each concept that the product keeps, and what each part hands another?",
       "why": "The developers rely on the design to know where a part belongs and what it hands to which, so code that a refactoring moved away from it sends each of them to the wrong place. A change of a part's job, of a concept, or of what one part hands another is a change of the design, which is decided before any code follows, as a refactoring changes the code's structure within the design.",
       "items": [
-       "For each change that you plan, ask whether it moves a job from one component to another, adds or removes a part or a concept, or changes what one part hands another, by the design decisions that you noted.",
-       "Where it does, take the change out of the plan, and name it in the `point` you end with: the smell it mends, the places it reaches, and the design decision that it changes, since the design is to decide it first."
+       "To keep each change within the design, ask of each change that you plan whether it moves a job from one component to another, adds or removes a part or a concept, or changes what one part hands another, by the design decisions that you noted.",
+       "Where it does, to leave the design to be decided first, take the change out of the plan, and name it in the `point` you end with: the smell it mends, the places it reaches, and the design decision that it changes."
       ]
      }
     ]
@@ -42,12 +42,12 @@
       "what": "Does the code write each rule or design decision once, in the module whose job it is?",
       "why": "A rule written in several places changes in some of them and not the others, so a maintainer's change works in one place and breaks in another. Practitioners find these places by the code smells of Fowler's [Refactoring](https://refactoring.com/catalog/), which name the shapes that make one change reach many places, and take first where the code changes most, as Adam Tornhill's hotspot analysis does from the version history.",
       "items": [
-       "Run `git log --format= --name-only` on the deliverable's files, count the commits of each file, and list the files that change most, with each file that they call or that calls them, since a smell in them slows each change to come, and one in a file that never changes slows none. Where the files have no history of their own yet, as code just made, list every file, as each is new to its maintainers.",
-       "In the files that change most, list each place of Duplicated Code, where two places write one rule; Shotgun Surgery, where one change of a rule reaches several modules; Divergent Change, where one module changes for unrelated reasons; Feature Envy, where a function works on another module's data more than its own; Data Clumps, where the same few values travel together through several calls; and Repeated Switches, where the same choice among kinds is written in several places.",
-       "For each place, ask whether a change of the rule would have to change every one of its copies, and take apart those that wouldn't, such as two `30`s, of which one is a timeout in seconds and the other a page size.",
-       "For each rule that several places write, choose the module that keeps it: the one whose job, as its opening or the part's agreed job says, the rule belongs to, else the one whose code reads or writes what the rule acts on, and of several, the one that the others already import, so that no two modules come to import each other.",
-       "Move each rule into the module that keeps it, by Fowler's refactorings, such as Move Function, Extract Function, Combine Functions into Class, Introduce Parameter Object for a data clump, or Replace Conditional with Polymorphism for repeated switches, and have each other place use it from there.",
-       "Where the places that need a rule can't read one shared definition, such as a Python module and a shell script, write at each place where the others are, such as `# Also in deploy.sh.`"
+       "To spend the refactoring where maintainers will read and change the code, run `git log --format= --name-only` on the deliverable's files, count the commits of each file, and list the files that change most, with each file that they call or that calls them, since a smell in them slows each change to come, and one in a file that never changes slows none. Where the files have no history of their own yet, as code just made, list every file, as each is new to its maintainers.",
+       "To find each place where one change would reach many, list in the files that change most each place of Duplicated Code, where two places write one rule; Shotgun Surgery, where one change of a rule reaches several modules; Divergent Change, where one module changes for unrelated reasons; Feature Envy, where a function works on another module's data more than its own; Data Clumps, where the same few values travel together through several calls; and Repeated Switches, where the same choice among kinds is written in several places.",
+       "To merge only what is one rule, ask of each place whether a change of the rule would have to change every one of its copies, and take apart those that wouldn't, such as two `30`s, of which one is a timeout in seconds and the other a page size.",
+       "To give each rule the place where a maintainer looks for it, choose for each rule that several places write the module that keeps it: the one whose job, as its opening or the part's agreed job says, the rule belongs to, else the one whose code reads or writes what the rule acts on, and of several, the one that the others already import, so that no two modules come to import each other.",
+       "To leave one copy to change, move each rule into the module that keeps it, by Fowler's refactorings, such as Move Function, Extract Function, Combine Functions into Class, Introduce Parameter Object for a data clump, or Replace Conditional with Polymorphism for repeated switches, and have each other place use it from there.",
+       "Where the places that need a rule can't read one shared definition, such as a Python module and a shell script, to lead the maintainer from each copy to the others, write at each place where the others are, such as `# Also in deploy.sh.`"
       ]
      },
      {
@@ -56,9 +56,9 @@
       "what": "Does the code do each kind of thing one way throughout, with a reason beside each difference?",
       "why": "When the code does each kind of thing one way, the maintainer who learned the way once reads it everywhere, and a difference tells them of a real difference.",
       "items": [
-       "In the files that change most, list the kinds of thing that several places do, such as reporting an error, checking an input, reading a file, or laying out a module or a test, and for each, every way the code does it and where.",
-       "For each kind, take the way that the project's style settings name, such as the rules of ruff in pyproject.toml, else the way that the code uses most, and where two are alike, the way nearest the place, the order of consistency that [Python's style guide](https://peps.python.org/pep-0008/#a-foolish-consistency-is-the-hobgoblin-of-little-minds) gives.",
-       "Rewrite each place to the way chosen for its kind, and where the chosen way would break a caller or a limit at a place, such as a script that must exit with a code where the library raises, keep that place's way, and say why beside it."
+       "To find where the code does one kind of thing in several ways, list in the files that change most the kinds of thing that several places do, such as reporting an error, checking an input, reading a file, or laying out a module or a test, and for each, every way the code does it and where.",
+       "To pick the way the maintainer already knows, take for each kind the way that the project's style settings name, such as the rules of ruff in pyproject.toml, else the way that the code uses most, and where two are alike, the way nearest the place, the order of consistency that [Python's style guide](https://peps.python.org/pep-0008/#a-foolish-consistency-is-the-hobgoblin-of-little-minds) gives.",
+       "To let the maintainer read the one way everywhere, rewrite each place to the way chosen for its kind, and where the chosen way would break a caller or a limit at a place, such as a script that must exit with a code where the library raises, keep that place's way, and say why beside it, so that the difference tells of a real one."
       ]
      }
     ]
@@ -72,17 +72,17 @@
       "what": "Does each module, class, function, parameter, and kind of data serve a behavior that a test or a design decision asks for, with none that only works around another or passes a call on?",
       "why": "Each element is one more thing that the maintainer holds in mind on each change, so the code is simplest with the fewest elements that pass the tests and reveal the intent, the last of Kent Beck's [rules of simple design](https://martinfowler.com/bliki/BeckDesignRules.html). An element that only works around another hides the design that the code could have, so the maintainer pays for both.",
       "items": [
-       "For each module of the files that change most, write its job in one sentence from its opening and the part's agreed job, and for each element of it, ask which behavior that a test or a design decision asks for fails without it.",
-       "List each element for which none fails, and each place of Lazy Element, a function or class that adds nothing to what it calls; Middle Man, a module whose functions only pass calls on; Speculative Generality, a parameter, branch, or hook that no caller uses; Temporary Field, data set only on some paths; Message Chains, a caller that walks through several objects to reach one; and a kind of data or a mechanism that exists only to work around another, such as two records of one fact that the code keeps in step.",
-       "For each mechanism that only works around another, write the design without the cause, such as one record where the code keeps two in step, and plan the steps that reach it, as each change stays within the design.",
-       "Remove each element that no behavior needs, and fold each lazy element and middle man into its callers, by Fowler's Remove Dead Code, Inline Function, Inline Class, Remove Middle Man, or Hide Delegate, unless an entry point in the manifest or a document that a person follows names it, since a caller outside the repository may call it.",
-       "Take the planned steps toward each design without its workaround, the tests run after each, until the mechanism that it worked around is gone."
+       "To judge each element by what it serves, write for each module of the files that change most its job in one sentence, from its opening and the part's agreed job, and for each element of it, ask which behavior that a test or a design decision asks for fails without it.",
+       "To find what the maintainer reads for nothing, list each element for which none fails, and each place of Lazy Element, a function or class that adds nothing to what it calls; Middle Man, a module whose functions only pass calls on; Speculative Generality, a parameter, branch, or hook that no caller uses, such as a check or a fallback for a value that no caller passes; Temporary Field, data set only on some paths; Message Chains, a caller that walks through several objects to reach one; and a kind of data or a mechanism that exists only to work around another, such as two records of one fact that the code keeps in step.",
+       "To reach the design that a workaround hides, write for each mechanism that only works around another the design without the cause, such as one record where the code keeps two in step, and plan the steps that reach it, as each change stays within the design.",
+       "To leave the maintainer only what serves a behavior, remove each element that no behavior needs, and fold each lazy element and middle man into its callers, by Fowler's Remove Dead Code, Inline Function, Inline Class, Remove Middle Man, or Hide Delegate, unless an entry point in the manifest or a document that a person follows names it, since a caller outside the repository may call it.",
+       "To end with one mechanism where there were two, take the planned steps toward each design without its workaround, the tests run after each, until the mechanism that it worked around is gone."
       ]
      }
     ]
    },
    {
-    "what": "The maintainer understands each part in one reading.",
+    "what": "The maintainer understands each part at one reading, as each holds no more than they keep in mind at once.",
     "necessary_conditions": [
      {
       "id": "N6",
@@ -90,8 +90,8 @@
       "what": "Does each name say what it holds or does, without its definition?",
       "why": "A name that says what it holds or does lets the maintainer read each line where it stands, without opening a definition, which Fowler's smell Mysterious Name marks where it fails.",
       "items": [
-       "In the files that change most, for each name that another module uses, or that the code uses far from its definition, read it at a place that uses it, and write in a few words what it holds or does from that place alone.",
-       "Open the definition and compare it with those words, and where the two differ, rename the name at every place to words that say what the definition holds or does, with as many words as a reader at its farthest use needs, such as `open_orders` in place of `data`."
+       "To find the names that a maintainer reads far from their definition, read in the files that change most each name that another module uses, or that the code uses far from its definition, at a place that uses it, and write in a few words what it holds or does from that place alone.",
+       "To let each name tell what its definition holds, open the definition and compare it with those words, and where the two differ, rename the name at every place to words that say what the definition holds or does, with as many words as a reader at its farthest use needs, such as `open_orders` in place of `data`."
       ]
      },
      {
@@ -100,9 +100,9 @@
       "what": "Does each thing have one name, the design's word for it, and does each name refer to one thing?",
       "why": "A maintainer who meets two names takes them for two things, and one name used for two things merges them in their mind, so each change misses a place or reaches a wrong one.",
       "items": [
-       "List the things that the code handles, and for each, every name that the code gives it, such as `user`, `account`, and `member` for one record, by reading its types, its parameters, and its variables.",
-       "For each thing, keep the word that the design decisions use for it, else the name that the code uses most, and where one name refers to two things, give the other thing the design's word for it, else a word that tells the two apart, such as `session_id`.",
-       "Rename each name that differs from the word you kept at every place, in the code, its tests, and its messages, one name in each step."
+       "To find the names that split or merge things, list the things that the code handles, and for each, every name that the code gives it, such as `user`, `account`, and `member` for one record, by reading its types, its parameters, and its variables.",
+       "To give each thing the word that the maintainer meets in the design, keep for each thing the word that the design decisions use for it, else the name that the code uses most, and where one name refers to two things, give the other thing the design's word for it, else a word that tells the two apart, such as `session_id`.",
+       "To let the maintainer meet that word wherever the thing stands, rename each name that differs from the word you kept at every place, in the code, its tests, and its messages, one name in each step."
       ]
      },
      {
@@ -111,22 +111,34 @@
       "what": "Can the maintainer say in one sentence what each function does after one reading from the top?",
       "why": "A maintainer who can sum up a function after one reading can change it without reading what it calls or what calls it. Fowler's smells Long Function, Long Parameter List, and Loops mark where they can't.",
       "items": [
-       "Read each function of the files that change most, and each function that your steps made or changed, once from the top, and write in one sentence what it does.",
-       "Where the sentence needs `and` to join two tasks that a caller could want apart, such as `reads the file and checks each row`, extract each task into a function named for it. Fowler's Extract Function and Split Phase do this.",
-       "Where a line stopped you in that reading, such as a nested comprehension or a chained conditional expression, or where a function mixes lines at two levels, such as a loop over the bytes of a record beside a call to `save_order`, rewrite it in a plain form or move the lower lines into a function named for what they do."
+       "To find each function that a maintainer can't sum up, read each function of the files that change most, and each function that your steps made or changed, once from the top, and write in one sentence what it does.",
+       "Where the sentence needs `and` to join two tasks that a caller could want apart, such as `reads the file and checks each row`, to let the maintainer take each task alone, extract each task into a function named for it, by Fowler's Extract Function or Split Phase.",
+       "Where a line stopped you in that reading, such as a nested comprehension or a chained conditional expression, or where a function mixes lines at two levels, such as a loop over the bytes of a record beside a call to `save_order`, to let the maintainer read the function at one level, rewrite the line in a plain form or move the lower lines into a function named for what they do."
       ]
      },
      {
       "id": "N9",
       "about": "the whole",
+      "what": "Can the maintainer follow each function from the top without going back to recall a condition or a value set above?",
+      "why": "A reader keeps only a few things in mind at once, so each nested condition, each break in the flow, and each value set far above its use is one more that they hold while reading on, and past a few they go back to recall it. Practitioners measure this by [Cognitive Complexity](https://www.sonarsource.com/docs/CognitiveComplexity.pdf), which counts each break in the linear flow and more for each level of nesting, and lower it by Fowler's refactorings that flatten conditions and bring each value next to its use.",
+      "items": [
+       "To find where the maintainer loses the thread, read each function of the files that change most, and each function that your steps made or changed, once from the top as a maintainer who knows the language but not the code, and mark each line where you must go back to recall a condition or a value set above to follow it, such as an `else` far below its `if`, or a flag set at the top and read at the bottom.",
+       "To let the maintainer drop each special case once it's handled, where a condition wraps the main path, return or raise at the top for each special case, by Fowler's Replace Nested Conditional with Guard Clauses, so that the main path runs without nesting.",
+       "To let the maintainer take a compound condition as one thing, extract it into a function or a variable named for what it asks, such as `is_expired(order)`, by Fowler's Decompose Conditional or Extract Variable.",
+       "To keep few values in play at any line, move each variable's assignment next to its first use, by Fowler's Slide Statements, give a variable assigned for two purposes a name for each, by Split Variable, and move a run of lines that works on values the rest doesn't use into a function named for what it gives."
+      ]
+     },
+     {
+      "id": "N10",
+      "about": "the whole",
       "what": "Where code looks wrong or roundabout, does it say why right there?",
       "why": "A maintainer who doesn't know why odd code is there may straighten it and undo what it's there for, while a comment that states what the code does is one more place to change with it, as Fowler's smell Comments marks.",
       "items": [
-       "Read the files that change most as a maintainer who knows the language but not the purpose, and mark code that looks wrong, roundabout, or more than it needs, such as a sleep before a retry or a copy of a list that nothing changes.",
-       "For each mark, where a name of a few words can say the reason, extract the code into a function or a constant of that name, else find the reason in the commit that brought the line, such as by `git log -L 40,42:sync.py`, or in the decisions agreed for the code, and write it in a comment right there.",
-       "Where none of these gives the reason, leave the code unchanged, and name the line in the `point` you end with, since a guessed reason misleads the next maintainer.",
-       "Remove each comment and doc comment that states a behavior, such as what the code does, gives, refuses, or changes elsewhere, or that holds code taken out of use, keep only the purpose, the intent, the reason for a choice, a policy, or, in a doc comment, a unit or a base that the name can't carry, and correct each that no longer holds.",
-       "Where a doc comment states a unit or a base, such as pixels or counted from 1, put it in the name, such as `widthPx` or `lineFrom1`, and remove it from the doc comment, keeping it there only where the name can't carry it, such as a field whose name a file format fixes, since the caller then reads it at each call."
+       "To find the code that a maintainer would straighten, read the files that change most as a maintainer who knows the language but not the purpose, and mark code that looks wrong, roundabout, or more than it needs, such as a sleep before a retry or a copy of a list that nothing changes.",
+       "To give the maintainer the reason where they meet the code, for each mark, where a name of a few words can say the reason, extract the code into a function or a constant of that name, else find the reason in the commit that brought the line, such as by `git log -L 40,42:sync.py`, or in the decisions agreed for the code, and write it in a comment right there.",
+       "Where none of these gives the reason, to keep a guessed reason from misleading the next maintainer, leave the code unchanged, and name the line in the `point` you end with.",
+       "To leave the maintainer no second place to change with the code, remove each comment and doc comment that states a behavior, such as what the code does, gives, refuses, or changes elsewhere, or that holds code taken out of use, keep only the purpose, the intent, the reason for a choice, a policy, or, in a doc comment, a unit or a base that the name can't carry, and correct each that no longer holds.",
+       "To let the caller read a unit or a base at each call, where a doc comment states one, such as pixels or counted from 1, put it in the name, such as `widthPx` or `lineFrom1`, and remove it from the doc comment, keeping it there only where the name can't carry it, such as a field whose name a file format fixes."
       ]
      }
     ]
