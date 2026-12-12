@@ -48,15 +48,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "029",
-      "task": "Mend dev/spot/tests/README.md and dev/spot/tests/e2e/README.md by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
-      "kind": "test-implementation",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese; the documents are written in English.",
     "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",

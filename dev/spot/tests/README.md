@@ -18,9 +18,6 @@ bun run --cwd dev/spot test
 bun dev/spot/tests/coverage/report.ts "$SPOT_COVERAGE"
 ```
 
-Bun's own coverage counts no branch, so [coverage/instrument.ts](coverage/instrument.ts) counts
-with Istanbul, in the tests' process and in each process that a test starts.
-
 ## Records
 
 Each run keeps its records in the folder that `SPOT_COVERAGE` names:

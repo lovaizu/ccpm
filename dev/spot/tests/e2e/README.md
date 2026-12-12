@@ -49,8 +49,7 @@ bun dev/spot/tests/e2e/report.ts "$SPOT_E2E_RECORDS"
 
 ## Records
 
-Each run keeps its records in a folder of its own under `SPOT_E2E_RECORDS`. A run that stops at a
-failed step keeps each record up to that step.
+Each run keeps its records in a folder of its own under `SPOT_E2E_RECORDS`.
 
 - `run.json`: what the run took and how it ended, so that two runs that differ show why.
 - `page.jsonl`: each step of the case that the run took, from which the report counts each Then.
@@ -59,8 +58,7 @@ failed step keeps each record up to that step.
 - `trace.zip` and `error-context.md`, for a run that failed: the trace that Playwright kept, and
   the page as it stood.
 
-Each run starts from a clean environment of its own, with a fresh demo project, and
-[harness.ts](harness.ts) removes it however the run ends.
+Each run starts from a clean environment of its own, with a fresh demo project.
 
 ## Checks of a run
 
@@ -83,7 +81,7 @@ the user, and a comment sent while another works on its file waits as it did.
 
 The double of gh stands in for GitHub's `gh` command in the cases on a pull request, as no pull
 request on GitHub comes from the demo project. It answers by the record that the unit tests' double
-of gh replays, [gh-2.105.0.json](../unit/scripts/recorded/gh-2.105.0.json).
+of gh, [gh.ts](../unit/scripts/gh.ts), replays.
 
 The works come from a record of each case in [recorded/](recorded/), whose `how` says how
 [record.ts](record.ts) got them. The session that records them reads none of the settings,
