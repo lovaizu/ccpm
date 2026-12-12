@@ -4,7 +4,7 @@ import { flush } from "solid-js";
 import { language } from "../../../../src/i18n/language";
 import { settle as settleResult } from "../../../../src/state/commands";
 import { countsByPath, threadsOn } from "../../../../src/state/feedback";
-import { changesOf } from "../../../../src/state/files";
+import { hearChanges } from "../../../../src/state/files";
 import { widthPxOf } from "../../../../src/state/preferences";
 import { connect, link, session, upkeep, version } from "../../../../src/state/session";
 import { keptView } from "../../../../src/state/view";
@@ -41,13 +41,15 @@ test("Given the stream of a server that kept the work, when the page connects, t
 test("Given the stream of the server's events, when each comes, then the page takes the thread, the result, the session, the change, and the resolve", async () => {
   reply("GET /api/events");
   const events = dataOf("GET /api/events");
-  const changed = changesOf("README.md");
+  const changed: string[] = [];
+  const stopHearing = hearChanges((path) => changed.push(path));
   const stop = connect();
   await settle();
   flush();
-  const shown = [session(), changesOf("README.md"), [...countsByPath(false)], link()];
+  const shown = [session(), changed, [...countsByPath(false)], link()];
   stop();
-  expect(shown).toEqual([events[6], changed + 1, [], "open"]);
+  stopHearing();
+  expect(shown).toEqual([events[6], ["README.md"], [], "open"]);
 });
 
 test("Given the link standing, when the page has Claude Code compact the conversation, then it sends compact and resolves once its result comes", async () => {

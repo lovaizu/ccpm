@@ -1,13 +1,13 @@
-import { asked, bodyOf, failAsStopped, reply, TOKEN } from "../browser";
+import { asked, bodyOf, failAsStopped, reply, settle, TOKEN } from "../browser";
 import { expect, test } from "bun:test";
-import { flush } from "solid-js";
+import { createEffect, createMemo, createRoot, flush } from "solid-js";
 import {
-  changesOf,
-  changesOfAny,
+  hearChanges,
   imageOf,
   linesOf,
   markChanged,
   pathsOfFiles,
+  useRefreshOnChange,
   Unshown,
 } from "../../../../src/state/files";
 import { setLanguage } from "../../../../src/i18n/language";
@@ -139,17 +139,60 @@ test("Given an address with no token, when the page asks for an image, then it f
   });
 });
 
-test("Given a file the server told changed twice and another not, when the page asks how often each changed, then it's 2 and 0", () => {
-  markChanged("README.md");
-  markChanged("README.md");
-  flush();
-  expect([changesOf("README.md"), changesOf("calc.py")]).toEqual([2, 0]);
-});
-
-test("Given changes told to two files, when the page asks how often any changed, then it counts each", () => {
-  const before = changesOfAny();
+test("Given a part hearing the changes, when the server tells a change to two files, then it hears each path in turn", () => {
+  const heard: string[] = [];
+  const stop = hearChanges((path) => heard.push(path));
   markChanged("docs/a.md");
   markChanged("docs/b.md");
+  stop();
+  expect(heard).toEqual(["docs/a.md", "docs/b.md"]);
+});
+
+test("Given a part that stopped hearing the changes, when the server tells a change, then it hears nothing", () => {
+  const heard: string[] = [];
+  hearChanges((path) => heard.push(path))();
+  markChanged("docs/a.md");
+  expect(heard).toEqual([]);
+});
+
+// A part that shows a computation of a file, with how often the computation ran.
+async function shownFor(path: string) {
+  const runs = { count: 0 };
+  const dispose = createRoot((dispose) => {
+    const read = createMemo(() => {
+      runs.count += 1;
+      return Promise.resolve(path);
+    });
+    useRefreshOnChange(read, () => path);
+    createEffect(read, () => undefined);
+    return dispose;
+  });
   flush();
-  expect(changesOfAny() - before).toBe(2);
+  await settle();
+  flush();
+  return { runs, dispose };
+}
+
+test("Given a part that shows a computation of a file, when the server tells a change to the file, then the computation runs again", async () => {
+  const { runs, dispose } = await shownFor("README.md");
+  markChanged("README.md");
+  await settle();
+  dispose();
+  expect(runs.count).toBe(2);
+});
+
+test("Given a part that shows a computation of a file, when the server tells a change to another file, then the computation doesn't run again", async () => {
+  const { runs, dispose } = await shownFor("README.md");
+  markChanged("calc.py");
+  await settle();
+  dispose();
+  expect(runs.count).toBe(1);
+});
+
+test("Given a part that showed a computation of a file and left the page, when the server tells a change to the file, then the computation doesn't run again", async () => {
+  const { runs, dispose } = await shownFor("README.md");
+  dispose();
+  markChanged("README.md");
+  await settle();
+  expect(runs.count).toBe(1);
 });

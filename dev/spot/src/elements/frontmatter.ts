@@ -2,20 +2,24 @@
 // fetched only once a text starts with front matter, as it's larger than the rest of the page's
 // Markdown.
 import type { Element, ElementContent } from "hast";
-import { createSignal } from "solid-js";
+import { type Accessor, createMemo, createRoot, runWithOwner } from "solid-js";
 
 const FRONT_MATTER = /^---\r?\n/;
 
 type Reader = (source: string) => unknown;
-const [reader, setReader] = createSignal<Reader>();
-let fetching = false;
+
+// Made at the first text that asks, apart from it, so that the reader stays once that text is gone.
+let reader: Accessor<Reader | undefined> | undefined;
 
 export function yamlReaderOf(text: string): Reader | undefined {
   if (!FRONT_MATTER.test(text)) return undefined;
-  if (!fetching) {
-    fetching = true;
-    void import("yaml").then((module) => setReader(() => (source: string) => module.parse(source)));
-  }
+  reader ??= runWithOwner(null, () =>
+    createRoot(() =>
+      createMemo(() => import("yaml").then((module): Reader => module.parse), {
+        loadingValue: undefined,
+      }),
+    ),
+  );
   return reader();
 }
 

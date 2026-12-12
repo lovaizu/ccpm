@@ -145,7 +145,7 @@ export default function ThreadLane(props: {
     if (group === undefined || id === undefined) return;
     props.onOpen(id);
     // Once the card has opened, as the lane lays it out where it's open.
-    requestAnimationFrame(() => boxes.get(group.key)?.scrollIntoView({ block: "nearest" }));
+    onSettled(() => boxes.get(group.key)?.scrollIntoView({ block: "nearest" }));
   };
   const asker = createAsker();
   const clear = async () => {

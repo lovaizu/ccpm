@@ -1,7 +1,7 @@
 import { asked, notices, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
-import { isRestored, keepView, keptView, restoreView, viewNow } from "../../../../src/state/view";
+import { isRestored, keepView, keptView, restoreView } from "../../../../src/state/view";
 import { thrown } from "../../thrown";
 
 test("Given a view that isn't one, when the page takes it as what the server kept, then it refuses, saying it can't read it", () => {
@@ -32,7 +32,7 @@ test("Given what the server kept, when the page takes it, then the page stands t
   };
   restoreView(kept);
   flush();
-  expect([isRestored(), keptView(), viewNow()] as unknown).toEqual([true, kept, kept]);
+  expect([isRestored(), keptView()] as unknown).toEqual([true, kept]);
 });
 
 test("Given a restored page, when two changes come in one moment, then both hold, a field set to undefined is left out, and the server keeps each in turn", async () => {
@@ -50,6 +50,30 @@ test("Given a restored page, when two changes come in one moment, then both hold
       '{"seen":["c1"],"open":{"kind":"form"}}',
     ],
   ]);
+});
+
+test("Given a change not yet shown, when a change given a function comes in the same moment, then it starts from the first, and the server keeps each in turn", async () => {
+  restoreView({ seen: ["c1"] });
+  asked.length = 0;
+  reply("PUT /api/view", "PUT /api/view");
+  keepView({ seen: ["c1", "c2"] });
+  keepView(({ seen }) => ({ seen: [...seen, "c3"] }));
+  flush();
+  await settle();
+  expect([keptView(), asked.map((each) => each.body)]).toEqual([
+    { seen: ["c1", "c2", "c3"] },
+    ['{"seen":["c1","c2"]}', '{"seen":["c1","c2","c3"]}'],
+  ]);
+});
+
+test("Given a page whose view the server's kept view takes in the same moment, when the user stands somewhere, then the server keeps it", async () => {
+  asked.length = 0;
+  reply("PUT /api/view");
+  restoreView({ seen: [] });
+  keepView({ picked: "a.md" });
+  flush();
+  await settle();
+  expect(asked.map((each) => each.body)).toEqual(['{"seen":[],"picked":"a.md"}']);
 });
 
 test("Given a restored page, when the server refuses a change, then the user is told why", async () => {

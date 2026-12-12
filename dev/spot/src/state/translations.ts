@@ -2,7 +2,7 @@
 // block that Haiku has put into a language through the mod, kept by the browser beyond the page's
 // life, and which blocks wait for it, so that a block goes to Haiku once in each language, and a
 // file opened again, or edited, sends only the blocks that Haiku hasn't put into it yet.
-import { createStore } from "solid-js";
+import { type Accessor, createMemo, createRoot, runWithOwner } from "solid-js";
 import { language, type LanguageName } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
 import { ask, textOf } from "./commands";
@@ -25,9 +25,10 @@ export type Form = "markdown" | "text";
 
 type Block = { key: string; source: string; to: LanguageName; form: Form };
 
-const [translated, setTranslated] = createStore<Record<string, string>>({});
-const asked = new Set<string>();
-const waiting: Block[] = [];
+// Each made at the first read of its block, apart from what read it, so that the block goes to Haiku
+// once in each language.
+const translations = new Map<string, Accessor<string | undefined>>();
+const waiting: (() => void)[] = [];
 let running = 0;
 // Each reason that a translation failed that the user has heard, as every block of a file fails
 // alike.
@@ -57,49 +58,57 @@ function keep(key: string, text: string): void {
   }
 }
 
-async function translate(block: Block): Promise<void> {
+async function turn(): Promise<void> {
+  if (running < AT_ONCE) {
+    running += 1;
+    return;
+  }
+  await new Promise<void>((resolve) => waiting.push(resolve));
+}
+
+function passTurn(): void {
+  const next = waiting.shift();
+  if (next === undefined) running -= 1;
+  else next();
+}
+
+async function translate(block: Block): Promise<string | undefined> {
+  await turn();
   try {
     const text = textOf(
       await ask("translate", { text: block.source, language: block.to, form: block.form }),
       "text",
       "translate",
     );
-    setTranslated((draft) => {
-      draft[block.key] = text;
-    });
     keep(block.key, text);
+    return text;
   } catch (error) {
     /* istanbul ignore if -- ask() and textOf() throw Error alone */
     if (!(error instanceof Error)) throw error;
     // The block stays as written. Where the link to the session ended, session.ts has told why.
-    if (link() === "lost" || told.has(error.message)) return;
+    if (link() === "lost" || told.has(error.message)) return undefined;
     told.add(error.message);
     showError(error);
-  }
-}
-
-function startWaiting(): void {
-  while (running < AT_ONCE) {
-    const block = waiting.shift();
-    if (block === undefined) return;
-    running += 1;
-    void translate(block).finally(() => {
-      running -= 1;
-      startWaiting();
-    });
+    return undefined;
+  } finally {
+    passTurn();
   }
 }
 
 export function translationOf(source: string, form: Form): string | undefined {
   const to = language();
   const key = `${to}\n${form}\n${source}`;
-  const shown = translated[key] ?? keptOf(key);
-  if (shown === undefined && !asked.has(key)) {
-    asked.add(key);
-    waiting.push({ key, source, to, form });
-    startWaiting();
+  const kept = keptOf(key);
+  if (kept !== undefined) return kept;
+  let translation = translations.get(key);
+  if (translation === undefined) {
+    const block = { key, source, to, form };
+    translation = runWithOwner(null, () =>
+      createRoot(() => createMemo(() => translate(block), { loadingValue: undefined })),
+    );
+    translations.set(key, translation);
   }
-  return shown;
+  return translation();
 }
 
 /**

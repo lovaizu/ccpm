@@ -33,10 +33,6 @@ export type ModelName = "session" | ModelAlias;
 const MODELS: readonly ModelName[] = ["session", ...ALIASES];
 
 const [preferences, setPreferences] = createSignal<Preferences>({});
-// The preferences as the server is to keep them, which each change starts from, as the signal gives
-// its value before a change until Solid flushes it, so that a second change in the same moment
-// would start from the first one's start and undo it.
-let current: Preferences = {};
 // Nothing goes to the server before the page has what it kept, so that the page never writes over
 // it with what it starts with.
 let isRestored = false;
@@ -62,16 +58,21 @@ function preferencesOf(value: unknown): Preferences {
   return value as Preferences;
 }
 
-function prefer(change: Preferences): void {
-  current = { ...current, ...change };
-  setPreferences(current);
+/**
+ * `change` given a function starts from the preferences as they stand, the changes not yet shown
+ * too.
+ */
+function prefer(change: Preferences | ((was: Preferences) => Preferences)): void {
+  const next = setPreferences((was) => ({
+    ...was,
+    ...(typeof change === "function" ? change(was) : change),
+  }));
   if (!isRestored) return;
-  keep("/api/preferences", current).catch(showError);
+  keep("/api/preferences", next).catch(showError);
 }
 
 export function restorePreferences(value: unknown): void {
   const kept = preferencesOf(value);
-  current = kept;
   setPreferences(kept);
   isRestored = true;
   if (kept.scheme !== undefined) scheme.set(kept.scheme, { reason: "restore" });
@@ -126,8 +127,10 @@ export function useModel(): [inUse: () => ModelName, turn: () => void] {
   return [
     inUse,
     () => {
-      const next = nextModel(modelIn(current));
-      prefer({ model: next === "session" ? undefined : next });
+      prefer((was) => {
+        const next = nextModel(modelIn(was));
+        return { model: next === "session" ? undefined : next };
+      });
     },
   ];
 }

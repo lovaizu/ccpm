@@ -1,5 +1,5 @@
 import { settle } from "../../browser";
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import { flush } from "solid-js";
@@ -11,6 +11,18 @@ import { answered, askedOn } from "./threads";
 
 const ASKED = askedOn(1, "t1", "Why?");
 const OTHER = askedOn(9, "t2", "And this?");
+
+let scrolledTo: string[] = [];
+const scrollIntoView = HTMLElement.prototype.scrollIntoView;
+beforeEach(() => {
+  scrolledTo = [];
+  HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+    scrolledTo.push(this.querySelector("section")?.getAttribute("aria-label") ?? "");
+  };
+});
+afterEach(() => {
+  HTMLElement.prototype.scrollIntoView = scrollIntoView;
+});
 
 // Under a router, as a card's answer reads the address for its links.
 async function show(): Promise<HTMLElement> {
@@ -66,4 +78,12 @@ test("Given one thread being done and one done with a message unseen, when the l
   expect(
     [...lane.querySelectorAll("[data-open], button[aria-expanded]")].map((row) => row.textContent),
   ).toEqual(["line 1Why?Doing", "line 9And this?New answerDone"]);
+});
+
+test("Given every card folded below the view, when the user presses the arrow below, then the page scrolls the nearest card that way into view", async () => {
+  const lane = await show();
+  lane.querySelector<HTMLElement>('button[aria-label^="Next thread"]')?.click();
+  flush();
+  await settle();
+  expect(scrolledTo).toEqual(["Thread on line 1"]);
 });

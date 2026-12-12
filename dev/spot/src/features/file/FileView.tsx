@@ -25,7 +25,7 @@ import Toggle from "../../elements/Toggle";
 import { t } from "../../i18n/language";
 import { copySelected } from "../../state/copied";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
-import { changesOf, linesOf } from "../../state/files";
+import { linesOf, useRefreshOnChange } from "../../state/files";
 import { keepWidthPx, widthPxOf } from "../../state/preferences";
 import { diffOf, pullRequest } from "../../state/pullRequest";
 import { keepView, keptView, type Open } from "../../state/view";
@@ -306,10 +306,8 @@ function OpenSheet(props: {
 
 function OpenFile(props: { path: string; onClose: () => void }) {
   // Read again on each change to the file that the server tells, as Claude Code edits it.
-  const lines = createMemo(() => {
-    changesOf(props.path);
-    return linesOf(props.path);
-  });
+  const lines = createMemo(() => linesOf(props.path));
+  useRefreshOnChange(lines, () => props.path);
   const kind = () => kindOf(props.path);
   const isHtml = () => kind() === "html";
   const canRender = () => kind() === "markdown" || isHtml();
@@ -426,11 +424,9 @@ function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElem
 
 function OpenDiff(props: { path: string; onClose: () => void }) {
   const [translated, setTranslated] = createSignal(false);
-  const base = createMemo(async () => (await pullRequest()).base);
-  const diff = createMemo(() => {
-    changesOf(props.path);
-    return diffOf(base(), props.path);
-  });
+  const base = createMemo(() => pullRequest().base);
+  const diff = createMemo(() => diffOf(base(), props.path));
+  useRefreshOnChange(diff, () => props.path);
   const sides = createMemo(() => (isRenderedAt(props.path) ? sidesOfDiff(diff()) : undefined));
   const rendered = createMemo(() => {
     const both = sides();

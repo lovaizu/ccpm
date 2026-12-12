@@ -1,14 +1,13 @@
 // What the page knows of the files of the session's repository, as the server tells it. Each path
 // is from the repository's top.
-import { createSignal, createStore } from "solid-js";
+import { onSettled, refresh, type Refreshable } from "solid-js";
 import { fetchImage } from "../api/server";
 import { t } from "../i18n/language";
 import { ask, stringsOf } from "./commands";
 
 export { htmlAddressOf } from "../api/server";
 
-const [changes, setChanges] = createStore<Record<string, number>>({});
-const [anyChanges, setAnyChanges] = createSignal(0);
+const hearing = new Set<(path: string) => void>();
 
 export async function pathsOfFiles(): Promise<string[]> {
   return stringsOf(await ask("tree", {}), "paths", "tree");
@@ -50,18 +49,22 @@ export async function imageOf(path: string): Promise<Blob> {
 }
 
 export function markChanged(path: string): void {
-  setChanges((draft) => {
-    draft[path] = (draft[path] ?? 0) + 1;
-  });
-  setAnyChanges((count) => count + 1);
+  for (const hear of hearing) hear(path);
 }
 
-/** So that a computation that reads it runs again on each change. */
-export function changesOf(path: string): number {
-  return changes[path] ?? 0;
+export function hearChanges(hear: (path: string) => void): () => void {
+  hearing.add(hear);
+  return () => hearing.delete(hear);
 }
 
-/** So that a computation that reads it runs again on each change. */
-export function changesOfAny(): number {
-  return anyChanges();
+/**
+ * Called where a component runs, so that the target loads again only while the component shows
+ * it.
+ */
+export function useRefreshOnChange(target: Refreshable<unknown>, path: () => string): void {
+  onSettled(() =>
+    hearChanges((changed) => {
+      if (changed === path()) void refresh(target);
+    }),
+  );
 }

@@ -1,10 +1,28 @@
 // How an image of the repository shows in a rendered Markdown file, as GitHub shows it.
-import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import { createDeferred, createSignal, onCleanup, Show } from "solid-js";
+import { whyOf } from "../../elements/Failure";
 import UnshownImage from "../../elements/UnshownImage";
 import { t } from "../../i18n/language";
-import { changesOf, imageOf, Unshown } from "../../state/files";
+import { imageOf, useRefreshOnChange, Unshown } from "../../state/files";
 
 type Shown = { source: string } | { why: () => string };
+
+async function shownOf(path: string): Promise<Shown> {
+  // The address made for the image, which holds it in memory until it's let go, once another takes
+  // its place or the image leaves the page, so the image stays on the page while it's read again.
+  let source: string | undefined;
+  onCleanup(() => {
+    if (source !== undefined) URL.revokeObjectURL(source);
+  });
+  try {
+    source = URL.createObjectURL(await imageOf(path));
+    return { source };
+  } catch (error) {
+    if (error instanceof Unshown) return { why: error.why };
+    // An address with no token, whose notice stays in the language it came in.
+    return { why: () => whyOf(error) };
+  }
+}
 
 export default function FileImage(props: {
   path: string;
@@ -13,51 +31,23 @@ export default function FileImage(props: {
   width?: string | undefined;
   height?: string | undefined;
 }) {
-  const [shown, setShown] = createSignal<Shown | undefined>();
-  // The address made for the image shown, which holds it in memory until it's let go, once another
-  // takes its place or the image leaves the page. It stays until then, so the image stays on the
-  // page while it's read again.
-  let held: string | undefined;
-  const show = (now: Shown) => {
-    if (held !== undefined) URL.revokeObjectURL(held);
-    held = "source" in now ? now.source : undefined;
-    setShown(now);
-  };
-  onCleanup(() => {
-    if (held !== undefined) URL.revokeObjectURL(held);
-  });
-  createEffect(
-    () => ({ path: props.path, changes: changesOf(props.path) }),
-    ({ path }) => {
-      let current = true;
-      imageOf(path).then(
-        (image) => {
-          if (current) show({ source: URL.createObjectURL(image) });
-        },
-        (error: unknown) => {
-          if (!current) return;
-          if (error instanceof Unshown) show({ why: error.why });
-          // An address with no token, whose notice stays in the language it came in.
-          else show({ why: () => (error instanceof Error ? error.message : String(error)) });
-        },
-      );
-      // The image may change again before it comes, which then comes too late to show.
-      return () => {
-        current = false;
-      };
-    },
-  );
+  const shown = createDeferred(() => shownOf(props.path), { loadingValue: undefined });
+  useRefreshOnChange(shown, () => props.path);
+  const [unreadable, setUnreadable] = createSignal<string>();
   const source = () => {
     const now = shown();
     return now !== undefined && "source" in now ? now.source : undefined;
   };
   const why = () => {
     const now = shown();
-    return now !== undefined && "why" in now ? now.why : undefined;
+    if (now !== undefined && "why" in now) return now.why;
+    return source() !== undefined && source() === unreadable()
+      ? () => t("image.unreadable")
+      : undefined;
   };
   return (
     <>
-      <Show when={source()}>
+      <Show when={source() !== unreadable() && source()}>
         {(image) => (
           <img
             class="inline max-w-full"
@@ -66,7 +56,7 @@ export default function FileImage(props: {
             title={props.title}
             width={props.width}
             height={props.height}
-            onError={() => show({ why: () => t("image.unreadable") })}
+            onError={() => setUnreadable(image())}
           />
         )}
       </Show>

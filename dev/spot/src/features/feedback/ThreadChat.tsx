@@ -130,7 +130,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   const open = createMemo(() => props.open);
   createEffect(open, (now) => {
     // Once the card has opened, as the lane lays it out where it's open.
-    if (now) requestAnimationFrame(() => thread?.scrollIntoView({ block: "nearest" }));
+    if (now) onSettled(() => thread?.scrollIntoView({ block: "nearest" }));
   });
   const resolveThread = () => resolve(props.thread.id).catch(showError);
   const stopThread = () => stop(props.thread.id).catch(showError);

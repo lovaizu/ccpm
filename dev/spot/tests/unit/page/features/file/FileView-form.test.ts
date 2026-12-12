@@ -64,6 +64,12 @@ function cards(): string[] {
   );
 }
 
+test("Given a file shown, when the user picks a line, then the comment form opens with its field holding the focus", async () => {
+  await show(["a", "b"]);
+  await pick(2);
+  expect([form() !== null, document.activeElement === form()]).toEqual([true, true]);
+});
+
 test("Given the comment form open on a line with a draft in it, when the file changes on disk, then the form stays the same element with the draft in it", async () => {
   await show(["one", "two", "three"]);
   await pick(2);

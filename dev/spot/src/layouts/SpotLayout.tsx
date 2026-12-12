@@ -49,9 +49,7 @@ function nameOf(name: SchemeName | ModelName): string {
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();
   const [mode, chooseMode] = useMode();
-  const paths = createMemo(async () =>
-    mode() === "pr" ? (await pullRequest()).paths : pathsOfFiles(),
-  );
+  const paths = createMemo(() => (mode() === "pr" ? pullRequest().paths : pathsOfFiles()));
   const [inUse, turnScheme] = useScheme();
   const [language, turnLanguage] = useLanguage();
   const [model, turnModel] = useModel();

@@ -3,7 +3,7 @@
 // takes too.
 import type { JSX } from "@solidjs/web";
 import type { BundledLanguage } from "shiki";
-import { createEffect, createSignal } from "solid-js";
+import { createDeferred } from "solid-js";
 import {
   createHighlighterCore,
   getTokenStyleObject,
@@ -152,20 +152,7 @@ export function useRuns(
 ): (indexFrom0: number, line: string) => Run[] | undefined {
   // The runs of the lines as last read, which the lines that Claude Code left keep while the
   // changed ones wait for their new colors.
-  const [runs, setRuns] = createSignal<Run[][] | undefined>();
-  createEffect(
-    () => ({ path: path(), lines: lines() }),
-    (now) => {
-      let current = true;
-      void runsOf(now.path, now.lines).then((read) => {
-        if (current) setRuns(read);
-      });
-      // The lines may change again before their colors come, which then come too late to show.
-      return () => {
-        current = false;
-      };
-    },
-  );
+  const runs = createDeferred(() => runsOf(path(), lines()), { loadingValue: undefined });
   return (indexFrom0, line) => {
     const read = runs()?.[indexFrom0];
     return read?.map((run) => run.text).join("") === line ? read : undefined;

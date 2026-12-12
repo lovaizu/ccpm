@@ -1,9 +1,9 @@
 // How the page shows an HTML file of the repository as a browser does, apart from the page, as
 // spot's server/html.ts keeps it, and shows it again where the user was as it or a file it loads
 // changes.
-import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, onSettled, Show } from "solid-js";
 import { copySelected } from "../../state/copied";
-import { changesOf, htmlAddressOf } from "../../state/files";
+import { hearChanges, htmlAddressOf } from "../../state/files";
 import { type Heard, heardOf, pointMessage, reloadMessage, restoreMessage } from "./htmlPicker";
 
 // The form of an address is also in spot's server/html.ts, as addressOf(): the HTML path, the key
@@ -34,29 +34,22 @@ export default function FileHtml(props: {
   const send = (message: unknown) => frame?.contentWindow?.postMessage(message, "*");
   const tell = (on: boolean) => send(pointMessage(on));
   createEffect(() => props.pointing, tell);
-  const [used, setUsed] = createSignal<ReadonlyMap<string, number>>(
-    untrack(() => new Map([[props.path, changesOf(props.path)]])),
-  );
+  // Each file that the frame loads beside its own, as a stylesheet of a deck.
+  const used = new Set<string>();
   // The frame to show, by the # of its address; a new one for each time the file shows again.
   const [showing, showAgain] = createSignal({ hash: "" });
   let asked = false;
   let scrollsBack: unknown;
-  createEffect(
-    () => [...used()].some(([path, seen]) => changesOf(path) > seen),
-    (changed) => {
-      if (!changed) return;
-      setUsed((was) => new Map([...was.keys()].map((path) => [path, changesOf(path)])));
-      asked = true;
-      send(reloadMessage());
-    },
-  );
+  const reloadOn = (changed: string) => {
+    if (changed !== props.path && !used.has(changed)) return;
+    asked = true;
+    send(reloadMessage());
+  };
   const addUsed = (addresses: string[], frameAddress: string) => {
-    const added = addresses.flatMap((each) => pathAt(each, frameAddress) ?? []);
-    setUsed((was) => {
-      const next = new Map(was);
-      for (const path of added) if (!next.has(path)) next.set(path, changesOf(path));
-      return next;
-    });
+    for (const each of addresses) {
+      const path = pathAt(each, frameAddress);
+      if (path !== undefined) used.add(path);
+    }
   };
   const hear = (event: MessageEvent) => {
     if (frame === undefined || event.source !== frame.contentWindow) return;
@@ -78,7 +71,11 @@ export default function FileHtml(props: {
   };
   onSettled(() => {
     window.addEventListener("message", hear);
-    return () => window.removeEventListener("message", hear);
+    const stopHearing = hearChanges(reloadOn);
+    return () => {
+      window.removeEventListener("message", hear);
+      stopHearing();
+    };
   });
   return (
     <Show when={showing()} keyed>

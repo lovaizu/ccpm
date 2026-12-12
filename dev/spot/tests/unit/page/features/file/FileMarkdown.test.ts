@@ -3,9 +3,10 @@ import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
-import FileMarkdown from "../../../../../src/features/file/FileMarkdown";
+import FileMarkdown, { MarkdownSheet } from "../../../../../src/features/file/FileMarkdown";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
+import { headingOn, useFileLinks } from "../../../../../src/state/picked";
 import { mount } from "./mount";
 
 // Each case passes blocks of its own, since the page asks for each block's translation once while
@@ -272,4 +273,33 @@ test("Given a Markdown file in Japanese whose translations have come, when one o
     [[["1", "Editing"]], [["3", "書き直した段落です。"]]],
     [["3", "The paragraph rewritten."]],
   ]);
+});
+
+test("Given a link to a heading of a file followed, when the file's sheet shows, then the page scrolls the heading to the top, and no heading waits", async () => {
+  const scrolledTo: string[] = [];
+  const scrollIntoView = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+    scrolledTo.push(this.id);
+  };
+  let links: ReturnType<typeof useFileLinks> | undefined;
+  const Router = createRouter({
+    routes: [
+      {
+        path: "/",
+        component: () => {
+          links = useFileLinks();
+          const heading = document.createElement("h2");
+          heading.id = "user-content-intro";
+          return createComponent(MarkdownSheet, { path: "docs/a.md", children: heading });
+        },
+      },
+    ],
+    history: memoryHistory("/"),
+  });
+  await mount(() => createComponent(Router, {}));
+  links?.open("docs/a.md", "intro");
+  flush();
+  await settle();
+  HTMLElement.prototype.scrollIntoView = scrollIntoView;
+  expect([scrolledTo, headingOn("docs/a.md")]).toEqual([["user-content-intro"], undefined]);
 });

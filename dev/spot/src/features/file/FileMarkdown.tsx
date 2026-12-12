@@ -3,7 +3,7 @@
 // each table cell an element that the user picks for a comment on the source lines it comes from.
 import type { JSX } from "@solidjs/web";
 import type { Code } from "mdast";
-import { createEffect, For, type ParentProps, Show } from "solid-js";
+import { createEffect, For, onSettled, type ParentProps, Show } from "solid-js";
 import CodeBlock from "../../elements/CodeBlock";
 import Hint from "../../elements/Hint";
 import { codeStartFrom1Of, drawingOf, type Leaf, linesFrom1Of } from "../../elements/leaves";
@@ -149,7 +149,7 @@ export function MarkdownSheet(props: ParentProps<{ path: string }>) {
     (fragment) => {
       if (fragment === undefined) return;
       // Once the page has laid the file out.
-      requestAnimationFrame(() => {
+      onSettled(() => {
         if (sheet !== undefined) namedIn(sheet, fragment)?.scrollIntoView({ block: "start" });
         landed();
       });

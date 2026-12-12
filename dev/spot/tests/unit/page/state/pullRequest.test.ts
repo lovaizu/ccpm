@@ -1,6 +1,6 @@
-import { asked, commandIdAt, reply, settle } from "../browser";
+import { asked, commandIdAt, reply, replyTimes, settle } from "../browser";
 import { expect, test } from "bun:test";
-import { flush } from "solid-js";
+import { createEffect, createRoot, flush } from "solid-js";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import { markChanged } from "../../../../src/state/files";
 import { diffOf, pullRequest } from "../../../../src/state/pullRequest";
@@ -9,94 +9,128 @@ import { withResult } from "../results";
 
 const BASE = "0123456789abcdef0123456789abcdef01234567";
 
-function changed(): void {
-  markChanged("src/pr.ts");
+// A part of the page in PR mode, with each pull request that it showed, or why it failed.
+async function shown(): Promise<{ seen: unknown[]; dispose: () => void }> {
+  const seen: unknown[] = [];
+  open();
+  reply("POST /api/commands, tree");
+  const dispose = createRoot((dispose) => {
+    createEffect(pullRequest, {
+      effect: (value) => {
+        seen.push(value);
+      },
+      error: (error) => {
+        seen.push({ failed: (error as Error).message });
+      },
+    });
+    return dispose;
+  });
+  flush();
+  await settle();
+  return { seen, dispose };
+}
+
+async function answer(index: number, result: unknown): Promise<void> {
+  settleResult(commandIdAt(index), result);
+  await settle();
   flush();
 }
 
-test("Given the pull request's base and changed files, when the page asks for it, then it asks pr and gives them", async () => {
-  changed();
-  const pr = await withResult(pullRequest, { base: BASE, paths: ["a.ts", "docs/b.md"] });
-  expect([pr, asked.map((each) => each.body)]).toEqual([
-    { base: BASE, paths: ["a.ts", "docs/b.md"] },
+test("Given the pull request's base and changed files, when a part of the page shows it, then the page asks pr and gives them", async () => {
+  const { seen, dispose } = await shown();
+  await answer(0, { base: BASE, paths: ["a.ts", "docs/b.md"] });
+  dispose();
+  expect([seen, asked.map((each) => each.body)]).toEqual([
+    [{ base: BASE, paths: ["a.ts", "docs/b.md"] }],
     ['{"command":"pr","params":{}}'],
   ]);
 });
 
-test("Given the pull request asked, when the page asks again with no change since, then it gives the same with no new asking", async () => {
-  changed();
-  const first = await withResult(pullRequest, { base: BASE, paths: ["a.ts"] });
-  asked.length = 0;
-  expect([await pullRequest(), asked]).toEqual([first, []]);
+test("Given the pull request shown, when a second part shows it too, then it shows the same with no new asking", async () => {
+  const first = await shown();
+  await answer(0, { base: BASE, paths: ["a.ts"] });
+  const second = await shown();
+  first.dispose();
+  second.dispose();
+  expect([second.seen, asked.length]).toEqual([[{ base: BASE, paths: ["a.ts"] }], 1]);
 });
 
-test("Given the pull request asked, when a change comes and the page asks again, then it asks pr again and gives the new", async () => {
-  changed();
-  await withResult(pullRequest, { base: BASE, paths: ["a.ts"] });
-  changed();
-  expect(await withResult(pullRequest, { base: BASE, paths: ["a.ts", "new.ts"] })).toEqual({
-    base: BASE,
-    paths: ["a.ts", "new.ts"],
-  });
-});
-
-test("Given changes while the pull request is asked, when the page asks at each, then it asks once more for them all and gives each the last", async () => {
-  changed();
-  open();
+test("Given the pull request shown, when the server tells a change, then the page asks pr again and shows the new", async () => {
+  const { seen, dispose } = await shown();
+  await answer(0, { base: BASE, paths: ["a.ts"] });
   reply("POST /api/commands, tree");
-  const first = pullRequest();
+  markChanged("new.ts");
+  flush();
   await settle();
-  changed();
-  const second = pullRequest();
-  changed();
-  const third = pullRequest();
-  asked.length = 0;
-  reply("POST /api/commands, tree");
-  settleResult(commandIdAt(0), { base: BASE, paths: ["a.ts"] });
-  await settle();
-  settleResult(commandIdAt(1), { base: BASE, paths: ["a.ts", "b.ts"] });
-  const last = { base: BASE, paths: ["a.ts", "b.ts"] };
-  expect([await first, await second, await third, asked.length]).toEqual([
+  await answer(1, { base: BASE, paths: ["a.ts", "new.ts"] });
+  dispose();
+  expect(seen).toEqual([
     { base: BASE, paths: ["a.ts"] },
-    last,
-    last,
-    1,
+    { base: BASE, paths: ["a.ts", "new.ts"] },
   ]);
 });
 
-test("Given the asking before failed, when a change comes and the page asks again, then it asks pr again", async () => {
-  changed();
-  await rejected(withResult(pullRequest, { error: "spot: pr: gh can't name the base branch" }));
-  changed();
-  expect(await withResult(pullRequest, { base: BASE, paths: [] })).toEqual({
-    base: BASE,
-    paths: [],
-  });
+test("Given changes while the pull request is asked, when each comes, then the page asks once more for them all and shows the last", async () => {
+  const { seen, dispose } = await shown();
+  replyTimes("POST /api/commands, tree", 2);
+  markChanged("a.ts");
+  flush();
+  markChanged("b.ts");
+  flush();
+  await settle();
+  await answer(0, { base: BASE, paths: ["a.ts"] });
+  await answer(1, { base: BASE, paths: ["a.ts", "b.ts"] });
+  dispose();
+  expect([seen.at(-1), asked.length]).toEqual([{ base: BASE, paths: ["a.ts", "b.ts"] }, 2]);
 });
 
-test("Given a branch with no pull request, when the page asks for it, then it fails with spot's message", async () => {
-  changed();
+test("Given no part of the page shows the pull request, when the server tells a change, then the page asks nothing", async () => {
+  const { dispose } = await shown();
+  await answer(0, { base: BASE, paths: ["a.ts"] });
+  dispose();
+  flush();
+  asked.length = 0;
+  markChanged("a.ts");
+  flush();
+  await settle();
+  expect(asked).toEqual([]);
+});
+
+test("Given the asking before failed, when the server tells a change, then the page asks pr again and shows it", async () => {
+  const { seen, dispose } = await shown();
+  await answer(0, { error: "spot: pr: gh can't name the base branch" });
+  reply("POST /api/commands, tree");
+  markChanged("a.ts");
+  flush();
+  await settle();
+  await answer(1, { base: BASE, paths: [] });
+  dispose();
+  expect(seen).toEqual([
+    { failed: "spot: pr: gh can't name the base branch" },
+    { base: BASE, paths: [] },
+  ]);
+});
+
+test("Given a branch with no pull request, when a part of the page shows it, then it fails with spot's message", async () => {
   const message = "spot: pr: gh can't name the pull request's base branch: no pull requests found";
-  expect(await rejected(withResult(pullRequest, { error: message }))).toEqual({
-    type: Error,
-    message,
-  });
+  const { seen, dispose } = await shown();
+  await answer(0, { error: message });
+  dispose();
+  expect(seen).toEqual([{ failed: message }]);
 });
 
-test("Given a result with no base, when the page asks for the pull request, then it fails, saying the result has no base", async () => {
-  changed();
-  expect(await rejected(withResult(pullRequest, { paths: [] }))).toEqual({
-    type: Error,
-    message: 'spot: the pr result has no "base" text',
-  });
+test("Given a result with no base, when a part of the page shows the pull request, then it fails, saying the result has no base", async () => {
+  const { seen, dispose } = await shown();
+  await answer(0, { paths: [] });
+  dispose();
+  expect(seen).toEqual([{ failed: 'spot: the pr result has no "base" text' }]);
 });
 
-test("Given a result whose paths aren't all text, when the page asks for the pull request, then it fails, saying the result has no list", async () => {
-  changed();
-  expect(await rejected(withResult(pullRequest, { base: BASE, paths: [1] }))).toEqual({
-    type: Error,
-    message: 'spot: the pr result has no "paths" list of strings',
-  });
+test("Given a result whose paths aren't all text, when a part of the page shows the pull request, then it fails, saying the result has no list", async () => {
+  const { seen, dispose } = await shown();
+  await answer(0, { base: BASE, paths: [1] });
+  dispose();
+  expect(seen).toEqual([{ failed: 'spot: the pr result has no "paths" list of strings' }]);
 });
 
 test("Given the diff of a file and its sides, when the page asks for it, then it asks diff by the base and the path and gives both", async () => {

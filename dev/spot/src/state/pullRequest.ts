@@ -1,36 +1,32 @@
 // What the page knows of the pull request of the session's branch, which it shows in PR mode, asked
 // again as the server tells changes, one asking at a time.
+import { createMemo, createRoot, refresh } from "solid-js";
 import { t } from "../i18n/language";
 import { ask, stringsOf, textOf } from "./commands";
-import { changesOfAny } from "./files";
+import { hearChanges } from "./files";
 
 /** `base` is the commit where the branch left its base branch, which each diff starts from. */
 export type PullRequest = { base: string; paths: string[] };
 
+// Asked again only while a part of the page shows it, as each asking runs gh over the network.
+let isShown = false;
+
 async function askPullRequest(): Promise<PullRequest> {
+  isShown = true;
   const result = await ask("pr", {});
   return { base: textOf(result, "base", "pr"), paths: stringsOf(result, "paths", "pr") };
 }
 
-let latest: { count: number; given: Promise<PullRequest> } | undefined;
-let queue: Promise<unknown> = Promise.resolve();
-const PASSED = Symbol("passed");
+/** One for the whole page, so that its parts in PR mode share each asking. */
+export const pullRequest = createRoot(() =>
+  createMemo(askPullRequest, { lazy: true, unobserved: () => (isShown = false) }),
+);
 
-/**
- * Reads the count of the changes that the server told, so that a computation that calls it calls it
- * again on each.
- */
-export function pullRequest(): Promise<PullRequest> {
-  const count = changesOfAny();
-  if (latest?.count === count) return latest.given;
-  const turn = queue.then<PullRequest | typeof PASSED>(() =>
-    latest?.count === count ? askPullRequest() : PASSED,
-  );
-  queue = turn.catch(() => undefined);
-  const given = turn.then((got) => (got === PASSED ? pullRequest() : got));
-  latest = { count, given };
-  return given;
-}
+// A change of any file may change the pull request's files. A refresh asked while the asking before
+// is out waits for it, then asks once for each change that came meanwhile.
+hearChanges(() => {
+  if (isShown) void refresh(pullRequest);
+});
 
 /** `sides` let the page show the unchanged lines that the diff leaves out. */
 export type Diff = { diff: string; sides: { old: string; new: string } | null };

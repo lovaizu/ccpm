@@ -76,11 +76,8 @@ async function switchTo(
 }
 
 const showFile = () => show(false, [{ lines: TEXT.split("\n").slice(0, -1) }], 2);
-// The page keeps the pull request that it asked for until the server tells a change, so each case
-// has it told one, and the page asks for the pull request again.
-const showDiff = () => {
-  markChanged("docs/a.md");
-  return show(
+const showDiff = () =>
+  show(
     true,
     [
       { base: "abc123", paths: ["docs/a.md"] },
@@ -91,7 +88,6 @@ const showDiff = () => {
     ],
     2,
   );
-};
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 
@@ -148,9 +144,6 @@ test.each([
 );
 
 test("Given a Markdown file translated, when the user switches to its diff, then the diff shows rendered as written with translation off, and none of it goes to be translated", async () => {
-  // The page asks for the pull request again only as the server tells a change, which another
-  // file's leaves the file's own lines alone.
-  markChanged("docs/b.md");
   const toDiff = await show(false, [{ lines: ["# 表題", "", "本文です。"] }], 2);
   await after(() => toggle()?.click());
   answer();
@@ -170,7 +163,6 @@ test("Given a Markdown file translated, when the user switches to its diff, then
 });
 
 test("Given the diff of a Markdown file translated, when the user switches to the file, then the file shows rendered as written with translation off, and none of it goes to be translated", async () => {
-  markChanged("docs/a.md");
   const toDiff = await show(
     true,
     [
@@ -191,4 +183,36 @@ test("Given the diff of a Markdown file translated, when the user switches to th
     [toggle()?.textContent, toggle()?.getAttribute("aria-pressed")],
     translations(),
   ]).toEqual(["ファイルの表題", ["Translate", "false"], []]);
+});
+
+// Each result comes once the command before it has, as the diff waits for the pull request's base.
+async function changed(path: string, results: unknown[]): Promise<unknown[]> {
+  asked.length = 0;
+  replyTimes("POST /api/commands, tree", results.length);
+  await after(() => markChanged(path));
+  await settleEach(results);
+  return asked.map((each) => JSON.parse(each.body ?? "{}").command);
+}
+
+test("Given the diff of a Markdown file shown, when the server tells a change to the file, then the page asks for the pull request and the file's diff again, and shows the new diff", async () => {
+  await showDiff();
+  const commands = await changed("docs/a.md", [
+    { base: "abc123", paths: ["docs/a.md"] },
+    {
+      diff: "@@ -0,0 +1,3 @@\n+# 新しい見出し\n+\n+足した段落です。\n",
+      sides: { old: "", new: "# 新しい見出し\n\n足した段落です。\n" },
+    },
+  ]);
+  expect([commands, page?.querySelector("h1")?.textContent]).toEqual([
+    ["pr", "diff"],
+    "新しい見出し",
+  ]);
+});
+
+test("Given the diff of a Markdown file shown, when the server tells a change to another file, then the page asks for the pull request alone, and the diff stays", async () => {
+  await showDiff();
+  const commands = await changed("docs/b.md", [
+    { base: "abc123", paths: ["docs/a.md", "docs/b.md"] },
+  ]);
+  expect([commands, page?.querySelector("h1")?.textContent]).toEqual([["pr"], "変えた見出し"]);
 });
