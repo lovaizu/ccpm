@@ -13,7 +13,7 @@
               "Words of Japanese text are marked as words, not as single characters or as the whole sentence.",
               "A paragraph rewritten for the most part reads better as a removed block and an added block than with its words marked."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
