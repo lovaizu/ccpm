@@ -63,4 +63,17 @@ export const SCRIPT: Message[] = [
     },
     sent: "at once",
   },
+  {
+    name: "diff",
+    command: "comment",
+    params: {
+      path: "src/tidy/cli.py",
+      start: 7,
+      end: 7,
+      side: "new",
+      diff: true,
+      comment: "Why four spaces?",
+    },
+    sent: "at once",
+  },
 ];

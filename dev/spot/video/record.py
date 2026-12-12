@@ -1,17 +1,18 @@
 """Records spot's concept movie: spot's name, /spot:up in Claude Code's terminal, and spot's page
 on the demo project, driven by headless Chromium.
 
-It starts spot's server on the demo project, as demo.sh makes it, and stands in for spot's mod: it
-runs the page's scripts, and replays the real work of spot's workers and Haiku's real translations
-of replies.json, which replies.ts got from Claude Code. Each work's steps come in their recorded
-order, each comment taken only by the work recorded for it on the same place, at the moments the
-scenes set, so that each scene fits its seconds. It records each frame that Chromium paints, and
-what each scene does: its chapter, where the camera looks, and each sound. Then it films the frames
-as the camera moves, lays the chapters and captions over them, and encodes them with the sound
-effects of sounds.py into an MP4.
+It starts spot's server on the demo project, as pull-request.sh makes it, and stands in for spot's
+mod: it runs the page's scripts, and replays the real work of spot's workers and Haiku's real
+translations of replies.json, which replies.ts got from Claude Code. Each work's steps come in
+their recorded order, each comment taken only by the work recorded for it on the same place, at the
+moments the scenes set, so that each scene fits its seconds. It records each frame that Chromium
+paints, and what each scene does: its headline and where the camera looks. Then it films the frames
+as the camera moves, lays the headlines over them, and encodes them with the sound design of
+sounds.py into an MP4.
 
-    uv run --no-project --with playwright==1.65.3 --with pillow==12.0.0 python -I \\
-        dev/spot/video/record.py <demo project> <sounds folder> <work folder> <video.mp4>
+    uv run --no-project --python 3.13 --with playwright==1.65.3 --with pillow==12.0.0 \\
+        --with numpy==2.3.5 python -I dev/spot/video/record.py \\
+        <demo project> <work folder> <video.mp4>
 """
 
 import base64
@@ -32,6 +33,10 @@ from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
+# Python's isolated mode leaves the script's own folder off the path, where sounds.py lies.
+sys.path.insert(0, str(HERE))
+import sounds
+
 PLUGIN = HERE.parent.parent.parent / "plugins" / "spot"
 PORT = 7642
 # The server takes a token of 22 characters of URL-safe Base64.
@@ -45,7 +50,15 @@ PULL = 0.25
 HAIKU = 0.4
 # replies.ts names the demo project's folder by this stand-in, which the replay gives its own for.
 STAND_IN = "<demo project>"
-# The video's size. The page lies above a band of the captions, so that no caption covers it.
+# The branch that pull-request.sh checks out, and its pull request, as the mod's header gives them.
+# The demo project's pull request lies on no GitHub, so the mod's gh answers as gh does for one.
+BRANCH = "add-tabs-option"
+PULL_REQUEST = {"number": 7, "url": "https://github.com/example/tidy/pull/7", "state": "open"}
+GH = """#!/bin/sh
+[ "$*" = "pr view --json baseRefName" ] || exit 1
+echo '{"baseRefName":"main"}'
+"""
+# The video's size. The page lies above a band of the headlines, so that no headline covers it.
 WIDTH, HEIGHT, BAND = 1280, 720, 104
 VIEWPORT = {"width": WIDTH, "height": HEIGHT - BAND}
 # Chromium paints the page at twice its size, so that the camera's zoom keeps the text sharp.
@@ -54,88 +67,48 @@ FPS = 30
 # How far the camera zooms at most, so that a close-up still shows what lies around its subject.
 ZOOM = 1.9
 # How long the camera takes to move, in seconds.
-MOVE = 0.8
+MOVE = 0.7
 # How fast the camera keeps pushing in on where it looks once it gets there, as a share of its zoom
-# each second, and for how long at most, in seconds, so that no held view stands still.
-DRIFT, DRIFTING = 0.02, 4.0
+# each second, so that no held view stands still.
+DRIFT = 0.025
 # How long the cursor takes to glide to where it presses, in seconds, as OVERLAY's transition.
-GLIDE = 0.35
-# How long a thread takes to scroll to its end as a card comes, in seconds.
-SETTLE = 0.6
-# How long a scene's title stays over the page, in seconds.
-CARD = 1.1
-# How long the page waits under a scene's title before the scene acts, in seconds, as the title lies
-# at the top of the frame and the scene's first move only brings the camera to its place.
-LEAD = 0.5
-# How long the camera takes to move over line 60's answer as it arrives, in seconds: long enough to
-# see that its first sentence carries its conclusion, not to read all its 35 words.
-READ = 3.2
-# How long the card's gist holds still in view before its option is pressed, in seconds: the
-# question and the recommended option's label, 10 words read at the same pace, and a beat more.
-CHOOSE = 3.2
+GLIDE = 0.3
+# How long a character takes to type, in seconds.
+KEY = 0.022
+# How long the card's gist holds in view before its option is pressed, in seconds: the question and
+# the recommended option's label, read once.
+CHOOSE = 2.6
 # The video's colors: the dark page's ground, its ink, its muted ink, and spot's pink.
 GROUND, INK, MUTED, PINK = (18, 14, 17), (255, 255, 255), (205, 190, 198), (245, 116, 170)
 FONTS = Path("/usr/share/fonts/opentype/inter")
-# How each sound plays, by its file of sounds.py: where in the file it starts, in seconds, past the
-# silence before it, and how loud, as each file comes at its own loudness: a press and the typing
-# stay under the rest, and the impact rings loudest.
-SOUNDS = {
-    "typing": (0.0, 0.6),
-    "click": (0.0, 0.5),
-    "answer": (0.08, 1.3),
-    "fixed": (0.3, 1.35),
-    "whoosh": (0.24, 0.32),
-    "impact": (0.15, 1.0),
-}
-# Each scene's title, and its caption in the band, in the scenes' order.
-TITLES = {
-    "point": (
-        "Point at the exact line",
-        "Press the line your feedback is about, and comment on it right there.",
-    ),
-    "go_on": (
-        "Keep going, no waiting",
-        "Comment on the next place at once. Each comment shows Waiting, Doing, or Done.",
-    ),
-    "card": (
-        "Choose on a card",
-        "When Claude Code asks you to choose, pick an answer on a card in the thread.",
-    ),
-    "fixed": (
-        "See it fixed, right there",
-        "Claude Code edits the file, and the page shows the change with no reload.",
-    ),
-    "html": (
-        "Point at a slide as you see it",
-        "Press Point in an HTML file and click what you mean. spot finds its lines.",
-    ),
-    "allow": (
-        "Allow it from the page",
-        "When Claude Code asks to edit a file, allow it on a card in the thread.",
-    ),
-    "translate": (
-        "Read it in your language",
-        "Press Translate, and a file in Japanese reads in English, its code as written.",
-    ),
+MONO = Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
+# Each scene's headline, in the scenes' order, as the storyboard of README.md gives it.
+HEADLINES = {
+    "point": "Point at the line",
+    "talk": "Talk beside it",
+    "fixed": "Fixed right there",
+    "no_wait": "No waiting",
+    "diff": "Point at the diff too",
+    "html": "Point at it as you see it",
+    "translate": "Read it in your language",
 }
 # How long spot's name and what it does show over the whole frame, in seconds, read once.
-NAME = 2.4
+NAME = 2.0
 # spot's name, the line that says what it does, as spot's README opens with it, and the line under.
 LOGO, LINE, KIND = (
     "spot",
     "Comment on any line. Claude Code takes it from there.",
     "A Claude Code plugin",
 )
-# The opening's title and caption in the band, from /spot:up typed to the page it opens.
-START = ("Start with /spot:up", "Run it in Claude Code, then open the address it gives.")
+# The opening's headline, from /spot:up typed to the page it opens.
+START = "One command opens your review page"
 # The address that /spot:up gives on a first run outside a sandbox, on the first port of spot's
 # range, which the terminal shows, as the recording's own server listens on PORT.
 SHOWN = f"http://127.0.0.1:7531/#token={TOKEN}"
-# The closing message, its last words in spot's pink, and the line under it.
-MESSAGE = ("Point at it. Talk it through. ", "See it fixed.")
-UNDER = "spot, a Claude Code plugin"
-# How long the closing message holds, in seconds, until the video ends.
-HOLD = 4.5
+# The commands that install spot, as spot's README gives them, which the closing frame shows.
+INSTALL = ("claude plugin marketplace add lovaizu/ccpm", "claude plugin install spot@ccpm")
+# How long the closing frame holds, in seconds, until the video ends.
+HOLD = 6.0
 
 
 class UnixConnection(http.client.HTTPConnection):
@@ -156,13 +129,15 @@ def asked_of(command):
         return f"The user's reply in the thread:\n\n{said}"
     start, end = params["start"], params["end"]
     lines = f"line {start}" if start == end else f"lines {start}-{end}"
+    if "side" in params:
+        lines += f" of the {params['side']} side of the pull request's diff"
     return f"A comment from spot's page on {params['path']}, {lines}:\n\n{said}"
 
 
 class Mod:
     """Stands in for spot's mod and its workers, replaying replies.json's works step by step."""
 
-    def __init__(self, sock, project, replies):
+    def __init__(self, sock, project, replies, bin):
         self.sock = sock
         self.project = project
         self.works = {work["name"]: work for work in replies["works"]}
@@ -171,6 +146,7 @@ class Mod:
         self.ids = {}
         self.asking = {}
         self.running = True
+        self.env = {**os.environ, "PATH": f"{bin}{os.pathsep}{os.environ['PATH']}"}
 
     def call(self, method, path, body=None):
         connection = UnixConnection(self.sock)
@@ -181,7 +157,8 @@ class Mod:
 
     def session(self):
         context = {"tokens": 41_800, "window": 200_000, "percent": 21}
-        self.call("POST", "/session", {"isBusy": False, "branch": "main", "context": context})
+        header = {"branch": BRANCH, "pullRequest": PULL_REQUEST, "context": context}
+        self.call("POST", "/session", {"isBusy": False, **header})
 
     def take(self, command):
         asked = asked_of(command)
@@ -209,6 +186,7 @@ class Mod:
             capture_output=True,
             text=True,
             cwd=self.project,
+            env=self.env,
             check=False,
         )
         return json.loads(ran.stdout) if ran.returncode == 0 else {"error": ran.stderr}
@@ -257,23 +235,24 @@ class Mod:
             self.call("POST", step["post"], {"id": self.ids[name], **step["body"]})
         return step
 
-    def left(self):
-        return {name: len(work["steps"]) - self.played[name] for name, work in self.works.items()}
-
 
 OVERLAY = """
 (() => {
   const style = document.createElement("style");
   style.textContent = `
     #video-cursor { position: fixed; z-index: 99999; pointer-events: none; width: 22px;
-      height: 22px; left: 640px; top: 300px; transition: left 350ms cubic-bezier(.4,0,.2,1),
-      top 350ms cubic-bezier(.4,0,.2,1), transform 80ms; }
+      height: 22px; left: 640px; top: 300px; transition: left 300ms cubic-bezier(.4,0,.2,1),
+      top 300ms cubic-bezier(.4,0,.2,1), transform 80ms; }
     #video-cursor.down { transform: scale(0.85); }
     .video-ripple { position: fixed; z-index: 99998; pointer-events: none; width: 40px;
       height: 40px; margin: -20px 0 0 -20px; border: 3px solid #f574aa; border-radius: 50%;
       animation: video-ripple 500ms ease-out forwards; }
     @keyframes video-ripple { from { transform: scale(0.2); opacity: 1; }
-      to { transform: scale(1.4); opacity: 0; } }`;
+      to { transform: scale(1.4); opacity: 0; } }
+    .video-glow { position: fixed; z-index: 99997; pointer-events: none; border-radius: 10px;
+      border: 2px solid #f574aa; box-shadow: 0 0 22px 4px rgba(245, 116, 170, 0.5);
+      animation: video-glow 1400ms ease-out forwards; }
+    @keyframes video-glow { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }`;
   document.head.append(style);
   const cursor = document.createElement("div");
   cursor.id = "video-cursor";
@@ -295,6 +274,15 @@ OVERLAY = """
     ripple.style.top = `${y}px`;
     document.body.append(ripple);
     setTimeout(() => ripple.remove(), 600);
+  };
+  // What arrives or changes glows once around its box, in place of a sound.
+  window.videoGlow = (x, y, width, height) => {
+    const glow = document.createElement("div");
+    glow.className = "video-glow";
+    Object.assign(glow.style, { left: `${x - 6}px`, top: `${y - 4}px`,
+      width: `${width + 12}px`, height: `${height + 8}px` });
+    document.body.append(glow);
+    setTimeout(() => glow.remove(), 1500);
   };
   // Chromium's screencast sends no frame for a scroll alone, so a dot that no one sees changes
   // its color in each frame for a while, and each frame of the scroll comes.
@@ -360,8 +348,7 @@ class Recorder:
         self.page = page
         self.frames = frames
         self.times = []
-        self.sounds = []
-        self.chapters = []
+        self.headlines = []
         self.shots = []
         self.began = self.ended = self.named = self.ending = 0.0
         self.cdp = page.context.new_cdp_session(page)
@@ -388,17 +375,17 @@ class Recorder:
     def now(self):
         return time.time() - self.began
 
-    def sound(self, name, length=None):
-        self.sounds.append((name, self.now(), length))
-
     def wait(self, seconds):
         self.page.wait_for_timeout(int(seconds * 1000))
 
-    def chapter(self, key):
-        title, words = TITLES[key]
-        self.chapters.append((self.now(), title, words))
-        self.sound("whoosh")
-        self.wait(LEAD)
+    def on_beat(self):
+        """Waits for the next beat of sounds.py, so that each cut lands on it, and gives it."""
+        beat = math.ceil(self.now() / sounds.BEAT) * sounds.BEAT
+        self.wait(max(beat - self.now(), 0))
+        return beat
+
+    def headline(self, key):
+        self.headlines.append((self.on_beat(), HEADLINES[key]))
 
     def look(self, *targets, move=MOVE):
         boxes = [t if isinstance(t, dict) else t.bounding_box() for t in targets]
@@ -422,6 +409,13 @@ class Recorder:
         bottom = max(b["y"] + b["height"] for b in boxes)
         self.shots.append((self.now(), (left, top, right - left, bottom - top), move))
 
+    def glow(self, target):
+        box = target if isinstance(target, dict) else target.bounding_box()
+        self.page.evaluate(
+            "(b) => window.videoGlow(b.x, b.y, b.width, b.height)",
+            box,
+        )
+
     def show_top(self, top, bottom):
         """Scrolls the thread's messages so that `top` lies at their top, as a card taller than
         half the list would show cut at the list's edge where it's centered, and checks that
@@ -434,7 +428,7 @@ class Recorder:
                 - list.getBoundingClientRect().top - 4, behavior: "smooth" });
             }"""
         )
-        self.wait(0.5)
+        self.wait(0.45)
         end = bottom.evaluate(
             """(element) => element.getBoundingClientRect().bottom
               - element.closest("ol").getBoundingClientRect().bottom"""
@@ -442,35 +436,14 @@ class Recorder:
         if end > 0:
             raise RuntimeError(f"the thread's list cuts the card's last {end:.0f}px")
 
-    def place(self, locator, at):
-        """Scrolls the page so that `locator`'s top lies `at` of the way down the page's view."""
-        self.page.evaluate("window.videoNudge(900)")
-        locator.evaluate(
-            """(element, at) => {
-              element.scrollIntoView({ block: "start" });
-              const top = element.getBoundingClientRect().top;
-              let box = element.parentElement;
-              while (box && !(box.scrollHeight > box.clientHeight
-                && /(auto|scroll)/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
-              (box || document.scrollingElement).scrollBy({ top: top - innerHeight * at });
-            }""",
-            at,
-        )
-        self.wait(0.3)
-        return locator.bounding_box()
-
-    def bring(self, locator, center=False):
-        """Scrolls `locator` into view where it lies out of it, or to the middle of its thread
-        where `center` asks, as a thread's header covers what lies at its top, and gives its box."""
+    def bring(self, locator):
+        """Scrolls `locator` into view where it lies out of it, and gives its box."""
         box = locator.bounding_box()
-        if center or box is None or box["y"] < 0 or box["y"] + box["height"] > VIEWPORT["height"]:
+        if box is None or box["y"] < 0 or box["y"] + box["height"] > VIEWPORT["height"]:
             self.page.evaluate("window.videoNudge(900)")
-            if center:
-                locator.evaluate("(element) => element.scrollIntoView({ block: 'center' })")
-            else:
-                locator.scroll_into_view_if_needed()
+            locator.scroll_into_view_if_needed()
             # The page scrolls smoothly, so the box is where it comes to rest once it ends.
-            self.wait(0.5)
+            self.wait(0.45)
             box = locator.bounding_box()
         return box
 
@@ -485,20 +458,11 @@ class Recorder:
 
     def press(self, locator):
         x, y = self.point_at(locator)
-        self.sound("click")
         self.page.evaluate("([x, y]) => window.videoPress(x, y)", [x, y])
         self.page.mouse.click(x, y)
 
-    def key(self, name):
-        self.sound("click")
-        self.page.keyboard.press(name)
-
     def type(self, text):
-        self.sound("typing", len(text) * 0.032)
-        self.page.keyboard.type(text, delay=30)
-
-    def send(self):
-        self.key("Enter")
+        self.page.keyboard.type(text, delay=int(KEY * 1000))
 
 
 def lane(page):
@@ -522,13 +486,20 @@ def tree_item(page, name):
     return page.get_by_role("tree").get_by_role("treeitem", name=re.compile(f"^{re.escape(name)}"))
 
 
-def open_in_tree(rec, *names):
-    """Presses each name in the file tree in turn, a folder opening as the tree shows it."""
-    for name in names:
-        item = tree_item(rec.page, name)
-        item.wait_for()
-        rec.press(item)
-        rec.wait(0.25)
+def open_in_tree(rec, path):
+    """Presses the file of `path` in the file tree, and first each folder on its way that the tree
+    shows closed."""
+    *folders, name = path.split("/")
+    for folder in folders:
+        if not tree_item(rec.page, name).is_visible():
+            item = tree_item(rec.page, folder)
+            if item.get_attribute("aria-expanded") != "true":
+                rec.press(item)
+                rec.wait(0.2)
+    item = tree_item(rec.page, name)
+    item.wait_for()
+    rec.press(item)
+    rec.wait(0.2)
 
 
 def thread_on(page, lines):
@@ -540,20 +511,28 @@ def row_of(page, lines):
     return lane(page).get_by_role("button", name=re.compile(rf"^{lines}\b"))
 
 
+def last_said(thread):
+    return thread.locator(":scope > ol > li").last
+
+
 def comment_on(rec, target, text, below=170):
     rec.look(beside(rec, target, below))
-    rec.wait(0.4)
+    rec.wait(0.25)
     rec.press(target)
-    rec.wait(0.3)
-    rec.type(text)
     rec.wait(0.2)
-    rec.send()
+    rec.type(text)
+    rec.wait(0.15)
+    rec.page.keyboard.press("Enter")
 
 
-def said(mod, name):
-    """Plays the next step of `name`, which the thread shows."""
+def said(rec, mod, name, thread=None):
+    """Plays the next step of `name`, which the thread shows, and glows it where `thread` is in
+    view."""
     step = mod.step(name)
     assert step.get("post") in ("/messages", "/permissions"), step
+    if thread is not None:
+        rec.wait(0.15)
+        rec.glow(last_said(thread))
     return step
 
 
@@ -578,42 +557,37 @@ def opening(rec, mod):
     page.wait_for_timeout(300)
     mod.session()
     rec.start()
-    prompt = {"x": 0, "y": 0, "width": 560, "height": 160}
-    rec.look(prompt)
-    rec.sound("whoosh")
+    rec.look({"x": 0, "y": 0, "width": 560, "height": 160})
     rec.wait(NAME)
-    rec.named = rec.now()
-    rec.wait(0.15)
+    rec.named = rec.on_beat()
     command = "/spot:up"
-    rec.sound("typing", len(command) * 0.07)
     for end in range(1, len(command) + 1):
         page.evaluate(show, f'{PROMPT}{command[:end]}<span class="caret"> </span>')
-        rec.wait(0.07)
-    rec.wait(0.25)
-    # Enter sounds alone, as the page's focus lies in its tree under the terminal.
-    rec.sound("click")
+        rec.wait(0.06)
+    rec.wait(0.2)
     page.evaluate(show, f'{PROMPT}{command}\n\n<span class="muted">✻ Running…</span>')
     rec.look({"x": 0, "y": 0, "width": 760, "height": 200})
-    rec.wait(0.5)
+    rec.wait(0.35)
     page.evaluate(show, f"{PROMPT}{command}\n\n{started()}")
-    rec.sound("answer")
     address = page.locator("#video-address")
     rec.look({"x": 0, "y": 0, "width": WIDTH, "height": address.bounding_box()["y"] + 40})
-    rec.wait(1.2)
+    rec.glow(address)
+    rec.wait(0.7)
     rec.press(address)
     page.evaluate("window.videoNudge(600)")
     page.evaluate("window.videoLeave()")
     rec.look()
-    rec.wait(0.5)
+    rec.wait(0.3)
 
 
 def point(rec, mod):
+    """The README that Claude Code wrote opens as it reads, and its line 7 is pressed and commented
+    on beside it."""
     page = rec.page
-    rec.chapter("point")
+    rec.headline("point")
     open_in_tree(rec, "README.md")
     paragraph = page.get_by_text("Install tidy with pip:")
     paragraph.wait_for()
-    rec.wait(0.2)
     comment_on(rec, paragraph, comment_text(mod, "python"))
     mod.sent("python")
     rec.wait(0.26)
@@ -621,88 +595,28 @@ def point(rec, mod):
     thread = thread_on(page, "line 7")
     thread.wait_for()
     rec.look(paragraph, thread)
-    rec.wait(0.8)
-    said(mod, "python")
-    rec.sound("answer")
+    rec.wait(0.7)
+    said(rec, mod, "python", thread)
     rec.look(thread)
-    rec.wait(1.8)
+    rec.wait(1.5)
 
 
-def go_on(rec, mod):
+def talk(rec, mod):
+    """Claude Code's choice card comes beside the line, and a press answers it."""
     page = rec.page
-    rec.chapter("go_on")
-    block = page.locator("pre").get_by_text("tidy notes.txt")
-    comment_on(rec, block, comment_text(mod, "folder"), below=150)
-    mod.sent("folder")
-    thread_on(page, "line 18").wait_for()
-    rec.look(row_of(page, "line 7"), thread_on(page, "line 18"))
-    rec.wait(1.0)
-    rec.look(page.get_by_role("tree"))
-    open_in_tree(rec, "cli.py")
-    line = page.get_by_role("button", name="Line 60", exact=True)
-    line.wait_for()
-    comment_on(rec, line, comment_text(mod, "read"), below=120)
-    mod.sent("read")
-    rec.wait(0.26)
-    mod.step("read")
-    thread = thread_on(page, "line 60")
-    thread.wait_for()
-    rec.look(thread)
-    rec.wait(0.5)
-    said(mod, "read")
-    rec.sound("answer")
-    # The answer comes under the first word, so the page lifts that word to the top of its view,
-    # above the notice that the comment was sent, and the camera waits on it.
-    first = thread.get_by_text("Looking at why line 60", exact=False)
-    box = rec.place(first, 0.2)
-    rec.look({**thread.bounding_box(), "y": box["y"] - 8, "height": 120})
-    rec.wait(0.5)
-    said(mod, "read")
-    rec.sound("answer")
-    answer = thread.get_by_text("It needs the whole text", exact=False)
-    answer.wait_for()
-    notice = page.get_by_text("Comment on line 60 sent", exact=False)
-    end = answer.bounding_box()
-    bottom = end["y"] + end["height"]
-    shown = notice.count() and notice.first.is_visible()
-    if shown and bottom > notice.first.bounding_box()["y"]:
-        raise RuntimeError("the notice that the comment was sent covers line 60's answer")
-    if bottom > box["y"] - 8 + 250:
-        raise RuntimeError("line 60's answer runs past the camera's view")
-    # The camera moves down from the first word over the answer as it arrives, its first sentence
-    # staying in view.
-    rec.look({**thread.bounding_box(), "y": end["y"], "height": end["height"] + 70}, move=READ)
-    rec.wait(0.6)
-    mod.step("read")
-    rec.wait(READ - 0.6)
-    # The card of line 7 comes, and its worker ends, so that the comment on line 18 starts.
-    said(mod, "python")
-    mod.step("python")
-    rec.sound("answer")
-    rec.look(page.get_by_role("tree"))
-    mod.step("folder")
-
-
-def card(rec, mod):
-    page = rec.page
-    rec.chapter("card")
-    open_in_tree(rec, "README.md")
-    row = row_of(page, "line 7")
-    row.wait_for()
-    rec.look(row, row_of(page, "line 18"))
-    rec.press(row)
+    rec.headline("talk")
+    thread = thread_on(page, "line 7")
+    said(rec, mod, "python")
     question = page.get_by_role("region", name="Claude Code's question")
     question.wait_for()
-    said(mod, "folder")
+    mod.step("python")
     # The thread scrolls to its end as the card comes, so the camera finds the question after.
-    rec.wait(0.3)
+    rec.wait(0.25)
     choice = question.locator("label").filter(has_text="3.11 or later")
     rec.show_top(question.locator("legend"), choice)
-    # The camera holds on the question and the option's label, which the viewer reads, from the
-    # moment it comes to rest, however long the page takes in between.
+    rec.glow(question)
     rec.look(question.locator("legend"), choice.locator(":scope > span > span").first)
     still = rec.now() + MOVE
-    # The cursor waits on the option's button, beside the text that the viewer reads.
     radio = choice.get_by_role("radio")
     rec.point_at(radio)
     rec.wait(max(still + CHOOSE - GLIDE - rec.now(), 0))
@@ -712,120 +626,178 @@ def card(rec, mod):
     mod.sent("pick")
     rec.wait(0.06)
     mod.step("pick")
+    rec.wait(0.5)
+    said(rec, mod, "pick", thread)
+    rec.look(last_said(thread))
+    rec.wait(1.2)
 
 
 def fixed(rec, mod):
+    """Line 7 changes on the page, with no reload, and Claude Code says what it changed."""
     page = rec.page
-    rec.chapter("fixed")
-    said(mod, "folder")
-    said(mod, "pick")
-    rec.look(thread_on(page, "line 7").locator(":scope > ol > li").nth(1))
-    rec.wait(1.6)
+    rec.headline("fixed")
+    thread = thread_on(page, "line 7")
     mod.step("pick")
     line = page.get_by_text("tidy needs Python 3.11 or later", exact=False).first
     line.wait_for()
-    rec.sound("fixed")
     rec.look(line, page.get_by_text("pip install tidy", exact=True))
-    rec.wait(0.4)
-    said(mod, "pick")
-    mod.step("folder")
-    rec.wait(2.4)
-    mod.step("pick")
+    rec.glow(line)
+    rec.wait(1.8)
+    said(rec, mod, "pick", thread)
+    rec.look(line, last_said(thread))
+    rec.wait(2.0)
 
 
-def html(rec, mod):
+def no_wait(rec, mod):
+    """While line 7's fix ends, a comment goes on another file and shows Doing at once, then one on
+    line 18, which waits for the work on its file, each going on to Done."""
     page = rec.page
-    rec.chapter("html")
-    rec.look()
-    open_in_tree(rec, "slides.html")
+    rec.headline("no_wait")
+    rec.look(page.get_by_role("tree"))
+    open_in_tree(rec, "src/tidy/cli.py")
+    line = page.get_by_role("button", name="Line 60", exact=True)
+    line.wait_for()
+    comment_on(rec, line, comment_text(mod, "read"), below=120)
+    mod.sent("read")
+    rec.wait(0.26)
+    mod.step("read")
+    thread = thread_on(page, "line 60")
+    thread.wait_for()
+    rec.look(line, thread)
+    rec.wait(0.3)
+    said(rec, mod, "read", thread)
+    rec.wait(0.4)
+    said(rec, mod, "read", thread)
+    answer = last_said(thread)
+    # The camera moves down over the answer as it arrives, its first sentence, which carries its
+    # conclusion, staying in view.
+    rec.look(answer, move=1.4)
+    rec.wait(0.6)
+    mod.step("read")
+    rec.wait(0.3)
+    rec.look(page.get_by_role("tree"))
+    open_in_tree(rec, "README.md")
+    block = page.locator("pre").get_by_text("tidy notes.txt")
+    comment_on(rec, block, comment_text(mod, "folder"), below=150)
+    mod.sent("folder")
+    folder = thread_on(page, "line 18")
+    folder.wait_for()
+    rec.look(row_of(page, "line 7"), folder)
+    rec.wait(0.8)
+    # Line 7's work ends, so that the comment on line 18 starts.
+    mod.step("pick")
+    rec.wait(0.3)
+    mod.step("folder")
+    rec.wait(0.3)
+    said(rec, mod, "folder", folder)
+    rec.wait(0.5)
+    said(rec, mod, "folder", folder)
+    rec.look(last_said(folder), move=1.2)
+    rec.wait(0.6)
+    mod.step("folder")
+    rec.wait(0.6)
+
+
+def diff(rec, mod):
+    """The page switches to the pull request, a line of its diff is pressed and commented on, and
+    Claude Code answers beside it."""
+    page = rec.page
+    rec.headline("diff")
+    pr = page.get_by_role("radio", name="PR")
+    rec.look(pr, page.get_by_role("tree"))
+    rec.press(pr)
+    # The tree lists the pull request's files alone once the page has them.
+    tree_item(page, "design.md").wait_for(state="hidden")
+    rec.wait(0.3)
+    open_in_tree(rec, "src/tidy/cli.py")
+    added = page.locator(
+        '[data-gutter] > [data-column-number="7"][data-line-type="change-addition"]'
+    )
+    added.wait_for()
+    rec.wait(0.2)
+    comment_on(rec, added, comment_text(mod, "diff"), below=150)
+    mod.sent("diff")
+    rec.wait(0.26)
+    mod.step("diff")
+    thread = thread_on(page, "line 7 of the new side")
+    thread.wait_for()
+    rec.look(added, thread)
+    rec.wait(0.5)
+    said(rec, mod, "diff", thread)
+    rec.wait(0.6)
+    said(rec, mod, "diff", thread)
+    rec.look(last_said(thread), move=1.2)
+    rec.wait(0.5)
+    mod.step("diff")
+    rec.wait(0.5)
+
+
+def html(rec):
+    """docs/slides.html opens as the browser shows it, and Point finds the lines of what is
+    pressed on its slide."""
+    page = rec.page
+    rec.headline("html")
+    local = page.get_by_role("radio", name="Local")
+    rec.look(local, page.get_by_role("tree"))
+    rec.press(local)
+    tree_item(page, "design.md").wait_for()
+    rec.wait(0.3)
+    open_in_tree(rec, "docs/slides.html")
     slide = page.frame_locator("iframe")
     slide.locator("h1").wait_for()
+    rec.look()
     rec.press(slide.locator("h1"))
-    rec.key("ArrowRight")
-    rec.wait(0.2)
-    rec.key("ArrowRight")
-    rec.wait(0.2)
+    page.keyboard.press("ArrowRight")
+    rec.wait(0.15)
+    page.keyboard.press("ArrowRight")
+    rec.wait(0.15)
     rec.press(page.get_by_role("button", name="Point"))
     block = slide.locator("pre")
+    rec.look(block)
     rec.point_at(block)
-    rec.wait(0.1)
     rec.press(block)
     form = lane(page).get_by_role("textbox", name="Comment on lines 31-32")
     form.wait_for()
     rec.look(block, form)
-    rec.wait(0.3)
-    rec.type(comment_text(mod, "slides"))
-    rec.wait(0.2)
-    rec.send()
-    mod.sent("slides")
-    rec.wait(0.06)
-    mod.step("slides")
-    rec.wait(0.8)
-    said(mod, "slides")
-    rec.sound("answer")
-    rec.wait(1.1)
-
-
-def allow(rec, mod):
-    page = rec.page
-    rec.chapter("allow")
-    said(mod, "slides")
-    asked = page.get_by_role("region", name="Claude Code's permission request")
-    asked.wait_for()
-    rec.sound("answer")
-    rec.wait(SETTLE)
-    rec.bring(asked.get_by_text("Claude Code asks to use Edit"), center=True)
-    rec.look(asked)
-    rec.wait(1.5)
-    rec.press(asked.get_by_role("button", name="Allow"))
-    rec.wait(0.3)
-    mod.step("slides")
-    page.frame_locator("iframe").get_by_text("tidy --check notes.txt").wait_for()
-    rec.sound("fixed")
-    rec.look(page.frame_locator("iframe").locator("pre"), thread_on(page, "lines 31-32"))
-    rec.wait(0.4)
-    said(mod, "slides")
-    rec.wait(1.1)
-    mod.step("slides")
-    rec.wait(0.3)
-
-
-def translate(rec):
-    page = rec.page
-    rec.chapter("translate")
-    rec.look()
-    open_in_tree(rec, "design.md")
-    heading = page.get_by_role("heading", name="tidy の設計メモ")
-    heading.wait_for()
-    rec.look(heading, page.get_by_text("大きなファイルを扱う"))
-    rec.wait(0.5)
-    rec.press(page.get_by_role("button", name="Translate"))
-    page.get_by_role("heading", name="Design notes for tidy").wait_for()
-    rec.sound("fixed")
+    rec.glow(form)
     rec.wait(1.6)
 
 
-def message(rec):
-    """The closing message lies over the whole frame, as Titles draws it."""
+def translate(rec):
+    """A press of Translate turns docs/design.md from Japanese into English."""
+    page = rec.page
+    rec.headline("translate")
+    rec.look(page.get_by_role("tree"))
+    open_in_tree(rec, "docs/design.md")
+    heading = page.get_by_role("heading", name="tidy の設計メモ")
+    heading.wait_for()
+    rec.look(heading, page.get_by_text("大きなファイルを扱う"))
+    rec.wait(0.4)
+    rec.press(page.get_by_role("button", name="Translate"))
+    english = page.get_by_role("heading", name="Design notes for tidy")
+    english.wait_for()
+    rec.glow(english)
+    rec.wait(1.8)
+
+
+def closing(rec):
+    """spot's name, its line, and the commands that install it lie over the whole frame, as Titles
+    draws it."""
     rec.page.evaluate("document.getElementById('video-cursor').style.display = 'none'")
-    rec.ending = rec.now()
-    rec.sound("impact")
+    rec.ending = rec.on_beat()
     rec.wait(HOLD)
 
 
 def scenes(rec, mod):
     opening(rec, mod)
     point(rec, mod)
-    go_on(rec, mod)
-    card(rec, mod)
+    talk(rec, mod)
     fixed(rec, mod)
-    html(rec, mod)
-    allow(rec, mod)
+    no_wait(rec, mod)
+    diff(rec, mod)
+    html(rec)
     translate(rec)
-    message(rec)
-    left = {name: count for name, count in mod.left().items() if count}
-    if left:
-        raise RuntimeError(f"the video left steps of replies.json unplayed: {left}")
+    closing(rec)
 
 
 def serve(project, work, sock):
@@ -853,8 +825,11 @@ def record(project, work):
     sock = str(Path(tempfile.gettempdir()) / f"spot-video-{os.getpid()}.sock")
     (work / "data").mkdir(parents=True)
     (work / "frames").mkdir()
+    (work / "bin").mkdir()
+    (work / "bin" / "gh").write_text(GH)
+    (work / "bin" / "gh").chmod(0o755)
     server = serve(project, work, sock)
-    mod = Mod(sock, project, replies)
+    mod = Mod(sock, project, replies, work / "bin")
     thread = threading.Thread(target=mod.loop, daemon=True)
     thread.start()
     try:
@@ -912,7 +887,7 @@ class Camera:
     @staticmethod
     def position(before, view, since, move):
         p = ease(since / move)
-        drifted = view[2] * (1 + DRIFT * min(since, DRIFTING))
+        drifted = view[2] * (1 + DRIFT * since)
         zoom = math.exp(math.log(before[2]) + (math.log(drifted) - math.log(before[2])) * p)
         return (before[0] + (view[0] - before[0]) * p, before[1] + (view[1] - before[1]) * p, zoom)
 
@@ -922,18 +897,15 @@ def font(name, size):
 
 
 class Titles:
-    def __init__(self, chapters, named, ending):
-        self.chapters = chapters
+    def __init__(self, headlines, named, ending):
+        self.headlines = [(named, START), *headlines]
         self.named = named
         self.ending = ending
         self.logo = font("InterDisplay-Bold", 120)
-        self.line = font("Inter-Medium", 28)
-        self.step = font("Inter-SemiBold", 20)
-        self.big = font("InterDisplay-Bold", 52)
-        self.title = font("Inter-Bold", 28)
-        self.words = font("Inter-Regular", 21)
-        self.message = font("InterDisplay-Bold", 58)
-        self.under = font("Inter-Medium", 26)
+        self.line = font("Inter-Medium", 30)
+        self.kind = font("Inter-SemiBold", 20)
+        self.headline = font("InterDisplay-Bold", 48)
+        self.mono = ImageFont.truetype(str(MONO), 26)
 
     def draw(self, frame, t):
         draw = ImageDraw.Draw(frame, "RGBA")
@@ -941,18 +913,12 @@ class Titles:
         if t >= self.ending:
             self.closing(frame, t - self.ending)
             return
-        draw.line((0, HEIGHT - BAND, WIDTH, HEIGHT - BAND), fill=(79, 69, 76), width=1)
-        if t < self.chapters[0][0]:
-            self.caption(draw, None, *START, t - self.named)
-            if t < self.named + 0.4:
-                self.name(frame, t)
-            return
-        index = max(i for i, (at, _, _) in enumerate(self.chapters) if at <= t)
-        at, title, words = self.chapters[index]
-        since = t - at
-        if since < CARD:
-            self.card(frame, index, title, since)
-        self.caption(draw, index, title, words, since - CARD + 0.3)
+        if t < self.named + 0.4:
+            self.name(frame, t)
+        shown = [(at, words) for at, words in self.headlines if at <= t]
+        if shown:
+            at, words = shown[-1]
+            self.band(draw, words, t - at)
 
     def name(self, frame, t):
         """spot's name and what it does, whole from the first frame, which the README shows before
@@ -965,59 +931,51 @@ class Titles:
         y = HEIGHT / 2 - 50 + lift
         draw.text((WIDTH / 2, y), LOGO, font=self.logo, fill=(*PINK, a), anchor="ms")
         draw.text((WIDTH / 2, y + 70), LINE, font=self.line, fill=(*INK, a), anchor="ms")
-        draw.text((WIDTH / 2, y + 120), KIND, font=self.step, fill=(*MUTED, a), anchor="ms")
+        draw.text((WIDTH / 2, y + 120), KIND, font=self.kind, fill=(*MUTED, a), anchor="ms")
 
-    def card(self, frame, index, title, since):
-        """The title lies on a plate at the top of the page, which shows on under it."""
-        alpha = max(0.0, min(1.0, since / 0.25, (CARD - since) / 0.3))
-        draw = ImageDraw.Draw(frame, "RGBA")
-        a = int(255 * alpha)
-        width = draw.textlength(title, font=self.big) + 96
-        left, top = (WIDTH - width) / 2, 26
-        draw.rounded_rectangle(
-            (left, top, left + width, top + 124), radius=18, fill=(*GROUND, int(232 * alpha))
-        )
-        step = f"{index + 1:02d} / {len(self.chapters):02d}"
-        draw.text((WIDTH / 2, top + 40), step, font=self.step, fill=(*PINK, a), anchor="ms")
-        draw.text((WIDTH / 2, top + 100), title, font=self.big, fill=(*INK, a), anchor="ms")
+    def band(self, draw, words, since):
+        """The scene's headline, one large line at the bottom of the frame, rising in as the scene
+        cuts in."""
+        p = ease(since / 0.35)
+        a = int(255 * p)
+        y = HEIGHT - BAND / 2 + 17 + int(12 * (1 - p))
+        width = draw.textlength(words, font=self.headline)
+        left = (WIDTH - width) / 2
+        draw.rounded_rectangle((left - 26, y - 34, left - 18, y + 2), radius=4, fill=(*PINK, a))
+        draw.text((left, y), words, font=self.headline, fill=(*INK, a), anchor="ls")
 
     def closing(self, frame, since):
-        """The message fades in over the whole frame, and holds on a still ground once it's in."""
+        """spot's name, its line, and the commands that install it fade in over the whole frame,
+        and draw slowly closer as they're read."""
         p = ease(since / 0.6)
-        draw = ImageDraw.Draw(frame, "RGBA")
-        draw.rectangle((0, 0, WIDTH, HEIGHT), fill=(*GROUND, int(255 * p)))
+        layer = Image.new("RGBA", (WIDTH, HEIGHT), (*GROUND, 0))
+        draw = ImageDraw.Draw(layer)
         a = int(255 * p)
-        lift = int(14 * (1 - p))
-        said, pink = MESSAGE
-        left = (WIDTH - draw.textlength(said + pink, font=self.message)) / 2
-        y = HEIGHT / 2 + lift
-        draw.text((left, y), said, font=self.message, fill=(*INK, a), anchor="ls")
-        left += draw.textlength(said, font=self.message)
-        draw.text((left, y), pink, font=self.message, fill=(*PINK, a), anchor="ls")
-        draw.text((WIDTH / 2, y + 60), UNDER, font=self.under, fill=(*MUTED, a), anchor="ms")
-
-    def caption(self, draw, index, title, words, since):
-        if since <= 0:
-            return
-        p = ease(since / 0.4)
-        a = int(255 * p)
-        shift = int(14 * (1 - p))
-        top = HEIGHT - BAND
-        # The opening's caption has no number, as it's no scene.
-        left = 32
-        if index is not None:
-            draw.rounded_rectangle((32, top + 30, 76, top + 74), radius=10, fill=(*PINK, a))
+        y = HEIGHT / 2 - 60
+        draw.text((WIDTH / 2, y), LOGO, font=self.logo, fill=(*PINK, a), anchor="ms")
+        draw.text((WIDTH / 2, y + 62), LINE, font=self.line, fill=(*INK, a), anchor="ms")
+        box = (WIDTH / 2 - 360, y + 106, WIDTH / 2 + 360, y + 210)
+        draw.rounded_rectangle(box, radius=12, fill=(36, 30, 35, a))
+        for index, command in enumerate(INSTALL):
             draw.text(
-                (54, top + 53), f"{index + 1}", font=self.title, fill=(*GROUND, a), anchor="mm"
+                (box[0] + 32, y + 148 + 40 * index),
+                command,
+                font=self.mono,
+                fill=(*MUTED, a),
+                anchor="ls",
             )
-            left = 100
-        draw.text((left + shift, top + 44), title, font=self.title, fill=(*INK, a), anchor="ls")
-        draw.text((left + shift, top + 78), words, font=self.words, fill=(*MUTED, a), anchor="ls")
+        grow = 1 + 0.008 * since
+        size = (int(WIDTH * grow), int(HEIGHT * grow))
+        grown = layer.resize(size, Image.Resampling.BICUBIC)
+        left, top = (size[0] - WIDTH) // 2, (size[1] - HEIGHT) // 2
+        ground = Image.new("RGBA", (WIDTH, HEIGHT), (*GROUND, int(255 * p)))
+        ground.alpha_composite(grown.crop((left, top, left + WIDTH, top + HEIGHT)))
+        frame.paste(ground, (0, 0), ground)
 
 
 def film(rec, out):
     camera = Camera(rec.shots)
-    titles = Titles(rec.chapters, rec.named, rec.ending)
+    titles = Titles(rec.headlines, rec.named, rec.ending)
     times = [(path, at - rec.began) for path, at in rec.times]
     length = rec.ended - rec.began
     index, shown, image = 0, -1, None
@@ -1036,66 +994,44 @@ def film(rec, out):
         frame.paste(image.resize(page_size, Image.Resampling.LANCZOS, box=box), (0, 0))
         titles.draw(frame, t)
         out.write(frame.tobytes())
-    return length
 
 
-def mix(rec, length):
-    """Input 0 of ffmpeg is the video, so the sounds come as inputs from 1 on, in their order."""
-    parts = [f"anullsrc=r=44100:cl=stereo,atrim=0:{length:.3f}[quiet]"]
-    for index, (name, at, sound_length) in enumerate(rec.sounds, start=1):
-        start, gain = SOUNDS[name]
-        end = f":{start + sound_length:.3f}" if sound_length else ""
-        fade = f",afade=t=out:st={sound_length - 0.15:.3f}:d=0.15" if sound_length else ""
-        delay = int(at * 1000)
-        parts.append(
-            f"[{index}:a]atrim={start:.3f}{end},asetpts=PTS-STARTPTS{fade},volume={gain},"
-            f"aresample=44100,aformat=channel_layouts=stereo,adelay={delay}|{delay}[s{index}]"
-        )
-    names = "".join(f"[s{index}]" for index in range(1, len(rec.sounds) + 1))
-    parts.append(
-        f"[quiet]{names}amix=inputs={len(rec.sounds) + 1}:normalize=0,"
-        "alimiter=limit=0.9:level=disabled[sound]"
-    )
-    return ";".join(parts)
-
-
-def encode(rec, sounds, work, out):
+def encode(rec, work, out):
     length = rec.ended - rec.began
-    inputs = []
-    for name, _, _ in rec.sounds:
-        inputs += ["-i", str(sounds / f"{name}.mp3")]
+    # The whooshes peak on each cut: spot's name to the terminal, each scene, and the closing frame.
+    cuts = [rec.named, *(at for at, _ in rec.headlines), rec.ending]
+    sound = work / "sound.wav"
+    sounds.write(sound, sounds.soundtrack(length, cuts, rec.ending))
     frames = ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS)]
     video = ["-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "24"]
     audio = ["-c:a", "aac", "-b:a", "160k"]
     ffmpeg = subprocess.Popen(
-        ["ffmpeg", "-y", "-loglevel", "error", *frames, "-i", "-", *inputs]
-        + ["-filter_complex", mix(rec, length), "-map", "0:v", "-map", "[sound]"]
-        + [*video, *audio, "-t", f"{length:.2f}", "-movflags", "+faststart", str(out)],
+        ["ffmpeg", "-y", "-loglevel", "error", *frames, "-i", "-", "-i", str(sound)]
+        + ["-map", "0:v", "-map", "1:a", *video, *audio, "-t", f"{length:.2f}"]
+        + ["-movflags", "+faststart", str(out)],
         stdin=subprocess.PIPE,
     )
     film(rec, ffmpeg.stdin)
     ffmpeg.stdin.close()
     if ffmpeg.wait() != 0:
         sys.exit("record.py: ffmpeg failed")
-    log = "\n".join(f"{at:6.2f}s {name} {span or ''}" for name, at, span in rec.sounds)
-    (work / "sounds.txt").write_text(log + "\n")
     shots = "\n".join(f"{at:6.2f}s {box} {move}" for at, box, move in rec.shots)
     (work / "shots.txt").write_text(shots + "\n")
-    chapters = "\n".join(f"{at:6.2f}s {title}" for at, title, _ in rec.chapters)
+    headlines = "\n".join(f"{at:6.2f}s {words}" for at, words in rec.headlines)
     opening = f"  0.00s spot's name\n{rec.named:6.2f}s /spot:up\n"
-    (work / "chapters.txt").write_text(
-        f"{opening}{chapters}\n{rec.ending:6.2f}s the closing message\n"
+    (work / "headlines.txt").write_text(
+        f"{opening}{headlines}\n{rec.ending:6.2f}s the closing frame\n{length:6.2f}s the end\n"
     )
 
 
-def main(project, sounds, work, out):
+def main(project, work, out):
     rec = record(project, work)
     length = rec.ended - rec.began
-    print(f"{len(rec.times)} frames, {length:.1f}s, the message at {rec.ending:.1f}s")
-    encode(rec, sounds, work, out)
+    print(f"{len(rec.times)} frames, {length:.1f}s, the closing frame at {rec.ending:.1f}s")
+    encode(rec, work, out)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 5:
+    if len(sys.argv) != 4:
         sys.exit(__doc__)
     main(*(Path(arg).resolve() for arg in sys.argv[1:]))

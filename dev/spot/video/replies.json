@@ -239,6 +239,44 @@
    "note": "Asked: show the --check run on the Try it slide on docs/slides.html:31-32\nChanged: added `tidy --check notes.txt` after `tidy notes.txt` in <demo project>/docs/slides.html in 00c7929\nOpen: nothing",
    "sent": 21037,
    "waited": 57
+  },
+  {
+   "name": "diff",
+   "agent": "ac040c6743322d4ea",
+   "asked": "A comment from spot's page on src/tidy/cli.py, line 7 of the new side of the pull request's diff:\n\nWhy four spaces?",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 1344,
+     "post": "/messages",
+     "body": {
+      "text": "Looking at why the tab width is four spaces; I'll answer here shortly."
+     }
+    },
+    {
+     "after": 5779,
+     "post": "/messages",
+     "body": {
+      "text": "Nothing in the commit or the docs gives a reason; the README only says four spaces. Four is the common convention, for example PEP 8 indentation in Python. It's a fixed constant, so if you want another width or a `--tab-width` option, say so and I'll add it."
+     }
+    },
+    {
+     "after": 6977,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: why --tabs expands each tab to four spaces on src/tidy/cli.py:7\nChanged: nothing\nOpen: nothing",
+   "sent": 0,
+   "waited": 257
   }
  ],
  "translated": [
@@ -275,5 +313,5 @@
    }
   }
  ],
- "how": "Recorded by dev/spot/video/replies.ts from claude -p 2.1.346 in one session, on tidy as dev/spot/video/demo.sh makes it, given an origin of its own, so that the workers' pushes land, with --permission-mode default and Bash and mcp__spot__start allowed, so that each edit by Edit or Write asked for permission on its card, which the recording allowed at once, and a file written by Bash asked nothing, and --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it. The comments and replies are those of dev/spot/video/script.ts, each work's steps as dev/spot/tests/e2e/record.ts records them, a post to /permissions being a card that the recording allowed. Each work's sent is the milliseconds from the first comment to its own, waited those from its own until it showed Doing, as it showed Waiting until a worker took it, such as once the work before it on the same file ended, and each step's after those from its Doing. <demo project> stands for the demo project's folder, which the replay names by its own. translated holds what Haiku gave each block of the prose of docs/design.md for a page in English, as the mod's command translate gave it."
+ "how": "Recorded by dev/spot/video/replies.ts from claude -p 2.1.346 in one session, on tidy as dev/spot/video/demo.sh makes it, given an origin of its own, so that the workers' pushes land, with --permission-mode default and Bash and mcp__spot__start allowed, so that each edit by Edit or Write asked for permission on its card, which the recording allowed at once, and a file written by Bash asked nothing, and --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it. The comments and replies are those of dev/spot/video/script.ts, each work's steps as dev/spot/tests/e2e/record.ts records them, a post to /permissions being a card that the recording allowed. Each work's sent is the milliseconds from the first comment to its own, waited those from its own until it showed Doing, as it showed Waiting until a worker took it, such as once the work before it on the same file ended, and each step's after those from its Doing. <demo project> stands for the demo project's folder, which the replay names by its own. translated holds what Haiku gave each block of the prose of docs/design.md for a page in English, as the mod's command translate gave it. The works of diff were recorded later the same way, from claude -p 2.1.346 in a session of their own, on tidy as dev/spot/video/pull-request.sh makes it, each one's sent from that session's first comment."
 }
