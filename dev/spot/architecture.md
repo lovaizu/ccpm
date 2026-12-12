@@ -523,8 +523,8 @@ sequenceDiagram
   takes the same token. The record then lacks each change that the user made while the link was
   down, so the page keeps what it holds and sends both to the server again. `/spot:dn` and
   `/spot:up` give a new token, so the server refuses the page left open, and the page that the new
-  address opens reads the record at its first `ready`. Five pieces have two holders today, and
-  each goes to one:
+  address opens reads the record at its first `ready`. Five pieces had two holders in spot 0.3.0,
+  and each goes to one:
 
   - The view and the preferences, each in a signal and in a variable that each change starts
     from: the signal alone holds each, changed by a setter given a function, as the decision on
@@ -545,9 +545,10 @@ sequenceDiagram
     localStorage holds every translation that the browser kept, of files that this page may never
     show.
 
-  Over: two holders kept in step by hand, as today, where each change must write both, and one
-  written alone shows one value while the server keeps another. Over the record read again at each
-  `ready`, as today, which takes back each change that the user made while the link was down.
+  Over: two holders kept in step by hand, as spot 0.3.0 did, where each change must write both, and
+  one written alone shows one value while the server keeps another. Over the record read again at
+  each `ready`, as spot 0.3.0 did, which takes back each change that the user made while the link
+  was down.
 - **`src/state/session.ts` reads the server's events and hands each to the one state that holds
   what it says, by a table from each name of the server's own list of events to that state, in
   the form that the list gives. Each such state stands from the page's start.** The server holds
@@ -562,9 +563,9 @@ sequenceDiagram
   page gives it before it goes, as pull request #246 made it, so its result finds it whichever
   comes first. The one event that a state drops is a result of an id that the page didn't send, as
   each page hears every page's results.\
-  Over: a chain of tests of the event's name, as today, which drops without a word an event whose
-  name it doesn't hold. Over each event's name as a bare string on both sides, as today, which no
-  type check holds together. Over a listener of each state on the stream too, as a listener added
+  Over: a chain of tests of the event's name, as spot 0.3.0 did, which drops without a word an
+  event whose name it doesn't hold. Over each event's name as a bare string on both sides, as spot
+  0.3.0 did, which no type check holds together. Over a listener of each state on the stream too, as a listener added
   after the stream opens misses what came before it. By that same race, a result came before its
   waiter in issue #239, and the page lost it.
 - **`features/file/` shows a file in Local mode and `features/diff/` a file's diff in PR mode, and
@@ -572,17 +573,22 @@ sequenceDiagram
   page's route shows one of them by the mode.** `features/sheet/` holds the sheet that a file or
   its diff opens on, with its header and the lane of threads beside it; the rendered Markdown that
   both show, with its picks; the code's colors; and which lines and elements a pick or a mouse
-  selection names. The image of the repository that both a Markdown file and a thread's message
-  show goes to `src/elements/`, beside the Markdown that shows it, so `features/feedback/`, which
-  the sheet shows, imports nothing of `features/file/`. A developer changes how a file shows, or
-  how a diff shows, without reading the other, and finds what both show in one place, as the
-  features depend one way: `features/file/` and `features/diff/` on `features/sheet/`, and it on
+  selection names. The reading of a file's kind goes to `features/sheet/` too, beside the code's
+  colors that it reads, as a file's view and its diff each choose the rendered view by it. The file
+  tree, which the layout shows beside the sheet in both modes, goes to `features/tree/` with its
+  reading of which folders hold a file, as `features/session/` holds the parts of the header that
+  the layout shows in both modes. The image of the repository that both a Markdown file and a
+  thread's message show goes to `src/elements/`, beside the Markdown that shows it, so
+  `features/feedback/`, which the sheet shows, imports nothing of `features/file/`. A developer
+  changes how a file shows, or how a diff shows, without reading the other, and finds what both
+  show in one place, as the features depend one way: `features/file/` and `features/diff/` on `features/sheet/`, and it on
   `features/feedback/`.\
   Over: `features/diff/` importing `features/file/`, with what both show left there, as a change to
   a file's view would then reach the diff unseen, and its developer would read the diff to change
   the file. Over what both show in `src/elements/` too, as the sheet shows the lane of threads and
   the comment form of `features/feedback/`, and the lint keeps `src/elements/` from importing a
-  feature.
+  feature. Over the file tree in `features/file/`, as the layout would then reach into Local mode's
+  feature to show PR mode, and in `features/sheet/`, as no sheet shows it.
 - **The mod asks Haiku to translate a file's prose in one completion with no tools, on Claude Code's
   own credentials.** The call starts sooner and costs less than a
   subagent, and shows neither in the session's conversation nor in its list of agents, so the
