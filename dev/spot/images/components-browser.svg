@@ -73,10 +73,13 @@
   <text class="label halo mid" x="318" y="60" text-anchor="middle">comments, answers</text>
   <text class="data halo mid" x="318" y="76" text-anchor="middle">Pick, Comment, Reply</text>
   <path class="line" d="M750,75 L614,75" marker-end="url(#arrow)"/>
-  <text class="label halo mid" x="682" y="52" text-anchor="middle">tells what was picked</text>
+  <text class="label halo mid" x="682" y="36" text-anchor="middle">tells what was picked,</text>
+  <text class="label halo mid" x="682" y="52" text-anchor="middle">and where the user is</text>
   <text class="data halo mid" x="682" y="68" text-anchor="middle">Pick</text>
   <path class="line" d="M610,110 L746,110" marker-end="url(#arrow)"/>
-  <text class="label halo mid" x="678" y="130" text-anchor="middle">turns Point on</text>
+  <text class="label halo mid" x="678" y="130" text-anchor="middle">opens it in a frame,</text>
+  <text class="label halo mid" x="678" y="146" text-anchor="middle">turns Point on,</text>
+  <text class="label halo mid" x="678" y="162" text-anchor="middle">asks where the user is</text>
   <path class="line" d="M470,130 L470,286" marker-end="url(#arrow)"/>
   <text class="label halo end" x="460" y="170" text-anchor="end">sends</text>
   <text class="data halo end" x="460" y="186" text-anchor="end">Command</text>
@@ -84,7 +87,7 @@
   <text class="label halo start" x="560" y="170" text-anchor="start">streams</text>
   <text class="data halo start" x="560" y="186" text-anchor="start">Event</text>
   <path class="line" d="M410,130 L410,230 L140,230 L140,286" marker-end="url(#arrow)"/>
-  <text class="label halo start" x="150" y="255" text-anchor="start">keeps</text>
+  <text class="label halo start" x="150" y="255" text-anchor="start">keeps, reads</text>
   <text class="data halo start" x="150" y="271" text-anchor="start">Translation</text>
   <path class="line" d="M860,130 L860,220 L590,220 L590,286" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="725" y="244" text-anchor="middle">loads its own folder</text>

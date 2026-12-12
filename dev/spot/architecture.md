@@ -181,19 +181,18 @@ Strategies:
 - The page shows its words in English or Japanese, the one that the user picks or else the
   browser's, and translates a file into that language. [S4]\
   Intent: the user reads the page and the file's prose in one language.
-- The page takes Solid 2's own way for each thing that Solid 2 has one for: a deferred value for
-  what comes later, such as an image, colored code, a diagram, or a formula; a setter given a
-  function for a change of what it holds; an async computation and its refresh for what loads again
-  on the server's notice of a change; an async computation of its own for what loads once a part
-  needs it, such as the translations, a few at a time in the file's order, the emoji list, and the
-  YAML reader; and a wait for the page to settle before it acts on what it drew. [P8.1]\
+- The page meets each kind of case that Solid 2 has a way for by that way: a value that comes later
+  by a deferred value, a change of what a holder keeps by a setter given a function, what loads
+  again on the server's notice of a change by an async computation and its refresh, what loads once
+  a part first needs it by an async computation of its own, and a step that acts on what the page
+  drew by a wait for the page to settle. [P8.1]\
   Intent: a developer who knows Solid 2 reads and changes the page by what they know, and Solid
   holds the cases that a hand-written way had to check, such as an answer that comes after a newer
   one was asked for.\
   Over: the hand-written ways that issue #227 names, as each did by hand what one call of Solid 2
   does.\
-  Over: the router's query for the pull request's files and diffs, as it loads data for a
-  navigation, and these load again on a change with no navigation.
+  Over: the router's query for what loads again on a change, as it loads data for a navigation, and
+  a change comes with no navigation.
 - The page takes each thread that the server sends into what it holds, matched by id. [P3.1]\
   Intent: a message that didn't change keeps what shows it, so the user's selection, an image, and
   a diagram in it stay while a worker writes on.\
@@ -627,6 +626,10 @@ dev/spot/                    what only spot's developers use
 
 Strategies:
 
+- The page's folders of what it draws import only from those below them, in the order `layouts/`,
+  `routes/`, `features/`, `elements/`, and `state/` and `api/` import none of them. [P8.2, P8.4]\
+  Intent: a change to a part reaches only the folders that come before its own in that order, and
+  what the page holds and asks of the server stays in one place, apart from each part that draws it.
 - `features/file/` and `features/diff/` import neither the other, and what both show lies in
   `features/sheet/`. [P8.4]\
   Intent: a developer changes how a file shows, or how its diff shows, without reading the other.\

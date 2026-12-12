@@ -78,8 +78,10 @@
   <path class="line" d="M610,90 L746,90" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="678" y="80" text-anchor="middle">has it follow</text>
   <path class="line" d="M500,130 L500,266" marker-end="url(#arrow)"/>
-  <text class="label halo start" x="510" y="200" text-anchor="start">starts, stops the server</text>
+  <text class="label halo start" x="510" y="200" text-anchor="start">starts, stops the server,</text>
+  <text class="label halo start" x="510" y="216" text-anchor="start">gets its address</text>
   <path class="line" d="M390,290 L254,290" marker-end="url(#arrow)"/>
+  <text class="label halo mid" x="320" y="246" text-anchor="middle">starts, stops it,</text>
   <text class="label halo mid" x="320" y="262" text-anchor="middle">pulls</text>
   <text class="data halo mid" x="320" y="278" text-anchor="middle">Command</text>
   <path class="line" d="M390,330 L254,330" marker-end="url(#arrow)"/>
