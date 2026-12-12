@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Record dev/spot/video/walkthrough.mp4 anew as the concept movie that the aim sets, scene by scene for each benefit chosen, replaying the captured replies, with dev/spot/video/README.md saying how to make it again.",
-      "kind": "concept-video",
-      "next": "fixer",
-      "evaluated": 2,
-      "entry": "05-fix"
-    },
-    {
       "id": "004",
       "task": "Once the user uploads the video, put its address in plugins/spot/README.md and bring the Walkthrough's text in step with what the video shows.",
       "kind": "readme",
