@@ -103,16 +103,27 @@ Strategies:
   [P2.2, P1.4]\
   Intent: no need is dropped without the user's say, each part of the work serves the outcome
   through the tree, and the work knows which solution it serves.
-- The tasks planned back from the target, first to last, and changed by the orchestrator as the
-  work shows what the solution takes, each going once it's done. [P1.2]\
-  Intent: the work puts the least that runs in the user's hands before it makes more, and the
-  steering holds only what's left.
+- The tree, the tasks, and the decisions each planned again by the orchestrator from the work's
+  facts, with the tasks laid back from the target, first to last, and the whole plan given to the
+  aim. The orchestrator plans again at each role's result, and at any other fact whose content
+  calls for it, such as the user's words or an inspector's finding. Each task goes once it's done.
+  [P1.2, P4.1]\
+  Intent: the work puts the least that runs in the user's hands before it makes more. A pick-up
+  reads only the plan that the facts lead to now by the shortest way to the goal, as each task,
+  decision, and word that no longer serves falls away. Each need stays for the user to decide, and
+  the commits keep the history.\
+  Over: the orchestrator taking the last steering and adding to it, as #216's steering kept the
+  tree's first words but for a few, only gained tasks, and grew from 7 to 29 decisions over 27
+  records; each decision dropped by a rule once a later one replaces it or the work carries it
+  out, as only a plan made again from the facts drops each task, decision, and word that no longer
+  serves the goal.
 - Each deliverable that the user wants to see once it's made kept as a decision, and shown to them
   once its task goes, before the next starts. [P2.6]\
   Intent: what rests on it waits for their word, from any conversation.
-- The target's stage, once no task is left, kept on the target itself. [P6.1]\
-  Intent: the work's files alone say what waits for the user, and a new target is handed over
-  anew.
+- The target's stage, once no task is left, kept on the target itself, and kept when the work
+  rewords the target. [P6.1]\
+  Intent: the work's files alone say what waits for the user, a reworded target is the same one,
+  and a new target is handed over anew.
 - Each decision of the work's talk kept in a line. [P2.1]\
   Intent: no conversation asks it again.
 - Each remedy that a Round's judgment brings kept as a decision of the work. [P3.3]\
@@ -316,7 +327,7 @@ sequenceDiagram
     O->>U: the answer with why, from the steering, the deliverables, and the Rounds of the tasks under way, changing nothing [P2.7]
   end
   loop each task, first to last, the orchestrator adding and dropping tasks as the work shows what the solution takes [P1.2]
-    Note over O,R: at each role's end, the orchestrator commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P6.1]
+    Note over O,R: at each role's end, the orchestrator plans the tree, the tasks, and the decisions again from the work's facts, gives the aim the whole plan, and commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P4.1, P6.1]
     loop each Round, until each condition is good or the limit is reached [P3.1]
       O->>S: starts the task's next role, as the steering names it, in a new Round (Task, Deliverable, Round) [P5.3]
       O->>G: starts one with the steering, the deliverable, and its best practice (Deliverable, Best practice) [P5.1]

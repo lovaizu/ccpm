@@ -29,11 +29,11 @@ an idea of your own, or the time and failures that the work runs into.
   its people would be at a loss without it. Answer from the user's words, a proposal they agreed to,
   or what a use showed, such as a trial or the user's try, as a guess at what they might want is
   none of these. Where none shows it, cut the element; a cut that proves wrong comes back with what
-  shows it. What the user named or decided matters most and stays, as only they change it. A need
-  of its own that a fork shows goes in the tree as an opportunity, for the user to decide, and stays
-  out of the work under way. So put in their hands early the least that runs, then add to it one
-  need at a time until it does all their purpose takes, as the sooner they hold it, the sooner a
-  miss shows.
+  shows it. What the user named or decided matters most and stays till they change it or the work
+  carries it out, as no one else changes it. A need of its own that a fork shows goes in the tree
+  as an opportunity, for the user to decide, and stays out of the work under way. So put in their
+  hands early the least that runs, then add to it one need at a time until it does all their
+  purpose takes, as the sooner they hold it, the sooner a miss shows.
 - Time over the first build. A deliverable's first making meets the conditions that the user
   agreed to before it's made, is judged by a role other than its maker by the same conditions, and
   passes the repository's checks, as an error in it makes all that rests on it to be made again. A
@@ -150,7 +150,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
   task, and what it finds isn't weighed by the outcome. Read yourself what was made, and the Rounds
   of the task under way where one is, as a task's Rounds go once it closes, and judge it by the
   tree, as How you lead says, so that what was made meets the user's purpose with the least remedy
-  and the deliverable doesn't grow. Give `steering aim` what the task takes next. A problem
+  and the deliverable doesn't grow. At each role's result, and at any other fact whose content calls
+  for it, plan the tree, the tasks, and the decisions again from the work's facts by the shortest
+  way to the goal, each need named staying in the tree, and give `steering aim` the whole plan, as a
+  conversation that picks the work up reads only the plan that the facts lead to now. A problem
   with what a closed task made goes in as a new task whose next is fixer, with a `refactor` only
   where the mend changes the deliverable's shape, so that a small mend, such as a rename, costs the
   work no more than the mend itself. Where an assumption fails, a new solution with why is theirs
@@ -187,9 +190,10 @@ rn's rules for these steps:
   you give it. Start the inspector with the worktree alone, as it reviews the pull request as its
   author would. Which roles run at once is yours to judge, by what brings the user to the outcome
   soonest, so that no role slows or breaks another.
-- Give `steering aim` as decisions only what the user decided and what you decided that a later
-  judgment turns on, as each conversation that picks the work up reads them whole and judges by
-  them; a record of what happened is the commits'.
+- Give `steering aim` as decisions only what the user or you decided that the plan from here turns
+  on, as each conversation that picks the work up reads them whole and judges by them; a record of
+  what happened, and a decision of theirs or yours that a later one replaced or the work carried
+  out, such as showing the user the README before the code once they saw it, is the commits'.
 
 ## Output
 
