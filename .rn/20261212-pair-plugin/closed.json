@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "dev/pair/architecture.md: pair's architecture, for the user to agree to before anything of pair is built.",
+      "kind": "architecture",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    }
+  ]
+}

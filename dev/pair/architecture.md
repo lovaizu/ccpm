@@ -24,7 +24,9 @@ that any conversation on any of their computers goes on where the last one stopp
 
 pair is built by [the plugin guide](../../.claude/rules/plugin-development.md), and runs each piece
 of work through rn by [rn's own principles](../rn/architecture.md#principles). The principles below
-are what pair adds.
+are what pair adds. The user decided that pair stands in their place to rn, so pair passes on only
+the user's own word, and that decision is the reason for each rule of the guide or of rn that pair
+departs from. Each strategy that departs names the rule it departs from.
 
 - P1: only the user's own decisions reach the user
   - P1.1: pair settles a point of a piece of work itself where the user's words, their lessons, the
@@ -78,8 +80,8 @@ are what pair adds.
   - P5.1: pair gives a piece its request, its answers, and the user's words as its user's own
     input.
   - P5.2: pair makes nothing that a piece makes.
-  - P5.3: work that a piece's purpose doesn't need, and each need that the work turns up, becomes an
-    issue of its own in the repository where it lies, in that repository's form.
+  - P5.3: each need that no piece of work holds becomes an issue of its own in the repository where
+    it lies, in that repository's form.
   - P5.4: a need kept as an issue becomes a piece of its own only once the user says to start it.
 
 ### Concept model
@@ -184,30 +186,35 @@ Strategies:
   Intent: the user talks with one partner about all their work.\
   Over: the user talking with each session, as they found the sessions' questions hard to follow,
   and had one session relay them all.
-- Each piece run in a session of its own, apart from pair's conversation, rather than by following
-  rn's skill in that conversation, as the guide's
-  [A plugin that uses another](../../.claude/rules/plugin-development.md#a-plugin-that-uses-another)
-  has it. [P4.1, P4.5]\
-  Intent: pieces go on at once, each with its own context, and pair's conversation keeps room for
-  the talk with the user.\
+- Each piece run in a session of its own, with pair as its user, apart from pair's conversation.
+  This departs from the guide's
+  [A plugin that uses another](../../.claude/rules/plugin-development.md#a-plugin-that-uses-another),
+  which has the orchestrator follow the other plugin's skill in its own conversation. [P4.1, P4.5,
+  P5.1]\
+  Intent: pair talks with rn as the user would, from outside rn's run; pieces go on at once, each
+  with its own context; and pair's conversation keeps room for the talk with the user.\
   Over: rn's skill followed in pair's conversation, as one conversation runs one piece at a time,
   and its context would hold the talk of every piece.
 - Each point of a session weighed by the orchestrator against the user's purpose, their lessons,
-  the issue, and the repository's rules, and put to the user in their own terms, rather than as
-  given, as the guide's [Messages](../../.claude/rules/plugin-development.md#messages) has it.
-  [P1.1, P1.3]\
-  Intent: the one who knows the user and holds the whole decides what's theirs, and the user meets
-  each point in words they follow.\
+  the issue, and the repository's rules, and put to the user in their own terms. This departs from
+  the guide's [Messages](../../.claude/rules/plugin-development.md#messages), which has each point
+  put to the person as given. The user's answer still reaches the session word for word. [P1.1,
+  P1.3]\
+  Intent: a session's point comes to pair as to its user, and the one who knows the user and holds
+  the whole decides what's theirs, so that the user meets each point in words they follow, and the
+  session gets only the user's own word.\
   Over: each point passed on as the session put it, as the user found such points hard to follow.
 - Each word that rn takes from its user alone, such as that a try is enough or what to change,
-  given to the piece only as the user said it, as its user's own input, rather than only by the
-  user's own act, as the guide's
-  [The caller approves what is theirs](../../.claude/rules/plugin-development.md#the-caller-approves-what-is-theirs)
-  has it. [P1.4, P5.1]\
-  Intent: the user decided that pair stands in their place to rn, so the word stays the user's own,
-  carried word for word, while the user talks with one partner.\
-  Over: the user giving each such word to each piece themselves, as they would talk with every
-  session again, which pair is there to end.
+  given to the piece only as the user said it in pair's conversation, as its user's own input, and
+  each merge made by pair only on the user's word in that conversation. This departs from the
+  guide's
+  [The caller approves what is theirs](../../.claude/rules/plugin-development.md#the-caller-approves-what-is-theirs),
+  which counts such a point approved only by the caller's own act, and from rn, whose user merges
+  each pull request themselves. [P1.4, P1.5, P5.1]\
+  Intent: the word stays the user's own, carried word for word, while the user talks with one
+  partner.\
+  Over: the user giving each such word to each piece themselves, or merging each pull request
+  themselves, as they would talk with every session again, which pair is there to end.
 - Each request, each answer, and each word of the user's given to a session as its user's own
   input, through the sessions script. [P5.1]\
   Intent: rn takes each as its user's word, by its own steps, as it takes the user's.\
@@ -463,22 +470,36 @@ sequenceDiagram
   participant O as orchestrator
   participant N as sessions
   participant G as GitHub
-  N-->>O: a notice whose words name a need beyond its piece's purpose (Notice) [S4]
-  Note over U,O: A try, a lesson, or the user's words show such a need the same way
-  O->>G: looks in the need's repository for an open issue that asks the same (Issue) [P5.3]
-  alt an open issue asks the same [P5.3]
-    O->>U: the open issue that already holds the need [S4]
-  else none does [P5.3]
-    O->>U: the issue proposed, its repository, and its words in that repository's form [P1.5]
-    U->>O: agrees, rewords it, or drops it [P1.5]
-    opt agreed [P1.5]
-      O->>G: opens it (Issue) [S4]
-      opt the user says to start it [P5.4]
-        O->>O: starts it as a piece of its own, as S2 does [P5.4]
+  U->>O: names a need as they work [S4]
+  Note over U,O: A lesson or a note taken as a need comes the same way [P3.3]
+  alt a piece's session turned it up, or it lies within a piece's purpose [P5.2]
+    O->>N: gives that session the user's words as its user's input (Session) [P5.1]
+    Note over O,N: rn keeps the need on its list, and opens its issue at its end on the user's word [P5.2]
+  else no piece holds it [P5.3]
+    O->>G: looks in the need's repository for an open issue that asks the same (Issue) [P5.3]
+    alt an open issue asks the same [P5.3]
+      O->>U: the open issue that already holds the need [S4]
+    else none does [P5.3]
+      O->>U: the issue proposed, its repository, and its words in that repository's form [P1.5]
+      U->>O: agrees, rewords it, or drops it [P1.5]
+      opt agreed [P1.5]
+        O->>G: opens it (Issue) [S4]
+        opt the user says to start it [P5.4]
+          O->>O: starts it as a piece of its own, as S2 does [P5.4]
+        end
       end
     end
   end
 ```
+
+Strategies:
+
+- Each need that a piece holds left to that piece, which keeps it on its list and opens its issue
+  at its end on the user's word, as [rn's P2.2](../rn/architecture.md#principles) has it, and pair
+  opening an issue only for a need that no piece holds. [P5.2, P5.3]\
+  Intent: each need gets one issue, opened by the one that holds it.\
+  Over: pair opening an issue for each need that a session names, as rn would open a second issue
+  for the same need at its end.
 
 #### S5: what the user taught before, brought in once
 
