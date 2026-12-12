@@ -5,7 +5,6 @@
 ### Changed
 
 - A prompt that rn makes tells its AI what its result is for, and gives your values only where its AI decides in your place.
-- Each condition of a best practice that rn makes rests on a widely accepted guide of its kind or on what its people showed, not on one example.
 
 ## [0.16.0] - 2026-12-11
 
