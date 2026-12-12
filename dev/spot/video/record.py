@@ -78,6 +78,12 @@ KEY = 0.022
 # How long the card's gist holds in view before its option is pressed, in seconds: the question and
 # the recommended option's label, read once.
 CHOOSE = 2.6
+# How long an answer's gist, its opening words, holds in view once it arrives, in seconds, read once
+# as the camera drifts in on it.
+GIST = 2.8
+# How much of an answer the camera frames for its gist, from its top, in the page's pixels: its
+# first lines, which carry its conclusion.
+GIST_HEIGHT = 92
 # The video's colors: the dark page's ground, its ink, its muted ink, and spot's pink.
 GROUND, INK, MUTED, PINK = (18, 14, 17), (255, 255, 255), (205, 190, 198), (245, 116, 170)
 FONTS = Path("/usr/share/fonts/opentype/inter")
@@ -515,6 +521,33 @@ def last_said(thread):
     return thread.locator(":scope > ol > li").last
 
 
+def dismiss(rec):
+    """Closes spot's notice that the comment went, with its ×, as a user does once it's read, so
+    that it covers no answer or card that comes in the thread above it."""
+    close = rec.page.get_by_role("region", name="Notifications").get_by_role("button", name="Close")
+    close.first.wait_for()
+    rec.press(close.first)
+    close.first.wait_for(state="detached")
+
+
+def gist(rec, mod, name, thread):
+    """Scrolls the first lines of the answer of `name`, which carry its gist, to the middle of the
+    page, as a user scrolls to read them, since its thread lies low beside its line, where the
+    camera can't center them, then frames them and holds them until read once."""
+    steps = mod.works[name]["steps"]
+    text = [step["body"]["text"] for step in steps if "text" in step.get("body", {})][-1]
+    answer = thread.get_by_text(text[:30]).first
+    rec.page.evaluate("window.videoNudge(900)")
+    answer.evaluate("(element) => element.scrollIntoView({ block: 'center', behavior: 'smooth' })")
+    box, last = answer.bounding_box(), None
+    # The page scrolls smoothly, so the box is where it comes to rest once it ends.
+    while last is None or box["y"] != last["y"]:
+        rec.wait(0.1)
+        last, box = box, answer.bounding_box()
+    rec.look({**box, "height": min(box["height"], GIST_HEIGHT)}, move=1.0)
+    rec.wait(GIST)
+
+
 def comment_on(rec, target, text, below=170):
     rec.look(beside(rec, target, below))
     rec.wait(0.25)
@@ -595,7 +628,8 @@ def point(rec, mod):
     thread = thread_on(page, "line 7")
     thread.wait_for()
     rec.look(paragraph, thread)
-    rec.wait(0.7)
+    dismiss(rec)
+    rec.wait(0.2)
     said(rec, mod, "python", thread)
     rec.look(thread)
     rec.wait(1.5)
@@ -642,10 +676,10 @@ def fixed(rec, mod):
     line.wait_for()
     rec.look(line, page.get_by_text("pip install tidy", exact=True))
     rec.glow(line)
-    rec.wait(1.8)
+    rec.wait(1.6)
     said(rec, mod, "pick", thread)
     rec.look(line, last_said(thread))
-    rec.wait(2.0)
+    rec.wait(1.8)
 
 
 def no_wait(rec, mod):
@@ -664,17 +698,12 @@ def no_wait(rec, mod):
     thread = thread_on(page, "line 60")
     thread.wait_for()
     rec.look(line, thread)
-    rec.wait(0.3)
+    dismiss(rec)
     said(rec, mod, "read", thread)
     rec.wait(0.4)
     said(rec, mod, "read", thread)
-    answer = last_said(thread)
-    # The camera moves down over the answer as it arrives, its first sentence, which carries its
-    # conclusion, staying in view.
-    rec.look(answer, move=1.4)
-    rec.wait(0.6)
     mod.step("read")
-    rec.wait(0.3)
+    gist(rec, mod, "read", thread)
     rec.look(page.get_by_role("tree"))
     open_in_tree(rec, "README.md")
     block = page.locator("pre").get_by_text("tidy notes.txt")
@@ -683,7 +712,8 @@ def no_wait(rec, mod):
     folder = thread_on(page, "line 18")
     folder.wait_for()
     rec.look(row_of(page, "line 7"), folder)
-    rec.wait(0.8)
+    dismiss(rec)
+    rec.wait(0.3)
     # Line 7's work ends, so that the comment on line 18 starts.
     mod.step("pick")
     rec.wait(0.3)
@@ -692,10 +722,8 @@ def no_wait(rec, mod):
     said(rec, mod, "folder", folder)
     rec.wait(0.5)
     said(rec, mod, "folder", folder)
-    rec.look(last_said(folder), move=1.2)
-    rec.wait(0.6)
     mod.step("folder")
-    rec.wait(0.6)
+    gist(rec, mod, "folder", folder)
 
 
 def diff(rec, mod):
@@ -722,14 +750,12 @@ def diff(rec, mod):
     thread = thread_on(page, "line 7 of the new side")
     thread.wait_for()
     rec.look(added, thread)
+    dismiss(rec)
+    said(rec, mod, "diff", thread)
     rec.wait(0.5)
     said(rec, mod, "diff", thread)
-    rec.wait(0.6)
-    said(rec, mod, "diff", thread)
-    rec.look(last_said(thread), move=1.2)
-    rec.wait(0.5)
     mod.step("diff")
-    rec.wait(0.5)
+    gist(rec, mod, "diff", thread)
 
 
 def html(rec):
@@ -1001,7 +1027,9 @@ def encode(rec, work, out):
     # The whooshes peak on each cut: spot's name to the terminal, each scene, and the closing frame.
     cuts = [rec.named, *(at for at, _ in rec.headlines), rec.ending]
     sound = work / "sound.wav"
-    sounds.write(sound, sounds.soundtrack(length, cuts, rec.ending))
+    # The build runs under the last two scenes, from the first of them to the closing frame.
+    rising = rec.headlines[-2][0]
+    sounds.write(sound, sounds.soundtrack(length, cuts, rec.ending, rising))
     frames = ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS)]
     video = ["-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "24"]
     audio = ["-c:a", "aac", "-b:a", "160k"]

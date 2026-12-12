@@ -1,8 +1,9 @@
 """Makes the concept movie's sound design, which record.py lays under the video: an even beat of
-small hits and ticks that runs from the first frame, a whoosh that peaks on each cut, hits that
-quicken under a riser over the last scenes, and a heavy impact with a long tail on the closing
-frame, over a soft bed, so that no stretch falls silent. A press or an answer gets no sound, as the
-screen shows it. Each sound is synthesized here, so the video owes no one for it.
+small hits and ticks that runs from the first frame, a whoosh and a low drop on each cut, over which
+the beat dips so that the cut stands out, hits that quicken under a riser over the last scenes, and
+a heavy impact with a long tail on the closing frame, over a soft bed, so that no stretch falls
+silent. A press or an answer gets no sound, as the screen shows it. Each sound is synthesized here,
+so the video owes no one for it.
 """
 
 import wave
@@ -12,13 +13,13 @@ import numpy as np
 RATE = 44100
 # The beat, in seconds: 120 beats a minute, on which record.py also cuts each scene.
 BEAT = 0.5
-# How long before the closing frame the riser starts and the hits quicken, in seconds.
-RISE = 7.0
 # How long the whoosh swells before the cut it peaks on, and fades after it, in seconds.
-SWELL, FALL = 0.55, 0.4
+SWELL, FALL = 0.55, 0.5
+# How far the beat dips around each cut, as a share of its level, so that the whoosh stands out.
+DIP = 0.3
 # The levels of each layer, as gains of a full-scale sound, so that the ticks stay under the scenes,
-# the whooshes and the riser lie above them, and the impact rings loudest.
-BED, TICK, HIT, WHOOSH, RISER, IMPACT = 0.06, 0.16, 0.28, 0.55, 0.45, 0.95
+# the whooshes, their drops, and the riser lie above them, and the impact rings loudest.
+BED, TICK, HIT, WHOOSH, DROP, RISER, IMPACT = 0.05, 0.08, 0.15, 0.8, 0.45, 0.5, 0.95
 # The frames of the shaped noise, in samples.
 FRAME, HOP = 2048, 512
 
@@ -83,14 +84,24 @@ def whoosh():
     return peaked(sound)
 
 
-def riser():
-    """Noise and a tone that climb together to the closing frame."""
-    t = times(RISE)
-    climb = (t / RISE) ** 2
-    band = lambda at: 300 * 20 ** ((at / RISE) ** 1.5)
-    air = peaked(shaped(RISE, band, 0.7, lambda at: (at / RISE) ** 2))
-    pitch = 110 * 2 ** (3 * climb)
-    tone = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * climb * 0.35
+def drop():
+    """A low tone that falls away from the cut, which gives the whoosh its weight."""
+    t = times(0.6)
+    pitch = 45 + 70 * np.exp(-t / 0.12)
+    sound = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * np.exp(-t / 0.22)
+    sound *= np.minimum(t / 0.01, 1.0)
+    return np.stack([sound, sound], axis=1)
+
+
+def riser(seconds):
+    """Noise and a tone that climb together over `seconds` to the closing frame, heard from their
+    start and swelling all the way."""
+    t = times(seconds)
+    climb = t / seconds
+    band = lambda at: 300 * 20 ** ((at / seconds) ** 1.5)
+    air = peaked(shaped(seconds, band, 0.7, lambda at: 0.25 + 0.75 * (at / seconds) ** 1.5))
+    pitch = 110 * 2 ** (3 * climb**1.5)
+    tone = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * (0.25 + 0.75 * climb**1.5) * 0.35
     return peaked(air + np.stack([tone, tone], axis=1))
 
 
@@ -132,17 +143,18 @@ def lay(track, sound, at, gain):
     track[start:end] += sound[: end - start] * gain
 
 
-def hits(closing):
+def hits(closing, rising):
     """When each hit of the beat plays until `closing`, how hard, and how loud: on each beat, then
-    quickening under the riser to each half and each quarter of it, and swelling with it."""
-    rising = closing - RISE
+    from `rising` quickening under the riser to each half and each quarter of it, and swelling with
+    it."""
+    span = closing - rising
     quarter = 0
     while quarter * BEAT / 4 < closing - 1e-6:
         at = quarter * BEAT / 4
         # Each beat's quarters, of which the hits take every fourth, then every second, then all.
-        every = 4 if at < rising else 2 if at < closing - RISE / 2 else 1
+        every = 4 if at < rising else 2 if at < rising + span * 0.55 else 1
         if quarter % every == 0:
-            swell = 1.0 + max(at - rising, 0.0) / RISE
+            swell = 1.0 + 1.5 * max(at - rising, 0.0) / span
             yield at, (1.0 if quarter % 4 == 0 else 0.7), swell
         quarter += 1
 
@@ -158,18 +170,34 @@ def ticks(until):
                 yield at + quarter * BEAT / 4, rng.uniform(0.3, 0.6)
 
 
-def soundtrack(length, cuts, closing):
-    """The sound design of a video of `length` seconds, which cuts at each second of `cuts` and
-    shows its closing frame at `closing`, as stereo samples at RATE."""
+def dips(length, cuts):
+    """The beat's level over the video, which dips around each cut and comes back after it."""
+    t = times(length)
+    level = np.ones(len(t))
+    for cut in cuts:
+        into = np.clip((t - (cut - SWELL)) / SWELL, 0, 1)
+        out = np.clip((t - cut) / FALL, 0, 1)
+        level = np.minimum(level, 1 - (1 - DIP) * np.where(t < cut, into, 1 - out))
+    return level[:, None]
+
+
+def soundtrack(length, cuts, closing, rising):
+    """The sound design of a video of `length` seconds, which cuts at each second of `cuts`, starts
+    its last scenes at `rising`, and shows its closing frame at `closing`, as stereo samples at
+    RATE."""
     track = np.zeros((int(length * RATE), 2))
+    beat = np.zeros_like(track)
+    for at, accent, swell in hits(closing, rising):
+        lay(beat, hit(accent), at, HIT * swell)
+    for at, accent in ticks(rising):
+        lay(beat, tick(accent), at, TICK)
+    track += beat * dips(length, [cut for cut in cuts if cut < closing])
     lay(track, bed(length), 0.0, BED)
-    for at, accent, swell in hits(closing):
-        lay(track, hit(accent), at, HIT * swell)
-    for at, accent in ticks(closing - RISE):
-        lay(track, tick(accent), at, TICK)
     for cut in cuts:
         lay(track, whoosh(), cut - SWELL, WHOOSH)
-    lay(track, riser(), closing - RISE, RISER)
+        if cut < closing:
+            lay(track, drop(), cut, DROP)
+    lay(track, riser(closing - rising), rising, RISER)
     lay(track, impact(length - closing + 0.5), closing, IMPACT)
     peak = np.abs(track).max()
     return np.tanh(track / peak * 1.2) / np.tanh(1.2) * 0.89

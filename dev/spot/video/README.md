@@ -14,15 +14,15 @@ review page."
 
 | Headline | Benefit | On screen | Seconds |
 | --- | --- | --- | --- |
-| Point at the line | No telling which line you mean | `README.md`, which Claude Code wrote, opens from the file tree as it reads. A press on line 7, which doesn't say which Python tidy needs, opens the comment form beside it, and the sent comment shows Doing and Claude Code's first word, which glows. The camera zooms in on line 7, then its thread. | 6 |
+| Point at the line | No telling which line you mean | `README.md`, which Claude Code wrote, opens from the file tree as it reads. A press on line 7, which doesn't say which Python tidy needs, opens the comment form beside it, and the sent comment shows Doing and Claude Code's first word, which glows. A press on its × closes spot's notice that the comment went. The camera zooms in on line 7, then its thread. | 6 |
 | Talk beside it | The talk stays by the line, not in the terminal | Claude Code's choice card comes in line 7's thread and glows. The camera holds on its question and on 3.11 or later, the option it recommends, and a press answers it, after which Claude Code's next word glows in the thread. | 7 |
-| Fixed right there | No hunting for whether Claude Code fixed it | Line 7 turns into "tidy needs Python 3.11 or later. Install it with pip:" on the page with no reload, and glows, then Claude Code's word of what it changed glows in the thread. The camera zooms in on line 7 and its thread. | 5 |
-| No waiting | Findings go out as you find them, waiting for no answer or turn's end | While line 7's work still shows Doing, a comment on line 60 of `src/tidy/cli.py` shows Doing at once, its answer arriving as the camera moves over its first sentence, then Done. A comment on line 18 of `README.md` shows Waiting while line 7's row still shows Doing, as it waits for the work on its file, then Doing, its answer, and Done. | 12 |
-| Point at the diff too | You review a pull request's diff the same way, with no wait for a PR review | A press of PR switches the page to the pull request that adds `--tabs`. In `src/tidy/cli.py`'s diff, a press on the added line 7, `TAB_WIDTH = 4`, opens the comment form, and the thread beside it shows Doing, Claude Code's first word, and its answer, each glowing. | 6 |
+| Fixed right there | No hunting for whether Claude Code fixed it | Line 7 turns into "tidy needs Python 3.11 or later. Install it with pip:" on the page with no reload, and glows, then Claude Code's word of what it changed glows in the thread. The camera zooms in on line 7 and its thread. | 4 |
+| No waiting | Findings go out as you find them, waiting for no answer or turn's end | While line 7's work still shows Doing, a comment on line 60 of `src/tidy/cli.py` shows Doing at once, then its answer and Done, and the page scrolls the answer up for the camera to hold on its first sentence. A comment on line 18 of `README.md` shows Waiting while line 7's row still shows Doing, as it waits for the work on its file, then Doing, its answer, and Done, and the camera holds on its first sentence. A press on its × closes each comment's notice as it shows, so that it covers no answer. | 16 |
+| Point at the diff too | You review a pull request's diff the same way, with no wait for a PR review | A press of PR switches the page to the pull request that adds `--tabs`. In `src/tidy/cli.py`'s diff, a press on the added line 7, `TAB_WIDTH = 4`, opens the comment form, and the thread beside it shows Doing, Claude Code's first word, and its answer, each glowing, and the camera holds on the answer's first two sentences. | 9 |
 | Point at it as you see it | You review slides and figures by their look | `docs/slides.html` opens as the browser shows it. On its Try it slide, Point picks the command block, and the comment form, which spot opened for lines 31-32, glows. The camera zooms in on the slide and the form. | 6 |
 | Read it in your language | You review in the language you read | A press of Translate turns `docs/design.md` from Japanese into English, its command as written, and its heading glows. The camera zooms in on the file's text. | 4 |
 
-Closing message, from 51 to 57 seconds: the two commands that install spot, under its name and
+Closing message, from 57 to 63 seconds: the two commands that install spot, under its name and
 its line "Comment on any line. Claude Code takes it from there."
 
 ## Sound
@@ -30,9 +30,9 @@ its line "Comment on any line. Claude Code takes it from there."
 | Plays at | Sound | Comes from | License |
 | --- | --- | --- | --- |
 | The whole video | A soft bed of air and a low hum | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
-| From the first frame to the closing message | Small hits on an even beat, with typing ticks between | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
-| Each cut, from spot's name on | A whoosh that peaks on the cut | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
-| The last scenes | Hits quickening under a riser | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
+| From the first frame to the last scenes | Small hits on an even beat, with typing ticks between | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
+| Each cut, from spot's name on | A whoosh that peaks on the cut, with a low drop, while the beat dips | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
+| The last two scenes | Hits quickening under a riser | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
 | The closing message | A heavy impact with a long tail | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
 
 ## Make it again
