@@ -37,9 +37,10 @@
   "tasks": [
     {
       "id": "012",
-      "task": "Take pair's CI agent into dev/pair/architecture.md as the user agreed to it, with only its decisions and why each: the watch of each open pull request's CI by gh queries every five minutes or so, widened where GitHub's rate limit runs low, waking the CI agent only for a new failure; the CI agent finding each cause from CI's records and mending it in a worktree and pull request of its own from the failure's branch, leaving a failure the pull request's plan expects; pair checking that pull request and merging it itself; the rn session that drives the failing pull request given no mend.",
+      "task": "Take pair's CI agent into dev/pair/architecture.md as the user agreed to it, with only its decisions and why each: the watch of each open pull request's CI by gh queries every five minutes or so, widened where GitHub's rate limit runs low, waking the CI agent only for a new failure; the CI agent finding each cause from CI's records and mending it in a worktree and pull request of its own, cut from and into the failure's branch, leaving a failure the pull request's plan expects; pair checking that pull request and merging it itself; the rn session that drives the failing pull request given no mend.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content"
     },
     {
       "id": "013",
@@ -49,7 +50,7 @@
     },
     {
       "id": "014",
-      "task": "Write pair's CI agent, its agent's entry and its part, and the orchestrator's steps for it, as dev/pair/architecture.md decides: the CI agent finds a failure's cause from CI's records and mends it in a worktree and pull request of its own from the failure's branch, or says what the records don't show, and leaves a failure the pull request's plan expects; the orchestrator keeps the watch running, starts the CI agent on a new failure, checks its pull request and merges it.",
+      "task": "Write pair's CI agent, its agent's entry and its part, and the orchestrator's steps for it, as dev/pair/architecture.md decides: the CI agent finds a failure's cause from CI's records and mends it in a worktree and pull request of its own, cut from and into the failure's branch, or says what the records don't show, and leaves a failure the pull request's plan expects; the orchestrator keeps the watch running, starts the CI agent on a new failure, checks its pull request, merges it, and tells the rn session of the failing branch to take it in.",
       "kind": "prompt",
       "refactor": "refactor-doc"
     },
@@ -79,7 +80,7 @@
     "The first need is that a new conversation or another machine picks the relay up where it stopped, with the user's knowledge, as the user wants the relay reproducible, with stop and resume.",
     "dev/pair/architecture.md holds only decisions and why, as the user's standard and #215 say: nothing by default, only what doesn't change, such as purpose, intent, why, and policy; behavior is shown by the code and tests. Behavior, flows written out step by step, and principles repeated as strategies are cut.",
     "pair takes in a CI agent within this work, as the user asked: \"CI対応サブエージェント、毎回説明してるの、めんどいのではやくpairに入れて欲しいんだけど\". The role lies in its agent's definition, so it runs without being explained each time.",
-    "The CI agent mends a failure in a worktree and a pull request of its own, from the failure's branch; pair checks that pull request (\"専用エージェントが直す、原因のブランチからPRだけ作って、あなたが確認してOKならマージしたらいいでしょ\"). The rn session that drives the failing pull request gets no mend (\"直しも別でやってね\"). pair merges each such pull request itself once it has checked it (\"CIエラーはマージまでpairでやって\"), in place of the user merging it; how it merges where main's ruleset asks for an approving review is being settled with the user.",
+    "The CI agent mends a failure in a worktree and a pull request of its own, from the failure's branch; pair checks that pull request (\"専用エージェントが直す、原因のブランチからPRだけ作って、あなたが確認してOKならマージしたらいいでしょ\"). The rn session that drives the failing pull request gets no mend (\"直しも別でやってね\"). The CI agent's pull request is cut from the failing pull request's branch and targets that branch, and pair merges it once it has checked it; as it doesn't target main, main's ruleset and its approving review don't apply. pair then tells the rn session of that branch that the mend was merged, so it takes it in (\"CIエラーはマージまでpairでやって\", \"サブエージェントがCIエラー検知したら、起因ブランチからPR作って、原因調査と対応して、pairが確認してマージ、シンプルな話では？\").",
     "pair watches the CI of each open pull request every five minutes or so, by gh queries that use no model, and wakes the CI agent only for a new failure; it watches GitHub's rate limit left and widens the interval where little is left (\"５分おきぐらいじゃだめなの？\", \"上限に当たらない程度にモニタリングしてね\").",
     "The CI agent finds each cause as a fact from CI's records, never a guess, and says so where the records don't show it; it mends no failure that the pull request's plan expects, such as a dist mismatch waiting on another pull request.",
     "The CI agent's design is what the user agreed to in the four points above, so dev/pair/architecture.md takes it in before it's built, with no new agreement asked.",
