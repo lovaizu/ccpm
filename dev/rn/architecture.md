@@ -19,8 +19,10 @@ everything else thoroughly.
 
 - P1: the goal reached earliest
   - P1.1: each piece of work aims at one need, the one the user agrees to first.
-  - P1.2: where the user chooses a prototype, the least that runs goes to them before the design
-    rests on it, and the work keeps it and grows it into the product.
+  - P1.2: the least that runs, through every kind of deliverable that the need takes, goes to the
+    user before anything more is made, after only the deliverables they chose to see first; a
+    prototype that the user chooses in the requirements is that least, in their hands before the
+    design rests on it, and the work keeps it and grows it into the product.
   - P1.3: a mend of a problem, once weighed, starts at once, with no new Rounds.
   - P1.4: the hearing, the tree, and the questions grow with what the request leaves open: a
     request whose state wanted is settled takes few questions, and its tree is one branch.
@@ -138,8 +140,9 @@ Strategies:
   Intent: what rests on it waits for their word, from any conversation.
 - The work's own flow, the stages that the user decides at the hearing, kept in the steering, and
   the stage the work stands in kept within it from the hearing on, moved on to the flow's next
-  stage by scripts alone once the stage's tasks are done and, where the stage ends with the user's
-  word, once they give it. [P8.1, P8.3, P5.2]\
+  stage by scripts alone once the stage has no task left and the user has given their word on
+  each of its deliverables that they chose to see, or on the stage itself where it ends with their
+  word. [P8.1, P8.3, P5.2, P2.6]\
   Intent: the work's files alone say at every point which stages the work takes, where it stands
   among them, and what waits for the user, and a new target decides its flow anew.
 - Each decision of the work's talk kept in a line. [P2.1]\
@@ -422,10 +425,10 @@ sequenceDiagram
         E->>E: tries it there as its people would, and names for each condition what's good or what would make it good [P3.2]
         E-->>O: ends, with the Round judged (Round) [P5.2]
         alt the evaluator found nothing to weigh [P5.3]
-          H->>S: closes the task as completed, with its Rounds and Fixes, and moves the work to the next stage of its flow once its stage has no task left (Steering, Task, Round, Fix, Stage) [P8.3]
+          H->>S: closes the task as completed, with its Rounds and Fixes (Steering, Task, Round, Fix) [P5.3]
         else
           H->>S: moves the task on to the orchestrator's weighing of what was found (Steering) [P5.3]
-          O->>S: weighs the judged Round, and takes in each remedy that the measure keeps as a decision, and what the task takes next, a task whose Round holds closed as completed (Round, Steering, Task, Stage) [P3.3]
+          O->>S: weighs the judged Round, and takes in each remedy that the measure keeps as a decision, and what the task takes next, a task whose Round holds closed as completed (Round, Steering, Task) [P3.3]
         end
       end
     end
@@ -441,6 +444,10 @@ sequenceDiagram
     O->>U: what was done, the stage of the work's flow it stands in, the tasks left, and each change to them with why [P2.3]
     opt a deliverable the user chose to see [P2.6]
       O->>U: the deliverable, and the next task waits for their word [P2.6]
+      U->>O: their word on it [P2.6]
+    end
+    opt the task was the design's last [P8.3]
+      O->>S: moves the work to the next stage of its flow, refused while a deliverable of the design that the user chose to see waits for their word (Steering, Stage) [P8.3, P2.6]
     end
   end
   opt the work's flow takes development and tests [P8.2]
