@@ -22,7 +22,8 @@
       "id": "005",
       "task": "Merge origin/main, which now holds #244 (a Stop or a Resolve stops a comment's work while it starts or waits too), into the branch, keeping both intents: resolve the conflict in plugins/spot/CHANGELOG.md with every line of both sides under one Unreleased heading, and see that the works the mod still runs, which it passes as SPOT_WORKING, leave out each work that #244's Stop or Resolve ended, so the unit tests pass.",
       "kind": "code",
-      "next": "fixer"
+      "next": "fixer",
+      "entry": "01-fix"
     }
   ],
   "decisions": [
