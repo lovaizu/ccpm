@@ -3,7 +3,9 @@
 ## User stories
 
 - S1: the user wants what they asked for, as they mean it, working for the one need they agree to
-  first, early, asking in their own words, and to decide what happens to each need left.
+  first, early, asking in their own words, through the stages of development they choose for it as
+  it starts, knowing at every point which of them it stands in, and to decide what happens to each
+  need left.
 - S2: the user wants to stop rn's work and go on with it later, in any conversation, losing nothing.
 - S3: the user wants to call rn's work off and have nothing of it stay on their computer or on
   GitHub.
@@ -73,7 +75,8 @@ everything else thoroughly.
   - P8.1: each piece of work, on one branch and one pull request, is offered the basic flow of
     hearing, requirements, design, development and tests, refactoring, and inspection, in that
     order, and at the hearing the user decides which stages it takes and which it skips, such as
-    starting at the design, or making a prototype or not.
+    starting at the design, or making a prototype or not; a target added to the same work after
+    the inspection takes a flow of its own, decided at a hearing of its own.
   - P8.2: the user tries the work in each of two stages that its flow takes: in the requirements,
     whether it asks for the right thing, and after development and tests, whether it's enough.
   - P8.3: the flow that the user decides is kept as the work's own, with the stage the work stands
@@ -99,8 +102,8 @@ everything else thoroughly.
   it stands in says where the work is within it.
 - Task\
   One thing to do for the solution that the work aims at, within one stage, which changes one
-  deliverable, or in the refactoring, the pull request's deliverables of one kind, and goes once
-  it's done.
+  deliverable, or in the requirements, the architecture and the prototype together, or in the
+  refactoring, the pull request's deliverables of one kind, and goes once it's done.
 - Deliverable\
   One file or folder that the work makes for the people, of one kind.
 - Best practice\
@@ -110,8 +113,9 @@ everything else thoroughly.
   One making of a deliverable, judged by one who didn't make it where its stage asks for it, or one
   refactoring of the deliverables of one kind.
 - Fix\
-  One mend of a deliverable whose Rounds are over, to a problem once weighed. It holds
-  the problem in the words that raised it, and what the mend gave.
+  One mend, to a problem once weighed, of each deliverable that the problem reaches among those
+  that one task made, once its Rounds are over, such as both the architecture and the prototype in
+  the requirements. It holds the problem in the words that raised it, and what the mend gave.
 
 Strategies:
 
@@ -161,7 +165,7 @@ Strategies:
 - What the Rounds leave at the limit weighed by the orchestrator, and mended by a fixer or left.
   [P3.3]\
   Intent: the user is asked only what's theirs to decide.
-- Each Fix kept beside the deliverable's Rounds, with the problem in the words that raised it.
+- Each Fix kept beside its task's Rounds, with the problem in the words that raised it.
   [P6.1]\
   Intent: a pick-up finds a Fix under way and starts it again on the same problem.
 
@@ -180,7 +184,7 @@ Strategies:
 - evaluator (prompt)\
   Checks, as the people, whether a deliverable reaches their aim.
 - fixer (prompt)\
-  Mends a deliverable whose Rounds are over, to a problem once weighed.
+  Mends each deliverable that a problem once weighed reaches, once its Rounds are over.
 - refactorer (prompt)\
   Refactors the pull request's deliverables of one kind by the best practices of that kind,
   keeping what they do and mean.
@@ -248,8 +252,8 @@ Strategies:
   Intent: the user reads rn in their own language, and others read the repository in its own.
 - The requirements made by one generator, with no evaluator: the architecture, and where the user
   chose a prototype, the prototype with it, as the two can't be made apart. The user reads the
-  architecture and tries the prototype, a new fixer mends both on what they find, and the stage
-  ends once the user agrees that it meets what they ask. [P3.2, P8.2, P1.2]\
+  architecture and tries the prototype, a new fixer mends both in one Fix on what they find, and
+  the stage ends once the user agrees that it meets what they ask. [P3.2, P8.2, P1.2]\
   Intent: the user, who reads the requirements whole to agree to them, reads them first, as an
   evaluator before them adds a reading they make anyway, and what's unknown is settled by their
   try before the design rests on it.
@@ -260,10 +264,10 @@ Strategies:
   prototype made for speed goes through the design before it's built on.
 - The evaluator given the deliverable and its best practice, never what rn meant. [P3.2]\
   Intent: it meets only what the people would meet.
-- The refactoring, once the user says the work is enough, over the whole pull request kind by
-  kind, a new refactorer for each kind, with no evaluator: code by the best practices of software
-  design, test design, code, test implementation, and code refactoring, and a document by its
-  kind's best practice and the document refactoring best practice. [P3.1]\
+- The refactoring, once the stage before it in the work's flow ends, over the whole pull request
+  kind by kind, a new refactorer for each kind, with no evaluator: code by the best practices of
+  software design, test design, code, test implementation, and code refactoring, and a document by
+  its kind's best practice and the document refactoring best practice. [P3.1]\
   Intent: making and refactoring stay apart, as their practice has it, every part of the pull
   request, what was made for speed among it, meets the practices once it's whole, and the user
   tries what the deliverables do, which a refactoring keeps.
@@ -395,7 +399,7 @@ sequenceDiagram
       O->>U: the architecture to read, and the prototype, where there's one, with how to try it [P3.2]
       U->>O: /rn:ty, or /rn:gm with what to change [P8.2]
       alt /rn:gm with what to change [P1.3]
-        O->>S: weighs the problem against the deliverable, and starts the Fix, with the problem in the user's words (Fix) [P4.1]
+        O->>S: weighs the problem against the architecture and the prototype, and starts one Fix of each of them that it reaches, with the problem in the user's words (Fix) [P4.1]
         O->>F: starts one with the Fix (Fix) [P5.1]
         F-->>O: ends, mended, or with a point for the orchestrator to weigh (Fix) [P5.2]
       else /rn:ty [P8.2]

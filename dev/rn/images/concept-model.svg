@@ -97,7 +97,7 @@
   <text class="label small halo start" x="664" y="450">1..*</text>
   <path class="line" d="M840,120 L840,460"/>
   <text class="label halo start" x="850" y="400">takes</text>
-  <text class="label small halo start" x="850" y="140">1</text>
+  <text class="label small halo start" x="850" y="140">1..*</text>
   <text class="label small halo start" x="850" y="452">*</text>
   <path class="line" d="M570,460 L570,320"/>
   <text class="label halo end" x="560" y="395">judges by</text>
