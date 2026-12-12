@@ -20,7 +20,7 @@
               "The change holds only purpose, intent, reason, and policy, with nothing trivial in it."
             ],
             "target": true,
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
