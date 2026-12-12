@@ -17,6 +17,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Bring the decision on the page server's port in dev/spot/architecture.md to the range that the user agreed: the server listens on the first free port of 7531 to 7540, and on a free port that the system gives only where all ten are in use, so that the user publishes the range to the host of a sandbox once and opens every page they run at once there; SPOT_PORT still fixes one port, and a server started again for a page left open takes the kept port alone.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
