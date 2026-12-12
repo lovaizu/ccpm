@@ -40,7 +40,9 @@
       "id": "016",
       "task": "Take into dev/pair/architecture.md, with only its decisions and why each, pair's restart of a piece's session whose context runs large: at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood, stopping no other work and never mid-turn, as the steering's decision holds the user's words.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "017",
@@ -52,7 +54,8 @@
       "id": "013",
       "task": "Make, by TDD with unit tests under dev/pair, the watch of each open pull request's CI as dev/pair/architecture.md decides: gh queries with no model every five minutes or so, the interval widened where GitHub's rate limit runs low, and a notice to pair's conversation only for a new failure, so that pair starts the CI agent.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content"
     },
     {
       "id": "014",

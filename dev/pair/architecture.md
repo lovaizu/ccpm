@@ -50,6 +50,9 @@ the reason for each departure from the guide or rn, which the strategy that depa
   - P2.4: a piece runs in one session on one computer at a time.
   - P2.5: a piece moves to another computer only on the user's word, and only once all it made lies
     where every computer reaches it.
+  - P2.6: a piece's session whose context runs large starts anew only while it waits at a turn's
+    end, and goes on from where it stood, with no other piece held up and nothing asked of the
+    user.
 - P3: the user's knowledge, in words they agreed to
   - P3.1: pair draws a lesson out of each correction and each wish that the user voices, and
     proposes it then, with the case that taught it and why.
@@ -102,7 +105,8 @@ the reason for each departure from the guide or rn, which the strategy that depa
 - Session\
   One conversation of Claude Code that runs rn on a piece, with pair as its user.
 - Notice\
-  That a session waits on its user, so that pair hears of it without looking.
+  That a session waits on its user, or that its context runs large, so that pair hears of it
+  without looking.
 - Computer\
   One of the user's computers, where sessions run and the private repository is cloned.
 - Issue\
@@ -158,7 +162,8 @@ Strategies:
   Holds the notices that pair's conversation waits on, and how each session and each worktree, a
   mend's among them, runs on this computer with herdr or with Claude Code alone.
 - notice (hook)\
-  Makes each turn's start and end in a piece's session known, on every run.
+  Makes each turn's start and end in a piece's session known, with the context that the session
+  uses at each end, on every run.
 - guard (hook)\
   Keeps each write into the private repository to the records script.
 - CI watch (script)\
@@ -206,6 +211,29 @@ Strategies:
   Over: an instruction to each session to tell pair, as a long session can lose it to compaction;
   pair looking at each session in turn, as the relay session found a question only when it next
   looked; herdr's state of each session, as only a user with herdr has it.
+- A session's context taken at each turn's end from Claude Code's transcript of the session, as
+  its last reply records it, and carried to pair with the notice of that end. [P2.6, P4.2]\
+  Intent: pair knows each session's context at the moment it could restart it, with herdr or
+  without, and spends no turn looking.\
+  Over: the status line that the relay read every five minutes, as it's the user's own setting,
+  shown only on a screen that only herdr lets pair read; the hook's own input, as Claude Code gives
+  it the context's size, not its use.
+- A context taken as large past 300k tokens, the line at which the relay restarted sessions, as
+  the sessions script judges it. [P2.6]\
+  Intent: the session starts anew at a pause, well before Claude Code compacts it of itself.\
+  Over: Claude Code's own compaction, as it comes when the context fills, mid-turn too, and keeps
+  only its summary of the talk, while rn's stop and start go on from what rn kept of where the
+  piece stood.
+- A session whose context runs large restarted by the orchestrator through the sessions script, on
+  the notice of a turn's end that waits, by rn's stop, a clear of its context, then rn's start,
+  each given once the turn before it has ended, and before any other word reaches the session.
+  [P2.6, P4.3, P5.1]\
+  Intent: the session goes on from where rn kept it, the restart cuts no turn short, each word
+  that pair has for it reaches the session that goes on, and pair's talk and the other pieces go
+  on meanwhile.\
+  Over: a restart at any turn's end, as a turn that ends with work in flight goes on once that
+  work ends; the orchestrator giving each of the three words, as it would spend a turn on each and
+  could give one mid-turn.
 - How sessions run held by the sessions script alone. [P4.4]\
   Intent: pair works the same with herdr and without it, and a change to either touches one part.
 - Each try and each whole read of a pull request handed to a new evaluator. [P1.6, P4.5]\
@@ -393,8 +421,8 @@ dev/pair/                             what only pair's developers use
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
 | Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each note that Claude Code keeps, and each lesson and each piece's record that each earlier version of pair wrote. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
-| Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, a lesson kept, a need kept as an issue, earlier notes brought in, a new CI failure of an open pull request mended and merged with nothing asked of the user, and the work stopped and picked up on another computer. |
+| Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, a lesson kept, a need kept as an issue, earlier notes brought in, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, and the work stopped and picked up on another computer. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
