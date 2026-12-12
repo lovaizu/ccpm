@@ -76,6 +76,24 @@
       "kind": "architecture",
       "refactor": "refactor-doc",
       "closed": "canceled"
+    },
+    {
+      "id": "011",
+      "task": "Make spot's architecture document, dev/spot/architecture.md, again by #240's architecture best practice and its template at 8bd35773c, judged by the same, then refactor it by #240's refactor-doc at 8bd35773c, as a trial of them.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "canceled"
+    },
+    {
+      "id": "013",
+      "task": "Keep spot's E2E records, the Playwright trace and test results, as a CI artifact when the E2E fails, in .github/workflows/tests.yml and nightly.yml, only on failure and for a short time.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
     }
   ]
 }

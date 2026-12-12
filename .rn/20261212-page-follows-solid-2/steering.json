@@ -25,17 +25,15 @@
       "task": "Build the three by dev/spot/architecture.md's decisions on them: each piece of the page's state in one place, session.ts handing each server event as decided, and features/file and features/diff depending one way with their shared parts taken out; each held by unit tests, and plugins/spot/dist built.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
+      "evaluated": 2,
+      "next": "fixer"
     },
     {
-      "id": "011",
-      "task": "Make spot's architecture document, dev/spot/architecture.md, again by #240's architecture best practice and its template at 8bd35773c, judged by the same, then refactor it by #240's refactor-doc at 8bd35773c, as a trial of them.",
+      "id": "012",
+      "task": "Write spot's architecture document, dev/spot/architecture.md, and its figures in dev/spot/images, anew from a blank page, by the architecture best practice and template of main's plugins/rn/domain/best-practices/, from the work's purpose, its agreed decisions, and the repository's facts (code and settings); then judged, mended, and refactored by main's refactor-doc.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -63,7 +61,10 @@
     "The relay said on 2026-12-12: the three added needs' code goes on now without waiting for #240, as the content of their design stands as agreed with the user, and only the architecture document's form waits for #240's refactor-doc fix.",
     "The user asked on 2026-12-12 「本物を使う必要あるの？」: the page's unit tests that wait on the real clock for a link that ends or a reconnect (about 2 seconds each, 25 of spot's 108 seconds in main's CI) use a fake clock in place of setTimeout, Date and the like, keeping what each expects, as a unit test checks logic, not time; done within the rework of session.ts.",
     "The relay said on 2026-12-12, from the user's 「成果物のBPを一度通したら、テンプレとかあるから普通に文量は減るのでは？」: spot's architecture document is made again by rn's usual flow, a generator and an evaluator by #240's architecture best practice and template, then refactored by #240's refactor-doc, all at 8bd35773c from #240's worktree; no instruction aimed at the result is added, the added needs' code goes on meanwhile, and each role's judgments and reasons go to the relay once done.",
-    "The relay said on 2026-12-12 that #240 (PR #248) is in main: the best practices are read from main's checkout, /Users/kiyo/work/lovaizu/ccpm/plugins/rn/domain/best-practices/, the same as #240 at 8bd35773c for architecture and refactor-doc, as #240's worktree goes."
+    "The relay said on 2026-12-12 that #240 (PR #248) is in main: the best practices are read from main's checkout, /Users/kiyo/work/lovaizu/ccpm/plugins/rn/domain/best-practices/, the same as #240 at 8bd35773c for architecture and refactor-doc, as #240's worktree goes.",
+    "The user said on 2026-12-12 「１回捨てて書き直したら？」: spot's architecture document is thrown away and written anew from a blank page; the generator gets only the steering (purpose and agreed decisions), the repository's facts, and main's architecture best practice and template, not the current document, which it may read to check facts but whose sentences and structure it doesn't carry over; then the evaluator, fixer, and refactorer as usual, no instruction aimed at the result, and each role's judgments and reasons go to the relay once done.",
+    "The user said on 2026-12-12 「それより、spot本体と記事を優先して」: spot is released once its open issues close, and the article comes after; in #227, first the E2E failure at pr-diff.spec.ts:145 is found and fixed, then the added needs' code is finished, and the architecture document's writing anew waits until both are done, stopped at a good break if running; progress goes to the relay at each break.",
+    "The relay corrected on 2026-12-12: CI's keeping of the E2E's records is made by the CI agent in a pull request of its own, not in #227; #227 doesn't chase the failure at pr-diff.spec.ts:145 further and goes on to finish the added needs' code."
   ],
   "rn": "0.16.0"
 }
