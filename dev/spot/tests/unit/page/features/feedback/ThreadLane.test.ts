@@ -29,7 +29,7 @@ async function show(): Promise<HTMLElement> {
               return threadsOn("README.md", false);
             },
             elementOf: (thread: Thread) => thread.lines?.end ?? 0,
-            topOf: (element: number) => element * 20,
+            topPxOf: (element: number) => element * 20,
             open: undefined,
             onOpen: () => {},
             form: undefined,

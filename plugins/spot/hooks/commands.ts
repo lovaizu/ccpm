@@ -113,7 +113,6 @@ const TABLE: Readonly<Record<string, Route>> = {
   clear: { to: "slash", name: "clear" },
 };
 
-/** Gives the route of the command, or undefined where the table has none of that name. */
 export function routeOf(command: string): Route | undefined {
   return Object.hasOwn(TABLE, command) ? TABLE[command] : undefined;
 }

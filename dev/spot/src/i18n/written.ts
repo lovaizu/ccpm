@@ -8,11 +8,6 @@ import type { LanguageName } from "./language";
 const JAPANESE = /[぀-ヿ一-鿿]/gu;
 const ENGLISH = /[A-Za-z]+/g;
 
-/**
- * Gives the language that `texts`, each a block of prose as it reads, are written in together:
- * Japanese where their Japanese characters outnumber their English words, English where they don't,
- * or undefined where they hold neither, as a text of numbers and signs alone.
- */
 export function writtenIn(texts: string[]): LanguageName | undefined {
   const text = texts.join("\n");
   const japanese = text.match(JAPANESE)?.length ?? 0;

@@ -8,7 +8,9 @@ import { isObject, WrongMessage } from "./message";
 export type Preferences = {
   scheme?: "system" | "light" | "dark";
   language?: "en" | "ja";
+  /** In CSS pixels. */
   files?: number;
+  /** In CSS pixels. */
   lane?: number;
   model?: "opus" | "sonnet" | "haiku";
 };
@@ -69,15 +71,10 @@ function fileOf(data: string): string {
   return join(data, "preferences.json");
 }
 
-/**
- * Gives the preferences kept in spot's data folder `data`, or none where none are kept. Throws
- * Unreadable of kept.ts, naming the file and what to do, where they can't be read.
- */
 export function readPreferences(data: string): Preferences {
   return readKept(fileOf(data), preferencesOf) ?? {};
 }
 
-/** Keeps `preferences` in spot's data folder `data`, in place of what it held. */
 export function writePreferences(data: string, preferences: Preferences): void {
   mkdirSync(data, { recursive: true });
   writeKept(fileOf(data), preferences);

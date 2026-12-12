@@ -36,6 +36,30 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Mend plugins/rn/CHANGELOG.md, whose merge with main conflicts: one Unreleased heading with one Changed section, holding main's lines and this work's line.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend plugins/rn/domain/orchestrator.md, whose merge with main conflicts: keep main's text, in which #215 cut each decision settled a line, and give in its form what this work adds: the search before the first question for the rules and documents the request rests on and the documents and code its change reaches, the search again where the talk goes beyond it, the reached files among the deliverables, and what each deliverable rests on among the aim's decisions.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend dev/rn/architecture.md, whose merge with main conflicts: keep main's text, in which #215 left only purpose, intent, and strategy, and give in that form what this work agreed to: the search before the hearing for the rules and documents the request rests on and the documents and code it reaches, the search again where the hearing goes beyond it, the reached files among what changes, and what each deliverable rests on in the decisions.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

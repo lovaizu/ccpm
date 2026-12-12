@@ -1,5 +1,5 @@
-"""The unit cases of practice.py. dev/checks/scripts/practices.py holds each of rn's best practices
-to its schema."""
+"""dev/checks/scripts/practices.py, not these cases, holds each of rn's best practices to its
+schema."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def rns_kinds() -> dict[str, str]:
 
 
 def normalized(found: dict[str, str]) -> dict[str, str]:
-    """Each kind's folder, normalized, so that a closing `/` tells nothing apart."""
+    """Normalized, so that a closing `/` tells nothing apart."""
     return {kind: os.path.normpath(folder) for kind, folder in found.items()}
 
 

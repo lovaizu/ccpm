@@ -29,38 +29,27 @@ import { VFile } from "vfile";
 import { frontMatterTableOf } from "./frontmatter";
 import { type Leaf, leavesIn } from "./leaves";
 
-/** The kinds of GitHub's alerts, as a quote's first line names one, `[!NOTE]` and the others. */
 export type AlertKind = "note" | "tip" | "important" | "warning" | "caution";
 
 /**
- * What a marked element is: a leaf block, `tight` where it's a paragraph of an item of a tight
- * list, which GitHub shows with no room around it, and `inside` where the element is one of the
- * raw HTML of the leaf that stays with its parent, such as `<summary>`, so that what the page puts
- * around a leaf goes inside it; an item of a list, by the line and the column that it starts at,
- * each counted from 1; a table's cell, by the line of the text that its row comes from,
- * counted from 1, its column, counted from 1, and the plain text of its column's header and its
- * own; a formula within a line, by its TeX; or an alert of its kind.
+ * `tight` marks a paragraph of an item of a tight list, which GitHub shows with no room around it,
+ * and `inside` an element of a leaf's raw HTML that stays with its parent, such as `<summary>`, so
+ * that what the page puts around a leaf goes inside it.
  */
 export type Mark =
   | { kind: "leaf"; leaf: Leaf; tight: boolean; inside: boolean }
-  | { kind: "item"; start: { line: number; column: number } }
-  | { kind: "cell"; line: number; column: number; header: string; text: string }
+  | { kind: "item"; startFrom1: { line: number; column: number } }
+  | { kind: "cell"; lineFrom1: number; columnFrom1: number; header: string; text: string }
   | { kind: "formula"; tex: string }
   | { kind: "alert"; alert: AlertKind };
 
 /**
- * The elements of a Markdown text: `tree`, its elements as hast names them, sanitized; `marks`, what
- * each marked element is, by its `dataSpot`; and `shown`, each leaf block of the text that shows,
- * in its order down the text, as a block may show nothing, as a comment of raw HTML does.
+ * `shown` holds only the leaves that show, as a block may show nothing, as a comment of raw HTML
+ * does.
  */
 export type Rendered = { tree: HastRoot; marks: Map<string, Mark>; shown: Leaf[] };
 
-/**
- * The words that the elements hold, in the language in use: the name of the footnotes, and the
- * label of the link back from a footnote to its reference, by the reference's number and, where the
- * footnote is referred to more than once, which reference of it, from 2; and `readYaml`, which
- * reads YAML into its values, where it has come, so that front matter shows as a table.
- */
+/** `readYaml` is given once the YAML reader has come, so that front matter shows as a table. */
 export type Labels = {
   footnotes: string;
   backToReference: (reference: number, again: number | undefined) => string;
@@ -117,7 +106,6 @@ function isLoose(list: Parents | undefined, item: ListItem): boolean {
 
 const ALERTS = new WeakMap<Blockquote, AlertKind>();
 
-// A first paragraph that the alert's line leaves empty goes too.
 function takeAlert(node: Blockquote): void {
   if (ALERTS.has(node)) return;
   const [first, ...others] = node.children;
@@ -138,19 +126,13 @@ function takeAlert(node: Blockquote): void {
   );
 }
 
-/**
- * Takes out of `tree`, a tree that treeOf() of leaves.ts gives, the first line of each quote that
- * makes it one of GitHub's alerts, such as `[!NOTE]`, keeping which alert it is, so that each leaf
- * of `tree` is the leaf that renderedOf() shows. renderedOf() does it too; once done, it does
- * nothing more.
- */
+/** So that each leaf of the tree is the leaf that renderedOf() shows. */
 export function takeAlertsIn(tree: Nodes): void {
   if (tree.type === "blockquote") takeAlert(tree);
   if ("children" in tree) tree.children.forEach(takeAlertsIn);
 }
 
-// An element of `tagName` in place of `node`, empty, as the page shows what it stands for its own
-// way.
+// Empty, as the page shows what the node stands for its own way.
 function emptyFor(state: State, node: Nodes, tagName: string): Element {
   const element: Element = { type: "element", tagName, properties: {}, children: [] };
   state.patch(node, element);
@@ -185,8 +167,8 @@ function handlersOf(
         if (target === undefined) return;
         mark(target, {
           kind: "cell",
-          line: node.position?.start.line ?? 1,
-          column: index + 1,
+          lineFrom1: node.position?.start.line ?? 1,
+          columnFrom1: index + 1,
           header: toString(header?.children[index]),
           text: toString(cell),
         });
@@ -237,13 +219,13 @@ function handlersOf(
         children: state.wrap(results, true),
       };
       state.patch(node, element);
-      const start = {
+      const startFrom1 = {
         line:
           node.position?.start.line ?? /* istanbul ignore next -- treeOf() places each node */ 1,
         column:
           node.position?.start.column ?? /* istanbul ignore next -- treeOf() places each node */ 1,
       };
-      return state.applyData(node, mark(element, { kind: "item", start }));
+      return state.applyData(node, mark(element, { kind: "item", startFrom1 }));
     },
     blockquote: (state: State, node: Blockquote) => {
       const element = defaultHandlers.blockquote(state, node);
@@ -255,10 +237,8 @@ function handlersOf(
   };
 }
 
-// Marks each element of raw HTML that lies whole in one of `blocks`, the blocks of raw HTML among
-// the leaves, outermost first, as a leaf of that block, so that a block of raw HTML shows as a leaf
-// too, as many of them as its outermost elements, where it opens or closes an element that holds
-// other blocks, such as `<details>`.
+// So that a block of raw HTML shows as a leaf too, as many of them as its outermost elements, where
+// it opens or closes an element that holds other blocks, such as `<details>`.
 function markRaw(tree: HastRoot, blocks: Html[], mark: (element: Element, what: Mark) => void) {
   const holding = (element: Element) => {
     const start = element.position?.start.offset;
@@ -291,8 +271,7 @@ function markRaw(tree: HastRoot, blocks: Html[], mark: (element: Element, what: 
   visit(tree);
 }
 
-// The marks of `tree` among `marks` that it still holds, as the sanitizing may take an element
-// away, and the leaves that they show, in their order down the text.
+// The sanitizing may take a marked element away.
 function keptIn(tree: HastRoot, marks: Map<string, Mark>): Omit<Rendered, "tree"> {
   const kept = new Map<string, Mark>();
   const shown = new Set<Leaf>();
@@ -312,12 +291,6 @@ function keptIn(tree: HastRoot, marks: Map<string, Mark>): Omit<Rendered, "tree"
   return { marks: kept, shown: [...shown].toSorted((one, other) => offset(one) - offset(other)) };
 }
 
-/**
- * Gives the elements of `tree`, the syntax tree of `text`, as GitHub turns Markdown into HTML, with
- * the words of `labels`, as Rendered says. A link of a footnote and each heading's id are GitHub's:
- * the heading `## Get started` takes `user-content-get-started`, and the second of the same name
- * `user-content-get-started-1`. It takes the alerts out of `tree` as takeAlertsIn() does.
- */
 export function renderedOf(tree: Root, text: string, labels: Labels): Rendered {
   takeAlertsIn(tree);
   const prefix = nonce();

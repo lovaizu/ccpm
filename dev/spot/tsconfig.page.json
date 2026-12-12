@@ -1,4 +1,3 @@
-// spot's page, whose JSX is Solid's, and its build settings.
 {
   "compilerOptions": {
     "jsx": "preserve",

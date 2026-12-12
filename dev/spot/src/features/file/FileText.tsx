@@ -11,14 +11,6 @@ import { translatorOf } from "../../state/translations";
 import { MarkdownSheet } from "./FileMarkdown";
 import { blocksOf } from "./textBlocks";
 
-/**
- * Shows `lines`, the text file at `path`, by its paragraphs on a sheet of its own: each paragraph,
- * as blocksOf() of textBlocks.ts gives it, its line breaks kept, in the page's language once Haiku
- * has translated it, where the file's prose is written in the other language, as translatorOf() of
- * state/translations.ts says. Each paragraph is an element that a press picks, calling `onPick`
- * with the source lines it comes from, marked where `selected` holds its lines, and carrying
- * `data-line` with its first line, so that what lies beside the file finds where it is.
- */
 export default function FileText(props: {
   path: string;
   lines: string[];
@@ -44,9 +36,9 @@ export default function FileText(props: {
             {(block) => (
               <Pickable
                 kind="block"
-                lines={block.lines}
-                selected={isSelected(block.lines)}
-                onPick={() => props.onPick(block.lines)}
+                linesFrom1={block.linesFrom1}
+                selected={isSelected(block.linesFrom1)}
+                onPick={() => props.onPick(block.linesFrom1)}
               >
                 <p class={[classOf("p", "document"), "whitespace-pre-wrap"]}>
                   {translator()?.(block.text) ?? block.text}

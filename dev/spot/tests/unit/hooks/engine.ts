@@ -1,12 +1,6 @@
-// The double of Claude Code's engine that spot's mod runs in: an `on` that takes the mod's hooks,
-// which a test raises with the events that a real session raised, and a `$` whose every call gives
-// what the real engine gave, each from a record of recorded/claude-code-2.1.334.json, of
-// recorded/claude-code-2.1.341.json for a permission request, of
-// recorded/claude-code-2.1.341-stop.json for a subagent stopped, or of
-// recorded/claude-code-2.1.345.json for spot's worker, its tool, and a message sent to it, each
-// saying how it was recorded, or with a field of the case's own where its Given names it. A call
-// that the test gave no answer fails, naming the call, so that a body that calls the engine once
-// too often shows it.
+// The double of Claude Code's engine that spot's mod runs in, whose every answer is one the real
+// engine gave, so that a case checks spot against the real thing. A call that the case gave no
+// answer fails, so that a body that calls the engine once too often shows it.
 import type { EngineInterface, Register } from "claude-code";
 import recorded from "./recorded/claude-code-2.1.334.json";
 import permitted from "./recorded/claude-code-2.1.341.json";
@@ -24,26 +18,21 @@ type Answer =
   | { error: { name: string; message: string } }
   | { chunks: unknown[]; done?: unknown; error?: { name: string; message: string } };
 
-/** The name of a recorded call's answer. */
 export type CallName = keyof typeof answers;
-/** The name of a recorded event. */
 export type EventName = keyof typeof events;
 
 /**
- * Gives the event `name` as the real session raised it, with `more` in it, as where a case's Given
- * names a field of its own, such as a turn's answer or the turn it ties to; what the engine answers
- * always comes from a record as it is.
+ * `more` is only for a field that a case's Given names, such as a turn's answer or the turn it ties
+ * to; what the engine answers always comes from a record as it is.
  */
 export function eventOf(name: EventName, more: Record<string, unknown> = {}): any {
   return { ...structuredClone(events[name]), ...more };
 }
 
-/** Gives what `next` gave the hook of the event `name` in the real session. */
 export function nextOf(name: keyof typeof nexts): any {
   return structuredClone(nexts[name]);
 }
 
-/** Gives the value of the recorded call `name`, as the caller of `$` gets it. */
 export function resultOf(name: CallName): any {
   return structuredClone((answers[name] as { result: unknown }).result);
 }
@@ -63,56 +52,33 @@ function routeOf(call: string, args: unknown[]): string {
   return call;
 }
 
-/** The engine as a test drives it. */
 export type Engine = {
-  /** The engine interface that spot's hooks get. */
   $: EngineInterface;
-  /** Each call that spot made on `$`, in order. */
   calls: Call[];
-  /**
-   * Has the next calls of `route` answer with the recorded `names`, one each, in order, before the
-   * answer that `always` gave. `route` is the call's noun and verb, such as `agent.spawn`, then,
-   * for process.run, the command or `scripts/<script>.ts`, for http.fetch, the path, such as
-   * `http.fetch /results`, and for env.get, the variable, such as `env.get SANDBOX_NAME`.
-   */
   answer: (route: string, ...names: CallName[]) => void;
   /**
-   * Has the next call of `route` answer with the recorded `name`, with the fields of `more` in its
-   * value in place of the record's, as where a case's Given names what the real thing never gave,
-   * such as output of GitHub CLI that names no pull request.
+   * Only for a case whose Given names what the real thing never gave, such as output of GitHub CLI
+   * that names no pull request.
    */
   answerWith: (route: string, name: CallName, more: Record<string, unknown>) => void;
-  /** Has every call of `route` that no `answer` is left for answer with the recorded `name`. */
   always: (route: string, name: CallName) => void;
-  /**
-   * Raises the event `name`, or, for tool.run and tool.call, `<event> <tool>`, with `e`, and gives
-   * what spot's hook gave; `next(e)` gives what `next` returns, or else the event as the hook
-   * passed it on.
-   */
   raise: (name: string, e: unknown, next?: (e: unknown) => unknown) => Promise<unknown>;
-  /** Runs, once, each timer that `$.clock.every` set and that wasn't cancelled. */
   tick: () => void;
   elapse: () => void;
-  /** Gives each call of `call`'s arguments, in order. */
   argsOf: (call: string) => unknown[][];
   /**
-   * Runs `act` as each call of `route` comes, before it's answered, as where the session raises an
-   * event while spot waits for the call, such as a turn that starts before a submission resolves.
+   * For an event that the session raises while spot waits for a call, such as a turn that starts
+   * before a submission resolves.
    */
   during: (route: string, act: () => Promise<unknown> | unknown) => void;
-  /**
-   * Ends each process that `$.process.spawn` started from a record of a server that ran until it
-   * was stopped, as its stop does, with how the record says it ended.
-   */
   stopProcesses: () => void;
 };
 
-/** Lets every task that the hooks left running settle, as the double answers each call at once. */
+/** Microtasks alone settle the hooks' tasks, as the double answers each call at once. */
 export async function settle(): Promise<void> {
   for (let round = 0; round < 1000; round++) await Promise.resolve();
 }
 
-/** Gives the engine, with spot's mod registered on it. */
 export function engineFor(register: Register): Engine {
   const hooks = new Map<string, (...args: any[]) => unknown>();
   const calls: Call[] = [];

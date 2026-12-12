@@ -1,12 +1,6 @@
-// How a measure against a known whole looks: a thin bar in the grays, filled up to the measure, with
-// the measure as text beside it, all in `warn` once `isHigh` says it's high, as UI SDK's meter does.
+// How a measure against a known whole looks, as UI SDK's meter does.
 import { Meter, MeterIndicator, MeterTrack, MeterValue } from "@ui-sdk/solid/meter";
 
-/**
- * Shows `value` of `max` as a bar, with `text` beside it, named by `label` to screen readers, who
- * hear `spoken` as its value, and `hint` shown while the pointer rests on it. The bar and the text
- * take `warn` where `isHigh` is true.
- */
 export default function Gauge(props: {
   label: string;
   value: number;

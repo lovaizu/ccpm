@@ -2,13 +2,8 @@
 import type { JSX } from "@solidjs/web";
 import { t } from "../i18n/language";
 
-/**
- * A button showing `lines.start`, the first of the lines, counted from 1, that its element comes
- * from, named `Line 5` or `Lines 5-9`, in the language in use, to screen readers, and pressed while
- * `selected`. `onClick` runs on a press, with its event. `class` places it in the margin.
- */
 export default function LineNumber(props: {
-  lines: { start: number; end: number };
+  linesFrom1: { start: number; end: number };
   selected: boolean;
   onClick: (event: MouseEvent) => void;
   class: string;
@@ -26,14 +21,14 @@ export default function LineNumber(props: {
           : "text-ink-muted hover:text-ink focus-visible:outline-focus",
       ]}
       aria-label={
-        props.lines.start === props.lines.end
-          ? t("file.line", props.lines.start)
-          : t("file.lines", props.lines.start, props.lines.end)
+        props.linesFrom1.start === props.linesFrom1.end
+          ? t("file.line", props.linesFrom1.start)
+          : t("file.lines", props.linesFrom1.start, props.linesFrom1.end)
       }
       aria-pressed={props.selected ? "true" : "false"}
       onClick={(event) => props.onClick(event)}
     >
-      {props.lines.start}
+      {props.linesFrom1.start}
     </button>
   );
 }

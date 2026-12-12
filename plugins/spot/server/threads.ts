@@ -29,7 +29,7 @@ function commentOf(params: Record<string, unknown>): string {
   return comment.trim();
 }
 
-// The parameters that the mod's hooks/commands.ts names the place by, none for a thread on no file.
+// The parameters that the mod's hooks/commands.ts names the place by.
 function placeOf(thread: Thread): Record<string, unknown> {
   return {
     ...(thread.path !== undefined && { path: thread.path }),
@@ -72,7 +72,6 @@ export class Threads {
     this.#tell = tell;
   }
 
-  /** Gives each thread, in the order they were opened. */
   all(): Thread[] {
     return [...this.#threads.values()];
   }
@@ -187,12 +186,6 @@ export class Threads {
     return true;
   }
 
-  /**
-   * Ends the open card of the permission request `request` under the comment or reply `id`, with
-   * `decision`, the page's, or with none where `decision` is undefined, as the request was settled
-   * elsewhere, and gives true; gives false, changing nothing, where no such card is open, as once
-   * it ended.
-   */
   endPermission(id: string, request: string, decision: Decision | undefined): boolean {
     const held = this.#exchange(id);
     const open = held?.exchange.permissions?.find(
@@ -206,9 +199,7 @@ export class Threads {
   }
 
   /**
-   * Takes the comment or reply `id` back, as it never reached the session for `why`, and with it
-   * the thread that it opened; one that the page sent again stays, failed for `why`, as its thread
-   * held it before. Leaves the threads alone where none holds it.
+   * A comment or reply that the page sent again stays in its thread, as the thread held it before.
    */
   withdraw(id: string, why: string): void {
     if (this.#sentAgain.has(id)) {
@@ -232,10 +223,6 @@ export class Threads {
       .map((exchange) => exchange.id);
   }
 
-  /**
-   * Gives each open card of a permission request in the thread `id`, by its comment's or reply's id
-   * and its request's, in the order made, or [] where none is open or no thread has that id.
-   */
   openPermissions(id: string): Array<{ id: string; request: string }> {
     return (this.#threads.get(id)?.exchanges ?? []).flatMap((exchange) =>
       (exchange.permissions ?? [])
@@ -244,7 +231,6 @@ export class Threads {
     );
   }
 
-  /** Takes the thread `id` off the page. Gives false where no thread has that id. */
   resolve(id: string): boolean {
     if (!this.#threads.delete(id)) return false;
     this.#tell("resolved", { id });

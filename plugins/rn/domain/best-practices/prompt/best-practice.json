@@ -65,14 +65,15 @@
     "necessary_conditions": [
      {
       "id": "N5",
-      "about": "Role",
-      "what": "Does the prompt convey that the user gives the purpose and intent and decides, that the AI judges all that follows from them, and how the AI hands back what's the user's?",
-      "why": "The user's purpose and intent stay the user's only if the AI hands them what's theirs, and the user isn't asked what their purpose already settles only if the AI judges the rest. A list of the user's choices makes the AI ask at each branch on the list and decide at each other, so the prompt conveys the intent, from which the AI tells a choice of the user's at a branch that the writer didn't foresee, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#balancing-autonomy-and-safety) have the AI act on its own and stop before an action that's hard to undo or touches what others share.",
+      "about": "Role, Values",
+      "what": "Does the prompt convey that the user gives the purpose and intent and decides, that the AI judges all that follows from them, and how the AI hands back what's the user's, and, where the AI decides forks in someone's place with no best practice for its own work, the values that person showed?",
+      "why": "The user's purpose and intent stay the user's only if the AI hands them what's theirs, and the user isn't asked what their purpose already settles only if the AI judges the rest. A list of the user's choices makes the AI ask at each branch on the list and decide at each other, so the prompt conveys the intent, from which the AI tells a choice of the user's at a branch that the writer didn't foresee, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#balancing-autonomy-and-safety) have the AI act on its own and stop before an action that's hard to undo or touches what others share. An AI that decides forks in someone's place, with no best practice for its own work to judge them by, decides as that person would only from the values they showed, so such a prompt gives those values, as rn's user asked, each with its reason, from which the AI generalizes, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance) say.",
       "items": [
        "To find what the task takes from the user, read each use of the product that the prompt's component takes part in, as agreed, and each question put to its role there, and write what the role gives the task, its purpose and intent, and what the AI judges from them, such as `The developer says what the change is for, and the AI chooses how to reach it`.",
        "To know what the AI hands back, decide from that intent what the purpose leaves open, such as options that serve it equally where the AI has no ground to pick one, and which actions of the task are hard to undo, touch what others share, or destroy something, as Anthropic's prompting best practices list them, such as a force push, a comment on a pull request, or deleting a branch.",
        "Write in the Role that intent with its reason, in place of a list of the user's choices, such as `The developer gives what the work is for, and decides it. Judge what follows from that yourself, and hand back only what it leaves open, or an action that's hard to undo or touches what others share, since the developer wants the work done without being asked what their purpose already says.`",
-       "Write how what's the user's reaches them. A prompt that runs as a subagent can't talk to the person, so it ends with the result agreed for a question to its caller, with the point, the options, and its recommendation. A prompt that runs in the main conversation asks the person in a message, one choice at a time, so that the person decides each from its first lines."
+       "Write how what's the user's reaches them. A prompt that runs as a subagent can't talk to the person, so it ends with the result agreed for a question to its caller, with the point, the options, and its recommendation. A prompt that runs in the main conversation asks the person in a message, one choice at a time, so that the person decides each from its first lines.",
+       "Where the AI decides forks in someone's place with no best practice for its own work, such as rn's orchestrator deciding for its user, write in Values the values that person showed by their words, their decisions, or a trial, each with what it asks of the AI and its reason."
       ]
      },
      {
@@ -172,12 +173,12 @@
       "id": "N13",
       "about": "Steps, Output",
       "what": "Can the caller act on what comes back, in the form agreed for what it hands on, without asking the AI anything further?",
-      "why": "The caller gets only what comes back, so a result that needs a follow-up question costs a round trip, and a result in a form the caller doesn't read stops the sequence there.",
+      "why": "The caller gets only what comes back, so a result that needs a follow-up question costs a round trip, and a result in a form the caller doesn't read stops the sequence there. The AI fits its result to the caller's next move only where the prompt names that move, as the [earlier edition](https://web.archive.org/web/20250101165848/https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/be-clear-and-direct) of Anthropic's Be clear and direct guide has a prompt say what the task's results will be used for.",
       "items": [
-       "Open each sequence that the prompt's component takes part in, and name the caller: the one whose arrow starts the component and who gets its answer. Write what the caller does with the result at its next arrow.",
+       "Open each sequence that the prompt's component takes part in, and name the caller: the one whose arrow starts the component and who gets its answer. Write in the Output section what the caller does with the result at its next arrow.",
        "Take what comes back from the handoff where the component answers the caller, with the data by the product's own name for it.",
        "List only what the caller needs for its next move, such as the result, and what the AI didn't do and why.",
-       "Choose the form by who reads it: a fixed form, such as JSON, where a script reads it, and short plain words where a person does.",
+       "Choose the form by who reads it: a fixed form, such as JSON, where a script reads it, named by the schema that holds it where one does, such as `plan.schema.json`, and short plain words where a person does.",
        "Check that a step makes each thing that the output names."
       ]
      },

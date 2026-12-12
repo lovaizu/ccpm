@@ -1,6 +1,4 @@
-// How the dot of an answer that the user hasn't seen looks: a round spot of pink that pops in once as
-// it shows, and simply shows where the user's system asks for less motion.
-/** A dot in the spot's pink. */
+// How the dot of an answer that the user hasn't seen looks.
 export default function Dot() {
   return (
     <span

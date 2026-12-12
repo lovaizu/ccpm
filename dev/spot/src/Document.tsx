@@ -1,4 +1,3 @@
-// The HTML document that the page is drawn in, prerendered into dist/index.html.
 import type { ParentProps } from "solid-js";
 
 export default function Document(props: ParentProps) {

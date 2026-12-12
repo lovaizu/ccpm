@@ -1,6 +1,3 @@
-// How the page shows a text file picked that isn't code: its lines as written, until the user turns
-// translation on, which shows it by paragraphs in the page's language, and as written again once
-// they pick another; its diff, and a code file, which have no toggle of translation.
 import { asked, idOf, reply, replyWithId, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
@@ -20,7 +17,6 @@ async function after(act: () => void): Promise<void> {
   flush();
 }
 
-// The ids that the server gives the commands of the first and the second paragraph's translations.
 const PARAGRAPH = "00000000-0000-4000-8000-000000000001";
 const SECOND = "00000000-0000-4000-8000-000000000002";
 
@@ -72,7 +68,7 @@ test("Given a text file in Japanese shown, when the user turns translation on, t
   asked.length = 0;
   await after(() => toggle()?.click());
   const now = shown();
-  // The translations that the paragraphs asked for come, so that none waits into the next case.
+  // So that no translation waits into the next case.
   settleResult(PARAGRAPH, { text: "The first line and\nthe second." });
   settleResult(SECOND, { text: "The next paragraph." });
   expect(now).toEqual({

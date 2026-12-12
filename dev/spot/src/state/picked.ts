@@ -10,21 +10,12 @@ function namedIn(search: { path?: string | string[] }): string | undefined {
   return typeof search.path === "string" ? search.path : undefined;
 }
 
-/**
- * Gives, under the router, the path of the file that the address names, or undefined where it
- * names none, and the function that has the address name another, keeping its token.
- */
 export function usePicked(): [picked: () => string | undefined, pick: (path: string) => void] {
   const [search, setSearch] = useSearchParams();
   const picked = () => namedIn(search);
   return [picked, (path) => setSearch({ path })];
 }
 
-/**
- * Gives, under the router, the function that closes the file that the address names: the address
- * then names none, and where the user stands keeps no file and no card open, so the page shows as
- * before a file is picked, a reload included.
- */
 export function useCloseFile(): () => void {
   const [, setSearch] = useSearchParams();
   return () => {
@@ -35,12 +26,8 @@ export function useCloseFile(): () => void {
 }
 
 /**
- * Under the router, once the page has where the user stands from the server, has an address that
- * names no file name the one picked last, in place of the address in the browser's history, and
- * keeps each other file that the address names as the one picked, with no card open in its lane.
- * Where the file picked last is no longer a file of the repository, as once it's removed or moved,
- * it lets it go, with no card open, and the address names none, so the page asks for a file to pick
- * in place of failing.
+ * A file picked last that's no longer a file of the repository, as once it's removed or moved, is
+ * let go, so the page asks for a file to pick in place of failing.
  */
 export function useKeptPick(): void {
   const [search, setSearch] = useSearchParams();
@@ -71,16 +58,8 @@ export function useKeptPick(): void {
   );
 }
 
-// The heading that the page is to scroll to once the file that holds it shows, as a link to it
-// asked, until it has.
 const [landing, setLanding] = createSignal<{ path: string; fragment: string } | undefined>();
 
-/**
- * Gives, under the router, where a link to a file of the repository leads: `href`, the page's
- * address that names the file at `path`, from the repository's top, keeping the token, as a link
- * opened in a tab of its own goes there; and `open`, which has the address name it, and the page
- * scroll to its heading `fragment`, where given, once it shows, as headingOn() gives it.
- */
 export function useFileLinks(): {
   href: (path: string) => string;
   open: (path: string, fragment: string | undefined) => void;
@@ -95,16 +74,11 @@ export function useFileLinks(): {
   };
 }
 
-/**
- * Gives, tracked, the heading of the file at `path` that a link asked the page to scroll to, or
- * undefined where none waits.
- */
 export function headingOn(path: string): string | undefined {
   const now = landing();
   return now?.path === path ? now.fragment : undefined;
 }
 
-/** Lets go of the heading that waited, once the page has scrolled to it. */
 export function landed(): void {
   setLanding(undefined);
 }

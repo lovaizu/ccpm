@@ -3,18 +3,11 @@
 // that HTML file, which its sandbox gives an origin of no site; and, for the API, with the token.
 import { HTML_PATH, sameInConstantTime } from "./html";
 
-/** What the guard compares each request with. */
 export type Expected = { host: string; token: string };
 
 // Also in the page's api/server.ts.
 const TOKEN_HEADER = "X-Spot-Token";
 
-/**
- * Gives the refusal of a request that the server must not answer, or undefined for one it may.
- * It refuses, with 403, a Host other than `expected.host`, an Origin other than the page's own, but
- * `null` on a GET or HEAD under HTML_PATH, and a request that changes something without an Origin;
- * and, with 401, a request under /api/ without the token in the header X-Spot-Token.
- */
 export function refusalOf(request: Request, expected: Expected): Response | undefined {
   const host = request.headers.get("Host");
   if (host !== expected.host) {

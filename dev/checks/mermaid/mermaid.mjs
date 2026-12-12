@@ -1,9 +1,7 @@
-// Each Mermaid diagram that GitHub can't draw, found by Mermaid's own parser, run from the top of
-// the repository by mermaid.sh beside it.
+// Each Mermaid diagram that GitHub can't draw, found by Mermaid's own parser.
 //
-// The check leaves out the session records in .rn/, as they hold what people said, not what a page
-// shows.
-// A link is the file it points to, so the check leaves it out too.
+// The session records in .rn/ hold what people said, not what a page shows, and a link is the file
+// it points to, so the check leaves out both.
 
 import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";

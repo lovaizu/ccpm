@@ -31,7 +31,9 @@
     "Task 001's Round 2 holds.",
     "The user agreed to the design of dev/rn/architecture.md, with one addition: the first search right after the request stays as it is, and where the hearing takes what the user wants to do or the deliverables beyond what was searched, the orchestrator searches again at that point. It goes to one fixer as a new task, with no refactor, and plugins/rn/domain/orchestrator.md and the CHANGELOG follow on the agreed design with no further showing.",
     "Task 003's Round 1 holds.",
-    "Task 002's Round 1 holds."
+    "Task 002's Round 1 holds.",
+    "The inspector found the pull request in conflict with main, where #215 cut documents and prompts to purpose, intent, and strategy, and #218 added lines under Unreleased. main is merged in, and each conflict is mended by one fixer, with no refactor: main's text stays, and this work's change goes into it in main's form, as the least that still says what the user agreed to.",
+    "While #239 leaves spot's E2E failing, the work's commits stay local and its push waits for #239, as the user said; the fixers run the checks that bear on Markdown, not check.sh, whose E2E takes the CPU that other sessions' checks need."
   ],
   "rn": "0.16.0"
 }

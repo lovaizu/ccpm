@@ -7,7 +7,6 @@ function spaced(word: string): string {
   return /^[A-Za-z]/.test(word) ? ` ${word} ` : word;
 }
 
-/** The words of the page in Japanese. */
 const ja: Messages = {
   files: {
     label: "ファイル",

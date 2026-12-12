@@ -16,7 +16,6 @@ from overnight import queue, record, runner, work
 SHOP = "Move the tests in tests/unittest_old/ to pytest"
 API = "Add type hints to src/, run mypy until it passes"
 SESSION_ID = claude_double.SESSION_ID
-# Start times of the night that each case's clock starts at 23:00:12 on 28 November 2026.
 AT_0100 = datetime(2026, 11, 29, 1, 0)
 AT_0430 = datetime(2026, 11, 29, 4, 30)
 
@@ -554,8 +553,6 @@ def test_a_stopped_queue_goes_on_with_as_many_works_at_once_as_it_was_given(
 
 
 def asked_in(double: claude_double.Double, work_dir: str) -> list[str]:
-    """How each run in `work_dir` was asked of claude, in order: by --session-id, a new
-    conversation, or --resume, one that goes on."""
     return [call["args"][-2] for call in double.calls() if call["cwd"] == work_dir]
 
 

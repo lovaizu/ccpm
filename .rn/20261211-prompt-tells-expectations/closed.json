@@ -1,0 +1,164 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change plugins/rn/domain/best-practices/prompt/template.md and best-practice.json so that a prompt made by them tells the AI what the people who get its result expect of it and the values by which it judges each case that its steps don't name, after the How you lead part of plugins/rn/domain/orchestrator.md, and give the change to plugins/rn/CHANGELOG.md under Unreleased.",
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Mend rn's prompt best practice on the two points of PR #218's comment 7617857285: say in one phrase that the people who get the AI's result are those who finally act on it, even where it reaches them through other roles; and make How you judge a condition of its own, apart from N5, asking that the values stand in their own section and each carries its reason.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend the <values> note of plugins/rn/domain/best-practices/prompt/template.md: wrap it to the template's line width, and leave to N6 alone the phrase that the people may get the result through other roles.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Add to plugins/rn/domain/evaluator.md, which judges a Round, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the evaluator, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
+      "kind": "prompt",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Add to plugins/rn/domain/generator.md, which makes a Round, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the generator, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
+      "kind": "prompt",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Add to plugins/rn/domain/inspector.md, which reviews the pull request, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the inspector, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
+      "kind": "prompt",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Add to plugins/rn/domain/fixer.md, which mends a closed task, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the fixer, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
+      "kind": "prompt",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Add to plugins/rn/domain/refactorer.md, which refactors a deliverable, a How you judge section between Role and Steps, by N6 of rn's prompt best practice: the few values that the user, whom its result reaches through the orchestrator, expects of the refactorer, each with its reason, in step with How you lead of plugins/rn/domain/orchestrator.md.",
+      "kind": "prompt",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Make the Unreleased line of plugins/rn/CHANGELOG.md also say that rn's own AI roles now judge a case their steps don't name by what the user expects, in one line.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Cut from the How you judge section of plugins/rn/domain/generator.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Cut from the How you judge section of plugins/rn/domain/refactorer.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Cut from the How you judge section of plugins/rn/domain/fixer.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Make N6 of plugins/rn/domain/best-practices/prompt/best-practice.json, and the How you judge note of its template.md, ask for How you judge only where a case can come up that the Role and the Steps don't settle, holding only values that neither already says, and leave the section out where none is left.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "012",
+      "task": "Cut from the How you judge section of plugins/rn/domain/evaluator.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "015",
+      "task": "Cut from the How you judge section of plugins/rn/domain/inspector.md each value, or part of one, that its Role or Steps already say, keeping only what settles a case they don't, and remove the section where nothing is left.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "016",
+      "task": "Change plugins/rn/domain/best-practices/meta/best-practice.json, and its template.json where the change needs it, so that a maker of a best practice takes the widely accepted guides of the deliverable's kind before it writes the conditions, and checks of each condition what it rests on, a widely accepted guide or what the deliverable's people showed, dropping one generalized from a single example. Cause: the prompt best practice's N6 asked every prompt for values by generalizing from rn's orchestrator, missed the four contexts of Anthropic's Be clear and direct guide, and passed meta, whose N1 to N3 derive conditions from the users' use with necessity judged by reasoning alone, and whose N5 asks for the field's guides only for the items. Give the change to plugins/rn/CHANGELOG.md under Unreleased, one short line in the user's terms.",
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Mend plugins/rn/domain/best-practices/meta/best-practice.json so that N3's question also asks that each condition rests on a widely accepted guide of the kind or on what the deliverable's people showed, with its why naming that ground, as a best practice's evaluator judges by the condition's question alone and can't otherwise see a condition generalized from one example.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Mend the third item of N5 in plugins/rn/domain/best-practices/meta/best-practice.json, which has `why` name a source only where it's a practitioner's way of doing the work, so that it no longer reads as barring the ground that N3 now has each condition's why name, a widely accepted guide or what the people showed.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Remake the How you judge change of plugins/rn/domain/best-practices/prompt/template.md and best-practice.json by the changed meta. (1) Hold the prompt best practice against the four contexts of Anthropic's Be clear and direct guide, 'Give Claude contextual information': what the task's results will be used for, what audience the output is meant for, what workflow the task is part of and where it belongs in it, and what successful completion looks like. Map each onto the existing conditions and template notes, such as the Role, Steps, and Output ones, and add only what none of them holds, in the condition and the note where it belongs, never restating one. (2) Values are written only in a prompt whose AI decides forks in someone's place with no best practice for its own work, as rn's orchestrator decides for the user, and they're taken from what that person actually showed; every other prompt has none. Make the condition for that ask it only of such a prompt, and name its template section for what it holds, never 'How you judge'. Cut every part of the current change that rests on generalizing from the orchestrator, such as 'the people who finally act on the result'. Keep the renumbering mergeable with PR #215, which changes an item of the condition now N14 (main's N13). Update the CHANGELOG line of this change to say what it now does, in the user's terms.",
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-// How the page shows a file: its lines, each with its number, each an element that the user points
-// at and picks for a comment, its code colored by its language, and the selected lines marked.
+// How the page shows a file by its lines, each an element that the user points at and picks for a
+// comment.
 import { For, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import Pickable from "../../elements/Pickable";
@@ -9,14 +9,6 @@ import ColoredLine from "./ColoredLine";
 import { useRuns } from "./highlight";
 import { linePicker } from "./linePick";
 
-/**
- * Shows `lines`, numbered from 1, each picked as Pickable picks an element, with `selected`
- * marked. A pick of a line calls `onPick` with that line alone; with Shift held, with the lines
- * from the one picked before to this one. No line wraps: where one is wider than the place given,
- * the lines scroll sideways together. Each line carries `data-line` with its number, so what lies
- * beside the file finds where the line is. Each line's code takes the colors and faces of the language
- * that `path` names, as useRuns() of highlight.ts gives them.
- */
 export default function FileLines(props: {
   path: string;
   lines: string[];
@@ -43,7 +35,7 @@ export default function FileLines(props: {
               return (
                 <li class="relative">
                   <Pickable
-                    lines={{ start: number, end: number }}
+                    linesFrom1={{ start: number, end: number }}
                     selected={isSelected(number)}
                     onPick={(event) => props.onPick(linesOf(number, event.shiftKey, 1))}
                   >
