@@ -1,11 +1,12 @@
 import { asked, notices, reply, settle } from "../browser";
-import { expect, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 import { createRoot, flush } from "solid-js";
 import { language } from "../../../../src/i18n/language";
 import {
   keepWidthPx,
   nextModel,
   nextScheme,
+  preferencesOf,
   restorePreferences,
   scheme,
   useLanguage,
@@ -14,6 +15,13 @@ import {
   widthPxOf,
 } from "../../../../src/state/preferences";
 import { thrown } from "../../thrown";
+
+// So that each case starts from the system's scheme, the browser's language and no preference.
+afterEach(() => {
+  scheme.set("system");
+  restorePreferences({});
+  flush();
+});
 
 test("Given preferences that aren't any, when the page takes them, then it refuses, saying it can't read them", () => {
   const bad = [
@@ -24,7 +32,7 @@ test("Given preferences that aren't any, when the page takes them, then it refus
     { lane: "300" },
     { model: "session" },
   ];
-  expect(bad.map((value) => thrown(() => restorePreferences(value)))).toEqual(
+  expect(bad.map((value) => thrown(() => preferencesOf(value)))).toEqual(
     bad.map(() => ({
       type: Error,
       message: "spot: the server sent preferences that the page can't read",
@@ -59,6 +67,7 @@ test("Given each scheme, when the next is asked, then Light follows System, Dark
 
 test("Given the system's scheme, when the user turns the scheme, then the page turns Light and the server keeps it", async () => {
   restorePreferences({});
+  flush();
   asked.length = 0;
   reply("PUT /api/preferences");
   const [inUse, turn] = createRoot(() => useScheme());
@@ -72,19 +81,33 @@ test("Given the system's scheme, when the user turns the scheme, then the page t
   scheme.set("system");
 });
 
-test("Given English, when the user turns the language and picks a width in the same moment, then both hold and the server keeps each in turn", async () => {
+test("Given English, when the user turns the language, then the page shows Japanese and the server keeps it", async () => {
   restorePreferences({});
+  flush();
+  asked.length = 0;
+  reply("PUT /api/preferences");
+  const [inUse, turn] = useLanguage();
+  turn();
+  flush();
+  await settle();
+  expect([inUse(), asked.map((each) => each.body)]).toEqual(["ja", ['{"language":"ja"}']]);
+  restorePreferences({});
+});
+
+test("Given the session's model, when the user turns the model and picks a width in the same moment, then both hold and the server keeps each in turn", async () => {
+  restorePreferences({});
+  flush();
   asked.length = 0;
   reply("PUT /api/preferences", "PUT /api/preferences");
-  const [inUse, turn] = useLanguage();
+  const [inUse, turn] = useModel();
   turn();
   keepWidthPx("lane", 300);
   flush();
   await settle();
   expect([inUse(), widthPxOf("lane"), asked.map((each) => each.body)]).toEqual([
-    "ja",
+    "opus",
     300,
-    ['{"language":"ja"}', '{"language":"ja","lane":300}'],
+    ['{"model":"opus"}', '{"model":"opus","lane":300}'],
   ]);
   restorePreferences({});
 });
@@ -121,6 +144,7 @@ test.each([
   "Given %s for the workers, when the user turns it, then the page shows %s and the server keeps %s",
   async (_name, next, body, kept) => {
     restorePreferences(kept);
+    flush();
     asked.length = 0;
     reply("PUT /api/preferences");
     const [inUse, turn] = useModel();
@@ -137,6 +161,7 @@ test.each([
 
 test("Given a restored page, when the server refuses a preference, then the user is told why", async () => {
   restorePreferences({});
+  flush();
   reply("PUT /api/view, refused");
   keepWidthPx("files", 100);
   await settle();

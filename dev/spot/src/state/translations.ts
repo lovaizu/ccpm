@@ -8,7 +8,7 @@ import { writtenIn } from "../i18n/written";
 import { ask, textOf } from "./commands";
 import { createLasting } from "./lasting";
 import { showError } from "./notices";
-import { link } from "./session";
+import { link } from "./commands";
 
 // At most this many blocks go to Haiku at once, in the order the page reads them, the first ones
 // down the file first, so that the top of the file reads in the page's language soonest and the
@@ -26,7 +26,8 @@ export type Form = "markdown" | "text";
 
 type Block = { key: string; source: string; to: LanguageName; form: Form };
 
-// Each made at the first read of its block, so that the block goes to Haiku once in each language.
+// Each made at the first read of its block, from what the browser kept of it where it kept the
+// block, so that the block goes to Haiku once in each language.
 const translations = new Map<string, Accessor<string | undefined>>();
 const waiting: (() => void)[] = [];
 let running = 0;
@@ -98,12 +99,11 @@ async function translate(block: Block): Promise<string | undefined> {
 export function translationOf(source: string, form: Form): string | undefined {
   const to = language();
   const key = `${to}\n${form}\n${source}`;
-  const kept = keptOf(key);
-  if (kept !== undefined) return kept;
   let translation = translations.get(key);
   if (translation === undefined) {
+    const kept = keptOf(key);
     const block = { key, source, to, form };
-    translation = createLasting(() => translate(block));
+    translation = kept === undefined ? createLasting(() => translate(block)) : () => kept;
     translations.set(key, translation);
   }
   return translation();

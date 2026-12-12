@@ -6,7 +6,7 @@ import {
   leavesShownIn,
   markedOf,
   textElementsOf,
-} from "../../../../../src/features/file/element";
+} from "../../../../../src/features/sheet/element";
 
 const TEXT = [
   "# Title",

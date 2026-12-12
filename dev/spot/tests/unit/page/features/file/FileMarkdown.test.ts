@@ -3,11 +3,12 @@ import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
-import FileMarkdown, { MarkdownSheet } from "../../../../../src/features/file/FileMarkdown";
+import FileMarkdown from "../../../../../src/features/file/FileMarkdown";
+import { MarkdownSheet } from "../../../../../src/features/sheet/PickedMarkdown";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { headingOn, useFileLinks } from "../../../../../src/state/picked";
-import { mount } from "./mount";
+import { mount } from "../../mount";
 
 // Each case passes blocks of its own, since the page asks for each block's translation once while
 // it stays open.

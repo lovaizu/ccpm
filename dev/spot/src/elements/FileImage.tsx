@@ -1,9 +1,10 @@
-// How an image of the repository shows in a rendered Markdown file, as GitHub shows it.
+// How an image of the repository shows in rendered Markdown, of a file or a thread's message, as
+// GitHub shows it.
 import { createDeferred, createSignal, onCleanup, Show } from "solid-js";
-import { whyOf } from "../../elements/Failure";
-import UnshownImage from "../../elements/UnshownImage";
-import { t } from "../../i18n/language";
-import { imageOf, useRefreshOnChange, Unshown } from "../../state/files";
+import { whyOf } from "./Failure";
+import UnshownImage from "./UnshownImage";
+import { t } from "../i18n/language";
+import { imageOf, useRefreshOnChange, Unshown } from "../state/files";
 
 type Shown = { source: string } | { why: () => string };
 

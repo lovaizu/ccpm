@@ -20,7 +20,7 @@ import {
 } from "../../state/feedback";
 import { showError } from "../../state/notices";
 import { useFileLinks } from "../../state/picked";
-import FileImage from "../file/FileImage";
+import FileImage from "../../elements/FileImage";
 import ChoiceCard from "./ChoiceCard";
 import MessageForm from "./MessageForm";
 import PermissionCard from "./PermissionCard";

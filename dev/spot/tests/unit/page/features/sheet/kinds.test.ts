@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { type FileKind, kindOf } from "../../../../../src/features/file/kinds";
+import { type FileKind, kindOf } from "../../../../../src/features/sheet/kinds";
 
 test.each<[string, FileKind]>([
   ["docs/guide.md", "markdown"],

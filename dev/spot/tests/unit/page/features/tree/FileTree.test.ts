@@ -2,10 +2,10 @@ import { settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
 import { flush } from "solid-js";
-import FileTree from "../../../../../src/features/file/FileTree";
+import FileTree from "../../../../../src/features/tree/FileTree";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { setAll, type Thread } from "../../../../../src/state/feedback";
-import { mount } from "./mount";
+import { mount } from "../../mount";
 
 const PATHS = ["docs/guide.md", "README.md"];
 

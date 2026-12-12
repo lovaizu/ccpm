@@ -4,7 +4,7 @@ import type { Nodes } from "mdast";
 import { type Leaf, linesFrom1Of, treeOf } from "../../elements/leaves";
 import type { LineRange } from "../../state/feedback";
 import type { Diff } from "../../state/pullRequest";
-import { elementsOf, leavesShownIn, markedOf } from "../file/element";
+import { elementsOf, leavesShownIn, markedOf } from "../sheet/element";
 import { countOn, type Hunk, hunksOf, isOn, wholeSidesOf } from "./patch";
 
 type Sides = { old: string; new: string };

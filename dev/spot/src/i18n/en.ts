@@ -202,6 +202,8 @@ const en = {
     badView: "spot: the server sent a view state that the page can't read",
     badPreferences: "spot: the server sent preferences that the page can't read",
     badSession: (why: string) => `spot: the server sent a session that the page can't read: ${why}`,
+    unknownEvent: (event: string) =>
+      `spot: the server sent the event ${event}, which this page doesn't know. Reload the page`,
     noField: (event: string, field: string) => `spot: the event ${event} has no "${field}"`,
     noKeys: (field: string) => `spot: the keys result has no "${field}" list of keystrokes`,
     noStrings: (command: string, field: string) =>

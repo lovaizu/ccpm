@@ -1,10 +1,10 @@
-import { asked, reply, replyLate, settle } from "../../browser";
+import { asked, reply, replyLate, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
 import { flush } from "solid-js";
-import FileImage from "../../../../../src/features/file/FileImage";
-import { markChanged } from "../../../../../src/state/files";
-import { mount } from "./mount";
+import FileImage from "../../../../src/elements/FileImage";
+import { markChanged } from "../../../../src/state/files";
+import { mount } from "../mount";
 
 async function show(): Promise<HTMLElement> {
   return mount(() =>

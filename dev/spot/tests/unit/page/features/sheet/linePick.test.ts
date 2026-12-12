@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { linePicker } from "../../../../../src/features/file/linePick";
+import { linePicker } from "../../../../../src/features/sheet/linePick";
 
 test("Given a pick of a line, when it's picked without Shift, then it selects that line alone", () => {
   expect(linePicker()(7, false, 1)).toEqual({ start: 7, end: 7 });

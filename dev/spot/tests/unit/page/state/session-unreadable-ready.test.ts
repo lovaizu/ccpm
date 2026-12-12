@@ -1,7 +1,8 @@
-import { asked, notices, replyChanged, settle } from "../browser";
-import { expect, test } from "bun:test";
+import { asked, notices, replyChanged, settleOnFakeClock } from "../browser";
+import { expect, jest, test } from "bun:test";
 import { flush } from "solid-js";
-import { connect, link } from "../../../../src/state/session";
+import { link } from "../../../../src/state/commands";
+import { connect } from "../../../../src/state/session";
 
 test("Given a ready event whose session the page can't read, when the page connects, then the link ends, the user is told why, and the page tries no more", async () => {
   replyChanged("GET /api/events", "ready", {
@@ -11,9 +12,12 @@ test("Given a ready event whose session the page can't read, when the page conne
     session: { isBusy: "no" },
     version: "0.1.0",
   });
+  jest.useFakeTimers();
   const stop = connect();
-  await settle();
-  await Bun.sleep(2100);
+  await settleOnFakeClock();
+  jest.advanceTimersByTime(2100);
+  await settleOnFakeClock();
+  jest.useRealTimers();
   flush();
   const shown = [link(), (await notices()).at(-1), asked.length];
   stop();
@@ -26,4 +30,4 @@ test("Given a ready event whose session the page can't read, when the page conne
     },
     1,
   ]);
-}, 10_000);
+});

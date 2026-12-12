@@ -2,12 +2,12 @@ import { asked, commandIdAt, replyTimes, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
-import { createSignal, flush } from "solid-js";
-import FileView from "../../../../../src/features/file/FileView";
+import { flush } from "solid-js";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
-import { choose, mount } from "./mount";
+import FilePage from "../../../../../src/routes/index";
+import { choose, mount } from "../../mount";
 
 let page: HTMLElement | undefined;
 
@@ -27,7 +27,10 @@ const SECOND = -1;
 const TEXT = "# 見出し\n\n段落です。\n";
 const CHANGED = "# 変えた見出し\n\n足した段落です。\n";
 
-// The page mounts under a router, as the rendered file reads the address for its links.
+const FILE = "/?path=docs%2Fa.md";
+
+// The page's route, which shows the file or its diff by the mode that the address names, and the
+// rendered file reads the address for its links.
 async function show(
   onDiff: boolean,
   results: unknown[],
@@ -36,26 +39,11 @@ async function show(
   setLanguage("en");
   open();
   replyTimes("POST /api/commands, tree", results.length + translations);
-  const [diffShown, setDiffShown] = createSignal(onDiff);
-  const Router = createRouter({
-    routes: [
-      {
-        path: "/",
-        component: () =>
-          createComponent(FileView, {
-            path: "docs/a.md",
-            get onDiff() {
-              return diffShown();
-            },
-            onClose: () => {},
-          }),
-      },
-    ],
-    history: memoryHistory("/"),
-  });
+  const history = memoryHistory(onDiff ? `${FILE}&mode=pr` : FILE);
+  const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
   page = await mount(() => createComponent(Router, {}));
   await settleEach(results);
-  return setDiffShown;
+  return (toDiff) => history.set({ value: toDiff ? `${FILE}&mode=pr` : FILE });
 }
 
 async function settleEach(results: unknown[]): Promise<void> {

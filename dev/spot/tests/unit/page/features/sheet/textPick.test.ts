@@ -8,7 +8,7 @@ import {
   framesIn,
   linesSelected,
   selectedOf,
-} from "../../../../../src/features/file/textPick";
+} from "../../../../../src/features/sheet/textPick";
 
 const shown: Array<() => void> = [];
 

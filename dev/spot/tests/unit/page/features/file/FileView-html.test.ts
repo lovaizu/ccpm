@@ -12,7 +12,7 @@ import { open, settle as settleResult } from "../../../../../src/state/commands"
 import { markChanged } from "../../../../../src/state/files";
 import { keptView } from "../../../../../src/state/view";
 import { newFolder } from "../../../folders";
-import { choose as chooseIn, mount } from "./mount";
+import { choose as chooseIn, mount } from "../../mount";
 
 const FOLDER = "/html/zyf-nyuFHdv3X25H_IVRB0/";
 
@@ -72,7 +72,7 @@ async function showDeck(lines: string[] = DECK): Promise<void> {
   replyAddress();
   reply("POST /api/commands, tree");
   page = await mount(() =>
-    createComponent(FileView, { path: "docs/deck.html", onDiff: false, onClose: () => {} }),
+    createComponent(FileView, { path: "docs/deck.html", onClose: () => {} }),
   );
   settleResult(commandIdAt(-1), { lines });
   await after(() => {});

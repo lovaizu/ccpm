@@ -40,24 +40,27 @@ function keyOf(item: { id?: string; request?: string }): string | undefined {
   return item.id ?? item.request;
 }
 
-function threadOf(value: unknown): Thread {
+export function threadOf(value: unknown): Thread {
   if (!isThread(value)) {
     throw new Error(t("notice.badThread"));
   }
-  // A copy of the store's own, as Solid's reconcile takes an object that it took before as one that
-  // didn't change, though the store has changed since.
-  return structuredClone(value);
+  return value;
 }
 
-export function setAll(list: unknown): void {
+export function threadsOf(list: unknown): Thread[] {
   if (!Array.isArray(list)) throw new Error(t("notice.noThreads"));
-  const read = list.map(threadOf);
-  keepOnly(read.flatMap((thread) => messagesOf(thread).map((message) => message.id)));
-  setThreads(reconcile(read, keyOf));
+  return list.map(threadOf);
 }
 
-export function put(value: unknown): void {
-  const thread = threadOf(value);
+// Each a copy of the store's own, as Solid's reconcile takes an object that it took before as one
+// that didn't change, though the store has changed since.
+export function setAll(all: Thread[]): void {
+  keepOnly(all.flatMap((thread) => messagesOf(thread).map((message) => message.id)));
+  setThreads(reconcile(structuredClone(all), keyOf));
+}
+
+export function put(told: Thread): void {
+  const thread = structuredClone(told);
   setThreads((draft) => {
     const held = draft.find((each) => each.id === thread.id);
     if (held === undefined) draft.push(thread);

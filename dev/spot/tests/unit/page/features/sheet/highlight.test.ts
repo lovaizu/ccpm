@@ -1,7 +1,7 @@
 import { settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRoot, createSignal, flush } from "solid-js";
-import { languageIdOf, useRuns } from "../../../../../src/features/file/highlight";
+import { languageIdOf, useRuns } from "../../../../../src/features/sheet/highlight";
 
 async function runsOf(path: string, lines: string[]) {
   const runs = createRoot(() =>

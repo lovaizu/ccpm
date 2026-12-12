@@ -1,13 +1,17 @@
-import { asked, notices, reply, settle } from "../browser";
-import { expect, test } from "bun:test";
+import { asked, notices, reply, settleOnFakeClock } from "../browser";
+import { expect, jest, test } from "bun:test";
 import { flush } from "solid-js";
-import { connect, link } from "../../../../src/state/session";
+import { link } from "../../../../src/state/commands";
+import { connect } from "../../../../src/state/session";
 
 test("Given a token the server refuses, when the page connects, then the link ends, the user is told to open the address again, and the page tries no more", async () => {
+  jest.useFakeTimers();
   reply("GET /api/events, no token");
   connect();
-  await settle();
-  await Bun.sleep(2100);
+  await settleOnFakeClock();
+  jest.advanceTimersByTime(2100);
+  await settleOnFakeClock();
+  jest.useRealTimers();
   flush();
   expect([link(), (await notices()).at(-1), asked.length]).toEqual([
     "lost",
@@ -18,4 +22,4 @@ test("Given a token the server refuses, when the page connects, then the link en
     },
     1,
   ]);
-}, 10_000);
+});

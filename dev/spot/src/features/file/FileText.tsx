@@ -8,8 +8,8 @@ import { classOf } from "../../elements/prose";
 import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
 import { translatorOf } from "../../state/translations";
-import { MarkdownSheet } from "./FileMarkdown";
-import { blocksOf } from "./textBlocks";
+import { MarkdownSheet } from "../sheet/PickedMarkdown";
+import { blocksOf } from "../sheet/textBlocks";
 
 export default function FileText(props: {
   path: string;

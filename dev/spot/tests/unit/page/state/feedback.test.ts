@@ -18,6 +18,8 @@ import {
   setAll,
   stateOfThread,
   stop,
+  threadOf,
+  threadsOf,
   threadsOn,
   type State,
   type Thread,
@@ -145,14 +147,14 @@ test("Given threads on the page, when the server tells the list again, then the 
 });
 
 test("Given no list, when the page takes it as the threads, then it refuses, saying the server sent no list", () => {
-  expect(thrown(() => setAll({}))).toEqual({
+  expect(thrown(() => threadsOf({}))).toEqual({
     type: Error,
     message: "spot: the server sent no thread list",
   });
 });
 
 test("Given a list holding what isn't a thread, when the page takes it, then it refuses, saying it can't read a thread", () => {
-  expect(thrown(() => setAll([{ id: "" }]))).toEqual({
+  expect(thrown(() => threadsOf([{ id: "" }]))).toEqual({
     type: Error,
     message: "spot: the server sent a thread that the page can't read",
   });
@@ -206,7 +208,7 @@ test("Given threads held, when the server tells one that the page doesn't hold r
 });
 
 test("Given what isn't a thread told, when the page takes it, then it refuses, saying it can't read a thread", () => {
-  expect(thrown(() => put({ id: "x", path: "a" }))).toEqual({
+  expect(thrown(() => threadOf({ id: "x", path: "a" }))).toEqual({
     type: Error,
     message: "spot: the server sent a thread that the page can't read",
   });

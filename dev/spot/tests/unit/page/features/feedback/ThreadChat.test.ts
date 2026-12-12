@@ -14,7 +14,7 @@ import {
 } from "../../../../../src/state/feedback";
 import { open as openLink } from "../../../../../src/state/commands";
 import { keepView } from "../../../../../src/state/view";
-import { mount } from "../file/mount";
+import { mount } from "../../mount";
 import { answered, askedOn } from "./threads";
 
 const ASKED = askedOn(1, "t1", "Why?");

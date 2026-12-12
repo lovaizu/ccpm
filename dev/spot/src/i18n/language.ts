@@ -27,6 +27,11 @@ function browsersLanguage(): LanguageName {
 
 const [picked, setPicked] = createSignal<LanguageName | undefined>(undefined);
 
+/** The language that the user picked, where they picked one. */
+export function pickedLanguage(): LanguageName | undefined {
+  return picked();
+}
+
 export function language(): LanguageName {
   return picked() ?? browsersLanguage();
 }
@@ -38,7 +43,7 @@ function nameDocument(name: LanguageName): void {
 }
 nameDocument(browsersLanguage());
 
-/** It keeps nothing, as preferences.ts of state/ keeps what the user picks. */
+/** It keeps nothing, as preferences.ts of state/ keeps the record of what the user picks. */
 export function setLanguage(name: LanguageName | undefined): void {
   setPicked(name);
   // From `name`, as the signal gives its value before the change until Solid flushes it.

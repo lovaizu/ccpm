@@ -1,16 +1,22 @@
 // How each command that the page sends gets its result, paired by the id that the page gave it
-// with the result that the stream brings.
+// with the result that the stream brings, and whether the link to the session stands for it.
+import { createSignal } from "solid-js";
 import { v4 as uuidv4 } from "uuid";
 import { send } from "../api/server";
 import { t } from "../i18n/language";
 
 type Waiter = { resolve: (result: unknown) => void; reject: (error: Error) => void };
 
+type Link = "connecting" | "open" | "lost";
+
+const [link, setLink] = createSignal<Link>("connecting");
+
 const waiting = new Map<string, Waiter>();
-// The server tells a result only to the pages that follow the stream when it comes.
+// What each command waits on before it goes, as the server tells a result only to the pages that
+// follow the stream when it comes: kept while the link stands, and refused with why it ended while
+// it stays ended. A computation that asks reads no signal of the link by it, so that it loads again
+// only as its own sources change.
 let opened = untilOpen();
-// Why the link to the session ended, while it stays ended, as no result comes then.
-let lost: string | undefined;
 
 function untilOpen(): PromiseWithResolvers<void> {
   const until = Promise.withResolvers<void>();
@@ -39,7 +45,6 @@ export async function ask(
   params: Record<string, unknown>,
   onSent?: (id: string) => void,
 ): Promise<unknown> {
-  if (lost !== undefined) throw new Error(lost);
   await opened.promise;
   const id = idOf(command, params);
   const result = new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
@@ -50,8 +55,13 @@ export async function ask(
   return result;
 }
 
+export { link };
+
 export function open(): void {
-  lost = undefined;
+  setLink("open");
+  // The calls that waited for it, then each call after.
+  opened.resolve();
+  opened = untilOpen();
   opened.resolve();
 }
 
@@ -65,10 +75,11 @@ export function settle(id: string, result: unknown): void {
 }
 
 export function abandon(message: string): void {
-  lost = message;
-  // Ends each call that waits for a stream that never stood.
+  setLink("lost");
+  // The calls that waited for a stream that never stood, then each call after.
   opened.reject(new Error(message));
   opened = untilOpen();
+  opened.reject(new Error(message));
   for (const waiter of waiting.values()) waiter.reject(new Error(message));
   waiting.clear();
 }

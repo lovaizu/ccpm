@@ -6,7 +6,7 @@ import { flush } from "solid-js";
 import ThreadLane from "../../../../../src/features/feedback/ThreadLane";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { put, setAll, threadsOn, type Thread } from "../../../../../src/state/feedback";
-import { mount } from "../file/mount";
+import { mount } from "../../mount";
 import { answered, askedOn } from "./threads";
 
 const ASKED = askedOn(1, "t1", "Why?");

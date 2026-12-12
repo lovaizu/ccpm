@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { blocksOf } from "../../../../../src/features/file/textBlocks";
+import { blocksOf } from "../../../../../src/features/sheet/textBlocks";
 
 test("Given a plain-text file with no line, when its blocks are read, then it has none", () => {
   expect(blocksOf([])).toEqual([]);

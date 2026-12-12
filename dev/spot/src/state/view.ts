@@ -18,7 +18,7 @@ const [state, setState] = createSignal<{ view: View; isRestored: boolean }>({
   isRestored: false,
 });
 
-function viewOf(value: unknown): View {
+export function viewOf(value: unknown): View {
   if (
     !isObject(value) ||
     !Array.isArray(value.seen) ||
@@ -33,8 +33,13 @@ function viewOf(value: unknown): View {
   return value as View;
 }
 
-export function restoreView(value: unknown): void {
-  setState({ view: viewOf(value), isRestored: true });
+export function restoreView(view: View): void {
+  setState({ view, isRestored: true });
+}
+
+/** For a page whose server lacks each change that the user made while the link was down. */
+export function keepViewAgain(): void {
+  keep("/api/view", state().view).catch(showError);
 }
 
 export function isRestored(): boolean {

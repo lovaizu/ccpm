@@ -193,15 +193,18 @@ test("Given prose with no letter, when the page asks how to read it, then it rea
 
 test("Given a block translated on a page before, when a page opened again reads it, then it reads in its translation at once, and the page asks for it no more", async () => {
   inLanguage("en");
-  await read(["前のページで訳しました。"]);
+  // The module anew for the page before, as each page loads it.
+  const before: typeof import("../../../../src/state/translations") = await import(
+    `../../../../src/state/translations.ts?${"before"}`
+  );
+  open();
+  reply("POST /api/commands, tree");
+  before.translationOf("前のページで訳しました。", "markdown");
+  await settle();
   settleResult(commandIdAt(0), { text: "It was translated on the page before." });
   await settle();
   asked.length = 0;
-  // The module anew, as a page opened again loads it.
-  const again: typeof import("../../../../src/state/translations") = await import(
-    `../../../../src/state/translations.ts?${"again"}`
-  );
-  const shown = again.translationOf("前のページで訳しました。", "markdown");
+  const shown = translationOf("前のページで訳しました。", "markdown");
   await settle();
   expect([shown, asked]).toEqual(["It was translated on the page before.", []]);
 });

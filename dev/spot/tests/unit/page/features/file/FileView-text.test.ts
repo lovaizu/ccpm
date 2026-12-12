@@ -1,12 +1,13 @@
 import { asked, commandIdAt, reply, replyTimes, settle } from "../../browser";
 import { expect, test } from "bun:test";
+import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
-import { createSignal, flush } from "solid-js";
+import { flush } from "solid-js";
 import FileView from "../../../../../src/features/file/FileView";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
-import { markChanged } from "../../../../../src/state/files";
-import { mount } from "./mount";
+import FilePage from "../../../../../src/routes/index";
+import { mount } from "../../mount";
 
 let page: HTMLElement | undefined;
 
@@ -25,7 +26,7 @@ async function show(path: string, lines: string[], paragraphs = 0): Promise<void
   setLanguage("en");
   open();
   replyTimes("POST /api/commands, tree", 1 + paragraphs);
-  page = await mount(() => createComponent(FileView, { path, onDiff: false, onClose: () => {} }));
+  page = await mount(() => createComponent(FileView, { path, onClose: () => {} }));
   settleResult(commandIdAt(0), { lines });
   await after(() => {});
 }
@@ -107,23 +108,16 @@ test("Given a text file translated, when the user picks another text file, then 
   setLanguage("en");
   open();
   reply("POST /api/commands, tree", "POST /api/commands, tree", "POST /api/commands, tree");
-  const [path, setPath] = createSignal("NOTES");
-  page = await mount(() =>
-    createComponent(FileView, {
-      get path() {
-        return path();
-      },
-      onDiff: false,
-      onClose: () => {},
-    }),
-  );
+  const history = memoryHistory("/?path=NOTES");
+  const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
+  page = await mount(() => createComponent(Router, {}));
   settleResult(commandIdAt(0), { lines: ["最初のファイルです。"] });
   await after(() => {});
   await after(() => toggle()?.click());
   settleResult(commandIdAt(PARAGRAPH), { text: "The first file." });
   await after(() => {});
   asked.length = 0;
-  await after(() => setPath("logs/run.log"));
+  await after(() => history.set({ value: "/?path=logs%2Frun.log" }));
   settleResult(commandIdAt(2), { lines: ["別のファイルです。"] });
   await after(() => {});
   expect(shown()).toEqual({
@@ -133,29 +127,4 @@ test("Given a text file translated, when the user picks another text file, then 
     switch: false,
     asked: [{ command: "file", params: { path: "logs/run.log" } }],
   });
-});
-
-test("Given the diff of a text file in Japanese, when the page shows it, then it shows the diff's lines with no toggle of translation, and none goes to be translated", async () => {
-  setLanguage("en");
-  open();
-  markChanged("logs/run.log");
-  reply("POST /api/commands, tree", "POST /api/commands, tree");
-  page = await mount(() =>
-    createComponent(FileView, { path: "logs/run.log", onDiff: true, onClose: () => {} }),
-  );
-  settleResult(commandIdAt(0), { base: "abc123", paths: ["logs/run.log"] });
-  await after(() => {});
-  settleResult(commandIdAt(1), {
-    diff: "diff --git a/logs/run.log b/logs/run.log\n--- a/logs/run.log\n+++ b/logs/run.log\n@@ -1 +1,2 @@\n 一行目と\n+二行目です。\n",
-    sides: { old: "一行目と\n", new: "一行目と\n二行目です。\n" },
-  });
-  await after(() => {});
-  const diff = page.querySelector("diffs-container")?.shadowRoot;
-  expect([
-    [...(diff?.querySelectorAll("[data-content] > [data-line]") ?? [])].map(
-      (each) => each.textContent,
-    ),
-    toggle(),
-    asked.map((each) => JSON.parse(each.body ?? "{}").command),
-  ]).toEqual([["一行目と", "二行目です。"], null, ["pr", "diff"]]);
 });

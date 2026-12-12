@@ -10,7 +10,7 @@ import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import Segments from "../elements/Segments";
 import About from "../features/about/About";
-import FileTree from "../features/file/FileTree";
+import FileTree from "../features/tree/FileTree";
 import ContextUsed from "../features/session/ContextUsed";
 import SessionBranch from "../features/session/SessionBranch";
 import SessionLink from "../features/session/SessionLink";

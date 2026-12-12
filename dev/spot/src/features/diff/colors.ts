@@ -2,7 +2,7 @@
 // a file's lines in, as features/file/highlight.ts gives them, and no other, so that a diff reads as
 // its file does and the page carries no grammar or theme more.
 import { registerCustomLanguage, registerCustomTheme } from "@pierre/diffs";
-import { BUNDLED, languageIdOf, THEMES } from "../file/highlight";
+import { BUNDLED, languageIdOf, THEMES } from "../sheet/highlight";
 
 // @pierre/diffs takes the page's languages and themes once.
 let registered = false;

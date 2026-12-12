@@ -9,7 +9,7 @@ mock.module("shiki/langs/diff.mjs", () => {
 });
 
 test("Given the server stopped before a grammar loads, when a file in its language opens, then its lines show plain, with nothing thrown", async () => {
-  const { useRuns } = await import("../../../../../src/features/file/highlight");
+  const { useRuns } = await import("../../../../../src/features/sheet/highlight");
   const runs = createRoot(() =>
     useRuns(
       () => "a.diff",

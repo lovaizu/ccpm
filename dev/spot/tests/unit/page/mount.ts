@@ -1,9 +1,9 @@
 // Each case starts from the page, the view, and what the browser keeps as no other case left them.
-import { settle } from "../../browser";
+import { settle } from "./browser";
 import { afterEach } from "bun:test";
 import { type JSX, render } from "@solidjs/web";
 import { flush } from "solid-js";
-import { keepView } from "../../../../../src/state/view";
+import { keepView } from "../../../src/state/view";
 
 let page: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

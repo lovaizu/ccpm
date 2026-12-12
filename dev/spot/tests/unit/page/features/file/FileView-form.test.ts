@@ -7,7 +7,7 @@ import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { setAll } from "../../../../../src/state/feedback";
 import { markChanged } from "../../../../../src/state/files";
-import { mount } from "./mount";
+import { mount } from "../../mount";
 
 const PATH = "NOTES";
 
@@ -24,9 +24,7 @@ async function show(lines: string[]): Promise<void> {
   setLanguage("en");
   open();
   reply("POST /api/commands, tree");
-  page = await mount(() =>
-    createComponent(FileView, { path: PATH, onDiff: false, onClose: () => {} }),
-  );
+  page = await mount(() => createComponent(FileView, { path: PATH, onClose: () => {} }));
   settleResult(commandIdAt(-1), { lines });
   await after(() => {});
 }

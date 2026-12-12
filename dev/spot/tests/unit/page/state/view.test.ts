@@ -1,7 +1,7 @@
 import { asked, notices, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
-import { isRestored, keepView, keptView, restoreView } from "../../../../src/state/view";
+import { isRestored, keepView, keptView, restoreView, viewOf } from "../../../../src/state/view";
 import { thrown } from "../../thrown";
 
 test("Given a view that isn't one, when the page takes it as what the server kept, then it refuses, saying it can't read it", () => {
@@ -14,7 +14,7 @@ test("Given a view that isn't one, when the page takes it as what the server kep
     { seen: [], rendered: "yes" },
     { seen: [], mode: "local" },
   ];
-  expect(bad.map((value) => thrown(() => restoreView(value)))).toEqual(
+  expect(bad.map((value) => thrown(() => viewOf(value)))).toEqual(
     bad.map(() => ({
       type: Error,
       message: "spot: the server sent a view state that the page can't read",
@@ -23,7 +23,7 @@ test("Given a view that isn't one, when the page takes it as what the server kep
 });
 
 test("Given what the server kept, when the page takes it, then the page stands there and is restored", () => {
-  const kept = {
+  const kept: Parameters<typeof restoreView>[0] = {
     seen: ["c1"],
     picked: "README.md",
     open: { kind: "thread", id: "c1" },

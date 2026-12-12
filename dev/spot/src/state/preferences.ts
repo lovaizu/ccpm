@@ -2,13 +2,14 @@
 // folder, the same in every repository.
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
-import { createSignal } from "solid-js";
+import { createSignal, untrack } from "solid-js";
 import { isObject, keep } from "../api/server";
 import {
   language,
   LANGUAGES,
   type LanguageName,
   nextLanguage,
+  pickedLanguage,
   setLanguage,
   t,
 } from "../i18n/language";
@@ -32,7 +33,11 @@ export type ModelName = "session" | ModelAlias;
 
 const MODELS: readonly ModelName[] = ["session", ...ALIASES];
 
-const [preferences, setPreferences] = createSignal<Preferences>({});
+// The page's language and UI SDK's color scheme hold the other two preferences, which the record
+// takes from them as it's kept.
+type Own = Omit<Preferences, "language" | "scheme">;
+
+const [preferences, setPreferences] = createSignal<Own>({});
 // Nothing goes to the server before the page has what it kept, so that the page never writes over
 // it with what it starts with.
 let isRestored = false;
@@ -43,7 +48,7 @@ let isRestored = false;
  */
 export const scheme = createColorScheme({ global: true });
 
-function preferencesOf(value: unknown): Preferences {
+export function preferencesOf(value: unknown): Preferences {
   const isWidth = (width: unknown) => width === undefined || typeof width === "number";
   if (
     !isObject(value) ||
@@ -58,25 +63,40 @@ function preferencesOf(value: unknown): Preferences {
   return value as Preferences;
 }
 
+// `language` is given where the page's language was set in the same moment, as its signal gives
+// the value before the change until Solid flushes it.
+function keepRecord({ own = untrack(preferences), language = pickedLanguage() } = {}): void {
+  if (!isRestored) return;
+  const chosen = scheme.get().value;
+  keep("/api/preferences", {
+    ...(chosen !== "system" && { scheme: chosen }),
+    ...(language !== undefined && { language }),
+    ...own,
+  }).catch(showError);
+}
+
 /**
  * `change` given a function starts from the preferences as they stand, the changes not yet shown
  * too.
  */
-function prefer(change: Preferences | ((was: Preferences) => Preferences)): void {
-  const next = setPreferences((was) => ({
+function prefer(change: Own | ((was: Own) => Own)): void {
+  const own = setPreferences((was) => ({
     ...was,
     ...(typeof change === "function" ? change(was) : change),
   }));
-  if (!isRestored) return;
-  keep("/api/preferences", next).catch(showError);
+  keepRecord({ own });
 }
 
-export function restorePreferences(value: unknown): void {
-  const kept = preferencesOf(value);
-  setPreferences(kept);
+export function restorePreferences({ scheme: kept, language: picked, ...own }: Preferences): void {
+  setPreferences(own);
   isRestored = true;
-  if (kept.scheme !== undefined) scheme.set(kept.scheme, { reason: "restore" });
-  setLanguage(kept.language);
+  if (kept !== undefined) scheme.set(kept, { reason: "restore" });
+  setLanguage(picked);
+}
+
+/** For a page whose server lacks each change that the user made while the link was down. */
+export function keepPreferencesAgain(): void {
+  keepRecord();
 }
 
 export function nextScheme(name: SchemeName): SchemeName {
@@ -94,7 +114,7 @@ export function useScheme(): [inUse: () => SchemeName, turn: () => void] {
     () => {
       const next = nextScheme(inUse());
       scheme.set(next);
-      prefer({ scheme: next });
+      keepRecord();
     },
   ];
 }
@@ -105,7 +125,7 @@ export function useLanguage(): [inUse: () => LanguageName, turn: () => void] {
     () => {
       const next = nextLanguage(language());
       setLanguage(next);
-      prefer({ language: next });
+      keepRecord({ language: next });
     },
   ];
 }
@@ -117,7 +137,7 @@ export function nextModel(name: ModelName): ModelName {
   );
 }
 
-function modelIn(kept: Preferences): ModelName {
+function modelIn(kept: Own): ModelName {
   return kept.model ?? "session";
 }
 

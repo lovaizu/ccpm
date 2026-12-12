@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { foldersHolding } from "../../../../../src/features/file/folders";
+import { foldersHolding } from "../../../../../src/features/tree/folders";
 
 test("Given files at the top and in nested folders, when the folders that hold them are asked, then every folder on each path, once each", () => {
   expect(

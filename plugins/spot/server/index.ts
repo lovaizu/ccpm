@@ -35,9 +35,9 @@ import { readWork, viewOf, writeWork, type View, type Work } from "./work";
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
 // spot's version, as its manifest holds it once, which the page shows in its About.
-const VERSION: unknown = JSON.parse(
+const { version: VERSION } = JSON.parse(
   readFileSync(join(import.meta.dir, "..", ".claude-plugin", "plugin.json"), "utf-8"),
-).version;
+) as { version: string };
 // The page loads its code, styles and fonts, and frames an HTML file of the repository, from the
 // server alone, and no other site may frame it.
 // It shows a diagram as a `data:` image, an image of the repository as a `blob:` one, which it

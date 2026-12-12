@@ -40,6 +40,7 @@ type Way =
       reply: ReplyName;
       then?: "stays open" | "the server stops" | "the server ends it";
       changed?: { event: string; data: unknown };
+      renamed?: { event: string; name: string };
       after?: Promise<void>;
     }
   | { fails: "the server stopped" };
@@ -75,6 +76,11 @@ export function replyThenEnd(name: ReplyName): void {
  */
 export function replyChanged(name: ReplyName, event: string, data: unknown): void {
   ways.push({ reply: name, then: "stays open", changed: { event, data } });
+}
+
+/** Only for a case whose Given names an event that spot's server never sends. */
+export function replyRenamed(name: ReplyName, event: string, renamed: string): void {
+  ways.push({ reply: name, then: "stays open", renamed: { event, name: renamed } });
 }
 
 /** For a case whose Given names a reply that comes late, once the case lets it come. */
@@ -188,7 +194,12 @@ function commandIn(body: BodyInit | null | undefined): string {
 function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | undefined) {
   const recorded = replies[way.reply];
   if ((recorded.headers as Record<string, string>)["content-type"] === "text/event-stream") {
-    const body = way.changed === undefined ? recorded.body : changedIn(recorded.body, way.changed);
+    const changed =
+      way.changed === undefined ? recorded.body : changedIn(recorded.body, way.changed);
+    const body =
+      way.renamed === undefined
+        ? changed
+        : changed.replace(`event: ${way.renamed.event}\n`, `event: ${way.renamed.name}\n`);
     return streamOf(body, way, signal);
   }
   return recorded.status === 204 ? null : recorded.body;
@@ -196,6 +207,14 @@ function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | 
 
 export async function settle(): Promise<void> {
   for (let round = 0; round < 50; round++) await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+/**
+ * For a case on bun:test's fake clock, by setImmediate, which the clock leaves running. A frame's
+ * load comes by the clock, so a case that shows one settles by settle().
+ */
+export async function settleOnFakeClock(): Promise<void> {
+  for (let round = 0; round < 50; round++) await new Promise((resolve) => setImmediate(resolve));
 }
 
 export async function notices(): Promise<Array<{ type: string; title: unknown }>> {
