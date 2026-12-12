@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
 import type { Question } from "../../../../plugins/spot/server/choice";
+import type { Exchange, Said, Thread } from "../../../../plugins/spot/server/thread";
 import { CASES, PLUGIN, type Message } from "./case";
 import type { Recording, Step, Work } from "./recorded";
 
@@ -13,17 +14,6 @@ const POLL_MS = 500;
 // The mod adds the last handover note just after the last work shows done.
 const NOTE_MS = 5_000;
 
-type Said = { text: string } | { questions: Question[] };
-type Card = { request: string; tool: string; input: Record<string, unknown>; ended?: true };
-type Exchange = {
-  id: string;
-  state: string;
-  messages?: (Said & { id: string })[];
-  permissions?: Card[];
-  failed?: string;
-  stopped?: true;
-};
-type Thread = { id: string; exchanges: Exchange[] };
 type Seen = { at: number; thread: Thread; files: Map<string, string> };
 
 type Block = { type: string; text?: string; name?: string; input?: Record<string, unknown> };
@@ -234,14 +224,17 @@ function pageOf(
   return { send, results };
 }
 
-function exchangeIn(
-  seen: Seen[],
-  id: string,
-): { at: number; exchange: Exchange; files: Map<string, string> }[] {
+type Shown = { at: number; exchange: Exchange; files: Map<string, string> };
+
+function exchangeIn(seen: Seen[], id: string): Shown[] {
   return seen.flatMap(({ at, thread, files }) => {
     const exchange = thread.exchanges.find((each) => each.id === id);
     return exchange === undefined ? [] : [{ at, exchange, files }];
   });
+}
+
+function doingIn(shown: Shown[]): Shown | undefined {
+  return shown.find(({ exchange }) => exchange.state !== "waiting");
 }
 
 async function until(isMet: () => boolean, what: string): Promise<void> {
@@ -272,12 +265,12 @@ function standingOf(exchange: Exchange, after: number): Step {
 // A worker writes its result once the file holds it, so a file that changed comes before the post.
 function stepsOf(seen: Seen[], id: string): Step[] {
   const shown = exchangeIn(seen, id);
-  const start = shown.find(({ exchange }) => exchange.state !== "waiting");
+  const start = doingIn(shown);
   if (start === undefined) return [];
   const steps: Step[] = [];
   let state = "waiting";
   let said = 0;
-  let asked = 0;
+  let requested = 0;
   let files = seen[seen.findIndex((each) => each.at === start.at) - 1]?.files ?? start.files;
   for (const { at, exchange, files: now } of shown.filter((each) => each.at >= start.at)) {
     const after = at - start.at;
@@ -288,10 +281,10 @@ function stepsOf(seen: Seen[], id: string): Step[] {
       steps.push({ after, post: "/messages", body: saidOf(message) });
     }
     said = exchange.messages?.length ?? 0;
-    for (const { request, tool, input } of (exchange.permissions ?? []).slice(asked)) {
+    for (const { request, tool, input } of (exchange.permissions ?? []).slice(requested)) {
       steps.push({ after, post: "/permissions", body: { request, tool, input } });
     }
-    asked = exchange.permissions?.length ?? 0;
+    requested = exchange.permissions?.length ?? 0;
     if (exchange.state === state) continue;
     state = exchange.state;
     steps.push(standingOf(exchange, after));
@@ -307,19 +300,23 @@ function textsOf(row: Row): string[] {
   return [...texts, texts.join("\n")];
 }
 
-function threadCalls(rows: Row[]): { agent: string; said: Record<string, unknown> }[] {
+type Call = { at: number; agent: string; block: Block };
+
+function toolCallsOfWorkers(rows: Row[]): Call[] {
   return rows.flatMap((row) => {
-    if (
-      row.agentId === undefined ||
-      row.door !== "response" ||
-      typeof row.message.content === "string"
-    ) {
-      return [];
-    }
-    return row.message.content
-      .filter((block) => block.type === "tool_use" && block.name === "mcp__spot__thread")
-      .map((block) => ({ agent: row.agentId as string, said: block.input ?? {} }));
+    const { agentId: agent, door, at } = row;
+    const { content } = row.message;
+    if (agent === undefined || door !== "response" || typeof content === "string") return [];
+    return content
+      .filter((block) => block.type === "tool_use")
+      .map((block) => ({ at, agent, block }));
   });
+}
+
+function threadCalls(rows: Row[]): { agent: string; said: Record<string, unknown> }[] {
+  return toolCallsOfWorkers(rows)
+    .filter(({ block }) => block.name === "mcp__spot__thread")
+    .map(({ agent, block }) => ({ agent, said: block.input ?? {} }));
 }
 
 function writerOf(rows: Row[], steps: Step[]): string {
@@ -365,8 +362,13 @@ function modelOf(rows: Row[]): string {
   return answered?.origin.model ?? "";
 }
 
-function idOf(messages: readonly Message[], ids: string[], name?: string): string | undefined {
-  return name === undefined ? undefined : ids[messages.findIndex((each) => each.name === name)];
+/** A message as record.ts sent it: the id the server gave it, when, and the comment it carried. */
+type Posted = { id: string; at: number; comment: string };
+
+function idOf(messages: readonly Message[], posted: Posted[], name?: string): string | undefined {
+  return name === undefined
+    ? undefined
+    : posted[messages.findIndex((each) => each.name === name)]?.id;
 }
 
 function cardIn(seen: Seen[], thread: string): Question[] {
@@ -388,13 +390,7 @@ function lastWriterOf(
   rows: Row[],
   project: string,
 ): (path: string, at: number) => string | undefined {
-  const calls = rows.flatMap((row) =>
-    row.agentId === undefined || row.door !== "response" || typeof row.message.content === "string"
-      ? []
-      : row.message.content
-          .filter((block) => block.type === "tool_use")
-          .map((block) => ({ at: row.at, agent: row.agentId as string, block })),
-  );
+  const calls = toolCallsOfWorkers(rows);
   const names = (block: Block, path: string) =>
     EDITS.has(block.name)
       ? relative(resolve(project), String(block.input?.file_path ?? "")) === path
@@ -412,25 +408,19 @@ function ownSteps(steps: Step[], isOwn: (path: string, after: number) => boolean
   });
 }
 
-function doingAt(seen: Seen[], id: string): number {
-  return exchangeIn(seen, id).find(({ exchange }) => exchange.state !== "waiting")?.at as number;
-}
-
 function worksOf(
   messages: readonly Message[],
-  ids: string[],
-  sentAt: number[],
-  comments: string[],
+  posted: Posted[],
   seen: Seen[],
   rows: Row[],
   project: string,
 ): Met[] {
   const works: Met[] = [];
-  const agents = new Map<string, string>();
   const notes = new Map<string, string[]>();
   const writer = lastWriterOf(rows, project);
+  const first = posted[0]?.at as number;
   for (const [index, message] of messages.entries()) {
-    const id = ids[index] as string;
+    const { id, at, comment } = posted[index] as Posted;
     const steps = stepsOf(seen, id);
     let agent: string;
     let asked: string;
@@ -438,10 +428,10 @@ function worksOf(
       agent = writerOf(rows, steps);
       asked = promptsTo(rows, agent)[0] ?? "";
     } else {
-      const thread = idOf(messages, ids, message.to) as string;
+      const thread = idOf(messages, posted, message.to) as string;
       const route = routeOf("reply");
       if (route?.to !== "worker") throw new Error("spot's mod gives a reply to no worker");
-      const given = route.work({ thread, comment: comments[index] }, id);
+      const given = route.work({ thread, comment }, id);
       asked = "reply" in given ? given.reply : "";
       agent =
         [...new Set(rows.map((row) => row.agentId))].find(
@@ -449,14 +439,12 @@ function worksOf(
             each !== undefined && promptsTo(rows, each).some((text) => text.includes(asked)),
         ) ?? "";
     }
-    agents.set(message.name, agent);
     if (!notes.has(agent)) notes.set(agent, notesOf(rows, agent));
     const ended = steps.some((step) => "post" in step && step.post === "/endings");
     const note = ended ? "" : (notes.get(agent)?.shift() ?? "");
-    const doing = doingAt(seen, id);
+    const doing = doingIn(exchangeIn(seen, id))?.at as number;
     const own = ownSteps(steps, (path, after) => writer(path, doing + after) === agent);
-    const at = sentAt[index] as number;
-    const sent = at - (sentAt[0] as number);
+    const sent = at - first;
     const waited = doing - at;
     works.push({ name: message.name, agent, asked, steps: own, note, sent, waited });
   }
@@ -489,27 +477,24 @@ export async function recordRun(
     const log = join(scratch, "session.jsonl");
     const started = startSession(project, keeper, done, log, editsAsked);
     session = started.session;
-    const { page } = started;
     const seen: Seen[] = [];
     let isEnding = false;
-    const { send, results } = pageOf(await page, project, seen, () => isEnding, editsAsked);
-    const asked = options.translations ?? [];
-    const translating = await Promise.all(asked.map((block) => send("translate", block)));
-    const ids: string[] = [];
-    const sentAt: number[] = [];
-    const comments: string[] = [];
+    const { send, results } = pageOf(await started.page, project, seen, () => isEnding, editsAsked);
+    const translations = options.translations ?? [];
+    const translating = await Promise.all(translations.map((block) => send("translate", block)));
+    const posted: Posted[] = [];
     const isDone = () =>
-      ids.every((id) => exchangeIn(seen, id).at(-1)?.exchange.state === "done") &&
+      posted.every(({ id }) => exchangeIn(seen, id).at(-1)?.exchange.state === "done") &&
       translating.every((id) => results.has(id));
     for (const message of messages) {
       if (message.sent === "once done") await until(isDone, "end of the work before");
-      const to = idOf(messages, ids, message.to);
+      const to = idOf(messages, posted, message.to);
       const { comment } = message.params;
       const text = typeof comment === "string" ? comment : comment(cardIn(seen, to ?? ""));
-      comments.push(text);
       const params = to === undefined ? message.params : { thread: to };
-      sentAt.push(Date.now());
-      ids.push(await send(message.command, { ...params, comment: text }));
+      const at = Date.now();
+      const id = await send(message.command, { ...params, comment: text });
+      posted.push({ id, at, comment: text });
     }
     await until(isDone, "end of the last work");
     await Bun.sleep(NOTE_MS);
@@ -518,8 +503,8 @@ export async function recordRun(
     await session.exited;
     const kept = rowsIn(rows);
     const version = Bun.spawnSync(["claude", "--version"]).stdout.toString().split(" ")[0] ?? "";
-    const works = worksOf(messages, ids, sentAt, comments, seen, kept, project);
-    const translated = asked.map((block, index) => ({
+    const works = worksOf(messages, posted, seen, kept, project);
+    const translated = translations.map((block, index) => ({
       ...block,
       result: results.get(translating[index] as string),
     }));
