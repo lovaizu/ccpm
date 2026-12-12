@@ -66,6 +66,9 @@ LEAD = 0.5
 # How long the line 60 answer holds still in view, in seconds: its first sentence, which carries its
 # conclusion, 35 words read at about four words a second, and a beat more.
 READ = 9.4
+# How long the card's gist holds still in view before its option is pressed, in seconds: the
+# question and the recommended option's label, 10 words read at the same pace, and a beat more.
+CHOOSE = 3.2
 # The video's colors: the dark page's ground, its ink, its muted ink, and spot's pink.
 GROUND, INK, MUTED, PINK = (18, 14, 17), (255, 255, 255), (205, 190, 198), (245, 116, 170)
 FONTS = Path("/usr/share/fonts/opentype/inter")
@@ -594,7 +597,6 @@ def go_on(rec, mod):
     rec.sound("answer")
     rec.look(page.get_by_role("tree"))
     mod.step("folder")
-    rec.wait(0.3)
 
 
 def card(rec, mod):
@@ -609,16 +611,19 @@ def card(rec, mod):
     question.wait_for()
     said(mod, "folder")
     # The thread scrolls to its end as the card comes, so the camera finds the question after.
-    rec.wait(SETTLE)
+    rec.wait(0.3)
     choice = question.locator("label").filter(has_text="3.11 or later")
     rec.show_top(question.locator("legend"), choice)
-    rec.look(question.locator("legend"), choice)
+    # The camera holds on the question and the option's label, which the viewer reads, from the
+    # moment it comes to rest, however long the page takes in between.
+    rec.look(question.locator("legend"), choice.locator(":scope > span > span").first)
+    still = rec.now() + MOVE
     # The cursor waits on the option's button, beside the text that the viewer reads.
     radio = choice.get_by_role("radio")
     rec.point_at(radio)
-    rec.wait(2.6 - GLIDE)
+    rec.wait(max(still + CHOOSE - GLIDE - rec.now(), 0))
     rec.press(radio)
-    rec.wait(0.4)
+    rec.wait(0.2)
     rec.press(question.get_by_role("button", name="Send answer"))
     mod.sent("pick")
     rec.wait(0.06)
