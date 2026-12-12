@@ -10,7 +10,8 @@
             "target": true,
             "assumptions": [
               "With the folder's mark only on closed folders, the user still finds each file with unresolved threads or a new answer from the tree's top, by the marks on the closed folders and then on the files."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
