@@ -23,7 +23,7 @@
             "assumptions": [
               "Started on #227's or #230's architecture document, a refactorer judges every section and figure by the refactor best practice, not only a part the orchestrator picked."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
