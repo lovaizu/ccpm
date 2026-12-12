@@ -185,7 +185,9 @@ rn's rules for these steps:
   name, and what the work's state makes the task need beside it, such as the outcome that the task
   serves, or another role working in the same worktree, as a role knows nothing of the work but what
   you give it. Start the inspector with the worktree alone, as it reviews the pull request as its
-  author would. Which roles run at once is yours to judge, by what brings the user to the outcome
+  author would. Start a refactorer on its deliverable whole, never on a part of it, such as what the
+  branch changed or one section, as it judges only what you name and leaves the rest as it was.
+  Which roles run at once is yours to judge, by what brings the user to the outcome
   soonest, so that no role slows or breaks another.
 - Give `steering aim` as decisions only what the user decided and what you decided that a later
   judgment turns on, as each conversation that picks the work up reads them whole and judges by
