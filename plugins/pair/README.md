@@ -21,8 +21,10 @@ work up where it stopped, knowing what you taught it.
   A lesson that holds for one repository becomes an issue of that repository, for its own review.
 - pair doesn't keep a secret, such as a token, a key, or a password: it refuses to write one to
   your private repository.
-- pair doesn't run one piece of work on two computers at once: a piece moves to another computer
-  only when you say so, and only once it waits on you with all it made pushed.
+- pair doesn't run one piece of work on two computers at once. `/pair:dn` stops each piece's
+  session, and any of your computers picks the piece up. Where a conversation ends without
+  `/pair:dn`, each piece's session goes on running on that computer, and the piece moves to
+  another computer only when you say so, and only once it waits on you with all it made pushed.
 - pair doesn't run in two conversations on one computer at once: start it in one, and talk with it
   there about all your work.
 - pair doesn't move or delete what Claude Code kept of your teaching: it copies what you agree to,
@@ -165,7 +167,11 @@ nothing yourself: pair clones your private repository into its own data folder, 
 piece's worktree when it picks the piece up, from all the piece pushed, in herdr where you have it.
 pair's request to try a piece names the folder of its worktree. pair commits a change made
 offline on the computer, and pushes it with the first push that the network lets through. A piece
-runs on one computer at a time, so two sessions never make it at once.
+runs on one computer at a time, so two sessions never make it at once. Where you left a computer
+without `/pair:dn`, `/pair:up` on another computer lists the pieces that still run there. Once
+such a piece waits on you with all it made pushed, tell pair to move it, and pair picks it up where
+you are. pair's conversation on the computer that the piece left stops its session there, or the
+next one to start there does.
 
 ### "Does every session's question come to you?"
 

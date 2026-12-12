@@ -41,6 +41,15 @@
       "next": "refactorer",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Write plugins/pair/README.md for the target: what pair does for its user, its install from ccpm's marketplace with rn, naming the private repository, starting it by /pair:up and stopping it by /pair:dn, picking the work up in a new conversation on any computer, and bringing in what the user taught Claude Code before; and the first entry of plugins/pair/CHANGELOG.md. Also point dev/README.md to pair as it points to the other plugins.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "closed": "completed"
     }
   ]
 }

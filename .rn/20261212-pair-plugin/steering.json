@@ -31,15 +31,6 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "Write plugins/pair/README.md for the target: what pair does for its user, its install from ccpm's marketplace with rn, naming the private repository, starting it by /pair:up and stopping it by /pair:dn, picking the work up in a new conversation on any computer, and bringing in what the user taught Claude Code before; and the first entry of plugins/pair/CHANGELOG.md. Also point dev/README.md to pair as it points to the other plugins.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "007",
       "task": "Make, by TDD with unit tests under dev/pair, the records script and the guard hook as dev/pair/architecture.md decides: the private repository cloned in pair's data folder, each lesson a file with the index made anew, each piece's record named by its repository and branch and moved to archive at its end, each write committed at once and sent with the next where it can't be sent, a write that holds a secret refused, and each write into the private repository by any other way refused by the guard.",
       "kind": "code",
