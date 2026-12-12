@@ -10,4 +10,6 @@
 - pair keeps what you teach it and where each piece stands in a private GitHub repository of yours, which you name at install.
 - pair brings in once what you taught Claude Code before, as one list you agree to.
 - pair keeps each need that the work turns up as an issue.
+- pair mends each new CI failure of your open pull requests in a pull request of its own, from what CI's records show, and merges the mend once it has checked it, asking you nothing.
+- pair starts a piece's session anew at a pause once its context runs large, and the session goes on from where it stood.
 - `/pair:dn` stops pair and each piece's session, keeping each for the next `/pair:up`.

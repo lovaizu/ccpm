@@ -9,14 +9,22 @@ as its design draws it.
 
 pair is for you when you have [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md) make several things at once in your GitHub
 repositories, and you go on with that work across conversations and computers. With it, you give
-only the purpose and your own decisions, and a new conversation on any of your computers picks the
-work up where it stopped, knowing what you taught it.
+only the purpose and your own decisions, pair mends each CI failure of your open pull requests
+without you, and a new conversation on any of your computers picks the work up where it stopped,
+knowing what you taught it.
 
 ## Non-goals
 
-- pair doesn't make anything itself: rn makes each piece of your work, with pair as its user.
-- pair doesn't mark a pull request ready, merge it, or do anything else that can't be undone or
-  that others see on its own: it does each only once you say so in pair's conversation.
+- pair doesn't make a piece of your work itself: rn makes each, with pair as its user. pair makes
+  only the mend of a CI failure, apart from the work that fails.
+- pair doesn't mark a piece's pull request ready, merge it, or do anything else that can't be
+  undone or that others see on its own: it does each only once you say so in pair's conversation.
+  A mend of a CI failure is the one exception: pair merges it into the failing pull request's
+  branch, never into main, once it has checked it, and asks you nothing.
+- pair doesn't mend a CI failure whose cause CI's records don't show: it brings you the failure
+  with what the records do show, for you to decide.
+- pair doesn't watch CI while no conversation of pair runs: the next `/pair:up` meets each failure
+  that stands.
 - pair doesn't share what you teach it with anyone: your private repository holds it for you alone.
   A lesson that holds for one repository becomes an issue of that repository, for its own review.
 - pair doesn't keep a secret, such as a token, a key, or a password: it refuses to write one to
@@ -124,7 +132,13 @@ Keep this lesson? "Each amount in yen shows no decimals." From: you corrected th
 which showed ¥1,200.00.
 ```
 
-You type `yes`. That evening, #12 waits for you to try it, and rn still makes #15. You type:
+You type `yes`. In the afternoon, CI fails on the pull request of #15, and you hear nothing of it:
+pair finds the cause in CI's records, mends it in a pull request of its own into #15's branch,
+checks the mend once CI passes on it, merges it, and has #15's session take it in. Later, the
+session of #12 has used much of its context, and pair starts it anew while it waits, from where it
+stood.
+
+That evening, #12 waits for you to try it, and rn still makes #15. You type:
 
 ```text
 /pair:dn
@@ -184,6 +198,33 @@ recommendation. Your answer reaches the session word for word, as your own.
 No. A hook in each session reports to pair the moment a turn ends, and pair brings you the
 session's point at once while you talk with it. While pair isn't running, the sessions go on, and
 pair hears what each waits on at its next start.
+
+### "Do you still explain each CI failure to an agent?"
+
+No. Every five minutes or so, pair asks GitHub how CI went on each open pull request of the
+repositories where your pieces run, whoever opened it, with no model, and looks less often when
+GitHub's rate limit runs low, so that enough stays for your other use of GitHub. On a new failure,
+pair's CI agent finds the cause in CI's own records and mends it in a pull request of its own into
+the failing branch, naming each failed check and the lines that show its cause. Once CI passes on
+the mend, a new evaluator reads it whole as you would, pair merges it, and the piece's session
+takes it in, so that its next push carries it. You're asked nothing for a mend.
+
+### "Could a mend undo what the work meant, or hide what failed?"
+
+No. The CI agent mends only a failure whose cause CI's records show, and only that cause. It leaves
+alone a failure that the pull request's plan expects, as rn's records on its branch say, such as
+one that waits on another pull request's merge. A cause that the records don't show comes to you
+with what they do show, and gets no mend. The mend reaches the failing branch only by the merge
+that pair checked.
+
+### "Does a long session lose its place when its context fills?"
+
+No. Once a piece's session has used more than 300,000 tokens of its context, pair starts it anew at
+the end of a turn where it waits with no work of its own still running: rn's stop, `/rn:dn`, a
+clear of its context, then rn's start, `/rn:up`, so that the session goes on from where rn kept the
+piece. This comes well before Claude Code compacts the context of itself, which can come mid-turn
+and keeps only a summary of the talk. Your talk with pair and the other pieces go on meanwhile, and
+you're asked nothing.
 
 ### "Do you teach it again what you taught Claude Code?"
 
