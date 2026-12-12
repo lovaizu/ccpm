@@ -7,8 +7,6 @@ import {
   sidesOfDiff,
 } from "../../../../../src/features/diff/renderedDiff";
 
-// tidy's README before and after the pull request that installs it with pipx, and its diff, as git
-// writes it: the paragraph of line 7 and the code of line 10 changed.
 const OLD = [
   "# tidy",
   "",

@@ -1,6 +1,5 @@
-// What bun test loads before each file of spot's unit tests, by dev/spot/bunfig.toml: the
-// compiler of Solid's JSX in the page's .tsx modules, the one that Solid's Vite plugin runs as it
-// builds the page for the browser, so that a test mounts a part of the page as the browser runs it.
+// Solid's own compiler, the one that its Vite plugin runs as it builds the page, so that a case
+// mounts a part of the page as the browser runs it.
 import { plugin } from "bun";
 import { join } from "node:path";
 import { transform } from "@solidjs/compiler";

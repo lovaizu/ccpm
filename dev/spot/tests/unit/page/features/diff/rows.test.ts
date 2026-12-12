@@ -1,8 +1,6 @@
 import { expect, test } from "bun:test";
 import { rowOf, rowsOf } from "../../../../../src/features/diff/rows";
 
-// A file's diff as git writes it: two hunks, a changed line in each, and an added line at the end
-// of a file with no newline at its end.
 const DIFF = [
   "diff --git a/calc.py b/calc.py",
   "index 1111111..2222222 100644",
