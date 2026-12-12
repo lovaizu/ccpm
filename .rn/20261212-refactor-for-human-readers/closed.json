@@ -73,6 +73,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Make plugins/rn/domain/best-practices/architecture/template.md and best-practice.json leave how many figures a view or a story takes, and how they split, to whether a reader takes each in at once, and free each other place where the template's form binds the content.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
