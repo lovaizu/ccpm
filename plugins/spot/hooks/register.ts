@@ -54,8 +54,7 @@ type State = {
   permissionsEnded: PermissionEnded[];
 };
 
-// 128 random bits in URL-safe Base64 without padding, 22 characters, as server/settings.ts checks
-// and the page's api/token.ts reads.
+// In the form that server/settings.ts checks and the page's api/token.ts reads.
 function newToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return btoa(String.fromCharCode(...bytes))
@@ -305,7 +304,6 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
   }
 }
 
-// An empty port of `served` has the server pick one.
 async function start($: EngineInterface, state: State, served: Served): Promise<string> {
   const hooked = await $.process.hookEnv();
   // The session's id in full would take the socket's path past the 103 bytes that
@@ -320,8 +318,8 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
       hooked.CLAUDE_PLUGIN_DATA ??
       /* istanbul ignore next -- Claude Code names each plugin's data folder */ "",
   };
-  // Settles once the server has ended, which /spot:dn waits for. Promise.withResolvers would say it
-  // in one line, but the engine's library, ES2023, has none.
+  // For /spot:dn to wait on. Promise.withResolvers would say it in one line, but the engine's
+  // library, ES2023, has none.
   let hasEnded: () => void;
   const ended = new Promise<void>((resolve) => (hasEnded = resolve));
   const page = await serve($, env, (said) => {
@@ -348,8 +346,6 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
   return url;
 }
 
-// Starts the server again on the same address, port, and token, so that the page left open links
-// to it again.
 async function startAgain($: EngineInterface, state: State, sessionId: string): Promise<void> {
   try {
     const served = await takeServed($, sessionId);

@@ -1,10 +1,8 @@
-// Which files of the repository the page gets as images, and how: an SVG, PNG, JPEG, GIF or WebP
-// file, told by its name's ending as GitHub tells it, from inside the repository alone, sent so that
-// an SVG runs no script and loads nothing, wherever the browser shows it.
+// Which files of the repository the page gets as images, and how. A file's name tells its type, as
+// on GitHub.
 import { extname } from "node:path";
 import { realOrRefusal, realPathOf, refusal } from "./root";
 
-/** Where the page asks for an image: this, then the image's path from the repository's top. */
 export const IMAGE_PATH = "/api/images/";
 
 const TYPES: Record<string, string> = {
@@ -26,13 +24,6 @@ const IMAGE_HEADERS = {
   "Cache-Control": "no-store",
 };
 
-/**
- * Answers the page's request for `pathname`, IMAGE_PATH followed by the URL-encoded path of an image
- * from the top of the repository `folder`, with the image and its type. Refuses with 400 a path that
- * isn't URL-encoded, with 404 one that names no file, with 403 one that leads outside `folder`, by
- * `..` or a link, and with 415 a file whose name doesn't end in .svg, .png, .jpg, .jpeg, .gif or
- * .webp, each with a text that says why.
- */
 export function imageOf(pathname: string, folder: string): Response {
   let path: string;
   try {

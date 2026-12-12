@@ -2,9 +2,8 @@
 // there names its source lines, and the place in the file of the script that picks it.
 
 /**
- * The attribute that carries where an element starts in its file's source, as `<line>:<column>`,
- * each counted from 1, as parse5 counts them, a CR LF ending one line. The attribute's name is also
- * in picker.ts, and its value's form in the page's features/file/htmlLines.ts.
+ * Where an element starts in its file's source, counted as parse5 counts it, as the page's
+ * features/file/htmlLines.ts reads it. The name is also in picker.ts.
  */
 export const MARK = "data-spot-at";
 
@@ -36,11 +35,8 @@ const TEXT_ONLY = new Set([
 const TEXT_TO_END = "plaintext";
 
 /**
- * Gives `html`, the text of an HTML file, with MARK written right after the name of each start tag,
- * holding where its `<` lies, and with `script`, the text of a `<script>` element, put in right
- * after the doctype, where one comes before the first start tag, or else at the start, so that the
- * browser keeps its mode. A tag in what a browser reads as no tag, such as a comment, an attribute's
- * value, or a script's code, gains no mark.
+ * `script` goes after a doctype that comes before the first start tag, so that the browser keeps
+ * its mode.
  */
 export function markedHtml(html: string, script: string): string {
   const pieces: string[] = [];
