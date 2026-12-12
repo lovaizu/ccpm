@@ -42,6 +42,7 @@ type Way =
       changed?: { event: string; data: unknown };
       renamed?: { event: string; name: string };
       after?: Promise<void>;
+      heldBefore?: { event: string; until: Promise<void> };
     }
   | { fails: "the server stopped" };
 
@@ -90,6 +91,13 @@ export function replyLate(name: ReplyName): () => void {
   return held.resolve;
 }
 
+/** For a case whose Given names the stream paused before an event, until the case lets it come. */
+export function replyHeldBefore(name: ReplyName, event: string): () => void {
+  const held = Promise.withResolvers<void>();
+  ways.push({ reply: name, then: "stays open", heldBefore: { event, until: held.promise } });
+  return held.resolve;
+}
+
 /** The id that the page gave each command it sent in the case, in the order it sent them. */
 export function commandIdAt(index: number): string {
   const id = commands.at(index);
@@ -134,6 +142,10 @@ function streamOf(
     pull(controller) {
       const block = blocks.shift();
       if (block !== undefined) {
+        const held = then.heldBefore;
+        if (held !== undefined && block.startsWith(`event: ${held.event}\n`)) {
+          return held.until.then(() => controller.enqueue(new TextEncoder().encode(block)));
+        }
         controller.enqueue(new TextEncoder().encode(block));
         return undefined;
       }
