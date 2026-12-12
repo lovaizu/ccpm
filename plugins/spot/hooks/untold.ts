@@ -28,7 +28,8 @@ export class Untold {
     return this.#kept.splice(0);
   }
 
-  // A work whose end is kept stays under way until the next server hears that end.
+  // A work whose end is kept stays under way until the next server hears that end, as that server
+  // would otherwise fail it before it hears how it ended.
   working(): string[] {
     return [...new Set([...this.#working, ...this.#kept.map(({ message }) => message.id)])];
   }

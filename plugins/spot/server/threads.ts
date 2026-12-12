@@ -58,8 +58,8 @@ export class Threads {
   #sentAgain = new Set<string>();
   #tell: (event: string, data: unknown) => void;
 
-  // A card that the last run left open doesn't reach this run, nor does its work, unless the mod
-  // still runs it and tells this run how it goes on.
+  // No card that the last run left open reaches this run, nor does work that it left under way,
+  // unless the mod still runs that work and tells this run how it goes on.
   constructor(
     kept: Thread[],
     working: readonly string[],
