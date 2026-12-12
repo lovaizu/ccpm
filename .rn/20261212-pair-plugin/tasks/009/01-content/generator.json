@@ -1,0 +1,10 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/pair/domain/orchestrator.md",
+    "plugins/pair/domain/evaluator.md",
+    "plugins/pair/domain/schemas/evaluator.schema.json",
+    "plugins/pair/skills/up/SKILL.md",
+    "plugins/pair/skills/dn/SKILL.md"
+  ]
+}

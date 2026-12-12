@@ -2,6 +2,47 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "evaluator's result",
   "description": "What pair's evaluator writes as it ends, once it has met what a piece hands over, or its pull request whole, as the user would.",
-  "$comment": "TODO(rn@ccpm): the fields of the evaluator's result.",
-  "type": "object"
+  "type": "object",
+  "required": ["result", "faults", "untried"],
+  "additionalProperties": false,
+  "properties": {
+    "result": {
+      "description": "ready, where the user would meet no fault, so that pair asks the user to try it or to let it merge; faults, where they would, so that pair sends each to the piece's session first.",
+      "enum": ["ready", "faults"]
+    },
+    "faults": {
+      "description": "Each fault that the user would meet, empty with ready.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["where", "met", "expected"],
+        "additionalProperties": false,
+        "properties": {
+          "where": {
+            "description": "Where the user meets it, such as a command they run, a file, or a line of the pull request.",
+            "type": "string",
+            "minLength": 1
+          },
+          "met": {
+            "description": "What the user meets there.",
+            "type": "string",
+            "minLength": 1
+          },
+          "expected": {
+            "description": "What the user would expect there, with what that rests on, such as the issue, a decision of the piece's run, or one of the user's lessons, so that the session mends it without asking.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "untried": {
+      "description": "Each part of the user's use that the evaluator couldn't meet, with why, so that pair tells the user what no one met.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
 }
