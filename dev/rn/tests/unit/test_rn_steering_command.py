@@ -112,7 +112,7 @@ def test_a_task_the_aim_says_is_completed_closes_into_the_closed_tasks(made: Wor
     ("words", "says"),
     [
         ("{", "the aim isn't JSON"),
-        (json.dumps({}), "aim.schema.json: /ost: is required"),
+        (json.dumps({}), "aim.schema.json: /tasks: is required"),
         (json.dumps(rn_files.aim([{**rn_files.tasks()[0], "next": "generator"}])), "has had its 2"),
         (json.dumps(rn_files.aim([{**rn_files.TASKS[0], "id": "009"}])), "no task left has the id"),
     ],

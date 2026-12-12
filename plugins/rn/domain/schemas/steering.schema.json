@@ -4,14 +4,13 @@
  "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, the tasks to the solution it aims at, and the decisions that its talk settled, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
  "type": "object",
  "required": [
-  "ost",
   "tasks",
   "decisions"
  ],
  "additionalProperties": false,
  "properties": {
   "ost": {
-   "description": "The work's opportunity solution tree, after Teresa Torres, as the user agreed to it: what its people do and get, never a means. A small request is a tree of one branch, a large one a tree of many.",
+   "description": "The work's opportunity solution tree, after Teresa Torres, as the user agreed to it: what its people do and get, never a means. A small request is a tree of one branch, a large one a tree of many. Absent only while the work's first flow holds the hearing alone, before the user agrees to a target.",
    "type": "object",
    "required": [
     "outcome",

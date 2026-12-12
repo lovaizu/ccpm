@@ -89,6 +89,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Make the skeleton of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles: each module's opening and each interface, with bodies that fail.",
+      "kind": "software-design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "04-fix",
+      "closed": "completed"
     }
   ]
 }

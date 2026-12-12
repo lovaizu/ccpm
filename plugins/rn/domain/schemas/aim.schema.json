@@ -1,10 +1,9 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "aim",
- "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its tasks, and its decisions, each whole as the orchestrator weighed them. A task that the steering already holds at the same path keeps where it is on its way, unless the aim says what it takes next.",
+ "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its tasks, and its decisions, each whole as the orchestrator weighed them. The tree is absent from the aims that the hearing gives before the user agrees to a target, as it holds only what they agreed to. A task that the steering already holds at the same path keeps where it is on its way, unless the aim says what it takes next.",
  "type": "object",
  "required": [
-  "ost",
   "tasks",
   "decisions"
  ],

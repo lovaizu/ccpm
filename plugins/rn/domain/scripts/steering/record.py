@@ -24,9 +24,9 @@ def taken_in(
     steering: Steering | None, aim: dict[str, Any], closed: list[dict[str, Any]]
 ) -> tuple[Steering, list[dict[str, Any]]]:
     """An id is never given again, and a stage is written by `marked` alone."""
-    held_stages = _stages(steering["ost"]["opportunities"]) if steering else {}
+    held_stages = _stages(_tree(steering))
     reworded = _reworded(steering, aim, held_stages)
-    for words, stage in _stages(aim["ost"]["opportunities"]).items():
+    for words, stage in _stages(_tree(aim)).items():
         if stage != held_stages.get(words) and (words, stage) != reworded:
             raise Wrong(
                 f"the aim changes the stage of the solution {words!r}; a stage is written by"
@@ -52,7 +52,9 @@ def taken_in(
         tasks.append(_task(each, held.get(each.get("id", "")), f"{last:03d}"))
     kept = {each["id"] for each in [*tasks, *completed]}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
-    told = {"ost": copy.deepcopy(aim["ost"]), "tasks": tasks, "decisions": list(aim["decisions"])}
+    told = {"tasks": tasks, "decisions": list(aim["decisions"])}
+    if "ost" in aim:
+        told = {"ost": copy.deepcopy(aim["ost"]), **told}
     flows = _flows(steering, aim)
     if flows is not None:
         told["flows"] = flows
@@ -86,11 +88,15 @@ def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
 def _reworded(
     steering: Steering | None, aim: dict[str, Any], held_stages: dict[str, str | None]
 ) -> tuple[str, str | None] | None:
-    was = aimed(steering["ost"]["opportunities"]) if steering else None
-    now = aimed(aim["ost"]["opportunities"])
+    was = aimed(_tree(steering))
+    now = aimed(_tree(aim))
     if was is None or now is None or now["solution"] in held_stages:
         return None
     return now["solution"], was.get("stage")
+
+
+def _tree(record: dict[str, Any] | None) -> list[dict[str, Any]]:
+    return list(record["ost"]["opportunities"]) if record and "ost" in record else []
 
 
 def _stages(opportunities: list[dict[str, Any]]) -> dict[str, str | None]:
