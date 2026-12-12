@@ -9,7 +9,8 @@
             "solution": "spot's README asks for Claude Code 2.1.345 or later, the version on which spot's latest work was tried, and spot's CHANGELOG tells users to update.",
             "target": true,
             "assumptions": [
-              "spot works as its README says on Claude Code 2.1.345 and later."
+              "spot works as its README says on Claude Code 2.1.345 and later.",
+              "Once spot's tests are recorded again on a newer Claude Code, the checks before a push fail until spot's README asks for that version."
             ],
             "stage": "trying"
           }
@@ -17,13 +18,21 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "002",
+      "task": "Add a unit test of spot that fails unless the X of 'Claude Code X or later' in plugins/spot/README.md is the newest Claude Code version that the record files name, dev/spot/tests/e2e/recorded/*/claude-code-<version>.json and dev/spot/tests/unit/hooks/recorded/claude-code-<version>*.json, so that the checks before a push fail until the README is raised.",
+      "kind": "test-implementation"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #236.",
     "The README asks for Claude Code 2.1.345 or later, as the user decided: only that version is known to work since #216, and Claude Code updates itself, so finding the oldest working one among 2.1.341 to 2.1.344 helps hardly anyone.",
     "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
-    "The user checks the change by reading the pull request's diff."
+    "The user checks the change by reading the pull request's diff.",
+    "The user decided that a unit test ties the README's version to the newest version that spot's test records name, as #216 recorded on 2.1.345 and nothing asked for the README to follow.",
+    "The README alone holds the version number spot asks for; no other document copies it, though the CHANGELOG's lines of what changed keep theirs, as the user decided."
   ],
   "rn": "0.16.0"
 }
