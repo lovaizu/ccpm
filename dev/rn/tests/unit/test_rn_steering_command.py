@@ -136,12 +136,16 @@ def test_an_aim_that_can_not_be_taken_in_is_refused_and_changes_nothing(
 
 @pytest.mark.parametrize(
     ("stage", "line"),
-    [("trying", f"trying\t{rn_files.SOLUTION}\n"), ("inspected", "ended\n")],
+    [
+        ("trying", f"trying\t{rn_files.SOLUTION}\n"),
+        ("refactored", "inspect\n"),
+        ("inspected", "ended\n"),
+    ],
 )
 def test_each_mark_is_written_and_gives_whats_due(made: WorkPlace, stage: str, line: str) -> None:
     """Given a steering with no task left.
-    When the work is marked trying, or inspected.
-    Then the target holds it, and the user's try, or the work's end, is due."""
+    When the work is marked trying, refactored, or inspected.
+    Then the target holds it, and the user's try, the inspection, or the work's end, is due."""
     steering(made, rn_files.steering(ids=()))
     assert call(made, "mark", stage) == (0, line, "")
     assert rn_files.target_of(held(made))["stage"] == stage
@@ -323,24 +327,46 @@ def test_a_fix_starts_with_the_problem_in_its_words(made: WorkPlace) -> None:
         assert f.read() == "The total is off.\n"
 
 
-def test_a_refactoring_takes_its_kinds_refactor_best_practice(made: WorkPlace) -> None:
-    """Given a command whose Rounds are good, its refactorer next.
-    When its next role is started.
-    Then it gives the refactorer, 01-refactor, refactor-code, and the code best practice, whose
-    template's form the refactoring keeps."""
-    at(made, next="refactorer")
-    folder = os.path.join(rounds_of(made), "01-refactor")
-    assert call(made, "start", rn_files.COMMAND_ID) == (
-        0,
-        given(
-            made,
-            "refactorer",
-            *kept(made, "Round", folder),
-            ("Refactor best practice", practice_of("refactor-code")),
-            ("Kind's best practice", practice_of("code")),
+@pytest.mark.parametrize(
+    ("kind", "refactor", "practices"),
+    [
+        (
+            "code",
+            "refactor-code",
+            ["software-design", "test-design", "code", "test-implementation"],
         ),
+        ("readme", "refactor-doc", ["readme"]),
+    ],
+    ids=["code", "document"],
+)
+def test_a_refactoring_takes_the_best_practices_of_its_kind(
+    made: WorkPlace, kind: str, refactor: str, practices: list[str]
+) -> None:
+    """Given a target the user said is enough, with a task refactoring code, or a readme, across
+    the pull request, its refactorer next.
+    When its next role is started.
+    Then it gives the refactorer, 01-refactor, each best practice that its kind is refactored by,
+    code's design and tests among them, and last its refactor best practice."""
+    task = {"id": "003", "task": "Refactor the pull request.", "kind": kind, "refactor": refactor}
+    value = rn_files.steering(ids=(), stage="enough")
+    value["tasks"] = [{**task, "next": "refactorer"}]
+    steering(made, value)
+    folder = os.path.join(made.tasks, "003", "01-refactor")
+    lines = [
+        ("Worktree", made.worktree),
+        ("Task", task["task"]),
+        ("Steering", made.steering),
+        ("Kind", kind),
+        ("Round", folder),
+        *[("Best practice", practice_of(each)) for each in practices],
+        ("Refactor best practice", practice_of(refactor)),
+    ]
+    assert call(made, "start", "003") == (
+        0,
+        "refactorer\n" + "".join(f"{name}: {value}\n" for name, value in lines),
         "",
     )
+    assert held(made)["tasks"][0]["entry"] == "01-refactor"
 
 
 @pytest.mark.parametrize(

@@ -38,7 +38,7 @@
       "$ref": "steering.schema.json#/definitions/task/properties/refactor"
      },
      "next": {
-      "description": "Where the weighing decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it; completed, where what it made holds and no refactoring is left for it, to close it as completed, with no role started. Absent, it goes on as the steering holds it, and a new task starts at its first Round, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer.",
+      "description": "Where the weighing decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, for a refactoring task alone, to refactor again once its refactorer's point is weighed; completed, where what it made holds, to close it as completed, with no role started. generator and fixer are for a task with no refactor. Absent, it goes on as the steering holds it, and a new task starts at its first Round, a refactoring task at its refactorer, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer.",
       "enum": [
        "generator",
        "fixer",

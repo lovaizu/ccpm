@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from steering.record import Steering, aimed
 
-_AFTER = {None: "hand-over", "trying": "trying", "enough": "inspect", "inspected": "ended"}
+_AFTER = {
+    None: "hand-over",
+    "trying": "trying",
+    "enough": "refactor",
+    "refactored": "inspect",
+    "inspected": "ended",
+}
 
 
 def due(steering: Steering) -> list[str]:
@@ -14,8 +20,9 @@ def due(steering: Steering) -> list[str]:
     Gives: `weigh` where no solution of the tree is the target; else
     `make\\t<id>\\t<kind>\\t<next>` for the first task, `<next>` the role it takes next, as the
     steering's schema names it; else `hand-over\\t<solution>` before the hand-over,
-    `trying\\t<solution>` while it's in the user's hands, `inspect` once they say it's enough, and
-    `ended` once the inspection passed, `<solution>` the target's words.
+    `trying\\t<solution>` while it's in the user's hands, `refactor` once they say it's enough,
+    `inspect` once it's refactored, and `ended` once the inspection passed, `<solution>` the
+    target's words.
     Changes: nothing.
     Refuses: nothing.
     """

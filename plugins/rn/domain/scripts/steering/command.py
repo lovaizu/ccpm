@@ -19,7 +19,7 @@ from steering import closed, due, older, record, rounds, start
 USAGE = """\
 usage: steering aim <work>   (the aim on stdin)
        steering start <work> <id>   (a Fix's problem in words on stdin)
-       steering mark <work> trying|enough|inspected
+       steering mark <work> trying|enough|refactored|inspected
        steering due <work>
 """
 

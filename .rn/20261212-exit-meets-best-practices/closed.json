@@ -16,6 +16,22 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "dev/rn/architecture.md gives the target a stage, refactoring, that the script sets once it takes in the first refactoring task, so that a pick-up from the records alone refactors before it inspects.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "dev/rn/architecture.md gives the exit's refactoring as the stage refactored, a mark of a step done like trying, enough, and inspected, in place of the stage refactoring and of the tasks left saying it.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -190,9 +190,8 @@ def test_a_first_aim_with_a_stage_is_refused() -> None:
     [
         ("generator", {"evaluated": 1}, {"next": "generator", "evaluated": 1}),
         ("fixer", {"evaluated": 2}, {"next": "fixer", "evaluated": 2}),
-        ("refactorer", {}, {"next": "refactorer"}),
     ],
-    ids=["generator", "fixer", "refactorer"],
+    ids=["generator", "fixer"],
 )
 def test_what_the_aim_says_comes_next_is_taken_in(
     next_: str, fields: dict[str, Any], kept: dict[str, Any]
@@ -203,6 +202,127 @@ def test_what_the_aim_says_comes_next_is_taken_in(
     held = holding(next="orchestrator", entry="02-content", **fields)
     made, _ = taken_in(held, told(next_), [])
     assert command(made) == {**rn_files.tasks()[0], **kept}
+
+
+REFACTORING = {"task": "Refactor the code of the pull request.", "kind": "code"}
+
+
+def refactoring(stage: str | None) -> dict[str, Any]:
+    """An aim with the target at the stage given, which adds a task that refactors the code."""
+    aim = rn_files.aim([])
+    if stage:
+        rn_files.target_of(aim)["stage"] = stage
+    aim["tasks"].append({**REFACTORING, "refactor": "refactor-code"})
+    return aim
+
+
+def refactorings(**fields: Any) -> dict[str, Any]:
+    """A steering whose target the user said is enough, its one task left refactoring the code as
+    001, with the fields given."""
+    held = rn_files.steering(ids=(), stage="enough")
+    held["tasks"] = [{"id": "001", **REFACTORING, "refactor": "refactor-code", **fields}]
+    return held
+
+
+def test_a_refactoring_once_the_target_is_enough_starts_at_its_refactorer() -> None:
+    """Given a steering with no task left, whose target the user said is enough.
+    When an aim that adds a task refactoring the code by refactor-code is taken in.
+    Then the steering holds the task with its refactor best practice and the refactorer next, as
+    a refactoring has no Round of content, and the target stays enough."""
+    made, _ = taken_in(rn_files.steering(ids=(), stage="enough"), refactoring("enough"), [])
+    assert {**made, "rn": rn_files.VERSION} == refactorings(next="refactorer")
+
+
+@pytest.mark.parametrize("stage", [None, "trying", "refactored", "inspected"])
+def test_a_refactoring_while_the_target_is_not_enough_is_refused(stage: str | None) -> None:
+    """Given a steering with no task left, its target before the hand-over, in the user's hands,
+    refactored, or inspected.
+    When an aim that adds a task refactoring the code is taken in.
+    Then Wrong is raised, naming the task and that a refactoring waits for the user to say the
+    target is enough, as a later task or mend would throw it away."""
+    with pytest.raises(Wrong) as refused:
+        taken_in(rn_files.steering(ids=(), stage=stage), refactoring(stage), [])
+    assert str(refused.value) == (
+        "the task 'Refactor the code of the pull request.' refactors by refactor-code, which is"
+        " taken in only while the target is enough, once the user says so and before it's"
+        " refactored; give the task with no refactor, or give it then"
+    )
+
+
+@pytest.mark.parametrize(
+    ("kind", "refactor", "fit"),
+    [("code", "refactor-doc", "refactor-code"), ("readme", "refactor-code", "refactor-doc")],
+    ids=["code", "document"],
+)
+def test_a_refactor_that_doesnt_fit_the_kind_is_refused(kind: str, refactor: str, fit: str) -> None:
+    """Given a steering whose target the user said is enough.
+    When an aim that adds a task refactoring code by refactor-doc, or a readme by refactor-code,
+    is taken in.
+    Then Wrong is raised, naming the task and the refactor its kind takes."""
+    aim = refactoring("enough")
+    aim["tasks"][0].update(kind=kind, refactor=refactor)
+    with pytest.raises(Wrong) as refused:
+        taken_in(rn_files.steering(ids=(), stage="enough"), aim, [])
+    assert str(refused.value) == (
+        f"the task 'Refactor the code of the pull request.' is of the kind {kind}, which"
+        f" {fit} refactors, not {refactor}; give refactor-code for code, and refactor-doc for"
+        " each other kind"
+    )
+
+
+def test_a_refactoring_given_again_without_its_refactor_is_refused() -> None:
+    """Given a steering whose target is enough, its refactoring task 001 left.
+    When an aim that gives 001 again with no refactor is taken in.
+    Then Wrong is raised, naming the task and its refactor, as a task's start would find none."""
+    aim = rn_files.aim([{"id": "001", **REFACTORING}])
+    rn_files.target_of(aim)["stage"] = "enough"
+    with pytest.raises(Wrong) as refused:
+        taken_in(refactorings(next="refactorer"), aim, [])
+    assert str(refused.value) == (
+        "task 001 refactors by refactor-code; give it again with that refactor, or leave it out"
+        " to cancel it"
+    )
+
+
+def test_a_refactorer_said_again_after_its_point_is_taken_in() -> None:
+    """Given a steering whose target is enough, its refactoring task waiting on the
+    orchestrator's weighing of its refactorer's point in 01-refactor.
+    When an aim that says the task takes its refactorer next is taken in.
+    Then the task holds the refactorer next, with no entry, as its refactorer starts a new Round."""
+    aim = refactoring("enough")
+    aim["tasks"][0].update(id="001", next="refactorer")
+    made, _ = taken_in(refactorings(next="orchestrator", entry="01-refactor"), aim, [])
+    assert made["tasks"] == refactorings(next="refactorer")["tasks"]
+
+
+def test_a_refactorer_said_of_a_task_with_no_refactor_is_refused() -> None:
+    """Given a steering whose command waits on the orchestrator's weighing of 02-content.
+    When an aim that says the command takes a refactorer next is taken in.
+    Then Wrong is raised, as a task's Rounds and Fixes end with no refactoring."""
+    held = holding(next="orchestrator", evaluated=1, entry="02-content")
+    with pytest.raises(Wrong) as refused:
+        taken_in(held, told("refactorer"), [])
+    assert str(refused.value) == (
+        "task 001 has no refactor, and a task's Rounds and Fixes end with no refactoring; say"
+        " generator, fixer, or completed of it, and refactor its kind across the pull request by"
+        " a refactoring task once the target is enough"
+    )
+
+
+@pytest.mark.parametrize("next_", ["generator", "fixer"])
+def test_a_round_of_content_or_a_fix_said_of_a_refactoring_is_refused(next_: str) -> None:
+    """Given a steering whose target the user said is enough, and an aim that adds a refactoring
+    task.
+    When the aim says the task takes a generator, or a fixer, next.
+    Then Wrong is raised, naming the task, as a refactoring is taken by its refactorer alone."""
+    aim = refactoring("enough")
+    aim["tasks"][0]["next"] = next_
+    with pytest.raises(Wrong) as refused:
+        taken_in(rn_files.steering(ids=(), stage="enough"), aim, [])
+    assert str(refused.value) == (
+        "task 001 refactors by refactor-code, which its refactorer alone takes; say refactorer or"
+        " completed of it"
+    )
 
 
 def test_a_round_past_the_limit_is_refused() -> None:
@@ -245,16 +365,14 @@ FIXED = {"result": "made", "files": []}
             {"next": "orchestrator", "evaluated": 1},
         ),
         (
-            {"next": "evaluator", "evaluated": 1},
-            {"generator": MADE, "evaluator": GOOD},
-            {"next": "refactorer", "evaluated": 2, "entry": None},
+            {"next": "refactorer", "refactor": "refactor-code"},
+            {"refactorer": POINT},
+            {"next": "orchestrator"},
         ),
-        ({"next": "fixer"}, {"fixer": FIXED}, {"next": "refactorer", "entry": None}),
-        ({"next": "refactorer"}, {"refactorer": POINT}, {"next": "orchestrator"}),
         ({"next": "fixer"}, {"fixer": POINT}, {"next": "orchestrator"}),
         ({"next": "evaluator"}, {"generator": MADE}, {}),
     ],
-    ids=["made", "point", "more", "good", "fixed", "refactor-point", "fix-point", "no-result"],
+    ids=["made", "point", "more", "refactor-point", "fix-point", "no-result"],
 )
 def test_each_result_moves_its_task_on(
     fields: dict[str, Any], by_role: dict[str, Any], kept: dict[str, Any]
@@ -273,20 +391,18 @@ def test_each_result_moves_its_task_on(
 @pytest.mark.parametrize(
     ("fields", "by_role"),
     [
-        ({"next": "refactorer"}, {"refactorer": MADE}),
-        ({"next": "evaluator", "refactor": None}, {"generator": MADE, "evaluator": GOOD}),
-        ({"next": "fixer", "refactor": None}, {"fixer": FIXED}),
+        ({"next": "refactorer", "refactor": "refactor-code"}, {"refactorer": MADE}),
+        ({"next": "evaluator", "evaluated": 1}, {"generator": MADE, "evaluator": GOOD}),
+        ({"next": "fixer"}, {"fixer": FIXED}),
     ],
-    ids=["refactored", "good-with-no-refactoring", "fixed-with-no-refactoring"],
+    ids=["refactored", "good", "fixed"],
 )
 def test_a_task_that_ends_is_completed(fields: dict[str, Any], by_role: dict[str, Any]) -> None:
-    """Given a steering whose command works in 01-content, refactored, or good or mended with no
-    refactoring to take.
+    """Given a steering whose command works in 01-content, refactored, judged good, or mended.
     When the steering is moved on.
-    Then the command's task goes, the guide's is left, and the command comes back completed."""
+    Then the command's task goes, the guide's is left, and the command comes back completed, as a
+    task's Rounds and Fixes end with no refactoring."""
     held = holding(entry="01-content", **fields)
-    if fields.get("refactor", "") is None:
-        del command(held)["refactor"]
     made, completed = moved(held, results(**by_role))
     assert made["tasks"] == rn_files.tasks((rn_files.GUIDE_ID,))
     assert [(each["id"], each["closed"]) for each in completed] == [("001", "completed")]
@@ -316,5 +432,5 @@ def test_a_stage_that_is_not_one_is_refused() -> None:
     """Given a steering.
     When the work is marked waiting.
     Then Wrong is raised, naming the stages."""
-    with pytest.raises(Wrong, match="trying, enough, inspected"):
+    with pytest.raises(Wrong, match="trying, enough, refactored, inspected"):
         marked(rn_files.steering(), "waiting")

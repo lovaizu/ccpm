@@ -86,7 +86,7 @@ everything else thoroughly.
   in their hands.
 - Task\
   One thing to do for the solution that the work aims at, which changes one deliverable, or
-  refactors across the pull request each deliverable of one kind, and goes once it's done.
+  refactors the files of one kind that the pull request changes, and goes once it's done.
 - Deliverable\
   One file or folder that the work makes for the people, of one kind.
 - Best practice\
@@ -118,21 +118,25 @@ Strategies:
   once its task goes, before the next starts. [P2.6]\
   Intent: what rests on it waits for their word, from any conversation.
 - The target's stage, once no task is left, kept on the target itself as trying while it's in the
-  user's hands, enough once they say so, and inspected once the inspector passed it. [P6.1]\
+  user's hands, enough once they say so, refactored once its refactoring ends, and inspected
+  once the inspector passed it. [P6.1]\
   Intent: the work's files alone say what waits for the user, and a new target, holding no stage,
   is handed over anew with nothing to compare.
 - The refactoring of the pull request whole kept as tasks that the orchestrator takes in once the
   target is enough: one for each kind of deliverable that the pull request changes, with tests
-  counted under code. Each task takes the best practices that the refactorer's strategy gives its
-  kind, and is done before the inspection, while the target stays enough until none is left. A
-  refactor best practice given to a task before the target is enough refused by the script.
-  [P3.5]\
-  Intent: the work's files alone say that the refactoring waits before the inspection, a pick-up
-  goes on with it, and no part made before the target is enough takes a refactoring that a later
-  task or mend would throw away.\
+  counted under code. Each task names its files, each file of the pull request but the work's
+  records in exactly one, a file of no kind of its own, such as a schema, under general, and takes
+  the best practices that the refactorer's strategy gives its kind. The orchestrator marks the
+  target refactored once every one has closed, and the script refuses a refactor best practice
+  given to a task before the target is enough. [P3.5]\
+  Intent: the work's files alone say that the refactoring waits before the inspection, the
+  refactoring reaches each file once, and no part made before the target is enough takes a
+  refactoring that a later task or mend would throw away.\
   Over: one task for the whole pull request, as code takes five best practices and each other kind
-  two, so a refactorer of every kind at once would hold each kind's practices in one context; a
-  stage of its own for the refactoring, as the tasks left already say it.
+  two, so a refactorer of every kind at once would hold each kind's practices in one context; the
+  tasks left alone saying it, as an enough target with none left reads the same before the
+  refactoring as after it; a mark of the refactoring under way, as each other stage marks a step
+  done.
 - Each decision of the work's talk kept in a line. [P2.1]\
   Intent: no conversation asks it again.
 - Each remedy that a Round's judgment brings kept as a decision of the work. [P3.3]\
@@ -260,12 +264,12 @@ Strategies:
 - A new refactorer for each refactoring task, with no evaluator, given the pull request whole, the
   work's decisions, and the best practices of its kind: for code with its tests, software-design,
   test-design, code, test-implementation, and refactor-code; for each other kind, a prompt,
-  general, and meta among them, its own and refactor-doc. It changes only where a necessary
-  condition isn't met, by the least change, and confirms that code does what it did by its unit
-  tests and end-to-end tests. It drops a restatement or a duplicate from a document only where its
-  fact stays elsewhere, and lists each fact it dropped. A change of what a part does or means, or a
-  large gap in a part that no best practice reached when it was made, it hands back as a point. A
-  task's Rounds and each Fix end with no refactoring. [P3.5]\
+  general, and meta among them, its own and refactor-doc. It changes only the files its task
+  names, only where a necessary condition isn't met, by the least change, and confirms that code
+  does what it did by its unit tests and end-to-end tests. It drops a restatement or a duplicate
+  from a document only where its fact stays elsewhere, and lists each fact it dropped. A change of
+  what a part does or means, or a large gap in a part that no best practice reached when it was
+  made, it hands back as a point. A task's Rounds and each Fix end with no refactoring. [P3.5]\
   Intent: making and refactoring stay apart, as their practice has it; a refactoring that sees the
   pull request whole finds the needless structure, the tests that test nothing worth testing, and
   the parts that no one needs, which mends pile up across it; the work between the first making
@@ -279,7 +283,7 @@ Strategies:
   and the problem in its own words. It confirms what holds in one way before the mend and after
   it. [P3.4]\
   Intent: the fixer mends what went wrong, and breaks nothing that held.
-- The pull request reviewed whole by a new inspector once its refactoring is done. [P3.2]\
+- The pull request reviewed whole by a new inspector once its refactoring ends. [P3.2]\
   Intent: the pull request is in step with the repository, holds only what its purpose needs,
   and leaves nothing behind, before anyone else reviews it.
 - Each step that has one right result done by a script that the role runs. [P5.3]\
@@ -451,7 +455,7 @@ sequenceDiagram
       O->>S: marks the work enough (Steering) [P5.2]
     end
   end
-  O->>S: takes in a refactoring task for each kind of deliverable that the pull request changes, with the best practices of its kind (Steering, Task) [P3.5]
+  O->>S: takes in a refactoring task for each kind of deliverable that the pull request changes, naming its files, with the best practices of its kind (Steering, Task) [P3.5]
   loop each refactoring task [P3.5]
     loop each Round, until the deliverables of its kind are refactored [P3.5]
       O->>S: starts the task's refactorer in a new Round (Task, Round) [P5.3]
@@ -464,7 +468,7 @@ sequenceDiagram
         end
         O->>S: weighs it, and takes in what settles it as a decision, the task's refactorer next (Steering) [P4.1]
       else
-        R->>R: refactors each deliverable of its kind across the pull request by the least change, keeping what each does and means for its people [P3.5]
+        R->>R: refactors each file that its task names by the least change, keeping what each does and means for its people [P3.5]
         R-->>O: ends, refactored, with each fact it dropped from a document (Round) [P5.2]
         H->>S: checks the result against its schema, and closes the task as completed, with its Rounds, and starts no role (Steering, Task, Round) [P5.3]
         O->>U: each fact dropped from a document [P3.5]
@@ -472,6 +476,7 @@ sequenceDiagram
     end
     O->>O: commits and pushes it in the draft pull request [P6.1]
   end
+  O->>S: marks the work refactored (Steering) [P6.1]
   O->>I: starts one with the worktree [P3.2]
   I-->>O: ends, with each finding [P5.2]
   opt a finding [P3.2]

@@ -17,6 +17,10 @@ from steering import rounds
 from steering.record import Steering, aimed
 
 _STAGE = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
+# The best practices that a refactoring of the kind meets beside its refactor best practice, where
+# they're more than the kind's own, as the refactorer's strategy in dev/rn/architecture.md lists
+# them: code's design and tests are made by best practices of their own.
+_REFACTORED_BY = {"code": ("software-design", "test-design", "code", "test-implementation")}
 
 
 def started(
@@ -35,8 +39,9 @@ def started(
     each other role, the steering with its entry, the steering's path, the task's kind, the folder
     made one past the task's last entry, or its entry where a stop left the role there with no
     result, a Fix's with `problem.md` holding the words, and the best practice of its kind, or for
-    its refactorer, that of its refactoring and that of its kind, as a refactoring keeps the form
-    that its kind's template gives.
+    its refactorer, a `Best practice` line for each that its kind is refactored by, for code
+    software-design, test-design, code, and test-implementation, else the kind's own, then the
+    task's `Refactor best practice`.
     Changes: makes the folder, and writes judges-by.json or problem.md in it.
     Refuses: Wrong where no task has the id, where its evaluator has no Round to
     judge, where a Fix's words are empty, or where rn has no best practice of the kind.
@@ -57,10 +62,7 @@ def started(
         )
     practices = [("Best practice", _practice(work, plugin_root, each["kind"]))]
     if role == "refactorer":
-        practices = [
-            ("Refactor best practice", _practice(work, plugin_root, each["refactor"])),
-            ("Kind's best practice", practices[0][1]),
-        ]
+        practices = _refactored_by(work, plugin_root, each)
     if role == "fixer" and not words.strip():
         raise Wrong("the problem's words are empty; give them on stdin as they were said")
     folder = _entry(root, role, each, os.path.join(plugin_root, "domain", "schemas"))
@@ -96,6 +98,16 @@ def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
     folder = os.path.join(root, rounds.named(made[-1].number + 1 if made else 1, stage))
     os.makedirs(folder, exist_ok=True)
     return folder
+
+
+def _refactored_by(
+    work: WorkPlace, plugin_root: str, each: dict[str, Any]
+) -> list[tuple[str, str]]:
+    kinds = _REFACTORED_BY.get(each["kind"], (each["kind"],))
+    return [
+        *(("Best practice", _practice(work, plugin_root, kind)) for kind in kinds),
+        ("Refactor best practice", _practice(work, plugin_root, each["refactor"])),
+    ]
 
 
 def _practice(work: WorkPlace, plugin_root: str, kind: str | None) -> str:

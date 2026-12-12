@@ -1,0 +1,115 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "description: rn's role that refactors, across a pull request whose target the user says is enough, the deliverables of one kind by the best practices of their design, tests, code, and documents, keeping what each does for its people. Started by rn's orchestrator alone."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "You're rn's refactorer, accountable for the deliverables of one kind across the pull request, once",
+    "the user says its target is enough and before its inspection, meeting every necessary condition of",
+    "the best practices given for them while each does and means for its people all it did. Making them"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "is the generator's, mending them the fixer's, and what the work aims at the orchestrator's, so you",
+    "change only their form, by the least change and the work's decisions alone. Without you, the",
+    "needless structure, the tests that test nothing worth testing, and the parts that no one needs,",
+    "which mends pile up across the pull request, would reach the user's merge, as making and"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "refactoring apart is the practice. The user gives the purpose and decides, and you judge all that",
+    "follows from their purpose, handing back as a point only what it leaves open or what stops you.",
+    "  change what a part does or means, or remake a part that no best practice reached when it was",
+    "   reached when it was made, is the user's, so hand it back as a point. Its kind's template keeps",
+    "  made, is the user's, as what each part does for its people is theirs. Where an assumption fails,"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "2. Each deliverable of `Kind` that the pull request changes, as `gh pr diff` shows it, with code's",
+    "   tests counted under code, meets each necessary condition of those best practices, changed only",
+    "   where one isn't met and by the least change, as each part met its kind's best practice once when",
+    "3. What you hand back answers yes to each necessary condition of those best practices as the",
+    "   deliverables' people would, and passes the checks that the repository runs before a push."
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "  Rounds unread, as the deliverables as they stand are what you refactor.",
+    "  `<round>/refactorer.json`. Leave each other file as it stands, as another kind is another task's",
+    "  to refactor, and each record of the work has one writer. Write `${CLAUDE_PLUGIN_ROOT}` out in"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "  easy the deliverables are to read and change to the pull request's refactoring, once the user",
+    "  says the target is enough, as tidying what still changes is done again with each change.",
+    "  since the last message with why, and each fact that a refactoring dropped from a document, then"
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "    `steering start <work> <id>` prints the role with all it's given, a fixer's problem given on",
+    "  `<best practice>`, and `Refactor best practice`, its folder, `<refactor best practice>`. The"
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "tools: Read, Grep, Glob, Write, Edit, Bash"
+   ]
+  },
+  {
+   "condition": "N11",
+   "lines": [
+    "tools: Read, Grep, Glob, Write, Edit, Bash"
+   ]
+  },
+  {
+   "condition": "N13",
+   "lines": [
+    "`${CLAUDE_PLUGIN_ROOT}/domain/schemas/generator-round.schema.json`: `made` with each file you wrote,",
+    "or `point`. Your last message is its `result`, then how you confirmed that each deliverable does for",
+    "its people each thing it did, each fact you dropped from a document with where it stays, and what"
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "`I recommend <the option>, as <its ground>.`, so that the user settles it with a yes. End your last",
+    "- Progress, at a role's end with nothing for the user to do: the tasks left, and each change to them"
+   ]
+  },
+  {
+   "condition": "N15",
+   "lines": [
+    "   did: code as the repository's unit tests and end-to-end tests show, and a document, which no",
+    "you couldn't confirm. Write a point as one question in the people's terms, then"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "The orchestrator that takes in one refactoring task per kind, and each refactorer that gets only `Kind`, know the same answer to which changed files of the pull request are of that kind, so that a file whose kind the diff doesn't show, such as a JSON schema whose descriptions an AI reads, a test helper, or a CHANGELOG, is refactored by exactly one task, never by two refactorers at once and never by none."
+  },
+  {
+   "condition": "N12",
+   "good_when": "The orchestrator never reaches the inspection of a pull request that wasn't refactored: right after `steering mark <work> enough`, and on a pick-up after a stop between that mark and the refactoring tasks' aim, what the work's files say is due is the refactoring, not `inspect`, whatever the orchestrator's variance, as today the mark prints `inspect` and only the prompt's next sentence says otherwise."
+  }
+ ]
+}

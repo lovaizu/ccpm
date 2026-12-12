@@ -38,16 +38,8 @@ DECISION = "Talk in Japanese, and write in English."
 # The walkthrough's tasks as the orchestrator's first aim gives them, with no id yet: the command,
 # then the guide.
 TASKS = [
-    {
-        "task": "Print one invoice from a statement file.",
-        "kind": "code",
-        "refactor": "refactor-code",
-    },
-    {
-        "task": "Tell the accountants how to print one.",
-        "kind": "readme",
-        "refactor": "refactor-doc",
-    },
+    {"task": "Print one invoice from a statement file.", "kind": "code"},
+    {"task": "Tell the accountants how to print one.", "kind": "readme"},
 ]
 # The ids that `steering aim` gives the command's task and the guide's, in that order.
 COMMAND_ID = "001"

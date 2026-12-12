@@ -102,10 +102,11 @@
      "const": true
     },
     "stage": {
-     "description": "Where the target stands once no task is left: trying, in the user's hands, waiting on their word; enough, once they say it is; inspected, once the inspector passed the pull request whole. Absent before its hand-over, so a new target is handed over anew. Written by `steering mark` alone: an aim gives each as the steering holds it, and one that changes a stage is refused.",
+     "description": "Where the target stands once no task is left: trying, in the user's hands, waiting on their word; enough, once they say it is; refactored, once every refactoring task of the pull request whole has closed, so the inspection waits on the refactoring; inspected, once the inspector passed the pull request whole. Absent before its hand-over, so a new target is handed over anew. Written by `steering mark` alone: an aim gives each as the steering holds it, and one that changes a stage is refused.",
      "enum": [
       "trying",
       "enough",
+      "refactored",
       "inspected"
      ]
     },
@@ -145,14 +146,14 @@
      "minLength": 1
     },
     "refactor": {
-     "description": "The refactor best practice that what the task makes is refactored by once it's made, as the orchestrator chose it from its form: refactor-code for code, refactor-doc for a document; absent, it isn't refactored.",
+     "description": "On a refactoring task alone, which refactors the files of the pull request that its words name, each of its kind, once the user says the target is enough and before it's refactored: its refactor best practice, refactor-code for code with its tests, refactor-doc for each other kind. Absent on each other task, as a task's Rounds and Fixes end with no refactoring. Given while the target isn't enough, `steering aim` refuses it.",
      "enum": [
       "refactor-code",
       "refactor-doc"
      ]
     },
     "next": {
-     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it where its weighing decides it, and rn's hook where nothing is to weigh.",
+     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of a refactoring task, as at its start. The orchestrator says it where its weighing decides it, and rn's hook where nothing is to weigh.",
      "enum": [
       "generator",
       "evaluator",

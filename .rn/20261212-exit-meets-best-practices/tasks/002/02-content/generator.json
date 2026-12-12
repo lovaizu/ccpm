@@ -1,0 +1,16 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/domain/scripts/steering/record.py",
+  "plugins/rn/domain/scripts/steering/due.py",
+  "plugins/rn/domain/scripts/steering/command.py",
+  "plugins/rn/domain/scripts/steering/start.py",
+  "plugins/rn/domain/schemas/steering.schema.json",
+  "plugins/rn/domain/schemas/aim.schema.json",
+  "dev/rn/tests/rn_files.py",
+  "dev/rn/tests/unit/test_rn_steering_record.py",
+  "dev/rn/tests/unit/test_rn_steering_due.py",
+  "dev/rn/tests/unit/test_rn_steering_command.py",
+  "dev/rn/tests/unit/test_rn_role_command.py"
+ ]
+}

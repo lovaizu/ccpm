@@ -87,12 +87,11 @@ def test_a_roles_result_moves_its_task_on_in_the_steering(made: WorkPlace) -> No
 
 
 def test_a_task_that_ends_is_completed_into_the_closed_tasks(made: WorkPlace) -> None:
-    """Given a steering whose command, with no refactoring to take, waits on its evaluator in
-    01-content, and the evaluator's result with nothing more to mend there.
+    """Given a steering whose command waits on its evaluator in 01-content, and the evaluator's
+    result with nothing more to mend there.
     When the evaluator ends.
     Then the steering holds the guide alone, and closed.json holds the command, completed."""
     value = rn_files.steering()
-    del value["tasks"][0]["refactor"]
     value["tasks"][0].update(next="evaluator", entry="01-content")
     rn_files.write_json(made.steering, value)
     rn_files.write_json(result(made, "generator"), MADE)
@@ -288,31 +287,31 @@ def test_two_roles_that_end_at_once_each_move_their_own_task_on(made: WorkPlace)
 def test_a_refactorer_ends_on_its_result_once_another_tasks_role_has_ended(
     made: WorkPlace,
 ) -> None:
-    """Given a steering whose command waits on its refactorer in 01-content, which holds the
-    refactorer's result, and whose guide waits on its generator in 01-content, which holds the
-    generator's result.
-    When the guide's generator ends, then the command's refactorer, each naming its result.
-    Then each gives 0, the steering holds the guide alone with its evaluator next, and closed.json
-    holds the command, completed."""
-    value = rn_files.steering()
-    value["tasks"][0].update(next="refactorer", entry="01-content", evaluated=1)
-    value["tasks"][1]["entry"] = "01-content"
+    """Given a steering whose target is enough, and whose two refactoring tasks, the command's
+    code and the guide's, each wait on their refactorer in 01-refactor, which holds its result.
+    When the guide's refactorer ends, then the command's, each naming its result.
+    Then each gives 0, the steering holds no task, and closed.json holds both, completed."""
+    value = rn_files.steering(ids=(), stage="enough")
+    value["tasks"] = [
+        {**each, "refactor": refactor, "next": "refactorer", "entry": "01-refactor"}
+        for each, refactor in zip(rn_files.tasks(), ("refactor-code", "refactor-doc"), strict=True)
+    ]
     rn_files.write_json(made.steering, value)
-    rn_files.write_json(result(made, "generator"), MADE)
-    rn_files.write_json(result(made, "evaluator"), GOOD)
-    rn_files.write_json(result(made, "refactorer"), MADE)
-    guide = result(made, "generator", rn_files.GUIDE_ID)
+    command, guide = (
+        os.path.join(made.tasks, task, "01-refactor", "refactorer.json") for task in rn_files.IDS
+    )
+    rn_files.write_json(command, MADE)
     rn_files.write_json(guide, MADE)
-    first = ended("rn:generator", named(guide))
-    then = ended("rn:refactorer", named(result(made, "refactorer")))
+    first = ended("rn:refactorer", named(guide))
+    then = ended("rn:refactorer", named(command))
     assert (first, then) == ((0, "", ""), (0, "", ""))
-    with open(made.steering, encoding="utf-8") as f:
-        assert json.load(f)["tasks"] == [
-            {**rn_files.tasks((rn_files.GUIDE_ID,))[0], "entry": "01-content", "next": "evaluator"}
-        ]
+    assert nexts(made) == []
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
-    assert [(each["id"], each["closed"]) for each in closed] == [(rn_files.COMMAND_ID, "completed")]
+    assert [(each["id"], each["closed"]) for each in closed] == [
+        (rn_files.GUIDE_ID, "completed"),
+        (rn_files.COMMAND_ID, "completed"),
+    ]
 
 
 def test_the_hook_leaves_work_in_another_worktree_alone(made: WorkPlace, tmp_path: Any) -> None:
