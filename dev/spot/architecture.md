@@ -473,9 +473,13 @@ sequenceDiagram
     `createDeferred`, in place of an effect, a signal, and a check of a stale result.
   - A setter given a function reads a signal's value as it stands, in place of a copy of the value
     kept in a variable.
-  - The pull request's files and diffs come by an async computation, and `refresh` loads them again
-    where the server reports a change, in place of a cache and signals that only make a request run
-    again.
+  - The pull request's files, and a file's lines, its diff, and its image, each come by an async
+    computation, and `refresh` loads each again where the server reports a change: the pull
+    request's files on a change to any file, and the rest on a change to their file. This takes the
+    place of the cache in `src/state/pullRequest.ts` and of each change counter of
+    `src/state/files.ts` read inside a computation to make it load again. An HTML file's frame
+    loads its file itself, so the page asks for nothing there, and the frame reloads where the
+    server reports a change to a file it shows.
   - Each translation, the emoji list, and the reader of a file's YAML header come by an async
     computation of their own, in place of a request started inside a read or a memo.
   - `onSettled` waits for drawing, in place of `requestAnimationFrame` or `queueMicrotask`.
@@ -486,7 +490,11 @@ sequenceDiagram
   as the server reports a change, with no navigation.
 - **The page asks for the pull request's files no more than once at a time, and the changes that
   come during a run share the next run.** Each run asks gh over the network. A fix writes many files
-  at once, and each file would otherwise start a run of its own.
+  at once, and each file would otherwise start a run of its own. Solid 2's `refresh` holds this
+  itself: called while the answer before is still out, and outside an action, it waits for that
+  answer and then asks once for every call made meanwhile, as the doc comment of `refresh` in
+  `@solidjs/signals` 2.0.4 says. So the page refreshes the pull request's files and keeps no queue
+  of its own.
 - **The mod asks Haiku to translate a file's prose in one completion with no tools, on Claude Code's
   own credentials.** The call starts sooner and costs less than a
   subagent, and shows neither in the session's conversation nor in its list of agents, so the
