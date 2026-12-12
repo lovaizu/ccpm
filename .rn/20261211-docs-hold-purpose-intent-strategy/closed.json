@@ -185,6 +185,24 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Mend spot's prompts, plugins/spot/domain/*.md, agents/, and skills/, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "prompt",
+      "next": "evaluator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Mend plugins/spot/README.md, dev/spot/README.md, and dev/spot/video/README.md by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "readme",
+      "next": "evaluator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
