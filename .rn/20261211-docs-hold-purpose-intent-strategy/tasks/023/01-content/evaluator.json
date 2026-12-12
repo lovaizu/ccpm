@@ -1,0 +1,84 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "spot is a Claude Code plugin that lets you comment on any lines of any file in your repository, or",
+        "spot is for you when you have Claude Code make a document or code in your repository and you review",
+        "what it made. With it, you point at the exact lines that your feedback is about, talk the fix"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "- spot doesn't review a pull request other than your branch's: check out the other one's branch,",
+        "- spot doesn't post your comments on the pull request: the comments and their threads stay on the",
+        "- spot doesn't edit files on the page: Claude Code makes each change as you talk in the thread.",
+        "- spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "spot is in development: what it does may still change."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "[MIT](LICENSE)",
+        "  under Apache-2.0, and elkjs under EPL-2.0 or GPL-3.0. [dist/LICENSES.md](dist/LICENSES.md) gives"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "## Non-goals",
+        "## Requirements",
+        "## Installation",
+        "## Walkthrough",
+        "## How it works"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "At the end, you have the README of your project fixed where you pointed, after one comment on five",
+        "https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba",
+        "Claude Code fixes the README. The page shows the fixed file with no reload, and Claude Code's"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "spot hands each comment, with its file and lines, to a Claude Code subagent that works on it in",
+        "the background. spot keeps the talk as a thread beside the lines, and shows the file again each"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "### \"Telling Claude Code which lines you mean takes long, and it still guesses wrong.\"",
+        "### \"Do you wait for one answer before you send the next comment?\"",
+        "### \"What if the work on a comment fails, or you want it to stop?\"",
+        "You stop a comment's work from its thread, and you send the comment again there. The thread shows",
+        "Claude Haiku translates each block through your Claude Code, apart from the session's conversation,",
+        "### \"Can someone else read your code through the page?\""
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+        "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N9",
+      "good_when": "A reader who runs Claude Code in a container other than sbx knows, before starting the container, which port of it to make reachable from the host, and that they then open the address in the host's browser, as the sbx reader does; now the README gives them only SPOT_ADDRESS, and since the port no longer shows, they learn it only from /spot:up's answer, after the container has started without it."
+    }
+  ]
+}

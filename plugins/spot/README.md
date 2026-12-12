@@ -76,7 +76,11 @@ such as `~/.claude/settings.json`: `0.0.0.0` in a container, or `127.0.0.1` outs
 }
 ```
 
-Then start a new session and run `/spot:up`.
+In a container, also make its port 7531 reachable from the host as you make the container. spot's
+server listens on port 7531, or on a free port where another program uses 7531.
+
+Then start a new session and run `/spot:up`. In a container, open the address in the host's
+browser.
 
 When you're done, run `/spot:dn`. The next `/spot:up`, in this session or a later one, opens the
 page where you left off.
