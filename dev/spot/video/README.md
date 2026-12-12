@@ -29,8 +29,8 @@ its line "Comment on any line. Claude Code takes it from there."
 
 | Plays at | Sound | Comes from | License |
 | --- | --- | --- | --- |
-| The whole video | A soft bed of air and a low hum | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
-| From the first frame to the last scenes | Small hits on an even beat, with typing ticks between | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
+| The whole video | A soft bed of air and a low hum, swelling as the beat thickens | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
+| From the first frame to the last scenes | Small hits and typing ticks on an even beat, joined scene by scene by a low pulse, snaps, metallic pings, a shaker, and toms, so that each scene sounds its own and fuller than the last | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
 | Each cut, from spot's name on | A whoosh that peaks on the cut, with a low drop, while the beat dips | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
 | The last two scenes | Hits quickening under a riser | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |
 | The closing message | A heavy impact with a long tail | [`sounds.py`](sounds.py) | The repository's [MIT License](../../../LICENSE) |

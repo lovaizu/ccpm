@@ -68,6 +68,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Mend dev/spot/video/sounds.py and the video so that the sound through the middle scenes changes and thickens with the flow of the scenes, not a steady small tick alone, still sounding no press or answer.",
+      "kind": "concept-video",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

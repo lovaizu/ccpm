@@ -1,11 +1,13 @@
-"""Makes the concept movie's sound design, which record.py lays under the video: an even beat of
-small hits and ticks that runs from the first frame, a whoosh and a low drop on each cut, over which
-the beat dips so that the cut stands out, hits that quicken under a riser over the last scenes, and
-a heavy impact with a long tail on the closing frame, over a soft bed, so that no stretch falls
-silent. A press or an answer gets no sound, as the screen shows it. Each sound is synthesized here,
-so the video owes no one for it.
+"""Makes the concept movie's sound design, which record.py lays under the video: a beat of hits,
+ticks, and other small sounds that runs from the first frame and changes and thickens with each
+scene, over a bed that swells with it, a whoosh and a low drop on each cut, over which the beat
+dips so that the cut stands out, hits that quicken under a riser over the last scenes, and a heavy
+impact with a long tail on the closing frame, so that no stretch falls silent. A press or an answer
+gets no sound, as the screen shows it. Each sound is synthesized here, so the video owes no one for
+it.
 """
 
+import math
 import wave
 
 import numpy as np
@@ -17,9 +19,20 @@ BEAT = 0.5
 SWELL, FALL = 0.55, 0.5
 # How far the beat dips around each cut, as a share of its level, so that the whoosh stands out.
 DIP = 0.3
-# The levels of each layer, as gains of a full-scale sound, so that the ticks stay under the scenes,
-# the whooshes, their drops, and the riser lie above them, and the impact rings loudest.
-BED, TICK, HIT, WHOOSH, DROP, RISER, IMPACT = 0.05, 0.08, 0.15, 0.8, 0.45, 0.5, 0.95
+# The levels of each layer, as gains of a full-scale sound, so that the beat stays under the scenes,
+# the whooshes, their drops, and the riser lie above it, and the impact rings loudest.
+BED, WHOOSH, DROP, RISER, IMPACT = 0.05, 0.8, 0.45, 0.5, 0.95
+BEATS = {
+    "tick": 0.08,
+    "hit": 0.16,
+    "pulse": 0.16,
+    "snap": 0.08,
+    "shaker": 0.035,
+    "ping": 0.05,
+    "tom": 0.16,
+}
+# How much the bed swells by the last stretch before the build, as the beat grows fuller.
+BODY = 2.5
 # The frames of the shaped noise, in samples.
 FRAME, HOP = 2048, 512
 
@@ -70,6 +83,68 @@ def hit(accent):
     click = rng.standard_normal(len(t)) * np.exp(-t / 0.004) * 0.3
     sound = (body + click) * accent
     return np.stack([sound, sound], axis=1)
+
+
+def pulse(accent):
+    """A low, round thump under the beat, which gives it body."""
+    t = times(0.22)
+    pitch = 48 + 30 * np.exp(-t / 0.02)
+    sound = np.tanh(2 * np.sin(2 * np.pi * np.cumsum(pitch) / RATE)) * np.exp(-t / 0.07) * accent
+    sound *= np.minimum(t / 0.003, 1.0)
+    return np.stack([sound, sound], axis=1)
+
+
+def snap(accent):
+    """A dry snap of a few quick bursts of mid noise, as of hands."""
+    t = times(0.18)
+    noise = rng.standard_normal(len(t))
+    bursts = sum(np.exp(-np.maximum(t - lag, 0) / 0.006) * (t >= lag) for lag in (0, 0.008, 0.017))
+    tail = np.exp(-np.maximum(t - 0.017, 0) / 0.05) * (t >= 0.017)
+    sound = np.convolve(noise, [1, 0, -1], "same") * (bursts * 0.5 + tail * 0.5) * accent
+    return np.stack([sound * 0.9, sound], axis=1)
+
+
+def shaker(accent):
+    """A short hiss of high noise, which keeps the beat moving."""
+    t = times(0.06)
+    hiss = np.diff(rng.standard_normal(len(t) + 2), 2)
+    sound = hiss * np.exp(-t / 0.012) * accent
+    side = rng.uniform(0.3, 0.7)
+    return np.stack([sound * (1 - side), sound * side], axis=1) * 2
+
+
+def ping(accent):
+    """A small metallic ping of inharmonic partials, set to one side or the other."""
+    t = times(0.4)
+    base = rng.uniform(900, 1300)
+    sound = sum(
+        np.sin(2 * np.pi * base * ratio * t) * np.exp(-t / decay) * share
+        for ratio, decay, share in ((1, 0.15, 1.0), (2.76, 0.07, 0.5), (5.4, 0.03, 0.3))
+    )
+    sound *= np.minimum(t / 0.002, 1.0) * accent
+    side = 0.2 if rng.random() < 0.5 else 0.8
+    return np.stack([sound * (1 - side), sound * side], axis=1) * 1.4
+
+
+def tom(accent):
+    """A deep, longer hit that rolls into the next bar."""
+    t = times(0.45)
+    pitch = 70 + 60 * np.exp(-t / 0.05)
+    body = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * np.exp(-t / 0.16)
+    click = rng.standard_normal(len(t)) * np.exp(-t / 0.003) * 0.2
+    sound = (body + click) * accent
+    return np.stack([sound * 0.85, sound], axis=1)
+
+
+SOUNDS = {
+    "tick": tick,
+    "hit": hit,
+    "pulse": pulse,
+    "snap": snap,
+    "shaker": shaker,
+    "ping": ping,
+    "tom": tom,
+}
 
 
 def whoosh():
@@ -143,31 +218,77 @@ def lay(track, sound, at, gain):
     track[start:end] += sound[: end - start] * gain
 
 
-def hits(closing, rising):
-    """When each hit of the beat plays until `closing`, how hard, and how loud: on each beat, then
-    from `rising` quickening under the riser to each half and each quarter of it, and swelling with
-    it."""
+# What plays in each stretch between two cuts, in the order of the video, from spot's name to the
+# last scene before the build: for each layer, its steps on a bar of four beats, each step a quarter
+# of a beat, where "x" plays hard, "o" soft, and "." not. Each stretch keeps a character of its own
+# and adds body to the last, so that the sound grows with the flow of the scenes; a stretch past the
+# list takes its last. Each step falls on the beat's grid, as no sound marks a press or an answer.
+STRETCHES = [
+    # spot's name: a sparse beat that sets the pulse.
+    {"hit": "x.......x.......", "tick": "......o.......o."},
+    # /spot:up and the page: typing ticks on the off-beats.
+    {"hit": "x.......x.......", "tick": "o.x.o.x.o.x.o.x."},
+    # Pointing at the line: a steady low pulse under each beat.
+    {"hit": "x...x...x...x...", "pulse": "x.......x.......", "tick": "..o.x.o...o.x..o"},
+    # Talking beside it: a snap on the back beat, and pings that answer each other across the sides.
+    {
+        "hit": "x...o...x...o...",
+        "pulse": "x..o....x..o....",
+        "snap": "....x.......x...",
+        "ping": "......x.......o.",
+        "tick": "..o.x.....o.x...",
+    },
+    # Fixed right there: the beat opens up, with a shaker on each half beat.
+    {
+        "hit": "x...x...x...x...",
+        "pulse": "x...o...x...o...",
+        "snap": "....x.......x...",
+        "shaker": "o.x.o.x.o.x.o.x.",
+        "ping": "..............x.",
+    },
+    # No waiting: many at once, the shaker on each quarter and pings on both sides.
+    {
+        "hit": "x..ox...x..ox...",
+        "pulse": "x.ox..o.x.ox..o.",
+        "snap": "....x.......x..o",
+        "shaker": "oxooxoxooxooxoxo",
+        "ping": "..x...o...x.o...",
+        "tick": "o.o..o.oo.o..o.o",
+    },
+    # Pointing at the diff: heavier, the pulse on each half beat and toms rolling into each bar.
+    {
+        "hit": "x...x..ox...x...",
+        "pulse": "x.o.x.o.x.o.x.o.",
+        "snap": "....x.......x...",
+        "shaker": "o.x.o.x.o.x.o.x.",
+        "tom": "......o...x..o.x",
+    },
+]
+
+
+def stretch_steps(start, end, stretch):
+    """When each sound of a stretch plays between `start` and `end`, and how hard."""
+    step = BEAT / 4
+    first, last = math.ceil(start / step - 1e-6), math.ceil(end / step - 1e-6)
+    for n in range(first, last):
+        for layer, steps in stretch.items():
+            mark = steps[n % len(steps)]
+            if mark != ".":
+                yield layer, n * step, 1.0 if mark == "x" else 0.6
+
+
+def quickening(closing, rising):
+    """When each hit of the build plays from `rising` until `closing`, how hard, and how loud:
+    quickening from each half beat to each quarter, and swelling with the riser."""
     span = closing - rising
-    quarter = 0
+    quarter = math.ceil(rising / (BEAT / 4) - 1e-6)
     while quarter * BEAT / 4 < closing - 1e-6:
         at = quarter * BEAT / 4
-        # Each beat's quarters, of which the hits take every fourth, then every second, then all.
-        every = 4 if at < rising else 2 if at < rising + span * 0.55 else 1
+        # Each beat's quarters, of which the hits take every second, then all.
+        every = 2 if at < rising + span * 0.55 else 1
         if quarter % every == 0:
-            swell = 1.0 + 1.5 * max(at - rising, 0.0) / span
-            yield at, (1.0 if quarter % 4 == 0 else 0.7), swell
+            yield at, (1.0 if quarter % 4 == 0 else 0.7), 1.0 + 1.5 * (at - rising) / span
         quarter += 1
-
-
-def ticks(until):
-    """When each typing tick plays until `until`, and how hard: one on each off-beat, and soft ones
-    around it, some of the time."""
-    for beat in range(int(until / BEAT)):
-        at = beat * BEAT
-        yield at + BEAT / 2, 1.0
-        for quarter in (1, 3):
-            if rng.random() < 0.55:
-                yield at + quarter * BEAT / 4, rng.uniform(0.3, 0.6)
 
 
 def dips(length, cuts):
@@ -187,12 +308,24 @@ def soundtrack(length, cuts, closing, rising):
     RATE."""
     track = np.zeros((int(length * RATE), 2))
     beat = np.zeros_like(track)
-    for at, accent, swell in hits(closing, rising):
-        lay(beat, hit(accent), at, HIT * swell)
-    for at, accent in ticks(rising):
-        lay(beat, tick(accent), at, TICK)
+    bounds = [0.0, *(cut for cut in cuts if cut < rising), rising]
+    for index, (start, end) in enumerate(zip(bounds, bounds[1:])):
+        stretch = STRETCHES[min(index, len(STRETCHES) - 1)]
+        for layer, at, accent in stretch_steps(start, end, stretch):
+            lay(beat, SOUNDS[layer](accent), at, BEATS[layer])
+    # Under the build, the last stretch's pulse, snap, and shaker go on, while its hits quicken.
+    under = {layer: STRETCHES[-1][layer] for layer in ("pulse", "snap", "shaker")}
+    for layer, at, accent in stretch_steps(rising, closing, under):
+        swell = 1.0 + 0.8 * (at - rising) / (closing - rising)
+        lay(beat, SOUNDS[layer](accent), at, BEATS[layer] * swell)
+    for at, accent, swell in quickening(closing, rising):
+        lay(beat, hit(accent), at, BEATS["hit"] * swell)
     track += beat * dips(length, [cut for cut in cuts if cut < closing])
-    lay(track, bed(length), 0.0, BED)
+    # The bed swells step by step from the first scene to the build, as the beat thickens.
+    t = times(length)
+    scenes = bounds[2:-1]
+    grown = sum(np.clip((t - start) / BEAT, 0, 1) for start in scenes) / max(len(scenes), 1)
+    lay(track, bed(length) * (1 + (BODY - 1) * grown)[:, None], 0.0, BED)
     for cut in cuts:
         lay(track, whoosh(), cut - SWELL, WHOOSH)
         if cut < closing:
