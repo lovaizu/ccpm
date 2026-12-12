@@ -14,6 +14,9 @@
 
 ## Storyboard
 
+Opening, `<opening seconds>` seconds: `<name>`, `<what it does>`, then `<command>` opens
+`<what it opens>`.
+
 | Title | Benefit | On screen | Caption | Seconds |
 | --- | --- | --- | --- | --- |
 | `<title>` | `<benefit>` | `<from trouble to result>` | `<caption>` | `<seconds>` |
@@ -22,8 +25,12 @@ Closing message, from `<start>` seconds: `<message>`
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - One row for each scene, in the video's order. The first row is the opening, whose first frame
->   the README shows before anyone plays the video.
+> - `<opening seconds>`: how long the opening runs before the first scene, in whole seconds.
+> - `<name>`, `<what it does>`: the product's name and the one line that says what it does, as the
+>   first frame shows them, the frame that the README shows before anyone plays the video.
+> - `<command>`, `<what it opens>`: the command that starts the product, as the video shows it
+>   typed, and what it opens, such as the product's page.
+> - One row for each scene, in the video's order. The first row is the benefit at the core.
 > - `<title>`: the scene's title as the video shows it, the benefit in the viewer's words.
 > - `<benefit>`: the benefit that the product promises its users which the scene shows, in one
 >   phrase.
@@ -32,7 +39,7 @@ Closing message, from `<start>` seconds: `<message>`
 > - `<caption>`: the scene's caption as the video shows it.
 > - `<seconds>`: how long the scene runs, in whole seconds.
 > - `<start>`: the second of the video at which the closing message first shows, the sum of the
->   scenes' seconds.
+>   opening's and the scenes' seconds.
 > - `<message>`: the closing message as the video shows it.
 
 ## Sound

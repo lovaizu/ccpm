@@ -20,13 +20,13 @@
      {
       "id": "N2",
       "about": "Storyboard",
-      "what": "Does the video open, from its first frame, on the product at work on the benefit at its core?",
-      "why": "The README shows the video's first frame before anyone plays it, and a viewer decides in the first seconds whether to watch on, so both show what the product does for them. [Google Play's guidelines for preview videos](https://support.google.com/googleplay/android-developer/answer/9866151) ask for the core of the experience within the first seconds, with title screens and logos kept few.",
+      "what": "Does the video open with the product's name and what it does in one line, then the command that starts it and what that opens, in a few seconds, before the product at work on the benefit at its core?",
+      "why": "The README shows the video's first frame before anyone plays it, and a viewer who doesn't know what the product is or how to start it doesn't want to use it, so the first frame names the product and what it does, and the next seconds show how it starts. A viewer decides in the first seconds whether to watch on, so the opening stays brief and leads straight to the benefit: [Google Play's guidelines for preview videos](https://support.google.com/googleplay/android-developer/answer/9866151) ask for the core of the experience within the first seconds, with title screens and logos kept few.",
       "items": [
-       "To choose what opens the video, take the benefit at the core of what the product promises its users, as agreed for the product, and the moment in the product's use where that benefit shows most plainly, such as a comment landing beside the exact line it's about.",
-       "To have the first frame show that moment, start the video on the product's screen at it, with the scene's title laid over the screen, not on a blank card.",
-       "To keep the first seconds on the benefit, start where the benefit happens, and leave each step that sets the product up to the README's text, such as the command that starts it.",
-       "To check, take the video's first frame, such as with `ffmpeg -frames:v 1`, and ask whether a reader who sees only it can tell what the product does for them."
+       "To name the product, take its name and the one line that says what it does, as agreed for the product, such as the line that the README opens with, and show them large on the first frame, long enough to read them once.",
+       "To show how the product starts, take the command that starts it, as its users run it, and show it typed where they type it, such as `/spot:up` in Claude Code, then what it opens, such as the product's page, and leave each other step that sets the product up, such as its install, to the README's text.",
+       "To bring the benefit right after, choose the moment in the product's use where the benefit at its core shows most plainly, such as a comment landing beside the exact line it's about, and start the first scene there, on what the command opened.",
+       "To check, take the video's first frame, such as with `ffmpeg -frames:v 1`, and ask whether a reader who sees only it can say the product's name and what it does; then watch the opening, and ask whether they can say how to start it."
       ]
      }
     ]
@@ -80,14 +80,14 @@
      {
       "id": "N6",
       "about": "Storyboard",
-      "what": "Can a viewer read each text that a scene is about, at the width at which the README shows the video, for long enough to read it, where the text of an answer is the part of the real answer that the product shows at the scene's place, unchanged?",
-      "why": "A README shows the video at the width of its column, often on a laptop or a phone, where a whole screen's text turns too small to read, so the camera brings each scene's place close. App Store's guide asks that text stay legible and on the screen long enough to read.",
+      "what": "Can a viewer read each caption and the gist of each answer that a scene is about, at the width at which the README shows the video, while something on the screen keeps moving, where the gist is the real answer's own words that the product shows at the scene's place?",
+      "why": "A README shows the video at the width of its column, often on a laptop or a phone, where a whole screen's text turns too small to read, so the camera brings each scene's place close. App Store's guide asks that text stay legible and on the screen long enough to read, and a screen that stands still for seconds looks to a viewer as if the video stopped, so the screen keeps moving while the viewer reads, and a long answer shows its gist instead of being held to be read whole.",
       "items": [
        "For each scene, name the place on the screen where its benefit happens, such as the line commented on and the thread beside it.",
-       "To choose what the viewer reads of an answer, take the part of the real answer, word for word, that the product puts before its user at the scene's place, such as the one to three sentences that a thread shows, and keep the rest of the answer out of the camera's view, as a user of the product reads only that part there.",
+       "To choose what the viewer reads of an answer, take the words of the real answer, unchanged, that the product puts before its user at the scene's place, and of them the gist that a viewer needs to see the benefit, such as an answer's first sentence, or a card's question and the option it recommends, and let the rest show arriving as the camera moves on.",
        "To make that place readable, zoom the camera in on it as far as keeps what lies around it in view, and move the camera smoothly from one place to the next.",
-       "To give each text time, read aloud at an even pace each caption and each part of an answer that a scene is about, and hold it on the screen that long and a beat more.",
-       "To check, play the video at the width of the README's column on a laptop, and on a phone, and read each scene's place and caption. Where a text is too small or leaves too soon, zoom closer or hold it longer."
+       "To give each text time, read aloud at an even pace each caption and each gist that a scene is about, and keep it on the screen that long and a beat more, with something moving through that time, such as the camera drifting slowly toward the place, or the answer arriving.",
+       "To check, play the video at the width of the README's column on a laptop, and on a phone, and read each scene's place and caption, and watch for a stretch where nothing on the screen moves. Where a text is too small, zoom closer; where it leaves too soon, give it longer or show less of it; and where the screen stands still, move the camera through it."
       ]
      },
      {
@@ -134,8 +134,8 @@
       "what": "Does the closing message come on the screen within 60 seconds of the video's start?",
       "why": "A viewer gives a short video their attention to its end, and each second more loses some of them before the closing message gathers what they saw. A README's video plays only when its reader presses it, so it may run longer than a store's preview, which plays by itself: [App Store's guide to app previews](https://developer.apple.com/app-store/app-previews/) lets each preview run up to 30 seconds, and Google Play's guidelines ask to keep a video short and concise, as only its first 30 seconds play on their own. About 60 seconds gives each of several benefits a scene of about 7 seconds, long enough to read its text and see its result.",
       "items": [
-       "To plan the time, give each scene of the storyboard its seconds: the time its texts take to read, as N6 sets it, and the time its action takes from the trouble to the result, with the most for the benefit at the core and a few seconds for each smaller one.",
-       "Where the scenes add up to more than 60 seconds, first cut from each scene what lies between its trouble and its result that the viewer can do without, then shorten each caption to what the viewer must read, and last drop the scene whose benefit the README's text tells well enough without seeing it happen."
+       "To plan the time, give the opening the few seconds that its name, line, and command take, as N2 sets it, and each scene of the storyboard its seconds: the time its texts take to read, as N6 sets it, and the time its action takes from the trouble to the result, with the most for the benefit at the core and a few seconds for each smaller one.",
+       "Where the opening and the scenes add up to more than 60 seconds, first cut from each scene what lies between its trouble and its result that the viewer can do without, then shorten each caption to what the viewer must read, and last drop the scene whose benefit the README's text tells well enough without seeing it happen."
       ]
      },
      {

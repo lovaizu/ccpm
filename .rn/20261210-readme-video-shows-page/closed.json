@@ -27,6 +27,14 @@
       "evaluated": 2,
       "entry": "05-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend .rn/best-practices/concept-video/ so that a concept movie opens with the product's name, what it does in one line, and the command that starts it, before the core benefit, and keeps the screen moving while a text is held, so that no stretch looks stopped.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

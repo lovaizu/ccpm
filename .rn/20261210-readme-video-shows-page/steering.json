@@ -20,12 +20,6 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "Mend .rn/best-practices/concept-video/ so that a concept movie opens with the product's name, what it does in one line, and the command that starts it, before the core benefit, and keeps the screen moving while a text is held, so that no stretch looks stopped.",
-      "kind": "meta",
-      "next": "fixer"
-    },
-    {
       "id": "006",
       "task": "Mend dev/spot/video/walkthrough.mp4 so that it opens as main's video did, with spot's name and what it does, then /spot:up typed in Claude Code and the page it opens, and so that no stretch of it looks stopped, line 60's answer included, with the closing message still within 60 seconds.",
       "kind": "concept-video",
