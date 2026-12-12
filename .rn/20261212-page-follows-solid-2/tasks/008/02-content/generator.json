@@ -1,0 +1,7 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/state/pullRequest.ts",
+    "dev/spot/tests/unit/page/state/pullRequest.test.ts"
+  ]
+}

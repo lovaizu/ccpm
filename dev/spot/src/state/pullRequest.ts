@@ -23,7 +23,7 @@ export const pullRequest = createRoot(() =>
 );
 
 // A change of any file may change the pull request's files. A refresh asked while the asking before
-// is out waits for it, then asks once for each change that came meanwhile.
+// is out waits for it, then asks once for all the changes that came meanwhile.
 hearChanges(() => {
   if (isShown) void refresh(pullRequest);
 });

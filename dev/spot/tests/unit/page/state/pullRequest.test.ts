@@ -84,6 +84,20 @@ test("Given changes while the pull request is asked, when each comes, then the p
   expect([seen.at(-1), asked.length]).toEqual([{ base: BASE, paths: ["a.ts", "b.ts"] }, 2]);
 });
 
+test("Given the pull request being asked, when the server tells a change, then the page asks again only once the first answer comes", async () => {
+  const { dispose } = await shown();
+  reply("POST /api/commands, tree");
+  markChanged("a.ts");
+  flush();
+  await settle();
+  const beforeAnswer = asked.length;
+  await answer(0, { base: BASE, paths: ["a.ts"] });
+  const afterAnswer = asked.length;
+  await answer(1, { base: BASE, paths: ["a.ts"] });
+  dispose();
+  expect([beforeAnswer, afterAnswer]).toEqual([1, 2]);
+});
+
 test("Given no part of the page shows the pull request, when the server tells a change, then the page asks nothing", async () => {
   const { dispose } = await shown();
   await answer(0, { base: BASE, paths: ["a.ts"] });
