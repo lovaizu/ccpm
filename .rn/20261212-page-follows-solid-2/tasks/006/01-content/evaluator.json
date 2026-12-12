@@ -1,0 +1,51 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N9",
+   "lines": [
+    "- **Each piece of the page's state has one holder, and what the server or the browser keeps of it",
+    "- **`src/state/session.ts` reads the server's events and hands each to the one state that holds",
+    "- **`features/file/` shows a file in Local mode and `features/diff/` a file's diff in PR mode, and",
+    "  neither imports the other: what both show lies in `features/sheet/`, which both import, and the",
+    "  page's route shows one of them by the mode.** `features/sheet/` holds the sheet that a file or"
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "    `src/state/commands.ts`: `src/state/commands.ts` holds it, as each command waits on it, and",
+    "    `src/state/session.ts` sets it as the stream opens and ends.",
+    "  send, as each page hears every page's results.\\",
+    "  features depend one way: `features/file/` and `features/diff/` on `features/sheet/`, and it on",
+    "  `features/feedback/`.\\"
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "  Over: two holders kept in step by hand, as today, where each change must write both, and one",
+    "  written alone shows one value while the server keeps another.",
+    "    read the language, so the language can't read the preferences without an import cycle, which",
+    "  Over: a chain of tests of the event's name, as today, which drops without a word an event whose",
+    "  name it doesn't hold. Over a listener of each state on the stream too, as a listener added after",
+    "  the stream opens misses what came before it, the same race by which a result came before its",
+    "  waiter and was lost in issue #239.",
+    "  Over: `features/diff/` importing `features/file/`, with what both show left there, as a change to",
+    "  a file's view would then reach the diff unseen, and its developer would read the diff to change",
+    "  the file. Over what both show in `src/elements/` too, as the sheet shows the lane of threads and",
+    "  the comment form of `features/feedback/`, and the lint keeps `src/elements/` from importing a"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "A developer who builds session.ts's table knows where the `ready` event goes, as it tells the threads, the view, the preferences, the session, and the version at once, not one state, and what the page does with the kept view and preferences when `ready` comes again as the link stands again after a server restart, `/spot:dn` and `/spot:up`, or `claude --resume`. Today session.ts restores the view and the preferences at every `ready`, while the first decision says what the server keeps is read only as the page opens, so two developers build the reconnect differently."
+  },
+  {
+   "condition": "N10",
+   "good_when": "A developer who looks for \"the server's own list of events\" finds it, or reads that this work makes it and on which side it lies. Today the server has no such list: `Relay.tell(event: string, data: unknown)` in plugins/spot/server/relay.ts takes any name, and index.ts and threads.ts pass bare strings, so the type check that the decision promises has nothing to check against. A developer who builds the translations also knows how the first decision's rule, that what the browser keeps is read only as the page opens, fits the existing decision that the browser's localStorage keeps each translation: today state/translations.ts holds each translation in a store and in localStorage, and reads localStorage at each block it shows, which the rule forbids and the list of pieces held twice doesn't name."
+  }
+ ]
+}
