@@ -36,9 +36,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
   2. You know where each piece stands from what pair kept, and ask the user only what that doesn't
      show, as they shouldn't have to tell a new conversation what the last one knew. Each line that
      `records piece list` prints is a piece under way, by its repository and branch, with its
-     record in the form of `<pair's folder>/domain/schemas/piece.schema.json`, and each record under
-     `sessions/` of the data folder is a session that runs here. Each piece
-     goes by where it stands:
+     record in the form of `<pair's folder>/domain/schemas/piece.schema.json`, each record under
+     `sessions/` of the data folder is a session that runs here, and each under `mends/` a mend
+     whose worktree lies here, so that a failure of a mend's own pull request goes on with that
+     mend, and a mend that CI passed reaches the evaluator from its worktree. Each piece goes by
+     where it stands:
      - Run here, with its session: it goes on, and the notices that it kept meanwhile reach you by
        the next step.
      - Run on no computer, as `/pair:dn` leaves it whole on GitHub, or run here without its
@@ -106,10 +108,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
     merge, started with the mend's repository, branch, worktree, and pull request's URL, and the
     failures that it undoes. Each fault that the user would really meet goes to a new CI agent that
     goes on with that mend. Once the evaluator finds none, the mend is merged the way the repository
-    merges, `mend remove` takes its worktree and branch off this computer, as a mend leaves nothing
-    there, and the session of the failing branch, where it runs here, takes the mend in from your
-    word by `session say`, which names the mend's pull request, so that its next push carries the
-    mend.
+    merges, and its branch on GitHub goes at the merge, as the mend is pair's own and the failing
+    branch's next mend takes the same name. `mend remove` takes its worktree and branch off this
+    computer, as a mend leaves nothing there, and the session of the failing branch, where it runs
+    here, takes the mend in from your word by `session say`, which names the mend's pull request, so
+    that its next push carries the mend.
 - On the CI agent's result: `mended` waits for the watch to tell whether CI passed on the mend;
   `expected` needs nothing, as the work waits for it; `unknown` is the user's to decide, as no fact
   explains the failure; and `stopped` tells the user what stopped the mend.

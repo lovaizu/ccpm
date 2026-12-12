@@ -37,14 +37,6 @@
   },
   "tasks": [
     {
-      "id": "014",
-      "task": "Write pair's CI agent, its agent's entry and its part, and the orchestrator's steps for it, as dev/pair/architecture.md decides: the CI agent finds a failure's cause from CI's records and mends it in a worktree and pull request of its own, cut from and into the failure's branch, or says what the records don't show, and leaves a failure the pull request's plan expects; the orchestrator keeps the watch running, starts the CI agent on a new failure, checks its pull request, merges it, and tells the rn session of the failing branch to take it in. The orchestrator also restarts a piece's session whose context runs large, at a pause, by /rn:dn, /clear, then /rn:up. On a turn's end that waits and whose context is large, the orchestrator runs `sessions session restart` in the background and goes on with the talk; a notice of a clear needs nothing of it.",
-      "kind": "prompt",
-      "refactor": "refactor-doc",
-      "evaluated": 1,
-      "next": "fixer"
-    },
-    {
       "id": "015",
       "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to pair's CI agent: what it does for the user when CI fails on an open pull request, up to its merge, and that pair restarts a piece's session whose context runs large so that it goes on from where it stood.",
       "kind": "readme",
