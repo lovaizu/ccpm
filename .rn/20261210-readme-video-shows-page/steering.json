@@ -6,7 +6,7 @@
         "opportunity": "The video in spot's README shows spot as a user now meets it, with Claude Code's real answers.",
         "solutions": [
           {
-            "solution": "The README's video is a concept movie in the form of the one it replaces, each scene one benefit, with sound effects, the dark page, captions, and the camera zoomed in, ending on a big message. Its core is reviewing a document that Claude Code made: pointing at the place, talking in a thread, commenting on without waiting, and seeing the fix on the page, with Claude Code's choices and permission requests answered on cards along the way; HTML Point and Translate show briefly. Every answer and card in it is what Claude Code really gives under spot's current flow.",
+            "solution": "The README's video is a concept movie in the form of the one it replaces, each scene one benefit, with sound effects, the dark page, captions, and the camera zoomed in, ending on a big message. Its core is reviewing a document that Claude Code made: pointing at the place, talking in a thread, commenting on without waiting while each comment shows Waiting, Doing, and Done, and seeing the fix on the page, with Claude Code's choices and permission requests answered on cards along the way; HTML Point and Translate show briefly. Every answer and card in it is what Claude Code really gives under spot's current flow.",
             "target": true,
             "assumptions": [
               "A reader who watches the video gets the feel of reviewing with spot and wants to try it.",
@@ -21,11 +21,11 @@
   "tasks": [
     {
       "id": "002",
-      "task": "Capture Claude Code's real replies for the video under spot's current flow into dev/spot/video/replies.json: the session's few sentences after each subagent's report as the thread's answer, the real choice and permission cards, and the real translation, on a demo project that also holds an HTML file and a file in the other language.",
+      "task": "Capture Claude Code's real replies for the video under spot's current flow, in which each comment goes at once to a worker of its own, into dev/spot/video/replies.json: each worker's first word and result in its thread, the Waiting, Doing, and Done that each comment shows, the real choice and permission cards, and the real translation, on a demo project that also holds an HTML file and a file in the other language.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "orchestrator",
-      "entry": "01-content"
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "003",
@@ -49,7 +49,8 @@
     "The user checks the work by watching the mp4 before uploading it: whether it makes them want to try spot, and whether it matches spot as it now stands (2026-12-10).",
     "Task 001's first Round leaves N2: nothing bounds how long the video and each scene run, so a video of many benefits could lose its viewer before the closing message; the generator adds a condition that bounds them, grounded in its sources, as the video holds many benefits (2026-12-10).",
     "The user saw the concept movie's best practice and agreed to go on with it (2026-12-11).",
-    "Task 002's first Round found that on Claude Code 2.1.345 the session never gets spot's note, as the engine skips spot's own prompt.submit hook on a prompt that spot submits, so the session answers each comment at length with no subagent; the user chose to keep it in issue #209 of its own, apart from #207, in which the user's session gathers all the comments' work. The work stops until #207 and #209 are both merged, as each changes how the session answers on the page, and then captures the replies anew from task 002's first Round (2026-12-11)."
+    "Task 002's first Round found that on Claude Code 2.1.345 the session never gets spot's note, as the engine skips spot's own prompt.submit hook on a prompt that spot submits, so the session answers each comment at length with no subagent; the user chose to keep it in issue #209 of its own, apart from #207, in which the user's session gathers all the comments' work. The work stops until #207 and #209 are both merged, as each changes how the session answers on the page, and then captures the replies anew from task 002's first Round (2026-12-11).",
+    "#207 and #209 closed with #216, in which each comment goes at once to a worker of its own and shows Waiting, Doing, or Done in its thread; the user took main in after #212 to #214 and #216 merged, and asked for the video to be recorded on this flow, so task 002 captures the replies anew on it (2026-12-12)."
   ],
-  "rn": "0.15.0"
+  "rn": "0.16.0"
 }
