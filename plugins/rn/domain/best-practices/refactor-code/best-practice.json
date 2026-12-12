@@ -39,7 +39,7 @@
      {
       "id": "N3",
       "about": "the whole",
-      "what": "Does the code write each rule or design decision once, in the module whose job it is?",
+      "what": "Does the code write each rule or decision of the architecture once, in the module whose job it is?",
       "why": "A rule written in several places changes in some of them and not the others, so a maintainer's change works in one place and breaks in another. Practitioners find these places by the code smells of Fowler's [Refactoring](https://refactoring.com/catalog/), which name the shapes that make one change reach many places, and take first where the code changes most, as Adam Tornhill's hotspot analysis does from the version history.",
       "items": [
        "Run `git log --format= --name-only` on the deliverable's files, count the commits of each file, and list the files that change most, with each file that they call or that calls them, since a smell in them slows each change to come, and one in a file that never changes slows none. Where the files have no history of their own yet, as code just made, list every file, as each is new to its maintainers.",
@@ -69,10 +69,10 @@
      {
       "id": "N5",
       "about": "the whole",
-      "what": "Does each module, class, function, parameter, and kind of data serve a behavior that a test or a design decision asks for, with none that only works around another or passes a call on?",
+      "what": "Does each module, class, function, parameter, and kind of data serve a behavior that a test or a decision of the architecture asks for, with none that only works around another or passes a call on?",
       "why": "Each element is one more thing that the maintainer holds in mind on each change, so the code is simplest with the fewest elements that pass the tests and reveal the intent, the last of Kent Beck's [rules of simple design](https://martinfowler.com/bliki/BeckDesignRules.html). An element that only works around another hides the design that the code could have, so the maintainer pays for both.",
       "items": [
-       "For each module of the files that change most, write its job in one sentence from its opening and the part's agreed job, and for each element of it, ask which behavior that a test or a design decision asks for fails without it.",
+       "For each module of the files that change most, write its job in one sentence from its opening and the part's agreed job, and for each element of it, ask which behavior that a test or a decision of the architecture asks for fails without it.",
        "List each element for which none fails, and each place of Lazy Element, a function or class that adds nothing to what it calls; Middle Man, a module whose functions only pass calls on; Speculative Generality, a parameter, branch, or hook that no caller uses; Temporary Field, data set only on some paths; Message Chains, a caller that walks through several objects to reach one; and a kind of data or a mechanism that exists only to work around another, such as two records of one fact that the code keeps in step.",
        "For each mechanism that only works around another, write the design without the cause, such as one record where the code keeps two in step, and plan the steps that reach it, as each change stays within the architecture.",
        "Remove each element that no behavior needs, and fold each lazy element and middle man into its callers, by Fowler's Remove Dead Code, Inline Function, Inline Class, Remove Middle Man, or Hide Delegate, unless an entry point in the manifest or a document that a person follows names it, since a caller outside the repository may call it.",
