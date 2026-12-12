@@ -1,0 +1,16 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/elements/Tree.tsx",
+    "dev/spot/src/features/file/FileTree.tsx",
+    "dev/spot/tests/unit/page/features/file/FileTree.test.ts",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-zN4QuM5j.js",
+    "plugins/spot/dist/assets/core-Dt9EJII1.js",
+    "plugins/spot/dist/assets/engine-javascript-D1uOWCl1.js",
+    "plugins/spot/dist/assets/index-Bp9yGglD.js",
+    "plugins/spot/dist/assets/shiki-36-iH_AB.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-SDQCYYXv.js",
+    "plugins/spot/CHANGELOG.md"
+  ]
+}

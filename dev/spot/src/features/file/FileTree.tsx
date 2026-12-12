@@ -11,10 +11,10 @@ import { foldersHolding } from "./folders";
 /**
  * Shows the files at `paths`, from the repository's top, marking the one at `picked`, and calls
  * `onPick` with the path of a file the user opens. Each file with threads not yet resolved shows
- * their count, and each folder that holds one a mark, of the threads on the pull request's diff
- * where `onDiff` is true, else of those on the files as they stand; each file with an answer that
- * the user hasn't seen, and each folder that holds it, shows the new answer's mark too. Where
- * `onDiff` is true and `paths` is empty, it says that the pull request changes no file yet.
+ * their count, and each closed folder that holds one a mark, of the threads on the pull request's
+ * diff where `onDiff` is true, else of those on the files as they stand; each file with an answer
+ * that the user hasn't seen, and each closed folder that holds it, shows the new answer's mark too.
+ * Where `onDiff` is true and `paths` is empty, it says that the pull request changes no file yet.
  */
 export default function FileTree(props: {
   paths: string[];
