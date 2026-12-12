@@ -9,6 +9,14 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Mend rn's design in dev/rn/architecture.md where the user found it short of the decisions before they read it on spot.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

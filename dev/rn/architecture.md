@@ -39,10 +39,10 @@ everything else thoroughly.
   - P2.5: the user settles the work with rn in talk, starting from what they've already settled:
     what they want to do or try, the deliverables it takes, and what each deliverable's best
     practice leaves open, only the decisions settled kept.
-  - P2.7: a question of the user's gets an answer with why, and changes nothing until their words
-    ask for a change.
   - P2.6: the user sees each deliverable they choose as soon as it's made, before more rests on
     it.
+  - P2.7: a question of the user's gets an answer with why, and changes nothing until their words
+    ask for a change.
 - P3: best practices in full
   - P3.1: each deliverable of the design and of development and tests meets every necessary
     condition of its kind's best practice before the user tries it, and where the work's flow takes
@@ -76,9 +76,10 @@ everything else thoroughly.
 - P8: one flow, its place always in sight
   - P8.1: each piece of work, on one branch and one pull request, is offered the basic flow of
     hearing, requirements, design, development and tests, refactoring, and inspection, in that
-    order, and at the hearing the user decides which stages it takes and which it skips, such as
-    starting at the design, or making a prototype or not; a target added to the same work after
-    the inspection takes a flow of its own, decided at a hearing of its own.
+    order, as a proposal with the stages that rn recommends for this work and why, such as where
+    to start and whether to make a prototype, and at the hearing the user decides which stages it
+    takes and which it skips; a target added to the same work after the inspection takes a flow
+    of its own, decided at a hearing of its own.
   - P8.2: the user tries the work in each of two stages that its flow takes: in the requirements,
     whether it asks for the right thing, and after development and tests, whether it's enough.
   - P8.3: the flow that the user decides is kept as the work's own, with the stage the work stands
