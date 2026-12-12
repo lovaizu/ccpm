@@ -1,14 +1,14 @@
-{"at":1796987444295,"kind":"did","name":"open the page","passed":true}
-{"at":1796987444522,"kind":"did","name":"open README.md","passed":true}
-{"at":1796987444837,"kind":"did","name":"show its source","passed":true}
-{"at":1796987444884,"kind":"did","name":"press line 5","passed":true}
-{"at":1796987444914,"kind":"did","name":"press line 9 with Shift","passed":true}
-{"at":1796987444932,"kind":"did","name":"write the comment and send it","passed":true}
-{"at":1796987447236,"kind":"then","name":"the comment shows Doing, with its worker's first word in its thread","passed":true,"saw":{"stand":"Doing","firstWord":"Looking at what Python tidy needs and whether this section says it."}}
-{"at":1796987457659,"kind":"then","name":"the comment's result shows in its thread, and the comment shows Done","passed":true,"saw":{"stand":"Done","messages":["Looking at what Python tidy needs and whether this section says it.","tidy doesn't set a Python version anywhere. Its pyproject.toml has no requires-python, and the code uses only basic standard library features that should work on any Python 3. Should I set a minimum and add it to this section?"]}}
-{"at":1796987457679,"kind":"did","name":"write the reply and send it","passed":true}
-{"at":1796987457782,"kind":"then","name":"the reply goes to the worker of its thread","passed":true,"saw":{"worker":"a24bcab7b779b412e","agent":"a24bcab7b779b412e","work":"reply"}}
-{"at":1796987466200,"kind":"then","name":"the reply's first word and result show in the thread, and the reply shows Done","passed":true,"saw":{"stand":"Done","messages":["I'll go with the recommended option: Python 3.11 or later, stated in this section and in pyproject.toml.","Done. The Installation section now says tidy needs Python 3.11 or later, and pyproject.toml now requires the same version, so pip won't install it on older Pythons."]}}
-{"at":1796987466209,"kind":"then","name":"the fixed file shows with no reload","passed":true,"saw":{"added":"tidy needs Python 3.11 or later. Install it with pip:","load":"first"}}
-{"at":1796987466249,"kind":"did","name":"press Resolve","passed":true}
-{"at":1796987466352,"kind":"then","name":"Resolve takes the thread off the page","passed":true,"saw":{"threads":0}}
+{"at":1797052657076,"kind":"did","name":"open the page","passed":true}
+{"at":1797052657327,"kind":"did","name":"open README.md","passed":true}
+{"at":1797052657583,"kind":"did","name":"show its source","passed":true}
+{"at":1797052657637,"kind":"did","name":"press line 5","passed":true}
+{"at":1797052657678,"kind":"did","name":"press line 9 with Shift","passed":true}
+{"at":1797052657704,"kind":"did","name":"write the comment and send it","passed":true}
+{"at":1797052660549,"kind":"then","name":"the comment shows Doing, with its worker's first word in its thread","passed":true,"saw":{"stand":"Doing","firstWord":"Looking at what Python tidy needs and whether this section says it."}}
+{"at":1797052670540,"kind":"then","name":"the comment's result shows in its thread, and the comment shows Done","passed":true,"saw":{"stand":"Done","messages":["Looking at what Python tidy needs and whether this section says it.","tidy doesn't set a Python version anywhere. Its pyproject.toml has no requires-python, and the code uses only basic standard library features that should work on any Python 3. Should I set a minimum and add it to this section?"]}}
+{"at":1797052670558,"kind":"did","name":"write the reply and send it","passed":true}
+{"at":1797052670912,"kind":"then","name":"the reply goes to the worker of its thread","passed":true,"saw":{"worker":"a24bcab7b779b412e","agent":"a24bcab7b779b412e","work":"reply"}}
+{"at":1797052678855,"kind":"then","name":"the reply's first word and result show in the thread, and the reply shows Done","passed":true,"saw":{"stand":"Done","messages":["I'll go with the recommended option: Python 3.11 or later, stated in this section and in pyproject.toml.","Done. The Installation section now says tidy needs Python 3.11 or later, and pyproject.toml now requires the same version, so pip won't install it on older Pythons."]}}
+{"at":1797052678870,"kind":"then","name":"the fixed file shows with no reload","passed":true,"saw":{"added":"tidy needs Python 3.11 or later. Install it with pip:","load":"first"}}
+{"at":1797052678890,"kind":"did","name":"press Resolve","passed":true}
+{"at":1797052679027,"kind":"then","name":"Resolve takes the thread off the page","passed":true,"saw":{"threads":0}}
