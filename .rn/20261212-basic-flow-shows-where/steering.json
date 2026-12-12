@@ -19,7 +19,16 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "003",
+      "task": "Mend the figures of rn's design in dev/rn/architecture.md and dev/rn/images so that each reads on its own and none contradicts another or the text.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",
