@@ -51,6 +51,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Make dev/spot/video/walkthrough.mp4 anew as the concept movie of the target solution, scene by scene as its storyboard sets, with the pull request's diff reply captured from Claude Code, the sounds made by sounds.py, and dev/spot/video/README.md saying how to make it again.",
+      "kind": "concept-video",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
