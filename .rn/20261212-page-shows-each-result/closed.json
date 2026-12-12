@@ -15,6 +15,15 @@
       "kind": "code",
       "entry": "01-content",
       "closed": "canceled"
+    },
+    {
+      "id": "002",
+      "task": "Make the page's command ids by the uuid package (MIT), at its newest, in dev/spot/package.json and its lock and bundled into plugins/spot/dist, in place of the hand-written id maker in dev/spot/src/state/commands.ts, so that ids come in a page served over plain HTTP too, where crypto.randomUUID is absent and uuid falls back to getRandomValues; unit tests still hold.",
+      "kind": "code",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
