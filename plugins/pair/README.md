@@ -9,9 +9,9 @@ as its design draws it.
 
 pair is for you when you have [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md) make several things at once in your GitHub
 repositories, and you go on with that work across conversations and computers. With it, you give
-only the purpose and your own decisions, pair mends each CI failure of your open pull requests
-without you, and a new conversation on any of your computers picks the work up where it stopped,
-knowing what you taught it.
+only the purpose and your own decisions, pair mends without you each CI failure of the open pull
+requests in the repositories where your work runs, and a new conversation on any of your computers
+picks the work up where it stopped, knowing what you taught it.
 
 ## Non-goals
 
@@ -222,9 +222,10 @@ that pair checked.
 No. Once a piece's session has used more than 300,000 tokens of its context, pair starts it anew at
 the end of a turn where it waits with no work of its own still running: rn's stop, `/rn:dn`, a
 clear of its context, then rn's start, `/rn:up`, so that the session goes on from where rn kept the
-piece. This comes well before Claude Code compacts the context of itself, which can come mid-turn
-and keeps only a summary of the talk. Your talk with pair and the other pieces go on meanwhile, and
-you're asked nothing.
+piece. With a model whose context holds well over 300,000 tokens, this comes before Claude Code
+compacts the context of itself, which can come mid-turn and keeps only a summary of the talk. With
+a smaller one, Claude Code compacts it first, and pair never starts it anew. Your talk with pair
+and the other pieces go on meanwhile, and you're asked nothing.
 
 ### "Do you teach it again what you taught Claude Code?"
 

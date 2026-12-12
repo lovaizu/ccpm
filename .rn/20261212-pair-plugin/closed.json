@@ -147,6 +147,15 @@
       "evaluated": 1,
       "next": "refactorer",
       "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to pair's CI agent: what it does for the user when CI fails on an open pull request, up to its merge, and that pair restarts a piece's session whose context runs large so that it goes on from where it stood.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "closed": "completed"
     }
   ]
 }
