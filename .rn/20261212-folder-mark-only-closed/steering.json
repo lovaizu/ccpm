@@ -1,0 +1,34 @@
+{
+  "ost": {
+    "outcome": "A spot user who reviews files on the page sees in the file tree where threads not yet resolved and new answers lie, each shown once, so that they follow each to its file without reading the same mark twice.",
+    "opportunities": [
+      {
+        "opportunity": "Every folder on the way to a file with unresolved threads or a new answer carries a mark, open folders too, though an open folder already shows the files under it with their own marks.",
+        "solutions": [
+          {
+            "solution": "A folder in spot's file tree carries the mark of the threads not yet resolved or the new answer that it holds only while it's closed, and the mark goes as the user opens it and comes back as they close it.",
+            "target": true,
+            "assumptions": [
+              "With the folder's mark only on closed folders, the user still finds each file with unresolved threads or a new answer from the tree's top, by the marks on the closed folders and then on the files."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Show a folder's mark in spot's file tree only while the folder is closed: both the gray dot of threads not yet resolved and the pink dot of a new answer go as the folder opens and come back as it closes, with the words for a screen reader, held by unit tests; plugins/spot/dist is built from the source as dev/spot/README.md says, and spot's CHANGELOG says the change in one Fixed line under Unreleased.",
+      "kind": "code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #222.",
+    "The rule takes both the gray dot of threads not yet resolved and the pink dot of a new answer on a folder, as #222's Situation names both.",
+    "The user checks the UX by trying it on spot's page, and what logic can show, unit tests show.",
+    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot."
+  ],
+  "rn": "0.16.0"
+}
