@@ -1,0 +1,176 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Remake plugins/rn/domain/best-practices/refactor-doc/best-practice.json for refactoring's purpose: remove what AI writes too much of and the faults peculiar to AI, so that people read and understand the document easily, with conditions for an amount people read at once, figures grasped at once, and parts consistent with each other, each step written by its purpose and intent.",
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Remake plugins/rn/domain/best-practices/refactor-code/best-practice.json for the same purpose, with human readers as its readers, each step written by its purpose and intent.",
+      "kind": "meta",
+      "next": "evaluator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend plugins/rn/domain/best-practices/refactor-doc/best-practice.json so that a refactoring by it leaves less for people to read: the document in fewer words than before, and each figure with short labels and no step within one part.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend plugins/rn/domain/best-practices/refactor-doc/best-practice.json so that a refactoring keeps each fact and decision its readers need and cuts the rest, details moved out of a figure among them, and each arrow holds only what the kind's best practice asks of it.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Take plugins/rn/domain/best-practices/refactor-code/best-practice.json back to main's version, then change only its goal, to say refactoring's purpose, and each step, written by its purpose and intent.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Take plugins/rn/domain/best-practices/refactor-doc/best-practice.json back to main's version, then change only its goal, to say refactoring's purpose, and each step, written by its purpose and intent.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Give plugins/rn/domain/best-practices/refactor-doc/best-practice.json the measure of how much people take in at once, in the why and sources of its conditions, and widen the step that lets a refactoring change only where a reader would misread or guess to also each place that makes a reader read what their aim doesn't need.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Give plugins/rn/domain/best-practices/refactor-code/best-practice.json the same measure of how much people take in at once, in the why and sources of its conditions.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "State in plugins/rn/domain/best-practices/refactor-doc/best-practice.json the measure of how many elements of one figure a person follows at once, from the field with its source, as a measure of people's cognition.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Make plugins/rn/domain/best-practices/architecture/template.md and best-practice.json leave how many figures a view or a story takes, and how they split, to whether a reader takes each in at once, and free each other place where the template's form binds the content.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Mend plugins/rn/domain/best-practices/refactor-doc/best-practice.json as the user agreed: keep the existing conditions; add a condition on an amount people read without strain at once, for the whole document, each section, and each paragraph, and one on no contradiction or disagreement, between figures and text among them; widen N6 to whether people grasp a figure at a glance and N11 to nothing that AI wrote too much of; let N1 keep the facts and decisions that serve the people who use the document and drop details they don't need; and give each condition's why and steps a rough measure, grounded on Cowan, Sweller, and Moody.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "012",
+      "task": "Mend plugins/rn/domain/best-practices/refactor-code/best-practice.json by the same thinking, adding only what it lacks: an amount people understand without strain at once in a function or a module, no contradiction or disagreement, and nothing that AI wrote too much of, each with a rough measure in its why and steps.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "014",
+      "task": "Make plugins/rn/domain/best-practices/refactor-code/best-practice.json again by the meta best practice, as the steering's decisions on the refactor best practices say.",
+      "kind": "meta",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Mend refactor-code so that a refactorer finds why odd-looking code is there before it names that reason, and returns a point where nothing says why, never a guessed reason in a name.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Make plugins/rn/domain/best-practices/refactor-doc/best-practice.json again by the meta best practice, as the steering's decisions on the refactor best practices say.",
+      "kind": "meta",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Mend refactor-code so that a refactorer who would align a name in a message that a test expects knows which step wins.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Give refactor-code back the scope of files to read that it had at cf94d340d, the files that change most, keeping every other change.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Cut from refactor-code each sentence that a refactorer given only it doesn't need to leave code people read, keeping what the user's agreed changes need, and stating the basis of the cognitive-load measure in one place.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Cut from refactor-doc each sentence that a refactorer given only it doesn't need to leave documents people read, keeping what the user's agreed changes need, and stating the basis of the cognitive-load measure in one place.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Add to plugins/rn/CHANGELOG.md under Unreleased, Changed, one short sentence on how the documents and code that rn hands over now read for people after its refactoring.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Mend plugins/rn/domain/orchestrator.md so that the orchestrator starts a refactorer on the whole deliverable and never narrows what it refactors.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
