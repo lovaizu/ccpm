@@ -376,15 +376,22 @@ Strategies:
 
 ![pair's deployment](images/deployment.svg)
 
-The user installs pair from ccpm's marketplace, which installs rn with it, names their private
-repository when Claude Code asks for pair's setting, and types `/pair:up` in Claude Code.
+The user installs pair from ccpm's marketplace, which installs rn with it, and types `/pair:up` in
+Claude Code, where pair asks them once on each computer for the name of their private repository.
 
 Strategies:
 
-- The private repository's name a setting of pair's. [P2.1]\
-  Intent: the user names it once on each computer, where they set every plugin.\
-  Over: a name built into pair, as pair works the same for anyone; a question at pair's first start,
-  as its answer would lie where the user can't find it to change it.
+- The private repository's name asked of the user by `/pair:up` where Claude Code gives pair none,
+  written as `options.repository` of pair's entry under `pluginConfigs` in
+  `~/.claude/settings.json`, `pair@inline` under `--plugin-dir` and `pair@<marketplace>` otherwise,
+  with all else in that file kept, and used at once in the same conversation. [P2.1]\
+  Intent: the user names it once on each computer, in the conversation where they start pair, and
+  starts pair with no setting; Claude Code gives it to pair from the next start, and the user finds
+  it to change where they set every plugin.\
+  Over: the name only set before the start, at install, by `/plugin configure`, or in the start
+  command, as pair would do nothing until the user learned how to set it; the answer kept in pair's
+  data folder, as the user couldn't find it where they set every plugin; a name built into pair, as
+  pair works the same for anyone.
 - The clone of the private repository, and what holds for one computer alone, kept in pair's data
   folder. [P2.1, P4.2, P2.3]\
   Intent: both outlast each conversation and each update, with nothing to set up, and what holds

@@ -185,6 +185,14 @@
       "kind": "readme",
       "next": "fixer",
       "closed": "canceled"
+    },
+    {
+      "id": "023",
+      "task": "Bring dev/pair/architecture.md to it: where /pair:up finds no private repository named, pair asks the user there and then, writes the answer to the pair entry's options.repository under pluginConfigs of ~/.claude/settings.json (pair@inline under --plugin-dir, pair@<marketplace> otherwise), keeping all else in that file, and goes on with it in the same conversation, so that Claude Code gives it to pair from the next start and pair starts with no setting in its start command; the strategy on the name and the deployment's words changed, with only the decision and why.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
