@@ -513,6 +513,58 @@ sequenceDiagram
   answer and then asks once for every call made meanwhile, as the doc comment of `refresh` in
   `@solidjs/signals` 2.0.4 says. So the page refreshes the pull request's files and keeps no queue
   of its own.
+- **Each piece of the page's state has one holder, and what the server or the browser keeps of it
+  for a later page is written from that holder and read only as the page opens.** A developer
+  finds each piece in one place, and no change reaches one copy and leaves another behind. The
+  file picked and the mode stand in the address while the page is open, and the view in `.spot/`
+  is their record for the next page, not a second holder. Four pieces have two holders today, and
+  each goes to one:
+
+  - The view and the preferences, each in a signal and in a variable that each change starts
+    from: the signal alone holds each, changed by a setter given a function, as the decision on
+    Solid 2's own ways says.
+  - The page's language, in the preferences and in `src/i18n/language.ts`: the page's language
+    holds it, and the preferences take it from there as they're kept. The words of `src/state/`
+    read the language, so the language can't read the preferences without an import cycle, which
+    the lint refuses.
+  - The color scheme, in the preferences and in UI SDK's color scheme. UI SDK keeps it alone, as it
+    holds the value that it puts on the page whatever the page does, and the preferences take it
+    from there as they're kept.
+  - Whether the link to the session stands, and why it ended, in `src/state/session.ts` and in
+    `src/state/commands.ts`: `src/state/commands.ts` holds it, as each command waits on it, and
+    `src/state/session.ts` sets it as the stream opens and ends.
+
+  Over: two holders kept in step by hand, as today, where each change must write both, and one
+  written alone shows one value while the server keeps another.
+- **`src/state/session.ts` reads the server's events and hands each to the one state that holds
+  what it tells, by a table from each name of the server's own list of events to that state, in
+  the form that the list gives; each such state stands from the page's start.** A developer
+  follows each event from the stream to its state in one line, and the type check finds an event
+  that the server tells and no state takes, or a form that changed on one side alone. No event
+  comes before what takes it: the states stand before the stream opens, and a command waits under
+  the id that the page gives it before it goes, as pull request #246 made it, so its result finds it
+  whichever comes first. The one event that a state drops is a result of an id that the page didn't
+  send, as each page hears every page's results.\
+  Over: a chain of tests of the event's name, as today, which drops without a word an event whose
+  name it doesn't hold. Over a listener of each state on the stream too, as a listener added after
+  the stream opens misses what came before it, the same race by which a result came before its
+  waiter and was lost in issue #239.
+- **`features/file/` shows a file in Local mode and `features/diff/` a file's diff in PR mode, and
+  neither imports the other: what both show lies in `features/sheet/`, which both import, and the
+  page's route shows one of them by the mode.** `features/sheet/` holds the sheet that a file or
+  its diff opens on, with its header and the lane of threads beside it; the rendered Markdown that
+  both show, with its picks; the code's colors; and which lines and elements a pick or a mouse
+  selection names. The image of the repository that both a Markdown file and a thread's message
+  show goes to `src/elements/`, beside the Markdown that shows it, so `features/feedback/`, which
+  the sheet shows, imports nothing of `features/file/`. A developer changes how a file shows, or
+  how a diff shows, without reading the other, and finds what both show in one place, as the
+  features depend one way: `features/file/` and `features/diff/` on `features/sheet/`, and it on
+  `features/feedback/`.\
+  Over: `features/diff/` importing `features/file/`, with what both show left there, as a change to
+  a file's view would then reach the diff unseen, and its developer would read the diff to change
+  the file. Over what both show in `src/elements/` too, as the sheet shows the lane of threads and
+  the comment form of `features/feedback/`, and the lint keeps `src/elements/` from importing a
+  feature.
 - **The mod asks Haiku to translate a file's prose in one completion with no tools, on Claude Code's
   own credentials.** The call starts sooner and costs less than a
   subagent, and shows neither in the session's conversation nor in its list of agents, so the
