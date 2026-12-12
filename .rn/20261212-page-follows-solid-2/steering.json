@@ -27,6 +27,11 @@
       "refactor": "refactor-code"
     },
     {
+      "id": "009",
+      "task": "Make again dev/spot/architecture.md's decisions on the three needs the user added, by the improved best practice that #240 brings to main, whose reader is a person and whose refactoring looks at cognitive load; started only once #240 is in main and merged into this branch.",
+      "kind": "architecture"
+    },
+    {
       "id": "007",
       "task": "Build the three by dev/spot/architecture.md's decisions on them: each piece of the page's state in one place, session.ts handing each server event as decided, and features/file and features/diff depending one way with their shared parts taken out; each held by unit tests, and plugins/spot/dist built.",
       "kind": "code",
@@ -50,7 +55,8 @@
     "Added by the user on 2026-12-12 (「あるべき姿にして」「うん、その順番で」): each piece of the page's state is held in one place; src/state/session.ts, which hands each server event to its state, takes a shape where a result isn't easily lost, as #239's loss went through it; features/file and features/diff, which import each other (file to diff 4 places, diff to file 7), get their shared parts taken out so that they depend one way.",
     "The three added needs get their design in architecture.md first, which the user sees before the code that rests on it, as a change to how parts work together is agreed before it's built.",
     "Only the cases that commonly happen are handled; no trivial many are added, as the user said on 2026-12-12.",
-    "A push runs whenever no role is writing files, with no waiting in turn, as the user said on 2026-12-12 after #247 made the check before a push about 9 seconds."
+    "A push runs whenever no role is writing files, with no waiting in turn, as the user said on 2026-12-12 after #247 made the check before a push about 9 seconds.",
+    "The user said on 2026-12-12 that the design of the three added needs is made again by the improved best practice of #240 (the reader is a person; refactoring looks at cognitive load), and that its remaking waits until #240 is in main; work that doesn't rest on that design goes on meanwhile."
   ],
   "rn": "0.16.0"
 }
