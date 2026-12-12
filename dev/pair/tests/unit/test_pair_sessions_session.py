@@ -72,8 +72,8 @@ def test_start_without_herdr_runs_a_background_session_in_a_worktree_in_pairs_da
 
 
 UNSET = (
-    "records: CLAUDE_PLUGIN_OPTION_REPOSITORY isn't set: name your private repository by /plugin"
-    " configure pair@ccpm, and run records with it, as pair's skill gives it."
+    "records: CLAUDE_PLUGIN_OPTION_REPOSITORY isn't set: ask the user for their private repository,"
+    " keep it by records repository name, and run records with it, as pair's skill gives it."
 )
 
 

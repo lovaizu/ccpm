@@ -8,26 +8,28 @@ import os
 from collections.abc import Mapping, Sequence
 from typing import Any, Callable, NamedTuple, TextIO
 
-from records import clone, computer, guard, lesson, piece
+from records import clone, computer, guard, lesson, piece, setting
 from records.fault import CantRun, Refused
 
 USAGE = (
     "usage: records repository sync\n"
+    "       records repository name <owner>/<name>\n"
     "       records lesson keep <name>   (the lesson's Markdown on stdin)\n"
     "       records piece take|run|stop|end <owner>/<repository> <branch>\n"
     "       records piece wait <owner>/<repository> <branch> pushed|unpushed\n"
     "       records piece list\n"
     "       records guard                (Claude Code's input of PreToolUse on stdin)\n"
-    "Each but guard takes pair's data folder in CLAUDE_PLUGIN_DATA, and the private repository,"
-    " as <owner>/<name>, in CLAUDE_PLUGIN_OPTION_REPOSITORY.\n"
+    "Each but guard takes pair's data folder in CLAUDE_PLUGIN_DATA, and each but guard and"
+    " repository name the private repository, as <owner>/<name>, in"
+    " CLAUDE_PLUGIN_OPTION_REPOSITORY.\n"
 )
 _DATA = "CLAUDE_PLUGIN_DATA"
 _REPOSITORY = "CLAUDE_PLUGIN_OPTION_REPOSITORY"
 _ROOT = "CLAUDE_PLUGIN_ROOT"
 _HOW_TO_SET = {
     _DATA: "run records with pair's data folder in it, as pair's skill gives it",
-    _REPOSITORY: "name your private repository by /plugin configure pair@ccpm, and run records"
-    " with it, as pair's skill gives it",
+    _REPOSITORY: "ask the user for their private repository, keep it by records repository name,"
+    " and run records with it, as pair's skill gives it",
 }
 _PUSHED = {"pushed": True, "unpushed": False}
 
@@ -83,6 +85,19 @@ def _sync(_: list[str], __: TextIO, outside: Outside) -> Answer:
         )
         return 0, folder + "\n", warned
     return 0, folder + "\n", ""
+
+
+def _name(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    repository = args[0]
+    if not piece.is_repository(repository):
+        raise Refused(
+            f"{repository!r} isn't a repository of GitHub's, as <owner>/<name>, such as"
+            " lovaizu/double: ask the user for its owner too."
+        )
+    plugin = setting.plugin_of(_setting(outside.environ, _DATA))
+    path = setting.path_of(outside.environ["HOME"])
+    setting.keep(path, plugin, repository)
+    return 0, f"named: {repository} as {plugin}'s repository in {path}\n", ""
 
 
 def _keep(args: list[str], given: TextIO, outside: Outside) -> Answer:
@@ -234,7 +249,7 @@ def _private_of(outside: Outside) -> _Private:
     if not piece.is_repository(repository):
         raise Refused(
             f"{_REPOSITORY} is {repository!r}, not a repository of GitHub's as <owner>/<name>:"
-            " name your private repository so by /plugin configure pair@ccpm."
+            " ask the user for it with its owner, and keep it by records repository name."
         )
     url = f"{outside.github}/{repository}.git"
     return _Private(data, repository, url, computer.name_of(data, outside.hostname))
@@ -253,6 +268,7 @@ def _named(args: list[str]) -> str:
 
 _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], Answer]] = {
     ("repository", "sync", 2): _sync,
+    ("repository", "name", 3): _name,
     ("lesson", "keep", 3): _keep,
     ("piece", "take", 4): _take,
     ("piece", "run", 4): _run,

@@ -37,12 +37,6 @@
   },
   "tasks": [
     {
-      "id": "024",
-      "task": "Bring the records script and its unit tests under dev/pair to it, by TDD: where /pair:up finds no private repository named, pair asks the user there and then, writes the answer to the pair entry's options.repository under pluginConfigs of ~/.claude/settings.json (pair@inline under --plugin-dir, pair@<marketplace> otherwise), keeping all else in that file, and goes on with it in the same conversation, so that Claude Code gives it to pair from the next start and pair starts with no setting in its start command; a records command that writes the name there.",
-      "kind": "code",
-      "next": "fixer"
-    },
-    {
       "id": "025",
       "task": "Bring plugins/pair/skills/up/SKILL.md and plugins/pair/domain/orchestrator.md to it: where /pair:up finds no private repository named, pair asks the user there and then, writes the answer to the pair entry's options.repository under pluginConfigs of ~/.claude/settings.json (pair@inline under --plugin-dir, pair@<marketplace> otherwise), keeping all else in that file, and goes on with it in the same conversation, so that Claude Code gives it to pair from the next start and pair starts with no setting in its start command; the rule that stops /pair:up and tells how to set the name replaced by asking the user and writing the answer.",
       "kind": "prompt",

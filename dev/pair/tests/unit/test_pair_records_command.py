@@ -15,6 +15,7 @@ from records.command import USAGE
     [
         pytest.param([], id="no subcommand"),
         pytest.param(["repository", "clone"], id="a subcommand that records hasn't"),
+        pytest.param(["repository", "name"], id="a name without the repository"),
         pytest.param(["lesson", "keep"], id="a lesson without its name"),
         pytest.param(["piece", "take", "lovaizu/shop"], id="a piece without its branch"),
         pytest.param(
@@ -46,15 +47,17 @@ def test_arguments_of_another_form_exit_2_with_the_usage(
         pytest.param(
             "CLAUDE_PLUGIN_OPTION_REPOSITORY",
             "",
-            "CLAUDE_PLUGIN_OPTION_REPOSITORY isn't set: name your private repository by"
-            " /plugin configure pair@ccpm, and run records with it, as pair's skill gives it.",
+            "CLAUDE_PLUGIN_OPTION_REPOSITORY isn't set: ask the user for their private"
+            " repository, keep it by records repository name, and run records with it, as pair's"
+            " skill gives it.",
             id="no private repository",
         ),
         pytest.param(
             "CLAUDE_PLUGIN_OPTION_REPOSITORY",
             "double",
             "CLAUDE_PLUGIN_OPTION_REPOSITORY is 'double', not a repository of GitHub's as"
-            " <owner>/<name>: name your private repository so by /plugin configure pair@ccpm.",
+            " <owner>/<name>: ask the user for it with its owner, and keep it by records"
+            " repository name.",
             id="a private repository without its owner",
         ),
     ],
