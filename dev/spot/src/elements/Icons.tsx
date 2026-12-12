@@ -8,6 +8,7 @@ import { For } from "solid-js";
 import {
   ArrowDown as ArrowDownNode,
   ArrowUp as ArrowUpNode,
+  Bot as BotNode,
   ChevronDown as ChevronDownNode,
   ChevronUp as ChevronUpNode,
   GitBranch,
@@ -58,6 +59,8 @@ export const Moon = () => <Icon drawing={MoonNode} />;
 export const Screen = () => <Icon drawing={Monitor} />;
 
 export const Globe = () => <Icon drawing={GlobeNode} />;
+
+export const Bot = () => <Icon drawing={BotNode} />;
 
 export const Plus = () => <Icon drawing={PlusNode} />;
 

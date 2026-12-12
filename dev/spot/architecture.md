@@ -18,7 +18,7 @@ flowchart LR
     SK["/spot:up and /spot:dn skills"]
     M["Mod"]
     S["Main loop"]
-    A["Background subagents"]
+    A["Workers: subagents in the background"]
   end
   B["Bun server"]
   subgraph BR["The user's browser"]
@@ -31,11 +31,9 @@ flowchart LR
   W[".spot/ at the repository's top"]
   D["spot's data folder: the preferences and the socket"]
   SK -->|"call the tools that start and stop the server"| M
-  M -->|"submits each prompt of the page and each subagent's report, with the comment it works on"| S
-  S -->|"hands each comment's work on, as a question or a change"| A
-  M -->|"starts each change held behind another"| A
-  A -->|"reports"| M
-  S -->|"asks a question to choose; starts and ends each turn"| M
+  M -->|"starts one for each comment, and sends each reply to its thread's worker, one at a time on each file"| A
+  A -->|"writes to its thread by spot's tool, then ends"| M
+  M -->|"adds a record of each exchange to the conversation"| S
   M -->|"starts, with the token, the address, the port, the socket, and the data folder"| B
   M -->|"over a Unix socket: pulls the page's commands and answers, posts where each comment stands, how its work ended, and each translation"| B
   M -->|"asks for one block of a file's prose in the page's language, with the block's form"| HK
@@ -53,38 +51,35 @@ flowchart LR
 Each box is a part of spot, a store of its data, or a party outside it, and each arrow says what
 one does to another, with what it hands on. A subgraph holds what runs in one place.
 
-The mod answers for when each prompt of the page reaches the session, which thread each turn and
-subagent works for, and which change runs. The main loop answers for each answer and each question
-in a thread, and the subagents for the work. The mod posts to a thread only the quick word that a
-fork writes and the note that work failed. The server answers for the threads, and the page for
-what the user sees of them.
+The mod answers for which worker works on each comment and reply, when it starts, and where each
+comment stands: waiting, doing, or done. Each worker answers for its comment's work and for what
+its thread says. The main loop talks with the user in the terminal and takes no part in the page's
+comments. The server answers for the threads, and the page for what the user sees of them.
 
 A switch in the page's header picks one of two modes. Local shows the repository's files as they
 stand, and PR shows the files that the branch's pull request changes, as their diff from where the
 branch left its base branch.
 
-The page shows an HTML file as it looks, in a frame. The server sends the file sandboxed, so that
-the file works as in a browser while it stays apart from the page and spot's API. The server
+The page shows an HTML file as it looks, in a frame. The server sends the file sandboxed. The server
 answers for which files of the repository the frame may load, and for where each element starts in
 the file's source. The picker is a script that the server puts first into each HTML file that it
 sends. The picker answers for telling the page what the user picked or selected and where in the
-file the user was. The page answers for which source lines a pick or a selection stands for, and
-for when to show the file again.
+file the user was. The page answers for which source lines a pick or a selection stands for, and for
+when to show the file again.
 
 On any view of a file, the page answers for which lines a mouse selection of text names and what
 text it carries. The server keeps the text with the comment's lines, and the mod gives it in the
 prompt.
 
-Each file opens as written. A Markdown file and a text file, which the page shows in plain ink
-rather than colored as code, have Translate in their header. Where the user turns on Translate and
-the file's prose is in the other of English and Japanese, the page shows that prose in the page's
-language. The page answers for which files are text, which language the file's prose is in, which
-of its blocks are prose, and where each translation shows. A block's form says whether the
-block is Markdown or plain text. The mod answers for what it asks Haiku of a block, and Haiku puts
-the block's words into the page's language. Each translation shows in the element of its block,
-which still names the block's source lines, so a comment on it names the lines of the block as
-written. A selection on it carries the translated words as the page shows them, as those are the
-words that the user asks about, and the lines lead Claude Code to the words as written.
+A Markdown file and a text file, which the page shows in plain ink rather than colored as code, have
+Translate in their header. Where the user turns on Translate and the file's prose is in the other of
+English and Japanese, the page shows that prose in the page's language. The page answers for which
+files are text, which language the file's prose is in, which of its blocks are prose, and where each
+translation shows. A block's form says whether the block is Markdown or plain text. The mod answers
+for what it asks Haiku of a block, and Haiku puts the block's words into the page's language. A
+selection on a translation carries the translated words as the page shows them, as those are the
+words that the user asks about, and the block's source lines lead Claude Code to the words as
+written.
 
 ## A comment's way through the session
 
@@ -93,92 +88,40 @@ sequenceDiagram
   participant P as Page
   participant B as Bun server
   participant M as Mod
-  participant F as Tool-less fork
+  participant W as Worker
   participant S as Main loop
-  participant A as Background subagent
   P->>B: a comment on a file's lines or on one side of its diff, with the text selected on them where the user selected some
-  B-->>P: the comment's id, then its thread, taken
   M->>B: pull the page's commands
-  B-->>M: the comment, with its id
-  alt Claude Code is busy with a turn
-    M->>F: fork the conversation, ask what it's busy with
-    F-->>M: one or two sentences
-    M->>B: the quick word, and the comment waiting
-    Note over M: The comment waits in the mod's queue until the turn ends
+  B-->>M: the comment
+  opt a worker works on the comment's file
+    Note over M: The comment waits in the file's queue until the worker before it ends
   end
-  M->>S: submit the prompt, which names the id, with the session's instructions beside it
-  S->>M: the turn starts
-  M->>B: the comment running
-  alt the comment needs work
-    S->>M: start a subagent, marked as a question or a change
-    alt a change while another change runs
-      M-->>S: refused, as spot holds the change and starts it later
-    else
-      M->>A: start it, in the background
-    end
-    S->>M: the turn ends, with one sentence that says what it handed on
-    M->>B: the sentence that hands it on
-    M->>S: submit the next prompt in the queue
-    A->>M: the report
-    opt the report ends a change
-      M->>A: start the change held longest
-    end
-    M->>S: submit the report with the comment, in a turn of its own
-    S->>M: the turn ends, with the answer written from the report
-  else the comment needs no work, such as thanks
-    S->>M: the turn ends, with the answer
-  end
-  M->>B: the answer
-  B-->>P: the thread, with the answer
-  opt a turn or the subagent fails, or the user interrupts it
+  M->>W: start spot's agent worker, in the background, with the comment and its file and lines
+  W->>M: spot's tool: a first word on what it does, then the result once the file is changed
+  Note over W: The worker checks, commits, and pushes its change, and writes to the thread only where that fails
+  W->>M: it ends, with its handover note for the main loop
+  M->>S: the handover note, with no turn
+  M->>B: each message as it comes, and where the comment stands
+  B-->>P: the thread, with each message and where the comment stands
+  opt the worker fails, or the user stops it
     M->>B: how the work ended, with why it failed
     B-->>P: the thread, with the failure and a way to send the comment again
-    P->>B: send the comment again
-    Note over P,M: The comment goes again from the top, under its own id
   end
 ```
 
-## A question to choose, from the call to its answer
+## A question to choose, from the worker to the user's answer
 
 ```mermaid
 sequenceDiagram
   participant P as Page
   participant B as Bun server
   participant M as Mod
-  participant D as Terminal's dialog
-  participant S as Main loop
-  S->>M: a call of AskUserQuestion, with its questions
-  alt the turn works on no comment or reply of the page, or the server doesn't run
-    M->>D: open the dialog
-    D-->>M: the tool's result
-    M->>S: the tool's result
-  else the turn works on a comment or reply of the page
-    M->>B: the comment's id and the questions
-    B-->>P: the thread, with the card in it
-    M->>D: open the dialog
-    alt the page answers first
-      P->>B: the comment's id and the answers
-      M->>B: pull the page's commands
-      B-->>M: the answers, with the comment's id
-      M->>D: close the dialog
-      M->>S: the tool's result, with the page's answers
-    else the terminal answers first
-      D-->>M: the tool's result, with the terminal's answers
-      M->>S: the tool's result
-    else the dialog closes with no answer
-      D-->>M: the refusal, or the turn interrupted
-      M->>S: the refusal
-    end
-    M->>B: how the card ended: the comment's id and the answers, or none
-    B-->>P: the thread, with the card ended and its answers
-  end
-  opt the server starts while a card is open, as after Claude Code quit with a question waiting
-    B-->>P: the thread, with the card ended and no answers
-  end
-  opt the page answers after the card ended
-    P->>B: the answers
-    B-->>P: refused, as the card ended
-  end
+  participant W as Worker
+  W->>M: spot's tool: the question, with its options and the one it recommends, then it ends
+  M->>B: the question
+  B-->>P: the thread, with the card in it
+  P->>B: the options picked, or an answer of the user's own, as a reply
+  Note over P,W: The reply goes as any reply does, to the worker of the thread, which goes on
 ```
 
 ## An HTML file's pick, selection, and reload
@@ -218,19 +161,12 @@ sequenceDiagram
   end
   U->>H: select text with the mouse, while Point is off
   H->>P: selected, the marks of the elements that hold its first and its last text, the text, the source shown, and where the click let go
-  alt the file's lines differ from the source shown
-    Note over P: a note says the file changed, and no form opens
-  else no mark of either element starts an element of the source
-    Note over P: a note says the element lies outside the source, and no form opens
-  else
-    Note over P: the comment form opens on the lines from the first element to the last, with the text
-  end
+  Note over P: as for a pick, but the comment form opens on the lines from the first element to the last, with the text
   Note over P,B: The comment goes on as in a comment's way through the session
   B-->>P: changed, a path that the frame shows or loaded
   P->>H: reload
   H->>P: place, the address's # and how far each scrolled element is scrolled
-  P->>H: open a new frame at the address and that #
-  P->>H: restore, how far each element was scrolled
+  P->>H: open a new frame at the address and that #, and restore how far each element was scrolled
   Note over H: The picker scrolls each element back while the file lays out, until the user acts
 ```
 
@@ -263,15 +199,12 @@ sequenceDiagram
           B-->>M: the block to translate, with its id
           Note over M: The mod asks Haiku at once, even while a turn runs
           M->>K: one completion, with no tools
-          alt Haiku gives the translation
-            K-->>M: the block in the page's language
-            M->>B: the translation
-            B-->>P: the result, with the translation
+          K-->>M: the block in the page's language, or the reason it gives none
+          M->>B: the translation, or why it gives none
+          B-->>P: the result
+          alt Haiku gave the translation
             P->>L: keep the translation
-          else Haiku gives none
-            K-->>M: the reason it gives none
-            M->>B: why it gives none
-            B-->>P: the result, with why
+          else Haiku gave none
             Note over P: the block stays as written, and a notice says why, once for each reason
           end
         else the link to the session ends before the block goes or its result comes
@@ -289,54 +222,61 @@ sequenceDiagram
 
 ## Decisions
 
-- **The main loop only talks with the user, and background subagents do each comment's work,
-  questions and changes alike.** The main loop then answers each comment at once, even while work
-  runs, and its conversation keeps what the user said and what the work found, not the work's
-  steps. Where a comment needs no work, such as thanks, the main loop answers it itself.\
-  Over: a question in a subagent and a change in the main loop, as spot 0.2.0 ran them. Each
-  comment then waited behind each change.
-- **Each answer and each question in a thread is one that the main loop wrote, after reading what
-  the subagent found.** The mod gives each subagent's report to the main loop in a turn of its own,
-  with the comment that the report answers, and posts the text that the turn ends with to that
-  comment's thread. The user then has one contact, the main loop, which passes on only what it has
-  read. A turn of its own keeps what the main loop writes of a report out of the turn of another
-  prompt, whose answer goes to another thread. Where the server no longer runs, the report goes to
-  the main loop as Claude Code delivers it, so that it isn't lost. The mod writes to a thread only
-  what no turn of the main loop can: the quick word while a turn is busy, which a fork of the main
-  loop's own conversation writes, and the note that work failed, as the failed turn writes nothing.\
-  Over: the subagent's report in the thread as it stands, as spot 0.2.0 posted it. Issue #184 found
-  the user reading long answers from a subagent they never talk with. Over Claude Code's own
-  delivery of a report into the turn under way too, as what the main loop wrote would then show in
-  the thread of another prompt, or in none.
-- **The main loop writes to a thread the conclusion and one reason, in one to three plain
-  sentences, in the user's language, with paths and code only where the user asks.** The user reads
-  the thread beside the file that the page shows, and issue #184 found a long answer full of names
-  hard to follow.
-- **Questions run side by side, and changes one at a time in the order they came.** A question
-  changes nothing, so several answers come back with none waiting on another. Two subagents that
-  change files at once may clash in the same file. The main loop marks each subagent that it starts
-  as a question or a change, as only the model can tell from the comment which one it asks for.
-- **The mod holds a change that comes while another runs, and starts it once the one before
-  reports.** The main loop's turn ends at once, saying that the change waits, so the main loop is
-  free for the next comment. The order stays in the mod, which a test can run, and out of the
-  instructions, which the model may not follow.
-- **A subagent asks the user nothing. Where it needs the user's choice, it stops and reports what
-  to decide, the main loop asks it in the thread in plain words, the user answers by a reply, and a
-  new subagent goes on with the answer.** Subagents can't use AskUserQuestion, as [Claude Code's
-  documentation on subagents](https://code.claude.com/docs/en/sub-agents) says. The main loop asks
-  in the turn of the report, which works on the comment, so the question shows in the comment's
-  thread, and the turn ends with it. The change ends with that report, so the change held next
-  starts. The subagent that goes on with the answer is a new change, so it waits behind the changes
-  held before the answer came. The user may take any time to answer, and no change asked before the
-  answer waits on it.\
-  Over: a card in the thread, as the user chose, since a card holds the main loop's turn until the
-  user answers, and every other comment waits on that turn.
-- **Each subagent tries its change on the real thing, and says in its report what it tried and what
-  it didn't.** The user takes the main loop's report of a change as done and checked.
-- **A permission request of a turn or a subagent that works on a comment shows as a card in the
-  comment's thread, the terminal's dialog stays open beside it where Claude Code shows one, and the
-  first answer counts.** The user answers where they work, and a background subagent, whose request
-  shows no dialog while a hook may still answer it, would otherwise wait on the terminal. A hook's
+- **The mod starts a worker, a subagent, for each comment and reply, in the background.** Each
+  comment starts as it comes, whatever the main loop is doing, and each step reads little and
+  answers soon.\
+  Over: each comment as a prompt of the main loop, as spot 0.3.0 submitted it. Comments then waited
+  in one line behind the main loop's turns, and Claude Code 2.1.345 runs no hook of a mod's own on a
+  prompt that the mod submits, so spot's note never reached the session (issue #209). Over a fork
+  of the main loop too, which reads the main loop's whole conversation at each step of its work,
+  so it costs more and answers later.
+- **One worker at a time works on each file, and the comments on a file wait in the order they
+  came.** Two workers that change one file at once may write over each other's change. Comments on
+  different files, and comments on no file, start at once. The queue lies in the mod, which a test
+  can run. A worker may change a file other than its comment's, and the queue holds only its
+  comment's.\
+  Over: one change at a time across the repository, as spot 0.3.0 held each by refusing the main
+  loop's Agent call, which Claude Code showed as an error (issue #207).
+- **spot's agent `worker` holds what each worker needs to know: what spot is, what the user
+  expects of the page, and why, and the mod starts each worker as that agent.** Claude Code makes
+  the agent's body the worker's system prompt, so it reaches every worker on every version of
+  Claude Code.
+- **The page's choice decides the workers' model: the session's model by default, or Opus, Sonnet,
+  or Haiku, and the mod starts each worker after the choice in that model.** Where a worker's work
+  falls short, or speed comes first, the user switches on the spot, and the main loop goes on in its
+  own model.
+- **`/spot:up` tells the main loop what spot is: workers take the page's comments, change files and
+  commit and push them while the main loop works, and each one's handover note comes into its
+  conversation.** The main loop then neither takes on a comment again nor writes over a worker's
+  change, and answers the user's questions on the page from the notes.
+- **A worker writes to its thread only by spot's tool, and the mod finds the thread by the worker
+  that calls it.** Each message lands in the thread of the comment that the worker works on, with
+  nothing to match by words, and stays there in the order it came. The worker writes a first word
+  at once, the result once the file is changed, and a question where it needs the user's choice.\
+  Over: the report that Claude Code delivers as the worker ends, which comes once, after all the
+  work.
+- **A worker writes the conclusion and one reason, in one to three plain sentences, in the language
+  of the comment, with paths and code only where the user asks.** The user reads the thread beside
+  the file that the page shows, and issue #184 found a long answer full of names hard to follow.
+- **A worker gives the result as soon as the file is changed, then checks, commits, and pushes its
+  change, and writes to the thread again only where that fails.** The user waits for the result,
+  not for the push, and takes the result as checked unless the thread says otherwise.
+- **A worker that needs the user's choice asks it on a card by spot's tool, then ends, and the
+  user's pick goes as a reply.** Subagents can't use AskUserQuestion, as
+  [Claude Code's documentation on subagents](https://code.claude.com/docs/en/sub-agents) says. A
+  worker that ends holds nothing while the user decides, so no comment on its file waits on the
+  answer.
+- **Each comment shows where it stands, waiting, doing, or done, in its thread and on its folded
+  row.** The user sees which comments are still to come without opening each thread.
+- **Each worker ends with a handover note for the main loop, and the mod adds it to the main
+  loop's conversation as it stands, with no turn: what the user asked on which file and lines,
+  what the worker changed, and what it left open.** The main loop then knows what the page said
+  and what changed when the user next talks in the terminal, and its own work goes on undisturbed.
+  The worker writes the note, as only it knows what it left open.
+- **A permission request of a worker shows as a card in its comment's thread, the terminal's
+  dialog stays open beside it where Claude Code shows one, and the first answer counts.** The user
+  answers where they work, and a worker, whose request shows no dialog while a hook may still
+  answer it, would otherwise wait on the terminal. A hook's
   answer that comes while the dialog is open closes the dialog. The mod finds the comment by the
   tool call under way that the request is about, and ends the card once that call goes on, as when
   the terminal answered first, so the card never asks what no longer waits.
@@ -347,23 +287,12 @@ sequenceDiagram
   the terminal's dialog.\
   Over: the decision through the mod's pull of the page's commands, as the hook would wait on its
   own and run out its budget.
-- **A turn or a subagent that fails, or that the user interrupts, shows in its thread, and the page
-  sends the comment again under its own id.** The user sees that the work stopped and why, and goes
-  on without writing the comment again. As the comment keeps its own id, the thread shows one
-  comment where the user sent one. A reply sent again carries only what comes before it in its
-  thread.
-- **Stop and Resolve end a thread's work through the mod: the main loop's turn by `turn.abort`, and
-  a subagent by TaskStop as the main loop's call.** Only the mod reaches Claude Code's engine.
-  Resolve also ends each open card of the thread, as a hook that waits on a gone thread's card would
-  otherwise hold its request for up to ten minutes.
-- **The mod submits the page's prompts and the subagents' reports one at a time.** The next goes
-  only once the turn of the one before ends. Claude Code can take prompts queued together in one
-  turn, and then no thread gets an answer of its own.\
-  Over: submitting each prompt as it comes, as Claude Code's queue merges them.
-- **Each prompt names its command's id in its first line.** A turn's start carries the prompt's
-  text, so the mod ties the turn, and any subagent that the turn starts, to the thread by that id.\
-  Over: asking Claude Code to copy the comment's first line into the subagent's prompt, as the mod
-  already holds the id and the model may not copy it.
+- **A worker that fails, or that the user stops, shows in its thread, and the page sends the
+  comment again under its own id.** The user sees that the work stopped and why, and goes on
+  without writing the comment again. As the comment keeps its own id, the thread shows one comment
+  where the user sent one.
+- **Stop and Resolve end a thread's work through the mod, which stops its worker by TaskStop.**
+  Only the mod reaches Claude Code's engine.
 - **A mouse selection of text on any view opens the comment form at once, on the lines from the
   first that it selects text of to the last, and the comment carries the selected text.** The user
   selects text on the page only to comment on it, and Claude Code answers about those words alone
@@ -377,19 +306,11 @@ sequenceDiagram
   the page writes on the picker's message in Chromium, Safari, and Firefox.\
   Over: writing in the frame, which Chromium allows a frame of another origin only by the iframe's
   `allow="clipboard-write"`, which the file's own scripts would get too.
-- **The sentence that hands a comment's work on shows in the thread at once.** The user knows that
-  an answer follows, and where the work stands, such as behind an earlier change.
-- **A reply carries its thread so far: each comment and reply before it, with Claude Code's answer
-  where it came.** The subagent that works on the reply never saw the thread, and a short reply such
-  as "yes" means nothing without what the thread last asked.\
-  Over: the thread's id alone, which leads to the comment but not to the answers in its thread.
-- **A tool-less fork of the session's own conversation gives the quick word.** A comment sent
-  while Claude Code is busy waits for the turn to end. The fork knows what the turn is doing, and
-  has no tools, so it only answers and changes nothing. The fork sets no effort level of its own, as
-  a level other than the session's may write the whole conversation to the prompt cache again. The
-  quick word speaks as Claude Code, in the first person.\
-  Over: a reply labeled as another AI's, which the user found needless, as the fork is the same
-  conversation.
+- **A reply goes to the worker of its thread by a message, which the worker takes in the
+  conversation that it ended with.** The worker goes on with what it already read and found, and
+  a short reply such as "yes" answers what it last asked. The reply waits in its file's queue as a
+  comment does.\
+  Over: a new worker with the thread so far, which reads again each file that the first one read.
 - **The token sits after `#` in the address, and the page sends it in a header.** A browser never
   sends the part after `#` in a request, so the token stays out of request lines and logs. A header
   goes only with requests that the page's own code makes. The server also takes a request only from
@@ -398,15 +319,15 @@ sequenceDiagram
   Over: a query string, which goes with every request. Over a cookie too, as the browser sends
   a cookie with requests that other sites start.
 - **The mod reaches the server over a Unix socket that only the user who started the session can
-  open.** The mod's side, which submits prompts to the session and stops the server, stays off the
+  open.** The mod's side, which starts workers in the session and stops the server, stays off the
   network, even where the page listens on every address inside a Docker Sandbox.\
   Over: the mod's requests on the page's port, which anyone who reaches that port could try.
 - **The server is a Bun process of its own, and the mod pulls from it.** The mod's engine can fetch
   but has nothing that listens, so the mod can't take a request from the browser or the server.
 - **The server keeps the work in `.spot/` at the repository's top, and the preferences in spot's
   data folder.** The threads and the view, the mode among them, belong to one repository, so the
-  next `/spot:up` there goes on where the user left off. The scheme, the language, and the widths
-  are the same in every repository. `.spot/` holds a `.gitignore` of its own.\
+  next `/spot:up` there goes on where the user left off. The scheme, the language, the widths, and
+  the workers' model are the same in every repository. `.spot/` holds a `.gitignore` of its own.\
   Over: a line in the user's `.gitignore`, which changes the user's repository.
 - **`claude --resume` starts the server again on the same address and port, with the same
   token.** A page left open links to the server again.\
@@ -596,40 +517,6 @@ sequenceDiagram
 - **A block whose translation fails stays as written, and a notice gives the reason, once for each
   reason.** The file still reads whole. When the link to the session ends, every waiting block
   fails for that one reason, so one notice says it.
-- **A question to choose shows on the page only where the main loop asks it in a turn that works on
-  a comment or reply, as a card in that comment's thread.** The user is talking in that thread then,
-  so the card shows beside what the question comes from. A turn that the user starts in the
-  terminal has no thread, so its questions stay in the terminal's dialog alone.
-- **The mod takes the question as the main loop calls the tool, and leaves the terminal's dialog
-  open beside the card.** The mod takes whichever answer comes first, the page's or the dialog's,
-  and the page's closes the dialog. The mod's engine stops a hook's clock while the dialog is open,
-  so a question waits as long as the user takes. A user at the terminal answers there as before.\
-  Over: a tool that replaces the dialog or drives the terminal, as askq, tlive, ccgram, and
-  cc-remote-approval each do, because the user then can't answer in the dialog.
-- **The page's answer reaches Claude Code as the tool's own result, in the form that the dialog
-  gives.** Claude Code reads the answer as the user's, and goes on with the turn.\
-  Over: the answer as a prompt, which would wait in the mod's queue for the end of the turn that
-  the question holds open.
-- **The mod alone decides which answer ends the question, and posts to the server how the card
-  ends.** Only the mod holds the call. The server takes one answer for a card, and refuses one sent
-  after the card ended, and the mod drops one that comes after the call ended. The card and the
-  terminal thus never disagree, and the user answers each question once.
-- **The server ends each open card, with no answers, when it starts.** A card's call ends with
-  Claude Code's process, such as when the user quits while a question waits. The page then never
-  takes an answer that reaches no one.
-- **Each card takes its comment's id as its own.** Claude Code asks one question to choose at a
-  time, so a thread holds one open card at most.\
-  Over: an id of each card's own, which guards against one case alone. The user answers in the
-  terminal, and then answers the same card on the page before the page shows that card ended. By
-  then a second card is open in the same thread, and the late answer meets it.
-- **The page's answer comes to the mod in its pull of the page's commands.** The mod can take no
-  request, as the decision on the server says, so the answer reaches the waiting call within one
-  pull.\
-  Over: a pull of its own, which would double the mod's requests to the server for what one pull
-  carries.
-- **The page marks with a tag the option that Claude Code recommends, and shows its label without
-  the words that say so.** AskUserQuestion has no field for a recommendation, so Claude Code says it
-  at the end of the option's label.
 
 ## Related documents
 

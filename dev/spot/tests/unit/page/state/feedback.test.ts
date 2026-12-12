@@ -3,46 +3,50 @@ import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import {
-  choose,
   permit,
   comment,
   countsByPath,
   drop,
-  hasUnseenAnswer,
-  pathsWithUnseenAnswer,
+  hasUnseenMessage,
+  pathsWithUnseenMessage,
   put,
   reply as replyIn,
   resolve,
   resolveAll,
-  seeAnswers,
+  seeMessages,
   sendAgain,
   setAll,
+  stateOfThread,
   stop,
   threadsOn,
+  type State,
   type Thread,
 } from "../../../../src/state/feedback";
 import { keptView, restoreView } from "../../../../src/state/view";
 import { rejected, thrown } from "../../thrown";
 
-// The threads of the recorded stream: one on README.md, answered.
+// The threads of the recorded stream.
 const [READY] = dataOf("GET /api/events, with work kept, then 10 seconds with nothing told");
 const ANSWERED: Thread = {
   id: "t1",
   path: "README.md",
   lines: { start: 1, end: 1 },
   exchanges: [
-    { id: "t1", comment: "Why?", answer: "Because." },
-    { id: "r1", comment: "And?", progress: "running" },
+    { id: "t1", comment: "Why?", state: "done", messages: [{ id: "m1", text: "Because." }] },
+    { id: "r1", comment: "And?", state: "doing" },
   ],
 };
 const ON_FILE: Thread = {
   id: "t2",
   path: "README.md",
-  exchanges: [{ id: "t2", comment: "Title?" }],
+  exchanges: [{ id: "t2", comment: "Title?", state: "waiting" }],
 };
 const OTHER: Thread = READY.threads[0];
 const OTHER_PATH = OTHER.path as string;
-const QUESTION: Thread = { id: "q1", exchanges: [{ id: "q1", comment: "Where to start?" }] };
+const QUESTION: Thread = {
+  id: "q1",
+  exchanges: [{ id: "q1", comment: "Where to start?", state: "waiting" }],
+};
 const COMMENT = idOf("POST /api/commands, a comment");
 // A thread on a removed line of README.md's diff, answered and not yet seen.
 const ON_DIFF: Thread = {
@@ -50,7 +54,14 @@ const ON_DIFF: Thread = {
   path: "README.md",
   diff: true,
   lines: { start: 3, end: 3, side: "old" },
-  exchanges: [{ id: "d1", comment: "Why gone?", answer: "It was stale." }],
+  exchanges: [
+    {
+      id: "d1",
+      comment: "Why gone?",
+      state: "done",
+      messages: [{ id: "m2", text: "It was stale." }],
+    },
+  ],
 };
 
 test("Given a thread on a file's lines and one on its diff, when the page reads the threads on the diff, then the diff's alone show", () => {
@@ -77,18 +88,18 @@ test("Given threads on a file and on its diff, when the page counts the threads 
   expect([...countsByPath(true)]).toEqual([["README.md", 1]]);
 });
 
-test("Given an answer not yet seen on a diff and none on the files, when the page lists the files with a new answer on the diff, then it lists the diff's file", () => {
-  restoreView({ seen: ["t1"] });
+test("Given a message not yet seen on a diff and none on the files, when the page lists the files with a new message on the diff, then it lists the diff's file", () => {
+  restoreView({ seen: ["m1"] });
   setAll([ANSWERED, ON_DIFF]);
   flush();
-  expect([[...pathsWithUnseenAnswer(true)], [...pathsWithUnseenAnswer(false)]]).toEqual([
+  expect([[...pathsWithUnseenMessage(true)], [...pathsWithUnseenMessage(false)]]).toEqual([
     ["README.md"],
     [],
   ]);
 });
 
-test("Given the threads the server tells as the stream stands, when the page takes them, then each file's threads and counts show, and answers seen of threads gone are forgotten", async () => {
-  restoreView({ seen: ["t1", "gone"] });
+test("Given the threads the server tells as the stream stands, when the page takes them, then each file's threads and counts show, and messages seen of threads gone are forgotten", async () => {
+  restoreView({ seen: ["m1", "gone"] });
   reply("PUT /api/view");
   setAll([ANSWERED, ON_FILE, OTHER]);
   flush();
@@ -105,7 +116,7 @@ test("Given the threads the server tells as the stream stands, when the page tak
       ["README.md", 2],
       [OTHER_PATH, 1],
     ],
-    ["t1"],
+    ["m1"],
   ]);
 });
 
@@ -155,7 +166,10 @@ test("Given a thread told opened, then changed, then resolved, when the page tak
   put(ON_FILE);
   flush();
   const opened = threadsOn("README.md", false);
-  put({ ...ON_FILE, exchanges: [...ON_FILE.exchanges, { id: "r2", comment: "More" }] });
+  put({
+    ...ON_FILE,
+    exchanges: [...ON_FILE.exchanges, { id: "r2", comment: "More", state: "waiting" }],
+  });
   flush();
   const changed = threadsOn("README.md", false);
   drop("t2");
@@ -174,44 +188,52 @@ test("Given what isn't a thread told, when the page takes it, then it refuses, s
   });
 });
 
-test("Given a thread with an answer the user hasn't seen, when the user sees its answers, then it holds none unseen, and a thread with no answer never does", async () => {
+test("Given a thread with a message the user hasn't seen, when the user sees its messages, then it holds none unseen, and a thread with no message never does", async () => {
   restoreView({ seen: [] });
-  // Until Solid flushes, the view reads as a case before left it, which may have seen t1.
+  // Until Solid flushes, the view reads as a case before left it, which may have seen m1.
   flush();
-  const before = hasUnseenAnswer(ANSWERED);
+  const before = hasUnseenMessage(ANSWERED);
   reply("PUT /api/view");
-  seeAnswers(ANSWERED);
+  seeMessages(ANSWERED);
   flush();
   await settle();
-  expect([before, hasUnseenAnswer(ANSWERED), keptView().seen, hasUnseenAnswer(ON_FILE)]).toEqual([
+  expect([before, hasUnseenMessage(ANSWERED), keptView().seen, hasUnseenMessage(ON_FILE)]).toEqual([
     true,
     false,
-    ["t1"],
+    ["m1"],
     false,
   ]);
 });
 
-test("Given threads on two files, one answered, when the user sees its answers, then only that file holds an unseen answer until then, and none after", async () => {
+test("Given threads on two files, one answered, when the user sees its messages, then only that file holds an unseen message until then, and none after", async () => {
   restoreView({ seen: [] });
   setAll([
     ANSWERED,
     ON_FILE,
-    { ...OTHER, path: "dev/a.md", exchanges: [{ id: "o1", comment: "?" }] },
+    { ...OTHER, path: "dev/a.md", exchanges: [{ id: "o1", comment: "?", state: "waiting" }] },
   ]);
   flush();
-  const before = [...pathsWithUnseenAnswer(false)];
+  const before = [...pathsWithUnseenMessage(false)];
   reply("PUT /api/view");
-  seeAnswers(ANSWERED);
+  seeMessages(ANSWERED);
   flush();
   await settle();
-  expect([before, [...pathsWithUnseenAnswer(false)]]).toEqual([["README.md"], []]);
+  expect([before, [...pathsWithUnseenMessage(false)]]).toEqual([["README.md"], []]);
 });
 
-test("Given an answered question on no file and an answered thread on a file, when the page marks the files with unseen answers, then it marks the file alone", () => {
+test("Given an answered question on no file and an answered thread on a file, when the page marks the files with unseen messages, then it marks the file alone", () => {
   restoreView({ seen: [] });
-  setAll([ANSWERED, { id: "q1", exchanges: [{ id: "q1", comment: "Where?", answer: "Here." }] }]);
+  setAll([
+    ANSWERED,
+    {
+      id: "q1",
+      exchanges: [
+        { id: "q1", comment: "Where?", state: "done", messages: [{ id: "m3", text: "Here." }] },
+      ],
+    },
+  ]);
   flush();
-  expect([...pathsWithUnseenAnswer(false)]).toEqual(["README.md"]);
+  expect([...pathsWithUnseenMessage(false)]).toEqual(["README.md"]);
 });
 
 test("Given a comment on lines, when the page sends it, then it resolves with the comment's id once the server holds it, and taken once the session takes it", async () => {
@@ -335,16 +357,37 @@ test("Given an open permission request, when the page denies it, then it posts t
   ]);
 });
 
-test("Given an open card, when the page answers it, then it posts the answers for the comment on the server", async () => {
-  reply("POST /api/choices");
-  await choose("c1", { "Which color do you prefer?": "Blue" });
-  expect(asked.map((each) => [each.method, each.path, each.body])).toEqual([
-    ["POST", "/api/choices", '{"id":"c1","answers":{"Which color do you prefer?":"Blue"}}'],
-  ]);
-});
-
-test("Given a thread whose work runs, when the page stops it, then it posts the stop at the thread's address on the server", async () => {
+test("Given a thread whose work is being done, when the page stops it, then it posts the stop at the thread's address on the server", async () => {
   reply("POST /api/threads/id/stop");
   await stop("t1");
   expect(asked.map((each) => [each.method, each.path])).toEqual([["POST", "/api/threads/t1/stop"]]);
+});
+
+test("Given a thread whose seen first word is followed by its worker's result, when the page reads it, then it holds a message unseen", () => {
+  restoreView({ seen: ["m1"] });
+  flush();
+  const [first] = ANSWERED.exchanges;
+  const resulted: Thread = {
+    ...ANSWERED,
+    exchanges: [{ ...first!, messages: [...first!.messages!, { id: "m9", text: "Changed it." }] }],
+  };
+  expect([hasUnseenMessage(ANSWERED), hasUnseenMessage(resulted)]).toEqual([false, true]);
+});
+
+const states = (...each: State[]): Thread => ({
+  id: "s1",
+  path: "README.md",
+  exchanges: each.map((state, at) => ({ id: `e${at}`, comment: "?", state })),
+});
+
+test("Given a thread whose comment is done and whose reply is being done while another waits, when the page reads where it stands, then it is doing", () => {
+  expect(stateOfThread(states("done", "waiting", "doing"))).toBe("doing");
+});
+
+test("Given a thread whose comment is done and whose reply waits, when the page reads where it stands, then it is waiting", () => {
+  expect(stateOfThread(states("done", "waiting"))).toBe("waiting");
+});
+
+test("Given a thread whose comment and reply are done, when the page reads where it stands, then it is done", () => {
+  expect(stateOfThread(states("done", "done"))).toBe("done");
 });

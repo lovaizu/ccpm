@@ -60,6 +60,6 @@ test("Given a restored page, when the server refuses a change, then the user is 
   expect((await notices()).at(-1)).toEqual({
     type: "error",
     title:
-      'spot: the server returned 400: spot: a view\'s "seen" must be a list of the ids of comments and replies',
+      'spot: the server returned 400: spot: a view\'s "seen" must be a list of the ids of messages',
   });
 });

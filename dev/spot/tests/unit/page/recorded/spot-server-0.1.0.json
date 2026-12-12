@@ -1,53 +1,7 @@
 {
  "spot": "0.1.0",
- "how": "Recorded from spot's real server, started from plugins/spot/server/index.ts on a repository of its own, as the page asked each request with the token of the server and the mod posted each step to its socket; then curated: the repository's path put as /work/demo, the date header left out, and the body of Bun's page of an error left out.",
+ "how": "Recorded from spot's real server, started from plugins/spot/server/index.ts on a repository of its own, as the page asked each request with the token of the server and the mod posted each step to its socket; then curated: the repository's path put as /work/demo, the date header left out, and the body of Bun's page of an error left out. The replies that carry a thread or what a view keeps of one were taken again at 0.3.0, into spot-server-0.3.0-workers.json.",
  "replies": {
-  "POST /api/commands, a comment": {
-   "request": {
-    "method": "POST",
-    "path": "/api/commands"
-   },
-   "status": 202,
-   "headers": {
-    "content-length": "45",
-    "content-type": "application/json;charset=utf-8"
-   },
-   "body": "{\"id\":\"4e3a84e1-4c39-47bd-ac54-59271cfaab02\"}"
-  },
-  "POST /api/commands, tree": {
-   "request": {
-    "method": "POST",
-    "path": "/api/commands"
-   },
-   "status": 202,
-   "headers": {
-    "content-length": "45",
-    "content-type": "application/json;charset=utf-8"
-   },
-   "body": "{\"id\":\"3fa66b18-27c7-43ac-8e65-546723aa0767\"}"
-  },
-  "DELETE /api/threads/id": {
-   "request": {
-    "method": "DELETE",
-    "path": "/api/threads/4e3a84e1-4c39-47bd-ac54-59271cfaab02"
-   },
-   "status": 204,
-   "headers": {},
-   "body": ""
-  },
-  "GET /api/events": {
-   "request": {
-    "method": "GET",
-    "path": "/api/events"
-   },
-   "status": 200,
-   "headers": {
-    "cache-control": "no-store",
-    "content-type": "text/event-stream",
-    "transfer-encoding": "chunked"
-   },
-   "body": "event: ready\ndata: {\"threads\":[],\"view\":{\"seen\":[]},\"preferences\":{},\"session\":{\"isBusy\":false},\"version\":\"0.1.0\"}\n\nevent: thread\ndata: {\"id\":\"4e3a84e1-4c39-47bd-ac54-59271cfaab02\",\"path\":\"README.md\",\"lines\":{\"start\":1,\"end\":1},\"exchanges\":[{\"id\":\"4e3a84e1-4c39-47bd-ac54-59271cfaab02\",\"comment\":\"Why?\",\"progress\":\"taken\"}]}\n\nevent: result\ndata: {\"id\":\"4e3a84e1-4c39-47bd-ac54-59271cfaab02\",\"result\":{\"submitted\":true}}\n\nevent: thread\ndata: {\"id\":\"4e3a84e1-4c39-47bd-ac54-59271cfaab02\",\"path\":\"README.md\",\"lines\":{\"start\":1,\"end\":1},\"exchanges\":[{\"id\":\"4e3a84e1-4c39-47bd-ac54-59271cfaab02\",\"comment\":\"Why?\",\"answer\":\"Because.\"}]}\n\nevent: session\ndata: {\"isBusy\":true,\"branch\":\"main\",\"pullRequest\":{\"number\":7,\"url\":\"https://github.com/o/r/pull/7\",\"state\":\"open\"},\"context\":{\"tokens\":1000,\"window\":200000,\"percent\":1}}\n\nevent: changed\ndata: {\"path\":\"README.md\"}\n\nevent: result\ndata: {\"id\":\"3fa66b18-27c7-43ac-8e65-546723aa0767\",\"result\":{\"error\":\"spot: tree: git can't list the files\"}}\n\nevent: resolved\ndata: {\"id\":\"4e3a84e1-4c39-47bd-ac54-59271cfaab02\"}\n\n"
-  },
   "POST /api/commands, refused": {
    "request": {
     "method": "POST",
@@ -193,49 +147,6 @@
     "content-type": "text/plain;charset=utf-8"
    },
    "body": "spot: the image's path /api/images/%E0%A4%A.png isn't URL-encoded"
-  },
-  "PUT /api/view": {
-   "request": {
-    "method": "PUT",
-    "path": "/api/view"
-   },
-   "status": 204,
-   "headers": {},
-   "body": ""
-  },
-  "PUT /api/view, refused": {
-   "request": {
-    "method": "PUT",
-    "path": "/api/view"
-   },
-   "status": 400,
-   "headers": {
-    "content-length": "71",
-    "content-type": "text/plain;charset=utf-8"
-   },
-   "body": "spot: a view's \"seen\" must be a list of the ids of comments and replies"
-  },
-  "PUT /api/preferences": {
-   "request": {
-    "method": "PUT",
-    "path": "/api/preferences"
-   },
-   "status": 204,
-   "headers": {},
-   "body": ""
-  },
-  "GET /api/events, with work kept, then 10 seconds with nothing told": {
-   "request": {
-    "method": "GET",
-    "path": "/api/events"
-   },
-   "status": 200,
-   "headers": {
-    "cache-control": "no-store",
-    "content-type": "text/event-stream",
-    "transfer-encoding": "chunked"
-   },
-   "body": "event: ready\ndata: {\"threads\":[{\"id\":\"c2f228bc-c376-45e8-b6a0-6fa871c8f79f\",\"path\":\"docs/a.svg\",\"exchanges\":[{\"id\":\"c2f228bc-c376-45e8-b6a0-6fa871c8f79f\",\"comment\":\"Bigger?\",\"progress\":\"taken\"}]}],\"view\":{\"seen\":[\"4e3a84e1-4c39-47bd-ac54-59271cfaab02\"],\"picked\":\"README.md\",\"open\":{\"kind\":\"form\",\"range\":{\"start\":1,\"end\":1}},\"rendered\":false},\"preferences\":{\"scheme\":\"dark\",\"language\":\"ja\",\"files\":240,\"lane\":320},\"session\":{\"isBusy\":false,\"branch\":\"main\"},\"version\":\"0.1.0\"}\n\n: keep-alive\n\n"
   }
  }
 }

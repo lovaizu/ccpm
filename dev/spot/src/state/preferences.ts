@@ -1,5 +1,5 @@
-// What the user prefers of the page's look, its scheme, its language, and the widths of its panes,
-// as spot's server keeps it in spot's data folder, the same in every repository.
+// What the user prefers of the page and its workers, as spot's server keeps it in spot's data
+// folder, the same in every repository.
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { createSignal } from "solid-js";
@@ -26,6 +26,14 @@ export type SchemeName = NonNullable<Preferences["scheme"]>;
 
 const SCHEMES: readonly SchemeName[] = ["system", "light", "dark"];
 
+type ModelAlias = NonNullable<Preferences["model"]>;
+
+const ALIASES: readonly ModelAlias[] = ["opus", "sonnet", "haiku"];
+
+export type ModelName = "session" | ModelAlias;
+
+const MODELS: readonly ModelName[] = ["session", ...ALIASES];
+
 const [preferences, setPreferences] = createSignal<Preferences>({});
 // The preferences as the server is to keep them, which each change starts from, as the signal gives
 // its value before a change until Solid flushes it, so that a second change in the same moment
@@ -48,7 +56,8 @@ function preferencesOf(value: unknown): Preferences {
     !(value.scheme === undefined || SCHEMES.includes(value.scheme as SchemeName)) ||
     !(value.language === undefined || LANGUAGES.includes(value.language as LanguageName)) ||
     !isWidth(value.files) ||
-    !isWidth(value.lane)
+    !isWidth(value.lane) ||
+    !(value.model === undefined || ALIASES.includes(value.model as ModelAlias))
   ) {
     throw new Error(t("notice.badPreferences"));
   }
@@ -113,6 +122,29 @@ export function useLanguage(): [inUse: () => LanguageName, turn: () => void] {
       const next = nextLanguage(language());
       setLanguage(next);
       prefer({ language: next });
+    },
+  ];
+}
+
+export function nextModel(name: ModelName): ModelName {
+  return (
+    MODELS[(MODELS.indexOf(name) + 1) % MODELS.length] ??
+    /* istanbul ignore next -- a remainder of the length is an index of the list */ "session"
+  );
+}
+
+function modelIn(kept: Preferences): ModelName {
+  return kept.model ?? "session";
+}
+
+// A change of the model reaches only the workers that the mod starts after it.
+export function useModel(): [inUse: () => ModelName, turn: () => void] {
+  const inUse = () => modelIn(preferences());
+  return [
+    inUse,
+    () => {
+      const next = nextModel(modelIn(current));
+      prefer({ model: next === "session" ? undefined : next });
     },
   ];
 }

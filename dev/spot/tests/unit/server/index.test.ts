@@ -75,18 +75,18 @@ test("Given a repository with no work kept, when the server starts and the page 
   ]);
 });
 
-test("Given the work and the preferences that the last run kept, when the server starts, then the stream starts with them, each comment's step left out", async () => {
+test("Given the work and the preferences that the last run kept, when the server starts, then the stream starts with them, each comment whose work hadn't ended done and failed", async () => {
   const top = newRepository();
   const settings = settingsFor(freePort());
   const thread = {
     id: "t1",
     path: "a.md",
-    exchanges: [{ id: "t1", comment: "Why?", progress: "running" }],
+    exchanges: [{ id: "t1", comment: "Why?", state: "doing" }],
   };
   mkdirSync(join(top, ".spot"));
   writeFileSync(
     join(top, ".spot", "state.json"),
-    JSON.stringify({ threads: [thread], view: { seen: ["t1"], picked: "a.md" } }),
+    JSON.stringify({ threads: [thread], view: { seen: ["m1"], picked: "a.md" } }),
   );
   mkdirSync(settings.SPOT_DATA as string);
   writeFileSync(join(settings.SPOT_DATA as string, "preferences.json"), '{"scheme":"dark"}');
@@ -94,8 +94,21 @@ test("Given the work and the preferences that the last run kept, when the server
   const [ready] = await eventsOf(server, 1);
   await server.stop();
   expect(ready?.data).toEqual({
-    threads: [{ id: "t1", path: "a.md", exchanges: [{ id: "t1", comment: "Why?" }] }],
-    view: { seen: ["t1"], picked: "a.md" },
+    threads: [
+      {
+        id: "t1",
+        path: "a.md",
+        exchanges: [
+          {
+            id: "t1",
+            comment: "Why?",
+            state: "done",
+            failed: "spot's server stopped before the work ended.",
+          },
+        ],
+      },
+    ],
+    view: { seen: ["m1"], picked: "a.md" },
     preferences: { scheme: "dark" },
     session: { isBusy: false },
     version: VERSION,
@@ -186,7 +199,7 @@ test("Given a comment from the page, when the server takes it and the mod pulls,
         id,
         path: "a.md",
         lines: { start: 1, end: 1 },
-        exchanges: [{ id, comment: "Why?", progress: "taken" }],
+        exchanges: [{ id, comment: "Why?", state: "waiting" }],
       },
     },
     [{ id, command: "comment", params: { path: "a.md", start: 1, end: 1, comment: "Why?" } }],
@@ -221,7 +234,7 @@ test("Given a view with no seen, when the page puts it, then it is refused with 
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a view\'s "seen" must be a list of the ids of comments and replies',
+    text: 'spot: a view\'s "seen" must be a list of the ids of messages',
   });
 });
 
@@ -380,30 +393,90 @@ test("Given a result with no id, when the mod tells it, then it is refused with 
   expect(read).toEqual({ status: 400, text: "spot: a result's \"id\" must be a command's id" });
 });
 
-test("Given a comment, when the mod tells its step, its quick word, its handoff and its answer, then the stream tells the thread after each", async () => {
+const COLOR = {
+  question: "Which color do you prefer?",
+  header: "Color",
+  options: [
+    { label: "Red", description: "A warm, bold color." },
+    { label: "Blue", description: "A cool, calm color." },
+  ],
+  multiSelect: false,
+  recommended: "Red",
+};
+
+test("Given a comment, when the mod tells it doing, its worker's first word, a card, and done, then the stream tells the thread after each, the messages in the order they came", async () => {
   const { server, id } = await withComment();
   const events = await eventsOf(server, 5, async () => {
-    await server.tell("/progress", { method: "POST", ...json({ id, progress: "waiting" }) });
-    await server.tell("/interims", { method: "POST", ...json({ id, interim: "Busy." }) });
-    await server.tell("/handoffs", { method: "POST", ...json({ id, handoff: "Handed on." }) });
-    await server.tell("/answers", { method: "POST", ...json({ id, answer: "Because." }) });
+    await server.tell("/states", { method: "POST", ...json({ id, state: "doing" }) });
+    await server.tell("/messages", { method: "POST", ...json({ id, text: "Looking." }) });
+    await server.tell("/messages", { method: "POST", ...json({ id, questions: [COLOR] }) });
+    await server.tell("/states", { method: "POST", ...json({ id, state: "done" }) });
   });
   await server.stop();
   const exchange = { id, comment: "Why?" };
+  const said = { id: expect.any(String), text: "Looking." };
+  const card = { id: expect.any(String), questions: [COLOR] };
   expect(events.slice(1).map((each) => each.data.exchanges)).toEqual([
-    [{ ...exchange, progress: "waiting" }],
-    [{ ...exchange, progress: "waiting", interim: "Busy." }],
-    [{ ...exchange, progress: "waiting", interim: "Busy.", handoff: "Handed on." }],
-    [{ ...exchange, interim: "Busy.", handoff: "Handed on.", answer: "Because." }],
+    [{ ...exchange, state: "doing" }],
+    [{ ...exchange, state: "doing", messages: [said] }],
+    [{ ...exchange, state: "doing", messages: [said, card] }],
+    [{ ...exchange, state: "done", messages: [said, card] }],
   ]);
 });
 
-test("Given a comment whose work failed, when the page sends it again and the mod pulls, then the page gets 202 with the comment's id, the stream tells the thread failed and then taken, and the mod gets the comment again under its id", async () => {
+test("Given a comment, when the mod tells that its work stopped, then the stream tells the thread with the comment done and stopped", async () => {
+  const { server, id } = await withComment();
+  const events = await eventsOf(server, 2, () =>
+    server.tell("/endings", { method: "POST", ...json({ id, stopped: true }) }),
+  );
+  await server.stop();
+  expect(events[1]?.data.exchanges).toEqual([
+    { id, comment: "Why?", state: "done", stopped: true },
+  ]);
+});
+
+test("Given a state that the mod doesn't take, when the mod tells it, then it is refused with 400, naming the states", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(
+    await server.tell("/states", { method: "POST", ...json({ id: "a", state: "running" }) }),
+  );
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: a state\'s "state" must be "waiting", "doing", or "done"',
+  });
+});
+
+test("Given a card with no questions, when the mod tells it, then it is refused with 400, naming the card's form", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(
+    await server.tell("/messages", { method: "POST", ...json({ id: "a", questions: [] }) }),
+  );
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more',
+  });
+});
+
+test("Given an ending of neither form, when the mod tells it, then it is refused with 400, naming the two forms", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(
+    await server.tell("/endings", { method: "POST", ...json({ id: "a", answer: "Done." }) }),
+  );
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: 'spot: an ending must hold one of "failed", the text of why the work failed, or "stopped": true',
+  });
+});
+
+test("Given a comment whose work failed, when the page sends it again and the mod pulls, then the page gets 202 with the comment's id, the stream tells the thread failed and then waiting, and the mod gets the comment again under its id", async () => {
   const { server, id } = await withComment();
   await server.tell("/commands");
   let sent: unknown;
   const events = await eventsOf(server, 3, async () => {
-    await server.tell("/answers", { method: "POST", ...json({ id, failed: "spot: it failed." }) });
+    await server.tell("/endings", { method: "POST", ...json({ id, failed: "spot: it failed." }) });
     const response = await server.ask("/api/commands", {
       method: "POST",
       ...json({ command: "again", params: { exchange: id } }),
@@ -415,8 +488,8 @@ test("Given a comment whose work failed, when the page sends it again and the mo
   expect([sent, events.slice(1).map((each) => each.data.exchanges), pulled]).toEqual([
     { status: 202, body: { id } },
     [
-      [{ id, comment: "Why?", failed: "spot: it failed." }],
-      [{ id, comment: "Why?", progress: "taken" }],
+      [{ id, comment: "Why?", state: "done", failed: "spot: it failed." }],
+      [{ id, comment: "Why?", state: "waiting" }],
     ],
     [{ id, command: "comment", params: { path: "a.md", comment: "Why?" } }],
   ]);
@@ -424,7 +497,7 @@ test("Given a comment whose work failed, when the page sends it again and the mo
 
 test("Given a comment sent again, when the mod tells the session refused it, then the stream tells the thread with the comment failed for why, then the result", async () => {
   const { server, id } = await withComment();
-  await server.tell("/answers", { method: "POST", ...json({ id, interrupted: true }) });
+  await server.tell("/endings", { method: "POST", ...json({ id, stopped: true }) });
   await server.ask("/api/commands", {
     method: "POST",
     ...json({ command: "again", params: { exchange: id } }),
@@ -433,7 +506,11 @@ test("Given a comment sent again, when the mod tells the session refused it, the
   expect(events.slice(1)).toEqual([
     {
       event: "thread",
-      data: { id, path: "a.md", exchanges: [{ id, comment: "Why?", failed: "no" }] },
+      data: {
+        id,
+        path: "a.md",
+        exchanges: [{ id, comment: "Why?", state: "done", failed: "no" }],
+      },
     },
     { event: "result", data: { id, result: { error: "no" } } },
   ]);
@@ -450,128 +527,8 @@ test("Given a comment still at work, when the page sends it again, then it is re
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a command to send again must name by its "exchange" the id of a comment or reply on the page whose work was interrupted or failed',
+    text: 'spot: a command to send again must name by its "exchange" the id of a comment or reply on the page whose work failed or was stopped',
   });
-});
-
-const COLOR = {
-  question: "Which color do you prefer?",
-  header: "Color",
-  options: [
-    { label: "Red (Recommended)", description: "A warm, bold color." },
-    { label: "Blue", description: "A cool, calm color." },
-  ],
-  multiSelect: false,
-};
-
-test("Given a comment, when the mod tells a question of its turn and then the card's end, then the stream tells the thread with the open card, then with the card ended with its answers", async () => {
-  const { server, id } = await withComment();
-  const events = await eventsOf(server, 3, async () => {
-    await server.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
-    await server.tell("/choices", {
-      method: "POST",
-      ...json({ id, answers: { [COLOR.question]: "Blue" } }),
-    });
-  });
-  await server.stop();
-  expect(events.slice(1).map((each) => each.data.exchanges[0].choices)).toEqual([
-    [{ questions: [COLOR] }],
-    [{ questions: [COLOR], answers: { [COLOR.question]: "Blue" }, ended: true }],
-  ]);
-});
-
-test("Given an open card, when the page answers it and the mod pulls, then the page gets 202, and the mod gets the answers under the comment's id", async () => {
-  const { server, id } = await withComment();
-  await server.tell("/commands");
-  await server.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
-  const answers = { [COLOR.question]: "Blue" };
-  const answered = await answerOf(
-    await server.ask("/api/choices", { method: "POST", ...json({ id, answers }) }),
-  );
-  const pulled = await (await server.tell("/commands")).json();
-  await server.stop();
-  expect([answered, pulled]).toEqual([
-    { status: 202, text: "" },
-    [{ id, command: "choice", params: { answers } }],
-  ]);
-});
-
-test("Given a card that ended, when the page answers it, then it is refused with 409 and the mod gets nothing", async () => {
-  const { server, id } = await withComment();
-  await server.tell("/commands");
-  await server.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
-  await server.tell("/choices", { method: "POST", ...json({ id }) });
-  const answered = await answerOf(
-    await server.ask("/api/choices", {
-      method: "POST",
-      ...json({ id, answers: { [COLOR.question]: "Blue" } }),
-    }),
-  );
-  const pulled = await (await server.tell("/commands")).json();
-  await server.stop();
-  expect([answered, pulled]).toEqual([
-    { status: 409, text: "spot: the card has ended, or already took an answer" },
-    [],
-  ]);
-});
-
-test("Given an open card, when the page answers a question it doesn't hold, then it is refused with 400, naming the card's questions", async () => {
-  const { server, id } = await withComment();
-  await server.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
-  const answered = await answerOf(
-    await server.ask("/api/choices", {
-      method: "POST",
-      ...json({ id, answers: { "Which size?": "Large" } }),
-    }),
-  );
-  await server.stop();
-  expect(answered).toEqual({
-    status: 400,
-    text: 'spot: an answer to a card must answer each of its questions, and no other, with text: ["Which color do you prefer?"]',
-  });
-});
-
-test("Given a question with no questions, when the mod tells it, then it is refused with 400, naming the questions' form", async () => {
-  const server = await startServer(newRepository());
-  const read = await answerOf(
-    await server.tell("/questions", { method: "POST", ...json({ id: "a", questions: [] }) }),
-  );
-  await server.stop();
-  expect(read).toEqual({
-    status: 400,
-    text: 'spot: a question\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false> }, each with one option or more',
-  });
-});
-
-test("Given a card's end with no id, when the mod tells it, then it is refused with 400, naming the id", async () => {
-  const server = await startServer(newRepository());
-  const read = await answerOf(await server.tell("/choices", { method: "POST", body: "{}" }));
-  await server.stop();
-  expect(read).toEqual({
-    status: 400,
-    text: "spot: an ended card's \"id\" must be a command's id",
-  });
-});
-
-test("Given a card that the last run left open, when the server starts again, then the stream starts with the card ended with no answers", async () => {
-  const top = newRepository();
-  const first = await startServer(top);
-  const response = await first.ask("/api/commands", {
-    method: "POST",
-    ...json({ command: "comment", params: { comment: "Pick one." } }),
-  });
-  const { id } = (await response.json()) as { id: string };
-  await first.tell("/questions", { method: "POST", ...json({ id, questions: [COLOR] }) });
-  await first.stop();
-  const again = await startServer(top);
-  const events = await eventsOf(again, 1);
-  await again.stop();
-  expect(events[0]?.data.threads).toEqual([
-    {
-      id,
-      exchanges: [{ id, comment: "Pick one.", choices: [{ questions: [COLOR], ended: true }] }],
-    },
-  ]);
 });
 
 const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
@@ -607,13 +564,15 @@ test("Given a comment whose work asks a permission, when the page allows it, the
       expect.objectContaining({
         threads: [
           expect.objectContaining({
-            exchanges: [expect.objectContaining({ permissions: [BASH] })],
+            exchanges: [expect.objectContaining({ permissions: [{ ...BASH, after: 0 }] })],
           }),
         ],
       }),
       expect.objectContaining({
         exchanges: [
-          expect.objectContaining({ permissions: [{ ...BASH, decision: "allow", ended: true }] }),
+          expect.objectContaining({
+            permissions: [{ ...BASH, after: 0, decision: "allow", ended: true }],
+          }),
         ],
       }),
     ],
@@ -632,7 +591,7 @@ test("Given an open permission request, when the mod tells that it was settled e
   expect([told, wait, events[0]?.data.threads[0].exchanges[0].permissions]).toEqual([
     { status: 204, text: "" },
     { status: 200, text: "{}" },
-    [{ ...BASH, ended: true }],
+    [{ ...BASH, after: 0, ended: true }],
   ]);
 });
 
@@ -672,18 +631,6 @@ test("Given a permission request of no tool, when the mod asks it, then it is re
   });
 });
 
-test("Given a step that the mod doesn't take, when the mod tells it, then it is refused with 400, naming the steps", async () => {
-  const server = await startServer(newRepository());
-  const read = await answerOf(
-    await server.tell("/progress", { method: "POST", ...json({ id: "a", progress: "x" }) }),
-  );
-  await server.stop();
-  expect(read).toEqual({
-    status: 400,
-    text: 'spot: a step\'s "progress" must be "waiting" or "running"',
-  });
-});
-
 test("Given the session, when the mod tells it, then the stream tells it and a page that opens later starts with it", async () => {
   const server = await startServer(newRepository());
   const session = { isBusy: true, branch: "main" };
@@ -693,6 +640,21 @@ test("Given the session, when the mod tells it, then the stream tells it and a p
   const [later] = await eventsOf(server, 1);
   await server.stop();
   expect([events[1], later?.data.session]).toEqual([{ event: "session", data: session }, session]);
+});
+
+test("Given the workers' model chosen on the page, when the mod asks for it, then it gets the model by its alias", async () => {
+  const server = await startServer(newRepository());
+  await server.ask("/api/preferences", { method: "PUT", ...json({ model: "opus" }) });
+  const read = await answerOf(await server.tell("/model"));
+  await server.stop();
+  expect(read).toEqual({ status: 200, text: '{"model":"opus"}' });
+});
+
+test("Given no model chosen on the page, when the mod asks for the workers' model, then it gets none, as the workers take the session's", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.tell("/model"));
+  await server.stop();
+  expect(read).toEqual({ status: 200, text: "{}" });
 });
 
 test("Given a session with no isBusy, when the mod tells it, then it is refused with 400", async () => {
@@ -814,14 +776,14 @@ test("Given a .spot/ where state.json can't be written, when the page puts where
   expect(response.status).toBe(500);
 });
 
-async function running(server: Server, id: string): Promise<void> {
+async function doing(server: Server, id: string): Promise<void> {
   await server.tell("/commands");
-  await server.tell("/progress", { method: "POST", ...json({ id, progress: "running" }) });
+  await server.tell("/states", { method: "POST", ...json({ id, state: "doing" }) });
 }
 
-test("Given a comment whose work runs, when the page stops it and the mod pulls, then the page gets 202, the mod gets the stop of the comment's work, and the thread stays as it stood", async () => {
+test("Given a comment being done, when the page stops it and the mod pulls, then the page gets 202, the mod gets the stop of the comment's work, and the thread stays as it stood", async () => {
   const { server, id } = await withComment();
-  await running(server, id);
+  await doing(server, id);
   const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: "POST" }));
   const pulled = await (await server.tell("/commands")).json();
   const events = await eventsOf(server, 1);
@@ -829,17 +791,31 @@ test("Given a comment whose work runs, when the page stops it and the mod pulls,
   expect([answered, pulled, events[0]?.data.threads]).toEqual([
     { status: 202, text: "" },
     [{ id, command: "stop", params: { exchanges: [id] } }],
-    [{ id, path: "a.md", exchanges: [{ id, comment: "Why?", progress: "running" }] }],
+    [{ id, path: "a.md", exchanges: [{ id, comment: "Why?", state: "doing" }] }],
   ]);
 });
 
-test("Given a comment that waits for Claude Code, when the page stops its thread, then it is refused with 409 and the mod gets nothing", async () => {
-  const { server, id } = await withComment();
-  await server.tell("/commands");
+async function stopped(server: Server, id: string): Promise<unknown[]> {
   const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: "POST" }));
   const pulled = await (await server.tell("/commands")).json();
   await server.stop();
-  expect([answered, pulled]).toEqual([
+  return [answered, pulled];
+}
+
+test("Given a comment waiting, when the page stops its thread and the mod pulls, then the page gets 202 and the mod gets the stop of the comment", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/commands");
+  expect(await stopped(server, id)).toEqual([
+    { status: 202, text: "" },
+    [{ id, command: "stop", params: { exchanges: [id] } }],
+  ]);
+});
+
+test("Given a comment done, when the page stops its thread, then it is refused with 409 and the mod gets nothing", async () => {
+  const { server, id } = await withComment();
+  await server.tell("/commands");
+  await server.tell("/states", { method: "POST", ...json({ id, state: "done" }) });
+  expect(await stopped(server, id)).toEqual([
     { status: 409, text: "spot: no work of Claude Code's runs in the thread" },
     [],
   ]);
@@ -852,9 +828,9 @@ test("Given no thread of the id, when the page stops it, then it is refused with
   expect(read).toEqual({ status: 404, text: "spot: no such thread on the page" });
 });
 
-test("Given a comment whose work runs and asks a permission, when the page resolves its thread, then the page gets 204, the mod's wait answers with no decision, the mod gets the stop of the comment's work, and the stream tells it resolved", async () => {
+test("Given a comment being done whose work asks a permission, when the page resolves its thread, then the page gets 204, the mod's wait answers with no decision, the mod gets the stop of the comment's work, and the stream tells it resolved", async () => {
   const { server, id } = await withComment();
-  await running(server, id);
+  await doing(server, id);
   const { waited } = await asked(server, id);
   let status = 0;
   const events = await eventsOf(server, 3, async () => {
@@ -874,7 +850,12 @@ test("Given a comment whose work runs and asks a permission, when the page resol
           id,
           path: "a.md",
           exchanges: [
-            { id, comment: "Why?", progress: "running", permissions: [{ ...BASH, ended: true }] },
+            {
+              id,
+              comment: "Why?",
+              state: "doing",
+              permissions: [{ ...BASH, after: 0, ended: true }],
+            },
           ],
         },
       },
@@ -885,8 +866,8 @@ test("Given a comment whose work runs and asks a permission, when the page resol
 
 test("Given a comment whose work has ended, when the page resolves its thread, then the mod gets nothing", async () => {
   const { server, id } = await withComment();
-  await running(server, id);
-  await server.tell("/answers", { method: "POST", ...json({ id, answer: "As it counts." }) });
+  await doing(server, id);
+  await server.tell("/states", { method: "POST", ...json({ id, state: "done" }) });
   await server.ask(`/api/threads/${id}`, { method: "DELETE" });
   const pulled = await (await server.tell("/commands")).json();
   await server.stop();

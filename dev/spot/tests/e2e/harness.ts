@@ -1,8 +1,3 @@
-// The fixture of each run of the E2E test: a clean environment, made afresh and removed however the
-// run ends, of the demo project as its case's script makes it, a home and a data folder of spot's
-// of its own, for a case on a pull request a double of GitHub CLI, spot's real server started on
-// it, and the double of the mod; and the run's records, in the folder of its own that Playwright
-// gives each run, which stay once the run has ended or stopped.
 import { test as base, expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -17,25 +12,15 @@ import { toString } from "mdast-util-to-string";
 import gh from "../unit/scripts/recorded/gh-2.105.0.json" with { type: "json" };
 import { caseOf, PLACE, PLUGIN, PULL_REQUEST, type StepName } from "./case";
 import { ModDouble } from "./mod";
-import { recordingOf, type Recording, type Reply } from "./recorded";
+import { recordingOf, workOf, type Recording, type Work } from "./recorded";
 import { RECORDS, type PageLine, type RunRecord } from "./records";
 
-/** The run as the spec drives it. */
 export type Spot = {
-  /** The page's address, with its token. */
   url: string;
-  /** The top of the demo project. */
   project: string;
-  /** The record of the replies that the double of the mod replays in this run's case. */
-  recording: Recording;
-  /**
-   * Gives the prompt that the double made for the message at `index` of the case, counted from 0,
-   * once it has made it.
-   */
-  promptAt: (index: number) => Promise<string>;
-  /** Does a step of the user's, `name`, and keeps it in the record of the page. */
+  workOf: (name: string) => Work;
+  workAt: (index: number) => Promise<{ agent: string; work: string | null }>;
   did: (name: StepName, act: () => Promise<unknown>) => Promise<void>;
-  /** Checks a Then, `name`, and keeps it with what `check` saw in the record of the page. */
   then: (name: StepName, check: () => Promise<unknown>) => Promise<void>;
 };
 
@@ -75,8 +60,6 @@ function git(project: string, ...args: string[]): string {
   return spawnSync("git", args, { cwd: project, encoding: "utf-8" }).stdout.trim();
 }
 
-// The double answers only the call that scripts/pr.ts makes, as the real gh did for a branch with an
-// open pull request to main, by the record that the unit tests' double of gh replays too.
 function putGh(bin: string): void {
   const { exitCode, stdout, stderr } = gh.calls["an open pull request"];
   mkdirSync(bin);
@@ -125,28 +108,25 @@ function tookOf(
 // stopped at a step shows the step.
 function stepper(info: TestInfo, kind: PageLine["kind"]) {
   const record = info.outputPath(RECORDS.page);
+  const keep = (line: PageLine) => appendFileSync(record, `${JSON.stringify(line)}\n`);
   return async (name: StepName, run: () => Promise<unknown>) =>
     base.step(name, async () => {
       try {
         const saw = await run();
-        const line: PageLine = { at: Date.now(), kind, name, passed: true, saw };
-        appendFileSync(record, `${JSON.stringify(line)}\n`);
+        keep({ at: Date.now(), kind, name, passed: true, saw });
       } catch (error) {
         // Playwright colors its messages for a terminal; the record keeps the words alone.
         const said = stripVTControlCharacters(
           error instanceof Error ? error.message : String(error),
         );
-        const line: PageLine = { at: Date.now(), kind, name, passed: false, error: said };
-        appendFileSync(record, `${JSON.stringify(line)}\n`);
+        keep({ at: Date.now(), kind, name, passed: false, error: said });
         throw error;
       }
     });
 }
 
-/**
- * Opens the page at `url`, and marks it as the first load, a mark that a reload of the page would
- * take away, as loadOf() reads it.
- */
+// A reload of the page takes the mark away, so that expectNoReload() tells whether the page
+// reloaded.
 export async function openMarked(page: Page, url: string): Promise<void> {
   await page.goto(url);
   await page.evaluate(() => Object.assign(window, { spotE2eLoad: "first" }));
@@ -159,27 +139,72 @@ export async function openReadme(page: Page, spot: Spot): Promise<void> {
   );
 }
 
-/** Gives the mark of openMarked(), `first` where the page hasn't loaded again since. */
-export function loadOf(page: Page): Promise<string | undefined> {
-  return page.evaluate(() => (window as { spotE2eLoad?: string }).spotE2eLoad);
+export async function expectNoReload(page: Page): Promise<string | undefined> {
+  const load = await page.evaluate(() => (window as { spotE2eLoad?: string }).spotE2eLoad);
+  expect(load).toBe("first");
+  return load;
 }
 
-/** Gives the first paragraph of the Markdown `text` as the page shows it rendered: its text. */
+export async function send(field: Locator, text: string): Promise<void> {
+  await field.fill(text);
+  await field.press("Enter");
+}
+
+// The page shows a message's Markdown rendered, so a Then finds its rendered text.
 function shownStart(text: string): string {
   const [first] = fromMarkdown(text).children;
   return toString(first);
 }
 
-export async function expectHandoffAndAnswer(
-  thread: Locator,
-  reply: Reply,
-): Promise<{ handoff: string; answer: string }> {
-  const handoff = shownStart(reply.handoff ?? "");
-  expect(handoff).not.toBe("");
-  const answer = shownStart(reply.answer);
-  await expect(thread).toContainText(handoff);
-  await expect(thread).toContainText(answer);
-  return { handoff, answer };
+function messagesOf(work: Work): string[] {
+  return work.steps.flatMap((step) => {
+    if (!("post" in step) || step.post !== "/messages") return [];
+    const { text, questions } = step.body as { text?: string; questions?: { question: string }[] };
+    return [text === undefined ? (questions?.[0]?.question ?? "") : shownStart(text)];
+  });
+}
+
+export function exchangeOf(thread: Locator, index: number): Locator {
+  return thread.locator(":scope > ol > li").nth(index);
+}
+
+type Stand = "Waiting" | "Doing" | "Done";
+
+export async function expectStand(part: Locator, stand: Stand): Promise<Stand> {
+  await expect(part.getByText(stand, { exact: true })).toBeVisible();
+  return stand;
+}
+
+async function expectMessages(exchange: Locator, work: Work, count?: number): Promise<string[]> {
+  const shown = messagesOf(work).slice(0, count);
+  expect(shown.length).toBeGreaterThan(0);
+  for (const message of shown) await expect(exchange).toContainText(message);
+  return shown;
+}
+
+export async function expectDoing(exchange: Locator, work: Work) {
+  const [firstWord] = await expectMessages(exchange, work, 1);
+  return { stand: await expectStand(exchange, "Doing"), firstWord };
+}
+
+export async function expectDone(exchange: Locator, work: Work) {
+  const stand = await expectStand(exchange, "Done");
+  return { stand, messages: await expectMessages(exchange, work) };
+}
+
+export function addedLineOf(work: Work, path: string, before: readonly string[]): string {
+  const fixed = work.steps.findLast((step) => "files" in step);
+  const text = fixed !== undefined && "files" in fixed ? (fixed.files[path] ?? "") : "";
+  const added = text.split("\n").find((line) => line !== "" && !before.includes(line)) ?? "";
+  expect(added).not.toBe("");
+  return added;
+}
+
+export async function expectToItsWorker(spot: Spot, reply: string) {
+  const [took, followed] = [await spot.workAt(0), await spot.workAt(1)];
+  expect(followed.agent).toBe(took.agent);
+  expect(followed.work).toBe(reply);
+  return { worker: took.agent, ...followed };
 }
 
 export const test = base.extend<{ spot: Spot }>({
@@ -231,10 +256,10 @@ export const test = base.extend<{ spot: Spot }>({
       await use({
         url: `http://127.0.0.1:${port}/#token=${token}`,
         project,
-        recording,
-        promptAt: async (index) => {
-          await expect.poll(() => double.prompts.length).toBeGreaterThan(index);
-          return double.prompts[index]?.text ?? "";
+        workOf: (name) => workOf(recording, name),
+        workAt: async (index) => {
+          await expect.poll(() => double.works.length).toBeGreaterThan(index);
+          return double.works[index] as (typeof double.works)[number];
         },
         did: stepper(info, "did"),
         then: stepper(info, "then"),

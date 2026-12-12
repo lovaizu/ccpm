@@ -101,7 +101,7 @@ the pink read as one palette.
 | `raised`           | The notifications, menus, dialogs, fields, and the lane's arrows        |
 | `float`            | The cards of the lane                                                   |
 | `bubble`           | The developer's own messages                                            |
-| `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, and quick words |
+| `ink`, `ink-muted` | Text, and the text that only helps: line numbers and hints              |
 | `rule`             | The 1px lines, and the edges of the cards                               |
 | `input`            | The edges of fields, and the border that the developer drags            |
 | `hover`            | What the pointer rests on, the open file in the tree, and quiet buttons |
@@ -154,7 +154,7 @@ layout. The file and the lane scroll as one, so each card stays beside its eleme
 
 ```text
 +---------------------------------------------------------------------------------+
-| spot  main  PR #12                          [=====-----  420K / 1M]  [g]  [s]  |
+| spot  main  PR #12                     [=====-----  420K / 1M]  [m]  [g]  [s]  |
 +---------------+-------------------------------------+---------------------------+
 | > dev         | plugins/spot/README.md          [x] | [+]      [Clear comments] |
 | v plugins     |-------------------------------------|---------------------------|
@@ -170,8 +170,8 @@ layout. The file and the lane scroll as one, so each card stays beside its eleme
 +---------------+-------------------------------------+---------------------------+
 ```
 
-`[g]` is the language with its code, `[s]` the scheme in use, `[x]` closes the file, and `^` folds
-the open card.
+`[m]` is the workers' model, `[g]` the language with its code, `[s]` the scheme in use, `[x]`
+closes the file, and `^` folds the open card.
 
 - **The file tree counts the threads** in grays, not pink, as a thread is a place to come back to,
   not something to act on at once.

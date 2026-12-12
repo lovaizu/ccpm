@@ -9,7 +9,7 @@ import { widthOf } from "../../../../src/state/preferences";
 import { connect, link, session, upkeep, version } from "../../../../src/state/session";
 import { keptView } from "../../../../src/state/view";
 
-test("Given the stream of a server that kept the work, when the page connects, then it stands where the user stood, the answer seen of a thread gone forgotten, with their preferences, the threads, the session and spot's version, and the link stands", async () => {
+test("Given the stream of a server that kept the work, when the page connects, then it stands where the user stood, the message seen of a thread gone forgotten, with their preferences, the threads, the session and spot's version, and the link stands", async () => {
   reply("GET /api/events, with work kept, then 10 seconds with nothing told");
   const stop = connect();
   await settle();
@@ -30,7 +30,7 @@ test("Given the stream of a server that kept the work, when the page connects, t
     shown,
     asked.map((each) => [each.method, each.path, each.headers["x-spot-token"] !== undefined]),
   ]).toEqual([
-    ["open", ready.session, "0.1.0", { ...ready.view, seen: [] }, "ja", 320, ready.threads],
+    ["open", ready.session, ready.version, { ...ready.view, seen: [] }, "ja", 320, ready.threads],
     [
       ["GET", "/api/events", true],
       ["PUT", "/api/view", true],
@@ -47,7 +47,7 @@ test("Given the stream of the server's events, when each comes, then the page ta
   flush();
   const shown = [session(), changesOf("README.md"), [...countsByPath(false)], link()];
   stop();
-  expect(shown).toEqual([events[4], changed + 1, [], "open"]);
+  expect(shown).toEqual([events[6], changed + 1, [], "open"]);
 });
 
 test("Given the link standing, when the page has Claude Code compact the conversation, then it sends compact and resolves once its result comes", async () => {

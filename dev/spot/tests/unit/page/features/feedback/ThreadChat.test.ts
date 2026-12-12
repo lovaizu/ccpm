@@ -1,4 +1,4 @@
-import { settle } from "../../browser";
+import { asked, reply, settle } from "../../browser";
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
@@ -6,12 +6,13 @@ import { createSignal, flush } from "solid-js";
 import ThreadChat from "../../../../../src/features/feedback/ThreadChat";
 import { setLanguage } from "../../../../../src/i18n/language";
 import {
-  hasUnseenAnswer,
+  hasUnseenMessage,
   put,
   setAll,
   threadsOn,
   type Thread,
 } from "../../../../../src/state/feedback";
+import { open as openLink } from "../../../../../src/state/commands";
 import { keepView } from "../../../../../src/state/view";
 import { mount } from "../file/mount";
 import { answered, askedOn } from "./threads";
@@ -99,7 +100,7 @@ async function show(
 }
 
 function unseen(): boolean {
-  return hasUnseenAnswer(threadsOn("README.md", false)[0]!);
+  return hasUnseenMessage(threadsOn("README.md", false)[0]!);
 }
 
 test("Given a folded card, when the user opens it, then the page scrolls that card into view", async () => {
@@ -149,4 +150,161 @@ test("Given an open card out of view with an answer unseen, when the user scroll
   const before = unseen();
   await scroll(true);
   expect([before, unseen()]).toEqual([true, false]);
+});
+
+const COLOR = {
+  question: "Which color do you prefer?",
+  header: "Color",
+  options: [
+    { label: "Red", description: "A warm, bold color." },
+    { label: "Blue", description: "A cool, calm color." },
+  ],
+  multiSelect: false,
+  recommended: "Blue",
+};
+
+const CARDED: Thread = {
+  ...ASKED,
+  exchanges: [
+    {
+      id: "t1",
+      comment: "Why?",
+      state: "done",
+      messages: [
+        { id: "m1", text: "Looking at line 1." },
+        { id: "m2", questions: [COLOR] },
+      ],
+    },
+  ],
+};
+
+function lineTexts(shown: Element): string[] {
+  return [...shown.querySelectorAll("ol > li > *")].map((each) => each.textContent ?? "");
+}
+
+test("Given a comment done whose worker wrote a first word and then a card, when its card opens, then the thread shows the comment, the word, the card with Recommended on the option the worker recommends, and Done, in that order", async () => {
+  await show(CARDED, true);
+  const card = document.querySelector('section[aria-label="Claude Code\'s question"]');
+  const options = [...(card?.querySelectorAll("label") ?? [])].map((each) => each.textContent);
+  expect([lineTexts(document.body), options]).toEqual([
+    ["Why?", "Looking at line 1.", expect.stringContaining("Which color do you prefer?"), "Done"],
+    ["RedA warm, bold color.", "BlueRecommendedA cool, calm color.", "I don't know"],
+  ]);
+});
+
+const PERMITTED: Thread = {
+  ...ASKED,
+  exchanges: [
+    {
+      id: "t1",
+      comment: "Why?",
+      state: "done",
+      messages: [
+        { id: "m1", text: "Looking at line 1." },
+        { id: "m2", text: "Edited line 1." },
+      ],
+      permissions: [
+        {
+          request: "p1",
+          tool: "Edit",
+          input: { file_path: "README.md" },
+          after: 1,
+          decision: "allow",
+          ended: true,
+        },
+      ],
+    },
+  ],
+};
+
+test("Given a comment done whose worker asked a permission between its first word and its result, when its card opens, then the thread shows the comment, the word, the card, the result, and Done, in that order", async () => {
+  await show(PERMITTED, true);
+  expect(lineTexts(document.body)).toEqual([
+    "Why?",
+    "Looking at line 1.",
+    expect.stringContaining("Edit"),
+    "Edited line 1.",
+    "Done",
+  ]);
+});
+
+test("Given a comment waiting, when its card opens, then the thread shows Waiting under it", async () => {
+  await show({ ...ASKED, exchanges: [{ id: "t1", comment: "Why?", state: "waiting" }] }, true);
+  expect(lineTexts(document.body)).toEqual(["Why?", "Waiting"]);
+});
+
+test("Given a comment being done, when its card opens, then the thread shows Doing under it", async () => {
+  await show(ASKED, true);
+  expect(lineTexts(document.body)).toEqual(["Why?", "Doing"]);
+});
+
+test("Given a comment whose work failed, when its card opens, then the thread shows why, Send again, and Done", async () => {
+  await show(
+    { ...ASKED, exchanges: [{ id: "t1", comment: "Why?", state: "done", failed: "It broke." }] },
+    true,
+  );
+  expect(lineTexts(document.body)).toEqual([
+    "Why?",
+    "Claude Code couldn't finish this. It broke.",
+    "Send again",
+    "Done",
+  ]);
+});
+
+test("Given a comment whose work the user stopped, when its card opens, then the thread says so", async () => {
+  await show(
+    { ...ASKED, exchanges: [{ id: "t1", comment: "Why?", state: "done", stopped: true }] },
+    true,
+  );
+  expect(lineTexts(document.body)).toContain("You stopped Claude Code's work on this.");
+});
+
+function press(label: string): void {
+  const button = [...document.querySelectorAll("button")].find(
+    (each) => each.textContent === label,
+  );
+  button?.click();
+}
+
+test("Given the last card of a thread, when the user picks an option and sends the answer, then the page sends the option's label as a reply in the thread", async () => {
+  await show(CARDED, true);
+  openLink();
+  reply("POST /api/commands, a comment");
+  asked.length = 0;
+  const blue = [...document.querySelectorAll<HTMLInputElement>("input[type=radio]")][1];
+  blue?.click();
+  flush();
+  press("Send answer");
+  await settle();
+  expect(asked.map((each) => each.body)).toEqual([
+    '{"command":"reply","params":{"thread":"t1","comment":"Blue"}}',
+  ]);
+});
+
+test("Given a card that a reply follows, when the thread shows, then the card takes no pick and has no Send answer", async () => {
+  await show(
+    {
+      ...CARDED,
+      exchanges: [...CARDED.exchanges, { id: "r1", comment: "Blue", state: "doing" }],
+    },
+    true,
+  );
+  const card = document.querySelector('section[aria-label="Claude Code\'s question"]');
+  expect([
+    card?.querySelector("fieldset")?.disabled,
+    [...document.querySelectorAll("button")].some((each) => each.textContent === "Send answer"),
+  ]).toEqual([true, false]);
+});
+
+test("Given an open card that shows with its first word seen, when the server tells the worker's result, then the result counts as seen too", async () => {
+  await show(ANSWERED, true);
+  await scroll(true);
+  const [first] = ANSWERED.exchanges;
+  put({
+    ...ANSWERED,
+    exchanges: [{ ...first!, messages: [...first!.messages!, { id: "m9", text: "Changed it." }] }],
+  });
+  flush();
+  await settle();
+  expect(unseen()).toBe(false);
 });

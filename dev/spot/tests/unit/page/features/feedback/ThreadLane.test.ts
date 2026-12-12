@@ -57,3 +57,13 @@ test("Given every card folded below the view, when the server tells an answer in
     "Next thread (2 below, new answer)",
   ]);
 });
+
+test("Given one thread being done and one done with a message unseen, when the lane shows them folded, then each row shows where its thread stands, and the done one its new answer", async () => {
+  const lane = await show();
+  put(answered(OTHER, "Because."));
+  flush();
+  await settle();
+  expect(
+    [...lane.querySelectorAll("[data-open], button[aria-expanded]")].map((row) => row.textContent),
+  ).toEqual(["line 1Why?Doing", "line 9And this?New answerDone"]);
+});
