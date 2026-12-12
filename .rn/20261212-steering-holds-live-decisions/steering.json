@@ -1,0 +1,48 @@
+{
+  "ost": {
+    "outcome": "A conversation that picks up an rn work reads, in its steering, only what it judges by now, in the words the work uses now, and not the history that the commits keep, as issue #219 asks.",
+    "opportunities": [
+      {
+        "opportunity": "The steering piles up decisions that later ones replaced or that the work already carried out, such as weighings of a role's result and problems already mended, so whoever picks the work up can't tell what still holds.",
+        "solutions": [
+          {
+            "solution": "At each aim, the orchestrator keeps only the decisions that still hold and writes the tree in the words the work uses now, and `steering aim` takes a renamed target that keeps its stage.",
+            "target": true,
+            "assumptions": [
+              "Read by the user, the strategy of dev/rn/architecture.md keeps a decision only while it holds and a remedy only until its task carries it out.",
+              "Read by the user, the orchestrator's rule has it drop, at each aim, each decision that a later one replaced or that the work carried out, and rewrite the tree in the words the work uses now.",
+              "`steering aim` takes the target in new words when it carries the target mark and the stage that the steering holds, as the unit tests show, and still refuses an aim that changes a stage."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change the strategy of dev/rn/architecture.md at P2.1 and P3.3, so that the steering keeps each decision only while it holds and each remedy only until its task carries it out.",
+      "kind": "architecture"
+    },
+    {
+      "id": "002",
+      "task": "Give plugins/rn/domain/orchestrator.md the rule that each aim drops the decisions that a later one replaced or that the work carried out, and writes the tree in the words the work uses now; and say in plugins/rn/domain/schemas/steering.schema.json that decisions hold only those that still hold, and that a renamed target keeps its stage.",
+      "kind": "prompt"
+    },
+    {
+      "id": "003",
+      "task": "Make `steering aim` in plugins/rn/domain/scripts/steering/record.py take a target in new words that carries the target mark and the stage the steering holds on its target as a rename, with unit tests in dev/rn/tests/unit/test_rn_steering_record.py, and add the line for users under Unreleased in plugins/rn/CHANGELOG.md.",
+      "kind": "code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #219.",
+    "The user chose the means: a rule in the orchestrator, the schema's descriptions, and `steering aim` taking a rename of the target.",
+    "`steering aim` takes a target whose words changed as a rename when it carries the target mark and the stage that the steering holds on its target; a target in new words with no stage is a new target, as now. Only `steering mark` writes a stage.",
+    "The deliverables are dev/rn/architecture.md at P2.1 and P3.3, plugins/rn/domain/orchestrator.md, plugins/rn/domain/schemas/steering.schema.json, plugins/rn/domain/scripts/steering/record.py with dev/rn/tests/unit/test_rn_steering_record.py, and plugins/rn/CHANGELOG.md under Unreleased.",
+    "The user sees the change of dev/rn/architecture.md once made, and the rule, the schema, and the script wait for their agreement to that design.",
+    "The user checks the script by unit tests, and the rule by reading it."
+  ],
+  "rn": "0.16.0"
+}
