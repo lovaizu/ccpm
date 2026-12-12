@@ -1,0 +1,11 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/rn/domain/scripts/steering/record.py",
+    "plugins/rn/domain/scripts/steering/due.py",
+    "plugins/rn/domain/scripts/steering/start.py",
+    "plugins/rn/domain/scripts/practice.py",
+    "plugins/rn/domain/schemas/evaluator-round.schema.json",
+    "plugins/rn/domain/orchestrator.md"
+  ]
+}

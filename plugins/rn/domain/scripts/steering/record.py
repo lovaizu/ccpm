@@ -1,4 +1,5 @@
-"""What each change makes of the work's steering."""
+"""What each change makes of the work's steering, down to how many evaluated Rounds a task has had
+against their limit, in a flow and out of one alike."""
 
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ Steering = dict[str, Any]
 # Each stage of the target once no task is left, as the steering's schema names them.
 STAGE = ("trying", "enough", "inspected")
 # How many evaluated Rounds of content a task takes at most, as remaking that brings no remedy has a
-# limit (the architecture's P3.3). What they leave is weighed by the orchestrator.
+# limit (the architecture's P4.3). What they leave is weighed by the orchestrator.
 LIMIT = 2
 _WAY = ("next", "evaluated", "entry")
 
@@ -147,6 +148,8 @@ def moved(
 
 
 def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
+    if role == "evaluator":
+        each["evaluated"] = each.get("evaluated", 0) + 1
     if "stage" in each:
         goes_on = roles.ended(each["stage"], each, role, found)
         if goes_on is not None:
@@ -159,11 +162,9 @@ def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
     if role == "generator":
         each["next"] = "evaluator"
         return False
-    if role == "evaluator":
-        each["evaluated"] = each.get("evaluated", 0) + 1
-        if found["more"]:
-            each["next"] = "orchestrator"
-            return False
+    if role == "evaluator" and found["more"]:
+        each["next"] = "orchestrator"
+        return False
     if role == "refactorer" or "refactor" not in each:
         return True
     each["next"] = "refactorer"

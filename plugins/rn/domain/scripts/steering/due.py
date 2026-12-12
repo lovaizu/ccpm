@@ -9,8 +9,13 @@ _AFTER = {None: "hand-over", "trying": "trying", "enough": "inspect", "inspected
 
 
 def due(steering: Steering) -> list[str]:
-    """In a flow, the last line is the one for the user, which the orchestrator passes on as
-    given."""
+    """In a flow, one line names what's due, its fields apart by tabs, as the orchestrator's steps
+    for each build to it: `hear`, while the hearing waits on the user's agreement to a target and
+    its flow; `make <id> <kind> <next>`, the next task of the stage where the work stands;
+    `hand-over <stage>`, the stage's deliverables made, its word awaited; `waiting <stage>`, its
+    deliverables in the user's hands, the word not yet given; `inspect`, the inspection with no
+    finding left to mend, its pass awaited; `ended`, the flow's end. The line for the user follows
+    it, last, as the orchestrator passes it on as given."""
     if "flows" in steering:
         return [*_in_flow(steering), where.told(steering["flows"][-1])]
     found = aimed(steering["ost"]["opportunities"])

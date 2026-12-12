@@ -132,10 +132,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
 - TODO(rn@ccpm): the hearing's steps in a work's flow: its aim given as the hearing starts, with
   the line's words, and again with the words in the language of the talk once it's settled; the
   basic flow proposed, and the flow that the user chose given with the aim they agreed to; what's
-  due in each stage, and the hand-over and the word of each stage that waits on one, by
-  `steering mark <work> handed|signed`; the line for the user that `steering due` ends with,
-  carried as given in each message; and, where the flow takes the design after a prototype, the
-  design's task naming in its words each of the prototype's files on the work's branch to take in.
+  due in each stage, as `steering due` prints it in a flow, `hear`, `make <id> <kind> <next>`,
+  `hand-over <stage>`, `waiting <stage>`, `inspect`, or `ended`, the hand-over and the word of each
+  stage that waits on one recorded by `steering mark <work> handed|signed`; the line for the user
+  that `steering due` ends with, carried as given in each message; and, where the flow takes the
+  design after a prototype, the design's task naming in its words each of the prototype's files on
+  the work's branch to take in.
 - What's due, as `steering due <work>` prints it, until one waits on the user:
   - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as
     making, judging, mending, and refactoring apart lets each meet the deliverable on its own.
