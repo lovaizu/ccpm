@@ -35,7 +35,33 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "019",
+      "task": "Bring dev/pair/architecture.md to it: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; the strategy on the name and the deployment's words changed, with only the decision and why.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "020",
+      "task": "Bring the records script and its unit tests under dev/pair to it, by TDD: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; a command that keeps the name, each command and the guard reading the kept name, and the userConfig dropped from plugins/pair/.claude-plugin/plugin.json.",
+      "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "021",
+      "task": "Bring plugins/pair/skills/up/SKILL.md and plugins/pair/domain/orchestrator.md to it: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; the rule that stops /pair:up and tells how to set the name replaced by asking the user and keeping the answer.",
+      "kind": "prompt",
+      "next": "fixer"
+    },
+    {
+      "id": "022",
+      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to it: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; the install and the first /pair:up as the user meets them.",
+      "kind": "readme",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #228.",
@@ -44,7 +70,7 @@
     "pair uses herdr where the user has it, and runs with Claude Code alone where they don't, as rn does.",
     "Knowledge lies in three layers: the pair plugin (the same way of working for anyone), the user's private repository (their tacit knowledge and the state of their work, main only, each addition agreed with the user first, secrets stopped mechanically by a hook), and each repository's rules (what holds for that repository alone).",
     "A first draft of the private repository: knowledge/ (one note a file with an index, as Claude Code's auto memory), work/ (the state of each piece of work under way, as Cline's memory bank), archive/ (work ended, as PARA).",
-    "The user's private repository is lovaizu/double (private, empty, kiyobot can push to it); pair holds its name as a setting that the user can change.",
+    "The user's private repository is lovaizu/double (private, empty, kiyobot can push to it).",
     "State lies in files, so that any conversation on any machine stops and resumes pair from where it stood.",
     "As pair's first content, what is kept as knowledge of the relay session's 41 notes under ~/.claude/projects/-Users-kiyo-work-lovaizu-ccpm/memory/ can be moved into it.",
     "pair changes a flow, so the user agrees to its design, dev/pair/architecture.md, before anything else is built; the tasks after it are planned from the agreed design.",
@@ -60,7 +86,8 @@
     "The CI agent finds each cause as a fact from CI's records, never a guess, and says so where the records don't show it; it mends no failure that the pull request's plan expects, such as a dist mismatch waiting on another pull request.",
     "The CI agent's design is what the user agreed to in the four points above, so dev/pair/architecture.md takes it in before it's built, with no new agreement asked.",
     "The relay session's own CI watch and prompts, which served the user on 2026-12-12, are the CI agent's starting point: /tmp/claude-1000/-Users-kiyo-work-lovaizu-ccpm/34719d17-899f-4214-9e66-723042c2c72d/scratchpad/ciwatch/watch.sh and prompts.md there (an investigator that reads only the records and writes nothing, and a fixer that makes a pull request to main from a herdr worktree, each reporting in short Japanese).",
-    "pair watches the context that each session it started uses, and where it runs large, restarts the session at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood; it stops no other work and never restarts a session mid-turn (\"起動したCC、コンテキスト使用量が多い時はdn、clear、upしてね。これもpairの仕事だよ\"). The relay does it today every five minutes, from each session's status line, for a waiting session past 300k tokens."
+    "pair watches the context that each session it started uses, and where it runs large, restarts the session at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood; it stops no other work and never restarts a session mid-turn (\"起動したCC、コンテキスト使用量が多い時はdn、clear、upしてね。これもpairの仕事だよ\"). The relay does it today every five minutes, from each session's status line, for a waiting session past 300k tokens.",
+    "pair learns the private repository's name by asking the user, not by a setting: where /pair:up finds no name kept on this computer, it asks the user there and then, keeps the answer in its data folder, and uses it from then on without asking, so that pair starts with no setting in its start command (\"なんでそんなにめんどくさいの、ヒアリングして\"). The user changes it by telling pair in its conversation. This replaces the setting that dev/pair/architecture.md chose, with no new agreement asked, as the user's words decide it."
   ],
   "rn": "0.16.0"
 }
