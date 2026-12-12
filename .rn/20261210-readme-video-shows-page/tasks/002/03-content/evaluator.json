@@ -1,0 +1,46 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// Gets the real work of spot's workers for the walkthrough video, and Haiku's real translation of",
+    "//   bun dev/spot/video/replies.ts <demo project, as demo.sh makes it> <replies.json>"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    " * How a run goes beyond its messages: with `editsAsked`, each edit of a file asks for permission",
+    " * A work as the page met it: `sent`, the milliseconds from the run's first message to its own, and",
+    " * `waited`, those from its own until it showed Doing, as it showed Waiting until then.",
+    " * Runs `messages` through spot in a real session of Claude Code on `project`, a git repository,"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "    works.push({ name: message.name, agent, asked, steps: own, note, sent, waited });",
+    "    const own = ownSteps(steps, (path, after) => writer(path, doing + after) === agent);",
+    "const run = await recordRun(project, SCRIPT, { editsAsked: true, translations });"
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "// Claude Code names a file by its real path, as /private/tmp on macOS for /tmp.",
+    "// A worker may write a file by Bash, as where Bash goes on unasked, and then names it in the",
+    "// Workers on other files change the working tree at the same time, and a worker's checks may leave"
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "if (project === undefined || out === undefined) {",
+    "  console.error(\"Usage: bun dev/spot/video/replies.ts <demo project> <replies.json>\");",
+    "  process.exit(2);"
+   ]
+  }
+ ],
+ "more": []
+}
