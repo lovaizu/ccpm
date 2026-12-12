@@ -1,4 +1,4 @@
 {
-  "description": "the tool by which /spot:up starts spot's server, and its start again as the session resumes, each comment of the page handed to a worker of its own that writes in the comment's thread, a card in the thread for each permission request of its worker, whose answer on the page allows or denies the worker's tool use, each worker's handover note added to the main conversation, /clear and /compact run in the session from the page, Haiku's translation of a file's prose into the page's language, and what the page's header shows of the session",
+  "description": "the tools by which /spot:up starts spot's server and /spot:dn stops it, and its start again as the session resumes, each comment of the page handed to a worker of its own that writes in the comment's thread, a card in the thread for each permission request of its worker, whose answer on the page allows or denies the worker's tool use, each worker's handover note added to the main conversation, /clear and /compact run in the session from the page, Haiku's translation of a file's prose into the page's language, and what the page's header shows of the session",
   "modules": ["./register.ts"]
 }

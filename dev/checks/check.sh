@@ -16,7 +16,7 @@ python=dev/checks/python/pyproject.toml
 held design ruff check --config "$python" .
 ruff format --config "$python" --check .
 
-# A link is the file it points to.
+# A link is the file it points to, so the list leaves links out.
 own_python=$(git ls-files '*.py' | while read -r file; do
   [ -L "$file" ] || echo "$file"
 done)
@@ -128,6 +128,7 @@ if ! command -v claude >/dev/null 2>&1; then
     "put dev/checks/claude-code/node_modules/.bin on the PATH" >&2
   exit 1
 fi
+# A malformed manifest fails every user at install.
 for manifest in plugins/*/.claude-plugin/plugin.json; do
   claude plugin validate "${manifest%/.claude-plugin/plugin.json}" --strict
 done

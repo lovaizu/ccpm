@@ -40,7 +40,7 @@
                   "A newcomer still decides from spot's README whether spot fits their work, and starts with it.",
                   "A developer who fixes spot still finds in its documents and comments each reason and policy the code can't show, and reads no line that says the code again."
                 ],
-                "stage": "enough"
+                "stage": "inspected"
               }
             ]
           }
