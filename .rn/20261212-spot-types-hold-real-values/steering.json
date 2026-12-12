@@ -1,0 +1,54 @@
+{
+  "ost": {
+    "outcome": "A developer of spot can trust each type in its code: the type checker, not an assertion, vouches for each value, data from outside the code is known to have its type where it comes in, and a change that would weaken this is stopped before it reaches a pull request.",
+    "opportunities": [
+      {
+        "opportunity": "spot's code asserts types where nothing checked them, as with a server's answer, the commands that the page sends to the hooks, and the preferences kept in the browser, so data of another shape passes the type checker and fails later at run time, away from where it came in; and no check stops a new `as` or `any`.",
+        "solutions": [
+          {
+            "solution": "Data from outside the code is checked where it comes in by a valibot schema, its type derived from the schema; no `as` but `as const`, no `any`, and no `!` remain in spot's code; and Oxlint stops each new one.",
+            "target": true,
+            "assumptions": [
+              "Data of a wrong shape fails where it comes in, saying what came.",
+              "spot works for its users as before.",
+              "A new `as`, `any`, or `!` in spot's code fails the repository's checks."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "In plugins/spot's server, hooks, and scripts, check each piece of data from outside the code where it comes in by a valibot schema, its type derived from the schema and a wrong shape failing there saying what came; leave no `as` but `as const`, no `any`, and no `!`; put valibot's published ESM file, unchanged, in plugins/spot with its license and its own package.json, which says its version; have Oxlint refuse `as`, `any`, and `!` in plugins/spot; add the decision to dev/spot/architecture.md's Decisions; each held by unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "002",
+      "task": "In spot's tests under dev/spot/tests, leave no `as` but `as const`, no `any`, and no `!`, data from outside the code checked by the valibot copy in plugins/spot, and have Oxlint refuse them there too.",
+      "kind": "code"
+    },
+    {
+      "id": "003",
+      "task": "Once issue #227's pull request is on main, and on top of it: in spot's page under dev/spot/src, check each piece of data from outside the code where it comes in by a schema of the valibot copy in plugins/spot, leave no `as` but `as const`, no `any`, and no `!`, have Oxlint refuse them there too, and rebuild plugins/spot/dist.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #237.",
+    "Agreed order: first what issue #227 doesn't touch (plugins/spot's server, hooks, and scripts, the tests, and the check that stops new ones); spot's page under dev/spot/src only once #227 is on main, on top of it, as #227 rewrites the page's code and its dependencies.",
+    "The user's decision: data from outside the code is checked by a schema library, its type derived from the schema, so that the type and its check stand in one place; no hand-written type guard, as a guard and its type drift apart.",
+    "The user's decision: the library is valibot (1.6.0, MIT, no dependencies, released 2026-12-04).",
+    "The user's decision: one copy of valibot, kept in plugins/spot, serves the server, the hooks, the scripts, the tests, and the page, so that its version doesn't split, and the copy's version is shown beside it.",
+    "The copy is valibot's published ESM file, unchanged, beside its license and its own package.json, which says its version, as a mod's hooks and spot's server load only the plugin's own files, and dev/spot/package.json, which #227 changes, stays untouched.",
+    "`!` goes with `as` and `any`, as it is an assertion too; `as const` stays, as it asserts nothing the checker can't see.",
+    "The check is Oxlint's typescript/consistent-type-assertions (assertionStyle never), typescript/no-explicit-any, and typescript/no-non-null-assertion, applied to each part of spot as that part is clean.",
+    "Logic is held by unit tests and the repository's checks; the page looks as before, so the user's try isn't needed for it.",
+    "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Lovaizuのメモリーバックアップ', found by ListAgents, as the user said on 2026-12-12."
+  ],
+  "rn": "0.16.0"
+}
