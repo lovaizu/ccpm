@@ -16,15 +16,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Show a folder's mark in spot's file tree only while the folder is closed: both the gray dot of threads not yet resolved and the pink dot of a new answer go as the folder opens and come back as it closes, with the words for a screen reader, held by unit tests; plugins/spot/dist is built from the source as dev/spot/README.md says, and spot's CHANGELOG says the change in one Fixed line under Unreleased.",
-      "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #222.",
