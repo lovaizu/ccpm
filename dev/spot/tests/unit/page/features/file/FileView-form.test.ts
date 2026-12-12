@@ -1,4 +1,4 @@
-import { idOf, reply, settle } from "../../browser";
+import { commandIdAt, reply, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
 import { flush } from "solid-js";
@@ -27,14 +27,14 @@ async function show(lines: string[]): Promise<void> {
   page = await mount(() =>
     createComponent(FileView, { path: PATH, onDiff: false, onClose: () => {} }),
   );
-  settleResult(idOf("POST /api/commands, tree"), { lines });
+  settleResult(commandIdAt(-1), { lines });
   await after(() => {});
 }
 
 async function change(lines: string[]): Promise<void> {
   reply("POST /api/commands, tree");
   await after(() => markChanged(PATH));
-  settleResult(idOf("POST /api/commands, tree"), { lines });
+  settleResult(commandIdAt(-1), { lines });
   await after(() => {});
 }
 
