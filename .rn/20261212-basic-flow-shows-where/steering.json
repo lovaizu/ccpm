@@ -6,11 +6,10 @@
         "opportunity": "Neither the user nor a conversation that picks the work up can tell from the steering which part of the development the work is in, nor whether a part was skipped, so code made for speed never goes through software design or test design afterward.",
         "solutions": [
           {
-            "solution": "rn keeps its roles as they are, holds the work's place in the basic flow of six stages, hearing, requirements, design, development and tests, refactoring, and inspection, where the user, rn, and any conversation that picks the work up see it, and gives each stage its roles as the user agreed; a small piece of work takes the flow whole in one rn session, and a large one spreads it over several rn sessions, each of which knows where the whole stands.",
+            "solution": "rn keeps its roles as they are, holds the work's place in the basic flow of six stages, hearing, requirements, design, development and tests, refactoring, and inspection, where the user, rn, and any conversation that picks the work up see it, and gives each stage its roles as the user agreed; one piece of work, one branch and one pull request, takes the flow whole.",
             "assumptions": [
               "The user, rn, and any conversation that picks the work up always see in which of the six stages the work stands.",
-              "Code that a prototype made for speed goes through software design and test design before the work ends.",
-              "A large piece of work over several rn sessions shows in each session where the whole stands."
+              "Code that a prototype made for speed goes through software design and test design before the work ends."
             ],
             "target": true
           }
@@ -23,7 +22,8 @@
       "id": "001",
       "task": "Change rn's design in dev/rn/architecture.md to the basic flow of six stages, where the work stands in it, and each stage's roles, as the decisions say, for the user to agree to on spot before any code is built on it.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -31,12 +31,12 @@
     "The work answers issue #230.",
     "The basic flow is hearing, then requirements (the architecture, and where something is unknown, a prototype that the work keeps and grows rather than throws away), then design (the software design and the test design), then development and tests, then refactoring, then inspection.",
     "rn's roles keep their functions as they are; the work adds the basic flow, where the work stands in it, and each stage's roles.",
-    "Each stage's roles: hearing is the orchestrator's; the requirements' architecture is made by the generator and approved by the user, with no evaluator; the requirements' prototype is made once by the generator, with no evaluation, and the fixer mends it on the user's try; the design (software design and test design) is the generator's and the evaluator's; development and tests are the generator's and the evaluator's; inspection is the inspector's, its findings mended by the fixer, with no refactoring after each mend.",
+    "Each stage's roles: hearing is the orchestrator's; the design (software design and test design) is the generator's and the evaluator's; development and tests are the generator's and the evaluator's; inspection is the inspector's, its findings mended by the fixer, with no refactoring after each mend.",
+    "Requirements is one stage, as the architecture and the prototype can't be separated: the generator makes both together, with no evaluation; the user tries the prototype and reads the architecture, and the fixer mends both on what they find; the stage is done once the user agrees it meets what's asked. Where nothing is unknown and no prototype is needed, the generator makes the architecture alone, and the user approves it.",
     "Refactoring is the refactorer's, over the whole pull request, kind by kind: code by software-design, test-design, code, test-implementation, and refactor-code; a document by its kind's best practice and refactor-doc. It has no evaluator, changes the least, hands back to the user each change that alters behavior or meaning and each large gap in a part that no best practice has ever been applied to, and drops no fact of a document.",
     "The user tries the work twice: after the prototype, whether what's asked is right, and after development and tests, whether it's enough.",
     "Where the work stands: the user, rn, and any conversation that picks the work up always know where in the flow it is.",
-    "Scale: a small piece of work takes the flow whole in one rn session; a large one is split over several rn sessions, each of which knows where the whole stands.",
-    "Whether a large piece of work is one issue or several is open: the user is talking it over, so the work leaves it undecided until they decide.",
+    "Scale: rn takes the basic flow through one piece of work, one branch and one pull request. Managing work across several issues or sessions is the user's, outside rn, so rn holds nothing for it. A stop and a pickup by another conversation stay as they are.",
     "As the work changes rn's flow, the user agrees to the design, the change to dev/rn/architecture.md, on spot before code is built on it.",
     "The six stages of the basic flow, held as where the work stands, are the work itself; nothing else is added beyond them and the agreed roles, such as another stage, a check of the records, or a reading of old records into the new form.",
     "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change to rn's CHANGELOG under Unreleased."
