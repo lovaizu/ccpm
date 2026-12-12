@@ -9,6 +9,15 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "In spot's tests under dev/spot/tests, but for the page's unit tests under dev/spot/tests/unit/page, leave no `as` but `as const`, no `any`, and no `!`, data from outside the code checked by valibot, and have Oxlint refuse them there too.",
+      "kind": "code",
+      "next": "orchestrator",
+      "entry": "02-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

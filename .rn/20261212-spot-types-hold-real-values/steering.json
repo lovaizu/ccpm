@@ -17,19 +17,12 @@
         ]
       },
       {
-        "opportunity": "A value that JSON.parse gives is `any` without the word `any` being written, so reading a property of it, as plugins/spot/server/index.ts:36 reads `.version`, passes the type checker and the Oxlint rules that this work adds; only a type-aware rule, such as no-unsafe-member-access, would stop it.",
+        "opportunity": "A value that JSON.parse or a response's json() gives is `any` without the word `any` being written, so reading a property of it, as plugins/spot/server/index.ts:36 reads `.version` and dev/spot/tests/unit/server/index.test.ts reads an HTML file's `address`, passes the type checker and the Oxlint rules that this work adds; only a type-aware rule, such as no-unsafe-member-access, would stop it.",
         "solutions": []
       }
     ]
   },
   "tasks": [
-    {
-      "id": "002",
-      "task": "In spot's tests under dev/spot/tests, but for the page's unit tests under dev/spot/tests/unit/page, leave no `as` but `as const`, no `any`, and no `!`, data from outside the code checked by valibot, and have Oxlint refuse them there too.",
-      "kind": "code",
-      "next": "generator",
-      "entry": "02-content"
-    },
     {
       "id": "003",
       "task": "Once issue #227's pull request is on main, and on top of it: in spot's page under dev/spot/src and its unit tests under dev/spot/tests/unit/page, check each piece of data from outside the code where it comes in by a valibot schema, leave no `as` but `as const`, no `any`, and no `!`, have Oxlint refuse them there too, and rebuild plugins/spot/dist.",
