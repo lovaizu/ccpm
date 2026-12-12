@@ -33,8 +33,11 @@ test("Given a JSON list, when objectOf reads it, then it refuses, naming what mu
   });
 });
 
-test("Given a command of lowercase letters and hyphens with its parameters, when commandOf reads it, then it gives both alone", () => {
-  expect(commandOf('{"command":"keys-read","params":{"a":1},"x":2}')).toEqual({
+const ID = "0d9bec9f-a12b-4862-851c-923e8844b970";
+
+test("Given a command of lowercase letters and hyphens with its id and its parameters, when commandOf reads it, then it gives the three alone", () => {
+  expect(commandOf(`{"id":"${ID}","command":"keys-read","params":{"a":1},"x":2}`)).toEqual({
+    id: ID,
     command: "keys-read",
     params: { a: 1 },
   });
@@ -43,21 +46,21 @@ test("Given a command of lowercase letters and hyphens with its parameters, when
 const NAME = 'a command\'s "command" must be a name of lowercase letters and hyphens';
 
 test("Given a command named in capitals, when commandOf reads it, then it refuses, naming the name's form", () => {
-  expect(thrown(() => commandOf('{"command":"Tree","params":{}}'))).toEqual({
+  expect(thrown(() => commandOf(`{"id":"${ID}","command":"Tree","params":{}}`))).toEqual({
     type: WrongMessage,
     message: NAME,
   });
 });
 
 test("Given a command whose name is no text, when commandOf reads it, then it refuses, naming the name's form", () => {
-  expect(thrown(() => commandOf('{"command":1,"params":{}}'))).toEqual({
+  expect(thrown(() => commandOf(`{"id":"${ID}","command":1,"params":{}}`))).toEqual({
     type: WrongMessage,
     message: NAME,
   });
 });
 
 test("Given a command with no parameters, when commandOf reads it, then it refuses, naming the parameters", () => {
-  expect(thrown(() => commandOf('{"command":"tree"}'))).toEqual({
+  expect(thrown(() => commandOf(`{"id":"${ID}","command":"tree"}`))).toEqual({
     type: WrongMessage,
     message: 'a command\'s "params" must be a JSON object',
   });

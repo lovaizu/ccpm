@@ -159,7 +159,7 @@ function pageOf(url: URL, project: string, seen: Seen[], isEnding: () => boolean
     const sent = await fetch(`${origin}/api/commands`, {
       method: "POST",
       headers: { "X-Spot-Token": token, Origin: origin, "Content-Type": "application/json" },
-      body: JSON.stringify({ command, params }),
+      body: JSON.stringify({ id: crypto.randomUUID(), command, params }),
     });
     if (sent.status !== 202) throw new Error(`the server refused ${command}: ${await sent.text()}`);
     return ((await sent.json()) as { id: string }).id;

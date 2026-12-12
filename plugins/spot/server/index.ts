@@ -196,11 +196,10 @@ function hold(
 ): Promise<Response> | undefined {
   if (pathname === "/api/commands") {
     return answerMessage(request, commandOf, (command) => {
-      const id = crypto.randomUUID();
       const held =
         command.command === "again"
           ? threads.sendAgain(command.params)
-          : { id, ...threads.take(id, command) };
+          : { id: command.id, ...threads.take(command.id, command) };
       relay.hold(held);
       return Response.json({ id: held.id }, { status: 202 });
     });
