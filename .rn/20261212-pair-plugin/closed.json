@@ -8,6 +8,14 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "dev/pair/architecture.md: a piece's pull request is made ready before pair merges it.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

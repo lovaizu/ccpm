@@ -206,15 +206,15 @@ Strategies:
   Over: each point passed on as the session put it, as the user found such points hard to follow.
 - Each word that rn takes from its user alone, such as that a try is enough or what to change,
   given to the piece only as the user said it in pair's conversation, as its user's own input, and
-  each merge made by pair only on the user's word in that conversation. This departs from the
-  guide's
+  each pull request marked ready and merged by pair only on the user's word to merge in that
+  conversation. This departs from the guide's
   [The caller approves what is theirs](../../.claude/rules/plugin-development.md#the-caller-approves-what-is-theirs),
-  which counts such a point approved only by the caller's own act, and from rn, whose user merges
-  each pull request themselves. [P1.4, P1.5, P5.1]\
+  which counts such a point approved only by the caller's own act, and from rn, whose user marks
+  each pull request ready and merges it themselves. [P1.4, P1.5, P5.1]\
   Intent: the word stays the user's own, carried word for word, while the user talks with one
   partner.\
-  Over: the user giving each such word to each piece themselves, or merging each pull request
-  themselves, as they would talk with every session again, which pair is there to end.
+  Over: the user giving each such word to each piece themselves, or marking ready and merging each
+  pull request themselves, as they would talk with every session again, which pair is there to end.
 - Each request, each answer, and each word of the user's given to a session as its user's own
   input, through the sessions script. [P5.1]\
   Intent: rn takes each as its user's word, by its own steps, as it takes the user's.\
@@ -404,7 +404,8 @@ sequenceDiagram
         alt that it's enough, or what to change [P1.4]
           O->>N: gives the session the user's word as its user's input (Session) [P1.4]
         else to merge [P1.5]
-          O->>G: merges the piece's pull request (Piece of work) [P1.5]
+          O->>G: marks the piece's pull request ready (Piece of work) [P1.5]
+          O->>G: merges it (Piece of work) [P1.5]
           O->>N: stops the session (Session) [P4.6]
           O->>N: removes its worktree (Session) [P4.6]
           O->>K: moves the piece among the ended (Piece of work) [P4.6]
