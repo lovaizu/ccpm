@@ -11,7 +11,7 @@
             "assumptions": [
               "Ten ports, 7531 to 7540, are enough for the pages that a user runs at once in one sandbox or container."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
