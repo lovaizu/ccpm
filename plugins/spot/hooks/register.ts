@@ -184,9 +184,8 @@ async function spawnWorker(
   if (spawned.agentId === undefined) {
     return { failed: `spot: the worker didn't start: ${spawned.deny}` };
   }
-  const isStopped = state.workers.isStopped(work);
+  if (state.workers.isStopped(work)) stopWorker($, spawned.agentId);
   state.workers.started(work, spawned.agentId);
-  if (isStopped) stopWorker($, spawned.agentId);
   return undefined;
 }
 

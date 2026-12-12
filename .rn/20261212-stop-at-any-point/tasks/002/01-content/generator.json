@@ -1,9 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "plugins/spot/hooks/workers.ts",
-    "plugins/spot/hooks/register.ts",
-    "dev/spot/tests/unit/hooks/workers.test.ts",
-    "dev/spot/tests/unit/hooks/register-stop.test.ts"
-  ]
-}
