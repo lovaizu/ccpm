@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Add to dev/spot/architecture.md the decision that PR mode's rendered diff shows a rewritten paragraph, heading, or list item's text once with its added and removed words marked in place, with what stays a removed block and an added block, why, and what it was chosen over.",
+      "kind": "architecture",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    }
+  ]
+}

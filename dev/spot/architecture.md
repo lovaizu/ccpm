@@ -435,6 +435,20 @@ sequenceDiagram
   The user reviews a Markdown file as they read it. A removed item of a list shows among the items
   of its list, as a list such as the CHANGELOG is what a pull request changes most.\
   Over: the unified diff alone, which shows a Markdown file's source, not how it reads.
+- **A paragraph, a heading, or a list item's text that the pull request rewrites shows once in the
+  rendered diff, with the bar of a change at its left and each added and removed word marked where
+  it stands.** The user reads each changed word in its sentence, with no second copy of the
+  paragraph to compare. The page splits the text into words as the browser segments its language,
+  so Japanese text, which puts no space between its words, compares word by word. A block shows
+  once only where one block of the file where the branch left the base branch pairs with one block
+  of the working tree, both of these kinds. A table, a code block, a diagram, a block only added or
+  only removed, and a paragraph rewritten for the most part still show as a removed block and an
+  added block, as marks over most of a paragraph read worse than two copies. While Translate is on,
+  a rewritten block shows as a removed block and an added block, each translated alone, as the
+  words that the pull request added and removed have no place in a translation. A comment on a
+  block shown once names its lines in the working tree, where Claude Code makes the fix.\
+  Over: a removed block and an added block for every change, where the user finds a one-word change
+  only by comparing the two copies by eye.
 - **A comment's lines lie on one side of the diff: removed lines counted in the file where the
   branch left the base branch, and added and unchanged lines in the working tree.** A line's number
   names a line only in its version of the file, and the prompt names the side, so Claude Code counts
