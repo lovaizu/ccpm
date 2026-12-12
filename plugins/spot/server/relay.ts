@@ -2,7 +2,7 @@
 import * as v from "../packages/valibot.js";
 import { jsonOf, JsonObject, JsonRecord, parsed, Text, Words } from "./message";
 import { Decision, PermissionRequest } from "./permission";
-import { saidIn, STATES, type Ending, type Said, type State } from "./thread";
+import { saidIn, State, type Ending, type Said } from "./thread";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
@@ -25,9 +25,13 @@ function fieldsOf<const TEntries extends v.ObjectEntries>(
   return parsed(JsonObject(entries, `${what} must be a JSON object`), message);
 }
 
-const id = (what: string) => v.string(`${what}'s "id" must be a command's id`);
+const commandId = (what: string) => v.string(`${what}'s "id" must be a command's id`);
 
-const request = (what: string) =>
+function idIn(message: unknown, what: string): string {
+  return fieldsOf(message, what, { id: commandId(what) }).id;
+}
+
+const requestId = (what: string) =>
   Text(`${what}'s "request" must be the id that the mod gave the request`);
 
 const NAME = 'a command\'s "command" must be a name of lowercase letters and hyphens';
@@ -35,7 +39,7 @@ const NAME = 'a command\'s "command" must be a name of lowercase letters and hyp
 export function commandOf(text: string): Command {
   // The page makes the id, so that it waits for the result before the result can come.
   return fieldsOf(jsonOf(text, "a command"), "a command", {
-    id: id("a command"),
+    id: commandId("a command"),
     command: v.pipe(v.string(NAME), v.regex(/^[a-z][a-z-]*$/, NAME)),
     params: JsonRecord('a command\'s "params" must be a JSON object'),
   });
@@ -43,7 +47,7 @@ export function commandOf(text: string): Command {
 
 export function resultOf(text: string): { id: string; result?: unknown } {
   return fieldsOf(jsonOf(text, "a result"), "a result", {
-    id: id("a result"),
+    id: commandId("a result"),
     result: v.optional(v.unknown()),
   });
 }
@@ -55,30 +59,29 @@ const Ended = v.union([
 
 export function endingOf(text: string): { id: string; ending: Ending } {
   const message = jsonOf(text, "an ending");
-  const { id: of } = fieldsOf(message, "an ending", { id: id("an ending") });
+  const id = idIn(message, "an ending");
   const ending = parsed(
     Ended,
     message,
     'an ending must hold one of "failed", the text of why the work failed, or "stopped": true',
   );
   return {
-    id: of,
+    id,
     ending: ending.stopped === true ? { stopped: true } : { failed: ending.failed },
   };
 }
 
 export function stateOf(text: string): { id: string; state: State } {
   return fieldsOf(jsonOf(text, "a state"), "a state", {
-    id: id("a state"),
-    state: v.picklist(STATES, 'a state\'s "state" must be "waiting", "doing", or "done"'),
+    id: commandId("a state"),
+    state: v.message(State, 'a state\'s "state" must be "waiting", "doing", or "done"'),
   });
 }
 
 export function messageOf(text: string): { id: string; message: Said } {
   const message = jsonOf(text, "a message");
-  const { id: of } = fieldsOf(message, "a message", { id: id("a message") });
   return {
-    id: of,
+    id: idIn(message, "a message"),
     message: saidIn(
       message,
       'a message must hold one of "text", the words that the worker wrote, or "questions", its card',
@@ -93,22 +96,19 @@ export function permissionAskedOf(text: string): { id: string; asked: Permission
     message,
     'a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }',
   );
-  return {
-    id: fieldsOf(message, "a permission request", { id: id("a permission request") }).id,
-    asked,
-  };
+  return { id: idIn(message, "a permission request"), asked };
 }
 
 export function permissionEndOf(text: string): { id: string; request: string } {
   const what = "an ended permission request";
-  return fieldsOf(jsonOf(text, what), what, { id: id(what), request: request(what) });
+  return fieldsOf(jsonOf(text, what), what, { id: commandId(what), request: requestId(what) });
 }
 
 export function permittedOf(text: string): { id: string; request: string; decision: Decision } {
   return fieldsOf(jsonOf(text, "a decision"), "a decision", {
     decision: v.message(Decision, 'a decision\'s "decision" must be "allow" or "deny"'),
-    id: id("a decision"),
-    request: request("a decision"),
+    id: commandId("a decision"),
+    request: requestId("a decision"),
   });
 }
 

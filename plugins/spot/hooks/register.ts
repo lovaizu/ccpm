@@ -37,14 +37,14 @@ type Running = {
 // Also in the server, as server/relay.ts's Command.
 const Commands = v.array(JsonObject({ id: v.string(), command: v.string(), params: JsonRecord() }));
 
+type Command = v.InferOutput<typeof Commands>[number];
+
 // What the page sends to stop work: the ids of its comments and replies.
 const Stop = JsonObject({ exchanges: v.array(v.string()) });
 
 // What the server answers a permission request with, and the workers' model with.
 const Answer = JsonObject({ decision: v.optional(Decision) });
 const Model = JsonObject({ model: v.optional(v.string()) });
-
-type Command = v.InferOutput<typeof Commands>[number];
 
 type Call = {
   id: string;

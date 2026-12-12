@@ -49,6 +49,8 @@ const View = JsonObject(
         'a view\'s "mode" must be "pr" where the page shows the pull request\'s diff, or left out where it shows the repository\'s files',
       ),
     ),
+    // Read apart, by Open, so that a wrong card names the whole form of "open", where the lines'
+    // own messages would name a comment's.
     open: v.optional(v.unknown()),
   },
   "a view must be a JSON object",

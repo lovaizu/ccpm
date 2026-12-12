@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "In plugins/spot's server, hooks, and scripts, check each piece of data from outside the code where it comes in by a valibot schema, its type derived from the schema and a wrong shape failing there saying what came; leave no `as` but `as const`, no `any`, and no `!`; add valibot to dev/spot/package.json's dependencies, that line alone, its version held by the lock, and bundle the part that the server, the hooks, and the scripts use by a build, as the page is, its output and its license in plugins/spot; have Oxlint refuse `as`, `any`, and `!` in plugins/spot; add the decision to dev/spot/architecture.md's Decisions; each held by unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 // The form of a thread of feedback, and its check. The server, which keeps it, and the page, which
 // reads it, import it, so it uses only what JavaScript and the plugin's own files have.
 import * as v from "../packages/valibot.js";
-import { Questions, questionsIn } from "./choice";
+import { Questions, questionsIn, type Question } from "./choice";
 import { JsonObject, parsed, Text, Words, WrongMessage } from "./message";
 import { PERMISSION } from "./permission";
 
@@ -14,7 +14,7 @@ export type State = v.InferOutput<typeof State>;
 
 export type Ending = { failed: string } | { stopped: true };
 
-export type Said = { text: string } | { questions: v.InferOutput<typeof Questions> };
+export type Said = { text: string } | { questions: Question[] };
 
 const OnlyWords = v.object({ text: Words(), questions: v.optional(v.undefined()) });
 
