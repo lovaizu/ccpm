@@ -12,22 +12,14 @@
               "A push that changes no test or code under test waits only for the fast checks.",
               "A push that changes spot's page or a Python test runs the unit tests of what it changed.",
               "CI still runs every test, coverage, and the E2E test on each push."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Split the checks: dev/checks/check.sh keeps the fast checks (lint, format, types, duplicates, dead code, nesting, Mermaid, manifests) that run before each push and in CI; a new dev/checks/tests.sh holds the Python tests, spot's unit tests, their coverage, and spot's E2E test, which CI alone runs. Before each push, lefthook-repo.yml's pre-push also runs spot's unit tests that bun test --changed picks against the merge base with origin/main, and the changed Python test files that pytest-picked picks against that base, added to dev/checks/python's lock; it no longer installs Chromium. .github/workflows/tests.yml and nightly.yml run both scripts; dev/README.md's How it works says what runs where. The branch holds a half-made start of this from an earlier run, to take on or replace.",
-      "kind": "code",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The user decided on 2026-12-12: the check before each push becomes fast by common practice: a push waits only for fast checks such as lint and type checks, and CI runs all the tests and the E2E test; only the normal case. main's ruleset already requires the CI statuses tests and lint before a merge, seen on 2026-12-12, so no GitHub setting changes.",
