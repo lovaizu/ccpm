@@ -22,7 +22,9 @@
     {
       "id": "002",
       "task": "Add a unit test of spot that fails unless the X of 'Claude Code X or later' in plugins/spot/README.md is the newest Claude Code version that the record files name, dev/spot/tests/e2e/recorded/*/claude-code-<version>.json and dev/spot/tests/unit/hooks/recorded/claude-code-<version>*.json, so that the checks before a push fail until the README is raised.",
-      "kind": "test-implementation"
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
