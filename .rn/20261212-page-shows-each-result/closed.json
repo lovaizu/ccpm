@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make the page create each command's id and wait under it before it sends the command, with spot's server taking the id the page gives, and a command sent again waiting under the id of the exchange it names; held by a unit test in which the result comes before the POST's response; plugins/spot/dist built, and spot's CHANGELOG says it in one Fixed line under Unreleased.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

@@ -19,13 +19,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Make the page create each command's id and wait under it before it sends the command, with spot's server taking the id the page gives, and a command sent again waiting under the id of the exchange it names; held by a unit test in which the result comes before the POST's response; plugins/spot/dist built, and spot's CHANGELOG says it in one Fixed line under Unreleased.",
-      "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "002",
       "task": "Make the page's command ids by the uuid package (MIT), at its newest, in dev/spot/package.json and its lock and bundled into plugins/spot/dist, in place of the hand-written id maker in dev/spot/src/state/commands.ts, so that ids come in a page served over plain HTTP too, where crypto.randomUUID is absent and uuid falls back to getRandomValues; unit tests still hold.",
       "kind": "code"
