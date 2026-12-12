@@ -513,11 +513,17 @@ sequenceDiagram
   answer and then asks once for every call made meanwhile, as the doc comment of `refresh` in
   `@solidjs/signals` 2.0.4 says. So the page refreshes the pull request's files and keeps no queue
   of its own.
-- **Each piece of the page's state has one holder, and what the server or the browser keeps of it
-  for a later page is written from that holder and read only as the page opens.** A developer
-  finds each piece in one place, and no change reaches one copy and leaves another behind. The
-  file picked and the mode stand in the address while the page is open, and the view in `.spot/`
-  is their record for the next page, not a second holder. Four pieces have two holders today, and
+- **Each piece of the page's state has one holder. The page writes from that holder what the
+  server or the browser keeps of the piece for a later page, and reads that record into the holder
+  once, where it first needs the piece.** A developer finds each piece in one place, and no change
+  reaches one copy and leaves another behind. The file picked and the mode stand in the address
+  while the page is open, and the view in `.spot/` is their record for the next page, not a second
+  holder. The page reads the server's record of the view and the preferences at its first `ready`
+  alone. A later `ready` comes as the link stands again after `claude --resume`, whose server
+  takes the same token. The record then lacks each change that the user made while the link was
+  down, so the page keeps what it holds and sends both to the server again. `/spot:dn` and
+  `/spot:up` give a new token, so the server refuses the page left open, and the page that the new
+  address opens reads the record at its first `ready`. Five pieces have two holders today, and
   each goes to one:
 
   - The view and the preferences, each in a signal and in a variable that each change starts
@@ -533,22 +539,34 @@ sequenceDiagram
   - Whether the link to the session stands, and why it ended, in `src/state/session.ts` and in
     `src/state/commands.ts`: `src/state/commands.ts` holds it, as each command waits on it, and
     `src/state/session.ts` sets it as the stream opens and ends.
+  - Each translation, in the store of `src/state/translations.ts` and in the browser's
+    localStorage, which the page reads at each showing of a block: the store holds each, and the
+    page reads a block's kept translation into it the first time that it shows the block, as the
+    localStorage holds every translation that the browser kept, of files that this page may never
+    show.
 
   Over: two holders kept in step by hand, as today, where each change must write both, and one
-  written alone shows one value while the server keeps another.
+  written alone shows one value while the server keeps another. Over the record read again at each
+  `ready`, as today, which takes back each change that the user made while the link was down.
 - **`src/state/session.ts` reads the server's events and hands each to the one state that holds
-  what it tells, by a table from each name of the server's own list of events to that state, in
-  the form that the list gives; each such state stands from the page's start.** A developer
+  what it says, by a table from each name of the server's own list of events to that state, in
+  the form that the list gives. Each such state stands from the page's start.** The server holds
+  the list, each event's name with the form of its data, beside the session's form that the page
+  already takes from the server, and sends only an event of the list, in its form. A developer
   follows each event from the stream to its state in one line, and the type check finds an event
-  that the server tells and no state takes, or a form that changed on one side alone. No event
-  comes before what takes it: the states stand before the stream opens, and a command waits under
-  the id that the page gives it before it goes, as pull request #246 made it, so its result finds it
-  whichever comes first. The one event that a state drops is a result of an id that the page didn't
-  send, as each page hears every page's results.\
+  that the server sends and no state takes, or a form that changed on one side alone. `ready`
+  carries what the page starts from, so its line hands each of its parts to the state that holds
+  it: the threads, the session, and the server's version at each `ready`, and the view and the
+  preferences at the page's first, as the decision on one holder says. No event comes before what
+  takes it: the states stand before the stream opens, and a command waits under the id that the
+  page gives it before it goes, as pull request #246 made it, so its result finds it whichever
+  comes first. The one event that a state drops is a result of an id that the page didn't send, as
+  each page hears every page's results.\
   Over: a chain of tests of the event's name, as today, which drops without a word an event whose
-  name it doesn't hold. Over a listener of each state on the stream too, as a listener added after
-  the stream opens misses what came before it, the same race by which a result came before its
-  waiter and was lost in issue #239.
+  name it doesn't hold. Over each event's name as a bare string on both sides, as today, which no
+  type check holds together. Over a listener of each state on the stream too, as a listener added
+  after the stream opens misses what came before it. By that same race, a result came before its
+  waiter in issue #239, and the page lost it.
 - **`features/file/` shows a file in Local mode and `features/diff/` a file's diff in PR mode, and
   neither imports the other: what both show lies in `features/sheet/`, which both import, and the
   page's route shows one of them by the mode.** `features/sheet/` holds the sheet that a file or

@@ -25,7 +25,8 @@
       "task": "Write in dev/spot/architecture.md's Decisions the design of the three needs the user added: each piece of the page's state held in one place, naming each piece held twice today and where it goes; how src/state/session.ts hands each server event to its state so that a result isn't lost, as #239's loss went through it; and which shared parts of features/file and features/diff go where so that they depend one way; each with what it's chosen over.",
       "kind": "architecture",
       "evaluated": 1,
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "004",
