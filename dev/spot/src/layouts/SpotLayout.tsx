@@ -1,12 +1,11 @@
-// Where each part of the page sits: the header, the files at the side, at the width the user picked,
-// and the page the address names in the rest.
+// Where each part of the page sits.
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { createMemo, Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
 import CopiedNotice from "../elements/CopiedNotice";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
 import IconButton from "../elements/IconButton";
-import { Globe, Moon, Screen, Sun } from "../elements/Icons";
+import { Bot, Globe, Moon, Screen, Sun } from "../elements/Icons";
 import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import Segments from "../elements/Segments";
@@ -22,13 +21,16 @@ import { readKeys } from "../state/keys";
 import { useKeptMode, useMode } from "../state/mode";
 import { useKeptPick, usePicked } from "../state/picked";
 import {
-  keepWidth,
+  keepWidthPx,
+  type ModelName,
+  nextModel,
   nextScheme,
   scheme,
   type SchemeName,
   useLanguage,
+  useModel,
   useScheme,
-  widthOf,
+  widthPxOf,
 } from "../state/preferences";
 import { pullRequest } from "../state/pullRequest";
 import { connect } from "../state/session";
@@ -40,17 +42,10 @@ function modes() {
   ] as const;
 }
 
-function nameOfScheme(name: SchemeName): string {
+function nameOf(name: SchemeName | ModelName): string {
   return t(`header.${name}`);
 }
 
-/**
- * Lays the page out around `children`, the page the address names, links it to the session, and
- * reads the keys of its Claude Code for the comment form. The header's buttons turn the page's
- * language and scheme to the next, and its switch shows the repository's files as they stand, Local,
- * or those that the branch's pull request changes, PR. The page opens in the mode that the user
- * left.
- */
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();
   const [mode, chooseMode] = useMode();
@@ -59,6 +54,7 @@ export default function SpotLayout(props: ParentProps) {
   );
   const [inUse, turnScheme] = useScheme();
   const [language, turnLanguage] = useLanguage();
+  const [model, turnModel] = useModel();
   useKeptPick();
   useKeptMode();
   onSettled(() => {
@@ -84,6 +80,13 @@ export default function SpotLayout(props: ParentProps) {
           </div>
           <SessionLink />
           <ContextUsed />
+          <IconButton
+            label={t("header.model", nameOf(model()), nameOf(nextModel(model())))}
+            code={nameOf(model())}
+            onClick={turnModel}
+          >
+            <Bot />
+          </IconButton>
           {/* The two buttons of how the page shows, close together as one group. */}
           <div class="flex items-center gap-0.5">
             <IconButton
@@ -98,7 +101,7 @@ export default function SpotLayout(props: ParentProps) {
               <Globe />
             </IconButton>
             <IconButton
-              label={t("header.scheme", nameOfScheme(inUse()), nameOfScheme(nextScheme(inUse())))}
+              label={t("header.scheme", nameOf(inUse()), nameOf(nextScheme(inUse())))}
               onClick={turnScheme}
             >
               <Switch>
@@ -119,8 +122,8 @@ export default function SpotLayout(props: ParentProps) {
             answer, scrolls in that pane in place of widening the page. */}
         <div class="min-h-0 min-w-0">
           <Panes
-            widths={{ files: widthOf("files") }}
-            onWidth={(_, width) => keepWidth("files", width)}
+            widthsPx={{ files: widthPxOf("files") }}
+            onWidthPx={(_, widthPx) => keepWidthPx("files", widthPx)}
           >
             <Pane id="files" size="16rem" min="10rem" max="50%">
               <nav aria-label={t("files.label")}>

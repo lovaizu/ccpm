@@ -1,0 +1,85 @@
+{
+ "claudeCode": "2.1.345",
+ "model": "claude-opus-5-5",
+ "works": [
+  {
+   "name": "removed line's comment",
+   "agent": "a36b00c6222825b15",
+   "asked": "A comment from spot's page on README.md, line 10 of the old side of the pull request's diff:\n\nDoes pip install tidy still work?",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 1727,
+     "post": "/messages",
+     "body": {
+      "text": "Checking whether pip install still works with this branch's packaging."
+     }
+    },
+    {
+     "after": 6097,
+     "post": "/messages",
+     "body": {
+      "text": "Yes, `pip install tidy` still works. This branch only changes the README; the packaging is the same, and pipx installs that same package into its own environment. I read the files but didn't run either install."
+     }
+    },
+    {
+     "after": 7109,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: whether pip install tidy still works on README.md:10 (old side)\nChanged: nothing\nOpen: nothing"
+  },
+  {
+   "name": "added line's comment",
+   "agent": "a9588bc94462c5c42",
+   "asked": "A comment from spot's page on README.md, line 7 of the new side of the pull request's diff:\n\nSay here that tidy needs Python 3.11 or later. Fix it so.",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 1497,
+     "post": "/messages",
+     "body": {
+      "text": "On it: I'll add a note that tidy needs Python 3.11 or later at that line."
+     }
+    },
+    {
+     "after": 8709,
+     "files": {
+      "README.md": "# tidy\n\ntidy trims the spaces at the ends of lines and the blank lines at the end of your text files.\n\n## Installation\n\ntidy needs Python 3.11 or later. Install it with pipx, which keeps it apart from the packages of your projects:\n\n```console\npipx install tidy\n```\n\n## Usage\n\nGive tidy the files to trim:\n\n```console\ntidy notes.txt\n```\n\n## Options\n\n| Option | What it does |\n| --- | --- |\n| `--check` | Lists the files that tidy would change, and changes none |\n| `--tabs` | Turns the tabs at the start of each line into four spaces |\n"
+     }
+    },
+    {
+     "after": 8709,
+     "post": "/messages",
+     "body": {
+      "text": "Done: the line now opens with \"tidy needs Python 3.11 or later.\" before the pipx install note. pyproject.toml doesn't declare requires-python yet, so the install itself won't enforce it."
+     }
+    },
+    {
+     "after": 12240,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: say tidy needs Python 3.11 or later on README.md:7\nChanged: README.md line 7 now opens with \"tidy needs Python 3.11 or later.\" in cd72fb9, pushed to install-with-pipx\nOpen: pyproject.toml has no requires-python, so installing doesn't enforce 3.11 (I told the user but didn't change it)"
+  }
+ ],
+ "how": "Recorded by dev/spot/tests/e2e/record.ts from claude -p 2.1.345 in one session, on tidy as dev/spot/tests/e2e/pull-request.sh makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case pr-diff of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation."
+}

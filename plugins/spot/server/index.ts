@@ -1,7 +1,6 @@
 // spot's server: which answer each request gets, from the page on its address and from the mod on
 // the Unix socket, and when what it keeps is read and written. Run it with Bun in the session's
-// working folder, with the settings that settings.ts reads from the environment; it prints `ready`
-// and the page's address once both listen.
+// working folder, with the settings that settings.ts reads from the environment.
 import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
@@ -14,21 +13,17 @@ import { WrongMessage } from "./message";
 import type { Decision } from "./permission";
 import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
 import {
-  askedOf,
-  choiceEndOf,
-  chosenOf,
   commandOf,
   endingOf,
-  handoffOf,
-  interimOf,
   isRefusal,
+  messageOf,
   objectOf,
   permissionAskedOf,
   permissionEndOf,
   permittedOf,
-  progressOf,
   Relay,
   resultOf,
+  stateOf,
 } from "./relay";
 import { rootOf } from "./root";
 import { sessionOf, type Session } from "./session";
@@ -190,14 +185,8 @@ function serveFile(
   return file(pathname);
 }
 
-/**
- * Holds for the mod what the page POSTs for it, or gives undefined for any other path. A command
- * gets a new id, but for `again`, which sends a comment or reply again under its own. A card takes
- * the page's first answers and stays open until the mod posts how it ends, so answers that come
- * after the first, or after the card ended, get 409. A permission request's card takes the page's
- * decision and ends with it, as the decision goes to the mod in the answer to its wait, so a
- * decision on a card that ended gets 409.
- */
+// A permission request's card ends with the page's first decision, as that decision goes to the mod
+// in the answer to its wait.
 function hold(
   request: Request,
   pathname: string,
@@ -214,15 +203,6 @@ function hold(
           : { id, ...threads.take(id, command) };
       relay.hold(held);
       return Response.json({ id: held.id }, { status: 202 });
-    });
-  }
-  if (pathname === "/api/choices") {
-    return answerMessage(request, chosenOf, ({ id, answers }) => {
-      if (!threads.choose(id, answers)) {
-        return new Response("spot: the card has ended, or already took an answer", { status: 409 });
-      }
-      relay.hold({ id, command: "choice", params: { answers } });
-      return new Response(null, { status: 202 });
     });
   }
   if (pathname === "/api/permissions") {
@@ -299,37 +279,19 @@ function tellThread(
   pathname: string,
   threads: Threads,
 ): Promise<Response> | undefined {
-  if (pathname === "/progress") {
-    return answerMessage(request, progressOf, ({ id, progress }) => {
-      threads.advance(id, progress);
+  if (pathname === "/states") {
+    return answerMessage(request, stateOf, ({ id, state }) => {
+      threads.advance(id, state);
       return NO_CONTENT();
     });
   }
-  if (pathname === "/interims") {
-    return answerMessage(request, interimOf, ({ id, interim }) => {
-      threads.putInterim(id, interim);
+  if (pathname === "/messages") {
+    return answerMessage(request, messageOf, ({ id, message }) => {
+      threads.say(id, message);
       return NO_CONTENT();
     });
   }
-  if (pathname === "/handoffs") {
-    return answerMessage(request, handoffOf, ({ id, handoff }) => {
-      threads.putHandoff(id, handoff);
-      return NO_CONTENT();
-    });
-  }
-  if (pathname === "/questions") {
-    return answerMessage(request, askedOf, ({ id, questions }) => {
-      threads.ask(id, questions);
-      return NO_CONTENT();
-    });
-  }
-  if (pathname === "/choices") {
-    return answerMessage(request, choiceEndOf, ({ id, answers }) => {
-      threads.endChoice(id, answers);
-      return NO_CONTENT();
-    });
-  }
-  if (pathname === "/answers") {
+  if (pathname === "/endings") {
     return answerMessage(request, endingOf, ({ id, ending }) => {
       threads.end(id, ending);
       return NO_CONTENT();
@@ -338,12 +300,6 @@ function tellThread(
   return undefined;
 }
 
-/**
- * Opens the card of the mod's permission request, and answers once it ends: with `{ "decision":
- * "allow" }` or `{ "decision": "deny" }` where the page decided, `{}` where the request was settled
- * elsewhere, or at once where no thread holds its command. The mod waits on this answer, as the
- * engine counts none of a hook's wait on a call of its own against the hook's time.
- */
 function waitForDecision(
   request: Request,
   threads: Threads,
@@ -358,6 +314,13 @@ function waitForDecision(
   });
 }
 
+function give(pathname: string, relay: Relay, kept: Kept): Response | undefined {
+  if (pathname === "/commands") return Response.json(relay.take());
+  if (pathname !== "/model") return undefined;
+  const { model } = kept.preferences;
+  return Response.json(model === undefined ? {} : { model });
+}
+
 function serveMod(
   settings: Settings,
   relay: Relay,
@@ -370,7 +333,8 @@ function serveMod(
     unix: settings.socket,
     async fetch(request) {
       const { pathname } = new URL(request.url);
-      if (pathname === "/commands" && request.method === "GET") return Response.json(relay.take());
+      const given = request.method === "GET" ? give(pathname, relay, kept) : undefined;
+      if (given !== undefined) return given;
       if (pathname === "/permissions" && request.method === "POST") {
         // The answer waits for as long as the user takes to decide.
         server.timeout(request, 0);

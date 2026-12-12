@@ -84,7 +84,6 @@ test("Given an element in a template, when its lines are read, then they are its
 test("Given a file whose lines end in CR LF, as spot's server marks it, when a part is picked by its mark, then its lines are those of its source", () => {
   const source = "<div>\r\n  <svg><g>x</g></svg>\r\n</div>\r\n";
   const mark = /<g data-spot-at="([^"]+)"/.exec(markedHtml(source, ""))?.[1] ?? "";
-  // The page reads each line without its line ending.
   const lines = ["<div>", "  <svg><g>x</g></svg>", "</div>"];
   expect(partOf(lines, source, [mark])).toEqual({ kind: "lines", range: { start: 2, end: 2 } });
 });

@@ -5,17 +5,9 @@ import { createMemo, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import Tree from "../../elements/Tree";
 import { t } from "../../i18n/language";
-import { countsByPath, pathsWithUnseenAnswer } from "../../state/feedback";
+import { countsByPath, pathsWithUnseenMessage } from "../../state/feedback";
 import { foldersHolding } from "./folders";
 
-/**
- * Shows the files at `paths`, from the repository's top, marking the one at `picked`, and calls
- * `onPick` with the path of a file the user opens. Each file with threads not yet resolved shows
- * their count, and each folder that holds one a mark, of the threads on the pull request's diff
- * where `onDiff` is true, else of those on the files as they stand; each file with an answer that
- * the user hasn't seen, and each folder that holds it, shows the new answer's mark too. Where
- * `onDiff` is true and `paths` is empty, it says that the pull request changes no file yet.
- */
 export default function FileTree(props: {
   paths: string[];
   onDiff: boolean;
@@ -26,7 +18,7 @@ export default function FileTree(props: {
   const counts = createMemo(() => countsByPath(props.onDiff));
   const marked = createMemo(() => foldersHolding(counts().keys()));
   const fresh = createMemo(() => {
-    const files = pathsWithUnseenAnswer(props.onDiff);
+    const files = pathsWithUnseenMessage(props.onDiff);
     return new Set([...files, ...foldersHolding(files)]);
   });
   return (

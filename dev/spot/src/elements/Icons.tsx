@@ -1,13 +1,13 @@
-// How the page's icons look: Lucide's, drawn in lines of the text's color on a grid of 24, shown
-// 16px square, as GitHub's are, and hidden from screen readers, as the control that holds one names
-// it. Each icon is Lucide's own drawing, the shapes that its framework-free package gives, so the
-// page carries only the icons it shows.
+// How the page's icons look: Lucide's, shown 16px square, as GitHub's are, and hidden from screen
+// readers, as the control that holds one names it. Each is drawn from Lucide's framework-free
+// package, so the page carries only the icons it shows.
 import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
 import { For } from "solid-js";
 import {
   ArrowDown as ArrowDownNode,
   ArrowUp as ArrowUpNode,
+  Bot as BotNode,
   ChevronDown as ChevronDownNode,
   ChevronUp as ChevronUpNode,
   GitBranch,
@@ -59,6 +59,8 @@ export const Screen = () => <Icon drawing={Monitor} />;
 
 export const Globe = () => <Icon drawing={GlobeNode} />;
 
+export const Bot = () => <Icon drawing={BotNode} />;
+
 export const Plus = () => <Icon drawing={PlusNode} />;
 
 export const Cross = () => <Icon drawing={X} />;
@@ -83,10 +85,7 @@ export const Stop = () => <Icon drawing={OctagonAlert} />;
 
 export const Branch = () => <Icon drawing={GitBranch} />;
 
-/**
- * A pull request in the color of its state, as GitHub shows it: open, a pull request in green;
- * merged, a merge in purple; closed, a closed pull request in red.
- */
+/** A pull request in the color of its state, as GitHub shows it. */
 export function PullRequest(props: { state: "open" | "merged" | "closed" }) {
   const look = () =>
     ({

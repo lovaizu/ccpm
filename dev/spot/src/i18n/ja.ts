@@ -1,10 +1,12 @@
 // The words that spot's page shows in Japanese, under the keys of the English, en.ts. A space sets
 // off each Latin word or number from the Japanese beside it, and none comes between two Japanese
-// words, so `header.language` spaces its `next`, such as English, and `header.scheme` doesn't, as
-// its `next` is Japanese, such as ライト.
+// words.
 import type { Messages } from "./en";
 
-/** The words of the page in Japanese. */
+function spaced(word: string): string {
+  return /^[A-Za-z]/.test(word) ? ` ${word} ` : word;
+}
+
 const ja: Messages = {
   files: {
     label: "ファイル",
@@ -28,9 +30,14 @@ const ja: Messages = {
     system: "システム",
     light: "ライト",
     dark: "ダーク",
-    scheme: (inUse, next) => `配色: ${inUse}（クリックで${next}に切り替え）`,
-    language: (inUse, next) => `言語: ${inUse}（クリックで ${next} に切り替え）`,
+    scheme: (inUse, next) => `配色: ${inUse}（クリックで${spaced(next)}に切り替え）`,
+    language: (inUse, next) => `言語: ${inUse}（クリックで${spaced(next)}に切り替え）`,
     languageCode: "JP",
+    model: (inUse, next) => `ワーカーのモデル: ${inUse}（クリックで${spaced(next)}に切り替え）`,
+    session: "セッション",
+    opus: "Opus",
+    sonnet: "Sonnet",
+    haiku: "Haiku",
     mode: "表示するファイル",
     local: "ローカル",
     pr: "PR",
@@ -144,17 +151,19 @@ const ja: Messages = {
   },
   thread: {
     on: (place) => `${place}のスレッド`,
-    interrupted: "Claude Code の作業を止めました。",
+    stopped: "Claude Code の作業を止めました。",
     failed: (why) => `Claude Code はこれを終えられませんでした。${why}`,
     sendAgain: "もう一度送信",
     sendingAgain: "もう一度送信中",
-    working: "Claude Code が対応中",
-    waiting: "Claude Code は作業中です。終わったら渡します。",
-    taken: "受け付けました。次に Claude Code に渡します。",
     stop: "停止",
     stopping: "停止中",
     resolve: "解決",
     resolving: "解決中",
+  },
+  state: {
+    waiting: "待機中",
+    doing: "対応中",
+    done: "完了",
   },
   choice: {
     card: "Claude Code からの質問",
@@ -163,7 +172,6 @@ const ja: Messages = {
     unknown: "わからない",
     send: "答えを送る",
     sending: "答えを送信中",
-    closed: "答えのないまま質問が閉じました。",
   },
   permission: {
     card: "Claude Code からの許可の確認",

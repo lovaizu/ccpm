@@ -22,5 +22,4 @@ claude plugin install rn@ccpm
 
 ## Building the plugins
 
-Each plugin's architecture and tests are in [`dev/`](./dev/README.md), outside the folder that
-Claude Code installs.
+To change a plugin, start at [`dev/`](./dev/README.md), which Claude Code doesn't install.

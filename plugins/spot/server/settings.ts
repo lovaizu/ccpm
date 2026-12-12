@@ -16,25 +16,15 @@ const FIRST_PORT = 7531;
  */
 export const SETTINGS_PLACE = "the env of Claude Code's settings.json";
 
-/** The server's settings, each read and checked. */
 export type Settings = {
-  /**
-   * The token that admits the page: 22 characters of URL-safe Base64, as hooks/register.ts makes
-   * it and the page's api/token.ts reads it.
-   */
+  /** As hooks/register.ts makes it and the page's api/token.ts reads it. */
   token: string;
-  /** The address that the page's server listens on, an IPv4 or IPv6 address. */
   address: string;
-  /** The port that the page's server listens on, from 1 to 65535. */
   port: number;
-  /**
-   * Whether the server listens on `port` alone, as where the mod gives the port that a server
-   * kept, or else takes a free port where another program uses `port`.
-   */
   isPortFixed: boolean;
-  /** The absolute path, of at most 103 bytes, of the Unix socket that the mod reaches the server on. */
+  /** The Unix socket that the mod reaches the server on. */
   socket: string;
-  /** The absolute path of spot's data folder, where the user's preferences are kept. */
+  /** spot's data folder, where the user's preferences are kept. */
   data: string;
 };
 
@@ -50,13 +40,6 @@ function required(env: Record<string, string | undefined>, name: string): string
   return value;
 }
 
-/**
- * Gives the settings of SPOT_TOKEN, SPOT_ADDRESS, SPOT_PORT, SPOT_SOCKET, and SPOT_DATA in
- * `env`: where SPOT_PORT is unset or empty, port 7531, which the server leaves for a free one where
- * it's in use.
- * Throws WrongSetting, naming the setting or the variable and what it accepts, where one is
- * missing or wrong.
- */
 export function settingsOf(env: Record<string, string | undefined>): Settings {
   const token = required(env, "SPOT_TOKEN");
   if (!/^[A-Za-z0-9_-]{22}$/.test(token)) {
@@ -89,9 +72,8 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
 }
 
 /**
- * Gives the host, as `<host>:<port>`, that the browser reaches the page at: the address itself, or
- * 127.0.0.1 where the server listens on every address, as a sandbox's published port is reached
- * at the host's 127.0.0.1. An IPv6 address stands in brackets.
+ * A sandbox's published port, which a server on every address takes, is reached at the host's
+ * 127.0.0.1.
  */
 export function pageHostOf(settings: Settings): string {
   const host = isEveryAddress(settings.address) ? "127.0.0.1" : settings.address;

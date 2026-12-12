@@ -1,5 +1,3 @@
-"""The unit cases of steering/rounds.py."""
-
 from __future__ import annotations
 
 import os

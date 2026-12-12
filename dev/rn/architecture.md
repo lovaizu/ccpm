@@ -71,7 +71,7 @@ everything else thoroughly.
 
 - Steering\
   Holds what the work aims at, the tasks to it, and the decisions of its talk, for each judgment
-  and each pick-up. Its form is [its schema](../../plugins/rn/domain/schemas/steering.schema.json)'s.
+  and each pick-up.
 - Opportunity\
   A need, pain point, or desire, in the words of those who have it, which the user picks or leaves,
   and which breaks into smaller ones until each is small enough to solve.
@@ -110,36 +110,31 @@ Strategies:
 - Each deliverable that the user wants to see once it's made kept as a decision, and shown to them
   once its task goes, before the next starts. [P2.6]\
   Intent: what rests on it waits for their word, from any conversation.
-- The target's stage, once no task is left, kept on the target itself as trying while it's in the
-  user's hands, enough once they say so, and inspected once the inspector passed it. [P6.1]\
-  Intent: the work's files alone say what waits for the user, and a new target, holding no stage,
-  is handed over anew with nothing to compare.
+- The target's stage, once no task is left, kept on the target itself. [P6.1]\
+  Intent: the work's files alone say what waits for the user, and a new target is handed over
+  anew.
 - Each decision of the work's talk kept in a line. [P2.1]\
   Intent: no conversation asks it again.
 - Each remedy that a Round's judgment brings kept as a decision of the work. [P3.3]\
   Intent: the next Round and each later mend rest on what was weighed.
-- Each task's next role kept in the steering, said by the orchestrator where its weighing
-  decides it, and by the hook where nothing is to weigh, a new task where its solution changed.
-  A task that the orchestrator weighs as holding, with no refactoring left, closed as completed,
-  with no role started. [P5.2]\
-  Intent: the steering alone says what comes next, nothing outside it keeps a deliverable on a
-  dropped solution, and the record shows as completed each task whose deliverable holds.
-- Each task named by an id that the script gives in order and never gives again, its place in the
-  steering's list its order of work, and each task closed, completed or canceled, moved to its own
-  record. [P5.2]\
-  Intent: a task's words, its Rounds' folder, and its record name one task, as a deliverable that
-  spans many files, or one that two tasks make in turn, has no one path to name it by.
-- Each task's Rounds and Fixes kept on the branch while the task is under way, however many tasks
-  run at once, and removed for good once the task is completed or canceled. [P7]\
+- Each task's next role kept in the steering, and a task whose deliverable holds closed as
+  completed. [P5.2]\
+  Intent: the steering alone says what comes next, and the record shows as completed each task
+  whose deliverable holds.
+- Each task named by an id never given again, and each task closed moved to a record of its own.
+  [P5.2]\
+  Intent: a task's words, its Rounds, and its record name one task, as a deliverable that spans
+  many files, or one that two tasks make in turn, has no one path to name it by.
+- Each task's Rounds and Fixes kept on the branch while the task is under way, and removed for
+  good once it closes. [P7]\
   Intent: whoever reviews the pull request reads only what the work changed, as no step reads the
   Rounds and Fixes of a task that has closed.
-- The version of rn that the work is caught up to kept in the steering, written by the aim alone,
-  and a work of another version brought into this rn's form before any step, then caught up to
-  this rn whole on /rn:up. [P5.2]\
+- The version of rn that the work is caught up to kept in the steering, and a work of another
+  version caught up to this rn whole before it goes on. [P5.2]\
   Intent: the user updates rn between conversations for what the new one does, and the work goes
   on from where it stopped as this rn would have made it.
-- What the Rounds leave at the limit weighed by the orchestrator, mended by a fixer or left, the
-  script refusing a Round past it. [P3.3]\
+- What the Rounds leave at the limit weighed by the orchestrator, and mended by a fixer or left.
+  [P3.3]\
   Intent: the user is asked only what's theirs to decide.
 - Each Fix kept beside the deliverable's Rounds, with the problem in the words that raised it.
   [P6.1]\
@@ -168,18 +163,10 @@ Strategies:
 - scripts (script)\
   Does each step that has one right result, and alone writes where the work stands.
 - hook (hook)\
-  Holds what must hold every time. Once a role ends, checks the role's result and moves the role's
-  own task on by that result. Where Claude Code, in bypassPermissions, would ask the user to approve
-  an act in a conversation that runs rn, turns the prompt down with a message for the agent: write
-  the same act so that it meets what the prompt guards against, or ask for it. Each of the two runs
-  a script of its own, as each changes for its own reasons.
+  Holds what must hold every time, whatever a role judges.
 
 Strategies:
 
-- Each command only an entry point, pointing to the orchestrator's steps for each event. [P5.1]\
-  Intent: every event reaches the one role that hands it on.
-- The main conversation as the orchestrator, which starts and stops each other role. [P5.1]\
-  Intent: the user talks with one role through the work.
 - Each fact that would change what the work aims at weighed by the orchestrator itself, against
   the user's words and the deliverables as they stand, and given to a script that takes it into
   the steering. [P4.1, P5.2]\
@@ -198,17 +185,16 @@ Strategies:
   shape. [P1.3]\
   Intent: the mend changes only what was weighed, and starts without new Rounds, so that a small
   mend, such as a rename, costs the work no more than the mend itself.
-- The hearing held as talk from what the user has already settled, then the goal, the
-  deliverables it takes, and each necessary condition of their best practices that the goal leaves
-  open, one question at a time with a recommendation, each fact looked up by the orchestrator, not
-  asked, and each decision kept only where the goal can't be reached without it. [P2.5, P1.4]\
+- The hearing held as talk that starts from what the user has already settled, one question at a
+  time with a recommendation, each fact looked up rather than asked, and each decision kept only
+  where the goal needs it. [P2.5, P1.4]\
   Intent: a user who comes with much of the work decided gives it at once, and what they haven't
   thought through is drawn out, so that only the decisions the goal needs fix the work's direction,
   before anything is made.
 - Each best practice naming no other kind as what it rests on. [P3.1]\
   Intent: each best practice serves alone.
-- Each question of the user's answered by the orchestrator from the steering, the deliverables,
-  and the Rounds of the tasks under way, before anything is weighed. [P2.7]\
+- Each question of the user's answered by the orchestrator from the work as it stands, before
+  anything is weighed. [P2.7]\
   Intent: the user talks a point through with the one who can answer why, and nothing is remade
   on a question they only asked.
 - What changes named as the files where they exist, and as the rough deliverables where they don't
@@ -216,16 +202,15 @@ Strategies:
   Intent: the user knows what the work touches, and sees early each deliverable whose rework
   would cost most if it came all at the end.
 - Each search, for the files a request bears on or the ways to make a need, handed by the
-  orchestrator to a subagent that checks each way's license, upkeep, open issues, and standing
-  before it's offered. [P5.1]\
+  orchestrator to a subagent that checks that each way holds before it's offered. [P5.1]\
   Intent: the orchestrator's context holds the talk and the work, and the user picks only among
   ways that hold.
 - The orchestrator putting the purpose before rn's steps and scripts, and having the writer of a
   part set right what stands in its way. [P2.1]\
   Intent: no detour that only rn's insides make reaches the user.
-- Each deliverable given the kind of its best practice, rn's or one that the repository keeps at
-  `.rn/best-practices/<kind>/`, the repository's first; where none exists, a best practice of its
-  kind made first by the meta kind, recommended, or the general kind. [P3.1]\
+- Each deliverable given the kind of its best practice, the repository's own over rn's; where
+  neither has one, a best practice of its kind made first by the meta kind, recommended, or the
+  general kind. [P3.1]\
   Intent: what's made holds the quality its kind needs, the repository's later work makes the
   same kind the same way, and a deliverable of no known kind still holds what every deliverable
   needs.
@@ -239,21 +224,16 @@ Strategies:
   Intent: the people's use is one act, so it's tried once and judged whole.
 - The evaluator given the deliverable and its best practice, never what rn meant. [P3.2]\
   Intent: it meets only what the people would meet.
-- A new refactorer once the deliverable is whole, its Rounds and fixes over, with no evaluator,
-  and after the hand-over, one after a mend as the strategy for each problem with a deliverable
-  whose Rounds are over says. [P3.1]\
+- A new refactorer once the deliverable is whole, with no evaluator. [P3.1]\
   Intent: making and refactoring stay apart, as their practice has it, and the user tries what
   the deliverable does, which a refactoring keeps.
-- A new fixer for each Fix, with only the deliverable, its best practice, the work's decisions,
-  and the problem in its own words. It confirms what holds in one way before the mend and after
-  it. [P3.4]\
+- A new fixer for each Fix, with only what the mend needs, confirming what holds the same way
+  before the mend and after it. [P3.4]\
   Intent: the fixer mends what went wrong, and breaks nothing that held.
 - The pull request reviewed whole by a new inspector once the user says the target is enough.
   [P3.2]\
   Intent: the pull request is in step with the repository, holds only what its purpose needs,
   and leaves nothing behind, before anyone else reviews it.
-- Each step that has one right result done by a script that the role runs. [P5.3]\
-  Intent: each role spends its judgment and its context only where a step needs them.
 - A stop taken from /rn:dn or the user's words, and a pick-up from /rn:up. [S2]\
   Intent: the user stops and goes on at the moment they choose, and new work never asks about
   old work.
@@ -269,47 +249,27 @@ Strategies:
   Intent: the work heads for the target from the start, what the user meets first leads what's
   built under it, each task's end passes the repository's checks, and the marks left show what's
   missing.
-- The hand-over and the end refused by `steering mark` while a line that the work adds holds a
-  `TODO(rn@ccpm):` mark. [P6.1]\
+- The hand-over and the end refused while a line that the work adds holds a `TODO(rn@ccpm):`
+  mark. [P6.1]\
   Intent: no part still to make reaches the user's try or the merge unseen, and a plain `TODO:`
   that someone else wrote, such as one in a library that a build brings in, stops neither.
-- Each role's result checked against its schema by the hook before the role ends, the role kept
-  going until it holds, and the work it served found by the result's path that the role names
-  last. [P5.3]\
-  Intent: the role mends its own result, the orchestrator starts no role again, and the hook
-  meets only that work, as Claude Code tells it nothing else of which work the role served.
-- Each approval prompt in bypassPermissions turned down by the hook, with a message for the
-  agent to write the same act so that it meets what the prompt guards against, such as an rm with
-  each path written out or each variable in the path guarded so that the shell stops on an empty
-  one, and never to reach the act by another tool or route that the prompt doesn't see. Where the
-  agent can't write the act so, the message tells it not to do it, to ask for it, saying what it
-  would do and why, and to go on with the rest of the work, as
+- Each role's result checked by the hook before the role ends, the role kept going until it
+  holds. [P5.3]\
+  Intent: the role mends its own result, and the orchestrator starts no role again.
+- Each approval prompt of an act, in bypassPermissions in a conversation that runs rn, turned down
+  by the hook, the agent told to write the act so that it meets what the prompt guards against,
+  or else to ask for it and go on, and never to reach it by another route, as
   [the rule of asking for what lies outside the work](../../.claude/rules/plugin-development.md#asking-for-what-lies-outside-the-work)
-  asks of each of rn's roles. The hook turns down the prompt of each of rn's roles, and of each
-  agent in a conversation that runs rn, the main conversation among them. A conversation runs rn
-  once the user or an AI started rn in it by /rn:up, as its record shows. Claude Code shows the
-  prompt as before in any mode other than bypassPermissions, and in a conversation that doesn't
-  run rn. It shows as before a question to the user by design too, such as one that asks them to
-  pick an option or to approve a plan. [P2.1, P5.3]\
-  Intent: the work runs on while the user is away, and stops for the user only where the act
-  can't meet what its prompt guards against. Any agent of the work that waits on a prompt holds
-  the work up until the user comes back, whether a role, the orchestrator, or a subagent that the
-  orchestrator starts, such as one for a search. Each agent still does the act it meant to do,
-  checked against what the prompt guards against, or asks for it in the conversation, where the
-  user grants it in a moment, and goes on with the rest. The user reads the conversation, while a
-  prompt waits unseen. In bypassPermissions the user chose to let each act run unasked, while in
-  any other mode the prompt is how the user decides. A conversation that doesn't run rn keeps its
-  prompts, as rn's hook runs in every conversation of each user who installs rn, and rn answers
-  only for its own work.\
-  Over: the hook telling the agent to do the act another way that needs no approval, as a way
-  round, such as another tool that reaches the same file, escapes what the prompt guards against,
-  and leaves the work checked on other terms than its purpose set; the hook turning down only an
-  rm's prompt, as a prompt of any other act holds the work up the same way; the hook letting the
-  agent try a set number of times before it asks, as a hook can't count an agent's tries; the hook
-  allowing the act itself, as it reads a command before the shell expands its variables, and
+  asks. [P2.1, P5.3]\
+  Intent: the work runs on while the user is away, and stops for them only where an act can't meet
+  what its prompt guards against, while the prompt stays where it's how the user decides, in any
+  other mode, or where rn doesn't answer for the work, in a conversation that doesn't run rn.\
+  Over: the agent told to do the act another way that needs no approval, as that escapes what the
+  prompt guards against; only an rm's prompt turned down, as any other prompt holds the work up the
+  same way; a set number of tries before the agent asks, as a hook can't count an agent's tries;
+  the act allowed by the hook, as it reads a command before the shell expands its variables, and
   can't tell whether one in an rm is empty; a script of rn's that deletes in the agent's place, as
-  the script gets the path after the shell expands it, and so brings back the danger that the
-  prompt guards against.
+  it gets the path after the shell expands it, which brings the danger back.
 - The work committed and pushed by the orchestrator at each role's end, and at each other end of a
   purpose, such as the aim agreed, the hand-over, or a stop, in the repository's shape of commits.
   [P6.1]\
@@ -365,7 +325,7 @@ sequenceDiagram
       else
         G->>G: makes it by every necessary condition of its kind's best practice, by the work's decisions [P3.1]
         opt in bypassPermissions, Claude Code would ask the user to approve an act of the generator, as of any agent of the work [P2.1]
-          H->>G: turns the prompt down, telling it to write the same act so that it meets what the prompt guards against, and never to reach the act by another tool or route, and where it can't, to ask for it and go on [P5.3]
+          H->>G: turns the prompt down, telling it to write the act so that it meets what the prompt guards against, or else to ask for it [P5.3]
           alt the same act can be written so [P2.1]
             G->>G: writes it so, does it, and goes on [P2.1]
           else it can't [P2.1]
@@ -373,7 +333,7 @@ sequenceDiagram
           end
         end
         G-->>O: ends, with the Round written (Round) [P5.2]
-        H->>S: checks the result against its schema, and moves the task on to its evaluator (Round, Steering) [P5.3]
+        H->>S: checks the role's result, and moves the task on to its evaluator (Round, Steering) [P5.3]
         opt the generator's reply asks for an act left undone [P2.1]
           O->>U: what the act would do and why, weighed first, for the user to decide in the conversation [P4.1]
           U->>O: decides [P2.1]
@@ -492,7 +452,7 @@ sequenceDiagram
   O->>U: what goes, such as the pull request, the branch, or the worktree, to confirm [P2.1]
   U->>O: confirms [S3]
   O->>O: stops each role at work [S3]
-  O->>O: removes what the user confirmed, by gh and git [S3]
+  O->>O: removes what the user confirmed [S3]
   O->>U: what went, and what couldn't, with why [P2.3]
 ```
 
@@ -516,44 +476,44 @@ Strategies:
 
 ```text
 plugins/rn/                        what Claude Code installs for the user
-├── skills/                        /rn:up, /rn:dn, /rn:ty, and /rn:gm, each pointing to the orchestrator
+├── skills/                        each command's entry, pointing to the orchestrator
 ├── agents/                        each role's start
-├── hooks/                         the hook that checks each role's result once it ends, and turns down each approval prompt in bypassPermissions in a conversation that runs rn
+├── hooks/
 └── domain/
-    ├── orchestrator.md            each event's own steps, then those that every event shares
-    ├── generator.md               what the generator does
-    ├── evaluator.md               what the evaluator does
-    ├── fixer.md                   what the fixer does
-    ├── refactorer.md              what the refactorer does
-    ├── inspector.md               what the inspector does
+    ├── orchestrator.md            each event's steps
+    ├── generator.md
+    ├── evaluator.md
+    ├── fixer.md
+    ├── refactorer.md
+    ├── inspector.md
     ├── references/                how a maker and an evaluator use a best practice
     ├── schemas/                   the form of the steering and of each role's result
     ├── best-practices/            rn's best practice of each kind
     └── scripts/                   each step with one right result, as a role runs it
-        ├── role                   once a role ends, checks its result and moves its task on, run by the hook as `role ended`
-        └── permission             the decision on an approval prompt, run by the hook as `permission requested`
+        ├── role                   the hook's script as a role ends
+        └── permission             the hook's script on an approval prompt
 
 dev/rn/                            what only rn's developers use
 └── tests/unit/                    the unit tests of rn's code
 
-<worktree>/.rn/                    what rn writes on the work's branch, in the work's worktree
+<worktree>/.rn/                    rn's folder in the user's repository, on the work's branch
+├── best-practices/<kind>/         the repository's own best practice of a kind
 └── <yyyymmdd>-<slug>/             the folder of one piece of work
     ├── steering.json              the steering
-    ├── closed.json                each task closed, completed or canceled, in the order it closed
-    └── tasks/<id>/                each Round and each Fix of a task under way, in the order made
+    ├── closed.json                each task closed
+    └── tasks/<id>/                each Round and each Fix of a task under way
 ```
 
 ## Test strategy
 
-A real request that the user puts through rn is the end-to-end check. A test at a higher level than the unit tests is added
-only for a fault that such a request found and that a test should have caught before it, or for
-an operation that can't be undone.
+A test at a higher level than the unit tests is added only for a fault that a real request found
+and that a test should have caught before it, or for an operation that can't be undone.
 
 | Check | Test target | Kind | When | Exit criteria or measure |
 |---|---|---|---|---|
 | Lint | Parts | Quality | During the work | 0 findings. |
 | Static analysis | Parts | Quality | During the work | 0 findings of mismatched types, copied code, or import cycles. |
-| Complexity analysis | Parts | Quality | During the work | Per function, McCabe 10, cognitive 15, 6 returns, 12 branches, 5 arguments, 50 statements at most. |
+| Complexity analysis | Parts | Quality | During the work | Each limit of a function, such as its nesting, branches, returns, arguments, and statements, at the default of the tool that checks it. |
 | Unit testing | Parts | Quality | During the work | A case for each class of input that an interface's contract treats apart, and every case passes. |
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
 | Scenario testing | Product | Quality | Apart from the work | A real request that the user puts through rn brings the walking skeleton to their hands, with no stop that a fault caused. |

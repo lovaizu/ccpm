@@ -1,5 +1,4 @@
-// How cards that fold look and act: at most one open at a time, the others folded to their title
-// rows, as UI SDK's accordion does, the open one with a fold mark at its top right.
+// How cards that fold look and act, at most one open at a time, as UI SDK's accordion does.
 import type { JSX } from "@solidjs/web";
 import {
   Accordion,
@@ -13,12 +12,7 @@ import { cardClass } from "./Card";
 import IconButton from "./IconButton";
 import { ChevronDown, ChevronUp } from "./Icons";
 
-/**
- * Shows its `Fold`s, wherever they lie inside it, with the one whose value is `open` open and the
- * others folded, or all folded where `open` is undefined. A press on a folded one's row calls
- * `onOpen` with its value, and a press on the open one's row calls it with undefined. A folded
- * card stays in the page, hidden, so a draft in it stays too.
- */
+/** A folded card stays in the page, hidden, so a draft in it stays too. */
 export function Folds(
   props: ParentProps<{ open: string | undefined; onOpen: (value: string | undefined) => void }>,
 ) {
@@ -34,11 +28,6 @@ export function Folds(
   );
 }
 
-/**
- * A card under the value `value` of its `Folds`, with `title` on its row and `children` in it.
- * While it's open, the fold mark at its top right, named by `foldLabel` to screen readers and in a
- * tooltip, calls `onOpen` with undefined, as a press on its row does too.
- */
 export function Fold(
   props: ParentProps<{
     value: string;

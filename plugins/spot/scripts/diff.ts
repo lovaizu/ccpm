@@ -1,20 +1,11 @@
 // The diff of one file of the branch's pull request, which the page shows in PR mode, as a script of
 // hooks/commands.ts's table.
-//
-// It takes `{ "base": <a commit's full hash, as scripts/pr.ts gives it>, "path": <a file's path from
-// the repository's top> }` and writes `{ "diff": <text>, "sides": { "old": <text>, "new": <text> } or
-// null }`: the file's unified diff from `base` to the working tree, or "" where the file is the same
-// in both, and the file's whole text at `base` and in the working tree, from which the page shows the
-// lines that the diff leaves out, or null where it has none to show. It refuses, writing why to its
-// standard error and exiting with 1, what git can't diff, a folder that holds a change, and a binary
-// diff or one of more than 1 MiB, and gives "" with no sides for a folder that holds none.
 import { rootOf } from "../server/root";
 
 // A larger diff would make the page slow to draw, and the mod reads at most 4 MiB of what a script
 // writes, which a diff and the sides of its file as JSON may pass.
 const MOST_BYTES = 1024 * 1024;
-// The most lines of context that git takes, which holds every line of a file, so that the diff with
-// it holds each side of the file whole.
+// The most lines of context that git takes.
 const WHOLE_FILE = "--unified=2147483647";
 // --no-color, --no-ext-diff and the prefixes undo the user's settings that would change what the
 // page reads.

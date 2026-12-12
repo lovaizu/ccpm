@@ -1,9 +1,6 @@
-// spot's mod as the tests of its hooks drive it, on the double of Claude Code's engine: a session
-// started, /spot:up run, the page's commands pulled, and what the mod posted to the server.
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { engineFor, eventOf, settle, type CallName, type Engine } from "./engine";
 
-/** What spot posted to the server's `path`, each body read from its JSON, in order. */
 export function postedTo(engine: Engine, path: string): unknown[] {
   return engine
     .argsOf("http.fetch")
@@ -11,11 +8,6 @@ export function postedTo(engine: Engine, path: string): unknown[] {
     .map(([, init]) => JSON.parse((init as { body: string }).body));
 }
 
-/**
- * Gives the engine with spot's mod, as a session has started: the environment holds no
- * SPOT_ADDRESS, the header reads a branch with no remote and a turn's usage, each post reaches the
- * server, and each notice shows.
- */
 export async function started(): Promise<Engine> {
   const engine = engineFor(register);
   engine.always("env.get SPOT_ADDRESS", "env.get SPOT_ADDRESS, unset");
@@ -25,13 +17,10 @@ export async function started(): Promise<Engine> {
   engine.always("session.usage", "session.usage, after a turn");
   for (const path of [
     "/session",
-    "/progress",
     "/results",
-    "/answers",
-    "/handoffs",
-    "/interims",
-    "/questions",
-    "/choices",
+    "/states",
+    "/messages",
+    "/endings",
     "/permission-ends",
   ]) {
     engine.always(`http.fetch ${path}`, "http.fetch, a post to the server");
@@ -41,7 +30,6 @@ export async function started(): Promise<Engine> {
   return engine;
 }
 
-/** Has /spot:up start the server inside the sandbox, with `spawned` as its process. */
 export async function up(
   engine: Engine,
   spawned: CallName = "process.spawn, the server ready, then stopped by /stop",
@@ -55,30 +43,40 @@ export async function up(
   return result;
 }
 
-/** Has the mod pull the page's commands once, which the server answers with the record `pulled`. */
 export async function pull(engine: Engine, pulled: CallName): Promise<void> {
   engine.answer("http.fetch /commands", pulled);
   engine.tick();
   await settle();
 }
 
-/** Has the comment of the record go to the session while Claude Code is idle, its turn running. */
-export async function commentRunning(engine: Engine): Promise<void> {
-  engine.answer("prompt.submit", "prompt.submit, taken");
-  engine.during("prompt.submit", () =>
-    engine.raise("turn.start", eventOf("turn.start, a comment of spot's")),
-  );
-  await pull(engine, "http.fetch, the commands, a comment");
+export const COMMENT = "16327cd5-aec0-48d6-8720-7627ac96265f";
+
+export const NEXT = "5b0c1e7e-1f6a-4a3f-9d3e-2c1b0a9f8e7d";
+
+export const NEXT_COMMENT = {
+  id: NEXT,
+  command: "comment",
+  params: { path: "README.md", start: 5, end: 5, comment: "And this one?" },
+};
+
+export const WORKER = "ad39d4618642b2225";
+
+export function chooseModel(engine: Engine, chosen: { model?: string } = {}): void {
+  engine.answerWith("http.fetch /model", "http.fetch, the commands, none", {
+    text: JSON.stringify(chosen),
+  });
 }
 
-/**
- * Has the comment of the record that asks to be handed on go to the session while Claude Code is
- * idle, its turn running.
- */
-export async function handingOn(engine: Engine): Promise<void> {
-  engine.answer("prompt.submit", "prompt.submit, taken");
-  engine.during("prompt.submit", () =>
-    engine.raise("turn.start", eventOf("turn.start, a comment of spot's that a subagent answers")),
-  );
-  await pull(engine, "http.fetch, the commands, a question to hand on");
+export async function pullCommands(engine: Engine, commands: unknown[]): Promise<void> {
+  engine.answerWith("http.fetch /commands", "http.fetch, the commands, none", {
+    text: JSON.stringify(commands),
+  });
+  engine.tick();
+  await settle();
+}
+
+export async function commentWorking(engine: Engine): Promise<void> {
+  chooseModel(engine);
+  engine.answer("agent.spawn", "agent.spawn, a worker started");
+  await pull(engine, "http.fetch, the commands, a comment");
 }

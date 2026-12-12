@@ -1,0 +1,95 @@
+{
+ "spot": "0.3.0 with its workers' states and messages",
+ "how": "Recorded from spot's real server at 0.3.0 as each comment's worker came to post where the comment stands and what the worker writes, started from plugins/spot/server/index.ts in a repository of its own, by a script that asked each request of the page with the token of the server and posted each step of the mod to its socket: a comment on line 1 of README.md, its result, doing, the worker's message, done, the session, a change to README.md, a tree command refused, and the thread resolved, on one stream; then the view with that message seen, a view with no seen, the preferences, the session idle, and a comment on docs/a.svg; then a second stream, held 10 seconds with nothing told. The date header is left out.",
+ "replies": {
+  "POST /api/commands, a comment": {
+   "request": {
+    "method": "POST",
+    "path": "/api/commands"
+   },
+   "status": 202,
+   "headers": {
+    "content-length": "45",
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\"}"
+  },
+  "POST /api/commands, tree": {
+   "request": {
+    "method": "POST",
+    "path": "/api/commands"
+   },
+   "status": 202,
+   "headers": {
+    "content-length": "45",
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"0d9bec9f-a12b-4862-851c-923e8844b970\"}"
+  },
+  "DELETE /api/threads/id": {
+   "request": {
+    "method": "DELETE",
+    "path": "/api/threads/id"
+   },
+   "status": 204,
+   "headers": {},
+   "body": ""
+  },
+  "GET /api/events": {
+   "request": {
+    "method": "GET",
+    "path": "/api/events"
+   },
+   "status": 200,
+   "headers": {
+    "cache-control": "no-store",
+    "content-type": "text/event-stream",
+    "transfer-encoding": "chunked"
+   },
+   "body": "event: ready\ndata: {\"threads\":[],\"view\":{\"seen\":[]},\"preferences\":{},\"session\":{\"isBusy\":false},\"version\":\"0.3.0\"}\n\nevent: thread\ndata: {\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\",\"path\":\"README.md\",\"lines\":{\"start\":1,\"end\":1},\"exchanges\":[{\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\",\"comment\":\"Why?\",\"state\":\"waiting\"}]}\n\nevent: result\ndata: {\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\",\"result\":{\"submitted\":true}}\n\nevent: thread\ndata: {\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\",\"path\":\"README.md\",\"lines\":{\"start\":1,\"end\":1},\"exchanges\":[{\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\",\"comment\":\"Why?\",\"state\":\"doing\"}]}\n\nevent: thread\ndata: {\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\",\"path\":\"README.md\",\"lines\":{\"start\":1,\"end\":1},\"exchanges\":[{\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\",\"comment\":\"Why?\",\"state\":\"doing\",\"messages\":[{\"id\":\"c06f6b55-8050-4c95-830a-aef9b5685b2f\",\"text\":\"Because.\"}]}]}\n\nevent: thread\ndata: {\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\",\"path\":\"README.md\",\"lines\":{\"start\":1,\"end\":1},\"exchanges\":[{\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\",\"comment\":\"Why?\",\"state\":\"done\",\"messages\":[{\"id\":\"c06f6b55-8050-4c95-830a-aef9b5685b2f\",\"text\":\"Because.\"}]}]}\n\nevent: session\ndata: {\"isBusy\":true,\"branch\":\"main\",\"pullRequest\":{\"number\":7,\"url\":\"https://github.com/o/r/pull/7\",\"state\":\"open\"},\"context\":{\"tokens\":1000,\"window\":200000,\"percent\":1}}\n\nevent: changed\ndata: {\"path\":\"README.md\"}\n\nevent: result\ndata: {\"id\":\"0d9bec9f-a12b-4862-851c-923e8844b970\",\"result\":{\"error\":\"spot: tree: git can't list the files\"}}\n\nevent: resolved\ndata: {\"id\":\"2a3a4134-3756-4e58-affd-083f7b3fa585\"}\n\n"
+  },
+  "PUT /api/view": {
+   "request": {
+    "method": "PUT",
+    "path": "/api/view"
+   },
+   "status": 204,
+   "headers": {},
+   "body": ""
+  },
+  "PUT /api/view, refused": {
+   "request": {
+    "method": "PUT",
+    "path": "/api/view"
+   },
+   "status": 400,
+   "headers": {
+    "content-length": "59",
+    "content-type": "text/plain;charset=utf-8"
+   },
+   "body": "spot: a view's \"seen\" must be a list of the ids of messages"
+  },
+  "PUT /api/preferences": {
+   "request": {
+    "method": "PUT",
+    "path": "/api/preferences"
+   },
+   "status": 204,
+   "headers": {},
+   "body": ""
+  },
+  "GET /api/events, with work kept, then 10 seconds with nothing told": {
+   "request": {
+    "method": "GET",
+    "path": "/api/events"
+   },
+   "status": 200,
+   "headers": {
+    "cache-control": "no-store",
+    "content-type": "text/event-stream",
+    "transfer-encoding": "chunked"
+   },
+   "body": "event: ready\ndata: {\"threads\":[{\"id\":\"563c419d-2eed-4099-a268-d2399427072e\",\"path\":\"docs/a.svg\",\"exchanges\":[{\"id\":\"563c419d-2eed-4099-a268-d2399427072e\",\"comment\":\"Bigger?\",\"state\":\"waiting\"}]}],\"view\":{\"seen\":[\"c06f6b55-8050-4c95-830a-aef9b5685b2f\"],\"picked\":\"README.md\",\"open\":{\"kind\":\"form\",\"range\":{\"start\":1,\"end\":1}},\"rendered\":false},\"preferences\":{\"scheme\":\"dark\",\"language\":\"ja\",\"files\":240,\"lane\":320},\"session\":{\"isBusy\":false,\"branch\":\"main\"},\"version\":\"0.3.0\"}\n\n: keep-alive\n\n"
+  }
+ }
+}

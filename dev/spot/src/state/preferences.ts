@@ -1,5 +1,5 @@
-// What the user prefers of the page's look, its scheme, its language, and the widths of its panes,
-// as spot's server keeps it in spot's data folder, the same in every repository.
+// What the user prefers of the page and its workers, as spot's server keeps it in spot's data
+// folder, the same in every repository.
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { createSignal } from "solid-js";
@@ -18,13 +18,19 @@ import { showError } from "./notices";
 // them.
 import type { Preferences } from "../../../../plugins/spot/server/preferences";
 
-/** A pane whose width the user picks: the file tree, or the lane of threads. */
 export type PaneName = "files" | "lane";
 
-/** A scheme that the user picks: the system's, light, or dark. */
 export type SchemeName = NonNullable<Preferences["scheme"]>;
 
 const SCHEMES: readonly SchemeName[] = ["system", "light", "dark"];
+
+type ModelAlias = NonNullable<Preferences["model"]>;
+
+const ALIASES: readonly ModelAlias[] = ["opus", "sonnet", "haiku"];
+
+export type ModelName = "session" | ModelAlias;
+
+const MODELS: readonly ModelName[] = ["session", ...ALIASES];
 
 const [preferences, setPreferences] = createSignal<Preferences>({});
 // The preferences as the server is to keep them, which each change starts from, as the signal gives
@@ -36,8 +42,8 @@ let current: Preferences = {};
 let isRestored = false;
 
 /**
- * The page's color scheme, as UI SDK's color scheme keeps it: once given to `Preferences`, it puts
- * `data-color-scheme` on `<html>`, by which App.css picks each token's light or dark value.
+ * Once given to `Preferences`, UI SDK puts `data-color-scheme` on `<html>`, by which App.css picks
+ * each token's light or dark value.
  */
 export const scheme = createColorScheme({ global: true });
 
@@ -48,7 +54,8 @@ function preferencesOf(value: unknown): Preferences {
     !(value.scheme === undefined || SCHEMES.includes(value.scheme as SchemeName)) ||
     !(value.language === undefined || LANGUAGES.includes(value.language as LanguageName)) ||
     !isWidth(value.files) ||
-    !isWidth(value.lane)
+    !isWidth(value.lane) ||
+    !(value.model === undefined || ALIASES.includes(value.model as ModelAlias))
   ) {
     throw new Error(t("notice.badPreferences"));
   }
@@ -62,11 +69,6 @@ function prefer(change: Preferences): void {
   keep("/api/preferences", current).catch(showError);
 }
 
-/**
- * Takes `value`, as the server tells it once the page's stream stands, for the user's preferences,
- * shows the scheme and the language that the user picked, where they did, and from then on has the
- * server keep each change. Throws Error where it isn't preferences.
- */
 export function restorePreferences(value: unknown): void {
   const kept = preferencesOf(value);
   current = kept;
@@ -76,7 +78,6 @@ export function restorePreferences(value: unknown): void {
   setLanguage(kept.language);
 }
 
-/** Gives the scheme that the header's button turns to from `name`: Light, Dark, then System. */
 export function nextScheme(name: SchemeName): SchemeName {
   return (
     SCHEMES[(SCHEMES.indexOf(name) + 1) % SCHEMES.length] ??
@@ -84,10 +85,6 @@ export function nextScheme(name: SchemeName): SchemeName {
   );
 }
 
-/**
- * Gives the scheme in use, the system's until the user picks another, and the function that turns
- * the page to the next one, as `nextScheme()` gives it, kept by the server.
- */
 export function useScheme(): [inUse: () => SchemeName, turn: () => void] {
   const state = usePreference(scheme);
   const inUse = () => state().value;
@@ -101,11 +98,6 @@ export function useScheme(): [inUse: () => SchemeName, turn: () => void] {
   ];
 }
 
-/**
- * Gives the language in use, the browser's until the user picks another, and the function that
- * turns the page to the next one, as `nextLanguage()` of i18n/language.ts gives it, kept by the
- * server.
- */
 export function useLanguage(): [inUse: () => LanguageName, turn: () => void] {
   return [
     language,
@@ -117,15 +109,33 @@ export function useLanguage(): [inUse: () => LanguageName, turn: () => void] {
   ];
 }
 
-/**
- * Gives the width, in CSS pixels, that the user picked for the pane `pane`, or undefined until they
- * pick one, tracked.
- */
-export function widthOf(pane: PaneName): number | undefined {
+export function nextModel(name: ModelName): ModelName {
+  return (
+    MODELS[(MODELS.indexOf(name) + 1) % MODELS.length] ??
+    /* istanbul ignore next -- a remainder of the length is an index of the list */ "session"
+  );
+}
+
+function modelIn(kept: Preferences): ModelName {
+  return kept.model ?? "session";
+}
+
+// A change of the model reaches only the workers that the mod starts after it.
+export function useModel(): [inUse: () => ModelName, turn: () => void] {
+  const inUse = () => modelIn(preferences());
+  return [
+    inUse,
+    () => {
+      const next = nextModel(modelIn(current));
+      prefer({ model: next === "session" ? undefined : next });
+    },
+  ];
+}
+
+export function widthPxOf(pane: PaneName): number | undefined {
   return preferences()[pane];
 }
 
-/** Keeps `width`, in CSS pixels, as the width that the user picked for the pane `pane`. */
-export function keepWidth(pane: PaneName, width: number): void {
-  prefer({ [pane]: width });
+export function keepWidthPx(pane: PaneName, widthPx: number): void {
+  prefer({ [pane]: widthPx });
 }

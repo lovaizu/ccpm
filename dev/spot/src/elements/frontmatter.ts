@@ -1,7 +1,6 @@
-// How the YAML front matter of a Markdown text shows, as GitHub shows it: as a table, its keys the
-// header and their values the one row under it, a list or a mapping in a value as a table of its
-// own. The YAML reader is fetched only once a text starts with front matter, as it's larger than
-// the rest of the page's Markdown.
+// How the YAML front matter of a Markdown text shows, as GitHub shows it. The YAML reader is
+// fetched only once a text starts with front matter, as it's larger than the rest of the page's
+// Markdown.
 import type { Element, ElementContent } from "hast";
 import { createSignal } from "solid-js";
 
@@ -11,11 +10,6 @@ type Reader = (source: string) => unknown;
 const [reader, setReader] = createSignal<Reader>();
 let fetching = false;
 
-/**
- * Gives, tracked, the function that reads YAML into its values, or undefined until it has come,
- * where `text` starts with front matter, fetching it the first time one does; or undefined, at no
- * cost, where it starts with none.
- */
 export function yamlReaderOf(text: string): Reader | undefined {
   if (!FRONT_MATTER.test(text)) return undefined;
   if (!fetching) {
@@ -62,10 +56,6 @@ function tableOf(mapping: Record<string, unknown>): Element {
   ]);
 }
 
-/**
- * Gives the table of `source`, the YAML of front matter, read by `read`, as GitHub shows it, or
- * undefined where it isn't a mapping, or isn't YAML that `read` reads.
- */
 export function frontMatterTableOf(source: string, read: Reader): Element | undefined {
   let value: unknown;
   try {

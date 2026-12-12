@@ -3,7 +3,6 @@ import { expect, mock, test } from "bun:test";
 import { createRoot, flush } from "solid-js";
 import chromium from "../../recorded/chromium-159.json";
 
-// The grammar's module, which the browser fails to import once the server has stopped.
 mock.module("shiki/langs/diff.mjs", () => {
   const error = chromium.errors["a module of the page imported with the server stopped"];
   throw new TypeError(error.message);

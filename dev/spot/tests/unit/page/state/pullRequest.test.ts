@@ -10,7 +10,6 @@ import { withResult } from "../results";
 const BASE = "0123456789abcdef0123456789abcdef01234567";
 const TREE = idOf("POST /api/commands, tree");
 
-// A change to a file has the page read the pull request again.
 function changed(): void {
   markChanged("src/pr.ts");
   flush();

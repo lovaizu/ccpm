@@ -1,5 +1,5 @@
-"""Decides steering's command line: its subcommands, what each takes and prints, and the exit code
-by which whoever ran it reads its result."""
+"""steering's command line, by which the orchestrator writes where the work stands and reads
+what's due."""
 
 from __future__ import annotations
 
@@ -27,34 +27,8 @@ usage: steering aim <work>   (the aim on stdin)
 def main(
     argv: Sequence[str], cwd: str, plugin_root: str, stdin: Callable[[], str], host: Host
 ) -> Answer:
-    """The exit code, stdout, and stderr of `steering` with the arguments, from the folder `cwd`,
-    with rn's folder at `plugin_root`, what it's given on stdin read by `stdin`, which `aim`
-    and `start` of a Fix read, and git reached through `host`. Each writes the steering alone, as
-    the orchestrator commits and pushes the work at each role's end and at each other end of a
-    purpose.
-
-    - `aim <work>`: takes the aim on stdin, in the form of `aim.schema.json`, into the steering
-      as `record.taken_in` makes it, the steering made where the work has none yet, adds each
-      task it closes to the closed tasks as `closed.added` does, and gives 0 printing what's due.
-    - `start <work> <id>`: starts the task's next role as `start.started` does, writing the
-      steering where it changes, and gives 0 printing the line that gives the role.
-    - `mark <work> <stage>`: marks the stage that the target reached as `record.marked` does, and
-      gives 0 printing what's due. The hand-over, `trying`, and the end, `inspected`, take no
-      `TODO(rn@ccpm):` left of what the work makes, as `todo.left` finds them, as each is a part
-      still to make.
-    - `due <work>`: gives 0 printing each line that `due.due` gives, a line each.
-
-    Each first brings the work's records written by another version of rn into this rn's, as
-    `_aligned` does, so that no step meets a record of another form part way, and reads the
-    steering and the closed tasks in this rn's words, as `older.read` does.
-
-    `<work>` is the work's folder, as `place.of_folder` takes it. 1 with `steering: <what's wrong>`,
-    changing nothing, where the input is Wrong: a result or a steering that's missing, isn't JSON,
-    or leaves its schema, naming each place, an aim that isn't JSON or leaves its schema, or an aim
-    or a mark that `record` refuses, a hand-over or an end with a TODO left, naming each, or a
-    start that `start` refuses, and where something is Missing; 2 with the usage where the
-    arguments are other than these.
-    """
+    """No subcommand commits or pushes, as the orchestrator does so at each role's end and at each
+    other end of a purpose."""
     if not argv or argv[0] not in _SUBCOMMANDS or len(argv) != _SUBCOMMANDS[argv[0]][1]:
         return 2, "", USAGE
     aligned = answered("steering", lambda: _aligned(of_folder(cwd, argv[1]), plugin_root))
@@ -78,6 +52,7 @@ def main(
 
 
 def _aligned(work: WorkPlace, plugin_root: str) -> Answer:
+    """So that no step meets a record that another rn wrote in another form part way."""
     if not os.path.isfile(work.steering):
         return 0, "", ""
     schemas = os.path.join(plugin_root, "domain", "schemas")
@@ -171,6 +146,7 @@ def _lines(lines: list[str]) -> str:
     return "".join(f"{each}\n" for each in lines)
 
 
+# The stages that claim each part made, which a part still marked to make belies.
 _MADE = {"trying", "inspected"}
 _SUBCOMMANDS: dict[str, tuple[Callable[[WorkPlace, list[str], str], Answer], int]] = {
     "aim": (_due, 2),

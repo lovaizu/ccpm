@@ -1,7 +1,3 @@
-// How the page is built: Solid in client mode, with the routes of src/routes/ and Tailwind's
-// classes, into the plugin's dist/, which spot's server hands to the browser, with the licenses of
-// the packages that the page bundles and of the works that they copy in, and none of the modules
-// that a package loads only for what the page never asks of it.
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -12,7 +8,8 @@ import { defineConfig } from "vite";
 
 // Where spot's server/index.ts reads the page from.
 const DIST = "../../plugins/spot/dist";
-// The licenses of the bundled packages, in the page's folder, which Claude Code installs with it.
+// The licenses of the bundled packages go in the page's folder, as Claude Code installs it with the
+// page.
 const LICENSES = "LICENSES.md";
 // Packages that reach the page only through its CSS, which the page's JavaScript doesn't name.
 const CSS_PACKAGES = ["tailwindcss"];
@@ -25,7 +22,6 @@ const LICENSE_FILE = /^(?:licen[cs]e|copying)/i;
 // A license file named only as one, such as LICENSE or LICENSE.md, which a package may hold beside
 // another file whose name starts the same, such as cytoscape's license-update.mjs.
 const LICENSE_ONLY = /^(?:licen[cs]e|copying)(?:\.(?:md|txt))?$/i;
-// The folder of the package that holds a bundled module, its name and its scope's in the path.
 const PACKAGE_FOLDER = /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//;
 // The modules that @pierre/diffs loads only for what the page never asks of it: every grammar and
 // theme that Shiki bundles, and Shiki's engine in WebAssembly, as the page hands it its own grammars
@@ -40,12 +36,9 @@ const UNLOADED = [
   /^@pierre\/highlights\/themes\/loader$/,
   /^\.\/backends\/highlights\.js$/,
 ];
-// The start of the id of the module that stands in for each of UNLOADED.
 const UNLOADED_ID = "\0spot-unloaded:";
 // The works of other authors that a bundled package copies in, whose licenses the package's own
-// license file leaves out: the section of each, by the modules that hold it, its source, and the
-// file of its license text in licenses/. @shikijs/themes copies its Catppuccin themes from
-// Catppuccin's VS Code theme.
+// license file leaves out.
 const COPIED = [
   {
     modules: /\/@shikijs\/themes\/dist\/catppuccin-[a-z]+\.mjs$/,
@@ -56,9 +49,6 @@ const COPIED = [
   },
 ];
 
-// The text of the license file in a package's `folder`, the file named only as a license first, then
-// the first in the order of their names, whichever folder order the machine's file system gives, or
-// undefined where it holds none.
 function licenseText(folder: string): string | undefined {
   const files = readdirSync(folder)
     .filter((file) => LICENSE_FILE.test(file))
@@ -67,8 +57,7 @@ function licenseText(folder: string): string | undefined {
   return file === undefined ? undefined : readFileSync(join(folder, file), "utf-8").trim();
 }
 
-// A package's section of the licenses, as Vite writes it, from the package's `folder`, by its name
-// and version, `name@version`, as Vite orders the sections and gives each package one.
+// Keyed by `name@version`, as Vite orders the sections by it and gives each package one.
 function licenseSection(folder: string): [string, string] {
   const { name, version, license } = JSON.parse(
     readFileSync(join(folder, "package.json"), "utf-8"),
@@ -106,7 +95,6 @@ export default defineConfig({
       },
     },
     {
-      // A module of UNLOADED, imported from @pierre/diffs, which fails where it's ever loaded.
       name: "spot:diffs-unloaded",
       enforce: "pre",
       resolveId(id, importer) {

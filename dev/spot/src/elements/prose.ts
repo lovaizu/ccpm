@@ -1,10 +1,8 @@
 // How each element of rendered Markdown looks, in each of its two looks: a document, as a file of
-// the repository reads on GitHub, its headings at a scale of their own, a line under the first two
-// levels, and room between its blocks; and compact, as Claude Code's answers read in a thread, in
-// the chrome's type, with less room. A block keeps its room around it by its margins, which reach
-// through what the page puts around a leaf, as that holds no edge and no padding.
+// the repository reads on GitHub, and compact, as Claude Code's answers read in a thread. A block
+// keeps its room around it by its margins, which reach through what the page puts around a leaf, as
+// that holds no edge and no padding.
 
-/** The two looks of rendered Markdown. */
 export type Look = "document" | "compact";
 
 // No room after the last block of an element that holds blocks, nor before the first of the whole
@@ -82,7 +80,6 @@ const LOOKS: Record<Look, Record<string, string>> = {
   },
 };
 
-// The kinds of element that take a block's room after them.
 const BLOCKS = new Set([
   "p",
   "ul",
@@ -97,11 +94,6 @@ const BLOCKS = new Set([
   "div",
 ]);
 
-/**
- * Gives the classes of the element of the kind `kind`, its tag name or a name for one kind of it,
- * such as `p.tight`, `li.task`, `table.frame` or `alert`, in the look `look`, or "" where it takes
- * none of its own.
- */
 export function classOf(kind: string, look: Look): string {
   const room = BLOCKS.has(kind) ? LOOKS[look].block : undefined;
   return [SHARED[kind], LOOKS[look][kind], room].filter((part) => part !== undefined).join(" ");

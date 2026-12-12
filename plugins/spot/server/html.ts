@@ -7,11 +7,7 @@ import { join, posix } from "node:path";
 import { markedHtml } from "./marks";
 import { realOrRefusal, realPathOf, refusal } from "./root";
 
-/**
- * Where the HTML file and the files it loads lie: this, the key of the HTML file's folder, then
- * the path of the file from the repository's top, each part URL-encoded. Also in the page's
- * features/file/FileHtml.tsx.
- */
+/** Also in the page's features/file/FileHtml.tsx. */
 export const HTML_PATH = "/html/";
 
 // Every file that the HTML file loads is sent sandboxed, wherever the browser opens it, in the
@@ -57,21 +53,13 @@ function keyOf(folder: string, token: string): string {
   return createHmac("sha256", token).update(`html ${folder}`).digest("base64url").slice(0, 22);
 }
 
-/**
- * Gives whether `guess` is `secret`, such as a folder's key or the token, which guard.ts compares
- * too, in a time that tells nothing of how much of `secret` the guess got right.
- */
+/** So that the time of a comparison tells nothing of how much of `secret` a guess got right. */
 export function sameInConstantTime(guess: string, secret: string): boolean {
   const left = Buffer.from(guess);
   const right = Buffer.from(secret);
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-/**
- * Gives the address, from the server's top, of the HTML file at `path`, a path from the
- * repository's top, at which it loads the files of its own folder and the folders under it, by the
- * key that `token` makes for that folder. It names a file whether or not one lies there.
- */
 export function addressOf(path: string, token: string): string {
   const normal = posix.normalize(path);
   const encoded = normal.split("/").map(encodeURIComponent).join("/");
@@ -85,16 +73,6 @@ function folderOf(path: string, key: string, token: string): string | undefined 
   }
 }
 
-/**
- * Answers a request of an HTML file shown on the page for `pathname`, an address that addressOf()
- * gives or one relative to it, with the file of the repository `top` that it names, its type told
- * by its name's ending, and headers that sandbox what it runs. Refuses with 400 an address that
- * isn't URL-encoded, with 403 one that its key doesn't let in, such as a file above the folder of
- * the HTML file that the key is for, or one that leads out of that folder or the repository, by
- * `..` or a link, and with 404 one that names no file, each with a text that says why. An HTML file
- * comes with MARK of marks.ts in each start tag and the script of picker.ts first, its element
- * carrying the file's source as it was read.
- */
 export function htmlFileOf(pathname: string, top: string, token: string): Response {
   const [first, ...parts] = pathname.slice(HTML_PATH.length).split("/");
   const key = first ?? /* istanbul ignore next -- split gives one part at least */ "";

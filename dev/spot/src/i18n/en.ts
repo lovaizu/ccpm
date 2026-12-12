@@ -1,10 +1,7 @@
 // The words that spot's page shows in English, each under the part of the page that shows it, and
 // the form that the words of every other language take.
 
-/**
- * The words of the page in English. A word that names something, such as a count or a place, is a
- * function of it.
- */
+/** A word that names something, such as a count or a place, is a function of it. */
 const en = {
   files: {
     label: "Files",
@@ -32,6 +29,11 @@ const en = {
     scheme: (inUse: string, next: string) => `Scheme: ${inUse} (click for ${next})`,
     language: (inUse: string, next: string) => `Language: ${inUse} (click for ${next})`,
     languageCode: "EN",
+    model: (inUse: string, next: string) => `Workers' model: ${inUse} (click for ${next})`,
+    session: "Session",
+    opus: "Opus",
+    sonnet: "Sonnet",
+    haiku: "Haiku",
     mode: "Files shown",
     local: "Local",
     pr: "PR",
@@ -147,17 +149,19 @@ const en = {
   },
   thread: {
     on: (place: string) => `Thread on ${place}`,
-    interrupted: "You stopped Claude Code's work on this.",
+    stopped: "You stopped Claude Code's work on this.",
     failed: (why: string) => `Claude Code couldn't finish this. ${why}`,
     sendAgain: "Send again",
     sendingAgain: "Sending again",
-    working: "Claude Code is working on it",
-    waiting: "Claude Code is busy. It takes this when it's done.",
-    taken: "Received. Claude Code takes it next.",
     stop: "Stop",
     stopping: "Stopping",
     resolve: "Resolve",
     resolving: "Resolving",
+  },
+  state: {
+    waiting: "Waiting",
+    doing: "Doing",
+    done: "Done",
   },
   choice: {
     card: "Claude Code's question",
@@ -166,7 +170,6 @@ const en = {
     unknown: "I don't know",
     send: "Send answer",
     sending: "Sending answer",
-    closed: "The question closed without an answer.",
   },
   permission: {
     card: "Claude Code's permission request",
@@ -209,11 +212,7 @@ const en = {
   },
 };
 
-/**
- * The words of the page in one language: every word that the English holds, under the same key,
- * each a string, or a function of what the English one takes, so that a word left out, or one more,
- * fails the type check.
- */
+/** So that a word left out of another language, or one more, fails the type check. */
 export type Messages = typeof en;
 
 export default en;

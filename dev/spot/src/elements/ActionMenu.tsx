@@ -1,17 +1,10 @@
-// How a menu of actions looks that opens under what it's about, each action its name, as UI SDK's
-// menu does.
+// How a menu of actions looks, as UI SDK's menu does.
 import type { JSX } from "@solidjs/web";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/solid/menu";
 import { For } from "solid-js";
 
-/** An action of the menu: its `value` and its `name`. */
 export type Action = { value: string; name: string };
 
-/**
- * A button showing `children`, named by `label` to screen readers, that opens a menu of `actions`
- * under it. Choosing one calls `onChoose` with its value and closes the menu. While `disabled` is
- * true, the actions show but run nothing.
- */
 export default function ActionMenu(props: {
   label: string;
   actions: readonly Action[];

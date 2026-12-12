@@ -1,6 +1,3 @@
-// How the page shows a Markdown file picked, and in PR mode its diff: rendered as written, until
-// the user turns translation on, which the rendered view alone offers, and as written again once
-// they switch between the file and its diff.
 import { asked, idOf, reply, replyWithId, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
@@ -21,12 +18,11 @@ async function after(act: () => void): Promise<void> {
   flush();
 }
 
-// The ids that the server gives the commands of the first and the second translation.
 const FIRST = "00000000-0000-4000-8000-000000000001";
 const SECOND = "00000000-0000-4000-8000-000000000002";
 
-// The file's text: a heading and a paragraph in Japanese, each other in the diff than in the file,
-// as the page asks for each block's translation once while the test's file runs.
+// The diff's blocks differ from the file's, as the page asks for each block's translation once
+// while the test's file runs.
 const TEXT = "# 見出し\n\n段落です。\n";
 const CHANGED = "# 変えた見出し\n\n足した段落です。\n";
 
@@ -96,7 +92,7 @@ function translations(): unknown[] {
     .map((body) => body.params.text);
 }
 
-// The translations asked for come, so that none waits into the next case.
+// So that no translation waits into the next case.
 function answer(): void {
   settleResult(FIRST, { text: "Heading" });
   settleResult(SECOND, { text: "A paragraph." });

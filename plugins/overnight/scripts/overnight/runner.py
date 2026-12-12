@@ -23,10 +23,6 @@ _LOOK_AGAIN = timedelta(minutes=1)
 def startable(
     entries: list[queue.Entry], jobs: int, running: list[queue.Entry], now: datetime
 ) -> list[queue.Entry]:
-    """The works of `entries` that start at `now` beside `running`, the works that run, in the
-    order added: each whose start time has come by `now`, and in whose folder neither a running
-    work nor one picked before it runs, so that no running work starts again, until `jobs` works
-    run. Gives [] where `jobs` or more run."""
     picked: list[queue.Entry] = []
     dirs = {entry.work.dir for entry in running}
     for entry in entries:
@@ -41,18 +37,6 @@ def startable(
 def run(
     clock: work.Clock, carrying: Callable[[list[str]], None] = lambda record_dirs: None
 ) -> None:
-    """Runs the queue where no other runner runs it, else returns at once and runs nothing: carries
-    by work.carry with `clock`, each in a thread of its own, the works that startable gives, by the
-    queue's count, as the queue holds it each time the runner looks, and drops each from the queue
-    once it has ended, done or failed, until the queue holds no work. Looks at the queue again as
-    soon as a work ends, at the next start time, or a minute after it looked, whichever comes
-    first, so that a work added meanwhile that can start now starts within a minute. Calls
-    `carrying` with the record folders of the works it carries, in the order they started, each
-    time one starts or ends. A work that has ended already, as when the queue stopped as it ended,
-    is dropped without running again. A work added at any moment before the runner finds the queue
-    empty runs, and one added after it has a new runner run it, as the runner lets go of its lock
-    before another holder can get the queue. Returns once the carrying of each work has
-    returned."""
     # The lock is let go of by hand, not by a `with`, as the runner lets go of it inside the held
     # queue, below.
     lock = open(os.path.join(record.folder(), _LOCK), "a", encoding="utf-8")  # noqa: SIM115
@@ -78,7 +62,7 @@ def run(
                 lock.close()
                 break
             wait = _until_next_look(held.entries, carriers.running(), now)
-        clock.wait(carriers.ended, wait.total_seconds())
+        clock.wait_seconds(carriers.ended, wait.total_seconds())
 
 
 class _Carriers:
@@ -108,7 +92,6 @@ class _Carriers:
         return list(self._carried)
 
     def over(self, entry: queue.Entry) -> bool:
-        # A carried work counts until its carrying returns, though its state says it has ended.
         return entry.record_dir not in self._carried and record.read(entry.record_dir).ended
 
     def _carry(self, entry: queue.Entry) -> None:
@@ -127,9 +110,8 @@ def _until_next_look(
 
 
 def main() -> None:
-    """Runs the queue, as the command's own process for it does, with the system's clock, and with
-    the process's errors written to the log of each work it carries, as the README promises the
-    morning's state and log."""
+    """The process's errors go to the logs of the works it carries, as no one reads the stderr of
+    the process that the command starts."""
     run(work.Clock(), _errors_to_logs)
 
 

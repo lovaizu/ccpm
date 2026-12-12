@@ -13,8 +13,7 @@ function namingWords(words: object, under = ""): Array<[string, (...args: never[
   );
 }
 
-// What each naming word is called with in these cases: a number, a second number, then a third
-// as true, as English and Japanese name the same things.
+// One set of arguments for both languages, as English and Japanese name the same things.
 const ARGS = [7, 9, true] as const;
 
 test.each([
@@ -84,5 +83,19 @@ test("Given threads beyond an arrow with a new answer and without, when the arro
     "前のスレッド（上に 2 件、新しい回答あり）",
     "次のスレッド（下に 3 件）",
     "次のスレッド（下に 3 件、新しい回答あり）",
+  ]);
+});
+
+test("Given words to turn to in Latin letters and in Japanese, when the Japanese buttons are named, then only the Latin ones are set off by spaces", () => {
+  expect([
+    ja.header.model("セッション", "Opus"),
+    ja.header.model("Haiku", "セッション"),
+    ja.header.language("日本語", "English"),
+    ja.header.scheme("ライト", "ダーク"),
+  ]).toEqual([
+    "ワーカーのモデル: セッション（クリックで Opus に切り替え）",
+    "ワーカーのモデル: Haiku（クリックでセッションに切り替え）",
+    "言語: 日本語（クリックで English に切り替え）",
+    "配色: ライト（クリックでダークに切り替え）",
   ]);
 });

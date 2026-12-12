@@ -1,33 +1,17 @@
-// How spot meets the Claude Code session: the tools of /spot:up and /spot:dn, the server's start
-// again as the session resumes, and the way each command, prompt, and answer to a card of the page
-// goes to the session, each subagent's report goes back to it, the page's stop of a thread's work
-// ends that work, and each prompt's progress, questions to choose, permission requests, and answer
-// or failure go back to the server.
-import type {
-  AgentReportInput,
-  AgentSpawnArgs,
-  AgentSpawnInput,
-  EngineInterface,
-  HttpResponse,
-  ModelForkResult,
-  PromptSubmitResult,
-  Register,
-  Timer,
-  TurnCompleteInput,
-} from "claude-code";
-import type { Answers } from "../server/choice";
+// How spot meets the Claude Code session.
+import type { AgentReportInput, EngineInterface, HttpResponse, Register, Timer } from "claude-code";
 import { isEveryAddress } from "../server/every";
+import { WrongMessage } from "../server/message";
 import { isDecision, type Decision, type PermissionRequest } from "../server/permission";
 import type { Session } from "../server/session";
-import type { Ending, Progress as ThreadProgress } from "../server/thread";
-import { Changes, isChange } from "./changes";
-import { idOfPrompt, reportText, routeOf, type Params } from "./commands";
-import { HANDOFF } from "./handoff";
+import type { Ending, State as Stand } from "../server/thread";
+import { routeOf, type Asked, type Params } from "./commands";
 import { headerOf } from "./header";
-import { interimAsk, interimText } from "./interim";
 import { isPublished } from "./published";
 import { keepServed, takeServed, type Served } from "./resume";
+import { THREAD_DESCRIPTION, THREAD_INPUT, saidOf, type Said } from "./said";
 import { addressOf, startResultOf, judgmentOf, type Judgment } from "./sandbox";
+import { Workers } from "./workers";
 
 const PULL_MS = 250;
 // The host that the mod's requests name; the Unix socket, not the name, reaches the server.
@@ -38,7 +22,7 @@ const NO_INPUT = { type: "object", properties: {}, additionalProperties: false }
 // terminal's dialog.
 const PERMISSION_WAIT_MS = 600_000;
 const DENIED = "The user denied this on spot's page.";
-const STOPPED = "The user stopped this work on spot's page.";
+const WORKER = "spot:worker";
 
 type Running = {
   served: Served;
@@ -50,10 +34,27 @@ type Running = {
 };
 // Also in the server, as server/relay.ts's Command.
 type Command = { id: string; command: string; params: Params };
-type Progress = Exclude<ThreadProgress, "taken">;
 
-// 128 random bits in URL-safe Base64 without padding, 22 characters, as server/settings.ts checks
-// and the page's api/token.ts reads.
+type Call = {
+  id: string;
+  agentId: string;
+  tool: string;
+  input: Record<string, unknown>;
+  settled: Promise<void>;
+};
+
+type PermissionEnded = { id: string; request: string };
+
+type State = {
+  running?: Running;
+  session: Session;
+  isPulling: boolean;
+  workers: Workers<Asked>;
+  calls: Set<Call>;
+  permissionsEnded: PermissionEnded[];
+};
+
+// In the form that server/settings.ts checks and the page's api/token.ts reads.
 function newToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return btoa(String.fromCharCode(...bytes))
@@ -90,56 +91,13 @@ function serve(
   });
 }
 
-type Taken = { submitted: true } | { error: string };
-type Waiting = { id: string; text: string; command: string; taken: (result: Taken) => void };
-
-type Ended = { id: string; answers?: Answers };
-
-type PermissionEnded = { id: string; request: string };
-
-type Call = {
-  id: string;
-  agentId?: string;
+function inputOf(e: {
   tool: string;
-  input: Record<string, unknown>;
-  settled: Promise<void>;
-};
-
-type HeldChange = { id: string; spawn: AgentSpawnArgs };
-
-type State = {
-  running?: Running;
-  session: Session;
-  isPulling: boolean;
-  waiting: Waiting[];
-  inSession?: string;
-  prompts: Map<string, string>;
-  turns: Map<string, string>;
-  handed: Set<string>;
-  answering: Map<string, string>;
-  changes: Changes<HeldChange>;
-  isStartingChange: boolean;
-  asking: Map<string, (answers: Answers | undefined) => void>;
-  ended: Ended[];
-  calls: Set<Call>;
-  permissionsEnded: PermissionEnded[];
-};
-
-// The spawn that the mod refuses for a change that waits, as the session's Agent call reads it.
-const HELD =
-  "spot holds this change until the change before it ends, as changes run one at a time in the order they came, and then starts it; its report comes to you as any subagent's does. End your turn as the comment's instructions say, saying it waits behind an earlier change.";
-
-function hasStarted(state: State, id: string): boolean {
-  return [...state.turns.values()].includes(id);
-}
-
-function promptOfMainLoop(state: State): string | undefined {
-  const id = state.inSession;
-  return id !== undefined && hasStarted(state, id) ? id : undefined;
-}
-
-function promptOfLoop(state: State, agentId: string | undefined): string | undefined {
-  return agentId === undefined ? promptOfMainLoop(state) : state.answering.get(agentId);
+  tool_use_id: string;
+  agentId?: string;
+}): Record<string, unknown> {
+  const { tool: _, tool_use_id: __, agentId: ___, ...input } = e;
+  return input;
 }
 
 function sameInput(one: Record<string, unknown>, other: unknown): boolean {
@@ -148,9 +106,8 @@ function sameInput(one: Record<string, unknown>, other: unknown): boolean {
   return sorted(one) === sorted(Object(other));
 }
 
-// The server answers with the page's decision, or with none where the request was settled
-// elsewhere. The engine counts no time of a hook's call of $ against the hook's budget, as it would
-// a wait of the hook's own.
+// The engine counts no time of a hook's call of $ against the hook's budget, as it would a wait of
+// the hook's own.
 async function askPage(
   $: EngineInterface,
   socket: string,
@@ -192,33 +149,89 @@ async function postToPage(
   }
 }
 
+function postState($: EngineInterface, state: State, id: string, stands: Stand): Promise<void> {
+  return postToPage($, state, "/states", { id, state: stands }, "where a comment stands");
+}
+
 function postEnding($: EngineInterface, state: State, id: string, ending: Ending): Promise<void> {
-  return postToPage($, state, "/answers", { id, ...ending }, "how Claude Code's work ended");
+  return postToPage($, state, "/endings", { id, ...ending }, "how a worker's work ended");
 }
 
-function postProgress($: EngineInterface, state: State, id: string, progress: Progress): void {
-  void postToPage($, state, "/progress", { id, progress }, "where a comment stands");
+async function modelOf($: EngineInterface, socket: string): Promise<{ model?: string }> {
+  const answered = await $.http.fetch(`${SOCKET_URL}/model`, { socketPath: socket });
+  const { model } = JSON.parse(answered.text) as { model?: unknown };
+  return typeof model === "string" ? { model } : {};
 }
 
-async function postInterim(
+async function spawnWorker(
   $: EngineInterface,
   state: State,
-  id: string,
-  text: string,
-): Promise<void> {
-  let forked: ModelForkResult;
+  work: Asked & { prompt: string },
+): Promise<string | undefined> {
+  const chosen = state.running === undefined ? {} : await modelOf($, state.running.socket);
+  const spawned = await $.agent.spawn({
+    subagentType: WORKER,
+    prompt: work.prompt,
+    description: `spot's comment on ${work.path ?? "no file"}`,
+    ...chosen,
+  });
+  if (spawned.agentId === undefined) return `the worker didn't start: ${spawned.deny}`;
+  state.workers.started(work, spawned.agentId);
+  return undefined;
+}
+
+// The worker's turn starts before the send resolves, so it counts as working on the reply first.
+async function sendReply(
+  $: EngineInterface,
+  state: State,
+  work: Asked & { reply: string },
+): Promise<string | undefined> {
+  const agentId = state.workers.agentOf(work.thread);
+  if (agentId === undefined) {
+    return "no worker took this thread in this session, so none goes on with what it found. Send the reply as a new comment.";
+  }
+  state.workers.started(work, agentId);
+  const sent = await $.session.send({ to: { agentId }, text: work.reply });
+  return sent.isDelivered ? undefined : `the thread's worker didn't take the reply: ${sent.reason}`;
+}
+
+async function startWork($: EngineInterface, state: State, work: Asked): Promise<void> {
+  let failed: string | undefined;
   try {
-    // No effort named, as a level other than the session's may write the whole conversation to
-    // the cache again; the question asks for haste in its place.
-    forked = await $.model.fork({ prompt: interimAsk(text) });
+    failed = "prompt" in work ? await spawnWorker($, state, work) : await sendReply($, state, work);
   } catch (error) {
-    $.ui.toast(`spot: Claude Code's quick word while it's busy failed: ${String(error)}`);
+    failed = String(error);
+  }
+  if (failed === undefined) {
+    await postState($, state, work.id, "doing");
     return;
   }
-  const interim = interimText(forked);
-  // Claude Code's own answer comes all the same.
-  if (interim === undefined) return;
-  await postToPage($, state, "/interims", { id, interim }, "Claude Code's quick word");
+  const following = state.workers.end(work);
+  await postEnding($, state, work.id, { failed: `spot: ${failed}` });
+  if (following !== undefined) await startWork($, state, following);
+}
+
+function takeWork($: EngineInterface, state: State, work: Asked): { taken: true } {
+  if (state.workers.take(work)) void startWork($, state, work);
+  return { taken: true };
+}
+
+async function dispatch($: EngineInterface, state: State, command: Command): Promise<unknown> {
+  const route = routeOf(command.command);
+  if (route === undefined) return { error: `spot: no command "${command.command}"` };
+  if (route.to === "worker") return takeWork($, state, route.work(command.params, command.id));
+  if (route.to === "slash") {
+    // Claude Code holds the command until the session is idle, as the page shows the user.
+    const ran = await $.command.run({ command: route.name });
+    return { text: ran.text ?? "" };
+  }
+  if (route.to === "model") {
+    return route.result(await $.model.complete(route.request(command.params)));
+  }
+  const ran = await $.process.run(["bun", `${$.plugin.root}/scripts/${route.script}.ts`], {
+    stdin: JSON.stringify(command.params),
+  });
+  return ran.exitCode === 0 ? JSON.parse(ran.stdout) : { error: ran.stderr.trim() };
 }
 
 function postSession($: EngineInterface, state: State): void {
@@ -244,69 +257,6 @@ async function refresh($: EngineInterface, state: State): Promise<void> {
   postSession($, state);
 }
 
-// Claude Code may take prompts queued together in one turn, where each prompt of the page needs a
-// turn and an answer of its own.
-async function submitNext($: EngineInterface, state: State): Promise<void> {
-  if (state.inSession !== undefined) return;
-  const next = state.waiting.shift();
-  if (next === undefined) return;
-  // The turn may start before the submission resolves.
-  state.inSession = next.id;
-  let submitted: PromptSubmitResult;
-  try {
-    submitted = await $.prompt.submit({ text: next.text });
-  } catch (error) {
-    state.inSession = undefined;
-    next.taken({ error: `spot: ${next.command} failed: ${String(error)}` });
-    return submitNext($, state);
-  }
-  if (submitted.drop === undefined) {
-    next.taken({ submitted: true });
-    // The submission resolves once the prompt's turn started, or once it was queued.
-    if (!hasStarted(state, next.id)) postProgress($, state, next.id, "waiting");
-    return;
-  }
-  state.inSession = undefined;
-  next.taken({ error: `spot: Claude Code didn't take the ${next.command}: ${submitted.drop}` });
-  return submitNext($, state);
-}
-
-async function dispatch($: EngineInterface, state: State, command: Command): Promise<unknown> {
-  const route = routeOf(command.command);
-  if (route === undefined) return { error: `spot: no command "${command.command}"` };
-  if (route.to === "prompt") {
-    const text = route.text(command.params, command.id);
-    state.prompts.set(command.id, text);
-    // Only while a turn runs, as an idle Claude Code takes the prompt at once.
-    if (state.session.isBusy) void postInterim($, state, command.id, text);
-    const taken = new Promise<unknown>((resolve) => {
-      state.waiting.push({ id: command.id, text, command: command.command, taken: resolve });
-    });
-    void submitNext($, state);
-    if (state.inSession !== command.id) postProgress($, state, command.id, "waiting");
-    return taken;
-  }
-  if (route.to === "slash") {
-    // Claude Code holds the command until the session is idle, as the page shows the user.
-    const ran = await $.command.run({ command: route.name });
-    return { text: ran.text ?? "" };
-  }
-  if (route.to === "agent") {
-    const spawned = await $.agent.spawn({
-      subagentType: route.agent,
-      prompt: route.text(command.params, command.id),
-    });
-    return "deny" in spawned ? { error: spawned.deny } : { agentId: spawned.agentId };
-  }
-  if (route.to === "model") {
-    return route.result(await $.model.complete(route.request(command.params)));
-  }
-  const ran = await $.process.run(["bun", `${$.plugin.root}/scripts/${route.script}.ts`], {
-    stdin: JSON.stringify(command.params),
-  });
-  return ran.exitCode === 0 ? JSON.parse(ran.stdout) : { error: ran.stderr.trim() };
-}
-
 async function runCommand(
   $: EngineInterface,
   state: State,
@@ -327,54 +277,33 @@ async function runCommand(
   });
 }
 
-// A turn or a subagent tells the page how it ended once it ends, and the mod tells it of the rest.
+// A worker that the user stops tells the page so itself as it reports.
 function stopWork($: EngineInterface, state: State, ids: string[]): void {
-  for (const [turnId, id] of state.turns) {
-    // The turn may end before the abort reaches it, which then tells the page how it ended.
-    if (ids.includes(id)) void $.turn.abort({ turnId }).catch(() => undefined);
+  for (const agentId of state.workers.agentsOn(ids)) {
+    void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
   }
-  for (const [agentId, id] of state.answering) {
-    if (ids.includes(id)) void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
-  }
-  const isStopped = (each: { id: string }) => ids.includes(each.id);
-  const reports = state.waiting.filter((each) => each.command === "report" && isStopped(each));
-  state.waiting = state.waiting.filter((each) => !reports.includes(each));
-  for (const { id } of [...state.changes.drop(isStopped), ...reports]) {
-    void postEnding($, state, id, { interrupted: true });
-  }
-  for (const id of ids) state.asking.get(id)?.(undefined);
+  for (const { id } of state.workers.drop(ids)) void postEnding($, state, id, { stopped: true });
 }
 
 // The cards' ends go to the server from here, not from the call that asked them, as the engine
-// refuses each call of a hook whose dispatch the user ended, as by closing the dialog. A subagent's
-// report waiting while Claude Code is idle goes to the session from here too, by giveReport.
+// refuses each call of a hook whose dispatch the user ended, as by closing the dialog.
 async function pull($: EngineInterface, state: State, socket: string): Promise<void> {
-  void submitNext($, state);
   if (state.isPulling) return;
   state.isPulling = true;
-  for (const ended of state.ended.splice(0)) {
-    void postToPage($, state, "/choices", ended, "how Claude Code's question ended");
-  }
   for (const ended of state.permissionsEnded.splice(0)) {
     void postToPage($, state, "/permission-ends", ended, "how a permission request ended");
   }
   try {
     const taken = await $.http.fetch(`${SOCKET_URL}/commands`, { socketPath: socket });
     for (const command of JSON.parse(taken.text) as Command[]) {
-      if (command.command === "choice") {
-        state.asking.get(command.id)?.(command.params.answers as Answers);
-      } else if (command.command === "stop") {
-        stopWork($, state, command.params.exchanges as string[]);
-      } else {
-        void runCommand($, state, socket, command);
-      }
+      if (command.command === "stop") stopWork($, state, command.params.exchanges as string[]);
+      else void runCommand($, state, socket, command);
     }
   } finally {
     state.isPulling = false;
   }
 }
 
-// An empty port of `served` has the server pick one.
 async function start($: EngineInterface, state: State, served: Served): Promise<string> {
   const hooked = await $.process.hookEnv();
   // The session's id in full would take the socket's path past the 103 bytes that
@@ -389,8 +318,8 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
       hooked.CLAUDE_PLUGIN_DATA ??
       /* istanbul ignore next -- Claude Code names each plugin's data folder */ "",
   };
-  // Settles once the server has ended, which /spot:dn waits for. Promise.withResolvers would say it
-  // in one line, but the engine's library, ES2023, has none.
+  // For /spot:dn to wait on. Promise.withResolvers would say it in one line, but the engine's
+  // library, ES2023, has none.
   let hasEnded: () => void;
   const ended = new Promise<void>((resolve) => (hasEnded = resolve));
   const page = await serve($, env, (said) => {
@@ -417,8 +346,6 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
   return url;
 }
 
-// Starts the server again on the same address, port, and token, so that the page left open links
-// to it again.
 async function startAgain($: EngineInterface, state: State, sessionId: string): Promise<void> {
   try {
     const served = await takeServed($, sessionId);
@@ -480,135 +407,27 @@ async function runStop($: EngineInterface, state: State): Promise<{ result: stri
   };
 }
 
-const TURN_FAILED = {
-  error: "spot: an error ended Claude Code's turn.",
-  refusal: "spot: the model refused to go on with the turn.",
-};
-
-function endingOf(e: TurnCompleteInput): Ending {
-  if (e.reason === "aborted") return { interrupted: true };
-  if (e.reason !== "answer") return { failed: TURN_FAILED[e.reason] };
-  return {
-    answer: e.answer === "" ? `spot: the turn ended without an answer, by ${e.reason}.` : e.answer,
-  };
+function endingOf(e: AgentReportInput): Ending | undefined {
+  if (e.status === "stopped") return { stopped: true };
+  if (e.status === "failed") return { failed: "spot: the worker that worked on it failed." };
+  return undefined;
 }
 
-function unfinishedOf(e: AgentReportInput): Ending {
-  return e.status === "stopped"
-    ? { interrupted: true }
-    : { failed: "spot: the subagent that worked on it failed." };
-}
-
-function promptOf(state: State, id: string): string {
-  return state.prompts.get(id) ?? /* istanbul ignore next -- dispatch keeps each prompt */ "";
-}
-
-// The report goes to the session in a turn of its own, after the turn under way, and that turn
-// works on the prompt as the prompt's own turn did. It waits for the end of the turn under way, or
-// else for the next pull, not submitted from the agent.report hook, as Claude Code refuses a prompt
-// submitted while that hook runs.
-function giveReport($: EngineInterface, state: State, id: string, report: string): void {
-  state.waiting.push({
-    id,
-    text: reportText(id, promptOf(state, id), report),
-    command: "report",
-    taken: (result) => {
-      if ("error" in result) void postEnding($, state, id, { failed: result.error });
-    },
+async function handOver($: EngineInterface, note: string): Promise<void> {
+  if (note.trim() === "") return;
+  const appended = await $.session.append({
+    message: { type: "user", content: [{ type: "text", text: note }] },
   });
-}
-
-async function startNextChange($: EngineInterface, state: State): Promise<void> {
-  const held = state.changes.next();
-  if (held === undefined) return;
-  state.isStartingChange = true;
-  let spawned: Awaited<ReturnType<EngineInterface["agent"]["spawn"]>>;
-  try {
-    spawned = await $.agent.spawn(held.spawn);
-  } finally {
-    state.isStartingChange = false;
+  if (appended.deny !== undefined) {
+    $.ui.toast(`spot: a worker's handover note didn't reach the session: ${appended.deny}`);
   }
-  if (spawned.agentId !== undefined) {
-    state.changes.started(spawned.agentId);
-    state.answering.set(spawned.agentId, held.id);
-    return;
-  }
-  const why =
-    spawned.deny ??
-    /* istanbul ignore next -- Claude Code starts a subagent or refuses it */ "none started";
-  await postEnding($, state, held.id, { failed: `spot: the change didn't start: ${why}` });
-  return startNextChange($, state);
 }
 
-// The Agent call's own words, for the mod to start the change with once its turn comes.
-function spawnOf(e: AgentSpawnInput): AgentSpawnArgs {
-  return {
-    prompt: e.prompt,
-    description: e.description,
-    subagentType: e.subagentType,
-    model: e.model,
-  };
-}
-
-function endedFor(
-  state: State,
-  e: TurnCompleteInput,
-): { id: string; isHanded: boolean } | undefined {
-  const id = state.turns.get(e.turnId);
-  state.turns.delete(e.turnId);
-  return id === undefined ? undefined : { id, isHanded: state.handed.delete(id) };
-}
-
-async function postTurnEnding(
-  $: EngineInterface,
-  state: State,
-  e: TurnCompleteInput,
-): Promise<void> {
-  const ended = endedFor(state, e);
-  if (ended === undefined) return;
-  const { id, isHanded } = ended;
-  if (!isHanded) {
-    await postEnding($, state, id, endingOf(e));
-    return;
-  }
-  // A note of no text the server refuses, by server/relay.ts's noteOf.
-  if (e.reason === "aborted" || e.answer.trim() === "") return;
-  await postToPage(
-    $,
-    state,
-    "/handoffs",
-    { id, handoff: e.answer },
-    "what Claude Code said as it handed the comment on",
-  );
-}
-
-/**
- * spot's mod: gives the session the tools mcp__spot__start and mcp__spot__stop, which /spot:up's
- * and /spot:dn's skills call. Once the server runs, it submits the page's prompts one at a time,
- * tells the model beside each to hand its work to a subagent in the background, runs the subagents
- * of changes one at a time in the order they came, gives each subagent's report back to the session
- * in a turn of its own that works on the prompt, and ends the work on a prompt that the page stops.
- * It posts to the server, under each prompt's id, Claude Code's quick word, where the prompt came
- * while a turn ran, where the prompt stands, each question to choose that its turns ask and how it
- * ended, each permission request that its turns and subagents make and how it ended, the page's
- * decision going back to Claude Code, the sentence a turn ended with as it handed the prompt on,
- * and the answer that the session ended a turn with, or that the turn or the subagent was
- * interrupted or failed; and posts the session as the page's header shows it. It keeps the server
- * as the session ends, and starts it again as `claude --resume` resumes that session.
- */
 export const register: Register = (on) => {
   const state: State = {
     session: { isBusy: false },
     isPulling: false,
-    waiting: [],
-    prompts: new Map(),
-    turns: new Map(),
-    handed: new Set(),
-    answering: new Map(),
-    changes: new Changes(),
-    isStartingChange: false,
-    asking: new Map(),
-    ended: [],
+    workers: new Workers(),
     calls: new Set(),
     permissionsEnded: [],
   };
@@ -626,90 +445,51 @@ export const register: Register = (on) => {
         "Stops spot's server that this session runs, for /spot:dn, and gives what /spot:dn tells the user, for /spot:dn to say in the user's language. Call it only as /spot:dn says.",
       inputSchema: NO_INPUT,
     });
+    await $.tool.register({
+      name: "thread",
+      description: THREAD_DESCRIPTION,
+      inputSchema: THREAD_INPUT,
+    });
     return next(e);
   });
 
   on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
 
-  on("prompt.submit", ($, e, next) => {
-    if (state.inSession === undefined || idOfPrompt(e.text) !== state.inSession) return next(e);
-    return next({ ...e, context: [...(e.context ?? []), HANDOFF] });
+  // Served at tool.call, ahead of the permission check, as a worker writes only to its own thread:
+  // a card that asked for each message would hold the thread silent until the user allowed it.
+  on("tool.call", { tool: "mcp__spot__thread" }, async ($, e) => {
+    const work = state.workers.workOf(e.agentId);
+    if (work === undefined) {
+      return { deny: "spot: only a worker that spot started on a comment writes to a thread." };
+    }
+    let said: Said;
+    try {
+      said = saidOf(inputOf(e));
+    } catch (error) {
+      /* istanbul ignore if -- saidOf() throws WrongMessage alone */
+      if (!(error instanceof WrongMessage)) throw error;
+      return { deny: `spot: ${error.message}` };
+    }
+    await postToPage($, state, "/messages", { id: work.id, ...said }, "a worker's message");
+    return { result: "It's in the thread." };
   });
 
-  // A subagent that the main loop starts in the turn of a prompt of the page works on that prompt,
-  // as HANDOFF asks for one for each comment that needs work; the main loop runs one turn at a
-  // time, so the turn is that of the prompt in the session, once it has started. It runs in the
-  // background, whatever the call asked, so that the next prompt goes on. A change that comes while
-  // another runs waits behind it, and the mod starts it, with this hook passing that start on.
-  on("agent.spawn", async ($, e, next) => {
-    const id =
-      e.parentAgentId === undefined && !state.isStartingChange
-        ? promptOfMainLoop(state)
-        : undefined;
-    if (id === undefined) return next(e);
-    const change = isChange(e.description);
-    if (change && !state.changes.runOrHold({ id, spawn: spawnOf(e) })) {
-      state.handed.add(id);
-      return { deny: HELD };
-    }
-    const spawned = await next({ ...e, background: true });
-    if (spawned.agentId === undefined) {
-      if (change) void startNextChange($, state);
-      return spawned;
-    }
-    if (change) state.changes.started(spawned.agentId);
-    state.handed.add(id);
-    state.answering.set(spawned.agentId, id);
-    return spawned;
-  });
-
-  // The terminal's dialog, which `next` opens, shows the question beside the page's card, and the
-  // first answer ends it: the page's, returned while `next` is pending, closes the dialog, as does
-  // the page's stop of the work. A question of a turn that the user started in the terminal has no
-  // thread, so it stays there.
-  on("tool.call", { tool: "AskUserQuestion" }, async ($, e, next) => {
-    const id = e.agentId === undefined ? promptOfMainLoop(state) : undefined;
-    if (id === undefined || state.running === undefined) return next(e);
-    await postToPage(
-      $,
-      state,
-      "/questions",
-      { id, questions: e.questions },
-      "Claude Code's question",
-    );
-    const fromPage = new Promise<Answers | undefined>((resolve) => state.asking.set(id, resolve));
-    const dialog = next(e);
-    const first = await Promise.race([
-      fromPage.then((answers) => ({ answers })),
-      dialog.then((result) => ({ result })),
-    ]);
-    state.asking.delete(id);
-    if ("answers" in first) {
-      if (first.answers === undefined) {
-        state.ended.push({ id });
-        return { deny: STOPPED };
-      }
-      state.ended.push({ id, answers: first.answers });
-      return { result: { questions: e.questions, answers: first.answers } };
-    }
-    // A dialog closed with no answer, as by Esc, gives an error in place of the answers.
-    const { result } = first;
-    const answered = result.deny === undefined && result.isError !== true;
-    state.ended.push(answered ? { id, answers: result.result.answers as Answers } : { id });
-    return result;
-  });
-
-  // Each tool call for a prompt of the page is tracked while it runs, so that a permission request
-  // finds the prompt of its call, and its card ends once the call goes on, as when the terminal's
+  // Each tool call of a worker is tracked while it runs, so that a permission request finds the
+  // comment or reply of its call, and its card ends once the call goes on, as when the terminal's
   // dialog answered first.
   on("tool.call", async ($, e, next) => {
-    const id = promptOfLoop(state, e.agentId);
-    if (id === undefined) return next(e);
-    const { tool, tool_use_id: _, agentId, ...input } = e;
+    const work = state.workers.workOf(e.agentId);
+    if (work === undefined) return next(e);
     let settle: () => void;
     const settled = new Promise<void>((resolve) => (settle = resolve));
-    const call: Call = { id, agentId, tool, input, settled };
+    const call: Call = {
+      id: work.id,
+      agentId: e.agentId as string,
+      tool: e.tool,
+      input: inputOf(e),
+      settled,
+    };
     state.calls.add(call);
     try {
       return await next(e);
@@ -719,10 +499,9 @@ export const register: Register = (on) => {
     }
   });
 
-  // A permission request of a call for a prompt of the page shows as a card in its thread. The
-  // terminal's dialog, where Claude Code shows one, stays open beside it, and the first answer
-  // counts: the page's, returned while the dialog is open, closes it. A hook beneath that decides
-  // settles the request, with no card.
+  // The terminal's dialog, where Claude Code shows one, stays open beside the card, and the first
+  // answer counts: the page's, returned while the dialog is open, closes it. A hook beneath that
+  // decides settles the request, with no card.
   on("classic.PermissionRequest", async ($, e, next) => {
     const beneath = await next(e);
     const call = [...state.calls].find(
@@ -756,45 +535,33 @@ export const register: Register = (on) => {
 
   on("turn.start", ($, e, next) => {
     if (e.agentId === undefined) setBusy($, state, true);
-    const id = e.agentId === undefined ? idOfPrompt(e.text) : undefined;
-    if (id !== undefined && id === state.inSession) {
-      state.turns.set(e.turnId, id);
-      postProgress($, state, id, "running");
-    }
     return next(e);
   });
 
-  // The report of a subagent that works on a prompt of the page goes to the session in a turn of
-  // its own, not into the turn of another prompt that runs as it comes, so that the answer the
-  // session writes of it goes to its prompt's thread. A subagent that was stopped or failed has no
-  // report to write from, so its thread shows that. Where the server no longer runs, the report
-  // goes to the main loop as Claude Code delivers it, so it isn't lost.
-  on("agent.report", async ($, e, next) => {
-    const id = state.answering.get(e.agentId);
-    if (id === undefined) return next(e);
-    state.answering.delete(e.agentId);
-    if (state.changes.isRunning(e.agentId)) void startNextChange($, state);
-    if (state.running === undefined) return next(e);
-    if (e.status === "completed") {
-      giveReport($, state, id, e.text);
-      return { consumed: "spot gives the report to the session in a turn of its own" };
-    }
-    await postEnding($, state, id, unfinishedOf(e));
-    return { consumed: "spot showed in the comment's thread how the subagent ended" };
-  });
-
-  on("turn.complete", async ($, e, next) => {
+  on("turn.complete", ($, e, next) => {
     if (e.agentId !== undefined) return next(e);
     setBusy($, state, false);
     // The turn may have checked out a branch, opened a pull request, and filled the context.
     void refresh($, state);
-    const id = state.turns.get(e.turnId);
-    await postTurnEnding($, state, e);
-    if (id !== undefined && id === state.inSession) {
-      state.inSession = undefined;
-      void submitNext($, state);
-    }
     return next(e);
+  });
+
+  // A worker's report is its handover note, which the main loop reads with its next request, so
+  // the main loop's work goes on undisturbed. The next comment or reply on the file starts once the
+  // hook has returned, as a worker takes no message sent to it while its report is under way.
+  on("agent.report", async ($, e, next) => {
+    const work = state.workers.workOf(e.agentId);
+    if (work === undefined) return next(e);
+    const following = state.workers.end(work);
+    if (following !== undefined) $.clock.after(0, () => void startWork($, state, following));
+    const ending = endingOf(e);
+    if (ending === undefined) {
+      await postState($, state, work.id, "done");
+      await handOver($, e.text);
+    } else {
+      await postEnding($, state, work.id, ending);
+    }
+    return { consumed: "spot took the worker's report for the page and the session" };
   });
 
   // In a new process, `claude --resume` of a session that ran the server starts it again. A /clear,

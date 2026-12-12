@@ -5,8 +5,8 @@ read a file, point at a spot in it, and talk about what should change there. Thi
 Anthropic's
 [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design)
 skill, says why the page looks as it does. The values are in the tokens of
-[src/App.css](src/App.css), and each part of the page is an Element of
-[src/elements/](src/elements/) built from them.
+[src/App.css](src/App.css), and each part of the page takes its look from them, in the folder of
+its layer that [README.md](README.md) names.
 
 ## Principles
 
@@ -23,14 +23,14 @@ skill, says why the page looks as it does. The values are in the tokens of
   block, a line of a code block, or a table's cell, glows faintly under the cursor, so the developer
   knows what a press picks. A press picks the unit that says one thing, such as a cell of a table,
   and the comment still names its source lines, so Claude Code finds the place. When the page copies
-  a selection, a short word says so for a second over the point where the drag ended, where the
+  a selection, a short word says so briefly over the point where the drag ended, where the
   developer's eyes are. Each thread is a card in a lane beside its element, as Google Docs keeps its
   comments, and the lane lies beside the file, not over it, so a long talk never hides what it's
   about. An HTML file keeps its clicks, so its links and a deck's slides work as in a browser, and
   **Point** in the file's header makes the next click a pick, as a browser's element picker does.
-  While it's on, the element under the pointer lights in the pink with a 2px edge, as it marks what
-  a press picks, and a pick or Esc turns it off. The threads of an HTML file lie beside the file's
-  header, as the page can't see where the frame lays out each element.
+  While it's on, the element under the pointer lights in the pink, as it marks what a press picks.
+  The threads of an HTML file lie beside the file's header, as the page can't see where the frame
+  lays out each element.
 - **The code reads as it does in the developer's editor.** The code takes the system's monospace
   face and Catppuccin's colors, Latte on a light page and Mocha on a dark one, as an editor colors
   it. The page carries only the languages common in repositories, so every copy of spot stays small.
@@ -54,21 +54,17 @@ skill, says why the page looks as it does. The values are in the tokens of
   is a dimmed one, about as light as GitHub's dark dimmed, as a lifted dark reads easier over hours
   than a near-black.
 - **The page speaks the developer's language.** Its own words come in English or Japanese, starting
-  in the browser's language. A text file is one that the page shows in plain ink rather than
-  colored as code. A Markdown file or a text file opens as written, as a developer sometimes
-  reviews a file by its exact words. **Translate** in the file's header shows a file written in the
-  other of the two in the page's language, as a developer reviews a document by its prose. Each
-  paragraph and heading shows its translation in its own place once it comes, and its words as
-  written until then, so the file reads at once and keeps its layout. Code, diagrams, formulas,
-  tables, code files, HTML files, and the Source view stay as written, as the review of them rests
-  on the exact text. While translated, a text file lies on the sheet of a document, each paragraph
-  a block that a press picks. Once Translate is off, the text file shows its lines again. Claude
-  Code's answers stay in the language of the developer's conversation, as the page only shows them.
+  in the browser's language. **Translate** in a file's header shows the file's prose in the page's
+  language, as [architecture.md](architecture.md) decides. Each paragraph and heading shows its
+  translation in its own place once it comes, and its words as written until then, so the file
+  reads at once and keeps its layout. While translated, a text file lies on the sheet of a
+  document, each paragraph a block that a press picks. Claude Code's answers stay in the language
+  of the developer's conversation, as the page only shows them.
 - **An icon button shows the state in use, and its name on hover the state that a press turns to,**
-  as the scheme's icon and the language's EN or JP do. An icon button is 32px with a 16px icon, as
-  GitHub's are, so it lines up with a button with words. The icons are Lucide's, a common open set
-  drawn in the same 24-grid lines at a 2px stroke, so each new icon matches the others without a
-  hand drawing of its own.
+  as the scheme's icon and the language's EN or JP do. An icon button takes GitHub's size, so it
+  lines up with a button with words. The icons are Lucide's, a common open set drawn in the same
+  24-grid lines at a 2px stroke, so each new icon matches the others without a hand drawing of its
+  own.
 - **The page carries no text that says what its UI already shows,** such as a tooltip on a button
   whose word names it, a line on what an item of a menu or a confirmation does, or guidance in an
   empty pane, as the UI already shows the developer what such text would say, and the text only
@@ -101,7 +97,7 @@ the pink read as one palette.
 | `raised`           | The notifications, menus, dialogs, fields, and the lane's arrows        |
 | `float`            | The cards of the lane                                                   |
 | `bubble`           | The developer's own messages                                            |
-| `ink`, `ink-muted` | Text, and the text that only helps: line numbers, hints, and quick words |
+| `ink`, `ink-muted` | Text, and the text that only helps: line numbers and hints              |
 | `rule`             | The 1px lines, and the edges of the cards                               |
 | `input`            | The edges of fields, and the border that the developer drags            |
 | `hover`            | What the pointer rests on, the open file in the tree, and quiet buttons |
@@ -109,7 +105,7 @@ the pink read as one palette.
 | `spot`, `on-spot`  | The selected numbers, the button that sends or agrees, and a new answer |
 | `mark`             | The selected lines, blocks, and cells, and the open thread's element    |
 | `focus`            | The keyboard focus                                                      |
-| `warn`             | The context used past 85%                                               |
+| `warn`             | The context used once it runs low                                       |
 | `danger`           | What failed, a caution, a closed pull request's icon, a removed block   |
 | `note`             | The alert of a note                                                     |
 | `tip`              | The alert of a tip, an open pull request's icon, and an added block     |
@@ -140,11 +136,10 @@ talk draws the eye before the field. `focus` is the darkest gray, as pink would 
   text.
 - **System monospace** sets the code, its path, and the branch, as the developer's editor does.
 
-The scale has four sizes, `body`, `small`, `code`, and `title`, and the weight alone sets a label
-apart from the text. A rendered document adds a size for its text, `document`, and three for its
-headings, near GitHub's. Kana and kanji read better with more room between lines, so its lines lie
-a little farther apart than GitHub's. KaTeX's own fonts set the math, carried with the page, as it
-loads no font from other sites.
+The scale has few sizes, and the weight alone sets a label apart from the text. A rendered document
+adds sizes for its text and its headings, near GitHub's. Kana and kanji read better with more room
+between lines, so its lines lie a little farther apart than GitHub's. KaTeX's own fonts set the
+math, carried with the page, as it loads no font from other sites.
 
 ## Layout
 
@@ -154,7 +149,7 @@ layout. The file and the lane scroll as one, so each card stays beside its eleme
 
 ```text
 +---------------------------------------------------------------------------------+
-| spot  main  PR #12                          [=====-----  420K / 1M]  [g]  [s]  |
+| spot  main  PR #12                     [=====-----  420K / 1M]  [m]  [g]  [s]  |
 +---------------+-------------------------------------+---------------------------+
 | > dev         | plugins/spot/README.md          [x] | [+]      [Clear comments] |
 | v plugins     |-------------------------------------|---------------------------|
@@ -170,8 +165,8 @@ layout. The file and the lane scroll as one, so each card stays beside its eleme
 +---------------+-------------------------------------+---------------------------+
 ```
 
-`[g]` is the language with its code, `[s]` the scheme in use, `[x]` closes the file, and `^` folds
-the open card.
+`[m]` is the workers' model, `[g]` the language with its code, `[s]` the scheme in use, `[x]`
+closes the file, and `^` folds the open card.
 
 - **The file tree counts the threads** in grays, not pink, as a thread is a place to come back to,
   not something to act on at once.

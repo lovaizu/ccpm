@@ -1,8 +1,4 @@
 // The repository's files, which the page shows as a tree, as a script of hooks/commands.ts's table.
-//
-// It writes `{ "paths": [...] }`: each file that git holds or would add, by its path from the
-// repository's top. Where git can't list them, as outside a repository, it writes why to its
-// standard error and exits with 1.
 import { rootOf } from "../server/root";
 
 const root = rootOf();

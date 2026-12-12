@@ -1,6 +1,5 @@
 // How the threads of a file, or with no file open the questions on no file, show in the lane at the
-// right of the file: each a card beside its element, at most one open, and an arrow at each edge to
-// the threads out of view that way.
+// right of the file.
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import Button from "../../elements/Button";
@@ -12,11 +11,12 @@ import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
 import Lane from "../../elements/Lane";
 import PaneHeader from "../../elements/PaneHeader";
 import { t } from "../../i18n/language";
-import { hasUnseenAnswer, resolveAll, type Thread } from "../../state/feedback";
+import { hasUnseenMessage, resolveAll, stateOfThread, type Thread } from "../../state/feedback";
 import { showError } from "../../state/notices";
 import { anchorOf, cardsOf, groupsOf, threadsOf } from "./cards";
 import { beyondOf, type View } from "./edges";
 import { nameOf } from "./place";
+import StateLabel from "./StateLabel";
 import ThreadChat from "./ThreadChat";
 
 function Row(props: { thread: Thread }) {
@@ -28,12 +28,15 @@ function Row(props: { thread: Thread }) {
       <span class="min-w-0 flex-1 truncate font-normal text-ink-muted">
         {props.thread.exchanges[0]?.comment}
       </span>
-      <Show when={hasUnseenAnswer(props.thread)}>
+      <Show when={hasUnseenMessage(props.thread)}>
         <span class="flex shrink-0 items-center gap-1 font-semibold text-spot">
           <Dot />
           {t("lane.newAnswer")}
         </span>
       </Show>
+      <span class="shrink-0 font-normal">
+        <StateLabel state={stateOfThread(props.thread)} />
+      </span>
     </span>
   );
 }
@@ -50,8 +53,6 @@ function questionOf(count: number) {
 // which takes up to 16 pixels.
 const SIDES = "pr-8 pl-3";
 
-// Where each edge of the part of the lane that shows stays as the file scrolls, the top one under
-// the lane's header, and where its arrow lies within it.
 const EDGE_PLACES = {
   top: { edge: "top-10", arrow: "top-2" },
   bottom: { edge: "bottom-0 mt-auto", arrow: "bottom-2" },
@@ -93,48 +94,38 @@ function Edge(props: {
   );
 }
 
-/**
- * Shows `threads`, the threads on the file at `path`, or the questions on no file where `path` is
- * undefined, each as a card beside the element that `elementOf` gives for it, 0 being the file's
- * header, whose top lies `topOf(element)` pixels below the lane's top. The thread `open` is open and
- * the others folded to their rows, or all folded where `open` is undefined; `form.view`, where `form`
- * is given, is a card of its own beside `form.element`, before that element's threads. A press on a
- * folded row, or on an edge's arrow for the nearest thread that way, calls `onOpen` with its thread's
- * id, and a press on the open row calls it with undefined. The header's plus calls `onPick`, and its
- * Clear comments takes every thread of the lane off the page once the user agrees.
- */
 export default function ThreadLane(props: {
   path: string | undefined;
   onPick: () => void;
   threads: Thread[];
   elementOf: (thread: Thread) => number;
-  topOf: (element: number) => number;
+  topPxOf: (element: number) => number;
   open: string | undefined;
   onOpen: (id: string | undefined) => void;
   form: { element: number; view: JSX.Element } | undefined;
 }) {
   const groups = createMemo(() =>
-    groupsOf(props.threads, props.elementOf, props.topOf, props.open),
+    groupsOf(props.threads, props.elementOf, props.topPxOf, props.open),
   );
   const cards = createMemo(() => {
     const form = props.form;
     return cardsOf(
       groups(),
-      form === undefined ? undefined : { element: form.element, top: props.topOf(form.element) },
+      form === undefined
+        ? undefined
+        : { element: form.element, topPx: props.topPxOf(form.element) },
     );
   });
-  // The edges of the part of the lane that shows, and that part, measured as the page scrolls or
-  // the window changes its size.
   let aside: HTMLElement | undefined;
   let topEdge: HTMLDivElement | undefined;
   let bottomEdge: HTMLDivElement | undefined;
-  const [view, setView] = createSignal<View>({ top: 0, bottom: 0 });
+  const [view, setView] = createSignal<View>({ topPx: 0, bottomPx: 0 });
   const measure = () => {
     if (aside === undefined || topEdge === undefined || bottomEdge === undefined) return;
     const from = aside.getBoundingClientRect().top;
     setView({
-      top: topEdge.getBoundingClientRect().top - from,
-      bottom: bottomEdge.getBoundingClientRect().bottom - from,
+      topPx: topEdge.getBoundingClientRect().top - from,
+      bottomPx: bottomEdge.getBoundingClientRect().bottom - from,
     });
   };
   onSettled(() => {
@@ -147,8 +138,7 @@ export default function ThreadLane(props: {
       window.removeEventListener("resize", measure);
     };
   });
-  const beyond = createMemo(() => beyondOf(groups(), view(), hasUnseenAnswer));
-  // The box of each element's card, by its key, to scroll to.
+  const beyond = createMemo(() => beyondOf(groups(), view(), hasUnseenMessage));
   const boxes = new Map<string, HTMLElement>();
   const reach = (group: { key: string; threads: Thread[] } | undefined) => {
     const id = group?.threads[0]?.id;

@@ -1,8 +1,6 @@
-/* The page's tokens, as dev/spot/DESIGN.md plans them: its colors by role, each with its light and
-   dark value, its type, spacing, radius, glow and motion. They replace Tailwind's own, so a class
+/* The page's tokens, as dev/spot/DESIGN.md plans them. They replace Tailwind's own, so a class
    names only a token, and UI SDK's look takes them too, beneath Tailwind's utilities, as UI SDK's
-   installation says. Which of the two values shows follows the scheme that src/state/preferences.ts
-   puts on the page. */
+   installation says. */
 @layer ui-sdk;
 
 @import "tailwindcss";
@@ -94,7 +92,6 @@
   }
 }
 
-/* The scheme that the page shows: the system's until the user picks one in the header. */
 :root,
 [data-color-scheme="system"] {
   color-scheme: light dark;
@@ -129,8 +126,8 @@
   --ui-font-mono: var(--font-mono);
 }
 
-/* A focus ring 2px wide, outside its control, in place of UI SDK's 4px one; a class of a control
-   still sets its own, as Tailwind's utilities come after this layer. */
+/* A thinner focus ring than UI SDK's 4px one; a class of a control still sets its own, as
+   Tailwind's utilities come after this layer. */
 @layer components {
   :where([data-slot]):focus-visible {
     outline-width: 2px;

@@ -1,9 +1,5 @@
 // The lines of one file of the repository, which the page shows, as a script of hooks/commands.ts's
 // table.
-//
-// It takes `{ "path": <a file's path from the repository's top> }` and writes `{ "lines": [...] }`,
-// each line without its line ending. It refuses, writing why to its standard error and exiting with
-// 1, a path that isn't a text file of at most 1 MiB inside the repository.
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { NoSuchFile, Outside, realPathOf, rootOf } from "../server/root";

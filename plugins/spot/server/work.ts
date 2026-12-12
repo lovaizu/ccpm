@@ -1,13 +1,11 @@
 // What spot keeps of the work in the repository's .spot/, so that the next run of its server goes
-// on where the user left off, and its form on disk: a .gitignore that keeps all of .spot/ out of
-// git, and state.json with the rest.
+// on where the user left off, and its form on disk.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";
 import { isObject, isText, WrongMessage } from "./message";
 import { isLines, isThread, type Lines, type Thread } from "./thread";
 
-/** The folder at the repository's top that spot keeps the work in. */
 export const WORK_FOLDER = ".spot";
 
 /**
@@ -17,8 +15,8 @@ export const WORK_FOLDER = ".spot";
 export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: string };
 
 /**
- * Where the user stands in the work, as the page tells it: the ids of the comments and replies
- * whose answers the user has seen, the path of the file picked, from the repository's top, the
+ * Where the user stands in the work, as the page tells it: the ids of the workers' messages that
+ * the user has seen, the path of the file picked, from the repository's top, the
  * card open in the lane of that file, whether a Markdown or an HTML file shows rendered, true or
  * absent, or as its source lines, false, and the mode, PR, `"pr"`, where the page shows the pull
  * request's diff, or absent where it shows the repository's files, Local.
@@ -31,7 +29,6 @@ export type View = {
   mode?: "pr";
 };
 
-/** The work as kept: the threads, in the order they were opened, and where the user stands. */
 export type Work = { threads: Thread[]; view: View };
 
 function openOf(value: unknown): Open | undefined {
@@ -50,16 +47,11 @@ function openOf(value: unknown): Open | undefined {
   );
 }
 
-/**
- * Gives where the user stands of a JSON value, `{ "seen": [<id>, ...], "picked"?: <path>, "open"?:
- * <card>, "rendered"?: <boolean>, "mode"?: "pr" }`, as the page sends it. Throws WrongMessage, naming what it
- * accepts, for any other.
- */
 export function viewOf(value: unknown): View {
   if (!isObject(value)) throw new WrongMessage("a view must be a JSON object");
   const { seen, picked, rendered, mode } = value;
   if (!Array.isArray(seen) || !seen.every(isText)) {
-    throw new WrongMessage('a view\'s "seen" must be a list of the ids of comments and replies');
+    throw new WrongMessage('a view\'s "seen" must be a list of the ids of messages');
   }
   if (picked !== undefined && !isText(picked)) {
     throw new WrongMessage(
@@ -93,10 +85,6 @@ function workOf(value: unknown): Work {
   return { threads: value.threads, view: viewOf(value.view) };
 }
 
-/**
- * Gives the work kept in `folder`'s .spot/, or no thread and no answer seen where none is kept.
- * Throws Unreadable of kept.ts, naming the file and what to do, where it can't be read.
- */
 export function readWork(folder: string): Work {
   return (
     readKept(join(folder, WORK_FOLDER, "state.json"), workOf) ?? {
@@ -106,10 +94,6 @@ export function readWork(folder: string): Work {
   );
 }
 
-/**
- * Keeps `work` in `folder`'s .spot/, in place of what it held, making the folder with its
- * .gitignore where it isn't there.
- */
 export function writeWork(folder: string, work: Work): void {
   const kept = join(folder, WORK_FOLDER);
   if (!existsSync(kept)) {

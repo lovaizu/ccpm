@@ -7,18 +7,8 @@ const MARKDOWN = /\.(?:md|markdown)$/i;
 // A browser opens a file of these extensions from the disk as HTML.
 const HTML = /\.html?$/i;
 
-/**
- * The kind of a file that the page shows as text: "markdown" and "html", which it renders; "code",
- * a file in a language that the page colors; or "text", any other.
- */
 export type FileKind = "markdown" | "html" | "code" | "text";
 
-/**
- * Gives the kind of the file at `path`: "markdown" or "html" by its extension, case aside; else
- * "code" where the page colors its language, as languageIdOf() of highlight.ts reads it from the
- * file's name; else "text", as a .txt or .log file, a file with no extension, or one in a language
- * that the page carries no grammar of.
- */
 export function kindOf(path: string): FileKind {
   if (MARKDOWN.test(path)) return "markdown";
   if (HTML.test(path)) return "html";

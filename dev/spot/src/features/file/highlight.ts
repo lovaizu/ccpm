@@ -13,7 +13,6 @@ import {
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
-/** A run of a line's text in one color and face. */
 export type Run = { text: string; style: JSX.CSSProperties };
 
 // The grammar is fetched only once a file in its language opens.
@@ -80,7 +79,6 @@ const LANGUAGES = new Map(
   ),
 );
 
-/** The theme of each scheme, by Shiki's names. */
 // Chosen for the reasons that the Color section of dev/spot/DESIGN.md gives. highlighterOf() imports
 // each by a module path that names it again.
 export const THEMES = { light: "catppuccin-latte", dark: "catppuccin-mocha" } as const;
@@ -111,10 +109,6 @@ function languageOf(path: string): Language | undefined {
   return LANGUAGES.get(name) ?? LANGUAGES.get(name.slice(name.lastIndexOf(".") + 1));
 }
 
-/**
- * Gives the id in Shiki of the language that the file at `path` is in, by its whole name, such as
- * `Dockerfile`, or else its extension, case aside, or undefined where the page carries none.
- */
 export function languageIdOf(path: string): BundledLanguage | undefined {
   return languageOf(path)?.id;
 }
@@ -149,17 +143,13 @@ function styleOf(variants: Record<keyof typeof THEMES, TokenStyles>): JSX.CSSPro
 }
 
 /**
- * Gives, for `lines()`, the lines of a file named `path()`, a function that gives the runs of the
- * line at `index`, from 0, whose text is `line`, as the file's language reads them, each colored for
- * either scheme by CSS's light-dark(). The function gives undefined, so the line shows plain, until
- * they come, for a line whose text isn't what they were read from, as once Claude Code changes it,
- * and for good where the page carries no grammar of the file's language or it doesn't load. Call it
- * where a component runs, as it reads them again on each change to `path()` or `lines()`.
+ * Called where a component runs, as it reads the runs again on each change to `path()` or
+ * `lines()`.
  */
 export function useRuns(
   path: () => string,
   lines: () => string[],
-): (index: number, line: string) => Run[] | undefined {
+): (indexFrom0: number, line: string) => Run[] | undefined {
   // The runs of the lines as last read, which the lines that Claude Code left keep while the
   // changed ones wait for their new colors.
   const [runs, setRuns] = createSignal<Run[][] | undefined>();
@@ -176,8 +166,8 @@ export function useRuns(
       };
     },
   );
-  return (index, line) => {
-    const read = runs()?.[index];
+  return (indexFrom0, line) => {
+    const read = runs()?.[indexFrom0];
     return read?.map((run) => run.text).join("") === line ? read : undefined;
   };
 }

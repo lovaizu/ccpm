@@ -166,5 +166,5 @@ Strategies:
 > - `<when>`: `During the work`, `At stages`, or `Apart from the work`, as the guide's rule of
 >   timing gives it, with why where the row changes it.
 > - `<criterion or measure>`: for a quality, what passes, as a number where it's one, as the guide
->   recommends unless the row says why not; for a benchmark, what it measures. No tool and no
->   means.
+>   recommends unless the row says why not, or the policy that sets it where a check's
+>   configuration holds the number; for a benchmark, what it measures. No tool and no means.

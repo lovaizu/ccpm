@@ -1,6 +1,5 @@
-// Which leaf blocks of Markdown are prose that the page shows translated, the Markdown of the words
-// of each as it goes to be translated, and how a translation reads as the words of its block, its
-// reference links and footnote marks as the file defines and numbers them.
+// Which leaf blocks of Markdown are prose that the page shows translated, and how a translation
+// reads as the words of its block.
 import type { ElementContent } from "hast";
 import type { Definition, FootnoteDefinition, Nodes, Root } from "mdast";
 import { gfmToMarkdown } from "mdast-util-gfm";
@@ -15,10 +14,7 @@ function markdownOf(node: Nodes): string {
 }
 
 /**
- * Gives the Markdown of the words of `leaf`, a leaf block as rendered.ts marks it, where it's a
- * paragraph or a heading whose words hold any text: its inline code, math, links, and marks
- * written out as Markdown, and none of the marks of the blocks around it, such as a quote's `>`;
- * or undefined for any other block, as code, diagrams, formulas, tables, and raw HTML stay as
+ * Only a paragraph or a heading is prose, as code, diagrams, formulas, tables, and raw HTML stay as
  * written.
  */
 export function proseOf(leaf: Leaf): string | undefined {
@@ -32,11 +28,7 @@ function definitionsIn(node: Nodes): Array<Definition | FootnoteDefinition> {
   return "children" in node ? node.children.flatMap(definitionsIn) : [];
 }
 
-/**
- * Gives the Markdown of the definitions of links and footnotes in `tree`, a tree that treeOf() of
- * leaves.ts gives, in their order down the text, each with what it holds, or "" where it holds
- * none, for wordsOf() to read a translation's reference links and footnote marks by.
- */
+/** For wordsOf() to read a translation's reference links and footnote marks by. */
 export function definitionsOf(tree: Root): string {
   const definitions = definitionsIn(tree);
   if (definitions.length === 0) return "";
@@ -44,12 +36,9 @@ export function definitionsOf(tree: Root): string {
 }
 
 /**
- * Gives the syntax tree, as treeOf() of leaves.ts gives it, whose first child is the paragraph of
- * the words of `translation`, the translation of what proseOf() gave, read with `definitions`, the
- * file's definitions as definitionsOf() gives them, so that a reference link or a footnote mark
- * that the file defines reads as one; the definitions follow it. Where the translation reads as
- * another block, such as a list, which a block of words never becomes, the paragraph holds its
- * text as it stands, alone.
+ * Read with the file's definitions, so that a reference link or a footnote mark that the file
+ * defines reads as one. A translation that reads as another block, such as a list, which a block of
+ * words never becomes, stays as its text alone.
  */
 export function wordsOf(translation: string, definitions: string): Root {
   const tree = treeOf(definitions === "" ? translation : `${translation}\n\n${definitions}`);
@@ -82,11 +71,9 @@ function marksIn(nodes: ElementContent[]): ElementContent[] {
 }
 
 /**
- * Gives `words`, the elements of a translation's words as rendered.ts renders them, with each
- * footnote mark in place of the mark of `written`, the elements of the block's words as written,
- * that marks the same footnote, the first such mark that no mark before took, so that it shows the
- * number that the file gives the footnote and the footnote leads back to it. A mark that `written`
- * has no mark left for stays as the translation's.
+ * Each footnote mark of the translation takes the place of the written one that marks the same
+ * footnote, so that it shows the number that the file gives the footnote and the footnote leads
+ * back to it.
  */
 export function footnotesKept(
   words: ElementContent[],

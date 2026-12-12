@@ -1,22 +1,25 @@
-// PR mode's golden path, on spot's real server and page in Chromium, with the double of the mod
-// replaying Claude Code's recorded replies and the double of GitHub CLI naming the pull request's
-// base branch, in each view of README.md's diff.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
-import { ADDED, PR_DIFF, PR_RENDERED, REMOVED, type StepName } from "./case";
-import { expect, expectHandoffAndAnswer, loadOf, openMarked, test, type Spot } from "./harness";
-import { replyOf } from "./recorded";
+import { ADDED, PR_DIFF, PR_RENDERED, REMOVED } from "./case";
+import {
+  addedLineOf,
+  exchangeOf,
+  expect,
+  expectDoing,
+  expectDone,
+  expectNoReload,
+  expectStand,
+  openMarked,
+  send,
+  test,
+  type Spot,
+} from "./harness";
 
 const [ON_REMOVED, ON_ADDED] = PR_DIFF.messages;
 
-/** `old` is the side of a removed line, and `new` the side of an added one. */
 type Place = { start: number; side: "old" | "new" };
 
-/**
- * `elementOf` gives the element of a commented line, beside which its thread lies, and `numberOf`
- * the number in it, which the user clicks to pick the line.
- */
 type View = {
   show: (spot: Spot, page: Page) => Promise<void>;
   elementOf: (page: Page, place: Place) => Locator;
@@ -42,8 +45,6 @@ const UNIFIED: View = {
     page.locator('[data-content] > [data-line-type="change-addition"]', { hasText: line }),
 };
 
-// The rendered diff: each line's element is the frame that carries its line, inside the run of
-// removed blocks, `<del>`, or the added block, `<ins>`, that holds it, with its number.
 const RENDERED: View = {
   show: async () => {},
   elementOf: (page, { start, side }) => {
@@ -61,9 +62,8 @@ async function offsetOf(row: Locator, line: Locator): Promise<number> {
   return card.y - number.y;
 }
 
-// A thread lies beside its line where its row's top lies within the height of the line's element
-// of its top, as the lane puts the open thread's card at its element's top, and a thread beside
-// another element lies an element's height or more away.
+// The lane puts the open thread's card at its element's top, and a thread beside another element
+// lies an element's height or more away.
 async function expectBeside(row: Locator, line: Locator): Promise<number> {
   const height = (await line.boundingBox())?.height ?? 0;
   expect(height).toBeGreaterThan(0);
@@ -71,75 +71,75 @@ async function expectBeside(row: Locator, line: Locator): Promise<number> {
   return offsetOf(row, line);
 }
 
-type Comment = {
-  place: Place & { path: string };
-  sent: (typeof PR_DIFF.messages)[number];
-  steps: readonly [StepName, StepName, StepName, StepName];
-};
+type Shown = { element: Locator; field: Locator; thread: Locator; row: Locator };
 
-async function commentIn(view: View, page: Page, spot: Spot, comment: Comment): Promise<void> {
-  const { place, sent } = comment;
-  const [press, write, prompted, answered] = comment.steps;
+function shownOf(view: View, page: Page, place: Place): Shown {
   const named = `line ${place.start} of the ${place.side} side`;
-  const element = view.elementOf(page, place);
-  const thread = page.getByRole("region", { name: `Thread on ${named}` });
-  const row = page.getByRole("button", { name: new RegExp(`^${named}`) });
-  await spot.did(press, () => view.numberOf(element, place).click());
-  await spot.did(write, async () => {
-    const field = page.getByRole("textbox", { name: `Comment on ${named}` });
-    await field.fill(sent.params.comment);
-    await field.press("Enter");
-  });
-  await spot.then(prompted, async () => {
-    const prompt = await spot.promptAt(PR_DIFF.messages.indexOf(sent));
-    expect(prompt).toMatch(
-      new RegExp(`^A comment from spot on ${place.path}, ${named} of the pull request's diff \\(`),
-    );
-    return prompt;
-  });
-  await spot.then(answered, async () => {
-    const shown = await expectHandoffAndAnswer(thread, replyOf(spot.recording, sent.name));
-    return { ...shown, offset: await expectBeside(row, element) };
-  });
+  return {
+    element: view.elementOf(page, place),
+    field: page.getByRole("textbox", { name: `Comment on ${named}` }),
+    thread: page.getByRole("region", { name: `Thread on ${named}` }),
+    row: page.getByRole("button", { name: new RegExp(`^${named}`) }),
+  };
 }
 
 async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
   const before = readFileSync(join(spot.project, ADDED.path), "utf-8").split("\n");
+  const removed = shownOf(view, page, REMOVED);
+  const added = shownOf(view, page, ADDED);
+  const onRemoved = spot.workOf(ON_REMOVED.name);
+  const onAdded = spot.workOf(ON_ADDED.name);
   await spot.did("open the page", () => openMarked(page, spot.url));
   await spot.did("switch to PR", () => page.getByRole("radio", { name: "PR" }).click());
   await spot.did("open README.md's diff", () =>
     page.getByRole("treeitem", { name: new RegExp(`^${REMOVED.path}`) }).click(),
   );
   await view.show(spot, page);
-  await commentIn(view, page, spot, {
-    place: REMOVED,
-    sent: ON_REMOVED,
-    steps: [
-      "press the removed line 10",
-      "write the comment on the removed line and send it",
-      "the comment's prompt names the removed line of the old side of the diff",
-      "the sentence that hands the comment on and the answer show in the thread beside the removed line",
-    ],
-  });
-  await commentIn(view, page, spot, {
-    place: ADDED,
-    sent: ON_ADDED,
-    steps: [
-      "press the added line 7",
-      "write the comment on the added line and send it",
-      "the comment's prompt names the added line of the new side of the diff",
-      "the sentence that hands the comment on and the answer show in the thread beside the added line",
-    ],
-  });
+  await spot.did("press the removed line 10", () =>
+    view.numberOf(removed.element, REMOVED).click(),
+  );
+  await spot.did("write the comment on the removed line and send it", () =>
+    send(removed.field, ON_REMOVED.params.comment),
+  );
+  await spot.then(
+    "the removed line's comment shows Doing, with its worker's first word, in the thread beside the line",
+    async () => {
+      const doing = await expectDoing(exchangeOf(removed.thread, 0), onRemoved);
+      return { ...doing, offset: await expectBeside(removed.row, removed.element) };
+    },
+  );
+  await spot.did("press the added line 7", () => view.numberOf(added.element, ADDED).click());
+  await spot.did("write the comment on the added line and send it", () =>
+    send(added.field, ON_ADDED.params.comment),
+  );
+  await spot.then(
+    "the added line's comment shows Waiting beside its line, while the removed line's folded row shows Doing",
+    async () => {
+      const waits = await expectStand(exchangeOf(added.thread, 0), "Waiting");
+      const works = await expectStand(removed.row, "Doing");
+      return { added: waits, removed: works, offset: await expectBeside(added.row, added.element) };
+    },
+  );
+  await spot.then(
+    "the added line's comment shows its first word and result beside its line, and Done",
+    async () => {
+      const done = await expectDone(exchangeOf(added.thread, 0), onAdded);
+      return { ...done, offset: await expectBeside(added.row, added.element) };
+    },
+  );
   await spot.then("the fix shows in the diff with no reload", async () => {
-    const fixed = replyOf(spot.recording, ON_ADDED.name).files[ADDED.path] ?? "";
-    const line = fixed.split("\n").find((each) => each !== "" && !before.includes(each)) ?? "";
-    expect(line).not.toBe("");
+    const line = addedLineOf(onAdded, ADDED.path, before);
     await expect(view.addedOf(page, line)).toHaveCount(1);
-    const load = await loadOf(page);
-    expect(load).toBe("first");
-    return { line, load };
+    return { line, load: await expectNoReload(page) };
   });
+  await spot.did("open the removed line's thread", () => removed.row.click());
+  await spot.then(
+    "the removed line's comment shows its result beside its line, and Done",
+    async () => {
+      const done = await expectDone(exchangeOf(removed.thread, 0), onRemoved);
+      return { ...done, offset: await expectBeside(removed.row, removed.element) };
+    },
+  );
 }
 
 test(PR_DIFF.title, ({ page, spot }) => reviewIn(UNIFIED, page, spot));

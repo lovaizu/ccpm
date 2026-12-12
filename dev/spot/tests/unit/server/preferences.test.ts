@@ -18,8 +18,27 @@ beforeEach(() => {
 
 test("Given every preference, when preferencesOf reads them, then it gives each", () => {
   expect(
-    preferencesOf({ scheme: "dark", language: "ja", files: 240, lane: 320.5, extra: 1 }),
-  ).toEqual({ scheme: "dark", language: "ja", files: 240, lane: 320.5 });
+    preferencesOf({
+      scheme: "dark",
+      language: "ja",
+      files: 240,
+      lane: 320.5,
+      model: "sonnet",
+      extra: 1,
+    }),
+  ).toEqual({ scheme: "dark", language: "ja", files: 240, lane: 320.5, model: "sonnet" });
+});
+
+test("Given the workers' model haiku, when preferencesOf reads it, then it gives haiku", () => {
+  expect(preferencesOf({ model: "haiku" })).toEqual({ model: "haiku" });
+});
+
+test("Given the workers' model named by a full id, when preferencesOf reads it, then it refuses, naming the aliases and the session's model", () => {
+  expect(thrown(() => preferencesOf({ model: "claude-opus-5-5" }))).toEqual({
+    type: WrongMessage,
+    message:
+      'the preference "model" must be "opus", "sonnet", or "haiku", or left out for the session\'s model',
+  });
 });
 
 test("Given no preference, when preferencesOf reads them, then it gives none", () => {

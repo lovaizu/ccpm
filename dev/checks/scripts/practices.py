@@ -1,7 +1,4 @@
-"""Checks each of rn's best practices against its schema,
-`dev/rn/best-practice.schema.json`. Run it from the top of the repository as
-`python3 dev/checks/scripts/practices.py <best practice json>...`. It gives 0, or 1 where it names
-a fault, and 2 with its usage where it gets no file. It's ccpm's own tooling, kept out of rn's
+"""Holds each of rn's best practices to its schema. It's ccpm's own tooling, kept out of rn's
 folder, as no run of rn checks the form of rn's own best practices."""
 
 from __future__ import annotations
