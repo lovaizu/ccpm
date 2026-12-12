@@ -53,21 +53,23 @@ what the real thing gave, and each record file names the real thing it comes fro
 that made it:
 
 - [unit/hooks/engine.ts](unit/hooks/engine.ts), Claude Code's engine that the mod runs in, from
-  [claude-code-2.1.334.json](unit/hooks/recorded/claude-code-2.1.334.json), for a question to
-  choose, from [claude-code-2.1.337.json](unit/hooks/recorded/claude-code-2.1.337.json), for a
-  permission request, from [claude-code-2.1.341.json](unit/hooks/recorded/claude-code-2.1.341.json),
-  and for a turn aborted and a subagent stopped, from
-  [claude-code-2.1.341-stop.json](unit/hooks/recorded/claude-code-2.1.341-stop.json).
+  [claude-code-2.1.334.json](unit/hooks/recorded/claude-code-2.1.334.json), for a permission
+  request, from [claude-code-2.1.341.json](unit/hooks/recorded/claude-code-2.1.341.json), for a
+  subagent stopped, from
+  [claude-code-2.1.341-stop.json](unit/hooks/recorded/claude-code-2.1.341-stop.json), and for spot's
+  worker, its tool, its handover note, and a reply sent to it, from
+  [claude-code-2.1.345.json](unit/hooks/recorded/claude-code-2.1.345.json).
 - [unit/page/browser.ts](unit/page/browser.ts), the browser's requests to spot's server, from
   [spot-server-0.1.0.json](unit/page/recorded/spot-server-0.1.0.json), from
   [spot-server-0.2.0-html-view.json](unit/page/recorded/spot-server-0.2.0-html-view.json) for the
   HTML view, from
-  [spot-server-0.2.0-choices.json](unit/page/recorded/spot-server-0.2.0-choices.json) for the card
-  for Claude Code's choices, from
   [spot-server-0.2.0-permissions.json](unit/page/recorded/spot-server-0.2.0-permissions.json) for
   the card for its permission requests, from
   [spot-server-0.2.0-stop.json](unit/page/recorded/spot-server-0.2.0-stop.json) for the stop of a
-  thread's work, and from [chromium-159.json](unit/page/recorded/chromium-159.json).
+  thread's work, from
+  [spot-server-0.3.0-workers.json](unit/page/recorded/spot-server-0.3.0-workers.json) for the
+  threads with the workers' states and messages, and from
+  [chromium-159.json](unit/page/recorded/chromium-159.json).
 - [unit/scripts/gh.ts](unit/scripts/gh.ts), the `gh` that `scripts/pr.ts` runs to learn the pull
   request's base branch, from [gh-2.105.0.json](unit/scripts/recorded/gh-2.105.0.json). Where the
   case's Given names a gh that never answers, or none on the `PATH`, the double stands in for that
@@ -77,14 +79,11 @@ A case whose Given names what the real thing never gives, such as `gh` output th
 request, or an event that spot's server checks before it sends, changes only that field of a
 record, by the double's `answerWith` or `replyChanged`.
 
-Two doubles stand in for parts of spot that no test can load unchanged:
-
-- In [register-agent.test.ts](unit/hooks/register-agent.test.ts), the command table routes a
-  comment to a plugin's agent, as no command of spot's table takes the mod's agent route yet.
-- In [router.test.ts](unit/page/router.test.ts), `virtual:file-routes` holds the routes that
-  filesystem-routing's own scanner reads from `src/routes/`, and each page's module stands in by a
-  page that names its file, as only Vite's plugin serves a route's module, by the query of its
-  address.
+One double stands in for a part of spot that no test can load unchanged: in
+[router.test.ts](unit/page/router.test.ts), `virtual:file-routes` holds the routes that
+filesystem-routing's own scanner reads from `src/routes/`, and each page's module stands in by a
+page that names its file, as only Vite's plugin serves a route's module, by the query of its
+address.
 
 Where happy-dom, the browser that the page's tests run in, departs from the HTML standard on a
 point that a case rests on, the case puts the standard's way back for that point alone, naming its

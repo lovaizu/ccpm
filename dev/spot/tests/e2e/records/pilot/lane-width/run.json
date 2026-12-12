@@ -4,10 +4,10 @@
  "bun": "1.4.5",
  "playwright": "1.65.2",
  "chromium": "159.0.8154.6",
- "claudeCode": "2.1.341",
+ "claudeCode": "2.1.345",
  "model": "claude-opus-5-5",
  "start": {
-  "head": "b00d9db62a9af4f6ba34431cdaecb3f6c06ecfa3",
+  "head": "456b8e083444b73c48e6b5c9d9d45d8b9b6a9fdc",
   "isClean": true,
   "isWorkKept": false
  },

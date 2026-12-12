@@ -1,29 +1,21 @@
-// How a thread shows in its open card in the lane: a chat of the user's comments and replies and of
-// Claude Code's words and questions on each, and the field to reply in.
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  For,
-  Match,
-  onSettled,
-  Show,
-  Switch,
-} from "solid-js";
+// How a thread shows in its open card in the lane.
+import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
 import Markdown, { type ShowImage } from "../../elements/Markdown";
-import Spinner from "../../elements/Spinner";
+import Quote from "../../elements/Quote";
 import { t } from "../../i18n/language";
 import {
   isUnfinished,
   isWorking,
   reply,
   resolve,
-  seeAnswers,
+  seeMessages,
   sendAgain,
   stop,
   type Exchange,
+  type Message,
+  type Permission,
   type Thread,
 } from "../../state/feedback";
 import { showError } from "../../state/notices";
@@ -33,48 +25,62 @@ import ChoiceCard from "./ChoiceCard";
 import MessageForm from "./MessageForm";
 import PermissionCard from "./PermissionCard";
 import { nameOfThread } from "./place";
+import StateLabel from "./StateLabel";
 
 function Note(props: { text: string }) {
   return <p class="text-ink-muted italic">{props.text}</p>;
 }
 
-// Claude Code's words, rendered, a path in them read from the repository's top, as Claude Code
-// names a file of it: an image of the repository shown, and a link to a file of it opening that
-// file in the page.
+// A path in a worker's words is read from the repository's top, as a worker names a file that way.
 function Said(props: { text: string }) {
   const image: ShowImage = (shown) => <FileImage {...shown} />;
   return <Markdown text={props.text} image={image} files={useFileLinks()} />;
 }
 
-function Aside(props: { text: string }) {
+function Ended(props: { exchange: Exchange }) {
   return (
-    <div class="text-ink-muted">
-      <Said text={props.text} />
-    </div>
+    <>
+      <Show when={props.exchange.stopped}>
+        <Note text={t("thread.stopped")} />
+      </Show>
+      <Show when={props.exchange.failed}>
+        {(failed) => <Note text={t("thread.failed", failed())} />}
+      </Show>
+    </>
   );
 }
 
-function Answer(props: { exchange: Exchange }) {
+function Written(props: { thread: string; message: Message; isOpen: boolean }) {
   return (
-    <Switch>
-      <Match when={props.exchange.answer}>{(answer) => <Said text={answer()} />}</Match>
-      <Match when={props.exchange.interrupted}>
-        <Note text={t("thread.interrupted")} />
-      </Match>
-      <Match when={props.exchange.failed}>
-        {(failed) => <Note text={t("thread.failed", failed())} />}
-      </Match>
-      <Match when={props.exchange.progress === "running"}>
-        <Spinner label={t("thread.working")} />
-      </Match>
-      <Match when={props.exchange.progress === "waiting"}>
-        <Note text={t("thread.waiting")} />
-      </Match>
-      <Match when={props.exchange.progress === "taken"}>
-        <Note text={t("thread.taken")} />
-      </Match>
-    </Switch>
+    <>
+      {"questions" in props.message ? (
+        <ChoiceCard
+          thread={props.thread}
+          id={props.message.id}
+          questions={props.message.questions}
+          isOpen={props.isOpen}
+        />
+      ) : (
+        <Said text={props.message.text} />
+      )}
+    </>
   );
+}
+
+function inOrder(exchange: Exchange): Array<Message | Permission> {
+  const messages = exchange.messages ?? [];
+  const permissions = exchange.permissions ?? [];
+  const cardsAfter = (count: number) => permissions.filter((card) => card.after === count);
+  return [
+    ...messages.flatMap((message, count) => [...cardsAfter(count), message]),
+    ...permissions.filter((card) => card.after >= messages.length),
+  ];
+}
+
+// Changes whenever anything that the chat shows of `exchange` changes.
+function shownOf(exchange: Exchange): string {
+  const permissions = exchange.permissions?.map((permission) => permission.ended).join();
+  return `${exchange.id}:${exchange.state}:${exchange.messages?.length}:${permissions}:${exchange.stopped}:${exchange.failed ?? ""}`;
 }
 
 function SendAgain(props: { exchange: Exchange }) {
@@ -96,30 +102,12 @@ function SendAgain(props: { exchange: Exchange }) {
   );
 }
 
-/**
- * Shows `thread` as a chat: each comment and reply in the order sent, each followed by Claude Code's
- * quick word and its handoff, where they came, muted, then by each card of questions that its turns
- * asked, then by each card of a permission request that its turns and subagents made, then by its
- * answer, or that the user interrupted its work or why it failed, with a button to send it again,
- * and before that by where it stands. As `open` turns true, the page scrolls the card into view,
- * and no change to a thread scrolls the page. While `open` is true, its messages scroll within it
- * to the newest, and, while they show in the window, it counts each answer in it as seen. A reply,
- * sent as MessageForm sends, goes to the session as the thread's next prompt; Stop, there while
- * Claude Code's work in the thread runs, stops it; and Resolve takes the thread off the page, its
- * work stopped, each notifying the user of why where it fails.
- */
 export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   const [draft, setDraft] = createSignal("");
   const place = () => nameOfThread(props.thread);
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
-  const shown = () =>
-    props.open
-      ? props.thread.exchanges.map(
-          (each) =>
-            `${each.id}:${each.progress}:${each.interim ?? ""}:${each.handoff ?? ""}:${each.choices?.length}:${each.choices?.at(-1)?.ended}:${each.permissions?.map((permission) => permission.ended).join()}:${each.answer ?? ""}:${each.interrupted}:${each.failed ?? ""}`,
-        )
-      : [];
+  const shown = () => (props.open ? props.thread.exchanges.map(shownOf) : []);
   createEffect(shown, (now) => {
     if (now.length === 0) return;
     // Within the card alone, so the file beside it stays where the user left it.
@@ -135,7 +123,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   });
   const seen = () => (inView() ? shown() : []);
   createEffect(seen, (now) => {
-    if (now.length > 0) seeAnswers(props.thread);
+    if (now.length > 0) seeMessages(props.thread);
   });
   // A memo, as an effect runs each time its compute does, and `open` is read again on any thread's
   // change.
@@ -154,20 +142,33 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   return (
     <section ref={thread} aria-label={t("thread.on", place())} class="scroll-mt-12">
       <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
+        <Show when={props.thread.lines?.text}>
+          {(text) => (
+            <li class="max-w-[80%] self-end">
+              <Quote text={text()} />
+            </li>
+          )}
+        </Show>
         <For each={props.thread.exchanges}>
-          {(exchange) => (
+          {(exchange, index) => (
             <li class="flex flex-col gap-3">
               <Bubble>{exchange.comment}</Bubble>
-              <Show when={exchange.interim}>{(interim) => <Aside text={interim()} />}</Show>
-              <Show when={exchange.handoff}>{(handoff) => <Aside text={handoff()} />}</Show>
-              <For each={exchange.choices ?? []}>
-                {(choice) => <ChoiceCard id={exchange.id} choice={choice} />}
+              <For each={inOrder(exchange)}>
+                {(told) =>
+                  "request" in told ? (
+                    <PermissionCard id={exchange.id} permission={told} />
+                  ) : (
+                    <Written
+                      thread={props.thread.id}
+                      message={told}
+                      isOpen={index() === props.thread.exchanges.length - 1}
+                    />
+                  )
+                }
               </For>
-              <For each={exchange.permissions ?? []}>
-                {(permission) => <PermissionCard id={exchange.id} permission={permission} />}
-              </For>
-              <Answer exchange={exchange} />
+              <Ended exchange={exchange} />
               <SendAgain exchange={exchange} />
+              <StateLabel state={exchange.state} />
             </li>
           )}
         </For>

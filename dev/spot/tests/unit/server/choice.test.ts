@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isAnswers, isChoice, questionsIn } from "../../../../../plugins/spot/server/choice";
+import { isQuestions, questionsIn } from "../../../../../plugins/spot/server/choice";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
 
@@ -7,16 +7,17 @@ const COLOR = {
   question: "Which color do you prefer?",
   header: "Color",
   options: [
-    { label: "Red (Recommended)", description: "A warm, bold color." },
+    { label: "Red", description: "A warm, bold color." },
     { label: "Blue", description: "A cool, calm color." },
   ],
   multiSelect: false,
+  recommended: "Red",
 };
 
 const REFUSAL =
-  'a question\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false> }, each with one option or more';
+  'a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more';
 
-test("Given AskUserQuestion's questions with a preview and metadata of their own, when questionsIn reads them, then it gives each question with its text, header, options' labels and descriptions, and multiSelect alone", () => {
+test("Given questions with a preview and metadata of their own, when questionsIn reads them, then it gives each question with its text, header, options' labels and descriptions, multiSelect, and the option recommended alone", () => {
   expect(
     questionsIn([
       {
@@ -63,44 +64,25 @@ test("Given a question whose header is no text, when questionsIn reads it, then 
   });
 });
 
-test("Given an object of text, when isAnswers reads it, then they are answers", () => {
-  expect(isAnswers({ "Which color do you prefer?": "Blue" })).toBe(true);
+test("Given a question that recommends no option, when questionsIn reads it, then it refuses, naming the questions' form", () => {
+  const { recommended: _none, ...unrecommended } = COLOR;
+  expect(thrown(() => questionsIn([unrecommended]))).toEqual({
+    type: WrongMessage,
+    message: REFUSAL,
+  });
 });
 
-test("Given an object with a number in it, when isAnswers reads it, then they are no answers", () => {
-  expect(isAnswers({ "Which color do you prefer?": 1 })).toBe(false);
+test("Given a question that recommends a label that none of its options has, when questionsIn reads it, then it refuses, naming the questions' form", () => {
+  expect(thrown(() => questionsIn([{ ...COLOR, recommended: "Green" }]))).toEqual({
+    type: WrongMessage,
+    message: REFUSAL,
+  });
 });
 
-test("Given an open card, when isChoice reads it, then it is a card", () => {
-  expect(isChoice({ questions: [COLOR] })).toBe(true);
+test("Given a list of one question, when isQuestions reads it, then they are questions", () => {
+  expect(isQuestions([COLOR])).toBe(true);
 });
 
-test("Given a card ended with answers, when isChoice reads it, then it is a card", () => {
-  expect(isChoice({ questions: [COLOR], answers: { [COLOR.question]: "Blue" }, ended: true })).toBe(
-    true,
-  );
-});
-
-test("Given a card with no question, when isChoice reads it, then it is no card", () => {
-  expect(isChoice({ questions: [] })).toBe(false);
-});
-
-test("Given a card whose questions are no list, when isChoice reads it, then it is no card", () => {
-  expect(isChoice({ questions: COLOR })).toBe(false);
-});
-
-test("Given a card whose question has no options, when isChoice reads it, then it is no card", () => {
-  expect(isChoice({ questions: [{ ...COLOR, options: undefined }] })).toBe(false);
-});
-
-test("Given a card whose answers aren't text, when isChoice reads it, then it is no card", () => {
-  expect(isChoice({ questions: [COLOR], answers: { [COLOR.question]: ["Blue"] } })).toBe(false);
-});
-
-test("Given a card whose ended is false, when isChoice reads it, then it is no card", () => {
-  expect(isChoice({ questions: [COLOR], ended: false })).toBe(false);
-});
-
-test("Given a list, when isChoice reads it, then it is no card", () => {
-  expect(isChoice([COLOR])).toBe(false);
+test("Given a question alone, not in a list, when isQuestions reads it, then they are no questions", () => {
+  expect(isQuestions(COLOR)).toBe(false);
 });

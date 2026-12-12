@@ -3,7 +3,15 @@
 import { expect, test } from "bun:test";
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { GOLDEN_PATH, LANE_WIDTH, PR_DIFF, PR_RENDERED, QUESTION, type Case } from "../../e2e/case";
+import {
+  CASES,
+  GOLDEN_PATH,
+  LANE_WIDTH,
+  PR_DIFF,
+  PR_RENDERED,
+  QUESTION,
+  type Case,
+} from "../../e2e/case";
 import { CHECKS } from "../../e2e/checks";
 import { DECISION, reportOf, textOf } from "../../e2e/report";
 import { newFolder } from "../folders";
@@ -21,20 +29,12 @@ function run(records: string, name: string, played: Case = GOLDEN_PATH): string 
   return folder;
 }
 
-function asked(records: string, name: string): void {
-  run(records, name, QUESTION);
-}
-
-function reviewed(records: string, name: string): void {
-  run(records, name, PR_DIFF);
-}
-
-function rendered(records: string, name: string): void {
-  run(records, name, PR_RENDERED);
-}
-
-function dragged(records: string, name: string): void {
-  run(records, name, LANE_WIDTH);
+function oneRunOfEach(records: string): void {
+  run(records, "a");
+  run(records, "q", QUESTION);
+  run(records, "r", PR_DIFF);
+  run(records, "s", PR_RENDERED);
+  run(records, "w", LANE_WIDTH);
 }
 
 function failAt(folder: string, failed: number): void {
@@ -52,10 +52,10 @@ function failAt(folder: string, failed: number): void {
 test("Given three runs of each case that ran as meant and passed, when the report counts them, then each Then of each case holds in 3 of 3, each at its line", () => {
   const records = newFolder();
   for (const name of ["a", "b", "c"]) run(records, name);
-  for (const name of ["q-a", "q-b", "q-c"]) asked(records, name);
-  for (const name of ["r-a", "r-b", "r-c"]) reviewed(records, name);
-  for (const name of ["s-a", "s-b", "s-c"]) rendered(records, name);
-  for (const name of ["w-a", "w-b", "w-c"]) dragged(records, name);
+  for (const name of ["q-a", "q-b", "q-c"]) run(records, name, QUESTION);
+  for (const name of ["r-a", "r-b", "r-c"]) run(records, name, PR_DIFF);
+  for (const name of ["s-a", "s-b", "s-c"]) run(records, name, PR_RENDERED);
+  for (const name of ["w-a", "w-b", "w-c"]) run(records, name, LANE_WIDTH);
   const report = reportOf(records);
   expect(report.holds).toBe(true);
   expect(report.counted).toEqual([
@@ -82,7 +82,7 @@ test("Given three runs of each case that ran as meant and passed, when the repor
       values: values.map(({ step, passed }) => ({ step, passed })),
     })),
   ).toEqual(
-    [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED, LANE_WIDTH].map((played) => ({
+    CASES.map((played) => ({
       slug: played.slug,
       values: thensOf(played).map((step) => ({ step, passed: 3 })),
     })),
@@ -130,11 +130,7 @@ test("Given runs of the golden path alone, when the report counts them, then it 
 
 test("Given a run that stopped before its end beside one that passed, when the report counts them, then it counts the one and lists the other apart with where", () => {
   const records = newFolder();
-  run(records, "a");
-  asked(records, "q");
-  reviewed(records, "r");
-  rendered(records, "s");
-  dragged(records, "w");
+  oneRunOfEach(records);
   const stopped = run(records, "b");
   const { end: _end, ...ran } = JSON.parse(readFileSync(join(stopped, "run.json"), "utf-8"));
   writeFileSync(join(stopped, "run.json"), JSON.stringify(ran));
@@ -147,10 +143,10 @@ test("Given a run that stopped before its end beside one that passed, when the r
   expect(report.cases.every(({ values }) => values.every(({ passed }) => passed === 1))).toBe(true);
 });
 
-test("Given a run whose answer didn't show, when the report counts it, then that Then holds in 0 of 1 at its line, and the Thens after it are not reached", () => {
+test("Given a run whose result didn't show, when the report counts it, then that Then holds in 0 of 1 at its line, and the Thens after it are not reached", () => {
   const records = newFolder();
   failAt(run(records, "a"), 8);
-  asked(records, "q");
+  run(records, "q", QUESTION);
   const report = reportOf(records);
   expect(report.holds).toBe(false);
   expect(report.counted).toEqual(["a", "q"]);
@@ -176,22 +172,18 @@ test("Given no run, when the report counts the records, then it doesn't hold", (
 
 test("Given a run of each case that passed, when the report is written, then it states the decision, the answer, and each case's values with their places", () => {
   const records = newFolder();
-  run(records, "a");
-  asked(records, "q");
-  reviewed(records, "r");
-  rendered(records, "s");
-  dragged(records, "w");
+  oneRunOfEach(records);
   const text = textOf(reportOf(records));
   expect(text).toStartWith(`${DECISION}\nAnswer: yes`);
-  for (const played of [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED, LANE_WIDTH]) {
+  for (const played of CASES) {
     const at = text.indexOf(`${played.slug}: 1 of 1 runs counted`);
     expect(at).toBeGreaterThan(-1);
     for (const step of thensOf(played))
       expect(text.indexOf(`${step}: 1 of 1`, at)).toBeGreaterThan(at);
   }
   expect(text).toContain("  a/page.jsonl:14 passed");
-  expect(text).toContain("  q/page.jsonl:8 passed");
-  expect(text).toContain("  r/page.jsonl:13 passed");
-  expect(text).toContain("  s/page.jsonl:12 passed");
+  expect(text).toContain("  q/page.jsonl:7 passed");
+  expect(text).toContain("  r/page.jsonl:14 passed");
+  expect(text).toContain("  s/page.jsonl:13 passed");
   expect(text).toContain("  w/page.jsonl:8 passed");
 });

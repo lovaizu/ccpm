@@ -1,19 +1,11 @@
-// How a card of questions to choose shows in its thread, open and once ended.
+// How a card of questions to choose shows in its thread.
 import { createSignal, For, type ParentProps, Show } from "solid-js";
 import Button from "../../elements/Button";
 import TextField from "../../elements/TextField";
 import { t } from "../../i18n/language";
-import { choose, type Choice, type Question } from "../../state/feedback";
+import { reply, type Question } from "../../state/feedback";
 import { showError } from "../../state/notices";
-import {
-  answersOf,
-  NOTHING,
-  optionOf,
-  withOption,
-  withUnknown,
-  withWritten,
-  type Pick,
-} from "./choices";
+import { NOTHING, replyOf, withOption, withUnknown, withWritten, type Pick } from "./choices";
 
 function Tag(props: ParentProps) {
   return <span class="rounded-control bg-hover-deep px-1.5 text-small">{props.children}</span>;
@@ -33,29 +25,26 @@ function Asked(props: {
         {props.question.question}
       </legend>
       <For each={props.question.options}>
-        {(option) => {
-          const shown = () => optionOf(option.label);
-          return (
-            <label class="flex cursor-pointer gap-2">
-              <input
-                type={type()}
-                name={props.name}
-                class="mt-1 accent-spot"
-                checked={props.pick.labels.includes(option.label)}
-                onChange={() => props.onPick(withOption(props.question, props.pick, option.label))}
-              />
-              <span>
-                <span class="flex items-center gap-2">
-                  {shown().name}
-                  <Show when={shown().isRecommended}>
-                    <Tag>{t("choice.recommended")}</Tag>
-                  </Show>
-                </span>
-                <span class="block text-ink-muted">{option.description}</span>
+        {(option) => (
+          <label class="flex cursor-pointer gap-2">
+            <input
+              type={type()}
+              name={props.name}
+              class="mt-1 accent-spot"
+              checked={props.pick.labels.includes(option.label)}
+              onChange={() => props.onPick(withOption(props.question, props.pick, option.label))}
+            />
+            <span>
+              <span class="flex items-center gap-2">
+                {option.label}
+                <Show when={option.label === props.question.recommended}>
+                  <Tag>{t("choice.recommended")}</Tag>
+                </Show>
               </span>
-            </label>
-          );
-        }}
+              <span class="block text-ink-muted">{option.description}</span>
+            </span>
+          </label>
+        )}
       </For>
       <TextField
         label={t("choice.write")}
@@ -77,49 +66,28 @@ function Asked(props: {
   );
 }
 
-function Ended(props: { choice: Choice }) {
-  return (
-    <Show
-      when={props.choice.answers}
-      fallback={<p class="text-ink-muted italic">{t("choice.closed")}</p>}
-    >
-      {(answers) => (
-        <dl class="flex flex-col gap-1">
-          <For each={props.choice.questions}>
-            {(question) => (
-              <>
-                <dt class="text-ink-muted">{question.question}</dt>
-                <dd>{answers()[question.question]}</dd>
-              </>
-            )}
-          </For>
-        </dl>
-      )}
-    </Show>
-  );
-}
-
-/**
- * Shows `choice`, a card of questions that the turn of the comment or reply `id` asked. While it's
- * open, it takes the user's picks as choices.ts works them out, and Send answer sends the answers
- * once every question has one, notifying the user of why where the server refuses them, as once the
- * terminal answered first. Once ended, it shows the answers that reached Claude Code, or that the
- * question closed without one.
- */
-export default function ChoiceCard(props: { id: string; choice: Choice }) {
+export default function ChoiceCard(props: {
+  thread: string;
+  id: string;
+  questions: Question[];
+  isOpen: boolean;
+}) {
   const [picks, setPicks] = createSignal<Pick[]>([]);
-  const answers = () => answersOf(props.choice.questions, picks(), t("choice.unknown"));
-  const send = () => {
-    const chosen = answers();
-    return chosen === undefined ? undefined : choose(props.id, chosen).catch(showError);
+  const answer = () => replyOf(props.questions, picks(), t("choice.unknown"));
+  const send = async () => {
+    const text = answer();
+    if (text === undefined) return;
+    const { taken } = await reply(props.thread, text);
+    setPicks([]);
+    void taken.catch(showError);
   };
   return (
     <section
       aria-label={t("choice.card")}
       class="flex flex-col gap-4 rounded-panel border border-rule p-3"
     >
-      <Show when={props.choice.ended !== true} fallback={<Ended choice={props.choice} />}>
-        <For each={props.choice.questions}>
+      <fieldset disabled={!props.isOpen} class="contents">
+        <For each={props.questions}>
           {(question, index) => (
             <Asked
               question={question}
@@ -135,11 +103,13 @@ export default function ChoiceCard(props: { id: string; choice: Choice }) {
             />
           )}
         </For>
+      </fieldset>
+      <Show when={props.isOpen}>
         <div class="flex justify-end">
           <Button
             primary
-            disabled={answers() === undefined}
-            onClick={send}
+            disabled={answer() === undefined}
+            onClick={() => send().catch(showError)}
             pendingAnnouncement={t("choice.sending")}
           >
             {t("choice.send")}

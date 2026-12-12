@@ -1,0 +1,49 @@
+{
+  "ost": {
+    "outcome": "A developer who reviews a file on spot's page asks Claude Code about the very words they mean, without having to say in the comment which words of a line, a block, or an element they mean.",
+    "opportunities": [
+      {
+        "opportunity": "I select a few words with the mouse to ask about them, but the selection picks nothing, so my comment covers whole lines, a whole block, or a whole element, and I have to write out which words I mean.",
+        "solutions": [
+          {
+            "solution": "On any view of a file, the source, the rendered Markdown, an HTML file, or the pull request's diff, the developer selects text with the mouse and the comment form opens at once on it; the comment asks about that text alone, its prompt giving Claude Code the file's path, the line numbers, and the selected text, and its thread showing the selected text as a quote.",
+            "target": true,
+            "assumptions": [
+              "The developer selects text on a file's view only to comment on it, so the form opening at once on a selection is what they want and costs them nothing.",
+              "Claude Code answers about the selected text alone once the prompt gives the file's path, the line numbers, and the selected text.",
+              "The quote in the thread lets the developer tell later which words they asked about."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      },
+      {
+        "opportunity": "After the page reloads with a comment form open on the pull request's diff, sending the comment is refused, as the kept view drops the side of its lines (plugins/spot/server/work.ts, as on main)."
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #203.",
+    "The user checks the experience by trying it on spot's page; what logic shows, such as the file's path, the line numbers, and the selected text that reach the prompt, is held by unit tests.",
+    "A mouse selection of text opens the comment form at once, as a pick does, for the user selects text on the page only to comment on it.",
+    "A selection over several lines names its lines from the first to the last.",
+    "The thread shows the selected text as a quote, so that the developer tells later which words they asked about.",
+    "In the pull request's diff, a selection over removed and added lines names the lines of the side it starts on, as the prompt still gives the selected text whole.",
+    "spot's version stays as it is; the CHANGELOG gives the change under ## [Unreleased], as the user releases rn and spot together.",
+    "dev/spot/architecture.md keeps its own form, Components, the sequence of a comment, and Decisions, as the earlier work on PR mode decided.",
+    "The page's name of a comment's place, in the form's label and the thread's header, stays its lines alone, and the selected text shows only in its quote, as a selection may run long and the header would repeat the quote.",
+    "While a role writes code, the commits of other roles wait to be pushed with it, as the checks before a push run on the working tree and fail on half-made code; no hook is skipped.",
+    "Task 002's Round 2 holds. A test that the place's name leaves out the selected text, and a clearer refusal of text sent with no lines, stay out, as the place's name reads only the lines and the page sends a selection only with the lines it found.",
+    "Task 003's Round 1 holds. How a selection opens the form and how the quote shows get no test of their own, unit or E2E, as the user checks the experience by trying it on the page and unit tests hold the logic alone; its refactoring puts diffPicker's doc comment back above diffPicker, which the new sideOf took.",
+    "Task 004's Round 1 is made again on one finding: the frame posts a selection on any click while text stays selected, so a later click in the file, such as a deck's Next, opens the form again on the old words; only the click that ends the user's selection opens the form.",
+    "Task 004's Round 2 holds.",
+    "On a translated block, the selected text that reaches the prompt is the translated words as the page shows them, as they're what the developer asks about, and the block's source lines lead Claude Code to the words as written; architecture.md says so. Task 005's Round 2 adds it, and DESIGN.md's onSelect rule holds, as task 006 brings the diff's code to it.",
+    "Task 005's Round 2 holds.",
+    "The user asked while trying that a selection copies its text to the clipboard at once, as herdr and iTerm2 do, as the comment form takes the focus and Cmd+C from the selection no longer works, so one selection serves both copying and commenting; alike on all four views. The user then corrected it: a short notice such as Copied shows for a moment near the selection, and the earlier word of no notice is withdrawn.",
+    "Before the merge, the user asked that the whole diff be read once and that comments and documents keep only what doesn't change, the purpose, the intent, why, and the policy: comments the source already shows, long CHANGELOG explanations, and other trivial additions go. Then the branch takes the latest main and is made ready to merge, which the user does.",
+    "The user made the bar for comments and descriptions stricter: none by default, and only what stays while the code changes, the purpose, the intent, why, and the policy; the code and the tests show the behavior. The reasons for a browser's quirks (getComposedRanges, the triple click, the same range), for copying on selection, for the notice's time, and for PROMPT_ID stay."
+  ],
+  "rn": "0.16.0"
+}
