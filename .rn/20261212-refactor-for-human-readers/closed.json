@@ -17,6 +17,14 @@
       "evaluated": 2,
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend plugins/rn/domain/best-practices/refactor-doc/best-practice.json so that a refactoring by it leaves less for people to read: the document in fewer words than before, and each figure with short labels and no step within one part.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

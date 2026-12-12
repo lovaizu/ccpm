@@ -39,9 +39,10 @@
      {
       "id": "N3",
       "about": "the whole",
-      "what": "Does the document hold only what its readers need?",
-      "why": "Every sentence costs the reader time, and one that carries nothing they need still costs it and hides the sentences that do.",
+      "what": "Does the document hold only what its readers need, in fewer words than before the refactoring?",
+      "why": "Every sentence costs the reader time, and one that carries nothing they need still costs it and hides the sentences that do. A refactoring cuts what was written beyond the readers' need, so each heading, lead sentence, or figure that it adds takes the place of longer text, and the readers have less to read than before.",
       "items": [
+       "To know how much the readers had to read, count the document's words, those of its figures among them, before you change anything.",
        "To find what no reader needs, ask of each sentence which reader on your list needs it, and for what, and mark each sentence that no reader needs.",
        "To keep a marked sentence's fact for the readers who need it, look for a document whose readers do: open each document that the document links, and each other document of the deliverable you refactor, and take the one whose opening or headings name readers who come for what the sentence tells, such as a changelog for the story of why a tool was rewritten.",
        "Where the document you took is part of the deliverable, to give the sentence to its readers, move it into that document, under the heading whose topic it is.",
@@ -49,7 +50,9 @@
        "To take out what costs the readers time for nothing, cut each other sentence you marked, since another place states its fact, or it states none, such as `As noted above, this matters.`",
        "To do the same within each sentence you keep, ask the same of each word, and cut each word that no reader needs, such as `in order to` for `to`, or `basically`.",
        "To keep each sentence quick to parse, keep the small words that show how it's built, such as articles, `that`, and `then`, as the [Google developer documentation style guide](https://developers.google.com/style/translation) lists them, since without them both a reader and a machine translator parse the sentence with more effort.",
-       "To catch a cut that took what another part needs, read the document again from the top as each reader on your list, for their purpose. Where a reader no longer finds a step, a value, or a condition that their purpose needs, put back the words that told it."
+       "Where you add a heading, a lead sentence, or a figure for another condition, to leave the reader less to read, cut the longer text that it takes the place of, such as the words of each item that repeat the point that a group's lead now names, or the sentences that tell what a figure now shows.",
+       "To catch a cut that took what another part needs, read the document again from the top as each reader on your list, for their purpose. Where a reader no longer finds a step, a value, or a condition that their purpose needs, put back the words that told it.",
+       "To check that the readers have less to read, count the document's words again after your last change. Where the count isn't below the first, find each heading, lead sentence, and figure that you added, and cut the text that it takes the place of."
       ]
      }
     ]
@@ -82,11 +85,12 @@
      {
       "id": "N6",
       "about": "the whole",
-      "what": "Does each figure answer one question that its reader brings, drawn so that they take in the answer at one look, the whole figure on one screen of the rendered page?",
-      "why": "A reader takes in a figure at one look only when it shows the one thing they came to it for, while a figure that draws every step or part it could, such as a sequence that holds a whole story with each of its options, makes them scroll and search it for the few. Practitioners show only what a figure must show, and reorganize a large figure into several smaller ones, as Scott Ambler's [general diagramming guidelines](https://agilemodeling.com/style/general.htm) ask.",
+      "what": "Does each figure answer one question that its reader brings, drawn so that they take in the answer at one look, with a few words on each element and arrow and the whole figure on one screen of the rendered page?",
+      "why": "A reader takes in a figure at one look only when it shows the one thing they came to it for in a few words, while a figure that draws every step or part it could, such as a sequence that holds a whole story with each of its options, or labels each arrow with a sentence, makes them scroll and read it for the few. Practitioners show only what a figure must show, and reorganize a large figure into several smaller ones, as Scott Ambler's [general diagramming guidelines](https://agilemodeling.com/style/general.htm) ask.",
       "items": [
        "To know what each figure must show, write for each figure the one question that a reader on your list brings to it, and its answer, from the figure's title and the sentences around it, such as `which role hands the work to which, from the request to the pull request` for a sequence.",
-       "To show only that answer, keep in the figure each element and arrow that the answer needs, and move each other one, such as an option, an error's branch, or a step within one part, to a sentence beside the figure or to a figure of its own, since each other element is one more for the reader to look past.",
+       "To show only that answer, keep in the figure each element and arrow that the answer needs, and move each other one, such as an option, an error's branch, or a step within one part, as an arrow from a part to itself draws, to a sentence beside the figure or to a figure of its own, since each other element is one more for the reader to look past.",
+       "To let the reader see what passes at a look, label each element and arrow with the few words that name it, such as `aim` in place of `takes in the aim, and moves the work to the first stage of its flow after the hearing`, and say the rest, such as what a part does with it and the rules it follows, in the text beside the figure, since a sentence wrapped onto several lines is still a sentence to read.",
        "Where a figure answers several questions, such as a main flow with the case where the work stops and the case where it's called off, to give each question its own look, split the figure into one for each, each titled with its question.",
        "To let the reader take each figure in at one look, render the page and view each figure at the size it shows there. Where the reader must scroll or zoom to follow it, move more of what its answer doesn't need to sentences, or split it where the reader's question changes, such as at the start of a new stage.",
        "Where you draw a new figure or split one, to leave no layout to choose where none carries meaning, draw a sequence as text that the page renders, such as Mermaid, since its steps run from top to bottom.",
