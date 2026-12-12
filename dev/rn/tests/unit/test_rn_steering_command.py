@@ -477,3 +477,39 @@ def test_a_closed_task_that_an_older_rn_wrote_with_weigh_is_read(made: WorkPlace
     assert (code, [each["id"] for each in held(made)["tasks"]]) == (0, ["002"])
     with open(made.closed, encoding="utf-8") as f:
         assert json.load(f) == {"tasks": [earlier]}
+
+
+def test_a_refactor_that_an_older_rn_gave_before_enough_is_read_away(made: WorkPlace) -> None:
+    """Given a steering that rn 0.16.0 wrote before the hand-over, whose command refactors by
+    refactor-code, as that rn gave each task its refactor.
+    When `steering due` runs, then an aim that gives the command again with no refactor is given
+    to `steering aim`.
+    Then the command is due to make, and the aim is taken in, the command holding no refactor, as
+    this rn refactors only once the target is enough."""
+    at(made, refactor="refactor-code")
+    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n", "")
+    assert call(made, "aim", words=json.dumps(rn_files.aim(rn_files.tasks()))) == (
+        0,
+        f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n",
+        "",
+    )
+    assert held(made) == rn_files.steering()
+
+
+def test_a_refactorer_that_an_older_rn_had_next_is_read_as_the_orchestrators(
+    made: WorkPlace,
+) -> None:
+    """Given a steering that rn 0.16.0 wrote before the hand-over, whose command, made in
+    01-content, refactors by refactor-code with its refactorer next.
+    When `steering due` runs, then an aim that says the command is completed is given to
+    `steering aim`.
+    Then the command is due to the orchestrator, and closed.json holds it, completed, with no
+    refactor, as this rn's Rounds end with no refactoring."""
+    at(made, refactor="refactor-code", next="refactorer", entry="01-content", evaluated=1)
+    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\torchestrator\n", "")
+    aim = rn_files.aim([{**rn_files.tasks()[0], "next": "completed"}, rn_files.tasks()[1]])
+    assert call(made, "aim", words=json.dumps(aim))[0] == 0
+    with open(made.closed, encoding="utf-8") as f:
+        closed = json.load(f)["tasks"]
+    command = {**rn_files.tasks()[0], "next": "orchestrator", "entry": "01-content"}
+    assert closed == [{**command, "evaluated": 1, "closed": "completed"}]

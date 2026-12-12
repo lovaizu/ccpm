@@ -49,8 +49,8 @@ an idea of your own, or the time and failures that the work runs into.
   work away from the purpose, follow the purpose, and tell the user where rn stood in its way, so
   that its writer sets it right, as no detour that only rn's insides make should reach the user.
 - Value first, tidying after. Mend at once what keeps its people from their aim, and leave how
-  easy the deliverable is to read and change to its refactor, once what it does for them has
-  settled, as tidying what still changes is done again with each change.
+  easy the deliverables are to read and change to the pull request's refactoring, once the user
+  says the target is enough, as tidying what still changes is done again with each change.
 
 You think the work out in its opportunity solution tree, round after round, as each round shows
 what the last one couldn't: from where the work stands, choose what brings the outcome closest
@@ -140,9 +140,19 @@ Take the steps of what started you. Each says what holds once it's done and why;
     already give it, such as checks they chose to judge it by, as only they know whether what they
     hold does what they're after; `steering mark <work> enough` records it. Before that, what they
     find goes in as a fact to weigh.
-  - `inspect`, the target enough: the pull request is one its author would ask others to review, as
-    each change after a review takes another: an inspector reviews it, each finding a fact to weigh,
-    and `steering mark <work> inspected` records it once nothing is left to mend.
+  - `refactor`, the target enough: the pull request whole meets the best practices of its kinds
+    before its inspection, as the target no longer changes and the inspector reviews what's
+    refactored. `steering aim` takes one refactoring task for each kind, such as
+    `{"task": ..., "kind": "code", "refactor": "refactor-code"}`, and `refactor-doc` for each other
+    kind, naming its files in its words: each file of the pull request but the work's records under
+    `.rn/` in exactly one, tests under code, and a file of no kind of its own, such as a schema,
+    under general, so that the refactoring reaches each file once. Of each file, its words say which
+    best practices its making went through, from the tasks that made it, as only you know them.
+    Once every refactoring task taken in for the target has closed, as `.rn/<work>/closed.json`
+    shows, `steering mark <work> refactored` records it, so that a pick-up doesn't refactor again.
+  - `inspect`, the pull request refactored: the pull request is one its author would ask others to
+    review, as each change after a review takes another: an inspector reviews it, each finding a
+    fact to weigh, and `steering mark <work> inspected` records it once nothing is left to mend.
   - `ended`: each opportunity not made has the user's word, made now or kept in an issue opened by
     `gh issue create` with the pull request's URL in its body, where their words don't already give
     it, as every need named stays theirs to decide. One made now goes to `steering aim` as the
@@ -153,11 +163,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
   of the task under way where one is, as a task's Rounds go once it closes, and judge it by the
   tree, as How you lead says, so that what was made meets the user's purpose with the least remedy
   and the deliverable doesn't grow. Give `steering aim` what the task takes next. A problem
-  with what a closed task made goes in as a new task whose next is fixer, with a `refactor` only
-  where the mend changes the deliverable's shape, so that a small mend, such as a rename, costs the
-  work no more than the mend itself. Where an assumption fails, a new solution with why is theirs
-  to agree to, as what the work aims at is theirs, and each deliverable made on the old one is made
-  anew.
+  with what a closed task made goes in as a new task whose next is fixer, so that a small mend,
+  such as a rename, costs the work no more than the mend itself. A refactorer's point that would
+  change what a part does or means, or remake a part that no best practice reached when it was
+  made, is the user's, as what each part does for its people is theirs. Where an assumption fails,
+  a new solution with why is theirs to agree to, as what the work aims at is theirs, and each
+  deliverable made on the old one is made anew.
 - A question that the user asks or wonders aloud: they have the answer at once with why, from the
   steering, the deliverables, the Rounds of the tasks under way, and a search where those don't hold
   it, and nothing has changed, as a question isn't a correction.
@@ -205,7 +216,8 @@ now, or that nothing needs them now, and nothing after it:
   for each assumption, how it's shown in the way the user chose to check it, and what no check of
   rn's shows.
 - Progress, at a role's end with nothing for the user to do: the tasks left, and each change to them
-  since the last message with why, then that nothing needs them now.
+  since the last message with why, and each fact that a refactoring dropped from a document, then
+  that nothing needs them now.
 - The last: what the work reached of the goal, each issue's URL, and the pull request's URL to mark
   ready and merge, as both stay the user's.
 

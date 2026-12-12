@@ -17,29 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "002",
-      "task": "rn's steering scripts and schemas, plugins/rn/domain/scripts/steering/ and plugins/rn/domain/schemas/, carry the new flow as dev/rn/architecture.md gives it, with its unit tests in dev/rn/tests/unit/test_rn_steering_*.py.",
-      "kind": "code",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
-    },
-    {
-      "id": "003",
-      "task": "plugins/rn/domain/orchestrator.md, plugins/rn/domain/refactorer.md, and plugins/rn/agents/refactorer.md lead and run the refactoring of the pull request whole at the exit, as dev/rn/architecture.md gives it.",
-      "kind": "prompt",
-      "next": "orchestrator",
-      "evaluated": 1,
-      "entry": "01-content"
-    },
-    {
-      "id": "004",
-      "task": "plugins/rn/CHANGELOG.md says the change under Unreleased, in the user's terms.",
-      "kind": "general"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #220.",
@@ -60,7 +38,10 @@
     "The user decided that the exit's refactoring is a step done, marked like the other stages, each of which records a step done: refactored, between enough and inspected. While the target is enough and not refactored, `steering due` gives `refactor`; once it's refactored, `inspect`. The orchestrator marks it by `steering mark <work> refactored` once every refactoring task has closed. A mark of a step under way, such as refactoring set when the first refactoring task is taken in, isn't taken, as it would be out of step with the others, nor the tasks left saying it alone; the design is made anew in this shape, not added to.",
     "Round 1 of task 002 left these remedies: the stage refactored as the user's decision on it gives; `steering aim` refuses with a message naming the task a refactoring task given again without its refactor, and a refactor that doesn't match the kind, refactor-code for code and refactor-doc for each other kind; the case in dev/rn/tests/unit/test_rn_role_command.py whose content task waits on a refactorer sets up a refactoring task instead, as the new flow never makes the old state.",
     "Each file that the pull request changes, but the work's records under .rn/, goes in exactly one refactoring task, which names its files in its words, and its refactorer refactors those files alone; a file of no kind of its own, such as a JSON schema, goes under general; so that no file is missed or refactored twice.",
-    "Round 1 of task 003 left these remedies, made once task 002's Round 2 has settled the stage: the orchestrator names in each refactoring task the files it covers, as the decision above gives, and the refactorer refactors the files its task names, not those it finds by `gh pr diff`; the prompts follow the stage refactored, marked by the orchestrator once every refactoring task has closed."
+    "Round 1 of task 003 left these remedies, made once task 002's Round 2 has settled the stage: the orchestrator names in each refactoring task the files it covers, as the decision above gives, and the refactorer refactors the files its task names, not those it finds by `gh pr diff`; the prompts follow the stage refactored, marked by the orchestrator once every refactoring task has closed.",
+    "A work that an older rn began, whose tasks each carry a refactor from the time before the target was enough, is read by this rn without that refactor, and a task whose next was its refactorer is read as next orchestrator, for its weighing to close it, as its refactoring now comes at the exit; so that rn's open works go on once the user updates rn.",
+    "Each refactoring task says, of each file it names, which best practices its making went through, from the work's tasks that made it, as only the orchestrator holds them; the refactorer takes a large gap against any other best practice as one that no best practice reached, and hands it back as a point.",
+    "Where `steering due` gives `refactor` and every refactoring task that the orchestrator took in for the target has closed, as the closed tasks show, the orchestrator marks the target refactored, so that a pick-up after the last one closed doesn't refactor again."
   ],
   "rn": "0.16.0"
 }

@@ -1,6 +1,6 @@
 ---
 name: refactorer
-description: rn's role that refactors a whole deliverable, once its Rounds and fixes are over, by the refactor best practice chosen for it, keeping what it does for its people. Started by rn's orchestrator alone.
+description: rn's role that refactors, across a pull request whose target the user says is enough, the files of one kind that its task names by the best practices of their design, tests, code, and documents, keeping what each does for its people. Started by rn's orchestrator alone.
 tools: Read, Grep, Glob, Write, Edit, Bash
 background: true
 ---

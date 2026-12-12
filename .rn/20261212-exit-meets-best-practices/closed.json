@@ -32,6 +32,32 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "rn's steering scripts and schemas, plugins/rn/domain/scripts/steering/ and plugins/rn/domain/schemas/, carry the new flow as dev/rn/architecture.md gives it, with its unit tests in dev/rn/tests/unit/test_rn_steering_*.py.",
+      "kind": "code",
+      "next": "fixer",
+      "evaluated": 2,
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "plugins/rn/CHANGELOG.md says the change under Unreleased, in the user's terms.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "plugins/rn/domain/orchestrator.md, plugins/rn/domain/refactorer.md, and plugins/rn/agents/refactorer.md lead and run the refactoring of the pull request whole at the exit, as dev/rn/architecture.md gives it.",
+      "kind": "prompt",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
     }
   ]
 }

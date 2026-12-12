@@ -46,7 +46,8 @@ def main(
 
     Each first brings the work's records written by another version of rn into this rn's, as
     `_aligned` does, so that no step meets a record of another form part way, and reads the
-    steering and the closed tasks in this rn's words, as `older.read` does.
+    steering and the closed tasks in this rn's words, as `older.read` does, and the steering in
+    this rn's flow, as `older.read_checked` does.
 
     `<work>` is the work's folder, as `place.of_folder` takes it. 1 with `steering: <what's wrong>`,
     changing nothing, where the input is Wrong: a result or a steering that's missing, isn't JSON,
@@ -156,9 +157,10 @@ def _due(work: WorkPlace, given: list[str], schemas: str) -> Answer:
 
 
 def _steering(work: WorkPlace, schemas: str) -> dict[str, Any]:
-    return form.held(
+    held = form.held(
         work.steering, os.path.join(schemas, "steering.schema.json"), "the steering", older.read
     )
+    return older.read_checked(held)
 
 
 def _written(work: WorkPlace, steering: dict[str, Any]) -> None:

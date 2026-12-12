@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- rn refactors your whole pull request once you say the work is enough, rather than each part as it makes it, so each part reaches you sooner.
+
 ## [0.16.0] - 2026-12-11
 
 ### Changed
