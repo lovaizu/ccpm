@@ -72,10 +72,9 @@
   <text class="name" x="480.0" y="290.0">each piece&#x27;s worktree</text>
   <text class="kind" x="480.0" y="310.0">[branch, rn&#x27;s records, deliverables]</text>
   <rect class="store" x="620" y="250" width="220" height="90" rx="6"/>
-  <text class="name" x="730.0" y="274.0">pair&#x27;s data folder</text>
-  <text class="kind" x="730.0" y="294.0">[the private repository&#x27;s clone,</text>
-  <text class="kind" x="730.0" y="310.0">notices, this computer&#x27;s sessions,</text>
-  <text class="kind" x="730.0" y="326.0">CI failures met]</text>
+  <text class="name" x="730.0" y="282.0">pair&#x27;s data folder</text>
+  <text class="kind" x="730.0" y="302.0">[the private repository&#x27;s clone,</text>
+  <text class="kind" x="730.0" y="318.0">notices, this computer&#x27;s sessions]</text>
   <rect class="store" x="370" y="390" width="220" height="90" rx="6"/>
   <text class="name" x="480.0" y="430.0">earlier notes</text>
   <text class="kind" x="480.0" y="450.0">[Claude Code&#x27;s auto memory]</text>

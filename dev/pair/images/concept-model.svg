@@ -120,7 +120,7 @@
   <path class="line" d="M1230,260 L1230,120"/>
   <text class="label halo start" x="1240" y="195">mends</text>
   <text class="label small halo start" x="1240" y="252">0..1</text>
-  <text class="label small halo start" x="1240" y="140">1</text>
+  <text class="label small halo start" x="1240" y="140">1..*</text>
   <path class="line" d="M1230,320 L1230,400 L570,400 L570,320"/>
   <text class="label halo mid" x="900" y="392">is taken in by</text>
   <text class="label small halo start" x="1240" y="340">*</text>

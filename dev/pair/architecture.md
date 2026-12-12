@@ -112,8 +112,8 @@ the reason for each departure from the guide or rn, which the strategy that depa
 - CI failure\
   A check of CI that failed on a commit of an open pull request, so that it's mended once.
 - Mend\
-  A change that undoes a CI failure, made apart from the work that fails, until that work takes it
-  in.
+  A change that undoes the CI failures of one failing branch, made apart from the work that fails,
+  until that work takes it in.
 
 Strategies:
 
@@ -146,10 +146,11 @@ Strategies:
 ### Components
 
 - orchestrator (prompt)\
-  Stands in the user's place toward every piece, as their one contact, and keeps what they teach.
+  Stands in the user's place toward every piece and every mend, as their one contact, and keeps
+  what they teach.
 - evaluator (prompt)\
-  Meets what a piece hands over, and its pull request whole, as the user would, before the user is
-  asked to.
+  Meets what a piece hands over, its pull request whole, and each mend's pull request, as the user
+  would, before the user is asked to or the mend is merged.
 - records (script)\
   Holds the private repository: the form of each record, no secret in it, and the same contents on
   every computer.
@@ -161,9 +162,10 @@ Strategies:
 - guard (hook)\
   Keeps each write into the private repository to the records script.
 - CI watch (script)\
-  Finds each new CI failure of the open pull requests, and wakes pair only for one.
+  Finds each new CI failure of the open pull requests, and each mend that CI passed, and wakes pair
+  only for those.
 - CI agent (prompt)\
-  Mends a CI failure from what CI's records show, apart from the work that fails.
+  Mends a failing branch's CI failures from what CI's records show, apart from the work that fails.
 
 Strategies:
 
@@ -238,7 +240,7 @@ Strategies:
   Over: a fixed interval, as every call made with the user's GitHub account, by rn's sessions too,
   shares the one limit.
 - A failure new when its check failed on a commit that the watch hasn't met failing. [P6.1]\
-  Intent: a failure wakes the CI agent once, and fails anew only after a push.
+  Intent: a failure wakes the CI agent once in a conversation, and fails anew only after a push.
 - The CI agent a subagent of pair's conversation, started for one failure, with its role in its
   agent's definition. [S6]\
   Intent: it runs without anyone explaining it each time, as the user asked.\
@@ -260,9 +262,15 @@ Strategies:
   a commit on the failing branch, as it would clash with the session's own; a pull request into
   main, as it would wait on the user's approving review, and reach the failing branch only after
   main.
-- A mend's pull request handed to pair once CI passes on it, its own failures left to its CI agent.
-  [P6.4]\
-  Intent: the one who made a mend mends its failures, and pair checks only a mend that passes.
+- A failing branch mended by one mend at a time: a new failure of a branch whose mend is open, a
+  failure of the mend's own pull request, and each fault that the evaluator finds in it, each given
+  to a new CI agent that goes on with that mend's branch. [P6.4, P1.6]\
+  Intent: whatever comes before the merge goes on in the one mend, and no mend is cut into another.\
+  Over: a mend for each failure, as two mends of one branch would clash, and a mend of a mend
+  would reach the failing branch only through two merges.
+- A mend's pull request, known as one into another open pull request's branch, handed to the
+  evaluator once the watch finds that CI passed on it. [P6.4]\
+  Intent: pair checks only a mend that passes, and learns of the pass without looking.
 - Each mend's pull request read whole by a new evaluator, and merged by the orchestrator once the
   evaluator passes it, with no word asked of the user. This departs from pair's merge only on the
   user's word, as the user gave that word once for every mend. [P6.5, P1.6]\
@@ -305,11 +313,12 @@ Strategies:
 - Claude Code's notes read where it keeps them, and left there. [P3.5]\
   Intent: the notes come in as the user agreed to them, and the user decides apart whether Claude
   Code keeps loading them.
-- The CI watch run while a conversation of pair runs, its first look at each start meeting each
-  failure since the last. [S1, P6.1]\
-  Intent: pair mends at its next start each failure that came while it was stopped.
-- A failure whose branch already has an open mend's pull request left to that mend. [P6.4]\
-  Intent: two computers that each run pair make one mend for a failure.
+- The CI watch run while a conversation of pair runs, keeping what it met for that conversation
+  alone, so that its first look at each start meets each failure that stands. [S1, P6.1]\
+  Intent: pair takes up at its next start each failure that came while it was stopped, and each
+  mend that a stop cut short, in that mend.\
+  Over: what the watch met kept in pair's data folder, as a failure kept as met wakes no one after a
+  stop, and the failing pull request stays broken until the user explains it.
 - A mend's worktree and branch removed at its merge. [P4.6]\
   Intent: a mend leaves nothing on the user's computers.
 
@@ -331,9 +340,6 @@ Strategies:
   Intent: both outlast each conversation and each update, with nothing to set up, and what holds
   for one computer stays out of the private repository.\
   Over: a folder that the user picks, as it's one more thing to keep on each computer.
-- The CI failures that the watch met kept in pair's data folder. [P6.1]\
-  Intent: a failure wakes the CI agent once across the conversations of pair on a computer.\
-  Over: the private repository, as each look would write to it and send it.
 - Each session and worktree in herdr where the user has it, and a background session of Claude
   Code with a worktree of the sessions script's where they don't. [P4.4, P4.1]\
   Intent: the user sees and opens each session in the tools they already use, and needs nothing
