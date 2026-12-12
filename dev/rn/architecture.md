@@ -87,9 +87,9 @@ everything else thoroughly.
     to start and whether to make a prototype, and why.
   - P8.2: at the hearing, the user decides which stages the need goes through, and those stages,
     in the basic flow's order, are the work's own flow.
-  - P8.3: the work's own flow and the stage it stands in are kept with the work from the hearing
-    on, so that the user, rn, and any conversation that picks the work up know both at every
-    point.
+  - P8.3: the work's own flow and the stage it stands in, or that its flow is over once the last
+    stage ends, are kept with the work from the hearing on, so that the user, rn, and any
+    conversation that picks the work up know both at every point.
   - P8.4: the work moves on to its flow's next stage once nothing is left to make or mend in the
     stage and each word of the user's that the stage waits for is given, and on nothing else.
   - P8.5: each word of the user's that a stage waits for is kept with the work as they give it, so
@@ -163,8 +163,9 @@ Strategies:
   [P2.6, P8.5]\
   Intent: what rests on it waits for their word, from any conversation.
 - The work's own flow and the stage it stands in kept in the steering from the hearing on, both
-  kept when the work rewords its target, and a need added once the flow is over started on a flow
-  of its own at a hearing. [P8.1, P8.2, P8.3, P6.1]\
+  kept when the work rewords its target, the flow kept as over once its last stage ends, and a
+  need added once the flow is over started on a flow of its own at a hearing.
+  [P8.1, P8.2, P8.3, P6.1]\
   Intent: the work's files alone say at every point which stages the work takes and where it
   stands among them, while a reworded target stays the same one.
 - Each stage waiting for the user's approval of each of its deliverables that they chose to see.
@@ -230,8 +231,9 @@ Strategies:
   role's result, and from each word of the user's that the orchestrator hands on. [P5.2, P8.5]\
   Intent: no part of the record has two writers, and the work's standing moves the same way at
   each event.
-- The work moved on to its flow's next stage by the scripts alone, at whichever write leaves the
-  stage with no task open and each approval that it waits for kept. [P8.4, P8.3]\
+- The work moved on to its flow's next stage, or its flow kept as over after the last, by the
+  scripts alone, at whichever write leaves the stage with no task open and each approval that it
+  waits for kept. [P8.4, P8.3]\
   Intent: the stage moves on one condition at every event and from any conversation, and a test
   of the scripts shows at each push that it does.\
   Over: the orchestrator asking for the move as a stage ends, as a prompt's result varies from run
@@ -399,7 +401,8 @@ Strategies:
 
 The sequences below draw S1 in the basic flow's order. Each stage's sequence runs only where the
 work's flow takes the stage. The first runs at every stage, and the last, the end, runs once the
-flow's last stage ends. The note on the scripts marks each write after which the stage may end.
+flow's last stage ends, while the work stands with its flow over until the merge. The note on the
+scripts marks each write after which the stage may end.
 
 ##### At every stage
 
@@ -464,6 +467,10 @@ sequenceDiagram
   end
   O->>U: the basic flow, with the stages it recommends and why [P8.1]
   U->>O: the stages the work takes [P8.2]
+  loop until the user gives their word on the aim and the flow [P8.4]
+    O->>U: the aim, the tree weighed from the request, the plan, and the flow [P2.3]
+    U->>O: their word on them, or what to change [P2.5]
+  end
   O->>S: takes in the aim, the tree weighed from the request, the plan, the flow, and the user's approval of them (Steering, Opportunity, Solution, Task, Stage, Approval) [P1.4, P8.2, P8.5]
   Note over S: moves the work on to its flow's next stage where no task of the stage is open and each approval it waits for is kept [P8.4]
   O->>GH: commits, pushes, and opens the draft pull request [P6.1, P7.2]
@@ -481,12 +488,14 @@ sequenceDiagram
   participant F as fixer
   O->>S: starts a Round of the requirements' task (Task, Deliverable, Round) [P5.3]
   O->>G: starts one (Steering, Deliverable, Best practice) [P5.1]
-  alt a point the user's purpose leaves open [P2.1]
+  loop each point the user's purpose leaves open [P2.1]
     G-->>O: the point (Round) [P4.1]
-  else the requirements made [P1.2]
-    G-->>O: ends, with the architecture, and the prototype where the user chose one (Round, Deliverable) [P1.6]
-    H->>S: checks the result, and leaves the task open for the user (Round, Steering) [P3.2]
+    O->>U: the point, with a recommendation [P2.1]
+    U->>O: decides [P2.1]
+    O->>G: the answer, word for word [P2.1]
   end
+  G-->>O: ends, with the architecture, and the prototype where the user chose one (Round, Deliverable) [P1.6]
+  H->>S: checks the result, and leaves the task open for the user (Round, Steering) [P3.2]
   loop until the user agrees that the requirements meet what they ask [P8.6]
     O->>U: the architecture, and the prototype with how to try it (Deliverable) [P3.2]
     U->>O: /rn:ty, or /rn:gm with what to change [P8.6]
@@ -516,20 +525,22 @@ sequenceDiagram
     loop each Round, until each condition is good or the limit is reached [P3.1]
       O->>S: starts a Round of the task (Task, Deliverable, Round) [P5.3]
       O->>G: starts one (Steering, Deliverable, Best practice) [P5.1]
-      alt a point the user's purpose leaves open [P2.1]
+      loop each point the user's purpose leaves open [P2.1]
         G-->>O: the point (Round) [P4.1]
-      else the deliverable made [P3.1]
-        G-->>O: ends, with the deliverable made by its best practice (Round, Deliverable) [P3.1]
-        H->>S: checks the result (Round, Steering) [P5.3]
-        O->>E: starts one (Deliverable, Best practice, Solution) [P3.2]
-        E->>S: clones the worktree as it stands [P3.2]
-        E-->>O: ends, with each condition judged as its people would (Round) [P3.2]
-        alt nothing to weigh [P5.3]
-          H->>S: closes the task as completed (Steering, Task, Round, Fix) [P5.3]
-        else a condition short [P3.3]
-          H->>S: hands the task to the orchestrator (Steering) [P5.3]
-          O->>S: takes in the remedies and the task's next step (Round, Steering, Task) [P3.3]
-        end
+        O->>U: the point, with a recommendation [P2.1]
+        U->>O: decides [P2.1]
+        O->>G: the answer, word for word [P2.1]
+      end
+      G-->>O: ends, with the deliverable made by its best practice (Round, Deliverable) [P3.1]
+      H->>S: checks the result (Round, Steering) [P5.3]
+      O->>E: starts one (Deliverable, Best practice, Solution) [P3.2]
+      E->>S: clones the worktree as it stands [P3.2]
+      E-->>O: ends, with each condition judged as its people would (Round) [P3.2]
+      alt nothing to weigh [P5.3]
+        H->>S: closes the task as completed (Steering, Task, Round, Fix) [P5.3]
+      else a condition short [P3.3]
+        H->>S: hands the task to the orchestrator (Steering) [P5.3]
+        O->>S: takes in the remedies and the task's next step (Round, Steering, Task) [P3.3]
       end
     end
     opt what the Rounds leave at the limit [P3.3]
@@ -567,10 +578,12 @@ sequenceDiagram
     U->>O: /rn:ty, or /rn:gm with what to change [P8.6]
     alt /rn:gm [P1.3]
       O->>S: takes in the remedy as a task of the stage (Steering, Task) [P4.1]
-      opt a mend now [P1.3]
+      alt a mend now [P1.3]
         O->>S: starts a Fix, with the problem in the user's words (Fix) [P6.1]
         O->>F: starts one (Fix) [P5.1]
         F-->>O: ends, mended or with a point (Fix) [P5.2]
+      else the task made in Rounds [P3.1]
+        Note over O,S: the task's Rounds run as in the design, and development and tests, above [P3.1]
       end
     else /rn:ty [P8.6]
       O->>S: takes in their approval that the work is enough (Approval) [P8.5]
@@ -631,6 +644,7 @@ sequenceDiagram
   participant O as orchestrator
   participant S as scripts
   participant GH as git and GitHub
+  Note over S: keeps the work's flow as over from its last stage's end on (Steering, Stage) [P8.3]
   opt a need left [P2.2]
     O->>U: the need reached, and a proposal for each need left (Opportunity) [P2.2]
     U->>O: decides, for each, now or an issue [P2.2]
@@ -668,7 +682,7 @@ sequenceDiagram
   opt the steering names another version of rn [P5.2]
     O->>S: catches the work up to this rn, with the user where it's theirs, such as a flow for a work that has none (Steering, Stage) [P5.2, P8.2]
   end
-  O->>U: the flow, the stage, and what waits for the user [P2.3, P8.3]
+  O->>U: the flow, the stage or that the flow is over, and what waits for the user, such as a need left or the merge [P2.3, P8.3]
   opt a Round or a Fix under way [P6.1]
     O->>W: starts a new one from its files (Round, Fix) [P6.1]
   end
