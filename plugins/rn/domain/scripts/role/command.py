@@ -1,7 +1,5 @@
-"""Decides what rn's hook does once one of rn's roles ends, so that no instruction to a role or
-restart of it holds what must happen every time. The roles of other tasks keep it waiting on
-nothing but the moment another such hook writes the steering, as roles of different tasks run side
-by side."""
+"""What rn's hook does once one of rn's roles ends, so that no instruction to a role or restart of
+it holds what must happen every time."""
 
 from __future__ import annotations
 
@@ -24,26 +22,7 @@ _ROLES = {"generator", "refactorer", "evaluator", "fixer"}
 
 
 def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
-    """The exit code, stdout, and stderr of `role ended`, with Claude Code's input of the
-    SubagentStop event, and with rn's folder at `plugin_root`.
-
-    - For an agent that isn't one of rn's roles that write a result, as `agent_type` names it,
-      `rn:<role>` or `<role>`: 0, doing nothing.
-    - For one of those roles: its Round or Fix is the one whose result the last line of its reply,
-      `last_assistant_message`, names by its absolute path, as
-      `<worktree>/.rn/<work>/tasks/<id>/<nn>-<stage>/<role>.json`, as Claude Code tells the hook
-      nothing else of which work the role served. 2 where that line names no such result that
-      lies there, saying to end the reply with it. Otherwise 2 where a result of that Round or Fix
-      leaves its schema, as `form.held` names it, changing nothing, so that Claude Code keeps the
-      role going with those words until it holds. Otherwise it moves the task whose entry is that
-      Round or Fix on by its next role's result as `record.moved` does, writing the steering where
-      it changes and the closed tasks as `closed.added` does, removes that Round's or Fix's
-      trial's folder as `trial.removed` does, and gives 0. The results of other Rounds and Fixes of
-      the work, and their absence, change none of this. Where another hook of the same work is
-      moving its own task on at the same moment, it waits until that one has written, then moves
-      its task on in what that one wrote, so each task moves on by its own result.
-    - 2 with the usage where the arguments are other than `ended`.
-    """
+    """2 keeps the role going with the message until its result holds."""
     if list(argv) != ["ended"]:
         return 2, "", USAGE
     hook = json.loads(given)
@@ -51,6 +30,7 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     if role not in _ROLES:
         return 0, "", ""
     name = rounds.RESULTS[role][0]
+    # Claude Code tells the hook of the work that the role served only by the role's reply.
     served = _served(str(hook.get("last_assistant_message") or ""), name)
     if served is None:
         says = (

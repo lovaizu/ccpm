@@ -1,5 +1,5 @@
 // How each command that the page sends gets its result, paired by the id that the server gave it
-// with the result that the stream brings, and how the page reads a list of strings in a result.
+// with the result that the stream brings.
 import { send } from "../api/server";
 import { t } from "../i18n/language";
 
@@ -26,13 +26,6 @@ function isRefusal(result: unknown): result is { error: string } {
   );
 }
 
-/**
- * Sends the command with its parameters, once the stream stands, and gives its result, calling
- * `onSent`, where given, with the id that the server gave the command once it has. Throws Error,
- * with spot's message, where the command was refused, its route failed, the link to the session
- * ended before its result came, the stream having stood or not, or the link stays ended, and what
- * `send()` of api/server.ts throws.
- */
 export async function ask(
   command: string,
   params: Record<string, unknown>,
@@ -49,16 +42,12 @@ export async function ask(
   });
 }
 
-/** Lets each command go to the server, as the stream now stands, again where it had ended. */
 export function open(): void {
   lost = undefined;
   opened.resolve();
 }
 
-/**
- * Hands the result to the call of `ask()` that sent its command. Leaves alone a result of an id
- * that this page didn't send, as each page that follows the stream is told every result.
- */
+/** Each page that follows the stream is told every result, of ids that it didn't send too. */
 export function settle(id: string, result: unknown): void {
   const waiter = waiting.get(id);
   if (waiter === undefined) return;
@@ -67,10 +56,6 @@ export function settle(id: string, result: unknown): void {
   else waiter.resolve(result);
 }
 
-/**
- * Ends each call of `ask()` that waits, whether the stream stood or not yet, and each later one
- * until `open()`, with Error of `message`, as the link to the session ended and no result comes.
- */
 export function abandon(message: string): void {
   lost = message;
   // Ends each call that waits for a stream that never stood.
@@ -80,21 +65,12 @@ export function abandon(message: string): void {
   waiting.clear();
 }
 
-/**
- * Gives the string in the field `field` of `result`, the result of the command `command`. Throws
- * Error, naming the command and the field, where the field holds no string.
- */
 export function textOf(result: unknown, field: string, command: string): string {
   const value = (result as Record<string, unknown> | null)?.[field];
   if (typeof value !== "string") throw new Error(t("notice.noText", command, field));
   return value;
 }
 
-/**
- * Gives the list of strings in the field `field` of `result`, the result of the command `command`,
- * as spot's scripts write it. Throws Error, naming the command and the field, where the field holds
- * no list of strings.
- */
 export function stringsOf(result: unknown, field: string, command: string): string[] {
   const value = (result as Record<string, unknown> | null)?.[field];
   if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {

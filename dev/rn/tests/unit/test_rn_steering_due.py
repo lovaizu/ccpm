@@ -1,5 +1,3 @@
-"""The unit cases of steering/due.py."""
-
 from __future__ import annotations
 
 import pytest

@@ -1,6 +1,3 @@
-// How the page shows a plain-text file's prose in the page's language, put together: the rendered
-// file asks for each paragraph's translation, and shows it where the paragraph was, each paragraph
-// keeping the lines of the source that it comes from.
 import { asked, replyWithId, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
@@ -11,7 +8,6 @@ import type { LineRange } from "../../../../../src/state/feedback";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { mount } from "./mount";
 
-// The ids that the server gives the commands of the first and the second paragraph's translations.
 const FIRST = "00000000-0000-4000-8000-000000000001";
 const SECOND = "00000000-0000-4000-8000-000000000002";
 
@@ -40,7 +36,7 @@ test("Given a plain-text file in Japanese on a page in English, when it opens, t
   const sheet = await show(["一行目と", "二行目です。", "", "次の段落です。"], [FIRST, SECOND]);
   const shown = paragraphsOf(sheet);
   const params = asked.map(({ body }) => JSON.parse(body ?? "{}"));
-  // The page's commands get their results, so that none waits into the next case.
+  // So that no command waits into the next case.
   settleResult(FIRST, { text: "The first line and\nthe second." });
   settleResult(SECOND, { text: "The next paragraph." });
   await settle();

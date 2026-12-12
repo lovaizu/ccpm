@@ -1,8 +1,6 @@
-// spot's mod as the tests of its hooks drive it, on the double of Claude Code's engine.
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { engineFor, eventOf, settle, type CallName, type Engine } from "./engine";
 
-/** What spot posted to the server's `path`, each body read from its JSON, in order. */
 export function postedTo(engine: Engine, path: string): unknown[] {
   return engine
     .argsOf("http.fetch")
@@ -10,11 +8,6 @@ export function postedTo(engine: Engine, path: string): unknown[] {
     .map(([, init]) => JSON.parse((init as { body: string }).body));
 }
 
-/**
- * Gives the engine with spot's mod, as a session has started: the environment holds no
- * SPOT_ADDRESS, the header reads a branch with no remote and a turn's usage, each post reaches the
- * server, and each notice shows.
- */
 export async function started(): Promise<Engine> {
   const engine = engineFor(register);
   engine.always("env.get SPOT_ADDRESS", "env.get SPOT_ADDRESS, unset");
@@ -37,7 +30,6 @@ export async function started(): Promise<Engine> {
   return engine;
 }
 
-/** Has /spot:up start the server inside the sandbox, with `spawned` as its process. */
 export async function up(
   engine: Engine,
   spawned: CallName = "process.spawn, the server ready, then stopped by /stop",
@@ -51,14 +43,12 @@ export async function up(
   return result;
 }
 
-/** Has the mod pull the page's commands once, which the server answers with the record `pulled`. */
 export async function pull(engine: Engine, pulled: CallName): Promise<void> {
   engine.answer("http.fetch /commands", pulled);
   engine.tick();
   await settle();
 }
 
-/** The comment of the record "http.fetch, the commands, a comment", by its command's id. */
 export const COMMENT = "16327cd5-aec0-48d6-8720-7627ac96265f";
 
 export const NEXT = "5b0c1e7e-1f6a-4a3f-9d3e-2c1b0a9f8e7d";
@@ -69,7 +59,6 @@ export const NEXT_COMMENT = {
   params: { path: "README.md", start: 5, end: 5, comment: "And this one?" },
 };
 
-/** The worker that the engine starts for a comment, by its agentId. */
 export const WORKER = "ad39d4618642b2225";
 
 export function chooseModel(engine: Engine, chosen: { model?: string } = {}): void {

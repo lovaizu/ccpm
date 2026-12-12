@@ -179,7 +179,7 @@
        "Take each check's test target from the guide. Unit tests try the parts against their contracts. Integration tests try the parts joined against each element of this document. End-to-end (E2E) tests try the product in real use against each key result of the users' objectives. Use no other name for a test, so that each case's level tells which target it checks.",
        "Pick each check that the guide says to pick always, and each other check whose condition the product meets, given what it is and what it builds on, such as a contract test where the tests use a double of a host that changes on its own schedule.",
        "Set when each check runs, as the guide's rule of timing gives it: during the work, at the stages of a test that runs the product whole, or apart from the work. Change it only where the product needs another, and say why in the row, since a check that the work waits on decides whether a part is done, and one that waits on another's schedule, such as a new version of the host, would hold up the work.",
-       "Take each quality's criterion that the guide recommends, or the one that the architecture the product builds on sets. Change it only where the product can't meet it, or a key result needs more, and say why in the row.",
+       "Take each quality's criterion that the guide recommends, or the one that the architecture the product builds on sets. Change it only where the product can't meet it, or a key result needs more, and say why in the row. Where a check's configuration holds the criterion, write the policy that sets it, such as each limit at the default of the tool, in place of its numbers, since a number copied from the configuration goes untrue at its next change.",
        "For each benchmark, name what it measures, such as a key result. Set no criterion, as a person judges from the results.",
        "Set how many times a benchmark runs each case by its first runs: add runs until one more no longer changes what the results show, such as the mean of a key result by a step of its measure, since the AI's variance shows only across runs. Where the product can't run yet, write this rule in place of the number, for the first run to set it.",
        "For the trace of the architecture, set as the criterion that every element of this document, each story, principle item, component, and data, has an integration test, and that every test names an element or a case one level up that exists. Where the product holds a prompt, pick no integration test and no trace, as the guide's rule of Prompts says.",
@@ -234,7 +234,7 @@
       "items": [
        "For each line, ask whether it would become untrue if a component's internals changed while the users' objectives, the one way, and Principles stayed.",
        "If it would, move it to where the developer builds the component.",
-       "Read each line for what stays out: a name of the implementation outside Directory structure, a negative where the positive says it, a term that no decision needs, and a sentence that another section or best practice holds. Remove each."
+       "Read each line for what stays out: a name of the implementation outside Directory structure, a negative where the positive says it, a term that no decision needs, and a sentence that another section, another best practice, or a file of the product, such as its code, a test, or a schema, holds. Remove each."
       ]
      }
     ]

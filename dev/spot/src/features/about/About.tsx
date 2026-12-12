@@ -1,6 +1,4 @@
-// What the header tells of spot itself, as a developer tool keeps it in About: a press on spot's
-// name opens a small panel under it with spot's version, who made it with a link to its
-// repository, its license, and the licenses of what its page bundles.
+// What the header tells of spot itself, as a developer tool keeps it in About.
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { Show } from "solid-js";
 import { t } from "../../i18n/language";
@@ -12,11 +10,6 @@ const THIRD_PARTY = "/LICENSES.md";
 
 const LINK = "underline decoration-input underline-offset-2 hover:decoration-ink";
 
-/**
- * Shows spot's name as a button that opens, under it, spot's version, as the server tells it, a
- * link to its repository by its maker's name, its license, and a link to the licenses of what the
- * page bundles, each link in a new tab. Escape, or a press outside, closes it.
- */
 export default function About() {
   return (
     <Popover>

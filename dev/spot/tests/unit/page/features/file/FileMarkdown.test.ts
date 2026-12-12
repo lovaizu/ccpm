@@ -14,8 +14,6 @@ function fileOf(heading: string, paragraph: string): string {
   return [`# ${heading}`, "", paragraph, "", "```sh", "tidy --check", "```"].join("\n");
 }
 
-// The ids that the server gives the commands of the first to the fourth translation that the page
-// asks for.
 const FIRST = "00000000-0000-4000-8000-000000000001";
 const SECOND = "00000000-0000-4000-8000-000000000002";
 const THIRD = "00000000-0000-4000-8000-000000000003";
@@ -81,7 +79,7 @@ test("Given a Markdown file in Japanese on a page in English, when it opens, the
   const sheet = await show(fileOf("見出し", "`tidy` を**今**実行します。"));
   const shown = [shownBy(sheet, "h1"), shownBy(sheet, "p")];
   const params = askedCommands();
-  // The page's commands get their results, so that none waits into the next case.
+  // So that no command waits into the next case.
   settleResult(FIRST, { text: "Heading" });
   settleResult(SECOND, { text: "Run `tidy` **now**." });
   await settle();
@@ -132,7 +130,6 @@ test("Given the translation of a paragraph with a reference link and the file's 
     ].join("\n"),
     [FIRST, SECOND, THIRD, FOURTH],
   );
-  // The page asks for the footnotes' translations after the file's own blocks.
   settleResult(FIRST, { text: "Guide" });
   settleResult(SECOND, { text: "Two[^b] and one[^a] of [the guide][guide]." });
   settleResult(THIRD, { text: "The first." });
@@ -183,7 +180,6 @@ test("Given a Markdown file in English on a page in English, when it opens, then
 
 test("Given a Markdown file in Japanese whose paragraph holds an emoji's shortcode, when the emoji come, then the page has asked for the paragraph's translation once, as written", async () => {
   const sheet = await show(fileOf("お祝い", "できました :tada:"));
-  // The emoji come as the page settles.
   await settle();
   flush();
   const params = askedCommands();

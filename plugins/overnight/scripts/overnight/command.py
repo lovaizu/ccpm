@@ -1,6 +1,5 @@
-"""The command line of `overnight`: the options it takes, how it checks them, and what it prints as
-it adds a work to the queue, or resumes the queue, and has the queue run apart from the session
-that starts it."""
+"""The command line of `overnight`, which has the queue run in a session of its own, so that
+closing Claude Code doesn't stop it."""
 
 from __future__ import annotations
 
@@ -26,22 +25,6 @@ _AT = re.compile(r"([01][0-9]|2[0-3]):([0-5][0-9])")
 
 
 def main(argv: list[str], root: str) -> None:
-    """Runs `overnight` with `argv`, the arguments after its name, for the plugin in the folder
-    `root`. With a prompt, adds the work that the arguments give to the end of the queue, with the
-    start time that starts_at gives for its `--at`, or none, and prints its ID and folder: that it
-    waits to start at its start time and date, where that time hasn't come; else that it waits its
-    turn, where runner.startable, given the works of the queue that haven't ended, wouldn't start
-    it now, as the queue's count of works before it can start now or one before it runs in its
-    folder; else that it started; then the record folder that holds its state and log. With no
-    argument but `--jobs`, if any, prints how many works the queue holds, so that a stopped queue
-    goes on. Either way, has the queue keep the count that `--jobs` gives for the works after it,
-    where it's given, and has the queue run in a process of its own, in a session of its own, so
-    that closing Claude Code doesn't stop it, where the queue holds a work and no other runs it,
-    and returns at once. With `--version` or `--help`, prints the plugin's version or every
-    option, and exits 0 by SystemExit. Where an argument is wrong, such as a prompt or
-    `--allowed-tools` of blanks alone, a `--jobs` below 1, an option of a work with no prompt, or
-    no `claude` on the PATH, prints what to fix on stderr and exits 2 by SystemExit before it
-    changes anything."""
     parser = _parser(_version(root))
     args = parser.parse_args(argv)
     if args.prompt is None:
@@ -57,10 +40,6 @@ def main(argv: list[str], root: str) -> None:
 
 
 def starts_at(at: time, now: datetime) -> datetime:
-    """The moment that a work given `--at` `at`, a time of day in the computer's local time, at the
-    moment `now` starts at: the next time the clock reads `at`, in hours and minutes. That is `at`
-    on the day of `now` where the clock reads `at` now or later that day, so that `at` of the
-    minute that the clock reads has come, else `at` on the day after."""
     today = datetime.combine(now.date(), at)
     if today < now.replace(second=0, microsecond=0):
         return today + timedelta(days=1)
@@ -186,8 +165,6 @@ def _parser(version: str) -> argparse.ArgumentParser:
         " reads it, so that a time already past today means that time tomorrow (default: as soon as"
         " its turn comes)",
     )
-    # The queue's count, apart from the options of a work, as the queue keeps it for the works
-    # after it, and `--jobs` with no prompt changes it alone.
     parser.add_argument(
         "--jobs",
         type=_jobs,

@@ -25,7 +25,6 @@ import {
 import { keptView, restoreView } from "../../../../src/state/view";
 import { rejected, thrown } from "../../thrown";
 
-// The threads of the recorded stream.
 const [READY] = dataOf("GET /api/events, with work kept, then 10 seconds with nothing told");
 const ANSWERED: Thread = {
   id: "t1",
@@ -48,7 +47,6 @@ const QUESTION: Thread = {
   exchanges: [{ id: "q1", comment: "Where to start?", state: "waiting" }],
 };
 const COMMENT = idOf("POST /api/commands, a comment");
-// A thread on a removed line of README.md's diff, answered and not yet seen.
 const ON_DIFF: Thread = {
   id: "d1",
   path: "README.md",

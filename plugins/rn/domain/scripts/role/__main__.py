@@ -1,6 +1,4 @@
-"""role, as Claude Code runs it by rn's hook once one of rn's roles ends:
-`python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/role ended`, with the hook's input on stdin. It runs
-the code of this folder, whose `command` module says what it takes and gives."""
+"""The entry by which role runs as a script."""
 
 from __future__ import annotations
 

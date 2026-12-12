@@ -1,5 +1,5 @@
 // The comments and the reply of the walkthrough video, in the order the video sends them, each as
-// spot's page sends it, and when: the comments that the video sends without waiting go at once.
+// spot's page sends it.
 import type { Message } from "../tests/e2e/case";
 
 export const SCRIPT: Message[] = [

@@ -33,7 +33,6 @@ const REPLIED = { to: { agentId: WORKER }, text: "The user's reply in the thread
 // A worker of the engine's own that spot never started.
 const OTHERS = eventOf("agent.report, the subagent");
 
-// The hook has returned once this settles.
 async function reports(engine: Engine): Promise<unknown> {
   engine.answer("session.append", "session.append, a note");
   const reported = await engine.raise("agent.report", eventOf("agent.report, a worker"));

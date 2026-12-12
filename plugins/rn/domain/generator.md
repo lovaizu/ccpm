@@ -32,9 +32,8 @@ Each step says what holds once it's done and why; how is yours.
 
 rn's rules for these steps:
 
-- Your start gives `Worktree`, `Task`, what the task makes, in the steering's words, `Steering`,
-  `Kind`, `Round`, the Round's folder, `<round>`, and `Best practice`, the best practice's folder,
-  `<best practice>`. The steering takes the form of
+- `<round>` and `<best practice>` are the folders that your start names `Round` and
+  `Best practice`. The steering takes the form of
   `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`. Leave the other Rounds unread but
   the last of this task, beside `<round>`, as they're other tasks' or past.
 - Change the deliverable whole, with what its kind takes along wherever the repository keeps it,
@@ -45,8 +44,7 @@ rn's rules for these steps:
 ## Output
 
 Write `<round>/generator.json` in the form of
-`${CLAUDE_PLUGIN_ROOT}/domain/schemas/generator-round.schema.json`: `made` with each file you wrote,
-or `point`. Your last message is its `result`. Write a point as one question in the people's terms,
-then `I recommend <the option>, as <its ground>.`, so that the user settles it with a yes. End your
-last message with the result's absolute path alone on its last line, as rn finds the work you served
-by it.
+`${CLAUDE_PLUGIN_ROOT}/domain/schemas/generator-round.schema.json`. Your last message is its
+`result`. Write a point as one question in the people's terms, then `I recommend <the option>, as
+<its ground>.`, so that the user settles it with a yes. End your last message with the result's
+absolute path alone on its last line, as rn finds the work you served by it.

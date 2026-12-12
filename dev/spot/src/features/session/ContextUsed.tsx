@@ -1,5 +1,4 @@
-// How the user looks after Claude Code's conversation from the page: how much of its context is
-// used, and Compact conversation and Clear conversation in a menu that the bar opens.
+// How the user looks after Claude Code's conversation from the page.
 import { createSignal, Show } from "solid-js";
 import ActionMenu, { type Action } from "../../elements/ActionMenu";
 import Gauge from "../../elements/Gauge";
@@ -67,13 +66,6 @@ function actions(): Action[] {
   }));
 }
 
-/**
- * Shows how much of the session's context is used, as a bar against the model's window, in `warn`
- * past 85%, or that it isn't known yet, as after a clear or a compaction until Claude Code's next
- * answer. The bar opens a menu of Compact conversation and Clear conversation, which has Claude Code
- * run `/compact` or `/clear` once the session is idle, saying beside the bar that it waits and that
- * it runs; while one is asked, the menu runs neither.
- */
 export default function ContextUsed() {
   const [asked, setAsked] = createSignal<Command | undefined>(undefined);
   const run = async (command: Command) => {

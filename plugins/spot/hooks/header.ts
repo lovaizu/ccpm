@@ -1,5 +1,4 @@
-// Where the mod reads what the page's header shows of the session: the branch checked out from git,
-// its pull request from GitHub CLI, and the context used from Claude Code.
+// Where the mod reads what the page's header shows of the session.
 import type { EngineInterface } from "claude-code";
 import { isPullRequest, type PullRequest, type Session } from "../server/session";
 
@@ -25,7 +24,7 @@ async function pullRequestOf($: EngineInterface): Promise<PullRequest | undefine
       timeoutMs: GH_TIMEOUT_MS,
     });
   } catch {
-    // gh isn't installed, or GitHub didn't answer in time: the header shows no pull request.
+    // gh isn't installed, or GitHub didn't answer in time.
     return undefined;
   }
   if (ran.exitCode !== 0) return undefined;
@@ -40,11 +39,6 @@ async function pullRequestOf($: EngineInterface): Promise<PullRequest | undefine
   return isPullRequest(pullRequest) ? pullRequest : undefined;
 }
 
-/**
- * Gives what the header shows of the session but whether a turn runs: the branch checked out, its
- * pull request, and the context used against the model's window, each left out where there's none
- * to show.
- */
 export async function headerOf($: EngineInterface): Promise<Omit<Session, "isBusy">> {
   const branch = await branchOf($);
   const [pullRequest, usage] = await Promise.all([

@@ -1,4 +1,3 @@
-// The page as a whole: spot's layout around the page the address names.
 import { Loading } from "solid-js";
 import SpotLayout from "./layouts/SpotLayout";
 import { Router } from "./router";

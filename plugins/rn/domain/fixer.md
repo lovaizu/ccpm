@@ -24,8 +24,7 @@ Each step says what holds once it's done and why; how is yours.
 
 rn's rules for these steps:
 
-- Your start gives `Worktree`, `Task`, what the task makes, in the steering's words, `Steering`,
-  `Kind`, `Fix`, the Fix's folder, `<fix>`, and `Best practice`, the best practice's folder, `<best practice>`.
+- `<fix>` and `<best practice>` are the folders that your start names `Fix` and `Best practice`.
   `<fix>/problem.md` holds the problem in the words that raised it. The steering takes the form of
   `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`.
   Leave the Rounds unread, as your mend rests on the problem and the decisions alone.
@@ -37,8 +36,8 @@ rn's rules for these steps:
 ## Output
 
 Write `<fix>/fixer.json` in the form of
-`${CLAUDE_PLUGIN_ROOT}/domain/schemas/generator-round.schema.json`: `made` with each file you
-changed, or `point`. Your last message is its `result`, then how you confirmed that what was there
-still holds. Write a point as one question in the people's terms, then `I recommend <the option>, as
-<its ground>.`, so that the orchestrator settles it, or the user with a yes. End your last message
-with the result's absolute path alone on its last line, as rn finds the work you served by it.
+`${CLAUDE_PLUGIN_ROOT}/domain/schemas/generator-round.schema.json`. Your last message is its
+`result`, then how you confirmed that what was there still holds. Write a point as one question in
+the people's terms, then `I recommend <the option>, as <its ground>.`, so that the orchestrator
+settles it, or the user with a yes. End your last message with the result's absolute path alone on
+its last line, as rn finds the work you served by it.

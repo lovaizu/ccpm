@@ -1,11 +1,5 @@
 // Which files the pull request of the branch checked out changes, which the page lists in PR mode,
 // and where its diff starts, as a script of hooks/commands.ts's table.
-//
-// It writes `{ "base": <a commit's full hash>, "paths": [...] }`: `base` is the merge base of HEAD
-// and the remote branch that the pull request's base branch follows, as GitHub's Files changed
-// starts there, and `paths` each file that differs between `base` and the working tree, by its path
-// from the repository's top, a renamed file by its old path and its new. Where it can't tell them,
-// as where the branch has no pull request, it writes why to its standard error and exits with 1.
 import { rootOf } from "../server/root";
 
 // GitHub CLI asks GitHub over the network, which may hang, and the page waits for the result.
@@ -68,7 +62,8 @@ function baseBranch(): string {
 
 function pullRequestOf(): { base: string; paths: string[] } {
   const branch = baseBranch();
-  // The remote branch is where the base stands as of the last fetch, where the local one may lag.
+  // GitHub's Files changed starts at the merge base. The remote branch is where the base stands as
+  // of the last fetch, where the local one may lag.
   const upstream = `${branch}@{upstream}`;
   const base = git(
     ["merge-base", "HEAD", upstream],

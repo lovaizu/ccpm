@@ -9,9 +9,6 @@
  */
 export const PROBE_PATH = "/spot-probe";
 
-/**
- * Gives the answer to the probe: the SHA-256 digest of `token` in lowercase hexadecimal.
- */
 export async function proofOf(token: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");

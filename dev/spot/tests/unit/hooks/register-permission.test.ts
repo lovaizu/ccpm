@@ -2,7 +2,6 @@ import { expect, test } from "bun:test";
 import { eventOf, nextOf, settle, type CallName, type Engine } from "./engine";
 import { COMMENT, commentWorking, postedTo, pull, started, up, WORKER } from "./mod";
 
-// The main loop takes no part in the page.
 const EDIT = eventOf("tool.call, Edit of a subagent", { agentId: WORKER });
 const ASKED = eventOf("classic.PermissionRequest, Edit of a subagent", { agent_id: WORKER });
 const MAIN_EDIT = eventOf("tool.call, Edit of the main loop");

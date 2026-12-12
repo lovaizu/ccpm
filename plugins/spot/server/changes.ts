@@ -1,5 +1,4 @@
-// Which changes to the files of the repository the page is told of: each file's, once its
-// writes pause, and none in git's own folder or in the one where spot keeps the work.
+// Which changes to the files of the repository the page is told of.
 import { watch } from "node:fs";
 import { WORK_FOLDER } from "./work";
 
@@ -7,15 +6,11 @@ import { WORK_FOLDER } from "./work";
 // reads the file again for each change it's told of.
 const PAUSE_MS = 50;
 
+// Each commit and each change of the work kept writes there.
 function isLeftOut(path: string): boolean {
   return [".git", WORK_FOLDER].some((folder) => path === folder || path.startsWith(`${folder}/`));
 }
 
-/**
- * Calls `changed` with the path, from `folder`, of each file or folder under it that's written,
- * made, moved or removed, once no write to it has come for 50 ms. It leaves out what lies under
- * .git/ and .spot/, as each commit and each change of the work kept writes there.
- */
 export function watchFiles(folder: string, changed: (path: string) => void): void {
   const waiting = new Map<string, ReturnType<typeof setTimeout>>();
   watch(folder, { recursive: true }, (_event, path) => {

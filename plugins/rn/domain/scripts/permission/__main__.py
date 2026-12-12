@@ -1,6 +1,4 @@
-"""permission, as Claude Code runs it by rn's hook where it would ask the user to approve an act:
-`python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/permission requested`, with the hook's input on
-stdin. It runs the code of this folder, whose `command` module says what it takes and gives."""
+"""The entry by which permission runs as a script."""
 
 from __future__ import annotations
 

@@ -1,4 +1,3 @@
-// The threads on README.md that the tests of the lane and of its cards show.
 import type { Thread } from "../../../../../src/state/feedback";
 
 export function askedOn(line: number, id: string, comment: string): Thread {

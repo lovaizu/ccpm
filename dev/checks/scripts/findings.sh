@@ -1,14 +1,10 @@
-# The report of a check of the code that fails, sourced by check.sh: it says what the check is for,
-# before the findings and again in short after them, so that whoever mends the code, a person or
-# the developer's subagent, changes the design for its maintainer
-# and doesn't only change the code until the finding goes away. The prose checks of
+# The report of a check of the code that fails tells whoever mends the code, a person or the
+# developer's subagent, what the check is for, so that they change the design for its maintainer
+# and don't only change the code until the finding goes away. The prose checks of
 # lovaizu/repofiles report the same way, as an agent given no such text swapped the words of each
 # finding, and one given it rewrote most of them from the facts, as Issue #17 of lovaizu/checks
 # found.
 
-# Runs the command after $1 and, where it fails, prints its output between the text of the kind $1:
-# design, for a check of how the code is laid out, or tests, for a check of how well the tests
-# catch faults. It gives the command's exit code.
 held() {
   kind=$1
   shift

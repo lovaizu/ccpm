@@ -9,8 +9,7 @@ const REPOSITORY = "http://repository.invalid";
 // document, so that no id of the document takes the name of one of the page's own.
 const ID_PREFIX = "user-content-";
 
-// Gives `encoded` decoded, or as it is where a `%` in it starts no escape, as such a `%` is one of
-// a file's name.
+// A `%` that starts no escape is one of a file's name.
 function decoded(encoded: string): string {
   try {
     return decodeURIComponent(encoded);
@@ -32,34 +31,18 @@ function addressOf(url: string, path: string): URL | undefined {
   }
 }
 
-/**
- * Gives the path, from the repository's top, of the file that `url`, an address in the Markdown
- * file at `path`, or at the repository's top where `path` is "", names: `images/a.svg` in
- * `docs/guide.md` names `docs/images/a.svg`, `../a.svg` names `a.svg`, and `/a.svg` names `a.svg`,
- * its query and fragment left out. Gives undefined where `url` leads to another site, as a
- * `https:`, `data:` or `//` address does, or is no address at all.
- */
+/** `path` is the file whose folder `url` starts from, or "" for the repository's top. */
 export function repositoryPathOf(url: string, path: string): string | undefined {
   const address = addressOf(url, path);
   if (address?.origin !== REPOSITORY) return undefined;
   return decoded(address.pathname.slice(1));
 }
 
-/**
- * Where a link leads: to `url`, another site's page or mail, which opens in a tab of its own; to the
- * heading `fragment` of the same document; or to the file at `path`, from the repository's top,
- * at its heading `fragment` where it has one.
- */
 export type Target =
   | { kind: "site"; url: string }
   | { kind: "heading"; fragment: string }
   | { kind: "file"; path: string; fragment: string | undefined };
 
-/**
- * Gives where `url`, the address of a link in the Markdown file at `path`, or at the repository's
- * top where `path` is "", leads, as Target says, or undefined where it leads nowhere that the page
- * opens, as `url` is no address at all.
- */
 export function targetOf(url: string, path: string): Target | undefined {
   if (url.startsWith("#")) return { kind: "heading", fragment: decoded(url.slice(1)) };
   const address = addressOf(url, path);
@@ -74,10 +57,8 @@ export function targetOf(url: string, path: string): Target | undefined {
 }
 
 /**
- * Gives the element within `root` that `fragment` names: the heading, or the footnote, whose id is
- * `fragment` behind GitHub's prefix, as a link of GitHub's names it without the prefix, in its case
- * or in lower case, as GitHub's ids of headings are, or else the one whose id is `fragment` itself;
- * or null where none is.
+ * A link of GitHub's names a heading or a footnote without GitHub's prefix, in its case or in lower
+ * case, as GitHub's ids of headings are.
  */
 export function namedIn(root: ParentNode, fragment: string): Element | null {
   const named = (id: string) => root.querySelector(`[id="${CSS.escape(id)}"]`);

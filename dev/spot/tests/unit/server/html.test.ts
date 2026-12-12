@@ -17,7 +17,6 @@ beforeEach(() => {
   mkdirSync(join(top, "docs", "images"), { recursive: true });
 });
 
-// The script that picks a part, as the browser runs it.
 const PICKER = new Bun.Transpiler({ loader: "ts" }).transformSync(
   readFileSync(join(import.meta.dir, "../../../../../plugins/spot/server/picker.ts"), "utf-8"),
 );

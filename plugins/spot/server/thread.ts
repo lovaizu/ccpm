@@ -18,11 +18,13 @@ export type Said = { text: string } | { questions: Question[] };
 
 export type Message = { id: string } & Said;
 
-/**
- * A cell of a table in a rendered Markdown file: its column, counted from 1, the text of that
- * column's header, and its own text, each as the page shows it, either text maybe empty.
- */
-export type Cell = { column: number; header: string; text: string };
+/** A cell of a table in a rendered Markdown file, its texts as the page shows them. */
+export type Cell = {
+  /** Counted from 1. */
+  column: number;
+  header: string;
+  text: string;
+};
 
 /**
  * The side of the pull request's diff that lines are on: `old`, the file where the branch left the
@@ -33,11 +35,18 @@ const SIDES = ["old", "new"] as const;
 export type Side = (typeof SIDES)[number];
 
 /**
- * The lines a thread is on, from `start` to `end`, both counted from 1 and `start` no later; with
- * `side`, where they're lines of the pull request's diff, counted on that side; with `cell`, where
- * it's on one cell of the table's row that its one line holds.
+ * The lines a thread is on: with `side`, where they're lines of the pull request's diff, counted on
+ * that side; with `cell`, where it's on one cell of the table's row that its one line holds.
  */
-export type Lines = { start: number; end: number; side?: Side; cell?: Cell; text?: string };
+export type Lines = {
+  /** Counted from 1. */
+  start: number;
+  /** Counted from 1. */
+  end: number;
+  side?: Side;
+  cell?: Cell;
+  text?: string;
+};
 
 // `after` keeps where the card came among its worker's messages, which a list of its own loses.
 type PermissionCard = Permission & { after: number };
@@ -99,7 +108,6 @@ function isSideOrNone(value: unknown): value is Side | undefined {
   return value === undefined || SIDES.includes(value as never);
 }
 
-/** Gives whether `value` holds to Lines, with a cell on one line alone. */
 export function isLines(value: unknown): value is Lines {
   return (
     isObject(value) &&
@@ -112,11 +120,6 @@ export function isLines(value: unknown): value is Lines {
   );
 }
 
-/**
- * Gives the lines that a comment's parameters `start`, `end`, `side`, `cell` and `text` name, as the
- * page sends them, in the form of Lines, or undefined where all five are left out, as for the whole
- * file. Throws WrongMessage, naming what it accepts, where they name no lines as isLines takes them.
- */
 export function linesIn(params: Record<string, unknown>): Lines | undefined {
   const { start, end, side, cell, text } = params;
   if ([start, end, side, cell, text].every((param) => param === undefined)) return undefined;
@@ -151,12 +154,6 @@ export function linesIn(params: Record<string, unknown>): Lines | undefined {
   return { ...lines, cell: { column: cell.column, header: cell.header, text: cell.text } };
 }
 
-/**
- * Gives whether the comment of the parameters `params`, on `lines` as linesIn gives them from the
- * same parameters, is on the pull request's diff: true where `diff` is true, false where it's left
- * out. Throws WrongMessage, naming what it accepts, where `diff` is neither, and where `lines` have a
- * side but `diff` is left out, or `diff` is true but `lines` have no side.
- */
 export function onDiffIn(params: Record<string, unknown>, lines: Lines | undefined): boolean {
   const { diff } = params;
   if (diff !== undefined && diff !== true) {
@@ -230,11 +227,7 @@ function isExchange(value: unknown): value is Exchange {
   );
 }
 
-/**
- * Gives whether `value` holds to Thread, with lines only where it has a path, and with lines on a
- * side of the diff exactly where `diff` is true. Rewrites in place what spot 0.3.0 kept to this form,
- * so that the threads it kept still read.
- */
+/** Takes what spot 0.3.0 kept into this form, so that the threads it kept still read. */
 export function isThread(value: unknown): value is Thread {
   return (
     isObject(value) &&

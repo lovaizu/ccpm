@@ -1,4 +1,3 @@
-// The code that runs on Bun.
 {
   "compilerOptions": {
     "target": "ESNext",

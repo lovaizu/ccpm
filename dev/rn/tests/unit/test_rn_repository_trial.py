@@ -1,5 +1,3 @@
-"""The unit cases of repository/trial.py."""
-
 from __future__ import annotations
 
 import os
@@ -40,14 +38,12 @@ def round_of(work: WorkPlace) -> str:
 
 
 def committed_practice(work: WorkPlace) -> None:
-    """Commits a best practice of invoices that the repository keeps for its later work."""
     write_files(work.worktree, {PRACTICE: '{"goal": {}}\n', TEMPLATE: "# Invoice\n"})
     git(work.worktree, "add", PRACTICE, TEMPLATE)
     git(work.worktree, "commit", "-q", "-m", "the best practice of invoices")
 
 
 def files_under(folder: str) -> dict[str, str]:
-    """Each file under the folder by its path there, with its text."""
     held = {}
     for top, _, names in os.walk(folder):
         for name in names:

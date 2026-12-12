@@ -1,0 +1,287 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Cut README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Cut plugins/rn/README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Cut plugins/overnight/README.md to the purpose, intent, and strategy its reader needs and the steps to start.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend plugins/rn/README.md's question \"Does it change the repository's files, or merge on its own?\", whose answer No is untrue, as rn commits its work to the branch.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Cut dev/rn/architecture.md to the purpose, intent, and strategy its developers need, with no line restating the code or its docstrings.",
+      "kind": "architecture",
+      "next": "orchestrator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Cut dev/README.md and dev/rn/README.md to the purpose, intent, and strategy a developer needs and the steps to run the checks, with no line restating the checks' code.",
+      "kind": "readme",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "04-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Cut the comments and docstrings of plugins/overnight/'s code to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
+      "kind": "code",
+      "next": "evaluator",
+      "entry": "02-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Make plugins/rn/domain/best-practices/code/ (best-practice.json's N2 and its last item, and template.md's note on Interface) and refactor-code/best-practice.json hold one criterion for a doc comment: only what the name and its types can't say, never a copy of the body.",
+      "kind": "meta",
+      "next": "evaluator",
+      "evaluated": 1,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Cut the comments and docstrings of the tests under dev/rn/ and dev/overnight/ to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "evaluated": 1,
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Cut the comments of dev/checks/, .github/workflows/, lefthook.yml, lefthook-repo.yml, .claude/hooks/, and .config/ to what the code can't say, and mend lefthook-repo.yml's line that dev/README.md describes the checks, which it no longer does. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
+      "kind": "code",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Cut the comments and docstrings of plugins/rn/'s code to what the code can't say. Cut each comment and docstring that says again what the code says, or that the developer who fixes it wouldn't miss, and keep each reason the code can't show, by #195's rule; change no code but its comments.",
+      "kind": "code",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Bring plugins/rn/domain/best-practices/code/ (best-practice.json and template.md), refactor-code/, and software-design/ to the criterion of the steering's last decision, with rn's CHANGELOG line under Unreleased saying it.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Cut the comments and docstrings of plugins/overnight/'s code by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Cut the comments and docstrings of the tests under dev/rn/ and dev/overnight/ by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Cut the comments and docstrings of plugins/rn/'s code by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Mend rn's best practices of readme, architecture (its guides and examples included), product-vision, and refactor-doc by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Mend .claude/rules/*.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Mend dev/rn/architecture.md and dev/rn/product-vision.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Mend rn's best practices of prompt, test-design, test-implementation, general, and meta by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Mend README.md, plugins/rn/README.md, plugins/overnight/README.md, dev/README.md, and dev/rn/README.md by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Mend rn's prompts, plugins/rn/domain/*.md, references/, skills/, and agents/ by the criterion of the steering's last two decisions, so that it holds and asks for no behavior, step, or fact that the code, a test, or another file already holds.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Cut the comments and docstrings of dev/checks/ and the repository's own hooks, workflows, and config outside lovaizu/repofiles' files by the criterion of the steering's last decision: a comment or doc comment holds only a purpose, an intent, a reason, or a policy, never a behavior.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Mend spot's prompts, plugins/spot/domain/*.md, agents/, and skills/, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "prompt",
+      "next": "evaluator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Mend plugins/spot/README.md, dev/spot/README.md, and dev/spot/video/README.md by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "readme",
+      "next": "evaluator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Mend dev/spot/architecture.md and dev/spot/DESIGN.md by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "architecture",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Cut the comments and docstrings of plugins/spot/'s code, hooks/, scripts/, and server/, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "code",
+      "next": "orchestrator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "Cut the comments and docstrings of the tests under dev/spot/tests/ by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "test-implementation",
+      "next": "fixer",
+      "evaluated": 2,
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "027",
+      "task": "Cut the comments of dev/spot/'s page and tooling, src/, scripts/, video/'s code, and its configuration files, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "code",
+      "next": "fixer",
+      "evaluated": 2,
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "029",
+      "task": "Mend dev/spot/tests/README.md and dev/spot/tests/e2e/README.md by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "test-implementation",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "030",
+      "task": "Mend dev/README.md, dev/spot/tests/e2e/README.md, and plugins/spot/domain/main-loop.md where the final check found a line untrue, failing, or outside this work, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "031",
+      "task": "Make rn's best practices that judge comments, code, refactor-code, and software-design with code/template.md, allow a doc comment that states a unit or a base, such as pixels or counted from 1, only where the name can't carry it, as such as widthPx or lineFrom1 do, and ask first that the name carry it; change nothing else of their criterion.",
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "032",
+      "task": "In the code of the repository, make each unit or base of a name that a caller needs, such as pixels or counted from 1, which no name or type says, part of the name, such as widthPx or lineFrom1, and keep a doc comment for it only where the name can't carry it, its one line saying the unit or base; this brings back such a unit or base that this work cut, such as ShowCell's and ShowItem's counted from 1 in dev/spot/src/elements/Markdown.tsx, Mark's in rendered.ts, and PatchLine's old and new in patch.ts. Change no behavior.",
+      "kind": "code",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "033",
+      "task": "Mend dev/checks/check.sh and plugins/spot/hooks/hooks.json where the final check found a reason cut or a list short, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
