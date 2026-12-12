@@ -105,11 +105,11 @@
   <path class="line" d="M120,290 L120,380" marker-end="url(#arrow)"/>
   <text class="data halo start" x="128" y="340">turns down a prompt</text>
   <path class="line" d="M310,110 L310,380" marker-end="url(#arrow)"/>
-  <text class="data halo end" x="302" y="350">starts each</text>
+  <text class="data halo end" x="302" y="314">starts each</text>
   <path class="line dashed" d="M660,380 L660,75 L520,75" marker-end="url(#arrow)"/>
   <text class="data halo start" x="668" y="370">done, with each result</text>
   <path class="line" d="M430,380 L430,290" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="438" y="350">runs a trial</text>
+  <text class="data halo start" x="438" y="350">the evaluator runs a trial</text>
   <path class="line" d="M500,290 L500,330 L960,330 L960,420" marker-end="url(#arrow)"/>
   <text class="data halo mid" x="820" y="322">opens and removes</text>
   <path class="line" d="M820,455 L860,455" marker-end="url(#arrow)"/>

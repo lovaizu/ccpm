@@ -76,8 +76,9 @@
   <text class="name" x="460.0" y="236.0">scripts</text>
   <text class="kind" x="460.0" y="256.0">[Python 3]</text>
   <rect class="box" x="40" y="340" width="340" height="90" rx="6"/>
-  <text class="name" x="210.0" y="381.0">rn</text>
-  <text class="kind" x="210.0" y="401.0">[plugin: prompts, references, scripts, a hook, best practices]</text>
+  <text class="name" x="210.0" y="373.0">rn</text>
+  <text class="kind" x="210.0" y="393.0">[plugin: prompts, references, scripts,</text>
+  <text class="kind" x="210.0" y="409.0">a hook, best practices]</text>
   <rect class="store" x="420" y="340" width="320" height="140" rx="6"/>
   <text class="name" x="580.0" y="400.0">the work&#x27;s worktree</text>
   <text class="kind" x="580.0" y="420.0">[steering, Rounds and Fixes, deliverables,</text>

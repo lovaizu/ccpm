@@ -162,8 +162,8 @@ Strategies:
   each of its deliverables that they chose to see, or on the stage itself where it ends with their
   word, and kept when the work rewords the target. [P8.1, P8.3, P5.2, P2.6, P6.1]\
   Intent: the work's files alone say at every point which stages the work takes, where it stands
-  among them, and what waits for the user, a reworded target is the same one, and a new target
-  decides its flow anew.
+  among them, and what waits for the user, while a reworded target stays the same one and a new
+  target decides its flow anew.
 - Each decision of the work's talk kept in a line. [P2.1]\
   Intent: no conversation asks it again.
 - Each remedy that a Round's judgment brings kept as a decision of the work. [P3.3]\
@@ -239,9 +239,10 @@ Strategies:
   mend, such as a rename, costs the work no more than the mend itself, and the refactoring stage
   brings what the mends before it made to the best practices once.
 - The hearing, the first stage, the orchestrator's alone, held as talk that starts from what the
-  user has already settled, one question at a time with a recommendation, each fact looked up rather
-  than asked, among them what the repository's rules and documents settle, and each decision kept only where the goal needs it, the basic flow among them
-  offered for the user to decide which stages the work takes. [P2.5, P1.4, P1.5, P8.1]\
+  user has already settled, one question at a time with a recommendation, with each fact looked up
+  rather than asked, such as what the repository's rules and documents settle, and each decision
+  kept only where the goal needs it, such as the stages that the work takes, which the user decides
+  from the basic flow that the orchestrator offers. [P2.5, P1.4, P1.5, P8.1]\
   Intent: a user who comes with much of the work decided gives it at once, and what they haven't
   thought through is drawn out, so that only the decisions the goal needs fix the work's direction,
   before anything is made.
