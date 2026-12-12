@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- **Stop** and **Resolve** stop Claude Code's work on a comment even right after you send it.
 - The file list and the other things that the page asks for no longer stay loading now and then.
 - A folder in the file tree marks the unresolved threads and new answers it holds only while it's closed.
 - The page stays where you scrolled it as Claude Code answers.
