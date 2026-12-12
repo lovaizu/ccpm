@@ -33,6 +33,22 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Take plugins/rn/domain/best-practices/refactor-code/best-practice.json back to main's version, then change only its goal, to say refactoring's purpose, and each step, written by its purpose and intent.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Take plugins/rn/domain/best-practices/refactor-doc/best-practice.json back to main's version, then change only its goal, to say refactoring's purpose, and each step, written by its purpose and intent.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

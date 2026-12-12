@@ -29,12 +29,9 @@
     "Each best practice keeps its steps, each written by its purpose and intent.",
     "Judge from facts, never guesses; handle only cases that commonly happen; add no mechanism or condition per symptom and no trivial many.",
     "Whether to change the orchestrator's brief that narrows refactoring to the diff is not decided; any proposal goes to the user with its facts.",
-    "The user checks the work by a trial: a copy of #231's dev/rn/architecture.md and its figures, refactored whole by the new refactor-doc by a refactorer, read on spot. The relay session reads it first and is told before the user gets it.",
+    "The user checks the work by a trial: a copy of #231's dev/rn/architecture.md and its figures, refactored whole by the new refactor-doc by a refactorer, read on spot. The relay session reads it first and is told before the user gets it. Whether the result is good is the user's reading, not a count of lines or words.",
     "refactor-code gets no trial of its own, as no code case like #230 has happened yet.",
-    "refactor-code covers every file of the deliverable, as code AI just wrote may sit in a file that seldom changes; how often a file changes sets only the order in which the refactorer takes the files.",
-    "A refactoring leaves the document shorter than before, as refactoring is to cut what AI writes too much of: what it adds, such as a heading or a lead sentence, takes the place of longer text, and each figure says in a few words what passes, its details in the text beside it.",
-    "A refactoring keeps each fact and decision that the document's readers need, not each that it stated, as keeping all that AI wrote leaves its over-writing in place; a detail moved out of a figure stays only where a reader needs it.",
-    "Each arrow of a figure holds only what its kind's best practice asks of it, such as one action, the data in parentheses, and its trace tag for architecture; a clause after that is cut, or goes to the text beside the figure only where a reader needs it."
+    "The best practices' change expresses only refactoring's purpose and steps written by purpose and intent; no condition, step, or wording fitted to a case seen, such as #230's arrows or figure size, as that would add one per symptom and make the trial a fixed match."
   ],
   "rn": "0.16.0"
 }

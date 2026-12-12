@@ -1,24 +1,24 @@
 {
  "goal": {
-  "what": "Each person who uses the document, the one who asked for it among them, whether they read the original or a machine translation, reads only the parts their aim needs, takes in each at one reading, and understands it as its writer meant, with nothing left to guess.",
+  "what": "The people who read the document, the one who asked for it among them, read and understand it easily, with nothing in it of what AI writes too much of and none of the faults peculiar to AI.",
   "critical_success_factors": [
    {
-    "what": "The document says all that its readers need of what it said before the refactoring, and nothing more.",
+    "what": "The document says all that it said before the refactoring, and nothing more.",
     "necessary_conditions": [
      {
       "id": "N1",
       "about": "the whole",
-      "what": "Does the document still state each fact, decision, and step that its readers need of what it stated before the refactoring, and none that it stated nowhere before?",
-      "why": "The document's content passed its evaluation before the refactoring, so a refactoring keeps of it what the readers need and adds nothing, as a fact changed or added while editing reaches its readers unjudged, and each fact that no reader needs is over-writing that costs every reader time. Editors keep this apart by the levels of editing, in which a structural edit, a line edit, and a copyedit each change the form of what the writer wrote and cut what its readers don't need.",
+      "what": "Does the document still state each fact, decision, and step that it stated before the refactoring, and none that it didn't?",
+      "why": "The document's content passed its evaluation before the refactoring, so a refactoring changes how the document says its content and never what it says, as a fact changed while editing reaches its readers unjudged. Editors keep this apart by the levels of editing, in which a structural edit, a line edit, and a copyedit each change the form of what the writer wrote.",
       "items": [
-       "To know what the refactoring may keep, read the document to its end, its figures among them, before you change anything, and list in one line each fact, decision, and step that it states, with the section or figure that states it. Note the language that the document is written in, as it picks the rules that the items on sentences, commas, and words take.",
-       "To hand over what the readers need of the content as it was judged, read the document to its end again after your last change, and check each line of the list against it. Put back each fact, decision, or step that it no longer states and a reader on your list needs, and take out each that it stated nowhere before the refactoring. Check a fact that you moved to another place in its new place. Leave out each that no reader on your list needs, such as a detail that you took out of a figure, and each that the person who owns the document said to cut."
+       "So that you can tell afterward that the refactoring changed only how the document says its content, read the document to its end before you change anything, and list in one line each fact, decision, and step that it states, with the section that states it. Note the language that the document is written in, as it picks the rules that the items on sentences, punctuation, and words take.",
+       "So that the readers get the content that passed its evaluation, with nothing lost or added, read the document to its end after your last change, and check each line of the list against it: put back each fact, decision, or step that it no longer states, and take out each that the refactoring added. Check a fact that you moved to another document in its new place, and leave out one that the person who owns the document said to cut."
       ]
      }
     ]
    },
    {
-    "what": "The reader finds the parts they need without reading the rest.",
+    "what": "The reader finds the parts they need without reading the rest, as the structure gives each topic and each fact one place.",
     "necessary_conditions": [
      {
       "id": "N2",
@@ -26,138 +26,130 @@
       "what": "Do each heading and the first sentence under it say what the section gives the reader?",
       "why": "Readers choose what to read by the headings and the first sentence under each, and skip the rest, so a heading and a first sentence that say what the section gives take each reader straight to the parts they need.",
       "items": [
-       "To know whom each change serves, find the readers: open the work's goal, what the repository says of the people the document is for, such as the users that the product names, and the document's opening where it names its audience. List each kind of reader named there with the purpose they come with, such as `a developer who installs the plugin and wants its first command to run`. Where none of these names the readers, or two name different ones, end with `point`, asking the person who owns the document, since a document written for a guessed reader serves someone it wasn't meant for.",
-       "To judge what each reader needs told, write for each reader on the list what they already know and what they come to learn, from their role and how close their work is to the subject, such as `knows Claude Code's slash commands, and doesn't know where the plugin keeps its state`.",
-       "To keep each change one that a reader needs, change a place only where a reader on your list, new to the document and reading it once from the top, would misread it, have to guess, or lose the thread, such as a pronoun that could point to two nouns or a figure they must scroll to follow, and leave each other place as it stands, as every item of this best practice takes, since a change that helps no reader is one more for each reviewer to judge.",
-       "To keep what the document's kind decides, open the template that the kind's best practice names, where it names one, and keep each heading and each fixed text that it gives as they stand, such as `Installation` in a README.",
-       "To let each reader skip what their purpose doesn't need, split the document into sections of one topic each: for each section, ask whether a reader with one purpose would read part of it and skip the rest, and if so, split it there, such as `Setup` into `Install the plugin` and `Configure the proxy` where only readers behind a proxy configure one.",
-       "To lead each reader to a section by the words of their purpose, write each heading so that it starts with those words: a task's heading with its verb, such as `Install the plugin` in place of `Plugin installation`, and a reference's heading with the thing's name, such as `Hook timeouts`.",
-       "To let the reader decide from one sentence whether to read on, write the first sentence under each heading so that it says what the section gives them, such as `Run /plugin update to take the newest version, and your settings stay as they are.` under `Update the plugin`, in place of `This section is about updates.`",
-       "To check that the headings lead each reader, read only the headings and the first sentences for each purpose. Rewrite a heading or first sentence that would make the reader miss a section the purpose needs, or read one it doesn't need."
+       "So that each change serves someone the document is meant for, find the readers: open the work's goal and what the repository says of the people the document is for, such as the users that the product names, and the document's opening where it names its audience, and list each kind of reader named there with the purpose they come with, such as `a developer who installs the plugin and wants its first command to run`. Where none of these names the readers, or two name different ones, end with `point`, asking the person who owns the document, since a document written for a guessed reader serves someone it wasn't meant for.",
+       "So that you can tell what each reader reads without help, write for each reader on the list what they already know and what they come to learn, from their role and how close their work is to the subject, such as `knows Claude Code's slash commands, and doesn't know where the plugin keeps its state`.",
+       "So that each change helps a reader and gives reviewers nothing more to judge, change a place only where a reader on your list, new to the document and reading it once from the top, would misread it or have to guess, such as a pronoun that could point to two nouns or a term that the document never defines, and leave each other place as it stands, as every item of this best practice takes.",
+       "So that the document keeps the structure that its kind's best practice decides, open the template of the document's kind, `template.md` in the folder of the kind's best practice where it holds one, and keep each heading and each fixed text that it gives as they stand, such as `Installation` in a README.",
+       "So that each reader reads only the topics their purpose needs, split the document into sections of one topic each: for each section, ask whether a reader with one purpose would read part of it and skip the rest, and if so, split it there. For example, split `Setup` into `Install the plugin` and `Configure the proxy` where only readers behind a proxy configure one.",
+       "So that a reader who scans the headings finds their purpose, write each heading so that its first words are the words of the reader's purpose: start a task's heading with its verb, such as `Install the plugin` in place of `Plugin installation`, and a reference's heading with the thing's name, such as `Hook timeouts`.",
+       "So that the reader knows from one sentence whether to read on, write the first sentence under each heading so that it says what the section gives the reader, such as `Run /plugin update to take the newest version, and your settings stay as they are.` under `Update the plugin`, in place of `This section is about updates.`",
+       "To check that the headings take each reader to the sections they need, read only the headings and the first sentences for each purpose. Rewrite a heading or first sentence that would make the reader miss a section the purpose needs. Rewrite one that would make them read a section it doesn't need."
       ]
      },
      {
       "id": "N3",
       "about": "the whole",
-      "what": "Does the document hold only what its readers need, in fewer words than before the refactoring?",
-      "why": "Every sentence costs the reader time, and one that carries nothing they need still costs it and hides the sentences that do. A refactoring cuts what was written beyond the readers' need, so each heading, lead sentence, or figure that it adds takes the place of longer text, and the readers have less to read than before.",
+      "what": "Does the document hold only what its readers need?",
+      "why": "Every sentence costs the reader time, and one that carries nothing they need still costs it and hides the sentences that do.",
       "items": [
-       "To know how much the readers had to read, count the document's words, those of its figures among them, before you change anything.",
-       "To find what no reader needs, ask of each sentence which reader on your list needs it, and for what, and mark each sentence that no reader needs, those you wrote from what you took out of a figure among them.",
-       "To keep a marked sentence's fact for the readers who need it, look for a document whose readers do: open each document that the document links, and each other document of the deliverable you refactor, and take the one whose opening or headings name readers who come for what the sentence tells, such as a changelog for the story of why a tool was rewritten.",
-       "Where the document you took is part of the deliverable, to give the sentence to its readers, move it into that document, under the heading whose topic it is.",
-       "Where the document you took lies outside the deliverable, to give the sentence to its readers without changing another document, ask the person who owns the document where the sentence goes, with the place you'd put it.",
-       "To take out what costs the readers time for nothing, cut each other sentence you marked, since no reader needs what it states, such as a step within one part that you took out of a figure, or `As noted above, this matters.`",
-       "To do the same within each sentence you keep, ask the same of each word, and cut each word that no reader needs, such as `in order to` for `to`, or `basically`.",
-       "To keep each sentence quick to parse, keep the small words that show how it's built, such as articles, `that`, and `then`, as the [Google developer documentation style guide](https://developers.google.com/style/translation) lists them, since without them both a reader and a machine translator parse the sentence with more effort.",
-       "Where you add a heading, a lead sentence, or a figure for another condition, to leave the reader less to read, cut the longer text that it takes the place of, such as the words of each item that repeat the point that a group's lead now names, or the sentences that tell what a figure now shows.",
-       "To catch a cut that took what another part needs, read the document again from the top as each reader on your list, for their purpose. Where a reader no longer finds a step, a value, or a condition that their purpose needs, put back the words that told it.",
-       "To check that the readers have less to read, count the document's words again after your last change. Where the count isn't below the first, find each heading, lead sentence, and figure that you added, and cut the text that it takes the place of."
+       "To find what costs the readers time and gives them nothing, ask of each sentence which reader on your list needs it, and for what, and mark each sentence that no reader on your list needs.",
+       "So that a fact that some reader needs still reaches them, look for a document whose readers need each sentence you marked: open each document that the document links, and each other document in `{deliverable}`, and take the one whose opening or headings name readers who come for what the sentence tells, such as a changelog for the story of why a tool was rewritten.",
+       "So that the sentence reaches those readers, where the document you took lies in `{deliverable}`, move the sentence into it, under the heading whose topic the sentence is.",
+       "So that no fact is lost and no other document changes without its owner, where the document you took lies outside `{deliverable}`, or you took none and the sentence states a fact that a search of the repository finds in no other place, such as the reason for a choice, ask the person who owns the document where the sentence goes, with the place you'd put it.",
+       "So that the readers meet only sentences that serve them, cut each other sentence you marked, as another place states its fact, or it states none, such as `As noted above, this matters.`",
+       "So that each sentence you keep says its point in the fewest words, ask the same of each word in it, and cut each word that no reader needs, such as `in order to` for `to`, or `basically`.",
+       "So that both a reader and a machine translator parse each sentence without extra effort, keep the small words that show how a sentence is built, such as articles, `that`, and `then`, as the [Google developer documentation style guide](https://developers.google.com/style/translation) lists them.",
+       "To make sure that no cut took what a reader needs, read the document again from the top as each reader on your list, for their purpose, as a cut in one section can take what a sentence in another needs. Where a reader no longer finds a step, a value, or a condition that their purpose needs, put back the words that told it."
+      ]
+     },
+     {
+      "id": "N4",
+      "about": "the whole",
+      "what": "Does the document state each fact in one place, with every other place linking to it?",
+      "why": "Two places that state one fact drift apart, and a reader who finds both can't tell which one holds.",
+      "items": [
+       "To find the facts that can drift apart, list each fact that the document states in more than one place, including one that a figure draws or the work itself shows, such as a command's options, which its `--help` shows.",
+       "So that each fact has one place that the reader can trust, choose for each fact on the list the one place that states it: the work itself where it shows the fact, such as a script's `--help` for its options, and else the section whose topic the fact is, where a reader looks for it first.",
+       "So that the refactoring leaves what the document says unchanged, where two places state a fact differently, keep both, and ask the person who owns the document which one is right.",
+       "So that the reader finds the whole fact in its place, where the place you chose is a section of the document, state the fact there in full.",
+       "So that a reader elsewhere reaches the fact with no copy to drift, replace the fact in every other place with a link to its place and a few words on what the reader finds there, such as `For what each option does, see [Options](#options).`"
       ]
      }
     ]
    },
    {
-    "what": "The reader takes in each section and each figure at one reading, as each holds no more than its reader keeps in mind at once.",
+    "what": "The reader understands each sentence and figure on the first read.",
     "necessary_conditions": [
-     {
-      "id": "N4",
-      "about": "the whole",
-      "what": "Do lists, tables, and diagrams show the steps, the choices, and the relations that prose would make the reader piece together?",
-      "why": "A reader takes in at once the steps, the choices, or the relations that a list, a table, or a diagram shows, but has to piece them together from prose.",
-      "items": [
-       "To show each relation in the form a reader takes in at once, ask of each passage what relation it describes, and choose the form by the answer, as the [Google developer documentation style guide](https://developers.google.com/style/lists) chooses a list. Steps in order take a numbered list. Items in no order take a bulleted list. Things compared on the same points take a table. Who passes what to whom takes a diagram. An argument, where one point leads to the next by because or but, stays in prose, since a list drops those links.",
-       "To give each step, choice, or thing a place of its own, rewrite each passage in the form you chose for it, with one list item or table row for each step, choice, or thing that the passage names."
-      ]
-     },
      {
       "id": "N5",
       "about": "the whole",
-      "what": "Does each section, list, and paragraph hold only as much as its reader keeps in mind at one reading, with a longer run split into named groups or parts of their own?",
-      "why": "A reader keeps only a few things in mind at once, so a section, a list, or a paragraph that runs past them makes the reader go back to recall what came before, while one split into groups, each with a name, lets them hold each group as one thing. Practitioners do this by [chunking](https://www.nngroup.com/articles/chunking/): they group related items into units that make sense on their own, and give each unit a heading or a lead that names its point.",
+      "what": "Does each sentence come after everything it depends on?",
+      "why": "A reader who has to turn back or read ahead to understand a sentence loses the thread, and a reader in a second language, or of a machine translation, loses it sooner.",
       "items": [
-       "To find where a reader loses the thread, read each section once from the top as a reader on your list, and mark each place where you must go back to recall what came before to follow what comes next, such as a list whose items each hold a rule, its reason, and its trace, or a paragraph that runs through several topics.",
-       "To let the reader hold a long list as a few things, group its items by what they share toward the reader's purpose, such as the strategies of one component, and give each group a heading or a lead sentence that names what its items share.",
-       "To let the reader take each item or paragraph as one thing, put its point first, and set what supports it, such as its reason, after the point in a sentence of its own.",
-       "Where a section holds a part that only some readers need, such as the details of each option beside a main flow, to let the others stop once they have the main part, move that part after the main part, under a heading of its own, and point to it from the main part."
+       "So that the reader never turns back or reads ahead, ask of each sentence what the reader must already know to understand it, beyond what you wrote that each reader knows, and place the sentence after the one that tells them.",
+       "So that the reader has at hand what a sentence rests on, where a sentence depends on something outside the document, such as an earlier discussion or another page, state it in the sentence, or link to where it's stated.",
+       "So that the reader joins each new thing to what they know, start each sentence with what the reader already knows and end it with what's new. For example, after `The plugin keeps its state in .rn/.`, write `.rn/ holds one folder for each piece of work.` in place of `One folder for each piece of work lies in .rn/.`",
+       "So that a reader whom an instruction doesn't apply to can skip it, put a short condition before its instruction, such as `If you use a proxy, set HTTPS_PROXY.`",
+       "So that the reader doesn't follow a rule where it doesn't hold, put each exception to a rule in the sentence right after the rule, such as `Write each name in lowercase. Write the plugin's own name as its manifest does.`"
       ]
      },
      {
       "id": "N6",
       "about": "the whole",
-      "what": "Does each figure answer one question that its reader brings, drawn so that they take in the answer at one look, with only a few words, or what the document's kind asks, on each element and arrow and the whole figure on one screen of the rendered page?",
-      "why": "A reader takes in a figure at one look only when it shows the one thing they came to it for in a few words, while a figure that draws every step or part it could, such as a sequence that holds a whole story with each of its options, or labels each arrow with a sentence, makes them scroll and read it for the few. Practitioners show only what a figure must show, and reorganize a large figure into several smaller ones, as Scott Ambler's [general diagramming guidelines](https://agilemodeling.com/style/general.htm) ask.",
+      "what": "Do lists, tables, and diagrams show the steps, the choices, and the relations that prose would make the reader piece together?",
+      "why": "A reader takes in at once the steps, the choices, or the relations that a list, a table, or a diagram shows, but has to piece them together from prose.",
       "items": [
-       "To know what each figure must show, write for each figure the one question that a reader on your list brings to it, and its answer, from the figure's title and the sentences around it, such as `which role hands the work to which, from the request to the pull request` for a sequence.",
-       "To show only that answer, keep in the figure each element and arrow that the answer needs, and take out each other one, such as an option, an error's branch, or a step within one part, as an arrow from a part to itself draws, since each other element is one more for the reader to look past. Move one that you took out to a sentence beside the figure or to a figure of its own only where a reader on your list needs it, and else cut it.",
-       "To let the reader see what passes at a look, label each element and arrow with only what the best practice of the document's kind asks of it, such as one action, the data in parentheses, and the trace tag on an arrow of an architecture's sequence, and else with the few words that name it, such as `aim` in place of `takes in the aim, and moves the work to the first stage of its flow after the hearing`, since a sentence wrapped onto several lines is still a sentence to read. Take out each clause after that, such as what a part does with what it gets and the rules it follows, and say it in the text beside the figure only where a reader on your list needs it, and else cut it.",
-       "Where a figure answers several questions, such as a main flow with the case where the work stops and the case where it's called off, to give each question its own look, split the figure into one for each, each titled with its question.",
-       "To let the reader take each figure in at one look, render the page and view each figure at the size it shows there. Where the reader must scroll or zoom to follow it, take out more of what its answer doesn't need, as the items above take it out, or split it where the reader's question changes, such as at the start of a new stage.",
-       "Where you draw a new figure or split one, to leave no layout to choose where none carries meaning, draw a sequence as text that the page renders, such as Mermaid, since its steps run from top to bottom.",
-       "Where you draw a new figure or split one, to let the layout carry meaning, draw a structure, such as parts and what passes between them, as a file whose layout the writer sets, such as SVG."
+       "So that the reader takes in each relation at once, ask of each passage what relation it describes, and choose the form by the answer, as the [Google developer documentation style guide](https://developers.google.com/style/lists) chooses a list. Steps in order take a numbered list. Items in no order take a bulleted list. Things compared on the same points take a table. Who passes what to whom takes a diagram. An argument, where one point leads to the next by because or but, stays in prose, since a list drops those links.",
+       "So that the form shows what the reader would otherwise piece together, rewrite each passage in the form you chose for it, with one list item or table row for each step, choice, or thing that the passage names. So that the reader of a diagram finds the few things they need without searching it, draw in a diagram only what its reader needs to see at once toward their aim, such as the parts and the arrows of the main flow, and say in sentences beside it what more they need.",
+       "So that the page draws the steps in their order with no layout to choose, draw a sequence diagram as text that the page renders, such as Mermaid, as its steps run from top to bottom.",
+       "So that the layout carries what the structure means, draw a structure diagram, such as parts and what passes between them, as a file whose layout the writer sets, such as SVG."
       ]
-     }
-    ]
-   },
-   {
-    "what": "The reader understands each sentence on the first read.",
-    "necessary_conditions": [
+     },
      {
       "id": "N7",
       "about": "the whole",
-      "what": "Does each sentence come after everything it depends on?",
-      "why": "A reader who has to turn back or read ahead to understand a sentence loses the thread, and a reader in a second language, or of a machine translation, loses it sooner.",
+      "what": "Does each sentence make one point, with the actor as its subject and an active verb?",
+      "why": "A sentence that makes one point, with the actor as its subject, reads one way for every reader and for a machine translator, as the [Google developer documentation style guide](https://developers.google.com/style/translation) asks for readers who read in a second language.",
       "items": [
-       "To let the reader understand each sentence when they reach it, ask of each sentence what the reader must already know to understand it, beyond what you wrote that each reader knows, and place the sentence after the one that tells them.",
-       "Where a sentence depends on something outside the document, such as an earlier discussion or another page, to keep the reader from searching for it, state it in the sentence, or link to where it's stated.",
-       "To let the reader join each sentence to the one before it, start the sentence with what the reader already knows and end it with what's new. For example, after `The plugin keeps its state in .rn/.`, write `.rn/ holds one folder for each piece of work.` in place of `One folder for each piece of work lies in .rn/.`",
-       "To let a reader whom an instruction doesn't fit skip it, put a short condition before its instruction, such as `If you use a proxy, set HTTPS_PROXY.`",
-       "To keep the reader from following a rule where it doesn't hold, put each exception in the sentence right after the rule, such as `Write each name in lowercase. Write the plugin's own name as its manifest does.`"
+       "So that each sentence reads one way, count the points that each sentence makes, and split it into one sentence for each, such as `The script reads the record and, if it's complete, ends the run.` into `The script reads the record. If the record is complete, the script ends the run.`",
+       "So that the reader sees who does what, ask who acts, make the actor the subject, and follow it with a verb that carries the action, such as `The guard checks the record.` in place of `The record is checked.`",
+       "So that the reader knows who acts where the document's language lets a sentence drop its subject, as Japanese does, write the subject wherever the sentences before it leave the reader more than one actor to take, as 公用文作成の考え方 asks, such as `rn は` before a sentence that follows one about the user.",
+       "So that each sentence holds together, read the predicate of each sentence against its subject, and where the two don't fit, rewrite the predicate, such as `この設定の目的は速く動かすことです` in place of `この設定の目的は速く動かすためです`.",
+       "So that the reader takes each pronoun for the noun you meant, ask of each pronoun, such as `it`, `they`, or `this`, whether it could refer to two nouns, and if so, write the noun.",
+       "So that an action reads as an action, turn a noun made from a verb back into the verb, such as `make a decision` into `decide`.",
+       "So that the reader sees at once what a verb acts on, keep the object next to its verb, such as `Set the timeout before the first run.` in place of `Set, before the first run, the timeout.`",
+       "To check that each sentence reads one way for every reader, read each sentence as a machine translator would: word by word, with nothing from outside the sentence. If it reads two ways, or would read unnaturally in another language, rewrite it."
       ]
      },
      {
       "id": "N8",
       "about": "the whole",
-      "what": "Does each sentence make one point, with the actor as its subject and an active verb?",
-      "why": "A sentence that makes one point, with the actor as its subject, reads one way for every reader and for a machine translator, as the [Google developer documentation style guide](https://developers.google.com/style/translation) asks for readers who read in a second language.",
-      "items": [
-       "To give the reader one point at a time, count the points that each sentence makes, and split it into one sentence for each, such as `The script reads the record and, if it's complete, ends the run.` into `The script reads the record. If the record is complete, the script ends the run.`",
-       "To show the reader who does what, ask who acts, make the actor the subject, and follow it with a verb that carries the action, such as `The guard checks the record.` in place of `The record is checked.`",
-       "Where the document's language lets a sentence drop its subject, as Japanese does, to leave the reader one actor to take, write the subject wherever the sentences before it leave more than one, as 公用文作成の考え方 asks, such as `rn は` before a sentence that follows one about the user.",
-       "To keep each sentence saying what its subject does or is, read the predicate of each sentence against its subject, and where the two don't fit, rewrite the predicate, such as `この設定の目的は速く動かすことです` in place of `この設定の目的は速く動かすためです`.",
-       "To let each pronoun point to one noun, ask of each pronoun, such as `it`, `they`, or `this`, whether it could refer to two nouns, and if so, write the noun.",
-       "To let the verb carry the action, turn a noun made from a verb back into the verb, such as `make a decision` into `decide`.",
-       "To let the reader find what a verb acts on, keep the object next to its verb, such as `Set the timeout before the first run.` in place of `Set, before the first run, the timeout.`",
-       "To check that each sentence reads one way in every language, read it as a machine translator would: word by word, with nothing from outside the sentence. If it reads two ways, or would read unnaturally in another language, rewrite it."
-      ]
-     },
-     {
-      "id": "N9",
-      "about": "the whole",
       "what": "Does each sentence hold only the commas that its reading needs?",
       "why": "A comma tells the reader where the sentence breaks, so one that marks no break cuts the sentence into pieces that the reader must join again. Each language has its practitioners' rules for where a comma goes: for English the [Google developer documentation style guide](https://developers.google.com/style/commas), for Japanese the two principles of Honda Katsuichi's 日本語の作文技術.",
       "items": [
-       "Where the document is in English, to mark each break that the reading needs and no other, put a comma where the Google style guide asks for one, such as before the last item of a list of three or more and after an introductory phrase, and take out each other comma that marks no break.",
-       "Where the document is in Japanese, to mark each break that the reading needs and no other, keep a comma only at the border between two long modifiers or more, and where the words come in an order other than the usual one, by Honda's two principles, and take out each other comma, such as the one after a short subject, as in `rn は、` for `rn は`."
+       "So that each comma marks a break that the reader needs, in English, put a comma where the Google style guide asks for one, such as before the last item of a list of three or more and after an introductory phrase, and take out each other comma that marks no break.",
+       "For the same end in Japanese, keep a comma only at the border between two long modifiers or more, and where the words come in an order other than the usual one, by Honda's two principles, and take out each other comma, such as the one after a short subject, as in `rn は、` for `rn は`."
       ]
      }
     ]
    },
    {
-    "what": "The reader reads each thing by the common word they already use for it, with no mark of text written by AI.",
+    "what": "The reader reads each thing by the common word they already use for it, the same word throughout, with no mark of text written by AI.",
     "necessary_conditions": [
      {
-      "id": "N10",
+      "id": "N9",
       "about": "the whole",
       "what": "Does the document use the words its readers already use, in their usual meaning?",
       "why": "A reader reads each word with the meaning they already know, so a word they don't use, such as a term the team coined, makes them guess what it means.",
       "items": [
-       "To know the words the readers already use, open the documentation of the product the readers work in, such as Claude Code's documentation for the readers of a Claude Code plugin, and what the readers wrote for the work themselves, such as the issues they opened and their words in the work's request.",
-       "To give each thing the word the readers learned, choose for each thing the document names the word that the product's documentation uses, such as `subagent` in place of `child agent`. Where that documentation names no such thing, take the word the readers' own writing uses. Where neither has one, keep the document's term, and mark it to define.",
-       "To let the reader meet that word throughout, replace each word that differs from the one you chose with that word, in its usual meaning.",
-       "To let the reader read each phrase without stopping, replace each coined word and each stiff or roundabout phrase with the common one that the readers use, by the guide of the document's language: for English the [Plain Language Guidelines](https://www.plainlanguage.gov/guidelines/), for Japanese [公用文作成の考え方](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/93657201.html), such as `use` in place of `utilize`.",
-       "To let the reader learn each term where they first need it, define each term you marked where the reader first meets it, or link to a page that defines it, such as `A hook, a command that Claude Code runs at a set point of a session, ...`.",
-       "To let the reader read each abbreviation they don't already use, write it out where the reader first meets it, as the [Google developer documentation style guide](https://developers.google.com/style/abbreviations) does."
+       "So that each word means to the readers what the document means by it, find the words the readers use: open the documentation of the product the readers work in, such as Claude Code's documentation for the readers of a Claude Code plugin, and what the readers wrote for the work themselves, such as the issues they opened and their words in the work's request.",
+       "So that the readers meet each thing by the word they learned for it, choose the word for each thing the document names: take the word the product's documentation uses, such as `subagent` in place of `child agent`. Where that documentation names no such thing, take the word the readers' own writing uses. Where neither has one, keep the document's term, and mark it to define.",
+       "So that the readers read each word in the meaning they know, replace each word that differs from the one you chose with that word, in its usual meaning.",
+       "So that the readers work out no word, replace each coined word and each stiff or roundabout phrase with the common one that the readers use, by the guide of the document's language: for English the [Plain Language Guidelines](https://www.plainlanguage.gov/guidelines/), for Japanese [公用文作成の考え方](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/93657201.html), such as `use` in place of `utilize`.",
+       "So that the readers know each term when they first meet it, define each term you marked where the reader first meets it, or link to a page that defines it, such as `A hook, a command that Claude Code runs at a set point of a session, ...`.",
+       "For the same end, write out each abbreviation that the readers don't already use where the reader first meets it, as the [Google developer documentation style guide](https://developers.google.com/style/abbreviations) does."
+      ]
+     },
+     {
+      "id": "N10",
+      "about": "the whole",
+      "what": "Does each thing have one name, used the same way throughout, and does each name refer to one thing?",
+      "why": "A reader who meets two names takes them for two things, and one name for two things merges them, while one name for each thing lets the reader and a translator keep one picture of it from start to end.",
+      "items": [
+       "To find where a reader could take one thing for two, or two things for one, list the names the document uses for things, and group the names that refer to one thing, such as `role`, `agent`, and `subagent` for the same worker, and the things that share one name.",
+       "So that the reader meets each thing by one name, keep for each thing with more than one name the word you chose for it from the readers' words, and else the name the document uses most, and drop the others.",
+       "So that each name points to one thing, keep a name that refers to two things for the thing the readers' words use it for, and give the other thing the word its readers use for it, or a term to define where the reader first meets it, such as `work` for one start of the workflow and `try` for one run of a command of the deliverable.",
+       "So that the reader and a translator see one name each time, replace each dropped name with the kept one, and write each kept name the same way each time, in its spelling, its capitals, and its code format."
       ]
      },
      {
@@ -167,48 +159,7 @@
       "why": "A reader who meets the marks of text written by AI, such as hype, a bold label before each item, or a list of three where one point stands, reads past them for the fact, and trusts the document less. Practitioners keep lists of these marks for each language: for English Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), for Japanese the rules of [textlint-rule-preset-ai-writing](https://github.com/textlint-ja/textlint-rule-preset-ai-writing).",
       "items": [
        "To know which marks to look for, open the list of the document's language, and note each mark it names, such as for Japanese a bold label or an emoji before a list item, a hype word, an emphasis pattern, and a colon followed by a block. Add each expression that the person who owns the document asked to change before, as a dictionary of the repository holds them, such as a prh file.",
-       "To let the reader take each fact as it is, search the document for each mark, and rewrite each place as a plain statement of its fact in the readers' words, such as `The guard stops the call.` in place of `The guard robustly ensures seamless control.`"
-      ]
-     }
-    ]
-   },
-   {
-    "what": "The reader keeps one picture of each thing from start to end, as every part of the document, its figures among them, shows it the same way.",
-    "necessary_conditions": [
-     {
-      "id": "N12",
-      "about": "the whole",
-      "what": "Does each thing have one name, used the same way in the text and in each figure, and does each name refer to one thing?",
-      "why": "A reader who meets two names takes them for two things, and one name for two things merges them, while one name for each thing lets the reader and a translator keep one picture of it from start to end.",
-      "items": [
-       "To find the names that split or merge things, list the names that the document uses for things, in its text and in its figures, and group the names that refer to one thing, such as `role`, `agent`, and `subagent` for the same worker, and the things that share one name.",
-       "To give each thing one name, keep for each thing with more than one name the word you chose for it from the readers' words, and else the name the document uses most, and drop the others.",
-       "To give each name one thing, keep a name that refers to two things for the thing the readers' words use it for, and give the other thing the word its readers use for it, or a term to define where the reader first meets it, such as `work` for one start of the workflow and `try` for one run of a command of the deliverable.",
-       "To let the reader recognize each name wherever it stands, replace each dropped name with the kept one, in the text and in each figure, and write each kept name the same way each time, in its spelling, its capitals, and its code format."
-      ]
-     },
-     {
-      "id": "N13",
-      "about": "the whole",
-      "what": "Do the parts of the document, its figures among them, agree on each thing that two or more of them show, with each part that shows only some of a set saying so?",
-      "why": "A reader takes each part, a figure above all, as the whole of what it shows, so a figure that draws three of the five roles that another part names tells them the other two aren't there, and two parts that say a thing differently leave them unable to tell which one holds. Parts made one at a time, each from its own view, such as the components and the deployment of a design, drift apart in what they show unless each is read against the others.",
-      "items": [
-       "To find what a reader would compare, list each thing that two or more parts show, whether a figure, a list, a table, or a sentence, such as each component that the components figure, the deployment figure, and the sequences draw, with the parts that show it.",
-       "To find what a reader would take as missing, compare each part with each other part that shows things of the same set, such as the subagents that a deployment draws with the roles that the sequences start, and mark each thing that one shows and the other leaves out.",
-       "Where a part that leaves a thing out would read as saying the thing isn't there, as a deployment that draws some subagents reads as drawing all of them, to keep one picture, add the thing to that part as another part states it, such as a role that the text says runs as a subagent. Where the part leaves things out by design, such as an overview that draws only the main parts, say beside it what it leaves out and where the reader finds it. Where no part states what the added thing would need, such as where it runs, ask the person who owns the document.",
-       "Where two parts state a thing differently, such as a step that the text and a sequence give in different orders, to keep the content as it was judged, keep both, and ask the person who owns the document which one is right, since choosing one yourself would change what the document says."
-      ]
-     },
-     {
-      "id": "N14",
-      "about": "the whole",
-      "what": "Does the document state each fact in one place, with every other place linking to it?",
-      "why": "Two places that state one fact drift apart, and a reader who finds both can't tell which one holds.",
-      "items": [
-       "To find the facts that could drift, list each fact that the document states in more than one place, including one that a figure draws or the work itself shows, such as a command's options, which its `--help` shows. A thing that two views each show, such as a component in both the components and the deployment figure, is one thing with a fact in each view, which N13 keeps alike, and stays in each.",
-       "To give each fact the place where a reader looks for it first, choose for each fact on the list the work itself where it shows the fact, such as a script's `--help` for its options, and else the section whose topic the fact is.",
-       "Where the place you chose is a section of the document, to give the reader the whole fact there, state it there in full.",
-       "To lead the reader from every other place to the fact, replace the fact there with a link to its place and a few words on what the reader finds there, such as `For what each option does, see [Options](#options).`"
+       "So that the reader gets each fact without reading past a mark of AI, search the document for each mark, and rewrite each place as a plain statement of its fact in the readers' words, such as `The guard stops the call.` in place of `The guard robustly ensures seamless control.`"
       ]
      }
     ]
