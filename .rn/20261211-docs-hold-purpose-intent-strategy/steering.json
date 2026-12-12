@@ -52,9 +52,9 @@
       "id": "027",
       "task": "Cut the comments of dev/spot/'s page and tooling, src/, scripts/, video/'s code, and its configuration files, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
       "kind": "code",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
+      "next": "fixer",
+      "evaluated": 2,
+      "entry": "03-fix"
     }
   ],
   "decisions": [
@@ -72,7 +72,8 @@
     "Once the inspection of the documents is over, the branch takes the latest main before the code's comments start.",
     "Code holds, by default, no comment and no doc comment: a comment or doc comment holds only the purpose, the intent, the reason for a choice, or a policy, which stay true as the code changes, never a behavior, such as what a call gives, refuses, or changes elsewhere, which the code and its tests show; the documents hold the same criterion. The code, refactor-code, and software-design best practices and code/template.md hold it, and the code's comments and docstrings outside spot are looked over again by it, such as taken_in's `Raises Wrong where...` and host's `Gives what it gave whatever its exit code...`.",
     "The user widened the work to everything outside spot by that criterion: every best practice of rn, so that none asks for what the criterion leaves out; every document, the READMEs, dev/'s documents, .claude/rules/, and rn's prompts among them; and every comment and docstring. spot's code and documents come after #210 and #214 are merged, and each step starts on the latest main.",
-    "The user started spot's documents, prompts, and comments once #216 was merged, #210 having closed unmerged: the branch takes the latest main first, and where CHANGELOG conflicts, both sides' lines stay."
+    "The user started spot's documents, prompts, and comments once #216 was merged, #210 having closed unmerged: the branch takes the latest main first, and where CHANGELOG conflicts, both sides' lines stay.",
+    "The user stopped the work to wait for #222 (spot's file tree) and #218 (rn's prompt best practice and meta) to be merged first, as both touch this work's files and criterion: once they are, the branch takes the latest main before the work goes on, and the work's remaining files are looked over again by what they changed."
   ],
   "rn": "0.16.0"
 }

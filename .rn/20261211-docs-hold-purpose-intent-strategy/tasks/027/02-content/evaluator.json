@@ -1,0 +1,35 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Which rows the unified diff of a file shows, in their order down the diff, and which row a comment",
+        "// Which blocks the diff of a Markdown file shows rendered, in their order down the page, and which",
+        "// What the page knows of the files of the session's repository, as the server tells it. Each path",
+        "// How the page reads the unified diff of a file as git writes it.",
+        "// The token that admits this page to spot's server, as the address that /spot:up gives carries it.",
+        "# How a developer tries spot while it's developed, in one command in the sandbox: Claude Code"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "// git leaves out a count of 1.",
+        "// A side of no line names the line it follows.",
+        "  // Set after the items within it, so that the outermost one stays.",
+        "    // fetch throws a TypeError where it can't reach the server, or once the server has ended, which",
+        "// At most this many blocks go to Haiku at once, in the order the page reads them, the first ones",
+        "# Chromium paints the page at twice its size, so that the camera's zoom keeps the text sharp.",
+        "// KaTeX's styles, which name each of its fonts in three formats, and the older two among them, which",
+        "# A browser's own name, as Pixabay's site turns away one that names itself headless."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N2",
+      "good_when": "A developer who calls the rendered diff's removedAt, in dev/spot/src/features/diff/renderedDiff.ts, learns from its interface alone which line to pass, a line of the new side where a block starts, and what passing none gives, the blocks removed after the last one; and a developer who calls elementOf, in dev/spot/src/features/file/element.ts, learns from its interface alone that `length` is the file's count of lines, that no `elements` means a file shown line by line, and that it gives a line, the one the element's frame carries, not a count down the elements as elementOnDiff and rowOf give, so neither has to read DiffMarkdown.tsx, FileView.tsx, or the bodies to call them right."
+    }
+  ]
+}
