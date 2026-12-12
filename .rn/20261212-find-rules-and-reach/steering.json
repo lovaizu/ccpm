@@ -25,7 +25,8 @@
       "kind": "architecture",
       "refactor": "refactor-doc",
       "entry": "01-content",
-      "next": "evaluator"
+      "next": "orchestrator",
+      "evaluated": 1
     },
     {
       "id": "002",

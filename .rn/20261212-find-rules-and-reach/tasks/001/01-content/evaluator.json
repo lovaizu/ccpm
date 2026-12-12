@@ -1,0 +1,70 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N2",
+      "lines": [
+        "rn builds each deliverable up from only what its people need to reach their aim soonest, and cuts",
+        "everything else thoroughly."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "  - P1.5: before the work is planned, rn finds, wherever the repository keeps them, the rules and",
+        "    documents that each deliverable rests on, and the documents and code already there that the",
+        "    change reaches, so that each deliverable is made on them from the first, and each one reached",
+        "    changes in the plan, not after the rest is done."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "- P1: the goal reached earliest",
+        "  - P1.5: before the work is planned, rn finds, wherever the repository keeps them, the rules and",
+        "    documents that each deliverable rests on, and the documents and code already there that the"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "- Each search, for the rules and documents that each deliverable rests on, for the documents and",
+        "  code that the change reaches, or for the ways to make a need, handed by the orchestrator to a",
+        "  subagent that checks each way's license, upkeep, open issues, and standing before it's offered.",
+        "        G->>G: makes it by every necessary condition of its kind's best practice, by the work's decisions [P3.1]"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "  O->>O: has a subagent find, wherever the repository keeps them, the rules and documents each settled deliverable rests on, and the documents and code that the change reaches [P1.5]",
+        "  O->>S: makes the work's folder where it's started, and takes in the aim: the tree with its target, the tasks planned back from it, each file the change reaches among their deliverables, each deliverable the user would see before what rests on it, and the decisions, what each deliverable rests on among them (Steering, Opportunity, Solution, Task) [P1.5, P5.2]"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "- The rules and documents that each deliverable rests on, wherever the repository keeps them, such",
+        "  as a CONTRIBUTING file or a design document, named in the work's decisions. [P1.5]\\",
+        "  Intent: each Round, from the first, makes the deliverable on what it rests on, as its maker",
+        "  makes it by the work's decisions.\\",
+        "  Over: the rules that Claude Code loads, as it loads them only from its own places, and misses",
+        "  rules that a repository keeps elsewhere; the inspector's review of the pull request, as it comes",
+        "  only at the end, and each file it finds out of step takes a task after the code is done."
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "- The rules and documents that each deliverable rests on, wherever the repository keeps them, such",
+        "  as a CONTRIBUTING file or a design document, named in the work's decisions. [P1.5]\\"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N10",
+      "good_when": "A developer who builds the orchestrator's start of a work reads one answer to where the find comes in the hearing. Now S1 has the find after the loop in which the user settles the deliverables and what each best practice leaves open, and has its results go straight into the aim, while the Components strategy says the files the user settles in the talk, each with whether they'd see it, already hold every file the change reaches. Read together, the developer can't tell whether the user settles and chooses to see each reached file, or whether the user is asked about points that a rule the find later turns up already settles, against P2.1. They also can't tell how this find differs from the subagent's search of the repository that S1 already runs before the hearing. Once it's good, the sequence, P1.5, and the strategies say the same thing: what the user settles in the talk already rests on what the find turned up, and no question asks what a repository rule already settles."
+    }
+  ]
+}
