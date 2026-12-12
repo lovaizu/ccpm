@@ -24,8 +24,7 @@
       "id": "010",
       "task": "Make the test cases of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles, on the skeleton, each named by what it shows.",
       "kind": "test-design",
-      "entry": "01-content",
-      "next": "orchestrator"
+      "next": "generator"
     },
     {
       "id": "011",
@@ -81,7 +80,9 @@
     "The rule to call the document アーキテクチャ文書 stays a sentence of the orchestrator, with no hook that holds it, as the user agreed to it as one of rn's rules, and a hook would be a part they didn't agree to.",
     "The aim that gives the work's flow at hearing also gives the words of the line for the user in the language of the talk, each stage's name and what waits on the user, kept with the flow, and the steering script builds the line from them, as only this keeps both the line passed on as the script prints it and the language settled at hearing; the architecture's S3 and P2.5 are mended to it, and the skeleton with them.",
     "Where the flow takes the design after a prototype, the orchestrator reads the work's branch and writes in the design task's own words the prototype's files to take in, and no record is added, as each record keeps one writer and the orchestrator already writes each task's words; the architecture's S6 and P10.4 are mended to it, and the skeleton with them.",
-    "While the pre-push check fails on the tests that reach the skeleton's empty bodies, the work's commits stay on the computer and the work goes on, with no --no-verify and no change to the checks or to the order of the tasks; they are pushed as soon as stages.heard is built and the tests pass, and the relay is told if that takes long."
+    "While the pre-push check fails on the tests that reach the skeleton's empty bodies, the work's commits stay on the computer and the work goes on, with no --no-verify and no change to the checks or to the order of the tasks; they are pushed as soon as stages.heard is built and the tests pass, and the relay is told if that takes long.",
+    "The line for the user joins the flow's stages in order with ' › ', puts the stage where the work stands in square brackets, and adds ' — ' and what waits on the user, with no brackets once the flow has ended; as its look is the user's to judge when they try the work, it may change on their word then.",
+    "Each task of a stage gets the best practice of each kind of deliverable it makes, as the architecture's Task and S6 say: the requirements, architecture, and code too where the flow keeps a prototype; the design, software-design and test-design in one task; development and tests, code and test-implementation; the refactoring, as its decision says."
   ],
   "rn": "0.16.0"
 }
