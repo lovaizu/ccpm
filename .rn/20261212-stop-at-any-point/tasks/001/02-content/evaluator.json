@@ -1,0 +1,55 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N3",
+      "lines": [
+        "  after sending it, and trusts that no worker changes the file after that. Claude Code names a"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "- **Stop and Resolve end a thread's work through the mod, from the moment the mod takes the",
+        "  Code names it.** Only the mod reaches Claude Code's engine. The user often stops a comment right"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "  comment or reply: one that waits on its file leaves the queue, one whose worker the mod hasn't",
+        "  asked for yet gets none, and its worker stops at once, or, where it's still starting, once Claude",
+        "The mod answers for which worker works on each comment and reply, when it starts, and where each",
+        "  opt the worker fails, or the user stops it",
+        "    M->>B: how the work ended, with why it failed"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "  different files, and comments on no file, start at once. The queue lies in the mod, which a test",
+        "  comment or reply: one that waits on its file leaves the queue, one whose worker the mod hasn't"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "  Code names it.** Only the mod reaches Claude Code's engine. The user often stops a comment right",
+        "  after sending it, and trusts that no worker changes the file after that. Claude Code names a",
+        "  worker once it has started, before its first tool call, which waits on the model's first answer.\\",
+        "  Over: stopping only a worker that Claude Code had named, as spot did before issue #242: a stop",
+        "  given while the worker started found none, and the worker went on to change the file."
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "- **Stop and Resolve end a thread's work through the mod, from the moment the mod takes the",
+        "  comment or reply: one that waits on its file leaves the queue, one whose worker the mod hasn't",
+        "  asked for yet gets none, and its worker stops at once, or, where it's still starting, once Claude",
+        "  Code names it.** Only the mod reaches Claude Code's engine. The user often stops a comment right"
+      ]
+    }
+  ],
+  "more": []
+}
