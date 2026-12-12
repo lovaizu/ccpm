@@ -15,7 +15,9 @@ import type {
   ListItem,
   Nodes,
   Paragraph,
+  Parent,
   Parents,
+  PhrasingContent,
   Root,
   Table,
   TableRow,
@@ -31,6 +33,23 @@ import { type Leaf, leavesIn } from "./leaves";
 
 export type AlertKind = "note" | "tip" | "important" | "warning" | "caution";
 
+/** Words that a pull request added to a block or removed from it, shown where they stand. */
+export interface Change extends Parent {
+  type: "change";
+  change: "added" | "removed";
+  children: PhrasingContent[];
+}
+
+declare module "mdast" {
+  interface PhrasingContentMap {
+    change: Change;
+  }
+
+  interface RootContentMap {
+    change: Change;
+  }
+}
+
 /**
  * `tight` marks a paragraph of an item of a tight list, which GitHub shows with no room around it,
  * and `inside` an element of a leaf's raw HTML that stays with its parent, such as `<summary>`, so
@@ -41,7 +60,8 @@ export type Mark =
   | { kind: "item"; startFrom1: { line: number; column: number } }
   | { kind: "cell"; lineFrom1: number; columnFrom1: number; header: string; text: string }
   | { kind: "formula"; tex: string }
-  | { kind: "alert"; alert: AlertKind };
+  | { kind: "alert"; alert: AlertKind }
+  | { kind: "change"; change: Change["change"] };
 
 /**
  * `shown` holds only the leaves that show, as a block may show nothing, as a comment of raw HTML
@@ -132,6 +152,13 @@ export function takeAlertsIn(tree: Nodes): void {
   if ("children" in tree) tree.children.forEach(takeAlertsIn);
 }
 
+// A heading's id leaves out the words removed from it, as a link to the heading names it as it reads
+// now.
+function keptTextOf(node: Nodes): string {
+  if (node.type === "change" && node.change === "removed") return "";
+  return "children" in node ? node.children.map(keptTextOf).join("") : toString(node);
+}
+
 // Empty, as the page shows what the node stands for its own way.
 function emptyFor(state: State, node: Nodes, tagName: string): Element {
   const element: Element = { type: "element", tagName, properties: {}, children: [] };
@@ -152,7 +179,7 @@ function handlersOf(
       leaf(defaultHandlers.paragraph(state, node), node),
     heading: (state: State, node: Heading) => {
       const element = defaultHandlers.heading(state, node);
-      element.properties.id = slugger.slug(toString(node));
+      element.properties.id = slugger.slug(keptTextOf(node));
       return leaf(element, node);
     },
     thematicBreak: (state: State, node: ThematicBreak) =>
@@ -226,6 +253,16 @@ function handlersOf(
           node.position?.start.column ?? /* istanbul ignore next -- treeOf() places each node */ 1,
       };
       return state.applyData(node, mark(element, { kind: "item", startFrom1 }));
+    },
+    change: (state: State, node: Change) => {
+      const element: Element = {
+        type: "element",
+        tagName: node.change === "added" ? "ins" : "del",
+        properties: {},
+        children: state.all(node),
+      };
+      state.patch(node, element);
+      return mark(element, { kind: "change", change: node.change });
     },
     blockquote: (state: State, node: Blockquote) => {
       const element = defaultHandlers.blockquote(state, node);

@@ -13,6 +13,7 @@
 ### Changed
 
 - A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
+- A Markdown file's diff shows a rewritten paragraph, heading, or list item once and marks the words added and removed in it.
 - An answer in an open card stays marked as new until it shows on the page.
 - Claude Code answers comments on different files at once, apart from your session, so write in each comment what it needs from the terminal.
 - A reply carries on from what Claude Code already found for its comment.

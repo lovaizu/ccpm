@@ -1,0 +1,89 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Which words of a block that a pull request rewrote it added and removed, and whether the block",
+        "// reads better with its words marked than as a removed block and an added block.",
+        "// Which blocks the diff of a Markdown file shows rendered, in their order down the page, which of",
+        "// them show once with their words marked, and which of them a comment or a thread on lines of a side",
+        "// lies beside."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "export function markedWordsOf(old: Side, now: Side): PhrasingContent[] | undefined {",
+        "/** `text` is the whole file that `block` lies in. */",
+        "/** `marksWords` is false while the page translates, as marked words have no place in a translation. */",
+        "export function renderedDiffOf(diff: string, sides: Sides, marksWords: boolean): RenderedDiff {",
+        "  isRewritten: (linesFrom1: { start: number; end: number }) => boolean;",
+        "  markWordsIn: (newTree: Root) => void;",
+        "  /** So that the caller marks what the tree's blocks hold, such as the words a diff changed. */",
+        "  marking?: (tree: Root) => void;"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "    if (kindOf(old, sides.old) !== kindOf(now, sides.new)) continue;",
+        "    if (!keepsOnlyLinesOf(hunks, \"old\", oldLines, lines)) continue;",
+        "  if (isRewrittenMostly(parts, oldWords, newWords)) return undefined;",
+        "  const rewrites = marksWords ? rewritesOf(hunks, all, newLeaves, sides) : new Map();",
+        "    return both === undefined ? undefined : renderedDiffOf(diff().diff, both, !translated());",
+        "      element.properties.id = slugger.slug(keptTextOf(node));",
+        "  \"ins.change\": \"bg-tip/20 no-underline\",",
+        "  \"del.change\": \"text-danger line-through\","
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "// The browser's own split of its language into words, so that Japanese, which puts no space",
+        "// between its words, compares word by word.",
+        "// Marks over most of a block read worse than two copies of it.",
+        "// A block shows once only where it pairs with one old block alone, so that no removed block goes",
+        "// unseen in it, and no other block's words show as kept in it.",
+        "// A rewritten block holds both added and removed words, so its bar takes neither of their hues.",
+        "// A heading's id leaves out the words removed from it, as a link to the heading names it as it reads",
+        "// With no word marked, so that the changed paragraph shows as a removed block and an added block."
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "import { markedWordsOf } from \"../../../../../src/features/diff/words\";",
+        "  renderedDiffOf(DIFF, { old: OLD, new: NEW }, true).markWordsIn(tree);",
+        "  const { tree, marks } = renderedOf(changedTreeOf(), \"\", LABELS);",
+        "  await after(() => page?.querySelector<HTMLElement>(\"[data-start]:has(> p)\")?.click());"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "    words(\"設定ファイルを\"),",
+        "    removed(words(\"読み込み\")),",
+        "    added(words(\"書き込み\")),",
+        "    words(\"ます。\"),",
+        "  expect([textsOf('[data-side=\"old\"]'), textsOf(\"p del\"), textsOf(\"p ins\"), textsOf(\"p\")]).toEqual([",
+        "    [\"設定ファイルを読み込み書き込みます。\"],",
+        "  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 1 })]).toEqual([[], true]);"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    \"diff\": \"9.0.0\",",
+        "const SEGMENTER = new Intl.Segmenter(undefined, { granularity: \"word\" });",
+        "(cd ../checks/typescript && bun install --frozen-lockfile)"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N5",
+      "good_when": "A maintainer who moves the line between a paragraph marked word by word and one shown as two copies sees a test fail: a paragraph that keeps just under half of its text shows as two copies, as one that keeps half shows marked. Now the only case below the line keeps a quarter (\"aa bb cc dd\" to \"aa xx yy zz\"), so moving the line to a third or a quarter of the text still passes every test."
+    }
+  ]
+}

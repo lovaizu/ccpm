@@ -236,3 +236,39 @@ test("Given a syntax tree with no positions, a task item outside a list whose fi
     shown.map((leaf) => leaf.type),
   ]).toEqual([["li", "p", "input", "pre", "b", "p"], [], ["code", "paragraph"]]);
 });
+
+// A paragraph and a heading whose words a diff marked, as the rendered diff of a Markdown file marks
+// them.
+function changedTreeOf(): import("mdast").Root {
+  const tree = treeOf("## Use tidy now\n\nRun it\n");
+  const [heading, paragraph] = tree.children;
+  if (heading?.type !== "heading" || paragraph?.type !== "paragraph") throw new Error("no blocks");
+  heading.children = [
+    { type: "text", value: "Use tidy " },
+    { type: "change", change: "removed", children: [{ type: "text", value: "now" }] },
+    { type: "change", change: "added", children: [{ type: "text", value: "today" }] },
+  ];
+  paragraph.children = [
+    { type: "text", value: "Run " },
+    { type: "change", change: "added", children: [{ type: "inlineCode", value: "it" }] },
+  ];
+  return tree;
+}
+
+test("Given words that a diff added and removed, when the Markdown is rendered, then each added one is an ins and each removed one a del, marked with its change", () => {
+  const { tree, marks } = renderedOf(changedTreeOf(), "", LABELS);
+  expect(
+    elementsOf(tree, marks)
+      .filter(({ mark }) => mark?.kind === "change")
+      .map(({ tag, mark }) => [tag, mark]),
+  ).toEqual([
+    ["del", { kind: "change", change: "removed" }],
+    ["ins", { kind: "change", change: "added" }],
+    ["ins", { kind: "change", change: "added" }],
+  ]);
+});
+
+test("Given a heading with words that a diff removed, when the Markdown is rendered, then its id leaves them out", () => {
+  const { tree, marks } = renderedOf(changedTreeOf(), "", LABELS);
+  expect(elementsOf(tree, marks)[0]?.id).toBe("user-content-use-tidy-today");
+});

@@ -23,7 +23,10 @@
       "id": "002",
       "task": "Make dev/spot's rendered diff of a Markdown file show a rewritten paragraph, heading, or list item's text once, with its added and removed words marked in place, by jsdiff's word diff with Intl.Segmenter, with its unit tests, and add a line on it to plugins/spot/CHANGELOG.md under Unreleased.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -35,7 +38,8 @@
     "A comment on a rewritten paragraph lies on its lines of the new side.",
     "The user checks the UX by opening a real pull request on spot's page, and what logic can show, unit tests show.",
     "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
-    "With Translate on, a rewritten block shows as a removed block and an added block, each translated, as added and removed words of the source have no place in a translation."
+    "With Translate on, a rewritten block shows as a removed block and an added block, each translated, as added and removed words of the source have no place in a translation.",
+    "A rewritten block shown once has its bar in the gray of field edges (input), as its words carry the added and removed hues; DESIGN.md lists these uses of the colors."
   ],
   "rn": "0.16.0"
 }

@@ -1,0 +1,22 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/package.json",
+    "dev/checks/typescript/bun.lock",
+    "dev/spot/src/features/diff/words.ts",
+    "dev/spot/src/features/diff/renderedDiff.ts",
+    "dev/spot/src/features/diff/DiffMarkdown.tsx",
+    "dev/spot/src/features/file/FileMarkdown.tsx",
+    "dev/spot/src/features/file/FileView.tsx",
+    "dev/spot/src/elements/Markdown.tsx",
+    "dev/spot/src/elements/rendered.ts",
+    "dev/spot/src/elements/prose.ts",
+    "dev/spot/tests/unit/page/features/diff/words.test.ts",
+    "dev/spot/tests/unit/page/features/diff/renderedDiff.test.ts",
+    "dev/spot/tests/unit/page/elements/rendered.test.ts",
+    "dev/spot/tests/unit/page/features/file/FileView-markdown.test.ts",
+    "dev/spot/DESIGN.md",
+    "plugins/spot/CHANGELOG.md",
+    "plugins/spot/dist"
+  ]
+}

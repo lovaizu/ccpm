@@ -37,6 +37,9 @@ const SHARED: Record<string, string> = {
   del: "line-through",
   s: "line-through",
   strike: "line-through",
+  // Words that a diff added or removed, in the hues of an added and a removed block.
+  "ins.change": "bg-tip/20 no-underline",
+  "del.change": "text-danger line-through",
   sup: "text-[0.75em]",
   sub: "text-[0.75em]",
   "h2.hidden": "sr-only",

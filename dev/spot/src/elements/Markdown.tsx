@@ -321,6 +321,8 @@ function one(element: Element, how: How): JSX.Element {
       return cellOf(element, what, how);
     case "formula":
       return <Formula tex={what.tex} block={false} />;
+    case "change":
+      return plain(element, how, all(element.children, how, false), `${element.tagName}.change`);
     case "alert":
       return (
         <div class={classOf("alert", how.look)}>
@@ -370,6 +372,8 @@ export default function Markdown(props: {
   image?: ShowImage;
   files?: FileLinks;
   translating?: Translating;
+  /** So that the caller marks what the tree's blocks hold, such as the words a diff changed. */
+  marking?: (tree: Root) => void;
 }) {
   const labels = (): Labels => ({
     footnotes: t("markdown.footnotes"),
@@ -380,6 +384,7 @@ export default function Markdown(props: {
     const tree = treeOf(props.text);
     const definitions = definitionsOf(tree);
     takeAlertsIn(tree);
+    props.marking?.(tree);
     const prose = props.translating === undefined ? undefined : proseIn(tree);
     putEmojiOf(props.text, tree);
     return { ...renderedOf(tree, props.text, labels()), definitions, prose };

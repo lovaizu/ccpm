@@ -431,7 +431,7 @@ function OpenDiff(props: { path: string; onClose: () => void }) {
   const sides = createMemo(() => (isRenderedAt(props.path) ? sidesOfDiff(diff()) : undefined));
   const rendered = createMemo(() => {
     const both = sides();
-    return both === undefined ? undefined : renderedDiffOf(diff().diff, both);
+    return both === undefined ? undefined : renderedDiffOf(diff().diff, both, !translated());
   });
   const elements = () => rendered()?.elements;
   const rows = createMemo(() => rowsOf(diff().diff, diff().sides?.new));

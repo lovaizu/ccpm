@@ -6,12 +6,16 @@ import type { LineRange } from "../../state/feedback";
 import { MarkdownSheet, PickedMarkdown } from "../file/FileMarkdown";
 import type { RenderedDiff } from "./renderedDiff";
 
-// The look of a block that the diff adds or removes: a bar of its hue at its left, in the sheet's
+// The look of a block that the diff adds, removes, or rewrites: a bar at its left, in the sheet's
 // padding, or, in an item of a list, left of the item's marker, so that the block's text stays where
-// it would stand and the bar hides no marker, and a pale ground of the hue.
+// it would stand and the bar hides no marker. An added or a removed block takes a pale ground of its
+// bar's hue too.
 const CHANGE = "-ml-4 block border-l-4 pl-3 no-underline [li>&]:-ml-9 [li>&]:pl-8";
 
 const REMOVED = "border-danger bg-danger/10";
+
+// A rewritten block holds both added and removed words, so its bar takes neither of their hues.
+const REWRITTEN = "border-input";
 
 // A removed run among the items of a list, as an item that shows no marker of its own and counts
 // no number of an ordered list: its own list lies with no indent, so that each removed item's
@@ -54,6 +58,7 @@ export default function DiffMarkdown(props: {
         selected={props.selected}
         onPick={props.onPick}
         translated={props.translated}
+        marking={(tree) => props.shown.markWordsIn(tree)}
         item={(startFrom1, item) => (
           <>
             <For each={props.shown.removedBeforeItem(startFrom1)}>
@@ -65,7 +70,9 @@ export default function DiffMarkdown(props: {
         around={(lines, block) => (
           <>
             {removed(lines.start)}
-            {props.shown.isAdded(lines) ? (
+            {props.shown.isRewritten(lines) ? (
+              <div class={[CHANGE, REWRITTEN]}>{block}</div>
+            ) : props.shown.isAdded(lines) ? (
               <ins class={[CHANGE, "border-tip bg-tip/10"]}>{block}</ins>
             ) : (
               block
