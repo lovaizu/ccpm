@@ -19,7 +19,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "007",
+      "task": "Make rn's design, dev/rn/architecture.md and its figures, which changes it to the basic flow of six stages, where the work stands in it, and each stage's roles, for the user to agree to on spot before any code is built on it.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "entry": "01-content"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",
@@ -41,7 +49,7 @@
     "A target added to the same work after the inspection takes its own flow, decided at a hearing, and P8.1 says so; the user sees this point on spot.",
     "The design keeps rn's principle that the least that runs, through every kind of deliverable the need takes, reaches the user before more is made, as no decision drops it; the prototype the user chooses in the requirements is one case of it, and the walking skeleton of development and tests still rests on it.",
     "A stage whose deliverable the user chose to see ends only once they give their word on it, so that the steering never shows the next stage while the user is still asked about one of this stage.",
-    "The refactoring of the design, dev/rn/architecture.md and its figures, goes by the architecture and refactor-doc best practices of #240 at 8bd35773c, not by those of the rn installed, before #240 reaches main, as the user decided; it also tries #240's best practices."
+    "The making, judging, and refactoring of the design, dev/rn/architecture.md and its figures, go by the architecture best practice with its template and the refactor-doc best practice of #240 at 8bd35773c, not by those of the rn installed, before #240 reaches main, as the user decided; it also tries #240's best practices."
   ],
   "rn": "0.16.0"
 }
