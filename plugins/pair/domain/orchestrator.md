@@ -165,17 +165,15 @@ pair's rules for these steps:
 
 - pair holds nothing without the private repository, so where the name that your start gives for it
   isn't `<owner>/<name>`, as when the user never named it and the start shows the setting's
-  reference as it stands, run nothing and open with how to name it for the way pair was loaded,
-  then start Claude Code again. The data folder's name, `pair-<marketplace>`, tells the way:
-  - `pair-inline`, by `--plugin-dir`, whose setting Claude Code reads as `pair@inline`: start
-    Claude Code with `--settings '{"pluginConfigs":{"pair@inline":{"options":{"repository":"<owner>/<name>"}}}}'`
-    beside `--plugin-dir`, or keep that `pluginConfigs` entry in `~/.claude/settings.json`.
-  - Any other: `/plugin configure pair@<marketplace>`.
+  reference as it stands, ask the user for it, with its owner, before anything else runs. Keep
+  their answer by `records repository name <owner>/<name>`, which writes it where Claude Code keeps
+  pair's settings, so that Claude Code gives it to pair from the next start and the user names it
+  once on each computer. Then go on in this conversation with their answer as the name.
 - Run each script as `python3 <pair's folder>/domain/scripts/<script>`, written out in full, which
   prints its usage with no arguments. Give `records` the data folder as `CLAUDE_PLUGIN_DATA=<path>`
   and the private repository as `CLAUDE_PLUGIN_OPTION_REPOSITORY=<owner>/<name>` before
   `python3`, and `sessions` and `ci` the data folder alone, each written out, as your start gives
-  them. Exit
+  them or the user named it. Exit
   1 means it did nothing and says how to mend that. Exit 2 means a rerun does no more, so tell the
   user what stopped it. Where a script is itself wrong, tell the user, as it has its own writer.
 - The records script alone writes the private repository, and a guard refuses any other way, so
