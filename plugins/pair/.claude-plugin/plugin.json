@@ -1,0 +1,19 @@
+{
+  "name": "pair",
+  "description": "pair is your partner for your work through rn: it runs several pieces of your work at once, brings you only your own decisions, and keeps what you teach it and where each piece stands in a private repository of yours, so that a new conversation on any of your computers picks the work up where it stopped.",
+  "version": "0.1.0",
+  "author": {
+    "name": "lovaizu"
+  },
+  "homepage": "https://github.com/lovaizu/ccpm/blob/main/plugins/pair/README.md",
+  "repository": "https://github.com/lovaizu/ccpm",
+  "dependencies": ["rn"],
+  "userConfig": {
+    "repository": {
+      "type": "string",
+      "title": "Private repository",
+      "description": "Your private GitHub repository, as owner/name, where pair keeps what you teach it and where each piece of your work stands.",
+      "required": true
+    }
+  }
+}

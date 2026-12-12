@@ -1,0 +1,39 @@
+{
+  "description": "Makes each turn's start and end in a session that runs a piece of work for pair known to pair, and refuses each write into the user's private repository by any other way than pair's records script.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions\" notice",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions\" notice",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/records\" guard",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "a piece's record",
+  "description": "Where one piece of work stands, kept by the records script in the user's private repository at work/<owner>/<repository>/, named by the piece's branch, and moved to archive/<owner>/<repository>/ once the piece ends.",
+  "$comment": "TODO(rn@ccpm): the fields of a piece's record: the computer that runs it, whether it waits on its user, and whether all it made is pushed.",
+  "type": "object"
+}
