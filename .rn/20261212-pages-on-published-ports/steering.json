@@ -18,14 +18,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Make spot's server try port 7531, then each next port to 7540, and take a free port that the system gives only where all of 7531 to 7540 are in use; a port fixed by SPOT_PORT behaves as it does now; inside sbx, where the page's port isn't published, /spot:up's answer gives one sbx port publish command that publishes 7531 to 7540, each port as its own spec, as sbx documents no port range (https://docs.docker.com/reference/cli/sbx/port/publish/), or the single port where the page sits outside that range; the logic is held by unit tests; plugins/spot/dist is built from the source as dev/spot/README.md says, and spot's CHANGELOG says the change under Unreleased.",
-      "kind": "code",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "002",
       "task": "Bring the sbx and container parts of plugins/spot/README.md to the range: the user publishes, or in a container makes reachable, ports 7531 to 7540 once, and spot's server listens on the first free one of them, or on a free port that the system gives where all ten are in use.",
       "kind": "readme"
