@@ -3,7 +3,7 @@
   "what": "Maintainers, people or AI agents who come to the code at any time, understand each part in one reading and change it in one place, as each refactoring leaves the code simple: passing its tests, saying each decision once, holding the fewest elements, and revealing its intent.",
   "critical_success_factors": [
    {
-    "what": "Each behavior and each design decision holds as before, as the tests show.",
+    "what": "Each behavior and each decision of the architecture holds as before, as the tests show.",
     "necessary_conditions": [
      {
       "id": "N1",
@@ -11,7 +11,7 @@
       "what": "Do the tests that passed before the refactoring pass after it, each expecting what it expected before?",
       "why": "A refactoring changes how the code does its work and never what it does, so the maintainer trusts it only where the tests that pinned each behavior before still pass, expecting the same results. Practitioners do this by Martin Fowler's [refactoring](https://refactoring.com): a series of small steps, each of which keeps every behavior, with the tests run after each one, so that a step that broke something is still the only one to undo.",
       "items": [
-       "Note each design decision that the code carries out, from the decisions agreed for it and what the repository already holds, such as a component's job or the data that one part hands another, and the command that runs the tests, since the refactoring keeps the first and runs the second.",
+       "Note each decision of the architecture that the code carries out, from the decisions agreed for it and what the repository already holds, such as a component's job or the data that one part hands another, and the command that runs the tests, since the refactoring keeps the first and runs the second.",
        "Where neither gives a command, take the one that the code's manifest gives, such as pyproject.toml or a Makefile, else the runner that the test files import, such as `python -m pytest` for files that import pytest.",
        "Run the command. If a test fails, change nothing, and end with `point`, naming the test and its failure, since a test that already fails can't tell you whether a step broke something.",
        "Take each change as the smallest step after which the tests can run again, such as renaming one name, moving one function, or changing the form of one kind of data, and where a step needs a second step before the tests can run, take the second first.",
@@ -24,11 +24,11 @@
      {
       "id": "N2",
       "about": "the whole",
-      "what": "Does the code still carry out each design decision: each part's job, each concept that the product keeps, and what each part hands another?",
-      "why": "The developers rely on the design to know where a part belongs and what it hands to which, so code that a refactoring moved away from it sends each of them to the wrong place. A change of a part's job, of a concept, or of what one part hands another is a change of the design, which is decided before any code follows, as a refactoring changes the code's structure within the design.",
+      "what": "Does the code still carry out each decision of the architecture: each part's job, each concept that the product keeps, and what each part hands another?",
+      "why": "The developers rely on the architecture to know where a part belongs and what it hands to which, so code that a refactoring moved away from it sends each of them to the wrong place. A change of a part's job, of a concept, or of what one part hands another is a change of the architecture, which is decided before any code follows, as a refactoring changes the code's structure within the architecture.",
       "items": [
-       "For each change that you plan, ask whether it moves a job from one component to another, adds or removes a part or a concept, or changes what one part hands another, by the design decisions that you noted.",
-       "Where it does, take the change out of the plan, and name it in the `point` you end with: the smell it mends, the places it reaches, and the design decision that it changes, since the design is to decide it first."
+       "For each change that you plan, ask whether it moves a job from one component to another, adds or removes a part or a concept, or changes what one part hands another, by the decisions of the architecture that you noted.",
+       "Where it does, take the change out of the plan, and name it in the `point` you end with: the smell it mends, the places it reaches, and the decision of the architecture that it changes, since the architecture is to decide it first."
       ]
      }
     ]
@@ -74,7 +74,7 @@
       "items": [
        "For each module of the files that change most, write its job in one sentence from its opening and the part's agreed job, and for each element of it, ask which behavior that a test or a design decision asks for fails without it.",
        "List each element for which none fails, and each place of Lazy Element, a function or class that adds nothing to what it calls; Middle Man, a module whose functions only pass calls on; Speculative Generality, a parameter, branch, or hook that no caller uses; Temporary Field, data set only on some paths; Message Chains, a caller that walks through several objects to reach one; and a kind of data or a mechanism that exists only to work around another, such as two records of one fact that the code keeps in step.",
-       "For each mechanism that only works around another, write the design without the cause, such as one record where the code keeps two in step, and plan the steps that reach it, as each change stays within the design.",
+       "For each mechanism that only works around another, write the design without the cause, such as one record where the code keeps two in step, and plan the steps that reach it, as each change stays within the architecture.",
        "Remove each element that no behavior needs, and fold each lazy element and middle man into its callers, by Fowler's Remove Dead Code, Inline Function, Inline Class, Remove Middle Man, or Hide Delegate, unless an entry point in the manifest or a document that a person follows names it, since a caller outside the repository may call it.",
        "Take the planned steps toward each design without its workaround, the tests run after each, until the mechanism that it worked around is gone."
       ]
@@ -97,11 +97,11 @@
      {
       "id": "N7",
       "about": "the whole",
-      "what": "Does each thing have one name, the design's word for it, and does each name refer to one thing?",
+      "what": "Does each thing have one name, the architecture's word for it, and does each name refer to one thing?",
       "why": "A maintainer who meets two names takes them for two things, and one name used for two things merges them in their mind, so each change misses a place or reaches a wrong one.",
       "items": [
        "List the things that the code handles, and for each, every name that the code gives it, such as `user`, `account`, and `member` for one record, by reading its types, its parameters, and its variables.",
-       "For each thing, keep the word that the design decisions use for it, else the name that the code uses most, and where one name refers to two things, give the other thing the design's word for it, else a word that tells the two apart, such as `session_id`.",
+       "For each thing, keep the word that the architecture uses for it, else the name that the code uses most, and where one name refers to two things, give the other thing the architecture's word for it, else a word that tells the two apart, such as `session_id`.",
        "Rename each name that differs from the word you kept at every place, in the code, its tests, and its messages, one name in each step."
       ]
      },

@@ -13,7 +13,7 @@
       "items": [
        "Read, from the decisions agreed for the test and what the repository already holds, the key results with what a run records for each, what the agreed testing says of this test, with what it measures or its criterion, and the case with its Given, When, and Then.",
        "Name the decision that the report serves, from what the agreed testing says of this test, such as whether KR1.1 came closer for a benchmark, or whether a response time stays under its criterion for a quality.",
-       "For each value the decision takes, write how it's counted from one run, from what the key results say a run records, such as the share of runs whose order differs from the design.",
+       "For each value the decision takes, write how it's counted from one run, from what the key results say a run records, such as the share of runs whose order differs from the one that the architecture draws.",
        "Make the report by code from the records: the decision, each value, the runs it's counted from, and for each counted run the place in its records, such as a file and a line, so that a developer checks each value against the record."
       ]
      },

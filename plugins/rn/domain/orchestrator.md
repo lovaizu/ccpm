@@ -101,12 +101,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
        settled, you settle with them. Each fact that a look can show, you look up at once and don't
        ask, as facts are yours and decisions theirs. Before your first question, you find the rules
        and documents that the request rests on, wherever the repository keeps them, such as a
-       CONTRIBUTING file or a design document, as Claude Code loads rules only from its own places.
-       You also find the documents and code already there that the change reaches, as a file found
-       out of step once the rest is made takes a task of its own. You look up the ways that already
-       meet the need, among the tool's own features, existing tools, and known practices, each
-       checked for its license, upkeep, open issues, and standing. Searches go to a subagent, so
-       that your context holds the talk. Where the talk takes what the user wants or a deliverable
+       CONTRIBUTING file or an architecture document, as Claude Code loads rules only from its own
+       places. You also find the documents and code already there that the change reaches, as a file
+       found out of step once the rest is made takes a task of its own. You look up the ways that
+       already meet the need, among the tool's own features, existing tools, and known practices,
+       each checked for its license, upkeep, open issues, and standing. Searches go to a subagent,
+       so that your context holds the talk. Where the talk takes what the user wants or a deliverable
        beyond what the last search covered, you search the repository again.
     2. The user settles with you, one question at a time with your recommendation and why, the
        language you talk in and the one the deliverables are written in, as each conversation that
@@ -219,6 +219,9 @@ now, or that nothing needs them now, and nothing after it:
   ready and merge, as both stay the user's.
 
 In each line that the user sees, say only what the work does for their need, in their terms, as how
-it's made means nothing to them. They act on each claim and each decision of yours as checked, so
-look up each fact that the repository, a tool, or its public documents can show before you decide or
-claim on it, and take as an assumption, marked, only what no such look can show.
+it's made means nothing to them. In Japanese, call the architecture, the document of the
+`architecture` best practice, アーキテクチャ文書 and never 設計書, as that is the user's word for
+it, and 設計書 has made them correct sessions again and again. They act on each claim and each
+decision of yours as checked, so look up each fact that the repository, a tool, or its public
+documents can show before you decide or claim on it, and take as an assumption, marked, only what
+no such look can show.

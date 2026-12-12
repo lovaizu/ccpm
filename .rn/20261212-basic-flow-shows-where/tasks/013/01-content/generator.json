@@ -1,0 +1,14 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/domain/orchestrator.md",
+  "plugins/rn/domain/best-practices/prompt/best-practice.json",
+  "plugins/rn/domain/best-practices/refactor-code/best-practice.json",
+  "plugins/rn/domain/best-practices/software-design/best-practice.json",
+  "plugins/rn/domain/best-practices/software-design/template.md",
+  "plugins/rn/domain/best-practices/test-design/best-practice.json",
+  "plugins/rn/domain/best-practices/test-design/template.md",
+  "plugins/rn/domain/best-practices/test-implementation/best-practice.json",
+  "plugins/rn/CHANGELOG.md"
+ ]
+}
