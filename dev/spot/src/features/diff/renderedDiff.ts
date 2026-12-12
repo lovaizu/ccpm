@@ -13,9 +13,11 @@ type Sides = { old: string; new: string };
 
 type Side = "old" | "new";
 
+type Lines = { start: number; end: number };
+
 /** `atFrom1` is the line that the element's frame carries as `data-line`. */
 export type DiffElement = {
-  side: "old" | "new";
+  side: Side;
   lines: LineRange;
   atFrom1: number;
 };
@@ -32,8 +34,8 @@ type StartFrom1 = { line: number; column: number };
 export type RenderedDiff = {
   removedAt: (lineFrom1: number | undefined) => string[];
   removedBeforeItem: (start: StartFrom1) => string[];
-  isAdded: (linesFrom1: { start: number; end: number }) => boolean;
-  isRewritten: (linesFrom1: { start: number; end: number }) => boolean;
+  isAdded: (linesFrom1: Lines) => boolean;
+  isRewritten: (linesFrom1: Lines) => boolean;
   markWordsIn: (newTree: Root) => void;
   elements: DiffElement[];
 };
@@ -132,8 +134,6 @@ function kindOf(leaf: Worded, text: string): string {
   return leaf.type === "heading" ? `${lead}h${leaf.depth}` : `${lead}p`;
 }
 
-type Lines = { start: number; end: number };
-
 // A block shows once only where it pairs with one old block alone, so that no removed block goes
 // unseen in it, and no other block's words show as kept in it.
 function keepsOnlyLinesOf(hunks: Hunk[], from: Side, lines: Lines, other: Lines): boolean {
@@ -160,13 +160,13 @@ function rewritesOf(
     const [old] = leaves as [Leaf];
     const now = newLeaves.find((leaf) => linesFrom1Of(leaf).start === before);
     if (now === undefined || !isWorded(old) || !isWorded(now)) continue;
-    const [oldLines, lines] = [linesFrom1Of(old), linesFrom1Of(now)];
+    const [oldLines, newLines] = [linesFrom1Of(old), linesFrom1Of(now)];
     if (kindOf(old, sides.old) !== kindOf(now, sides.new)) continue;
-    if (!holdsAny(added, lines.start, lines.end)) continue;
-    if (!keepsOnlyLinesOf(hunks, "old", oldLines, lines)) continue;
-    if (!keepsOnlyLinesOf(hunks, "new", lines, oldLines)) continue;
+    if (!holdsAny(added, newLines.start, newLines.end)) continue;
+    if (!keepsOnlyLinesOf(hunks, "old", oldLines, newLines)) continue;
+    if (!keepsOnlyLinesOf(hunks, "new", newLines, oldLines)) continue;
     const words = markedWordsOf({ block: old, text: sides.old }, { block: now, text: sides.new });
-    if (words !== undefined) rewrites.set(lines.start, words);
+    if (words !== undefined) rewrites.set(newLines.start, words);
   }
   return rewrites;
 }
@@ -202,6 +202,7 @@ export function renderedDiffOf(diff: string, sides: Sides, marksWords: boolean):
     markWordsIn: (newTree) => {
       for (const leaf of leavesIn(newTree)) {
         const words = rewrites.get(linesFrom1Of(leaf).start);
+        // A copy for each tree, as the page puts emoji into a tree's text in place.
         if (words !== undefined && isWorded(leaf)) leaf.children = structuredClone(words);
       }
     },

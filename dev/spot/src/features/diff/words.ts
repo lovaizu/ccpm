@@ -5,7 +5,7 @@ import type { PhrasingContent } from "mdast";
 import type { Change } from "../../elements/rendered";
 
 /** `text` is the whole file that `block` lies in. */
-export type Side = { block: { children: PhrasingContent[] }; text: string };
+export type BlockInFile = { block: { children: PhrasingContent[] }; text: string };
 
 // The browser's own split of its language into words, so that Japanese, which puts no space
 // between its words, compares word by word.
@@ -128,7 +128,7 @@ class Marker {
   }
 }
 
-export function markedWordsOf(old: Side, now: Side): PhrasingContent[] | undefined {
+export function markedWordsOf(old: BlockInFile, now: BlockInFile): PhrasingContent[] | undefined {
   const standIns: StandIns = { bySource: new Map(), nodes: new Map() };
   const oldWords = wordsOf(old.block.children, old.text, standIns);
   const newWords = wordsOf(now.block.children, now.text, standIns);
