@@ -1,0 +1,23 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/pair/domain/scripts/records/__main__.py",
+  "plugins/pair/domain/scripts/records/command.py",
+  "plugins/pair/domain/scripts/records/clone.py",
+  "plugins/pair/domain/scripts/records/computer.py",
+  "plugins/pair/domain/scripts/records/fault.py",
+  "plugins/pair/domain/scripts/records/guard.py",
+  "plugins/pair/domain/scripts/records/lesson.py",
+  "plugins/pair/domain/scripts/records/piece.py",
+  "plugins/pair/domain/scripts/records/secret.py",
+  "plugins/pair/domain/schemas/piece.schema.json",
+  "dev/pair/tests/private_bench.py",
+  "dev/pair/tests/unit/conftest.py",
+  "dev/pair/tests/unit/test_pair_main.py",
+  "dev/pair/tests/unit/test_pair_records_command.py",
+  "dev/pair/tests/unit/test_pair_records_guard.py",
+  "dev/pair/tests/unit/test_pair_records_lesson.py",
+  "dev/pair/tests/unit/test_pair_records_piece.py",
+  "dev/pair/tests/unit/test_pair_records_repository.py"
+ ]
+}

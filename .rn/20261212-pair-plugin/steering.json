@@ -34,7 +34,9 @@
       "id": "007",
       "task": "Make, by TDD with unit tests under dev/pair, the records script and the guard hook as dev/pair/architecture.md decides: the private repository cloned in pair's data folder, each lesson a file with the index made anew, each piece's record named by its repository and branch and moved to archive at its end, each write committed at once and sent with the next where it can't be sent, a write that holds a secret refused, and each write into the private repository by any other way refused by the guard.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "008",

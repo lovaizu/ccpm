@@ -1,0 +1,107 @@
+"""The unit cases of records' `repository sync`, by which a conversation of pair on any computer
+starts from what every computer kept."""
+
+from __future__ import annotations
+
+import os
+from typing import Any
+
+from private_bench import (
+    LESSON,
+    LESSON_LINE,
+    YEN,
+    YEN_LINE,
+    clone_of,
+    computer,
+    on_github,
+    records,
+    unreachable,
+)
+
+
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def test_sync_clones_the_empty_private_repository_and_gives_github_an_empty_index(
+    github: str, tmp_path: Any
+):
+    """Given the user's private repository on GitHub, empty as they made it, and a computer that
+    never ran pair
+    When records runs `repository sync` there
+    Then it exits 0 printing the clone's folder in pair's data folder, and GitHub holds
+    knowledge/index.md, empty, on main"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n", "")
+    assert on_github(github, "knowledge/index.md") == ""
+
+
+def test_sync_takes_in_the_lessons_that_another_computer_kept_since_its_last(
+    github: str, tmp_path: Any
+):
+    """Given a laptop that synced while the private repository was empty, and a desktop that kept a
+    lesson since
+    When records runs `repository sync` on the laptop
+    Then the laptop's clone holds the lesson as the desktop kept it, and its index lists it"""
+    laptop = computer(github, str(tmp_path), "laptop")
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(laptop, "repository", "sync")
+    records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
+    assert records(laptop, "repository", "sync") == (0, clone_of(laptop) + "\n", "")
+    knowledge = os.path.join(clone_of(laptop), "knowledge")
+    assert _read(os.path.join(knowledge, "design-before-building.md")) == LESSON
+    assert _read(os.path.join(knowledge, "index.md")) == LESSON_LINE
+
+
+def test_sync_sends_the_lessons_two_computers_kept_apart_with_one_index_of_both(
+    github: str, tmp_path: Any
+):
+    """Given a desktop that kept a lesson while GitHub was out of its reach, and a laptop that kept
+    another lesson that reached GitHub
+    When records runs `repository sync` on the desktop with GitHub in reach
+    Then GitHub holds both lessons, and an index that lists both by their file names"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "repository", "sync")
+    records(laptop, "repository", "sync")
+    with unreachable(github):
+        records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
+    records(laptop, "lesson", "keep", "yen-without-decimals", given=YEN)
+    records(desktop, "repository", "sync")
+    assert (
+        on_github(github, "knowledge/design-before-building.md"),
+        on_github(github, "knowledge/yen-without-decimals.md"),
+        on_github(github, "knowledge/index.md"),
+    ) == (LESSON, YEN, LESSON_LINE + YEN_LINE)
+
+
+def test_sync_out_of_github_s_reach_goes_on_from_the_clone_saying_so(github: str, tmp_path: Any):
+    """Given a computer with its clone of the private repository, and GitHub out of its reach
+    When records runs `repository sync` there
+    Then it exits 0 printing the clone's folder, and says on stderr that GitHub can't be reached,
+    so that other computers' changes may be missing"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "repository", "sync")
+    with unreachable(github):
+        code, printed, said = records(desktop, "repository", "sync")
+    assert (code, printed) == (0, clone_of(desktop) + "\n")
+    assert said.startswith(
+        "records: GitHub can't be reached, so the clone may miss what other computers kept since"
+        " its last sync: "
+    )
+
+
+def test_sync_out_of_github_s_reach_on_a_computer_with_no_clone_exits_2_saying_why(
+    github: str, tmp_path: Any
+):
+    """Given a computer that never ran pair, and GitHub out of its reach
+    When records runs `repository sync` there
+    Then it exits 2, having printed nothing, and says on stderr that git couldn't clone the private
+    repository, with git's words"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    with unreachable(github):
+        code, printed, said = records(desktop, "repository", "sync")
+    assert (code, printed) == (2, "")
+    assert said.startswith(f"records: git clone --quiet {github}/lovaizu/double.git ")
+    assert "failed: " in said

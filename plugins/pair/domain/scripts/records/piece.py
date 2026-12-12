@@ -1,0 +1,103 @@
+"""A piece's record: where it lies in the private repository, its form, and which computer may
+write it, so that a piece runs on one computer at a time and moves only whole."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from typing import NamedTuple
+
+from records.fault import CantRun, Refused
+
+WORK = "work"
+ARCHIVE = "archive"
+# A part of a repository's or a branch's name, which is a folder or a file of the record's path,
+# so that no name leads out of work/ or archive/.
+_PART = re.compile(r"(?!\.\.?\Z)[\w.+-]+\Z", re.ASCII)
+
+
+class Record(NamedTuple):
+    computer: str
+    waiting: bool
+    pushed: bool
+
+
+def is_repository(name: str) -> bool:
+    parts = name.split("/")
+    return len(parts) == 2 and all(map(_PART.match, parts))
+
+
+def path_of(repository: str, branch: str) -> str:
+    if not is_repository(repository):
+        raise Refused(
+            f"{repository!r} isn't a repository of GitHub's, as <owner>/<name>, such as"
+            " lovaizu/shop."
+        )
+    if not all(map(_PART.match, branch.split("/"))):
+        raise Refused(f"{branch!r} isn't a branch's name, such as 12-invoice-csv.")
+    return f"{repository}/{branch}.json"
+
+
+def read(path: str) -> Record | None:
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        try:
+            held = json.load(f)
+        except ValueError:
+            held = None
+    record = _in_form(held)
+    if record is None:
+        raise CantRun(
+            f"{path} isn't a piece's record of pair's, which holds computer, waiting, and pushed"
+            " alone."
+        )
+    return record
+
+
+def write(path: str, record: Record) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(record._asdict(), indent=2) + "\n")
+
+
+def taken(held: Record | None, name: str, computer: str) -> Record:
+    if held is None:
+        return Record(computer, waiting=False, pushed=True)
+    if held.computer != computer and not (held.waiting and held.pushed):
+        raise Refused(
+            f"{name} runs on {held.computer}, and moves only once it waits on its user with all it"
+            " made pushed."
+        )
+    return held._replace(computer=computer)
+
+
+def ran(held: Record | None, name: str, computer: str) -> Record:
+    _run_here(held, name, computer)
+    return Record(computer, waiting=False, pushed=False)
+
+
+def waited(held: Record | None, name: str, computer: str, pushed: bool) -> Record:
+    _run_here(held, name, computer)
+    return Record(computer, waiting=True, pushed=pushed)
+
+
+def ended(held: Record | None, name: str, computer: str) -> Record:
+    return _run_here(held, name, computer)
+
+
+def _run_here(held: Record | None, name: str, computer: str) -> Record:
+    if held is None:
+        raise Refused(f"{name} isn't under way: take it first.")
+    if held.computer != computer:
+        raise Refused(f"{name} runs on {held.computer}, not on this computer, {computer}.")
+    return held
+
+
+def _in_form(held: object) -> Record | None:
+    if not (isinstance(held, dict) and set(held) == set(Record._fields)):
+        return None
+    record = Record(held["computer"], held["waiting"], held["pushed"])
+    kinds = (type(record.computer), type(record.waiting), type(record.pushed))
+    return record if kinds == (str, bool, bool) and record.computer else None

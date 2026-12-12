@@ -1,7 +1,23 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "a piece's record",
-  "description": "Where one piece of work stands, kept by the records script in the user's private repository at work/<owner>/<repository>/, named by the piece's branch, and moved to archive/<owner>/<repository>/ once the piece ends.",
-  "$comment": "TODO(rn@ccpm): the fields of a piece's record: the computer that runs it, whether it waits on its user, and whether all it made is pushed.",
-  "type": "object"
+  "description": "Where one piece of work stands, kept by the records script in the user's private repository at work/<owner>/<repository>/, named by the piece's branch, and moved to archive/<owner>/<repository>/ once the piece ends. It holds no word of the piece's session, as such words may hold a secret.",
+  "type": "object",
+  "required": ["computer", "waiting", "pushed"],
+  "additionalProperties": false,
+  "properties": {
+    "computer": {
+      "description": "The computer that runs the piece, by the name that pair keeps for it in its data folder there, so that a piece runs on one computer at a time.",
+      "type": "string",
+      "minLength": 1
+    },
+    "waiting": {
+      "description": "Whether the piece waits on its user, its session's turn having ended, so that every computer sees what each piece waits on.",
+      "type": "boolean"
+    },
+    "pushed": {
+      "description": "Whether all the piece made is pushed, so that it moves to another computer only whole.",
+      "type": "boolean"
+    }
+  }
 }

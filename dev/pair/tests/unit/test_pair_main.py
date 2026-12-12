@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
+from collections.abc import Mapping
+from typing import Any
 
 import pytest
 from pair_files import SCRIPTS, TOP
@@ -12,11 +15,14 @@ from records.command import USAGE as RECORDS
 from sessions.command import USAGE as SESSIONS
 
 
-def _run(script: str, *argv: str) -> tuple[int, str, str]:
+def _run(
+    script: str, *argv: str, given: str = "", environ: Mapping[str, str] | None = None
+) -> tuple[int, str, str]:
     ran = subprocess.run(
         [sys.executable, os.path.join(SCRIPTS, script), *argv],
         cwd=TOP,
-        stdin=subprocess.DEVNULL,
+        input=given,
+        env={**os.environ, **(environ or {})},
         capture_output=True,
         text=True,
         check=False,
@@ -32,11 +38,31 @@ def test_each_script_run_with_no_arguments_exits_2_with_its_usage(script: str, u
     assert _run(script) == (2, "", usage)
 
 
-@pytest.mark.parametrize(("script", "hook"), [("records", "guard"), ("sessions", "notice")])
-def test_each_hook_of_a_script_exits_0_saying_nothing(script: str, hook: str):
-    """Given one of pair's scripts and the subcommand that its hook in hooks.json runs: records
-    guard, or sessions notice
+def test_the_notice_hook_of_sessions_exits_0_saying_nothing():
+    """Given sessions and the subcommand that its hook in hooks.json runs, notice
     When python3 runs its folder from the repository's top with that subcommand and nothing on
     stdin
     Then it exits 0, having written nothing on stdout or stderr, so that the call goes on"""
-    assert _run(script, hook) == (0, "", "")
+    assert _run("sessions", "notice") == (0, "", "")
+
+
+def test_the_guard_hook_of_records_lets_a_write_outside_the_private_repository_go_on(
+    tmp_path: Any,
+):
+    """Given records and the subcommand that its hook in hooks.json runs, guard, with the
+    environment that Claude Code gives a plugin's hook
+    When python3 runs its folder from the repository's top with that subcommand, and Claude Code's
+    input of PreToolUse for a Write outside the private repository on stdin
+    Then it exits 0, having written nothing on stdout or stderr, so that the call goes on"""
+    environ = {
+        "CLAUDE_PLUGIN_DATA": os.path.join(str(tmp_path), "data"),
+        "CLAUDE_PLUGIN_ROOT": os.path.join(TOP, "plugins", "pair"),
+        "CLAUDE_PLUGIN_OPTION_REPOSITORY": "lovaizu/double",
+    }
+    call = {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Write",
+        "tool_input": {"file_path": os.path.join(str(tmp_path), "shop", "invoice.py")},
+        "cwd": str(tmp_path),
+    }
+    assert _run("records", "guard", given=json.dumps(call), environ=environ) == (0, "", "")
