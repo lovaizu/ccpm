@@ -10,6 +10,7 @@ work.
 - [rn](./rn/)
 - [overnight](./overnight/)
 - [spot](./spot/)
+- [pair](./pair/)
 
 ## The checks on every push
 
