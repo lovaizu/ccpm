@@ -98,16 +98,24 @@ Strategies:
   role's result. [P5.2]\
   Intent: no part of the record has two writers, and the work's standing moves the same way at
   each event.
-- Each need kept on the opportunity solution tree, as its people see it with no means in it, in
-  the words the work uses now, a small request one branch, and the solution agreed to first marked
-  as the work's target. [P2.2, P1.4, P6.1]\
+- Each need kept on the opportunity solution tree, as its people see it with no means in it, a
+  small request one branch, and the solution agreed to first marked as the work's target.
+  [P2.2, P1.4]\
   Intent: no need is dropped without the user's say, each part of the work serves the outcome
-  through the tree, the work knows which solution it serves, and a pick-up reads the tree as the
-  work talks now, not as it first talked.
-- The tasks planned back from the target, first to last, and changed by the orchestrator as the
-  work shows what the solution takes, each going once it's done. [P1.2]\
-  Intent: the work puts the least that runs in the user's hands before it makes more, and the
-  steering holds only what's left.
+  through the tree, and the work knows which solution it serves.
+- The tree, the tasks planned back from the target, first to last, and the decisions planned
+  again by the orchestrator from the work's facts, at each role's result and at any other fact
+  whose content calls for it, such as the user's words or an inspector's finding, and given whole
+  to the aim, each task going once it's done. [P1.2, P4.1]\
+  Intent: the work puts the least that runs in the user's hands before it makes more, and a
+  pick-up reads only the plan that the facts lead to now by the shortest way to the goal, as each
+  task, decision, and word that no longer serves falls away, each need staying for the user to
+  decide, and the commits keep the history.\
+  Over: the orchestrator taking the last steering and adding to it, as #216's steering kept the
+  tree's first words but for a few, only gained tasks, and grew from 7 to 29 decisions over 27
+  records; each decision dropped by a rule once a later one replaces it or the work carries it
+  out, as only a plan made again from the facts drops each task, decision, and word that no longer
+  serves the goal.
 - Each deliverable that the user wants to see once it's made kept as a decision, and shown to them
   once its task goes, before the next starts. [P2.6]\
   Intent: what rests on it waits for their word, from any conversation.
@@ -116,15 +124,10 @@ Strategies:
   when the work rewords the target. [P6.1]\
   Intent: the work's files alone say what waits for the user, a reworded target is the same one,
   and a new target, holding no stage, is handed over anew with nothing to compare.
-- Each decision of the work's talk kept in a line, in the words the work uses now, while it
-  holds, and dropped at the aim once a later decision replaces it or the work carries it out.
-  [P2.1]\
-  Intent: no conversation asks it again, and a pick-up judges by only what holds now, as the
-  commits keep the history.
-- Each remedy that a Round's judgment brings kept as a decision of the work until a Round of its
-  task carries it out. [P3.3]\
-  Intent: the next Round and each later mend rest on what was weighed, and once a Round carries a
-  remedy out, the deliverable alone holds it.
+- Each decision of the work's talk kept in a line. [P2.1]\
+  Intent: no conversation asks it again.
+- Each remedy that a Round's judgment brings kept as a decision of the work. [P3.3]\
+  Intent: the next Round and each later mend rest on what was weighed.
 - Each task's next role kept in the steering, said by the orchestrator where its weighing
   decides it, and by the hook where nothing is to weigh, a new task where its solution changed.
   A task that the orchestrator weighs as holding, with no refactoring left, closed as completed,
@@ -363,7 +366,7 @@ sequenceDiagram
     O->>U: the answer with why, from the steering, the deliverables, and the Rounds of the tasks under way, changing nothing [P2.7]
   end
   loop each task, first to last, the orchestrator adding and dropping tasks as the work shows what the solution takes [P1.2]
-    Note over O,R: at each role's end, the orchestrator commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P6.1]
+    Note over O,R: at each role's end, the orchestrator plans the tree, the tasks, and the decisions again from the work's facts, gives the aim the whole plan, and commits and pushes the work in the draft pull request, so the branch holds the latest Round of each task under way [P4.1, P6.1]
     loop each Round, until each condition is good or the limit is reached [P3.1]
       O->>S: starts the task's next role, as the steering names it, in a new Round (Task, Deliverable, Round) [P5.3]
       O->>G: starts one with the steering, the deliverable, and its best practice (Deliverable, Best practice) [P5.1]
@@ -390,7 +393,7 @@ sequenceDiagram
         E->>E: tries it there as its people would, and names for each condition what's good or what would make it good [P3.2]
         E-->>O: ends, with the Round judged (Round) [P5.2]
         H->>S: moves the task on, to the orchestrator's weighing of what was found, else to its refactoring (Steering) [P5.3]
-        O->>S: weighs the judged Round, and takes in each remedy that the measure keeps as a decision, in place of each that the Round carried out, and what the task takes next (Round, Steering) [P3.3]
+        O->>S: weighs the judged Round, and takes in each remedy that the measure keeps as a decision, and what the task takes next (Round, Steering) [P3.3]
       end
     end
     opt what the Rounds leave at the limit [P3.3]

@@ -23,7 +23,9 @@
       "id": "004",
       "task": "Make dev/rn/architecture.md's strategy anew to the target: the orchestrator plans the tree and the tasks again from the facts at each role's result, and at other facts by its judgment, and gives the aim that whole plan, so what no longer serves falls away; a reworded target keeps its stage. Replace the lines that round 1 of task 001 wrote where they no longer fit.",
       "kind": "architecture",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "005",
@@ -44,7 +46,8 @@
     "orchestrator.md gets no new rule: its existing sentences, the one on giving `steering aim` what the task takes next and the rule on decisions, are rewritten to carry the intent, replaced with no sentence added, so the prompt doesn't grow into trivial many.",
     "The script's change stays only as much as planning again needs: `steering aim` takes a target whose words changed as a rename when it carries the target mark and the stage that the steering holds on its target; a target in new words with no stage is a new target. Only `steering mark` writes a stage.",
     "The user sees dev/rn/architecture.md's design once made, and the rule, the schema, and the script wait for their agreement to it.",
-    "The user checks the script by unit tests, and the rule by reading it."
+    "The user checks the script by unit tests, and the rule by reading it.",
+    "Round 1 of task 004 leaves one remedy: the new strategy's 'what no longer serves falls away' must not read as dropping a need that the user named, which P2.2 keeps for the user to decide; what falls away is tasks, decisions, and old words. The S1 arrows of /rn:gm and the inspector stay as they are, as the note at each role's end shows planning again and a remedy taken in as a task is part of a whole plan."
   ],
   "rn": "0.16.0"
 }
