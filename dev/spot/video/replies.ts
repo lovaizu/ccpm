@@ -1,10 +1,6 @@
 // Gets the real work of spot's workers for the walkthrough video, and Haiku's real translation of
-// the demo project's Japanese file: runs the script's comments and replies through spot in the demo
-// project, as the E2E test's record.ts records a case, with each edit by Edit or Write asked on
-// its card and allowed, and has the page send each block of the file's prose to Haiku, as the
-// page sends it for an English page. Writes what each worker did and what Haiku gave each block
-// to replies.json, with the demo project's folder named by a stand-in that the video's replay
-// gives its own folder for.
+// the demo project's Japanese file, with the demo project's folder named by a stand-in that the
+// video's replay gives its own folder for.
 //
 // Given the names of some of the script's messages, it runs those alone, and keeps the rest of
 // replies.json as it was, so that a scene added to the video takes its reply without the replies

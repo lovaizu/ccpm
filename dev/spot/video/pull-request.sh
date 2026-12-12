@@ -1,7 +1,6 @@
 #!/bin/sh
 # Makes tidy, as demo.sh makes it, the branch of a pull request that adds --tabs, so that the video
-# shows the pull request's diff: main lacks --tabs, and the branch, checked out, adds it, its files
-# as demo.sh writes them. main follows an origin of its own, as in a clone.
+# shows the pull request's diff. main follows an origin of its own, as in a clone.
 #
 #   sh dev/spot/video/pull-request.sh <folder>
 set -e

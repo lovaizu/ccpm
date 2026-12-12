@@ -86,6 +86,14 @@
       "next": "orchestrator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Keep, in the comments and docstrings that this pull request adds under dev/spot/video and dev/spot/tests, only those that give a purpose, an intent, a reason, or a policy, and remove those that say again what the name, the value, or the code shows, without changing what the video's scripts make.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

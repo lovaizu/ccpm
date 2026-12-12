@@ -1,10 +1,6 @@
-"""Makes the concept movie's sound design, which record.py lays under the video: a beat of hits,
-ticks, and other small sounds that runs from the first frame and changes and thickens with each
-scene, over a bed that swells with it, a whoosh and a low drop on each cut, over which the beat
-dips so that the cut stands out, hits that quicken under a riser over the last scenes, and a heavy
-impact with a long tail on the closing frame, so that no stretch falls silent. A press or an answer
-gets no sound, as the screen shows it. Each sound is synthesized here, so the video owes no one for
-it.
+"""The concept movie's sound design, which record.py lays under the video, so that no stretch falls
+silent. A press or an answer gets no sound, as the screen shows it. Each sound is synthesized here,
+so the video owes no one for it.
 """
 
 import math
@@ -13,9 +9,8 @@ import wave
 import numpy as np
 
 RATE = 44100
-# The beat, in seconds: 120 beats a minute, on which record.py also cuts each scene.
+# In seconds, 120 beats a minute, on which record.py also cuts each scene.
 BEAT = 0.5
-# How long the whoosh swells before the cut it peaks on, and fades after it, in seconds.
 SWELL, FALL = 0.55, 0.5
 # How far the beat dips around each cut, as a share of its level, so that the whoosh stands out.
 DIP = 0.3
@@ -45,7 +40,7 @@ def times(seconds):
 
 def shaped(seconds, center, width, level):
     """Noise whose band, around `center(t)` Hz with `width` octaves, and loudness `level(t)`
-    follow time, in stereo, as a frame-by-frame filter of white noise."""
+    follow time."""
     count = int(seconds * RATE)
     out = np.zeros((count + FRAME, 2))
     window = np.hanning(FRAME)
@@ -76,7 +71,7 @@ def tick(accent):
 
 
 def hit(accent):
-    """A small, soft hit: a falling low tone with a click on top."""
+    """A small, soft hit."""
     t = times(0.28)
     pitch = 55 + 95 * np.exp(-t / 0.03)
     body = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * np.exp(-t / 0.09)
@@ -95,7 +90,7 @@ def pulse(accent):
 
 
 def snap(accent):
-    """A dry snap of a few quick bursts of mid noise, as of hands."""
+    """A dry snap, as of hands."""
     t = times(0.18)
     noise = rng.standard_normal(len(t))
     bursts = sum(np.exp(-np.maximum(t - lag, 0) / 0.006) * (t >= lag) for lag in (0, 0.008, 0.017))
@@ -105,7 +100,7 @@ def snap(accent):
 
 
 def shaker(accent):
-    """A short hiss of high noise, which keeps the beat moving."""
+    """A short hiss, which keeps the beat moving."""
     t = times(0.06)
     hiss = np.diff(rng.standard_normal(len(t) + 2), 2)
     sound = hiss * np.exp(-t / 0.012) * accent
@@ -114,7 +109,7 @@ def shaker(accent):
 
 
 def ping(accent):
-    """A small metallic ping of inharmonic partials, set to one side or the other."""
+    """A small metallic ping."""
     t = times(0.4)
     base = rng.uniform(900, 1300)
     sound = sum(
@@ -148,7 +143,6 @@ SOUNDS = {
 
 
 def whoosh():
-    """Air that swells and rises to the cut, then falls away, and crosses from left to right."""
     seconds = SWELL + FALL
     swell = lambda t: (t / SWELL) ** 2.2 if t < SWELL else np.exp(-(t - SWELL) / (FALL / 3))
     rise = lambda t: 350 * 12 ** min(t / SWELL, 1.0) * (1 - 0.4 * max(t - SWELL, 0) / FALL)
@@ -160,7 +154,7 @@ def whoosh():
 
 
 def drop():
-    """A low tone that falls away from the cut, which gives the whoosh its weight."""
+    """A low tone, which gives the whoosh its weight."""
     t = times(0.6)
     pitch = 45 + 70 * np.exp(-t / 0.12)
     sound = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * np.exp(-t / 0.22)
@@ -169,8 +163,6 @@ def drop():
 
 
 def riser(seconds):
-    """Noise and a tone that climb together over `seconds` to the closing frame, heard from their
-    start and swelling all the way."""
     t = times(seconds)
     climb = t / seconds
     band = lambda at: 300 * 20 ** ((at / seconds) ** 1.5)
@@ -181,7 +173,7 @@ def riser(seconds):
 
 
 def impact(seconds):
-    """A heavy low hit with a crack, and the long tail of a large room after it."""
+    """A heavy hit with the long tail of a large room."""
     t = times(seconds)
     pitch = 38 + 80 * np.exp(-t / 0.06)
     boom = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * np.exp(-t / 0.9)
@@ -200,7 +192,6 @@ def impact(seconds):
 
 
 def bed(seconds):
-    """A low, soft air and hum under the whole video, which breathes slowly."""
     t = times(seconds)
     breath = 0.75 + 0.25 * np.sin(2 * np.pi * t / (8 * BEAT))
     air = peaked(shaped(seconds, lambda at: 420, 1.0, lambda at: 1.0))
@@ -221,8 +212,8 @@ def lay(track, sound, at, gain):
 # What plays in each stretch between two cuts, in the order of the video, from spot's name to the
 # last scene before the build: for each layer, its steps on a bar of four beats, each step a quarter
 # of a beat, where "x" plays hard, "o" soft, and "." not. Each stretch keeps a character of its own
-# and adds body to the last, so that the sound grows with the flow of the scenes; a stretch past the
-# list takes its last. Each step falls on the beat's grid, as no sound marks a press or an answer.
+# and adds body to the last, so that the sound grows with the flow of the scenes. Each step falls on
+# the beat's grid, as no sound marks a press or an answer.
 STRETCHES = [
     # spot's name: a sparse beat that sets the pulse.
     {"hit": "x.......x.......", "tick": "......o.......o."},
@@ -267,7 +258,6 @@ STRETCHES = [
 
 
 def stretch_steps(start, end, stretch):
-    """When each sound of a stretch plays between `start` and `end`, and how hard."""
     step = BEAT / 4
     first, last = math.ceil(start / step - 1e-6), math.ceil(end / step - 1e-6)
     for n in range(first, last):
@@ -278,13 +268,10 @@ def stretch_steps(start, end, stretch):
 
 
 def quickening(closing, rising):
-    """When each hit of the build plays from `rising` until `closing`, how hard, and how loud:
-    quickening from each half beat to each quarter, and swelling with the riser."""
     span = closing - rising
     quarter = math.ceil(rising / (BEAT / 4) - 1e-6)
     while quarter * BEAT / 4 < closing - 1e-6:
         at = quarter * BEAT / 4
-        # Each beat's quarters, of which the hits take every second, then all.
         every = 2 if at < rising + span * 0.55 else 1
         if quarter % every == 0:
             yield at, (1.0 if quarter % 4 == 0 else 0.7), 1.0 + 1.5 * (at - rising) / span
@@ -292,7 +279,6 @@ def quickening(closing, rising):
 
 
 def dips(length, cuts):
-    """The beat's level over the video, which dips around each cut and comes back after it."""
     t = times(length)
     level = np.ones(len(t))
     for cut in cuts:
@@ -303,9 +289,7 @@ def dips(length, cuts):
 
 
 def soundtrack(length, cuts, closing, rising):
-    """The sound design of a video of `length` seconds, which cuts at each second of `cuts`, starts
-    its last scenes at `rising`, and shows its closing frame at `closing`, as stereo samples at
-    RATE."""
+    """`length`, `cuts`, `closing`, and `rising` in seconds, and the samples in stereo at RATE."""
     track = np.zeros((int(length * RATE), 2))
     beat = np.zeros_like(track)
     bounds = [0.0, *(cut for cut in cuts if cut < rising), rising]
@@ -313,7 +297,6 @@ def soundtrack(length, cuts, closing, rising):
         stretch = STRETCHES[min(index, len(STRETCHES) - 1)]
         for layer, at, accent in stretch_steps(start, end, stretch):
             lay(beat, SOUNDS[layer](accent), at, BEATS[layer])
-    # Under the build, the last stretch's pulse, snap, and shaker go on, while its hits quicken.
     under = {layer: STRETCHES[-1][layer] for layer in ("pulse", "snap", "shaker")}
     for layer, at, accent in stretch_steps(rising, closing, under):
         swell = 1.0 + 0.8 * (at - rising) / (closing - rising)

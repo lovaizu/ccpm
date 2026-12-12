@@ -25,23 +25,17 @@ type Row = {
   message: { content: string | Block[] };
 };
 
-/** A block of a file's prose that the page sends Haiku, as its command `translate` takes it. */
+/** A block of a file's prose as the page's command `translate` takes it. */
 export type Translation = { text: string; language: "en" | "ja"; form: "markdown" | "text" };
 
-/**
- * How a run goes beyond its messages: with `editsAsked`, each edit of a file asks for permission
- * on its card, which the run allows at once as the user would, and every other tool goes on
- * unasked, where without it every tool goes on unasked; with `translations`, the page sends each
- * block to Haiku as the run starts.
- */
+/** With `editsAsked`, the run allows each edit's card at once, as the user would. */
 export type Options = { editsAsked?: true; translations?: readonly Translation[] };
 
-/** What Haiku gave a block: the page's result of its command `translate`. */
 export type Translated = Translation & { result: unknown };
 
 /**
- * A work as the page met it: `sent`, the milliseconds from the run's first message to its own, and
- * `waited`, those from its own until it showed Doing, as it showed Waiting until then.
+ * `sent` in milliseconds from the run's first message to the work's own, and `waited` from its own
+ * until it showed Doing.
  */
 type Met = Work & { sent: number; waited: number };
 
@@ -362,7 +356,6 @@ function modelOf(rows: Row[]): string {
   return answered?.origin.model ?? "";
 }
 
-/** A message as record.ts sent it: the id the server gave it, when, and the comment it carried. */
 type Posted = { id: string; at: number; comment: string };
 
 function idOf(messages: readonly Message[], posted: Posted[], name?: string): string | undefined {
@@ -452,12 +445,8 @@ function worksOf(
 }
 
 /**
- * Runs `messages` through spot in a real session of Claude Code on `project`, a git repository,
- * as `options` say, and gives what each worker did and what Haiku gave each block, as the page saw
- * them. Gives `project` an origin of its own where it has none, so that the workers' pushes land,
- * and leaves the workers' changes in it. Throws Error where the session gives no page, the server
- * refuses a command, a reply that picks on a card finds none in its thread, or the work runs past
- * 30 minutes.
+ * Runs `messages` through spot in a real session of Claude Code on `project`, a git repository.
+ * `project` gets an origin of its own where it has none, so that the workers' pushes land.
  */
 export async function recordRun(
   project: string,

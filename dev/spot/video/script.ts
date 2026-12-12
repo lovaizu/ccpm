@@ -1,5 +1,4 @@
-// The comments and the replies of the walkthrough video, in the order the video sends them, each as
-// spot's page sends it, and when: the comments that the video sends without waiting go at once.
+// The walkthrough video's comments and replies, each as spot's page sends it.
 import { NOTHING, replyOf, withOption } from "../src/features/feedback/choices";
 import type { Message } from "../tests/e2e/case";
 
