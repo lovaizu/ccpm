@@ -1,0 +1,38 @@
+{
+  "ost": {
+    "outcome": "A developer who reviews a file on spot's page stops a comment's work, by Stop or by resolving its thread, and can trust that no worker changes the file after they asked it to stop, whenever they ask.",
+    "opportunities": [
+      {
+        "opportunity": "I press Stop or resolve the thread right after sending a comment, but its worker starts anyway, the comment goes on to Doing and Done, and it may change the file.",
+        "solutions": [
+          {
+            "solution": "A Stop or a Resolve that the developer gives right after sending a comment, while its worker starts, or while the comment waits on the file behind another, stops that work; the thread shows it stopped, and no worker changes the file after it.",
+            "target": true,
+            "assumptions": [
+              "Once spot knows the work that a Stop or a Resolve names while its worker starts, it stops the worker before the worker changes the file."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #242.",
+    "The user asked that two handoff faults found in the same review be checked in this work and fixed with it where they reproduce: (a) register.ts:556's clock.after(0) starts the next work before the report hook's postState and handOver end, so a reply may come while the report is under way and stall; (b) a worker's report that comes before agent.spawn resolves finds no work by workOf, and the file's queue may stop.",
+    "The races are shown by unit tests that reproduce each; the user checks Stop and Resolve on spot's page.",
+    "spot's version stays as it is; the CHANGELOG gives the change under ## [Unreleased], as the user releases rn and spot together.",
+    "The user sees the architecture decision once made, before the code rests on it, as a change to the flow of a comment's work gets its design agreed first.",
+    "#243 changes the same register.ts and workers.ts; whichever pull request merges later resolves the conflicts.",
+    "Pushes run only while no role writes files; a pre-push failure keeps its full output in a new file sent to the relay session; spot's E2E gets one rerun, and if it fails again the push waits until #239 is fixed.",
+    "The user asked that the work fix and check only the cases that happen in ordinary use, not rare orders or timings: a Stop or a Resolve right after the comment is sent, while its worker starts, and one on a comment waiting on its file. Task 001's Round 1 is made again on it, as it guarded rare timings too, such as tool calls before a stop takes hold, a stop at the worker's first turn, and the report's handoff.",
+    "Fault (b), a worker's report or tool call before agent.spawn resolves, is left out, as the spawn resolves once the worker has started, long before it works through a comment to its report.",
+    "Fault (a), the next work started by register.ts:556 while the report hook still runs, is left out unless a reply sent while its thread's worker works shows it in ordinary use.",
+    "Task 001's Round 2 holds.",
+    "The user agreed to task 001's design, and asked that the code fix and check only the two ordinary cases: a comment whose worker is still starting right after it was sent, and a comment waiting on its file.",
+    "Task 002's Round 1 holds."
+  ],
+  "rn": "0.16.0"
+}

@@ -6,9 +6,12 @@ import { thrown } from "../thrown";
 
 type Told = [event: string, data: unknown];
 
-function threadsOf(kept: Thread[] = []): { threads: Threads; told: Told[] } {
+function threadsOf(
+  kept: Thread[] = [],
+  working: string[] = [],
+): { threads: Threads; told: Told[] } {
   const told: Told[] = [];
-  const threads = new Threads(kept, (event, data) =>
+  const threads = new Threads(kept, working, (event, data) =>
     told.push([event, JSON.parse(JSON.stringify(data))]),
   );
   return { threads, told };
@@ -52,6 +55,24 @@ test("Given threads that the last run left with a comment waiting, one being don
         failed,
       ],
     },
+    {
+      id: "t2",
+      path: "b.md",
+      exchanges: [{ id: "t2", comment: "How?", state: "done", failed: LEFT }],
+    },
+  ]);
+});
+
+test("Given threads that the last run left with two comments being done, when the server starts told that the mod still runs one, then that one stays as it stood, and the other is done and failed", () => {
+  const { threads } = threadsOf(
+    [
+      { id: "t1", path: "a.md", exchanges: [{ id: "t1", comment: "Why?", state: "doing" }] },
+      { id: "t2", path: "b.md", exchanges: [{ id: "t2", comment: "How?", state: "doing" }] },
+    ],
+    ["t1"],
+  );
+  expect(threads.all()).toEqual([
+    { id: "t1", path: "a.md", exchanges: [{ id: "t1", comment: "Why?", state: "doing" }] },
     {
       id: "t2",
       path: "b.md",

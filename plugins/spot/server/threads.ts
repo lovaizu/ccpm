@@ -69,11 +69,16 @@ export class Threads {
   #sentAgain = new Set<string>();
   #tell: (event: string, data: unknown) => void;
 
-  // Neither the work nor a card that the last run left under way reaches this run.
-  constructor(kept: Thread[], tell: (event: string, data: unknown) => void) {
+  // No card that the last run left open reaches this run, nor does work that it left under way,
+  // unless the mod still runs that work and tells this run how it goes on.
+  constructor(
+    kept: Thread[],
+    working: readonly string[],
+    tell: (event: string, data: unknown) => void,
+  ) {
     for (const thread of kept) {
       for (const exchange of thread.exchanges) {
-        if (isWorking(exchange)) {
+        if (isWorking(exchange) && !working.includes(exchange.id)) {
           Object.assign(exchange, { state: "done", failed: LEFT_BY_LAST_RUN });
         }
         for (const permission of exchange.permissions ?? []) permission.ended = true;

@@ -28,6 +28,6 @@ bun packages/build.ts
 ```
 
 The page's packages install from `dev/checks/typescript/`, as its lock holds this folder as one of
-its workspaces. [The checks on every push](../README.md#the-checks-on-every-push) check the page's
-code and the plugin's, and run spot's tests, as [tests/README.md](tests/README.md) and
-[tests/e2e/README.md](tests/e2e/README.md) say.
+its workspaces. [Before each push](../README.md#how-it-works), the checks cover the page's code
+and the plugin's and run the unit tests of what your branch changed, and CI runs all of spot's
+tests, as [tests/README.md](tests/README.md) and [tests/e2e/README.md](tests/e2e/README.md) say.

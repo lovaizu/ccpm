@@ -96,6 +96,7 @@ test("Given SANDBOX_NAME set and no SPOT_ADDRESS set, when start runs and the po
             SPOT_PORT: "",
             SPOT_SOCKET: SOCKET,
             SPOT_DATA: DATA,
+            SPOT_WORKING: "",
           },
         },
       ],
@@ -128,6 +129,7 @@ test("Given SANDBOX_NAME set and SPOT_ADDRESS set to one address, when start run
         SPOT_PORT: "",
         SPOT_SOCKET: SOCKET,
         SPOT_DATA: DATA,
+        SPOT_WORKING: "",
       },
     },
   ]);
@@ -486,6 +488,7 @@ test("Given a server kept as the session ended, when claude --resume resumes it,
         SPOT_PORT: "7612",
         SPOT_SOCKET: SOCKET,
         SPOT_DATA: DATA,
+        SPOT_WORKING: "",
       },
     },
   ]);

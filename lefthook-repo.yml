@@ -26,8 +26,7 @@ pre-commit:
 # git gives a hook the repository it runs for, such as GIT_DIR, which the git repositories the
 # tests make would take as theirs, so the hook unsets it. With the tools named, mise installs them
 # even under a shim of mise, such as herdr. A new worktree has none of the checks' packages, and a
-# changed lock leaves the ones it has out of date, so the hook installs them before each push,
-# the Chromium of spot's E2E test among them, which Playwright downloads only where it's missing.
+# changed lock leaves the ones it has out of date, so the hook installs them before each push.
 pre-push:
   jobs:
     - name: check
@@ -37,6 +36,23 @@ pre-push:
         for tools in typescript claude-code mermaid; do
         bun install --cwd dev/checks/$tools --frozen-lockfile --silent || exit; done &&
         node dev/checks/claude-code/node_modules/@anthropic-ai/claude-code/install.cjs &&
-        dev/spot/node_modules/.bin/playwright install chromium &&
         PATH="$PWD/dev/checks/claude-code/node_modules/.bin:$PATH"
         uv run --project dev/checks/python --locked --group test-quality sh dev/checks/check.sh'
+    # The tests of what the branch changed since it left main, which a change most likely breaks,
+    # while CI runs them all. Its start on main, not main's tip, so that main moving ahead adds
+    # none. Each plugin's tests import their own conftest by name, which pytest mixes up when given
+    # the files of two plugins at once, so pytest runs in each plugin's folder, where pytest-picked
+    # picks only the files under it. pytest says no tests ran where no test file changed, which is
+    # no fault. It runs the few files in one process, as its workers would take longer to start
+    # than the tests take.
+    - name: changed tests
+      run: >-
+        unset $(git rev-parse --local-env-vars);
+        base=$(git merge-base origin/main HEAD) &&
+        mise exec uv bun -- sh -c '
+        bun run --cwd dev/spot --silent test --changed="$0" &&
+        top=$PWD && for tests in dev/*/tests; do
+        (cd "$tests" && uv run --project "$top/dev/checks/python" --locked pytest
+        -c "$top/dev/checks/python/pyproject.toml" --rootdir "$top" -q
+        --picked --mode=branch --parent-branch="$0") || [ $? -eq 5 ] || exit; done'
+        "$base"
