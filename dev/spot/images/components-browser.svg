@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 700">
-  <title>spot's components in the user's browser</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600">
+  <title>spot&#x27;s components in the user&#x27;s browser</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
     .bg { fill: #ffffff; }
@@ -46,67 +46,60 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" x="0" y="0" width="1300" height="700"/>
-  <circle class="ext" cx="170.0" cy="40" r="11"/>
-  <rect class="ext" x="40" y="50" width="260" height="80" rx="22"/>
-  <text class="name mid" x="170.0" y="86" text-anchor="middle">user</text>
-  <text class="kind mid" x="170.0" y="105" text-anchor="middle">[reviews what Claude Code made]</text>
-  <rect class="ext" x="1000" y="40" width="260" height="80" rx="6"/>
-  <text class="name mid" x="1130.0" y="76" text-anchor="middle">other sites</text>
-  <text class="kind mid" x="1130.0" y="95" text-anchor="middle">[such as a CDN]</text>
-  <rect class="box" x="40" y="240" width="260" height="90" rx="0"/>
-  <text class="name mid" x="170.0" y="281" text-anchor="middle">page</text>
-  <text class="kind mid" x="170.0" y="300" text-anchor="middle">[Solid page]</text>
-  <rect class="ext" x="420" y="200" width="320" height="200" rx="6"/>
-  <text class="name mid" x="580" y="226" text-anchor="middle">HTML file</text>
-  <text class="kind mid" x="580" y="244" text-anchor="middle">[the user's, in a sandboxed frame]</text>
-  <rect class="box" x="470" y="280" width="220" height="90" rx="0"/>
-  <text class="name mid" x="580.0" y="321" text-anchor="middle">picker</text>
-  <text class="kind mid" x="580.0" y="340" text-anchor="middle">[script]</text>
-  <rect class="box" x="1000" y="240" width="260" height="90" rx="0"/>
-  <text class="name mid" x="1130.0" y="281" text-anchor="middle">server</text>
-  <text class="kind mid" x="1130.0" y="300" text-anchor="middle">[Bun server]</text>
-  <rect class="store" x="40" y="540" width="260" height="70" rx="0"/>
-  <text class="name mid" x="170.0" y="571" text-anchor="middle">localStorage</text>
-  <text class="kind mid" x="170.0" y="590" text-anchor="middle">[of the user's browser]</text>
-  <rect class="ext" x="1000" y="540" width="260" height="70" rx="6"/>
-  <text class="name mid" x="1130.0" y="571" text-anchor="middle">repository</text>
-  <text class="kind mid" x="1130.0" y="590" text-anchor="middle">[the user's]</text>
-  <path class="line" d="M170,130 L170,236" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="180" y="182" text-anchor="start">comments, replies, picks</text>
-  <path class="line" d="M300,80 L560,80 L560,196" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="430" y="70" text-anchor="middle">clicks or selects in the file</text>
-  <path class="line" d="M700,200 L700,70 L996,70" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="850" y="58" text-anchor="middle">loads what the file names</text>
-  <path class="line" d="M740,250 L996,250" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="868" y="237" text-anchor="middle">reads its folder</text>
-  <text class="data halo mid" x="868" y="252" text-anchor="middle">File</text>
-  <path class="line" d="M300,300 L466,300" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="383" y="268" text-anchor="middle">turns Point on</text>
-  <text class="label small halo mid" x="383" y="283" text-anchor="middle">or off; reloads</text>
-  <path class="line" d="M470,345 L304,345" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="383" y="365" text-anchor="middle">tells what was picked</text>
-  <text class="label small halo mid" x="383" y="380" text-anchor="middle">or selected</text>
-  <path class="line" d="M230,330 L230,450 L1060,450 L1060,334" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="645" y="440" text-anchor="middle">asks and keeps, with the token</text>
-  <text class="data halo mid" x="645" y="455" text-anchor="middle">Command, View, Preferences</text>
-  <path class="line" d="M1110,330 L1110,480 L260,480 L260,334" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="645" y="500" text-anchor="middle">sends as it comes</text>
-  <text class="data halo mid" x="645" y="515" text-anchor="middle">Event</text>
-  <path class="line" d="M110,330 L110,536" marker-end="url(#arrow)"/>
-  <text class="label small halo end" x="100" y="512" text-anchor="end">keeps</text>
-  <text class="data halo end" x="100" y="527" text-anchor="end">Translation</text>
-  <path class="line" d="M1235,330 L1235,536" marker-end="url(#arrow)"/>
-  <text class="label small halo end" x="1226" y="400" text-anchor="end">reads; watches</text>
-  <text class="label small halo end" x="1226" y="415" text-anchor="end">for changes</text>
-  <text class="data halo end" x="1226" y="430" text-anchor="end">File</text>
-  <text class="frame-name start" x="40" y="665" text-anchor="start">Legend</text>
-  <rect class="box" x="110" y="650" width="36" height="22" rx="0"/>
-  <text class="label small start" x="154" y="665" text-anchor="start">component [type]</text>
-  <rect class="store" x="300" y="650" width="36" height="22" rx="0"/>
-  <text class="label small start" x="344" y="665" text-anchor="start">store of data [where]</text>
-  <rect class="ext" x="510" y="650" width="36" height="22" rx="6"/>
-  <text class="label small start" x="554" y="665" text-anchor="start">outside spot, with a head: a role of spot's users</text>
-  <text class="label small start" x="940" y="657" text-anchor="start">an arrow: what one does to the other</text>
-  <text class="data start" x="940" y="673" text-anchor="start">data handed on, named as in Concept model</text>
+  <rect class="bg" x="0" y="0" width="1000" height="600"/>
+  <circle class="ext" cx="140.0" cy="40" r="11"/>
+  <rect class="ext" x="30" y="50" width="220" height="80" rx="22"/>
+  <text class="name mid" x="140.0" y="85.0" text-anchor="middle">user</text>
+  <text class="kind mid" x="140.0" y="105.0" text-anchor="middle">[reviews in the browser]</text>
+  <rect class="box" x="390" y="50" width="220" height="80" rx="0"/>
+  <text class="name mid" x="500.0" y="85.0" text-anchor="middle">page</text>
+  <text class="kind mid" x="500.0" y="105.0" text-anchor="middle">[Solid web app]</text>
+  <rect class="box" x="750" y="50" width="220" height="80" rx="0"/>
+  <text class="name mid" x="860.0" y="85.0" text-anchor="middle">picker</text>
+  <text class="kind mid" x="860.0" y="105.0" text-anchor="middle">[script in a frame]</text>
+  <rect class="box" x="390" y="290" width="220" height="80" rx="0"/>
+  <text class="name mid" x="500.0" y="325.0" text-anchor="middle">server</text>
+  <text class="kind mid" x="500.0" y="345.0" text-anchor="middle">[Bun server]</text>
+  <rect class="store" x="30" y="290" width="220" height="80" rx="0"/>
+  <text class="name mid" x="140.0" y="325.0" text-anchor="middle">translations kept</text>
+  <text class="data mid" x="140.0" y="343.0" text-anchor="middle">Translation</text>
+  <rect class="store" x="750" y="290" width="220" height="80" rx="0"/>
+  <text class="name mid" x="860.0" y="325.0" text-anchor="middle">work kept</text>
+  <text class="data mid" x="860.0" y="343.0" text-anchor="middle">Thread, View, Preferences</text>
+  <rect class="box" x="390" y="470" width="220" height="70" rx="0"/>
+  <text class="name mid" x="500.0" y="500.0" text-anchor="middle">mod</text>
+  <text class="kind mid" x="500.0" y="520.0" text-anchor="middle">[mod]</text>
+  <path class="line" d="M250,90 L386,90" marker-end="url(#arrow)"/>
+  <text class="label halo mid" x="318" y="60" text-anchor="middle">comments, answers</text>
+  <text class="data halo mid" x="318" y="76" text-anchor="middle">Pick, Comment, Reply</text>
+  <path class="line" d="M750,75 L614,75" marker-end="url(#arrow)"/>
+  <text class="label halo mid" x="682" y="52" text-anchor="middle">tells what was picked</text>
+  <text class="data halo mid" x="682" y="68" text-anchor="middle">Pick</text>
+  <path class="line" d="M610,110 L746,110" marker-end="url(#arrow)"/>
+  <text class="label halo mid" x="678" y="130" text-anchor="middle">turns Point on</text>
+  <path class="line" d="M470,130 L470,286" marker-end="url(#arrow)"/>
+  <text class="label halo end" x="460" y="170" text-anchor="end">sends</text>
+  <text class="data halo end" x="460" y="186" text-anchor="end">Command</text>
+  <path class="line" d="M550,290 L550,134" marker-end="url(#arrow)"/>
+  <text class="label halo start" x="560" y="170" text-anchor="start">streams</text>
+  <text class="data halo start" x="560" y="186" text-anchor="start">Event</text>
+  <path class="line" d="M410,130 L410,230 L140,230 L140,286" marker-end="url(#arrow)"/>
+  <text class="label halo start" x="150" y="255" text-anchor="start">keeps</text>
+  <text class="data halo start" x="150" y="271" text-anchor="start">Translation</text>
+  <path class="line" d="M860,130 L860,220 L590,220 L590,286" marker-end="url(#arrow)"/>
+  <text class="label halo mid" x="725" y="244" text-anchor="middle">loads its own folder</text>
+  <text class="data halo mid" x="725" y="260" text-anchor="middle">File</text>
+  <path class="line" d="M610,330 L746,330" marker-end="url(#arrow)"/>
+  <text class="label halo mid" x="678" y="320" text-anchor="middle">keeps</text>
+  <path class="line" d="M500,470 L500,374" marker-end="url(#arrow)"/>
+  <text class="label halo start" x="510" y="404" text-anchor="start">pulls</text>
+  <text class="data halo start" x="510" y="420" text-anchor="start">Command</text>
+  <text class="label halo start" x="510" y="436" text-anchor="start">answers</text>
+  <text class="data halo start" x="510" y="452" text-anchor="start">Message, Thread, File, Diff, Translation</text>
+  <text class="frame-name start" x="40" y="580" text-anchor="start">Legend</text>
+  <rect class="box" x="110" y="565" width="36" height="22" rx="0"/>
+  <text class="label start" x="154" y="580" text-anchor="start">component [type], or a store: its data</text>
+  <rect class="ext" x="470" y="565" width="36" height="22" rx="6"/>
+  <text class="label start" x="514" y="580" text-anchor="start">outside spot, with a head: a role</text>
+  <text class="data start" x="780" y="580" text-anchor="start">data handed on</text>
 </svg>
