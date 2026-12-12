@@ -11,7 +11,7 @@
             "assumptions": [
               "Refactored whole by the new refactor-doc, a copy of #231's dev/rn/architecture.md and its figures becomes a design that the user reads and understands: each diagram graspable at once and the parts consistent with each other."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       },
