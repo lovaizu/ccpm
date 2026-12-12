@@ -22,8 +22,8 @@
       "task": "plugins/spot/hooks/workers.ts and register.ts make a Stop or a Resolve given while a comment's worker starts stop that work, whether it is the first on its file or the next that leaves the file's queue after a report, and keep the stop of a comment waiting on its file; unit tests first reproduce the stop that comes while the worker starts, then hold the fix, at the coverage the checks take.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "refactorer",
+      "evaluated": 1
     }
   ],
   "decisions": [
@@ -39,7 +39,8 @@
     "Fault (b), a worker's report or tool call before agent.spawn resolves, is left out, as the spawn resolves once the worker has started, long before it works through a comment to its report.",
     "Fault (a), the next work started by register.ts:556 while the report hook still runs, is left out unless a reply sent while its thread's worker works shows it in ordinary use.",
     "Task 001's Round 2 holds.",
-    "The user agreed to task 001's design, and asked that the code fix and check only the two ordinary cases: a comment whose worker is still starting right after it was sent, and a comment waiting on its file."
+    "The user agreed to task 001's design, and asked that the code fix and check only the two ordinary cases: a comment whose worker is still starting right after it was sent, and a comment waiting on its file.",
+    "Task 002's Round 1 holds."
   ],
   "rn": "0.16.0"
 }
