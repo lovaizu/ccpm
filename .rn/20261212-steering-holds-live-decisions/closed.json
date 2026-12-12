@@ -1,0 +1,76 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change the strategy of dev/rn/architecture.md at P2.1 and P3.3, so that the steering keeps each decision only while it holds and each remedy only until its task carries it out.",
+      "kind": "architecture",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Give plugins/rn/domain/orchestrator.md the rule that each aim drops the decisions that a later one replaced or that the work carried out, and writes the tree in the words the work uses now; and say in plugins/rn/domain/schemas/steering.schema.json that decisions hold only those that still hold, and that a renamed target keeps its stage.",
+      "kind": "prompt",
+      "closed": "canceled"
+    },
+    {
+      "id": "003",
+      "task": "Make `steering aim` in plugins/rn/domain/scripts/steering/record.py take a target in new words that carries the target mark and the stage the steering holds on its target as a rename, with unit tests in dev/rn/tests/unit/test_rn_steering_record.py, and add the line for users under Unreleased in plugins/rn/CHANGELOG.md.",
+      "kind": "code",
+      "closed": "canceled"
+    },
+    {
+      "id": "004",
+      "task": "Make dev/rn/architecture.md's strategy anew to the target: the orchestrator plans the tree and the tasks again from the facts at each role's result, and at other facts by its judgment, and gives the aim that whole plan, so what no longer serves falls away; a reworded target keeps its stage. Replace the lines that round 1 of task 001 wrote where they no longer fit.",
+      "kind": "architecture",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Make `steering aim` in plugins/rn/domain/scripts/steering/record.py take a target in new words that carries the target mark and the stage the steering holds on its target, as much as planning again needs, with unit tests in dev/rn/tests/unit/test_rn_steering_record.py, and add the line for users under Unreleased in plugins/rn/CHANGELOG.md.",
+      "kind": "code",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Rewrite in plugins/rn/domain/orchestrator.md the sentences on what `steering aim` is given next and on decisions so that they carry the target's intent, replacing them with no sentence added, and change plugins/rn/domain/schemas/steering.schema.json's descriptions only where they say otherwise.",
+      "kind": "prompt",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make plugins/rn/CHANGELOG.md's Unreleased say, for users, that a conversation that picks the work up finds in its records only the plan that holds now, in the work's words now, with the line on a reworded target folded in where one line serves.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "In plugins/rn/domain/orchestrator.md's rule on decisions, replace the example 'such as the user's seeing the README once made after they saw it' with one a reader sees at once is a decision carried out, or drop it where the rule reads clearly without it, changing none of what the rule says.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "In dev/rn/architecture.md, rewrite the Strategy line on planning the tree, the tasks, and the decisions again from the work's facts [P1.2, P4.1], whose one sentence packs the occasions, the intent, and the Over, so that a reader follows it at one reading, changing none of what it says.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

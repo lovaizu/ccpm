@@ -26,6 +26,11 @@ everything else thoroughly.
   - P1.3: a mend of a problem, once weighed, starts at once, with no new Rounds.
   - P1.4: the hearing, the tree, and the questions grow with what the request leaves open: a
     request whose state wanted is settled takes few questions, and its tree is one branch.
+  - P1.5: before the user is asked about the work, rn finds, wherever the repository keeps them,
+    the rules and documents that the work rests on, and the documents and code already there that
+    the change reaches. That way, the user settles each file that the change reaches among what the
+    plan changes, not after the rest is done, and each deliverable is made from its first Round on
+    what it rests on.
 - P2: the user as one who uses it
   - P2.1: the user is asked only what the request and their words leave open, in plain words with
     a recommendation and why.
@@ -133,11 +138,20 @@ Strategies:
   [P2.2, P1.4]\
   Intent: no need is dropped without the user's say, each part of the work serves the outcome
   through the tree, and the work knows which solution it serves.
-- The tasks planned back from the target, each in the stage of the work's flow it belongs to,
-  and changed by the orchestrator as the work shows what the solution takes, each going once it's
-  done, in the stages' order. [P8.1, P1.2]\
-  Intent: the work takes each stage of its flow in turn, and the steering holds only what's left
-  of each.
+- The tree, the tasks, and the decisions each planned again by the orchestrator from the work's
+  facts, with the tasks laid back from the target, first to last, each in the stage of the work's
+  flow it belongs to and in the stages' order, and the whole plan given to the aim. The orchestrator plans again at each role's result, and at any other fact whose content
+  calls for it, such as the user's words or an inspector's finding. Each task goes once it's done.
+  [P1.2, P4.1, P8.1]\
+  Intent: the work puts the least that runs in the user's hands before it makes more. A pick-up
+  reads only the plan that the facts lead to now by the shortest way to the goal, as each task,
+  decision, and word that no longer serves falls away. Each need stays for the user to decide, and
+  the commits keep the history.\
+  Over: the orchestrator taking the last steering and adding to it, as #216's steering kept the
+  tree's first words but for a few, only gained tasks, and grew from 7 to 29 decisions over 27
+  records; each decision dropped by a rule once a later one replaces it or the work carries it
+  out, as only a plan made again from the facts drops each task, decision, and word that no longer
+  serves the goal.
 - Each deliverable that the user wants to see once it's made kept as a decision, and shown to them
   once its task goes, before the next starts. [P2.6]\
   Intent: what rests on it waits for their word, from any conversation.
@@ -145,9 +159,10 @@ Strategies:
   the stage the work stands in kept within it from the hearing on, moved on to the flow's next
   stage by scripts alone once the stage has no task left and the user has given their word on
   each of its deliverables that they chose to see, or on the stage itself where it ends with their
-  word. [P8.1, P8.3, P5.2, P2.6]\
+  word, and kept when the work rewords the target. [P8.1, P8.3, P5.2, P2.6, P6.1]\
   Intent: the work's files alone say at every point which stages the work takes, where it stands
-  among them, and what waits for the user, and a new target decides its flow anew.
+  among them, and what waits for the user, a reworded target is the same one, and a new target
+  decides its flow anew.
 - Each decision of the work's talk kept in a line. [P2.1]\
   Intent: no conversation asks it again.
 - Each remedy that a Round's judgment brings kept as a decision of the work. [P3.3]\
@@ -224,8 +239,8 @@ Strategies:
   brings what the mends before it made to the best practices once.
 - The hearing, the first stage, the orchestrator's alone, held as talk that starts from what the
   user has already settled, one question at a time with a recommendation, each fact looked up rather
-  than asked, and each decision kept only where the goal needs it, the basic flow among them
-  offered for the user to decide which stages the work takes. [P2.5, P1.4, P8.1]\
+  than asked, among them what the repository's rules and documents settle, and each decision kept only where the goal needs it, the basic flow among them
+  offered for the user to decide which stages the work takes. [P2.5, P1.4, P1.5, P8.1]\
   Intent: a user who comes with much of the work decided gives it at once, and what they haven't
   thought through is drawn out, so that only the decisions the goal needs fix the work's direction,
   before anything is made.
@@ -236,11 +251,21 @@ Strategies:
   Intent: the user talks a point through with the one who can answer why, and nothing is remade
   on a question they only asked.
 - What changes named as the files where they exist, and as the rough deliverables where they don't
-  yet, each with whether the user wants to see it once it's made. [P2.5, P2.6]\
-  Intent: the user knows what the work touches, and sees early each deliverable whose rework
-  would cost most if it came all at the end.
-- Each search, for the files a request bears on or the ways to make a need, handed by the
-  orchestrator to a subagent that checks that each way holds before it's offered. [P5.1]\
+  yet, among them each document and piece of code already there that the change reaches, each with
+  whether the user wants to see it once it's made. [P1.5, P2.5, P2.6]\
+  Intent: the user knows what the work touches, the plan changes each file that the change
+  reaches, and the user sees early each deliverable whose rework would cost most if it came all at
+  the end.
+- The rules and documents that each deliverable rests on, wherever the repository keeps them, such
+  as a CONTRIBUTING file or a design document, named in the work's decisions. [P1.5]\
+  Intent: each Round, from the first, makes the deliverable on what it rests on.\
+  Over: the rules that Claude Code loads, as it loads them only from its own places and misses
+  rules that a repository keeps elsewhere; the inspector's review of the pull request, as it comes
+  only at the end, and each file it finds out of step takes a task after the code is done.
+- Each search handed by the orchestrator to a subagent: the one of the repository before the
+  hearing, for the rules and documents that the request rests on and the documents and code that
+  it reaches, made again where the hearing goes beyond what it covered, and the one for the ways
+  to make a need, whose subagent checks that each way holds before it's offered. [P1.5, P5.1]\
   Intent: the orchestrator's context holds the talk and the work, and the user picks only among
   ways that hold.
 - The orchestrator putting the purpose before rn's steps and scripts, and having the writer of a
@@ -354,8 +379,10 @@ sequenceDiagram
   actor U as user
   participant O as orchestrator
   participant H as hook
+  participant S as scripts
   participant W as a role at work
   opt a role ends [P6.1]
+    O->>S: plans the work again from its facts, and gives the aim the whole plan (Steering) [P4.1]
     O->>O: commits and pushes the work [P6.1]
   end
   opt the user asks a question [P2.7]
@@ -389,13 +416,16 @@ sequenceDiagram
   O->>U: asks what it can help with [S1]
   U->>O: the request, an issue's number or their own words [S1]
   O->>S: starts the work in the hearing (Steering, Stage) [P8.3]
-  O->>O: reads the issue, and has the files and the ways searched [P5.1]
+  O->>O: reads the issue, and has searched what it rests on, what it reaches, and the ways [P1.5, P5.1]
   O->>O: weighs the request into the tree (Opportunity, Solution) [P1.4]
   O->>U: asks what they've settled [P2.5]
   U->>O: what they've settled [P2.5]
   loop until what's settled delivers the goal [P2.5]
     O->>U: one question, with a recommendation [P2.5]
     U->>O: decides [P2.5]
+    opt the talk goes beyond what the search covered [P1.5]
+      O->>O: has it searched again [P1.5]
+    end
   end
   O->>U: the basic flow, with the stages it recommends and why [P8.1]
   U->>O: the stages the work takes [P8.1]

@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Raise the Claude Code version that spot's README asks for to 2.1.345, and say it in spot's CHANGELOG under Unreleased.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Add a unit test of spot that fails unless the X of 'Claude Code X or later' in plugins/spot/README.md is the newest Claude Code version that the record files name, dev/spot/tests/e2e/recorded/*/claude-code-<version>.json and dev/spot/tests/unit/hooks/recorded/claude-code-<version>*.json, so that the checks before a push fail until the README is raised.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

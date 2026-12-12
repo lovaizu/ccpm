@@ -73,7 +73,7 @@ sequenceDiagram
 └── dev/                                what only the developers need, never installed
     ├── README.md                       how to build and check the plugins <Markdown>
     ├── images/                         the figures' style, and this document's figures <CSS, SVG>
-    ├── checks/                         what the plugins' checks share, entered by check.sh
+    ├── checks/                         what the plugins' checks share, entered by check.sh and tests.sh
     └── <plugin>/                       one for each folder in plugins/
         ├── README.md                   how to build and check the plugin <Markdown>
         ├── product-vision.md           the plugin's product vision, where it keeps one <Markdown>

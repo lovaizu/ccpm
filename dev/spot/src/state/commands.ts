@@ -1,5 +1,6 @@
-// How each command that the page sends gets its result, paired by the id that the server gave it
+// How each command that the page sends gets its result, paired by the id that the page gave it
 // with the result that the stream brings.
+import { v4 as uuidv4 } from "uuid";
 import { send } from "../api/server";
 import { t } from "../i18n/language";
 
@@ -26,6 +27,13 @@ function isRefusal(result: unknown): result is { error: string } {
   );
 }
 
+// A comment or reply sent again keeps its id, as its thread holds it under that id.
+function idOf(command: string, params: Record<string, unknown>): string {
+  return command === "again" ? String(params.exchange) : uuidv4();
+}
+
+// The page waits under the id before it sends, as the stream may bring the result before the
+// server answers the command.
 export async function ask(
   command: string,
   params: Record<string, unknown>,
@@ -33,13 +41,13 @@ export async function ask(
 ): Promise<unknown> {
   if (lost !== undefined) throw new Error(lost);
   await opened.promise;
-  const id = await send(command, params);
+  const id = idOf(command, params);
+  const result = new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
+  // The link may end while the command goes to the server, before anyone awaits the result.
+  result.catch(() => undefined);
+  await send(id, command, params);
   onSent?.(id);
-  return new Promise((resolve, reject) => {
-    // The link may have ended while the command went to the server.
-    if (lost === undefined) waiting.set(id, { resolve, reject });
-    else reject(new Error(lost));
-  });
+  return result;
 }
 
 export function open(): void {

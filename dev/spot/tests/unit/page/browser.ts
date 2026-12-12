@@ -40,19 +40,25 @@ type Way =
       reply: ReplyName;
       then?: "stays open" | "the server stops" | "the server ends it";
       changed?: { event: string; data: unknown };
-      id?: string;
+      after?: Promise<void>;
     }
   | { fails: "the server stopped" };
 
 const ways: Way[] = [];
+const commands: string[] = [];
 
 afterEach(() => {
   asked.length = 0;
   ways.length = 0;
+  commands.length = 0;
 });
 
 export function reply(...names: ReplyName[]): void {
   for (const name of names) ways.push({ reply: name, then: "stays open" });
+}
+
+export function replyTimes(name: ReplyName, times: number): void {
+  for (let time = 0; time < times; time++) reply(name);
 }
 
 export function replyThenStop(name: ReplyName): void {
@@ -71,12 +77,18 @@ export function replyChanged(name: ReplyName, event: string, data: unknown): voi
   ways.push({ reply: name, then: "stays open", changed: { event, data } });
 }
 
-/**
- * For a case whose Given names several commands that wait for their results at once, each under an
- * id of its own, as the server gives each.
- */
-export function replyWithId(name: ReplyName, id: string): void {
-  ways.push({ reply: name, then: "stays open", id });
+/** For a case whose Given names a reply that comes late, once the case lets it come. */
+export function replyLate(name: ReplyName): () => void {
+  const held = Promise.withResolvers<void>();
+  ways.push({ reply: name, then: "stays open", after: held.promise });
+  return held.resolve;
+}
+
+/** The id that the page gave each command it sent in the case, in the order it sent them. */
+export function commandIdAt(index: number): string {
+  const id = commands.at(index);
+  if (id === undefined) throw new Error(`the page sent no command at ${index}`);
+  return id;
 }
 
 export function failAsStopped(): void {
@@ -85,10 +97,6 @@ export function failAsStopped(): void {
 
 export function bodyOf(name: ReplyName): string {
   return replies[name].body;
-}
-
-export function idOf(name: ReplyName): string {
-  return JSON.parse(bodyOf(name)).id;
 }
 
 export function dataOf(name: ReplyName): any[] {
@@ -151,15 +159,17 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
       value,
     ]),
   );
+  const body = url.pathname === "/api/commands" ? commandIn(init.body) : init.body;
   asked.push({
     method: init.method ?? "GET",
     path: `${url.pathname}${url.search}`,
     headers,
-    ...(init.body !== undefined && { body: String(init.body) }),
+    ...(body !== undefined && { body: String(body) }),
   });
   const way = ways.shift();
   if (way === undefined) throw new Error(`the browser's double has no reply for ${url.pathname}`);
   if ("fails" in way) throw errorOf(chromium.errors["fetch with the server stopped"]);
+  await way.after;
   const recorded = replies[way.reply];
   return new Response(bodyFor(way, init.signal ?? undefined), {
     status: recorded.status,
@@ -167,13 +177,20 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   });
 }) as typeof fetch;
 
+// A case reads the random id that the page gave a command by commandIdAt, and what it asked in
+// asked.
+function commandIn(body: BodyInit | null | undefined): string {
+  const { id, ...command } = JSON.parse(String(body)) as { id: string };
+  commands.push(id);
+  return JSON.stringify(command);
+}
+
 function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | undefined) {
   const recorded = replies[way.reply];
   if ((recorded.headers as Record<string, string>)["content-type"] === "text/event-stream") {
     const body = way.changed === undefined ? recorded.body : changedIn(recorded.body, way.changed);
     return streamOf(body, way, signal);
   }
-  if (way.id !== undefined) return JSON.stringify({ ...JSON.parse(recorded.body), id: way.id });
   return recorded.status === 204 ? null : recorded.body;
 }
 

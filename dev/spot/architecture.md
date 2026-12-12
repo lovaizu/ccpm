@@ -281,8 +281,15 @@ sequenceDiagram
   comment again under its own id.** The user sees that the work stopped and why, and goes on
   without writing the comment again. As the comment keeps its own id, the thread shows one comment
   where the user sent one.
-- **Stop and Resolve end a thread's work through the mod, which stops its worker.**
-  Only the mod reaches Claude Code's engine.
+- **Stop and Resolve end a thread's work through the mod, from the moment the mod takes the
+  comment or reply.** Only the mod reaches Claude Code's engine. The user often stops a comment
+  right after sending it, and trusts that no worker changes the file after that. A comment or reply
+  that waits on its file leaves the queue, and one whose worker the mod hasn't asked for yet gets
+  none. The thread's worker stops at once, or, if it's still starting, once Claude Code gives its
+  agent ID. Claude Code gives the ID once the worker has started, before its first tool call, which
+  waits on the model's first answer.\
+  Over: stopping only a worker whose agent ID Claude Code had given, as spot did before issue #242.
+  A stop given while the worker started found no worker, and the worker went on to change the file.
 - **A mouse selection of text on any view opens the comment form at once, on the lines from the
   first that it selects text of to the last, and the comment carries the selected text.** The user
   selects text on the page only to comment on it, and Claude Code answers about those words alone
@@ -322,6 +329,13 @@ sequenceDiagram
 - **`claude --resume` starts the server again on the same address and port, with the same
   token.** A page left open links to the server again.\
   Over: a new token, which the open page would carry no longer.
+- **While no server runs, the mod keeps each message, state, and ending that goes to the page, and
+  passes the next server of the session the ids of the works that still run, as
+  `SPOT_WORKING`.** A comment's work goes on across `/spot:dn` and `/spot:up`, and the page shows
+  what the work wrote meanwhile and how it ended, so the user doesn't send the comment again. A
+  work that the session lost, as by `claude --resume`, still shows as failed, as nothing runs it.\
+  Over: failing each work that the last server left under way, which showed a work that succeeded
+  as failed.
 - **The server listens on the loopback address, and on every address only where the session's
   environment says that it runs inside a Docker Sandbox.** Only there does port publishing need
   it. To learn whether the user published the port, the server answers the mod's probe with a
@@ -338,12 +352,16 @@ sequenceDiagram
   at the host's loopback address, and a server on one address refuses that `Host`. On any other
   address, `/spot:up` says why the host's browser can't open the page and how to set the address.\
   Over: the command on every address, as spot 0.1.0 gave it, which the user ran to no end.
-- **The server listens on spot's own port first, and on a free port only where another program
-  uses that one.** The user publishes a port that stays the same to the host of a sandbox once, and
-  a page left open links to it again. A free port keeps a second server, as of another repository,
-  from failing. The server started again by `claude --resume` takes the kept port alone.\
-  Over: a port that the user sets, which asks the user what spot can pick. Over a free port on
-  each start too, which needs a new `sbx port publish` each time.
+- **The server listens on the first free port of 7531 to 7540, and on a free port that the system
+  gives only where all ten are in use.** The user publishes the ten ports to the host of a sandbox
+  once, and then opens each page that they run there at once, as of other repositories, with no
+  other command. Ten ports cover the pages that a user runs at once in one sandbox. The port that
+  the system gives keeps one more server from failing. The server started again by
+  `claude --resume` takes the kept port alone, so a page left open links to it again.\
+  Over: one port of spot's own, and a free port where another program uses it, which needs a new
+  `sbx port publish` for each page after the first. Over a port that the user sets, which asks the
+  user what spot can pick. Over a free port on each start too, which needs a new
+  `sbx port publish` each time.
 - **An HTML file shows in a frame, sandboxed by the policy that it's sent with, with its scripts
   and pop-ups allowed but no origin of its own, and only spot's page may frame it.** The file's own
   styles and scripts run, so the file shows as it looks and works as in a browser. The frame keeps

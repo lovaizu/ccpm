@@ -22,11 +22,14 @@ def taken_in(
 ) -> tuple[Steering, list[dict[str, Any]]]:
     """An id is never given again, and a stage is written by `marked` alone."""
     held_stages = _stages(steering["ost"]["opportunities"]) if steering else {}
+    reworded = _reworded(steering, aim, held_stages)
     for words, stage in _stages(aim["ost"]["opportunities"]).items():
-        if stage != held_stages.get(words):
+        if stage != held_stages.get(words) and (words, stage) != reworded:
             raise Wrong(
                 f"the aim changes the stage of the solution {words!r}; a stage is written by"
-                " `steering mark` alone, so give each solution's stage as the steering holds it"
+                " `steering mark` alone, so give each solution's stage as the steering holds it,"
+                " and a target in new words the stage of the target it rewords, or none for a new"
+                " target"
             )
     held = {each["id"]: each for each in (steering["tasks"] if steering else [])}
     last = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
@@ -59,6 +62,16 @@ def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
         if found is not None:
             return found
     return None
+
+
+def _reworded(
+    steering: Steering | None, aim: dict[str, Any], held_stages: dict[str, str | None]
+) -> tuple[str, str | None] | None:
+    was = aimed(steering["ost"]["opportunities"]) if steering else None
+    now = aimed(aim["ost"]["opportunities"])
+    if was is None or now is None or now["solution"] in held_stages:
+        return None
+    return now["solution"], was.get("stage")
 
 
 def _stages(opportunities: list[dict[str, Any]]) -> dict[str, str | None]:

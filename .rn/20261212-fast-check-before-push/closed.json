@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Split the checks: dev/checks/check.sh keeps the fast checks (lint, format, types, duplicates, dead code, nesting, Mermaid, manifests) that run before each push and in CI; a new dev/checks/tests.sh holds the Python tests, spot's unit tests, their coverage, and spot's E2E test, which CI alone runs. Before each push, lefthook-repo.yml's pre-push also runs spot's unit tests that bun test --changed picks against the merge base with origin/main, and the changed Python test files that pytest-picked picks against that base, added to dev/checks/python's lock; it no longer installs Chromium. .github/workflows/tests.yml and nightly.yml run both scripts; dev/README.md's How it works says what runs where. The branch holds a half-made start of this from an earlier run, to take on or replace.",
+      "kind": "code",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make dev/spot/tests/e2e/README.md's way to run the E2E test set up the Chromium it plays in, as the hook before each push no longer installs it.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
