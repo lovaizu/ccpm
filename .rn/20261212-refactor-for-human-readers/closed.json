@@ -81,6 +81,56 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Mend plugins/rn/domain/best-practices/refactor-doc/best-practice.json as the user agreed: keep the existing conditions; add a condition on an amount people read without strain at once, for the whole document, each section, and each paragraph, and one on no contradiction or disagreement, between figures and text among them; widen N6 to whether people grasp a figure at a glance and N11 to nothing that AI wrote too much of; let N1 keep the facts and decisions that serve the people who use the document and drop details they don't need; and give each condition's why and steps a rough measure, grounded on Cowan, Sweller, and Moody.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "012",
+      "task": "Mend plugins/rn/domain/best-practices/refactor-code/best-practice.json by the same thinking, adding only what it lacks: an amount people understand without strain at once in a function or a module, no contradiction or disagreement, and nothing that AI wrote too much of, each with a rough measure in its why and steps.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "014",
+      "task": "Make plugins/rn/domain/best-practices/refactor-code/best-practice.json again by the meta best practice, as the steering's decisions on the refactor best practices say.",
+      "kind": "meta",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Mend refactor-code so that a refactorer finds why odd-looking code is there before it names that reason, and returns a point where nothing says why, never a guessed reason in a name.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Make plugins/rn/domain/best-practices/refactor-doc/best-practice.json again by the meta best practice, as the steering's decisions on the refactor best practices say.",
+      "kind": "meta",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Mend refactor-code so that a refactorer who would align a name in a message that a test expects knows which step wins.",
+      "kind": "meta",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
