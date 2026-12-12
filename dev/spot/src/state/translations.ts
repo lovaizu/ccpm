@@ -2,10 +2,11 @@
 // block that Haiku has put into a language through the mod, kept by the browser beyond the page's
 // life, and which blocks wait for it, so that a block goes to Haiku once in each language, and a
 // file opened again, or edited, sends only the blocks that Haiku hasn't put into it yet.
-import { type Accessor, createMemo, createRoot, runWithOwner } from "solid-js";
+import type { Accessor } from "solid-js";
 import { language, type LanguageName } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
 import { ask, textOf } from "./commands";
+import { createLasting } from "./lasting";
 import { showError } from "./notices";
 import { link } from "./session";
 
@@ -25,8 +26,7 @@ export type Form = "markdown" | "text";
 
 type Block = { key: string; source: string; to: LanguageName; form: Form };
 
-// Each made at the first read of its block, apart from what read it, so that the block goes to Haiku
-// once in each language.
+// Each made at the first read of its block, so that the block goes to Haiku once in each language.
 const translations = new Map<string, Accessor<string | undefined>>();
 const waiting: (() => void)[] = [];
 let running = 0;
@@ -58,7 +58,7 @@ function keep(key: string, text: string): void {
   }
 }
 
-async function turn(): Promise<void> {
+async function takeTurn(): Promise<void> {
   if (running < AT_ONCE) {
     running += 1;
     return;
@@ -73,7 +73,7 @@ function passTurn(): void {
 }
 
 async function translate(block: Block): Promise<string | undefined> {
-  await turn();
+  await takeTurn();
   try {
     const text = textOf(
       await ask("translate", { text: block.source, language: block.to, form: block.form }),
@@ -103,9 +103,7 @@ export function translationOf(source: string, form: Form): string | undefined {
   let translation = translations.get(key);
   if (translation === undefined) {
     const block = { key, source, to, form };
-    translation = runWithOwner(null, () =>
-      createRoot(() => createMemo(() => translate(block), { loadingValue: undefined })),
-    );
+    translation = createLasting(() => translate(block));
     translations.set(key, translation);
   }
   return translation();

@@ -12,6 +12,7 @@ export type PullRequest = { base: string; paths: string[] };
 let isShown = false;
 
 async function askPullRequest(): Promise<PullRequest> {
+  // The memo is lazy, so it asks only once a part of the page reads it.
   isShown = true;
   const result = await ask("pr", {});
   return { base: textOf(result, "base", "pr"), paths: stringsOf(result, "paths", "pr") };

@@ -59,6 +59,16 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Put Solid 2's own way in place of each other hand-written way that issue #227 names: createDeferred for the image, the code's colors, the diagram, and the formula, with settled.ts gone; a setter given a function in place of the copies kept in state/view.ts and state/preferences.ts; an async computation and refresh for the pull request's files and diffs, still one asking at a time; an async computation of its own for each translation, the emoji list, and the YAML reader; and onSettled for each wait for drawing; each held by unit tests, and plugins/spot/dist built.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 2,
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

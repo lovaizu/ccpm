@@ -10,6 +10,8 @@ type Shown = { source: string } | { why: () => string };
 async function shownOf(path: string): Promise<Shown> {
   // The address made for the image, which holds it in memory until it's let go, once another takes
   // its place or the image leaves the page, so the image stays on the page while it's read again.
+  // The letting go is set before the first await, as only there the computation that runs this owns
+  // it.
   let source: string | undefined;
   onCleanup(() => {
     if (source !== undefined) URL.revokeObjectURL(source);
