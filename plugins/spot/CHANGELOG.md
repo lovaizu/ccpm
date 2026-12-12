@@ -14,10 +14,12 @@
 
 - The page takes the first free port from 7531 to 7540, so in a sandbox or a container you publish those ports once for every page you run at once.
 - A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
+- A Markdown file's diff shows a rewritten paragraph, heading, or list item once and marks the words added and removed in it.
 - An answer in an open card stays marked as new until it shows on the page.
 - Claude Code answers comments on different files at once, apart from your session, so write in each comment what it needs from the terminal.
 - A reply carries on from what Claude Code already found for its comment.
 - Claude Code writes a first word in the thread at once, then the result or a question, which shows only on its card.
+- spot needs Claude Code 2.1.345 or later, so update Claude Code if yours is older.
 
 ### Fixed
 

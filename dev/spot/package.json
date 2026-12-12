@@ -14,6 +14,7 @@
     "@solidjs/web": "2.0.4",
     "@ui-sdk/core": "0.1.0-beta.20",
     "@ui-sdk/solid": "0.1.0-beta.20",
+    "diff": "9.0.0",
     "gemoji": "8.1.0",
     "github-slugger": "2.0.0",
     "hast-util-raw": "9.2.1",
