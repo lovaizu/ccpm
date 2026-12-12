@@ -33,10 +33,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
      lessons and records. Where the data folder held no `private/` before the sync, pair starts on
      this computer for the first time.
   2. You know where each piece stands from what pair kept, and ask the user only what that doesn't
-     show, as they shouldn't have to tell a new conversation what the last one knew. Each record
-     under `work/<owner>/<repository>/` of the clone, in the form of
-     `<pair's folder>/domain/schemas/piece.schema.json`, is a piece under way, named by its branch,
-     and each record under `sessions/` of the data folder is a session that runs here. Each piece
+     show, as they shouldn't have to tell a new conversation what the last one knew. Each line that
+     `records piece list` prints is a piece under way, by its repository and branch, with its
+     record in the form of `<pair's folder>/domain/schemas/piece.schema.json`, and each record under
+     `sessions/` of the data folder is a session that runs here. Each piece
      goes by where it stands:
      - Run here, with its session: it goes on, and the notices that it kept meanwhile reach you by
        the next step.
