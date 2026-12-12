@@ -33,22 +33,22 @@ flowchart LR
   M -->|"starts one for each comment, and sends each reply to its thread's worker, one at a time on each file"| A
   A -->|"writes to its thread by spot's tool, then ends"| M
   M -->|"adds a record of each exchange to the conversation"| S
-  M -->|"starts, with the token, the address, the port, the socket, and the data folder"| B
-  M -->|"over a Unix socket: pulls the page's commands and answers, posts where each comment stands, how its work ended, and each translation"| B
-  M -->|"asks for one block of a file's prose in the page's language, with the block's form"| HK
-  P -->|"with the token: sends comments, replies, comments sent again, answers to a card, blocks to translate, the view, and the preferences"| B
-  B -->|"events: threads, results, the session, changed files"| P
-  P -->|"opens at the file's address, then turns Point on, reloads, restores"| H
+  M -->|"starts and stops it for the session, with what the page and the mod reach it by"| B
+  M -->|"over a Unix socket: takes what the page asks of the session, and gives back what comes of it"| B
+  M -->|"has a block of a file's prose put into the page's language"| HK
+  P -->|"with the token: sends what the user asks of the session, and what the page keeps"| B
+  B -->|"events: each change that the page shows, as it comes"| P
+  P -->|"shows the file, and turns Point on and off and reloads it"| H
   P <-->|"reads a block's translation before asking for it, writes each that comes"| L
   H -->|"says what the user picked or selected and where they were"| P
-  H -->|"reads the file, and each file of its folder that it loads, with no token"| B
+  H -->|"reads the file and what it loads from its folder, with no token"| B
   H -->|"loads what the file names, as a browser does"| O
   B <-->|reads at start, writes at each change| W
   B <-->|reads at start, writes at each change| D
 ```
 
 Each box is a part of spot, a store of its data, or a party outside it, and each arrow says what
-one does to another, with what it hands on. A subgraph holds what runs in one place.
+one does for another. A subgraph holds what runs in one place.
 
 The mod answers for which worker works on each comment and reply, when it starts, and where each
 comment stands: waiting, doing, or done. Each worker answers for its comment's work and for what
