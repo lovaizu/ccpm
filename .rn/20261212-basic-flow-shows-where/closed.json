@@ -81,6 +81,14 @@
       "next": "orchestrator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Mend rn's architecture, dev/rn/architecture.md and its figures, to the last two decisions: the words of the line for the user given with the flow at hearing (S3, P2.5), and the prototype's files named in the design task's words (S6, P10.4).",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

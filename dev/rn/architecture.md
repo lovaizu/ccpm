@@ -38,7 +38,8 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P2.4: the user's word that what they tried is right or enough counts only when they give it
     themselves.
   - P2.5: the language that rn talks in and the one it writes the work in are settled with the user
-    first, and hold for every conversation on the work.
+    first, and hold for every conversation on the work, down to the words that show the user where
+    the work stands.
   - P2.6: a point that only the user can settle reaches them as the one who raised it put it, and
     their answer goes back word for word.
   - P2.7: an approval that would stop the work until the user comes back is turned down, and the
@@ -112,9 +113,10 @@ the stages of development that the user chooses for the work, and cuts everythin
     design, and the test design where a change asked in development and tests departs from them.
   - P10.3: the design makes the software design and the test design, and development and tests
     build what they lay out.
-  - P10.4: the design takes the prototype's code into the software design and the test design
-    wherever the flow made a prototype before it, and development and tests bring that code to what
-    they lay out.
+  - P10.4: wherever the flow made a prototype before the design, what the work asks of the design
+    names each of the prototype's files on the work's branch, the design takes their code into the
+    software design and the test design, and development and tests bring that code to what they lay
+    out.
   - P10.5: the refactoring goes over the whole pull request, refactoring each kind of deliverable by
     every best practice that made it, once the stage before it in the flow ends.
   - P10.6: the inspection's findings are mended one by one, with no refactoring after each mend.
@@ -148,7 +150,8 @@ the stages of development that the user chooses for the work, and cuts everythin
   A point that the work's talk settled, which no conversation asks again.
 - Flow\
   The stages that the user chose at a hearing, in the basic flow's order, and the one where the
-  work stands. It holds the hearing alone until the user agrees to a target, and is that target's
+  work stands, with the words that tell the user each stage and what waits on them, in the language
+  of the talk. It holds the hearing alone until the user agrees to a target, and is that target's
   from then on.
 - Stage\
   One of the basic flow's six, holding what's left to make or mend in it and the word it waits on.
@@ -310,10 +313,10 @@ sequenceDiagram
   participant GH as GitHub
   U->>O: asks for what they want, in their words (Opportunity) [S1]
   O->>R: makes the work's place (Work) [P11.2]
-  O->>S: gives the aim as it starts, its flow at the hearing (Steering) [P8.4]
+  O->>S: gives the aim as it starts, its flow at the hearing with the line's words (Steering) [P8.4]
   O->>U: proposes the languages to talk and write in (Decision) [P2.5]
   U->>O: settles them (Decision) [P2.5]
-  O->>S: gives the aim, with the languages settled (Steering) [P7.1]
+  O->>S: gives the aim, with the languages settled, and the line's words in the language of the talk (Steering) [P2.5]
   loop each point that the user's purpose leaves open [P2.1]
     O->>U: asks one question, with a recommendation and why (Decision) [P2.1]
     U->>O: answers (Decision) [P2.1]
@@ -478,7 +481,7 @@ sequenceDiagram
   U->>O: chooses whether to see the deliverables of the design and the refactoring (Flow) [P9.2]
   O->>U: proposes what the work aims at, with its flow (Solution) [P1.1]
   U->>O: agrees (Sign-off) [P9.1]
-  O->>S: gives the aim, with the work's flow and each task in its stage (Steering) [P8.4]
+  O->>S: gives the aim, with the work's flow, the line's words, and each task in its stage (Steering) [P8.4]
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
     S-->>O: names the first task of the next stage (Stage) [P9.6]
   end
@@ -493,7 +496,7 @@ sequenceDiagram
   participant S as steering
   U->>O: asks where the work stands (Stage) [S3]
   O->>S: asks what's due (Stage) [P8.4]
-  S-->>O: names the flow, the stage where the work stands, and what waits on the user, in a line for the user (Stage) [S3]
+  S-->>O: names the flow, the stage where the work stands, and what waits on the user, in a line built from the flow's words (Stage) [S3]
   O-->>U: answers with that line as given, changing nothing (Stage) [P2.3]
 ```
 
@@ -506,6 +509,14 @@ Strategies:
   checks.\
   Over: the orchestrator naming the stage in its own words, as only its prompt would then hold it,
   which no unit test checks, and a long conversation drops it.
+- The aim that gives the work's flow also gives the words of the line, each stage's name and what
+  waits on the user, in the language of the talk, and steering keeps them with the flow and builds
+  the line from them. [P2.5]\
+  Intent: the line reaches the user as steering prints it, in the language settled at the hearing.\
+  Over: words that steering holds in one language, as the line would then reach a user who talks
+  in another in a language they didn't settle. Over: the orchestrator putting steering's line into
+  the language of the talk, as the line would then reach the user in words that no unit test
+  checks.
 
 #### S4: the work stopped, and picked up later
 
@@ -571,14 +582,17 @@ sequenceDiagram
   participant E as evaluator
   participant RF as refactorer
   alt the flow takes the design after a prototype [P10.4]
-    S-->>O: names the design's task, with the prototype's code to take in (Round) [P10.4]
-    O->>G: makes the software design and the test design, taking in the prototype's code (Round) [P10.4]
+    S-->>O: names the design's task (Task) [P9.6]
+    O->>O: reads the prototype's files on the work's branch (Deliverable) [P10.4]
+    O->>S: gives the aim, the design's task naming the prototype's files to take in (Task) [P10.4]
+    S-->>O: names the design's next role, with the task's words (Round) [P10.1]
+    O->>G: makes the software design and the test design, taking in the files that the task names (Round) [P10.4]
     O->>E: tries the Round as its people would (Round) [P4.1]
     E-->>O: gives its answer on each condition (Result) [P4.2]
     opt the trial finds part of the prototype's code that the design doesn't lay out [P10.4]
       O->>S: gives the aim, the task made again within its limit (Steering) [P4.3]
     end
-    S-->>O: names the task of development and tests, with the design and the prototype's code (Round) [P10.4]
+    S-->>O: names the task of development and tests, with the software design and the test design (Round) [P10.3]
     O->>G: brings the prototype's code to what the design lays out, with its tests (Round) [P10.4]
     O->>E: tries the Round as its people would (Round) [P4.1]
     E-->>O: gives its answer on each condition (Result) [P4.2]
@@ -590,6 +604,15 @@ sequenceDiagram
   RF-->>O: gives its result (Result) [P6.3]
   O->>U: proposes the merge after the inspection, as S1 shows (Work) [S6]
 ```
+
+Strategies:
+
+- Where the flow takes the design after a prototype, the orchestrator reads the work's branch and
+  names the prototype's files to take in, in the design task's own words, with no record added.
+  [P10.4]\
+  Intent: the prototype's code goes through the design, named where the generator reads its task.\
+  Over: a record of the prototype's files that steering hands on, as it would give the task's words
+  a second writer, while the orchestrator already writes each task's words.
 
 ### Deployment
 

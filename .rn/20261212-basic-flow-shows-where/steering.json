@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "014",
-      "task": "Mend rn's architecture, dev/rn/architecture.md and its figures, to the last two decisions: the words of the line for the user given with the flow at hearing (S3, P2.5), and the prototype's files named in the design task's words (S6, P10.4).",
-      "kind": "architecture",
-      "next": "fixer"
-    },
-    {
       "id": "009",
       "task": "Make the skeleton of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles: each module's opening and each interface, with bodies that fail.",
       "kind": "software-design",
