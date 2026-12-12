@@ -1,0 +1,74 @@
+{
+  "ost": {
+    "outcome": "The users and developers of ccpm's plugins read in each README and architecture document only the purpose, intent, and strategy they need, and no change of the code makes a line of them untrue, so the documents cost no upkeep beside the code.",
+    "opportunities": [
+      {
+        "opportunity": "A reader of a README or an architecture document finds a line that the code no longer bears out, and whoever changes the code has to mend the documents with it.",
+        "children": [
+          {
+            "opportunity": "The documents of rn, overnight, the repository itself, and dev/ other than spot restate what the code and its docstrings hold.",
+            "solutions": [
+              {
+                "solution": "README.md, dev/README.md, dev/rn/README.md, dev/rn/architecture.md, plugins/rn/README.md, and plugins/overnight/README.md each hold only the purpose, intent, and strategy that its reader needs, and the steps a reader takes to start.",
+                "assumptions": [
+                  "A newcomer still decides from each README whether the plugin fits their work, and starts with it.",
+                  "A developer still knows from dev/ and rn's architecture what each part must do and why, without a line that restates the code."
+                ],
+                "stage": "inspected"
+              }
+            ]
+          },
+          {
+            "opportunity": "A developer who fixes the code of rn, overnight, or dev/ outside spot reads many comments that say again what the code says, or say nothing they'd miss.",
+            "solutions": [
+              {
+                "solution": "Each comment and docstring in the code of rn, overnight, their tests, dev/checks/, and the repository's own hooks, workflows, and configuration holds only what the developer who fixes that code can't read from the code itself.",
+                "assumptions": [
+                  "A developer who fixes the code still finds in its comments each reason the code can't show, and reads no comment that says the code again."
+                ],
+                "stage": "trying"
+              }
+            ]
+          },
+          {
+            "opportunity": "spot's documents, plugins/spot/README.md and those under dev/spot/, and spot's code comments restate what the code holds.",
+            "solutions": [
+              {
+                "solution": "spot's README, dev/spot/'s documents, spot's prompts, and each comment and docstring of spot's code, its page, and its tests hold only the purpose, the intent, the reason for a choice, or a policy that their reader needs, and the steps a reader takes to start, never a behavior that the code and its tests show.",
+                "target": true,
+                "assumptions": [
+                  "A newcomer still decides from spot's README whether spot fits their work, and starts with it.",
+                  "A developer who fixes spot still finds in its documents and comments each reason and policy the code can't show, and reads no line that says the code again."
+                ],
+                "stage": "inspected"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "Talk in Japanese; the documents are written in English.",
+    "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",
+    "A document holds only purpose, intent, and strategy, the least that serves: a line stays only where its reader is at a loss without it, and a step the reader takes to install or run stays.",
+    "The final check reads the pull request's whole diff and cuts every trivial addition.",
+    "The user checks the result by reading the pull request's diff.",
+    "A finding that asks a document for more than it held, such as a recorded run, a License section, or more of the opening, stays out of this work, as the work only cuts what restates the code and mends a line found untrue.",
+    "dev/rn/architecture.md also drops the schema named as the steering's form in the Concept model, the hook's check against a schema in S1, the gh and git of S3, and the complexity numbers of Test strategy, which dev/checks/python/pyproject.toml holds; its figures stay as they are, as none of their lines is untrue.",
+    "dev/README.md grows no section that its developer reader isn't at a loss without: it drops Non-goals, License, the output and time of a run, the uname detail of Requirements, the workflows' names and schedules, and a Documentation list beyond the links to each plugin's folder and the two rule files; it keeps what dev/ is for, the setup and the command that runs the checks, and the policies with their reasons, and the heading 'The checks on every push' that dev/spot/README.md links to.",
+    "dev/README.md's Walkthrough runs the checks with `--force`, as lefthook skips them where the branch has nothing to push, and How it works says in one sentence that only CI checks spot's built page and every Markdown file, as the hook before a push leaves them out.",
+    "The user added the code's comments to this work: a comment stays only where the developer who fixes that code is helped by it, by #195's rule that a comment holds only what the code can't say; the whole repository is looked over, and the restating and trivial ones cut.",
+    "spot's code comments, in plugins/spot/ and dev/spot/, go last with spot's documents, as #210, #213, and #214 change spot's code now.",
+    "Once the inspection of the documents is over, the branch takes the latest main before the code's comments start.",
+    "Code holds, by default, no comment and no doc comment: a comment or doc comment holds only the purpose, the intent, the reason for a choice, or a policy, which stay true as the code changes, never a behavior, such as what a call gives, refuses, or changes elsewhere, which the code and its tests show; the documents hold the same criterion. The code, refactor-code, and software-design best practices and code/template.md hold it, and the code's comments and docstrings outside spot are looked over again by it, such as taken_in's `Raises Wrong where...` and host's `Gives what it gave whatever its exit code...`.",
+    "The user widened the work to everything outside spot by that criterion: every best practice of rn, so that none asks for what the criterion leaves out; every document, the READMEs, dev/'s documents, .claude/rules/, and rn's prompts among them; and every comment and docstring. spot's code and documents come after #210 and #214 are merged, and each step starts on the latest main.",
+    "The user started spot's documents, prompts, and comments once #216 was merged, #210 having closed unmerged: the branch takes the latest main first, and where CHANGELOG conflicts, both sides' lines stay.",
+    "The user goes on without waiting for #222 and #218: this pull request is finished and taken to merge first, and whichever of them merges later brings its overlap into line, which is FileTree.tsx and Tree.tsx for #222, and the prompt best practice's best-practice.json and CHANGELOG for #218.",
+    "The user took the inspection's finding into this work: dev/spot/tests/README.md and dev/spot/tests/e2e/README.md are mended by the same criterion in this pull request, as #199 asks it of every README under dev/.",
+    "main-loop.md's paragraph on the handover note goes back to main's, as its new instruction cuts nothing and no use showed the main loop mistaking a note; #222's two doc comments that main brought back stay cut, as they say the behavior.",
+    "The user decided that a unit or a base, such as pixels or counted from 1, belongs to the criterion, as no code shows it and it stays true as the code changes: the name carries it first, such as widthPx or lineFrom1, and a doc comment keeps it only where the name can't, which rn's code best practice allows in the same way; renames for it are the one change of code that this work makes."
+  ],
+  "rn": "0.16.0"
+}

@@ -1,15 +1,10 @@
-// What the page knows of the pull request of the session's branch, which it shows in PR mode: the
-// files that it changes and the diff of each, asked again as the server tells changes, one asking at
-// a time.
+// What the page knows of the pull request of the session's branch, which it shows in PR mode, asked
+// again as the server tells changes, one asking at a time.
 import { t } from "../i18n/language";
 import { ask, stringsOf, textOf } from "./commands";
 import { changesOfAny } from "./files";
 
-/**
- * The pull request as the page shows it: `base`, the commit where the branch left its base branch,
- * which each diff starts from, and `paths`, each file that it changes, from the repository's top,
- * in order.
- */
+/** `base` is the commit where the branch left its base branch, which each diff starts from. */
 export type PullRequest = { base: string; paths: string[] };
 
 async function askPullRequest(): Promise<PullRequest> {
@@ -17,20 +12,13 @@ async function askPullRequest(): Promise<PullRequest> {
   return { base: textOf(result, "base", "pr"), paths: stringsOf(result, "paths", "pr") };
 }
 
-// The count of changes that the page asked at last, with what it gives at that count.
 let latest: { count: number; given: Promise<PullRequest> } | undefined;
-// Settles once the asking that runs or waits last ends, which the next waits for.
 let queue: Promise<unknown> = Promise.resolve();
-// What an asking that a later count took the place of gives in place of a pull request.
 const PASSED = Symbol("passed");
 
 /**
- * Gives the pull request of the session's branch, as the server tells it, reading the count of the
- * changes that the server told, so that a computation that calls it calls it again on each. Calls
- * at the same count share one asking; at a new count, it asks again, once the asking before ends,
- * and calls at counts that came while it waited share the asking of the last of them. Throws what
- * `ask()` of commands.ts throws, such as spot's refusal where the branch has no pull request, and
- * Error where the result holds no base or no paths.
+ * Reads the count of the changes that the server told, so that a computation that calls it calls it
+ * again on each.
  */
 export function pullRequest(): Promise<PullRequest> {
   const count = changesOfAny();
@@ -44,12 +32,7 @@ export function pullRequest(): Promise<PullRequest> {
   return given;
 }
 
-/**
- * The diff of a file as the page shows it: `diff`, its unified diff as git writes it, or "" where
- * the file is the same on both sides; and `sides`, the file's whole text where the diff starts,
- * `old`, and in the working tree, `new`, from which the page shows the unchanged lines that the
- * diff leaves out, or null where spot gives none.
- */
+/** `sides` let the page show the unchanged lines that the diff leaves out. */
 export type Diff = { diff: string; sides: { old: string; new: string } | null };
 
 function sidesOf(result: unknown): Diff["sides"] {
@@ -62,11 +45,6 @@ function sidesOf(result: unknown): Diff["sides"] {
   return { old: given.old, new: given.new };
 }
 
-/**
- * Gives the diff of the file at `path`, from the repository's top, from the commit `base` to the
- * working tree. Throws what `ask()` of commands.ts throws, such as spot's refusal of a binary file,
- * and Error where the result holds no diff, or no sides of null or of old and new text.
- */
 export async function diffOf(base: string, path: string): Promise<Diff> {
   const result = await ask("diff", { base, path });
   return { diff: textOf(result, "diff", "diff"), sides: sidesOf(result) };

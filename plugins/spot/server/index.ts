@@ -1,7 +1,6 @@
 // spot's server: which answer each request gets, from the page on its address and from the mod on
 // the Unix socket, and when what it keeps is read and written. Run it with Bun in the session's
-// working folder, with the settings that settings.ts reads from the environment; it prints `ready`
-// and the page's address once both listen.
+// working folder, with the settings that settings.ts reads from the environment.
 import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { watchFiles } from "./changes";
@@ -197,11 +196,10 @@ function hold(
 ): Promise<Response> | undefined {
   if (pathname === "/api/commands") {
     return answerMessage(request, commandOf, (command) => {
-      const id = crypto.randomUUID();
       const held =
         command.command === "again"
           ? threads.sendAgain(command.params)
-          : { id, ...threads.take(id, command) };
+          : { id: command.id, ...threads.take(command.id, command) };
       relay.hold(held);
       return Response.json({ id: held.id }, { status: 202 });
     });
@@ -301,12 +299,6 @@ function tellThread(
   return undefined;
 }
 
-/**
- * Opens the card of the mod's permission request, and answers once it ends: with `{ "decision":
- * "allow" }` or `{ "decision": "deny" }` where the page decided, `{}` where the request was settled
- * elsewhere, or at once where no thread holds its command. The mod waits on this answer, as the
- * engine counts none of a hook's wait on a call of its own against the hook's time.
- */
 function waitForDecision(
   request: Request,
   threads: Threads,

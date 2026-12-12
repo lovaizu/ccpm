@@ -2,13 +2,7 @@
 // other.
 
 /**
- * What the picker told the page: `picked`, with the marks of the part and of each element that
- * holds it, nearest first, and `shown`, the source of the file that the frame shows, which the
- * marks lie in; `stopped`, as Esc turned Point off; `used`, with the address, from the server's
- * top, of each file that the frame loaded from spot's server; or `place`, with where the user was
- * as the page shows the file again: `hash`, the address's #, "" where it has none, and `scrolls`,
- * how far each part is scrolled, in a form that only the picker reads, which the page gives back
- * by restoreMessage().
+ * `scrolls` is in a form that only the picker reads, which the page gives back by restoreMessage().
  */
 export type Heard =
   | { kind: "picked"; marks: string[]; shown: string }
@@ -25,20 +19,14 @@ export type Heard =
   | { kind: "used"; addresses: string[] }
   | { kind: "place"; hash: string; scrolls: unknown };
 
-/** Gives the message that tells the picker that Point turned on, where `on` is true, or off. */
 export function pointMessage(on: boolean): { spot: "point"; on: boolean } {
   return { spot: "point", on };
 }
 
-/** Gives the message that tells the picker that the page shows the file again, to hear its place. */
 export function reloadMessage(): { spot: "reload" } {
   return { spot: "reload" };
 }
 
-/**
- * Gives the message that tells the picker to scroll the file's parts back to `scrolls`, as the
- * picker told them in its `place`.
- */
 export function restoreMessage(scrolls: unknown): { spot: "restore"; scrolls: unknown } {
   return { spot: "restore", scrolls };
 }
@@ -51,10 +39,7 @@ function isCoordinate(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-/**
- * Gives what the message `data` that came from the frame tells, or undefined where it's none of
- * the picker's messages, as one that a script of the file sent, so that the page leaves it be.
- */
+/** A message that a script of the file sent is none of the picker's, so the page leaves it be. */
 export function heardOf(data: unknown): Heard | undefined {
   if (typeof data !== "object" || data === null) return undefined;
   const { spot, marks, shown, first, last, text, x, y, on, addresses, hash, scrolls } =

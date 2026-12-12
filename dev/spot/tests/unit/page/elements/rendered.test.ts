@@ -62,10 +62,10 @@ test("Given a paragraph, a rule and a table, when the Markdown is rendered, then
   expect([shown.map((leaf) => leaf.type), cells]).toEqual([
     ["paragraph", "thematicBreak", "table"],
     [
-      { kind: "cell", line: 5, column: 1, header: "Name", text: "Name" },
-      { kind: "cell", line: 5, column: 2, header: "Role", text: "Role" },
-      { kind: "cell", line: 7, column: 1, header: "Name", text: "spot" },
-      { kind: "cell", line: 7, column: 2, header: "Role", text: "page" },
+      { kind: "cell", lineFrom1: 5, columnFrom1: 1, header: "Name", text: "Name" },
+      { kind: "cell", lineFrom1: 5, columnFrom1: 2, header: "Role", text: "Role" },
+      { kind: "cell", lineFrom1: 7, columnFrom1: 1, header: "Name", text: "spot" },
+      { kind: "cell", lineFrom1: 7, columnFrom1: 2, header: "Role", text: "page" },
     ],
   ]);
   void tree;
@@ -118,9 +118,9 @@ test("Given a list whose second item starts a nested list on its own line, when 
       .filter((each) => each.mark?.kind === "item")
       .map((each) => each.mark),
   ).toEqual([
-    { kind: "item", start: { line: 1, column: 1 } },
-    { kind: "item", start: { line: 2, column: 1 } },
-    { kind: "item", start: { line: 2, column: 3 } },
+    { kind: "item", startFrom1: { line: 1, column: 1 } },
+    { kind: "item", startFrom1: { line: 2, column: 1 } },
+    { kind: "item", startFrom1: { line: 2, column: 3 } },
   ]);
 });
 

@@ -1,10 +1,7 @@
 // The words that spot's page shows in English, each under the part of the page that shows it, and
 // the form that the words of every other language take.
 
-/**
- * The words of the page in English. A word that names something, such as a count or a place, is a
- * function of it.
- */
+/** A word that names something, such as a count or a place, is a function of it. */
 const en = {
   files: {
     label: "Files",
@@ -215,11 +212,7 @@ const en = {
   },
 };
 
-/**
- * The words of the page in one language: every word that the English holds, under the same key,
- * each a string, or a function of what the English one takes, so that a word left out, or one more,
- * fails the type check.
- */
+/** So that a word left out of another language, or one more, fails the type check. */
 export type Messages = typeof en;
 
 export default en;

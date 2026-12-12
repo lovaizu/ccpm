@@ -52,7 +52,6 @@ afterEach(() => {
   globalThis.IntersectionObserver = Observer;
 });
 
-/** Has the browser tell that the card's messages show in the window where `shows`, else not. */
 async function scroll(shows: boolean): Promise<void> {
   observers.at(-1)?.([{ isIntersecting: shows }]);
   flush();

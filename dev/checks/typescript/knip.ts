@@ -1,6 +1,6 @@
-// What knip takes as code that something uses, in dev/ and plugins/: what each entry reaches. The
-// workspaces lie as dev/checks/typescript/package.json names them, but Mermaid's check, whose
-// package.json and lock dev/checks/mermaid/ keeps apart.
+// What knip takes as code that something uses, in dev/ and plugins/. The workspaces lie as
+// dev/checks/typescript/package.json names them, but Mermaid's check, whose package.json and lock
+// dev/checks/mermaid/ keeps apart.
 import type { KnipConfig } from "knip";
 
 export default {
@@ -19,7 +19,6 @@ export default {
       // no package: Claude Code gives it as it loads the mod.
       ignoreDependencies: ["jscpd", "oxfmt", "claude-code"],
     },
-    // Mermaid's check, which check.sh runs.
     "../mermaid": {
       entry: ["*.mjs"],
       project: ["*.mjs"],

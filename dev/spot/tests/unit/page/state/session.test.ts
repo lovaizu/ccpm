@@ -1,11 +1,11 @@
-import { asked, dataOf, idOf, reply, settle } from "../browser";
+import { asked, commandIdAt, dataOf, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { language } from "../../../../src/i18n/language";
 import { settle as settleResult } from "../../../../src/state/commands";
 import { countsByPath, threadsOn } from "../../../../src/state/feedback";
 import { changesOf } from "../../../../src/state/files";
-import { widthOf } from "../../../../src/state/preferences";
+import { widthPxOf } from "../../../../src/state/preferences";
 import { connect, link, session, upkeep, version } from "../../../../src/state/session";
 import { keptView } from "../../../../src/state/view";
 
@@ -21,7 +21,7 @@ test("Given the stream of a server that kept the work, when the page connects, t
     version(),
     keptView(),
     language(),
-    widthOf("lane"),
+    widthPxOf("lane"),
     threadsOn(ready.threads[0].path, false),
   ];
   stop();
@@ -57,7 +57,7 @@ test("Given the link standing, when the page has Claude Code compact the convers
   reply("POST /api/commands, tree");
   const done = upkeep("compact");
   await settle();
-  settleResult(idOf("POST /api/commands, tree"), { text: "" });
+  settleResult(commandIdAt(0), { text: "" });
   await done;
   stop();
   expect(asked.filter((each) => each.path === "/api/commands").map((each) => each.body)).toEqual([

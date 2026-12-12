@@ -1,14 +1,11 @@
 #!/bin/sh
-# The checks CI runs on every push, and the pre-push hook before it, run from the top of the
-# repository with the tools of python/pyproject.toml's dev group, each with its settings in the
-# folder of dev/checks/ named for its kind: the checks' own code, the best practices, the figures,
-# and the manifests.
+# The checks that CI and the hook before each push run.
 set -e
 . dev/checks/scripts/findings.sh
 scratch="$(mktemp -d)"
 trap 'rm -r "$scratch"' EXIT
 # A shell stopped by a signal, as when a person stops a push or a tool times it out, skips the trap
-# on exit, so each signal removes the folder too, and then stops the shell by itself.
+# on exit.
 for stop in INT TERM HUP; do
   trap "rm -r \"\$scratch\"; trap - EXIT $stop; kill -s $stop \$\$" $stop
 done
@@ -26,9 +23,9 @@ done)
 
 # A fix to code copied between files lands in one and leaves the other wrong, so the repository
 # keeps code more than one file needs once, as Code kept once of
-# .claude/rules/plugin-development.md says. Two modules that import each other can't change or be tested apart, so each architecture's
-# Test strategy checks for import cycles too. The check reads every file at once, as a copy or a
-# cycle can lie in any two.
+# .claude/rules/plugin-development.md says. Two modules that import each other can't change or be
+# tested apart, so each architecture's Test strategy checks for import cycles too. The check reads
+# every file at once, as a copy or a cycle can lie in any two.
 if command -v pylint >/dev/null 2>&1; then
   printf '%s\n' "$own_python" \
     | held design xargs pylint --disable=all --enable=duplicate-code,cyclic-import --score=no
@@ -38,12 +35,11 @@ else
 fi
 
 # Code that nothing uses still asks its maintainer to read it and keep it in line with the rest, so
-# the repository keeps none. vulture names each name that no file reads, by pyproject.toml.
+# the repository keeps none.
 held design vulture --config "$python"
 
 # A function whose maintainer must hold more in mind at once than one reading gives, by how deep its
 # branches and loops nest, does more than one thing.
-# complexipy counts it as cognitive complexity, up to pyproject.toml's limit.
 if command -v complexipy >/dev/null 2>&1; then
   printf '%s\n' "$own_python" \
     | held design xargs complexipy --config "$python" --failed --plain \
@@ -61,8 +57,7 @@ for plugin in plugins/*/; do
   plugin=$(basename "$plugin")
   code=$(git ls-files "plugins/$plugin/*.py" "dev/$plugin/tests/*.py")
   [ -n "$code" ] || continue
-  # The type checker finds the plugin's code where its tests find it: on the import path that the
-  # tests' conftest.py sets, and in the tests' folder, where their helpers lie.
+  # So that the type checker finds each import where the plugin's tests find it.
   tests="dev/$plugin/tests"
   paths=""
   [ ! -f "$tests/conftest.py" ] || paths=$(python3 -c '
@@ -75,7 +70,6 @@ print(" ".join("--search-path " + folder for folder in sys.path if folder not in
   held design pyrefly check -c "$python" $paths $code
 done
 
-# Without the tools the checks fail, as a skipped check would pass code that nobody checked.
 typescript=dev/checks/typescript
 tools=$typescript/node_modules/.bin
 if ! command -v bun >/dev/null 2>&1 || [ ! -d "$tools" ]; then
@@ -90,7 +84,6 @@ held design "$tools/oxlint" -c "$typescript/oxlint.config.ts" --ignore-pattern '
   --ignore-pattern dev/spot/file-routes.d.ts --deny-warnings .
 "$tools/oxfmt" -c "$typescript/.oxfmtrc.json" --check '**/*.{ts,tsx,js,mjs}' '!plugins/*/dist/**' \
   '!dev/spot/file-routes.d.ts'
-# The mod's types come from Claude Code, whose check of the plugins' manifests below checks them.
 bun check -b -p "$typescript"
 held design "$tools/knip" -D "$typescript" --no-progress
 held design "$tools/jscpd" -c "$typescript/.jscpd.json" --silent
@@ -111,9 +104,7 @@ python3 dev/checks/scripts/standalone.py check
 sh dev/checks/mermaid/mermaid.sh
 
 # A behavior that no test checks can break unseen, so the tests run every line and branch of what
-# pyproject.toml has coverage count. The tests run once, on each core, as pyproject.toml has
-# coverage start itself in each worker.
-# pytest takes the top of the repository as its root, where testpaths lie.
+# pyproject.toml has coverage count. pyproject.toml's testpaths begin at the top of the repository.
 COVERAGE_FILE="$scratch/.coverage" coverage run --rcfile="$python" -m pytest -c "$python" \
   --rootdir . -q -n auto -p no:cacheprovider
 COVERAGE_FILE="$scratch/.coverage" coverage combine --rcfile="$python" -q
@@ -123,15 +114,13 @@ COVERAGE_FILE="$scratch/.coverage" held tests coverage report --rcfile="$python"
 SPOT_COVERAGE="$scratch/spot" bun run --cwd dev/spot --silent test
 held tests bun dev/spot/tests/coverage/report.ts "$scratch/spot"
 
-# The report of spot's E2E test, which counts each run's records, decides whether its cases held, as
-# dev/spot/tests/e2e/README.md says. The report runs whether or not Playwright passed, so that it
-# says which Then failed and where its record shows it.
+# The report of spot's E2E test decides whether its cases held, as dev/spot/tests/e2e/README.md
+# says, so it runs whether or not Playwright passed, to say which Then failed and where its record
+# shows it.
 SPOT_E2E_RECORDS="$scratch/e2e" dev/spot/node_modules/.bin/playwright test \
   -c dev/spot/tests/e2e || :
 bun dev/spot/tests/e2e/report.ts "$scratch/e2e"
 
-# Each plugin's manifest, and the types of each mod, by the declarations of the Claude Code that
-# checks them.
 if ! command -v claude >/dev/null 2>&1; then
   echo "check.sh: can't check the manifests and the mods' types, as claude is missing. Fix: run" \
     "\`bun install --frozen-lockfile\` and" \
@@ -139,6 +128,7 @@ if ! command -v claude >/dev/null 2>&1; then
     "put dev/checks/claude-code/node_modules/.bin on the PATH" >&2
   exit 1
 fi
+# A malformed manifest fails every user at install.
 for manifest in plugins/*/.claude-plugin/plugin.json; do
   claude plugin validate "${manifest%/.claude-plugin/plugin.json}" --strict
 done

@@ -6,7 +6,7 @@ import type { Code } from "mdast";
 import { createEffect, For, type ParentProps, Show } from "solid-js";
 import CodeBlock from "../../elements/CodeBlock";
 import Hint from "../../elements/Hint";
-import { codeStartOf, drawingOf, type Leaf, linesOf } from "../../elements/leaves";
+import { codeStartFrom1Of, drawingOf, type Leaf, linesFrom1Of } from "../../elements/leaves";
 import { namedIn } from "../../elements/links";
 import Markdown, {
   type ShowCell,
@@ -43,7 +43,7 @@ function CodeLines(props: {
           return (
             <Pickable
               kind="code"
-              lines={{ start: number(), end: number() }}
+              linesFrom1={{ start: number(), end: number() }}
               selected={props.isSelected(number())}
               onPick={(event) => props.onPick(linesOf(number(), event.shiftKey, props.first))}
             >
@@ -56,17 +56,6 @@ function CodeLines(props: {
   );
 }
 
-/**
- * Shows `text`, Markdown of the file at `path`, rendered: where `translated` is true, the words of
- * each paragraph and heading in the page's language once Haiku has translated them, where the
- * file's prose is written in the other language, as translatorOf() of state/translations.ts says,
- * and where it's false, as written, none of them going to Haiku. Each leaf block an element picked
- * for a comment on the lines that it comes from, as FileMarkdown says, each pick on `side` of the
- * pull request's diff where `side` is given, and each element marked only where `selected` lies on
- * that side too. Where `around` is given, each leaf block shows as `around` gives it, given its lines
- * and the block as it shows, and where `item` is given, each item of a list shows as `item` gives
- * it, as Markdown says.
- */
 export function PickedMarkdown(props: {
   path: string;
   text: string;
@@ -96,32 +85,38 @@ export function PickedMarkdown(props: {
       <CodeLines
         language={code.lang ?? ""}
         code={code.value}
-        first={codeStartOf(code, props.text)}
+        first={codeStartFrom1Of(code, props.text)}
         isSelected={(line) => isSelected({ start: line, end: line })}
         onPick={pick}
       />
     </>
   );
   const image: ShowImage = (shown) => <FileImage {...shown} />;
-  const cell: ShowCell = ({ line, column, header, text }, rendered) => (
+  const cell: ShowCell = ({ lineFrom1, columnFrom1, header, text }, rendered) => (
     <Pickable
       kind="cell"
-      lines={{ start: line, end: line }}
-      selected={onSide()?.cell?.column === column && onSide()?.start === line}
-      onPick={() => pick({ start: line, end: line, cell: { column, header, text } })}
+      linesFrom1={{ start: lineFrom1, end: lineFrom1 }}
+      selected={onSide()?.cell?.column === columnFrom1 && onSide()?.start === lineFrom1}
+      onPick={() =>
+        pick({
+          start: lineFrom1,
+          end: lineFrom1,
+          cell: { column: columnFrom1, header, text },
+        })
+      }
     >
       {rendered()}
     </Pickable>
   );
   const block = (leaf: Leaf, rendered: () => JSX.Element): JSX.Element => {
-    const range = linesOf(leaf);
+    const range = linesFrom1Of(leaf);
     const shown =
       leaf.type === "code" && drawingOf(leaf) === undefined ? (
         codeOf(leaf)
       ) : (
         <Pickable
           kind="block"
-          lines={range}
+          linesFrom1={range}
           selected={isSelected(range)}
           onPick={() => pick(range)}
         >
@@ -147,11 +142,6 @@ export function PickedMarkdown(props: {
   );
 }
 
-/**
- * Shows `children`, the rendered Markdown of the file at `path`, on a sheet of its own, with room
- * at its left for each element's number; once a link has asked for a heading of this file, the
- * page scrolls to it.
- */
 export function MarkdownSheet(props: ParentProps<{ path: string }>) {
   let sheet: HTMLDivElement | undefined;
   createEffect(
@@ -178,15 +168,6 @@ export function MarkdownSheet(props: ParentProps<{ path: string }>) {
   );
 }
 
-/**
- * Shows `text`, the Markdown file at `path`, rendered on a sheet of its own, its prose in the page's
- * language where `translated` is true, or as written where it's false, as PickedMarkdown says. Each
- * leaf block, each line of a code block's code, and each table cell is an element that a press
- * picks, calling `onPick` with the source lines it comes from, a cell's with the cell, and a line of
- * code's, with Shift held, with the lines from the one of that block picked before. Each element is
- * marked where `selected` holds its lines, a cell only where `selected` is on it, and carries
- * `data-line` with its first line, so that what lies beside the file finds where it is.
- */
 export default function FileMarkdown(props: {
   path: string;
   text: string;

@@ -1,23 +1,12 @@
 // What a card of questions to choose works out without drawing.
 import type { Question } from "../../state/feedback";
 
-/**
- * What the user picked for a question: the labels of the options picked, the answer they wrote,
- * and whether they said that they don't know.
- */
 export type Pick = { labels: string[]; written: string; isUnknown: boolean };
 
-/** What the user picked for a question that they haven't answered yet. */
 export const NOTHING: Pick = { labels: [], written: "", isUnknown: false };
 
-/** What the user picked for a question once they say that they don't know. */
 export const UNKNOWN: Pick = { labels: [], written: "", isUnknown: true };
 
-/**
- * Gives what the user picked for `question` once they press the option of `label`: for a question
- * that takes several, that option added, or taken out where `pick` holds it, beside what they wrote;
- * for any other, that option alone, in place of what they wrote. Either way, no "I don't know".
- */
 export function withOption(question: Question, pick: Pick, label: string): Pick {
   if (!question.multiSelect) return { labels: [label], written: "", isUnknown: false };
   const labels = pick.labels.includes(label)
@@ -26,20 +15,10 @@ export function withOption(question: Question, pick: Pick, label: string): Pick 
   return { labels, written: pick.written, isUnknown: false };
 }
 
-/**
- * Gives what the user picked for `question` once they write `written` as their own answer: for a
- * question that takes several, beside the options picked; for any other, in place of the option
- * picked. Either way, no "I don't know".
- */
 export function withWritten(question: Question, pick: Pick, written: string): Pick {
   return { labels: question.multiSelect ? pick.labels : [], written, isUnknown: false };
 }
 
-/**
- * Gives what the user picked for a question once they press "I don't know": where `pick` doesn't
- * say it, that alone, in place of the options picked and what they wrote; where it does, as when
- * they untick it on a question that takes several, nothing, so that the question has no answer.
- */
 export function withUnknown(pick: Pick): Pick {
   return pick.isUnknown ? NOTHING : UNKNOWN;
 }

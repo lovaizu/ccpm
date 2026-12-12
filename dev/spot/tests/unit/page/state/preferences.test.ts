@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { createRoot, flush } from "solid-js";
 import { language } from "../../../../src/i18n/language";
 import {
-  keepWidth,
+  keepWidthPx,
   nextModel,
   nextScheme,
   restorePreferences,
@@ -11,7 +11,7 @@ import {
   useLanguage,
   useModel,
   useScheme,
-  widthOf,
+  widthPxOf,
 } from "../../../../src/state/preferences";
 import { thrown } from "../../thrown";
 
@@ -35,7 +35,7 @@ test("Given preferences that aren't any, when the page takes them, then it refus
 test("Given the preferences the server kept, when the page takes them, then it shows their scheme, language and widths", () => {
   restorePreferences({ scheme: "dark", language: "ja", files: 240, lane: 320 });
   flush();
-  const shown = [scheme.get().value, language(), widthOf("files"), widthOf("lane")];
+  const shown = [scheme.get().value, language(), widthPxOf("files"), widthPxOf("lane")];
   scheme.set("system");
   restorePreferences({});
   flush();
@@ -46,7 +46,7 @@ test("Given the system's scheme and no preference kept, when the page takes them
   scheme.set("system");
   restorePreferences({});
   flush();
-  expect([scheme.get().value, language(), widthOf("files")]).toEqual(["system", "en", undefined]);
+  expect([scheme.get().value, language(), widthPxOf("files")]).toEqual(["system", "en", undefined]);
 });
 
 test("Given each scheme, when the next is asked, then Light follows System, Dark follows Light, and System follows Dark", () => {
@@ -78,10 +78,10 @@ test("Given English, when the user turns the language and picks a width in the s
   reply("PUT /api/preferences", "PUT /api/preferences");
   const [inUse, turn] = useLanguage();
   turn();
-  keepWidth("lane", 300);
+  keepWidthPx("lane", 300);
   flush();
   await settle();
-  expect([inUse(), widthOf("lane"), asked.map((each) => each.body)]).toEqual([
+  expect([inUse(), widthPxOf("lane"), asked.map((each) => each.body)]).toEqual([
     "ja",
     300,
     ['{"language":"ja"}', '{"language":"ja","lane":300}'],
@@ -138,7 +138,7 @@ test.each([
 test("Given a restored page, when the server refuses a preference, then the user is told why", async () => {
   restorePreferences({});
   reply("PUT /api/view, refused");
-  keepWidth("files", 100);
+  keepWidthPx("files", 100);
   await settle();
   expect((await notices()).at(-1)).toEqual({
     type: "error",

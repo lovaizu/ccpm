@@ -1,14 +1,12 @@
 import "../../browser";
 import { expect, test } from "bun:test";
 import {
-  elementOnDiff,
+  elementFrom1OnDiff,
   markedOnDiff,
   renderedDiffOf,
   sidesOfDiff,
 } from "../../../../../src/features/diff/renderedDiff";
 
-// tidy's README before and after the pull request that installs it with pipx, and its diff, as git
-// writes it: the paragraph of line 7 and the code of line 10 changed.
 const OLD = [
   "# tidy",
   "",
@@ -71,14 +69,14 @@ test("Given a README whose paragraph and code changed, when its blocks are asked
 
 test("Given a README whose paragraph and code changed, when its rendered diff's elements are listed, then each removed one comes before the new one that takes its place, each with its side, in order down the page", () => {
   expect(renderedDiffOf(DIFF, { old: OLD, new: NEW }).elements).toEqual([
-    { side: "new", lines: { start: 1, end: 1 }, at: 1 },
-    { side: "new", lines: { start: 3, end: 3 }, at: 3 },
-    { side: "new", lines: { start: 5, end: 5 }, at: 5 },
-    { side: "old", lines: { start: 7, end: 7 }, at: 7 },
-    { side: "new", lines: { start: 7, end: 7 }, at: 7 },
-    { side: "old", lines: { start: 9, end: 11 }, at: 10 },
-    { side: "new", lines: { start: 9, end: 11 }, at: 10 },
-    { side: "new", lines: { start: 13, end: 13 }, at: 13 },
+    { side: "new", lines: { start: 1, end: 1 }, atFrom1: 1 },
+    { side: "new", lines: { start: 3, end: 3 }, atFrom1: 3 },
+    { side: "new", lines: { start: 5, end: 5 }, atFrom1: 5 },
+    { side: "old", lines: { start: 7, end: 7 }, atFrom1: 7 },
+    { side: "new", lines: { start: 7, end: 7 }, atFrom1: 7 },
+    { side: "old", lines: { start: 9, end: 11 }, atFrom1: 10 },
+    { side: "new", lines: { start: 9, end: 11 }, atFrom1: 10 },
+    { side: "new", lines: { start: 13, end: 13 }, atFrom1: 13 },
   ]);
 });
 
@@ -100,8 +98,8 @@ test("Given a removed paragraph after the last block of the new side, when the r
   expect([shown.removedAt(undefined), shown.elements]).toEqual([
     [after(2, "b")],
     [
-      { side: "new", lines: { start: 1, end: 1 }, at: 1 },
-      { side: "old", lines: { start: 3, end: 3 }, at: 3 },
+      { side: "new", lines: { start: 1, end: 1 }, atFrom1: 1 },
+      { side: "old", lines: { start: 3, end: 3 }, atFrom1: 3 },
     ],
   ]);
 });
@@ -175,19 +173,19 @@ test("Given a diff that gives no sides and holds neither whole, as for a diff to
 const ELEMENTS = renderedDiffOf(DIFF, { old: OLD, new: NEW }).elements;
 
 test("Given a line of a removed code block, when the element it lies beside is asked, then it's that line's element on the old side, counted from 1", () => {
-  expect(elementOnDiff(ELEMENTS, { start: 10, end: 10, side: "old" })).toBe(6);
+  expect(elementFrom1OnDiff(ELEMENTS, { start: 10, end: 10, side: "old" })).toBe(6);
 });
 
 test("Given a line of the old side that no removed block holds, when the element it lies beside is asked, then it's the file's header, 0", () => {
-  expect(elementOnDiff(ELEMENTS, { start: 3, end: 3, side: "old" })).toBe(0);
+  expect(elementFrom1OnDiff(ELEMENTS, { start: 3, end: 3, side: "old" })).toBe(0);
 });
 
 test("Given an added paragraph's line, when the element it lies beside is asked, then it's the new side's element, not the old side's of the same line", () => {
-  expect(elementOnDiff(ELEMENTS, { start: 7, end: 7, side: "new" })).toBe(5);
+  expect(elementFrom1OnDiff(ELEMENTS, { start: 7, end: 7, side: "new" })).toBe(5);
 });
 
 test("Given a blank line of the new side, when the element it lies beside is asked, then it's the new side's last element before it", () => {
-  expect(elementOnDiff(ELEMENTS, { start: 12, end: 12, side: "new" })).toBe(7);
+  expect(elementFrom1OnDiff(ELEMENTS, { start: 12, end: 12, side: "new" })).toBe(7);
 });
 
 test("Given a line of the new side above every element, when the element it lies beside is asked, then it's the new side's first element", () => {
@@ -195,16 +193,16 @@ test("Given a line of the new side above every element, when the element it lies
     old: "a\n",
     new: "\n\nb\n",
   });
-  expect(elementOnDiff(elements, { start: 1, end: 1, side: "new" })).toBe(2);
+  expect(elementFrom1OnDiff(elements, { start: 1, end: 1, side: "new" })).toBe(2);
 });
 
 test("Given a file removed whole, when the element that a line of the new side lies beside is asked, then it's the file's header, 0", () => {
   const { elements } = renderedDiffOf("@@ -1 +0,0 @@\n-a\n", { old: "a\n", new: "" });
-  expect(elementOnDiff(elements, { start: 1, end: 1, side: "new" })).toBe(0);
+  expect(elementFrom1OnDiff(elements, { start: 1, end: 1, side: "new" })).toBe(0);
 });
 
 test("Given no lines, as for the whole file, when the element it lies beside is asked, then it's the file's header, 0", () => {
-  expect(elementOnDiff(ELEMENTS, undefined)).toBe(0);
+  expect(elementFrom1OnDiff(ELEMENTS, undefined)).toBe(0);
 });
 
 test("Given the lines of a removed code block's line with its fences, when the lines the file marks are asked, then they run from its first line to the line its element is known by, on the old side", () => {

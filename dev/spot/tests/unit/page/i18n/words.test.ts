@@ -13,8 +13,7 @@ function namingWords(words: object, under = ""): Array<[string, (...args: never[
   );
 }
 
-// What each naming word is called with in these cases: a number, a second number, then a third
-// as true, as English and Japanese name the same things.
+// One set of arguments for both languages, as English and Japanese name the same things.
 const ARGS = [7, 9, true] as const;
 
 test.each([

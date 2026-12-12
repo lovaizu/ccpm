@@ -1,7 +1,4 @@
-// How the page shows a Markdown file picked, and in PR mode its diff: rendered as written, until
-// the user turns translation on, which the rendered view alone offers, and as written again once
-// they switch between the file and its diff.
-import { asked, idOf, reply, replyWithId, settle } from "../../browser";
+import { asked, commandIdAt, replyTimes, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
@@ -21,12 +18,12 @@ async function after(act: () => void): Promise<void> {
   flush();
 }
 
-// The ids that the server gives the commands of the first and the second translation.
-const FIRST = "00000000-0000-4000-8000-000000000001";
-const SECOND = "00000000-0000-4000-8000-000000000002";
+// The page asks for the translations of the heading and the paragraph last, in turn.
+const FIRST = -2;
+const SECOND = -1;
 
-// The file's text: a heading and a paragraph in Japanese, each other in the diff than in the file,
-// as the page asks for each block's translation once while the test's file runs.
+// The diff's blocks differ from the file's, as the page asks for each block's translation once
+// while the test's file runs.
 const TEXT = "# 見出し\n\n段落です。\n";
 const CHANGED = "# 変えた見出し\n\n足した段落です。\n";
 
@@ -34,12 +31,11 @@ const CHANGED = "# 変えた見出し\n\n足した段落です。\n";
 async function show(
   onDiff: boolean,
   results: unknown[],
-  ids: string[],
+  translations: number,
 ): Promise<(onDiff: boolean) => void> {
   setLanguage("en");
   open();
-  for (const _ of results) reply("POST /api/commands, tree");
-  for (const id of ids) replyWithId("POST /api/commands, tree", id);
+  replyTimes("POST /api/commands, tree", results.length + translations);
   const [diffShown, setDiffShown] = createSignal(onDiff);
   const Router = createRouter({
     routes: [
@@ -64,12 +60,22 @@ async function show(
 
 async function settleEach(results: unknown[]): Promise<void> {
   for (const result of results) {
-    settleResult(idOf("POST /api/commands, tree"), result);
+    settleResult(commandIdAt(-1), result);
     await after(() => {});
   }
 }
 
-const showFile = () => show(false, [{ lines: TEXT.split("\n").slice(0, -1) }], [FIRST, SECOND]);
+async function switchTo(
+  toDiff: (onDiff: boolean) => void,
+  onDiff: boolean,
+  results: unknown[],
+): Promise<void> {
+  replyTimes("POST /api/commands, tree", results.length);
+  await after(() => toDiff(onDiff));
+  await settleEach(results);
+}
+
+const showFile = () => show(false, [{ lines: TEXT.split("\n").slice(0, -1) }], 2);
 // The page keeps the pull request that it asked for until the server tells a change, so each case
 // has it told one, and the page asks for the pull request again.
 const showDiff = () => {
@@ -83,7 +89,7 @@ const showDiff = () => {
         sides: { old: "", new: CHANGED },
       },
     ],
-    [FIRST, SECOND],
+    2,
   );
 };
 
@@ -96,10 +102,10 @@ function translations(): unknown[] {
     .map((body) => body.params.text);
 }
 
-// The translations asked for come, so that none waits into the next case.
+// So that no translation waits into the next case.
 function answer(): void {
-  settleResult(FIRST, { text: "Heading" });
-  settleResult(SECOND, { text: "A paragraph." });
+  settleResult(commandIdAt(FIRST), { text: "Heading" });
+  settleResult(commandIdAt(SECOND), { text: "A paragraph." });
 }
 
 test("Given a Markdown file in Japanese picked, when it shows rendered, then it reads as written with translation off, and none of it goes to be translated", async () => {
@@ -145,14 +151,11 @@ test("Given a Markdown file translated, when the user switches to its diff, then
   // The page asks for the pull request again only as the server tells a change, which another
   // file's leaves the file's own lines alone.
   markChanged("docs/b.md");
-  const toDiff = await show(false, [{ lines: ["# 表題", "", "本文です。"] }], [FIRST, SECOND]);
+  const toDiff = await show(false, [{ lines: ["# 表題", "", "本文です。"] }], 2);
   await after(() => toggle()?.click());
-  settleResult(FIRST, { text: "Title" });
-  settleResult(SECOND, { text: "The body." });
+  answer();
   asked.length = 0;
-  reply("POST /api/commands, tree", "POST /api/commands, tree");
-  await after(() => toDiff(true));
-  await settleEach([
+  await switchTo(toDiff, true, [
     { base: "abc123", paths: ["docs/a.md"] },
     {
       diff: "@@ -0,0 +1,3 @@\n+# 差分の表題\n+\n+差分の本文です。\n",
@@ -177,15 +180,12 @@ test("Given the diff of a Markdown file translated, when the user switches to th
         sides: { old: "", new: "# 変更の表題\n\n変更の本文です。\n" },
       },
     ],
-    [FIRST, SECOND],
+    2,
   );
   await after(() => toggle()?.click());
-  settleResult(FIRST, { text: "Title" });
-  settleResult(SECOND, { text: "The body." });
+  answer();
   asked.length = 0;
-  reply("POST /api/commands, tree");
-  await after(() => toDiff(false));
-  await settleEach([{ lines: ["# ファイルの表題", "", "ファイルの本文です。"] }]);
+  await switchTo(toDiff, false, [{ lines: ["# ファイルの表題", "", "ファイルの本文です。"] }]);
   expect([
     page?.querySelector("h1")?.textContent,
     [toggle()?.textContent, toggle()?.getAttribute("aria-pressed")],

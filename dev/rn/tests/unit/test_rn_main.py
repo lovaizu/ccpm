@@ -1,5 +1,3 @@
-"""The unit cases of each script's `__main__.py`, as python3 runs the script's folder."""
-
 from __future__ import annotations
 
 import os

@@ -30,8 +30,7 @@ from overnight import command, queue, record, runner
 OVERNIGHT = os.path.join(PLUGIN, "bin", "overnight")
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
 API = "Add type hints to src/, run mypy until it passes"
-# How long a case waits for the work that it started to end, far past the moment that a work of
-# one run of the double takes.
+# Far past the moment that a work of one run of the double takes.
 _END = 30
 
 
@@ -301,10 +300,8 @@ def test_a_work_added_while_the_queue_runs_as_many_as_its_count_waits_its_turn(
 
     record_dir = record_dir_of(ran)
     seen = (ran.returncode, ran.stdout, state_of(record_dir))
-    # The runner that the second overnight started returned at once, as the first held the queue.
-    # So the case stops the first, waits for it to let go of the queue, and runs overnight again,
-    # whose runner carries the queue through, as a resumed queue does, for no runner to outlive
-    # the case.
+    # The second work waits behind the first runner, so the case ends that runner and carries the
+    # queue through, for no runner to outlive the case.
     os.kill(double.calls()[0]["sid"], signal.SIGINT)
     runner_let_go()
     overnight()
@@ -696,8 +693,8 @@ def jobs() -> int:
 
 
 def help_text() -> str:
-    """What `overnight --help` prints, its spaces and line breaks each as one space, as the width
-    of the terminal decides where it breaks."""
+    """Its spaces and line breaks each as one space, as the width of the terminal decides where
+    the help breaks."""
     ran = overnight("--help")
     assert ran.returncode == 0
     return " ".join(ran.stdout.split())
@@ -724,9 +721,9 @@ def ended(record_dir: str) -> dict[str, Any]:
 
 
 def runner_let_go() -> None:
-    """Returns once no runner holds the queue, as a stopped runner lets go of its lock only as its
-    process ends, so that the runner that a command starts next runs the queue instead of finding
-    the stopped one still there."""
+    """Waited for, as a stopped runner lets go of the queue only as its process ends, so that the
+    runner that a command starts next runs the queue instead of finding the stopped one still
+    there."""
     deadline = time.monotonic() + _END
     with open(os.path.join(record.folder(), "runner.lock"), "a", encoding="utf-8") as lock:
         while time.monotonic() < deadline:

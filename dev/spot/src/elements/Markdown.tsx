@@ -23,36 +23,18 @@ import { isDark } from "./schemes";
 import { definitionsOf, footnotesKept, proseOf, wordsOf } from "./translation";
 import UnshownImage from "./UnshownImage";
 
-/**
- * What shows in place of a leaf block: given the leaf and a function that gives it as Markdown
- * renders it.
- */
 export type ShowLeaf = (leaf: Leaf, rendered: () => JSX.Element) => JSX.Element;
 
-/**
- * What shows in place of an item of a list: given where it starts in the text, its line and its
- * column, each counted from 1, and a function that gives it as Markdown renders it, as `<li>`.
- */
 export type ShowItem = (
-  start: { line: number; column: number },
+  startFrom1: { line: number; column: number },
   rendered: () => JSX.Element,
 ) => JSX.Element;
 
-/**
- * What shows in a table's cell in place of its content: given the cell, by the line of the text that
- * its row comes from, counted from 1, its column, counted from 1, and the plain text of its column's
- * header and its own, and a function that gives its content as Markdown renders it.
- */
 export type ShowCell = (
-  cell: { line: number; column: number; header: string; text: string },
+  cell: { lineFrom1: number; columnFrom1: number; header: string; text: string },
   rendered: () => JSX.Element,
 ) => JSX.Element;
 
-/**
- * What shows in place of an image of the repository: given the path of its file, from the
- * repository's top, its alt text, its title, and the width and height that the text gives it, or
- * undefined where it has none.
- */
 export type ShowImage = (image: {
   path: string;
   alt: string;
@@ -61,24 +43,11 @@ export type ShowImage = (image: {
   height: string | undefined;
 }) => JSX.Element;
 
-/**
- * Gives, tracked, the translation of a block of prose, given the Markdown of its words as
- * proseOf() of translation.ts gives it, or undefined where the block shows as written.
- */
 type Translated = (source: string) => string | undefined;
 
-/**
- * How the prose of a text shows: given the text of each of its paragraphs and headings as it reads,
- * in their order down the text, the translation of each block, as Translated gives it, or undefined
- * where the text shows as written.
- */
 export type Translating = (prose: string[]) => Translated | undefined;
 
-/**
- * Where a link to a file of the repository leads: `href`, the page's address that shows the file
- * at `path`, from the repository's top, as a link opened in a tab of its own goes there, and
- * `open`, which shows it in this page, at its heading `fragment` where the link names one.
- */
+/** `href` is for a link opened in a tab of its own. */
 export type FileLinks = {
   href: (path: string) => string;
   open: (path: string, fragment: string | undefined) => void;
@@ -120,13 +89,12 @@ function attributesOf(element: Element): Record<string, string> {
   return attributes;
 }
 
-// The classes that `element` came with, which sanitizing kept, as GitHub's schema keeps a few.
+// Sanitizing keeps a few classes, as GitHub's schema does.
 function classesOf(element: Element): string[] {
   const value = element.properties.className;
   return Array.isArray(value) ? value.map(String) : [];
 }
 
-// The kind of `element` that prose.ts gives the look of: its tag name, or a name for one kind of it.
 function kindOf(element: Element): string {
   const classes = classesOf(element);
   if (element.tagName === "li" && classes.includes("task-list-item")) return "li.task";
@@ -152,7 +120,6 @@ function plain(element: Element, how: How, children: JSX.Element, kind?: string)
   );
 }
 
-// A code block, where the caller doesn't show it its own way.
 function codeOf(code: Code): JSX.Element {
   const drawing = drawingOf(code);
   if (drawing === "diagram") return <Diagram source={code.value} label={t("markdown.diagram")} />;
@@ -165,10 +132,6 @@ function codeOf(code: Code): JSX.Element {
   );
 }
 
-/**
- * Shows, above a code block that GitHub draws as a picture but the page can't, such as a GeoJSON
- * map, that the page shows its source, or nothing for any other block.
- */
 export function Unrendered(props: { code: Code }) {
   return (
     <Show when={unrenderedOf(props.code)}>
@@ -271,8 +234,8 @@ function cellOf(element: Element, what: Extract<Mark, { kind: "cell" }>, how: Ho
   return plain(element, how, shown, `${element.tagName}.cell`);
 }
 
-// A link: to another site, in a tab of its own; to a heading of the text, or to a file of the
-// repository, followed by the text's own handler of a press, as that knows where it lies.
+// A link to a heading of the text or to a file of the repository is followed by the text's own
+// handler of a press, as that knows where it lies.
 function linkOf(element: Element, how: How): JSX.Element {
   const href = typeof element.properties.href === "string" ? element.properties.href : undefined;
   const target = href === undefined ? undefined : targetOf(href, how.path);
@@ -303,7 +266,6 @@ function linkOf(element: Element, how: How): JSX.Element {
   return children;
 }
 
-// `source` is the address that a picture's source names, where it has one.
 function imageOf(element: Element, how: How, source?: string): JSX.Element {
   const { src, alt, title, width, height } = attributesOf(element);
   const url = source ?? src;
@@ -317,8 +279,7 @@ function imageOf(element: Element, how: How, source?: string): JSX.Element {
   return how.image({ path, alt: text, title, width, height });
 }
 
-// Whether `media`, a source's media query, holds for the page as it shows, a scheme of the page's
-// taken in place of the system's, as GitHub takes its own.
+// A scheme of the page's is taken in place of the system's, as GitHub takes its own.
 function holds(media: string): boolean {
   const scheme = /prefers-color-scheme:\s*(dark|light)/i.exec(media)?.[1];
   if (scheme !== undefined) return (scheme.toLowerCase() === "dark") === isDark();
@@ -354,7 +315,7 @@ function one(element: Element, how: How): JSX.Element {
       return leafOf(element, what, how);
     case "item": {
       const rendered = () => plain(element, how, all(element.children, how, false));
-      return how.item === undefined ? rendered() : how.item(what.start, rendered);
+      return how.item === undefined ? rendered() : how.item(what.startFrom1, rendered);
     }
     case "cell":
       return cellOf(element, what, how);
@@ -398,21 +359,10 @@ function one(element: Element, how: How): JSX.Element {
   }
 }
 
-/**
- * Shows `text`, Markdown as GitHub reads it, rendered as GitHub renders it, in the look `look`,
- * compact where it's not given, as prose.ts gives it. A path in it starts from the folder of the
- * file at `path`, or from the repository's top where it's not given. Where `leaf`, `item`, or `cell`
- * is given, each leaf block, each item of a list, or each table cell's content shows as it gives it,
- * a leaf's `position` naming the lines of `text` it comes from, counted from 1. Each image of the
- * repository shows as `image` gives it, or as its alt text with why where it isn't given. A link to
- * a heading of the text scrolls to it, and one to a file of the repository leads where `files` says,
- * or shows as its text where it isn't given. Where `translating` is given, the words of each
- * paragraph and heading show in the translation that it gives for the text's prose, once that has
- * come.
- */
 export default function Markdown(props: {
   text: string;
   look?: Look;
+  /** The file whose folder relative links and images start from. */
   path?: string;
   leaf?: ShowLeaf;
   item?: ShowItem;

@@ -1,5 +1,4 @@
-// How a Mermaid diagram shows: drawn by Mermaid in the page's colors of the scheme in use, and drawn
-// again as the scheme changes, or, where Mermaid can't draw it, as its source under Mermaid's reason.
+// How a Mermaid diagram shows, drawn by Mermaid in the page's colors of the scheme in use.
 import type { MermaidConfig } from "mermaid";
 import { createEffect, createSignal, Show } from "solid-js";
 import { t } from "../i18n/language";
@@ -17,8 +16,7 @@ function mermaidOf() {
 // Each diagram drawn takes an id of its own, which Mermaid draws it under.
 let drawn = 0;
 
-// The color that the token `name` of src/App.css takes in the scheme in use, as `rgb()`, which
-// Mermaid reads where it can't read a token's `light-dark()`.
+// As `rgb()`, which Mermaid reads where it can't read a token's `light-dark()`.
 function colorOf(host: HTMLElement, name: string): string {
   const probe = document.createElement("span");
   probe.style.color = `var(--color-${name})`;
@@ -32,9 +30,7 @@ function lightness(color: string): number {
   return (color.match(/\d+(?:\.\d+)?/g) ?? []).slice(0, 3).reduce((sum, part) => sum + +part, 0);
 }
 
-// Mermaid's settings in the page's colors, as dev/spot/DESIGN.md gives each its role: the shapes
-// on `raised` within an edge of `input`, casting no shadow, the lines in `ink-muted`, a line's label
-// on the `sheet` it crosses, notes on the `mark`, and the text in `ink`, in the chrome's face.
+// The page's colors, in the roles that dev/spot/DESIGN.md gives them.
 function configOf(host: HTMLElement): MermaidConfig {
   const color = (name: string) => colorOf(host, name);
   const ink = color("ink");
@@ -75,13 +71,6 @@ function configOf(host: HTMLElement): MermaidConfig {
   };
 }
 
-/**
- * Shows `source`, the text of a Mermaid diagram, drawn as Mermaid draws it, as an image, in the
- * page's colors of the scheme in use, drawn again as the scheme or `source` changes, and shows
- * nothing until it's drawn. Where Mermaid can't draw it, such as a diagram with a mistake in it or
- * Mermaid not loading from the server, shows `source` as code, under a line that says why. The
- * image is named `label` to screen readers.
- */
 export default function Diagram(props: { source: string; label: string }) {
   let host: HTMLDivElement | undefined;
   const [shown, setShown] = createSignal<

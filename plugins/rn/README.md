@@ -35,17 +35,16 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install rn@ccpm
 ```
 
-On the branch you want the work on, in Claude Code, `/rn:up` asks what it can help with. Where
-that branch isn't one for the work, such as the default branch, rn asks you what to do first.
+On the branch you want the work on, in Claude Code, `/rn:up` asks what it can help with.
 
 ## Walkthrough
 
 At the end, you hold a command that prints an invoice from your accounting team's statement, made
 before anything else of the request.
 
-This work is the one that rn's architecture draws. No end-to-end run of this version records it
-yet. Your accounting team asks a developer for each invoice, and you want them to print it
-themselves. At your repository's root in Claude Code, you type:
+No end-to-end run of this version records this work yet. Your accounting team asks a developer
+for each invoice, and you want them to print it themselves. At your repository's root in Claude
+Code, you type:
 
 ```text
 /rn:up
@@ -231,8 +230,8 @@ each of its necessary conditions, while what it makes stays the least.
 ### "It looks done, but the people it's for can't use it."
 
 Before you see it, AI evaluators try each deliverable with only what its people have, never what
-rn meant. Where they still find something after two tries, rn mends it or leaves it on its own,
-and asks you only where the mend would change something you decided. Then you try it yourself.
+rn meant. Where they still find something, rn mends it or leaves it on its own, and asks you only
+where the mend would change something you decided. Then you try it yourself.
 
 ### "Does it drop part of the request?"
 
@@ -243,7 +242,7 @@ proposes for each one left whether to make it now or keep it in an issue.
 
 Yes. rn pushes its work to GitHub as it goes, so nothing stays only on your computer. `/rn:dn`
 stops the work once what it's writing is whole, and `/rn:up` picks it up where it stopped, in any
-conversation. After you update rn, `/rn:up` first catches the work up to the new version.
+conversation.
 
 ### "Can rn's work be called off?"
 
@@ -252,8 +251,9 @@ removes only what you confirm.
 
 ### "Does it change the repository's files, or merge on its own?"
 
-No. rn works on the branch you start it on, makes a branch or a worktree only when you ask for one,
-and leaves the ready mark and the merge to you.
+It changes them only on the branch you start it on, where it commits and pushes its work as it
+goes. rn makes a branch or a worktree only when you ask for one, and leaves the ready mark and the
+merge to you.
 
 ## Documentation
 
