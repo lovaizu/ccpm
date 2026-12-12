@@ -90,8 +90,11 @@ def _read(folder: str, name: str) -> Any:
 
 
 def _write(folder: str, name: str, value: Any) -> None:
-    with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+    # Whole at once, as a case may change an answer while sessions runs the double.
+    path = os.path.join(folder, name)
+    with open(path + ".writing", "w", encoding="utf-8") as f:
         json.dump(value, f)
+    os.replace(path + ".writing", path)
 
 
 def _run(folder: str, program: str, args: list[str]) -> int:

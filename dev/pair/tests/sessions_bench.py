@@ -1,6 +1,6 @@
 """How sessions' cases stand in for the user's computer: GitHub's lovaizu/shop as a bare repository
-in the case's own folder, the user's checkout of it, pair's data folder, and herdr and claude as
-the doubles of outside_double.py on the PATH."""
+in the case's own folder, the user's checkout of it, pair's data folder, herdr and claude as the
+doubles of outside_double.py on the PATH, and Claude Code's run of pair's notice hook."""
 
 from __future__ import annotations
 
@@ -9,10 +9,11 @@ import json
 import os
 import subprocess
 import threading
-from typing import Any, NamedTuple
+import time
+from typing import Any, Callable, NamedTuple
 
 from outside_double import Double, record
-from private_bench import BRANCH, SHOP
+from private_bench import BRANCH, REPOSITORY, SHOP
 from records.command import Outside
 from sessions.command import main
 
@@ -20,6 +21,7 @@ WORD = "/rn:up #12"
 
 
 class Bench(NamedTuple):
+    folder: str
     github: str
     checkout: str
     data: str
@@ -37,7 +39,7 @@ def bench(folder: str) -> Bench:
     git(checkout, "push", "--quiet", "origin", "main")
     git(checkout, "remote", "set-head", "origin", "main")
     data = os.path.join(folder, "data", "pair-ccpm")
-    return Bench(github, checkout, data, Double(os.path.join(folder, "double")))
+    return Bench(folder, github, checkout, data, Double(os.path.join(folder, "double")))
 
 
 def environ(bench: Bench, herdr: bool, **more: str) -> dict[str, str]:
@@ -63,27 +65,76 @@ def start(bench: Bench, herdr: bool) -> tuple[int, str, str]:
 _WAIT_SECONDS = 10
 
 
-class Waiting(threading.Thread):
-    """`notice wait` run as pair's conversation runs it, in the background."""
+class Running(threading.Thread):
+    """sessions run as pair's conversation runs it, in the background."""
 
-    def __init__(self, environ: dict[str, str]) -> None:
+    def __init__(self, environ: dict[str, str], *argv: str) -> None:
         super().__init__(daemon=True)
         self.environ = environ
+        self.argv = argv
         self.answer: tuple[int, str, str] | None = None
         self.start()
 
     def run(self) -> None:
-        self.answer = sessions(self.environ, "notice", "wait")
+        self.answer = sessions(self.environ, *self.argv)
 
     def given(self) -> tuple[int, str, str]:
         self.join(_WAIT_SECONDS)
         if self.answer is None:
-            raise AssertionError("no notice reached the wait")
+            raise AssertionError(f"sessions {' '.join(self.argv)} never ended")
         return self.answer
+
+
+class Waiting(Running):
+    """`notice wait`, which ends with the first notices that come."""
+
+    def __init__(self, environ: dict[str, str]) -> None:
+        super().__init__(environ, "notice", "wait")
 
 
 def hook_input(event: str, cwd: str, **more: Any) -> str:
     return json.dumps({**record("claude")["hook inputs"][event], "cwd": cwd, **more})
+
+
+def hooked(bench: Bench) -> dict[str, str]:
+    """What Claude Code gives pair's hook: pair's data folder and its private repository."""
+    return environ(bench, False, CLAUDE_PLUGIN_OPTION_REPOSITORY=REPOSITORY)
+
+
+def keep(bench: Bench, github: str, event: str, cwd: str, **more: Any) -> tuple[int, str, str]:
+    """Claude Code's run of pair's notice hook at `event` in the session that runs in `cwd`, on the
+    desktop, with the transcript as recorded where the case gives none."""
+    if "transcript_path" not in more:
+        more["transcript_path"] = transcript(bench, "transcript.jsonl")
+    given = hook_input(event, cwd, **more)
+    return sessions(hooked(bench), "notice", "keep", given=given, github=github)
+
+
+def transcript(bench: Bench, name: str, *replies: dict[str, int]) -> str:
+    """Claude Code's transcript of a session, a turn as recorded for each of `replies`, whose
+    reply's use of the context takes the counts given, or one turn as recorded where none is."""
+    path = os.path.join(bench.folder, name)
+    turn = record("claude")["transcript, of a turn that ended"]
+    entries = [_with_usage(entry, usage) for usage in replies or ({},) for entry in turn]
+    with open(path, "w", encoding="utf-8") as f:
+        f.writelines(json.dumps(entry) + "\n" for entry in entries)
+    return path
+
+
+def _with_usage(entry: dict[str, Any], usage: dict[str, int]) -> dict[str, Any]:
+    if entry["type"] != "assistant":
+        return entry
+    message = entry["message"]
+    return {**entry, "message": {**message, "usage": {**message["usage"], **usage}}}
+
+
+def until(holds: Callable[[], bool]) -> None:
+    """Waits for what another thread or program does, failing the case where it never comes."""
+    deadline = time.monotonic() + _WAIT_SECONDS
+    while not holds():
+        if time.monotonic() > deadline:
+            raise AssertionError("what the case waits for never came")
+        time.sleep(0.05)
 
 
 def git(folder: str, *args: str) -> str:

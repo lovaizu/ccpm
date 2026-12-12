@@ -10,9 +10,21 @@ from typing import Any
 
 import pytest
 from outside_double import FOLDER
-from private_bench import BRANCH, RECORD, REPOSITORY, SHOP, computer, on_github, record_of, records
+from private_bench import BRANCH, RECORD, SHOP, computer, on_github, record_of, records
 from records.command import Outside
-from sessions_bench import Bench, Waiting, bench, environ, git, hook_input, sessions, start
+from sessions_bench import (
+    Bench,
+    Waiting,
+    bench,
+    environ,
+    git,
+    hook_input,
+    hooked,
+    keep,
+    sessions,
+    start,
+    transcript,
+)
 
 
 @pytest.fixture
@@ -24,13 +36,8 @@ def shop(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Bench:
     return made
 
 
-def _hooked(shop: Bench) -> dict[str, str]:
-    """What Claude Code gives pair's hook: pair's data folder and its private repository."""
-    return environ(shop, False, CLAUDE_PLUGIN_OPTION_REPOSITORY=REPOSITORY)
-
-
 def _desktop(shop: Bench, github: str) -> Outside:
-    return Outside(_hooked(shop), "desktop.local", github)
+    return Outside(hooked(shop), "desktop.local", github)
 
 
 def _worktree(shop: Bench) -> str:
@@ -38,8 +45,7 @@ def _worktree(shop: Bench) -> str:
 
 
 def _keep(shop: Bench, github: str, event: str, **more: Any) -> tuple[int, str, str]:
-    given = hook_input(event, _worktree(shop), **more)
-    return sessions(_hooked(shop), "notice", "keep", given=given, github=github)
+    return keep(shop, github, event, _worktree(shop), **more)
 
 
 def _wait(shop: Bench) -> list[dict[str, Any]]:
@@ -57,6 +63,23 @@ def _waiting(shop: Bench) -> Waiting:
     waiting = Waiting(environ(shop, False))
     time.sleep(0.5)
     return waiting
+
+
+# What the recorded reply used: 2 tokens of input, 52024 written to the cache, and 4 of output.
+RECORDED_TOKENS = 52030
+
+
+def _ended(waits: bool) -> dict[str, Any]:
+    """The notice of a turn's end whose last reply is the recorded one."""
+    return {
+        "repository": SHOP,
+        "branch": BRANCH,
+        "turn": "end",
+        "waits": waits,
+        "message": "ready",
+        "context_tokens": RECORDED_TOKENS,
+        "large": False,
+    }
 
 
 def _pushed(shop: Bench) -> None:
@@ -105,9 +128,7 @@ def test_a_turns_end_with_all_pushed_records_that_the_piece_waits_with_all_pushe
     _pushed(shop)
     assert _keep(shop, github, "Stop") == (0, "", "")
     assert on_github(github, RECORD) == record_of("desktop", waiting=True, pushed=True)
-    assert _wait(shop) == [
-        {"repository": SHOP, "branch": BRANCH, "turn": "end", "waits": True, "message": "ready"}
-    ]
+    assert _wait(shop) == [_ended(waits=True)]
 
 
 def test_a_turns_end_with_a_change_not_committed_records_that_the_piece_waits_unpushed(
@@ -124,9 +145,7 @@ def test_a_turns_end_with_a_change_not_committed_records_that_the_piece_waits_un
         f.write("print('invoice')\n")
     assert _keep(shop, github, "Stop") == (0, "", "")
     assert on_github(github, RECORD) == record_of("desktop", waiting=True, pushed=False)
-    assert _wait(shop) == [
-        {"repository": SHOP, "branch": BRANCH, "turn": "end", "waits": True, "message": "ready"}
-    ]
+    assert _wait(shop) == [_ended(waits=True)]
 
 
 def test_a_turns_end_with_background_work_in_flight_keeps_a_notice_that_it_doesnt_wait(
@@ -140,9 +159,7 @@ def test_a_turns_end_with_background_work_in_flight_keeps_a_notice_that_it_doesn
     running = [{"id": "a1", "type": "subagent", "status": "running", "description": "generator"}]
     assert _keep(shop, github, "Stop", background_tasks=running) == (0, "", "")
     assert on_github(github, RECORD) == record_of("desktop", waiting=False, pushed=True)
-    assert _wait(shop) == [
-        {"repository": SHOP, "branch": BRANCH, "turn": "end", "waits": False, "message": "ready"}
-    ]
+    assert _wait(shop) == [_ended(waits=False)]
 
 
 def test_a_turns_end_that_records_refuses_keeps_a_notice_of_why(
@@ -162,6 +179,8 @@ def test_a_turns_end_that_records_refuses_keeps_a_notice_of_why(
             "turn": "end",
             "waits": True,
             "message": "ready",
+            "context_tokens": RECORDED_TOKENS,
+            "large": False,
             "trouble": f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop.",
         }
     ]
@@ -172,21 +191,79 @@ def test_a_turn_in_a_session_of_no_piece_keeps_nothing(shop: Bench, github: str,
     When a turn of it ends
     Then the hook exits 0 saying nothing, and no notice is kept"""
     given = hook_input("Stop", str(tmp_path))
-    assert sessions(_hooked(shop), "notice", "keep", given=given, github=github) == (0, "", "")
+    assert sessions(hooked(shop), "notice", "keep", given=given, github=github) == (0, "", "")
     assert not os.path.exists(os.path.join(shop.data, "notices"))
 
 
+def test_a_turns_end_whose_last_reply_used_300000_tokens_tells_that_its_context_isnt_large(
+    shop: Bench, github: str
+):
+    """Given a piece's session whose last reply used 300000 tokens of context, the line itself
+    When a turn of its session ends
+    Then a wait gives the turn's end with 300000 tokens, not large"""
+    used = transcript(shop, "at-the-line.jsonl", _reply(300000))
+    _keep(shop, github, "Stop", transcript_path=used, background_tasks=[{"id": "a1"}])
+    assert _context(_wait(shop)) == [(300000, False)]
+
+
+def test_a_turns_end_whose_last_reply_used_past_300000_tokens_tells_that_its_context_is_large(
+    shop: Bench, github: str
+):
+    """Given a piece's session whose last reply used 300001 tokens of context
+    When a turn of its session ends
+    Then a wait gives the turn's end with 300001 tokens, large"""
+    used = transcript(shop, "past-the-line.jsonl", _reply(300001))
+    _keep(shop, github, "Stop", transcript_path=used, background_tasks=[{"id": "a1"}])
+    assert _context(_wait(shop)) == [(300001, True)]
+
+
+def test_a_turns_end_tells_the_context_of_the_last_reply_not_of_an_earlier_one(
+    shop: Bench, github: str
+):
+    """Given a piece's session whose earlier reply used 400000 tokens, and its last one as recorded,
+    as after Claude Code compacted its context
+    When a turn of its session ends
+    Then a wait gives the turn's end with the last reply's tokens, not large"""
+    used = transcript(shop, "compacted.jsonl", _reply(400000), {})
+    _keep(shop, github, "Stop", transcript_path=used, background_tasks=[{"id": "a1"}])
+    assert _context(_wait(shop)) == [(RECORDED_TOKENS, False)]
+
+
+def _reply(tokens: int) -> dict[str, int]:
+    """A reply's use of the context, all of it read from the cache."""
+    return {
+        "input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": tokens,
+        "output_tokens": 0,
+    }
+
+
+def _context(notices: list[dict[str, Any]]) -> list[tuple[int, bool]]:
+    return [(each["context_tokens"], each["large"]) for each in notices]
+
+
+def test_a_clear_of_a_pieces_session_keeps_a_notice_of_it(shop: Bench, github: str):
+    """Given a piece whose session runs on the desktop
+    When its context is cleared, and Claude Code runs the notice hook as the new conversation starts
+    Then the hook exits 0 saying nothing, and a wait gives the clear of the piece"""
+    assert _keep(shop, github, "SessionStart") == (0, "", "")
+    assert _wait(shop) == [{"repository": SHOP, "branch": BRANCH, "turn": "clear"}]
+
+
 def test_the_notice_hook_with_another_event_is_refused(shop: Bench, github: str):
-    """Given Claude Code's input of an event other than a turn's start or end
+    """Given Claude Code's input of an event other than a turn's start or end or a clear, such as
+    the start of a conversation that resumes
     When the notice hook runs with it
-    Then it exits 2 saying that it takes UserPromptSubmit or Stop alone"""
-    given = hook_input("Stop", _worktree(shop), hook_event_name="SessionStart")
-    assert sessions(_hooked(shop), "notice", "keep", given=given, github=github) == (
+    Then it exits 2 saying that it takes UserPromptSubmit, Stop, or SessionStart of a clear alone"""
+    given = hook_input("SessionStart", _worktree(shop), source="resume")
+    assert sessions(hooked(shop), "notice", "keep", given=given, github=github) == (
         2,
         "",
         (
-            "sessions: notice keep takes Claude Code's input of UserPromptSubmit or Stop, not"
-            " 'SessionStart': run it by pair's notice hook alone.\n"
+            "sessions: notice keep takes Claude Code's input of UserPromptSubmit, Stop, or"
+            " SessionStart of a clear, not SessionStart of a resume: run it by pair's notice hook"
+            " alone.\n"
         ),
     )
 
@@ -202,9 +279,7 @@ def test_wait_gives_each_notice_kept_in_the_order_they_came_and_once(shop: Bench
     later = _waiting(shop)
     assert later.is_alive()
     _keep(shop, github, "Stop", background_tasks=[{"id": "a1"}])
-    assert _notices(later) == [
-        {"repository": SHOP, "branch": BRANCH, "turn": "end", "waits": False, "message": "ready"}
-    ]
+    assert _notices(later) == [_ended(waits=False)]
 
 
 def test_wait_before_any_notice_gives_the_first_that_comes(shop: Bench, github: str):

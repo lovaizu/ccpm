@@ -40,7 +40,8 @@ def say(session: Session, word: str) -> None:
     """The session stopped and woken with the word, as Claude Code gives a word from outside to a
     running background session only as a copy of it, and wakes a stopped one with the options it
     started with."""
-    if _entry(session.worktree, session.ids["id"]).get("state") == "working":
+    # Claude Code's list says busy only while a turn runs, and working also once a clear has ended.
+    if _entry(session.worktree, session.ids["id"]).get("status") == "busy":
         raise Refused(
             f"the session of {_named(session)} is in a turn, which a stop would cut short: give"
             " the word once the turn ends, as its notice tells."

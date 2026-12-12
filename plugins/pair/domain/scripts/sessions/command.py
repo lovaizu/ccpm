@@ -15,16 +15,18 @@ from typing import Any, Callable, TextIO
 from records.command import Outside
 from records.fault import CantRun, Refused
 
-from sessions import background, checkout, herdr, notice, register, turn
+from sessions import background, checkout, herdr, notice, register, restart, turn
 from sessions.register import Launch, Piece, Session
 
 USAGE = (
     "usage: sessions session start <owner>/<repository> <branch> <checkout>"
     "   (the first word on stdin)\n"
     "       sessions session say <owner>/<repository> <branch>   (the word on stdin)\n"
+    "       sessions session restart <owner>/<repository> <branch>\n"
     "       sessions session stop <owner>/<repository> <branch>\n"
     "       sessions notice wait\n"
-    "       sessions notice keep   (Claude Code's input of UserPromptSubmit or Stop on stdin)\n"
+    "       sessions notice keep   (Claude Code's input of UserPromptSubmit, Stop, or SessionStart"
+    " of a clear on stdin)\n"
     "Each takes pair's data folder in CLAUDE_PLUGIN_DATA.\n"
 )
 _DATA = "CLAUDE_PLUGIN_DATA"
@@ -81,8 +83,21 @@ def _start(args: list[str], given: TextIO, outside: Outside) -> Answer:
 
 
 def _say(args: list[str], given: TextIO, outside: Outside) -> Answer:
-    session = _session(_data(outside), args)
+    data = _data(outside)
+    session = _session(data, args)
+    if notice.restarting(data, *args):
+        raise Refused(
+            f"the session of {args[0]} {args[1]} starts anew: give the word once rn's start reaches"
+            " it, as the notice of that turn tells."
+        )
     _WAYS[session.way].say(session, _word(given))
+    return 0, "", ""
+
+
+def _restart(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    data = _data(outside)
+    session = _session(data, args)
+    restart.restart(data, session, _WAYS[session.way].say)
     return 0, "", ""
 
 
@@ -112,18 +127,18 @@ def _wait(_: list[str], __: TextIO, outside: Outside) -> Answer:
 def _keep(_: list[str], given: TextIO, outside: Outside) -> Answer:
     data = _data(outside)
     hook: dict[str, Any] = json.loads(given.read())
-    event = hook.get("hook_event_name")
-    if event not in ("UserPromptSubmit", "Stop"):
+    event, source = hook.get("hook_event_name"), hook.get("source")
+    told = _HOOKS.get((event, source))
+    if told is None:
+        named = event if source is None else f"{event} of a {source}"
         raise CantRun(
-            f"notice keep takes Claude Code's input of UserPromptSubmit or Stop, not {event!r}:"
-            " run it by pair's notice hook alone."
+            "notice keep takes Claude Code's input of UserPromptSubmit, Stop, or SessionStart of a"
+            f" clear, not {named}: run it by pair's notice hook alone."
         )
     session = register.find(data, hook["cwd"])
     if session is None:
         return 0, "", ""
-    if event == "UserPromptSubmit":
-        return turn.started(data, session, outside)
-    return turn.ended(data, session, hook, outside)
+    return told(data, session, hook, outside)
 
 
 def _data(outside: Outside) -> str:
@@ -149,9 +164,18 @@ def _word(given: TextIO) -> str:
     return word
 
 
+# Each event of Claude Code's that the notice hook takes, by its name and, for a new conversation,
+# what started it.
+_HOOKS: dict[tuple[object, ...], Callable[[str, Session, Any, Outside], Answer]] = {
+    ("UserPromptSubmit", None): turn.started,
+    ("Stop", None): turn.ended,
+    ("SessionStart", "clear"): turn.cleared,
+}
+
 _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], Answer]] = {
     ("session", "start", 5): _start,
     ("session", "say", 4): _say,
+    ("session", "restart", 4): _restart,
     ("session", "stop", 4): _stop,
     ("notice", "wait", 2): _wait,
     ("notice", "keep", 2): _keep,
