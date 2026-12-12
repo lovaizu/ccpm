@@ -14,15 +14,15 @@ import { blocksOf } from "./textBlocks";
 // The words of the rendered elements, which show nowhere here, as only which leaves show counts.
 const NO_LABELS = { footnotes: "", backToReference: () => "" };
 
-/** `at` is the element's first line that shows, which its frame carries as `data-line`. */
-type Element = { lines: LineRange; at: number };
+/** `atFrom1` is the element's first line that shows, which its frame carries as `data-line`. */
+type Element = { lines: LineRange; atFrom1: number };
 
 // A code block that shows as code is picked line by line, its first and last elements holding its
 // fences, which show nothing of their own.
 function elementsIn(leaf: Leaf, text: string): Element[] {
   const block = linesFrom1Of(leaf);
   if (leaf.type !== "code" || drawingOf(leaf) !== undefined) {
-    return [{ lines: block, at: block.start }];
+    return [{ lines: block, atFrom1: block.start }];
   }
   const first = codeStartFrom1Of(leaf, text);
   const count = leaf.value.split("\n").length;
@@ -33,7 +33,7 @@ function elementsIn(leaf: Leaf, text: string): Element[] {
         start: index === 0 ? block.start : at,
         end: index === count - 1 ? Math.max(block.end, at) : at,
       },
-      at,
+      atFrom1: at,
     };
   });
 }
@@ -47,12 +47,15 @@ export function elementsOf(text: string): Element[] {
 }
 
 export function textElementsOf(lines: string[]): Element[] {
-  return blocksOf(lines).map((block) => ({ lines: block.linesFrom1, at: block.linesFrom1.start }));
+  return blocksOf(lines).map((block) => ({
+    lines: block.linesFrom1,
+    atFrom1: block.linesFrom1.start,
+  }));
 }
 
 function elementHolding(elements: Element[], line: number): number {
   const before = elements.findLast((element) => element.lines.start <= line) ?? elements[0];
-  return before?.at ?? 0;
+  return before?.atFrom1 ?? 0;
 }
 
 /**
@@ -70,8 +73,8 @@ export function elementLineFrom1Of(
   return elements === undefined || lines.cell !== undefined ? line : elementHolding(elements, line);
 }
 
-/** `element` may lie below `lines`, as a code block's first line lies below its opening fence. */
-export function markedOf(lines: LineRange | undefined, element: number): LineRange | undefined {
+/** `atFrom1` may lie below `lines`, as a code block's first line lies below its opening fence. */
+export function markedOf(lines: LineRange | undefined, atFrom1: number): LineRange | undefined {
   if (lines === undefined) return undefined;
-  return { ...lines, start: Math.min(lines.start, element), end: element };
+  return { ...lines, start: Math.min(lines.start, atFrom1), end: atFrom1 };
 }

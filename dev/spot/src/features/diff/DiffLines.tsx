@@ -98,7 +98,7 @@ export default function DiffLines(props: {
         const kind = '[data-line-type="change-deletion"]';
         return (
           shownRows()?.querySelector<HTMLElement>(
-            `[data-content] > [data-line="${row.line}"]${row.side === "old" ? kind : `:not(${kind})`}`,
+            `[data-content] > [data-line="${row.lineFrom1}"]${row.side === "old" ? kind : `:not(${kind})`}`,
           ) ?? undefined
         );
       });

@@ -22,45 +22,45 @@ const DIFF = [
 
 test("Given a diff of two hunks, when its rows are read, then each removed line is on the old side and each other on the new, by its number there, in order", () => {
   expect(rowsOf(DIFF)).toEqual([
-    { side: "new", line: 7 },
-    { side: "old", line: 8 },
-    { side: "new", line: 8 },
-    { side: "new", line: 9 },
-    { side: "old", line: 40 },
-    { side: "new", line: 40 },
-    { side: "new", line: 41 },
-    { side: "new", line: 42 },
+    { side: "new", lineFrom1: 7 },
+    { side: "old", lineFrom1: 8 },
+    { side: "new", lineFrom1: 8 },
+    { side: "new", lineFrom1: 9 },
+    { side: "old", lineFrom1: 40 },
+    { side: "new", lineFrom1: 40 },
+    { side: "new", lineFrom1: 41 },
+    { side: "new", lineFrom1: 42 },
   ]);
 });
 
 test("Given a file added whole, when its rows are read, then each line is on the new side from 1", () => {
   const added = "--- /dev/null\n+++ b/a.ts\n@@ -0,0 +1,2 @@\n+one\n+two\n";
   expect(rowsOf(added)).toEqual([
-    { side: "new", line: 1 },
-    { side: "new", line: 2 },
+    { side: "new", lineFrom1: 1 },
+    { side: "new", lineFrom1: 2 },
   ]);
 });
 
 test("Given a diff of two hunks with the file's new side, when its rows are read, then the unchanged lines that the diff leaves out are on the new side too, before, between, and after the hunks, in order", () => {
   const diff = "@@ -2,2 +2,2 @@\n-two\n+2\n three\n@@ -5,1 +5,1 @@\n-five\n+5\n";
   expect(rowsOf(diff, "one\n2\nthree\nfour\n5\nsix\n")).toEqual([
-    { side: "new", line: 1 },
-    { side: "old", line: 2 },
-    { side: "new", line: 2 },
-    { side: "new", line: 3 },
-    { side: "new", line: 4 },
-    { side: "old", line: 5 },
-    { side: "new", line: 5 },
-    { side: "new", line: 6 },
+    { side: "new", lineFrom1: 1 },
+    { side: "old", lineFrom1: 2 },
+    { side: "new", lineFrom1: 2 },
+    { side: "new", lineFrom1: 3 },
+    { side: "new", lineFrom1: 4 },
+    { side: "old", lineFrom1: 5 },
+    { side: "new", lineFrom1: 5 },
+    { side: "new", lineFrom1: 6 },
   ]);
 });
 
 test("Given a hunk that only removes lines with the file's new side, when its rows are read, then the unchanged line it follows comes before it and the next after it", () => {
   const diff = "@@ -2,1 +1,0 @@\n-two\n";
   expect(rowsOf(diff, "one\nthree")).toEqual([
-    { side: "new", line: 1 },
-    { side: "old", line: 2 },
-    { side: "new", line: 2 },
+    { side: "new", lineFrom1: 1 },
+    { side: "old", lineFrom1: 2 },
+    { side: "new", lineFrom1: 2 },
   ]);
 });
 

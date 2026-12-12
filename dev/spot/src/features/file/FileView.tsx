@@ -415,7 +415,7 @@ function OpenFile(props: { path: string; onClose: () => void }) {
 
 function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElement | undefined {
   if (element === undefined) return undefined;
-  const frames = sheet.querySelectorAll<HTMLElement>(`[data-line="${element.at}"]`);
+  const frames = sheet.querySelectorAll<HTMLElement>(`[data-line="${element.atFrom1}"]`);
   return [...frames].find(
     (frame) => (frame.closest('[data-side="old"]') !== null) === (element.side === "old"),
   );

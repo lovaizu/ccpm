@@ -48,15 +48,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "032",
-      "task": "In the code of the repository, make each unit or base of a name that a caller needs, such as pixels or counted from 1, which no name or type says, part of the name, such as widthPx or lineFrom1, and keep a doc comment for it only where the name can't carry it, its one line saying the unit or base; this brings back such a unit or base that this work cut, such as ShowCell's and ShowItem's counted from 1 in dev/spot/src/elements/Markdown.tsx, Mark's in rendered.ts, and PatchLine's old and new in patch.ts. Change no behavior.",
-      "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese; the documents are written in English.",
     "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",

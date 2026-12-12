@@ -19,13 +19,13 @@ export function framesOfDiff(root: ParentNode): Frame[] {
   });
 }
 
-export function diffPicker(): (line: number, kind: LineKind, extending: boolean) => LineRange {
+export function diffPicker(): (lineFrom1: number, kind: LineKind, extending: boolean) => LineRange {
   const linesOf = linePicker();
   let picked: LineRange["side"];
-  return (line, kind, extending) => {
+  return (lineFrom1, kind, extending) => {
     const side = sideOf(kind);
     const sameSide = extending && side === picked;
     picked = side;
-    return { ...linesOf(line, sameSide, line), side };
+    return { ...linesOf(lineFrom1, sameSide, lineFrom1), side };
   };
 }

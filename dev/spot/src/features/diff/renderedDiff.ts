@@ -9,11 +9,11 @@ import { countOn, type Hunk, hunksOf, isOn, wholeSidesOf } from "./patch";
 
 type Sides = { old: string; new: string };
 
-/** `at` is the line that the element's frame carries as `data-line`. */
+/** `atFrom1` is the line that the element's frame carries as `data-line`. */
 export type DiffElement = {
   side: "old" | "new";
-  lines: { start: number; end: number };
-  at: number;
+  lines: LineRange;
+  atFrom1: number;
 };
 
 type StartFrom1 = { line: number; column: number };
@@ -26,9 +26,9 @@ type StartFrom1 = { line: number; column: number };
  * reads as an item.
  */
 export type RenderedDiff = {
-  removedAt: (line: number | undefined) => string[];
+  removedAt: (lineFrom1: number | undefined) => string[];
   removedBeforeItem: (start: StartFrom1) => string[];
-  isAdded: (lines: { start: number; end: number }) => boolean;
+  isAdded: (linesFrom1: { start: number; end: number }) => boolean;
   elements: DiffElement[];
 };
 
@@ -158,5 +158,5 @@ export function markedOnDiff(
 ): LineRange | undefined {
   if (lines === undefined || lines.cell !== undefined) return lines;
   const element = elements[elementFrom1OnDiff(elements, lines) - 1];
-  return element === undefined ? lines : markedOf(lines, element.at);
+  return element === undefined ? lines : markedOf(lines, element.atFrom1);
 }

@@ -69,14 +69,14 @@ test("Given a README whose paragraph and code changed, when its blocks are asked
 
 test("Given a README whose paragraph and code changed, when its rendered diff's elements are listed, then each removed one comes before the new one that takes its place, each with its side, in order down the page", () => {
   expect(renderedDiffOf(DIFF, { old: OLD, new: NEW }).elements).toEqual([
-    { side: "new", lines: { start: 1, end: 1 }, at: 1 },
-    { side: "new", lines: { start: 3, end: 3 }, at: 3 },
-    { side: "new", lines: { start: 5, end: 5 }, at: 5 },
-    { side: "old", lines: { start: 7, end: 7 }, at: 7 },
-    { side: "new", lines: { start: 7, end: 7 }, at: 7 },
-    { side: "old", lines: { start: 9, end: 11 }, at: 10 },
-    { side: "new", lines: { start: 9, end: 11 }, at: 10 },
-    { side: "new", lines: { start: 13, end: 13 }, at: 13 },
+    { side: "new", lines: { start: 1, end: 1 }, atFrom1: 1 },
+    { side: "new", lines: { start: 3, end: 3 }, atFrom1: 3 },
+    { side: "new", lines: { start: 5, end: 5 }, atFrom1: 5 },
+    { side: "old", lines: { start: 7, end: 7 }, atFrom1: 7 },
+    { side: "new", lines: { start: 7, end: 7 }, atFrom1: 7 },
+    { side: "old", lines: { start: 9, end: 11 }, atFrom1: 10 },
+    { side: "new", lines: { start: 9, end: 11 }, atFrom1: 10 },
+    { side: "new", lines: { start: 13, end: 13 }, atFrom1: 13 },
   ]);
 });
 
@@ -98,8 +98,8 @@ test("Given a removed paragraph after the last block of the new side, when the r
   expect([shown.removedAt(undefined), shown.elements]).toEqual([
     [after(2, "b")],
     [
-      { side: "new", lines: { start: 1, end: 1 }, at: 1 },
-      { side: "old", lines: { start: 3, end: 3 }, at: 3 },
+      { side: "new", lines: { start: 1, end: 1 }, atFrom1: 1 },
+      { side: "old", lines: { start: 3, end: 3 }, atFrom1: 3 },
     ],
   ]);
 });
