@@ -21,11 +21,16 @@
   },
   "tasks": [
     {
+      "id": "014",
+      "task": "Mend rn's architecture, dev/rn/architecture.md and its figures, to the last two decisions: the words of the line for the user given with the flow at hearing (S3, P2.5), and the prototype's files named in the design task's words (S6, P10.4).",
+      "kind": "architecture",
+      "next": "fixer"
+    },
+    {
       "id": "009",
       "task": "Make the skeleton of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles: each module's opening and each interface, with bodies that fail.",
       "kind": "software-design",
-      "next": "orchestrator",
-      "entry": "01-content"
+      "next": "generator"
     },
     {
       "id": "010",
@@ -84,7 +89,8 @@
     "rn's best practices and prompts under plugins/rn name this document the architecture, where they now call it the design or the parts' design, as the user decided; the software design and the test design, which are other deliverables, keep their names.",
     "rn's rules say that rn, speaking Japanese, calls this document アーキテクチャ文書 and never 設計書, as the user decided, since rn's own words calling it the design led sessions to say 設計書, which the user corrected again and again.",
     "The rule to call the document アーキテクチャ文書 stays a sentence of the orchestrator, with no hook that holds it, as the user agreed to it as one of rn's rules, and a hook would be a part they didn't agree to.",
-    "The aim that gives the work's flow at hearing also gives the words of the line for the user in the language of the talk, each stage's name and what waits on the user, kept with the flow, and the steering script builds the line from them, as only this keeps both the line passed on as the script prints it and the language settled at hearing; the architecture's S3 and P2.5 are mended to it, and the skeleton with them."
+    "The aim that gives the work's flow at hearing also gives the words of the line for the user in the language of the talk, each stage's name and what waits on the user, kept with the flow, and the steering script builds the line from them, as only this keeps both the line passed on as the script prints it and the language settled at hearing; the architecture's S3 and P2.5 are mended to it, and the skeleton with them.",
+    "Where the flow takes the design after a prototype, the orchestrator reads the work's branch and writes in the design task's own words the prototype's files to take in, and no record is added, as each record keeps one writer and the orchestrator already writes each task's words; the architecture's S6 and P10.4 are mended to it, and the skeleton with them."
   ],
   "rn": "0.16.0"
 }
