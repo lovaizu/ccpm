@@ -464,17 +464,26 @@ sequenceDiagram
   Over: the form made again with its place, as each change to the file then made the form anew, its
   caret jumping to the end and the input method's text committed again, as issue #227 found.
 - **The page takes Solid 2's own way for each thing that Solid 2 has one for, and writes none by
-  hand.** So `createDeferred` gives a value that comes later, such as an image, a code's colors, a
-  diagram, or a formula, a setter given a function reads the signal's value as it stands, an async
-  computation loads what the page asks of the server or loads once, with `refresh` where the server
-  reports a change, and `onSettled` waits for drawing. A developer who knows Solid 2 reads and
-  changes the page by what they know, and Solid holds the cases that a way written by hand had to
-  check, such as a result that comes after the page asked for a newer one.\
-  Over: the ways written by hand that issue #227 found, each made of effects, signals, copies, and
-  checks that one call of Solid 2 does, which the lint of `eslint-plugin-solid` doesn't catch. Over
-  the router's `query` and `revalidate` for the pull request's files and diffs too, as `query` is
-  for data that a navigation loads, and these change as the server reports a change, with no
-  navigation.
+  hand.** A developer who knows Solid 2 reads and changes the page by what they know, and Solid
+  holds the cases that a way written by hand had to check, such as a result that comes after the
+  page asked for a newer one. Each way that issue #227 found written by hand gives way to Solid 2's
+  own:
+
+  - A value that comes later, such as an image, a code's colors, a diagram, or a formula, comes by
+    `createDeferred`, in place of an effect, a signal, and a check of a stale result.
+  - A setter given a function reads a signal's value as it stands, in place of a copy of the value
+    kept in a variable.
+  - The pull request's files and diffs come by an async computation, and `refresh` loads them again
+    where the server reports a change, in place of a cache and signals that only make a request run
+    again.
+  - Each translation, the emoji list, and the reader of a file's YAML header come by an async
+    computation of their own, in place of a request started inside a read or a memo.
+  - `onSettled` waits for drawing, in place of `requestAnimationFrame` or `queueMicrotask`.
+
+  Over: the ways written by hand, each made of what one call of Solid 2 does, which the lint of
+  `eslint-plugin-solid` doesn't catch. Over the router's `query` and `revalidate` for the pull
+  request's files and diffs too, as `query` is for data that a navigation loads, and these change
+  as the server reports a change, with no navigation.
 - **The page asks for the pull request's files no more than once at a time, and the changes that
   come during a run share the next run.** Each run asks gh over the network. A fix writes many files
   at once, and each file would otherwise start a run of its own.
