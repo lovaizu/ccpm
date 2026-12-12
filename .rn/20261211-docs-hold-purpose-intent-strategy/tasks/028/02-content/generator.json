@@ -1,0 +1,12 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/tests/unit/server/html.test.ts",
+    "dev/spot/tests/unit/page/features/file/highlight-unloaded.test.ts",
+    "dev/spot/tests/unit/hooks/register-worker.test.ts",
+    "dev/spot/tests/unit/page/state/pullRequest.test.ts",
+    "dev/spot/tests/unit/page/features/file/htmlLines.test.ts",
+    "dev/spot/tests/unit/server/index.test.ts",
+    "dev/spot/tests/unit/server/picker.test.ts"
+  ]
+}

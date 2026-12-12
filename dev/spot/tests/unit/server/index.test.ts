@@ -533,7 +533,7 @@ test("Given a comment still at work, when the page sends it again, then it is re
 
 const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
 
-// It waits until the stream shows the card, as the page then finds it there.
+// The page finds a card only in the stream, so a case acts on it once the stream shows it.
 async function asked(server: Server, id: string): Promise<{ waited: Promise<Response> }> {
   const waited = server.tell("/permissions", { method: "POST", ...json({ id, ...BASH }) });
   let threads: Array<{ exchanges: Array<{ permissions?: unknown }> }> = [];

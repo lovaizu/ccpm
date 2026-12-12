@@ -1,0 +1,10 @@
+{
+  "result": "evaluated",
+  "good": [],
+  "more": [
+    {
+      "condition": "N6",
+      "good_when": "A developer who fixes or adds a test under dev/spot/tests/ finds no comment that only says what the line under it does or what spot's code does. Most comments already pass, such as the reasons in coverage/instrument.ts, hooks/engine.ts, page/browser.ts, and e2e/record.ts. A few still say what the code shows: unit/server/html.test.ts:20 \"// The script that picks a part, as the browser runs it.\" above a const that reads and transpiles picker.ts; unit/page/features/file/highlight-unloaded.test.ts:6 \"// The grammar's module, which the browser fails to import once the server has stopped.\" above a mock that throws the recorded error of that name; unit/hooks/register-worker.test.ts:36 \"// The hook has returned once this settles.\" above a helper that awaits raise() and then settle(); unit/page/state/pullRequest.test.ts:13 \"// A change to a file has the page read the pull request again.\" and unit/page/features/file/htmlLines.test.ts:87 \"// The page reads each line without its line ending.\", which state the page's behavior, so a change to the page makes them untrue without touching the test. Once these say a reason, or go, a developer edits the test's code and nothing beside it."
+    }
+  ]
+}

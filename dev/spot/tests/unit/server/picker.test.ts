@@ -44,7 +44,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   await delivered();
-  // A part still scrolling back scrolls no further once the user acts.
+  // So that no part scrolls back into the next case, as the picker stops a scroll once the user
+  // acts.
   window.dispatchEvent(new WheelEvent("wheel"));
   document.documentElement.scrollTop = 0;
   for (const type of ["click", "pointerdown", "keydown"]) document.removeEventListener(type, hear);
