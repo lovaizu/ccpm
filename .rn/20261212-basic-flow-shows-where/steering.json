@@ -24,8 +24,9 @@
       "task": "Change rn's design in dev/rn/architecture.md to the basic flow of six stages, where the work stands in it, and each stage's roles, as the decisions say, for the user to agree to on spot before any code is built on it.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -42,7 +43,11 @@
     "Scale: rn takes the basic flow through one piece of work, one branch and one pull request. Managing work across several issues or sessions is the user's, outside rn, so rn holds nothing for it. A stop and a pickup by another conversation stay as they are.",
     "As the work changes rn's flow, the user agrees to the design, the change to dev/rn/architecture.md, on spot before code is built on it.",
     "The six stages of the basic flow, held as where the work stands, are the work itself; nothing else is added beyond them and the agreed roles, such as another stage, a check of the records, or a reading of old records into the new form.",
-    "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change to rn's CHANGELOG under Unreleased."
+    "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change to rn's CHANGELOG under Unreleased.",
+    "The design's user stories carry what the user gets from the flow, choosing the stages at the hearing and always knowing where the work stands, so that P8 rests on a story.",
+    "The refactoring starts once the stage before it in the work's flow ends, not only on the user's word that the work is enough, as a flow may skip development and tests.",
+    "A mend in the requirements reaches both the architecture and the prototype, and the design's Fix says how without contradicting itself.",
+    "A target added to the same work after the inspection takes its own flow, decided at a hearing, and P8.1 says so; the user sees this point on spot."
   ],
   "rn": "0.16.0"
 }
