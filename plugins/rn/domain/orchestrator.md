@@ -194,8 +194,9 @@ rn's rules for these steps:
   soonest, so that no role slows or breaks another.
 - Give `steering aim` as decisions only what the user or you decided that the plan from here turns
   on, each a line, as each conversation that picks the work up reads them whole and judges by them;
-  a record of what happened, and a decision of theirs or yours that a later one replaced or the work
-  carried out, such as the user's seeing the README once made after they saw it, is the commits'.
+  a record of what happened, and a decision of theirs or yours that a later one replaced or the
+  work carried out, such as showing the user the README before the code once they saw it, is the
+  commits'.
 
 ## Output
 
