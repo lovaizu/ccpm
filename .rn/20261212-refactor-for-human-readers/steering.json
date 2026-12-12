@@ -32,7 +32,9 @@
     "The user checks the work by a trial: a copy of #231's dev/rn/architecture.md and its figures, refactored whole by the new refactor-doc by a refactorer, read on spot. The relay session reads it first and is told before the user gets it.",
     "refactor-code gets no trial of its own, as no code case like #230 has happened yet.",
     "refactor-code covers every file of the deliverable, as code AI just wrote may sit in a file that seldom changes; how often a file changes sets only the order in which the refactorer takes the files.",
-    "A refactoring leaves the document shorter than before, as refactoring is to cut what AI writes too much of: what it adds, such as a heading or a lead sentence, takes the place of longer text, and each figure says in a few words what passes, its details in the text beside it."
+    "A refactoring leaves the document shorter than before, as refactoring is to cut what AI writes too much of: what it adds, such as a heading or a lead sentence, takes the place of longer text, and each figure says in a few words what passes, its details in the text beside it.",
+    "A refactoring keeps each fact and decision that the document's readers need, not each that it stated, as keeping all that AI wrote leaves its over-writing in place; a detail moved out of a figure stays only where a reader needs it.",
+    "Each arrow of a figure holds only what its kind's best practice asks of it, such as one action, the data in parentheses, and its trace tag for architecture; a clause after that is cut, or goes to the text beside the figure only where a reader needs it."
   ],
   "rn": "0.16.0"
 }
