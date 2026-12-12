@@ -19,7 +19,16 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "008",
+      "task": "Make rn's design, dev/rn/architecture.md and its figures, which changes it to the basic flow of six stages, where the work stands in it, and each stage's roles, for the user to agree to on spot before any code is built on it.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",
@@ -47,7 +56,8 @@
     "The user's word that ends a stage is kept in the work's files, so that the scripts, not the orchestrator alone, hold the work in its stage until it comes.",
     "Each principle item holds one decision, and no term comes before what says what it is.",
     "The design's test strategy gains no row for data compatibility, contracts, or configurations: the work reads no old record into the new form, as decided, and the other two lie outside what it changes.",
-    "The design keeps its test strategy without a data compatibility row even where an evaluation asks for one, as the work reads no old record into the new form."
+    "The design keeps its test strategy without a data compatibility row even where an evaluation asks for one, as the work reads no old record into the new form.",
+    "The design, dev/rn/architecture.md and its figures, is thrown away and written anew from a blank page, as the user decided: its maker works from the steering, the repository's code and settings, and the architecture best practice with its template, and may check a fact against an earlier version but takes none of its sentences or structure."
   ],
   "rn": "0.16.0"
 }

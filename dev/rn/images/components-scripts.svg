@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 790">
+  <title>rn's components: the scripts and the hooks</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1240" height="790"/>
+  <rect class="ext" x="400" y="60" width="340" height="80" rx="6"/>
+  <text class="name mid" x="570.0" y="95" text-anchor="middle">Claude Code</text>
+  <text class="kind mid" x="570.0" y="115" text-anchor="middle">[outside rn: the host]</text>
+  <rect class="box" x="940" y="60" width="260" height="80" rx="0"/>
+  <text class="name mid" x="1070.0" y="95" text-anchor="middle">permission hook</text>
+  <text class="kind mid" x="1070.0" y="115" text-anchor="middle">[hook, script]</text>
+  <rect class="box" x="40" y="230" width="280" height="90" rx="0"/>
+  <text class="name mid" x="180.0" y="270" text-anchor="middle">roles</text>
+  <text class="kind mid" x="180.0" y="290" text-anchor="middle">[prompts, subagents]</text>
+  <rect class="box" x="480" y="230" width="280" height="90" rx="0"/>
+  <text class="name mid" x="620.0" y="270" text-anchor="middle">role-ended hook</text>
+  <text class="kind mid" x="620.0" y="290" text-anchor="middle">[hook, script]</text>
+  <rect class="store" x="40" y="430" width="280" height="90" rx="0"/>
+  <text class="name mid" x="180.0" y="470" text-anchor="middle">the work's records</text>
+  <text class="data mid" x="180.0" y="490" text-anchor="middle">Steering, Round, Fix, Result</text>
+  <rect class="box" x="480" y="430" width="280" height="90" rx="0"/>
+  <text class="name mid" x="620.0" y="470" text-anchor="middle">steering</text>
+  <text class="kind mid" x="620.0" y="490" text-anchor="middle">[script]</text>
+  <rect class="box" x="920" y="430" width="280" height="90" rx="0"/>
+  <text class="name mid" x="1060.0" y="470" text-anchor="middle">repository</text>
+  <text class="kind mid" x="1060.0" y="490" text-anchor="middle">[script]</text>
+  <rect class="box" x="480" y="620" width="280" height="90" rx="0"/>
+  <text class="name mid" x="620.0" y="660" text-anchor="middle">orchestrator</text>
+  <text class="kind mid" x="620.0" y="680" text-anchor="middle">[prompt, in the main conversation]</text>
+  <rect class="store" x="920" y="620" width="280" height="90" rx="0"/>
+  <text class="name mid" x="1060.0" y="660" text-anchor="middle">trial copies</text>
+  <text class="data mid" x="1060.0" y="680" text-anchor="middle">Trial</text>
+  <path class="line" d="M740,82 L936,82" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="838" y="52" text-anchor="middle">calls before an</text>
+  <text class="label small halo mid" x="838" y="68" text-anchor="middle">approval prompt</text>
+  <path class="line dashed" d="M936,116 L744,116" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="840" y="134" text-anchor="middle">turns it down, saying</text>
+  <text class="label small halo mid" x="840" y="150" text-anchor="middle">how to go on</text>
+  <path class="line" d="M620,140 L620,226" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="632" y="198" text-anchor="start">calls as a role ends</text>
+  <text class="data halo start" x="632" y="214" text-anchor="start">Result</text>
+  <path class="line" d="M476,275 L324,275" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="400" y="296" text-anchor="middle">keeps it going until</text>
+  <text class="label small halo mid" x="400" y="312" text-anchor="middle">its result holds</text>
+  <text class="data halo mid" x="400" y="328" text-anchor="middle">Result</text>
+  <path class="line" d="M180,320 L180,426" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="192" y="370" text-anchor="start">write each result</text>
+  <text class="data halo start" x="192" y="386" text-anchor="start">Result</text>
+  <path class="line" d="M620,320 L620,426" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="632" y="370" text-anchor="start">hands on the result</text>
+  <text class="data halo start" x="632" y="386" text-anchor="start">Result</text>
+  <path class="line" d="M476,475 L324,475" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="400" y="494" text-anchor="middle">writes, moving</text>
+  <text class="label small halo mid" x="400" y="510" text-anchor="middle">the work on</text>
+  <text class="data halo mid" x="400" y="526" text-anchor="middle">Steering, Flow, Stage</text>
+  <path class="line" d="M760,300 L936,426" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="860" y="338" text-anchor="start">has the Round's</text>
+  <text class="label small halo start" x="860" y="354" text-anchor="start">trial copy removed</text>
+  <text class="data halo start" x="860" y="370" text-anchor="start">Trial</text>
+  <path class="line" d="M260,230 L260,166 L1080,166 L1080,426" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="1068" y="250" text-anchor="end">the evaluator makes</text>
+  <text class="label small halo end" x="1068" y="266" text-anchor="end">its trial copy</text>
+  <text class="data halo end" x="1068" y="282" text-anchor="end">Trial</text>
+  <path class="line" d="M580,616 L580,524" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="568" y="556" text-anchor="end">gives the aim, starts a</text>
+  <text class="label small halo end" x="568" y="572" text-anchor="end">task, records a word</text>
+  <text class="data halo end" x="568" y="588" text-anchor="end">Steering, Task, Sign-off</text>
+  <path class="line dashed" d="M660,524 L660,616" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="672" y="564" text-anchor="start">names what's due</text>
+  <text class="data halo start" x="672" y="580" text-anchor="start">Stage, Task</text>
+  <path class="line" d="M760,665 L890,665 L890,500 L916,500" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="900" y="556" text-anchor="start">makes the work's place,</text>
+  <text class="label small halo start" x="900" y="572" text-anchor="start">lists works</text>
+  <text class="data halo start" x="900" y="588" text-anchor="start">Work</text>
+  <path class="line" d="M1100,520 L1100,616" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="1112" y="556" text-anchor="start">copies the</text>
+  <text class="label small halo start" x="1112" y="572" text-anchor="start">worktree into</text>
+  <text class="data halo start" x="1112" y="588" text-anchor="start">Trial</text>
+  <text class="frame-name start" x="40" y="755" text-anchor="start">Legend</text>
+  <rect class="box" x="110" y="740" width="36" height="22" rx="0"/>
+  <text class="name mid" x="128.0" y="756" text-anchor="middle"></text>
+  <text class="label small start" x="154" y="755" text-anchor="start">component: name and [type]</text>
+  <rect class="store" x="360" y="740" width="36" height="22" rx="0"/>
+  <text class="label small start" x="404" y="755" text-anchor="start">store of data</text>
+  <rect class="ext" x="520" y="740" width="36" height="22" rx="6"/>
+  <text class="label small start" x="564" y="755" text-anchor="start">outside rn</text>
+  <path class="line" d="M810,751 L846,751" marker-end="url(#arrow)"/>
+  <text class="label small start" x="854" y="755" text-anchor="start">what one does to another,</text>
+  <text class="data start" x="1022" y="755" text-anchor="start">with the data handed on</text>
+  <path class="line dashed" d="M810,773 L846,773" marker-end="url(#arrow)"/>
+  <text class="label small start" x="854" y="777" text-anchor="start">a reply to the call beside it</text>
+</svg>

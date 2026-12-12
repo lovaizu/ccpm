@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 800">
+  <title>rn's components: the orchestrator and its roles</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1240" height="800"/>
+  <circle class="ext" cx="180.0" cy="50" r="11"/>
+  <rect class="ext" x="60" y="60" width="240" height="80" rx="22"/>
+  <text class="name mid" x="180.0" y="95" text-anchor="middle">user</text>
+  <text class="kind mid" x="180.0" y="115" text-anchor="middle">[one who asks rn for a deliverable]</text>
+  <rect class="box" x="60" y="250" width="240" height="90" rx="0"/>
+  <text class="name mid" x="180.0" y="290" text-anchor="middle">commands</text>
+  <text class="kind mid" x="180.0" y="310" text-anchor="middle">[skills]</text>
+  <rect class="box" x="460" y="250" width="300" height="90" rx="0"/>
+  <text class="name mid" x="610.0" y="290" text-anchor="middle">orchestrator</text>
+  <text class="kind mid" x="610.0" y="310" text-anchor="middle">[prompt, in the main conversation]</text>
+  <rect class="ext" x="920" y="50" width="260" height="80" rx="6"/>
+  <text class="name mid" x="1050.0" y="85" text-anchor="middle">GitHub</text>
+  <text class="kind mid" x="1050.0" y="105" text-anchor="middle">[outside rn]</text>
+  <rect class="box" x="920" y="250" width="260" height="90" rx="0"/>
+  <text class="name mid" x="1050.0" y="290" text-anchor="middle">steering</text>
+  <text class="kind mid" x="1050.0" y="310" text-anchor="middle">[script]</text>
+  <rect class="frame" x="30" y="430" width="1180" height="125" rx="8"/>
+  <text class="frame-name start" x="44" y="450" text-anchor="start">roles</text>
+  <rect class="box" x="50" y="462" width="200" height="80" rx="0"/>
+  <text class="name mid" x="150.0" y="497" text-anchor="middle">generator</text>
+  <text class="kind mid" x="150.0" y="517" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="285" y="462" width="200" height="80" rx="0"/>
+  <text class="name mid" x="385.0" y="497" text-anchor="middle">evaluator</text>
+  <text class="kind mid" x="385.0" y="517" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="520" y="462" width="200" height="80" rx="0"/>
+  <text class="name mid" x="620.0" y="497" text-anchor="middle">fixer</text>
+  <text class="kind mid" x="620.0" y="517" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="755" y="462" width="200" height="80" rx="0"/>
+  <text class="name mid" x="855.0" y="497" text-anchor="middle">refactorer</text>
+  <text class="kind mid" x="855.0" y="517" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="990" y="462" width="200" height="80" rx="0"/>
+  <text class="name mid" x="1090.0" y="497" text-anchor="middle">inspector</text>
+  <text class="kind mid" x="1090.0" y="517" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="store" x="180" y="660" width="560" height="60" rx="0"/>
+  <text class="name mid" x="460.0" y="685" text-anchor="middle">Deliverable</text>
+  <text class="data mid" x="460.0" y="705" text-anchor="middle">in the user's repository</text>
+  <rect class="store" x="900" y="660" width="280" height="60" rx="0"/>
+  <text class="name mid" x="1040.0" y="695" text-anchor="middle">Best practice</text>
+  <path class="line" d="M180,140 L180,246" marker-end="url(#arrow)"/>
+  <text class="label small start" x="192" y="180" text-anchor="start">types a start, a stop,</text>
+  <text class="label small start" x="192" y="196" text-anchor="start">an enough, or a change</text>
+  <text class="data start" x="192" y="212" text-anchor="start">Sign-off, Problem</text>
+  <path class="line" d="M300,295 L456,295" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="378" y="285" text-anchor="middle">hands on</text>
+  <text class="data halo mid" x="378" y="301" text-anchor="middle">Sign-off, Problem</text>
+  <path class="line" d="M520,250 L300,128" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="352" y="214" text-anchor="middle">asks, hands over</text>
+  <text class="data halo mid" x="352" y="230" text-anchor="middle">Point, Deliverable</text>
+  <path class="line" d="M300,92 L600,246" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="470" y="150" text-anchor="start">answers</text>
+  <text class="data halo start" x="470" y="166" text-anchor="start">Decision</text>
+  <path class="line" d="M760,278 L916,278" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="838" y="238" text-anchor="middle">gives the aim,</text>
+  <text class="label small halo mid" x="838" y="254" text-anchor="middle">starts a task, records a word</text>
+  <text class="data halo mid" x="838" y="270" text-anchor="middle">Steering, Task, Sign-off</text>
+  <path class="line dashed" d="M916,318 L764,318" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="840" y="334" text-anchor="middle">names what's due</text>
+  <text class="data halo mid" x="840" y="350" text-anchor="middle">Stage, Task</text>
+  <path class="line" d="M700,250 L916,120" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="790" y="172" text-anchor="end">pushes, opens the pull request</text>
+  <text class="label small halo end" x="790" y="188" text-anchor="end">and issues</text>
+  <text class="data halo end" x="790" y="204" text-anchor="end">Work, Opportunity</text>
+  <path class="line" d="M610,340 L610,400 L150,400"/>
+  <path class="line" d="M610,400 L1100,400"/>
+  <path class="line" d="M150,400 L150,458" marker-end="url(#arrow)"/>
+  <path class="line" d="M385,400 L385,458" marker-end="url(#arrow)"/>
+  <path class="line" d="M620,400 L620,458" marker-end="url(#arrow)"/>
+  <path class="line" d="M855,400 L855,458" marker-end="url(#arrow)"/>
+  <path class="line" d="M1090,400 L1090,458" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="622" y="372" text-anchor="start">starts each on its Round or Fix, and takes back its result</text>
+  <text class="data halo start" x="622" y="388" text-anchor="start">Round, Fix, Result, Point</text>
+  <path class="line" d="M150,542 L300,656" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="205" y="590" text-anchor="end">makes</text>
+  <text class="data halo end" x="205" y="606" text-anchor="end">Deliverable</text>
+  <path class="line" d="M385,542 L420,656" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="408" y="590" text-anchor="start">tries a copy</text>
+  <text class="data halo start" x="408" y="606" text-anchor="start">Trial</text>
+  <path class="line" d="M620,542 L580,656" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="608" y="590" text-anchor="start">mends</text>
+  <text class="data halo start" x="608" y="606" text-anchor="start">Deliverable</text>
+  <path class="line" d="M855,542 L700,656" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="792" y="590" text-anchor="start">tidies</text>
+  <text class="data halo start" x="792" y="606" text-anchor="start">Deliverable</text>
+  <path class="line" d="M1050,555 L1040,656" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="1052" y="590" text-anchor="start">make, judge, tidy, and mend by</text>
+  <text class="data halo start" x="1052" y="606" text-anchor="start">Best practice</text>
+  <path class="line" d="M1190,462 L1190,410 L1225,410 L1225,90 L1184,90" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="1218" y="184" text-anchor="end">reviews the</text>
+  <text class="label small halo end" x="1218" y="200" text-anchor="end">pull request</text>
+  <text class="data halo end" x="1218" y="216" text-anchor="end">Work</text>
+  <text class="frame-name start" x="40" y="765" text-anchor="start">Legend</text>
+  <rect class="box" x="110" y="750" width="36" height="22" rx="0"/>
+  <text class="name mid" x="128.0" y="766" text-anchor="middle"></text>
+  <text class="label small start" x="154" y="765" text-anchor="start">component: name and [type]</text>
+  <rect class="store" x="360" y="750" width="36" height="22" rx="0"/>
+  <text class="label small start" x="404" y="765" text-anchor="start">store of data</text>
+  <rect class="ext" x="520" y="750" width="36" height="22" rx="6"/>
+  <text class="label small start" x="564" y="765" text-anchor="start">outside rn, with a head: the user</text>
+  <path class="line" d="M810,761 L846,761" marker-end="url(#arrow)"/>
+  <text class="label small start" x="854" y="765" text-anchor="start">what one does to another,</text>
+  <text class="data start" x="1022" y="765" text-anchor="start">with the data handed on</text>
+  <path class="line dashed" d="M810,783 L846,783" marker-end="url(#arrow)"/>
+  <text class="label small start" x="854" y="787" text-anchor="start">a reply to the call beside it</text>
+</svg>
