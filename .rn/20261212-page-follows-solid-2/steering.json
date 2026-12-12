@@ -20,6 +20,11 @@
   },
   "tasks": [
     {
+      "id": "005",
+      "task": "Bring every dependency of dev/spot/package.json with a newer version to its newest, katex held at 0.18.10, with dev/checks/typescript/bun.lock, the records taken in Chromium 159 taken again in the Chromium 160 that Playwright 1.66 ships, and plugins/spot/dist built from the source as dev/spot/README.md says.",
+      "kind": "code"
+    },
+    {
       "id": "003",
       "task": "Take each thread from the server into the store by reconcile, keyed by id, and keep the comment form the same component while it's open, only its place following the file's lines, each held by unit tests that the elements shown stay the same; plugins/spot/dist built, and spot's CHANGELOG says each in one Fixed line under Unreleased.",
       "kind": "code",
