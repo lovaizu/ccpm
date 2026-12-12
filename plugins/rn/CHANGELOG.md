@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.16.0] - 2026-12-11
+
+### Changed
+
+- rn leads your work as you would, judging each turn from your purpose rather than from its own steps, so the first part it hands you is whole, and each point you raise after that takes one quick fix.
 
 ### Fixed
 

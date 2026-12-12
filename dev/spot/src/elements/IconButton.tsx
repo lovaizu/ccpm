@@ -3,10 +3,12 @@
 import type { JSX } from "@solidjs/web";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
 import { createSignal, Show } from "solid-js";
+import Dot from "./Dot";
 
 /**
  * A button showing `children`, an icon, followed by `code` where given, a short word of the state
- * in use, such as `EN`, named by `label` to screen readers and in a tooltip. Where `raised` is
+ * in use, such as `EN`, named by `label` to screen readers and in a tooltip, and, where `unseen`
+ * is true, by the pink dot of a new answer, which `label` is to say too. Where `raised` is
  * true, it lies on the ground of what's raised, within an edge, so it reads over what it lies on.
  * `onClick` runs on a press, and a Promise it returns keeps the button dimmed, ignoring presses,
  * until it settles.
@@ -15,6 +17,7 @@ export default function IconButton(props: {
   label: string;
   code?: string;
   raised?: boolean;
+  unseen?: boolean;
   onClick: () => void | Promise<void>;
   children: JSX.Element;
 }) {
@@ -42,6 +45,9 @@ export default function IconButton(props: {
       >
         {props.children}
         <Show when={props.code}>{(code) => <span>{code()}</span>}</Show>
+        <Show when={props.unseen}>
+          <Dot />
+        </Show>
       </TooltipTrigger>
       <TooltipContent class="rounded-control text-small">{props.label}</TooltipContent>
     </Tooltip>

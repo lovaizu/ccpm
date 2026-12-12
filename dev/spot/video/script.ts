@@ -1,20 +1,8 @@
-// The comments and the reply of the walkthrough video, in the order the video sends them, and the
-// prompt that spot sends for each, as its mod writes it.
-import { routeOf } from "../../../plugins/spot/hooks/commands";
+// The comments and the reply of the walkthrough video, in the order the video sends them, each as
+// spot's page sends it, and when: the comments that the video sends without waiting go at once.
+import type { Message } from "../tests/e2e/case";
 
-/**
- * A comment or a reply of the video: its `name`, what spot's page sends with it, the file, its
- * lines, the cell of a table where it's on one, and what the user wrote, and whether it comes while
- * Claude Code is busy with the one before, as the video sends it without waiting.
- */
-export type Step = {
-  name: string;
-  command: "comment" | "reply";
-  params: Record<string, unknown>;
-  whileBusy?: boolean;
-};
-
-export const SCRIPT: Step[] = [
+export const SCRIPT: Message[] = [
   {
     name: "python",
     command: "comment",
@@ -24,6 +12,7 @@ export const SCRIPT: Step[] = [
       end: 7,
       comment: "Which Python does tidy need? The README doesn't say.",
     },
+    sent: "at once",
   },
   {
     name: "folder",
@@ -34,7 +23,7 @@ export const SCRIPT: Step[] = [
       end: 18,
       comment: "Does this work on a whole folder too?",
     },
-    whileBusy: true,
+    sent: "at once",
   },
   {
     name: "tabs",
@@ -50,7 +39,7 @@ export const SCRIPT: Step[] = [
       },
       comment: "Does it touch tabs in the middle of a line too?",
     },
-    whileBusy: true,
+    sent: "at once",
   },
   {
     name: "read",
@@ -61,17 +50,13 @@ export const SCRIPT: Step[] = [
       end: 60,
       comment: "Why read the whole file at once?",
     },
+    sent: "once done",
   },
   {
     name: "fix",
     command: "reply",
-    params: { path: "README.md", start: 7, end: 7, comment: "Fix it so." },
+    params: { comment: "Fix it so." },
+    to: "python",
+    sent: "once done",
   },
 ];
-
-/** Gives the prompt that spot sends for `step`, under the command's `id`. */
-export function promptOf(step: Step, id: string): string {
-  const route = routeOf(step.command);
-  if (route?.to !== "prompt") throw new Error(`spot sends no prompt for ${step.command}`);
-  return route.text(step.params, id);
-}

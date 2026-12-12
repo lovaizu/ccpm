@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { partOf } from "../../../../../src/features/file/htmlLines";
+import { partOf, spanOf } from "../../../../../src/features/file/htmlLines";
 import { markedHtml } from "../../../../../../../plugins/spot/server/marks";
 
 const LINES = [
@@ -87,4 +87,48 @@ test("Given a file whose lines end in CR LF, as spot's server marks it, when a p
   // The page reads each line without its line ending.
   const lines = ["<div>", "  <svg><g>x</g></svg>", "</div>"];
   expect(partOf(lines, source, [mark])).toEqual({ kind: "lines", range: { start: 2, end: 2 } });
+});
+
+test("Given a few words selected within a heading, when the lines of the selection are read, then they are the heading's line", () => {
+  expect(spanOf(LINES, DECK, ["5:5", "4:3"], ["5:5", "4:3"])).toEqual({
+    kind: "lines",
+    range: { start: 5, end: 5 },
+  });
+});
+
+test("Given a selection from a heading into the paragraph below it, when its lines are read, then they run from the heading's line to the paragraph's", () => {
+  expect(spanOf(LINES, DECK, ["5:5", "4:3"], ["6:5", "4:3"])).toEqual({
+    kind: "lines",
+    range: { start: 5, end: 6 },
+  });
+});
+
+test("Given a selection from a heading into text of the slide that holds it, when its lines are read, then they are the slide's", () => {
+  expect(spanOf(LINES, DECK, ["5:5", "4:3"], ["4:3"])).toEqual({
+    kind: "lines",
+    range: { start: 4, end: 7 },
+  });
+});
+
+test("Given a selection that starts in text that no element of the source holds and ends in a paragraph, when its lines are read, then they are the paragraph's", () => {
+  expect(spanOf(LINES, DECK, [], ["6:5", "4:3"])).toEqual({
+    kind: "lines",
+    range: { start: 6, end: 6 },
+  });
+});
+
+test("Given a selection that starts in a heading and ends in text that no element of the source holds, when its lines are read, then they are the heading's", () => {
+  expect(spanOf(LINES, DECK, ["5:5", "4:3"], [])).toEqual({
+    kind: "lines",
+    range: { start: 5, end: 5 },
+  });
+});
+
+test("Given a selection of text that no element of the source holds, when its lines are read, then it lies outside the source's elements", () => {
+  expect(spanOf(LINES, DECK, [], [])).toEqual({ kind: "outside" });
+});
+
+test("Given a line changed after the frame showed the deck, when a selection there is read, then the file changed", () => {
+  const now = LINES.with(5, "    <p>Two</p>");
+  expect(spanOf(now, DECK, ["5:5"], ["6:5"])).toEqual({ kind: "changed" });
 });

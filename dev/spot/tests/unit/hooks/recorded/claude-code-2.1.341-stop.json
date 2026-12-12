@@ -1,16 +1,7 @@
 {
  "claudeCode": "2.1.341",
- "how": "Recorded from four sessions of claude -p 2.1.341 with --model haiku, as spot's Stop was built, beside a mod of its own, loaded by --plugin-dir, that logged each turn.start, turn.complete, agent.spawn, agent.report and tool.call of Bash that reached it, with what next gave, and each call of $ that it made, with what came back. In the first, the main loop ran a Bash command of 41 seconds in the foreground, and the mod called $.turn.abort with the turn's id five seconds after the call started: the abort resolved with nothing, the turn completed with reason aborted, and the running command went on in the background, as the engine moves a running command there. In the second and third, the main loop handed a command of 90 seconds to a background subagent, and the mod called $.agent.call with TaskStop and the subagent's id as task_id fifteen seconds after the spawn, with no agentId, as the main conversation's call: the call gave the stop's result, the subagent's turn completed with reason aborted, and agent.report came with the status stopped. In the third, the mod also called $.turn.abort with the id of a turn of the main loop that had completed, which the engine refused. In the fourth, the mod called $.agent.call with TaskStop on the subagent as it reported, and again with the same id once it had stopped, as a second press of Stop before the report calls it: the second call resolved, not rejected, with the tool's error that the task was not running. Then curated: each call's value as the caller of $ gets it, the refused call's error by its name and message, and the name of the mod that made it put as spot, as the engine names the calling mod first; the stopped subagent's id put as that of agent.spawn, started of claude-code-2.1.334.json, as the subagent that spot's tests stop, and the turn's id as that of turn.start, a comment of spot's there.",
+ "how": "Recorded from three sessions of claude -p 2.1.341 with --model haiku, as spot's Stop was built, beside a mod of its own, loaded by --plugin-dir, that logged each turn.start, turn.complete, agent.spawn, agent.report and tool.call of Bash that reached it, with what next gave, and each call of $ that it made, with what came back. In the first and second, the main loop handed a command of 90 seconds to a background subagent, and the mod called $.agent.call with TaskStop and the subagent's id as task_id fifteen seconds after the spawn, with no agentId, as the main conversation's call: the call gave the stop's result, the subagent's turn completed with reason aborted, and agent.report came with the status stopped. In the third, the mod called $.agent.call with TaskStop on the subagent as it reported, and again with the same id once it had stopped, as a second press of Stop before the report calls it: the second call resolved, not rejected, with the tool's error that the task was not running. Then curated: each call's value as the caller of $ gets it, and the stopped subagent's id put as that of the subagent of claude-code-2.1.334.json.",
  "calls": {
-  "turn.abort, the running turn": {
-   "result": null
-  },
-  "turn.abort, a turn that ended": {
-   "error": {
-    "name": "HooksError",
-    "message": "spot: $.turn.abort: no turn is running (asked for a2e78a8d-3950-4f5c-bdd3-7453f0d101c0)"
-   }
-  },
   "agent.call, TaskStop of a background subagent": {
    "result": {
     "result": {

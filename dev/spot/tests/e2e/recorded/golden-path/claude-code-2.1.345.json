@@ -1,0 +1,107 @@
+{
+ "claudeCode": "2.1.345",
+ "model": "claude-opus-5-5",
+ "works": [
+  {
+   "name": "comment",
+   "agent": "a24bcab7b779b412e",
+   "asked": "A comment from spot's page on README.md, lines 5-9:\n\nWhich Python does tidy need? This section doesn't say.",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 2170,
+     "post": "/messages",
+     "body": {
+      "text": "Looking at what Python tidy needs and whether this section says it."
+     }
+    },
+    {
+     "after": 11037,
+     "post": "/messages",
+     "body": {
+      "questions": [
+       {
+        "question": "tidy doesn't set a Python version anywhere. Its pyproject.toml has no requires-python, and the code uses only basic standard library features that should work on any Python 3. Should I set a minimum and add it to this section?",
+        "header": "Python version",
+        "options": [
+         {
+          "label": "3.11 or later",
+          "description": "Add requires-python \">=3.11\" to pyproject.toml and say \"Python 3.11 or later\" here. 3.11 is the oldest Python still getting fixes."
+         },
+         {
+          "label": "3.8 or later",
+          "description": "Same change with \">=3.8\". This covers older systems, but those versions no longer get fixes and I haven't tested tidy on them."
+         },
+         {
+          "label": "Leave it unsaid",
+          "description": "Change nothing."
+         }
+        ],
+        "multiSelect": false,
+        "recommended": "3.11 or later"
+       }
+      ]
+     }
+    },
+    {
+     "after": 12524,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: which Python tidy needs, which the Installation section doesn't say, on README.md:5-9\nChanged: nothing\nOpen: user to pick on the card whether to set requires-python in pyproject.toml and state it in the README: 3.11 or later (recommended), 3.8 or later, or leave it unsaid"
+  },
+  {
+   "name": "reply",
+   "agent": "a24bcab7b779b412e",
+   "asked": "The user's reply in the thread:\n\nFix it so.",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 1905,
+     "post": "/messages",
+     "body": {
+      "text": "I'll go with the recommended option: Python 3.11 or later, stated in this section and in pyproject.toml."
+     }
+    },
+    {
+     "after": 5205,
+     "files": {
+      "README.md": "# tidy\n\ntidy trims the spaces at the ends of lines and the blank lines at the end of your text files.\n\n## Installation\n\ntidy needs Python 3.11 or later. Install it with pip:\n\n```console\npip install tidy\n```\n\n## Usage\n\nGive tidy the files to trim:\n\n```console\ntidy notes.txt\n```\n\n## Options\n\n| Option | What it does |\n| --- | --- |\n| `--check` | Lists the files that tidy would change, and changes none |\n| `--tabs` | Turns the tabs at the start of each line into four spaces |\n",
+      "pyproject.toml": "[project]\nname = \"tidy\"\nversion = \"0.1.0\"\ndescription = \"Trims the spaces at the ends of lines and the blank lines at the end of text files.\"\nrequires-python = \">=3.11\"\n\n[project.scripts]\ntidy = \"tidy.cli:main\"\n"
+     }
+    },
+    {
+     "after": 5205,
+     "post": "/messages",
+     "body": {
+      "text": "Done. The Installation section now says tidy needs Python 3.11 or later, and pyproject.toml now requires the same version, so pip won't install it on older Pythons."
+     }
+    },
+    {
+     "after": 8043,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: which Python tidy needs, which the Installation section doesn't say, on README.md:5-9\nChanged: required Python 3.11 or later in /tmp/claude-1000/s/612058908991/scratchpad/rec/golden/pyproject.toml and stated it in /tmp/claude-1000/s/612058908991/scratchpad/rec/golden/README.md in b694a46, pushed to main\nOpen: nothing"
+  }
+ ],
+ "how": "Recorded by dev/spot/tests/e2e/record.ts from claude -p 2.1.345 in one session, on tidy as dev/spot/video/demo.sh makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case golden-path of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation."
+}

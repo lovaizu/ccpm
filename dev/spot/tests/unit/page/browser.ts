@@ -2,9 +2,9 @@
 // that /spot:up gives with its token, imported before the page's modules, as they read the window
 // as they load; and the double of its fetch, which answers each request of the page with a reply
 // that spot's real server gave, from recorded/spot-server-0.1.0.json, for the HTML view from
-// recorded/spot-server-0.2.0-html-view.json, for the card for Claude Code's choices from
-// recorded/spot-server-0.2.0-choices.json, for the card for its permission requests from
-// recorded/spot-server-0.2.0-permissions.json, and for Stop in a thread from
+// recorded/spot-server-0.2.0-html-view.json, for the card for its permission requests from
+// recorded/spot-server-0.2.0-permissions.json, for the threads with the workers' states and
+// messages from recorded/spot-server-0.3.0-workers.json, and for Stop in a thread from
 // recorded/spot-server-0.2.0-stop.json, and fails as Chromium fails where the server has
 // stopped, from recorded/chromium-159.json, each file saying how it was recorded. A stream that
 // the server ends gives each recorded event, then ends, as the Streams Standard's reader of a body
@@ -14,10 +14,10 @@ import { afterEach } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import chromium from "./recorded/chromium-159.json";
 import server from "./recorded/spot-server-0.1.0.json";
-import choices from "./recorded/spot-server-0.2.0-choices.json";
 import htmlView from "./recorded/spot-server-0.2.0-html-view.json";
 import permissions from "./recorded/spot-server-0.2.0-permissions.json";
 import stop from "./recorded/spot-server-0.2.0-stop.json";
+import workers from "./recorded/spot-server-0.3.0-workers.json";
 
 /** The token of the address that the page is opened at. */
 export const TOKEN = "PM0mWATtMWrk8ORqrghs0A";
@@ -29,9 +29,9 @@ GlobalRegistrator.register({ url: PAGE });
 const replies = {
   ...server.replies,
   ...htmlView.replies,
-  ...choices.replies,
   ...permissions.replies,
   ...stop.replies,
+  ...workers.replies,
 };
 
 /** The name of a recorded reply of spot's server. */

@@ -5,7 +5,7 @@ import { createMemo, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import Tree from "../../elements/Tree";
 import { t } from "../../i18n/language";
-import { countsByPath, pathsWithUnseenAnswer } from "../../state/feedback";
+import { countsByPath, pathsWithUnseenMessage } from "../../state/feedback";
 import { foldersHolding } from "./folders";
 
 /**
@@ -26,7 +26,7 @@ export default function FileTree(props: {
   const counts = createMemo(() => countsByPath(props.onDiff));
   const marked = createMemo(() => foldersHolding(counts().keys()));
   const fresh = createMemo(() => {
-    const files = pathsWithUnseenAnswer(props.onDiff);
+    const files = pathsWithUnseenMessage(props.onDiff);
     return new Set([...files, ...foldersHolding(files)]);
   });
   return (

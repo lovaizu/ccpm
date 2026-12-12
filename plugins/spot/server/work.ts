@@ -17,8 +17,8 @@ export const WORK_FOLDER = ".spot";
 export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: string };
 
 /**
- * Where the user stands in the work, as the page tells it: the ids of the comments and replies
- * whose answers the user has seen, the path of the file picked, from the repository's top, the
+ * Where the user stands in the work, as the page tells it: the ids of the workers' messages that
+ * the user has seen, the path of the file picked, from the repository's top, the
  * card open in the lane of that file, whether a Markdown or an HTML file shows rendered, true or
  * absent, or as its source lines, false, and the mode, PR, `"pr"`, where the page shows the pull
  * request's diff, or absent where it shows the repository's files, Local.
@@ -42,11 +42,11 @@ function openOf(value: unknown): Open | undefined {
   if (isObject(value) && value.kind === "form" && value.range === undefined)
     return { kind: "form" };
   if (isObject(value) && value.kind === "form" && isLines(value.range)) {
-    const { start, end, cell } = value.range;
-    return { kind: "form", range: { start, end, ...(cell && { cell }) } };
+    const { start, end, cell, text } = value.range;
+    return { kind: "form", range: { start, end, ...(cell && { cell }), ...(text && { text }) } };
   }
   throw new WrongMessage(
-    'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, or left out where no card is open',
+    'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, and "text": <text> where it is on the text that the user selected on them, or left out where no card is open',
   );
 }
 
@@ -59,7 +59,7 @@ export function viewOf(value: unknown): View {
   if (!isObject(value)) throw new WrongMessage("a view must be a JSON object");
   const { seen, picked, rendered, mode } = value;
   if (!Array.isArray(seen) || !seen.every(isText)) {
-    throw new WrongMessage('a view\'s "seen" must be a list of the ids of comments and replies');
+    throw new WrongMessage('a view\'s "seen" must be a list of the ids of messages');
   }
   if (picked !== undefined && !isText(picked)) {
     throw new WrongMessage(
@@ -93,10 +93,6 @@ function workOf(value: unknown): Work {
   return { threads: value.threads, view: viewOf(value.view) };
 }
 
-/**
- * Gives the work kept in `folder`'s .spot/, or no thread and no answer seen where none is kept.
- * Throws Unreadable of kept.ts, naming the file and what to do, where it can't be read.
- */
 export function readWork(folder: string): Work {
   return (
     readKept(join(folder, WORK_FOLDER, "state.json"), workOf) ?? {

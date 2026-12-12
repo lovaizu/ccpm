@@ -1,21 +1,17 @@
 import { expect, jest, test } from "bun:test";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import {
-  askedOf,
-  choiceEndOf,
-  chosenOf,
   commandOf,
   endingOf,
-  handoffOf,
-  interimOf,
   isRefusal,
+  messageOf,
   objectOf,
   permissionAskedOf,
   permissionEndOf,
   permittedOf,
-  progressOf,
   Relay,
   resultOf,
+  stateOf,
 } from "../../../../../plugins/spot/server/relay";
 import { thrown } from "../thrown";
 
@@ -81,20 +77,6 @@ test("Given a result whose id is a number, when resultOf reads it, then it refus
   });
 });
 
-test("Given an answer, when endingOf reads it, then it gives the id and the answer", () => {
-  expect(endingOf('{"id":"c1","answer":"Done."}')).toEqual({
-    id: "c1",
-    ending: { answer: "Done." },
-  });
-});
-
-test("Given an interrupted turn, when endingOf reads it, then it gives the id and interrupted", () => {
-  expect(endingOf('{"id":"c1","interrupted":true}')).toEqual({
-    id: "c1",
-    ending: { interrupted: true },
-  });
-});
-
 test("Given a failure with spaces at its ends, when endingOf reads it, then it gives the id and why it failed without them", () => {
   expect(endingOf('{"id":"c1","failed":" spot: it failed. "}')).toEqual({
     id: "c1",
@@ -102,109 +84,75 @@ test("Given a failure with spaces at its ends, when endingOf reads it, then it g
   });
 });
 
-const ENDING =
-  'an answer must hold one of "answer", the text of Claude Code\'s answer, "interrupted": true, or "failed", the text of why the work failed';
+test("Given work that the user stopped, when endingOf reads it, then it gives the id and stopped", () => {
+  expect(endingOf('{"id":"c1","stopped":true}')).toEqual({ id: "c1", ending: { stopped: true } });
+});
 
-test("Given a failure of spaces alone, when endingOf reads it, then it refuses, naming the three forms", () => {
+const ENDING =
+  'an ending must hold one of "failed", the text of why the work failed, or "stopped": true';
+
+test("Given a failure of spaces alone, when endingOf reads it, then it refuses, naming the two forms", () => {
   expect(thrown(() => endingOf('{"id":"c1","failed":" "}'))).toEqual({
     type: WrongMessage,
     message: ENDING,
   });
 });
 
-test("Given a failure that is no text, when endingOf reads it, then it refuses, naming the three forms", () => {
+test("Given a failure that is no text, when endingOf reads it, then it refuses, naming the two forms", () => {
   expect(thrown(() => endingOf('{"id":"c1","failed":true}'))).toEqual({
     type: WrongMessage,
     message: ENDING,
   });
 });
 
-test("Given an answer that is no text, when endingOf reads it, then it refuses, naming the three forms", () => {
-  expect(thrown(() => endingOf('{"id":"c1","answer":1}'))).toEqual({
+test("Given neither a failure nor stopped, when endingOf reads it, then it refuses, naming the two forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1"}'))).toEqual({ type: WrongMessage, message: ENDING });
+});
+
+test("Given both a failure and stopped, when endingOf reads them, then it refuses, naming the two forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","failed":"b","stopped":true}'))).toEqual({
     type: WrongMessage,
     message: ENDING,
   });
 });
 
-test("Given neither an answer, interrupted, nor a failure, when endingOf reads it, then it refuses, naming the three forms", () => {
-  expect(thrown(() => endingOf('{"id":"c1"}'))).toEqual({
+test("Given stopped as false, when endingOf reads it, then it refuses, naming the two forms", () => {
+  expect(thrown(() => endingOf('{"id":"c1","stopped":false}'))).toEqual({
     type: WrongMessage,
     message: ENDING,
   });
 });
 
-test("Given both an answer and a failure, when endingOf reads them, then it refuses, naming the three forms", () => {
-  expect(thrown(() => endingOf('{"id":"c1","answer":"a","failed":"b"}'))).toEqual({
+test("Given an ending with no id, when endingOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => endingOf('{"stopped":true}'))).toEqual({
     type: WrongMessage,
-    message: ENDING,
+    message: "an ending's \"id\" must be a command's id",
   });
 });
 
-test("Given both an answer and interrupted, when endingOf reads them, then it refuses, naming the three forms", () => {
-  expect(thrown(() => endingOf('{"id":"c1","answer":"a","interrupted":true}'))).toEqual({
+test("Given the state waiting, when stateOf reads it, then it gives the id and waiting", () => {
+  expect(stateOf('{"id":"c1","state":"waiting"}')).toEqual({ id: "c1", state: "waiting" });
+});
+
+test("Given the state doing, when stateOf reads it, then it gives the id and doing", () => {
+  expect(stateOf('{"id":"c1","state":"doing"}')).toEqual({ id: "c1", state: "doing" });
+});
+
+test("Given the state done, when stateOf reads it, then it gives the id and done", () => {
+  expect(stateOf('{"id":"c1","state":"done"}')).toEqual({ id: "c1", state: "done" });
+});
+
+test("Given the state running, when stateOf reads it, then it refuses, naming the three states", () => {
+  expect(thrown(() => stateOf('{"id":"c1","state":"running"}'))).toEqual({
     type: WrongMessage,
-    message: ENDING,
+    message: 'a state\'s "state" must be "waiting", "doing", or "done"',
   });
 });
 
-test("Given interrupted as false, when endingOf reads it, then it refuses, naming the three forms", () => {
-  expect(thrown(() => endingOf('{"id":"c1","interrupted":false}'))).toEqual({
+test("Given a state with no id, when stateOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => stateOf('{"state":"doing"}'))).toEqual({
     type: WrongMessage,
-    message: ENDING,
-  });
-});
-
-test("Given an answer with no id, when endingOf reads it, then it refuses, naming the id", () => {
-  expect(thrown(() => endingOf('{"answer":"a"}'))).toEqual({
-    type: WrongMessage,
-    message: "an answer's \"id\" must be a command's id",
-  });
-});
-
-test("Given the step waiting, when progressOf reads it, then it gives the id and waiting", () => {
-  expect(progressOf('{"id":"c1","progress":"waiting"}')).toEqual({ id: "c1", progress: "waiting" });
-});
-
-test("Given the step running, when progressOf reads it, then it gives the id and running", () => {
-  expect(progressOf('{"id":"c1","progress":"running"}')).toEqual({ id: "c1", progress: "running" });
-});
-
-test("Given the step taken, when progressOf reads it, then it refuses, naming the mod's two steps", () => {
-  expect(thrown(() => progressOf('{"id":"c1","progress":"taken"}'))).toEqual({
-    type: WrongMessage,
-    message: 'a step\'s "progress" must be "waiting" or "running"',
-  });
-});
-
-test("Given a quick word with spaces at its ends, when interimOf reads it, then it gives the id and the word without them", () => {
-  expect(interimOf('{"id":"c1","interim":"  Busy.\\n"}')).toEqual({ id: "c1", interim: "Busy." });
-});
-
-test("Given a quick word of spaces alone, when interimOf reads it, then it refuses, naming its text", () => {
-  expect(thrown(() => interimOf('{"id":"c1","interim":"  "}'))).toEqual({
-    type: WrongMessage,
-    message: 'a quick word\'s "interim" must be its text',
-  });
-});
-
-test("Given a quick word that is no text, when interimOf reads it, then it refuses, naming its text", () => {
-  expect(thrown(() => interimOf('{"id":"c1","interim":1}'))).toEqual({
-    type: WrongMessage,
-    message: 'a quick word\'s "interim" must be its text',
-  });
-});
-
-test("Given a handoff with spaces at its ends, when handoffOf reads it, then it gives the id and the note without them", () => {
-  expect(handoffOf('{"id":"c1","handoff":" Handed on. "}')).toEqual({
-    id: "c1",
-    handoff: "Handed on.",
-  });
-});
-
-test("Given a handoff of no text, when handoffOf reads it, then it refuses, naming its text", () => {
-  expect(thrown(() => handoffOf('{"id":"c1","handoff":""}'))).toEqual({
-    type: WrongMessage,
-    message: 'a handoff\'s "handoff" must be the text that Claude Code handed the comment on with',
+    message: "a state's \"id\" must be a command's id",
   });
 });
 
@@ -213,50 +161,66 @@ const COLOR = {
   header: "Color",
   options: [{ label: "Blue", description: "A cool, calm color." }],
   multiSelect: false,
+  recommended: "Blue",
 };
 
-test("Given a question under an id, when askedOf reads it, then it gives the id and the questions", () => {
-  expect(askedOf(JSON.stringify({ id: "c1", questions: [COLOR] }))).toEqual({
+const MESSAGE =
+  'a message must hold one of "text", the words that the worker wrote, or "questions", its card';
+
+test("Given a worker's words with spaces at their ends, when messageOf reads them, then it gives the id and the words without them", () => {
+  expect(messageOf('{"id":"c1","text":"  Looking at it.\\n"}')).toEqual({
     id: "c1",
-    questions: [COLOR],
+    message: { text: "Looking at it." },
   });
 });
 
-test("Given a question with no id, when askedOf reads it, then it refuses, naming the id", () => {
-  expect(thrown(() => askedOf(JSON.stringify({ questions: [COLOR] })))).toEqual({
-    type: WrongMessage,
-    message: "a question's \"id\" must be a command's id",
+test("Given a card under an id, when messageOf reads it, then it gives the id and the questions", () => {
+  expect(messageOf(JSON.stringify({ id: "c1", questions: [COLOR] }))).toEqual({
+    id: "c1",
+    message: { questions: [COLOR] },
   });
 });
 
-// A card's id and its answers, as the mod and the page send them.
-const ANSWERED = { id: "c1", answers: { [COLOR.question]: "Blue" } };
-
-test("Given a card's end with answers, when choiceEndOf reads it, then it gives the id and the answers", () => {
-  expect(choiceEndOf(JSON.stringify(ANSWERED))).toEqual(ANSWERED);
-});
-
-test("Given a card's end with no answers, when choiceEndOf reads it, then it gives the id alone", () => {
-  expect(choiceEndOf(JSON.stringify({ id: "c1" }))).toEqual({ id: "c1" });
-});
-
-test("Given a card's end whose answers are a list, when choiceEndOf reads it, then it refuses, naming the answers' form", () => {
-  expect(thrown(() => choiceEndOf(JSON.stringify({ id: "c1", answers: ["Blue"] })))).toEqual({
+test("Given a card whose question recommends no option of its own, when messageOf reads it, then it refuses, naming the card's form", () => {
+  expect(
+    thrown(() =>
+      messageOf(JSON.stringify({ id: "c1", questions: [{ ...COLOR, recommended: "Red" }] })),
+    ),
+  ).toEqual({
     type: WrongMessage,
     message:
-      "an ended card's \"answers\" must be an object that maps each question's text to its answer's text",
+      'a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more',
   });
 });
 
-test("Given a page's answer to a card, when chosenOf reads it, then it gives the id and the answers", () => {
-  expect(chosenOf(JSON.stringify(ANSWERED))).toEqual(ANSWERED);
+test("Given words of spaces alone, when messageOf reads them, then it refuses, naming the two forms", () => {
+  expect(thrown(() => messageOf('{"id":"c1","text":"  "}'))).toEqual({
+    type: WrongMessage,
+    message: MESSAGE,
+  });
 });
 
-test("Given a page's answer to a card with no answers, when chosenOf reads it, then it refuses, naming the answers' form", () => {
-  expect(thrown(() => chosenOf(JSON.stringify({ id: "c1" })))).toEqual({
+test("Given words that are no text, when messageOf reads them, then it refuses, naming the two forms", () => {
+  expect(thrown(() => messageOf('{"id":"c1","text":1}'))).toEqual({
     type: WrongMessage,
-    message:
-      "a choice's \"answers\" must be an object that maps each question's text to its answer's text",
+    message: MESSAGE,
+  });
+});
+
+test("Given neither words nor a card, when messageOf reads it, then it refuses, naming the two forms", () => {
+  expect(thrown(() => messageOf('{"id":"c1"}'))).toEqual({ type: WrongMessage, message: MESSAGE });
+});
+
+test("Given both words and a card, when messageOf reads them, then it refuses, naming the two forms", () => {
+  expect(
+    thrown(() => messageOf(JSON.stringify({ id: "c1", text: "Which?", questions: [COLOR] }))),
+  ).toEqual({ type: WrongMessage, message: MESSAGE });
+});
+
+test("Given a message with no id, when messageOf reads it, then it refuses, naming the id", () => {
+  expect(thrown(() => messageOf('{"text":"Looking."}'))).toEqual({
+    type: WrongMessage,
+    message: "a message's \"id\" must be a command's id",
   });
 });
 

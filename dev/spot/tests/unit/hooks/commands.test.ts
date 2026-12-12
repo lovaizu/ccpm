@@ -1,14 +1,14 @@
 import { expect, test } from "bun:test";
-import { idOfPrompt, reportText, routeOf } from "../../../../../plugins/spot/hooks/commands";
+import { routeOf, type Asked } from "../../../../../plugins/spot/hooks/commands";
 import { translatedOf, translateRequest } from "../../../../../plugins/spot/hooks/translate";
 import { thrown } from "../thrown";
 
 const ID = "16327cd5-aec0-48d6-8720-7627ac96265f";
 
-function promptOf(command: string, params: Record<string, unknown>): string {
+function workOf(command: string, params: Record<string, unknown>): Asked {
   const route = routeOf(command);
-  if (route?.to !== "prompt") throw new Error(`${command} goes to no prompt`);
-  return route.text(params, ID);
+  if (route?.to !== "worker") throw new Error(`${command} goes to no worker`);
+  return route.work(params, ID);
 }
 
 test("Given the scripts' commands, when their routes are read, then each runs its script", () => {
@@ -50,185 +50,141 @@ test("Given a name of Object's own, when its route is read, then there is none",
   expect(routeOf("toString")).toBeUndefined();
 });
 
-test("Given a comment on one line, when its prompt is made, then it names the file, the line and the id, then the comment without its spaces at either end", () => {
+test("Given a comment on one line, when its work is made, then its prompt names the file and the line, then the comment without its spaces at either end, under its id, its thread's, and its file", () => {
   expect(
-    promptOf("comment", {
+    workOf("comment", {
       path: "README.md",
       start: 3,
       end: 3,
       comment: " Why does this line say 41? ",
     }),
-  ).toBe(`A comment from spot on README.md, line 3 (${ID}):\n\nWhy does this line say 41?`);
+  ).toEqual({
+    id: ID,
+    thread: ID,
+    path: "README.md",
+    prompt: "A comment from spot's page on README.md, line 3:\n\nWhy does this line say 41?",
+  });
 });
+
+function promptOf(params: Record<string, unknown>): unknown {
+  return (workOf("comment", params) as { prompt: string }).prompt;
+}
 
 test("Given a comment on removed lines of the pull request's diff, when its prompt is made, then it names the file, the lines on the old side, and that they're of the pull request's diff", () => {
   expect(
-    promptOf("comment", {
-      path: "a.ts",
-      diff: true,
-      start: 3,
-      end: 4,
-      side: "old",
-      comment: "Why?",
-    }),
+    promptOf({ path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" }),
   ).toBe(
-    `A comment from spot on a.ts, lines 3-4 of the old side of the pull request's diff (${ID}):\n\nWhy?`,
+    "A comment from spot's page on a.ts, lines 3-4 of the old side of the pull request's diff:\n\nWhy?",
+  );
+});
+
+test("Given a comment on an added line of the pull request's diff, when its prompt is made, then it names the line on the new side, and that it's of the pull request's diff", () => {
+  expect(
+    promptOf({ path: "a.ts", diff: true, start: 7, end: 7, side: "new", comment: "Yes" }),
+  ).toBe(
+    "A comment from spot's page on a.ts, line 7 of the new side of the pull request's diff:\n\nYes",
   );
 });
 
 test("Given a comment on a whole file of the pull request's diff, when its prompt is made, then it names the file and that it's in the pull request's diff", () => {
-  expect(promptOf("comment", { path: "a.ts", diff: true, comment: "Split it." })).toBe(
-    `A comment from spot on a.ts in the pull request's diff (${ID}):\n\nSplit it.`,
+  expect(promptOf({ path: "a.ts", diff: true, comment: "Split it." })).toBe(
+    "A comment from spot's page on a.ts in the pull request's diff:\n\nSplit it.",
   );
-});
-
-test("Given a reply on an added line of the pull request's diff, when its prompt is made, then it names the line on the new side, and that it's of the pull request's diff", () => {
-  expect(
-    promptOf("reply", {
-      path: "a.ts",
-      diff: true,
-      start: 7,
-      end: 7,
-      side: "new",
-      earlier: [{ comment: "Why?" }],
-      comment: "Yes",
-    }),
-  ).toBe(
-    `A reply from spot on a.ts, line 7 of the new side of the pull request's diff (${ID}):\n\nYes\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhy?\n</comment>`,
-  );
-});
-
-// What a reply's thread holds before it: a comment with its answer, then a reply that has none.
-const EARLIER = [{ comment: "Why 41?", answer: "Shall I make it 42?" }, { comment: "Wait." }];
-
-test("Given a reply on lines, when its prompt is made, then it names the lines as a range, then the reply, then the thread before it, oldest first, each answer after its comment", () => {
-  expect(
-    promptOf("reply", { path: "calc.py", start: 1, end: 2, earlier: EARLIER, comment: "Yes" }),
-  ).toBe(
-    `A reply from spot on calc.py, lines 1-2 (${ID}):\n\nYes\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhy 41?\n</comment>\n\n<answer>\nShall I make it 42?\n</answer>\n\n<comment>\nWait.\n</comment>`,
-  );
-});
-
-const EARLIER_REFUSED =
-  'a reply\'s "earlier" must be the comments and replies before it in its thread, oldest first, each { "comment": <text>, "answer"?: <text> }';
-
-test("Given a reply with no thread before it, when its prompt is made, then it refuses, naming what earlier takes", () => {
-  expect(thrown(() => promptOf("reply", { path: "a.md", comment: "Yes" }))).toEqual({
-    type: Error,
-    message: EARLIER_REFUSED,
-  });
-});
-
-test("Given a reply whose thread before it is empty, when its prompt is made, then it refuses, naming what earlier takes", () => {
-  expect(thrown(() => promptOf("reply", { path: "a.md", earlier: [], comment: "Yes" }))).toEqual({
-    type: Error,
-    message: EARLIER_REFUSED,
-  });
-});
-
-test("Given a reply whose thread before it holds an answer that is no text, when its prompt is made, then it refuses, naming what earlier takes", () => {
-  const earlier = [{ comment: "Why?", answer: 1 }];
-  expect(thrown(() => promptOf("reply", { path: "a.md", earlier, comment: "Yes" }))).toEqual({
-    type: Error,
-    message: EARLIER_REFUSED,
-  });
-});
-
-test("Given a reply whose thread before it holds what is no comment, when its prompt is made, then it refuses, naming what earlier takes", () => {
-  expect(
-    thrown(() => promptOf("reply", { path: "a.md", earlier: ["Why?"], comment: "Yes" })),
-  ).toEqual({ type: Error, message: EARLIER_REFUSED });
 });
 
 test("Given a comment on the whole file, when its prompt is made, then it names the file alone", () => {
-  expect(promptOf("comment", { path: "calc.py", comment: "Docs?" })).toBe(
-    `A comment from spot on calc.py (${ID}):\n\nDocs?`,
+  expect(promptOf({ path: "calc.py", comment: "Docs?" })).toBe(
+    "A comment from spot's page on calc.py:\n\nDocs?",
   );
 });
 
 test("Given a comment on a cell whose header has text, when its prompt is made, then it names the cell by its column's header and its text, as JSON quotes them", () => {
   const cell = { column: 2, header: 'Ro"le', text: "Owner" };
-  expect(promptOf("comment", { path: "a.md", start: 4, end: 4, cell, comment: "Who?" })).toBe(
-    `A comment from spot on a.md, line 4, the cell in the column "Ro\\"le" that reads "Owner" (${ID}):\n\nWho?`,
+  expect(promptOf({ path: "a.md", start: 4, end: 4, cell, comment: "Who?" })).toBe(
+    'A comment from spot\'s page on a.md, line 4, the cell in the column "Ro\\"le" that reads "Owner":\n\nWho?',
   );
 });
 
 test("Given a comment on an empty cell whose header is empty, when its prompt is made, then it names the empty cell by its column's number", () => {
   const cell = { column: 3, header: "", text: "" };
-  expect(promptOf("comment", { path: "a.md", start: 4, end: 4, cell, comment: "Fill?" })).toBe(
-    `A comment from spot on a.md, line 4, the empty cell in column 3 (${ID}):\n\nFill?`,
+  expect(promptOf({ path: "a.md", start: 4, end: 4, cell, comment: "Fill?" })).toBe(
+    "A comment from spot's page on a.md, line 4, the empty cell in column 3:\n\nFill?",
   );
 });
 
-test("Given a question on no file, when its prompt is made, then it names no file", () => {
-  expect(promptOf("comment", { comment: " Where to start? " })).toBe(
-    `A comment from spot (${ID}):\n\nWhere to start?`,
+test("Given a comment on lines with the text selected on them, when its prompt is made, then its first line names the file and the lines, then the selected text, then the comment", () => {
+  expect(
+    promptOf({ path: "a.md", start: 3, end: 4, text: "the words\nover lines", comment: "Why?" }),
+  ).toBe(
+    "A comment from spot's page on a.md, lines 3-4:\n\nThe text that the user selected on them:\n\n<selected>\nthe words\nover lines\n</selected>\n\nWhy?",
   );
 });
 
-test("Given a reply to a question on no file, when its prompt is made, then it names no file, then the reply, then the thread before it", () => {
-  expect(promptOf("reply", { earlier: [{ comment: "Where to start?" }], comment: "And?" })).toBe(
-    `A reply from spot (${ID}):\n\nAnd?\n\nThe thread that this reply follows reads so far, oldest first:\n\n<comment>\nWhere to start?\n</comment>`,
-  );
+test("Given a comment on no file, when its work is made, then its prompt names no file, and it has no file", () => {
+  expect(workOf("comment", { comment: " Where to start? " })).toEqual({
+    id: ID,
+    thread: ID,
+    prompt: "A comment from spot's page:\n\nWhere to start?",
+  });
 });
 
-test("Given a comment on lines with no path, when its prompt is made, then it refuses, naming the path", () => {
-  expect(thrown(() => promptOf("comment", { start: 1, end: 2, comment: "x" }))).toEqual({
+test("Given a reply on lines of a file, when its work is made, then it carries the user's words alone, under its id, its thread's, and its file", () => {
+  expect(
+    workOf("reply", {
+      path: "calc.py",
+      start: 1,
+      end: 2,
+      text: "def add",
+      thread: "t1",
+      comment: " Yes ",
+    }),
+  ).toEqual({
+    id: ID,
+    thread: "t1",
+    path: "calc.py",
+    reply: "The user's reply in the thread:\n\nYes",
+  });
+});
+
+test("Given a reply to a comment on no file, when its work is made, then it has no file", () => {
+  expect(workOf("reply", { thread: "t1", comment: "And?" })).toEqual({
+    id: ID,
+    thread: "t1",
+    reply: "The user's reply in the thread:\n\nAnd?",
+  });
+});
+
+test("Given a reply that names no thread, when its work is made, then it refuses, naming the thread", () => {
+  expect(thrown(() => workOf("reply", { path: "a.md", comment: "Yes" }))).toEqual({
+    type: Error,
+    message: 'a reply\'s "thread" must be the id of its thread',
+  });
+});
+
+test("Given a comment on lines with no path, when its work is made, then it refuses, naming the path", () => {
+  expect(thrown(() => workOf("comment", { start: 1, end: 2, comment: "x" }))).toEqual({
     type: Error,
     message: "a comment's \"path\" must be the path of a file from the repository's top",
   });
 });
 
-test("Given a reply with an empty path, when its prompt is made, then it refuses, naming the reply's path", () => {
-  expect(thrown(() => promptOf("reply", { path: "", comment: "x" }))).toEqual({
+test("Given a reply with an empty path, when its work is made, then it refuses, naming the reply's path", () => {
+  expect(thrown(() => workOf("reply", { path: "", thread: "t1", comment: "x" }))).toEqual({
     type: Error,
     message: "a reply's \"path\" must be the path of a file from the repository's top",
   });
 });
 
-test("Given a comment of spaces alone, when its prompt is made, then it refuses, naming the comment", () => {
-  expect(thrown(() => promptOf("comment", { path: "a.md", comment: "  " }))).toEqual({
+test("Given a comment of spaces alone, when its work is made, then it refuses, naming the comment", () => {
+  expect(thrown(() => workOf("comment", { path: "a.md", comment: "  " }))).toEqual({
     type: Error,
     message: 'a comment\'s "comment" must be the text that the user wrote',
   });
 });
 
-test("Given a reply whose comment is no text, when its prompt is made, then it refuses, naming the reply's comment", () => {
-  expect(thrown(() => promptOf("reply", { path: "a.md", comment: 1 }))).toEqual({
+test("Given a reply whose comment is no text, when its work is made, then it refuses, naming the reply's comment", () => {
+  expect(thrown(() => workOf("reply", { path: "a.md", thread: "t1", comment: 1 }))).toEqual({
     type: Error,
     message: 'a reply\'s "comment" must be the text that the user wrote',
   });
-});
-
-test("Given the text of a turn that a comment of spot's started, when its id is read, then it is the comment's", () => {
-  const text = `The spot plugin sent a message:\nA comment from spot on README.md, line 3 (${ID}):\n\nWhy?`;
-  expect(idOfPrompt(text)).toBe(ID);
-});
-
-test("Given the text of a turn that a reply of spot's started, when its id is read, then it is the reply's", () => {
-  expect(idOfPrompt(`A reply from spot on a.md (${ID}):\n\nAnd?`)).toBe(ID);
-});
-
-test("Given the text of a turn that a question of spot's on no file started, when its id is read, then it is the question's", () => {
-  expect(idOfPrompt(`A comment from spot (${ID}):\n\nWhere to start?`)).toBe(ID);
-});
-
-test("Given the text of a turn that a comment of spot's on the pull request's diff started, when its id is read, then it is the comment's", () => {
-  const text = `A comment from spot on a.ts, lines 3-4 of the old side of the pull request's diff (${ID}):\n\nWhy?`;
-  expect(idOfPrompt(text)).toBe(ID);
-});
-
-test("Given the text of the user's own prompt, when its id is read, then there is none", () => {
-  expect(idOfPrompt("Reply with the word ok only.")).toBeUndefined();
-});
-
-test("Given a subagent's report on a comment, when the mod writes its prompt, then it names the comment's id and holds the report, then the comment", () => {
-  const comment = `A comment from spot on a.md, line 2 (${ID}):\n\nWhy?`;
-  expect(reportText(ID, comment, "Because.")).toBe(
-    `A subagent's report on a comment from spot (${ID}):\n\n<report>\nBecause.\n</report>\n\nThe comment that it works on:\n\n<comment>\n${comment}\n</comment>`,
-  );
-});
-
-test("Given the text of a turn that a subagent's report on a comment started, when its id is read, then it is the comment's", () => {
-  expect(idOfPrompt(reportText(ID, "Why?", "Because."))).toBe(ID);
 });

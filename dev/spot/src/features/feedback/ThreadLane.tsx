@@ -12,11 +12,12 @@ import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
 import Lane from "../../elements/Lane";
 import PaneHeader from "../../elements/PaneHeader";
 import { t } from "../../i18n/language";
-import { hasUnseenAnswer, resolveAll, type Thread } from "../../state/feedback";
+import { hasUnseenMessage, resolveAll, stateOfThread, type Thread } from "../../state/feedback";
 import { showError } from "../../state/notices";
 import { anchorOf, cardsOf, groupsOf, threadsOf } from "./cards";
 import { beyondOf, type View } from "./edges";
 import { nameOf } from "./place";
+import StateLabel from "./StateLabel";
 import ThreadChat from "./ThreadChat";
 
 function Row(props: { thread: Thread }) {
@@ -28,12 +29,15 @@ function Row(props: { thread: Thread }) {
       <span class="min-w-0 flex-1 truncate font-normal text-ink-muted">
         {props.thread.exchanges[0]?.comment}
       </span>
-      <Show when={hasUnseenAnswer(props.thread)}>
+      <Show when={hasUnseenMessage(props.thread)}>
         <span class="flex shrink-0 items-center gap-1 font-semibold text-spot">
           <Dot />
           {t("lane.newAnswer")}
         </span>
       </Show>
+      <span class="shrink-0 font-normal">
+        <StateLabel state={stateOfThread(props.thread)} />
+      </span>
     </span>
   );
 }
@@ -61,6 +65,7 @@ function Edge(props: {
   side: keyof typeof EDGE_PLACES;
   ref: (element: HTMLDivElement) => void;
   count: number;
+  unseen: boolean;
   label: string;
   onClick: () => void;
   children: JSX.Element;
@@ -77,7 +82,13 @@ function Edge(props: {
     >
       <Show when={props.count > 0}>
         <div class={["absolute inset-x-0 flex justify-center", EDGE_PLACES[props.side].arrow]}>
-          <IconButton raised label={props.label} code={String(props.count)} onClick={props.onClick}>
+          <IconButton
+            raised
+            label={props.label}
+            code={String(props.count)}
+            unseen={props.unseen}
+            onClick={props.onClick}
+          >
             {props.children}
           </IconButton>
         </div>
@@ -140,7 +151,7 @@ export default function ThreadLane(props: {
       window.removeEventListener("resize", measure);
     };
   });
-  const beyond = createMemo(() => beyondOf(groups(), view()));
+  const beyond = createMemo(() => beyondOf(groups(), view(), hasUnseenMessage));
   // The box of each element's card, by its key, to scroll to.
   const boxes = new Map<string, HTMLElement>();
   const reach = (group: { key: string; threads: Thread[] } | undefined) => {
@@ -181,7 +192,8 @@ export default function ThreadLane(props: {
         side="top"
         ref={(element) => (topEdge = element)}
         count={beyond().above.count}
-        label={t("lane.above", beyond().above.count)}
+        unseen={beyond().above.unseen}
+        label={t("lane.above", beyond().above.count, beyond().above.unseen)}
         onClick={() => reach(beyond().above.nearest)}
       >
         <ArrowUp />
@@ -222,7 +234,8 @@ export default function ThreadLane(props: {
         side="bottom"
         ref={(element) => (bottomEdge = element)}
         count={beyond().below.count}
-        label={t("lane.below", beyond().below.count)}
+        unseen={beyond().below.unseen}
+        label={t("lane.below", beyond().below.count, beyond().below.unseen)}
         onClick={() => reach(beyond().below.nearest)}
       >
         <ArrowDown />

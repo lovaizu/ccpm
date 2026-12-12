@@ -1,7 +1,7 @@
-// How the user picks a part of an HTML file shown on spot's page, and keeps their place in it as the
-// page shows the file again. spot's server puts this script first into the file, so that it runs in
-// the file's frame before the file's own. The messages it trades with the page are in the page's
-// features/file/htmlPicker.ts.
+// How the user picks a part of an HTML file shown on spot's page, or selects text in it, and keeps
+// their place in it as the page shows the file again. spot's server puts this script first into the
+// file, so that it runs in the file's frame before the file's own. The messages it trades with the
+// page are in the page's features/file/htmlPicker.ts.
 //
 // It runs as it stands, by no module, so it names nothing outside itself.
 (() => {
@@ -198,10 +198,75 @@
     );
   }
 
+  const marksOf = (node: Node): string[] => {
+    const marks: string[] = [];
+    for (let element = node.parentElement; element; element = element.parentElement) {
+      const mark = element.getAttribute(MARK);
+      if (mark !== null) marks.push(mark);
+    }
+    return marks;
+  };
+
+  // White space alone doesn't count, as a triple click ends the selection where the next block
+  // starts.
+  const textsIn = (range: Range): Text[] => {
+    const walker = document.createTreeWalker(document, NodeFilter.SHOW_TEXT);
+    const texts: Text[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!range.intersectsNode(node)) continue;
+      const text = node as Text;
+      const end = text === range.endContainer ? range.endOffset : text.length;
+      const start = text === range.startContainer ? range.startOffset : 0;
+      if (text.data.slice(start, end).trim() !== "") texts.push(text);
+    }
+    return texts;
+  };
+
+  const selectedRange = (): Range | undefined => {
+    const selection = getSelection();
+    return selection?.rangeCount ? selection.getRangeAt(0) : undefined;
+  };
+  // A browser gives a new range for each selection that the user makes, and the same one while the
+  // selection stands, so the click that ends a selection finds another range, and a later click with
+  // it standing, such as on a slide's Next button, finds the same one and tells nothing.
+  let rangeBefore: Range | undefined;
+  window.addEventListener(
+    "pointerdown",
+    () => {
+      rangeBefore = selectedRange();
+    },
+    true,
+  );
+
+  const tellSelected = (click: MouseEvent) => {
+    const selection = getSelection();
+    if (selection?.isCollapsed !== false) return;
+    const [first, ...rest] = textsIn(selection.getRangeAt(0));
+    if (first === undefined) return;
+    const last = rest.at(-1) ?? first;
+    window.parent.postMessage(
+      {
+        spot: "selected",
+        first: marksOf(first),
+        last: marksOf(last),
+        text: selection.toString().trim(),
+        shown,
+        x: click.clientX,
+        y: click.clientY,
+      },
+      "*",
+    );
+  };
+
   window.addEventListener(
     "click",
     (event) => {
-      if (!pointing) return;
+      if (!pointing) {
+        const range = selectedRange();
+        if (range !== rangeBefore) tellSelected(event);
+        rangeBefore = range;
+        return;
+      }
       hold(event);
       const marks = partsOf(event).map((part) => part.mark);
       setPointing(false);

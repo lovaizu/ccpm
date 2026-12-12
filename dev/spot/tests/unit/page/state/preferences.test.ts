@@ -4,17 +4,26 @@ import { createRoot, flush } from "solid-js";
 import { language } from "../../../../src/i18n/language";
 import {
   keepWidth,
+  nextModel,
   nextScheme,
   restorePreferences,
   scheme,
   useLanguage,
+  useModel,
   useScheme,
   widthOf,
 } from "../../../../src/state/preferences";
 import { thrown } from "../../thrown";
 
 test("Given preferences that aren't any, when the page takes them, then it refuses, saying it can't read them", () => {
-  const bad = [null, { scheme: "sepia" }, { language: "fr" }, { files: "200" }, { lane: "300" }];
+  const bad = [
+    null,
+    { scheme: "sepia" },
+    { language: "fr" },
+    { files: "200" },
+    { lane: "300" },
+    { model: "session" },
+  ];
   expect(bad.map((value) => thrown(() => restorePreferences(value)))).toEqual(
     bad.map(() => ({
       type: Error,
@@ -80,6 +89,52 @@ test("Given English, when the user turns the language and picks a width in the s
   restorePreferences({});
 });
 
+test("Given the workers' model the server kept, when the page takes it, then the page shows Haiku in use", () => {
+  restorePreferences({ model: "haiku" });
+  flush();
+  const [inUse] = useModel();
+  const shown = inUse();
+  restorePreferences({});
+  expect(shown).toBe("haiku");
+});
+
+test("Given no workers' model kept, when the page takes the preferences, then the page shows the session's model in use", () => {
+  restorePreferences({});
+  flush();
+  const [inUse] = useModel();
+  expect(inUse()).toBe("session");
+});
+
+test("Given each workers' model, when the next is asked, then Opus follows the session's, Sonnet Opus, Haiku Sonnet, and the session's Haiku", () => {
+  expect([
+    nextModel("session"),
+    nextModel("opus"),
+    nextModel("sonnet"),
+    nextModel("haiku"),
+  ]).toEqual(["opus", "sonnet", "haiku", "session"]);
+});
+
+test.each([
+  ["the session's model", "opus", '{"language":"ja","model":"opus"}', { language: "ja" }],
+  ["Haiku", "session", '{"language":"ja"}', { language: "ja", model: "haiku" }],
+] as const)(
+  "Given %s for the workers, when the user turns it, then the page shows %s and the server keeps %s",
+  async (_name, next, body, kept) => {
+    restorePreferences(kept);
+    asked.length = 0;
+    reply("PUT /api/preferences");
+    const [inUse, turn] = useModel();
+    turn();
+    flush();
+    await settle();
+    expect([inUse(), asked.map((each) => [each.path, each.body])]).toEqual([
+      next,
+      [["/api/preferences", body]],
+    ]);
+    restorePreferences({});
+  },
+);
+
 test("Given a restored page, when the server refuses a preference, then the user is told why", async () => {
   restorePreferences({});
   reply("PUT /api/view, refused");
@@ -88,6 +143,6 @@ test("Given a restored page, when the server refuses a preference, then the user
   expect((await notices()).at(-1)).toEqual({
     type: "error",
     title:
-      'spot: the server returned 400: spot: a view\'s "seen" must be a list of the ids of comments and replies',
+      'spot: the server returned 400: spot: a view\'s "seen" must be a list of the ids of messages',
   });
 });
