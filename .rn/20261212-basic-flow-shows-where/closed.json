@@ -72,6 +72,15 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Make rn's best practices and prompts under plugins/rn name dev/rn/architecture.md's kind of document the architecture, not the design or the parts' design, leaving the software design and the test design their names, and make rn's rules say that rn, speaking Japanese, calls it アーキテクチャ文書 and never 設計書.",
+      "kind": "prompt",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }

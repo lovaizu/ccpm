@@ -21,14 +21,6 @@
   },
   "tasks": [
     {
-      "id": "013",
-      "task": "Make rn's best practices and prompts under plugins/rn name dev/rn/architecture.md's kind of document the architecture, not the design or the parts' design, leaving the software design and the test design their names, and make rn's rules say that rn, speaking Japanese, calls it アーキテクチャ文書 and never 設計書.",
-      "kind": "prompt",
-      "evaluated": 2,
-      "next": "orchestrator",
-      "entry": "02-content"
-    },
-    {
       "id": "009",
       "task": "Make the skeleton of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles: each module's opening and each interface, with bodies that fail.",
       "kind": "software-design",
