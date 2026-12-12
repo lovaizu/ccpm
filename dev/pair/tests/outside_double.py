@@ -1,8 +1,9 @@
-"""The doubles of herdr and claude that sessions' unit cases put on the PATH in their place, as the
-plugin guide's Each result of a double from a record says. Each answer is one call's record in
-recorded/, of herdr 0.9.5 and Claude Code 2.1.346. herdr's double makes and removes the worktree
-with git, as herdr does, and gives the record with its path put as the worktree it made. A case
-picks the record of a call by `answer`, and reads the calls that came by `calls`."""
+"""The doubles of herdr, claude, and gh that the unit cases of sessions and ci put on the PATH in
+their place, as the plugin guide's Each result of a double from a record says. Each answer is one
+call's record in recorded/, of herdr 0.9.5, Claude Code 2.1.346, and gh 2.106.1. herdr's double
+makes and removes the worktree with git, as herdr does, and gives the record with its path put as
+the worktree it made. A case picks the record of a call by `answer`, and reads the calls that came
+by `calls`."""
 
 from __future__ import annotations
 
@@ -17,7 +18,11 @@ from pair_files import SCRIPTS
 
 RECORDED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recorded")
 FOLDER = "PAIR_OUTSIDE_DOUBLE"
-RECORDS = {"herdr": "herdr-0.9.5.json", "claude": "claude-code-2.1.346.json"}
+RECORDS = {
+    "herdr": "herdr-0.9.5.json",
+    "claude": "claude-code-2.1.346.json",
+    "gh": "gh-2.106.1.json",
+}
 # The paths that the records hold, which the double puts as those of the case.
 HERDR_WORKTREE = "/home/kiyo/.herdr/worktrees/shop/12-invoice-csv"
 SESSION_ID = "ae3a82bb-780c-474b-af11-072f7ddbf921"
@@ -39,6 +44,8 @@ _DEFAULTS = {
     "claude stop": "stop",
     "claude rm": "rm",
     "claude --resume": "--resume --bg, once stopped",
+    "gh pr list": "pr list",
+    "gh api rate_limit": "api rate_limit",
 }
 
 

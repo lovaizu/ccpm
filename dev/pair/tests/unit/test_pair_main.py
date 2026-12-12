@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from typing import Any
 
 import pytest
+from ci.command import USAGE as CI
 from pair_files import SCRIPTS, TOP
 from records.command import USAGE as RECORDS
 from sessions.command import USAGE as SESSIONS
@@ -30,9 +31,11 @@ def _run(
     return ran.returncode, ran.stdout, ran.stderr
 
 
-@pytest.mark.parametrize(("script", "usage"), [("records", RECORDS), ("sessions", SESSIONS)])
+@pytest.mark.parametrize(
+    ("script", "usage"), [("records", RECORDS), ("sessions", SESSIONS), ("ci", CI)]
+)
 def test_each_script_run_with_no_arguments_exits_2_with_its_usage(script: str, usage: str):
-    """Given one of pair's scripts, records or sessions
+    """Given one of pair's scripts, records, sessions, or ci
     When python3 runs its folder from the repository's top with no arguments and nothing on stdin
     Then it exits 2, having written nothing on stdout and its command module's usage on stderr"""
     assert _run(script) == (2, "", usage)
