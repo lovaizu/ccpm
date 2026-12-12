@@ -16,6 +16,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "dev/pair/architecture.md: a piece moves to another computer while pair still runs on the first, with one session on one computer.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

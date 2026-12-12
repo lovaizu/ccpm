@@ -169,7 +169,7 @@ Strategies:
 - sessions (script)\
   Holds how a session runs on this computer, with herdr where the user has it and with Claude Code
   alone where they don't: how it's started, given a word, and stopped, how its worktree is made
-  and removed, and each notice until pair reads it.
+  and removed, each notice until pair reads it, and which conversation of pair runs here.
 - notice (hook)\
   Makes each turn's start and end of a piece's session known, on every run, so that no piece waits
   unseen.
@@ -301,6 +301,11 @@ sequenceDiagram
   O->>U: where each piece stopped, and what waits on the user [P1.3]
   Note over U,R: Later, in a new conversation, on this computer or another
   U->>O: /pair:up [S1]
+  O->>N: takes this computer for this conversation of pair (Computer) [P2.4]
+  opt another conversation of pair runs on this computer [P2.4]
+    N-->>O: refuses, naming it [P2.4]
+    O->>U: to go on in that conversation, or to close it first [P1.3]
+  end
   O->>K: brings the private repository on this computer up to date (Private repository) [P2.3]
   opt the repository that the setting names can't be reached [P2.1]
     K-->>O: refuses, saying what stops it [P2.1]
@@ -322,17 +327,27 @@ sequenceDiagram
         U->>O: answers [S1]
         O->>N: keeps where the repository lies on this computer (Repository) [P2.3]
       end
-      O->>K: records the piece as run on this computer (Piece of work) [P2.4]
-      O->>N: makes its worktree here from its branch (Session) [P4.1]
-      O->>N: starts a session there with rn's pick-up as its user's input (Session) [P5.1]
+      O->>K: records the piece as run on this computer, sent to GitHub at once (Piece of work) [P2.4]
+      alt GitHub's record says another computer took it first [P2.4]
+        K-->>O: refuses, naming that computer [P2.4]
+        O->>U: that it goes on there [P1.3]
+      else GitHub takes the record [P2.4]
+        O->>N: makes its worktree here from its branch (Session) [P4.1]
+        O->>N: starts a session there with rn's pick-up as its user's input (Session) [P5.1]
+      end
     else its session runs on another computer [P2.4]
       alt its record says it waits on its user, all it made pushed [P2.5]
         O->>U: whether to move it here [P2.5]
         U->>O: answers [P2.5]
         opt move it here [P2.5]
-          O->>K: records the piece as run on this computer (Piece of work) [P2.4]
-          O->>N: makes its worktree here from its branch (Session) [P4.1]
-          O->>N: starts a session there with rn's pick-up as its user's input (Session) [P5.1]
+          O->>K: records the piece as run on this computer, sent to GitHub at once (Piece of work) [P2.4]
+          alt GitHub's record no longer says it waits on its user with all it made pushed [P2.4]
+            K-->>O: refuses, as the piece went on there [P2.4]
+            O->>U: that it goes on there [P1.3]
+          else GitHub takes the record [P2.4]
+            O->>N: makes its worktree here from its branch (Session) [P4.1]
+            O->>N: starts a session there with rn's pick-up as its user's input (Session) [P5.1]
+          end
         end
       else it still works there, or holds what isn't pushed [P2.5]
         O->>U: that it goes on there, and can move once it waits on them with all it made pushed [P1.3]
@@ -341,6 +356,25 @@ sequenceDiagram
   end
   O->>N: waits on the notices of this computer (Notice) [P4.2]
   O->>U: where each piece stands, and what waits on the user [P1.3]
+  Note over U,R: Meanwhile, on the computer that a piece left, where a conversation of pair may still run
+  O->>N: gives the piece's session a word as its user's input (Session) [P5.1]
+  R-->>H: starts its turn [P4.2]
+  H->>N: has the start known (Session) [P4.2]
+  N->>K: records that the piece works on this computer, sent to GitHub at once (Piece of work) [P2.4]
+  alt GitHub's record says the piece runs on another computer [P2.4]
+    K-->>N: refuses [P2.4]
+    N-->>H: refuses [P2.4]
+    H-->>R: refuses the turn [P2.4]
+    N-->>O: the notice that the piece moved (Notice) [P2.4]
+    O->>N: stops the session (Session) [P2.4]
+    O->>N: removes its worktree (Session) [P4.6]
+  else GitHub can't be reached [P2.4]
+    K-->>N: refuses [P2.4]
+    N-->>H: refuses [P2.4]
+    H-->>R: refuses the turn [P2.4]
+    N-->>O: the notice that GitHub can't be reached (Notice) [P2.4]
+    O->>U: that the piece waits until GitHub can be reached [P1.3]
+  end
 ```
 
 Strategies:
@@ -352,10 +386,30 @@ Strategies:
 - A conversation that ends without `/pair:dn` leaving each session running, its notices kept on
   the computer for the next conversation of pair. [P4.2]\
   Intent: closing a window costs no piece its run, and loses no notice.
-- A session left on one computer after its piece moved to another stopped, and its worktree
-  removed, by the next start of pair on the first computer. [P2.4, P4.6]\
-  Intent: the piece runs in one place, and nothing of it stays on the computer it left, while the
-  move needs nothing done on the computer that the user is away from.
+- Each record that a piece runs on a computer, and each turn's start in a piece's session, sent to
+  GitHub at once, and refused when the record that GitHub holds says that another computer took
+  the piece, or, for a move, that the piece no longer waits on its user with all it made pushed. A
+  turn's start that can't reach GitHub is refused too. This departs from the records script's
+  strategy of a write that can't be sent sent with the next one. [P2.4, P2.5]\
+  Intent: when a move and a word on the computer that the piece left come at once, GitHub takes
+  whichever reaches it first and refuses the other. One session alone then works on the piece, even
+  while a conversation of pair still runs on the computer that the piece left.\
+  Over: the record kept on the computer and sent with the next write, as another computer would
+  then move a piece whose session still works; the moving computer telling the first to stop the
+  session, as the first may be off, and the move would wait on it.
+- A session left on a computer after its piece moved stopped, and its worktree removed, by the
+  conversation of pair there once its turn is refused, or by the next start of pair there where
+  none runs. [P2.4, P4.6]\
+  Intent: nothing of the piece stays on the computer it left, while the move needs nothing done on
+  the computer that the user is away from.
+- One conversation of pair on a computer at a time, `/pair:up` refused while another runs there,
+  and a conversation that ended, by `/pair:dn` or by its window closed, holding the computer no
+  longer. [P2.4, P1.2]\
+  Intent: each notice of the computer reaches one conversation, so no two answer it, and none starts
+  a second session for a piece that another already runs.\
+  Over: the notices shared among the conversations, each taken by the first that reads it, as each
+  conversation would still start sessions at its start, and the user would talk with two partners
+  about the same pieces.
 - A piece moved only while its record says that it waits on its user with all it made pushed.
   [P2.5]\
   Intent: the piece goes on from all it made, and its session on the other computer, which waits on
@@ -416,7 +470,7 @@ sequenceDiagram
     end
     R-->>H: starts its next turn [P4.2]
     H->>N: has the start known (Session) [P4.2]
-    N->>K: records that the piece works (Piece of work) [P2.2]
+    N->>K: records that the piece works on this computer, refused as S1 shows if it moved (Piece of work) [P2.4]
     O->>N: waits on the notices of this computer (Notice) [P4.2]
   end
   opt the user calls the piece off, at any point [P1.4]
@@ -552,8 +606,8 @@ Strategies:
   set up.\
   Over: a folder that the user picks, as it's one more thing to keep on each computer, and one that
   no part of pair finds by itself.
-- The notices, the sessions that run on the computer, and where each repository lies on it kept in
-  pair's data folder. [P4.2, P2.3]\
+- The notices, the sessions that run on the computer, the conversation of pair that runs there, and
+  where each repository lies on it kept in pair's data folder. [P4.2, P2.3]\
   Intent: what holds for one computer alone outlasts each conversation and each update, and stays
   out of the private repository.
 - Each piece's session in a pane of herdr where the user has it, and a background session of
@@ -593,7 +647,7 @@ dev/pair/                             what only pair's developers use
 <pair's data folder>/                 what pair keeps on each computer, outlasting its updates
 ├── private/                          the clone of the private repository
 ├── notices/                          each notice not yet read
-└── computer.json                     the sessions on this computer, and where each repository lies on it
+└── computer.json                     the sessions on this computer, its conversation of pair, and where each repository lies on it
 
 <private repository>/                 the user's own, private, on GitHub, cloned into pair's data folder on each computer
 ├── knowledge/                        what the user taught pair

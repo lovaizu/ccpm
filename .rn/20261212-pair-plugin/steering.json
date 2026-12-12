@@ -29,14 +29,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "dev/pair/architecture.md: a piece moves to another computer while pair still runs on the first, with one session on one computer.",
-      "kind": "architecture",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #228.",
