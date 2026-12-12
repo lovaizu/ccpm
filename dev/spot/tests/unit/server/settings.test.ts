@@ -15,6 +15,7 @@ const ENV = {
   SPOT_PORT: "4100",
   SPOT_SOCKET: "/tmp/spot/abcd1234.sock",
   SPOT_DATA: "/home/u/.claude/plugins/data/spot",
+  SPOT_WORKING: "",
 };
 
 test("Given every setting as the mod gives them, when settingsOf reads them, then it gives each, the port as a number", () => {
@@ -24,6 +25,7 @@ test("Given every setting as the mod gives them, when settingsOf reads them, the
     ports: [4100],
     socket: "/tmp/spot/abcd1234.sock",
     data: "/home/u/.claude/plugins/data/spot",
+    working: [],
   });
 });
 
@@ -139,6 +141,10 @@ test("Given a relative data folder, when settingsOf reads it, then it refuses, n
     type: WrongSetting,
     message: 'SPOT_DATA must be an absolute path, not "data"',
   });
+});
+
+test("Given two works that the mod still runs, when settingsOf reads SPOT_WORKING, then it gives their ids in order", () => {
+  expect(settingsOf({ ...ENV, SPOT_WORKING: "c1,r2" }).working).toEqual(["c1", "r2"]);
 });
 
 test("Given the server on 127.0.0.1, when pageHostOf names its host, then it is that address and the port", () => {

@@ -329,6 +329,13 @@ sequenceDiagram
 - **`claude --resume` starts the server again on the same address and port, with the same
   token.** A page left open links to the server again.\
   Over: a new token, which the open page would carry no longer.
+- **While no server runs, the mod keeps each message, state, and ending that goes to the page, and
+  passes the next server of the session the ids of the works that still run, as
+  `SPOT_WORKING`.** A comment's work goes on across `/spot:dn` and `/spot:up`, and the page shows
+  what the work wrote meanwhile and how it ended, so the user doesn't send the comment again. A
+  work that the session lost, as by `claude --resume`, still shows as failed, as nothing runs it.\
+  Over: failing each work that the last server left under way, which showed a work that succeeded
+  as failed.
 - **The server listens on the loopback address, and on every address only where the session's
   environment says that it runs inside a Docker Sandbox.** Only there does port publishing need
   it. To learn whether the user published the port, the server answers the mod's probe with a

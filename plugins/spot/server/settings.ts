@@ -23,6 +23,8 @@ export type Settings = {
   socket: string;
   /** spot's data folder, where the user's preferences are kept. */
   data: string;
+  /** The comments and replies whose work the mod still runs, from the server before. */
+  working: string[];
 };
 
 /**
@@ -64,7 +66,9 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
   const data = required(env, "SPOT_DATA");
   if (!isAbsolute(data))
     throw new WrongSetting(`SPOT_DATA must be an absolute path, not "${data}"`);
-  return { token, address, ports: portsToTry(port), socket, data };
+  const listed = env.SPOT_WORKING ?? "";
+  const working = listed === "" ? [] : listed.split(",");
+  return { token, address, ports: portsToTry(port), socket, data, working };
 }
 
 /**
