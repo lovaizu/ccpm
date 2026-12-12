@@ -19,7 +19,7 @@ held tests bun dev/spot/tests/coverage/report.ts "$scratch/spot"
 
 # The report of spot's E2E test decides whether its cases held, as dev/spot/tests/e2e/README.md
 # says, so it runs whether or not Playwright passed, to say which Then failed and where its record
-# shows it.
-SPOT_E2E_RECORDS="$scratch/e2e" dev/spot/node_modules/.bin/playwright test \
-  -c dev/spot/tests/e2e || :
-bun dev/spot/tests/e2e/report.ts "$scratch/e2e"
+# shows it. CI names a folder of its own, so that it keeps the records of a run that failed.
+export SPOT_E2E_RECORDS="${SPOT_E2E_RECORDS:-$scratch/e2e}"
+dev/spot/node_modules/.bin/playwright test -c dev/spot/tests/e2e || :
+bun dev/spot/tests/e2e/report.ts "$SPOT_E2E_RECORDS"
