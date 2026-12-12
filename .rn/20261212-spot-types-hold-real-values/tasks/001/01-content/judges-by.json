@@ -1,0 +1,72 @@
+{
+ "what": "Maintainers, people or AI agents, change what the code does and know that every behavior its specification asks for still holds, as the code holds only those behaviors, and whoever runs the code can fix a wrong input from outside.",
+ "critical_success_factors": [
+  {
+   "what": "The maintainer finds the one place where a change belongs.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Module opening",
+     "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?"
+    },
+    {
+     "id": "N2",
+     "about": "Interface",
+     "what": "Does each name that a module offers tell its caller how to call it by its name and its types, with no doc comment except for the purpose, the intent, the reason for a choice, a policy, or a unit or a base that the name can't carry?"
+    },
+    {
+     "id": "N3",
+     "about": "Interface, Body",
+     "what": "Does each behavior of the code trace to a case of its specification, which is what was agreed for the part?"
+    },
+    {
+     "id": "N4",
+     "about": "Body, Tests",
+     "what": "Does each comment in the code hold only the purpose, the intent, the reason for a choice, a policy, or, in a doc comment, a unit or a base that the name can't carry, which stay true as the code changes?"
+    }
+   ]
+  },
+  {
+   "what": "The tests show whether every behavior still holds.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "Tests",
+     "what": "Does each case of the specification, its edges and refusals included, have one test whose name says the case?"
+    },
+    {
+     "id": "N6",
+     "about": "Interface, Tests",
+     "what": "Do the tests call the code only as its callers do, through its interfaces?"
+    },
+    {
+     "id": "N7",
+     "about": "Body, Tests",
+     "what": "Does each test assert the whole result of its case, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?"
+    },
+    {
+     "id": "N8",
+     "about": "Manifest, Tests",
+     "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?"
+    }
+   ]
+  },
+  {
+   "what": "Whoever runs the code can fix a wrong input from outside.",
+   "necessary_conditions": [
+    {
+     "id": "N9",
+     "about": "Body",
+     "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A developer of spot can trust each type in its code: the type checker, not an assertion, vouches for each value, data from outside the code is known to have its type where it comes in, and a change that would weaken this is stopped before it reaches a pull request.",
+ "solution": "Data from outside the code is checked where it comes in by a valibot schema, its type derived from the schema; no `as` but `as const`, no `any`, and no `!` remain in spot's code; and Oxlint stops each new one.",
+ "assumptions": [
+  "Data of a wrong shape fails where it comes in, saying what came.",
+  "spot works for its users as before.",
+  "A new `as`, `any`, or `!` in spot's code fails the repository's checks."
+ ]
+}

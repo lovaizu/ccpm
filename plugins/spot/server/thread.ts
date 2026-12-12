@@ -1,65 +1,134 @@
 // The form of a thread of feedback, and its check. The server, which keeps it, and the page, which
-// reads it, import it, so it uses only what JavaScript itself has.
-import { isQuestions, type Question } from "./choice";
-import { isObject, isText, WrongMessage } from "./message";
-import { isPermission, type Permission } from "./permission";
+// reads it, import it, so it uses only what JavaScript and the plugin's own files have.
+import * as v from "../packages/valibot.js";
+import { Questions, questionsIn } from "./choice";
+import { JsonObject, parsed, Text, Words, WrongMessage } from "./message";
+import { PERMISSION } from "./permission";
 
 // In the order that a comment or reply goes on, as it never goes back.
 export const STATES = ["waiting", "doing", "done"] as const;
-export type State = (typeof STATES)[number];
 
-export function isState(value: unknown): value is State {
-  return STATES.includes(value as never);
-}
+export const State = v.picklist(STATES);
+
+export type State = v.InferOutput<typeof State>;
 
 export type Ending = { failed: string } | { stopped: true };
 
-export type Said = { text: string } | { questions: Question[] };
+export type Said = { text: string } | { questions: v.InferOutput<typeof Questions> };
 
-export type Message = { id: string } & Said;
+const OnlyWords = v.object({ text: Words(), questions: v.optional(v.undefined()) });
+
+const WordsOrCard = JsonObject({
+  text: v.optional(v.unknown()),
+  questions: v.optional(v.unknown()),
+});
+
+export function saidIn(value: unknown, message: string): Said {
+  const { text, questions } = parsed(WordsOrCard, value, message);
+  if (questions !== undefined && text === undefined) return { questions: questionsIn(questions) };
+  return { text: parsed(OnlyWords, value, message).text };
+}
+
+const LINE =
+  'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file';
+const SIDE =
+  'a comment\'s "side" must be "old" for removed lines of the pull request\'s diff or "new" for its other lines, or left out for lines of a file';
+const SELECTED =
+  'a comment\'s "text" must be the text that the user selected on its lines, not empty, or left out';
+const CELL =
+  'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> } on one line, "start" and "end" the same, or left out';
+
+const line = (message?: string) =>
+  v.pipe(v.number(message), v.integer(message), v.minValue(1, message));
 
 /** A cell of a table in a rendered Markdown file, its texts as the page shows them. */
-export type Cell = {
+const Cell = JsonObject({
   /** Counted from 1. */
-  column: number;
-  header: string;
-  text: string;
-};
+  column: line(),
+  header: v.string(),
+  text: v.string(),
+});
 
-/**
- * The side of the pull request's diff that lines are on: `old`, the file where the branch left the
- * pull request's base branch, which removed lines are counted on; `new`, the file in the working
- * tree, which every other line of the diff is counted on.
- */
-const SIDES = ["old", "new"] as const;
-export type Side = (typeof SIDES)[number];
+export type Cell = v.InferOutput<typeof Cell>;
 
 /**
  * The lines a thread is on: with `side`, where they're lines of the pull request's diff, counted on
- * that side; with `cell`, where it's on one cell of the table's row that its one line holds.
+ * that side, `old`, the file where the branch left the pull request's base branch, which removed
+ * lines are counted on, or `new`, the file in the working tree, which every other line of the diff
+ * is counted on; with `cell`, where it's on one cell of the table's row that its one line holds.
  */
-export type Lines = {
-  /** Counted from 1. */
-  start: number;
-  /** Counted from 1. */
-  end: number;
-  side?: Side;
-  cell?: Cell;
-  text?: string;
-};
+export const Lines = v.pipe(
+  JsonObject(
+    {
+      /** Counted from 1. */
+      start: line(LINE),
+      /** Counted from 1. */
+      end: line(LINE),
+      side: v.optional(v.picklist(["old", "new"], SIDE)),
+      text: v.optional(Text(SELECTED)),
+      cell: v.optional(v.message(Cell, CELL)),
+    },
+    LINE,
+  ),
+  v.check(
+    ({ start, end }) => end >= start,
+    'a comment\'s "end" must be no line before its "start"',
+  ),
+  // A cell lies on one line, its row's.
+  v.check(({ start, end, cell }) => cell === undefined || start === end, CELL),
+);
+
+export type Lines = v.InferOutput<typeof Lines>;
+
+export function linesIn(params: Record<string, unknown>): Lines | undefined {
+  const { start, end, side, cell, text } = params;
+  if ([start, end, side, cell, text].every((param) => param === undefined)) return undefined;
+  return parsed(Lines, params);
+}
+
+const Diff = JsonObject({
+  diff: v.optional(
+    v.literal(
+      true,
+      "a comment's \"diff\" must be true for a comment on the pull request's diff, or left out for one on a file as it stands",
+    ),
+  ),
+});
+
+export function onDiffIn(params: Record<string, unknown>, lines: Lines | undefined): boolean {
+  const onDiff = parsed(Diff, params).diff === true;
+  if (lines !== undefined && (lines.side !== undefined) !== onDiff) {
+    throw new WrongMessage(
+      'a comment on lines of the pull request\'s diff must have "diff" true and the "side" of its lines, and a comment on lines of a file neither',
+    );
+  }
+  return onDiff;
+}
+
+// A message holds its text or its card, never both.
+const Message = v.union([
+  v.strictObject({ id: Text(), text: v.string() }),
+  v.strictObject({ id: Text(), questions: Questions }),
+]);
+
+const count = v.pipe(v.number(), v.integer(), v.minValue(0));
 
 // `after` keeps where the card came among its worker's messages, which a list of its own loses.
-type PermissionCard = Permission & { after: number };
+const PermissionCard = JsonObject({ ...PERMISSION, after: count });
 
-export type Exchange = {
-  id: string;
-  comment: string;
-  state: State;
-  messages?: Message[];
-  permissions?: PermissionCard[];
-  failed?: string;
-  stopped?: true;
+const EXCHANGE = {
+  id: Text(),
+  comment: v.string(),
+  state: State,
+  messages: v.optional(v.array(Message)),
+  permissions: v.optional(v.array(PermissionCard)),
+  failed: v.optional(v.string()),
+  stopped: v.optional(v.literal(true)),
 };
+
+const Exchange = JsonObject(EXCHANGE);
+
+export type Exchange = v.InferOutput<typeof Exchange>;
 
 // The page may stop work that is still to come or under way.
 export function isWorking(exchange: Exchange): boolean {
@@ -71,6 +140,24 @@ export function isUnfinished(exchange: Exchange): boolean {
   return exchange.stopped === true || exchange.failed !== undefined;
 }
 
+const threadOf = <TExchange extends v.GenericSchema<unknown, Exchange>>(exchange: TExchange) =>
+  v.pipe(
+    JsonObject({
+      id: Text(),
+      path: v.optional(Text()),
+      diff: v.optional(v.literal(true)),
+      lines: v.optional(Lines),
+      exchanges: v.array(exchange),
+    }),
+    // Lines lie in a file.
+    v.check(({ path, lines }) => path !== undefined || lines === undefined),
+    // A diff is of a file, and lines on it lie on a side of it, as lines of a file lie on none.
+    v.check(({ path, diff }) => diff === undefined || path !== undefined),
+    v.check(
+      ({ diff, lines }) => lines === undefined || (lines.side !== undefined) === (diff === true),
+    ),
+  );
+
 /**
  * A thread on the lines `lines` of the file at `path`, from the repository's top, or on the whole
  * file where `lines` is absent, or a question on no file where `path` is absent too. With `diff`,
@@ -78,164 +165,35 @@ export function isUnfinished(exchange: Exchange): boolean {
  * on the file as it stands, its lines on no side. Its id is the id of the command of the comment
  * that opened it.
  */
-export type Thread = {
-  id: string;
-  path?: string;
-  diff?: true;
-  lines?: Lines;
-  exchanges: Exchange[];
-};
+const Thread = threadOf(Exchange);
 
-function isLine(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1;
-}
+export type Thread = v.InferOutput<typeof Thread>;
 
-function isCell(value: unknown): value is Cell {
-  return (
-    isObject(value) &&
-    isLine(value.column) &&
-    typeof value.header === "string" &&
-    typeof value.text === "string"
-  );
-}
-
-// A cell lies on one line, its row's.
-function holdsCell(start: number, end: number): boolean {
-  return start === end;
-}
-
-function isSideOrNone(value: unknown): value is Side | undefined {
-  return value === undefined || SIDES.includes(value as never);
-}
-
-export function isLines(value: unknown): value is Lines {
-  return (
-    isObject(value) &&
-    isLine(value.start) &&
-    isLine(value.end) &&
-    value.end >= value.start &&
-    isSideOrNone(value.side) &&
-    (value.text === undefined || isText(value.text)) &&
-    (value.cell === undefined || (isCell(value.cell) && holdsCell(value.start, value.end)))
-  );
-}
-
-export function linesIn(params: Record<string, unknown>): Lines | undefined {
-  const { start, end, side, cell, text } = params;
-  if ([start, end, side, cell, text].every((param) => param === undefined)) return undefined;
-  if (!isLine(start) || !isLine(end)) {
-    throw new WrongMessage(
-      'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file',
-    );
-  }
-  if (end < start) throw new WrongMessage('a comment\'s "end" must be no line before its "start"');
-  if (!isSideOrNone(side)) {
-    throw new WrongMessage(
-      'a comment\'s "side" must be "old" for removed lines of the pull request\'s diff or "new" for its other lines, or left out for lines of a file',
-    );
-  }
-  if (text !== undefined && !isText(text)) {
-    throw new WrongMessage(
-      'a comment\'s "text" must be the text that the user selected on its lines, not empty, or left out',
-    );
-  }
-  const lines: Lines = {
-    start,
-    end,
-    ...(side !== undefined && { side }),
-    ...(text !== undefined && { text }),
-  };
-  if (cell === undefined) return lines;
-  if (!isCell(cell) || !holdsCell(start, end)) {
-    throw new WrongMessage(
-      'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> } on one line, "start" and "end" the same, or left out',
-    );
-  }
-  return { ...lines, cell: { column: cell.column, header: cell.header, text: cell.text } };
-}
-
-export function onDiffIn(params: Record<string, unknown>, lines: Lines | undefined): boolean {
-  const { diff } = params;
-  if (diff !== undefined && diff !== true) {
-    throw new WrongMessage(
-      "a comment's \"diff\" must be true for a comment on the pull request's diff, or left out for one on a file as it stands",
-    );
-  }
-  const onDiff = diff === true;
-  if (lines !== undefined && (lines.side !== undefined) !== onDiff) {
-    throw new WrongMessage(
-      'a comment on lines of the pull request\'s diff must have "diff" true and the "side" of its lines, and a comment on lines of a file neither',
-    );
-  }
-  return onDiff;
-}
-
-function holdsDiff(value: Record<string, unknown>): boolean {
-  const lines = value.lines as Lines | undefined;
-  if (value.diff === undefined) return lines?.side === undefined;
-  return (
-    value.diff === true &&
-    value.path !== undefined &&
-    (lines === undefined || lines.side !== undefined)
-  );
-}
-
-function isMessage(value: unknown): value is Message {
-  return (
-    isObject(value) &&
-    isText(value.id) &&
-    (value.questions === undefined
-      ? typeof value.text === "string"
-      : value.text === undefined && isQuestions(value.questions))
-  );
+export function isThread(value: unknown): value is Thread {
+  return v.is(Thread, value);
 }
 
 // The answer that spot 0.3.0 kept takes the exchange's id, so that the view's ids of what the user
 // had seen still name it.
-function takeFormOfSpot030(value: Record<string, unknown>): void {
-  if (value.state !== undefined) return;
-  const { progress, answer, interrupted } = value;
-  for (const field of ["progress", "interim", "handoff", "choices", "answer", "interrupted"]) {
-    delete value[field];
-  }
-  value.state = progress === undefined ? "done" : "doing";
-  if (isText(answer)) value.messages = [{ id: value.id, text: answer }];
-  if (interrupted === true) value.stopped = true;
-}
+const ExchangeOfSpot030 = v.pipe(
+  JsonObject({
+    id: Text(),
+    comment: v.string(),
+    state: v.optional(v.undefined()),
+    progress: v.optional(v.unknown()),
+    answer: v.optional(v.unknown()),
+    interrupted: v.optional(v.unknown()),
+    failed: v.optional(v.string()),
+  }),
+  v.transform(({ id, comment, progress, answer, interrupted, failed }): Exchange => ({
+    id,
+    comment,
+    state: progress === undefined ? "done" : "doing",
+    ...(typeof answer === "string" && answer !== "" && { messages: [{ id, text: answer }] }),
+    ...(failed !== undefined && { failed }),
+    ...(interrupted === true && { stopped: true }),
+  })),
+);
 
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0;
-}
-
-function isPermissionCard(value: unknown): value is PermissionCard {
-  return isObject(value) && isCount(value.after) && isPermission(value);
-}
-
-function isExchange(value: unknown): value is Exchange {
-  if (isObject(value)) takeFormOfSpot030(value);
-  return (
-    isObject(value) &&
-    isText(value.id) &&
-    typeof value.comment === "string" &&
-    isState(value.state) &&
-    (value.messages === undefined ||
-      (Array.isArray(value.messages) && value.messages.every(isMessage))) &&
-    (value.permissions === undefined ||
-      (Array.isArray(value.permissions) && value.permissions.every(isPermissionCard))) &&
-    (value.failed === undefined || typeof value.failed === "string") &&
-    (value.stopped === undefined || value.stopped === true)
-  );
-}
-
-/** Takes what spot 0.3.0 kept into this form, so that the threads it kept still read. */
-export function isThread(value: unknown): value is Thread {
-  return (
-    isObject(value) &&
-    isText(value.id) &&
-    (value.path === undefined ? value.lines === undefined : isText(value.path)) &&
-    (value.lines === undefined || isLines(value.lines)) &&
-    holdsDiff(value) &&
-    Array.isArray(value.exchanges) &&
-    value.exchanges.every(isExchange)
-  );
-}
+/** A thread as the server keeps it, which takes what spot 0.3.0 kept into this form. */
+export const KeptThread = threadOf(v.union([Exchange, ExchangeOfSpot030]));

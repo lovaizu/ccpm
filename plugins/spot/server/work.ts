@@ -2,9 +2,10 @@
 // on where the user left off, and its form on disk.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as v from "../packages/valibot.js";
 import { readKept, writeKept } from "./kept";
-import { isObject, isText, WrongMessage } from "./message";
-import { isLines, isThread, type Lines, type Thread } from "./thread";
+import { JsonObject, parsed, Text } from "./message";
+import { KeptThread, Lines, type Thread } from "./thread";
 
 export const WORK_FOLDER = ".spot";
 
@@ -12,7 +13,17 @@ export const WORK_FOLDER = ".spot";
  * The card open in the lane: the comment form's, on `range` or on the whole file where `range` is
  * absent, or the thread `id`'s.
  */
-export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: string };
+const Open = v.union([
+  JsonObject({ kind: v.literal("form"), range: v.optional(Lines) }),
+  JsonObject({ kind: v.literal("thread"), id: Text() }),
+]);
+
+export type Open = v.InferOutput<typeof Open>;
+
+const OPEN =
+  'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, and "text": <text> where it is on the text that the user selected on them, or left out where no card is open';
+
+const SEEN = 'a view\'s "seen" must be a list of the ids of messages';
 
 /**
  * Where the user stands in the work, as the page tells it: the ids of the workers' messages that
@@ -21,68 +32,46 @@ export type Open = { kind: "form"; range?: Lines } | { kind: "thread"; id: strin
  * absent, or as its source lines, false, and the mode, PR, `"pr"`, where the page shows the pull
  * request's diff, or absent where it shows the repository's files, Local.
  */
-export type View = {
-  seen: string[];
-  picked?: string;
-  open?: Open;
-  rendered?: boolean;
-  mode?: "pr";
-};
+const View = JsonObject(
+  {
+    seen: v.array(Text(SEEN), SEEN),
+    picked: v.optional(
+      Text("a view's \"picked\" must be the path of a file from the repository's top, or left out"),
+    ),
+    rendered: v.optional(
+      v.boolean(
+        'a view\'s "rendered" must be false where a Markdown or an HTML file shows its source lines, true or left out where it shows rendered',
+      ),
+    ),
+    mode: v.optional(
+      v.literal(
+        "pr",
+        'a view\'s "mode" must be "pr" where the page shows the pull request\'s diff, or left out where it shows the repository\'s files',
+      ),
+    ),
+    open: v.optional(v.unknown()),
+  },
+  "a view must be a JSON object",
+);
+
+export type View = Omit<v.InferOutput<typeof View>, "open"> & { open?: Open };
+
+export function viewOf(value: unknown): View {
+  const { open, ...view } = parsed(View, value);
+  return open === undefined ? view : { ...view, open: parsed(Open, open, OPEN) };
+}
 
 export type Work = { threads: Thread[]; view: View };
 
-function openOf(value: unknown): Open | undefined {
-  if (value === undefined) return undefined;
-  if (isObject(value) && value.kind === "thread" && isText(value.id)) {
-    return { kind: "thread", id: value.id };
-  }
-  if (isObject(value) && value.kind === "form" && value.range === undefined)
-    return { kind: "form" };
-  if (isObject(value) && value.kind === "form" && isLines(value.range)) {
-    const { start, end, cell, text } = value.range;
-    return { kind: "form", range: { start, end, ...(cell && { cell }), ...(text && { text }) } };
-  }
-  throw new WrongMessage(
-    'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, and "text": <text> where it is on the text that the user selected on them, or left out where no card is open',
-  );
-}
-
-export function viewOf(value: unknown): View {
-  if (!isObject(value)) throw new WrongMessage("a view must be a JSON object");
-  const { seen, picked, rendered, mode } = value;
-  if (!Array.isArray(seen) || !seen.every(isText)) {
-    throw new WrongMessage('a view\'s "seen" must be a list of the ids of messages');
-  }
-  if (picked !== undefined && !isText(picked)) {
-    throw new WrongMessage(
-      "a view's \"picked\" must be the path of a file from the repository's top, or left out",
-    );
-  }
-  if (rendered !== undefined && typeof rendered !== "boolean") {
-    throw new WrongMessage(
-      'a view\'s "rendered" must be false where a Markdown or an HTML file shows its source lines, true or left out where it shows rendered',
-    );
-  }
-  if (mode !== undefined && mode !== "pr") {
-    throw new WrongMessage(
-      'a view\'s "mode" must be "pr" where the page shows the pull request\'s diff, or left out where it shows the repository\'s files',
-    );
-  }
-  const open = openOf(value.open);
-  return {
-    seen,
-    ...(picked !== undefined && { picked }),
-    ...(open && { open }),
-    ...(rendered !== undefined && { rendered }),
-    ...(mode !== undefined && { mode }),
-  };
-}
+const THREADS = 'its "threads" must be the list of threads that spot wrote';
 
 function workOf(value: unknown): Work {
-  if (!isObject(value) || !Array.isArray(value.threads) || !value.threads.every(isThread)) {
-    throw new WrongMessage('its "threads" must be the list of threads that spot wrote');
-  }
-  return { threads: value.threads, view: viewOf(value.view) };
+  const kept = parsed(
+    JsonObject({ threads: v.unknown(), view: v.optional(v.unknown()) }),
+    value,
+    THREADS,
+  );
+  return { threads: parsed(v.array(KeptThread), kept.threads, THREADS), view: viewOf(kept.view) };
 }
 
 export function readWork(folder: string): Work {

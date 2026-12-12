@@ -14,7 +14,11 @@ export default {
         "../../../plugins/spot/server/picker.ts",
         "../../../plugins/spot/scripts/*.ts",
       ],
-      project: ["../../../plugins/**/*.ts", "!../../../plugins/*/dist/**"],
+      project: [
+        "../../../plugins/**/*.ts",
+        "!../../../plugins/*/dist/**",
+        "!../../../plugins/*/packages/**",
+      ],
       // check.sh runs jscpd and oxfmt, which no file imports. claude-code, the types of the mod, is
       // no package: Claude Code gives it as it loads the mod.
       ignoreDependencies: ["jscpd", "oxfmt", "claude-code"],
@@ -27,16 +31,18 @@ export default {
     // tests, with what bun test loads before them, by spot's bunfig.toml, and the report of their
     // coverage, which tests.sh runs; and spot's E2E test, by its Playwright settings, with its
     // report, which tests.sh runs, and the recording of the replies that it replays, which a
-    // developer runs.
+    // developer runs; and the build of what spot's server, mod, and scripts carry of valibot, with
+    // the names it bundles, which a developer runs.
     "../../spot": {
       entry: [
         "src/routes/**/*.tsx",
         "tests/unit/**/*.test.ts",
         "tests/coverage/{test,process,report}.ts",
         "tests/e2e/{record,report}.ts",
+        "packages/*.ts",
       ],
       playwright: { config: ["tests/e2e/playwright.config.ts"] },
-      project: ["src/**/*.{ts,tsx,css}", "tests/**/*.ts"],
+      project: ["src/**/*.{ts,tsx,css}", "tests/**/*.ts", "packages/*.ts"],
     },
   },
 } satisfies KnipConfig;

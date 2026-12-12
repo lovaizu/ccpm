@@ -2,69 +2,44 @@
 // its form on disk, preferences.json.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import * as v from "../packages/valibot.js";
 import { readKept, writeKept } from "./kept";
-import { isObject, WrongMessage } from "./message";
+import { JsonObject, parsed } from "./message";
 
-export type Preferences = {
-  scheme?: "system" | "light" | "dark";
-  language?: "en" | "ja";
-  /** In CSS pixels. */
-  files?: number;
-  /** In CSS pixels. */
-  lane?: number;
-  model?: "opus" | "sonnet" | "haiku";
-};
+const WIDTH =
+  'the preferences "files" and "lane" must each be a width in pixels above 0, or left out';
 
-const SCHEMES: readonly unknown[] = ["system", "light", "dark"] satisfies Preferences["scheme"][];
+const width = v.pipe(v.number(WIDTH), v.finite(WIDTH), v.gtValue(0, WIDTH));
 
-const LANGUAGES: readonly unknown[] = ["en", "ja"] satisfies Preferences["language"][];
+const Preferences = JsonObject(
+  {
+    scheme: v.optional(
+      v.picklist(
+        ["system", "light", "dark"],
+        'the preference "scheme" must be "system", "light", or "dark", or left out',
+      ),
+    ),
+    language: v.optional(
+      v.picklist(["en", "ja"], 'the preference "language" must be "en" or "ja", or left out'),
+    ),
+    /** In CSS pixels. */
+    files: v.optional(width),
+    /** In CSS pixels. */
+    lane: v.optional(width),
+    model: v.optional(
+      v.picklist(
+        ["opus", "sonnet", "haiku"],
+        'the preference "model" must be "opus", "sonnet", or "haiku", or left out for the session\'s model',
+      ),
+    ),
+  },
+  "preferences must be a JSON object",
+);
 
-const MODELS: readonly unknown[] = ["opus", "sonnet", "haiku"] satisfies Preferences["model"][];
-
-function isScheme(value: unknown): value is Preferences["scheme"] {
-  return SCHEMES.includes(value);
-}
-
-function isLanguage(value: unknown): value is Preferences["language"] {
-  return LANGUAGES.includes(value);
-}
-
-function isModel(value: unknown): value is Preferences["model"] {
-  return MODELS.includes(value);
-}
-
-function isWidth(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value > 0;
-}
+export type Preferences = v.InferOutput<typeof Preferences>;
 
 export function preferencesOf(value: unknown): Preferences {
-  if (!isObject(value)) throw new WrongMessage("preferences must be a JSON object");
-  const { scheme, language, files, lane, model } = value;
-  if (scheme !== undefined && !isScheme(scheme)) {
-    throw new WrongMessage(
-      'the preference "scheme" must be "system", "light", or "dark", or left out',
-    );
-  }
-  if (language !== undefined && !isLanguage(language)) {
-    throw new WrongMessage('the preference "language" must be "en" or "ja", or left out');
-  }
-  if ((files !== undefined && !isWidth(files)) || (lane !== undefined && !isWidth(lane))) {
-    throw new WrongMessage(
-      'the preferences "files" and "lane" must each be a width in pixels above 0, or left out',
-    );
-  }
-  if (model !== undefined && !isModel(model)) {
-    throw new WrongMessage(
-      'the preference "model" must be "opus", "sonnet", or "haiku", or left out for the session\'s model',
-    );
-  }
-  return {
-    ...(scheme !== undefined && { scheme }),
-    ...(language !== undefined && { language }),
-    ...(files !== undefined && { files }),
-    ...(lane !== undefined && { lane }),
-    ...(model !== undefined && { model }),
-  };
+  return parsed(Preferences, value);
 }
 
 function fileOf(data: string): string {

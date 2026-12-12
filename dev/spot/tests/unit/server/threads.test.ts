@@ -293,7 +293,7 @@ test("Given a comment whose path is empty, when the server takes it, then it ref
   ).toEqual({
     type: WrongMessage,
     message:
-      "a comment's \"path\" must be the path of a file from the repository's top, or left out for a question on no file",
+      'a comment\'s "path" must be the path of a file from the repository\'s top, or left out for a question on no file, not ""',
   });
 });
 
@@ -303,14 +303,14 @@ test("Given a comment of spaces alone, when the server takes it, then it refuses
   const { threads } = threadsOf();
   expect(
     thrown(() => threads.take("c1", { command: "comment", params: { path: "a", comment: " " } })),
-  ).toEqual({ type: WrongMessage, message: COMMENT });
+  ).toEqual({ type: WrongMessage, message: `${COMMENT}, not " "` });
 });
 
 test("Given a comment that is no text, when the server takes it, then it refuses, naming the comment", () => {
   const { threads } = threadsOf();
   expect(
     thrown(() => threads.take("c1", { command: "comment", params: { path: "a", comment: 1 } })),
-  ).toEqual({ type: WrongMessage, message: COMMENT });
+  ).toEqual({ type: WrongMessage, message: `${COMMENT}, not 1` });
 });
 
 test("Given a thread on a cell with a comment answered by words and a card, and a reply stopped, when the server takes a reply to it, then the thread gains the reply after them, waiting, tells it, and the mod gets the thread's place, its id, and the reply", () => {
@@ -723,7 +723,10 @@ test("Given no comment or reply of the id, when the page sends it again, then it
 
 test("Given a command to send again that names no id, when the server takes it, then it refuses, naming what it sends again", () => {
   const { threads } = replyEnded({ failed: "spot: it failed." });
-  expect(thrown(() => threads.sendAgain({}))).toEqual({ type: WrongMessage, message: NOT_AGAIN });
+  expect(thrown(() => threads.sendAgain({}))).toEqual({
+    type: WrongMessage,
+    message: `${NOT_AGAIN}, not left out`,
+  });
 });
 
 test("Given a reply sent again, when the session doesn't take it, then it stays in its thread, done and failed with why", () => {

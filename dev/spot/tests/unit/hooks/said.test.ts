@@ -28,25 +28,34 @@ test("Given a card whose recommended option is none of its options, when the too
   expect(thrown(() => saidOf({ questions: [{ ...QUESTION, recommended: "plus" }] }))).toEqual({
     type: WrongMessage,
     message:
-      'a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more',
+      'a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more, not {"question":"Which name?","header":"Name","options":[{"label":"sum","description":"As the README say… at 0',
   });
 });
 
 test("Given words and a card at once, when the tool's input is read, then it refuses, naming the two forms", () => {
   expect(thrown(() => saidOf({ text: "Pick one.", questions: [QUESTION] }))).toEqual({
     type: WrongMessage,
-    message: NEITHER,
+    message: `${NEITHER}, not [{"question":"Which name?","header":"Name","options":[{"label":"sum","description":"As the README sa… at questions`,
   });
 });
 
 test("Given neither words nor a card, when the tool's input is read, then it refuses, naming the two forms", () => {
-  expect(thrown(() => saidOf({}))).toEqual({ type: WrongMessage, message: NEITHER });
+  expect(thrown(() => saidOf({}))).toEqual({
+    type: WrongMessage,
+    message: `${NEITHER}, not left out at text`,
+  });
 });
 
 test("Given words of spaces alone, when the tool's input is read, then it refuses, naming the two forms", () => {
-  expect(thrown(() => saidOf({ text: "  " }))).toEqual({ type: WrongMessage, message: NEITHER });
+  expect(thrown(() => saidOf({ text: "  " }))).toEqual({
+    type: WrongMessage,
+    message: `${NEITHER}, not "  " at text`,
+  });
 });
 
 test("Given words that are no text, when the tool's input is read, then it refuses, naming the two forms", () => {
-  expect(thrown(() => saidOf({ text: 3 }))).toEqual({ type: WrongMessage, message: NEITHER });
+  expect(thrown(() => saidOf({ text: 3 }))).toEqual({
+    type: WrongMessage,
+    message: `${NEITHER}, not 3 at text`,
+  });
 });

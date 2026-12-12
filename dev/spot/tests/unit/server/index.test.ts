@@ -242,7 +242,7 @@ test("Given a view with no seen, when the page puts it, then it is refused with 
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a view\'s "seen" must be a list of the ids of messages',
+    text: 'spot: a view\'s "seen" must be a list of the ids of messages, not left out',
   });
 });
 
@@ -398,7 +398,10 @@ test("Given a result with no id, when the mod tells it, then it is refused with 
   const server = await startServer(newRepository());
   const read = await answerOf(await server.tell("/results", { method: "POST", body: "{}" }));
   await server.stop();
-  expect(read).toEqual({ status: 400, text: "spot: a result's \"id\" must be a command's id" });
+  expect(read).toEqual({
+    status: 400,
+    text: "spot: a result's \"id\" must be a command's id, not left out",
+  });
 });
 
 const COLOR = {
@@ -451,7 +454,7 @@ test("Given a state that the mod doesn't take, when the mod tells it, then it is
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a state\'s "state" must be "waiting", "doing", or "done"',
+    text: 'spot: a state\'s "state" must be "waiting", "doing", or "done", not "running"',
   });
 });
 
@@ -463,7 +466,7 @@ test("Given a card with no questions, when the mod tells it, then it is refused 
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more',
+    text: 'spot: a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more, not []',
   });
 });
 
@@ -475,7 +478,7 @@ test("Given an ending of neither form, when the mod tells it, then it is refused
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: an ending must hold one of "failed", the text of why the work failed, or "stopped": true',
+    text: 'spot: an ending must hold one of "failed", the text of why the work failed, or "stopped": true, not {"id":"a","answer":"Done."}',
   });
 });
 
@@ -635,7 +638,7 @@ test("Given a permission request of no tool, when the mod asks it, then it is re
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }',
+    text: 'spot: a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }, not "" at tool',
   });
 });
 
@@ -671,7 +674,7 @@ test("Given a session with no isBusy, when the mod tells it, then it is refused 
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a session must be a JSON object whose "isBusy" is true or false',
+    text: 'spot: a session must be a JSON object whose "isBusy" is true or false, not left out',
   });
 });
 

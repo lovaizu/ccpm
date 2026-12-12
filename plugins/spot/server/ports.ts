@@ -1,6 +1,7 @@
 // The ports that spot's page listens on where the mod gives none, so that a user who publishes them
 // to the host of a sandbox once opens every page that they run there at once. The mod imports it
 // too, so it uses only what both Bun and the mod have.
+import { hasCode } from "./message";
 
 export const PUBLISHED_PORTS: readonly number[] = Array.from({ length: 10 }, (_, i) => 7531 + i);
 
@@ -19,7 +20,7 @@ export function servedOnFirstFree(
     try {
       return serve(port);
     } catch (error) {
-      if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
+      if (!hasCode(error, "EADDRINUSE")) throw error;
     }
   }
   return undefined;

@@ -19,7 +19,7 @@ test("Given a session event that the page can't read, when it comes, then the li
     notice: {
       type: "error",
       title:
-        'spot: the server sent a session that the page can\'t read: a session must be a JSON object whose "isBusy" is true or false',
+        'spot: the server sent a session that the page can\'t read: a session must be a JSON object whose "isBusy" is true or false, not left out',
     },
   });
 });

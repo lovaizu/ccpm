@@ -5,9 +5,10 @@
 # rn's records of the work in .rn/ quote the user's and the readers' words as
 # said, links of the files they quote among them, not prose for a reader, so
 # the English and links checks leave them out. spot's built page in
-# plugins/spot/dist/ holds what its build writes, the license texts of the
-# packages it bundles among them, which go out word for word as their
-# authors wrote them, so the English check leaves it out.
+# plugins/spot/dist/ and the packages built for its server and mod in
+# plugins/spot/packages/ hold what their builds write, the license texts of
+# the packages they bundle among them, which go out word for word as their
+# authors wrote them, so the English check leaves them out.
 pre-commit:
   jobs:
     - name: japanese
@@ -16,6 +17,7 @@ pre-commit:
       exclude:
         - ".rn/**"
         - "plugins/spot/dist/**"
+        - "plugins/spot/packages/**"
     - name: links
       exclude:
         - "plugins/rn/domain/best-practices/*/template.md"

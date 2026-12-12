@@ -1,6 +1,7 @@
 // What Oxlint holds the repository's TypeScript and JavaScript to, in dev/ and plugins/: no import
-// cycle and no function harder to follow than one reading allows; and, in spot's page, Solid 2's
-// rules and each layer importing only from the layers below it.
+// cycle and no function harder to follow than one reading allows; in spot's page, Solid 2's rules
+// and each layer importing only from the layers below it; and in spot's server, mod, and scripts,
+// no type that the type checker takes on someone's word.
 import solidV2 from "eslint-plugin-solid/configs/v2";
 import { defineConfig, type DummyRuleMap } from "oxlint";
 
@@ -8,6 +9,10 @@ import { defineConfig, type DummyRuleMap } from "oxlint";
 const PAGE = "**/dev/spot/src";
 // The page's layers of components, from the top.
 const LAYERS = ["layouts", "routes", "features", "elements"];
+// The parts of spot whose code holds no assertion, as dev/spot/architecture.md's Decisions say.
+const ASSERTING_NOTHING = ["server", "hooks", "scripts"].map(
+  (part) => `**/plugins/spot/${part}/**`,
+);
 
 function refusing(folders: string[], message: string): DummyRuleMap {
   const group = folders.map((folder) => `**/${folder}/**`);
@@ -24,6 +29,14 @@ export default defineConfig({
     "sonarjs/cognitive-complexity": ["error", 15],
   },
   overrides: [
+    {
+      files: ASSERTING_NOTHING,
+      rules: {
+        "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
+        "typescript/no-explicit-any": "error",
+        "typescript/no-non-null-assertion": "error",
+      },
+    },
     {
       files: [`${PAGE}/**`],
       rules: {

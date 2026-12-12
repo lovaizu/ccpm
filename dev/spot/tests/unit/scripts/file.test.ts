@@ -87,12 +87,11 @@ test("Given parameters that aren't JSON, when file reads them, then it exits wit
   });
 });
 
-test("Given null as the parameters, when file reads them, then it exits with 1, naming the path's form and undefined", () => {
+test("Given null as the parameters, when file reads them, then it exits with 1, naming the parameters' form and null", () => {
   expect(runScript("file", newRepository(), "null", GIT_ENV)).toEqual({
     exitCode: 1,
     stdout: "",
-    stderr:
-      'spot: file: "path" must be the path of a file from the repository\'s top, such as "README.md", not undefined\n',
+    stderr: "spot: file: the parameters must be a JSON object, not null\n",
   });
 });
 

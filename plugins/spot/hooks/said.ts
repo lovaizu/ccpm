@@ -1,6 +1,5 @@
 // What a worker writes to its thread by spot's tool thread.
-import { questionsIn, type Question } from "../server/choice";
-import { WrongMessage } from "../server/message";
+import { saidIn, type Said } from "../server/thread";
 
 const OPTION = {
   type: "object",
@@ -34,15 +33,9 @@ export const THREAD_INPUT = {
   additionalProperties: false,
 };
 
-export type Said = { text: string } | { questions: Question[] };
-
 export function saidOf(input: Record<string, unknown>): Said {
-  const { text, questions } = input;
-  if (questions !== undefined && text === undefined) return { questions: questionsIn(questions) };
-  if (questions !== undefined || typeof text !== "string" || text.trim() === "") {
-    throw new WrongMessage(
-      'the thread takes one of "text", your words, or "questions", a card for the user to pick from',
-    );
-  }
-  return { text: text.trim() };
+  return saidIn(
+    input,
+    'the thread takes one of "text", your words, or "questions", a card for the user to pick from',
+  );
 }
