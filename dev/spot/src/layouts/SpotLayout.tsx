@@ -47,13 +47,6 @@ function nameOf(name: SchemeName | ModelName): string {
   return t(`header.${name}`);
 }
 
-/**
- * Lays the page out around `children`, the page the address names, links it to the session, and
- * reads the keys of its Claude Code for the comment form. The header's buttons turn the workers'
- * model and the page's language and scheme to the next, and its switch shows the repository's files
- * as they stand, Local, or those that the branch's pull request changes, PR. The page opens in the
- * mode that the user left.
- */
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();
   const [mode, chooseMode] = useMode();

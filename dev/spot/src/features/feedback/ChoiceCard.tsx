@@ -1,4 +1,4 @@
-// How a card of questions to choose shows in its thread, open to an answer or not.
+// How a card of questions to choose shows in its thread.
 import { createSignal, For, type ParentProps, Show } from "solid-js";
 import Button from "../../elements/Button";
 import TextField from "../../elements/TextField";
@@ -66,14 +66,6 @@ function Asked(props: {
   );
 }
 
-/**
- * Shows `questions`, the card of the message `id` that a worker wrote in the thread `thread`, each
- * option with the tag Recommended on the one the worker recommends. While `isOpen`, it takes the
- * user's picks as choices.ts works them out, and Send answer sends them as a reply in the thread
- * once every question has one, as replyOf of choices.ts writes it, notifying the user of why where
- * the server or the session refuses it. Once not open, as a comment or reply follows it in the
- * thread, it shows its questions and options alone, which take no pick.
- */
 export default function ChoiceCard(props: {
   thread: string;
   id: string;

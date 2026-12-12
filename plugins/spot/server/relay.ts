@@ -1,5 +1,4 @@
-// What passes between the page and the mod: each command that the page sends, held until the mod
-// takes it, and each event that the page is sent on its stream.
+// What passes between the page and the mod.
 import { questionsIn } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
 import {
@@ -76,12 +75,6 @@ function endingIn(message: Record<string, unknown>): Ending | undefined {
   return undefined;
 }
 
-/**
- * Gives the id and how the work ended of the mod's JSON, `{ "id": <a command's id>, "failed":
- * <text> }` with why the work on that command's comment or reply failed, its spaces at either end
- * left off, or `{ "id": <a command's id>, "stopped": true }` where the user stopped it. Throws
- * WrongMessage, naming what it accepts, for any other text, and for a failure of no text.
- */
 export function endingOf(text: string): { id: string; ending: Ending } {
   const message = objectOf(text, "an ending");
   const id = idOf(message.id, "an ending");
@@ -94,11 +87,6 @@ export function endingOf(text: string): { id: string; ending: Ending } {
   return { id, ending };
 }
 
-/**
- * Gives the id and where it stands of the mod's JSON, `{ "id": <a command's id>, "state":
- * "waiting" }`, `"doing"`, or `"done"`. Throws WrongMessage, naming what it accepts, for any other
- * text.
- */
 export function stateOf(text: string): { id: string; state: State } {
   const message = objectOf(text, "a state");
   const id = idOf(message.id, "a state");
@@ -109,13 +97,6 @@ export function stateOf(text: string): { id: string; state: State } {
   return { id, state };
 }
 
-/**
- * Gives the id and the message of the mod's JSON, a worker's message in the thread of that
- * command's comment or reply: `{ "id": <a command's id>, "text": <text> }`, its spaces at either end
- * left off, or `{ "id": <a command's id>, "questions": [...] }`, a card of questions as questionsIn
- * of choice.ts reads them. Throws WrongMessage, naming what it accepts, for any other text, and for
- * words of no text.
- */
 export function messageOf(text: string): { id: string; message: Said } {
   const message = objectOf(text, "a message");
   const id = idOf(message.id, "a message");
@@ -138,11 +119,6 @@ function requestOf(request: unknown, what: string): string {
   return request;
 }
 
-/**
- * Gives the id and the request of the mod's JSON, `{ "id": <a command's id>, "request": <its id>,
- * "tool": <the tool's name>, "input": {...} }`, with a permission request that the worker of that
- * command's comment or reply made. Throws WrongMessage, naming what it accepts, for any other text.
- */
 export function permissionAskedOf(text: string): { id: string; asked: PermissionRequest } {
   const { id, request, tool, input } = objectOf(text, "a permission request");
   const asked = { request, tool, input };

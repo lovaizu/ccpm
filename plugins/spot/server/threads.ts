@@ -1,5 +1,5 @@
-// Which threads of feedback the page shows, and where each comment and reply in them, its workers'
-// messages, and its cards of permission requests stand, until the user resolves the thread.
+// Which threads of feedback the page shows, and where what's in them stands, until the user resolves
+// the thread.
 import { WrongMessage } from "./message";
 import type { Decision, PermissionRequest } from "./permission";
 import type { Command } from "./relay";
@@ -19,7 +19,6 @@ import {
 /** A command of the page, without the id that the relay gives it. */
 type Asked = { command: string; params: Record<string, unknown> };
 
-// The worker of a comment or reply that the last run left unfinished no longer reaches this run.
 const LEFT_BY_LAST_RUN = "spot's server stopped before the work ended.";
 
 function commentOf(params: Record<string, unknown>): string {
@@ -59,14 +58,7 @@ export class Threads {
   #sentAgain = new Set<string>();
   #tell: (event: string, data: unknown) => void;
 
-  /**
-   * Starts with `kept`, the threads that the server's last run left, in the order they were
-   * opened, each comment or reply whose work hadn't ended done and failed, as the server stopped,
-   * and each permission request still open ended with no decision, as the end of neither its work
-   * nor its card reaches this run.
-   * Tells `tell` each change: the event `thread` with a thread opened or changed, and `resolved`
-   * with `{ id }` of a thread that left the page.
-   */
+  // Neither the work nor a card that the last run left under way reaches this run.
   constructor(kept: Thread[], tell: (event: string, data: unknown) => void) {
     for (const thread of kept) {
       for (const exchange of thread.exchanges) {
@@ -85,17 +77,6 @@ export class Threads {
     return [...this.#threads.values()];
   }
 
-  /**
-   * Takes the page's command `id` before the mod does, and gives what the mod is to take. A
-   * `comment`, `{ path?, diff?, start?, end?, side?, cell?, comment }`, opens a thread under `id`,
-   * on the pull request's diff where `diff` is true, on no file where `path` and the lines are left
-   * out; a `reply`, `{ thread, comment }`, adds to the thread of that id, and the mod takes it as
-   * `{ path?, diff?, start?, end?, side?, cell?, thread, comment }` of that thread, `thread` being
-   * its id, by which the mod finds the worker of the thread. Either stands `waiting` in its
-   * thread. Any other command passes as it came. Throws WrongMessage, naming what it accepts, for
-   * parameters of neither shape, for `diff` and a side of the lines that don't go together, and for
-   * a reply to no thread on the page.
-   */
   take(id: string, asked: Asked): Asked {
     if (asked.command === "comment") return this.#open(id, asked.params);
     if (asked.command === "reply") return this.#reply(id, asked.params);
@@ -143,14 +124,6 @@ export class Threads {
     return askedOf(thread, exchange);
   }
 
-  /**
-   * Takes the page's command to send again, `{ exchange: <id> }`, the comment or reply of that id
-   * whose work failed or was stopped, and gives what the mod is to take: under that id, the comment
-   * or reply as take gives the mod a new one.
-   * The comment or reply stands `waiting` again, with none of what its last work wrote, and its
-   * thread is told. Throws WrongMessage, naming what it accepts, where no comment or reply of that
-   * id on the page failed or was stopped.
-   */
   sendAgain(params: Record<string, unknown>): Command {
     const id = params.exchange;
     const held = typeof id === "string" ? this.#exchange(id) : undefined;
@@ -180,11 +153,7 @@ export class Threads {
     if (held !== undefined && change(held.exchange)) this.#tell("thread", held.thread);
   }
 
-  /**
-   * Moves the comment or reply `id` on to `state`. Leaves the threads alone where none holds it, as
-   * once its thread was resolved, and where it already stands at `state` or later, as the mod's
-   * word of a later step may come first.
-   */
+  // Never moves back, as the mod's word of a later step may come first.
   advance(id: string, state: State): void {
     this.#change(id, (exchange) => {
       if (STATES.indexOf(state) <= STATES.indexOf(exchange.state)) return false;
@@ -193,11 +162,6 @@ export class Threads {
     });
   }
 
-  /**
-   * Adds `said`, a message that the worker of the comment or reply `id` wrote, after each message it
-   * holds, under a new id. Leaves the threads alone where none holds it, as once its thread was
-   * resolved.
-   */
   say(id: string, said: Said): void {
     this.#change(id, (exchange) => {
       exchange.messages = [...(exchange.messages ?? []), { id: crypto.randomUUID(), ...said }];
@@ -205,10 +169,6 @@ export class Threads {
     });
   }
 
-  /**
-   * Puts how the work on the comment or reply `id` ended short with it, `done`. Leaves the threads
-   * alone where none holds it, as once its thread was resolved.
-   */
   end(id: string, ending: Ending): void {
     this.#sentAgain.delete(id);
     this.#change(id, (exchange) => {
@@ -217,11 +177,6 @@ export class Threads {
     });
   }
 
-  /**
-   * Opens a card of the permission request `asked` under the comment or reply `id`, as its worker
-   * makes the request, after each card and message it holds, and gives true; gives false, opening
-   * none, where no thread holds it, as once its thread was resolved.
-   */
   requestPermission(id: string, asked: PermissionRequest): boolean {
     const held = this.#exchange(id);
     if (held === undefined) return false;
@@ -270,11 +225,6 @@ export class Threads {
     this.#tell("thread", thread);
   }
 
-  /**
-   * Gives the id of each comment and reply of the thread `id` whose work is still to come or under
-   * way, as isWorking of thread.ts takes it, oldest first, [] where none does, or undefined where no
-   * thread has that id.
-   */
   working(id: string): string[] | undefined {
     return this.#threads
       .get(id)

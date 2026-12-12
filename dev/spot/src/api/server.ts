@@ -55,12 +55,6 @@ export async function resolveThread(id: string): Promise<void> {
   );
 }
 
-/**
- * Has the server stop Claude Code's work in the thread `id`, which the thread then shows stopped once
- * the work ends. Throws Refused where the server refuses the page's token, and Error, naming the
- * status and the server's answer, where no work in the thread waits or is being done, where it has
- * no thread of that id, or where it refuses for another reason.
- */
 export async function stopThread(id: string): Promise<void> {
   await checked(
     await fetch(`/api/threads/${encodeURIComponent(id)}/stop`, {

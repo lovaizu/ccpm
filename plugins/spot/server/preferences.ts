@@ -5,11 +5,6 @@ import { join } from "node:path";
 import { readKept, writeKept } from "./kept";
 import { isObject, WrongMessage } from "./message";
 
-/**
- * The user's preferences, each left out until they choose it: the color scheme, the language of the
- * page's words, the widths of the file tree, `files`, and of the lane, `lane`, in CSS pixels, and
- * the workers' model, by its alias, left out for the session's.
- */
 export type Preferences = {
   scheme?: "system" | "light" | "dark";
   language?: "en" | "ja";
@@ -40,11 +35,6 @@ function isWidth(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
-/**
- * Gives the preferences of a JSON value, `{ "scheme"?: "system" | "light" | "dark", "language"?:
- * "en" | "ja", "files"?: <pixels>, "lane"?: <pixels>, "model"?: "opus" | "sonnet" | "haiku" }`, as
- * the page sends them. Throws WrongMessage, naming what it accepts, for any other.
- */
 export function preferencesOf(value: unknown): Preferences {
   if (!isObject(value)) throw new WrongMessage("preferences must be a JSON object");
   const { scheme, language, files, lane, model } = value;

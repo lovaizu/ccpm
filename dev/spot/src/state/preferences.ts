@@ -1,6 +1,5 @@
-// What the user prefers of the page's look, its scheme, its language, and the widths of its panes,
-// and the workers' model, as spot's server keeps it in spot's data folder, the same in every
-// repository.
+// What the user prefers of the page and its workers, as spot's server keeps it in spot's data
+// folder, the same in every repository.
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { createSignal } from "solid-js";
@@ -31,7 +30,6 @@ type ModelAlias = NonNullable<Preferences["model"]>;
 
 const ALIASES: readonly ModelAlias[] = ["opus", "sonnet", "haiku"];
 
-/** A model that the user picks for the workers: the session's, or Opus, Sonnet, or Haiku. */
 export type ModelName = "session" | ModelAlias;
 
 const MODELS: readonly ModelName[] = ["session", ...ALIASES];
@@ -128,10 +126,6 @@ export function useLanguage(): [inUse: () => LanguageName, turn: () => void] {
   ];
 }
 
-/**
- * Gives the model that the header's button turns the workers to from `name`: Opus, Sonnet, Haiku,
- * then the session's.
- */
 export function nextModel(name: ModelName): ModelName {
   return (
     MODELS[(MODELS.indexOf(name) + 1) % MODELS.length] ??
@@ -143,11 +137,7 @@ function modelIn(kept: Preferences): ModelName {
   return kept.model ?? "session";
 }
 
-/**
- * Gives the workers' model in use, the session's until the user picks another, tracked, and the
- * function that turns it to the next one, as `nextModel()` gives it, kept by the server, which
- * keeps no model for the session's. The mod starts each worker after the change in it.
- */
+// A change of the model reaches only the workers that the mod starts after it.
 export function useModel(): [inUse: () => ModelName, turn: () => void] {
   const inUse = () => modelIn(preferences());
   return [

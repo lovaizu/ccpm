@@ -186,12 +186,8 @@ function serveFile(
   return file(pathname);
 }
 
-/**
- * Holds for the mod what the page POSTs for it, or gives undefined for any other path. A command
- * gets a new id, but for `again`, which sends a comment or reply again under its own. A permission
- * request's card takes the page's decision and ends with it, as the decision goes to the mod in the
- * answer to its wait, so a decision on a card that ended gets 409.
- */
+// A permission request's card ends with the page's first decision, as that decision goes to the mod
+// in the answer to its wait.
 function hold(
   request: Request,
   pathname: string,
@@ -325,11 +321,6 @@ function waitForDecision(
   });
 }
 
-/**
- * Answers the mod's ask for the page's commands, each held, or for the workers' model that the page
- * chose, `{ "model": <alias> }`, or `{}` where the workers take the session's; gives undefined for
- * any other path.
- */
 function give(pathname: string, relay: Relay, kept: Kept): Response | undefined {
   if (pathname === "/commands") return Response.json(relay.take());
   if (pathname !== "/model") return undefined;

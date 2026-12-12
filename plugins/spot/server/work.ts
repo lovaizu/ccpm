@@ -93,10 +93,6 @@ function workOf(value: unknown): Work {
   return { threads: value.threads, view: viewOf(value.view) };
 }
 
-/**
- * Gives the work kept in `folder`'s .spot/, or no thread and no message seen where none is kept.
- * Throws Unreadable of kept.ts, naming the file and what to do, where it can't be read.
- */
 export function readWork(folder: string): Work {
   return (
     readKept(join(folder, WORK_FOLDER, "state.json"), workOf) ?? {

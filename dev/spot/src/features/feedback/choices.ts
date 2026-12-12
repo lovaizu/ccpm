@@ -1,5 +1,4 @@
-// What a card of questions to choose works out without drawing: the user's picks, the answers that
-// they give, and the reply that sends them.
+// What a card of questions to choose works out without drawing.
 import type { Question } from "../../state/feedback";
 
 /**
@@ -45,12 +44,6 @@ export function withUnknown(pick: Pick): Pick {
   return pick.isUnknown ? NOTHING : UNKNOWN;
 }
 
-/**
- * Gives the answer that `pick` gives `question`: `unknown`, the words of "I don't know" in the
- * page's language, where the user said so; else the labels picked, in the order of the question's
- * options, then what they wrote, its spaces at either end left off, joined by `, `; or undefined
- * where that's nothing.
- */
 function answerOf(question: Question, pick: Pick, unknown: string): string | undefined {
   if (pick.isUnknown) return unknown;
   const picked = question.options
@@ -61,12 +54,6 @@ function answerOf(question: Question, pick: Pick, unknown: string): string | und
   return parts.length === 0 ? undefined : parts.join(", ");
 }
 
-/**
- * Gives the text of the reply that answers `questions` by `picks`, in the same order, each answer
- * as answerOf gives it: to one question, its answer alone; to several, each question's text and its
- * answer, `<question>: <answer>`, a line each; or undefined while any question has no answer, or no
- * pick, so that the card is sent only once every question is answered.
- */
 export function replyOf(questions: Question[], picks: Pick[], unknown: string): string | undefined {
   const lines: string[] = [];
   for (const [index, question] of questions.entries()) {

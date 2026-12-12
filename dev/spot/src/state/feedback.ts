@@ -1,6 +1,5 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs, and
-// how the user opens one, replies in it, answers its permission cards, stops its work, and resolves
-// it, or all on a file at once.
+// what the user does to them.
 import { createStore } from "solid-js";
 import { answerPermission, resolveThread, stopThread } from "../api/server";
 import { t } from "../i18n/language";
@@ -22,16 +21,12 @@ export type LineRange = NonNullable<Thread["lines"]>;
 
 export type Exchange = Thread["exchanges"][number];
 
-/** Where a comment or reply stands, as server/thread.ts's State. */
 export type State = Exchange["state"];
 
-/** A message that a worker wrote in its thread, as server/thread.ts's Message. */
 export type Message = NonNullable<Exchange["messages"]>[number];
 
-/** A question of a card, as server/choice.ts's Question. */
 export type Question = Extract<Message, { questions: unknown }>["questions"][number];
 
-/** A card of a permission request, as server/thread.ts's PermissionCard. */
 export type Permission = NonNullable<Exchange["permissions"]>[number];
 
 export type Decision = NonNullable<Permission["decision"]>;
@@ -45,11 +40,6 @@ function threadOf(value: unknown): Thread {
   return value;
 }
 
-/**
- * Takes `list`, as the server tells it once the page's stream stands, for every thread on the page,
- * and forgets whether the user saw the messages of every other thread. Throws Error where it isn't
- * a list of threads.
- */
 export function setAll(list: unknown): void {
   if (!Array.isArray(list)) throw new Error(t("notice.noThreads"));
   const read = list.map(threadOf);
@@ -105,10 +95,6 @@ export function countsByPath(onDiff: boolean): ReadonlyMap<string, number> {
   return counts;
 }
 
-/**
- * Gives where `thread` stands as a whole: `doing` while a worker works on any of its comments and
- * replies, else `waiting` while any waits for one, else `done`.
- */
 export function stateOfThread(thread: Thread): State {
   const states = thread.exchanges.map((exchange) => exchange.state);
   if (states.includes("doing")) return "doing";
@@ -119,15 +105,10 @@ function messagesOf(thread: Thread): Message[] {
   return thread.exchanges.flatMap((exchange) => exchange.messages ?? []);
 }
 
-/** Gives whether `thread` holds a message of a worker's that the user hasn't seen. */
 export function hasUnseenMessage(thread: Thread): boolean {
   return messagesOf(thread).some((message) => !isSeen(message.id));
 }
 
-/**
- * Gives, tracked, the path of each file that holds a thread with a message of a worker's that the
- * user hasn't seen, on its pull request's diff where `onDiff` is true, else on the file as it stands.
- */
 export function pathsWithUnseenMessage(onDiff: boolean): ReadonlySet<string> {
   return new Set(
     threadsOnFiles(onDiff)
@@ -136,7 +117,6 @@ export function pathsWithUnseenMessage(onDiff: boolean): ReadonlySet<string> {
   );
 }
 
-/** Counts each message that `thread` holds now as seen by the user. */
 export function seeMessages(thread: Thread): void {
   see(messagesOf(thread).map((message) => message.id));
 }
@@ -155,13 +135,6 @@ async function sent(command: string, params: Record<string, unknown>): Promise<S
   return { id: await held.promise, taken };
 }
 
-/**
- * Sends `text` to the session as a comment on the file at `path` and its lines in `range`, on the
- * whole file where `range` is undefined, or on no file where `path` is undefined too, and on the
- * file's pull request's diff where `onDiff` is true; and opens a thread of it, whose id is the
- * comment's. Resolves once the server holds it. Throws what `ask()` of commands.ts throws where the
- * server never held it.
- */
 export async function comment(
   path: string | undefined,
   range: LineRange | undefined,
@@ -176,20 +149,10 @@ export async function comment(
   });
 }
 
-/**
- * Sends `text` to the session as the next reply in the thread `thread`, naming its file and lines.
- * Resolves once the server holds it. Throws what `ask()` of commands.ts throws where the server
- * never held it.
- */
 export async function reply(thread: string, text: string): Promise<Sent> {
   return sent("reply", { thread, comment: text });
 }
 
-/**
- * Sends the comment or reply `id` to the session again, whose work failed or was stopped, under its
- * own id. Resolves once the server holds it. Throws what `ask()` of commands.ts throws where the
- * server never held it, as where its work neither failed nor was stopped.
- */
 export async function sendAgain(id: string): Promise<Sent> {
   return sent("again", { exchange: id });
 }

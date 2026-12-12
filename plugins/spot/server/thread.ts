@@ -4,31 +4,18 @@ import { isQuestions, type Question } from "./choice";
 import { isObject, isText, WrongMessage } from "./message";
 import { isPermission, type Permission } from "./permission";
 
-/**
- * Where a comment or reply stands, in the order it goes on: `waiting`, for a worker to start on it;
- * `doing`, while its worker works on it; `done`, once its work has ended, however it ended.
- */
+// In the order that a comment or reply goes on, as it never goes back.
 export const STATES = ["waiting", "doing", "done"] as const;
 export type State = (typeof STATES)[number];
 
-/** Gives whether `value` is one of STATES. */
 export function isState(value: unknown): value is State {
   return STATES.includes(value as never);
 }
 
-/**
- * How the work on a comment or reply ended where it ended short: failed, with why, or stopped by
- * the user.
- */
 export type Ending = { failed: string } | { stopped: true };
 
-/**
- * What a worker wrote in its thread: words, such as its first word, its result, or a note of a
- * check or a push that failed; or a card of questions for the user to choose from.
- */
 export type Said = { text: string } | { questions: Question[] };
 
-/** A message that a worker wrote in its thread, under an id of the server's. */
 export type Message = { id: string } & Said;
 
 /**
@@ -52,20 +39,9 @@ export type Side = (typeof SIDES)[number];
  */
 export type Lines = { start: number; end: number; side?: Side; cell?: Cell; text?: string };
 
-/**
- * A card of a permission request in its thread, with `after`, how many of its worker's messages
- * came before it.
- */
+// `after` keeps where the card came among its worker's messages, which a list of its own loses.
 type PermissionCard = Permission & { after: number };
 
-/**
- * One comment or reply of a thread, under the id of the command that took it to the session, with
- * where it stands; `messages`, those that its worker wrote, in the order they came; `permissions`,
- * the cards of the permission requests that its worker made, in the order made, several open at
- * once where calls run side by side; and, where its work ended short, `failed`, why, or `stopped`.
- * Once it ended short, the page may send it again, which takes it back to `waiting` with none of
- * what its last work wrote.
- */
 export type Exchange = {
   id: string;
   comment: string;
@@ -76,12 +52,12 @@ export type Exchange = {
   stopped?: true;
 };
 
-/** Gives whether the work on `exchange` is still to come or under way, so the page may stop it. */
+// The page may stop work that is still to come or under way.
 export function isWorking(exchange: Exchange): boolean {
   return exchange.state !== "done";
 }
 
-/** Gives whether the work on `exchange` failed or was stopped, so the page may send it again. */
+// The page may send again a comment or reply whose work failed or was stopped.
 export function isUnfinished(exchange: Exchange): boolean {
   return exchange.stopped === true || exchange.failed !== undefined;
 }
@@ -217,9 +193,8 @@ function isMessage(value: unknown): value is Message {
   );
 }
 
-// spot 0.3.0 kept a comment or reply with no state: `progress` while its work went on, then its
-// answer, or `interrupted` where the user stopped it. Its answer takes the exchange's id, so that
-// the view's ids of what the user had seen still name it.
+// The answer that spot 0.3.0 kept takes the exchange's id, so that the view's ids of what the user
+// had seen still name it.
 function takeFormOfSpot030(value: Record<string, unknown>): void {
   if (value.state !== undefined) return;
   const { progress, answer, interrupted } = value;
@@ -257,9 +232,8 @@ function isExchange(value: unknown): value is Exchange {
 
 /**
  * Gives whether `value` holds to Thread, with lines only where it has a path, and with lines on a
- * side of the diff exactly where `diff` is true. Rewrites in place each comment or reply of it that
- * spot 0.3.0 kept, with no state, to this form: `done`, or `doing` where its work hadn't ended; its
- * answer as its one message, under its own id; and `stopped` where it was interrupted.
+ * side of the diff exactly where `diff` is true. Rewrites in place what spot 0.3.0 kept to this form,
+ * so that the threads it kept still read.
  */
 export function isThread(value: unknown): value is Thread {
   return (
