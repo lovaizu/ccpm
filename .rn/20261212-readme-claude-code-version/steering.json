@@ -12,7 +12,7 @@
               "spot works as its README says on Claude Code 2.1.345 and later.",
               "Once spot's tests are recorded again on a newer Claude Code, the pull request's CI fails, and so the merge waits, until spot's README asks for that version."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
