@@ -35,9 +35,8 @@
       "task": "Write pair's orchestrator and evaluator and the skills up and dn as dev/pair/architecture.md decides: pair stands in the user's place toward each piece through rn, picks the relay up from the records at any start, brings the user only their own decisions one at a time, proposes each lesson with its case and keeps it once agreed, brings in once what the user taught Claude Code before as one list they agree to, and stops each piece whole at /pair:dn.",
       "kind": "prompt",
       "refactor": "refactor-doc",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
+      "next": "fixer",
+      "evaluated": 2
     }
   ],
   "decisions": [

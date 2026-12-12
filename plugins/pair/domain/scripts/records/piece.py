@@ -23,6 +23,12 @@ class Record(NamedTuple):
     pushed: bool
 
 
+class UnderWay(NamedTuple):
+    repository: str
+    branch: str
+    record: Record
+
+
 def is_repository(name: str) -> bool:
     parts = name.split("/")
     return len(parts) == 2 and all(map(_PART.match, parts))
@@ -34,14 +40,39 @@ def path_of(repository: str, branch: str) -> str:
             f"{repository!r} isn't a repository of GitHub's, as <owner>/<name>, such as"
             " lovaizu/shop."
         )
-    if not all(map(_PART.match, branch.split("/"))):
+    if not _is_branch(branch):
         raise Refused(f"{branch!r} isn't a branch's name, such as 12-invoice-csv.")
     return f"{repository}/{branch}.json"
+
+
+def under_way(folder: str) -> list[UnderWay]:
+    work = os.path.join(folder, WORK)
+    found = [
+        _under_way_at(os.path.join(top, name), work)
+        for top, _, names in os.walk(work)
+        for name in names
+    ]
+    return sorted(found, key=lambda piece: (piece.repository, piece.branch))
 
 
 def read(path: str) -> Record | None:
     if not os.path.isfile(path):
         return None
+    return _held_at(path)
+
+
+def _under_way_at(path: str, work: str) -> UnderWay:
+    parts = os.path.relpath(path, work).split(os.sep)
+    repository, branch = "/".join(parts[:2]), "/".join(parts[2:]).removesuffix(".json")
+    if not (path.endswith(".json") and is_repository(repository) and _is_branch(branch)):
+        raise CantRun(
+            f"{path} isn't a piece's record of pair's, which lies at"
+            " work/<owner>/<repository>/<branch>.json."
+        )
+    return UnderWay(repository, branch, _held_at(path))
+
+
+def _held_at(path: str) -> Record:
     with open(path, encoding="utf-8") as f:
         try:
             held = json.load(f)
@@ -99,6 +130,10 @@ def _run_here(held: Record | None, name: str, computer: str) -> Record:
     if held.computer != computer:
         raise Refused(f"{name} runs on {held.computer}, not on this computer, {computer}.")
     return held
+
+
+def _is_branch(name: str) -> bool:
+    return all(map(_PART.match, name.split("/")))
 
 
 def _in_form(held: object) -> Record | None:

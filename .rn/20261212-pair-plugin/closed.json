@@ -76,6 +76,14 @@
       "refactor": "refactor-code",
       "next": "refactorer",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Make the records script list each piece under way, so that pair's orchestrator meets every piece at /pair:up: a subcommand that prints each piece's record from work/ of the clone, with its repository, branch, the computer that runs it or none, whether it waits on its user and whether all it made is pushed, as pair's guard keeps every other way of reading the clone's folders out.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "completed"
     }
   ]
 }

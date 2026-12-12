@@ -16,6 +16,7 @@ USAGE = (
     "       records lesson keep <name>   (the lesson's Markdown on stdin)\n"
     "       records piece take|run|stop|end <owner>/<repository> <branch>\n"
     "       records piece wait <owner>/<repository> <branch> pushed|unpushed\n"
+    "       records piece list\n"
     "       records guard                (Claude Code's input of PreToolUse on stdin)\n"
     "Each but guard takes pair's data folder in CLAUDE_PLUGIN_DATA, and the private repository,"
     " as <owner>/<name>, in CLAUDE_PLUGIN_OPTION_REPOSITORY.\n"
@@ -107,6 +108,18 @@ def _wait(args: list[str], _: TextIO, outside: Outside) -> Answer:
         piece.write(os.path.join(folder, path), waited)
 
     return _kept(private, path, f"{_named(args)} waits on its user", write)
+
+
+def _list(_: list[str], __: TextIO, outside: Outside) -> Answer:
+    private = _private_of(outside)
+    with clone.held(private.data, private.repository, private.url) as folder:
+        pieces = piece.under_way(folder)
+    lines = (
+        json.dumps({"repository": each.repository, "branch": each.branch, **each.record._asdict()})
+        + "\n"
+        for each in pieces
+    )
+    return 0, "".join(lines), ""
 
 
 def _end(args: list[str], _: TextIO, outside: Outside) -> Answer:
@@ -246,4 +259,5 @@ _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], An
     ("piece", "wait", 5): _wait,
     ("piece", "stop", 4): _stop,
     ("piece", "end", 4): _end,
+    ("piece", "list", 2): _list,
 }

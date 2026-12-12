@@ -329,6 +329,87 @@ def test_the_computer_keeps_its_first_name_while_the_network_renames_its_host(
     assert records(renamed, "piece", "run", SHOP, BRANCH) == (0, f"sent: {RECORD}\n", "")
 
 
+def test_list_with_no_piece_under_way_prints_nothing(github: str, tmp_path: Any):
+    """Given a computer, and no piece under way
+    When records runs `piece list` there
+    Then it exits 0 printing nothing"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "piece", "list") == (0, "", "")
+
+
+def test_list_prints_each_piece_under_way_with_where_it_stands(github: str, tmp_path: Any):
+    """Given lovaizu/shop 12-invoice-csv waiting on its user on the desktop with all it made
+    pushed, and lovaizu/blog feature/rss, whose branch holds a slash, stopped by /pair:dn
+    When records runs `piece list` on the laptop
+    Then it exits 0 printing a JSON line for each piece, by repository and branch, with the
+    computer that runs it or null, whether it waits on its user, and whether all it made is
+    pushed"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "wait", SHOP, BRANCH, "pushed")
+    records(desktop, "piece", "take", "lovaizu/blog", "feature/rss")
+    records(desktop, "piece", "stop", "lovaizu/blog", "feature/rss")
+    assert records(laptop, "piece", "list") == (
+        0,
+        (
+            '{"repository": "lovaizu/blog", "branch": "feature/rss", "computer": null,'
+            ' "waiting": false, "pushed": true}\n'
+            f'{{"repository": "{SHOP}", "branch": "{BRANCH}", "computer": "desktop",'
+            ' "waiting": true, "pushed": true}\n'
+        ),
+        "",
+    )
+
+
+def test_list_leaves_out_each_ended_piece(github: str, tmp_path: Any):
+    """Given a piece that ended on the desktop
+    When records runs `piece list` there
+    Then it exits 0 printing nothing"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "end", SHOP, BRANCH)
+    assert records(desktop, "piece", "list") == (0, "", "")
+
+
+def test_a_record_out_of_form_on_github_stops_the_list(github: str, tmp_path: Any):
+    """Given GitHub holding a record of the piece that isn't JSON, as another writer put it
+    When records runs `piece list` on a computer that synced with GitHub
+    Then it exits 2 saying that the record isn't one of pair's, and where it lies"""
+    pushed_by_hand(github, str(tmp_path), RECORD, "{")
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "repository", "sync")
+    path = os.path.join(clone_of(desktop), RECORD)
+    assert records(desktop, "piece", "list") == (
+        2,
+        "",
+        (
+            f"records: {path} isn't a piece's record of pair's, which holds computer, waiting, and"
+            " pushed alone.\n"
+        ),
+    )
+
+
+def test_a_file_in_work_named_by_no_repository_and_branch_stops_the_list(
+    github: str, tmp_path: Any
+):
+    """Given GitHub holding work/lovaizu/notes.md, as another writer put it
+    When records runs `piece list` on a computer that synced with GitHub
+    Then it exits 2 saying that the file isn't named as a piece's record, and where it lies"""
+    pushed_by_hand(github, str(tmp_path), "work/lovaizu/notes.md", "notes\n")
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "repository", "sync")
+    path = os.path.join(clone_of(desktop), "work", "lovaizu", "notes.md")
+    assert records(desktop, "piece", "list") == (
+        2,
+        "",
+        (
+            f"records: {path} isn't a piece's record of pair's, which lies at"
+            " work/<owner>/<repository>/<branch>.json.\n"
+        ),
+    )
+
+
 def test_a_write_waits_for_the_one_under_way_on_the_same_computer(github: str, tmp_path: Any):
     """Given a computer whose keep of a lesson is under way, held in its push to GitHub
     When records runs `piece take` there meanwhile

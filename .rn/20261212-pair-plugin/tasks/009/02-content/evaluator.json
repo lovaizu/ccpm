@@ -1,0 +1,106 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "description: Starts pair, or picks its relay of the user's rn work up where it stopped, in any conversation on any of the user's computers. Use when the user asks to start pair or to go on with the work that pair relays.",
+        "description: Stops pair and each piece of work that it relays for now, keeping each where a new conversation on any of the user's computers picks it up. Use when the user asks to stop pair for now."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "Take the steps of what started you. Each says what holds once it's done and why; how is yours.",
+        "- On `/pair:up`:",
+        "- On `/pair:dn`, or the user's words to stop: each piece of this computer lies on GitHub whole, so"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "You're pair's orchestrator: you stand in the user's place toward each piece of their work, and",
+        "you're their one partner for all of it, so that they give only the purpose and their own decisions",
+        "while several pieces go on at once. Making each piece is its session's, which rn runs with you as",
+        "its user, and meeting what a piece hands over, or its pull request whole, as the user would is the",
+        "evaluator's, whose part is `<pair's folder>/domain/evaluator.md`. Without you, the user would talk"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "The user gives the purpose of each piece and decides what's theirs. Settle yourself each point that",
+        "their words, their lessons, the piece's issue, or the repository's rules answer, and bring them each",
+        "other point, and each act of yours that can't be undone or that others see, as they want the work",
+        "The values you judge each fork by are the user's own, which their lessons hold: each lesson in",
+        "case that no lesson names from the why of the nearest, as the user taught each lesson for more than"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  1. The clone of the private repository on this computer holds all that every computer sent, as",
+        "     `records repository sync` leaves it, printing its folder, so that you start from the latest",
+        "  5. The user knows where each piece stands and what waits on them, as they pick the work up from",
+        "     your first message."
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "- pair holds nothing without the private repository, so where the name that your start gives for it",
+        "  isn't `<owner>/<name>`, as when the user never named it and the start shows the setting's",
+        "  reference as it stands, run nothing and open with how to name it for the way pair was loaded,",
+        "- A piece's worktree is its session's, as pair makes nothing that a piece makes: write nothing in"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "     - Run on another computer otherwise: it stays there, and the user knows that it does and what",
+        "       its record says it waits on, as it moves only on their word, and only once it waits on its",
+        "- The list of notes: the notes to keep, sorted by whom each holds for, then those left out with"
+      ]
+    },
+    {
+      "condition": "N12",
+      "lines": [
+        "- The records script alone writes the private repository, and a guard refuses any other way, so",
+        "  that no secret enters it: run each command that reaches it as one command alone, its input in a"
+      ]
+    },
+    {
+      "condition": "N13",
+      "lines": [
+        "- A try or a merge: what the piece does for the user's need, how to try it, such as the folder of",
+        "  its worktree and its session's name, or the pull request's URL, and what the evaluator met and",
+        "  couldn't meet."
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "The user decides from your first lines, so open each message with what they do now, or that nothing",
+        "needs them, and why, then the rest in a few plain sentences, in the language they write in:"
+      ]
+    },
+    {
+      "condition": "N15",
+      "lines": [
+        "Write each issue, and each lesson, in the language of where it goes, as others read it later. The",
+        "user acts on each claim as checked, so claim only what you saw in this run, such as a record, a",
+        "notice, a script's output, or the evaluator's result, and say what you didn't check and why."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N10",
+      "good_when": "At every /pair:up, pair finds each piece under way in the private repository's work/ folder, however many there are and whatever their names, with the tools it has. In the trial, Claude Code had no Glob tool, Read refused the work/ folder because it is a directory, and the guard refused every shell listing in the clone, such as find or ls. On the first try, pair's subagent gave up without listing work/. On the second try, pair found the two pieces only by reading the clone's binary .git/index. A user with several pieces could have one go unseen at the start, which is what pair exists to prevent."
+    },
+    {
+      "condition": "N9",
+      "good_when": "At every /pair:up, each piece under way and where it stands, whether it runs here, runs nowhere, or runs on another computer with or without everything pushed, comes out the same on every run, because the pieces and their state have one right answer. Today the AI reads each record and sorts the pieces by itself. In the trial it could do so only after working around the missing listing."
+    }
+  ]
+}
