@@ -20,13 +20,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Change the strategy of dev/rn/architecture.md at P2.1 and P3.3, so that the steering keeps each decision only while it holds and each remedy only until its task carries it out.",
-      "kind": "architecture",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "002",
       "task": "Give plugins/rn/domain/orchestrator.md the rule that each aim drops the decisions that a later one replaced or that the work carried out, and writes the tree in the words the work uses now; and say in plugins/rn/domain/schemas/steering.schema.json that decisions hold only those that still hold, and that a renamed target keeps its stage.",
       "kind": "prompt"
@@ -44,7 +37,8 @@
     "`steering aim` takes a target whose words changed as a rename when it carries the target mark and the stage that the steering holds on its target; a target in new words with no stage is a new target, as now. Only `steering mark` writes a stage.",
     "The deliverables are dev/rn/architecture.md at P2.1 and P3.3, plugins/rn/domain/orchestrator.md, plugins/rn/domain/schemas/steering.schema.json, plugins/rn/domain/scripts/steering/record.py with dev/rn/tests/unit/test_rn_steering_record.py, and plugins/rn/CHANGELOG.md under Unreleased.",
     "The user sees the change of dev/rn/architecture.md once made, and the rule, the schema, and the script wait for their agreement to that design.",
-    "The user checks the script by unit tests, and the rule by reading it."
+    "The user checks the script by unit tests, and the rule by reading it.",
+    "Round 1 of task 001 holds: dev/rn/architecture.md keeps the tree in the words the work uses now, the stage on a reworded target, each decision while it holds, dropped at the aim once replaced or carried out, and each remedy until a Round carries it out. Its evaluator found that a task the hook closes with no weighing leaves its carried-out remedies until the next aim; the next aim drops them by P2.1, and a pick-up meanwhile reads at most one task's remedies, so it is not mended."
   ],
   "rn": "0.16.0"
 }
