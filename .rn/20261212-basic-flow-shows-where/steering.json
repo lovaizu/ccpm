@@ -18,16 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Change rn's design in dev/rn/architecture.md to the basic flow of six stages, where the work stands in it, and each stage's roles, as the decisions say, for the user to agree to on spot before any code is built on it.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "evaluated": 2,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",
