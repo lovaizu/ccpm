@@ -163,23 +163,30 @@ async function modelOf($: EngineInterface, socket: string): Promise<{ model?: st
   return typeof model === "string" ? { model } : {};
 }
 
+// A worker that the user stops tells the page so itself as it reports.
+function stopWorker($: EngineInterface, agentId: string): void {
+  void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
+}
+
 async function spawnWorker(
   $: EngineInterface,
   state: State,
   work: Asked & { prompt: string },
-): Promise<string | undefined> {
+): Promise<Ending | undefined> {
   const chosen = state.running === undefined ? {} : await modelOf($, state.running.socket);
-  // TODO(rn@ccpm): start no worker for a work stopped while the model was read, and end it as
-  // stopped.
+  if (state.workers.isStopped(work)) return { stopped: true };
   const spawned = await $.agent.spawn({
     subagentType: WORKER,
     prompt: work.prompt,
     description: `spot's comment on ${work.path ?? "no file"}`,
     ...chosen,
   });
-  if (spawned.agentId === undefined) return `the worker didn't start: ${spawned.deny}`;
-  // TODO(rn@ccpm): stop the worker where its work was stopped while it started.
+  if (spawned.agentId === undefined) {
+    return { failed: `spot: the worker didn't start: ${spawned.deny}` };
+  }
+  const isStopped = state.workers.isStopped(work);
   state.workers.started(work, spawned.agentId);
+  if (isStopped) stopWorker($, spawned.agentId);
   return undefined;
 }
 
@@ -188,29 +195,34 @@ async function sendReply(
   $: EngineInterface,
   state: State,
   work: Asked & { reply: string },
-): Promise<string | undefined> {
+): Promise<Ending | undefined> {
   const agentId = state.workers.agentOf(work.thread);
   if (agentId === undefined) {
-    return "no worker took this thread in this session, so none goes on with what it found. Send the reply as a new comment.";
+    return {
+      failed:
+        "spot: no worker took this thread in this session, so none goes on with what it found. Send the reply as a new comment.",
+    };
   }
   state.workers.started(work, agentId);
   const sent = await $.session.send({ to: { agentId }, text: work.reply });
-  return sent.isDelivered ? undefined : `the thread's worker didn't take the reply: ${sent.reason}`;
+  return sent.isDelivered
+    ? undefined
+    : { failed: `spot: the thread's worker didn't take the reply: ${sent.reason}` };
 }
 
 async function startWork($: EngineInterface, state: State, work: Asked): Promise<void> {
-  let failed: string | undefined;
+  let ending: Ending | undefined;
   try {
-    failed = "prompt" in work ? await spawnWorker($, state, work) : await sendReply($, state, work);
+    ending = "prompt" in work ? await spawnWorker($, state, work) : await sendReply($, state, work);
   } catch (error) {
-    failed = String(error);
+    ending = { failed: `spot: ${String(error)}` };
   }
-  if (failed === undefined) {
+  if (ending === undefined) {
     await postState($, state, work.id, "doing");
     return;
   }
   const following = state.workers.end(work);
-  await postEnding($, state, work.id, { failed: `spot: ${failed}` });
+  await postEnding($, state, work.id, ending);
   if (following !== undefined) await startWork($, state, following);
 }
 
@@ -280,11 +292,8 @@ async function runCommand(
   });
 }
 
-// A worker that the user stops tells the page so itself as it reports.
 function stopWork($: EngineInterface, state: State, ids: string[]): void {
-  for (const agentId of state.workers.agentsOn(ids)) {
-    void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
-  }
+  for (const agentId of state.workers.agentsOn(ids)) stopWorker($, agentId);
   for (const { id } of state.workers.drop(ids)) void postEnding($, state, id, { stopped: true });
 }
 

@@ -21,7 +21,9 @@
       "id": "002",
       "task": "plugins/spot/hooks/workers.ts and register.ts make a Stop or a Resolve given while a comment's worker starts stop that work, whether it is the first on its file or the next that leaves the file's queue after a report, and keep the stop of a comment waiting on its file; unit tests first reproduce the stop that comes while the worker starts, then hold the fix, at the coverage the checks take.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
