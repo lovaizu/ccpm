@@ -9,6 +9,7 @@ import {
   TreeItemLabel,
   treeFromPaths,
   type TreeItemData,
+  type TreeItemState,
 } from "@ui-sdk/solid/tree";
 import { For, Match, type ParentProps, Show, Switch } from "solid-js";
 import Dot from "./Dot";
@@ -78,11 +79,18 @@ function Rows(props: { items: TreeItemData[]; ends: RowEnds }) {
           {/* The focused row's ring reaches over the rows beside it, so the row lies above them,
               where none covers its ring. */}
           <TreeItemLabel class="rounded-control data-current:bg-hover data-current:font-semibold [[data-slot=tree-item]:focus-visible>&]:relative [[data-slot=tree-item]:focus-visible>&]:z-1">
-            <Show when={item.children}>
-              <TreeItemIndicator />
-            </Show>
-            <span>{item.label}</span>
-            <RowEnd value={item.value} ends={props.ends} />
+            {(state: TreeItemState) => (
+              <>
+                <Show when={item.children}>
+                  <TreeItemIndicator />
+                </Show>
+                <span>{item.label}</span>
+                {/* An open folder's items show their own marks, so the folder's would repeat them. */}
+                <Show when={!state.expanded}>
+                  <RowEnd value={item.value} ends={props.ends} />
+                </Show>
+              </>
+            )}
           </TreeItemLabel>
           <Show when={item.children}>
             {(children) => (
@@ -104,7 +112,8 @@ function Rows(props: { items: TreeItemData[]; ends: RowEnds }) {
  * to a screen reader as `countLabel` gives it, and each other item whose path is in `marked` a gray
  * dot, said as `markLabel`; a count of 0 shows as none. Each item whose path is in `fresh` carries
  * the pink dot of a new answer, after its count, said as `freshLabel`, or, with no count, in place of
- * the gray dot, said as `holdsFreshLabel`. Each shows, goes, or changes as they do.
+ * the gray dot, said as `holdsFreshLabel`. An open folder carries none of them. Each shows, goes, or
+ * changes as they do, and as the folder opens or closes.
  */
 export default function Tree(props: {
   label: string;
