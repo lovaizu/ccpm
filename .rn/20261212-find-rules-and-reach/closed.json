@@ -9,6 +9,14 @@
       "evaluated": 2,
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend dev/rn/architecture.md so that, beside the one search before the hearing, the orchestrator searches again at the point in the hearing where what the user wants to do or the deliverables go beyond what was searched, as little added as that takes.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

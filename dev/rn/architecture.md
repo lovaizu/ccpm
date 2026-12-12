@@ -219,7 +219,7 @@ Strategies:
   on a question they only asked.
 - What changes named as the files where they exist, and as the rough deliverables where they don't
   yet, each with whether the user wants to see it once it's made. The files include each document
-  and each piece of code already there that the change reaches, as the search before the hearing
+  and each piece of code already there that the change reaches, as the searches of the repository
   found them. [P1.5, P2.5, P2.6]\
   Intent: the user knows what the work touches, the plan changes each file that the change
   reaches, and the user sees early each deliverable whose rework would cost most if it came all at
@@ -232,10 +232,12 @@ Strategies:
   misses rules that a repository keeps elsewhere; the inspector's review of the pull request, as
   the review comes only at the end, and each file that it finds out of step takes a task after the
   code is done.
-- Each search handed by the orchestrator to a subagent: the one search of the repository, made
+- Each search handed by the orchestrator to a subagent: the search of the repository, made
   before the hearing, for the rules and documents that the request rests on and the documents and
-  code that the request reaches, and each search for the ways to make a need, whose subagent checks
-  each way's license, upkeep, open issues, and standing before it's offered. [P1.5, P5.1]\
+  code that the request reaches, made again at the point in the hearing where what the user wants
+  to do or a deliverable goes beyond what that search covered, and each search for the ways to make
+  a need, whose subagent checks each way's license, upkeep, open issues, and standing before it's
+  offered. [P1.5, P5.1]\
   Intent: the orchestrator's context holds the talk and the work, and the user picks only among
   ways that hold.
 - The orchestrator putting the purpose before rn's steps and scripts, and having the writer of a
@@ -366,6 +368,9 @@ sequenceDiagram
   loop the goal, then the deliverables, among them each file found that the change reaches, then what each best practice leaves open, until what's settled delivers the goal [P1.5, P2.5]
     O->>U: one question, with its recommendation and why, each fact looked up first, and nothing asked that a found rule or document settles [P1.5, P2.5]
     U->>O: decides [P2.5]
+    opt what the user wants to do, or a deliverable, goes beyond what the search covered [P1.5]
+      O->>O: has a subagent find again what the work rests on and what the change reaches [P1.5]
+    end
   end
   O->>S: makes the work's folder where it's started, and takes in the aim: the tree with its target, the tasks planned back from it, their deliverables with each file that the change reaches, each deliverable the user would see before what rests on it, and the decisions with what each deliverable rests on (Steering, Opportunity, Solution, Task) [P1.5, P5.2]
   O->>O: commits and pushes it, and opens the draft pull request in the repository's shape [P6.1, P7.2]
