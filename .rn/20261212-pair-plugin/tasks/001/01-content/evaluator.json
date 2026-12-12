@@ -1,0 +1,134 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N2",
+   "lines": [
+    "pair stands in the user's place toward each piece of work and brings the user only what's theirs",
+    "to decide, keeping what they taught it and where each piece stands in a repository of their own, so",
+    "that any conversation on any of their computers goes on where the last one stopped."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "- P2: nothing lost between conversations and computers",
+    "    it's made, so that a conversation that ends at any moment loses nothing.",
+    "- guard (hook)\\",
+    "  Keeps every secret out of the private repository, whoever writes it.",
+    "- Each write into the private repository checked for a secret by the guard before it runs,",
+    "  whoever makes it. [P3.4]\\",
+    "- Each try of a hand-over and each whole read of a pull request handed to a new evaluator, with the",
+    "  piece's worktree and what the hand-over says to try. [P1.4, P4.5]\\"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "- orchestrator (prompt)\\",
+    "  Stands in the user's place toward every piece of work, as their one contact, so that they give",
+    "  only the purpose and their own decisions, and keeps what they teach.",
+    "- evaluator (prompt)\\",
+    "  Meets what a piece of work hands over, and its pull request whole, as the user would, before the",
+    "- records (script)\\",
+    "  Holds the private repository: the form of each lesson and each piece's record, and their being",
+    "- sessions (script)\\",
+    "  Holds how a session runs: how it's started, told, read, and stopped, and how its worktree is made",
+    "- guard (hook)\\",
+    "  Keeps every secret out of the private repository, whoever writes it."
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "- orchestrator (prompt)\\",
+    "- evaluator (prompt)\\",
+    "- records (script)\\",
+    "- sessions (script)\\",
+    "- guard (hook)\\"
+   ]
+  },
+  {
+   "condition": "N12",
+   "lines": [
+    "plugins/pair/                         what Claude Code installs for the user, with rn as its dependency",
+    "dev/pair/                             what only pair's developers use",
+    "<private repository>/                 the user's own, private, on GitHub, cloned into pair's data folder on each computer",
+    "├── knowledge/                        what the user taught pair",
+    "├── work/<owner>/<repository>/        each piece of work under way, a record named by its branch",
+    "└── archive/<owner>/<repository>/     each piece of work ended, a record named by its branch"
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "- The private repository a GitHub repository of the user's, private, written on one branch. [P2.1]\\",
+    "  Intent: every computer of the user's reaches the same lessons and the same standing of each",
+    "  piece, and no one else reads them.\\",
+    "  Over: Claude Code's auto memory, as it keeps its notes on one computer, under a folder named",
+    "  after that computer's path to the repository, which another computer or repository never reads;",
+    "  a folder of pair's own on the computer, for the same reason; the branch of each piece, where rn",
+    "- Each piece of work a record of its own, named by its repository and its branch, in a form that a",
+    "  script checks, and moved among the ended once the piece ends. [P2.2, P4.1]\\",
+    "  Over: one file of all pieces, as two writes from two computers would clash in it.",
+    "- Each session told in its first input, and again at each pick-up, to tell pair's conversation by",
+    "  SendMessage when it waits on the user, stops, or is ready to merge. [P4.2]\\",
+    "  hears from each session that ran before it.\\",
+    "  Over: pair looking at each session in turn, as the relay session found a session stopped on a",
+    "  question only when it next looked, and spent its turns looking; waiting on herdr's state of each",
+    "  session, as only a user with herdr has it, and it's still a look.",
+    "- Each write into the private repository checked for a secret by the guard before it runs,",
+    "  whoever makes it. [P3.4]\\",
+    "  Over: the push protection of GitHub, as it covers a private repository only for an organization that",
+    "  pays for GitHub Secret Protection; a secret scanner installed beside pair, as a plugin installs no",
+    "  packages."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N1",
+   "good_when": "A user who has already taught the relay session through its auto-memory notes finds, in the stories, the want to bring what they already taught into pair once and have every later conversation apply it, so that the solution's promise of the kept notes has a story, a sequence, and an owner that developers build to. Today S3 covers only what is drawn out from now on, and the move of the existing notes appears only in a Concept model intent and a Test strategy row."
+  },
+  {
+   "condition": "N4",
+   "good_when": "Two developers who write the orchestrator's steps sort each point an rn session raises the same way, such as rn asking which need to aim at first or which deliverables the user wants to see first: they know from the principles whether pair settles it from the user's lessons (P1.1) or brings it to the user. Also, each item holds one decision. Today P1.2, P2.4, and P4.5 each hold two or more, and P1.3's 'such as' list leaves the rest of rn's user-only words open."
+  },
+  {
+   "condition": "N5",
+   "good_when": "A developer reads in Concept model only what a piece of work, a lesson, and a session are for, and finds their fields in the records' form alone, so that a change to a piece's record leaves Concept model true. Today 'Piece of work' lists where it lies, which session runs it on which computer, what it waits on, and which piece it waits for, and 'Lesson' lists the case and why."
+  },
+  {
+   "condition": "N8",
+   "good_when": "A developer reads one action on each arrow, and every branch of S1 leads somewhere. Now several arrows hold two or three actions, such as 'makes its worktree here from its branch, and starts a session there', 'stops the session, and removes its worktree', 'marks the pull request ready, and merges it', and 'gives the session the user's word to call it off, then stops it, and removes its worktree'. Also, in S1 the branch 'its session runs on another computer' ends at the user's answer. Nothing shows what happens once the user says to move the piece while the session on the other computer is still running, which is just what follows from the Strategy that leaves sessions running when a window closes without /pair:dn. This is S1's core case: the user leaves work and picks up at home."
+  },
+  {
+   "condition": "N9",
+   "good_when": "Developers of the sessions script and of the first start find each decision that a Claude Code plugin which drives other Claude Code sessions settles: (1) with Claude Code alone, without herdr, how a session is started where the user can see it, how input reaches it as the user's own turn, how pair reads what it asks, and how it is stopped; (2) where the private repository's name is set, and how the user changes it, since it is a setting with a known default rather than a question asked at each computer's first start; (3) what happens to a change when it can't be pushed at once, such as offline or behind another computer's push. Each comes with its intent."
+  },
+  {
+   "condition": "N10",
+   "good_when": "A developer reading this document beside the plugin guide and rn's architecture meets no two rules for one case. The guide's 'A plugin that uses another' has the orchestrator follow the other plugin's skill in its own conversation, and its 'The caller approves what is theirs' counts an approval only by the caller's own action, such as /rn:ty and /rn:gm, which rn keeps from the AI. pair instead runs rn in separate sessions and types rn's user-only words in through a script. The document either agrees with these or states each departure with why. Also, the guard 'whoever writes it' agrees with 'read and written by the records script alone' on who writes into the private repository."
+  },
+  {
+   "condition": "N11",
+   "good_when": "A developer sees in Deployment where each rn session runs for a user without herdr, such as which program holds it and where the user sees it, as the figure today shows only herdr running sessions. They also see where the private repository's name is kept as a setting on each computer."
+  },
+  {
+   "condition": "N13",
+   "good_when": "A developer runs the checks that the product's promises need, each as the guide defines it. The E2E run covers several pieces at once from request to merge, with points answered and brought to the user (S2), lessons kept (S3), and needs kept as issues (S4), as well as the pick-up on another computer, because today the scenario row names only the pick-up. The row that stops a secret from entering the private repository is the guide's check whose criterion is about secrets, or it states why Privacy testing, whose criterion concerns personal data, takes this criterion."
+  },
+  {
+   "condition": "N14",
+   "good_when": "The promise that pair hears the moment a piece waits on the user, stops, or is ready to merge (P4.2, P4.3) rests on a part a unit test checks. Today it rests on an instruction typed into each rn session's first input and again at each pick-up, which no test checks, and which a long session can lose to compaction. When that happens, the piece waits unseen."
+  },
+  {
+   "condition": "N15",
+   "good_when": "A skeleton made from the document and test cases run through it find no part without an owner or an input. Today they find these: (1) no part moves the user's existing notes into the private repository; (2) the guard is a hook that sees a call to the records script, and nothing says how that call carries the lesson's text so that the guard can read it before the write; (3) nothing sets that one piece waits for another, though records clear it at a merge; (4) after a window closes without /pair:dn, no step brings a piece running on one computer to another (see N8)."
+  },
+  {
+   "condition": "N17",
+   "good_when": "The document stays true when a means changes. Today, outside Directory structure, the chosen means are named by their implementation: SendMessage as how a session tells pair, git as how a worktree is made, /rn:dn and /rn:up typed in sequences, and the pull request marked ready. The policy reads the same whichever tool carries it."
+  }
+ ]
+}
