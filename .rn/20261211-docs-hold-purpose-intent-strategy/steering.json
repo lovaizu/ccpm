@@ -52,7 +52,9 @@
     {
       "id": "031",
       "task": "Make rn's best practices that judge comments, code, refactor-code, and software-design with code/template.md, allow a doc comment that states a unit or a base, such as pixels or counted from 1, only where the name can't carry it, as such as widthPx or lineFrom1 do, and ask first that the name carry it; change nothing else of their criterion.",
-      "kind": "meta"
+      "kind": "meta",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "032",

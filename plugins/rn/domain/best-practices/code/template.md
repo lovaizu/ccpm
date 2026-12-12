@@ -25,8 +25,9 @@
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
 > - `<interface>`: each name a module offers to others, with the types it takes and gives, and a
->   doc comment only for the purpose, the intent, the reason for a choice, or a policy, never a
->   behavior, such as what the name gives, refuses, or changes elsewhere.
+>   doc comment only for the purpose, the intent, the reason for a choice, a policy, or a unit or a
+>   base, such as pixels or counted from 1, that the name can't carry as `widthPx` or `lineFrom1`
+>   does, never a behavior, such as what the name gives, refuses, or changes elsewhere.
 
 ## Body
 
