@@ -215,6 +215,30 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "Make spot CHANGELOG Unreleased one short sentence for each change the user meets, merging the lines that overlap and dropping what spot does inside.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "027",
+      "task": "Cut, from every comment and doc comment that this pull request added or changed in spot's mod (plugins/spot/hooks) and spot's tests (dev/spot/tests), what restates behavior, keeping only purpose, intent, why, and policy, which stay when the code changes.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Cut, from every comment and doc comment that this pull request added or changed in spot's page (dev/spot/src) and server (plugins/spot/server), what restates behavior, keeping only purpose, intent, why, and policy, which stay when the code changes.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
