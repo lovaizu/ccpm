@@ -12,7 +12,7 @@
               "The page shows a command's result whichever comes first, the result or the POST's response.",
               "spot's E2E tests pass in the sandbox, where lane-width.spec.ts:51 now fails at each run."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
