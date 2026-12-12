@@ -147,14 +147,6 @@ test("Given two works that the mod still runs, when settingsOf reads SPOT_WORKIN
   expect(settingsOf({ ...ENV, SPOT_WORKING: "c1,r2" }).working).toEqual(["c1", "r2"]);
 });
 
-test("Given SPOT_WORKING with an empty id between two, when settingsOf reads it, then it refuses, naming the form it takes", () => {
-  expect(thrown(() => settingsOf({ ...ENV, SPOT_WORKING: "c1,,r2" }))).toEqual({
-    type: WrongSetting,
-    message:
-      'SPOT_WORKING must be empty or the ids of comments and replies separated by commas, not "c1,,r2"',
-  });
-});
-
 test("Given the server on 127.0.0.1, when pageHostOf names its host, then it is that address and the port", () => {
   expect(pageHostOf("127.0.0.1", 4100)).toBe("127.0.0.1:4100");
 });

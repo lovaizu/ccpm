@@ -68,11 +68,6 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
     throw new WrongSetting(`SPOT_DATA must be an absolute path, not "${data}"`);
   const listed = env.SPOT_WORKING ?? "";
   const working = listed === "" ? [] : listed.split(",");
-  if (working.includes("")) {
-    throw new WrongSetting(
-      `SPOT_WORKING must be empty or the ids of comments and replies separated by commas, not "${listed}"`,
-    );
-  }
   return { token, address, ports: portsToTry(port), socket, data, working };
 }
 

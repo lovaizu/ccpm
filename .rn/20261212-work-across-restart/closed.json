@@ -25,6 +25,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Cut the refusal of a malformed SPOT_WORKING from plugins/spot/server/settings.ts and its test, as only the mod writes that value and the user asked to mend only the usual case: an empty value reads as no works, and any other as the ids separated by commas.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
