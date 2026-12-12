@@ -20,7 +20,8 @@
               "A reader who watches the video sees what spot is, how it starts, and what it gives them, and wants to try it.",
               "What the video shows matches what a user meets on the page with spot as it now stands.",
               "Claude Code's real answers under the current flow, the pull request's diff included, can be captured for the video."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
