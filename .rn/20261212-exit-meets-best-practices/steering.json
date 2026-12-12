@@ -22,8 +22,9 @@
       "id": "001",
       "task": "dev/rn/architecture.md gives the new flow: no refactoring after a task's Rounds, and once the user says the target is enough, the pull request refactored whole before its inspection, with P3.1 changed to match.",
       "kind": "architecture",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "002",
@@ -49,7 +50,10 @@
     "The deliverables are dev/rn/architecture.md; plugins/rn/domain/orchestrator.md, plugins/rn/domain/refactorer.md, and plugins/rn/agents/refactorer.md; plugins/rn/domain/scripts/steering/ and plugins/rn/domain/schemas/; dev/rn/tests/unit/test_rn_steering_*.py; and an Unreleased line in plugins/rn/CHANGELOG.md, with no version raised, as the user releases rn in batches.",
     "The user sees dev/rn/architecture.md once it's made, and the other tasks start only once they agree to it, as the work changes rn's flow.",
     "The user judges the design by reading dev/rn/architecture.md; what the scripts decide is checked by unit tests; the repository's checks pass.",
-    "This work runs on the released rn 0.16.0, so no task of it gives a refactor, by the decision above, and once the user says the target is enough, the orchestrator gives refactoring tasks of the pull request whole by hand before the inspection."
+    "This work runs on the released rn 0.16.0, so no task of it gives a refactor, by the decision above, and once the user says the target is enough, the orchestrator gives refactoring tasks of the pull request whole by hand before the inspection.",
+    "The exit's refactoring runs as one task for each kind of deliverable that the pull request changes, so that each refactorer holds only its kind's best practices.",
+    "Which best practices each kind's exit refactoring takes: code, with its tests, takes software-design, test-design, code, test-implementation, and refactor-code, as tests are made by test-implementation; each other kind, a prompt included, takes its own best practice and refactor-doc.",
+    "Round 1 of task 001 left these remedies: P3.1 is split into two principles, the first making and the exit, each place tagged by the one it carries out, and the exit's names code with design, tests, and documents; S1 shows a refactorer's point weighed by the orchestrator, and that a new target taken in after the inspection is refactored at its exit anew; dev/rn/images/concept-model.svg matches the new Task and Round; the strategy says which best practices each kind takes, as the decision above gives."
   ],
   "rn": "0.16.0"
 }

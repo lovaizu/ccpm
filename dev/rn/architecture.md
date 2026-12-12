@@ -41,9 +41,10 @@ everything else thoroughly.
     it.
 - P3: best practices in full
   - P3.1: each deliverable meets every necessary condition of its kind's best practice before the
-    user touches it, and once the user says the target is enough, the pull request, taken whole,
-    meets every necessary condition of the best practices of its design, its tests, and its
-    documents before the merge, keeping what each part does for its people.
+    user touches it.
+  - P3.5: once the user says the target is enough, and not before, the pull request, taken whole,
+    meets every necessary condition of the best practices of its design, its tests, its code, and
+    its documents before the merge, keeping what each part does for its people.
   - P3.2: before the user, each deliverable is tried by one who didn't make it, with only what its
     people have.
   - P3.3: remaking has a limit, and what it leaves is weighed like any other fact, the user's
@@ -86,8 +87,8 @@ everything else thoroughly.
 - Deliverable\
   One file or folder that the work makes for the people, of one kind.
 - Best practice\
-  The field's established way to make one kind of deliverable, and its conditions, which making
-  and judging both stand on.
+  The field's established way to make one kind of deliverable, and its conditions, which making,
+  judging, and refactoring stand on.
 - Round\
   One making of a deliverable, judged by one who didn't make it, or one refactoring of the pull
   request's deliverables of one kind.
@@ -118,16 +119,17 @@ Strategies:
   Intent: the work's files alone say what waits for the user, and a new target, holding no stage,
   is handed over anew with nothing to compare.
 - The refactoring of the pull request whole kept as tasks that the orchestrator takes in once the
-  target is enough, one for each kind of deliverable that the pull request changes, each with the
-  refactor best practice of its kind, and done before the inspection, the target staying enough
-  until none is left. A refactor best practice given to a task before the target is enough refused
-  by the script. [P3.1]\
+  target is enough: one for each kind of deliverable that the pull request changes, with tests
+  counted under code. Each task takes the best practices that the refactorer's strategy gives its
+  kind, and is done before the inspection, while the target stays enough until none is left. A
+  refactor best practice given to a task before the target is enough refused by the script.
+  [P3.5]\
   Intent: the work's files alone say that the refactoring waits before the inspection, a pick-up
   goes on with it, and no part made before the target is enough takes a refactoring that a later
   task or mend would throw away.\
-  Over: one task for the whole pull request, as code takes four best practices and a document two,
-  so a refactorer of every kind at once would hold each kind's practices in one context; a stage of
-  its own for the refactoring, as the tasks left already say it.
+  Over: one task for the whole pull request, as code takes five best practices and each other kind
+  two, so a refactorer of every kind at once would hold each kind's practices in one context; a
+  stage of its own for the refactoring, as the tasks left already say it.
 - Each decision of the work's talk kept in a line. [P2.1]\
   Intent: no conversation asks it again.
 - Each remedy that a Round's judgment brings kept as a decision of the work. [P3.3]\
@@ -176,7 +178,7 @@ Strategies:
   Mends a deliverable whose Rounds are over, to a problem once weighed.
 - refactorer (prompt)\
   Refactors, across the pull request whole, the deliverables of one kind by the best practices of
-  their design, tests, and documents, keeping what each does for its people.
+  their design, tests, code, and documents, keeping what each does for its people.
 - inspector (prompt)\
   Reviews the work's pull request as its author would before asking for review.
 - scripts (script)\
@@ -252,10 +254,11 @@ Strategies:
   Intent: the people's use is one act, so it's tried once and judged whole.
 - The evaluator given the deliverable and its best practice, never what rn meant. [P3.2]\
   Intent: it meets only what the people would meet.
-- A new refactorer for each refactoring task, with no evaluator, given the pull request whole and
-  the best practices of its kind: for code, software-design, test-design, code, and
-  refactor-code; for a document, its kind's and refactor-doc. A task's Rounds and each Fix end
-  with no refactoring. [P3.1]\
+- A new refactorer for each refactoring task, with no evaluator, given the pull request whole, the
+  work's decisions, and the best practices of its kind: for code with its tests, software-design,
+  test-design, code, test-implementation, and refactor-code; for each other kind, a prompt,
+  general, and meta among them, its own and refactor-doc. A task's Rounds and each Fix end with no
+  refactoring. [P3.5]\
   Intent: making and refactoring stay apart, as their practice has it; a refactoring that sees the
   pull request whole finds the needless structure, the tests that test nothing worth testing, and
   the parts that no one needs, which mends pile up across it; the work between the first making
@@ -440,13 +443,24 @@ sequenceDiagram
       O->>S: marks the work enough (Steering) [P5.2]
     end
   end
-  O->>S: takes in a refactoring task for each kind of deliverable that the pull request changes, with the refactor best practice of its kind (Steering, Task) [P3.1]
-  loop each refactoring task [P3.1]
-    O->>S: starts the task's refactorer in a new Round (Task, Round) [P5.3]
-    O->>R: starts one with the pull request whole and the best practices of its kind, code's software-design, test-design, code, and refactor-code, and a document's its kind's and refactor-doc (Deliverable, Best practice) [P3.1]
-    R->>R: refactors each deliverable of its kind across the pull request, keeping what each does for its people [P3.1]
-    R-->>O: ends, refactored, or with a point for the orchestrator to weigh (Round) [P5.2]
-    H->>S: closes the task as completed once refactored, with its Rounds (Steering, Task, Round) [P5.3]
+  O->>S: takes in a refactoring task for each kind of deliverable that the pull request changes, with the best practices of its kind (Steering, Task) [P3.5]
+  loop each refactoring task [P3.5]
+    loop each Round, until the deliverables of its kind are refactored [P3.5]
+      O->>S: starts the task's refactorer in a new Round (Task, Round) [P5.3]
+      O->>R: starts one with the pull request whole, the work's decisions, and the best practices of its kind (Deliverable, Best practice) [P3.5]
+      alt a point that the work's decisions leave open [P2.1]
+        R-->>O: the point, for the orchestrator to weigh or leave to the user (Round) [P4.1]
+        opt it would change a decision of the user's [P3.3]
+          O->>U: the point, with a recommendation and why [P2.1]
+          U->>O: decides [P2.1]
+        end
+        O->>S: weighs it, and takes in what settles it as a decision, the task's refactorer next (Steering) [P4.1]
+      else
+        R->>R: refactors each deliverable of its kind across the pull request, keeping what each does for its people [P3.5]
+        R-->>O: ends, refactored (Round) [P5.2]
+        H->>S: checks the result against its schema, and closes the task as completed, with its Rounds, and starts no role (Steering, Task, Round) [P5.3]
+      end
+    end
     O->>O: commits and pushes it in the draft pull request [P6.1]
   end
   O->>I: starts one with the worktree [P3.2]
@@ -460,8 +474,8 @@ sequenceDiagram
     U->>O: answers [P2.2]
   end
   opt a need to make now [P1.1]
-    O->>S: takes in its solution as the target, with its tasks, handed over and inspected anew (Steering, Solution, Task) [P1.2]
-    Note over O,I: the tasks go as the first target's did, each Round on the added part [P3.1]
+    O->>S: takes in its solution as the target, with its tasks, handed over, refactored, and inspected anew (Steering, Solution, Task) [P1.2]
+    Note over O,I: the tasks go as the first target's did, each Round on the added part [P3.1], and once the user says the new target is enough, the pull request is refactored whole anew before its inspection [P3.5]
   end
   O->>S: opens an issue for each need kept, in its own words [P2.2]
   O->>U: each issue opened, and the merge proposed [P2.3]
