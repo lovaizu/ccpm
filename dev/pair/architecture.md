@@ -162,8 +162,8 @@ Strategies:
   Holds the notices that pair's conversation waits on, and how each session and each worktree, a
   mend's among them, runs on this computer with herdr or with Claude Code alone.
 - notice (hook)\
-  Makes each turn's start and end in a piece's session known, with the context that the session
-  uses at each end, on every run.
+  Makes known, on every run, each turn's start and end in a piece's session and each clear of its
+  context. Each end comes with whether it waits and with the context that the session uses.
 - guard (hook)\
   Keeps each write into the private repository to the records script.
 - CI watch (script)\
@@ -224,10 +224,21 @@ Strategies:
   Over: Claude Code's own compaction, as it comes when the context fills, mid-turn too, and keeps
   only its summary of the talk, while rn's stop and start go on from what rn kept of where the
   piece stood.
+- A turn's end taken as one that waits only where Claude Code, as it tells the notice hook of the
+  end, holds no task of the session's still running and no wake-up of it set. [P2.6, P4.2]\
+  Intent: pair restarts a session, or gives it a word, only once no work of the session's own is
+  left to wake it.
+- Each clear of a session's context made known by the notice hook from the new conversation that
+  Claude Code starts after it, found as the piece's by the worktree that it runs in, and kept by
+  the sessions script in place of the one cleared. [P2.6, P4.4]\
+  Intent: rn's start reaches the session only once the clear has ended, and each turn after it is
+  known as the same piece's, as the clear gives the session a new ID and transcript.\
+  Over: rn's start given right after the clear, as Claude Code holds such a word until the clear
+  ends only in a session in a terminal.
 - A session whose context runs large restarted by the orchestrator through the sessions script, on
-  the notice of a turn's end that waits, by rn's stop, a clear of its context, then rn's start,
-  each given once the turn before it has ended, and before any other word reaches the session.
-  [P2.6, P4.3, P5.1]\
+  the notice of a turn's end that waits, by rn's stop, a clear of its context once that stop's turn
+  has ended, then rn's start once the clear is made known, before any other word reaches the
+  session. [P2.6, P4.3, P5.1]\
   Intent: the session goes on from where rn kept it, the restart cuts no turn short, each word
   that pair has for it reaches the session that goes on, and pair's talk and the other pieces go
   on meanwhile.\

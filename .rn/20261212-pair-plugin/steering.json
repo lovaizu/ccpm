@@ -37,14 +37,6 @@
   },
   "tasks": [
     {
-      "id": "016",
-      "task": "Take into dev/pair/architecture.md, with only its decisions and why each, pair's restart of a piece's session whose context runs large: at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood, stopping no other work and never mid-turn, as the steering's decision holds the user's words.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "017",
       "task": "Make, by TDD with unit tests under dev/pair, what lets pair restart a piece's session whose context runs large as dev/pair/architecture.md decides: the context that the session uses, known at each turn's end, carried to pair with the notice, and the restart at a pause by /rn:dn, /clear, then /rn:up through the sessions script.",
       "kind": "code",

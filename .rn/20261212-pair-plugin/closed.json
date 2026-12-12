@@ -102,6 +102,15 @@
       "evaluated": 2,
       "next": "refactorer",
       "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Take into dev/pair/architecture.md, with only its decisions and why each, pair's restart of a piece's session whose context runs large: at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood, stopping no other work and never mid-turn, as the steering's decision holds the user's words.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "closed": "completed"
     }
   ]
 }
