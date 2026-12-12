@@ -10,7 +10,7 @@
             "target": true,
             "assumptions": [
               "spot works as its README says on Claude Code 2.1.345 and later.",
-              "Once spot's tests are recorded again on a newer Claude Code, the checks before a push fail until spot's README asks for that version."
+              "Once spot's tests are recorded again on a newer Claude Code, the pull request's CI fails, and so the merge waits, until spot's README asks for that version."
             ],
             "stage": "trying"
           }
@@ -26,7 +26,8 @@
     "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
     "The user checks the change by reading the pull request's diff.",
     "The user decided that a unit test ties the README's version to the newest version that spot's test records name, as #216 recorded on 2.1.345 and nothing asked for the README to follow.",
-    "The README alone holds the version number spot asks for; no other document copies it, though the CHANGELOG's lines of what changed keep theirs, as the user decided."
+    "The README alone holds the version number spot asks for; no other document copies it, though the CHANGELOG's lines of what changed keep theirs, as the user decided.",
+    "The check before a push stays as #247 made it, fast checks and the changed tests alone; the README's version test fails in CI, which a merge waits on, as the user decided."
   ],
   "rn": "0.16.0"
 }
