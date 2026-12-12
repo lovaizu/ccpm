@@ -1,4 +1,4 @@
-"""Fetches the walkthrough video's sound effects from Pixabay into the folder given.
+"""Fetches the concept movie's sound effects from Pixabay into the folder given.
 
 Pixabay's Content License lets the video use them, but not hand them on as files of their own, so
 the repository keeps only where they come from. Pixabay's site lets in a browser alone, so a
@@ -17,13 +17,11 @@ from playwright.sync_api import sync_playwright
 # Each sound: the file it's saved as, and its page on Pixabay, under PAGES.
 PAGES = "https://pixabay.com/sound-effects/"
 SOUNDS = {
-    "intro.mp3": "technology-tech-glitch-whoosh-logo-452337/",
     "typing.mp3": "film-special-effects-mechanical-keyboard-typing-hd-372290/",
     "click.mp3": "technology-soft-app-button-tap-sound-2-547872/",
     "answer.mp3": "technology-new-notification-051-494246/",
     "fixed.mp3": "film-special-effects-bright-notification-352449/",
     "whoosh.mp3": "film-special-effects-whoosh-velocity-383019/",
-    "riser.mp3": "film-special-effects-sharp-riser-327342/",
     "impact.mp3": "film-special-effects-impact-whoosh-351956/",
 }
 # The address of a page's sound, as the page names it.

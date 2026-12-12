@@ -1,17 +1,45 @@
-# spot's walkthrough video
+# spot's concept movie
 
-[walkthrough.mp4](walkthrough.mp4) shows spot at work on tidy, the walkthrough's demo project, on
-the dark page: `/spot:up`, comments on a paragraph, a line of code, and a table's cell, Claude
-Code's answers, a fix, and the rest of the page. Claude Code's replies in it are real: `claude -p`
-gave each, on the very prompt that spot sends.
+[walkthrough.mp4](walkthrough.mp4) makes a reader of spot's README feel what reviewing with spot
+is like, pointing at the place, talking it through, and seeing it fixed, on spot's dark page on
+tidy, the demo project of [demo.sh](demo.sh).
+
+## Storyboard
+
+| Title | Benefit | On screen | Caption | Seconds |
+| --- | --- | --- | --- | --- |
+| Point at the exact line | Pointing at the exact place that the feedback is about | tidy's README, which Claude Code wrote, doesn't say which Python tidy needs. With line 7 pressed, the comment form waits beside it, the comment goes, and its thread shows Doing and Claude Code's first word. The camera holds on line 7 and its thread. | Press the line your feedback is about, and comment on it right there. | 7 |
+| Keep going, no waiting | Sending the next comment without waiting for an answer | While line 7's comment is at work, a comment on line 18 goes at once and shows Waiting, as it waits for the work on its file. A comment on line 60 of `src/tidy/cli.py` shows Doing at once, then its answer and Done. The camera moves from the rows of lines 7 and 18 to line 60's thread. | Comment on the next place at once. Each comment shows Waiting, Doing, or Done. | 15 |
+| Choose on a card | Answering Claude Code's choices on a card | Claude Code asks which Python line 7 should state. The card in its thread offers 3.11 or later as its recommendation, and the answer goes with a press. The camera holds on the question and its recommended option. | When Claude Code asks you to choose, pick an answer on a card in the thread. | 8 |
+| See it fixed, right there | Seeing each fix on the page | Claude Code says what it changes, edits `README.md`, and line 7 reads "tidy needs Python 3.11 or later. Install it with pip:" on the page with no reload. The camera holds on the reply in the thread, then on line 7. | Claude Code edits the file, and the page shows the change with no reload. | 6 |
+| Point at a slide as you see it | Pointing at an element of an HTML file as the browser shows it | `docs/slides.html` opens as the browser shows it. On its Try it slide, Point picks the command block, and the comment form opens for lines 31-32. The camera holds on the slide and the form. | Press Point in an HTML file and click what you mean. spot finds its lines. | 9 |
+| Allow it from the page | Answering Claude Code's permission requests on a card | Claude Code asks to use Edit on the slide. Allow on the card in the thread lets it, and the slide shows `tidy --check notes.txt`. The camera holds on the card, then on the slide and its thread. | When Claude Code asks to edit a file, allow it on a card in the thread. | 8 |
+| Read it in your language | Translating a file into the page's language | A press of Translate turns `docs/design.md` from Japanese into English, its command as written. The camera holds on the file's text. | Press Translate, and a file in Japanese reads in English, its code as written. | 6 |
+
+Closing message, from 59 seconds: "Point at it. Talk it through. See it fixed." The line under it
+names spot, a Claude Code plugin.
+
+## Sound
+
+| Plays with | Title | Author | License |
+| --- | --- | --- | --- |
+| Typing | [Mechanical Keyboard Typing HD](https://pixabay.com/sound-effects/film-special-effects-mechanical-keyboard-typing-hd-372290/) | VirtualZero | [Pixabay Content License, which asks for no credit](https://pixabay.com/service/license-summary/) |
+| A press or a key | [Soft App Button Tap Sound #2](https://pixabay.com/sound-effects/technology-soft-app-button-tap-sound-2-547872/) | Vadim_Makes_Sound | [Pixabay Content License, which asks for no credit](https://pixabay.com/service/license-summary/) |
+| A new answer or card in a thread | [New Notification 051](https://pixabay.com/sound-effects/technology-new-notification-051-494246/) | Universfield | [Pixabay Content License, which asks for no credit](https://pixabay.com/service/license-summary/) |
+| A file shown changed or translated | [Bright Notification](https://pixabay.com/sound-effects/film-special-effects-bright-notification-352449/) | Universfield | [Pixabay Content License, which asks for no credit](https://pixabay.com/service/license-summary/) |
+| A scene's title | [Whoosh Velocity](https://pixabay.com/sound-effects/film-special-effects-whoosh-velocity-383019/) | SoundReality | [Pixabay Content License, which asks for no credit](https://pixabay.com/service/license-summary/) |
+| The closing message | [Impact Whoosh](https://pixabay.com/sound-effects/film-special-effects-impact-whoosh-351956/) | KoiRoylers | [Pixabay Content License, which asks for no credit](https://pixabay.com/service/license-summary/) |
 
 ## Make it again
 
-From the top of the repository, with Bun, uv, Claude Code, and `ffmpeg` on the `PATH`:
+From the top of the repository, with Bun, uv, Claude Code 2.1.345 or later, and `ffmpeg` with
+libx264 on the `PATH`, and the Inter fonts in `/usr/share/fonts/opentype/inter`, where Debian's
+`fonts-inter` puts them:
 
-1. Make the demo project, then get Claude Code's replies on it into
-   [replies.json](replies.json). This step runs Claude Code and changes the demo project, as
-   Claude Code fixes its README:
+1. Make the demo project, then get the real work of spot's workers and Haiku's translations on it
+   into [replies.json](replies.json), as [script.ts](script.ts) sends the comments and replies.
+   This step runs Claude Code, which changes the demo project and pushes its commits to an origin
+   of its own:
 
    ```console
    sh dev/spot/video/demo.sh /tmp/tidy-replies
@@ -19,13 +47,15 @@ From the top of the repository, with Bun, uv, Claude Code, and `ffmpeg` on the `
    ```
 
 2. Fetch the sounds, which the repository doesn't hold, as their license forbids handing them on
-   as files of their own:
+   as files of their own. This step opens Pixabay's pages in a headless Chromium:
 
    ```console
    uv run --no-project --with playwright==1.65.3 python -I dev/spot/video/sounds.py /tmp/sounds
    ```
 
-3. Record the video on a fresh demo project. The recording starts spot's server on port 7642:
+3. Record the video on a fresh demo project, which [record.py](record.py) plays the scenes on. The
+   recording starts spot's server on port 7642, with its socket in the system's temporary folder,
+   and keeps about 600 MB of frames in the work folder:
 
    ```console
    sh dev/spot/video/demo.sh /tmp/tidy
@@ -33,25 +63,3 @@ From the top of the repository, with Bun, uv, Claude Code, and `ffmpeg` on the `
    uv run --no-project --with playwright==1.65.3 --with pillow==12.0.0 python -I \
      dev/spot/video/record.py /tmp/tidy /tmp/sounds /tmp/video dev/spot/video/walkthrough.mp4
    ```
-
-The scenes, their titles, and where the camera looks lie in [record.py](record.py), the comments
-and the reply in [script.ts](script.ts). Each scene opens with its title over the page, and the
-camera zooms in on the place that the scene is about, so that a viewer on a small screen still reads
-it.
-
-## Sounds
-
-The video holds no music: each sound effect plays with what the page does, such as typing, a press,
-or a new answer. Every sound comes from Pixabay under the
-[Pixabay Content License](https://pixabay.com/service/license-summary/), which asks for no credit:
-
-| Sound               | Title                                                                                                                     | Author            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| The opening         | [Tech Glitch Whoosh Logo](https://pixabay.com/sound-effects/technology-tech-glitch-whoosh-logo-452337/)                   | Alex_Kizenkov     |
-| Typing              | [Mechanical Keyboard Typing HD](https://pixabay.com/sound-effects/film-special-effects-mechanical-keyboard-typing-hd-372290/) | VirtualZero       |
-| A press             | [Soft App Button Tap Sound #2](https://pixabay.com/sound-effects/technology-soft-app-button-tap-sound-2-547872/)          | Vadim_Makes_Sound |
-| A new answer        | [New Notification 051](https://pixabay.com/sound-effects/technology-new-notification-051-494246/)                         | Universfield      |
-| A file shown again  | [Bright Notification](https://pixabay.com/sound-effects/film-special-effects-bright-notification-352449/)                 | Universfield      |
-| A scene's start     | [Whoosh Velocity](https://pixabay.com/sound-effects/film-special-effects-whoosh-velocity-383019/)                         | SoundReality      |
-| Before the message  | [Sharp Riser](https://pixabay.com/sound-effects/film-special-effects-sharp-riser-327342/)                                 | CreatorsHome      |
-| The closing message | [Impact Whoosh](https://pixabay.com/sound-effects/film-special-effects-impact-whoosh-351956/)                             | KoiRoylers        |

@@ -1,10 +1,13 @@
-"""Records spot's walkthrough video: spot's page on the demo project, driven by headless Chromium.
+"""Records spot's concept movie: spot's page on the demo project, driven by headless Chromium.
 
-It starts spot's server on the demo project, as demo.sh makes it, and stands in for spot's mod,
-replaying the real replies of replies.json, which replies.ts got from Claude Code. It records each
-frame that Chromium paints, and what each scene does: its chapter, where the camera looks, and
-each sound. Then it films the frames as the camera moves, lays the chapters and captions over
-them, and encodes them with the sound effects of sounds.py into an MP4.
+It starts spot's server on the demo project, as demo.sh makes it, and stands in for spot's mod: it
+runs the page's scripts, and replays the real work of spot's workers and Haiku's real translations
+of replies.json, which replies.ts got from Claude Code. Each work's steps come in their recorded
+order, each comment taken only by the work recorded for it on the same place, at the moments the
+scenes set, so that each scene fits its seconds. It records each frame that Chromium paints, and
+what each scene does: its chapter, where the camera looks, and each sound. Then it films the frames
+as the camera moves, lays the chapters and captions over them, and encodes them with the sound
+effects of sounds.py into an MP4.
 
     uv run --no-project --with playwright==1.65.3 --with pillow==12.0.0 python -I \\
         dev/spot/video/record.py <demo project> <sounds folder> <work folder> <video.mp4>
@@ -19,6 +22,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -29,8 +33,17 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
 PLUGIN = HERE.parent.parent.parent / "plugins" / "spot"
 PORT = 7642
+# The server takes a token of 22 characters of URL-safe Base64.
 TOKEN = "WalkthroughVideo0spot0"
 ADDRESS = f"http://127.0.0.1:{PORT}/"
+# How often the mod asks the server for the page's commands, in seconds, as hooks/register.ts's
+# PULL_MS.
+PULL = 0.25
+# How long Haiku takes at least to answer, in seconds, as the page takes a result only once it has
+# heard that its command went, which a result given at once may beat.
+HAIKU = 0.4
+# replies.ts names the demo project's folder by this stand-in, which the replay gives its own for.
+STAND_IN = "<demo project>"
 # The video's size. The page lies above a band of the captions, so that no caption covers it.
 WIDTH, HEIGHT, BAND = 1280, 720, 104
 VIEWPORT = {"width": WIDTH, "height": HEIGHT - BAND}
@@ -41,8 +54,12 @@ FPS = 30
 ZOOM = 1.9
 # How long the camera takes to move, in seconds.
 MOVE = 0.8
-# How long a chapter's title stays over the page, in seconds, while the page waits.
-CARD = 1.2
+# How long the cursor takes to glide to where it presses, in seconds, as OVERLAY's transition.
+GLIDE = 0.35
+# How long a thread takes to scroll to its end as a card comes, in seconds.
+SETTLE = 0.6
+# How long a scene's title stays over the page, in seconds, while the page waits.
+CARD = 1.1
 # The video's colors: the dark page's ground, its ink, its muted ink, and spot's pink.
 GROUND, INK, MUTED, PINK = (18, 14, 17), (255, 255, 255), (205, 190, 198), (245, 116, 170)
 FONTS = Path("/usr/share/fonts/opentype/inter")
@@ -50,48 +67,49 @@ FONTS = Path("/usr/share/fonts/opentype/inter")
 # silence before it, and how loud, as each file comes at its own loudness: a press and the typing
 # stay under the rest, and the impact rings loudest.
 SOUNDS = {
-    "intro": (0.11, 0.27),
     "typing": (0.0, 0.6),
     "click": (0.0, 0.5),
     "answer": (0.08, 1.3),
     "fixed": (0.3, 1.35),
     "whoosh": (0.24, 0.32),
-    "riser": (0.0, 2.2),
     "impact": (0.15, 1.0),
 }
-# Each scene's title, and the words under it in the band, in the scenes' order.
+# Each scene's title, and its caption in the band, in the scenes' order.
 TITLES = {
-    "start": (
-        "Start with /spot:up",
-        "Run it in Claude Code, then open the address it gives.",
-    ),
     "point": (
-        "Point at the exact place",
-        "Press a paragraph, a line, or a cell, and comment on it there.",
+        "Point at the exact line",
+        "Press the line your feedback is about, and comment on it right there.",
     ),
-    "ask": (
-        "Ask away — no waiting",
-        "Comment on the next place while Claude Code is still at work.",
+    "go_on": (
+        "Keep going, no waiting",
+        "Comment on the next place at once. Each comment shows Waiting, Doing, or Done.",
     ),
-    "notice": (
-        "Never miss an answer",
-        "A pink dot marks each new answer, and a press opens it.",
+    "card": (
+        "Choose on a card",
+        "When Claude Code asks you to choose, pick an answer on a card in the thread.",
     ),
     "fixed": (
         "See it fixed, right there",
-        "Reply, and the file changes on the page as Claude Code edits it.",
+        "Claude Code edits the file, and the page shows the change with no reload.",
     ),
-    "find": (
-        "Find every thread again",
-        "The file tree counts each file's threads, and arrows lead to the next.",
+    "html": (
+        "Point at a slide as you see it",
+        "Press Point in an HTML file and click what you mean. spot finds its lines.",
     ),
-    "little": (
-        "And the little things",
-        "English or Japanese, dark or light, and the context in one press.",
+    "allow": (
+        "Allow it from the page",
+        "When Claude Code asks to edit a file, allow it on a card in the thread.",
+    ),
+    "translate": (
+        "Read it in your language",
+        "Press Translate, and a file in Japanese reads in English, its code as written.",
     ),
 }
-# How long the riser plays before the impact, so that the impact lands on its peak.
-RISE = 1.75
+# The closing message, its last words in spot's pink, and the line under it.
+MESSAGE = ("Point at it. Talk it through. ", "See it fixed.")
+UNDER = "spot, a Claude Code plugin"
+# How long the closing message holds, in seconds, until the video ends.
+HOLD = 4.5
 
 
 class UnixConnection(http.client.HTTPConnection):
@@ -104,11 +122,28 @@ class UnixConnection(http.client.HTTPConnection):
         self.sock.connect(self.path)
 
 
+def asked_of(command):
+    """The words a worker gets for a comment or reply, as hooks/commands.ts gives them."""
+    params = command["params"]
+    said = params["comment"].strip()
+    if command["command"] == "reply":
+        return f"The user's reply in the thread:\n\n{said}"
+    start, end = params["start"], params["end"]
+    lines = f"line {start}" if start == end else f"lines {start}-{end}"
+    return f"A comment from spot's page on {params['path']}, {lines}:\n\n{said}"
+
+
 class Mod:
-    def __init__(self, sock, project):
+    """Stands in for spot's mod and its workers, replaying replies.json's works step by step."""
+
+    def __init__(self, sock, project, replies):
         self.sock = sock
         self.project = project
-        self.sent = {}
+        self.works = {work["name"]: work for work in replies["works"]}
+        self.played = dict.fromkeys(self.works, 0)
+        self.translated = replies["translated"]
+        self.ids = {}
+        self.asking = {}
         self.running = True
 
     def call(self, method, path, body=None):
@@ -118,23 +153,32 @@ class Mod:
         connection.close()
         return answer
 
-    def tell(self, path, **body):
-        self.call("POST", path, body)
+    def session(self):
+        context = {"tokens": 41_800, "window": 200_000, "percent": 21}
+        self.call("POST", "/session", {"isBusy": False, "branch": "main", "context": context})
 
-    def session(self, busy, context):
-        self.call("POST", "/session", {"isBusy": busy, "branch": "main", **context})
+    def take(self, command):
+        asked = asked_of(command)
+        name = next((name for name, work in self.works.items() if work["asked"] == asked), None)
+        if name is None:
+            raise RuntimeError(f"replies.json holds no work on {asked!r}")
+        self.ids[name] = command["id"]
+        return {"taken": True}
+
+    def translate(self, params):
+        for block in self.translated:
+            if all(block[key] == params[key] for key in ("text", "language", "form")):
+                return block["result"]
+        return {"error": f"replies.json holds no translation of {params['text']!r}"}
 
     def carry(self, command):
         name = command["command"]
         if name in ("comment", "reply"):
-            self.sent[command["params"]["comment"]] = command["id"]
-            return {"submitted": True}
-        if name in ("compact", "clear"):
-            time.sleep(1.5)
-            return {"text": ""}
-        script = PLUGIN / "scripts" / f"{name}.ts"
+            return self.take(command)
+        if name == "translate":
+            return self.translate(command["params"])
         ran = subprocess.run(
-            ["bun", str(script)],
+            ["bun", str(PLUGIN / "scripts" / f"{name}.ts")],
             input=json.dumps(command["params"]),
             capture_output=True,
             text=True,
@@ -149,17 +193,46 @@ class Mod:
                 commands = json.loads(self.call("GET", "/commands"))
             except OSError:
                 commands = []
+            if any(command["command"] == "translate" for command in commands):
+                time.sleep(HAIKU)
             for command in commands:
                 result = self.carry(command)
                 self.call("POST", "/results", {"id": command["id"], "result": result})
-            time.sleep(0.1)
+            time.sleep(PULL)
 
-    def id_of(self, comment):
+    def sent(self, name):
+        """Waits until the page has sent the comment or reply of the work `name`."""
         for _ in range(100):
-            if comment in self.sent:
-                return self.sent[comment]
+            if name in self.ids:
+                return
             time.sleep(0.05)
-        raise RuntimeError(f"the page never sent {comment!r}")
+        raise RuntimeError(f"the page never sent the {name} of replies.json")
+
+    def step(self, name):
+        """Plays the next step of the work `name`, and gives it."""
+        work = self.works[name]
+        step = work["steps"][self.played[name]]
+        self.played[name] += 1
+        asking = self.asking.pop(name, None)
+        if asking is not None:
+            asking.join(timeout=10)
+        if "files" in step:
+            for path, text in step["files"].items():
+                (self.project / path).write_text(text)
+        elif step["post"] == "/permissions":
+            body = json.loads(json.dumps(step["body"]).replace(STAND_IN, str(self.project)))
+            # The answer waits until the page decides, as spot's mod does.
+            asking = threading.Thread(
+                target=self.call, args=("POST", "/permissions", {"id": self.ids[name], **body})
+            )
+            asking.start()
+            self.asking[name] = asking
+        else:
+            self.call("POST", step["post"], {"id": self.ids[name], **step["body"]})
+        return step
+
+    def left(self):
+        return {name: len(work["steps"]) - self.played[name] for name, work in self.works.items()}
 
 
 OVERLAY = """
@@ -167,43 +240,36 @@ OVERLAY = """
   const style = document.createElement("style");
   style.textContent = `
     #video-cursor { position: fixed; z-index: 99999; pointer-events: none; width: 22px;
-      height: 22px; left: -40px; top: -40px; transition: transform 80ms; }
+      height: 22px; left: 640px; top: 300px; transition: left 350ms cubic-bezier(.4,0,.2,1),
+      top 350ms cubic-bezier(.4,0,.2,1), transform 80ms; }
     #video-cursor.down { transform: scale(0.85); }
     .video-ripple { position: fixed; z-index: 99998; pointer-events: none; width: 40px;
       height: 40px; margin: -20px 0 0 -20px; border: 3px solid #f574aa; border-radius: 50%;
       animation: video-ripple 500ms ease-out forwards; }
     @keyframes video-ripple { from { transform: scale(0.2); opacity: 1; }
-      to { transform: scale(1.4); opacity: 0; } }
-    #video-end { position: fixed; inset: 0; z-index: 99997; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 22px; background: rgb(18 14 17 / 0.96);
-      color: #f3e9ee; font-family: var(--font-sans); opacity: 0; transition: opacity 600ms; }
-    #video-end h1 { font-size: 48px; font-weight: 800; letter-spacing: -0.02em; margin: 0;
-      transform: scale(1.12); transition: transform 900ms cubic-bezier(.2,.8,.2,1); }
-    #video-end.on h1 { transform: none; }
-    #video-end h1 em { font-style: normal; color: #f574aa; }
-    #video-end p { font-size: 22px; color: #cdbec6; margin: 0; }
-    #video-end code { font: 20px var(--font-mono); padding: 8px 16px; border-radius: 8px;
-      background: rgb(255 255 255 / 0.08); color: #f574aa; }`;
+      to { transform: scale(1.4); opacity: 0; } }`;
   document.head.append(style);
   const cursor = document.createElement("div");
   cursor.id = "video-cursor";
   cursor.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2l16 10-7
     1.5L9.5 21z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
   document.body.append(cursor);
-  addEventListener("mousemove", (e) => {
-    cursor.style.left = `${e.clientX - 3}px`;
-    cursor.style.top = `${e.clientY - 2}px`;
-  }, true);
-  addEventListener("mousedown", (e) => {
+  // The cursor glides to where the next press lands, as the pointer's own events stop at the
+  // frame of an HTML file.
+  window.videoCursor = (x, y) => {
+    cursor.style.left = `${x - 3}px`;
+    cursor.style.top = `${y - 2}px`;
+  };
+  window.videoPress = (x, y) => {
     cursor.classList.add("down");
+    setTimeout(() => cursor.classList.remove("down"), 160);
     const ripple = document.createElement("div");
     ripple.className = "video-ripple";
-    ripple.style.left = `${e.clientX}px`;
-    ripple.style.top = `${e.clientY}px`;
+    ripple.style.left = `${x}px`;
+    ripple.style.top = `${y}px`;
     document.body.append(ripple);
     setTimeout(() => ripple.remove(), 600);
-  }, true);
-  addEventListener("mouseup", () => cursor.classList.remove("down"), true);
+  };
   // Chromium's screencast sends no frame for a scroll alone, so a dot that no one sees changes
   // its color in each frame for a while, and each frame of the scroll comes.
   const nudge = document.createElement("div");
@@ -220,27 +286,6 @@ OVERLAY = """
 })
 """
 
-TERMINAL = """<!doctype html><html><head><style>
-  body { margin: 0; height: 100vh; background: #241e23; color: #e3d8de;
-    font: 17px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-  .bar { height: 34px; background: #352e33; display: flex; align-items: center; gap: 8px;
-    padding: 0 14px; }
-  .bar i { width: 12px; height: 12px; border-radius: 50%; background: #4f454c; display: block; }
-  pre { margin: 0; padding: 28px 36px; white-space: pre-wrap; font: inherit; }
-  .muted { color: #b0a1aa; } .dot { color: #f574aa; } .caret { background: #e3d8de; }
-</style></head><body><div class="bar"><i></i><i></i><i></i></div><pre id="screen"></pre>
-</body></html>"""
-
-
-def answer_lines(url):
-    """The answer follows the one that spot's README shows for /spot:up outside a sandbox."""
-    said = f"Claude judged that this session runs outside a Docker Sandbox (sbx). Open {url}"
-    return (
-        '<span class="dot">●</span> spot - start (MCP)(isInsideSbx: false)\n'
-        f'<span class="muted">  ⎿  {said}</span>\n\n'
-        f'<span class="dot">●</span> {said}\n'
-    )
-
 
 class Recorder:
     def __init__(self, page, frames):
@@ -250,6 +295,7 @@ class Recorder:
         self.sounds = []
         self.chapters = []
         self.shots = []
+        self.began = self.ended = self.ending = 0.0
         self.cdp = page.context.new_cdp_session(page)
         self.cdp.on("Page.screencastFrame", self.keep)
 
@@ -263,6 +309,8 @@ class Recorder:
         size = {"maxWidth": VIEWPORT["width"] * SCALE, "maxHeight": VIEWPORT["height"] * SCALE}
         self.cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 90, **size})
         self.began = time.time()
+        # A page at rest paints no frame, so the first frame comes only once something moves.
+        self.page.evaluate("window.videoNudge(300)")
 
     def stop(self):
         """A page at rest paints no frame, so the last frame kept holds until now."""
@@ -272,13 +320,14 @@ class Recorder:
     def now(self):
         return time.time() - self.began
 
-    def sound(self, name, length=None, at=None):
-        self.sounds.append((name, self.now() if at is None else at, length))
+    def sound(self, name, length=None):
+        self.sounds.append((name, self.now(), length))
 
     def wait(self, seconds):
         self.page.wait_for_timeout(int(seconds * 1000))
 
-    def chapter(self, title, words):
+    def chapter(self, key):
+        title, words = TITLES[key]
         self.chapters.append((self.now(), title, words))
         self.sound("whoosh")
         self.wait(CARD)
@@ -305,70 +354,56 @@ class Recorder:
         bottom = max(b["y"] + b["height"] for b in boxes)
         self.shots.append((self.now(), (left, top, right - left, bottom - top)))
 
-    def press(self, locator):
-        self.page.evaluate("window.videoNudge && window.videoNudge(900)")
-        locator.scroll_into_view_if_needed()
-        self.wait(0.3)
+    def bring(self, locator, center=False):
+        """Scrolls `locator` into view where it lies out of it, or to the middle of its thread
+        where `center` asks, as a thread's header covers what lies at its top, and gives its box."""
         box = locator.bounding_box()
+        if center or box is None or box["y"] < 0 or box["y"] + box["height"] > VIEWPORT["height"]:
+            self.page.evaluate("window.videoNudge(900)")
+            if center:
+                locator.evaluate("(element) => element.scrollIntoView({ block: 'center' })")
+            else:
+                locator.scroll_into_view_if_needed()
+            # The page scrolls smoothly, so the box is where it comes to rest once it ends.
+            self.wait(0.5)
+            box = locator.bounding_box()
+        return box
+
+    def point_at(self, locator):
+        """Brings `locator` into view and the cursor onto it, and gives where it lies."""
+        box = self.bring(locator)
         x, y = box["x"] + min(box["width"] / 2, 60), box["y"] + min(box["height"] / 2, 14)
-        self.page.mouse.move(x, y, steps=14)
-        self.wait(0.15)
+        self.page.evaluate("([x, y]) => window.videoCursor(x, y)", [x, y])
+        self.page.mouse.move(x, y, steps=6)
+        self.wait(GLIDE)
+        return x, y
+
+    def press(self, locator):
+        x, y = self.point_at(locator)
         self.sound("click")
+        self.page.evaluate("([x, y]) => window.videoPress(x, y)", [x, y])
         self.page.mouse.click(x, y)
 
+    def key(self, name):
+        self.sound("click")
+        self.page.keyboard.press(name)
+
     def type(self, text):
-        self.sound("typing", len(text) * 0.04)
-        self.page.keyboard.type(text, delay=38)
+        self.sound("typing", len(text) * 0.032)
+        self.page.keyboard.type(text, delay=30)
 
     def send(self):
-        self.sound("click")
-        self.page.keyboard.press("Enter")
-
-
-def terminal(rec, url):
-    page = rec.page
-    page.set_content(TERMINAL)
-    rec.start()
-    rec.sound("intro", 3.0)
-    rec.wait(2.6)
-    rec.chapter(*TITLES["start"])
-    show = "(html) => { document.getElementById('screen').innerHTML = html; }"
-    prompt = '<span class="muted">❯</span> '
-    rec.look({"x": 0, "y": 0, "width": 560, "height": 160})
-    rec.wait(MOVE)
-    rec.sound("typing", len("/spot:up") * 0.1)
-    for end in range(len("/spot:up") + 1):
-        page.evaluate(show, f'{prompt}{"/spot:up"[:end]}<span class="caret"> </span>')
-        rec.wait(0.09)
-    rec.wait(0.4)
-    rec.sound("click")
-    page.evaluate(show, f'{prompt}/spot:up\n\n<span class="muted">✻ Running…</span>')
-    rec.wait(0.8)
-    page.evaluate(show, f"{prompt}/spot:up\n\n{answer_lines(url)}")
-    rec.look({"x": 0, "y": 0, "width": WIDTH, "height": 300})
-    rec.wait(1.8)
-
-
-def open_page(rec, url):
-    rec.sound("click")
-    rec.page.goto(url)
-    rec.page.evaluate(OVERLAY)
-    rec.page.wait_for_selector("text=README.md")
-    rec.look()
-    rec.wait(1.0)
+        self.key("Enter")
 
 
 def lane(page):
     return page.locator("#lane")
 
 
-def beside(page, target, below=170):
-    """`below` leaves room for the comment form or the thread that opens under `target`. The wait
-    lets the page's smooth scroll end, so that the box is where `target` comes to rest."""
-    page.evaluate("window.videoNudge(900)")
-    target.scroll_into_view_if_needed()
-    page.wait_for_timeout(700)
-    box, side = target.bounding_box(), lane(page).bounding_box()
+def beside(rec, target, below=170):
+    """The box from `target` to the lane's right edge, with `below` left for the comment form or
+    the thread that opens under `target`."""
+    box, side = rec.bring(target), lane(rec.page).bounding_box()
     right = side["x"] + side["width"]
     return {
         "x": box["x"] - 16,
@@ -378,211 +413,269 @@ def beside(page, target, below=170):
     }
 
 
-def comment_on(rec, target, text):
-    rec.look(beside(rec.page, target))
-    rec.wait(MOVE)
+def tree_item(page, name):
+    return page.get_by_role("tree").get_by_role("treeitem", name=re.compile(f"^{re.escape(name)}"))
+
+
+def open_in_tree(rec, *names):
+    """Presses each name in the file tree in turn, a folder opening as the tree shows it."""
+    for name in names:
+        item = tree_item(rec.page, name)
+        item.wait_for()
+        rec.press(item)
+        rec.wait(0.25)
+
+
+def thread_on(page, lines):
+    return page.get_by_role("region", name=f"Thread on {lines}")
+
+
+def row_of(page, lines):
+    """The row of a thread in the lane, which shows its state, open or folded."""
+    return lane(page).get_by_role("button", name=re.compile(rf"^{lines}\b"))
+
+
+def comment_on(rec, target, text, below=170):
+    rec.look(beside(rec, target, below))
+    rec.wait(0.4)
     rec.press(target)
     rec.wait(0.3)
     rec.type(text)
-    rec.wait(0.35)
+    rec.wait(0.2)
     rec.send()
 
 
-def comment_of(replies, name):
-    return replies[name]["prompt"].split("\n\n", 1)[1]
+def said(mod, name):
+    """Plays the next step of `name`, which the thread shows."""
+    step = mod.step(name)
+    assert step.get("post") in ("/messages", "/permissions"), step
+    return step
 
 
-def point(rec, mod, replies, context):
+def comment_text(mod, name):
+    return mod.works[name]["asked"].split("\n\n", 1)[1]
+
+
+def opening(rec, mod):
+    """Before the screencast: the README open, and its line 7 pressed, so that the first frame
+    shows the comment form beside the line."""
     page = rec.page
-    rec.chapter(*TITLES["point"])
-    rec.press(page.get_by_role("treeitem", name=re.compile(r"^README\.md")))
-    rec.wait(1.2)
-    comment_on(rec, page.get_by_text("Install tidy with pip:"), comment_of(replies, "python"))
-    first = mod.id_of(comment_of(replies, "python"))
-    mod.session(True, context)
-    mod.tell("/progress", id=first, progress="running")
-    rec.wait(1.4)
-    return first
-
-
-def ask_away(rec, mod, replies, first, context):
-    page = rec.page
-    rec.chapter(*TITLES["ask"])
-    ids = {}
-    for name, target in (
-        ("folder", page.locator("pre").get_by_text("tidy notes.txt")),
-        ("tabs", page.get_by_text("Turns the tabs at the start")),
-    ):
-        comment_on(rec, target, comment_of(replies, name))
-        ids[name] = mod.id_of(comment_of(replies, name))
-        mod.tell("/progress", id=ids[name], progress="waiting")
-        rec.look(beside(page, target, below=260))
-        rec.wait(0.5)
-        mod.tell("/interims", id=ids[name], interim=replies[name]["interim"])
-        if name == "folder":
-            mod.tell("/handoffs", id=first, handoff=replies["python"]["handoff"])
-        rec.wait(1.3)
-    for name in ("folder", "tabs"):
-        mod.tell("/progress", id=ids[name], progress="running")
-        rec.wait(0.4)
-        mod.tell("/handoffs", id=ids[name], handoff=replies[name]["handoff"])
-    mod.session(False, context)
-    rec.wait(0.8)
-    return ids
-
-
-def never_miss(rec, mod, replies, first):
-    page = rec.page
-    rec.chapter(*TITLES["notice"])
+    page.goto(f"{ADDRESS}#token={TOKEN}")
+    page.evaluate(OVERLAY)
+    tree_item(page, "README.md").click()
     paragraph = page.get_by_text("Install tidy with pip:")
-    rec.look(beside(page, paragraph, below=60))
-    rec.wait(MOVE)
-    mod.tell("/answers", id=first, answer=replies["python"]["answer"])
-    rec.sound("answer")
-    rec.wait(1.3)
-    rec.press(lane(page).get_by_text(comment_of(replies, "python")).first)
-    rec.wait(0.5)
-    rec.look(beside(page, paragraph, below=330))
-    rec.wait(2.2)
+    paragraph.wait_for()
+    page.wait_for_timeout(600)
+    box = paragraph.bounding_box()
+    x, y = box["x"] + 60, box["y"] + box["height"] / 2
+    page.evaluate("([x, y]) => window.videoCursor(x, y)", [x, y])
+    page.mouse.click(x, y)
+    page.get_by_role("textbox", name="Comment on line 7").wait_for()
+    page.wait_for_timeout(600)
+    mod.session()
+    place = beside(rec, paragraph)
+    rec.start()
+    rec.look(place)
 
 
-def see_it_fixed(rec, mod, replies, project, context):
+def point(rec, mod):
     page = rec.page
-    rec.chapter(*TITLES["fixed"])
-    field = page.get_by_role("textbox", name=re.compile("Reply"))
-    page.evaluate("window.videoNudge(900)")
-    field.scroll_into_view_if_needed()
-    rec.wait(0.7)
-    rec.look(field)
-    rec.wait(MOVE)
-    rec.press(field)
-    rec.type(comment_of(replies, "fix"))
+    rec.chapter("point")
+    rec.type(comment_text(mod, "python"))
+    rec.wait(0.2)
     rec.send()
-    reply = mod.id_of(comment_of(replies, "fix"))
-    mod.session(True, context)
-    mod.tell("/progress", id=reply, progress="running")
-    rec.wait(1.4)
-    (project / "README.md").write_text(replies["readme"])
-    # Once the server has told the page, which shows the file again.
-    line = page.get_by_text("tidy needs Python 3.7 or later").first
+    mod.sent("python")
+    rec.wait(0.26)
+    mod.step("python")
+    thread = thread_on(page, "line 7")
+    thread.wait_for()
+    rec.look(page.get_by_text("Install tidy with pip:"), thread)
+    rec.wait(1.2)
+    said(mod, "python")
+    rec.sound("answer")
+    rec.look(thread)
+    rec.wait(3.4)
+
+
+def go_on(rec, mod):
+    page = rec.page
+    rec.chapter("go_on")
+    block = page.locator("pre").get_by_text("tidy notes.txt")
+    comment_on(rec, block, comment_text(mod, "folder"), below=150)
+    mod.sent("folder")
+    thread_on(page, "line 18").wait_for()
+    rec.look(row_of(page, "line 7"), thread_on(page, "line 18"))
+    rec.wait(1.6)
+    rec.look(page.get_by_role("tree"))
+    open_in_tree(rec, "src", "tidy", "cli.py")
+    line = page.get_by_role("button", name="Line 60", exact=True)
+    line.wait_for()
+    comment_on(rec, line, comment_text(mod, "read"), below=120)
+    mod.sent("read")
+    rec.wait(0.26)
+    mod.step("read")
+    thread = thread_on(page, "line 60")
+    thread.wait_for()
+    rec.look(thread)
+    rec.wait(0.8)
+    said(mod, "read")
+    rec.sound("answer")
+    rec.wait(1.2)
+    said(mod, "read")
+    rec.sound("answer")
+    rec.wait(0.5)
+    mod.step("read")
+    rec.wait(0.7)
+    # The card of line 7 comes, and its worker ends, so that the comment on line 18 starts.
+    said(mod, "python")
+    mod.step("python")
+    rec.sound("answer")
+    rec.look(page.get_by_role("tree"))
+    rec.wait(0.3)
+    mod.step("folder")
+    rec.wait(0.3)
+
+
+def card(rec, mod):
+    page = rec.page
+    rec.chapter("card")
+    open_in_tree(rec, "README.md")
+    row = row_of(page, "line 7")
+    row.wait_for()
+    rec.look(row, row_of(page, "line 18"))
+    rec.press(row)
+    question = page.get_by_role("region", name="Claude Code's question")
+    question.wait_for()
+    said(mod, "folder")
+    # The thread scrolls to its end as the card comes, so the camera finds the question after.
+    rec.wait(SETTLE)
+    choice = question.locator("label").filter(has_text="3.11 or later")
+    rec.bring(question.locator("legend"), center=True)
+    rec.look(question.locator("legend"), choice)
+    rec.wait(2.6)
+    rec.press(choice)
+    rec.wait(0.4)
+    rec.press(question.get_by_role("button", name="Send answer"))
+    mod.sent("pick")
+    rec.wait(0.06)
+    mod.step("pick")
+
+
+def fixed(rec, mod):
+    page = rec.page
+    rec.chapter("fixed")
+    said(mod, "folder")
+    said(mod, "pick")
+    rec.look(thread_on(page, "line 7").locator(":scope > ol > li").nth(1))
+    rec.wait(1.6)
+    mod.step("pick")
+    line = page.get_by_text("tidy needs Python 3.11 or later", exact=False).first
     line.wait_for()
     rec.sound("fixed")
-    rec.look(beside(page, line, below=90))
-    rec.wait(1.4)
-    mod.tell("/answers", id=reply, answer=replies["fix"]["answer"])
-    mod.session(False, context)
+    rec.look(line, page.get_by_text("pip install tidy", exact=True))
+    rec.wait(0.4)
+    said(mod, "pick")
+    mod.step("folder")
+    rec.wait(2.4)
+    mod.step("pick")
+
+
+def html(rec, mod):
+    page = rec.page
+    rec.chapter("html")
+    rec.look()
+    open_in_tree(rec, "docs", "slides.html")
+    slide = page.frame_locator("iframe")
+    slide.locator("h1").wait_for()
+    rec.press(slide.locator("h1"))
+    rec.key("ArrowRight")
+    rec.wait(0.3)
+    rec.key("ArrowRight")
+    rec.wait(0.2)
+    rec.press(page.get_by_role("button", name="Point"))
+    block = slide.locator("pre")
+    rec.point_at(block)
+    rec.wait(0.4)
+    rec.press(block)
+    form = lane(page).get_by_role("textbox", name="Comment on lines 31-32")
+    form.wait_for()
+    rec.look(block, form)
+    rec.wait(0.3)
+    rec.type(comment_text(mod, "slides"))
+    rec.wait(0.2)
+    rec.send()
+    mod.sent("slides")
+    rec.wait(0.06)
+    mod.step("slides")
+    rec.wait(0.8)
+    said(mod, "slides")
     rec.sound("answer")
-    rec.wait(2.0)
-    resolve = page.get_by_role("button", name="Resolve")
-    rec.look(resolve, line)
-    rec.wait(MOVE)
-    rec.press(resolve)
-    rec.wait(1.4)
+    rec.wait(1.1)
 
 
-def find_again(rec, mod, replies, ids):
+def allow(rec, mod):
     page = rec.page
-    rec.chapter(*TITLES["find"])
-    rec.look()
-    for name in ("folder", "tabs"):
-        mod.tell("/answers", id=ids[name], answer=replies[name]["answer"])
-    tree = page.get_by_role("tree")
-    rec.look(tree)
-    rec.wait(MOVE)
-    rec.press(tree.get_by_role("treeitem", name=re.compile("^src")))
-    rec.wait(0.4)
-    rec.press(tree.get_by_role("treeitem", name=re.compile("^tidy")).last)
-    rec.wait(0.4)
-    rec.press(tree.get_by_role("treeitem", name=re.compile(r"^cli\.py")))
-    rec.wait(0.6)
-    rec.look()
-    rec.wait(1.0)
-    rec.press(page.get_by_role("button", name=re.compile("Next thread")))
-    rec.wait(0.6)
-    rec.look(lane(page))
+    rec.chapter("allow")
+    said(mod, "slides")
+    asked = page.get_by_role("region", name="Claude Code's permission request")
+    asked.wait_for()
+    rec.sound("answer")
+    rec.wait(SETTLE)
+    rec.bring(asked.get_by_text("Claude Code asks to use Edit"), center=True)
+    rec.look(asked)
     rec.wait(1.8)
-
-
-def little_things(rec):
-    page = rec.page
-    rec.chapter(*TITLES["little"])
-    header = page.locator("header")
-    box = header.bounding_box()
-    rec.look(
-        {
-            "x": box["x"] + box["width"] * 0.55,
-            "y": box["y"],
-            "width": box["width"] * 0.45,
-            "height": 240,
-        }
-    )
-    rec.wait(MOVE)
-    rec.press(page.get_by_role("button", name=re.compile("^Language")))
-    rec.wait(0.9)
-    scheme = page.get_by_role("button", name=re.compile("^(Scheme|配色)"))
-    rec.press(scheme)
-    rec.wait(0.8)
-    rec.press(scheme)
-    rec.wait(0.8)
-    rec.press(page.get_by_role("button", name=re.compile("コンテキスト|Context")).first)
-    rec.wait(0.6)
-    rec.press(page.get_by_role("menuitem").first)
-    rec.sound("riser")
+    rec.press(asked.get_by_role("button", name="Allow"))
+    rec.wait(0.3)
+    mod.step("slides")
+    page.frame_locator("iframe").get_by_text("tidy --check notes.txt").wait_for()
+    rec.sound("fixed")
+    rec.look(page.frame_locator("iframe").locator("pre"), thread_on(page, "lines 31-32"))
     rec.wait(0.4)
+    said(mod, "slides")
+    rec.wait(1.3)
+    mod.step("slides")
+    rec.wait(0.3)
+
+
+def translate(rec):
+    page = rec.page
+    rec.chapter("translate")
     rec.look()
-    rec.wait(RISE - 0.4)
+    open_in_tree(rec, "design.md")
+    heading = page.get_by_role("heading", name="tidy の設計メモ")
+    heading.wait_for()
+    rec.look(heading, page.get_by_text("大きなファイルを扱う"))
+    rec.wait(0.5)
+    rec.press(page.get_by_role("button", name="Translate"))
+    page.get_by_role("heading", name="Design notes for tidy").wait_for()
+    rec.sound("fixed")
+    rec.wait(2.6)
 
 
 def message(rec):
-    # Off the controls, so that no tooltip shows over the message, and out of sight.
-    rec.page.mouse.move(VIEWPORT["width"] / 2, VIEWPORT["height"] - 10, steps=4)
+    """The closing message lies over the whole frame, as Titles draws it."""
     rec.page.evaluate("document.getElementById('video-cursor').style.display = 'none'")
-    rec.page.evaluate(
-        """() => { const end = document.createElement("div"); end.id = "video-end";
-        end.innerHTML = `<h1>Point at it. Talk it through. <em>See it fixed.</em></h1>
-          <p>spot — a Claude Code plugin</p><code>claude plugin install spot@ccpm</code>`;
-        document.body.append(end);
-        requestAnimationFrame(() => { end.style.opacity = 1; end.classList.add("on"); }); }"""
-    )
-    rec.sound("impact")
-    rec.wait(6.5)
-
-
-def seed(mod, replies):
-    step = replies["read"]
-    params = {"path": "src/tidy/cli.py", **step["lines"], "comment": comment_of(replies, "read")}
-    body = json.dumps({"command": "comment", "params": params})
-    connection = http.client.HTTPConnection("127.0.0.1", PORT)
-    headers = {
-        "X-Spot-Token": TOKEN,
-        "Origin": ADDRESS.rstrip("/"),
-        "Content-Type": "application/json",
-    }
-    connection.request("POST", "/api/commands", body, headers)
-    connection.getresponse().read()
-    sent = mod.id_of(comment_of(replies, "read"))
-    mod.tell("/handoffs", id=sent, handoff=step["handoff"])
-    mod.tell("/answers", id=sent, answer=step["answer"])
-
-
-def scenes(rec, mod, replies, project):
-    context = {"context": {"tokens": 41_800, "window": 200_000, "percent": 21}}
-    url = f"{ADDRESS}#token={TOKEN}"
-    terminal(rec, url)
-    open_page(rec, url)
-    first = point(rec, mod, replies, context)
-    ids = ask_away(rec, mod, replies, first, context)
-    never_miss(rec, mod, replies, first)
-    see_it_fixed(rec, mod, replies, project, context)
-    find_again(rec, mod, replies, ids)
-    little_things(rec)
     rec.ending = rec.now()
+    rec.sound("impact")
+    rec.wait(HOLD)
+
+
+def scenes(rec, mod):
+    opening(rec, mod)
+    point(rec, mod)
+    go_on(rec, mod)
+    card(rec, mod)
+    fixed(rec, mod)
+    html(rec, mod)
+    allow(rec, mod)
+    translate(rec)
     message(rec)
+    left = {name: count for name, count in mod.left().items() if count}
+    if left:
+        raise RuntimeError(f"the video left steps of replies.json unplayed: {left}")
 
 
-def record(project, work):
-    replies = json.loads((HERE / "replies.json").read_text())
-    sock = "/tmp/spot-video.sock"
+def serve(project, work, sock):
     env = {
         "SPOT_TOKEN": TOKEN,
         "SPOT_ADDRESS": "127.0.0.1",
@@ -590,21 +683,28 @@ def record(project, work):
         "SPOT_SOCKET": sock,
         "SPOT_DATA": str(work / "data"),
     }
-    (work / "data").mkdir(parents=True)
-    (work / "frames").mkdir()
     server = subprocess.Popen(
         ["bun", str(PLUGIN / "server" / "index.ts")],
         cwd=project,
         env={**os.environ, **env},
         stdout=subprocess.PIPE,
     )
-    server.stdout.readline()
-    mod = Mod(sock, project)
+    if not server.stdout.readline().startswith(b"ready "):
+        sys.exit("record.py: spot's server didn't start")
+    return server
+
+
+def record(project, work):
+    replies = json.loads((HERE / "replies.json").read_text())
+    # A socket's path holds at most 103 bytes, which a work folder's path may pass.
+    sock = str(Path(tempfile.gettempdir()) / f"spot-video-{os.getpid()}.sock")
+    (work / "data").mkdir(parents=True)
+    (work / "frames").mkdir()
+    server = serve(project, work, sock)
+    mod = Mod(sock, project, replies)
     thread = threading.Thread(target=mod.loop, daemon=True)
     thread.start()
     try:
-        mod.session(False, {"context": {"tokens": 41_800, "window": 200_000, "percent": 21}})
-        seed(mod, replies)
         with sync_playwright() as playwright:
             # Chromium paints the screencast at the device scale only when its flag sets it.
             browser = playwright.chromium.launch(args=[f"--force-device-scale-factor={SCALE}"])
@@ -612,7 +712,7 @@ def record(project, work):
                 viewport=VIEWPORT, device_scale_factor=SCALE, color_scheme="dark", locale="en-US"
             )
             rec = Recorder(page, work / "frames")
-            scenes(rec, mod, replies, project)
+            scenes(rec, mod)
             rec.stop()
             browser.close()
     finally:
@@ -629,7 +729,8 @@ def ease(x):
 
 class Camera:
     def __init__(self, shots):
-        self.views = [(0.0, self.view(None))] + [(at, self.view(box)) for at, box in shots]
+        # The camera starts where the first shot looks, so that the first frame shows its place.
+        self.views = [(0.0, self.view(shots[0][1]))] + [(at, self.view(box)) for at, box in shots]
 
     @staticmethod
     def view(box):
@@ -669,55 +770,56 @@ class Titles:
         self.chapters = chapters
         self.ending = ending
         self.step = font("Inter-SemiBold", 20)
-        self.big = font("InterDisplay-Bold", 60)
+        self.big = font("InterDisplay-Bold", 52)
         self.title = font("Inter-Bold", 28)
-        self.words = font("Inter-Regular", 19)
-        self.logo = font("InterDisplay-Bold", 120)
-        self.tagline = font("Inter-Medium", 28)
+        self.words = font("Inter-Regular", 21)
+        self.message = font("InterDisplay-Bold", 58)
+        self.under = font("Inter-Medium", 26)
 
     def draw(self, frame, t):
-        if t < self.chapters[0][0]:
-            self.opening(frame, t)
-            return
         draw = ImageDraw.Draw(frame, "RGBA")
         draw.rectangle((0, HEIGHT - BAND, WIDTH, HEIGHT), fill=GROUND)
         if t >= self.ending:
+            self.closing(frame, t - self.ending)
             return
         draw.line((0, HEIGHT - BAND, WIDTH, HEIGHT - BAND), fill=(79, 69, 76), width=1)
-        index = max(i for i, (at, _, _) in enumerate(self.chapters) if at <= t)
+        # The first scene's title shows from the first frame.
+        index = max([i for i, (at, _, _) in enumerate(self.chapters) if at <= t] or [0])
         at, title, words = self.chapters[index]
-        since = t - at
+        since = max(t - at, 0.0) if index else t
         if since < CARD:
-            self.card(frame, index, title, since)
+            self.card(frame, index, title, since, first=index == 0)
         self.caption(draw, index, title, words, since - CARD + 0.3)
 
-    def opening(self, frame, t):
-        alpha = min(1.0, t / 0.5, (self.chapters[0][0] - t) / 0.4)
+    def card(self, frame, index, title, since, first):
+        """The title lies on a plate at the top of the page, which shows on under it."""
+        fade_in = 1.0 if first else since / 0.25
+        alpha = max(0.0, min(1.0, fade_in, (CARD - since) / 0.3))
         draw = ImageDraw.Draw(frame, "RGBA")
-        draw.rectangle((0, 0, WIDTH, HEIGHT), fill=GROUND)
-        lift = int(12 * (1 - ease(t / 0.8)))
-        a = int(255 * max(alpha, 0))
-        draw.text((WIDTH / 2, 300 + lift), "spot", font=self.logo, fill=(*PINK, a), anchor="ms")
-        line = "Comment on any line. Claude Code takes it from there."
-        draw.text((WIDTH / 2, 370 + lift), line, font=self.tagline, fill=(*INK, a), anchor="ms")
-        draw.text(
-            (WIDTH / 2, 420 + lift),
-            "A Claude Code plugin",
-            font=self.step,
-            fill=(*MUTED, a),
-            anchor="ms",
-        )
-
-    def card(self, frame, index, title, since):
-        alpha = min(1.0, since / 0.25, (CARD - since) / 0.3)
-        draw = ImageDraw.Draw(frame, "RGBA")
-        draw.rectangle((0, 0, WIDTH, HEIGHT - BAND), fill=(*GROUND, int(225 * alpha)))
         a = int(255 * alpha)
-        mid = (HEIGHT - BAND) / 2
-        rise = int(16 * (1 - ease(since / 0.5)))
+        width = draw.textlength(title, font=self.big) + 96
+        left, top = (WIDTH - width) / 2, 26
+        draw.rounded_rectangle(
+            (left, top, left + width, top + 124), radius=18, fill=(*GROUND, int(232 * alpha))
+        )
         step = f"{index + 1:02d} / {len(self.chapters):02d}"
-        draw.text((WIDTH / 2, mid - 34 + rise), step, font=self.step, fill=(*PINK, a), anchor="ms")
-        draw.text((WIDTH / 2, mid + 34 + rise), title, font=self.big, fill=(*INK, a), anchor="ms")
+        draw.text((WIDTH / 2, top + 40), step, font=self.step, fill=(*PINK, a), anchor="ms")
+        draw.text((WIDTH / 2, top + 100), title, font=self.big, fill=(*INK, a), anchor="ms")
+
+    def closing(self, frame, since):
+        """The message fades in over the whole frame, and holds on a still ground once it's in."""
+        p = ease(since / 0.6)
+        draw = ImageDraw.Draw(frame, "RGBA")
+        draw.rectangle((0, 0, WIDTH, HEIGHT), fill=(*GROUND, int(255 * p)))
+        a = int(255 * p)
+        lift = int(14 * (1 - p))
+        said, pink = MESSAGE
+        left = (WIDTH - draw.textlength(said + pink, font=self.message)) / 2
+        y = HEIGHT / 2 + lift
+        draw.text((left, y), said, font=self.message, fill=(*INK, a), anchor="ls")
+        left += draw.textlength(said, font=self.message)
+        draw.text((left, y), pink, font=self.message, fill=(*PINK, a), anchor="ls")
+        draw.text((WIDTH / 2, y + 60), UNDER, font=self.under, fill=(*MUTED, a), anchor="ms")
 
     def caption(self, draw, index, title, words, since):
         if since <= 0:
@@ -729,7 +831,7 @@ class Titles:
         draw.rounded_rectangle((32, top + 30, 76, top + 74), radius=10, fill=(*PINK, a))
         draw.text((54, top + 53), f"{index + 1}", font=self.title, fill=(*GROUND, a), anchor="mm")
         draw.text((100 + shift, top + 44), title, font=self.title, fill=(*INK, a), anchor="ls")
-        draw.text((100 + shift, top + 76), words, font=self.words, fill=(*MUTED, a), anchor="ls")
+        draw.text((100 + shift, top + 78), words, font=self.words, fill=(*MUTED, a), anchor="ls")
 
 
 def film(rec, out):
@@ -798,8 +900,8 @@ def encode(rec, sounds, work, out):
     (work / "sounds.txt").write_text(log + "\n")
     shots = "\n".join(f"{at:6.2f}s {box}" for at, box in rec.shots)
     (work / "shots.txt").write_text(shots + "\n")
-    frames = "".join(f"{at - rec.began:7.3f}s {path.name}\n" for path, at in rec.times)
-    (work / "frames.txt").write_text(frames)
+    chapters = "\n".join(f"{at:6.2f}s {title}" for at, title, _ in rec.chapters)
+    (work / "chapters.txt").write_text(f"{chapters}\n{rec.ending:6.2f}s the closing message\n")
 
 
 def main(project, sounds, work, out):
