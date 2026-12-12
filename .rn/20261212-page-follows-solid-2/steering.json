@@ -24,13 +24,16 @@
       "id": "007",
       "task": "Build the three by dev/spot/architecture.md's decisions on them: each piece of the page's state in one place, session.ts handing each server event as decided, and features/file and features/diff depending one way with their shared parts taken out; each held by unit tests, and plugins/spot/dist built.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
-      "id": "010",
-      "task": "Refactor dev/spot/architecture.md again by #240's refactor-doc once #240 has fixed it (N1's keeping of every fact, and an N on how much the document holds), with #240's architecture best practice, as a further trial of them; started on the relay's word that the fix is pushed.",
+      "id": "011",
+      "task": "Make spot's architecture document, dev/spot/architecture.md, again by #240's architecture best practice and its template at 8bd35773c, judged by the same, then refactor it by #240's refactor-doc at 8bd35773c, as a trial of them.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -55,7 +58,9 @@
     "The user said on 2026-12-12 「227でやって、改善はどんどんやる、Issueにしまくったら無駄なコストかかる」: once #240 is in main, the whole of spot's architecture document is made again in this work by its improved best practice, as its figures are too small to read, its text too long, and it's full of details that rest on the spec or the code, trivial many; until then, only work that doesn't rest on the architecture document goes on.",
     "The user said on 2026-12-12 「240がmainに入る前、今ためしとしてもやるの、一石二鳥でしょ」: spot's architecture document is refactored now, by #240's architecture and refactor-doc best practices at cf94d340d from its worktree, not this rn's, as a trial of them; no instruction aimed at the result is added, the refactorer says for each section and figure whether it changed it and why, and that is relayed to 'Lovaizuのメモリーバックアップ' as it stands, for #240's fixes.",
     "The relay said on 2026-12-12: the architecture document's length and details stayed because of refactor-doc's N1 (every fact kept) and the lack of an N on quantity, which #240 is fixing; once it's fixed, the document is refactored again by it, and until then only work that doesn't rest on the document goes on.",
-    "The relay said on 2026-12-12: the three added needs' code goes on now without waiting for #240, as the content of their design stands as agreed with the user, and only the architecture document's form waits for #240's refactor-doc fix."
+    "The relay said on 2026-12-12: the three added needs' code goes on now without waiting for #240, as the content of their design stands as agreed with the user, and only the architecture document's form waits for #240's refactor-doc fix.",
+    "The user asked on 2026-12-12 「本物を使う必要あるの？」: the page's unit tests that wait on the real clock for a link that ends or a reconnect (about 2 seconds each, 25 of spot's 108 seconds in main's CI) use a fake clock in place of setTimeout, Date and the like, keeping what each expects, as a unit test checks logic, not time; done within the rework of session.ts.",
+    "The relay said on 2026-12-12, from the user's 「成果物のBPを一度通したら、テンプレとかあるから普通に文量は減るのでは？」: spot's architecture document is made again by rn's usual flow, a generator and an evaluator by #240's architecture best practice and template, then refactored by #240's refactor-doc, all at 8bd35773c from #240's worktree; no instruction aimed at the result is added, the added needs' code goes on meanwhile, and each role's judgments and reasons go to the relay once done."
   ],
   "rn": "0.16.0"
 }

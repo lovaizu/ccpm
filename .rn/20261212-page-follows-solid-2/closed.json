@@ -69,6 +69,13 @@
       "evaluated": 2,
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Refactor dev/spot/architecture.md again by #240's refactor-doc once #240 has fixed it (N1's keeping of every fact, and an N on how much the document holds), with #240's architecture best practice, as a further trial of them; started on the relay's word that the fix is pushed.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "closed": "canceled"
     }
   ]
 }
