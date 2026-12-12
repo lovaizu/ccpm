@@ -1,0 +1,83 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N2",
+      "lines": [
+        "rn builds each deliverable up from only what its people need to reach their aim soonest, and cuts",
+        "everything else thoroughly."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "- S1: the user wants what they asked for, as they mean it, working for the one need they agree to",
+        "  - P1.5: before the user is asked about the work, rn finds, wherever the repository keeps them,",
+        "    the rules and documents that the work rests on, and the documents and code already there that",
+        "    the change reaches, so that the user settles each one reached among what changes in the plan,",
+        "    not after the rest is done, and each deliverable is made on them from the first."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "- P1: the goal reached earliest",
+        "  - P1.5: before the user is asked about the work, rn finds, wherever the repository keeps them,",
+        "    the rules and documents that the work rests on, and the documents and code already there that",
+        "    the change reaches, so that the user settles each one reached among what changes in the plan,"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "- orchestrator (prompt)\\",
+        "  Leads the work to the need the user agreed to, as the user's one contact, and keeps what the",
+        "- Each search, of the repository for the rules and documents that the request rests on and the",
+        "  documents and code that it reaches, made once before the hearing, or for the ways to make a need,",
+        "  handed by the orchestrator to a subagent that checks each way's license, upkeep, open issues, and",
+        "  standing before it's offered. [P1.5, P5.1]\\"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "  O->>O: reads the issue it names, and has a subagent find, wherever the repository keeps them, the rules and documents the request rests on and the documents and code it reaches, and the ways to make it [P1.5, P5.1]",
+        "  loop the goal, then the deliverables, each file found that the change reaches among them, then what each best practice leaves open, until what's settled delivers the goal [P1.5, P2.5]",
+        "    O->>U: one question, with its recommendation and why, each fact looked up first and none asked that a rule or document found settles [P1.5, P2.5]",
+        "  O->>S: makes the work's folder where it's started, and takes in the aim: the tree with its target, the tasks planned back from it, each file the change reaches among their deliverables, each deliverable the user would see before what rests on it, and the decisions, what each deliverable rests on among them (Steering, Opportunity, Solution, Task) [P1.5, P5.2]",
+        "        G->>G: makes it by every necessary condition of its kind's best practice, by the work's decisions [P3.1]"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "  yet, each with whether the user wants to see it once it's made. Those files hold every document",
+        "  and every piece of code already there that the change reaches, as found before the hearing.",
+        "- The rules and documents that each deliverable rests on, wherever the repository keeps them, such",
+        "  as a CONTRIBUTING file or a design document, named in the work's decisions. [P1.5]\\",
+        "  O->>S: makes the work's folder where it's started, and takes in the aim: the tree with its target, the tasks planned back from it, each file the change reaches among their deliverables, each deliverable the user would see before what rests on it, and the decisions, what each deliverable rests on among them (Steering, Opportunity, Solution, Task) [P1.5, P5.2]"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "  as a CONTRIBUTING file or a design document, named in the work's decisions. [P1.5]\\",
+        "  Intent: each Round, from the first, makes the deliverable on what it rests on, as its maker",
+        "  makes it by the work's decisions.\\",
+        "  Over: the rules that Claude Code loads, as it loads them only from its own places, and misses",
+        "  rules that a repository keeps elsewhere; the inspector's review of the pull request, as it comes",
+        "  only at the end, and each file it finds out of step takes a task after the code is done.",
+        "  Intent: the user knows what the work touches, each file that the change reaches changes in the",
+        "  plan, and the user sees early each deliverable whose rework would cost most if it came all at the"
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "- The rules and documents that each deliverable rests on, wherever the repository keeps them, such",
+        "  as a CONTRIBUTING file or a design document, named in the work's decisions. [P1.5]\\"
+      ]
+    }
+  ],
+  "more": []
+}
