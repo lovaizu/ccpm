@@ -192,3 +192,57 @@ test("Given the diff of a Markdown file translated, when the user switches to th
     translations(),
   ]).toEqual(["ファイルの表題", ["Translate", "false"], []]);
 });
+
+const showRewritten = () => {
+  markChanged("docs/a.md");
+  return show(
+    true,
+    [
+      { base: "abc123", paths: ["docs/a.md"] },
+      {
+        diff: "@@ -1 +1 @@\n-設定ファイルを読み込みます。\n+設定ファイルを書き込みます。\n",
+        sides: { old: "設定ファイルを読み込みます。\n", new: "設定ファイルを書き込みます。\n" },
+      },
+    ],
+    2,
+  );
+};
+
+const textsOf = (selector: string) =>
+  [...(page?.querySelectorAll(selector) ?? [])].map((element) => element.textContent);
+
+test("Given the diff of a Markdown file whose paragraph changed a word, when it shows rendered, then the paragraph shows once, the old word struck and the new one marked where it stood", async () => {
+  await showRewritten();
+  expect([textsOf('[data-side="old"]'), textsOf("p del"), textsOf("p ins"), textsOf("p")]).toEqual([
+    [],
+    ["読み込み"],
+    ["書き込み"],
+    ["設定ファイルを読み込み書き込みます。"],
+  ]);
+});
+
+test("Given the diff of a Markdown file whose paragraph changed a word, when the user turns translation on, then the old paragraph shows before the new one, each whole", async () => {
+  await showRewritten();
+  await after(() => toggle()?.click());
+  const english: Record<string, string> = {
+    "設定ファイルを読み込みます。": "Reads the settings file.",
+    "設定ファイルを書き込みます。": "Writes the settings file.",
+  };
+  const [first, second] = translations() as string[];
+  settleResult(commandIdAt(FIRST), { text: english[first ?? ""] });
+  settleResult(commandIdAt(SECOND), { text: english[second ?? ""] });
+  await after(() => {});
+  expect([textsOf('[data-side="old"] p'), textsOf("p ins"), textsOf("p del")]).toEqual([
+    ["Reads the settings file."],
+    [],
+    [],
+  ]);
+});
+
+test("Given the diff of a Markdown file whose paragraph changed a word, when the user picks the paragraph, then the comment names its line of the new side", async () => {
+  await showRewritten();
+  await after(() => page?.querySelector<HTMLElement>("[data-start]:has(> p)")?.click());
+  expect(page?.querySelector("textarea")?.getAttribute("aria-label")).toBe(
+    "Comment on line 1 of the new side",
+  );
+});

@@ -1,0 +1,30 @@
+{
+  "ost": {
+    "outcome": "A spot user who stops and starts the page again by /spot:dn and /spot:up while a comment's work runs sees, once the page is back, each message of that work and the state it really reached, so that they never send again work that was done.",
+    "opportunities": [
+      {
+        "opportunity": "A comment's work that runs across a stop and start of the page loses the messages it wrote while no server ran, and ends shown as failed even where it succeeded, which leads the user to send it again.",
+        "solutions": [
+          {
+            "solution": "While no server runs, spot's mod keeps each message, state, and ending of a work in the order they came; the next server started in the same session is told which works still run and leaves them as they stand instead of failing them, and the mod hands it what it kept, in order.",
+            "target": true,
+            "assumptions": [
+              "After /spot:dn and /spot:up in one session while a comment's work runs, the page shows each message that the work wrote meanwhile and the state it really reached, and a work that succeeded no longer shows as failed."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #243.",
+    "The mod keeps what comes while no server runs and hands it, in order, to the next server of the same session, which leaves the works that still run as they stand; a work lost with the session, as by claude --resume, still shows as failed. The user's way of using the page doesn't change.",
+    "The user checks the UX by trying a comment's work across /spot:dn and /spot:up, which the orchestrator runs once first and checks what the page shows; what logic can show, unit tests show.",
+    "Only the usual case is mended and tested, a comment's work that runs while the user runs /spot:dn and then /spot:up in one session; no rare order or timing and no other kind of restart, as the user said.",
+    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot."
+  ],
+  "rn": "0.16.0"
+}

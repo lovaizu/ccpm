@@ -12,14 +12,19 @@
 
 ### Changed
 
+- The page takes the first free port from 7531 to 7540, so in a sandbox or a container you publish those ports once for every page you run at once.
 - A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
+- A Markdown file's diff shows a rewritten paragraph, heading, or list item once and marks the words added and removed in it.
 - An answer in an open card stays marked as new until it shows on the page.
 - Claude Code answers comments on different files at once, apart from your session, so write in each comment what it needs from the terminal.
 - A reply carries on from what Claude Code already found for its comment.
 - Claude Code writes a first word in the thread at once, then the result or a question, which shows only on its card.
+- spot needs Claude Code 2.1.345 or later, so update Claude Code if yours is older.
 
 ### Fixed
 
+- A comment that Claude Code works on across `/spot:dn` and `/spot:up` keeps its answers and shows how its work really ended.
+- **Stop** and **Resolve** stop Claude Code's work on a comment even right after you send it.
 - The file list and the other things that the page asks for no longer stay loading now and then.
 - A folder in the file tree marks the unresolved threads and new answers it holds only while it's closed.
 - The page stays where you scrolled it as Claude Code answers.
