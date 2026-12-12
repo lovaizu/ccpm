@@ -11,7 +11,7 @@
             "assumptions": [
               "After /spot:dn and /spot:up in one session while a comment's work runs, the page shows each message that the work wrote meanwhile and the state it really reached, and a work that succeeded no longer shows as failed."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       }
