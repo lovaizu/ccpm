@@ -24,9 +24,8 @@
       "id": "013",
       "task": "Make rn's best practices and prompts under plugins/rn name dev/rn/architecture.md's kind of document the architecture, not the design or the parts' design, leaving the software design and the test design their names, and make rn's rules say that rn, speaking Japanese, calls it アーキテクチャ文書 and never 設計書.",
       "kind": "prompt",
-      "entry": "01-content",
-      "next": "orchestrator",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "009",
@@ -89,7 +88,8 @@
     "The user agreed to the design, dev/rn/architecture.md and its figures, on spot on 2026-12-13, so the code is built on it: its software design, its test design, its tests, and its code, in that order.",
     "dev/rn/architecture.md keeps its name and its part, as the user decided: it holds the components, the sequences, the deployment, and the test strategy, the architecture itself, in the form of the architecture best practice.",
     "rn's best practices and prompts under plugins/rn name this document the architecture, where they now call it the design or the parts' design, as the user decided; the software design and the test design, which are other deliverables, keep their names.",
-    "rn's rules say that rn, speaking Japanese, calls this document アーキテクチャ文書 and never 設計書, as the user decided, since rn's own words calling it the design led sessions to say 設計書, which the user corrected again and again."
+    "rn's rules say that rn, speaking Japanese, calls this document アーキテクチャ文書 and never 設計書, as the user decided, since rn's own words calling it the design led sessions to say 設計書, which the user corrected again and again.",
+    "The rule to call the document アーキテクチャ文書 stays a sentence of the orchestrator, with no hook that holds it, as the user agreed to it as one of rn's rules, and a hook would be a part they didn't agree to."
   ],
   "rn": "0.16.0"
 }
