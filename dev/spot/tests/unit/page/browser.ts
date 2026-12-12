@@ -4,7 +4,7 @@
 // reader does: https://streams.spec.whatwg.org/#default-reader-read.
 import { afterEach } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import chromium from "./recorded/chromium-159.json";
+import chromium from "./recorded/chromium-160.json";
 import server from "./recorded/spot-server-0.1.0.json";
 import htmlView from "./recorded/spot-server-0.2.0-html-view.json";
 import permissions from "./recorded/spot-server-0.2.0-permissions.json";

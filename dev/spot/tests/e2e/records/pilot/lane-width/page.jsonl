@@ -1,8 +1,8 @@
-{"at":1796987466492,"kind":"did","name":"open the page","passed":true}
-{"at":1796987466737,"kind":"did","name":"open README.md","passed":true}
-{"at":1796987466979,"kind":"did","name":"drag the file list's border right","passed":true,"saw":{"files":356}}
-{"at":1796987466993,"kind":"did","name":"widen the window","passed":true,"saw":{"window":1800,"lane":454.046875}}
-{"at":1796987467207,"kind":"did","name":"drag the lane's border left, holding it","passed":true,"saw":{"before":454.046875,"pointer":1295.453125}}
-{"at":1796987467211,"kind":"then","name":"the lane takes the width that the border shows during the drag","passed":true,"saw":{"width":504.046875,"dragged":504.046875}}
-{"at":1796987467242,"kind":"did","name":"release the lane's border","passed":true}
-{"at":1796987467246,"kind":"then","name":"the lane keeps that width once the drag ends","passed":true,"saw":{"width":504.046875,"dragged":504.046875,"kept":[504]}}
+{"at":1797052679355,"kind":"did","name":"open the page","passed":true}
+{"at":1797052679519,"kind":"did","name":"open README.md","passed":true}
+{"at":1797052679791,"kind":"did","name":"drag the file list's border right","passed":true,"saw":{"files":356}}
+{"at":1797052679820,"kind":"did","name":"widen the window","passed":true,"saw":{"window":1800,"lane":454.046875}}
+{"at":1797052680062,"kind":"did","name":"drag the lane's border left, holding it","passed":true,"saw":{"before":454.046875,"pointer":1295.453125}}
+{"at":1797052680074,"kind":"then","name":"the lane takes the width that the border shows during the drag","passed":true,"saw":{"width":504.046875,"dragged":504.046875}}
+{"at":1797052680112,"kind":"did","name":"release the lane's border","passed":true}
+{"at":1797052680121,"kind":"then","name":"the lane keeps that width once the drag ends","passed":true,"saw":{"width":504.046875,"dragged":504.046875,"kept":[504]}}

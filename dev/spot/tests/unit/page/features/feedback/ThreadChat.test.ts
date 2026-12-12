@@ -177,15 +177,17 @@ const CARDED: Thread = {
   ],
 };
 
-function lineTexts(shown: Element): string[] {
-  return [...shown.querySelectorAll("ol > li > *")].map((each) => each.textContent ?? "");
+const lines = (): Element[] => [...document.querySelectorAll("ol > li > *")];
+
+function lineTexts(): string[] {
+  return lines().map((each) => each.textContent ?? "");
 }
 
 test("Given a comment done whose worker wrote a first word and then a card, when its card opens, then the thread shows the comment, the word, the card with Recommended on the option the worker recommends, and Done, in that order", async () => {
   await show(CARDED, true);
   const card = document.querySelector('section[aria-label="Claude Code\'s question"]');
   const options = [...(card?.querySelectorAll("label") ?? [])].map((each) => each.textContent);
-  expect([lineTexts(document.body), options]).toEqual([
+  expect([lineTexts(), options]).toEqual([
     ["Why?", "Looking at line 1.", expect.stringContaining("Which color do you prefer?"), "Done"],
     ["RedA warm, bold color.", "BlueRecommendedA cool, calm color.", "I don't know"],
   ]);
@@ -218,7 +220,7 @@ const PERMITTED: Thread = {
 
 test("Given a comment done whose worker asked a permission between its first word and its result, when its card opens, then the thread shows the comment, the word, the card, the result, and Done, in that order", async () => {
   await show(PERMITTED, true);
-  expect(lineTexts(document.body)).toEqual([
+  expect(lineTexts()).toEqual([
     "Why?",
     "Looking at line 1.",
     expect.stringContaining("Edit"),
@@ -229,12 +231,12 @@ test("Given a comment done whose worker asked a permission between its first wor
 
 test("Given a comment waiting, when its card opens, then the thread shows Waiting under it", async () => {
   await show({ ...ASKED, exchanges: [{ id: "t1", comment: "Why?", state: "waiting" }] }, true);
-  expect(lineTexts(document.body)).toEqual(["Why?", "Waiting"]);
+  expect(lineTexts()).toEqual(["Why?", "Waiting"]);
 });
 
 test("Given a comment being done, when its card opens, then the thread shows Doing under it", async () => {
   await show(ASKED, true);
-  expect(lineTexts(document.body)).toEqual(["Why?", "Doing"]);
+  expect(lineTexts()).toEqual(["Why?", "Doing"]);
 });
 
 test("Given a comment whose work failed, when its card opens, then the thread shows why, Send again, and Done", async () => {
@@ -242,7 +244,7 @@ test("Given a comment whose work failed, when its card opens, then the thread sh
     { ...ASKED, exchanges: [{ id: "t1", comment: "Why?", state: "done", failed: "It broke." }] },
     true,
   );
-  expect(lineTexts(document.body)).toEqual([
+  expect(lineTexts()).toEqual([
     "Why?",
     "Claude Code couldn't finish this. It broke.",
     "Send again",
@@ -255,7 +257,7 @@ test("Given a comment whose work the user stopped, when its card opens, then the
     { ...ASKED, exchanges: [{ id: "t1", comment: "Why?", state: "done", stopped: true }] },
     true,
   );
-  expect(lineTexts(document.body)).toContain("You stopped Claude Code's work on this.");
+  expect(lineTexts()).toContain("You stopped Claude Code's work on this.");
 });
 
 function press(label: string): void {
@@ -306,4 +308,61 @@ test("Given an open card that shows with its first word seen, when the server te
   flush();
   await settle();
   expect(unseen()).toBe(false);
+});
+
+const WORKING: Thread = {
+  ...ASKED,
+  exchanges: [
+    {
+      id: "t1",
+      comment: "Why?",
+      state: "doing",
+      messages: [{ id: "m1", text: "Looking at line 1." }],
+    },
+  ],
+};
+
+const WROTE_AGAIN: Thread = {
+  ...WORKING,
+  exchanges: [
+    {
+      ...WORKING.exchanges[0]!,
+      messages: [...WORKING.exchanges[0]!.messages!, { id: "m2", text: "Edited line 1." }],
+    },
+  ],
+};
+
+test("Given an open card that shows a worker's message, when the server tells the worker's next message in its thread, then each element shown before stays the same one, and the next message shows in a new one", async () => {
+  await show(WORKING, true);
+  const before = lines();
+  put(WROTE_AGAIN);
+  flush();
+  await settle();
+  expect(lines().map((each) => before.includes(each))).toEqual([true, true, false, true]);
+});
+
+test("Given an open card that shows a worker's message, when the page reads every thread again with the worker's next message, then each element shown before stays the same one, and the next message shows in a new one", async () => {
+  await show(WORKING, true);
+  const before = lines();
+  setAll([WROTE_AGAIN]);
+  flush();
+  await settle();
+  expect(lines().map((each) => before.includes(each))).toEqual([true, true, false, true]);
+});
+
+const ASKING: Thread = {
+  ...WORKING,
+  exchanges: [{ ...WORKING.exchanges[0]!, permissions: PERMITTED.exchanges[0]!.permissions }],
+};
+
+test("Given an open card that shows a permission card after a worker's message, when the server tells the worker's next message in its thread, then the permission card stays the same element", async () => {
+  await show(ASKING, true);
+  const before = lines();
+  put({
+    ...ASKING,
+    exchanges: [{ ...ASKING.exchanges[0]!, messages: WROTE_AGAIN.exchanges[0]!.messages }],
+  });
+  flush();
+  await settle();
+  expect(lines().map((each) => before.includes(each))).toEqual([true, true, true, false, true]);
 });

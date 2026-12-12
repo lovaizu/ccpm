@@ -25,6 +25,8 @@
 - The lane of threads keeps the width you drag its border to.
 - Claude Code's answers keep to a few plain sentences on each Claude Code version that spot supports.
 - A fix that waits for another no longer shows an error in the terminal.
+- A new message in an open thread keeps your selection and the images and diagrams already shown.
+- The comment form keeps its caret and the text your input method is still converting as the file changes.
 
 ## [0.3.0] - 2026-12-10
 

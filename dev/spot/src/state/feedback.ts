@@ -1,6 +1,6 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs, and
 // what the user does to them.
-import { createStore } from "solid-js";
+import { createStore, reconcile } from "solid-js";
 import { answerPermission, resolveThread, stopThread } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
@@ -31,40 +31,49 @@ export type Permission = NonNullable<Exchange["permissions"]>[number];
 
 export type Decision = NonNullable<Permission["decision"]>;
 
-const [threads, setThreads] = createStore<Record<string, Thread>>({});
+// In the order that the server keeps them.
+const [threads, setThreads] = createStore<Thread[]>([]);
+
+// Matched by id, so that a message the server tells again keeps the element that shows it, as the
+// user's selection and a drawn image or diagram in it stay. A permission card's id is its request.
+function keyOf(item: { id?: string; request?: string }): string | undefined {
+  return item.id ?? item.request;
+}
 
 function threadOf(value: unknown): Thread {
   if (!isThread(value)) {
     throw new Error(t("notice.badThread"));
   }
-  return value;
+  // A copy of the store's own, as Solid's reconcile takes an object that it took before as one that
+  // didn't change, though the store has changed since.
+  return structuredClone(value);
 }
 
 export function setAll(list: unknown): void {
   if (!Array.isArray(list)) throw new Error(t("notice.noThreads"));
   const read = list.map(threadOf);
   keepOnly(read.flatMap((thread) => messagesOf(thread).map((message) => message.id)));
-  setThreads((draft) => {
-    for (const id of Object.keys(draft)) delete draft[id];
-    for (const thread of read) draft[thread.id] = thread;
-  });
+  setThreads(reconcile(read, keyOf));
 }
 
 export function put(value: unknown): void {
   const thread = threadOf(value);
   setThreads((draft) => {
-    draft[thread.id] = thread;
+    const held = draft.find((each) => each.id === thread.id);
+    if (held === undefined) draft.push(thread);
+    else reconcile(thread, keyOf)(held);
   });
 }
 
 export function drop(id: string): void {
   setThreads((draft) => {
-    delete draft[id];
+    const at = draft.findIndex((thread) => thread.id === id);
+    if (at !== -1) draft.splice(at, 1);
   });
 }
 
 function threadsOnFiles(onDiff: boolean): Array<Thread & { path: string }> {
-  return Object.values(threads).filter(
+  return threads.filter(
     (thread): thread is Thread & { path: string } =>
       thread.path !== undefined && (thread.diff === true) === onDiff,
   );
@@ -72,7 +81,7 @@ function threadsOnFiles(onDiff: boolean): Array<Thread & { path: string }> {
 
 export function threadsOn(path: string | undefined, onDiff: boolean): Thread[] {
   return path === undefined
-    ? Object.values(threads).filter((thread) => thread.path === undefined)
+    ? threads.filter((thread) => thread.path === undefined)
     : threadsOnFiles(onDiff).filter((thread) => thread.path === path);
 }
 

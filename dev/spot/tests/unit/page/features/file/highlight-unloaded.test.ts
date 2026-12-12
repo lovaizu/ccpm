@@ -1,7 +1,7 @@
 import { settle } from "../../browser";
 import { expect, mock, test } from "bun:test";
 import { createRoot, flush } from "solid-js";
-import chromium from "../../recorded/chromium-159.json";
+import chromium from "../../recorded/chromium-160.json";
 
 mock.module("shiki/langs/diff.mjs", () => {
   const error = chromium.errors["a module of the page imported with the server stopped"];

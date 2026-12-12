@@ -452,9 +452,49 @@ sequenceDiagram
   takes the mode from the view, as it takes the file picked.\
   Over: the address alone, which opens each `/spot:up` in Local, though the user asked that the next
   `/spot:up` open where they left off, the mode included.
+- **The page takes each thread that the server sends into its store by Solid's `reconcile`, matched
+  by id, so a message that didn't change keeps the element that shows it.** A worker writes to its
+  thread many times while the user reads it, and the user's selection, an image, and a diagram in a
+  message already shown stay as they were.\
+  Over: the thread put whole in place of the one held, as `<For>` keys each message by its object,
+  so each message from a worker drew every message of the open thread anew, as issue #227 found.
+- **The comment form stays the same one while it's open, and a change to the file's lines moves
+  only where it lies.** Claude Code may edit the file while the user writes a comment on it, and
+  the caret and the text that an input method still converts stay as the user left them.\
+  Over: the form made again with its place, as each change to the file then made the form anew, its
+  caret jumping to the end and the input method's text committed again, as issue #227 found.
+- **The page takes Solid 2's own way for each thing that Solid 2 has one for, and writes none by
+  hand.** A developer who knows Solid 2 reads and changes the page by what they know, and Solid
+  holds the cases that a way written by hand had to check, such as a result that comes after the
+  page asked for a newer one. Each way that issue #227 found written by hand gives way to Solid 2's
+  own:
+
+  - A value that comes later, such as an image, a code's colors, a diagram, or a formula, comes by
+    `createDeferred`, in place of an effect, a signal, and a check of a stale result.
+  - A setter given a function reads a signal's value as it stands, in place of a copy of the value
+    kept in a variable.
+  - The pull request's files, and a file's lines, its diff, and its image, each come by an async
+    computation, and `refresh` loads each again where the server reports a change: the pull
+    request's files on a change to any file, and the rest on a change to their file. This takes the
+    place of the cache in `src/state/pullRequest.ts` and of each change counter of
+    `src/state/files.ts` read inside a computation to make it load again. An HTML file's frame
+    loads its file itself, so the page asks for nothing there, and the frame reloads where the
+    server reports a change to a file it shows.
+  - Each translation, the emoji list, and the reader of a file's YAML header come by an async
+    computation of their own, in place of a request started inside a read or a memo.
+  - `onSettled` waits for drawing, in place of `requestAnimationFrame` or `queueMicrotask`.
+
+  Over: the ways written by hand, each made of what one call of Solid 2 does, which the lint of
+  `eslint-plugin-solid` doesn't catch. Over the router's `query` and `revalidate` for the pull
+  request's files and diffs too, as `query` is for data that a navigation loads, and these change
+  as the server reports a change, with no navigation.
 - **The page asks for the pull request's files no more than once at a time, and the changes that
   come during a run share the next run.** Each run asks gh over the network. A fix writes many files
-  at once, and each file would otherwise start a run of its own.
+  at once, and each file would otherwise start a run of its own. Solid 2's `refresh` holds this
+  itself: called while the answer before is still out, and outside an action, it waits for that
+  answer and then asks once for every call made meanwhile, as the doc comment of `refresh` in
+  `@solidjs/signals` 2.0.4 says. So the page refreshes the pull request's files and keeps no queue
+  of its own.
 - **The mod asks Haiku to translate a file's prose in one completion with no tools, on Claude Code's
   own credentials.** The call starts sooner and costs less than a
   subagent, and shows neither in the session's conversation nor in its list of agents, so the

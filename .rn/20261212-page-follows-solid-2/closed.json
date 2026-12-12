@@ -1,0 +1,38 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Write in dev/spot/architecture.md's Decisions the three decisions agreed: a thread from the server goes into the store by reconcile by id, so a message that didn't change keeps its element; the comment form stays the same while it's open, and only its place follows the file's lines; and the page uses Solid 2's own way for each part that issue #227 names, each in the form of the decisions there with what it's chosen over.",
+      "kind": "architecture",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Bring every dependency of dev/spot/package.json with a newer version to its newest, katex held at 0.18.10, with dev/checks/typescript/bun.lock, the records taken in Chromium 159 taken again in the Chromium 160 that Playwright 1.66 ships, and plugins/spot/dist built from the source as dev/spot/README.md says.",
+      "kind": "code",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Bring every dependency of dev/spot/package.json with a newer version to its newest, katex held at 0.18.10, with dev/checks/typescript/bun.lock, the records taken in Chromium 159 taken again in the Chromium 160 that Playwright 1.66 ships, and plugins/spot/dist built from the source as dev/spot/README.md says.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Take each thread from the server into the store by reconcile, keyed by id, and keep the comment form the same component while it's open, only its place following the file's lines, each held by unit tests that the elements shown stay the same; plugins/spot/dist built, and spot's CHANGELOG says each in one Fixed line under Unreleased.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}
