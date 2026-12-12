@@ -12,21 +12,14 @@
               "Read by the user, dev/rn/architecture.md gives the strategy of planning again from the facts at each role's result, and at other facts by the orchestrator's judgment, with the whole plan given to the aim.",
               "Read by the user, plugins/rn/domain/orchestrator.md says this intent by rewriting its existing sentences, the one on what `steering aim` is given next and the rule on decisions, with no sentence added.",
               "`steering aim` takes the target in new words when it carries the target mark and the stage that the steering holds, as the unit tests show, and still refuses an aim that changes a stage."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "007",
-      "task": "Make plugins/rn/CHANGELOG.md's Unreleased say, for users, that a conversation that picks the work up finds in its records only the plan that holds now, in the work's words now, with the line on a reworded target folded in where one line serves.",
-      "kind": "general",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #219.",

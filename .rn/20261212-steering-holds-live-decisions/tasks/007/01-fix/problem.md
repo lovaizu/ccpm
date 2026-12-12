@@ -1,1 +1,0 @@
-plugins/rn/CHANGELOG.md's Unreleased says only that rn takes the target in new words at its stage; it doesn't tell users the change they notice most: a conversation that picks their work up finds in its records only the plan that holds now, in the work's words now, not every decision the work ever made.

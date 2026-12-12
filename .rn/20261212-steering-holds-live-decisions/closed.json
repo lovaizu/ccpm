@@ -47,6 +47,14 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make plugins/rn/CHANGELOG.md's Unreleased say, for users, that a conversation that picks the work up finds in its records only the plan that holds now, in the work's words now, with the line on a reworded target folded in where one line serves.",
+      "kind": "general",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

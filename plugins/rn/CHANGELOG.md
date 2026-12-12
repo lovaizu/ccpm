@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- Where your work puts the solution that it aims at in new words, rn now takes those words and keeps where the solution stands with you, such as a try in your hands, so a conversation that picks the work up reads the solution as the work puts it now.
+- A conversation that picks your work up now finds only the plan that holds now, in your work's words now, not each decision the work ever made, and a try in your hands stays there when the work rewords its solution.
 
 ## [0.16.0] - 2026-12-11
 
