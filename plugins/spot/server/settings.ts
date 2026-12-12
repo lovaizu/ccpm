@@ -2,13 +2,10 @@
 import { isIP } from "node:net";
 import { isAbsolute } from "node:path";
 import { isEveryAddress } from "./every";
+import { portsToTry } from "./ports";
 
 // The longest path a Unix socket takes on macOS, whose limit is the lowest.
 const SOCKET_BYTES = 103;
-
-// The port that the page's server listens on first where the mod gives no port, as a port that
-// stays the same is published to the host of a sandbox once.
-const FIRST_PORT = 7531;
 
 /**
  * Where the user sets SPOT_ADDRESS, as plugins/spot/README.md says, for a message that sends them
@@ -20,12 +17,14 @@ export type Settings = {
   /** As hooks/register.ts makes it and the page's api/token.ts reads it. */
   token: string;
   address: string;
-  port: number;
-  isPortFixed: boolean;
+  /** In the order that the page's server tries them, 0 asking the system for a free port. */
+  ports: readonly number[];
   /** The Unix socket that the mod reaches the server on. */
   socket: string;
   /** spot's data folder, where the user's preferences are kept. */
   data: string;
+  /** The comments and replies whose work the mod still runs, from the server before. */
+  working: string[];
 };
 
 /**
@@ -52,9 +51,8 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
     );
   }
   const given = env.SPOT_PORT ?? "";
-  const isPortFixed = given !== "";
-  const port = isPortFixed ? Number(given) : FIRST_PORT;
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  const port = given === "" ? undefined : Number(given);
+  if (port !== undefined && (!Number.isInteger(port) || port < 1 || port > 65535)) {
     throw new WrongSetting(
       `SPOT_PORT must be empty or a whole number from 1 to 65535, not "${given}"`,
     );
@@ -68,14 +66,16 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
   const data = required(env, "SPOT_DATA");
   if (!isAbsolute(data))
     throw new WrongSetting(`SPOT_DATA must be an absolute path, not "${data}"`);
-  return { token, address, port, isPortFixed, socket, data };
+  const listed = env.SPOT_WORKING ?? "";
+  const working = listed === "" ? [] : listed.split(",");
+  return { token, address, ports: portsToTry(port), socket, data, working };
 }
 
 /**
  * A sandbox's published port, which a server on every address takes, is reached at the host's
  * 127.0.0.1.
  */
-export function pageHostOf(settings: Settings): string {
-  const host = isEveryAddress(settings.address) ? "127.0.0.1" : settings.address;
-  return `${isIP(host) === 6 ? `[${host}]` : host}:${settings.port}`;
+export function pageHostOf(address: string, port: number): string {
+  const host = isEveryAddress(address) ? "127.0.0.1" : address;
+  return `${isIP(host) === 6 ? `[${host}]` : host}:${port}`;
 }

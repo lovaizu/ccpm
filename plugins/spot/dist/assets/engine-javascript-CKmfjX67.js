@@ -1,0 +1,1 @@
+export{n as createJavaScriptRegexEngine}from"./index-aImglKo4.js";

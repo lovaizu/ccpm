@@ -3,7 +3,7 @@ import {
   bodyOf,
   dataOf,
   failAsStopped,
-  idOf,
+  commandIdAt,
   reply,
   replyThenEnd,
   replyThenStop,
@@ -28,11 +28,13 @@ import { rejected } from "../../thrown";
 const REFUSED =
   "spot: the server rejected this page's token. Run /spot:up in Claude Code, then open the URL it shows.";
 
-test("Given a command, when the page sends it, then it posts the command and its parameters with the token as JSON and gives the id the server gave", async () => {
+const ID = "2a3a4134-3756-4e58-affd-083f7b3fa585";
+
+test("Given a command and its id, when the page sends it, then it posts the id, the command, and its parameters with the token as JSON", async () => {
   reply("POST /api/commands, a comment");
-  const id = await send("comment", { path: "README.md", start: 1, end: 1, comment: "Why?" });
-  expect([id, asked]).toEqual([
-    idOf("POST /api/commands, a comment"),
+  await send(ID, "comment", { path: "README.md", start: 1, end: 1, comment: "Why?" });
+  expect([commandIdAt(0), asked]).toEqual([
+    ID,
     [
       {
         method: "POST",
@@ -46,12 +48,12 @@ test("Given a command, when the page sends it, then it posts the command and its
 
 test("Given the server refuses the token, when the page sends a command, then it refuses as Refused, saying to open the address again", async () => {
   reply("POST /api/commands, no token");
-  expect(await rejected(send("tree", {}))).toEqual({ type: Refused, message: REFUSED });
+  expect(await rejected(send(ID, "tree", {}))).toEqual({ type: Refused, message: REFUSED });
 });
 
 test("Given the server refuses the command, when the page sends it, then it fails, naming the status and the server's answer", async () => {
   reply("POST /api/commands, refused");
-  expect(await rejected(send("tree", {}))).toEqual({
+  expect(await rejected(send(ID, "tree", {}))).toEqual({
     type: Error,
     message: "spot: the server returned 400: spot: a command must be JSON",
   });
@@ -60,7 +62,7 @@ test("Given the server refuses the command, when the page sends it, then it fail
 test("Given an address with no token, when the page sends a command, then it refuses as MissingToken and asks nothing", async () => {
   const hash = location.hash;
   location.hash = "";
-  const thrown = await rejected(send("tree", {}));
+  const thrown = await rejected(send(ID, "tree", {}));
   location.hash = hash;
   expect([thrown?.type, asked]).toEqual([MissingToken, []]);
 });

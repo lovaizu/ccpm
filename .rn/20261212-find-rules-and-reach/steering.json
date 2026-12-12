@@ -1,0 +1,39 @@
+{
+  "ost": {
+    "outcome": "A user who starts a piece of work through rn gets each deliverable built from the start on the rules and documents it rests on, wherever the repository keeps them, and each existing document and code that the change reaches changed in the plan from the start, so no task afterwards brings them to the finished code, as issue #221 asks.",
+    "opportunities": [
+      {
+        "opportunity": "rn builds my change without the rules and documents it rests on, such as the architecture, the design, the README, and rules kept in a CONTRIBUTING file, and without the documents and code my change reaches, so tasks come up after each change of the design to bring the README, the CHANGELOG, and the architecture to the finished code.",
+        "solutions": [
+          {
+            "solution": "Before rn plans a new work, its orchestrator finds, wherever the repository keeps them, the rules and documents that each deliverable rests on and the existing documents and code that the change reaches; the deliverables it settles with the user name each reached file by its path, and the aim's decisions name what each deliverable rests on, so the generator's first Round starts from them. dev/rn/architecture.md says it first, then plugins/rn/domain/orchestrator.md, then plugins/rn/CHANGELOG.md under Unreleased.",
+            "target": true,
+            "assumptions": [
+              "The orchestrator's search before the plan finds rules kept outside Claude Code's own places, such as a CONTRIBUTING file or a design document, and the documents and code that a change reaches.",
+              "Once the deliverables and the aim's decisions name them, the generator builds each deliverable on them from its first Round, with no change to the generator.",
+              "A work so planned needs no later task to bring a README, a CHANGELOG, or an architecture document to the finished code."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #221.",
+    "The user sees dev/rn/architecture.md once it's made, and plugins/rn/domain/orchestrator.md changes only after they agree to it, as the design comes before the build.",
+    "plugins/rn/domain/generator.md stays as it is, as the generator already makes each deliverable by the steering's decisions and what the repository holds that bears on it.",
+    "The user checks the design by reading dev/rn/architecture.md, and the experience by starting a work through rn; no unit test is made, as no script changes.",
+    "rn's version stays as it is; the CHANGELOG gives the change under Unreleased, as the user releases rn and spot together.",
+    "Task 001's Round 1 is made again on one finding: S1 finds what each deliverable rests on and what the change reaches after the hearing, so the files reached join the deliverables unseen by the user, the hearing may ask what a rule found later settles, and the find overlaps the repository search S1 already runs before the hearing. Round 2 makes the find part of that search before the hearing, so the user settles each reached file among the deliverables, with whether they'd see it, and is asked nothing that a found rule or document settles.",
+    "Task 001's Round 2 holds.",
+    "The user agreed to the design of dev/rn/architecture.md, with one addition: the first search right after the request stays as it is, and where the hearing takes what the user wants to do or the deliverables beyond what was searched, the orchestrator searches again at that point. It goes to one fixer as a new task, with no refactor, and plugins/rn/domain/orchestrator.md and the CHANGELOG follow on the agreed design with no further showing.",
+    "Task 003's Round 1 holds.",
+    "Task 002's Round 1 holds.",
+    "The inspector found the pull request in conflict with main, where #215 cut documents and prompts to purpose, intent, and strategy, and #218 added lines under Unreleased. main is merged in, and each conflict is mended by one fixer, with no refactor: main's text stays, and this work's change goes into it in main's form, as the least that still says what the user agreed to.",
+    "While #239 leaves spot's E2E failing, the work's commits stay local and its push waits for #239, as the user said; the fixers run the checks that bear on Markdown, not check.sh, whose E2E takes the CPU that other sessions' checks need."
+  ],
+  "rn": "0.16.0"
+}

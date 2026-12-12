@@ -1,0 +1,46 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Carry a comment's work across /spot:dn and /spot:up in one session, the usual case alone: the mod keeps, in order, each message, state, and ending for the page while no server runs; the next server it starts learns which works still run and leaves those as they stand, failing only the rest as now; and the mod then hands it what it kept, in order. A unit test holds that case, plugins/spot/dist is built from the source as dev/spot/README.md says, and spot's CHANGELOG says the change in one Fixed line under Unreleased.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Merge origin/main into the branch and resolve its conflicts in plugins/spot/server/settings.ts, dev/spot/tests/unit/server/settings.test.ts, and plugins/spot/CHANGELOG.md, keeping both main's `ports` from #234 and this work's `working`, so that the pull request merges into main.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Record in dev/spot/architecture.md, among its decisions in their rule, reason, and Over form, that while no server runs the mod keeps what goes to the page and tells the next server of the session which works still run, so that a comment's work carries across /spot:dn and /spot:up, while a work lost with its session still ends as failed.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Cut the refusal of a malformed SPOT_WORKING from plugins/spot/server/settings.ts and its test, as only the mod writes that value and the user asked to mend only the usual case: an empty value reads as no works, and any other as the ids separated by commas.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Merge origin/main, which now holds #244 (a Stop or a Resolve stops a comment's work while it starts or waits too), into the branch, keeping both intents: resolve the conflict in plugins/spot/CHANGELOG.md with every line of both sides under one Unreleased heading, and see that the works the mod still runs, which it passes as SPOT_WORKING, leave out each work that #244's Stop or Resolve ended, so the unit tests pass.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

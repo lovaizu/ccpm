@@ -1,0 +1,32 @@
+{
+  "ost": {
+    "outcome": "A developer of ccpm pushes after a short wait, and CI still checks everything before a merge.",
+    "opportunities": [
+      {
+        "opportunity": "The check before each push (lefthook-repo.yml's pre-push, which runs dev/checks/check.sh) runs the Python tests (about 57 s), all of spot's 1,430 unit tests (about 192 s), and spot's E2E test (about 4 min) whatever changed, about 7 min in all, so a branch that changes only rn's documents, as #240 did, waits for spot's E2E and couldn't push.",
+        "solutions": [
+          {
+            "solution": "Before each push run only the fast checks and the unit tests of what changed, picked by the test runners' own features; CI runs all the tests and the E2E test, and main already requires CI to pass before a merge.",
+            "target": true,
+            "assumptions": [
+              "A push that changes no test or code under test waits only for the fast checks.",
+              "A push that changes spot's page or a Python test runs the unit tests of what it changed.",
+              "CI still runs every test, coverage, and the E2E test on each push."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The user decided on 2026-12-12: the check before each push becomes fast by common practice: a push waits only for fast checks such as lint and type checks, and CI runs all the tests and the E2E test; only the normal case. main's ruleset already requires the CI statuses tests and lint before a merge, seen on 2026-12-12, so no GitHub setting changes.",
+    "The user decided on 2026-12-12: before each push run the unit tests of what one changed (\"push前、自分が変更したユニットテストはさすがに流す\"), chosen by the test runners' own features, not code of our own: spot's by bun test --changed, which on 2026-12-12 picked 27 of 115 test files, all that import the changed commands.ts and no server test; Python's by pytest-picked (MIT, 0.5.1), which picks changed test files.",
+    "The checks split into two scripts, check.sh for the fast checks and tests.sh for the tests, as proposed to the user with the choice of pytest-picked.",
+    "The work has no issue and a pull request of its own from origin/main, as the user said on 2026-12-12; it was parked from #239's work and goes on after #246 merged.",
+    "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Lovaizuのメモリーバックアップ', found by ListAgents; a failed pre-push check keeps its whole output in a new file and sends the failing tests' names and full errors to it before any rerun, as the user said on 2026-12-12."
+  ],
+  "rn": "0.16.0"
+}
