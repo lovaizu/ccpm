@@ -16,7 +16,6 @@ function run(top: string, params: unknown) {
   return runScript("diff", top, JSON.stringify(params), GIT_ENV);
 }
 
-// The diff of a.txt from "one" to "two", as git writes it with no setting of the user's.
 const ONE_TO_TWO =
   "diff --git a/a.txt b/a.txt\nindex 5626abf..f719efd 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-one\n+two\n";
 const ONE_AND_TWO = { old: "one\n", new: "two\n" };

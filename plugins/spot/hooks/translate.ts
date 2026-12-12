@@ -3,20 +3,11 @@
 // ModelCompleteResult of "claude-code", as commands.ts, which spot's E2E tests and video read,
 // imports this module, and their type checks have none of Claude Code's declarations.
 
-/**
- * A completion that a model is asked, as the engine's `$.model.complete` takes it: the model, the
- * system prompt, the one user message, and the cap of the reply's tokens.
- */
 export type Completion = { model: string; system: string; prompt: string; maxTokens: number };
 
-/**
- * A model's reply, as the engine's `$.model.complete` resolves it: its text where it answered, or
- * else the reason that it gave none, such as `aborted`.
- */
 export type Completed = { isAnswered: true; text: string } | { isAnswered: false; reason: string };
 
-// The languages that the page shows, by the names that the page gives them, as its
-// i18n/language.ts's LanguageName.
+// As the page's i18n/language.ts's LanguageName names them.
 const LANGUAGES: ReadonlyMap<unknown, string> = new Map([
   ["en", "English"],
   ["ja", "Japanese"],
@@ -54,14 +45,6 @@ const SYSTEMS: ReadonlyMap<unknown, (language: string) => string> = new Map([
   ["text", textSystemOf],
 ]);
 
-/**
- * Gives what Haiku is asked of the page's `params`, `{ "text": <a block>, "language": "en" | "ja",
- * "form": "markdown" | "text" }`: the block put into the language that the page shows, English or
- * Japanese, as Markdown where `form` is "markdown", a block of a Markdown file, or as plain text
- * with the block's line breaks kept where it's "text", a paragraph of a plain-text file. Throws
- * Error, naming what it accepts, where `text` holds no text, `language` names neither language, or
- * `form` neither form.
- */
 export function translateRequest(params: Record<string, unknown>): Completion {
   const { text, language, form } = params;
   if (typeof text !== "string" || text.trim() === "") {
@@ -81,11 +64,6 @@ export function translateRequest(params: Record<string, unknown>): Completion {
   };
 }
 
-/**
- * Gives the page's result of Haiku's `completed` reply: `{ "text": <the translation> }`, its spaces
- * at either end left off, or `{ "error": <why> }`, naming the reason that the engine gave, where
- * Haiku gave no text.
- */
 export function translatedOf(completed: Completed): { text: string } | { error: string } {
   if (!completed.isAnswered) {
     return { error: `spot: Haiku didn't translate the block: ${completed.reason}` };

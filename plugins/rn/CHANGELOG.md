@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The code and the architecture document that rn makes hold only what stays true as the code changes, such as the reason for a choice or the policy that sets a check's limits, never what the code does or a number that a check's configuration holds.
+- A prompt that rn makes tells its AI what its result is for, and gives your values only where its AI decides in your place.
+
 ### Fixed
 
 - A conversation that picks your work up now finds only the plan that holds now, in your work's words now, not each decision the work ever made, and a try in your hands stays there when the work rewords its solution.

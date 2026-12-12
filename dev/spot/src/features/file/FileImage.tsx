@@ -1,6 +1,4 @@
-// How an image of the repository shows in a rendered Markdown file: fetched from spot's server with
-// the page's token and shown as GitHub shows it, at most as wide as the file, read again on each
-// change to its file, or, where it can't be shown, as its alt text with why.
+// How an image of the repository shows in a rendered Markdown file, as GitHub shows it.
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
 import UnshownImage from "../../elements/UnshownImage";
 import { t } from "../../i18n/language";
@@ -8,12 +6,6 @@ import { changesOf, imageOf, Unshown } from "../../state/files";
 
 type Shown = { source: string } | { why: () => string };
 
-/**
- * Shows the image at `path`, from the repository's top, named `alt` to screen readers and `title`
- * on hover, at the `width` and `height` that the text gives, where it gives them, read again as the
- * server tells a change to it, and nothing until it comes. Where it can't be shown, shows `alt` with
- * why.
- */
 export default function FileImage(props: {
   path: string;
   alt: string;

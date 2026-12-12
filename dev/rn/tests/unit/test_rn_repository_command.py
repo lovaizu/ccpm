@@ -1,5 +1,3 @@
-"""The unit cases of repository/command.py."""
-
 from __future__ import annotations
 
 import os

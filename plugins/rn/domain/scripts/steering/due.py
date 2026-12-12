@@ -8,17 +8,6 @@ _AFTER = {None: "hand-over", "trying": "trying", "enough": "inspect", "inspected
 
 
 def due(steering: Steering) -> list[str]:
-    """What waits now, a line each, its words apart by a tab.
-
-    Takes: the steering, in its schema's form.
-    Gives: `weigh` where no solution of the tree is the target; else
-    `make\\t<id>\\t<kind>\\t<next>` for the first task, `<next>` the role it takes next, as the
-    steering's schema names it; else `hand-over\\t<solution>` before the hand-over,
-    `trying\\t<solution>` while it's in the user's hands, `inspect` once they say it's enough, and
-    `ended` once the inspection passed, `<solution>` the target's words.
-    Changes: nothing.
-    Refuses: nothing.
-    """
     found = aimed(steering["ost"]["opportunities"])
     if found is None:
         return ["weigh"]

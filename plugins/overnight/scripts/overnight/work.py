@@ -24,9 +24,6 @@ _LATER_WAIT = timedelta(minutes=60)
 
 @dataclass(frozen=True)
 class Work:
-    """A work as the user gave it: `allowed_tools` in the form that `claude --allowed-tools` takes,
-    and `retries`, how many runs it may have after its first."""
-
     dir: str
     allowed_tools: str
     prompt: str
@@ -35,26 +32,16 @@ class Work:
 
 @dataclass(frozen=True)
 class Clock:
-    """The time and the waits of a work and of the runner, which a case replaces with its own:
-    `sleep` and `wait` take seconds, and `wait` returns early once its event is set."""
+    """The time and the waits of a work and of the runner, which a case replaces with its own."""
 
     now: Callable[[], datetime] = datetime.now
-    sleep: Callable[[float], None] = time.sleep
-    wait: Callable[[threading.Event, float], object] = threading.Event.wait
+    sleep_seconds: Callable[[float], None] = time.sleep
+    wait_seconds: Callable[[threading.Event, float], object] = threading.Event.wait
 
 
 def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
-    """Runs `work` through Claude Code until a run is done or its retries run out, going on from the
-    state in `record_dir`, the work's record folder that record.start made: a waiting work from its
-    first run, in a new conversation that overnight names with a new UUID, and a running one, as
-    when its queue stopped, from the run after those it had, in its conversation, as a retry, even
-    where its queue stopped in its first run. A retry goes on in the conversation where Claude Code
-    kept it, and starts it under the same name with the work's prompt where Claude Code never did,
-    as when the first run couldn't start. Writes the work's state as running, with its
-    conversation and the run counted, as each run starts, so that a run that its queue's stop cut
-    short counts, and a line in its log as each run starts and ends. A run that Claude Code can't
-    start, such as when the work's `dir` is gone, is a stop like any other, retried until the
-    retries run out. Gives the work's last state: done or failed."""
+    """Goes on from the work's recorded state, so that a work that its queue's stop cut short goes
+    on as a retry in its conversation."""
     recorded = record.read(record_dir)
     # overnight names the conversation itself before the first run, and keeps it in the state, as
     # Claude Code names it only in a run's reply, which a run stopped short may never give.
@@ -63,6 +50,7 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
     runs = recorded.runs
     while True:
         runs += 1
+        # The state is written as the run starts, so that a run cut short counts.
         record.write(record_dir, record.State("running", work.dir, session_id, runs))
         record.log(record_dir, f"{_hhmm(clock.now())} run {runs} started")
         if new:
@@ -80,7 +68,7 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
         wait = _wait_before(runs)
         at = _hhmm(clock.now() + wait)
         record.log(record_dir, f"{stop} Retry {runs} of {work.retries} at {at}.")
-        clock.sleep(wait.total_seconds())
+        clock.sleep_seconds(wait.total_seconds())
 
 
 def _wait_before(retry: int) -> timedelta:

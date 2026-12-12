@@ -1,12 +1,12 @@
 // A pane that the user just sized, or whose width another preference's change didn't touch, keeps
 // the width it shows.
 export function widthsToGive(
-  widths: Record<string, number | undefined>,
-  shown: ReadonlyMap<string, number>,
-): [id: string, width: number][] {
-  const given: [id: string, width: number][] = [];
-  for (const [id, width] of Object.entries(widths)) {
-    if (width !== undefined && shown.get(id) !== width) given.push([id, width]);
+  widthsPx: Record<string, number | undefined>,
+  shownPx: ReadonlyMap<string, number>,
+): [id: string, widthPx: number][] {
+  const given: [id: string, widthPx: number][] = [];
+  for (const [id, widthPx] of Object.entries(widthsPx)) {
+    if (widthPx !== undefined && shownPx.get(id) !== widthPx) given.push([id, widthPx]);
   }
   return given;
 }

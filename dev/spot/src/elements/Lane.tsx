@@ -1,15 +1,10 @@
-// How a lane beside a document draws its cards: each in a box as wide as the lane, at the top that
-// stack.ts gives it, by the height that each box has as the page lays it out.
+// How a lane beside a document draws its cards, at the tops that stack.ts gives them by the heights
+// that the page lays them out at.
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onSettled } from "solid-js";
 import { stack, type CardTop } from "./stack";
 
-/**
- * Lays `cards`, given in their order down the document, in a column as wide as the lane, each
- * showing what `children` gives for it, where stack() of stack.ts places it with `anchor` kept
- * beside what it's about. The lane is as tall as its cards reach, and lays them out again as any of
- * them grows or shrinks.
- */
+/** `cards` come in their order down the document. */
 export default function Lane<T extends CardTop>(props: {
   cards: T[];
   anchor: string | undefined;
@@ -30,7 +25,7 @@ export default function Lane<T extends CardTop>(props: {
     stack(props.cards, (key) => heights().get(key) ?? 0, props.anchor),
   );
   return (
-    <div class="relative" style={{ height: `${layout().bottom}px` }}>
+    <div class="relative" style={{ height: `${layout().bottomPx}px` }}>
       <For each={props.cards} keyed={(card) => card.key}>
         {(card) => {
           let box: HTMLDivElement | undefined;
@@ -40,7 +35,7 @@ export default function Lane<T extends CardTop>(props: {
           return (
             <div
               class="absolute inset-x-0"
-              style={{ top: `${layout().tops.get(card().key) ?? 0}px` }}
+              style={{ top: `${layout().topsPx.get(card().key) ?? 0}px` }}
               ref={(element) => {
                 box = element;
                 keys.set(element, card().key);

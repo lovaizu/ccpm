@@ -5,28 +5,20 @@ import { useSearchParams } from "@solidjs/router";
 import { createEffect } from "solid-js";
 import { isRestored, keepView, keptView } from "./view";
 
-/** The files that the page shows: `local`, the repository's as they stand; `pr`, the diff's. */
 export type Mode = "local" | "pr";
 
 function namedIn(search: { mode?: string | string[] }): Mode {
   return search.mode === "pr" ? "pr" : "local";
 }
 
-/**
- * Gives, under the router, the mode that the address names, `pr` where its `mode` is `pr` and
- * `local` for any other or none, and the function that has the address name another, keeping its
- * token and the file it names.
- */
 export function useMode(): [mode: () => Mode, choose: (mode: Mode) => void] {
   const [search, setSearch] = useSearchParams();
   return [() => namedIn(search), (mode) => setSearch({ mode: mode === "pr" ? "pr" : undefined })];
 }
 
 /**
- * Under the router, once the page has where the user stands from the server, has an address that
- * names Local name PR where the user left PR, in place of the address in the browser's history, the
- * first time alone, as the page opens; and from then on keeps each mode that the address names, so
- * that a later Local, chosen or reached by a step back, holds.
+ * The kept PR takes the place of Local only the first time, as the page opens, so that a later
+ * Local, chosen or reached by a step back, holds.
  */
 export function useKeptMode(): void {
   const [search, setSearch] = useSearchParams();

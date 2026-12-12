@@ -1,10 +1,5 @@
 #!/bin/sh
-# Makes tidy, as dev/spot/video/demo.sh makes it, checked out on the branch install-with-pipx of a
-# pull request to main, in the folder given, with its remote, origin, a bare repository beside it,
-# in the folder's name with .git after it. Neither folder may exist yet. main follows origin's main,
-# as the local branch of the pull request's base does in a clone. The branch's one commit, pushed
-# to origin, has README.md install tidy with pipx in place of pip, so that its diff holds removed
-# and added lines.
+# main follows origin's main, as the local branch of the pull request's base does in a clone.
 #
 #   sh dev/spot/tests/e2e/pull-request.sh <folder>
 set -e

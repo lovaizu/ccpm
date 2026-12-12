@@ -1,0 +1,43 @@
+{
+  "ost": {
+    "outcome": "An AI that runs a prompt rn made by its prompt best practice acts on its own toward its people's purpose, as rn's orchestrator does, even in a case its steps don't name.",
+    "opportunities": [
+      {
+        "opportunity": "A prompt made by rn's prompt best practice tells the AI neither what the people who get its result expect of it nor by what it judges a case that its steps don't name, so its writer has to take rn's orchestrator as the model by hand.",
+        "solutions": [
+          {
+            "solution": "rn's prompt best practice gives a prompt what its people expect of the AI and the values by which it judges each case that its steps don't name, in its template and a condition, written as purpose, intent, reason, and policy only, as the How you lead part of rn's orchestrator does.",
+            "assumptions": [
+              "A prompt written by the changed best practice tells the AI what its people expect and by what it judges a case its steps don't name, as the orchestrator's How you lead does.",
+              "The change holds only purpose, intent, reason, and policy, with nothing trivial in it."
+            ],
+            "stage": "inspected"
+          },
+          {
+            "solution": "rn's prompt best practice has a prompt give its AI the context that Anthropic's Be clear and direct guide names, what its result is used for, who it's for, what workflow it's part of and where, and what success is, each where an existing condition doesn't already hold it; only a prompt whose AI decides forks in someone's place with no best practice for its own work, as rn's orchestrator does, gives that person's values as they showed them, in a section named for what it holds. rn's meta best practice has its maker take the kind's widely accepted guides first and ask each condition what it rests on, so that no condition comes from one example alone.",
+            "assumptions": [
+              "A prompt written by the changed best practice gives its AI the four contexts of Anthropic's guide, and values only where its AI decides in someone's place, so the AI judges a case its steps don't name toward its people's purpose.",
+              "The change holds only purpose, intent, reason, and policy, with nothing trivial in it."
+            ],
+            "target": true,
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #217, with plugins/rn/domain/orchestrator.md, its How you lead part above all, as the model.",
+    "The best practice's change is written by the criterion of #215 (#199): no comment or document but the purpose, the intent, the reason, and the policy.",
+    "The user reads the changed best practice's diff once made, before it goes on; the work's last check reads the whole diff and cuts whatever is trivial.",
+    "The user releases rn and spot together, so this work raises no version in plugin.json and gives its change to rn's CHANGELOG under Unreleased.",
+    "The renumbering of the prompt best practice's conditions must still merge with PR #215, which changes an item of main's N13.",
+    "rn's own five role prompts stay as main holds them, as the user decided; their How you judge sections were taken back.",
+    "The user found the prompt best practice's How you judge condition a generalization from rn's orchestrator that no known guide gives: the context a prompt gives its AI follows Anthropic's Be clear and direct guide, its four contexts being what the results are used for, who they're for, the workflow and the task's place in it, and what success is, each added only where the Role, Steps, and Output conditions don't already hold it.",
+    "Values are written only in a prompt whose AI decides forks in someone's place with no best practice for its own work, such as rn's orchestrator, and they're taken from what that person showed; their section is named for what it holds, not 'How you judge'.",
+    "rn's meta best practice stays as main holds it, as the user decided, though the target solution's words still name its change: it already holds the four contexts in N1, N2, and N7, so no best practice is checked again against it."
+  ],
+  "rn": "0.16.0"
+}

@@ -1,5 +1,3 @@
-"""The unit cases of steering/record.py."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -31,7 +29,6 @@ def holding(stage: str | None = None, **fields: Any) -> dict[str, Any]:
 
 
 def told(next_: str) -> dict[str, Any]:
-    """An aim that keeps each task by its id and says what the command takes next."""
     held = rn_files.aim(rn_files.tasks())
     command(held)["next"] = next_
     return held

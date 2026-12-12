@@ -1,24 +1,17 @@
-"""Decides how this rn reads the words that an older rn wrote in a work's steering and closed
-tasks: a task's next weigh, as an older rn named the orchestrator's weighing, is read as
-orchestrator, so that each value of next names who takes the task next."""
+"""How this rn reads the words that an older rn wrote in a work's steering and closed tasks."""
 
 from __future__ import annotations
 
 from typing import Any
 
+# An older rn named the orchestrator's weighing `weigh`, while each value of next now names who
+# takes the task next.
 _RENAMED = {"weigh": "orchestrator"}
 
 
 def read(value: Any) -> Any:
-    """A steering or the closed tasks, as `json.load` gives them, in this rn's words.
-
-    Takes: the JSON as it lies in the file, which its schema hasn't checked yet.
-    Gives: a copy in which each task's next that an older rn wrote is this rn's, weigh as
-    orchestrator; the value as it is where it holds no list of tasks, for its schema's check to
-    name what's wrong.
-    Changes: nothing.
-    Refuses: nothing.
-    """
+    """Runs before the schema's check, so that check names what's wrong with a value of another
+    form."""
     if not isinstance(value, dict) or not isinstance(value.get("tasks"), list):
         return value
     tasks = [_task(each) for each in value["tasks"]]

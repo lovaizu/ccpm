@@ -1,13 +1,8 @@
 // Whether the page's port is published to the host of the Docker Sandbox (sbx) that the session
-// runs in: the mod asks its own server through host.docker.internal at that port, which the
-// sandbox reaches as the host's loopback, and takes the server's proof of the token as the answer.
+// runs in. The sandbox reaches the host's loopback as host.docker.internal.
 import type { EngineInterface } from "claude-code";
 import { PROBE_PATH, proofOf } from "../server/probe";
 
-/**
- * Gives whether the host's port of the page at `url`, which holds `#token=`, reaches this session's
- * server: true only where the answer at that port is the server's proof of the token.
- */
 export async function isPublished($: EngineInterface, url: string): Promise<boolean> {
   const page = new URL(url);
   const token = new URLSearchParams(page.hash.slice(1)).get("token") ?? "";

@@ -1,5 +1,5 @@
-// How the page shows the diff of a Markdown file rendered: the blocks that the diff adds and removes
-// marked, each picked for a comment on its lines of its side, as a line of the unified diff is.
+// How the page shows the diff of a Markdown file rendered, each block picked for a comment on its
+// lines of its side, as a line of the unified diff is.
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import type { LineRange } from "../../state/feedback";
@@ -19,14 +19,8 @@ const REMOVED = "border-danger bg-danger/10";
 const AMONG_ITEMS = "block list-none [&>del>div>ol]:pl-0 [&>del>div>ul]:pl-0";
 
 /**
- * Shows the diff of the Markdown file at `path` rendered on a sheet of its own, from `text`, its
- * whole text in the working tree, and `shown`, its rendered diff: each block as FileMarkdown shows
- * it, as `<ins>` where the diff adds any of its lines, and each run of removed blocks as `<del>`
- * where `shown` lays it. A pick of an element calls `onPick` with its lines and its side, and an
- * element is marked where `selected` lies on its lines of its side. Each element carries `data-line`
- * with its first line, and each removed run `data-side="old"`, so that what lies beside the diff
- * finds where each element is. Each block's prose reads in the page's language where `translated`
- * is true, or as written where it's false, as PickedMarkdown says.
+ * Each removed run carries `data-side="old"`, so that what lies beside the diff finds which side
+ * each element is on.
  */
 export default function DiffMarkdown(props: {
   path: string;
@@ -60,9 +54,9 @@ export default function DiffMarkdown(props: {
         selected={props.selected}
         onPick={props.onPick}
         translated={props.translated}
-        item={(start, item) => (
+        item={(startFrom1, item) => (
           <>
-            <For each={props.shown.removedBeforeItem(start)}>
+            <For each={props.shown.removedBeforeItem(startFrom1)}>
               {(text) => <li class={AMONG_ITEMS}>{run(text, "")}</li>}
             </For>
             {item()}

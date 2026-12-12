@@ -213,7 +213,7 @@ function pickables(blocks: Array<{ start: number; end: number; old: boolean }>):
       render(
         () =>
           createComponent(Pickable, {
-            lines,
+            linesFrom1: lines,
             selected: false,
             kind: "block",
             onPick: () => {},

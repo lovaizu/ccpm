@@ -1,5 +1,5 @@
-"""Decides repository's command line: its subcommands, what each takes and prints, and the exit
-code by which whoever ran it reads its result."""
+"""repository's command line, by which the orchestrator and each role act on the user's
+repository."""
 
 from __future__ import annotations
 
@@ -21,22 +21,6 @@ usage: repository new <slug>
 
 
 def main(argv: Sequence[str], cwd: str, plugin_root: str, host: Host) -> Answer:
-    """The exit code, stdout, and stderr of `repository` with the arguments, from the folder
-    `cwd`, a folder in the user's repository, with rn's folder at `plugin_root`, and git reached
-    through `host`.
-
-    - `new <slug>`, a short English slug of what the work is for: 0 printing the new work's folder,
-      absolute, as `worktree.new` makes it at the top of the worktree that `cwd` lies in, named by
-      `place.named` from today and the slug.
-    - `works`: 0 printing the folder, absolute, of each piece of work that `worktree.works` gives,
-      a line each, newest first, and nothing where there's none.
-    - `trial <work> <round>`, the Round's folder from `cwd`: 0 printing the folder that
-      `trial.starting_state` makes.
-
-    `<work>` is the work's folder, as `place.of_folder` takes it. 1 with `repository: <what's
-    wrong>` where the input is Wrong or something is Missing, saying how to mend it; 2 with what
-    stopped it where it CantRun; 2 with the usage where the arguments are other than these.
-    """
     if not argv or argv[0] not in _SUBCOMMANDS or len(argv) - 1 != _SUBCOMMANDS[argv[0]][1]:
         return 2, "", USAGE
     subcommand = _SUBCOMMANDS[argv[0]][0]

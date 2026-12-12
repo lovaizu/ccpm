@@ -1,12 +1,10 @@
-// How the page talks to spot's server: each command goes as JSON with the token in a header, and
-// what the server tells the page comes back as server-sent events on one stream.
+// How the page talks to spot's server.
 import { t } from "../i18n/language";
 import { tokenOf } from "./token";
 
 // Also in spot's server, as server/guard.ts's TOKEN_HEADER.
 const TOKEN_HEADER = "X-Spot-Token";
 
-/** One server-sent event: its name and its data, read from JSON. */
 export type ServerEvent = { event: string; data: unknown };
 
 /** spot's server refused the page, as the token isn't the one it gave. */
@@ -26,12 +24,6 @@ async function checked(response: Response): Promise<Response> {
   return response;
 }
 
-/**
- * Sends the command with its parameters to the server, and gives the id that its result comes back
- * under, as the event `result` on the stream of `events()`. Throws Refused where the server refuses
- * the page's token, and Error, naming the status and the server's answer, where it refuses the
- * command for another reason.
- */
 export async function send(command: string, params: Record<string, unknown>): Promise<string> {
   const response = await checked(
     await fetch("/api/commands", {
@@ -44,11 +36,6 @@ export async function send(command: string, params: Record<string, unknown>): Pr
   return id;
 }
 
-/**
- * Has the server take the thread `id` off the page, which it then tells as the event `resolved`.
- * Throws Refused where the server refuses the page's token, and Error, naming the status and the
- * server's answer, where it has no thread of that id or refuses for another reason.
- */
 export async function resolveThread(id: string): Promise<void> {
   await checked(
     await fetch(`/api/threads/${encodeURIComponent(id)}`, { method: "DELETE", headers: headers() }),
@@ -64,12 +51,6 @@ export async function stopThread(id: string): Promise<void> {
   );
 }
 
-/**
- * Sends the user's `decision` on the open permission request `request` of the comment or reply
- * `id` to the server, for Claude Code. Throws Refused where the server refuses the page's token, and
- * Error, naming the status and the server's answer, where it refuses the decision, as once the
- * request ended.
- */
 export async function answerPermission(
   id: string,
   request: string,
@@ -84,23 +65,11 @@ export async function answerPermission(
   );
 }
 
-/**
- * Asks the server for the image at `path`, from the repository's top, and gives its answer as it
- * comes: the image, with its type, or, by its status, why the server refused it, as spot's
- * server/image.ts and server/guard.ts say. Throws MissingToken of token.ts where the address holds
- * no token, and TypeError where the server can't be reached.
- */
 export function fetchImage(path: string): Promise<Response> {
   const encoded = path.split("/").map(encodeURIComponent).join("/");
   return fetch(`/api/images/${encoded}`, { headers: headers() });
 }
 
-/**
- * Gives the address, from the server's top, at which the HTML file at `path`, from the
- * repository's top, shows sandboxed and loads the files of its own folder and the folders under it,
- * as spot's server/html.ts gives it. Throws Refused where the server refuses the page's token, and
- * Error, naming the status and the server's answer, where it refuses for another reason.
- */
 export async function htmlAddressOf(path: string): Promise<string> {
   const response = await checked(
     await fetch(`/api/html?${new URLSearchParams({ path })}`, { headers: headers() }),
@@ -109,15 +78,11 @@ export async function htmlAddressOf(path: string): Promise<string> {
   return address;
 }
 
-// The last value sent to each path that the server keeps a value at, settled once it's answered.
 const keeping = new Map<string, Promise<void>>();
 
 /**
- * Has the server keep `value` as JSON at `path`, `/api/view` for where the user stands in the work
- * or `/api/preferences` for the user's preferences, in place of what it kept. It goes once the
- * value sent before to the same path is answered, so that the server keeps the last one sent.
- * Throws Refused where the server refuses the page's token, and Error, naming the status and the
- * server's answer, where it refuses the value.
+ * A value goes once the one sent before to the same path is answered, so that the server keeps the
+ * last one sent.
  */
 export function keep(path: "/api/view" | "/api/preferences", value: unknown): Promise<void> {
   const sent = (keeping.get(path) ?? Promise.resolve())
@@ -137,12 +102,11 @@ async function put(path: string, value: unknown): Promise<void> {
   );
 }
 
-/** Gives whether `value`, read from the JSON that the server sent, is an object, not a list. */
 export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// One server-sent event, as spot's server/relay.ts writes it.
+// As spot's server/relay.ts writes an event.
 function eventOf(block: string): ServerEvent | undefined {
   let event = "message";
   let data = "";
@@ -153,11 +117,6 @@ function eventOf(block: string): ServerEvent | undefined {
   return data === "" ? undefined : { event, data: JSON.parse(data) };
 }
 
-/**
- * Gives each event that the server sends, in the order sent, until `signal` aborts or the server
- * ends the stream. Throws Refused where the server refuses the page's token, and Error, naming
- * the status and the server's answer, where it refuses the stream for another reason.
- */
 export async function* events(signal: AbortSignal): AsyncGenerator<ServerEvent> {
   const response = await checked(await fetch("/api/events", { headers: headers(), signal }));
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();

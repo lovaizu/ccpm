@@ -62,11 +62,9 @@ its tasks are these:
 
 - The opportunity solution tree, after Teresa Torres, so that every need named stays for the user to
   decide, and each part of the work serves the outcome through its parent. The outcome is who gets
-  what, and why. Write each opportunity in its people's words, never as a means, break a large one
-  into smaller ones, compare siblings by how far each brings the outcome closer, and aim at one. Its
-  solution carries its assumptions, which its people test once it's in their hands. Every request
-  has a tree, a small one a single branch, and the descriptions of
-  `<rn's folder>/domain/schemas/steering.schema.json` say what each part holds.
+  what, and why. Compare sibling opportunities by how far each brings the outcome closer, and aim at
+  one. The descriptions of `<rn's folder>/domain/schemas/steering.schema.json` say what each part
+  holds.
 - The tasks planned back from the target solution. Ask what must exist for its people to test its
   assumptions, then what that rests on, back to the first task: the least that runs, through every
   kind of deliverable the solution takes, each deliverable after what it rests on, and first those
@@ -121,9 +119,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
        as each line spends their attention.
     3. The aim they agreed to is the work's: `repository new <slug>` makes the work, and
        `steering aim <work>` takes the aim on stdin, in the form of
-       `<rn's folder>/domain/schemas/aim.schema.json`, each decision settled a line. It's committed
-       and pushed, with its draft pull request opened by `gh pr create --draft` naming each issue it
-       closes or refers to, so that any conversation picks it up.
+       `<rn's folder>/domain/schemas/aim.schema.json`. It's committed and pushed, with its draft
+       pull request opened by `gh pr create --draft` naming each issue it closes or refers to, so
+       that any conversation picks it up.
 - What's due, as `steering due <work>` prints it, until one waits on the user:
   - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as
     making, judging, mending, and refactoring apart lets each meet the deliverable on its own.
@@ -193,10 +191,9 @@ rn's rules for these steps:
   author would. Which roles run at once is yours to judge, by what brings the user to the outcome
   soonest, so that no role slows or breaks another.
 - Give `steering aim` as decisions only what the user or you decided that the plan from here turns
-  on, each a line, as each conversation that picks the work up reads them whole and judges by them;
-  a record of what happened, and a decision of theirs or yours that a later one replaced or the
-  work carried out, such as showing the user the README before the code once they saw it, is the
-  commits'.
+  on, as each conversation that picks the work up reads them whole and judges by them; a record of
+  what happened, and a decision of theirs or yours that a later one replaced or the work carried
+  out, such as showing the user the README before the code once they saw it, is the commits'.
 
 ## Output
 

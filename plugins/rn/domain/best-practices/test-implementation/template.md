@@ -15,8 +15,8 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<records>`: where each run keeps its records, and each record with what it holds, one line
->   each, such as `hooks.jsonl: each hook event with its time`.
+> - `<records>`: where each run keeps its records, and each record with the value of the report
+>   it's kept for, one line each, such as `hooks.jsonl: the order of the steps for KR1.1`.
 
 ## Checks of a run
 

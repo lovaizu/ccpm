@@ -1,6 +1,5 @@
-// How the page shows an HTML file and puts a pick on it together. The frame loads the file from
-// spot's own server/html.ts, with the picker that it puts in, run by happy-dom, so that the pick
-// that the page hears is the one the browser would carry from the frame.
+// The frame loads the file from spot's own server/html.ts, with the picker that it puts in, so
+// that the pick that the page hears is the one the browser would carry from the frame.
 import { asked, idOf, notices, reply, settle, TOKEN } from "../../browser";
 import { beforeEach, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -15,12 +14,8 @@ import { keptView } from "../../../../../src/state/view";
 import { newFolder } from "../../../folders";
 import { choose as chooseIn, mount } from "./mount";
 
-// The address of the deck's folder, docs/, that the frame loads it and each file beside it at, by
-// the key that the server makes for that folder with the token.
 const FOLDER = "/html/zyf-nyuFHdv3X25H_IVRB0/";
 
-// The deck that the frame shows, its h1 starting on line 2 at column 3, and a part that its own
-// script draws, which no element of its source holds.
 const DECK = [
   "<section>",
   "  <h1>Deck</h1>",
@@ -35,10 +30,10 @@ beforeEach(() => {
   writeFileSync(join(top, "docs", "deck.html"), `${DECK.join("\n")}\n`);
 });
 
-// happy-dom loads the frame and runs its scripts, the file's own and the picker that the server
-// puts in, only once told to. The frame's address goes to spot's server/html.ts, as the browser
-// asks spot's server for it. The warning of happy-dom's insecure environment is for code from
-// outside, and the frame runs only the deck above and spot's picker.
+// happy-dom loads a frame and runs its scripts only once told to. The frame's address goes to
+// spot's server/html.ts, as the browser asks spot's server for it. The warning of happy-dom's
+// insecure environment is for code from outside, and the frame runs only the deck above and spot's
+// picker.
 const settings = (window as any).happyDOM.settings;
 settings.enableIframePageLoading = true;
 settings.enableJavaScriptEvaluation = true;
