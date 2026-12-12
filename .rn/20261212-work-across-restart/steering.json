@@ -17,14 +17,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "005",
+      "task": "Merge origin/main, which now holds #244 (a Stop or a Resolve stops a comment's work while it starts or waits too), into the branch, keeping both intents: resolve the conflict in plugins/spot/CHANGELOG.md with every line of both sides under one Unreleased heading, and see that the works the mod still runs, which it passes as SPOT_WORKING, leave out each work that #244's Stop or Resolve ended, so the unit tests pass.",
+      "kind": "code",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #243.",
     "The mod keeps what comes while no server runs and hands it, in order, to the next server of the same session, which leaves the works that still run as they stand; a work lost with the session, as by claude --resume, still shows as failed. The user's way of using the page doesn't change.",
     "The user checks the UX by trying a comment's work across /spot:dn and /spot:up, which the orchestrator runs once first and checks what the page shows; what logic can show, unit tests show.",
     "Only the usual case is mended and tested, a comment's work that runs while the user runs /spot:dn and then /spot:up in one session; no rare order or timing and no other kind of restart, as the user said.",
-    "#242 changes the same plugins/spot/hooks/register.ts and workers.ts, so this work touches as little of workers.ts and of a worker's start and stop as it can.",
     "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot."
   ],
   "rn": "0.16.0"
