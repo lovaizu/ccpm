@@ -25,10 +25,10 @@ everything else thoroughly.
     judged again before it.
   - P1.4: the talk before anything is made grows with what the request leaves open: a request
     whose state wanted is settled takes few questions and holds one need.
-  - P1.5: before the user is asked about the work, rn finds, wherever the repository keeps them,
-    the rules and documents that the work rests on, and the documents and code already there that
-    the change reaches, so that the user settles each file that the change reaches in the plan, and
-    each deliverable rests on them from its first making.
+  - P1.5: before the user is asked about the work, rn finds two things wherever the repository
+    keeps them: the rules and documents that the work rests on, and the documents and code already
+    there that the change reaches, so that the user settles each file that the change reaches in the
+    plan, and each deliverable rests on those rules and documents from its first making.
   - P1.6: a prototype that the user tries to settle what's unknown is kept, and the work grows it
     into the product rather than making it again.
 - P2: the user as one who uses it
@@ -80,11 +80,11 @@ everything else thoroughly.
     makes a branch or a worktree only on their words.
   - P7.2: the ready mark and the merge stay the user's.
 - P8: one flow, its place always in sight
-  - P8.1: rn offers each need that a piece of work, on one branch and one pull request, takes on,
-    the first and each one that the user adds once the work's flow is over alike, the basic flow
-    of six stages in this order: the hearing, the requirements, the design, development and tests,
-    the refactoring, and the inspection, with the stages it recommends for that need, such as where
-    to start and whether to make a prototype, and why.
+  - P8.1: for each need that a piece of work on one branch and one pull request takes on, whether
+    the first or one that the user adds once the work's flow is over, rn offers the basic flow with
+    the stages it recommends for that need, such as where to start and whether to make a prototype,
+    and why; the basic flow holds six stages in this order: the hearing, the requirements, the
+    design, development and tests, the refactoring, and the inspection.
   - P8.2: at the hearing, the user decides which stages the need goes through, and those stages,
     in the basic flow's order, are the work's own flow.
   - P8.3: the work's own flow and the stage it stands in, or that its flow is over once the last
@@ -213,8 +213,8 @@ Strategies:
 - evaluator (prompt)\
   Checks, as the people, whether a deliverable reaches their aim.
 - fixer (prompt)\
-  Mends each deliverable of a task that a problem once weighed reaches, once the task's Rounds are
-  over.
+  Mends each deliverable that a problem once weighed reaches, among those of a task whose Rounds
+  are over.
 - refactorer (prompt)\
   Refactors the pull request's deliverables of one kind by the best practices of that kind,
   keeping what they do and mean.
@@ -252,8 +252,8 @@ Strategies:
 - The outcome kept as the user agreed to it: what they're after behind their words, as the
   orchestrator read it from them. [P2.5]\
   Intent: the work aims at what the user is after, which their first words seldom say in full.
-- Each problem with a deliverable whose Rounds are over, what the Rounds leave at the limit among
-  them, weighed by the orchestrator, then handed to a new fixer or left, with no refactoring after
+- Each problem with a deliverable whose Rounds are over, among them what the Rounds leave at the
+  limit, weighed by the orchestrator, then handed to a new fixer or left, with no refactoring after
   a mend. [P1.3, P3.3]\
   Intent: the mend changes only what was weighed, and starts without new Rounds, so that a small
   mend, such as a rename, costs the work no more than the mend itself, and the refactoring stage
@@ -400,9 +400,9 @@ Strategies:
 #### S1: the need the user picked, through the basic flow, in their hands
 
 The sequences below draw S1 in the basic flow's order. Each stage's sequence runs only where the
-work's flow takes the stage. The first runs at every stage, and the last, the end, runs once the
-flow's last stage ends, while the work stands with its flow over until the merge. The note on the
-scripts marks each write after which the stage may end.
+work's flow takes the stage. The first sequence runs at every stage, and the last, the end, runs
+once the flow's last stage ends, while the work stands with its flow over until the merge. The note
+on the scripts marks each write after which the stage may end.
 
 ##### At every stage
 
