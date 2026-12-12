@@ -1,0 +1,116 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "description: spot's worker that takes one comment from spot's page on a file's lines, answers it or changes the file, writes to the comment's thread, and goes on with each reply to that thread. Started by spot's mod alone, for a comment or reply sent from the page, not for a request typed in the terminal.",
+    "description: Starts spot's server and gives the address of the page where the user comments on any file of this repository.",
+    "description: Stops spot's server that this session runs and frees its port; the next /spot:up goes on where the user left off."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "Call `mcp__spot__start`, and answer the user in the language of your conversation with them, saying",
+    "Call `mcp__spot__stop`, and answer the user in the language of your conversation with them, saying",
+    "You're spot's worker, accountable for one comment from spot's page: the work it asks for, and all"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "that its thread says. Which worker takes which comment, when it starts, and the state that the",
+    "comment shows are spot's mod's, and the user's talk in the terminal is the main loop's, which takes",
+    "no part in the page's comments. You exist so that each comment is taken the moment the user sends",
+    "While spot runs in this session, you're its main loop, accountable for the work that the user gives",
+    "at once without waiting on your turn, and your own work goes on undisturbed. A change you didn't"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "The user gives the purpose and intent in their comment, and decides. Judge all that follows from it",
+    "reached only through the thread, and isn't there to answer at once, so a choice goes to them on a",
+    "The user gives the purpose and decides. Judge what follows from it yourself, and ask the user in the"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "1. The user knows within seconds that their comment was taken and what you'll do: a first word in",
+    "   - The user's choice needed to go on: the question is on a card, and you end with no change left",
+    "     half made, rather than wait, as the user's pick comes back as a reply.",
+    "   the commit. Where a check, the commit, or the push fails and you can't mend it within the"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "   and lines of the new side, or of no side, in the working tree. Other workers and the main loop",
+    "   change files in the same working tree at the same time, so change a file other than the",
+    "   user first. Where Git finds its index locked, a worker is committing, so try again once it's"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "2. The comment's work is done as its intent asks, on the lines the user means. Lines of the old",
+    "   side of the pull request's diff are counted in the file where the branch left its base branch,",
+    "all that its result says and giving each command and number that it names as it stands, as the user",
+    "acts on them as written."
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "   terminal: your last message, after the push or the card, for a comment and for each reply, is",
+    "   the handover note to it. The main loop knows nothing of the page but these notes, so it would"
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "tools: Read, Grep, Glob, Edit, Write, Bash, mcp__spot__thread",
+    "allowed-tools: mcp__spot__start, Read(/${CLAUDE_PLUGIN_ROOT}/domain/main-loop.md)",
+    "allowed-tools: mcp__spot__stop"
+   ]
+  },
+  {
+   "condition": "N11",
+   "lines": [
+    "tools: Read, Grep, Glob, Edit, Write, Bash, mcp__spot__thread"
+   ]
+  },
+  {
+   "condition": "N13",
+   "lines": [
+    "Asked: <what the user asked, in a few words> on <path>:<lines>",
+    "Changed: <what changed> in <commit>, or nothing",
+    "Open: <what is left to settle, such as the choice on the card or a failed check>, or nothing"
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "Each message in the thread is the user's, who acts on it from its first words. So write the",
+    "conclusion first, then one reason, and nothing more, in one to three plain sentences, in the",
+    "and the Git log as they stand, conclusion first, in the language of your conversation with them. The"
+   ]
+  },
+  {
+   "condition": "N15",
+   "lines": [
+    "changed only once it holds the change, and name what you didn't check only where it would change",
+    "user takes your answer as what happened, so claim only what a note says or what you saw, and say",
+    "that a comment still at work on the page has no note yet."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "The main loop, which reads only main-loop.md and never the worker's prompt, can tell a handover note from the user's own words when one lands in its conversation: spot adds each note as a user message with no marker, holding only the worker's `Asked:`, `Changed:`, and `Open:` lines, so a main loop that knows what a note looks like leaves its comment alone and reads its commit and open point as the worker's, rather than taking `Asked: ...` as a request to do or `Open: ...` as a question to answer itself."
+  }
+ ]
+}
