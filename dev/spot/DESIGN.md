@@ -90,26 +90,26 @@ Each color takes the name of its role and has a value for light and one for dark
 `mark`, `warn`, `danger`, and the alerts' hues are steps of the one gray family, so the grays and
 the pink read as one palette.
 
-| Role               | What it colors                                                          |
-| ------------------ | ----------------------------------------------------------------------- |
-| `canvas`           | The chrome: the header, the file tree, and the lane                     |
-| `sheet`            | The file                                                                |
-| `raised`           | The notifications, menus, dialogs, fields, and the lane's arrows        |
-| `float`            | The cards of the lane                                                   |
-| `bubble`           | The developer's own messages                                            |
-| `ink`, `ink-muted` | Text, and the text that only helps: line numbers and hints              |
-| `rule`             | The 1px lines, and the edges of the cards                               |
-| `input`            | The edges of fields, and the border that the developer drags            |
-| `hover`            | What the pointer rests on, the open file in the tree, and quiet buttons |
-| `hover-deep`       | A quiet button under the pointer, and a file's count of threads         |
-| `spot`, `on-spot`  | The selected numbers, the button that sends or agrees, and a new answer |
-| `mark`             | The selected lines, blocks, and cells, and the open thread's element    |
-| `focus`            | The keyboard focus                                                      |
-| `warn`             | The context used once it runs low                                       |
-| `danger`           | What failed, a caution, a closed pull request's icon, a removed block   |
-| `note`             | The alert of a note                                                     |
-| `tip`              | The alert of a tip, an open pull request's icon, and an added block     |
-| `important`        | The alert of what's important, and a merged pull request's icon         |
+| Role               | What it colors                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `canvas`           | The chrome: the header, the file tree, and the lane                                      |
+| `sheet`            | The file                                                                                 |
+| `raised`           | The notifications, menus, dialogs, fields, and the lane's arrows                         |
+| `float`            | The cards of the lane                                                                    |
+| `bubble`           | The developer's own messages                                                             |
+| `ink`, `ink-muted` | Text, and the text that only helps: line numbers and hints                               |
+| `rule`             | The 1px lines, and the edges of the cards                                                |
+| `input`            | The edges of fields, the border that the developer drags, and a rewritten block's bar    |
+| `hover`            | What the pointer rests on, the open file in the tree, and quiet buttons                  |
+| `hover-deep`       | A quiet button under the pointer, and a file's count of threads                          |
+| `spot`, `on-spot`  | The selected numbers, the button that sends or agrees, and a new answer                  |
+| `mark`             | The selected lines, blocks, and cells, and the open thread's element                     |
+| `focus`            | The keyboard focus                                                                       |
+| `warn`             | The context used once it runs low                                                        |
+| `danger`           | What failed, a caution, a closed pull request's icon, a removed block, and removed words |
+| `note`             | The alert of a note                                                                      |
+| `tip`              | The alert of a tip, an open pull request's icon, an added block, and added words' ground |
+| `important`        | The alert of what's important, and a merged pull request's icon                          |
 
 The alerts take GitHub's hues, blue, green, and purple, dulled toward the grays, as a reader knows
 an alert's kind by its color at a glance, and the warning and the caution take `warn` and

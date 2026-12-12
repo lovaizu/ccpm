@@ -1,0 +1,59 @@
+{
+  "ost": {
+    "outcome": "Each person who uses a deliverable that rn makes reaches their own aim with it, as rn hands it over readable and understandable from the start, without the user pointing out the same faults again.",
+    "opportunities": [
+      {
+        "opportunity": "The user receives documents they can't read, such as #230's design with a 162-line sequence diagram and a deployment diagram that disagrees with the components diagram, and points out the same faults again and again.",
+        "solutions": [
+          {
+            "solution": "Refactoring has the purpose of removing what AI writes too much of and the faults peculiar to AI, so that people read and understand the deliverable easily, and the refactor-doc and refactor-code best practices meet that purpose, each step written by its purpose and intent.",
+            "assumptions": [
+              "Refactored whole by the new refactor-doc, a copy of #231's dev/rn/architecture.md and its figures becomes a design that the user reads and understands: each diagram graspable at once and the parts consistent with each other."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      },
+      {
+        "opportunity": "In #230 the orchestrator narrowed the refactorer's scope on its own twice, to the part the branch changed against main and then to figures that disagree, so each refactoring left most of the document as it was and each trial's result went astray.",
+        "solutions": [
+          {
+            "solution": "rn's orchestrator starts a refactorer on the whole deliverable, never narrowing what it refactors.",
+            "target": true,
+            "assumptions": [
+              "Started on #227's or #230's architecture document, a refactorer judges every section and figure by the refactor best practice, not only a part the orchestrator picked."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #240, whose body stays as first asked; the aim as it changes lives in this steering and the pull request.",
+    "The content best practices, such as architecture, stay as they are, but where their form binds the content; refactoring is the trouble.",
+    "Refactoring's purpose, in the user's words: 「AIが書き過ぎる問題、AI特有の問題を解消して、人が読みやすい、理解しやすい状態にすること」.",
+    "Each best practice keeps its steps, each written by its purpose and intent.",
+    "Judge from facts, never guesses; handle only cases that commonly happen; add no mechanism or condition per symptom and no trivial many.",
+    "The trial is the real architecture documents of #227 (spot) and #230 (rn), refactored by this branch's best practices; the refactorer's per-section and per-figure judgments and reasons show whether the best practices work.",
+    "refactor-code gets no trial of its own, as no code case like #230 has happened yet.",
+    "Both refactor best practices name people as their readers.",
+    "The know-how of the refactor best practices, each condition's why and its sources, states how much people take in at once without strain, from the field with sources, such as working memory's limit of about four chunks (Cowan), cognitive load theory (Sweller), and plain-language sentence length, written so that it holds for prose, figures, and code alike, never naming a symptom such as a figure's lines or an arrow's length.",
+    "The step that lets a refactoring change a place only where a reader would misread or guess also lets it change each place that makes a reader read what their aim doesn't need, what AI writes too much of, and leaves each other place as it stands, so that no change burdens reviewers for nothing.",
+    "The work doesn't aim at #230's figures being split; the user judges the trial by reading it. The refactorer's two points on the trial copy go to #230 when it resumes, not to #240.",
+    "The architecture template and best practice change where their form binds the content, such as one figure for each story or view, as the number of figures and how they split follow from whether a reader takes each in at once, not from the form; the rest of the content best practices stays as it is. The work doesn't aim at #230's S1 being split.",
+    "As the user agreed for the refactor best practices: existing conditions stay, with their key questions, such as whether a reader understands from the top without losing the way (the goal and N5) and whether the headings alone tell the whole story (N2).",
+    "refactor-doc gains two conditions: whether people read the amount without strain at once, for the whole document, each section, and each paragraph; and whether nothing contradicts or disagrees, between figures and text among them. N6 widens to whether people grasp a figure at a glance, and N11 to nothing that AI wrote too much of.",
+    "refactor-doc's N1 keeps the facts and decisions that serve the people who use the document and lets details they don't need go; whether the content is enough is the deliverable kind's best practice's to ask, not the refactor best practice's.",
+    "Each condition's why and steps give a rough measure, grounded on Cowan, Sweller, and Moody, so that the refactorer can't pass over it.",
+    "refactor-code takes the same thinking and adds only what it lacks: the amount people understand without strain at once in a function or a module, no contradiction or disagreement, and nothing that AI wrote too much of.",
+    "No instruction aims at a result, such as a document's figures being split.",
+    "The refactor best practices are made by rn's own flow: a generator makes each by the meta best practice, and an evaluator judges it as the refactorer that uses it, given only this best practice and refactoring's purpose, never another work's documents or a result to reach, so the trial can't be a fixed match.",
+    "refactor-code keeps the scope of files to read that it had at cf94d340d, as the user agreed to no change of scope.",
+    "Each refactor best practice changes from main only where the user's agreed changes need it; every other sentence keeps main's words unless a refactorer given only the best practice needs the change, judged by content, never by word count. The basis of the cognitive-load measure stands in one place, and other conditions point to it. The best practice itself meets its purpose: an amount people read without strain, nothing AI wrote too much of.",
+    "The orchestrator's narrowing of the refactorer's scope is mended in #240, as the user's way is to make improvements in the running pull request and it happened twice in #230; only that is mended, nothing else added."
+  ],
+  "rn": "0.16.0"
+}

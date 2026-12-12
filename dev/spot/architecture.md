@@ -351,6 +351,17 @@ Strategies:
   diff. [S2]\
   Intent: the user reviews a Markdown file as it reads.\
   Over: the unified diff alone, as it shows a Markdown file's source, not how it reads.
+- A paragraph, a heading, or a list item's text that the pull request rewrites shows once in the
+  rendered diff, each added and removed word marked where it stands, as the browser segments the
+  text's language into words. A table, a code block, a diagram, a block only added or only removed,
+  a block rewritten for the most part, and any block while Translate is on show as a removed block
+  and an added block. A comment on a block shown once names its lines in the working tree. [S2]\
+  Intent: the user reads each changed word in its sentence, Japanese text among them, which puts no
+  space between its words. Marks over most of a paragraph read worse than two copies, a translation
+  has no place for the words that the pull request changed, and Claude Code makes the fix in the
+  working tree.\
+  Over: a removed block and an added block for every change, as the user then found a one-word
+  change only by comparing the two copies by eye.
 - A comment in PR mode says that it's on the pull request. [S2]\
   Intent: Claude Code commits and pushes its fix to the pull request with no word from the user.
 - The page asks for the pull request's files one request at a time, and the changes that come

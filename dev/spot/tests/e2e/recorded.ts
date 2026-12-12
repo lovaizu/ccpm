@@ -3,7 +3,7 @@ import prDiff from "./recorded/pr-diff/claude-code-2.1.345.json" with { type: "j
 import question from "./recorded/question/claude-code-2.1.345.json" with { type: "json" };
 
 export type Step = { after: number } & (
-  | { post: "/states" | "/messages" | "/endings"; body: Record<string, unknown> }
+  | { post: "/states" | "/messages" | "/endings" | "/permissions"; body: Record<string, unknown> }
   | { files: Record<string, string> }
 );
 

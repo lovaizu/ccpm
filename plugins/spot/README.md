@@ -38,7 +38,7 @@ without a browser translator.
 ## Requirements
 
 - macOS or Linux: `uname` shows it.
-- Claude Code 2.1.341 or later: `claude --version` shows it.
+- Claude Code 2.1.345 or later: `claude --version` shows it.
 - Mods, the plugin hooks that `/spot:up` runs on, kept on as Claude Code sets them by default: in
   a folder that holds no mod, `claude plugin test` prints `no hooks module to load`.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
@@ -92,10 +92,10 @@ page where you left off.
 
 ## Walkthrough
 
-At the end, you have the README of your project fixed where you pointed, after one comment on five
-of its lines and one answer on a card in its thread, and the page holds no thread left open.
+At the end, you have the README of your project fixed on the line you pointed at, after one comment
+on that line and one answer on a card in its thread.
 
-https://github.com/user-attachments/assets/ab67c086-705f-410b-b354-8d9e8063b5ba
+https://github.com/user-attachments/assets/cc42cdcd-117c-41b5-a0d2-9af978434c84
 
 The video shows spot at work on tidy, the project below, with Claude Code's real answers. The
 steps below follow one comment from start to end.
@@ -104,22 +104,21 @@ Your project, tidy, is a small Python tool. Its README gives the command that in
 not the Python it needs. In Claude Code, in the project's folder, you run `/spot:up` and open the
 address that it gives.
 
-You pick `README.md` in the file list at the left. The README opens rendered, so you press
-**Source** in the file's header to see its numbered lines. You press the number of line 5, then the
-number of line 9 with Shift held, which selects the Installation section. The comment form opens
-in the lane at the right of the file, beside line 9, and you write your comment there.
+You pick `README.md` in the file list at the left, and it opens rendered. You press line 7 of
+the file, the line on installing tidy with pip, and the comment form opens in the lane at the
+right of the file, beside the line. You write "Say here which Python tidy needs."
 
 You press Enter, as in Claude Code's prompt and as the line under the field says. The comment
 shows **Doing**, and Claude Code's first word on what it does comes in the comment's thread. Then
-Claude Code proposes a line on Python 3.10, and asks on a card in the thread whether to make the
-edit. The comment shows **Done**.
+Claude Code asks on a card in the thread which Python line 7 should state, as tidy declares none,
+and recommends 3.11 or later. The comment shows **Done**.
 
-You agree with what Claude Code proposes, so you pick the option on the card that makes the edit.
+You agree with what Claude Code recommends, so you pick **3.11 or later** on the card and press
+**Send answer**.
 
-Claude Code fixes the README. The page shows the fixed file with no reload, and Claude Code's
-result under your answer.
-
-You press **Resolve** at the bottom right of the thread, and the thread leaves the lane.
+Claude Code fixes the README, and adds the same Python to `pyproject.toml` so that pip enforces it.
+The page shows line 7 as "tidy needs Python 3.11 or later. Install it with pip:" with no reload, and
+Claude Code says in the thread what it changed.
 
 ## How it works
 

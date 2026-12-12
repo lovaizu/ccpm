@@ -1,0 +1,36 @@
+{
+  "ost": {
+    "outcome": "A reader of a pull request on spot's page sees, as they read a changed Markdown file rendered, which paragraphs changed and which words in them were added or removed, without comparing two copies of the paragraph.",
+    "opportunities": [
+      {
+        "opportunity": "A paragraph with one word changed shows whole twice, once removed and once added, and the reader compares the two by eye to find the change.",
+        "solutions": [
+          {
+            "solution": "In PR mode's rendered diff of a Markdown file, a paragraph, heading, or text of a list item that the pull request rewrites shows once, with the bar of a change at its left, each added word on a pale ground of the added hue, and each removed word struck through in the removed hue where it stood. A table, a code block, a diagram, a block only added or only removed, and a paragraph rewritten for the most part still show as a removed block and an added block.",
+            "target": true,
+            "assumptions": [
+              "The reader tells which words of a rewritten paragraph changed at a glance, without comparing two copies of it.",
+              "Words of Japanese text are marked as words, not as single characters or as the whole sentence.",
+              "A paragraph rewritten for the most part reads better as a removed block and an added block than with its words marked."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #235.",
+    "A rewritten block shows once only where one block of the old side pairs with one block of the new side, both a paragraph, a heading, or a list item's text; a table, a code block, a diagram, a block only added or only removed, and a paragraph rewritten for the most part show as today, as marks over most of a paragraph read worse than two copies.",
+    "Words are split by Intl.Segmenter, so that Japanese text is compared word by word.",
+    "jsdiff (the npm package diff, BSD-3-Clause), already under @pierre/diffs, becomes a direct dependency of spot for the word diff.",
+    "A comment on a rewritten paragraph lies on its lines of the new side.",
+    "The user checks the UX by opening a real pull request on spot's page, and what logic can show, unit tests show.",
+    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
+    "With Translate on, a rewritten block shows as a removed block and an added block, each translated, as added and removed words of the source have no place in a translation.",
+    "A rewritten block shown once has its bar in the gray of field edges (input), as its words carry the added and removed hues; DESIGN.md lists these uses of the colors."
+  ],
+  "rn": "0.16.0"
+}

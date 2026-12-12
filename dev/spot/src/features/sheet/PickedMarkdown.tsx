@@ -2,7 +2,7 @@
 // page's language once the developer asks for it, each leaf block, each line of a code block, and
 // each table cell an element that the user picks for a comment on the source lines it comes from.
 import type { JSX } from "@solidjs/web";
-import type { Code } from "mdast";
+import type { Code, Root } from "mdast";
 import { createEffect, For, onSettled, type ParentProps } from "solid-js";
 import CodeBlock from "../../elements/CodeBlock";
 import FileImage from "../../elements/FileImage";
@@ -63,6 +63,7 @@ export function PickedMarkdown(props: {
   side?: "old" | "new";
   around?: (lines: { start: number; end: number }, block: JSX.Element) => JSX.Element;
   item?: ShowItem;
+  marking?: (tree: Root) => void;
 }) {
   const files = useFileLinks();
   const pick = (range: LineRange) =>
@@ -130,6 +131,7 @@ export function PickedMarkdown(props: {
       path={props.path}
       leaf={block}
       item={props.item}
+      marking={props.marking}
       cell={cell}
       image={image}
       files={files}
