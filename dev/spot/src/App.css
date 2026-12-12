@@ -3,7 +3,9 @@
    installation says. */
 @layer ui-sdk;
 
-@import "tailwindcss";
+/* Tailwind looks for class names in the page's source alone, as dev/spot also holds the tests and
+   the video's scripts, whose words would add classes that the page doesn't use. */
+@import "tailwindcss" source(".");
 @import "@ui-sdk/core/web.css" layer(components);
 
 @theme static {
