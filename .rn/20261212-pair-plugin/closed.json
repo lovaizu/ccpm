@@ -111,6 +111,15 @@
       "evaluated": 1,
       "next": "refactorer",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Make, by TDD with unit tests under dev/pair, the watch of each open pull request's CI as dev/pair/architecture.md decides: gh queries with no model every five minutes or so, the interval widened where GitHub's rate limit runs low, and a notice to pair's conversation only for a new failure, so that pair starts the CI agent.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
