@@ -24,8 +24,8 @@
       "task": "Take each thread from the server into the store by reconcile, keyed by id, and keep the comment form the same component while it's open, only its place following the file's lines, each held by unit tests that the elements shown stay the same; plugins/spot/dist built, and spot's CHANGELOG says each in one Fixed line under Unreleased.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "refactorer",
+      "evaluated": 1
     },
     {
       "id": "004",

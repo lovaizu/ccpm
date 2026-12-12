@@ -1,0 +1,72 @@
+{
+ "what": "Maintainers, people or AI agents, change what the code does and know that every behavior its specification asks for still holds, as the code holds only those behaviors, and whoever runs the code can fix a wrong input from outside.",
+ "critical_success_factors": [
+  {
+   "what": "The maintainer finds the one place where a change belongs.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Module opening",
+     "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?"
+    },
+    {
+     "id": "N2",
+     "about": "Interface",
+     "what": "Does each name that a module offers tell its caller how to call it by its name and its types, with no doc comment except for the purpose, the intent, the reason for a choice, a policy, or a unit or a base that the name can't carry?"
+    },
+    {
+     "id": "N3",
+     "about": "Interface, Body",
+     "what": "Does each behavior of the code trace to a case of its specification, which is what was agreed for the part?"
+    },
+    {
+     "id": "N4",
+     "about": "Body, Tests",
+     "what": "Does each comment in the code hold only the purpose, the intent, the reason for a choice, a policy, or, in a doc comment, a unit or a base that the name can't carry, which stay true as the code changes?"
+    }
+   ]
+  },
+  {
+   "what": "The tests show whether every behavior still holds.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "Tests",
+     "what": "Does each case of the specification, its edges and refusals included, have one test whose name says the case?"
+    },
+    {
+     "id": "N6",
+     "about": "Interface, Tests",
+     "what": "Do the tests call the code only as its callers do, through its interfaces?"
+    },
+    {
+     "id": "N7",
+     "about": "Body, Tests",
+     "what": "Does each test assert the whole result of its case, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?"
+    },
+    {
+     "id": "N8",
+     "about": "Manifest, Tests",
+     "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?"
+    }
+   ]
+  },
+  {
+   "what": "Whoever runs the code can fix a wrong input from outside.",
+   "necessary_conditions": [
+    {
+     "id": "N9",
+     "about": "Body",
+     "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A spot user keeps what they see and type on the page as a worker's message comes or a file changes, and a developer who knows Solid 2 changes spot's page by Solid 2's own ways.",
+ "solution": "spot's page follows Solid 2's own ways throughout: a thread from the server goes into the store by reconcile, the comment form stays the same while it's open, each hand-written way named in issue #227 gives way to Solid 2's own, and the page's dependencies are at their newest.",
+ "assumptions": [
+  "A message shown in the open thread keeps the user's selection, and its image and diagram stay, as a worker's next message comes.",
+  "The comment form keeps its caret and the text under IME conversion as the file changes on disk.",
+  "Everything else on the page works as before."
+ ]
+}
