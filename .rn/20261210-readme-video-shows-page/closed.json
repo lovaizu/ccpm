@@ -35,6 +35,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend dev/spot/video/walkthrough.mp4 so that it opens as main's video did, with spot's name and what it does, then /spot:up typed in Claude Code and the page it opens, and so that no stretch of it looks stopped, line 60's answer included, with the closing message still within 60 seconds.",
+      "kind": "concept-video",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
