@@ -71,7 +71,7 @@ the reason for each departure from the guide or rn, which the strategy that depa
 - P5: to rn, pair is the user
   - P5.1: pair gives a piece its request, its answers, and the user's words as its user's own
     input.
-  - P5.2: pair makes nothing that a piece makes.
+  - P5.2: pair makes nothing that a piece's session makes.
   - P5.3: each need that no piece holds becomes an issue in the repository where it lies, in that
     repository's form.
   - P5.4: a need kept as an issue becomes a piece only once the user says to start it.
@@ -155,15 +155,15 @@ Strategies:
   Holds the private repository: the form of each record, no secret in it, and the same contents on
   every computer.
 - sessions (script)\
-  Holds how a session runs on this computer, with herdr or with Claude Code alone, with its
-  worktree and its notices.
+  Holds the notices that pair's conversation waits on, and how each session and each worktree, a
+  mend's among them, runs on this computer with herdr or with Claude Code alone.
 - notice (hook)\
   Makes each turn's start and end in a piece's session known, on every run.
 - guard (hook)\
   Keeps each write into the private repository to the records script.
 - CI watch (script)\
-  Finds each new CI failure of the open pull requests, and each mend that CI passed, and wakes pair
-  only for those.
+  Finds each new CI failure of the open pull requests, and each mend that CI passed, and hands
+  only those to the sessions script as notices.
 - CI agent (prompt)\
   Mends a failing branch's CI failures from what CI's records show, apart from the work that fails.
 
@@ -228,13 +228,20 @@ Strategies:
   repository or of pair's. [P3.3]\
   Intent: a repository's rules and pair's way of working change by their own review, as any change
   does.
-- CI failures found by a script that asks GitHub, with no model. [P6.1]\
-  Intent: watching costs the user nothing while nothing fails.\
+- CI failures found by a script that asks GitHub, with no model, and each finding handed to pair's
+  conversation as a notice through the sessions script. [P6.1, P4.2]\
+  Intent: watching costs the user nothing while nothing fails, and pair's conversation waits on
+  one stream of notices, as two waits would split them.\
   Over: the orchestrator or an agent looking, as each look spends the model; GitHub's webhooks, as
   they need a server that GitHub reaches, and the user's computers aren't one.
-- The open pull requests of each repository that a piece under way changes watched, each one
-  every five minutes or so, the interval widened so that GitHub's rate limit left lasts until it
-  resets. [P6.1]\
+- Each failing branch's failures handled by the pair of the computer that runs its piece, whose
+  watch looks only at the open pull requests of the pieces that run there. [P2.4, P6.4]\
+  Intent: the mend, its check, and the word to the piece's session all lie on one computer, and no
+  two computers mend one branch.\
+  Over: every computer watching every pull request, as the sessions script reaches only its own
+  computer's sessions, and two computers would mend one failure twice.
+- Each watched pull request looked at every five minutes or so, the interval widened so that
+  GitHub's rate limit left lasts until it resets. [P6.1]\
   Intent: pair finds a failure within minutes, and the watch never takes from the user's other use of
   GitHub.\
   Over: a fixed interval, as every call made with the user's GitHub account, by rn's sessions too,
@@ -255,7 +262,8 @@ Strategies:
   Intent: a failure that the work waits for, such as one that another pull request's merge clears,
   costs no mend.
 - Each mend made in a worktree of its own, with a branch cut from the failing branch and a pull
-  request into it. This departs from rn's pull request into main. [P6.4, P6.5]\
+  request into it. This departs from rn's pull request into main. It holds to P5.2, as the user gave
+  each mend to pair, and the piece's session makes none. [P6.4, P6.5, P5.2]\
   Intent: the mend reaches the work only by a merge that pair checked, and main's ruleset, which
   asks for an approving review, doesn't apply to it.\
   Over: the rn session that drives the failing pull request, as the user had the mend made apart;
@@ -319,7 +327,8 @@ Strategies:
   mend that a stop cut short, in that mend.\
   Over: what the watch met kept in pair's data folder, as a failure kept as met wakes no one after a
   stop, and the failing pull request stays broken until the user explains it.
-- A mend's worktree and branch removed at its merge. [P4.6]\
+- A mend's worktree made, kept, and removed at its merge with its branch by the sessions script,
+  as a session's worktree is. [P4.6, P4.4]\
   Intent: a mend leaves nothing on the user's computers.
 
 ### Deployment
