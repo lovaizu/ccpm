@@ -102,14 +102,15 @@
   <path class="line dashed" d="M920,100 L684,100" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="760" y="118" text-anchor="middle">what it found</text>
   <path class="line" d="M640,140 L640,246" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="648" y="190" text-anchor="start">runs, with the aim</text>
-  <text class="data halo start" x="648" y="206" text-anchor="start">Steering</text>
+  <text class="label small halo start" x="648" y="174" text-anchor="start">runs, with the aim</text>
+  <text class="label small halo start" x="648" y="190" text-anchor="start">and the user&#x27;s word</text>
+  <text class="data halo start" x="648" y="206" text-anchor="start">Steering, Approval</text>
   <path class="line dashed" d="M520,250 L520,144" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="528" y="190" text-anchor="start">what&#x27;s due</text>
   <text class="data halo start" x="528" y="206" text-anchor="start">Steering</text>
   <path class="line" d="M680,295 L916,295" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="760" y="286" text-anchor="middle">writes</text>
-  <text class="data halo mid" x="760" y="312" text-anchor="middle">Stage, Task</text>
+  <text class="data halo mid" x="760" y="312" text-anchor="middle">Stage, Task, Approval</text>
   <path class="line" d="M240,295 L476,295" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="322" y="286" text-anchor="middle">runs as a role ends,</text>
   <text class="label small halo mid" x="322" y="312" text-anchor="middle">or a prompt comes up</text>
