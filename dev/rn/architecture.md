@@ -140,8 +140,9 @@ Strategies:
   through the tree, and the work knows which solution it serves.
 - The tree, the tasks, and the decisions each planned again by the orchestrator from the work's
   facts, with the tasks laid back from the target, first to last, each in the stage of the work's
-  flow it belongs to and in the stages' order, and the whole plan given to the aim. The orchestrator plans again at each role's result, and at any other fact whose content
-  calls for it, such as the user's words or an inspector's finding. Each task goes once it's done.
+  flow it belongs to and in the stages' order, and the whole plan given to the aim. The
+  orchestrator plans again at each role's result, and at any other fact whose content calls for
+  it, such as the user's words or an inspector's finding. Each task goes once it's done.
   [P1.2, P4.1, P8.1]\
   Intent: the work puts the least that runs in the user's hands before it makes more. A pick-up
   reads only the plan that the facts lead to now by the shortest way to the goal, as each task,
@@ -369,8 +370,9 @@ Strategies:
 
 #### S1: the need the user picked, through the basic flow, in their hands
 
-S1 runs one sequence for each stage that the work's flow takes, in the basic flow's order, and the
-first sequence at every stage.
+The sequences below draw S1 in the basic flow's order. Each sequence runs only where the work's
+flow takes its stages. The first runs at every stage, and the last, the end, runs once the
+flow's last stage is over.
 
 ##### At every stage
 
@@ -382,7 +384,7 @@ sequenceDiagram
   participant S as scripts
   participant W as a role at work
   opt a role ends [P6.1]
-    O->>S: plans the work again from its facts, and gives the aim the whole plan (Steering) [P4.1]
+    O->>S: the whole plan, made again from the work's facts (Steering) [P4.1]
     O->>O: commits and pushes the work [P6.1]
   end
   opt the user asks a question [P2.7]
@@ -451,7 +453,7 @@ sequenceDiagram
     else
       G->>G: makes the architecture, and the prototype where the user chose one [P1.2]
       G-->>O: ends (Round) [P5.2]
-      H->>S: checks the result (Round, Steering) [P3.2]
+      H->>S: checks the result, and leaves the task to the user (Round, Steering) [P3.2]
     end
   end
   loop until the user agrees that the requirements meet what they ask [P8.2]
@@ -580,7 +582,8 @@ sequenceDiagram
   O->>I: starts one [P3.2]
   I-->>O: ends, with each finding [P5.2]
   opt a finding [P3.2]
-    O->>S: starts a Fix, with the finding in the inspector's words (Fix, Deliverable) [P4.1]
+    O->>S: takes in the finding as a task (Steering, Task) [P4.1]
+    O->>S: starts a Fix, with the finding in the inspector's words (Fix) [P1.3]
     O->>F: starts one (Fix) [P1.3]
     F-->>O: ends, mended or with a point (Fix) [P5.2]
   end
