@@ -36,12 +36,13 @@ waiting or leaving the page.
     or on no file, goes alongside it.
   - P2.3: a choice or a permission that a work needs is asked in its thread, and nothing else waits
     on the answer.
-  - P2.4: a fix shows on the page the moment that the file changes.
+  - P2.4: a fix shows on the page the moment that the file changes, as the page draws that file
+    anew as it now stands wherever it shows it, and only that file.
   - P2.5: the terminal's session goes on undisturbed, and learns at its next turn what each work
     changed.
 - P3: what the user sees and types, kept
-  - P3.1: what the page shows stays as drawn as a message comes or a file changes, the user's
-    selection, images, and diagrams included.
+  - P3.1: as a message comes or a file changes, all that doesn't show the changed file stays as
+    drawn: the threads and each message in them, with the user's selection, images, and diagrams.
   - P3.2: what the user types, its caret, and the text that an input method still converts stay
     as the user left them as the file changes.
   - P3.3: a file shown again after a change opens where the user was in it.
