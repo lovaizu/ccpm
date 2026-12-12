@@ -58,7 +58,7 @@
   <rect class="box" x="640" y="210" width="200" height="60" rx="0"/>
   <text class="name mid" x="740.0" y="245" text-anchor="middle">Fix</text>
   <rect class="box" x="60" y="380" width="200" height="60" rx="0"/>
-  <text class="name mid" x="160.0" y="415" text-anchor="middle">Trial</text>
+  <text class="name mid" x="160.0" y="415" text-anchor="middle">Trial copy</text>
   <rect class="box" x="440" y="380" width="200" height="60" rx="0"/>
   <text class="name mid" x="540.0" y="415" text-anchor="middle">Result</text>
   <rect class="box" x="820" y="380" width="200" height="60" rx="0"/>

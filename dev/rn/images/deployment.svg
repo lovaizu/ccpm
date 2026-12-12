@@ -63,7 +63,7 @@
   <rect class="unit" x="50" y="290" width="250" height="120" rx="6"/>
   <text class="name mid" x="175.0" y="318" text-anchor="middle">temporary folder</text>
   <text class="kind mid" x="175.0" y="338" text-anchor="middle">[the system's own]</text>
-  <text class="data mid" x="175.0" y="355" text-anchor="middle">Trial</text>
+  <text class="data mid" x="175.0" y="355" text-anchor="middle">Trial copy</text>
   <rect class="unit" x="320" y="290" width="290" height="130" rx="6"/>
   <text class="name mid" x="465.0" y="318" text-anchor="middle">the work's worktree</text>
   <text class="kind mid" x="465.0" y="338" text-anchor="middle">[git]</text>
@@ -84,7 +84,7 @@
   <path class="line" d="M516,140 L434,140" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="475" y="130" text-anchor="middle">runs</text>
   <path class="line" d="M170,190 L170,286" marker-end="url(#arrow)"/>
-  <text class="label small halo end" x="158" y="244" text-anchor="end">copies a trial into</text>
+  <text class="label small halo end" x="158" y="244" text-anchor="end">makes trial copies in</text>
   <path class="line" d="M390,190 L410,286" marker-end="url(#arrow)"/>
   <text class="label small halo end" x="388" y="244" text-anchor="end">writes the records</text>
   <path class="line" d="M560,190 L540,286" marker-end="url(#arrow)"/>

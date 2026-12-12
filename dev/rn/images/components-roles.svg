@@ -123,15 +123,15 @@
   <text class="data halo end" x="205" y="606" text-anchor="end">Deliverable</text>
   <path class="line" d="M385,542 L420,656" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="408" y="590" text-anchor="start">tries a copy</text>
-  <text class="data halo start" x="408" y="606" text-anchor="start">Trial</text>
+  <text class="data halo start" x="408" y="606" text-anchor="start">Trial copy</text>
   <path class="line" d="M620,542 L580,656" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="608" y="590" text-anchor="start">mends</text>
   <text class="data halo start" x="608" y="606" text-anchor="start">Deliverable</text>
   <path class="line" d="M855,542 L700,656" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="792" y="590" text-anchor="start">tidies</text>
+  <text class="label small halo start" x="792" y="590" text-anchor="start">refactors</text>
   <text class="data halo start" x="792" y="606" text-anchor="start">Deliverable</text>
   <path class="line" d="M1050,555 L1040,656" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="1056" y="590" text-anchor="start">make, judge, tidy,</text>
+  <text class="label small halo start" x="1056" y="590" text-anchor="start">make, judge, refactor,</text>
   <text class="label small halo start" x="1056" y="606" text-anchor="start">and mend by</text>
   <text class="data halo start" x="1056" y="622" text-anchor="start">Best practice</text>
   <path class="line" d="M1190,462 L1190,410 L1225,410 L1225,90 L1184,90" marker-end="url(#arrow)"/>

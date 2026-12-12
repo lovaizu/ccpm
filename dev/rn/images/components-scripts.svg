@@ -73,7 +73,7 @@
   <text class="kind mid" x="620.0" y="680" text-anchor="middle">[prompt, in the main conversation]</text>
   <rect class="store" x="920" y="620" width="280" height="90" rx="0"/>
   <text class="name mid" x="1060.0" y="660" text-anchor="middle">trial copies</text>
-  <text class="data mid" x="1060.0" y="680" text-anchor="middle">Trial</text>
+  <text class="data mid" x="1060.0" y="680" text-anchor="middle">Trial copy</text>
   <path class="line" d="M740,82 L936,82" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="838" y="52" text-anchor="middle">calls before an</text>
   <text class="label small halo mid" x="838" y="68" text-anchor="middle">approval prompt</text>
@@ -100,11 +100,11 @@
   <path class="line" d="M760,300 L936,426" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="860" y="338" text-anchor="start">has the Round's</text>
   <text class="label small halo start" x="860" y="354" text-anchor="start">trial copy removed</text>
-  <text class="data halo start" x="860" y="370" text-anchor="start">Trial</text>
+  <text class="data halo start" x="860" y="370" text-anchor="start">Trial copy</text>
   <path class="line" d="M260,230 L260,166 L1080,166 L1080,426" marker-end="url(#arrow)"/>
   <text class="label small halo end" x="1068" y="250" text-anchor="end">the evaluator makes</text>
   <text class="label small halo end" x="1068" y="266" text-anchor="end">its trial copy</text>
-  <text class="data halo end" x="1068" y="282" text-anchor="end">Trial</text>
+  <text class="data halo end" x="1068" y="282" text-anchor="end">Trial copy</text>
   <path class="line" d="M580,616 L580,524" marker-end="url(#arrow)"/>
   <text class="label small halo end" x="568" y="556" text-anchor="end">gives the aim, starts a</text>
   <text class="label small halo end" x="568" y="572" text-anchor="end">task, records a word</text>
@@ -119,7 +119,7 @@
   <path class="line" d="M1100,520 L1100,616" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="1112" y="556" text-anchor="start">copies the</text>
   <text class="label small halo start" x="1112" y="572" text-anchor="start">worktree into</text>
-  <text class="data halo start" x="1112" y="588" text-anchor="start">Trial</text>
+  <text class="data halo start" x="1112" y="588" text-anchor="start">Trial copy</text>
   <text class="frame-name start" x="40" y="755" text-anchor="start">Legend</text>
   <rect class="box" x="110" y="740" width="36" height="22" rx="0"/>
   <text class="name mid" x="128.0" y="756" text-anchor="middle"></text>

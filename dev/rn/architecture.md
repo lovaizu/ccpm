@@ -63,14 +63,14 @@ the stages of development that the user chooses for the work, and cuts everythin
     done on it.
   - P5.2: a problem with a deliverable whose making is over is mended on its own, by the least
     change, at once.
-- P6: value first, tidying after
-  - P6.1: a deliverable is tidied for a person to read and change only once what it does for its
-    people has settled.
-  - P6.2: tidying clears what an AI writes too much of, and what is peculiar to an AI.
-  - P6.3: tidying keeps what a deliverable does for its people and what it means, and hands each
-    change that would alter either to the user.
-  - P6.4: tidying hands the user each large gap that it finds in a part that no best practice has
-    ever been applied to.
+- P6: value first, refactoring after
+  - P6.1: a deliverable is refactored for a person to read and change only once what it does for
+    its people has settled.
+  - P6.2: refactoring clears what an AI writes too much of, and what is peculiar to an AI.
+  - P6.3: refactoring keeps what a deliverable does for its people and what it means, and hands
+    each change that would alter either to the user.
+  - P6.4: refactoring hands the user each large gap that it finds in a part that no best practice
+    has ever been applied to.
 - P7: nothing lost on a stop
   - P7.1: the work's records lie in its files on its branch, from which any conversation goes on.
   - P7.2: each end of a purpose, such as a role's result, an agreed aim, or a stop, reaches the
@@ -88,40 +88,42 @@ the stages of development that the user chooses for the work, and cuts everythin
     own, chosen at a hearing of its own.
   - P8.4: the work's own flow, and the stage where the work stands in it, are kept in the work's
     files, where the user, rn, and any conversation that picks the work up read them.
-  - P8.5: the hearing waits on the user's agreement to what the work aims at and to its flow.
-  - P8.6: the design and the refactoring each wait on the user's word on their deliverables where
+  - P8.5: one piece of work, on one branch with one pull request, takes its flow whole, and work
+    that spans several pull requests stays the user's to lead.
+- P9: each stage held until the word it waits on
+  - P9.1: the hearing waits on the user's agreement to what the work aims at and to its flow.
+  - P9.2: the design and the refactoring each wait on the user's word on their deliverables where
     the user chose to see them.
-  - P8.7: the requirements wait on the user's word that what's asked is right, and development and
+  - P9.3: the requirements wait on the user's word that what's asked is right, and development and
     tests on their word that the work is enough, as the user tries the work in each, whichever
     deliverables they chose to see.
-  - P8.8: the work stands in development and tests while the user tries whether it's enough.
-  - P8.9: the inspection waits on its pass, given once a review of the pull request leaves nothing
+  - P9.4: the work stands in development and tests while the user tries whether it's enough.
+  - P9.5: the inspection waits on its pass, given once a review of the pull request leaves nothing
     to mend.
-  - P8.10: the work moves to the next stage of its flow once nothing is left to make or mend in the
+  - P9.6: the work moves to the next stage of its flow once nothing is left to make or mend in the
     stage and the word it waits on is given, and at no other time.
-  - P8.11: a mend found after its stage ended is made in the stage where the work stands, as the
+  - P9.7: a mend found after its stage ended is made in the stage where the work stands, as the
     work never moves back.
-  - P8.12: the requirements make the architecture and, where something is unknown, a prototype
+- P10: what each stage makes
+  - P10.1: the requirements make the architecture and, where something is unknown, a prototype
     that the work keeps and grows into the product, together, with the user as their first reader.
-  - P8.13: a mend reaches each deliverable of the work that lays out what it changes, such as the
+  - P10.2: a mend reaches each deliverable of the work that lays out what it changes, such as the
     architecture and the prototype alike in the requirements, and the architecture, the software
     design, and the test design where a change asked in development and tests departs from them.
-  - P8.14: the design makes the software design and the test design, and development and tests
+  - P10.3: the design makes the software design and the test design, and development and tests
     build what they lay out.
-  - P8.15: the design takes the prototype's code into the software design and the test design
+  - P10.4: the design takes the prototype's code into the software design and the test design
     wherever the flow made a prototype before it, and development and tests bring that code to what
     they lay out.
-  - P8.16: the refactoring tidies the whole pull request, each kind of deliverable by every best
-    practice that made it, once the stage before it in the flow ends.
-  - P8.17: the inspection's findings are mended one by one, with no tidying after each mend.
-  - P8.18: one piece of work, on one branch with one pull request, takes its flow whole, and work
-    that spans several stays the user's to lead.
-- P9: the user's repository as they keep it
-  - P9.1: rn changes the user's files only on the work's branch, and makes a branch or a worktree
+  - P10.5: the refactoring goes over the whole pull request, refactoring each kind of deliverable by
+    every best practice that made it, once the stage before it in the flow ends.
+  - P10.6: the inspection's findings are mended one by one, with no refactoring after each mend.
+- P11: the user's repository as they keep it
+  - P11.1: rn changes the user's files only on the work's branch, and makes a branch or a worktree
     only when the user asks.
-  - P9.2: the work's records lie in one folder of the repository named after rn, and what a run
+  - P11.2: the work's records lie in one folder of the repository named after rn, and what a run
     uses only while it runs lies outside the repository.
-  - P9.3: calling the work off removes only what the user confirms.
+  - P11.3: calling the work off removes only what the user confirms.
 
 ### Concept model
 
@@ -154,8 +156,8 @@ the stages of development that the user chooses for the work, and cuts everythin
   The word that ends a stage that waits on one: the user's agreement, their word on what they tried
   or read, or the inspection's pass.
 - Task\
-  What to make, mend, or tidy in a stage: one deliverable or more, each by the best practice of
-  its kind.
+  What to make, mend, or refactor in a stage: one deliverable or more, each by the best practice
+  of its kind.
 - Deliverable\
   A file, or the files of one part, that the work makes in the user's repository for its people,
   such as a README or code.
@@ -163,7 +165,7 @@ the stages of development that the user chooses for the work, and cuts everythin
   What practitioners of a kind of deliverable know: who it's for and what they achieve, the
   conditions that bring them there, and the form it takes.
 - Round\
-  One making, trial, or tidying of a task's deliverables, kept until its task closes.
+  One making, trial, or refactoring of a task's deliverables, kept until its task closes.
 - Fix\
   One mend of a task's deliverables to a problem.
 - Problem\
@@ -173,7 +175,7 @@ the stages of development that the user chooses for the work, and cuts everythin
   What a Round or a Fix ended with: what was made, the trial's answer on each condition, or a point.
 - Point\
   A question that only the user can settle. It comes with the answer it recommends, and why.
-- Trial\
+- Trial copy\
   A throwaway copy of the user's repository, without the work's records, in which a deliverable is
   tried as its people would meet it.
 
@@ -182,19 +184,19 @@ Strategies:
 - The flow, the stage where the work stands, and each sign-off are kept in the steering, beside
   what the work aims at and its tasks. [P8.4]\
   Intent: one record answers where the work stands and what's due in it, for any conversation.\
-  Over: a file of their own, as a stop between the writes of two files would leave them telling
-  two stages apart. Over: a label of the pull request, as anyone with access to the repository
-  changes a label, so no part of rn could hold the work in its stage.
+  Over: a file of their own, as a stop between the writes of two files would leave the two files
+  naming different stages. Over: a label of the pull request, as anyone with access to the
+  repository can change a label, so no part of rn could hold the work in its stage.
 - The work's steering begins as its hearing starts, its flow holding the hearing alone until the
   user chooses the other stages. [P8.4]\
   Intent: any conversation reads where the work stands, and picks it up, from the first question
   on.\
   Over: making it once the user agrees to the aim, as a stop during the hearing would leave nothing
   for another conversation to pick up.
-- A sign-off is a record of the work, never only words in the talk. [P8.10]\
+- A sign-off is a record of the work, never only words in the talk. [P9.6]\
   Intent: the work stays in its stage until its word comes, whichever conversation runs it.\
   Over: the talk alone, which a stop loses, as does a compacted conversation.
-- Each task belongs to one stage of the flow. [P8.10]\
+- Each task belongs to one stage of the flow. [P9.6]\
   Intent: whether a stage holds anything left to make or mend reads from the steering alone.
 - A new target comes with a flow of its own, which its hearing chooses. [P8.3]\
   Intent: each target goes through the stages that its own hearing chose.
@@ -235,7 +237,7 @@ Strategies:
 - steering (script)\
   Answers for the work's record, and for where the work stands in its flow.
 - repository (script)\
-  Answers for where the work and its trials lie in the user's repository and on the system.
+  Answers for where the work and its trial copies lie in the user's repository and on the system.
 - role-ended hook (hook, script)\
   Holds each role until its result is whole, and hands the result on.
 - permission hook (hook, script)\
@@ -245,7 +247,7 @@ Strategies:
 
 - steering alone moves the work to the next stage of its flow, once nothing is left to make or
   mend in the stage and the word it waits on is given, at whichever write meets that condition.
-  [P8.10]\
+  [P9.6]\
   Intent: one part decides where the work stands, so no two parts tell different stages.\
   Over: the orchestrator moving the work by its own judgment, as an instruction is advice to an AI,
   while a script holds on every run, as Claude Code's
@@ -253,7 +255,7 @@ Strategies:
 - steering decides which role a task takes next by its stage: in the requirements, a made Round
   closes the task with no trial; in the design and in development and tests, a trial follows each
   made Round; in the refactoring, the refactorer alone; and in the inspection, the fixer alone.
-  [P8.12]\
+  [P10.1]\
   Intent: each stage runs only the roles that the user agreed for it.
 - steering holds how many times a task is made again on its trials. [P4.3]\
   Intent: making again that brings no remedy comes to an end, and what's left is mended alone.
@@ -286,8 +288,8 @@ Strategies:
 - The inspector gets the worktree alone. [P4.1]\
   Intent: it reads the pull request as a reviewer would, from what reached it.
 - The refactorer gets the refactor best practice of a deliverable's form with each best practice of
-  its kind. [P8.16]\
-  Intent: tidying keeps the form that each kind's template gives.
+  its kind. [P10.5]\
+  Intent: refactoring keeps the form that each kind's template gives.
 - The permission hook turns an approval prompt down, in the mode that skips approvals, for a
   conversation that runs rn or one of its roles, and tells the agent how to go on. [P2.7]\
   Intent: the work runs on while the user is away, and what the prompt guards stays guarded.\
@@ -307,7 +309,7 @@ sequenceDiagram
   participant S as steering
   participant GH as GitHub
   U->>O: asks for what they want, in their words (Opportunity) [S1]
-  O->>R: makes the work's place (Work) [P9.2]
+  O->>R: makes the work's place (Work) [P11.2]
   O->>S: gives the aim as it starts, its flow at the hearing (Steering) [P8.4]
   O->>U: proposes the languages to talk and write in (Decision) [P2.5]
   U->>O: settles them (Decision) [P2.5]
@@ -321,14 +323,7 @@ sequenceDiagram
     O->>U: proposes making its best practice first (Best practice) [P3.2]
     U->>O: agrees or declines (Decision) [P3.2]
   end
-  O->>U: proposes the basic flow, as S2 shows (Flow) [S2]
-  U->>O: chooses the work's flow (Flow) [S2]
-  O->>U: proposes what the work aims at, with its flow (Solution) [P1.1]
-  U->>O: agrees (Sign-off) [P8.5]
-  O->>S: gives the aim, with the work's flow and each task in its stage (Steering) [P8.4]
-  opt nothing is left to make or mend in the stage and the word it waits on is given [P8.10]
-    S-->>O: names the first task of the next stage (Stage) [P8.10]
-  end
+  Note over U,S: the user chooses the work's flow and agrees to its aim, as S2 shows [S2]
   O->>GH: pushes the work and opens its draft pull request (Work) [P7.2]
 ```
 
@@ -344,7 +339,7 @@ sequenceDiagram
   participant H as role-ended hook
   participant GH as GitHub
   O->>S: starts the stage's next task (Task) [P8.4]
-  S-->>O: names its next role, with what the role is given (Round) [P8.12]
+  S-->>O: names its next role, with what the role is given (Round) [P10.1]
   O->>G: makes the Round by the kind's best practice (Round) [P3.1]
   G->>H: ends, naming its result (Result) [P7.4]
   opt the result is out of its form [P7.4]
@@ -366,8 +361,8 @@ sequenceDiagram
     end
   end
   O->>S: asks what's due (Stage) [P8.4]
-  opt nothing is left to make or mend in the stage and the word it waits on is given [P8.10]
-    S-->>O: names the first task of the next stage (Stage) [P8.10]
+  opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
+    S-->>O: names the first task of the next stage (Stage) [P9.6]
   end
   O->>GH: commits and pushes (Work) [P7.2]
 ```
@@ -381,14 +376,14 @@ sequenceDiagram
   participant S as steering
   participant F as fixer
   participant GH as GitHub
-  S-->>O: names the stage's hand-over, as it waits on the user's word (Stage) [P8.6]
-  O->>U: hands over what the stage made, with how to check it (Deliverable) [P8.7]
-  O->>S: records it as in the user's hands, the work still in its stage (Stage) [P8.8]
-  loop until the user gives their word [P8.7]
+  S-->>O: names the stage's hand-over, as it waits on the user's word (Stage) [P9.2]
+  O->>U: hands over what the stage made, with how to check it (Deliverable) [P9.3]
+  O->>S: records it as in the user's hands, the work still in its stage (Stage) [P9.4]
+  loop until the user gives their word [P9.3]
     alt the user finds something to change [P2.4]
       U->>O: says what to change, in their words (Problem) [S1]
-      O->>S: gives the aim, with a task in this stage to mend it (Problem) [P8.11]
-      O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P8.13]
+      O->>S: gives the aim, with a task in this stage to mend it (Problem) [P9.7]
+      O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
       F-->>O: gives its result (Result) [P5.2]
       O->>U: hands the mend over (Deliverable) [P5.2]
     else the user asks a question [P2.3]
@@ -399,11 +394,11 @@ sequenceDiagram
       U->>O: agrees, at a hearing of its flow, as S2 shows (Flow) [P8.3]
     else the user says that what's asked is right, or that the work is enough [P2.4]
       U->>O: gives their word (Sign-off) [P2.4]
-      O->>S: records the user's word (Sign-off) [P8.10]
+      O->>S: records the user's word (Sign-off) [P9.6]
     end
   end
-  opt nothing is left to make or mend in the stage and the word it waits on is given [P8.10]
-    S-->>O: names the first task of the next stage (Stage) [P8.10]
+  opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
+    S-->>O: names the first task of the next stage (Stage) [P9.6]
   end
   O->>GH: commits and pushes (Work) [P7.2]
 ```
@@ -419,33 +414,33 @@ sequenceDiagram
   participant I as inspector
   participant F as fixer
   participant GH as GitHub
-  opt nothing is left to make or mend in the stage and the word it waits on is given [P8.10]
-    S-->>O: names the first task of the refactoring (Stage) [P8.16]
+  opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
+    S-->>O: names the first task of the refactoring (Stage) [P10.5]
   end
-  loop each kind of deliverable in the pull request [P8.16]
-    O->>S: starts the kind's task of the refactoring (Task) [P8.16]
-    S-->>O: names the refactorer, with each best practice of the kind (Best practice) [P8.16]
-    O->>RF: tidies the kind's deliverables across the pull request (Round) [P6.2]
+  loop each kind of deliverable in the pull request [P10.5]
+    O->>S: starts the kind's task of the refactoring (Task) [P10.5]
+    S-->>O: names the refactorer, with each best practice of the kind (Best practice) [P10.5]
+    O->>RF: refactors the kind's deliverables across the pull request (Round) [P6.2]
     RF-->>O: gives its result (Result) [P6.3]
     opt a change would alter what a deliverable does or means, or a large gap shows [P6.3]
       O->>U: puts the point as given (Point) [P6.4]
       U->>O: answers (Decision) [P2.6]
     end
   end
-  opt nothing is left to make or mend in the stage and the word it waits on is given [P8.10]
-    S-->>O: names the inspection (Stage) [P8.10]
+  opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
+    S-->>O: names the inspection (Stage) [P9.6]
   end
-  loop until a review leaves nothing to mend [P8.9]
+  loop until a review leaves nothing to mend [P9.5]
     O->>I: reviews the pull request as its author would (Work) [P4.1]
     I-->>O: gives each finding (Problem) [P4.1]
     opt a finding worth mending [P5.1]
-      O->>S: gives the aim, with a task to mend it (Problem) [P8.11]
-      O->>F: mends it, with no tidying after (Fix) [P8.17]
+      O->>S: gives the aim, with a task to mend it (Problem) [P9.7]
+      O->>F: mends it, with no refactoring after (Fix) [P10.6]
     end
   end
-  O->>S: records the inspection's pass (Sign-off) [P8.9]
-  opt nothing is left to make or mend in the stage and the word it waits on is given [P8.10]
-    S-->>O: names the flow's end (Flow) [P8.10]
+  O->>S: records the inspection's pass (Sign-off) [P9.5]
+  opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
+    S-->>O: names the flow's end (Flow) [P9.6]
   end
   loop each need that the work didn't make [P1.4]
     O->>U: asks whether to make it now or keep it in an issue (Opportunity) [P1.4]
@@ -475,17 +470,17 @@ sequenceDiagram
   O->>U: proposes the basic flow, recommending the stages that the request needs (Flow) [P8.1]
   alt the user already holds what a stage makes, such as an architecture [S2]
     U->>O: starts the flow after that stage (Flow) [P8.2]
-  else something about what's asked is unknown [P8.12]
-    U->>O: keeps a prototype in the requirements (Flow) [P8.12]
+  else something about what's asked is unknown [P10.1]
+    U->>O: keeps a prototype in the requirements (Flow) [P10.1]
   else the request needs every stage [P8.1]
     U->>O: takes the basic flow whole (Flow) [P8.2]
   end
-  U->>O: chooses whether to see the deliverables of the design and the refactoring (Flow) [P8.6]
+  U->>O: chooses whether to see the deliverables of the design and the refactoring (Flow) [P9.2]
   O->>U: proposes what the work aims at, with its flow (Solution) [P1.1]
-  U->>O: agrees (Sign-off) [P8.5]
+  U->>O: agrees (Sign-off) [P9.1]
   O->>S: gives the aim, with the work's flow and each task in its stage (Steering) [P8.4]
-  opt nothing is left to make or mend in the stage and the word it waits on is given [P8.10]
-    S-->>O: names the first task of the next stage (Stage) [P8.10]
+  opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
+    S-->>O: names the first task of the next stage (Stage) [P9.6]
   end
 ```
 
@@ -560,12 +555,12 @@ sequenceDiagram
   participant GH as GitHub
   U->>O: says to call the work off (Work) [S5]
   O->>RL: stops each role (Round) [S5]
-  O->>U: asks what goes, such as the pull request, the branch, or the worktree (Work) [P9.3]
-  U->>O: confirms what goes (Work) [P9.3]
-  O->>GH: removes only what the user confirmed (Work) [P9.3]
+  O->>U: asks what goes, such as the pull request, the branch, or the worktree (Work) [P11.3]
+  U->>O: confirms what goes (Work) [P11.3]
+  O->>GH: removes only what the user confirmed (Work) [P11.3]
 ```
 
-#### S6: what rn makes for speed goes through the design and the tidying
+#### S6: what rn makes for speed goes through the design and the refactoring
 
 ```mermaid
 sequenceDiagram
@@ -575,23 +570,23 @@ sequenceDiagram
   participant G as generator
   participant E as evaluator
   participant RF as refactorer
-  alt the flow takes the design after a prototype [P8.15]
-    S-->>O: names the design's task, with the prototype's code to take in (Round) [P8.15]
-    O->>G: makes the software design and the test design, taking in the prototype's code (Round) [P8.15]
+  alt the flow takes the design after a prototype [P10.4]
+    S-->>O: names the design's task, with the prototype's code to take in (Round) [P10.4]
+    O->>G: makes the software design and the test design, taking in the prototype's code (Round) [P10.4]
     O->>E: tries the Round as its people would (Round) [P4.1]
     E-->>O: gives its answer on each condition (Result) [P4.2]
-    opt the trial finds part of the prototype's code that the design doesn't lay out [P8.15]
+    opt the trial finds part of the prototype's code that the design doesn't lay out [P10.4]
       O->>S: gives the aim, the task made again within its limit (Steering) [P4.3]
     end
-    S-->>O: names the task of development and tests, with the design and the prototype's code (Round) [P8.15]
-    O->>G: brings the prototype's code to what the design lays out, with its tests (Round) [P8.15]
+    S-->>O: names the task of development and tests, with the design and the prototype's code (Round) [P10.4]
+    O->>G: brings the prototype's code to what the design lays out, with its tests (Round) [P10.4]
     O->>E: tries the Round as its people would (Round) [P4.1]
     E-->>O: gives its answer on each condition (Result) [P4.2]
   else the user's flow skips the design [P8.2]
-    S-->>O: names the next stage of the flow (Stage) [P8.10]
+    S-->>O: names the next stage of the flow (Stage) [P9.6]
   end
-  S-->>O: names the refactoring, once the stage before it ends (Stage) [P8.16]
-  O->>RF: tidies what was made for speed with the rest of its kind, clearing what adds nothing (Round) [P6.2]
+  S-->>O: names the refactoring, once the stage before it ends (Stage) [P10.5]
+  O->>RF: refactors what was made for speed with the rest of its kind, clearing what adds nothing (Round) [P6.2]
   RF-->>O: gives its result (Result) [P6.3]
   O->>U: proposes the merge after the inspection, as S1 shows (Work) [S6]
 ```
@@ -612,8 +607,8 @@ Strategies:
   Intent: the pull request and any conversation on any computer hold the whole work.\
   Over: the plugin's own data folder in Claude Code, as it stays on one computer and off the
   branch, so no conversation elsewhere could pick the work up.
-- Each trial copy lies in the system's temporary folder, and goes once its Round ends. [P9.2]\
-  Intent: a trial leaves nothing behind in the user's repository, even when a stop cuts it short.
+- Each trial copy lies in the system's temporary folder, and goes once its Round ends. [P11.2]\
+  Intent: a trial copy leaves nothing behind in the user's repository, even when a stop cuts it short.
 
 ### Directory structure
 
