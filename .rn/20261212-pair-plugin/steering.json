@@ -1,0 +1,56 @@
+{
+  "ost": {
+    "outcome": "A user who runs their work through rn has pair as an equal partner: to rn it stands in the user's place, to the user it does the work, so that the user gives only purpose and decisions while several pieces of work go on at once, and what the user taught it and where each piece stands outlast any one conversation or machine.",
+    "opportunities": [
+      {
+        "opportunity": "When the session that relays my work ends, how it works, what I taught it, and where each piece of work stands are gone, so a new conversation, or another machine, can't pick the work up where it stopped.",
+        "solutions": [
+          {
+            "solution": "From a new conversation on any machine, the user starts pair, and it picks the relay up where it stopped: it works the way the relay session worked, knows what the user taught it, including what is kept of the 41 auto-memory notes, and knows which issue runs in which worktree and session and what each waits on; the user can stop it and resume it later the same way.",
+            "target": true,
+            "assumptions": [
+              "pair started in a new conversation works with the user as the relay session did, without the user teaching it again.",
+              "pair started after a stop, in another conversation or on another machine, goes on with each piece of work from where it stood, without the user telling it."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "An rn session stopped on a question for me goes unseen until someone happens to look."
+      },
+      {
+        "opportunity": "I want several pieces of work to go on at once, each in a worktree of its own, with herdr where I have it and with Claude Code alone where I don't."
+      },
+      {
+        "opportunity": "What I know but haven't said stays unsaid, unless the one I work with draws it out, puts it into words I agree to, and keeps it."
+      },
+      {
+        "opportunity": "Needs the work finds beyond what rn opens an issue for get lost."
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "dev/pair/architecture.md: pair's architecture, for the user to agree to before anything of pair is built.",
+      "kind": "architecture"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #228.",
+    "The plugin is named pair, a plugin of ccpm, built as the plugin that bundles the roles of .claude/rules/plugin-development.md.",
+    "To rn, pair is the user; to the user, pair is the one who does the work. It runs rn sessions, talks with the user, opens issues more widely than rn does, and draws out and grows the user's tacit knowledge.",
+    "pair uses herdr where the user has it, and runs with Claude Code alone where they don't, as rn does.",
+    "Knowledge lies in three layers: the pair plugin (the same way of working for anyone), the user's private repository (their tacit knowledge and the state of their work, main only, each addition agreed with the user first, secrets stopped mechanically by a hook), and each repository's rules (what holds for that repository alone).",
+    "A first draft of the private repository: knowledge/ (one note a file with an index, as Claude Code's auto memory), work/ (the state of each piece of work under way, as Cline's memory bank), archive/ (work ended, as PARA). The user decides the repository's name and account; open for now.",
+    "State lies in files, so that any conversation on any machine stops and resumes pair from where it stood.",
+    "Each rn session tells pair by SendMessage when it waits on the user, stops, or is ready to merge, so pair relies on no watching.",
+    "As pair's first content, what is kept as knowledge of the relay session's 41 notes under ~/.claude/projects/-Users-kiyo-work-lovaizu-ccpm/memory/ can be moved into it.",
+    "pair changes a flow, so the user agrees to its design, dev/pair/architecture.md, before anything else is built; the tasks after it are planned from the agreed design.",
+    "The user tries pair with claude --plugin-dir once it's built.",
+    "pair is a plugin's name, so it may be added to the Vale vocabulary .vale/styles/config/vocabularies/ccpm/accept.txt.",
+    "The first need is that a new conversation or another machine picks the relay up where it stopped, with the user's knowledge, as the user wants the relay reproducible, with stop and resume."
+  ],
+  "rn": "0.16.0"
+}
