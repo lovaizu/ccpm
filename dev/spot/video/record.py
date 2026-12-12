@@ -579,10 +579,11 @@ def go_on(rec, mod):
     answer.wait_for()
     notice = page.get_by_text("Comment on line 60 sent", exact=False)
     end = answer.bounding_box()
-    if notice.count() and notice.first.is_visible():
-        if end["y"] + end["height"] > notice.first.bounding_box()["y"]:
-            raise RuntimeError("the notice that the comment was sent covers line 60's answer")
-    if end["y"] + end["height"] > box["y"] - 8 + 250:
+    bottom = end["y"] + end["height"]
+    shown = notice.count() and notice.first.is_visible()
+    if shown and bottom > notice.first.bounding_box()["y"]:
+        raise RuntimeError("the notice that the comment was sent covers line 60's answer")
+    if bottom > box["y"] - 8 + 250:
         raise RuntimeError("line 60's answer runs past the camera's view")
     rec.wait(0.6)
     mod.step("read")
