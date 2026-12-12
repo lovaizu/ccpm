@@ -31,16 +31,8 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "Put each deliverable of pair in place in its final shape, the least that passes the repository's checks, each part a later task makes marked TODO(rn@ccpm): plugins/pair (manifest with rn as its dependency and the private repository's name as its setting, skills up and dn, the evaluator agent, domain/orchestrator.md and evaluator.md, schemas, the records and sessions scripts, hooks.json with the notice and guard hooks, README, CHANGELOG, LICENSE), its entry in .claude-plugin/marketplace.json, its unit tests under dev/pair, pair in the Vale vocabulary, and the top README's pointer, as dev/pair/architecture.md lays them out.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
-    },
-    {
       "id": "006",
-      "task": "Write plugins/pair/README.md for the target: what pair does for its user, its install from ccpm's marketplace with rn, naming the private repository, starting it by /pair:up and stopping it by /pair:dn, picking the work up in a new conversation on any computer, and bringing in what the user taught Claude Code before; and the first entry of plugins/pair/CHANGELOG.md.",
+      "task": "Write plugins/pair/README.md for the target: what pair does for its user, its install from ccpm's marketplace with rn, naming the private repository, starting it by /pair:up and stopping it by /pair:dn, picking the work up in a new conversation on any computer, and bringing in what the user taught Claude Code before; and the first entry of plugins/pair/CHANGELOG.md. Also point dev/README.md to pair as it points to the other plugins.",
       "kind": "readme",
       "refactor": "refactor-doc"
     },
