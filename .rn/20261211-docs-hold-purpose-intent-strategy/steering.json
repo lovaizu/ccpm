@@ -53,14 +53,6 @@
       "task": "Cut the comments of dev/spot/'s page and tooling, src/, scripts/, video/'s code, and its configuration files, by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
       "kind": "code",
       "entry": "01-content"
-    },
-    {
-      "id": "028",
-      "task": "Cut the comments and docstrings of the tests under dev/spot/tests/ by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
-      "kind": "test-implementation",
-      "next": "fixer",
-      "evaluated": 2,
-      "entry": "03-fix"
     }
   ],
   "decisions": [
