@@ -25,8 +25,8 @@
       "task": "Write spot's architecture document, dev/spot/architecture.md, and its figures in dev/spot/images, anew from a blank page, by the architecture best practice and template of main's plugins/rn/domain/best-practices/, from the work's purpose, its agreed decisions, and the repository's facts (code and settings); then judged, mended, and refactored by main's refactor-doc.",
       "kind": "architecture",
       "refactor": "refactor-doc",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     }
   ],
   "decisions": [

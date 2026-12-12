@@ -1,0 +1,137 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "- S1: the user wants their feedback on the exact lines or words that they mean, or on no file,",
+    "  answered and fixed beside where they meant it, while they read on and send more.",
+    "- S2: the user wants to review what their branch's pull request changes, with each fix in it the",
+    "- S5: the user wants to stop reviewing and pick it up later, in this session or a later one, where",
+    "  they left off."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "spot hands each comment, with the exact place that it's on, to a Claude Code worker of its own,",
+    "and keeps the talk and the fix beside that place on the page, so that the user reviews on without",
+    "waiting or leaving the page."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "- P8: a page that its developer changes by what they know",
+    "  - P8.4: how a file shows and how its diff shows each change without the other, and what both show",
+    "  The file and the mode that the user stands in, kept for the next visit.",
+    "  B-->>P: what the page starts from (Event, Thread, View, Preferences, Session status) [P3.4]"
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "- P3: what the user sees and types, kept",
+    "  - P3.1: what the page shows stays as drawn as a message comes or a file changes, the user's",
+    "  - P8.1: the page does each thing that its framework has a way for by that way, and by no way",
+    "    written by hand.",
+    "  - P8.3: each thing that the page hears from the session goes to the one place that holds what it"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "![spot's concepts of a comment and its work](images/concept-model-review.svg)",
+    "![spot's concepts that the page and the session hand on](images/concept-model-handoffs.svg)",
+    "- Thread\\",
+    "  Holds the talk on one comment, and where its work stands."
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "- page (Solid web app)\\",
+    "  Answers for what the user sees and types, and for the lines that each pick names.",
+    "- Each piece of the page's state has one holder, which alone writes it and the record that the",
+    "  server or the browser keeps of it. The page reads the record only as it first links, and as it"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "- page (Solid web app)\\",
+    "- server (Bun server)\\",
+    "- mod (mod)\\",
+    "- worker (agent)\\"
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "- The server holds the one list of its events, each name with the form of its data, and the page",
+    "  hands each event, by one table from that list, to the holder of what it says. Each holder stands",
+    "│   │   └── session.ts       the table from each event to its holder",
+    "- `features/file/` and `features/diff/` import neither the other, and what both show lies in",
+    "  `features/sheet/`. [P8.4]\\"
+   ]
+  },
+  {
+   "condition": "N11",
+   "lines": [
+    "![spot's deployment](images/deployment.svg)",
+    "The user runs `/spot:up` in a Claude Code session in their repository, and opens the address that",
+    "it gives in their browser."
+   ]
+  },
+  {
+   "condition": "N12",
+   "lines": [
+    "plugins/spot/                what Claude Code installs for the user",
+    "dev/spot/                    what only spot's developers use",
+    "│   │   ├── sheet/           what a file and its diff both show",
+    "│   │   └── session.ts       the table from each event to its holder"
+   ]
+  },
+  {
+   "condition": "N13",
+   "lines": [
+    "| Lint | Parts | Quality | During the work | 0 findings. |",
+    "| Unit testing | Parts | Quality | During the work | Every case passes. |",
+    "| Security testing | Architecture | Quality | During the work | Each request that S6 names is refused. |",
+    "| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real comment reaches its result with no stop that a fault caused. |"
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "- The page takes each thread that the server sends into what it holds, matched by id. [P3.1]\\",
+    "- The comment form stays the same one while it's open, and a change to the file's lines moves only",
+    "| Unit testing | Parts | Quality | During the work | Every case passes. |"
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "- The page takes each thread that the server sends into what it holds, matched by id. [P3.1]\\",
+    "  Intent: a message that didn't change keeps what shows it, so the user's selection, an image, and",
+    "  a diagram in it stay while a worker writes on.\\",
+    "  Over: the thread put whole in place of the one held, as each worker's message then drew every",
+    "  message of the open thread anew (issue #227)."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N8",
+   "good_when": "A developer who builds a step of S3 or S5 finds the arrow of Components that carries each handoff of its sequence: the mod starting and stopping the server, the page asking the picker where the user is in an HTML file and the picker answering with its fragment and scroll, and the page reading a kept translation from the browser's store. Today the components figures draw only the mod pulling from and answering the server, the page turning Point on, the picker telling what was picked, and the page keeping translations, so the developer can't tell along which link those steps go."
+  },
+  {
+   "condition": "N9",
+   "good_when": "A developer who adds or moves a part of the page knows, before the lint stops them, the import direction that the page holds as a decision of its kind (project structure): which of layouts/, routes/, features/, and elements/ imports which, and that state/ and api/ import no part that draws, with its intent. Today Directory structure gives only that features/file/ and features/diff/ import neither the other, and that elements/ imports no feature, so the order of the other folders, and why, shows only as a lint finding."
+  },
+  {
+   "condition": "N17",
+   "good_when": "The Components strategy of Solid 2's own ways stays true as the page's parts change: a developer reads the policy, each thing that Solid 2 has a way for done by that way, with the kinds of case it covers, without the parts it holds today, such as the emoji list, the YAML reader, and the router's query, which go untrue once one of them is removed or loads otherwise."
+  }
+ ]
+}
