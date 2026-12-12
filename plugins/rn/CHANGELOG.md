@@ -4,7 +4,7 @@
 
 ### Changed
 
-- The code that rn makes holds a comment or doc comment only for what stays true as the code changes, such as the reason for a choice, never for what the code does, which its tests show.
+- The code and the architecture document that rn makes hold only what stays true as the code changes, such as the reason for a choice or the policy that sets a check's limits, never what the code does or a number that a check's configuration holds.
 
 ## [0.16.0] - 2026-12-11
 

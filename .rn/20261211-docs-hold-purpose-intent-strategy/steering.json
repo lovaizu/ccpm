@@ -48,7 +48,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "029",
+      "task": "Mend dev/spot/tests/README.md and dev/spot/tests/e2e/README.md by the criterion of the steering's decisions: a document, a prompt, a comment, or a doc comment holds only a purpose, an intent, the reason for a choice, a policy, or a step its reader takes to start, never a behavior, step, or fact that the code, a test, or another file already holds; change no code but its comments.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "evaluator"
+    }
+  ],
   "decisions": [
     "Talk in Japanese; the documents are written in English.",
     "spot's documents, plugins/spot/README.md and those under dev/spot/, are taken up last, once spot's pull requests #210, #212, #213, and #214 are merged.",
@@ -65,7 +73,8 @@
     "Code holds, by default, no comment and no doc comment: a comment or doc comment holds only the purpose, the intent, the reason for a choice, or a policy, which stay true as the code changes, never a behavior, such as what a call gives, refuses, or changes elsewhere, which the code and its tests show; the documents hold the same criterion. The code, refactor-code, and software-design best practices and code/template.md hold it, and the code's comments and docstrings outside spot are looked over again by it, such as taken_in's `Raises Wrong where...` and host's `Gives what it gave whatever its exit code...`.",
     "The user widened the work to everything outside spot by that criterion: every best practice of rn, so that none asks for what the criterion leaves out; every document, the READMEs, dev/'s documents, .claude/rules/, and rn's prompts among them; and every comment and docstring. spot's code and documents come after #210 and #214 are merged, and each step starts on the latest main.",
     "The user started spot's documents, prompts, and comments once #216 was merged, #210 having closed unmerged: the branch takes the latest main first, and where CHANGELOG conflicts, both sides' lines stay.",
-    "The user goes on without waiting for #222 and #218: this pull request is finished and taken to merge first, and whichever of them merges later brings its overlap into line, which is FileTree.tsx and Tree.tsx for #222, and the prompt best practice's best-practice.json and CHANGELOG for #218."
+    "The user goes on without waiting for #222 and #218: this pull request is finished and taken to merge first, and whichever of them merges later brings its overlap into line, which is FileTree.tsx and Tree.tsx for #222, and the prompt best practice's best-practice.json and CHANGELOG for #218.",
+    "The user took the inspection's finding into this work: dev/spot/tests/README.md and dev/spot/tests/e2e/README.md are mended by the same criterion in this pull request, as #199 asks it of every README under dev/."
   ],
   "rn": "0.16.0"
 }
