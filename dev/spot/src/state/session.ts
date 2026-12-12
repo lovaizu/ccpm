@@ -18,6 +18,8 @@ import { sessionOf, type Session } from "../../../../plugins/spot/server/session
 const [session, setSession] = createSignal<Session>();
 const [version, setVersion] = createSignal<string>();
 
+export { session, version };
+
 const RETRY_MS = 2000;
 
 // Tells the user once, as the link ends, and not again at each try that fails after.
@@ -72,13 +74,12 @@ function start({ view, preferences, threads, session, version }: Ready): void {
   open();
 }
 
-/** Each event read into the form that the server's list gives, and handed to the state of it. */
-type Line<E extends EventName> = {
+type Handler<E extends EventName> = {
   read: (data: unknown) => ServerEvents[E];
   take: (data: ServerEvents[E]) => void;
 };
 
-const LINES: { [E in EventName]: Line<E> } = {
+const HANDLERS: { [E in EventName]: Handler<E> } = {
   ready: { read: readyOf, take: start },
   session: { read: readSession, take: (each) => setSession(each) },
   thread: { read: threadOf, take: put },
@@ -100,12 +101,12 @@ const LINES: { [E in EventName]: Line<E> } = {
 };
 
 function isEventName(name: string): name is EventName {
-  return Object.hasOwn(LINES, name);
+  return Object.hasOwn(HANDLERS, name);
 }
 
 function hand<E extends EventName>(event: E, data: unknown): void {
-  const line: Line<E> = LINES[event];
-  line.take(line.read(data));
+  const handler: Handler<E> = HANDLERS[event];
+  handler.take(handler.read(data));
 }
 
 function hear(event: string, data: unknown): void {
@@ -146,10 +147,6 @@ async function follow(signal: AbortSignal): Promise<void> {
     if (signal.aborted) return;
   }
 }
-
-export { session };
-
-export { version };
 
 export async function upkeep(command: "compact" | "clear"): Promise<void> {
   await ask(command, {});

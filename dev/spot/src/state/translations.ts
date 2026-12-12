@@ -5,10 +5,9 @@
 import type { Accessor } from "solid-js";
 import { language, type LanguageName } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
-import { ask, textOf } from "./commands";
+import { ask, link, textOf } from "./commands";
 import { createLasting } from "./lasting";
 import { showError } from "./notices";
-import { link } from "./commands";
 
 // At most this many blocks go to Haiku at once, in the order the page reads them, the first ones
 // down the file first, so that the top of the file reads in the page's language soonest and the

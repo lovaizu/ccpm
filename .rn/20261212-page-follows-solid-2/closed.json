@@ -94,6 +94,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "canceled"
+    },
+    {
+      "id": "007",
+      "task": "Build the three by dev/spot/architecture.md's decisions on them: each piece of the page's state in one place, session.ts handing each server event as decided, and features/file and features/diff depending one way with their shared parts taken out; each held by unit tests, and plugins/spot/dist built.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
     }
   ]
 }

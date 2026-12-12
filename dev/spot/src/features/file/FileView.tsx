@@ -115,6 +115,7 @@ export default function FileView(props: { path: string; onClose: () => void }) {
       )}
       elementOn={elementOn}
       topPxOf={(sheet, element) => {
+        // Read, so that the lane measures each place again once the file's lines change.
         lines();
         const line = sheet.querySelector<HTMLElement>(`[data-line="${element}"]`);
         return line === null ? 0 : topIn(sheet, element, line);

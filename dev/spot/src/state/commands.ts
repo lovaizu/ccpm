@@ -11,6 +11,8 @@ type Link = "connecting" | "open" | "lost";
 
 const [link, setLink] = createSignal<Link>("connecting");
 
+export { link };
+
 const waiting = new Map<string, Waiter>();
 // What each command waits on before it goes, as the server tells a result only to the pages that
 // follow the stream when it comes: kept while the link stands, and refused with why it ended while
@@ -54,8 +56,6 @@ export async function ask(
   onSent?.(id);
   return result;
 }
-
-export { link };
 
 export function open(): void {
   setLink("open");

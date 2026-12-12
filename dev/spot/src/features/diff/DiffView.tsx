@@ -47,6 +47,7 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
   const frameOf = (sheet: HTMLElement, element: number): HTMLElement | undefined => {
     const laid = elements();
     if (laid !== undefined) return shownIn(sheet, laid[element - 1]);
+    // Read, so that the lane measures each place again once the diff shows its rows anew.
     shown();
     const row = rows()[element - 1];
     return row === undefined ? undefined : rowAt(row);
