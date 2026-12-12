@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CI agent's result",
+  "description": "What pair's CI agent writes as it ends, once it has taken a failing branch's CI failures to a mend, or found that none is due.",
+  "type": "object",
+  "required": ["result", "found", "unchecked"],
+  "additionalProperties": false,
+  "properties": {
+    "result": {
+      "description": "mended, where a pull request into the failing branch undoes each failure's cause, so that pair waits for the watch to tell whether CI passed on it; expected, where the pull request's plan expects each failure, so that nothing follows; unknown, where CI's records don't show a cause, so that pair brings the failure to the user; stopped, where something kept the mend from being made, so that pair tells the user what.",
+      "enum": ["mended", "expected", "unknown", "stopped"]
+    },
+    "found": {
+      "description": "Each failed check, with what was found of it: with mended, its cause and the words of CI's records or the branch that show it, with where they lie; with expected, the words of rn's records on the branch that expect it; with unknown, what the records show and what they don't; with stopped, what stopped the mend and what it would need.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["check", "what"],
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "description": "The check's name, as GitHub gives it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "what": {
+            "description": "What was found of it, as result says.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "mend": {
+      "description": "With mended, and with stopped once a mend's branch was pushed: the mend, so that pair goes on with it.",
+      "type": "object",
+      "required": ["pull", "branch", "worktree"],
+      "additionalProperties": false,
+      "properties": {
+        "pull": {
+          "description": "The URL of the mend's pull request, or null where none is open yet.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "branch": {
+          "description": "The mend's branch.",
+          "type": "string",
+          "minLength": 1
+        },
+        "worktree": {
+          "description": "The mend's worktree on this computer.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "unchecked": {
+      "description": "Each failed check that the CI agent couldn't run on the mend on this computer, and anything else it couldn't check, with why, so that pair knows what only CI's next run shows.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
