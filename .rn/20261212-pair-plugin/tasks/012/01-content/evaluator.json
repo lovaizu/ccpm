@@ -1,0 +1,22 @@
+{
+ "result": "evaluated",
+ "good": [
+  {"condition": "N1", "lines": ["- S6: the user wants each failure of CI on their open pull requests mended up to its merge, without", "  explaining to anyone how to look into it."]},
+  {"condition": "N2", "lines": ["pair stands in the user's place toward each piece of work and brings the user only what's theirs"]},
+  {"condition": "N3", "lines": ["- P6: each CI failure mended without the user", "- CI watch (script)\\", "- CI agent (prompt)\\", "- CI failure\\", "- Mend\\"]},
+  {"condition": "N4", "lines": ["  - P6.3: pair leaves alone each failure that the pull request's plan expects.", "  - P6.5: pair merges each mend that it has checked, as the user gave their word once for every", "    mend, and asks the user nothing for it."]},
+  {"condition": "N5", "lines": ["  A check of CI that failed on a commit of an open pull request, so that it's mended once.", "  A change that undoes a CI failure, made apart from the work that fails, until that work takes it"]},
+  {"condition": "N7", "lines": ["- CI watch (script)\\", "- CI agent (prompt)\\"]},
+  {"condition": "N9", "lines": ["- The open pull requests of each repository that a piece under way changes watched, each one", "  every five minutes or so, the interval widened so that GitHub's rate limit left lasts until it", "- A failure new when its check failed on a commit that the watch hasn't met failing. [P6.1]\\", "- The CI failures that the watch met kept in pair's data folder. [P6.1]\\"]},
+  {"condition": "N11", "lines": ["- The CI watch run while a conversation of pair runs, its first look at each start meeting each", "  failure since the last. [S1, P6.1]\\"]},
+  {"condition": "N12", "lines": ["    ├── ci-agent.md"]},
+  {"condition": "N13", "lines": ["| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, a lesson kept, a need kept as an issue, earlier notes brought in, a new CI failure of an open pull request mended and merged with nothing asked of the user, and the work stopped and picked up on another computer. |"]},
+  {"condition": "N14", "lines": ["- CI failures found by a script that asks GitHub, with no model. [P6.1]\\"]},
+  {"condition": "N16", "lines": ["- Each mend made in a worktree of its own, with a branch cut from the failing branch and a pull", "  Over: the rn session that drives the failing pull request, as the user had the mend made apart;", "  Over: the CI agent merging its own, as it made what it would check."]},
+  {"condition": "N17", "lines": ["- CI failures found by a script that asks GitHub, with no model. [P6.1]\\"]}
+ ],
+ "more": [
+  {"condition": "N15", "good_when": "A developer who builds the CI watch and the CI agent knows, for a mend under way, who learns that CI passed or failed on the mend's own pull request (the watch looks only for failures, and the CI agent is a subagent started for one failure), whether a failure of that pull request goes back to the agent that made it or wakes a new one that would cut a mend into the mend, and how a mend that a stop of pair cut short goes on at the next start: today its failure is already kept as met so it never wakes again, and its open pull request makes every later failure of the branch 'left to that mend', so the failing pull request would stay broken until the user explains it."},
+  {"condition": "N10", "good_when": "The developer who writes the evaluator's role reads in Components that it also reads each mend's pull request whole before pair merges it, as the strategy says, rather than only what a piece hands over and its pull request, and the orchestrator's role likewise covers starting the CI agent and merging each checked mend."}
+ ]
+}
