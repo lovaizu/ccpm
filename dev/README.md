@@ -41,13 +41,17 @@ Where a check fails, it prints what it found, and the same failure stops a push.
 
 ## How it works
 
-The hook before each push and CI run the same script, [dev/checks/check.sh](checks/check.sh). Only
-CI checks that spot's built page matches its source, checks every Markdown file, and runs the script
-on the oldest Python that users run, as the plugins run on it too.
+The checks split by how long they take, so that a push waits seconds while main still takes only
+what passed every test. [dev/checks/check.sh](checks/check.sh) holds the checks that take seconds,
+such as lint and types, and [dev/checks/tests.sh](checks/tests.sh) the tests, their coverage, and
+spot's E2E test, which take minutes.
 
-### The checks on every push
-
-`check.sh` holds the checks.
+- Before each push, the hook runs `check.sh` and the unit tests of what your branch changed since
+  it left main, which a change most likely breaks: spot's that `bun test --changed` picks, and the
+  Python test files that pytest-picked picks.
+- On each push, CI runs `check.sh` and `tests.sh`, and main takes a pull request only once CI
+  passes. Only CI checks that spot's built page matches its source, checks every Markdown file, and
+  runs the scripts on the oldest Python that users run, as the plugins run on it too.
 
 ### A missing tool fails the check
 

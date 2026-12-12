@@ -1,0 +1,16 @@
+{
+  "result": "made",
+  "files": [
+    "dev/checks/check.sh",
+    "dev/checks/tests.sh",
+    "dev/checks/scripts/scratch.sh",
+    "dev/checks/python/pyproject.toml",
+    "dev/checks/python/uv.lock",
+    "dev/checks/typescript/knip.ts",
+    "lefthook-repo.yml",
+    ".github/workflows/tests.yml",
+    ".github/workflows/nightly.yml",
+    "dev/README.md",
+    ".claude/rules/plugin-development.md"
+  ]
+}
