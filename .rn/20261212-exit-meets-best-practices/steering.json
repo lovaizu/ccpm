@@ -11,7 +11,8 @@
             "assumptions": [
               "The refactoring at the exit leaves the pull request's design with no needless structure, its tests with none that test nothing worth testing, and its documents with no part that no one needs, keeping what each does for its people.",
               "With a task's own refactoring gone, the work reaches the user's try sooner, and nothing it made is left unrefactored before the merge."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
