@@ -11,6 +11,8 @@
 - S3: the user wants what they know but haven't said drawn out as they work, put into words they
   agree to, and kept for every later piece of work.
 - S4: the user wants each need that the work turns up kept as an issue, so that none is lost.
+- S5: the user wants what they already taught Claude Code in earlier conversations brought in once,
+  so that every later piece of work applies it.
 
 ## Solution strategy
 
@@ -25,24 +27,28 @@ of work through rn by [rn's own principles](../rn/architecture.md#principles). T
 are what pair adds.
 
 - P1: only the user's own decisions reach the user
-  - P1.1: pair answers each point of a piece of work that the user's purpose, their lessons, the
-    issue, or the repository's rules already settle, as the user would.
-  - P1.2: each point left to the user reaches them one at a time, in their own terms: what happens
-    now, what changes, the options, and pair's recommendation with its grounds, which pair forms
-    from the work and the rules, never passing the point on as it came.
-  - P1.3: an act that can't be undone or that others see, such as a merge, an issue, a word that a
-    try is enough, or a lesson kept, waits for the user's word.
-  - P1.4: before the user is asked to try what a piece made or to let it merge, it has been tried
-    and read whole as the user would, and each fault that this shows has gone back to the piece.
+  - P1.1: pair settles a point of a piece of work itself where the user's words, their lessons, the
+    issue, or the repository's rules give its answer, and brings the user each point whose answer
+    none of these gives.
+  - P1.2: the user meets one point at a time.
+  - P1.3: each point reaches the user in their own terms, with pair's recommendation and its
+    grounds, which pair forms from the work and the rules, rather than as the piece put it.
+  - P1.4: each word that rn takes from its user alone reaches a piece only once the user has said it
+    for that piece.
+  - P1.5: each act of pair's own that can't be undone or that others see waits for the user's word
+    on it.
+  - P1.6: the user is asked to try what a piece made, or to let it merge, only once it has been met
+    as they would meet it and each fault that this showed has gone back to the piece.
 - P2: nothing lost between conversations and computers
   - P2.1: what the user taught and where each piece of work stands live in a private repository of
     the user's own, which outlasts every conversation and every computer.
-  - P2.2: each change to them is kept where every computer of the user's reaches it, the moment
-    it's made, so that a conversation that ends at any moment loses nothing.
-  - P2.3: pair, started in any conversation, learns where each piece stands from what it kept and
-    from the piece itself, and asks the user only what neither shows.
-  - P2.4: a piece of work runs in one session on one computer at a time, and moves to another only
-    on the user's word, once its session where it ran has stopped.
+  - P2.2: each change to them is kept on the computer the moment it's made, and goes to every
+    computer of the user's with the first send that the network lets through.
+  - P2.3: pair, started in any conversation, learns where each piece stands from what it kept, and
+    asks the user only what that doesn't show.
+  - P2.4: a piece of work runs in one session on one computer at a time.
+  - P2.5: a piece moves to another computer only on the user's word, and only once all it made lies
+    where every computer reaches it.
 - P3: the user's knowledge, in words they agreed to
   - P3.1: pair draws out a lesson from each correction and each wish that the user voices as they
     work, and proposes it then, with the case that taught it and why.
@@ -53,24 +59,28 @@ are what pair adds.
     repository in that repository's rules.
   - P3.4: no secret, such as a token, a key, or a password, enters the private repository, whoever
     writes it.
+  - P3.5: what the user taught before pair comes in once, sorted by whom it holds for, as one list
+    that the user agrees to.
 - P4: many pieces at once, none waiting unseen
   - P4.1: each piece of work answers one request, on a branch, in a worktree, and in a session of
     its own, so that pieces go on at once without touching each other.
-  - P4.2: a piece of work tells pair the moment it waits on the user, stops, or is ready to merge,
-    and pair looks at no piece to find out.
+  - P4.2: each time a piece starts to wait on the user, pair hears of it at once while a
+    conversation of pair runs, and at the next start of one otherwise, without looking at any
+    piece.
   - P4.3: a piece that waits on the user holds up only itself.
   - P4.4: pair works with the user the same way whatever the user runs their sessions in, and needs
     nothing beyond Claude Code.
-  - P4.5: pair's own conversation holds the talk with the user and where each piece stands, and
-    hands each long try or long read to a helper that starts fresh.
+  - P4.5: each try and each whole read of what a piece made goes to a helper that starts fresh, so
+    that pair's conversation holds only the talk and where each piece stands.
   - P4.6: a piece of work ends at its merge or its cancel, and leaves nothing of it on the user's
-    computer.
+    computers.
 - P5: to rn, pair is the user
-  - P5.1: pair gives a piece of work its request, its answers, and the user's word on each try and
-    each stop as the user's own input, and makes nothing that the piece makes.
-  - P5.2: work that a piece's purpose doesn't need, and each need that the work turns up, becomes an
-    issue of its own in the repository where it lies, in that repository's form, and a piece of its
-    own only once the user says to start it.
+  - P5.1: pair gives a piece its request, its answers, and the user's words as its user's own
+    input.
+  - P5.2: pair makes nothing that a piece makes.
+  - P5.3: work that a piece's purpose doesn't need, and each need that the work turns up, becomes an
+    issue of its own in the repository where it lies, in that repository's form.
+  - P5.4: a need kept as an issue becomes a piece of its own only once the user says to start it.
 
 ### Concept model
 
@@ -80,16 +90,20 @@ are what pair adds.
   Holds what the user taught pair and where each piece of work stands, where every computer of the
   user's reaches it, and no one else.
 - Lesson\
-  One thing that the user taught, in words they agreed to, with the case that taught it and why, so
-  that a later conversation applies it to a new case.
+  One thing that the user taught, in words they agreed to, so that a later conversation applies it
+  to a new case.
+- Note\
+  What Claude Code kept of the user's teaching in earlier conversations, which comes in once as
+  lessons.
 - Piece of work\
-  One request run through rn, from its start to its merge or its cancel: where it lies, which
-  session runs it on which computer, what it waits on, and which other piece it waits for.
+  One request run through rn, from its start to its merge or its cancel, so that any conversation
+  knows where it stands.
 - Session\
   One conversation of Claude Code that runs rn on a piece of work, and takes pair as its user.
 - Notice\
-  What a session tells pair as it happens: that it waits on the user, that it stopped, or that its
-  pull request is ready to merge.
+  That a session waits on its user, with its last words, so that pair hears of it without looking.
+- Computer\
+  One of the user's computers, where sessions run and the private repository is cloned.
 - Issue\
   A request on GitHub that starts a piece of work, or a need that the work turned up, kept for the
   user to start.
@@ -111,18 +125,31 @@ Strategies:
   merge.
 - Each lesson a file of its own, in the user's words, with the case that taught it and why, listed
   in an index that each conversation reads first, as Claude Code's auto memory keeps its notes.
-  [P3.2]\
+  [P3.2, P3.5]\
   Intent: a new conversation knows from the index which lessons there are, reads a lesson whole
-  when its case comes, and the notes that the user already keeps move in as they are.\
+  when its case comes, and the notes that the user already keeps come in as they are.\
   Over: one file of all lessons, as each conversation would read every lesson at its start, and
   the lessons grow with every piece of work; a record in JSON, as a lesson is prose that the user
   reads and agrees to word for word, and the few fields beside it are checked in the file itself.
+- The index made anew from each lesson's own name and line on when it applies, at each write and
+  each time the computer takes in another's changes. [P2.2]\
+  Intent: two computers that keep a lesson each at once never clash, as neither writes a line that
+  the other wrote.\
+  Over: an index that each write adds its line to, as two computers that add a line at once clash
+  on the same place in it.
 - Each piece of work a record of its own, named by its repository and its branch, in a form that a
   script checks, and moved among the ended once the piece ends. [P2.2, P4.1]\
   Intent: two conversations or two computers that write different pieces never write the same file,
   and a pick-up reads only the pieces under way, while those ended stay for the user to look back
   on.\
   Over: one file of all pieces, as two writes from two computers would clash in it.
+- Each notice kept on the computer where its session runs until pair has read it, the piece's
+  record keeping only whether the piece waits on its user and whether all it made is pushed.
+  [P4.2, P2.5, P3.4]\
+  Intent: a notice outlasts a time when no conversation of pair runs, every computer sees what each
+  piece waits on, and a session's words, which may hold anything, never enter the private
+  repository.\
+  Over: the whole notice in the piece's record, as a session's words may hold a secret.
 
 ### Components
 
@@ -135,13 +162,17 @@ Strategies:
   Meets what a piece of work hands over, and its pull request whole, as the user would, before the
   user is asked to.
 - records (script)\
-  Holds the private repository: the form of each lesson and each piece's record, and their being
-  the same on every computer.
+  Holds the private repository: the form of each lesson and each piece's record, nothing kept that
+  holds a secret, and the same contents on every computer.
 - sessions (script)\
-  Holds how a session runs: how it's started, told, read, and stopped, and how its worktree is made
-  and removed, with herdr where the user has it and with Claude Code alone where they don't.
+  Holds how a session runs on this computer, with herdr where the user has it and with Claude Code
+  alone where they don't: how it's started, given a word, and stopped, how its worktree is made
+  and removed, and each notice until pair reads it.
+- notice (hook)\
+  Makes each turn's start and end of a piece's session known, on every run, so that no piece waits
+  unseen.
 - guard (hook)\
-  Keeps every secret out of the private repository, whoever writes it.
+  Keeps each write into the private repository to the records script, whoever makes it.
 
 Strategies:
 
@@ -153,43 +184,78 @@ Strategies:
   Intent: the user talks with one partner about all their work.\
   Over: the user talking with each session, as they found the sessions' questions hard to follow,
   and had one session relay them all.
+- Each piece run in a session of its own, apart from pair's conversation, rather than by following
+  rn's skill in that conversation, as the guide's
+  [A plugin that uses another](../../.claude/rules/plugin-development.md#a-plugin-that-uses-another)
+  has it. [P4.1, P4.5]\
+  Intent: pieces go on at once, each with its own context, and pair's conversation keeps room for
+  the talk with the user.\
+  Over: rn's skill followed in pair's conversation, as one conversation runs one piece at a time,
+  and its context would hold the talk of every piece.
 - Each point of a session weighed by the orchestrator against the user's purpose, their lessons,
-  the issue, and the repository's rules, before any of it reaches the user. [P1.1, P1.2]\
-  Intent: the one who knows the user and holds the whole decides what's theirs, and puts it in their
-  terms.
-- Each request, each answer, and the user's word on each try and each stop given to a session as
-  its user's own input, through the sessions script. [P5.1]\
+  the issue, and the repository's rules, and put to the user in their own terms, rather than as
+  given, as the guide's [Messages](../../.claude/rules/plugin-development.md#messages) has it.
+  [P1.1, P1.3]\
+  Intent: the one who knows the user and holds the whole decides what's theirs, and the user meets
+  each point in words they follow.\
+  Over: each point passed on as the session put it, as the user found such points hard to follow.
+- Each word that rn takes from its user alone, such as that a try is enough or what to change,
+  given to the piece only as the user said it, as its user's own input, rather than only by the
+  user's own act, as the guide's
+  [The caller approves what is theirs](../../.claude/rules/plugin-development.md#the-caller-approves-what-is-theirs)
+  has it. [P1.4, P5.1]\
+  Intent: the user decided that pair stands in their place to rn, so the word stays the user's own,
+  carried word for word, while the user talks with one partner.\
+  Over: the user giving each such word to each piece themselves, as they would talk with every
+  session again, which pair is there to end.
+- Each request, each answer, and each word of the user's given to a session as its user's own
+  input, through the sessions script. [P5.1]\
   Intent: rn takes each as its user's word, by its own steps, as it takes the user's.\
   Over: a message from pair's conversation, as Claude Code gives a session such a message as one
-  from another session, which makes nothing a turn of its user, so rn would take no decision from
-  it.
-- Each session told in its first input, and again at each pick-up, to tell pair's conversation by
-  SendMessage when it waits on the user, stops, or is ready to merge. [P4.2]\
-  Intent: pair hears of each piece at the moment it needs the user, and a new conversation of pair
-  hears from each session that ran before it.\
-  Over: pair looking at each session in turn, as the relay session found a session stopped on a
-  question only when it next looked, and spent its turns looking; waiting on herdr's state of each
-  session, as only a user with herdr has it, and it's still a look.
+  from another session and never as its user's, so rn would take no decision from it.
+- Each turn's start and end in a piece's session made known by the notice hook, which keeps the
+  notice through the sessions script and has the piece's record say whether it waits on its user.
+  [P4.2, P4.3]\
+  Intent: pair hears of each piece the moment it needs the user, every time, however long the
+  session runs, and whether or not a conversation of pair runs then.\
+  Over: an instruction in each session's first input to tell pair, as a long session can lose it
+  when its context is compacted, and the piece then waits unseen; pair looking at each session in
+  turn, as the relay session found a session stopped on a question only when it next looked, and
+  spent its turns looking; herdr's state of each session, as only a user with herdr has it, and
+  it's still a look.
+- pair's conversation waiting on the notices of this computer apart from its talk, and woken by
+  the first that comes. [P4.2]\
+  Intent: the talk with the user goes on while pair waits, and no turn is spent looking.
 - How sessions run held by the sessions script alone, the rest of pair naming neither herdr nor
   Claude Code's way of running sessions. [P4.4]\
   Intent: pair works the same for a user with herdr and one without it, and a change to either
   touches one part.
 - Each try of a hand-over and each whole read of a pull request handed to a new evaluator, with the
-  piece's worktree and what the hand-over says to try. [P1.4, P4.5]\
+  piece's worktree and what the hand-over says to try. [P1.6, P4.5]\
   Intent: the user meets only what's ready, and pair's conversation holds the talk with every piece.\
   Over: the orchestrator trying each itself, as the tries of many pieces would fill the one
   conversation that holds the talk; the piece's own session, as it made what it would try.
-- The private repository read and written by the records script alone, each write pushed as it's
-  made, and brought up to date at each start. [P2.2, P2.3]\
-  Intent: each record has one writer, its form is checked before it's kept, and no conversation
-  ends with a change that only its computer holds.
-- Each write into the private repository checked for a secret by the guard before it runs,
+- The private repository read and written by the records script alone, each write committed on the
+  computer at once and sent to GitHub then, and a write that can't be sent sent with the next one.
+  [P2.2, P2.3]\
+  Intent: each record has one writer, its form is checked before it's kept, and a write made while
+  the computer can't reach GitHub, or while another computer's write is still to be taken in, is
+  kept and reaches the others once it can.\
+  Over: a write that fails when it can't be sent, as the change would then live only in the
+  conversation that made it.
+- The writes into the private repository on one computer taken one at a time. [P2.2]\
+  Intent: several sessions and pair's conversation on one computer never write over one another.
+- Each write that holds a secret refused by the records script, with where the secret lies.
+  [P3.4]\
+  Intent: a secret never reaches a repository that outlives the computer and lies on GitHub, and
+  the user rewords the lesson without it.\
+  Over: the push protection of GitHub, as it covers a private repository only for an organization
+  that pays for GitHub Secret Protection; a secret scanner installed beside pair, as a plugin
+  installs no packages.
+- Each write into the private repository other than by the records script refused by the guard,
   whoever makes it. [P3.4]\
-  Intent: a secret never reaches a repository that outlives the computer and lies on GitHub, as an
-  instruction to look is only advice.\
-  Over: the push protection of GitHub, as it covers a private repository only for an organization that
-  pays for GitHub Secret Protection; a secret scanner installed beside pair, as a plugin installs no
-  packages.
+  Intent: no write escapes the check for a secret, as an instruction to use the script is only
+  advice.
 - Each lesson that holds for one repository or for any user of pair taken as a need of that
   repository or of pair's, and kept as an issue as S4 keeps a need. [P3.3]\
   Intent: a repository's rules and pair's way of working change by their own work and review, as
@@ -207,49 +273,86 @@ sequenceDiagram
   participant O as orchestrator
   participant K as records
   participant N as sessions
+  participant H as notice
   participant R as rn session
   U->>O: /pair:dn, or asks to stop for now [S1]
-  loop each piece under way [S1]
-    O->>N: stops its session by rn's own stop (Session) [P5.1]
-    N->>R: types /rn:dn in as the user's input [P5.1]
-    R-->>O: tells that it stopped, its work pushed (Notice) [P4.2]
-    O->>K: records the piece as stopped (Piece of work) [P2.2]
-  end
-  O->>U: where each piece stopped, and what waits on the user [P1.2]
-  Note over U,R: Later, in a new conversation, on this computer or another
-  U->>O: /pair:up [S1]
-  O->>K: brings the private repository to this computer, up to date (Private repository) [P2.3]
-  opt no private repository on this computer yet [S1]
-    O->>U: which repository of theirs holds it, or a new private one, with a recommendation [P1.2]
-    U->>O: answers [S1]
-    O->>K: clones it, or makes it on GitHub (Private repository) [P2.1]
-  end
-  O->>K: reads the index of lessons, and lists each piece under way (Lesson, Piece of work) [P2.3]
-  loop each piece under way [P2.3]
-    alt its session runs on this computer [P2.3]
-      O->>N: reads where it stands, and tells it where to send its notices now (Session, Notice) [P4.2]
-    else its session runs on another computer [P2.4]
-      O->>U: whether to move it here, once its session there stops [P2.4]
-      U->>O: answers [P2.4]
-    else it stopped [P2.3]
-      O->>N: makes its worktree here from its branch, and starts a session there (Session) [P4.4]
-      N->>R: types /rn:up in as the user's input, with where to send its notices [P5.1]
-      O->>K: records its worktree, its session, and this computer (Piece of work) [P2.2]
+  loop each piece whose session runs on this computer [S1]
+    O->>N: gives the session rn's stop as its user's input (Session) [P5.1]
+    R-->>H: ends its turn, its work pushed [P4.2]
+    H->>N: keeps the notice (Notice) [P4.2]
+    N->>K: records whether the piece waits on its user, all it made pushed (Piece of work) [P2.2]
+    N-->>O: the notice (Notice) [P4.2]
+    O->>N: stops the session (Session) [S1]
+    O->>N: removes its worktree (Session) [P4.6]
+    alt the worktree holds what isn't pushed [P2.5]
+      N-->>O: refuses, naming what isn't pushed [P2.5]
+      O->>U: what isn't pushed, with a recommendation [P1.3]
+    else all of it is pushed [P2.5]
+      O->>K: records the piece as stopped (Piece of work) [P2.2]
     end
   end
-  O->>U: where each piece stands, and what waits on the user [P1.2]
+  O->>U: where each piece stopped, and what waits on the user [P1.3]
+  Note over U,R: Later, in a new conversation, on this computer or another
+  U->>O: /pair:up [S1]
+  O->>K: brings the private repository on this computer up to date (Private repository) [P2.3]
+  opt the repository that the setting names can't be reached [P2.1]
+    K-->>O: refuses, saying what stops it [P2.1]
+    O->>U: what to set or grant, with a recommendation [P1.3]
+  end
+  O->>K: reads the index of lessons (Lesson) [P2.3]
+  O->>K: lists each piece under way (Piece of work) [P2.3]
+  O->>N: lists the sessions on this computer (Session) [P2.3]
+  loop each session here whose piece runs on another computer or has ended [P2.4]
+    O->>N: stops the session (Session) [P2.4]
+    O->>N: removes its worktree (Session) [P4.6]
+  end
+  loop each piece under way [P2.3]
+    alt its session runs on this computer [P2.3]
+      O->>N: reads the notices kept since the last conversation (Notice) [P4.2]
+    else it stopped [P2.3]
+      opt no folder of its repository known on this computer [P2.3]
+        O->>U: where the repository lies here, or to clone it, with a recommendation [P1.3]
+        U->>O: answers [S1]
+        O->>N: keeps where the repository lies on this computer (Repository) [P2.3]
+      end
+      O->>K: records the piece as run on this computer (Piece of work) [P2.4]
+      O->>N: makes its worktree here from its branch (Session) [P4.1]
+      O->>N: starts a session there with rn's pick-up as its user's input (Session) [P5.1]
+    else its session runs on another computer [P2.4]
+      alt its record says it waits on its user, all it made pushed [P2.5]
+        O->>U: whether to move it here [P2.5]
+        U->>O: answers [P2.5]
+        opt move it here [P2.5]
+          O->>K: records the piece as run on this computer (Piece of work) [P2.4]
+          O->>N: makes its worktree here from its branch (Session) [P4.1]
+          O->>N: starts a session there with rn's pick-up as its user's input (Session) [P5.1]
+        end
+      else it still works there, or holds what isn't pushed [P2.5]
+        O->>U: that it goes on there, and can move once it waits on them with all it made pushed [P1.3]
+      end
+    end
+  end
+  O->>N: waits on the notices of this computer (Notice) [P4.2]
+  O->>U: where each piece stands, and what waits on the user [P1.3]
 ```
 
 Strategies:
 
-- `/pair:dn` stopping each session by rn's own stop, and recording each piece as stopped. [S1]\
+- `/pair:dn` stopping each session by rn's own stop, removing its worktree, and recording each
+  piece as stopped. [S1]\
   Intent: every piece lies on GitHub whole, so that a pick-up on any computer goes on from it, and
-  no session runs while no conversation of pair hears it.\
-  Over: leaving each session running, as a notice sent while no conversation of pair runs is lost,
-  and a pick-up on another computer would start a second session on the same branch.
-- A conversation that ends without `/pair:dn` leaving each session running, for the next pick-up
-  on that computer to tell each where to send its notices. [P2.3]\
-  Intent: closing a window costs no piece its run.
+  no session runs while the user is away from all of pair.
+- A conversation that ends without `/pair:dn` leaving each session running, its notices kept on
+  the computer for the next conversation of pair. [P4.2]\
+  Intent: closing a window costs no piece its run, and loses no notice.
+- A session left on one computer after its piece moved to another stopped, and its worktree
+  removed, by the next start of pair on the first computer. [P2.4, P4.6]\
+  Intent: the piece runs in one place, and nothing of it stays on the computer it left, while the
+  move needs nothing done on the computer that the user is away from.
+- A piece moved only while its record says that it waits on its user with all it made pushed.
+  [P2.5]\
+  Intent: the piece goes on from all it made, and its session on the other computer, which waits on
+  a word that only pair gives, makes nothing more.
 
 #### S2: several pieces of work at once, each from the request to its merge
 
@@ -260,58 +363,65 @@ sequenceDiagram
   participant E as evaluator
   participant K as records
   participant N as sessions
+  participant H as notice
   participant R as rn session
   participant G as GitHub
   U->>O: a request, an issue or a few words, in a repository of theirs [S2]
   O->>K: reads each lesson that bears on it (Lesson) [P1.1]
   opt what the request, the lessons, and the repository's rules leave open [P1.1]
-    O->>U: one question at a time, with a recommendation [P1.2]
+    O->>U: one question, with a recommendation [P1.2]
     U->>O: decides [S2]
   end
-  O->>N: makes the piece's worktree on a branch of its own, and starts a session there (Session) [P4.1, P4.4]
-  O->>K: records the piece, its worktree, its session, and this computer (Piece of work) [P2.2]
-  O->>N: gives the session /rn:up with the request, the user's decisions, and where to send its notices (Session) [P5.1]
-  N->>R: types it in as the user's input [P5.1]
+  O->>K: records the piece as run on this computer (Piece of work) [P2.2]
+  O->>N: makes the piece's worktree on a branch of its own (Session) [P4.1]
+  O->>N: starts a session there with rn's start, the request, and the user's decisions as its user's input (Session) [P5.1]
   loop until the piece ends [S2]
-    R-->>O: tells that it waits on the user, stopped, or is ready to merge (Notice) [P4.2]
-    O->>N: reads what the session asks or hands over (Session) [P4.2]
-    alt a point that the user's purpose, lessons, issue, or rules settle [P1.1]
-      O->>N: answers it as the user would (Session) [P1.1]
-      N->>R: types it in as the user's input [P5.1]
-    else a point that's the user's [P1.2]
-      O->>K: records what the piece waits on (Piece of work) [P2.2]
-      O->>U: the point in their terms, with its options and a recommendation [P1.2]
+    R-->>H: ends its turn [P4.2]
+    H->>N: keeps the notice, with the session's last words (Notice) [P4.2]
+    N->>K: records that the piece waits on its user (Piece of work) [P2.2]
+    N-->>O: the notices kept since its wait began (Notice) [P4.2]
+    alt a point whose answer the user's words, lessons, issue, or rules give [P1.1]
+      O->>N: gives the session the answer as its user's input (Session) [P5.1]
+    else a point that none of these answers [P1.1]
+      O->>U: the point in their terms, with its options and a recommendation [P1.3]
       U->>O: decides [S2]
-      O->>N: gives the session the user's decision (Session) [P5.1]
-      N->>R: types it in as the user's input [P5.1]
-      O->>K: records that the piece goes on (Piece of work) [P2.2]
-    else something to try, or a pull request ready to merge [P1.4]
-      O->>E: starts one with the piece's worktree and what the hand-over says to try (Piece of work) [P1.4, P4.5]
-      E->>E: tries it, and reads the pull request whole, as the user would [P1.4]
-      E-->>O: what the user would meet, each fault with how it showed [P1.4]
-      alt a fault [P1.4]
-        O->>N: gives the session the fault as a change to make (Session) [P1.4]
-        N->>R: types it in as the user's input [P5.1]
-      else none [P1.4]
-        O->>U: what to try and how, or the merge proposed [P1.3]
-        U->>O: enough, what to change, or merge [P1.3]
-        opt merge [P1.3]
-          O->>G: marks the pull request ready, and merges it [P1.3]
-          O->>N: stops the session, and removes its worktree (Session) [P4.6]
-          O->>K: moves the piece among the ended, and records that each piece that waited for it goes on (Piece of work) [P2.2]
-        end
-        opt enough, or what to change [P1.3]
-          O->>N: gives the session the user's word (Session) [P5.1]
-          N->>R: types it in as the user's input [P5.1]
+      O->>N: gives the session the user's decision as its user's input (Session) [P5.1]
+    else something to try, or a merge proposed [P1.6]
+      O->>E: starts one with the piece's worktree and what the hand-over says to try (Piece of work) [P4.5]
+      E-->>O: what the user would meet, each fault with how it showed [P1.6]
+      alt a fault [P1.6]
+        O->>N: gives the session the fault as a change to make (Session) [P1.6]
+      else none [P1.6]
+        O->>U: what to try and how, or the merge proposed [P1.6]
+        U->>O: that it's enough, what to change, or to merge [S2]
+        alt that it's enough, or what to change [P1.4]
+          O->>N: gives the session the user's word as its user's input (Session) [P1.4]
+        else to merge [P1.5]
+          O->>G: merges the piece's pull request (Piece of work) [P1.5]
+          O->>N: stops the session (Session) [P4.6]
+          O->>N: removes its worktree (Session) [P4.6]
+          O->>K: moves the piece among the ended (Piece of work) [P4.6]
         end
       end
+    else the piece goes on, with nothing for the user [P4.3]
+      Note over O,R: the session goes on with its work
     end
+    R-->>H: starts its next turn [P4.2]
+    H->>N: has the start known (Session) [P4.2]
+    N->>K: records that the piece works (Piece of work) [P2.2]
+    O->>N: waits on the notices of this computer (Notice) [P4.2]
   end
-  opt the user calls the piece off, at any point [P1.3]
-    O->>U: what goes, such as the pull request, the branch, and the worktree, to confirm [P1.3]
-    U->>O: confirms [P1.3]
-    O->>N: gives the session the user's word to call it off, then stops it, and removes its worktree (Session) [P4.6]
-    O->>K: moves the piece among the ended (Piece of work) [P2.2]
+  opt the user calls the piece off, at any point [P1.4]
+    U->>O: calls it off [S2]
+    O->>N: gives the session the user's word to call it off as its user's input (Session) [P1.4]
+    N-->>O: the notice, with what rn would remove for the user to confirm (Notice) [P4.2]
+    O->>U: what goes, to confirm [P1.5]
+    U->>O: confirms [P1.5]
+    O->>N: gives the session the user's confirmation as its user's input (Session) [P1.4]
+    N-->>O: the notice that it's called off (Notice) [P4.2]
+    O->>N: stops the session (Session) [P4.6]
+    O->>N: removes its worktree, where it's left (Session) [P4.6]
+    O->>K: moves the piece among the ended (Piece of work) [P4.6]
   end
   Note over U,G: A piece that waits on the user holds up only itself [P4.3]
 ```
@@ -330,15 +440,17 @@ sequenceDiagram
   U->>O: agrees, rewords it, or declines [P3.2]
   opt agreed [P3.2]
     alt it holds for this user [P3.3]
-      O->>K: keeps the lesson, and lists it in the index (Lesson) [P3.2]
+      O->>K: keeps the lesson (Lesson) [P3.2]
       opt it holds a secret [P3.4]
-        D->>K: stops the write before it runs, telling the orchestrator where the secret lies (Lesson) [P3.4]
+        K-->>O: refuses, naming where the secret lies [P3.4]
         O->>U: the lesson without the secret, to agree to anew [P3.4]
       end
-      K->>K: pushes it, so that every computer of the user's has it [P2.2]
     else it holds for one repository, or for any user of pair [P3.3]
       O->>O: takes it as a need of that repository, or of pair's, as S4 keeps a need [P3.3]
     end
+  end
+  opt any agent writes into the private repository other than by the records script [P3.4]
+    D-->>O: refuses the write [P3.4]
   end
   Note over U,K: Each later conversation reads the index first, and a lesson whole when its case comes [P3.2]
 ```
@@ -349,40 +461,89 @@ sequenceDiagram
 sequenceDiagram
   actor U as user
   participant O as orchestrator
-  participant R as rn session
+  participant N as sessions
   participant G as GitHub
-  R-->>O: a need beyond its piece's purpose, in what it tells or hands over (Notice) [S4]
+  N-->>O: a notice whose words name a need beyond its piece's purpose (Notice) [S4]
   Note over U,O: A try, a lesson, or the user's words show such a need the same way
-  O->>G: looks in the need's repository for an open issue that asks the same (Issue) [P5.2]
-  alt an open issue asks the same [P5.2]
+  O->>G: looks in the need's repository for an open issue that asks the same (Issue) [P5.3]
+  alt an open issue asks the same [P5.3]
     O->>U: the open issue that already holds the need [S4]
-  else none does [P5.2]
-    O->>U: the issue proposed, its repository, and its words in that repository's form [P1.3]
-    U->>O: agrees, rewords it, or drops it [P1.3]
-    opt agreed [P1.3]
+  else none does [P5.3]
+    O->>U: the issue proposed, its repository, and its words in that repository's form [P1.5]
+    U->>O: agrees, rewords it, or drops it [P1.5]
+    opt agreed [P1.5]
       O->>G: opens it (Issue) [S4]
-      opt the user says to start it [P5.2]
-        O->>O: starts it as a piece of its own, as S2 does [P5.2]
+      opt the user says to start it [P5.4]
+        O->>O: starts it as a piece of its own, as S2 does [P5.4]
       end
     end
   end
 ```
 
+#### S5: what the user taught before, brought in once
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant O as orchestrator
+  participant K as records
+  U->>O: asks to bring in what they taught in earlier conversations of a repository [S5]
+  O->>O: reads each note that Claude Code kept for that repository on this computer (Note) [P3.5]
+  O->>U: the notes sorted into those kept for the user as they stand, those taken as a need, and those left, with why for each [P3.5]
+  U->>O: agrees, or moves a note to another of them [P3.5]
+  loop each note kept for the user [P3.5]
+    O->>K: keeps it as a lesson (Lesson) [P3.2]
+    opt it holds a secret [P3.4]
+      K-->>O: refuses, naming where the secret lies [P3.4]
+      O->>U: the lesson without the secret, to agree to anew [P3.4]
+    end
+  end
+  opt a note taken as a need [P3.3]
+    O->>O: keeps it as S4 keeps a need [P5.3]
+  end
+```
+
+Strategies:
+
+- The notes read where Claude Code keeps them, and left there. [P3.5]\
+  Intent: the notes come in as the user already agreed to them, and the user decides apart whether
+  Claude Code keeps loading them.
+
 ### Deployment
 
 ![pair's deployment](images/deployment.svg)
 
-The user installs pair from ccpm's marketplace, which installs rn with it, and types `/pair:up` in
-Claude Code, which on each computer's first start asks for their private repository.
+The user installs pair from ccpm's marketplace, which installs rn with it, names their private
+repository when Claude Code asks for pair's setting, and types `/pair:up` in Claude Code.
 
 Strategies:
 
+- The private repository's name a setting of pair's, which Claude Code asks for when the user
+  turns pair on, keeps in the user's settings on each computer, and lets the user change. [P2.1]\
+  Intent: the user names the repository once on each computer, and changes it in the place where
+  they set every plugin.\
+  Over: a name built into pair, as pair works the same for anyone; a question at pair's first start
+  on each computer, as pair would keep the answer in a place of its own, which the user would have
+  to find to change it.
 - The private repository cloned into pair's data folder on each computer. [P2.1]\
-  Intent: the clone outlasts each update of pair, and the user names the repository once on each
-  computer, with nothing else to set up.\
+  Intent: the clone outlasts each update of pair, and every part of pair finds it with nothing to
+  set up.\
   Over: a folder that the user picks, as it's one more thing to keep on each computer, and one that
   no part of pair finds by itself.
-- Each piece's worktree made by herdr where the user has it, and by git where they don't. [P4.4]\
+- The notices, the sessions that run on the computer, and where each repository lies on it kept in
+  pair's data folder. [P4.2, P2.3]\
+  Intent: what holds for one computer alone outlasts each conversation and each update, and stays
+  out of the private repository.
+- Each piece's session in a pane of herdr where the user has it, and a background session of
+  Claude Code where they don't. [P4.4]\
+  Intent: the user sees each session in the tools they already use, and opens it to look in.\
+  Over: a session that runs only for pair, as the user couldn't look in on it.
+- Each word given to a session as its user's input: where the user has herdr, by herdr's prompt to
+  its pane; where they don't, by stopping the background session, which waits on its user, and
+  resuming it in the background with the word as its next turn. [P5.1, P4.4]\
+  Intent: rn takes each word as its user's own, whichever runs its session.
+- Each piece's worktree made and removed by herdr where the user has it, and by the sessions script
+  where they don't. [P4.1, P4.4]\
   Intent: herdr shows each piece's worktree and session to a user who works in it, and a user
   without herdr needs nothing more.
 
@@ -390,20 +551,27 @@ Strategies:
 
 ```text
 plugins/pair/                         what Claude Code installs for the user, with rn as its dependency
+├── .claude-plugin/plugin.json        the manifest, with rn as its dependency and the private repository's name as a setting
 ├── skills/                           /pair:up and /pair:dn, each pointing to the orchestrator
 ├── agents/                           the evaluator's start
-├── hooks/                            the hook that keeps a secret out of the private repository
+├── hooks/hooks.json                  the notice hook and the guard
 └── domain/
     ├── orchestrator.md               how pair works with the user: each event's steps, then those that every event shares
     ├── evaluator.md                  what the evaluator does
-    ├── schemas/                      the form of a lesson and of a piece's record
+    ├── schemas/                      the form of a lesson's head, of a piece's record, and of a notice
     └── scripts/
         ├── records                   reads and writes the private repository, and keeps it in step on every computer
-        ├── sessions                  starts, tells, reads, and stops a session, and makes and removes its worktree
-        └── guard                     the decision on a write into the private repository, run by the hook
+        ├── sessions                  starts, gives a word to, and stops a session, makes and removes its worktree, and keeps its notices
+        ├── notice                    the decision on a turn's start and end, run by the notice hook
+        └── guard                     the decision on a write into the private repository, run by the guard
 
 dev/pair/                             what only pair's developers use
 └── tests/unit/                       the unit tests of pair's code
+
+<pair's data folder>/                 what pair keeps on each computer, outlasting its updates
+├── private/                          the clone of the private repository
+├── notices/                          each notice not yet read
+└── computer.json                     the sessions on this computer, and where each repository lies on it
 
 <private repository>/                 the user's own, private, on GitHub, cloned into pair's data folder on each computer
 ├── knowledge/                        what the user taught pair
@@ -422,11 +590,11 @@ dev/pair/                             what only pair's developers use
 | Complexity analysis | Parts | Quality | During the work | Per function, McCabe 10, cognitive 15, 6 returns, 12 branches, 5 arguments, 50 statements at most. |
 | Unit testing | Parts | Quality | During the work | A case for each class of input that an interface's contract treats apart, and every case passes. |
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
-| Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each lesson and each piece's record that each earlier version of pair wrote. |
-| Privacy testing | Architecture | Quality | During the work | Each write into the private repository that holds a token, a key, or a password is stopped. |
-| Contract testing | Architecture | Quality | Apart from the work | For each recorded step, herdr, Claude Code, git, and GitHub give the same result as their doubles. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run, a new conversation on another computer picking the work up where it stopped, reaches its result with no stop that a fault caused. |
+| Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each note that Claude Code keeps, and each lesson and each piece's record that each earlier version of pair wrote. |
+| Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
+| Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, a lesson kept, a need kept as an issue, earlier notes brought in, and the work stopped and picked up on another computer. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
-| Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with herdr and with Claude Code alone. |
+| Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
 | Migration testing | Product | Quality | At stages | Each note of the relay session that the user keeps as a lesson is in the private repository whole, and the notes stay where they were, as the move copies them, so nothing needs moving back. |

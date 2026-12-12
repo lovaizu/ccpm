@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600">
   <title>pair&#x27;s concepts</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
@@ -46,32 +46,40 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" width="1000" height="560"/>
+  <rect class="bg" width="1000" height="600"/>
   <rect class="box" x="60" y="60" width="180" height="60" rx="6"/>
-  <text class="name" x="150.0" y="95.0">Private repository</text>
+  <text class="name" x="150.0" y="95.0">Note</text>
   <rect class="box" x="420" y="60" width="180" height="60" rx="6"/>
   <text class="name" x="510.0" y="95.0">Lesson</text>
   <rect class="box" x="780" y="60" width="180" height="60" rx="6"/>
   <text class="name" x="870.0" y="95.0">Repository</text>
+  <rect class="box" x="60" y="260" width="180" height="60" rx="6"/>
+  <text class="name" x="150.0" y="295.0">Private repository</text>
   <rect class="box" x="420" y="260" width="180" height="60" rx="6"/>
   <text class="name" x="510.0" y="295.0">Piece of work</text>
   <rect class="box" x="780" y="260" width="180" height="60" rx="6"/>
   <text class="name" x="870.0" y="295.0">Issue</text>
+  <rect class="box" x="60" y="460" width="180" height="60" rx="6"/>
+  <text class="name" x="150.0" y="495.0">Computer</text>
   <rect class="box" x="420" y="460" width="180" height="60" rx="6"/>
   <text class="name" x="510.0" y="495.0">Session</text>
   <rect class="box" x="780" y="460" width="180" height="60" rx="6"/>
   <text class="name" x="870.0" y="495.0">Notice</text>
   <path class="line" d="M240,90 L420,90"/>
-  <text class="label halo mid" x="330" y="80">holds</text>
-  <text class="label small halo start" x="252" y="82">0..1</text>
-  <text class="label small halo end" x="408" y="82">*</text>
+  <text class="label halo mid" x="330" y="80">comes in as</text>
+  <text class="label small halo start" x="252" y="82">*</text>
+  <text class="label small halo end" x="408" y="82">0..1</text>
   <path class="line" d="M780,90 L600,90"/>
   <text class="label halo mid" x="690" y="80">keeps as a rule</text>
   <text class="label small halo end" x="768" y="82">0..1</text>
   <text class="label small halo start" x="612" y="82">*</text>
-  <path class="line" d="M150,120 L150,290 L420,290"/>
-  <text class="label halo start" x="160" y="205">holds</text>
-  <text class="label small halo end" x="140" y="140">1</text>
+  <path class="line" d="M240,270 L420,120"/>
+  <text class="label halo end" x="322" y="188">holds</text>
+  <text class="label small halo end" x="236" y="254">0..1</text>
+  <text class="label small halo end" x="408" y="138">*</text>
+  <path class="line" d="M240,290 L420,290"/>
+  <text class="label halo mid" x="330" y="310">holds</text>
+  <text class="label small halo start" x="252" y="282">1</text>
   <text class="label small halo end" x="408" y="282">*</text>
   <path class="line" d="M580,260 L820,120"/>
   <text class="label halo start" x="724" y="214">lies in</text>
@@ -89,12 +97,16 @@
   <text class="label halo start" x="520" y="400">runs</text>
   <text class="label small halo start" x="520" y="452">0..1</text>
   <text class="label small halo start" x="520" y="340">1</text>
-  <path class="line" d="M440,320 L440,380 L475,380 L475,320"/>
-  <text class="label halo end" x="432" y="372">waits for</text>
-  <text class="label small halo end" x="432" y="340">*</text>
-  <text class="label small halo start" x="483" y="340">*</text>
+  <path class="line" d="M420,490 L240,490"/>
+  <text class="label halo mid" x="330" y="480">runs on</text>
+  <text class="label small halo end" x="408" y="482">*</text>
+  <text class="label small halo start" x="252" y="482">1</text>
   <path class="line" d="M600,490 L780,490"/>
   <text class="label halo mid" x="690" y="480">sends</text>
   <text class="label small halo start" x="612" y="482">1</text>
   <text class="label small halo end" x="768" y="482">*</text>
+  <path class="line" d="M150,320 L150,460"/>
+  <text class="label halo start" x="160" y="395">is cloned on</text>
+  <text class="label small halo start" x="160" y="340">0..1</text>
+  <text class="label small halo start" x="160" y="452">*</text>
 </svg>

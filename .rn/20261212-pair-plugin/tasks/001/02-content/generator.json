@@ -1,0 +1,9 @@
+{
+  "result": "made",
+  "files": [
+    "dev/pair/architecture.md",
+    "dev/pair/images/concept-model.svg",
+    "dev/pair/images/components.svg",
+    "dev/pair/images/deployment.svg"
+  ]
+}

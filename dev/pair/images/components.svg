@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 720">
   <title>pair&#x27;s components</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
@@ -46,74 +46,99 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" width="1180" height="700"/>
+  <rect class="bg" width="1180" height="720"/>
   <rect class="box" x="40" y="40" width="160" height="70" rx="6"/>
   <text class="name" x="120.0" y="80.0">user</text>
   <rect class="box" x="330" y="40" width="220" height="70" rx="6"/>
-  <text class="name" x="440.0" y="71.0">orchestrator</text>
-  <text class="kind" x="440.0" y="91.0">[prompt]</text>
-  <rect class="box" x="720" y="40" width="180" height="70" rx="6"/>
-  <text class="name" x="810.0" y="71.0">evaluator</text>
-  <text class="kind" x="810.0" y="91.0">[prompt]</text>
-  <rect class="ext" x="40" y="240" width="160" height="80" rx="6"/>
-  <text class="name" x="120.0" y="274.0">GitHub</text>
-  <text class="kind" x="120.0" y="294.0">[issues, pull requests]</text>
+  <text class="name" x="440.0" y="70.0">orchestrator</text>
+  <text class="kind" x="440.0" y="90.0">[prompt]</text>
+  <rect class="box" x="620" y="40" width="180" height="70" rx="6"/>
+  <text class="name" x="710.0" y="70.0">evaluator</text>
+  <text class="kind" x="710.0" y="90.0">[prompt]</text>
+  <rect class="ext" x="920" y="40" width="220" height="70" rx="6"/>
+  <text class="name" x="1030.0" y="70.0">GitHub</text>
+  <text class="kind" x="1030.0" y="90.0">[issues, pull requests]</text>
+  <rect class="store" x="40" y="240" width="160" height="70" rx="6"/>
+  <text class="name" x="120.0" y="270.0">earlier notes</text>
+  <text class="kind" x="120.0" y="290.0">[Claude Code&#x27;s]</text>
   <rect class="box" x="330" y="240" width="180" height="70" rx="6"/>
-  <text class="name" x="420.0" y="271.0">records</text>
-  <text class="kind" x="420.0" y="291.0">[script]</text>
+  <text class="name" x="420.0" y="270.0">records</text>
+  <text class="kind" x="420.0" y="290.0">[script]</text>
   <rect class="box" x="620" y="240" width="180" height="70" rx="6"/>
-  <text class="name" x="710.0" y="271.0">sessions</text>
-  <text class="kind" x="710.0" y="291.0">[script]</text>
-  <rect class="ext" x="920" y="240" width="220" height="80" rx="6"/>
-  <text class="name" x="1030.0" y="274.0">rn session</text>
-  <text class="kind" x="1030.0" y="294.0">[one for each piece of work]</text>
+  <text class="name" x="710.0" y="270.0">sessions</text>
+  <text class="kind" x="710.0" y="290.0">[script]</text>
+  <rect class="ext" x="920" y="240" width="220" height="70" rx="6"/>
+  <text class="name" x="1030.0" y="270.0">rn session</text>
+  <text class="kind" x="1030.0" y="290.0">[one for each piece of work]</text>
   <rect class="box" x="40" y="440" width="160" height="70" rx="6"/>
-  <text class="name" x="120.0" y="471.0">guard</text>
-  <text class="kind" x="120.0" y="491.0">[hook]</text>
+  <text class="name" x="120.0" y="470.0">guard</text>
+  <text class="kind" x="120.0" y="490.0">[hook]</text>
   <rect class="store" x="330" y="440" width="180" height="70" rx="6"/>
   <text class="name" x="420.0" y="480.0">private repository</text>
-  <rect class="store" x="920" y="440" width="220" height="70" rx="6"/>
-  <text class="name" x="1030.0" y="480.0">each piece&#x27;s worktree</text>
+  <rect class="store" x="620" y="440" width="180" height="70" rx="6"/>
+  <text class="name" x="710.0" y="480.0">each piece&#x27;s worktree</text>
+  <rect class="box" x="920" y="440" width="220" height="70" rx="6"/>
+  <text class="name" x="1030.0" y="470.0">notice</text>
+  <text class="kind" x="1030.0" y="490.0">[hook]</text>
   <path class="line" d="M200,62 L330,62" marker-end="url(#arrow)"/>
   <text class="data halo mid" x="265" y="54">request, decisions</text>
   <path class="line" d="M330,92 L200,92" marker-end="url(#arrow)"/>
   <text class="data halo mid" x="265" y="112">points, what to try</text>
-  <path class="line" d="M550,62 L720,62" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="635" y="54">starts, with a piece of work</text>
-  <path class="line dashed" d="M720,92 L550,92" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="635" y="112">what the user would meet</text>
-  <path class="line" d="M345,110 L200,262" marker-end="url(#arrow)"/>
-  <text class="data halo end" x="262" y="176">opens issues,</text>
-  <text class="data halo end" x="250" y="192">merges (Issue)</text>
+  <path class="line" d="M550,62 L620,62" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="585" y="30">starts, with a</text>
+  <text class="data halo mid" x="585" y="46">piece of work</text>
+  <path class="line dashed" d="M620,92 L550,92" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="556" y="128">what the user</text>
+  <text class="data halo start" x="556" y="144">would meet</text>
+  <path class="line" d="M440,40 L440,20 L1030,20 L1030,40" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="860" y="14">opens issues, merges (Issue)</text>
+  <path class="line" d="M1030,240 L1030,110" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="1038" y="170">pushes, opens</text>
+  <text class="data halo start" x="1038" y="186">pull requests</text>
+  <path class="line" d="M340,110 L200,250" marker-end="url(#arrow)"/>
+  <text class="data halo end" x="262" y="196">reads (Note)</text>
   <path class="line" d="M420,110 L420,240" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="428" y="150">keeps, reads</text>
-  <text class="data halo start" x="428" y="166">(Lesson,</text>
-  <text class="data halo start" x="428" y="182">Piece of work)</text>
-  <path class="line" d="M530,110 L660,240" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="604" y="150">starts, tells, reads,</text>
-  <text class="data halo start" x="604" y="166">stops (Session)</text>
-  <path class="line dashed" d="M1030,240 L1030,210 L545,210 L545,110" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="790" y="202">tells: waits on the user, stopped, ready to merge (Notice)</text>
-  <path class="line" d="M800,275 L920,275" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="860" y="266">types in</text>
-  <text class="data halo mid" x="860" y="296">as the user</text>
-  <path class="line" d="M890,110 L890,475 L920,475" marker-end="url(#arrow)"/>
-  <text class="data halo end" x="882" y="400">tries, reads whole</text>
-  <path class="line" d="M1030,320 L1030,440" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="1038" y="385">works in</text>
-  <path class="line" d="M200,450 L340,310" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="278" y="392">stops a write that</text>
-  <text class="data halo start" x="278" y="408">holds a secret</text>
+  <text class="data halo start" x="428" y="160">keeps, reads</text>
+  <text class="data halo start" x="428" y="176">(Lesson,</text>
+  <text class="data halo start" x="428" y="192">Piece of work)</text>
+  <path class="line" d="M450,110 L620,250" marker-end="url(#arrow)"/>
+  <text class="data halo end" x="470" y="215">starts, gives a word,</text>
+  <text class="data halo end" x="470" y="231">stops, waits (Session)</text>
+  <path class="line dashed" d="M760,240 L760,170 L545,170 L545,110" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="680" y="162">notices (Notice)</text>
+  <path class="line" d="M800,262 L920,262" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="860" y="254">starts, gives a word</text>
+  <text class="data halo mid" x="860" y="290">as its user&#x27;s input,</text>
+  <text class="data halo mid" x="860" y="306">stops</text>
+  <path class="line" d="M620,292 L510,292" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="565" y="330">records whether</text>
+  <text class="data halo mid" x="565" y="346">a piece waits</text>
+  <text class="data halo mid" x="565" y="362">(Piece of work)</text>
   <path class="line" d="M420,310 L420,440" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="428" y="370">writes, keeps in step</text>
-  <text class="data halo start" x="428" y="386">on every computer</text>
-  <text class="label" x="620" y="560">Legend</text>
-  <rect class="box" x="620" y="572" width="22" height="16" rx="3"/>
-  <text class="label small" x="652" y="585">a part of pair</text>
-  <rect class="store" x="620" y="598" width="22" height="16" rx="3"/>
-  <text class="label small" x="652" y="611">a store of data</text>
-  <rect class="ext" x="620" y="624" width="22" height="16" rx="3"/>
-  <text class="label small" x="652" y="637">outside pair</text>
-  <path class="line dashed" d="M620,658 L642,658" marker-end="url(#arrow)"/>
-  <text class="label small" x="652" y="662">told back</text>
+  <text class="data halo start" x="428" y="380">writes, keeps in step</text>
+  <text class="data halo start" x="428" y="396">on every computer</text>
+  <path class="line" d="M200,475 L330,475" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="265" y="420">refuses a write</text>
+  <text class="data halo mid" x="265" y="436">other than by</text>
+  <text class="data halo mid" x="265" y="452">records</text>
+  <path class="line" d="M710,310 L710,440" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="718" y="400">makes, removes</text>
+  <path class="line dashed" d="M1030,310 L1030,440" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="1038" y="370">each turn&#x27;s start</text>
+  <text class="data halo start" x="1038" y="386">and end</text>
+  <path class="line" d="M920,455 L800,300" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="880" y="420">keeps the</text>
+  <text class="data halo start" x="880" y="436">notice (Notice)</text>
+  <path class="line" d="M800,80 L870,80 L870,490 L800,490" marker-end="url(#arrow)"/>
+  <text class="data halo end" x="862" y="200">tries, reads</text>
+  <text class="data halo end" x="862" y="216">whole</text>
+  <text class="label" x="40" y="580">Legend</text>
+  <rect class="box" x="40" y="592" width="22" height="16" rx="3"/>
+  <text class="label small" x="72" y="605">a part of pair</text>
+  <rect class="store" x="40" y="618" width="22" height="16" rx="3"/>
+  <text class="label small" x="72" y="631">a store of data</text>
+  <rect class="ext" x="40" y="644" width="22" height="16" rx="3"/>
+  <text class="label small" x="72" y="657">outside pair</text>
+  <path class="line dashed" d="M40,678 L62,678" marker-end="url(#arrow)"/>
+  <text class="label small" x="72" y="682">told back</text>
 </svg>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760">
   <title>pair&#x27;s deployment</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
@@ -46,56 +46,68 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" width="1180" height="620"/>
-  <rect class="frame" x="20" y="20" width="830" height="470" rx="10"/>
+  <rect class="bg" width="1180" height="760"/>
+  <rect class="frame" x="20" y="20" width="840" height="600" rx="10"/>
   <text class="frame-name" x="36" y="42">each of the user&#x27;s computers [macOS or Linux]</text>
   <rect class="unit" x="40" y="60" width="520" height="150" rx="8"/>
   <text class="frame-name" x="56" y="82">Claude Code</text>
-  <rect class="box" x="52" y="100" width="160" height="80" rx="6"/>
-  <text class="name" x="132.0" y="136.0">orchestrator</text>
-  <text class="kind" x="132.0" y="156.0">[main conversation]</text>
-  <rect class="box" x="222" y="100" width="140" height="80" rx="6"/>
-  <text class="name" x="292.0" y="136.0">evaluator</text>
-  <text class="kind" x="292.0" y="156.0">[subagent]</text>
-  <rect class="box" x="372" y="100" width="176" height="80" rx="6"/>
-  <text class="name" x="460.0" y="136.0">rn sessions</text>
-  <text class="kind" x="460.0" y="156.0">[one for each piece]</text>
-  <rect class="ext" x="640" y="80" width="190" height="110" rx="6"/>
-  <text class="name" x="735.0" y="131.0">herdr</text>
-  <text class="kind" x="735.0" y="151.0">[where the user has it]</text>
+  <rect class="box" x="52" y="100" width="160" height="90" rx="6"/>
+  <text class="name" x="132.0" y="140.0">orchestrator</text>
+  <text class="kind" x="132.0" y="160.0">[main conversation]</text>
+  <rect class="box" x="222" y="100" width="140" height="90" rx="6"/>
+  <text class="name" x="292.0" y="140.0">evaluator</text>
+  <text class="kind" x="292.0" y="160.0">[subagent]</text>
+  <rect class="box" x="372" y="100" width="176" height="90" rx="6"/>
+  <text class="name" x="460.0" y="130.0">rn sessions</text>
+  <text class="kind" x="460.0" y="150.0">[a pane of herdr, or</text>
+  <text class="kind" x="460.0" y="166.0">a background session]</text>
+  <rect class="ext" x="650" y="80" width="190" height="110" rx="6"/>
+  <text class="name" x="745.0" y="130.0">herdr</text>
+  <text class="kind" x="745.0" y="150.0">[where the user has it]</text>
   <rect class="box" x="40" y="250" width="300" height="90" rx="6"/>
-  <text class="name" x="190.0" y="291.0">pair and rn</text>
-  <text class="kind" x="190.0" y="311.0">[plugins: prompts, scripts, a hook]</text>
+  <text class="name" x="190.0" y="290.0">pair and rn</text>
+  <text class="kind" x="190.0" y="310.0">[plugins: prompts, scripts, hooks]</text>
   <rect class="store" x="370" y="250" width="220" height="90" rx="6"/>
-  <text class="name" x="480.0" y="291.0">each piece&#x27;s worktree</text>
-  <text class="kind" x="480.0" y="311.0">[branch, rn&#x27;s records, deliverables]</text>
-  <rect class="store" x="620" y="250" width="210" height="90" rx="6"/>
-  <text class="name" x="725.0" y="291.0">private repository</text>
-  <text class="kind" x="725.0" y="311.0">[a clone in pair&#x27;s data folder]</text>
+  <text class="name" x="480.0" y="290.0">each piece&#x27;s worktree</text>
+  <text class="kind" x="480.0" y="310.0">[branch, rn&#x27;s records, deliverables]</text>
+  <rect class="store" x="620" y="250" width="220" height="90" rx="6"/>
+  <text class="name" x="730.0" y="280.0">pair&#x27;s data folder</text>
+  <text class="kind" x="730.0" y="300.0">[the private repository&#x27;s clone,</text>
+  <text class="kind" x="730.0" y="316.0">notices, this computer&#x27;s sessions]</text>
+  <rect class="store" x="370" y="390" width="220" height="90" rx="6"/>
+  <text class="name" x="480.0" y="430.0">earlier notes</text>
+  <text class="kind" x="480.0" y="450.0">[Claude Code&#x27;s auto memory]</text>
+  <rect class="store" x="620" y="390" width="220" height="90" rx="6"/>
+  <text class="name" x="730.0" y="430.0">Claude Code&#x27;s settings</text>
+  <text class="kind" x="730.0" y="450.0">[the private repository&#x27;s name]</text>
   <rect class="ext" x="900" y="40" width="240" height="60" rx="6"/>
-  <text class="name" x="1020.0" y="66.0">Claude</text>
-  <text class="kind" x="1020.0" y="86.0">[the model]</text>
+  <text class="name" x="1020.0" y="65.0">Claude</text>
+  <text class="kind" x="1020.0" y="85.0">[the model]</text>
   <rect class="ext" x="900" y="140" width="240" height="110" rx="6"/>
   <text class="name" x="1020.0" y="180.0">GitHub</text>
   <text class="kind" x="1020.0" y="200.0">[the private repository, work</text>
   <text class="kind" x="1020.0" y="216.0">repositories, issues, pull requests]</text>
-  <rect class="ext" x="40" y="530" width="300" height="70" rx="6"/>
-  <text class="name" x="190.0" y="561.0">ccpm marketplace</text>
-  <text class="kind" x="190.0" y="581.0">[on GitHub]</text>
+  <rect class="ext" x="40" y="660" width="300" height="70" rx="6"/>
+  <text class="name" x="190.0" y="690.0">ccpm marketplace</text>
+  <text class="kind" x="190.0" y="710.0">[on GitHub]</text>
   <path class="line" d="M560,70 L900,70" marker-end="url(#arrow)"/>
   <text class="data halo mid" x="730" y="62">each call</text>
-  <path class="line" d="M640,135 L560,135" marker-end="url(#arrow)"/>
+  <path class="line" d="M650,135 L548,135" marker-end="url(#arrow)"/>
   <text class="data halo mid" x="600" y="127">runs</text>
   <path class="line" d="M190,250 L190,210" marker-end="url(#arrow)"/>
   <text class="data halo start" x="198" y="234">loads</text>
-  <path class="line" d="M190,530 L190,340" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="198" y="440">installs</text>
+  <path class="line" d="M190,660 L190,340" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="198" y="560">installs</text>
   <path class="line" d="M480,210 L480,250" marker-end="url(#arrow)"/>
   <text class="data halo start" x="488" y="234">works in</text>
   <path class="line" d="M540,210 L650,250" marker-end="url(#arrow)"/>
   <text class="data halo start" x="606" y="226">keeps</text>
-  <path class="line" d="M830,295 L960,250" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="880" y="290">pulls, pushes</text>
-  <path class="line" d="M480,340 L480,430 L1080,430 L1080,250" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="780" y="422">pushes branches, opens pull requests</text>
+  <path class="line" d="M355,210 L355,435 L370,435" marker-end="url(#arrow)"/>
+  <text class="data halo end" x="347" y="380">reads</text>
+  <path class="line" d="M730,390 L730,340" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="738" y="372">names the one cloned</text>
+  <path class="line" d="M840,295 L960,250" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="880" y="300">pulls, pushes</text>
+  <path class="line" d="M590,320 L605,320 L605,540 L1080,540 L1080,250" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="840" y="532">pushes branches, opens pull requests</text>
 </svg>
