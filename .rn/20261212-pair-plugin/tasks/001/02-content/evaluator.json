@@ -1,0 +1,186 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "- S1: the user wants to stop their work for now and pick it up later, in a new conversation on any",
+    "- S2: the user wants several pieces of work going at once from their request to the merge, in the",
+    "- S3: the user wants what they know but haven't said drawn out as they work, put into words they",
+    "- S4: the user wants each need that the work turns up kept as an issue, so that none is lost.",
+    "- S5: the user wants what they already taught Claude Code in earlier conversations brought in once,"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "pair stands in the user's place toward each piece of work and brings the user only what's theirs",
+    "to decide, keeping what they taught it and where each piece stands in a repository of their own, so",
+    "that any conversation on any of their computers goes on where the last one stopped."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "- P1: only the user's own decisions reach the user",
+    "- P2: nothing lost between conversations and computers",
+    "- P3: the user's knowledge, in words they agreed to",
+    "- P4: many pieces at once, none waiting unseen",
+    "- P5: to rn, pair is the user",
+    "- orchestrator (prompt)\\",
+    "- evaluator (prompt)\\"
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "- P1: only the user's own decisions reach the user",
+    "- P1.1: pair settles a point of a piece of work itself where the user's words, their lessons, the",
+    "- P2: nothing lost between conversations and computers",
+    "- P2.4: a piece of work runs in one session on one computer at a time.",
+    "- P3: the user's knowledge, in words they agreed to",
+    "- P4: many pieces at once, none waiting unseen",
+    "- P5: to rn, pair is the user"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "- Private repository\\",
+    "Holds what the user taught pair and where each piece of work stands, where every computer of the",
+    "- Lesson\\",
+    "One thing that the user taught, in words they agreed to, so that a later conversation applies it",
+    "- Piece of work\\",
+    "One request run through rn, from its start to its merge or its cancel, so that any conversation",
+    "- Notice\\",
+    "That a session waits on its user, with its last words, so that pair hears of it without looking."
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "- orchestrator (prompt)\\",
+    "Stands in the user's place toward every piece of work, as their one contact, so that they give",
+    "- records (script)\\",
+    "Holds the private repository: the form of each lesson and each piece's record, nothing kept that",
+    "- sessions (script)\\",
+    "Holds how a session runs on this computer, with herdr where the user has it and with Claude Code",
+    "alone where they don't: how it's started, given a word, and stopped, how its worktree is made",
+    "- guard (hook)\\",
+    "Keeps each write into the private repository to the records script, whoever makes it."
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "- orchestrator (prompt)\\",
+    "- evaluator (prompt)\\",
+    "- records (script)\\",
+    "- sessions (script)\\",
+    "- notice (hook)\\",
+    "- guard (hook)\\"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "#### S1: the work stopped, and picked up later anywhere",
+    "U->>O: /pair:dn, or asks to stop for now [S1]",
+    "O->>N: gives the session rn's stop as its user's input (Session) [P5.1]",
+    "#### S2: several pieces of work at once, each from the request to its merge",
+    "alt a point whose answer the user's words, lessons, issue, or rules give [P1.1]",
+    "O->>N: gives the session the answer as its user's input (Session) [P5.1]",
+    "else a point that none of these answers [P1.1]",
+    "#### S3: what the user knows, kept in their words",
+    "#### S4: each need that the work turns up, kept as an issue",
+    "#### S5: what the user taught before, brought in once"
+   ]
+  },
+  {
+   "condition": "N11",
+   "lines": [
+    "![pair's deployment](images/deployment.svg)",
+    "The user installs pair from ccpm's marketplace, which installs rn with it, names their private",
+    "repository when Claude Code asks for pair's setting, and types `/pair:up` in Claude Code.",
+    "- The private repository's name a setting of pair's, which Claude Code asks for when the user",
+    "- The private repository cloned into pair's data folder on each computer. [P2.1]\\",
+    "- The notices, the sessions that run on the computer, and where each repository lies on it kept in",
+    "- Each piece's session in a pane of herdr where the user has it, and a background session of"
+   ]
+  },
+  {
+   "condition": "N12",
+   "lines": [
+    "plugins/pair/                         what Claude Code installs for the user, with rn as its dependency",
+    "└── domain/",
+    "dev/pair/                             what only pair's developers use",
+    "<pair's data folder>/                 what pair keeps on each computer, outlasting its updates",
+    "<private repository>/                 the user's own, private, on GitHub, cloned into pair's data folder on each computer"
+   ]
+  },
+  {
+   "condition": "N13",
+   "lines": [
+    "| Check | Test target | Kind | When | Exit criteria or measure |",
+    "| Lint | Parts | Quality | During the work | 0 findings. |",
+    "| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |",
+    "| Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each note that Claude Code keeps, and each lesson and each piece's record that each earlier version of pair wrote. |",
+    "| Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |",
+    "| Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double. |",
+    "| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, a lesson kept, a need kept as an issue, earlier notes brought in, and the work stopped and picked up on another computer. |",
+    "| Migration testing | Product | Quality | At stages | Each note of the relay session that the user keeps as a lesson is in the private repository whole, and the notes stay where they were, as the move copies them, so nothing needs moving back. |"
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "- records (script)\\",
+    "- sessions (script)\\",
+    "- notice (hook)\\",
+    "- guard (hook)\\",
+    "| Unit testing | Parts | Quality | During the work | A case for each class of input that an interface's contract treats apart, and every case passes. |",
+    "| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |",
+    "| Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |"
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "- The private repository a GitHub repository of the user's, private, written on one branch. [P2.1]\\",
+    "Intent: every computer of the user's reaches the same lessons and the same standing of each",
+    "Over: Claude Code's auto memory, as it keeps its notes on one computer, under a folder named",
+    "- The main conversation as the orchestrator, which talks with the user about every piece, and",
+    "Intent: the user talks with one partner about all their work.\\",
+    "Over: the user talking with each session, as they found the sessions' questions hard to follow,",
+    "- `/pair:dn` stopping each session by rn's own stop, removing its worktree, and recording each",
+    "Intent: every piece lies on GitHub whole, so that a pick-up on any computer goes on from it, and",
+    "- The private repository's name a setting of pair's, which Claude Code asks for when the user",
+    "Intent: the user names the repository once on each computer, and changes it in the place where",
+    "Over: a name built into pair, as pair works the same for anyone; a question at pair's first start"
+   ]
+  },
+  {
+   "condition": "N17",
+   "lines": [
+    "pair stands in the user's place toward each piece of work and brings the user only what's theirs",
+    "- The private repository a GitHub repository of the user's, private, written on one branch. [P2.1]\\",
+    "- The private repository's name a setting of pair's, which Claude Code asks for when the user",
+    "- Each piece's session in a pane of herdr where the user has it, and a background session of"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N9",
+   "good_when": "A developer who builds the records script knows what pair does when the private repository's two sides differ: when a computer still on an older pair takes in a lesson or a piece's record that a newer pair wrote on another computer (each computer updates its plugins on its own day, and Data compatibility testing covers only what earlier versions wrote), and when taking in another computer's changes meets a clash, such as the index of lessons that both computers made anew and committed while apart. Each case has its decision and intent, so that a user who works on two computers never finds a record unreadable or a pick-up stopped on a conflict."
+  },
+  {
+   "condition": "N10",
+   "good_when": "Each place that says pair follows the plugin guide says what the guide says, or says that pair departs from it and why: the guide's 'A plugin that uses another' has the orchestrator follow the other plugin's skill in the same main conversation, its 'Messages' has each point put to the person as given, and its 'The caller approves what is theirs' counts an approval, a merge among them, only by the caller's own action, while lines 187-190, 195-197, and 202-206 cite each of these for the opposite, and P1.5 and S2 have pair merge on the user's word in talk. A developer who follows a link then finds the ground the document gives, not its reverse. The document also agrees with rn on who opens the issue of a need that a piece leaves: rn's own S1 opens an issue for each need kept ('O->>S: opens an issue for each need kept, in its own words'), while pair's S4 has pair open it and P5.2 says pair makes nothing that a piece makes, so a developer knows which of the two opens it and the user never gets the same need opened twice."
+  },
+  {
+   "condition": "N15",
+   "good_when": "Built from the document, a skeleton and its test cases find no gap: (1) the merge in S2 reaches a pull request that rn opened as a draft for the user to mark ready (rn's architecture: 'The pull request opened as a draft, which the user marks ready'), so the user's word to merge brings the piece to its merge instead of a merge that GitHub refuses, with the ready mark placed in the sequence; (2) a piece moved to another computer while pair's conversation still runs on the first one (S1 stops the old session only 'by the next start of pair on the first computer') never has two sessions on two computers taking words for one piece, as P2.4 promises, and the same holds for two conversations of pair open at once on one computer, which would both read the same notice and both answer it."
+  }
+ ]
+}
