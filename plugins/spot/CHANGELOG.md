@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- **Stop** and **Resolve** stop Claude Code's work on a comment or a reply whenever you press them, even right after you send it.
 - A folder in the file tree marks the unresolved threads and new answers it holds only while it's closed.
 - The page stays where you scrolled it as Claude Code answers.
 - The lane of threads keeps the width you drag its border to.

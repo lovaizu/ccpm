@@ -22,7 +22,9 @@
       "id": "001",
       "task": "dev/spot/architecture.md's decision that Stop and Resolve end a thread's work through the mod says that they stop the work at whatever point it stands, with why, and how the mod knows each work from the moment it's taken until its report has been handled; the CHANGELOG gives the fix under ## [Unreleased], with no version raised; plugins/spot/hooks/workers.ts and register.ts carry TODO(rn@ccpm) marks where the code changes go.",
       "kind": "architecture",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "002",

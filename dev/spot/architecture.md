@@ -121,6 +121,42 @@ sequenceDiagram
   Note over P,W: The reply goes as any reply does, to the worker of the thread, which goes on
 ```
 
+## A stop of a comment's work, wherever it stands
+
+```mermaid
+sequenceDiagram
+  participant P as Page
+  participant B as Bun server
+  participant M as Mod
+  participant C as Claude Code
+  participant W as Worker
+  P->>B: Stop, or Resolve, on a thread
+  M->>B: pull the page's commands
+  B-->>M: stop the work on the thread's comment or reply
+  alt the work waits in its file's queue, or the mod hasn't asked Claude Code for its worker yet
+    Note over M: The work leaves the queue, and no worker starts for it
+    M->>B: the work ended, stopped
+  else the mod asked Claude Code for its worker, and knows no worker of it yet
+    Note over M: The work counts as stopped
+    C->>M: the worker's first turn, with the prompt that the mod gave, before its first request to the model
+    M->>C: stop the worker
+  else its worker runs
+    M->>C: stop the worker
+  else the mod handles its worker's report
+    Note over M: The report ends the work as it came, as the worker already ended
+  end
+  opt a worker started for the work, and hasn't reported yet
+    opt the worker calls a tool before its stop takes hold
+      W->>M: the tool call
+      M-->>W: refused, as the user stopped its work
+    end
+    C->>M: the worker's report, stopped
+    M->>B: the work ended, stopped
+  end
+  B-->>P: the thread, with how the work ended, and a way to send it again where it stopped
+  Note over M: Once the mod has handled the report, the next comment or reply on the file leaves the queue and starts
+```
+
 ## An HTML file's pick, selection, and reload
 
 ```mermaid
@@ -281,8 +317,23 @@ sequenceDiagram
   comment again under its own id.** The user sees that the work stopped and why, and goes on
   without writing the comment again. As the comment keeps its own id, the thread shows one comment
   where the user sent one.
-- **Stop and Resolve end a thread's work through the mod, which stops its worker.**
-  Only the mod reaches Claude Code's engine.
+- **Stop and Resolve end a thread's work through the mod, which stops it at whatever point it
+  stands: while it waits on its file, before its worker starts, while the worker starts, while it
+  runs, and while the mod handles its report.** Only the mod reaches Claude Code's engine. The user
+  who asks for a stop trusts that no worker changes the file after it, whether they sent the comment
+  a moment ago or its worker is midway. So the mod holds each comment and reply from the moment it
+  takes it until it has handled its worker's report, and knows at each moment where it stands. The
+  mod knows a worker at its first turn, which Claude Code starts with the prompt that the mod gave
+  and holds before its first request to the model until the mod's hooks return, so no call and no
+  report of a worker comes before the mod knows its work. The mod refuses each tool call of a worker
+  whose work the user stopped, until the worker ends, so it changes nothing even before its stop
+  takes hold. The next comment or reply on a file stays in the file's queue, where a stop still
+  finds it, until the mod has handled the report of the one before, and then starts.\
+  Over: knowing a worker by Claude Code's answer to its start, as the answer comes once the worker
+  has started, by when its first calls, and even its report, may have come: a stop in between found
+  no worker to stop, and a report found no work, so its file's queue stopped. Over starting the next
+  work a moment after the report came, as that start ran while the mod still handled the report, and
+  a worker takes no reply while its report is under way.
 - **A mouse selection of text on any view opens the comment form at once, on the lines from the
   first that it selects text of to the last, and the comment carries the selected text.** The user
   selects text on the page only to comment on it, and Claude Code answers about those words alone
