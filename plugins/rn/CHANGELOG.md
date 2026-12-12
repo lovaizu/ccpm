@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- rn builds each part of your work on the rules and documents it rests on, such as a CONTRIBUTING file, and plans from the start the change to each document and code it reaches, so no later task brings your README up to the finished code.
+
 ## [0.16.0] - 2026-12-11
 
 ### Changed

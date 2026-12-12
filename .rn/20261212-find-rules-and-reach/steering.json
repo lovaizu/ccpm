@@ -23,12 +23,15 @@
       "id": "002",
       "task": "Give plugins/rn/domain/orchestrator.md, in the steps of a new work, what dev/rn/architecture.md now says of finding, before the plan, the rules and documents each deliverable rests on and the existing documents and code the change reaches.",
       "kind": "prompt",
-      "refactor": "refactor-doc"
+      "refactor": "refactor-doc",
+      "entry": "01-content"
     },
     {
       "id": "003",
       "task": "Give plugins/rn/CHANGELOG.md, under Unreleased, that rn now builds each part of the user's work on the rules and documents it rests on, and changes from the start what the change reaches.",
-      "kind": "general"
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
