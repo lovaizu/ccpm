@@ -18,6 +18,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -546,7 +547,7 @@ def message(rec):
 def seed(mod, replies):
     step = replies["read"]
     params = {"path": "src/tidy/cli.py", **step["lines"], "comment": comment_of(replies, "read")}
-    body = json.dumps({"command": "comment", "params": params})
+    body = json.dumps({"id": str(uuid.uuid4()), "command": "comment", "params": params})
     connection = http.client.HTTPConnection("127.0.0.1", PORT)
     headers = {
         "X-Spot-Token": TOKEN,

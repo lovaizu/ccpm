@@ -1,10 +1,9 @@
-import { asked, idOf, reply, settle } from "../browser";
+import { asked, commandIdAt, reply, replyLate, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { abandon, ask, open, settle as settleResult } from "../../../../src/state/commands";
 import { rejected } from "../../thrown";
 
-const COMMENT = idOf("POST /api/commands, a comment");
-const TREE = idOf("POST /api/commands, tree");
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 test("Given the stream standing, when a command's result comes, then ask gives it, after telling onSent the command's id", async () => {
   open();
@@ -12,8 +11,39 @@ test("Given the stream standing, when a command's result comes, then ask gives i
   const sent: string[] = [];
   const result = ask("comment", { path: "README.md" }, (id) => sent.push(id));
   await settle();
-  settleResult(COMMENT, { submitted: true });
-  expect([await result, sent]).toEqual([{ submitted: true }, [COMMENT]]);
+  settleResult(commandIdAt(0), { submitted: true });
+  expect([await result, sent]).toEqual([{ submitted: true }, [commandIdAt(0)]]);
+});
+
+test("Given the stream standing, when a command's result comes before the server answers the command, then ask gives it", async () => {
+  open();
+  const answer = replyLate("POST /api/commands, tree");
+  const result = ask("tree", {});
+  await settle();
+  settleResult(commandIdAt(0), { paths: ["README.md"] });
+  answer();
+  expect(await result).toEqual({ paths: ["README.md"] });
+});
+
+test("Given the stream standing, when the page asks a command, then it sends it under a random UUID of its own", async () => {
+  open();
+  reply("POST /api/commands, tree");
+  void ask("tree", { a: 1 }).catch(() => undefined);
+  await settle();
+  expect([UUID.test(commandIdAt(0)), asked[0]?.body]).toEqual([
+    true,
+    '{"command":"tree","params":{"a":1}}',
+  ]);
+});
+
+test("Given a comment whose work failed, when the page sends it again, then it goes under the comment's id and ask gives the result under it", async () => {
+  open();
+  const exchange = "2a3a4134-3756-4e58-affd-083f7b3fa585";
+  reply("POST /api/commands, a comment");
+  const result = ask("again", { exchange });
+  await settle();
+  settleResult(exchange, { submitted: true });
+  expect([await result, commandIdAt(0)]).toEqual([{ submitted: true }, exchange]);
 });
 
 test("Given the stream standing, when a command's result is a refusal, then ask fails with spot's message", async () => {
@@ -21,7 +51,7 @@ test("Given the stream standing, when a command's result is a refusal, then ask 
   reply("POST /api/commands, tree");
   const result = ask("tree", {});
   await settle();
-  settleResult(TREE, { error: "spot: tree: git can't list the files" });
+  settleResult(commandIdAt(0), { error: "spot: tree: git can't list the files" });
   expect(await rejected(result)).toEqual({
     type: Error,
     message: "spot: tree: git can't list the files",

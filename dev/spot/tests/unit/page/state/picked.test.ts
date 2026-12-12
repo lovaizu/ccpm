@@ -1,4 +1,4 @@
-import { asked, idOf, reply, settle } from "../browser";
+import { asked, commandIdAt, reply, settle } from "../browser";
 import { mountAt } from "../router";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
@@ -12,8 +12,6 @@ import {
   usePicked,
 } from "../../../../src/state/picked";
 import { keptView, restoreView } from "../../../../src/state/view";
-
-const TREE = idOf("POST /api/commands, tree");
 
 test("Given an address that names a file, when the page reads it and the user picks another, then it gives the first, then the other, which the address names", async () => {
   let picked: () => string | undefined = () => undefined;
@@ -75,7 +73,7 @@ async function keptPickWith(kept: string, paths: unknown) {
   open();
   reply("POST /api/commands, tree", "PUT /api/view");
   const history = await mountAt("/", useKeptPick);
-  settleResult(TREE, paths);
+  settleResult(commandIdAt(0), paths);
   await settle();
   return history;
 }
@@ -109,7 +107,7 @@ test("Given the user picks a file while the repository's files come, when they c
   pick("b.md");
   flush();
   await settle();
-  settleResult(TREE, { paths: ["a.md", "b.md"] });
+  settleResult(commandIdAt(0), { paths: ["a.md", "b.md"] });
   await settle();
   expect(history.get()).toBe("/?path=b.md");
 });
