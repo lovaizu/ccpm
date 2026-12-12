@@ -38,15 +38,16 @@ function idOf(id: unknown, what: string): string {
   return id;
 }
 
-export function commandOf(text: string): Omit<Command, "id"> {
-  const { command, params } = objectOf(text, "a command");
+export function commandOf(text: string): Command {
+  const { id, command, params } = objectOf(text, "a command");
   if (typeof command !== "string" || !NAME.test(command)) {
     throw new WrongMessage(
       'a command\'s "command" must be a name of lowercase letters and hyphens',
     );
   }
   if (!isObject(params)) throw new WrongMessage('a command\'s "params" must be a JSON object');
-  return { command, params };
+  // The page makes the id, so that it waits for the result before the result can come.
+  return { id: idOf(id, "a command"), command, params };
 }
 
 export function resultOf(text: string): { id: string; result: unknown } {
