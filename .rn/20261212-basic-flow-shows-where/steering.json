@@ -21,9 +21,15 @@
   },
   "tasks": [
     {
+      "id": "013",
+      "task": "Make rn's best practices and prompts under plugins/rn name dev/rn/architecture.md's kind of document the architecture, not the design or the parts' design, leaving the software design and the test design their names, and make rn's rules say that rn, speaking Japanese, calls it アーキテクチャ文書 and never 設計書.",
+      "kind": "prompt"
+    },
+    {
       "id": "009",
       "task": "Make the skeleton of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles: each module's opening and each interface, with bodies that fail.",
-      "kind": "software-design"
+      "kind": "software-design",
+      "entry": "01-content"
     },
     {
       "id": "010",
@@ -77,7 +83,10 @@
     "The stage the work stands in, and what waits for the user, come from a script's output that the orchestrator's message passes on, so that a unit test checks it rather than the prompt alone.",
     "The work's record, with its flow at the hearing, is made as the hearing starts, so that where the work stands is known and picked up from the first question on.",
     "A work started by an rn with no flow is picked up without stages, as that rn left it, since the work reads no old record into the new form.",
-    "The user agreed to the design, dev/rn/architecture.md and its figures, on spot on 2026-12-13, so the code is built on it: its software design, its test design, its tests, and its code, in that order."
+    "The user agreed to the design, dev/rn/architecture.md and its figures, on spot on 2026-12-13, so the code is built on it: its software design, its test design, its tests, and its code, in that order.",
+    "dev/rn/architecture.md keeps its name and its part, as the user decided: it holds the components, the sequences, the deployment, and the test strategy, the architecture itself, in the form of the architecture best practice.",
+    "rn's best practices and prompts under plugins/rn name this document the architecture, where they now call it the design or the parts' design, as the user decided; the software design and the test design, which are other deliverables, keep their names.",
+    "rn's rules say that rn, speaking Japanese, calls this document アーキテクチャ文書 and never 設計書, as the user decided, since rn's own words calling it the design led sessions to say 設計書, which the user corrected again and again."
   ],
   "rn": "0.16.0"
 }
