@@ -20,8 +20,7 @@ test("Given every setting as the mod gives them, when settingsOf reads them, the
   expect(settingsOf(ENV)).toEqual({
     token: TOKEN,
     address: "127.0.0.1",
-    port: 4100,
-    isPortFixed: true,
+    ports: [4100],
     socket: "/tmp/spot/abcd1234.sock",
     data: "/home/u/.claude/plugins/data/spot",
   });
@@ -29,9 +28,9 @@ test("Given every setting as the mod gives them, when settingsOf reads them, the
 
 test("Given an IPv6 address and the ports 1 and 65535, when settingsOf reads them, then it takes each", () => {
   expect([
-    settingsOf({ ...ENV, SPOT_ADDRESS: "::1", SPOT_PORT: "1" }).port,
-    settingsOf({ ...ENV, SPOT_PORT: "65535" }).port,
-  ]).toEqual([1, 65535]);
+    settingsOf({ ...ENV, SPOT_ADDRESS: "::1", SPOT_PORT: "1" }).ports,
+    settingsOf({ ...ENV, SPOT_PORT: "65535" }).ports,
+  ]).toEqual([[1], [65535]]);
 });
 
 test("Given no token, when settingsOf reads the settings, then it refuses, naming SPOT_TOKEN as missing", () => {
@@ -93,15 +92,10 @@ test("Given the port 80.5, when settingsOf reads it, then it refuses, naming the
   });
 });
 
-test("Given no port or an empty one, when settingsOf reads the settings, then it gives port 7531, which the server may leave for a free one", () => {
-  expect(
-    [undefined, ""].map((given) => {
-      const { port, isPortFixed } = settingsOf({ ...ENV, SPOT_PORT: given });
-      return { port, isPortFixed };
-    }),
-  ).toEqual([
-    { port: 7531, isPortFixed: false },
-    { port: 7531, isPortFixed: false },
+test("Given no port or an empty one, when settingsOf reads the settings, then it gives 7531 to 7540 in turn, then 0 for a free port that the system gives", () => {
+  expect([undefined, ""].map((given) => settingsOf({ ...ENV, SPOT_PORT: given }).ports)).toEqual([
+    [7531, 7532, 7533, 7534, 7535, 7536, 7537, 7538, 7539, 7540, 0],
+    [7531, 7532, 7533, 7534, 7535, 7536, 7537, 7538, 7539, 7540, 0],
   ]);
 });
 
@@ -146,20 +140,18 @@ test("Given a relative data folder, when settingsOf reads it, then it refuses, n
   });
 });
 
-const settings = settingsOf(ENV);
-
 test("Given the server on 127.0.0.1, when pageHostOf names its host, then it is that address and the port", () => {
-  expect(pageHostOf(settings)).toBe("127.0.0.1:4100");
+  expect(pageHostOf("127.0.0.1", 4100)).toBe("127.0.0.1:4100");
 });
 
 test("Given the server on every IPv4 address, when pageHostOf names its host, then it is 127.0.0.1 and the port", () => {
-  expect(pageHostOf({ ...settings, address: "0.0.0.0" })).toBe("127.0.0.1:4100");
+  expect(pageHostOf("0.0.0.0", 4100)).toBe("127.0.0.1:4100");
 });
 
 test("Given the server on every IPv6 address, when pageHostOf names its host, then it is 127.0.0.1 and the port", () => {
-  expect(pageHostOf({ ...settings, address: "::" })).toBe("127.0.0.1:4100");
+  expect(pageHostOf("::", 4100)).toBe("127.0.0.1:4100");
 });
 
 test("Given the server on ::1, when pageHostOf names its host, then the address stands in brackets", () => {
-  expect(pageHostOf({ ...settings, address: "::1" })).toBe("[::1]:4100");
+  expect(pageHostOf("::1", 4100)).toBe("[::1]:4100");
 });

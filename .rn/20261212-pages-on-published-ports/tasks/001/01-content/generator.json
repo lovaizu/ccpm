@@ -1,0 +1,13 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/server/ports.ts",
+    "plugins/spot/server/settings.ts",
+    "plugins/spot/server/index.ts",
+    "plugins/spot/hooks/sandbox.ts",
+    "plugins/spot/CHANGELOG.md",
+    "dev/spot/tests/unit/server/ports.test.ts",
+    "dev/spot/tests/unit/server/settings.test.ts",
+    "dev/spot/tests/unit/hooks/sandbox.test.ts"
+  ]
+}

@@ -12,6 +12,7 @@
 
 ### Changed
 
+- The page takes the first free port from 7531 to 7540, so in a sandbox or a container you publish those ports once for every page you run at once.
 - A rendered Markdown file, a translated text file, and a Markdown file's diff fill the width of their pane.
 - An answer in an open card stays marked as new until it shows on the page.
 - Claude Code answers comments on different files at once, apart from your session, so write in each comment what it needs from the terminal.
