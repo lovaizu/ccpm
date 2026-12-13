@@ -1,7 +1,11 @@
 import { createSignal } from "solid-js";
 import { v4 as uuidv4 } from "uuid";
-import { send } from "../api/server";
+import * as v from "valibot";
+import { fieldOf, readAnswer, send } from "../api/server";
 import { t } from "../i18n/language";
+
+// How the mod tells why it refused a command, which spot's server reads too.
+import { whyRefused } from "../../../../plugins/spot/server/relay";
 
 type Waiter = { resolve: (result: unknown) => void; reject: (error: Error) => void };
 
@@ -23,14 +27,6 @@ function untilOpen(): PromiseWithResolvers<void> {
   // A page that sends no command leaves the refusal unheard, and the browser would log it.
   until.promise.catch(() => undefined);
   return until;
-}
-
-function isRefusal(result: unknown): result is { error: string } {
-  return (
-    typeof result === "object" &&
-    result !== null &&
-    typeof (result as { error?: unknown }).error === "string"
-  );
 }
 
 // A comment or reply sent again keeps its id, as its thread holds it under that id.
@@ -68,8 +64,9 @@ export function settle(id: string, result: unknown): void {
   const waiter = waiting.get(id);
   if (waiter === undefined) return;
   waiting.delete(id);
-  if (isRefusal(result)) waiter.reject(new Error(result.error));
-  else waiter.resolve(result);
+  const why = whyRefused(result);
+  if (why === undefined) waiter.resolve(result);
+  else waiter.reject(new Error(why));
 }
 
 export function abandon(message: string): void {
@@ -83,15 +80,11 @@ export function abandon(message: string): void {
 }
 
 export function textOf(result: unknown, field: string, command: string): string {
-  const value = (result as Record<string, unknown> | null)?.[field];
-  if (typeof value !== "string") throw new Error(t("notice.noText", command, field));
-  return value;
+  const noText = t("notice.noText", command, field);
+  return readAnswer(v.string(noText), fieldOf(result, field, noText));
 }
 
 export function stringsOf(result: unknown, field: string, command: string): string[] {
-  const value = (result as Record<string, unknown> | null)?.[field];
-  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
-    throw new Error(t("notice.noStrings", command, field));
-  }
-  return value;
+  const noStrings = t("notice.noStrings", command, field);
+  return readAnswer(v.array(v.string(noStrings), noStrings), fieldOf(result, field, noStrings));
 }

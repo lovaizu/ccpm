@@ -1,13 +1,14 @@
 import "../browser";
 import { expect, test } from "bun:test";
+import * as v from "valibot";
 import en from "../../../../src/i18n/en";
 import ja from "../../../../src/i18n/ja";
 
-function namingWords(words: object, under = ""): Array<[string, (...args: never[]) => unknown]> {
-  return Object.entries(words).flatMap(([key, value]) =>
-    typeof value === "function"
+function namingWords(words: object, under = ""): Array<[string, (...args: unknown[]) => unknown]> {
+  return Object.entries(words).flatMap(([key, value]: [string, unknown]) =>
+    v.is(v.function(), value)
       ? [[`${under}${key}`, value]]
-      : typeof value === "object"
+      : typeof value === "object" && value !== null
         ? namingWords(value, `${under}${key}.`)
         : [],
   );
@@ -22,7 +23,7 @@ test.each([
 ])(
   "Given the %s word %s, when it names what it's given, then it gives text that holds each number given",
   (_language, _path, word) => {
-    const text = (word as (...args: unknown[]) => unknown)(...ARGS);
+    const text = word(...ARGS);
     expect([typeof text, String(text).includes("7")]).toEqual(["string", true]);
   },
 );

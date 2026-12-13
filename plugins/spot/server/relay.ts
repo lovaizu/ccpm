@@ -1,4 +1,5 @@
-// What passes between the page and the mod.
+// What passes between the page and the mod. The page imports it too, so it uses only what
+// JavaScript and the plugin's own files have.
 import * as v from "../packages/valibot.js";
 import type { EventName, Ready, ServerEvents } from "./events";
 import { jsonOf, JsonObject, JsonRecord, parsed, Text, Words } from "./message";

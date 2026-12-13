@@ -1,5 +1,6 @@
 import { createSignal } from "solid-js";
-import { events } from "../api/server";
+import * as v from "valibot";
+import { events, fieldOf, readAnswer, readByServer } from "../api/server";
 import { t } from "../i18n/language";
 import { abandon, ask, link, open, settle } from "./commands";
 import { drop, put, setAll, threadOf, threadsOf } from "./feedback";
@@ -11,7 +12,6 @@ import { keepViewAgain, restoreView, viewOf } from "./view";
 // From spot's server, so that the page holds to the same forms and the same check of the session as
 // the server and the mod.
 import type { EventName, Ready, ServerEvents } from "../../../../plugins/spot/server/events";
-import { WrongMessage } from "../../../../plugins/spot/server/message";
 import { sessionOf, type Session } from "../../../../plugins/spot/server/session";
 
 const [session, setSession] = createSignal<Session>();
@@ -29,29 +29,24 @@ function lose(message: string): void {
 }
 
 function readSession(value: unknown): Session {
-  try {
-    return sessionOf(value);
-  } catch (error) {
-    /* istanbul ignore if -- sessionOf() throws WrongMessage alone */
-    if (!(error instanceof WrongMessage)) throw error;
-    throw new Error(t("notice.badSession", error.message));
-  }
+  return readByServer(sessionOf, value, (why) => t("notice.badSession", why));
 }
 
-function fieldOf(data: unknown, field: string, event: EventName): string {
-  const value = (data as Record<string, unknown> | null)?.[field];
-  if (typeof value !== "string") throw new Error(t("notice.noField", event, field));
-  return value;
+function fieldIn(data: unknown, field: string, event: EventName): unknown {
+  return fieldOf(data, field, t("notice.noField", event, field));
+}
+
+function textIn(data: unknown, field: string, event: EventName): string {
+  return readAnswer(v.string(t("notice.noField", event, field)), fieldIn(data, field, event));
 }
 
 function readyOf(data: unknown): Ready {
-  const ready = data as Partial<Record<keyof Ready, unknown>> | null;
   return {
-    view: viewOf(ready?.view),
-    preferences: preferencesOf(ready?.preferences),
-    threads: threadsOf(ready?.threads),
-    session: readSession(ready?.session),
-    version: fieldOf(data, "version", "ready"),
+    view: viewOf(fieldIn(data, "view", "ready")),
+    preferences: preferencesOf(fieldIn(data, "preferences", "ready")),
+    threads: threadsOf(fieldIn(data, "threads", "ready")),
+    session: readSession(fieldIn(data, "session", "ready")),
+    version: textIn(data, "version", "ready"),
   };
 }
 
@@ -83,18 +78,18 @@ const HANDLERS: { [E in EventName]: Handler<E> } = {
   session: { read: readSession, take: (each) => setSession(each) },
   thread: { read: threadOf, take: put },
   resolved: {
-    read: (data) => ({ id: fieldOf(data, "id", "resolved") }),
+    read: (data) => ({ id: textIn(data, "id", "resolved") }),
     take: ({ id }) => drop(id),
   },
   result: {
     read: (data) => ({
-      id: fieldOf(data, "id", "result"),
-      result: (data as { result?: unknown } | null)?.result,
+      id: textIn(data, "id", "result"),
+      result: fieldIn(data, "result", "result"),
     }),
     take: ({ id, result }) => settle(id, result),
   },
   changed: {
-    read: (data) => ({ path: fieldOf(data, "path", "changed") }),
+    read: (data) => ({ path: textIn(data, "path", "changed") }),
     take: ({ path }) => markChanged(path),
   },
 };

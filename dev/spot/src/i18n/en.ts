@@ -199,8 +199,9 @@ const en = {
       `spot: couldn't delete ${failed} of ${all} threads: ${why}`,
     badThread: "spot: the server sent a thread that the page can't read",
     noThreads: "spot: the server sent no thread list",
-    badView: "spot: the server sent a view state that the page can't read",
-    badPreferences: "spot: the server sent preferences that the page can't read",
+    badView: (why: string) => `spot: the server sent a view state that the page can't read: ${why}`,
+    badPreferences: (why: string) =>
+      `spot: the server sent preferences that the page can't read: ${why}`,
     badSession: (why: string) => `spot: the server sent a session that the page can't read: ${why}`,
     unknownEvent: (event: string) =>
       `spot: the server sent the event ${event}, which this page doesn't know. Reload the page`,

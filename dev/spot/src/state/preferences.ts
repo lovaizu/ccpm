@@ -3,10 +3,9 @@
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { createSignal, untrack } from "solid-js";
-import { isObject, keep } from "../api/server";
+import { keep, readByServer } from "../api/server";
 import {
   language,
-  LANGUAGES,
   type LanguageName,
   nextLanguage,
   pickedLanguage,
@@ -15,9 +14,12 @@ import {
 } from "../i18n/language";
 import { showError } from "./notices";
 
-// Each preference as spot's server keeps it, the server's type alone, as it holds the one form of
+// Each preference as spot's server keeps it, and their check, as the server holds the one form of
 // them.
-import type { Preferences } from "../../../../plugins/spot/server/preferences";
+import {
+  preferencesOf as checkedPreferences,
+  type Preferences,
+} from "../../../../plugins/spot/server/preferences";
 
 export type PaneName = "files" | "lane";
 
@@ -49,18 +51,7 @@ let isRestored = false;
 export const scheme = createColorScheme({ global: true });
 
 export function preferencesOf(value: unknown): Preferences {
-  const isWidth = (width: unknown) => width === undefined || typeof width === "number";
-  if (
-    !isObject(value) ||
-    !(value.scheme === undefined || SCHEMES.includes(value.scheme as SchemeName)) ||
-    !(value.language === undefined || LANGUAGES.includes(value.language as LanguageName)) ||
-    !isWidth(value.files) ||
-    !isWidth(value.lane) ||
-    !(value.model === undefined || ALIASES.includes(value.model as ModelAlias))
-  ) {
-    throw new Error(t("notice.badPreferences"));
-  }
-  return value as Preferences;
+  return readByServer(checkedPreferences, value, (why) => t("notice.badPreferences", why));
 }
 
 // `language` is given where the page's language was set in the same moment, as its signal gives

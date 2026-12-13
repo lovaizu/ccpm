@@ -1,6 +1,7 @@
 import { asked, commandIdAt, dataOf, reply, replyHeldBefore, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { flush, snapshot } from "solid-js";
+import * as v from "valibot";
 import { ask, link, settle as settleResult } from "../../../../src/state/commands";
 import { countsByPath, threadsOn } from "../../../../src/state/feedback";
 import { hearChanges } from "../../../../src/state/files";
@@ -17,7 +18,7 @@ test("Given the stream of the server's events, when each comes, then the page ta
   const shown = [session(), changed, [...countsByPath(false)], link()];
   stop();
   stopHearing();
-  expect(shown).toEqual([events[6], ["README.md"], [], "open"]);
+  expect<unknown>(shown).toEqual([events[6], ["README.md"], [], "open"]);
 });
 
 test("Given the stream paused before the thread's resolve, when the thread's events have come, then the page holds the thread as last told", async () => {
@@ -29,12 +30,15 @@ test("Given the stream paused before the thread's resolve, when the thread's eve
   const shown = threadsOn("README.md", false).map((thread) => snapshot(thread));
   resume();
   stop();
-  expect(shown).toEqual([events[5]]);
+  expect<unknown>(shown).toEqual([events[5]]);
 });
 
 test("Given a command waiting for its result while the stream pauses before it, when the result comes, then the command gets it", async () => {
   const resume = replyHeldBefore("GET /api/events", "result");
-  const told = dataOf("GET /api/events")[2];
+  const told = v.parse(
+    v.object({ id: v.string(), result: v.unknown() }),
+    dataOf("GET /api/events")[2],
+  );
   const stop = connect();
   await settle();
   reply("POST /api/commands, a comment");

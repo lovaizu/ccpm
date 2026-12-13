@@ -2,6 +2,8 @@
 // user's Claude Code, as spot's scripts/keys.ts reads them once the page opens.
 import { formatShortcut, isComposing, matchesShortcut } from "@ui-sdk/core";
 import { createSignal } from "solid-js";
+import * as v from "valibot";
+import { fieldOf, readAnswer } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { showError } from "./notices";
@@ -15,11 +17,8 @@ const [keys, setKeys] = createSignal<{ submit: string[]; newline: string[] }>({
 });
 
 function keystrokesOf(result: unknown, field: string): string[] {
-  const value = (result as Record<string, unknown> | null)?.[field];
-  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
-    throw new Error(t("notice.noKeys", field));
-  }
-  return value;
+  const noKeys = t("notice.noKeys", field);
+  return readAnswer(v.array(v.string(noKeys), noKeys), fieldOf(result, field, noKeys));
 }
 
 export async function readKeys(): Promise<void> {

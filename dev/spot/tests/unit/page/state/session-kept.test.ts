@@ -1,6 +1,6 @@
 // Its own file, as the page reads the server's record of the view and the preferences only as it
 // first links.
-import { asked, dataOf, reply, settle } from "../browser";
+import { asked, readyIn, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { language } from "../../../../src/i18n/language";
@@ -15,7 +15,7 @@ test("Given the stream of a server that kept the work, when the page connects, t
   const stop = connect();
   await settle();
   flush();
-  const [ready] = dataOf("GET /api/events, with work kept, then 10 seconds with nothing told");
+  const ready = readyIn("GET /api/events, with work kept, then 10 seconds with nothing told");
   const shown = [
     link(),
     session(),
@@ -23,7 +23,7 @@ test("Given the stream of a server that kept the work, when the page connects, t
     keptView(),
     language(),
     widthPxOf("lane"),
-    threadsOn(ready.threads[0].path, false),
+    threadsOn(ready.threads[0]?.path, false),
   ];
   stop();
   await settle();

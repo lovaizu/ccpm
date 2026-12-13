@@ -1,9 +1,6 @@
-// What spot keeps of the user's preferences in its data folder, the same in every repository, and
-// its form on disk, preferences.json.
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+// The form of what the user prefers of the page and its workers, and its check. The page, which
+// reads it back, imports it too, so it uses only what JavaScript and the plugin's own files have.
 import * as v from "../packages/valibot.js";
-import { readKept, writeKept } from "./kept";
 import { JsonObject, parsed } from "./message";
 
 const WIDTH =
@@ -40,17 +37,4 @@ export type Preferences = v.InferOutput<typeof Preferences>;
 
 export function preferencesOf(value: unknown): Preferences {
   return parsed(Preferences, value);
-}
-
-function fileOf(data: string): string {
-  return join(data, "preferences.json");
-}
-
-export function readPreferences(data: string): Preferences {
-  return readKept(fileOf(data), preferencesOf) ?? {};
-}
-
-export function writePreferences(data: string, preferences: Preferences): void {
-  mkdirSync(data, { recursive: true });
-  writeKept(fileOf(data), preferences);
 }

@@ -1,6 +1,7 @@
 import { asked, commandIdAt, reply, replyTimes, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { createEffect, createRoot, flush } from "solid-js";
+import * as v from "valibot";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import { markChanged } from "../../../../src/state/files";
 import { diffOf, pullRequest } from "../../../../src/state/pullRequest";
@@ -19,7 +20,7 @@ async function shown(): Promise<{ seen: unknown[]; dispose: () => void }> {
         seen.push(value);
       },
       error: (error) => {
-        seen.push({ failed: (error as Error).message });
+        seen.push({ failed: v.parse(v.instance(Error), error).message });
       },
     });
     return dispose;

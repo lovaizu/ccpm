@@ -1,13 +1,13 @@
 // Where the user stands in the work, as spot's server keeps it in the repository's .spot/, so that a
 // reload, or the page of the server's next run, goes on where the user left off.
 import { createSignal } from "solid-js";
-import { isObject, keep } from "../api/server";
+import { keep, readByServer } from "../api/server";
 import { t } from "../i18n/language";
 import { showError } from "./notices";
 
-// Where the user stands as spot's server keeps it, the server's types alone, as it holds the one
-// form of it.
-import type { Open, View } from "../../../../plugins/spot/server/work";
+// Where the user stands as spot's server keeps it, and its check, as the server holds the one form
+// of it.
+import { viewOf as checkedView, type Open, type View } from "../../../../plugins/spot/server/view";
 
 export type { Open };
 
@@ -19,18 +19,7 @@ const [state, setState] = createSignal<{ view: View; isRestored: boolean }>({
 });
 
 export function viewOf(value: unknown): View {
-  if (
-    !isObject(value) ||
-    !Array.isArray(value.seen) ||
-    !value.seen.every((id) => typeof id === "string") ||
-    (value.picked !== undefined && typeof value.picked !== "string") ||
-    (value.open !== undefined && !isObject(value.open)) ||
-    (value.rendered !== undefined && typeof value.rendered !== "boolean") ||
-    (value.mode !== undefined && value.mode !== "pr")
-  ) {
-    throw new Error(t("notice.badView"));
-  }
-  return value as View;
+  return readByServer(checkedView, value, (why) => t("notice.badView", why));
 }
 
 export function restoreView(view: View): void {

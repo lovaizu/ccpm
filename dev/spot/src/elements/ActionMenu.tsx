@@ -3,17 +3,22 @@ import type { JSX } from "@solidjs/web";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/solid/menu";
 import { For } from "solid-js";
 
-export type Action = { value: string; name: string };
+export type Action<T extends string> = { value: T; name: string };
 
-export default function ActionMenu(props: {
+export default function ActionMenu<T extends string>(props: {
   label: string;
-  actions: readonly Action[];
+  actions: readonly Action<T>[];
   disabled?: boolean;
-  onChoose: (value: string) => void;
+  onChoose: (value: T) => void;
   children: JSX.Element;
 }) {
   return (
-    <Menu onAction={(value) => props.onChoose(value)}>
+    <Menu
+      onAction={(value) => {
+        const chosen = props.actions.find((action) => action.value === value);
+        if (chosen !== undefined) props.onChoose(chosen.value);
+      }}
+    >
       <MenuTrigger
         aria-label={props.label}
         class="h-8 rounded-control border-transparent bg-transparent px-2 font-normal hover:bg-hover active:translate-y-px"

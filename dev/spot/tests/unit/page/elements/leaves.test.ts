@@ -64,8 +64,11 @@ test("Given a paragraph over two lines after a heading, when the lines it comes 
   });
 });
 
-const codeIn = (text: string) =>
-  leavesIn(treeOf(text)).find((leaf) => leaf.type === "code") as Code;
+function codeIn(text: string): Code {
+  const code = leavesIn(treeOf(text)).find((leaf) => leaf.type === "code");
+  if (code === undefined) throw new Error(`the text holds no code block: ${text}`);
+  return code;
+}
 
 test("Given a fenced code block of backticks, when the line its code starts on is asked, then it's the line after the fence", () => {
   const text = "# a\n\n```ts\nconst a = 1;\n```\n";

@@ -132,12 +132,17 @@ function wordsIn(text: string): ElementContent[] {
   return paragraph?.type === "element" ? paragraph.children : [];
 }
 
+function elementOf(content: ElementContent | undefined): Element {
+  if (content?.type !== "element") throw new Error("the words start with no element");
+  return content;
+}
+
 const NOTES = "\n\n[^a]: A.\n\n[^b]: B.";
 
 test("Given a translation that marks the file's footnotes in another order, the second of them twice, when its footnotes are kept, then each mark is the one of the words as written that marks the same footnote, in turn", () => {
   const written = wordsIn(`一[^a]、二[^b]、また二[^b]。${NOTES}`);
   const words = wordsIn(`Two[^b], one[^a], two again[^b].${NOTES}`);
-  expect(footnotesKept(words, written)).toEqual([
+  expect<unknown>(footnotesKept(words, written)).toEqual([
     words[0],
     written[3],
     words[2],
@@ -145,29 +150,29 @@ test("Given a translation that marks the file's footnotes in another order, the 
     words[4],
     written[5],
     words[6],
-  ] as ElementContent[]);
+  ]);
 });
 
 test("Given a translation with a footnote mark in bold words, when its footnotes are kept, then the mark in the bold words is the one of the words as written", () => {
   const written = wordsIn(`一[^a]、二[^b]。${NOTES}`);
   const words = wordsIn(`**Two[^b]**.${NOTES}`);
-  const bold = words[0] as Element;
-  expect(footnotesKept(words, written)).toEqual([
+  const bold = elementOf(words[0]);
+  expect<unknown>(footnotesKept(words, written)).toEqual([
     { ...bold, children: [bold.children[0], written[3]] },
     words[1],
-  ] as ElementContent[]);
+  ]);
 });
 
 test("Given a translation that marks a footnote more often than the words as written, when its footnotes are kept, then the mark past those of the words as written stays as the translation's", () => {
   const written = wordsIn(`一[^a]。${NOTES}`);
   const words = wordsIn(`One[^a], one again[^a].${NOTES}`);
-  expect(footnotesKept(words, written)).toEqual([
+  expect<unknown>(footnotesKept(words, written)).toEqual([
     words[0],
     written[1],
     words[2],
     words[3],
     words[4],
-  ] as ElementContent[]);
+  ]);
 });
 
 test("Given a translation with a superscript of its own, when its footnotes are kept, then the superscript stays as the translation's", () => {

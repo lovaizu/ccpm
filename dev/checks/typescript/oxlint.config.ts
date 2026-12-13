@@ -1,7 +1,7 @@
 // What Oxlint holds the repository's TypeScript and JavaScript to, in dev/ and plugins/: no import
 // cycle and no function harder to follow than one reading allows; in spot's page, Solid 2's rules
-// and each layer importing only from the layers below it; and in spot's server, mod, and scripts,
-// and in spot's tests, no type that the type checker takes on someone's word.
+// and each layer importing only from the layers below it; and in spot's server, mod, scripts, and
+// page, and in spot's tests, no type that the type checker takes on someone's word.
 import solidV2 from "eslint-plugin-solid/configs/v2";
 import { defineConfig, type DummyRuleMap } from "oxlint";
 
@@ -13,11 +13,9 @@ const LAYERS = ["layouts", "routes", "features", "elements"];
 // the tests, whose types a developer trusts as they trust the code's.
 const ASSERTING_NOTHING = [
   ...["server", "hooks", "scripts"].map((part) => `**/plugins/spot/${part}/**`),
+  `${PAGE}/**`,
   "**/dev/spot/tests/**",
 ];
-// TODO(rn@ccpm): the page under dev/spot/src joins ASSERTING_NOTHING, and its unit tests leave this
-// list, once they hold no assertion.
-const ASSERTING_YET = ["**/dev/spot/tests/unit/page/**"];
 
 function refusing(folders: string[], message: string): DummyRuleMap {
   const group = folders.map((folder) => `**/${folder}/**`);
@@ -36,7 +34,6 @@ export default defineConfig({
   overrides: [
     {
       files: ASSERTING_NOTHING,
-      excludeFiles: ASSERTING_YET,
       rules: {
         "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
         "typescript/no-explicit-any": "error",

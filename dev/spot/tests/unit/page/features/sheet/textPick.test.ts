@@ -2,6 +2,7 @@ import "../../browser";
 import { afterEach, expect, test } from "bun:test";
 import { createComponent, render } from "@solidjs/web";
 import { flush } from "solid-js";
+import * as v from "valibot";
 import Pickable from "../../../../../src/elements/Pickable";
 import {
   type Frame,
@@ -22,7 +23,7 @@ function linesOf(texts: string[]): { header: Element; frames: Frame[] } {
   document.body.innerHTML = `<header>docs/a.md</header>${texts
     .map((text) => `<div><button>${text.length}</button><div>${text}</div></div>`)
     .join("")}`;
-  const header = document.querySelector("header") as Element;
+  const header = v.parse(v.instance(Element), document.querySelector("header"));
   const elements = [...document.querySelectorAll("div > div")];
   return {
     header,
@@ -35,7 +36,7 @@ function linesOf(texts: string[]): { header: Element; frames: Frame[] } {
 
 function textOf(frame: Frame | Element | undefined): Node {
   const element = frame instanceof Element ? frame : frame?.element;
-  return element?.firstChild as Node;
+  return v.parse(v.instance(Node), element?.firstChild);
 }
 
 function rangeOf(start: Node, startOffset: number, end: Node, endOffset: number): Range {
@@ -93,7 +94,7 @@ test("Given a line selected whole up to the start of the next, as a triple click
 
 test("Given a few words selected within a block of lines 5-9, when the lines selected are read, then they name lines 5-9", () => {
   document.body.innerHTML = "<p>A paragraph that runs over five lines.</p>";
-  const element = document.querySelector("p") as Element;
+  const element = v.parse(v.instance(Element), document.querySelector("p"));
   const range = rangeOf(textOf(element), 2, textOf(element), 11);
   expect(
     linesSelected({ range, backward: false }, [{ element, lines: { start: 5, end: 9 } }]),
@@ -102,14 +103,14 @@ test("Given a few words selected within a block of lines 5-9, when the lines sel
 
 test("Given a few words selected in a cell of a table, when the lines selected are read, then they name the cell's line, not the table's", () => {
   document.body.innerHTML = "<table><tr><td>Role</td><td>Owner</td></tr></table>";
-  const table = document.querySelector("table") as Element;
+  const table = v.parse(v.instance(Element), document.querySelector("table"));
   const [role, owner] = [...document.querySelectorAll("td")];
   const range = rangeOf(textOf(owner), 0, textOf(owner), 3);
   expect(
     linesSelected({ range, backward: false }, [
       { element: table, lines: { start: 3, end: 5 } },
-      { element: role as Element, lines: { start: 5, end: 5 } },
-      { element: owner as Element, lines: { start: 5, end: 5 } },
+      { element: v.parse(v.instance(Element), role), lines: { start: 5, end: 5 } },
+      { element: v.parse(v.instance(Element), owner), lines: { start: 5, end: 5 } },
     ]),
   ).toEqual({ start: 5, end: 5, text: "Own" });
 });
@@ -176,7 +177,7 @@ test("Given the same selection dragged up from the added lines, when the lines s
 
 test("Given a selection dragged down, when the page reads the browser's selection, then it gives its range, not backward", () => {
   const { frames } = linesOf(["alpha", "beta"]);
-  const selection = getSelection() as Selection;
+  const selection = v.parse(v.instance(Selection), getSelection());
   selection.setBaseAndExtent(textOf(frames[0]), 1, textOf(frames[1]), 2);
   const selected = selectedOf(selection);
   expect([selected?.range.startOffset, selected?.range.endOffset, selected?.backward]).toEqual([
@@ -188,7 +189,7 @@ test("Given a selection dragged down, when the page reads the browser's selectio
 
 test("Given a selection dragged up, when the page reads the browser's selection, then it gives its range, backward", () => {
   const { frames } = linesOf(["alpha", "beta"]);
-  const selection = getSelection() as Selection;
+  const selection = v.parse(v.instance(Selection), getSelection());
   selection.setBaseAndExtent(textOf(frames[1]), 2, textOf(frames[0]), 1);
   const selected = selectedOf(selection);
   expect([selected?.range.startOffset, selected?.range.endOffset, selected?.backward]).toEqual([
@@ -199,7 +200,7 @@ test("Given a selection dragged up, when the page reads the browser's selection,
 });
 
 test("Given no selection, when the page reads the browser's selection, then it gives none", () => {
-  expect(selectedOf(getSelection() as Selection)).toBeUndefined();
+  expect(selectedOf(v.parse(v.instance(Selection), getSelection()))).toBeUndefined();
 });
 
 function pickables(blocks: Array<{ start: number; end: number; old: boolean }>): HTMLElement {

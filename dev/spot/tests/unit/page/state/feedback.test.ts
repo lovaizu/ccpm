@@ -1,5 +1,6 @@
-import { asked, commandIdAt, dataOf, reply, settle } from "../browser";
+import { asked, commandIdAt, readyIn, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
+import * as v from "valibot";
 import { createMemo, createRoot, flush, snapshot } from "solid-js";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import {
@@ -22,12 +23,12 @@ import {
   threadsOf,
   threadsOn,
   type State,
-  type Thread,
 } from "../../../../src/state/feedback";
 import { keptView, restoreView } from "../../../../src/state/view";
+import { Thread } from "../../../../../../plugins/spot/server/thread";
 import { rejected, thrown } from "../../thrown";
+import { toldMore } from "../features/feedback/threads";
 
-const [READY] = dataOf("GET /api/events, with work kept, then 10 seconds with nothing told");
 const ANSWERED: Thread = {
   id: "t1",
   path: "README.md",
@@ -42,8 +43,11 @@ const ON_FILE: Thread = {
   path: "README.md",
   exchanges: [{ id: "t2", comment: "Title?", state: "waiting" }],
 };
-const OTHER: Thread = READY.threads[0];
-const OTHER_PATH = OTHER.path as string;
+const OTHER = v.parse(
+  Thread,
+  readyIn("GET /api/events, with work kept, then 10 seconds with nothing told").threads[0],
+);
+const OTHER_PATH = v.parse(v.string(), OTHER.path);
 const QUESTION: Thread = {
   id: "q1",
   exchanges: [{ id: "q1", comment: "Where to start?", state: "waiting" }],
@@ -192,7 +196,7 @@ test("Given a thread told and shown, then told changed, when the server tells th
     )();
     return done;
   });
-  put({ ...ON_FILE, exchanges: [{ ...ON_FILE.exchanges[0]!, state: "done" }] });
+  put({ ...ON_FILE, exchanges: ON_FILE.exchanges.map((each) => ({ ...each, state: "done" })) });
   flush();
   setAll([told]);
   flush();
@@ -392,11 +396,7 @@ test("Given a thread whose work is being done, when the page stops it, then it p
 test("Given a thread whose seen first word is followed by its worker's result, when the page reads it, then it holds a message unseen", () => {
   restoreView({ seen: ["m1"] });
   flush();
-  const [first] = ANSWERED.exchanges;
-  const resulted: Thread = {
-    ...ANSWERED,
-    exchanges: [{ ...first!, messages: [...first!.messages!, { id: "m9", text: "Changed it." }] }],
-  };
+  const resulted = toldMore(ANSWERED, "m9", "Changed it.");
   expect([hasUnseenMessage(ANSWERED), hasUnseenMessage(resulted)]).toEqual([false, true]);
 });
 

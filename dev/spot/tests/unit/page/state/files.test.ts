@@ -1,6 +1,7 @@
 import { asked, bodyOf, failAsStopped, reply, settle, TOKEN } from "../browser";
 import { expect, test } from "bun:test";
 import { createEffect, createMemo, createRoot, flush } from "solid-js";
+import * as v from "valibot";
 import {
   hearChanges,
   imageOf,
@@ -63,7 +64,7 @@ test("Given an SVG of the repository, when the page asks for its image, then it 
 
 async function whyNot(answer: () => void) {
   answer();
-  const unshown = (await caught(imageOf("a.png"))) as Unshown;
+  const unshown = v.parse(v.instance(Unshown), await caught(imageOf("a.png")));
   const english = unshown.why();
   setLanguage("ja");
   flush();

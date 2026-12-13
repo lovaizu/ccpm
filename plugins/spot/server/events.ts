@@ -3,7 +3,7 @@
 import type { Preferences } from "./preferences";
 import type { Session } from "./session";
 import type { Thread } from "./thread";
-import type { View } from "./work";
+import type { View } from "./view";
 
 export type Ready = {
   threads: Thread[];

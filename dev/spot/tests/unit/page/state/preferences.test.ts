@@ -23,21 +23,12 @@ afterEach(() => {
   flush();
 });
 
-test("Given preferences that aren't any, when the page takes them, then it refuses, saying it can't read them", () => {
-  const bad = [
-    null,
-    { scheme: "sepia" },
-    { language: "fr" },
-    { files: "200" },
-    { lane: "300" },
-    { model: "session" },
-  ];
-  expect(bad.map((value) => thrown(() => preferencesOf(value)))).toEqual(
-    bad.map(() => ({
-      type: Error,
-      message: "spot: the server sent preferences that the page can't read",
-    })),
-  );
+test("Given preferences of the scheme sepia, when the page takes them, then it refuses, saying it can't read them and why", () => {
+  expect(thrown(() => preferencesOf({ scheme: "sepia" }))).toEqual({
+    type: Error,
+    message:
+      'spot: the server sent preferences that the page can\'t read: the preference "scheme" must be "system", "light", or "dark", or left out, not "sepia"',
+  });
 });
 
 test("Given the preferences the server kept, when the page takes them, then it shows their scheme, language and widths", () => {

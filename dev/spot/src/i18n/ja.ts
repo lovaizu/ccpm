@@ -201,8 +201,8 @@ const ja: Messages = {
       `spot: ${all} 件中 ${failed} 件のスレッドを削除できませんでした: ${why}`,
     badThread: "spot: サーバーから読み取れないスレッドが届きました",
     noThreads: "spot: サーバーからスレッドの一覧が届きませんでした",
-    badView: "spot: サーバーから読み取れない表示状態が届きました",
-    badPreferences: "spot: サーバーから読み取れない設定が届きました",
+    badView: (why) => `spot: サーバーから読み取れない表示状態が届きました: ${why}`,
+    badPreferences: (why) => `spot: サーバーから読み取れない設定が届きました: ${why}`,
     badSession: (why) => `spot: サーバーから読み取れないセッションが届きました: ${why}`,
     unknownEvent: (event) =>
       `spot: このページの知らないイベント ${event} がサーバーから届きました。ページを再読み込みしてください`,

@@ -4,6 +4,7 @@ import { extname, join, relative } from "node:path";
 import { createComponent, render } from "@solidjs/web";
 import { buildRouteTree, PageFileSystemRouter, type RouteManifestEntry } from "filesystem-routing";
 import { flush } from "solid-js";
+import * as v from "valibot";
 
 // The page's folder, from which filesystem-routing's Vite plugin names each module of a route.
 const PAGE = join(import.meta.dir, "..", "..", "..");
@@ -20,7 +21,7 @@ const scanned = await new PageFileSystemRouter({
 // A route takes the form that the plugin delivers in its virtual module. Its import loads nothing, as
 // only Vite's plugin serves a module by the query of its address.
 function delivered(entry: RouteManifestEntry & { children?: RouteManifestEntry[] }): unknown {
-  const page = entry.$component as { src: string; pick: string[] };
+  const page = v.parse(v.object({ src: v.string(), pick: v.array(v.string()) }), entry.$component);
   const file = relative(PAGE, page.src);
   const picked = page.pick.map((name) => `pick=${name}`).join("&");
   return {

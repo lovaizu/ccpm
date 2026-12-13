@@ -4,22 +4,12 @@ import { flush } from "solid-js";
 import { isRestored, keepView, keptView, restoreView, viewOf } from "../../../../src/state/view";
 import { thrown } from "../../thrown";
 
-test("Given a view that isn't one, when the page takes it as what the server kept, then it refuses, saying it can't read it", () => {
-  const bad = [
-    null,
-    { seen: "a" },
-    { seen: [1] },
-    { seen: [], picked: 1 },
-    { seen: [], open: "form" },
-    { seen: [], rendered: "yes" },
-    { seen: [], mode: "local" },
-  ];
-  expect(bad.map((value) => thrown(() => viewOf(value)))).toEqual(
-    bad.map(() => ({
-      type: Error,
-      message: "spot: the server sent a view state that the page can't read",
-    })),
-  );
+test("Given a view whose mode is Local, when the page takes it as what the server kept, then it refuses, saying it can't read it and why", () => {
+  expect(thrown(() => viewOf({ seen: [], mode: "local" }))).toEqual({
+    type: Error,
+    message:
+      'spot: the server sent a view state that the page can\'t read: a view\'s "mode" must be "pr" where the page shows the pull request\'s diff, or left out where it shows the repository\'s files, not "local"',
+  });
 });
 
 test("Given what the server kept, when the page takes it, then the page stands there and is restored", () => {
@@ -32,7 +22,7 @@ test("Given what the server kept, when the page takes it, then the page stands t
   };
   restoreView(kept);
   flush();
-  expect([isRestored(), keptView()] as unknown).toEqual([true, kept]);
+  expect<unknown>([isRestored(), keptView()]).toEqual([true, kept]);
 });
 
 test("Given a restored page, when two changes come in one moment, then both hold, a field set to undefined is left out, and the server keeps each in turn", async () => {

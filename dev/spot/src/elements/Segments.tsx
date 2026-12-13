@@ -19,7 +19,8 @@ export default function Segments<T extends string>(props: {
       class="rounded-panel"
       value={props.value}
       onValueChange={(value) => {
-        if (value !== null) props.onChoose(value as T);
+        const chosen = props.options.find((option) => option.value === value);
+        if (chosen !== undefined) props.onChoose(chosen.value);
       }}
     >
       <SegmentedControlIndicator class="rounded-control border-rule" />

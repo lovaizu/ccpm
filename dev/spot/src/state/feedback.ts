@@ -1,7 +1,8 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs, and
 // what the user does to them.
 import { createStore, reconcile } from "solid-js";
-import { answerPermission, resolveThread, stopThread } from "../api/server";
+import * as v from "valibot";
+import { answerPermission, readAnswer, resolveThread, stopThread } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
@@ -47,8 +48,7 @@ export function threadOf(value: unknown): Thread {
 }
 
 export function threadsOf(list: unknown): Thread[] {
-  if (!Array.isArray(list)) throw new Error(t("notice.noThreads"));
-  return list.map(threadOf);
+  return readAnswer(v.array(v.unknown(), t("notice.noThreads")), list).map(threadOf);
 }
 
 // Each a copy of the store's own, as Solid's reconcile takes an object that it took before as one

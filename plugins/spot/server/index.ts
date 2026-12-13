@@ -13,7 +13,8 @@ import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
 import { jsonOf, parsed, WrongMessage } from "./message";
 import type { Decision } from "./permission";
-import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
+import { readPreferences, writePreferences } from "./data";
+import { preferencesOf, type Preferences } from "./preferences";
 import {
   commandOf,
   endingOf,
@@ -30,7 +31,8 @@ import { rootOf } from "./root";
 import { sessionOf, type Session } from "./session";
 import { pageHostOf, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
-import { readWork, viewOf, writeWork, type View, type Work } from "./work";
+import { viewOf, type View } from "./view";
+import { readWork, writeWork, type Work } from "./work";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");

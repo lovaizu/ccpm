@@ -81,6 +81,10 @@ function bundledFolders(moduleIds: string[]): string[] {
   return [...new Set([...js, ...css])];
 }
 
+// The part of valibot that spot's server carries, which the checks of the server that the page
+// imports take, so that the page carries valibot once, from its own packages, with its license.
+const SERVER_VALIBOT = /\/packages\/valibot\.js$/;
+
 export default defineConfig({
   plugins: [
     // `extensions` has the plugin compile the `?pick=` route modules that fileRoutes emits.
@@ -107,6 +111,15 @@ export default defineConfig({
         if (!id.startsWith(UNLOADED_ID)) return undefined;
         const message = `spot's page doesn't carry ${id.slice(UNLOADED_ID.length)}, which @pierre/diffs asked for`;
         return `throw new Error(${JSON.stringify(message)});`;
+      },
+    },
+    {
+      name: "spot:valibot",
+      enforce: "pre",
+      resolveId(id) {
+        return SERVER_VALIBOT.test(id)
+          ? this.resolve("valibot", join(import.meta.dirname, "vite.config.ts"))
+          : undefined;
       },
     },
     {

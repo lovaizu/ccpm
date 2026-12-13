@@ -156,8 +156,8 @@ function rewritesOf(
   const added = changedOn(hunks, "new");
   const rewrites = new Map<number, PhrasingContent[]>();
   for (const { before, leaves } of runs) {
-    if (leaves.length !== 1) continue;
-    const [old] = leaves as [Leaf];
+    const [old] = leaves;
+    if (old === undefined || leaves.length !== 1) continue;
     const now = newLeaves.find((leaf) => linesFrom1Of(leaf).start === before);
     if (now === undefined || !isWorded(old) || !isWorded(now)) continue;
     const [oldLines, newLines] = [linesFrom1Of(old), linesFrom1Of(now)];

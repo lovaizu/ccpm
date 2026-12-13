@@ -13,21 +13,22 @@ export function stack(
   heightPx: (key: string) => number,
   anchor: string | undefined,
 ): { topsPx: Map<string, number>; bottomPx: number } {
-  const raised = cards.map((card) => card.topPx);
   const at = cards.findIndex((card) => card.key === anchor);
-  for (let index = at - 1; index >= 0; index--) {
-    const card = cards[index] as CardTop;
-    raised[index] = Math.min(
-      card.topPx,
-      (raised[index + 1] as number) - CARD_GAP_PX - heightPx(card.key),
-    );
-  }
+  let below = Infinity;
+  const raised = cards
+    .slice(0, at + 1)
+    .toReversed()
+    .map((card) => {
+      below = Math.min(card.topPx, below - CARD_GAP_PX - heightPx(card.key));
+      return { key: card.key, topPx: below };
+    })
+    .toReversed();
   let bottom = -CARD_GAP_PX;
   const placed = new Map<string, number>();
-  cards.forEach((card, index) => {
-    const top = Math.max(raised[index] as number, bottom + CARD_GAP_PX);
+  for (const card of [...raised, ...cards.slice(at + 1)]) {
+    const top = Math.max(card.topPx, bottom + CARD_GAP_PX);
     placed.set(card.key, top);
     bottom = top + heightPx(card.key);
-  });
+  }
   return { topsPx: placed, bottomPx: Math.max(bottom, 0) };
 }

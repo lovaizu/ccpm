@@ -30,7 +30,7 @@ test("Given threads on two elements and the file, when the lane's groups are mad
 const groups = groupsOf([A, C], elementOf, topPxOf, undefined);
 
 test("Given groups and no form, when the cards are made, then each group is a card", () => {
-  expect(cardsOf(groups, undefined) as unknown).toEqual([
+  expect<unknown>(cardsOf(groups, undefined)).toEqual([
     { ...groups[0], kind: "threads" },
     { ...groups[1], kind: "threads" },
   ]);
@@ -53,7 +53,7 @@ test("Given a form on the element of a group, when the cards are made, then the 
 });
 
 test("Given a form below every group, when the cards are made, then the form's card comes last", () => {
-  expect(cardsOf(groups, { element: 9, topPx: 90 }) as unknown).toEqual([
+  expect<unknown>(cardsOf(groups, { element: 9, topPx: 90 })).toEqual([
     { ...groups[0], kind: "threads" },
     { ...groups[1], kind: "threads" },
     { kind: "form", key: "form", topPx: 90 },

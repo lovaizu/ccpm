@@ -6,7 +6,9 @@ import { createSignal, flush } from "solid-js";
 import ThreadChat from "../../../../../src/features/feedback/ThreadChat";
 import { setLanguage } from "../../../../../src/i18n/language";
 import {
+  type Exchange,
   hasUnseenMessage,
+  type Permission,
   put,
   setAll,
   threadsOn,
@@ -15,7 +17,7 @@ import {
 import { open as openLink } from "../../../../../src/state/commands";
 import { keepView } from "../../../../../src/state/view";
 import { mount } from "../../mount";
-import { answered, askedOn } from "./threads";
+import { answered, askedOn, toldMore } from "./threads";
 
 const ASKED = askedOn(1, "t1", "Why?");
 const ANSWERED = answered(ASKED, "Because.");
@@ -23,29 +25,54 @@ const OTHER = askedOn(9, "t2", "And this?");
 
 let scrolledTo: Array<string | null> = [];
 const scrollIntoView = HTMLElement.prototype.scrollIntoView;
-// What the browser tells each observer, as the
+// What the browser tells each observer of the elements it observes, as the
 // [update intersection observations steps](https://www.w3.org/TR/intersection-observer/#update-intersection-observations-algo)
 // say, where happy-dom tells none.
-type Told = (entries: Array<{ isIntersecting: boolean }>) => void;
-let observers: Told[] = [];
+let observers: Array<(shows: boolean) => void> = [];
 const Observer = globalThis.IntersectionObserver;
+
+function entryOf(target: Element, shows: boolean): IntersectionObserverEntry {
+  const box = target.getBoundingClientRect();
+  return {
+    target,
+    isIntersecting: shows,
+    intersectionRatio: shows ? 1 : 0,
+    boundingClientRect: box,
+    intersectionRect: box,
+    rootBounds: null,
+    time: performance.now(),
+  };
+}
+
 beforeEach(() => {
   scrolledTo = [];
   HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
     scrolledTo.push(this.getAttribute("aria-label"));
   };
   observers = [];
-  globalThis.IntersectionObserver = class {
-    constructor(told: Told) {
-      observers.push(told);
+  globalThis.IntersectionObserver = class implements IntersectionObserver {
+    readonly root = null;
+    readonly rootMargin = "0px";
+    readonly scrollMargin = "0px";
+    readonly thresholds = [0];
+    readonly #targets: Element[] = [];
+    constructor(told: IntersectionObserverCallback) {
+      observers.push((shows) =>
+        told(
+          this.#targets.map((target) => entryOf(target, shows)),
+          this,
+        ),
+      );
     }
-    observe() {}
+    observe(target: Element) {
+      this.#targets.push(target);
+    }
     unobserve() {}
     disconnect() {}
     takeRecords() {
       return [];
     }
-  } as unknown as typeof IntersectionObserver;
+  };
 });
 afterEach(() => {
   HTMLElement.prototype.scrollIntoView = scrollIntoView;
@@ -53,7 +80,7 @@ afterEach(() => {
 });
 
 async function scroll(shows: boolean): Promise<void> {
-  observers.at(-1)?.([{ isIntersecting: shows }]);
+  observers.at(-1)?.(shows);
   flush();
   await settle();
 }
@@ -99,7 +126,7 @@ async function show(
 }
 
 function unseen(): boolean {
-  return hasUnseenMessage(threadsOn("README.md", false)[0]!);
+  return threadsOn("README.md", false).some(hasUnseenMessage);
 }
 
 test("Given a folded card, when the user opens it, then the page scrolls that card into view", async () => {
@@ -193,6 +220,14 @@ test("Given a comment done whose worker wrote a first word and then a card, when
   ]);
 });
 
+const PERMISSION: Permission = {
+  request: "p1",
+  tool: "Edit",
+  input: { file_path: "README.md" },
+  after: 1,
+  decision: "allow",
+  ended: true,
+};
 const PERMITTED: Thread = {
   ...ASKED,
   exchanges: [
@@ -204,16 +239,7 @@ const PERMITTED: Thread = {
         { id: "m1", text: "Looking at line 1." },
         { id: "m2", text: "Edited line 1." },
       ],
-      permissions: [
-        {
-          request: "p1",
-          tool: "Edit",
-          input: { file_path: "README.md" },
-          after: 1,
-          decision: "allow",
-          ended: true,
-        },
-      ],
+      permissions: [PERMISSION],
     },
   ],
 };
@@ -300,36 +326,26 @@ test("Given a card that a reply follows, when the thread shows, then the card ta
 test("Given an open card that shows with its first word seen, when the server tells the worker's result, then the result counts as seen too", async () => {
   await show(ANSWERED, true);
   await scroll(true);
-  const [first] = ANSWERED.exchanges;
-  put({
-    ...ANSWERED,
-    exchanges: [{ ...first!, messages: [...first!.messages!, { id: "m9", text: "Changed it." }] }],
-  });
+  put(toldMore(ANSWERED, "m9", "Changed it."));
   flush();
   await settle();
   expect(unseen()).toBe(false);
 });
 
-const WORKING: Thread = {
-  ...ASKED,
-  exchanges: [
-    {
-      id: "t1",
-      comment: "Why?",
-      state: "doing",
-      messages: [{ id: "m1", text: "Looking at line 1." }],
-    },
-  ],
-};
+const WORKING_ON = {
+  id: "t1",
+  comment: "Why?",
+  state: "doing",
+  messages: [{ id: "m1", text: "Looking at line 1." }],
+} satisfies Exchange;
+
+const WORKING: Thread = { ...ASKED, exchanges: [WORKING_ON] };
+
+const WROTE_AGAIN_MESSAGES = [...WORKING_ON.messages, { id: "m2", text: "Edited line 1." }];
 
 const WROTE_AGAIN: Thread = {
   ...WORKING,
-  exchanges: [
-    {
-      ...WORKING.exchanges[0]!,
-      messages: [...WORKING.exchanges[0]!.messages!, { id: "m2", text: "Edited line 1." }],
-    },
-  ],
+  exchanges: [{ ...WORKING_ON, messages: WROTE_AGAIN_MESSAGES }],
 };
 
 test("Given an open card that shows a worker's message, when the server tells the worker's next message in its thread, then each element shown before stays the same one, and the next message shows in a new one", async () => {
@@ -352,7 +368,7 @@ test("Given an open card that shows a worker's message, when the page reads ever
 
 const ASKING: Thread = {
   ...WORKING,
-  exchanges: [{ ...WORKING.exchanges[0]!, permissions: PERMITTED.exchanges[0]!.permissions }],
+  exchanges: [{ ...WORKING_ON, permissions: [PERMISSION] }],
 };
 
 test("Given an open card that shows a permission card after a worker's message, when the server tells the worker's next message in its thread, then the permission card stays the same element", async () => {
@@ -360,7 +376,7 @@ test("Given an open card that shows a permission card after a worker's message, 
   const before = lines();
   put({
     ...ASKING,
-    exchanges: [{ ...ASKING.exchanges[0]!, messages: WROTE_AGAIN.exchanges[0]!.messages }],
+    exchanges: [{ ...WORKING_ON, permissions: [PERMISSION], messages: WROTE_AGAIN_MESSAGES }],
   });
   flush();
   await settle();

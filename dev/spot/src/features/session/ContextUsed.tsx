@@ -59,11 +59,17 @@ const COMMANDS = {
 
 type Command = keyof typeof COMMANDS;
 
-function actions(): Action[] {
-  return (Object.keys(COMMANDS) as Command[]).map((command) => ({
-    value: command,
-    name: t(COMMANDS[command].name),
-  }));
+function isCommand(name: string): name is Command {
+  return Object.hasOwn(COMMANDS, name);
+}
+
+function actions(): Action<Command>[] {
+  return Object.keys(COMMANDS)
+    .filter(isCommand)
+    .map((command) => ({
+      value: command,
+      name: t(COMMANDS[command].name),
+    }));
 }
 
 export default function ContextUsed() {
@@ -85,7 +91,7 @@ export default function ContextUsed() {
         label={t("context.menu")}
         actions={actions()}
         disabled={asked() !== undefined}
-        onChoose={(value) => void run(value as Command)}
+        onChoose={(command) => void run(command)}
       >
         <UsedGauge />
       </ActionMenu>
