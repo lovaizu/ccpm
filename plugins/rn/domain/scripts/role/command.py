@@ -14,7 +14,10 @@ from repository import trial
 from steering import closed, flow, kept, record, rounds
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
-# The roles of rn that write a result, as Claude Code names a plugin's agent in `agent_type`.
+# Claude Code names a plugin's agent in `agent_type` as `<plugin>:<agent>`, so another plugin's
+# agent or the user's own may share a role's name and still end as its own plugin says.
+_RN = "rn"
+# The roles of rn that write a result.
 _ROLES = {"generator", "refactorer", "evaluator", "fixer"}
 
 
@@ -23,8 +26,8 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     if list(argv) != ["ended"]:
         return 2, "", USAGE
     hook = json.loads(given)
-    role = str(hook.get("agent_type") or "").split(":")[-1]
-    if role not in _ROLES:
+    plugin, _, role = str(hook.get("agent_type") or "").partition(":")
+    if plugin != _RN or role not in _ROLES:
         return 0, "", ""
     name = rounds.RESULTS[role][0]
     # Claude Code tells the hook of the work that the role served only by the role's reply.

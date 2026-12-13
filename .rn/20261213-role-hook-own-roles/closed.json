@@ -1,0 +1,12 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make rn's SubagentStop hook act only on rn's own roles: first a unit test that another plugin's agent named like one of rn's roles, such as pair:evaluator, ends untouched, seen failing, then the mend, and a line under the CHANGELOG's Unreleased.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

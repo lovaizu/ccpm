@@ -17,14 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Make rn's SubagentStop hook act only on rn's own roles: first a unit test that another plugin's agent named like one of rn's roles, such as pair:evaluator, ends untouched, seen failing, then the mend, and a line under the CHANGELOG's Unreleased.",
-      "kind": "code",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The user decided on 2026-12-13: the mend goes by TDD through the fixer: a unit test that another plugin's agent, such as pair:evaluator, isn't stopped by rn's hook is written and seen failing first, then the hook is mended.",
