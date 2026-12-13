@@ -8,6 +8,14 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Mend the pair README so it claims no more than a released 0.1.0 shows: say it is in development as spot's README does, and keep the Walkthrough's line that no run of this version records it yet.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

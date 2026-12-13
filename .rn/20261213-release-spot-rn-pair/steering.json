@@ -24,7 +24,8 @@
     "The user talks in Japanese; the deliverables are in English.",
     "spot rises to 0.4.0 and rn to 0.17.0: each adds features, and before 1.0 the middle part rises for them.",
     "pair stays at 0.1.0 for its first release, as no tag of it exists.",
-    "Tagging and the GitHub Releases happen after the merge, on pair's side, not in this pull request."
+    "Tagging and the GitHub Releases happen after the merge, on pair's side, not in this pull request.",
+    "The user ran pair for real on 2026-12-13, through handing over three pieces of work from the relay, starting sessions and notifications, the evaluator's check, CI mending, saving lessons, and merge and cleanup, and found it works well enough to release; so the pair README says only that pair is in development, as spot's does, and no line says no run records its Walkthrough."
   ],
   "rn": "0.16.0"
 }
