@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "aim",
- "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its tasks, and its decisions, each whole as the orchestrator weighed them. The tree is absent from the aims that the hearing gives before the user agrees to a target, as it holds only what they agreed to. A task that the steering already holds at the same path keeps where it is on its way, unless the aim says what it takes next.",
+ "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its tasks, and its decisions, each whole as the orchestrator weighed them. The tree is absent from the aims that the work's first hearing gives before the user agrees to a target, as it holds only what they agreed to. A task that the steering already holds at the same path keeps where it is on its way, unless the aim says what it takes next.",
  "type": "object",
  "required": [
   "tasks",
@@ -56,7 +56,7 @@
    "$ref": "steering.schema.json#/properties/decisions"
   },
   "flow": {
-   "description": "The work's flow as its hearing gives it: as the hearing starts, the hearing alone with the line's words; once the language of the talk is settled, the words in it; and once the user agreed to the target and to the stages it takes, those stages, as that agreement is the word that the hearing waits on. A new target takes a flow of its own. Absent, the work's flows stay as the steering holds them.",
+   "description": "The work's flow as its hearing gives it: as the hearing starts, the hearing alone with the line's words; once the language of the talk is settled, the words in it; and once the user agreed to the target and to the stages it takes, those stages, as that agreement is the word that the hearing waits on. A new target's hearing opens a flow of its own with the hearing alone, as the work's first does, whether the flow before it ended or not, and that flow stays as it stood. Absent, the work's flows stay as the steering holds them.",
    "type": "object",
    "required": [
     "words"

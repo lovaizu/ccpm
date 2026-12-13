@@ -80,6 +80,42 @@ def test_code_is_refactored_by_each_best_practice_that_made_it() -> None:
     assert given(flow, task) == ["software-design", "test-design", "code", "test-implementation"]
 
 
+@pytest.mark.parametrize(
+    ("stages", "kinds"),
+    [
+        (
+            [
+                {"stage": "hearing", "word": "given"},
+                {"stage": "requirements", "word": "awaited", "prototype": True},
+                {"stage": "development-and-tests", "word": "awaited"},
+                {"stage": "refactoring"},
+            ],
+            ["code", "test-implementation"],
+        ),
+        (
+            [
+                {"stage": "hearing", "word": "given"},
+                {"stage": "requirements", "word": "awaited", "prototype": True},
+                {"stage": "refactoring"},
+            ],
+            ["code"],
+        ),
+    ],
+    ids=["skipping-the-design", "a-prototype-alone"],
+)
+def test_code_in_a_flow_that_skips_the_design_is_refactored_by_what_made_it(
+    stages: list[dict[str, Any]], kinds: list[str]
+) -> None:
+    """Given a flow standing in the refactoring, with its task of code, whose requirements kept a
+    prototype, then development and tests with no design, or the prototype alone with neither.
+    When the kinds that its refactorer is given are asked.
+    Then they're code and test-implementation, in that order, or code alone, as only the stages
+    the flow took made the code."""
+    flow = rn_files.standing_at("refactoring", stages=stages)
+    task = {"id": "005", **rn_files.REFACTORING}
+    assert given(flow, task) == kinds
+
+
 def test_a_document_is_refactored_by_its_own_kind() -> None:
     """Given the basic flow whole, standing in the refactoring, and its task of the guide, a
     readme.

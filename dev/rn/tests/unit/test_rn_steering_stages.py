@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 import pytest
@@ -92,34 +93,58 @@ def test_a_seen_refactoring_waits_on_its_word() -> None:
     assert heard(flows, told) == [rn_files.held_flow(held, "hearing")]
 
 
-def test_a_new_target_takes_a_flow_of_its_own_after_the_one_held() -> None:
-    """Given a work whose one flow has ended, and an aim's flow for a new target of development
-    and tests alone.
+# A flow that a new target left during the user's try of whether the work is enough, as it stood.
+LEFT = rn_files.standing_at("development-and-tests", "handed")
+
+
+@pytest.mark.parametrize(
+    "before",
+    [rn_files.held_flow(rn_files.HELD, None), LEFT],
+    ids=["after-the-flow-ended", "during-the-users-try"],
+)
+def test_a_new_targets_hearing_opens_a_flow_of_the_hearing_alone(before: dict[str, Any]) -> None:
+    """Given a work whose one flow has ended, or stands in development and tests with what it made
+    in the user's hands, and an aim's flow with the line's words alone, as a new target's hearing
+    starts.
     When the hearing is heard.
-    Then the work holds the ended flow as it was, then the new target's flow, its hearing given
-    and the work standing in it."""
-    ended = rn_files.held_flow(rn_files.HELD, None)
+    Then the work holds that flow as it stood, then a flow of the hearing alone, its agreement
+    awaited, the work standing in it, with those words."""
+    told = rn_files.told_flow(words=rn_files.STARTING_WORDS)
+    assert heard([copy.deepcopy(before)], told) == [
+        before,
+        rn_files.held_flow(rn_files.HEARING, "hearing", rn_files.STARTING_WORDS),
+    ]
+
+
+def test_the_stages_agreed_at_a_new_targets_hearing_fill_its_own_flow() -> None:
+    """Given a work whose first flow a new target left in development and tests, what it made in
+    the user's hands, and whose second holds the hearing alone, awaited, and an aim's flow for the
+    new target of development and tests alone.
+    When the hearing is heard.
+    Then the first flow stays as it stood, and the second holds the hearing given and development
+    and tests with their word awaited, the work standing in the hearing."""
+    flows = [copy.deepcopy(LEFT), rn_files.held_flow(rn_files.HEARING, "hearing")]
     told = rn_files.told_flow([{"stage": "development-and-tests"}])
     new = [
         {"stage": "hearing", "word": "given"},
         {"stage": "development-and-tests", "word": "awaited"},
     ]
-    assert heard([ended], told) == [
-        rn_files.held_flow(rn_files.HELD, None),
-        rn_files.held_flow(new, "hearing"),
-    ]
+    assert heard(flows, told) == [LEFT, rn_files.held_flow(new, "hearing")]
 
 
-def test_words_told_after_the_agreement_replace_the_words_of_the_flow_held() -> None:
-    """Given a work standing in the design of its one flow, and an aim's flow with the words in
-    English and no stages.
+@pytest.mark.parametrize(
+    "flow",
+    [rn_files.standing_at("design"), rn_files.held_flow(rn_files.HELD, None)],
+    ids=["standing-in-a-stage", "ended"],
+)
+def test_stages_told_with_no_hearing_open_are_refused(flow: dict[str, Any]) -> None:
+    """Given a work whose one flow, agreed at its hearing, stands in the design or has ended, and
+    an aim's flow with stages.
     When the hearing is heard.
-    Then the work holds the one flow, standing where it stood, with the English words."""
-    flows = [rn_files.held_flow(rn_files.HELD, "design")]
-    told = rn_files.told_flow(words=rn_files.STARTING_WORDS)
-    assert heard(flows, told) == [
-        rn_files.held_flow(rn_files.HELD, "design", rn_files.STARTING_WORDS)
-    ]
+    Then Wrong is raised, as a new target's hearing opens its own flow with the hearing alone
+    before the user agrees to its stages."""
+    with pytest.raises(Wrong):
+        heard([flow], rn_files.told_flow([{"stage": "development-and-tests"}]))
 
 
 @pytest.mark.parametrize(

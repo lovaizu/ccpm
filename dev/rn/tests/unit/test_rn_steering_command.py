@@ -523,6 +523,34 @@ def test_the_users_word_moves_the_work_to_the_next_stage_with_something_to_do(
     assert held(made) == rn_files.flowing([], [flow])
 
 
+def test_a_new_target_agreed_during_the_users_try_opens_its_hearing(made: WorkPlace) -> None:
+    """Given a steering standing in development and tests, what they made in the user's hands,
+    with a mend left in them, and the aim that opens a new target's hearing, with the tree as held,
+    no task, and the line's words alone.
+    When it's given to `steering aim`.
+    Then the steering holds the flow as it stood, then a flow of the hearing alone, standing in it,
+    with no task, closed.json holds the mend, canceled, and the hearing is due, then the line."""
+    mend = {
+        "task": "Print the total with two decimals.",
+        "kind": "code",
+        "stage": "development-and-tests",
+        "next": "fixer",
+    }
+    left = rn_files.standing_at("development-and-tests", "handed")
+    steering(made, rn_files.flowing([mend], [left]))
+    aim = {
+        "ost": rn_files.ost(),
+        "tasks": [],
+        "decisions": [rn_files.DECISION],
+        "flow": rn_files.told_flow(),
+    }
+    hearing = rn_files.held_flow(rn_files.HEARING, "hearing")
+    assert call(made, "aim", words=json.dumps(aim)) == (0, f"hear\n{told(hearing)}\n", "")
+    assert held(made) == rn_files.flowing([], [left, hearing])
+    with open(made.closed, encoding="utf-8") as f:
+        assert json.load(f) == {"tasks": [{"id": "001", **mend, "closed": "canceled"}]}
+
+
 def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(
     made: WorkPlace,
 ) -> None:

@@ -102,3 +102,15 @@ def test_once_no_task_is_left_in_the_stage_its_word_says_whats_due(
     then the line."""
     flow = rn_files.standing_at(at, word)
     assert due(rn_files.flowing([], [flow])) == [line, told(flow)]
+
+
+def test_a_new_targets_hearing_is_due_while_the_flow_it_left_stays_unended() -> None:
+    """Given a steering whose first flow a new target left in development and tests, what it made
+    in the user's hands, and whose second holds the hearing alone, its agreement awaited, with no
+    task left.
+    When what's due is asked.
+    Then the hearing is due, then the line that the second flow builds, as the work stands in the
+    new target's hearing."""
+    left = rn_files.standing_at("development-and-tests", "handed")
+    hearing = rn_files.held_flow(rn_files.HEARING, "hearing")
+    assert due(rn_files.flowing([], [left, hearing])) == ["hear", told(hearing)]

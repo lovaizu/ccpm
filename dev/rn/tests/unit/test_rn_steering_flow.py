@@ -17,6 +17,8 @@ MEND = {
 COMMAND = {**rn_files.TASKS[0], "stage": "development-and-tests", "next": "generator"}
 REFACTORING = {**rn_files.REFACTORING, "next": "refactorer"}
 SKELETON = {**rn_files.SKELETON, "next": "generator"}
+# A flow that a new target left during the user's try of whether the work is enough, as it stood.
+LEFT = rn_files.standing_at("development-and-tests", "handed")
 
 
 def standing(
@@ -61,6 +63,18 @@ def test_a_task_that_no_stage_of_the_flow_can_hold_is_refused(
     the inspection takes a flow of its own."""
     stages = [each for each in rn_files.HELD if each["stage"] != "design"]
     steering = standing(at, tasks=[task], stages=stages)
+    with pytest.raises(Wrong):
+        staged(steering)
+
+
+def test_a_task_of_the_flow_a_new_target_left_is_refused() -> None:
+    """Given a work whose first flow a new target left in development and tests, what it made in
+    the user's hands, and whose second holds the hearing alone, and a task kept in development and
+    tests.
+    When the tasks are staged.
+    Then Wrong is raised, as the tasks of the flow left go as the aim leaves them out, and no stage
+    of the flow where the work stands holds the task."""
+    steering = rn_files.flowing([COMMAND], [LEFT, rn_files.held_flow(rn_files.HEARING, "hearing")])
     with pytest.raises(Wrong):
         staged(steering)
 
@@ -120,6 +134,17 @@ def test_a_mark_that_the_stage_doesnt_wait_on_is_refused(
         signed(steering, mark)
 
 
+def test_a_mark_during_a_new_targets_hearing_is_refused() -> None:
+    """Given a work whose first flow a new target left in development and tests, what it made in
+    the user's hands, and whose second holds the hearing alone, its agreement awaited.
+    When the work is marked signed.
+    Then Wrong is raised, as the work stands in the new target's hearing, whose agreement only an
+    aim gives, and the flow left stays as it stood."""
+    steering = rn_files.flowing([], [LEFT, rn_files.held_flow(rn_files.HEARING, "hearing")])
+    with pytest.raises(Wrong):
+        signed(steering, "signed")
+
+
 def test_the_hearing_awaiting_its_agreement_holds_the_work() -> None:
     """Given a work whose one flow holds the hearing alone, its agreement awaited.
     When the work is moved.
@@ -169,16 +194,21 @@ def test_the_inspections_pass_ends_the_flow() -> None:
     assert moved(standing("inspection", "given")) == standing(None)
 
 
-def test_a_new_targets_flow_moves_and_the_ended_flow_stays() -> None:
-    """Given a work whose first flow has ended, and whose second, of development and tests alone,
+@pytest.mark.parametrize(
+    "first",
+    [rn_files.standing_at(None), LEFT],
+    ids=["after-the-flow-ended", "a-flow-left-during-the-users-try"],
+)
+def test_a_new_targets_flow_moves_and_the_flow_before_it_stays(first: dict[str, Any]) -> None:
+    """Given a work whose first flow has ended, or was left by the new target in development and
+    tests with what it made in the user's hands, and whose second, of development and tests alone,
     has its hearing given with a task in development and tests.
     When the work is moved.
-    Then the second flow stands in development and tests, and the first stays as it was."""
+    Then the second flow stands in development and tests, and the first stays as it stood."""
     new = [
         {"stage": "hearing", "word": "given"},
         {"stage": "development-and-tests", "word": "awaited"},
     ]
-    first = standing(None)["flows"][0]
     steering = rn_files.flowing([COMMAND], [first, rn_files.held_flow(new, "hearing")])
     assert moved(steering) == rn_files.flowing(
         [COMMAND], [first, rn_files.held_flow(new, "development-and-tests")]
