@@ -7,7 +7,6 @@
         "solutions": [
           {
             "solution": "Data from outside the code is checked where it comes in by a valibot schema, its type derived from the schema; no `as` but `as const`, no `any`, and no `!` remain in spot's code; and Oxlint stops each new one.",
-            "target": true,
             "assumptions": [
               "Data of a wrong shape fails where it comes in, saying what came.",
               "spot works for its users as before.",
@@ -19,11 +18,28 @@
       },
       {
         "opportunity": "A value that JSON.parse or a response's json() gives is `any` without the word `any` being written, so reading a property of it, as dev/spot/tests/unit/server/index.test.ts reads an HTML file's `address`, passes the type checker and the Oxlint rules that this work adds; only a type-aware rule, such as no-unsafe-member-access, would stop it.",
-        "solutions": []
+        "solutions": [
+          {
+            "solution": "Oxlint's type-aware rules that refuse reading, assigning, calling, passing, or returning a value typed `any` (the no-unsafe-* family) run on spot's code and tests in the repository's checks, so a value that JSON.parse or a response's json() gives is checked by a schema before it's used.",
+            "target": true,
+            "assumptions": [
+              "A new unchecked read of what JSON.parse or json() gives fails the repository's checks.",
+              "spot works for its users as before.",
+              "The check before a push still takes seconds."
+            ]
+          }
+        ]
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Have Oxlint's type-aware no-unsafe-* rules refuse using an `any` value in spot's code and tests (plugins/spot's server, hooks, and scripts, dev/spot/src, and dev/spot/tests), check by a valibot schema each such value they find, and keep the check before a push in seconds; a new tool for the type-aware lint is checked for its license and upkeep first.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #237.",
@@ -41,7 +57,8 @@
     "Only the cases that commonly happen are handled; no trivial many are added, as the user said on 2026-12-12.",
     "The page's unit tests under dev/spot/tests/unit/page go with the page's task, after #227, as #227's pull request rewrites them too.",
     "The mod's unit tests under dev/spot/tests/unit/hooks keep their stand-in engine's own type, with no `as`, though 11 of its calls don't fit Claude Code's whole EngineInterface: no check of the repository reads Claude Code's declarations there, and fitting them would change the mod's signatures and add a schema for each engine result, beyond the cases that commonly happen.",
-    "The tests of spot's server and scripts wait for no clock (commit 174687426) in this pull request, as the user asked on 2026-12-12."
+    "The tests of spot's server and scripts wait for no clock (commit 174687426) in this pull request, as the user asked on 2026-12-12.",
+    "The relay decided on 2026-12-13, for the user: the opportunity of `any` that JSON.parse and json() give is made in this pull request, as it alone reaches the issue's desired state that a change weakening it is stopped before a pull request, and improvements go into the running pull request."
   ],
   "rn": "0.16.0"
 }
