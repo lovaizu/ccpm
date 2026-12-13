@@ -1,0 +1,1 @@
+No test shows that a Round made in development and tests is followed by its trial, as the architecture says of both the design and development and tests: only the design's case checks it, so removing "development-and-tests" from _TRIED in plugins/rn/domain/scripts/steering/roles.py leaves all 319 tests passing, and a maintainer who breaks it isn't told.

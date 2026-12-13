@@ -76,13 +76,18 @@ def test_a_made_round_closes_a_task_of_the_requirements_with_no_trial() -> None:
     assert ended("requirements", each, "generator", MADE) is None
 
 
-def test_a_made_round_of_the_design_goes_to_its_trial() -> None:
-    """Given a task of the design at its generator in 01-content.
+@pytest.mark.parametrize(
+    "stage", ["design", "development-and-tests"], ids=["the-design", "development-and-tests"]
+)
+def test_a_made_round_of_the_design_or_development_and_tests_goes_to_its_trial(
+    stage: str,
+) -> None:
+    """Given a task of the design, or of development and tests, at its generator in 01-content.
     When the generator ends, its Round made.
     Then the task goes on to its evaluator in 01-content."""
-    each = task("design", next="generator", entry="01-content")
-    assert ended("design", each, "generator", MADE) == task(
-        "design", next="evaluator", entry="01-content"
+    each = task(stage, next="generator", entry="01-content")
+    assert ended(stage, each, "generator", MADE) == task(
+        stage, next="evaluator", entry="01-content"
     )
 
 
